@@ -2866,9 +2866,8 @@ impl PartStudioView {
                 .id("dyn-suppression")
                 .occlude()
                 .map(|d| noshape_ui::form_placed(d, 0., 3.))
-                .w(px(220.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .map(|d| noshape_ui::narrow_form(d, 220.))
                 .text_color(pal.text)
                 // The list open: Esc closes only the list (before the input's own Escape).
                 .capture_action(cx.listener(|this, _: &gpui_kit::component::input::Escape, _, cx| {
@@ -2884,7 +2883,7 @@ impl PartStudioView {
                     }
                 }))
                 .child(
-                    noshape_ui::form_header()
+                    noshape_ui::narrow_header()
                         .child(div().flex_1().truncate().child("Dynamic suppression"))
                         .child(
                             div()
@@ -2905,11 +2904,12 @@ impl PartStudioView {
                 )
                 .child(
                     h_flex()
+                        .w(noshape_ui::row_width(194.))
                         .h(px(26.))
-                        .child(div().w(px(96.)).pl(px(5.)).text_size(px(12.)).text_color(gpui_kit::rgb(0x666666)).child("Unsuppressed if"))
-                        .child(div().relative().w(px(98.)).border_b_1().border_color(gpui_kit::rgb(0x1651b0)).child(field).children(completion)),
+                        .child(div().w(px(96.)).flex_none().pl(px(5.)).text_size(px(12.)).text_color(gpui_kit::rgb(0x666666)).child("Unsuppressed if"))
+                        .child(div().relative().w(px(98.)).flex_grow(1.).border_b_1().border_color(gpui_kit::rgb(0x1651b0)).child(field).children(completion)),
                 )
-                .child(h_flex().h(px(22.)).justify_end().pr(px(4.)).child(help))
+                .child(h_flex().h(px(22.)).justify_end().pr(noshape_ui::inset(4.)).child(help))
                 .into_any_element(),
         )
     }

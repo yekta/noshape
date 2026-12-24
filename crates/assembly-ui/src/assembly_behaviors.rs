@@ -4140,7 +4140,7 @@ impl AssemblyView {
         // Live dom dialog-animate: the chip box, 5 px, then 26 px rows.
         // Clicking it (or the mate's row) opens "Select degree of freedom".
         let dof_box = os::query_box("anim-dof", "Mate DOF to animate", true, chip_rows).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.open_dof_chooser(cx)));
-        let mut body = v_flex().px(px(3.)).pt(px(3.)).pb(px(2.)).child(dof_box).child(div().h(px(5.)));
+        let mut body = v_flex().px(noshape_ui::inset(3.)).pt(px(3.)).pb(px(2.)).child(dof_box).child(div().h(px(5.)));
         if chooser_open && dofs.len() > 1 {
             // Live (dom/animate-dof-chooser-cylindrical.txt): `div.mate-dof-chooser`,
             // one row per DOF.
@@ -4220,7 +4220,7 @@ impl AssemblyView {
                 // label column (5 px in), the 110 px select, the 26 px toggle.
                 h_flex()
                     .h(px(28.))
-                    .mx(px(-3.))
+                    .mx(noshape_ui::inset(-3.))
                     .child(div().w(px(84.)).flex_none().pl(px(5.)).whitespace_nowrap().text_size(px(12.)).text_color(pal.text_muted).child("Playback type"))
                     .child(div().id("anim-playback-field").w(px(110.)).flex_none().border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)).map(noshape_ui::input_box).tooltip(crate::ui::tooltip("Playback type")).child(playback))
                     // Live2 (REQUESTS 18:30): an icon button, its tooltip "Reverse playback".
@@ -4236,7 +4236,7 @@ impl AssemblyView {
                 // Live: ▶ at the dialog's left edge, ■ 29 px on (26 px buttons).
                 h_flex()
                     .h(px(30.))
-                    .ml(px(-3.))
+                    .ml(noshape_ui::inset(-3.))
                     .joined()
                     .gap(px(3.))
                     .child(icon_btn("anim-play", "anim-play", "Play", playing).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -4250,10 +4250,10 @@ impl AssemblyView {
                         }
                     })))
                     .child(div().flex_1())
-                    .child(div().size(px(14.)).mr(px(4.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))),
+                    .child(div().size(px(14.)).mr(noshape_ui::inset(4.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))),
             );
         // Live dom dialog-animate: 220 px, the plain grey ×.
-        Self::panel_frame_with("Animate mate", body, cx.listener(|this, _: &ClickEvent, window, cx| this.close_animation(window, cx)), "anim-close", true).w(px(220.)).into_any_element()
+        Self::panel_frame_with("Animate mate", 220., body, cx.listener(|this, _: &ClickEvent, window, cx| this.close_animation(window, cx)), "anim-close").into_any_element()
     }
 }
 
@@ -4456,10 +4456,10 @@ impl AssemblyView {
             body = body.child(div().w(px(255.)).p(px(6.)).text_size(px(13.33)).text_color(gpui_kit::rgb(0xbd3039)).child("There is already a display state with this name."));
         }
         // Live: the plain ns-dialog × (no ✓), 265 px wide.
-        Self::panel_frame_with("Display states", div().w(px(265.)).child(body), cx.listener(|this, _: &ClickEvent, _, cx| {
+        Self::panel_frame_with("Display states", 280., div().w(px(265.)).child(body), cx.listener(|this, _: &ClickEvent, _, cx| {
             this.ui.display_states = false;
             cx.notify();
-        }), "ds-close", true)
+        }), "ds-close")
         .into_any_element()
     }
 
