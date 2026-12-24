@@ -23,7 +23,7 @@ fn lines(cx: &mut TestAppContext, view: &Entity<PartStudioView>) -> Vec<(u32, DV
     })
 }
 
-fn drag(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, pointer: &Pointer, from: DVec2, to: DVec2) {
+pub(super) fn drag(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, pointer: &Pointer, from: DVec2, to: DVec2) {
     drag_with(cx, window, view, pointer, from, to, Modifiers::default());
 }
 

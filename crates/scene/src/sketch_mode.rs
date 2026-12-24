@@ -1377,7 +1377,7 @@ pub struct SketchEditor {
     center_arc_last: Option<DVec2>,
     /// Label/glyph pressed in the GPUI overlay (consumed by the next tool_down).
     pub pressed_label: Option<(ConstraintId, bool, bool)>,
-    /// [`Self::pressed_label`] was pressed on the dimension's lines, not on its value.
+    /// [`Self::pressed_label`] was pressed on the dimension's lines or in the rim round its value, not on the value.
     pub pressed_label_by_line: bool,
     pub pressed_glyph: Option<(ConstraintId, EntityId, bool)>,
     /// The pressed glyph tile's centre on the sketch plane, where the view draws it.

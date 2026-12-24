@@ -1371,6 +1371,11 @@ impl Viewport {
         Some((corner + half, half))
     }
 
+    /// Where the last press was (viewport-local logical px).
+    pub fn pressed_at(&self) -> DVec2 {
+        self.press_pos
+    }
+
     /// The label the pointer takes at `p`: the one there, unless it gives way.
     fn label_taken_at(&self, p: DVec2, cx: &App) -> Option<u64> {
         self.label_at(p).filter(|id| !self.label_yields.as_ref().is_some_and(|y| y(*id, p, self, cx)))

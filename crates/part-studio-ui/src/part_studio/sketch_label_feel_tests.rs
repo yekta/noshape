@@ -615,3 +615,60 @@ fn a_dimensions_value_gives_way_to_a_line_past_its_plate(cx: &mut TestAppContext
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
+
+/// Live2 hm1223-feel-states s130 (two takes): a drag begun 15 px below a dimension value's middle, in the rim round its
+/// plate, draws a box and takes what it holds; a click there takes the dimension, a drag from the value moves it.
+#[gpui::test]
+fn a_drag_from_the_rim_round_a_dimensions_value_draws_a_box(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "value-rim", Tool::Line);
+    cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+        vp.camera.set_view(noshape_render::StandardView::Top);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    click(cx, window, &view, (500., 400.));
+    click(cx, window, &view, (700., 400.));
+    keys(cx, window, &["escape", "escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Circle, w, cx))).unwrap();
+    draw(cx, window);
+    click(cx, window, &view, (650., 560.));
+    click(cx, window, &view, (662., 560.));
+    keys(cx, window, &["escape", "escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Dimension, w, cx))).unwrap();
+    draw(cx, window);
+    click(cx, window, &view, (570., 400.));
+    click(cx, window, &view, (600., 500.));
+    keys(cx, window, &["enter", "escape", "escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.activate_tool(Tool::Select, w, cx);
+        v.sketch.as_mut().unwrap().set_show_constraints(false);
+    }))
+    .unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let pointer = Pointer::new(cx, window, &view);
+    let middle = label_at(cx, &view).expect("the length's value");
+    let (cid, circle) = cx.update(|cx| {
+        let d = view.read(cx).sketch_data(cx).unwrap();
+        let circle = d.sketch.entities().find(|e| matches!(d.sketch.curve(e.id), Some(noshape_sketch::Curve2::Circle { .. }))).map(|e| e.id);
+        (d.sketch.constraints().find(|c| c.kind.is_dimension()).map(|c| c.id).expect("the length"), circle.expect("the circle"))
+    });
+    let state = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let ed = v.sketch.as_ref().unwrap();
+            (ed.selection.clone(), ed.selected_constraints.clone(), v.sketch_data(cx).unwrap().dimension_labels.get(&cid.0).copied())
+        })
+    };
+    let placed = state(cx).2;
+    let rim = middle + DVec2::new(0.0, 15.0);
+    pointer.click(cx, &view, rim);
+    assert_eq!(state(cx), (vec![], vec![cid], placed), "a click in the rim");
+    pointer.click(cx, &view, middle + DVec2::new(-150.0, 90.0));
+    super::sketch_box::drag(cx, window, &view, &pointer, rim, middle + DVec2::new(95.0, 100.0));
+    assert_eq!(state(cx), (vec![circle], vec![], placed), "a drag from the rim");
+    pointer.click(cx, &view, middle + DVec2::new(-150.0, 90.0));
+    super::sketch_box::drag(cx, window, &view, &pointer, middle + DVec2::new(0.0, 8.0), middle + DVec2::new(40.0, 48.0));
+    assert_ne!(state(cx).2, placed, "a drag from the value moves it");
+}

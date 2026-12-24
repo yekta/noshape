@@ -2425,8 +2425,11 @@ impl PartStudioView {
                                 ed.pressed_label = Some((cid, additive, false));
                             }
                             self.open_dim_edit(cid, window, cx);
-                        } else if let Some(ed) = &mut self.sketch {
-                            ed.pressed_label = Some((cid, additive, true));
+                        } else {
+                            let rim = self.pressed_dim_rim(*id, vp.read(cx));
+                            if let Some(ed) = &mut self.sketch {
+                                (ed.pressed_label, ed.pressed_label_by_line) = (Some((cid, additive, true)), rim);
+                            }
                         }
                     }
                     _ => {}
@@ -6199,7 +6202,7 @@ impl PartStudioView {
         if (off.x > half.x || off.y > half.y) && self.glyph_under(at).1 {
             return true;
         }
-        let (centre, plate) = (middle + DVec2::new(0.0, 1.5), DVec2::new(half.x + 0.5, 12.0));
+        let (centre, plate) = dim_label_plate(middle, half);
         let px = vp.camera.world_per_pixel(vp.size().y.max(1.0));
         let (eye, along) = vp.ray(at);
         let cursor = ed.frame.to_local(eye + along * ((ed.frame.origin - eye).dot(ed.frame.normal) / along.dot(ed.frame.normal)));
@@ -6210,6 +6213,16 @@ impl PartStudioView {
                     noshape_scene::sketch_mode::clip_outside_box([a, b], centre, plate).iter().any(|[a, b]| noshape_scene::sketch_mode::segment_distance(at, *a, *b) <= REACH_PX)
                 })
         })
+    }
+
+    /// Whether the press on a dimension's value was in the rim round its plate: that lights and takes a click, a drag from
+    /// it box-selects (live2 hm1223-feel-states s130, two takes: 15 px below the value's middle).
+    fn pressed_dim_rim(&self, id: u64, vp: &crate::viewport::Viewport) -> bool {
+        self.sketch.as_ref().is_some_and(|ed| !dims_in_plane(ed, &vp.camera))
+            && vp.label_middle(id).is_some_and(|(middle, half)| {
+                let (centre, plate) = dim_label_plate(middle, half);
+                (vp.pressed_at() - centre).abs().cmpgt(plate).any()
+            })
     }
 
     /// The dimension labels in the sketch plane (`sketch_dims_in_plane`): glyph outlines at the 16 px label's size along
@@ -9305,6 +9318,11 @@ const DIM_LABEL_HIT: u64 = 1 << 40;
 
 fn dim_label_hit(cid: noshape_sketch::ConstraintId) -> u64 {
     DIM_LABEL_HIT | cid.0 as u64
+}
+
+/// The plate a dimension's value lies on, its middle and half size from the text box's: the text and about 6 px round it.
+fn dim_label_plate(middle: DVec2, half: DVec2) -> (DVec2, DVec2) {
+    (middle + DVec2::new(0.0, 1.5), DVec2::new(half.x + 0.5, 12.0))
 }
 
 /// The dimension a label id is for.
