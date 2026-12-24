@@ -567,6 +567,7 @@ fn a_dimensions_value_gives_way_to_a_line_past_its_plate(cx: &mut TestAppContext
     }
     // A line beside it: (its place, upright or level, a pointer place, whether the line takes it).
     let side = half - 6.5;
+    let mut beside = Vec::new();
     for (at, upright, off, line_wins) in [
         (-11., false, (0., -11.), true),
         (-11., false, (0., -7.), true),
@@ -584,15 +585,23 @@ fn a_dimensions_value_gives_way_to_a_line_past_its_plate(cx: &mut TestAppContext
         (0., true, (0., -14.), true),
         (0., true, (4., -14.), true),
     ] {
+        let (across, along) = if upright { (DVec2::X, DVec2::Y) } else { (DVec2::Y, DVec2::X) };
+        beside.push((across * at - along * 60.0, across * at + along * 60.0, DVec2::new(off.0, off.1), line_wins, false));
+    }
+    // A line's end (live2 hm1223-underlabel s292, hm1223-undermid): past the plate it takes the pointer 7 px off, 11 px
+    // off or at the value's middle it doesn't.
+    for (end, off, wins) in [((16., 14.), (9., 10.), true), ((16., 14.), (5., 6.), false), ((0., 0.), (0., 0.), false)] {
+        let end = DVec2::new(end.0, end.1);
+        beside.push((end, end + DVec2::new(128., 23.), DVec2::new(off.0, off.1), wins, true));
+    }
+    for (a, b, off, wins, end) in beside {
         let line = cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
             let (ed, vp) = (v.sketch.as_ref().unwrap(), v.viewport.read(cx));
             let local = |p: DVec2| {
                 let (eye, along) = vp.ray(p);
                 ed.frame.to_local(eye + along * ((ed.frame.origin - eye).dot(ed.frame.normal) / along.dot(ed.frame.normal)))
             };
-            let (across, along) = if upright { (DVec2::X, DVec2::Y) } else { (DVec2::Y, DVec2::X) };
-            let on = middle + across * at;
-            let (a, b) = (local(on - along * 60.0), local(on + along * 60.0));
+            let (a, b) = (local(middle + a), local(middle + b));
             let dialog = v.edit.as_ref().unwrap().dialog.clone();
             let line = dialog.update(cx, |d, _| d.sketch_data_mut().unwrap().sketch.add_line(a, b));
             v.regen_sync(w, cx);
@@ -601,9 +610,10 @@ fn a_dimensions_value_gives_way_to_a_line_past_its_plate(cx: &mut TestAppContext
         .unwrap();
         wait_until(cx, window, |cx| !view.read(cx).ui_busy());
         pointer.move_to(cx, &view, middle + DVec2::new(150.0, 90.0));
-        let (hover, value) = lit(cx, DVec2::new(off.0, off.1));
-        if (hover == Some(line), value) != (line_wins, !line_wins) {
-            wrong.push(format!("a line {at} px off (upright {upright}), the pointer at {off:?}: hover {hover:?}, the value lit {value} (live the {})", if line_wins { "line" } else { "value" }));
+        let (hover, value) = lit(cx, off);
+        let taken = if end { cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.endpoints(line).map(|(a, _)| a)) } else { Some(line) };
+        if (hover.is_some() && hover == taken, value) != (wins, !wins) {
+            wrong.push(format!("a line from {a:?} to {b:?}, the pointer at {off:?}: hover {hover:?}, the value lit {value} (live the {})", if wins { "line" } else { "value" }));
         }
         cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
             let dialog = v.edit.as_ref().unwrap().dialog.clone();

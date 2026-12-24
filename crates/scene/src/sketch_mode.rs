@@ -5918,7 +5918,7 @@ impl SketchEditor {
 
     /// Half the side of a point's pick square: 8 px with no drawing tool and at Tangent arc's start (tarc581), a
     /// smaller one with another drawing tool (live 587 Line tool: a jump 7 px off a line's end lights it, 8 px off nothing).
-    fn point_square_px(&self) -> f64 {
+    pub fn point_square_px(&self) -> f64 {
         if !self.tool.draws() || (self.tool == Tool::TangentArc && self.clicks_empty()) { POINT_SQUARE_PX } else { DRAW_POINT_SQUARE_PX }
     }
 

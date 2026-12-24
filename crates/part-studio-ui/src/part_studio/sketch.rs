@@ -6192,7 +6192,8 @@ impl PartStudioView {
     /// Whether a dimension's value gives way at `at` to a curve beside it. Live's value is a plate over the curves, its
     /// text and about 6 px round it: a curve seen past the plate within the pointer's reach wins, on the plate too; one
     /// under it never does (live2 12-23 DIM-VALUE-HIT-BOX: lines 11 and 16 px above the text's middle, 22 beside and 18
-    /// below it win; 8 above, 17 beside and 13 below never). So does a constraint's tile past the value's own box.
+    /// below it win; 8 above, 17 beside and 13 below never). So does a constraint's tile past the value's own box, and a
+    /// curve's end past the plate over its whole pick square (live2 hm1223-underlabel s292: 8 px off).
     pub(super) fn dim_label_yields(&self, id: u64, at: DVec2, vp: &crate::viewport::Viewport, cx: &App) -> bool {
         const REACH_PX: f64 = 6.0;
         let Some(ed) = self.sketch.as_ref().filter(|ed| !dims_in_plane(ed, &vp.camera)) else { return false };
@@ -6206,9 +6207,21 @@ impl PartStudioView {
         let px = vp.camera.world_per_pixel(vp.size().y.max(1.0));
         let (eye, along) = vp.ray(at);
         let cursor = ed.frame.to_local(eye + along * ((ed.frame.origin - eye).dot(ed.frame.normal) / along.dot(ed.frame.normal)));
+        let (pixel, square) = ((at + 1e-6).floor() + 0.5, ed.point_square_px());
+        let end_past_plate = |q: &DVec2| {
+            vp.project(ed.frame.to_world(*q)).is_some_and(|q| (q - centre).abs().cmpge(plate - 0.5).any() && (q - pixel).abs().max_element() <= square)
+        };
         data.sketch.entities().filter(|e| !e.reference_only && data.sketch.curve(e.id).is_some()).any(|e| {
-            data.sketch.distance_to(e.id, cursor).is_some_and(|d| d <= REACH_PX * px)
-                && data.sketch.tessellate(e.id, 0.2 * px).windows(2).any(|w| {
+            let Some(d) = data.sketch.distance_to(e.id, cursor).filter(|d| *d <= 1.5 * square * px) else { return false };
+            let path = data.sketch.tessellate(e.id, 0.2 * px);
+            if let (Some(a), Some(b)) = (path.first(), path.last())
+                && (*a - *b).length() > 1e-9
+                && (end_past_plate(a) || end_past_plate(b))
+            {
+                return true;
+            }
+            d <= REACH_PX * px
+                && path.windows(2).any(|w| {
                     let (Some(a), Some(b)) = (vp.project(ed.frame.to_world(w[0])), vp.project(ed.frame.to_world(w[1]))) else { return false };
                     noshape_scene::sketch_mode::clip_outside_box([a, b], centre, plate).iter().any(|[a, b]| noshape_scene::sketch_mode::segment_distance(at, *a, *b) <= REACH_PX)
                 })
