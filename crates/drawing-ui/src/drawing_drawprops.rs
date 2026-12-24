@@ -1785,7 +1785,7 @@ impl DrawingEditor {
                 // Live: the title centred, 18.67 px / 500 `#1b5faa` on a 25 px line
                 // 5 px down, no close button (the right strip toggles the panel);
                 // the tabs 42 px down (1710).
-                .child(div().h(px(42.)).flex_none().pt(px(5.)).flex().justify_center().child(div().h(px(25.)).line_height(px(25.)).text_size(px(18.67)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x1b5faa)).child("Drawing properties")))
+                .child(div().h(px(42.)).flex_none().pt(px(5.)).flex().justify_center().child(div().h(px(25.)).line_height(px(25.)).text_size(px(18.67)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x1b5faa)).map(noshape_ui::page_title).child("Drawing properties")))
                 .child(tabs)
                 .child({
                     let (scroll, flag) = (self.drawing_props.scroll.clone(), self.drawing_props.overflow.clone());

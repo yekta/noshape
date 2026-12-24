@@ -304,7 +304,7 @@ pub fn pane_side<E: Styled>(panel: E) -> E {
 
 /// A pane's name standing alone: no underline, as there is no other tab beside it.
 pub fn page_title<E: Styled>(title: E) -> E {
-    if floating() { title.border_color(gpui_kit::transparent_black()) } else { title }
+    if floating() { title.border_color(gpui_kit::transparent_black()).text_color(paint(t().text.primary)) } else { title }
 }
 
 /// The bar of buttons at a pane's bottom.

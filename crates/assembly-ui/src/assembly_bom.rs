@@ -496,10 +496,10 @@ impl AssemblyView {
                         .justify_center()
                         .border_b_2()
                         .border_color(rgb(0x1651b0))
-                        .map(noshape_ui::page_title)
                         .text_size(px(13.33))
                         .font_weight(FontWeight::MEDIUM)
                         .text_color(pal.emphasis)
+                        .map(noshape_ui::page_title)
                         .child("Bill of materials"),
                 ),
             )
