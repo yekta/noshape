@@ -1,37 +1,33 @@
-# design: current state (2026-12-24 19:24 UTC)
+# design: current state (2026-12-24 20:04 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-screens; agent/design-corners below it), design-handoff
 (agent/classic-land), design-theme (detached, only for this file). Scratch: /root/design-scratch. Data to keep on spark goes to ~/keep/design.
 
-## FIRST NOW (19:24)
+## FIRST NOW (20:04)
 
-1. **The Classic fix is on main** (`f77ced11a5`, 18:37). Still to do: tell qa that sha (promised). The sha list for the 05:00 release goes to the lead by 22:30: `f77ced11a5`,
-   and the corners if they are on main by then.
-2. **design-corners `f0722702b6`** (worktree design-handoff, parked/design-corners; rebased, compiled and tested before the rebase as `bb705e69b8`). Only the compare in Classic
-   stands before the land. Unit design-crncmp2 (crncmp2.sh, output crncmp2.out) holds qa's build folder until `mainbb705e69` is built on spark, then runs classic27.sh with
-   OLDLOOK_FIRST=1 (the lead allowed SLOT_FIRST for this one run; at most 90 min). Clean: land.sh from design-handoff at once, without asking; look waits for it.
-   A picture differs: mend it, compare only its takes. Clean by 22:00 or it misses tonight's list. A slot ticket that is missing while its process waits was set aside
-   by the lead and comes back by itself: leave it alone.
-3. **design-screens `298b2588ac`** (worktree design-ui, parked/design-screens) = the rebased corners + look's 6 commits of parked/look-screens (tip `8728389f7a`; look lands them)
-   + my 8. `f8381ca77b` (one commit before) compiles without warnings, theme and ui tests pass. The newest one is NOT compiled yet: unit design-scr3 on ymini (clippy, 11 crates'
-   tests; scr3.out, scr3.log) waits in the queue there and got its files at 19:23. It needs its own compare in Classic before it lands, after corners and look's.
-   - 19:23: `ink()` on arrows and typed text that stayed black in dark (rgb(0x000000) has no [bridge-hex] entry on purpose); 7 more [bridge-hex] colours; the folder path beside
-     the tabs as tabs (it was Classic's arrow plates), `tab_cell` for "+" and the tab manager; sheet name chip; constraint marks of a drawing's sketch; the hole palette's picked value.
-   - before: `faded`/`muted`/`whole`, `pane_side`, `page_title` in ink, `pane_flip`, `pane_split`/`pane_half`, `pane_picks`/`pane_pick`, `drag_pill`, `page_tile` in tables.
-4. **Pictures for the user** (drawing sheet, drawing table, assembly with its mates): unit design-pics1 (list l1: 8 show scenes, 11 drawings, 8 assembly; pics1.log), then
-   design-pics2 (list l2, the other 25; pics2.log); spark tickets of 19:19, the lead has put l1 fourth. Pictures come to svl/ (light) and svd/ (dark). `a-show-*` = my own documents
-   (plate, pin, arm, peg with three mates; show/mk.py, not tried yet), `b-show-*` = the same scenes with the suite's documents if those fail. They are drawn with spark's
-   `~/tmp/design/app`: `f3897e34ed`, or `f8381ca77b` once unit design-scrapp2 has built it (scrapp.out).
-   Then: look at crops, mend, copy the good ones to /root/lead-scratch/design/show-<screen>-{light,dark}.png, names to the lead at once.
-   To look at: number fields in assembly dialogs, merge cards' gap, table heads, banners over the toolbar, split buttons, Insert group of standard content, explode's active
-   row, search buttons joined to a field, menu row widths, B/I in drawing properties, the tolerance dialog with two rows, note colours in dark, hatch dialog, measured
-   values, drag pills, the dragged tab, print setup, side panel titles, faded buttons, entries in pick fields, the hole table's corners, the folder path.
-   Then delete `~/tmp/design/app` and `~/tmp/design/tree` on spark by name.
-5. Left by hand: `hand.py <tree> <crate…>`, `fade.py`, `fills.py`, `unmapped.py` (typed colours without a theme entry). Open: the chooser's split button (drawing_chooser.rs:410:
+1. **Release list for 05:00, to the lead by 22:30**: `f77ced11a5` (the Classic fix, on main 18:37; qa knows the sha), plus the corners' sha on main if they landed.
+2. **design-corners** (worktree design-handoff): the compare in Classic was clean (19:40: 352 pictures the same, the 7 different ones are measured times, system values and the
+   known Restore text). Queued as `e4c5c06a` at 19:47, being checked since 19:50. Read `land.sh --status` once; landed: tell the lead and look (look waits for it) the sha.
+3. **design-screens `ea77bb2661`** (worktree design-ui, parked/design-screens) = the corners as `f0722702b6` (rebase onto main once they are there) + look's 6 commits of
+   parked/look-screens (look lands them) + my 9. `298b2588ac` (one before): clippy clean, 11 crates' tests pass. The newest is NOT compiled yet: unit design-scr5 (ymini, clippy
+   and tests; scr5.out, scr5.log). Needs its own compare in Classic before it lands, drawings in dark above all.
+   - newest: the whole drawing editor was light in dark mode, as live's. In the new look only the paper is (docs/DESIGN.md): `light_editor`, `on_paper` (what is written on the
+     sheet), `panel_ground()` in drawing_view.rs. Look at every drawing dialog in dark: colours that were never seen there.
+4. **Pictures for the user** (drawing sheet, drawing table, assembly with its mates; light and dark): the first run (20:00, app `f8381ca77b`) worked, but its window was 1918 wide
+   (cut at the right), the table lay on a view, the arm was sunk in the plate, and dark drawings had a white toolbar. None was sent. Unit design-pics3 (app-pics3.sh, pics3.log)
+   builds `ea77bb2661` on spark and takes list l3 again: `a-show-*`, `b-show-*`, and `c-show-assembly-1..3` = three ways to seat the arm, take the best. Pictures in svl/ and svd/;
+   `sheet.py <out> <w> <cols> <file[:x,y,w,h]>…` lays them out. Copy the good ones to /root/lead-scratch/design/show-<screen>-{light,dark}.png, names to the lead at once.
+5. **Seen in the 19 drawing and assembly pictures** (all at once, small; crops not read yet), to mend: the tool help card's grey-blue head band (Weld symbol, Table, Geometric tolerance);
+   Styles panel's notice is cyan while the others are blue (`page_notice`); "Exploded views" title still blue and centred (`page_title`); the brown "Editing Explode 1" banner over
+   the toolbar; the outlined search field of Insert parts (others are filled); the callout dialog's crowded bottom row; the "1 dangling annotation(s)" chip.
+   Then the list from before: number fields, merge cards' gap, table heads, split buttons, Insert group, explode's active row, menu row widths, B/I in drawing properties, tolerance
+   dialog with two rows, note colours in dark, hatch dialog, drag pills, print setup, hole table's corners, the folder path. Unit design-pics2 (list l2, the other 25 scenes; pics2.log).
+   When all is done delete `~/tmp/design/app` and `~/tmp/design/tree` on spark by name.
+6. Left by hand: `hand.py <tree> <crate…>`, `fade.py`, `fills.py`, `unmapped.py` (typed colours without a theme entry). Open: the chooser's split button (drawing_chooser.rs:410:
    `pane_split`, name half `pane_half` only in the new look, the arrow is a Button), its filter buttons (1315: Classic's top line and side lines), standard content's own
    scrollbar with arrows (assembly_standard.rs:655), `[view3d.dimension] callout`, two notes in feature_dialog.rs (4944, 5743). For look: compare_mode.rs:614 draws black names.
-6. look owns Isolate, command palette, section and analysis panels, feature-studio-ui, history-ui, release-ui, preferences-ui: leave those files alone.
+7. look owns Isolate, command palette, section and analysis panels, feature-studio-ui, history-ui, release-ui, preferences-ui: leave those files alone.
 
 A background waiter ends after 2 h at most; the unit it waits for runs on: start the waiter again, not the unit.
 
