@@ -1,49 +1,57 @@
-# design: current state (2026-12-24 10:31 UTC)
+# design: current state (2026-12-24 10:50 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
-180k tokens, unasked. Worktrees: noshape-wt/design-ui (landed, free), design-handoff (agent/design-next,
-the stack after it), design-theme (detached, only for this file). Scratch: /root/design-scratch. spark's ~/agents was deleted by mistake at 08:32
+180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-corners, the next stack), design-handoff
+(agent/design-next, landing), design-theme (detached, only for this file). Scratch: /root/design-scratch. spark's ~/agents was deleted by mistake at 08:32
 (first builds are full); ~/tmp/design is still there; data to keep goes to ~/keep/design.
 
 ## Lands
 
-- Land 1 and land 2 are on main (a41b4c7589).
-- **design-ui is on main: `e232b38473`** (landed 09:53; queued as 377f46eb6e). Its worktree is free for the next screens.
-- look's five commits (empty pages) sit on 377f46eb6e: look rebases onto main (git skips my commits there). Not told yet: look was at 302k tokens.
-  design-next: `git rebase --onto origin/main 377f46eb6e agent/design-next` once the running builds are done.
-- look owns `crates/preferences-ui` now (rows, buttons, "No tools added"). look draws the 23 `flat/page-*.svg` icons next and lands them alone;
-  look leaves `flat/ui-caret-*` to design-next. Its empty and loading branches in start_window.rs will overlap a little with design-next.
+- On main: land 1, land 2 (a41b4c7589), design-ui (`e232b38473`).
+- **design-next is landing** (two commits: the five points `0dfe655af9`, the hover shapes `554125f8b2`, both on 7cca160432; `land.sh` started 10:50 in
+  the background, log /root/design-scratch/land-next.log: look for QUEUED there, the lead reports the land). If it never queued, run it again from
+  noshape-wt/design-handoff. Its worktree and host copies go once it is on main.
+- look owns `crates/preferences-ui`; its page icons are on main. Tell look (when below 200k tokens): a normal rebase onto main is enough, and
+  `noshape_ui::list_item` is the row for its hand-made lists (material_libraries.rs:132).
 
 ## What runs where (lead 09:16)
 
-Until about 12:30 spark is bool's release gate's: no build and no picture job there. Builds go to ymini (NOSHAPE_RB_HOST=ymini); on ymini2 only short
-tickets. No pictures on the Macs; the lead allows vibe2's slot for the few pictures of "FIRST" below. Running (all on design-next `581fbd4c80`):
-- `near.sh ds-fillet ds-extrude ds-hold` on vibe2: gallery pages, theme and ui tests (nxui.log), the app's build, then light and dark windows on the
-  slot; near.log, results in /root/design-scratch/shots/neighbours.png and /root/design-scratch/near/pics/<theme>/<scene>/.
-- `nx.sh ymini nxcore` (tests of app-core and start-ui), `nx.sh ymini2 nxasm` (tests of assembly-ui). Then part-studio-ui and the other edited crates.
-  nx.sh always ends with 0: read its "exit" line. Background runs need timeout 7200000, the queues take over half an hour.
+Until about 12:30 spark is bool's release gate's: no build and no picture job there. Builds go to ymini (NOSHAPE_RB_HOST=ymini) and, short tickets
+only, ymini2 (another Mac). vibe2 has load 50 to 74 and one build slot. In the background since about 10:30 to 10:50 (2 h limit; the outputs are the logs):
+- `near.sh ds-fillet ds-extrude ds-hold` (vibe2, design-handoff): gallery done; the ui tests and the app's build wait for the slot, then the
+  light and dark windows: near.log, /root/design-scratch/near/pics/<theme>/<scene>/.
+- the gallery's pages on ymini2 (galmac.log, pictures into /root/design-scratch/shots-mac/): the newest neighbours.png.
+- `cx.sh ymini cxcheck` (clippy over all edited crates of design-ui = design-corners): cxcheck.log. `push.sh ymini` puts newer files into the waiting copy.
+nx.sh (design-handoff) and cx.sh (design-ui) always end with 0: read their "exit" line. Background runs need timeout 7200000.
 
-## FIRST: "Hover shapes never touch" (the user, through the lead, 12-24; DESIGN.md has the rule), before the five points
+## FIRST: "Hover shapes never touch" (the user, through the lead, 12-24; DESIGN.md has the rule)
 
-Written, compile errors of theme, ui, gallery and start-ui fixed as they came, first full compile still to pass; commits `cbeb59b1ff` to `581fbd4c80` of design-next (squash into one); guard passes. Lands with design-next or before it, whichever is sooner.
-- vendor/gpui-pre: `Styled::shape_inset(x, y)` draws fill, border and shadow smaller than the element; layout and hit area stay whole (style.rs).
-  vendor/gpui-component: `PopupMenu::row_inset` (toolbar dropdowns, whose rows have 1 px between them). app-core/src/ui.rs:896 calls it.
-- Tokens `[size] item-gap` (Classic 0, light 2) and `[row] side` (0 / 4). crates/ui/src/lib.rs: `apart`, `apart_down`, `apart_across`, `apart_both` and
-  `list_item` (a row of a hand-made list: inset, corner, margin). In the components: row, menu_item, menu_row_corner, dropdown_row, form_tab,
-  start_nav. Rail, strip, toolbar, segments, document tabs, chips and cards already have 2 px or more between them.
-- About 60 hand-made lists in the app crates call `list_item` or `apart_down` (list: `python3 /root/design-scratch/hovd.py <crate>` prints the hover
-  sites that do not). The app's own tree rows (`list_band`) already had 2 px: they gained the corner. Not done: `crates/preferences-ui` (look's:
-  material_libraries.rs:132; tell look the helper's name), assembly_panels 996, 3176, 3314 and assembly_view 5572 (look at them).
-- Test: crates/ui/src/joined_tests.rs walks every kind and now also checks that the drawn shapes stay item-gap apart; new kinds rows_made_by_hand
-  and sidebar_places. Gallery page "Neighbours" (hovered beside selected, every kind).
-- State 10:31: no full compile, no test result and NO PICTURES yet; all three runs above wait in their queues (background, 2 h limit from 10:29).
-- OWED to the lead, under these names in /root/lead-scratch/design/ (none exists yet): `near-features-light.png`, `near-features-dark.png` (whole
-  1600x1000 windows from near/pics, feature list with a hovered row next to a selected one: check that a scene of ds-fillet, ds-extrude or ds-hold
-  shows that, else add one) and `near-gallery.png` (shots/neighbours.png; page height 1500, raise it in gallery/src/pages.rs if it is cut off).
-  Look at them first; check that `list_item`'s 4 px margin does not crowd rows with little padding.
-- Then: squash, rebase onto main, refs-land2.py, guard2/runnx.sh, the edited crates' tests, land.
+Done and landing with design-next. Tests on the Macs, all green: theme 10, ui 16 (every kind: shapes 2 px apart, every pixel between two neighbours
+belongs to one), assembly-ui 306, part-studio-ui 1413, app-core, start-ui, drawing-ui and the other studios. The part-studio, app-core, start-ui and
+assembly runs were before the last small changes (document tabs hover, `segment`); the app crate itself is only checked by the land queue.
+- How: `Styled::shape_inset` (vendor/gpui-pre) draws fill, border and shadow smaller, layout and hit area stay; `PopupMenu::row_inset`; tokens
+  `[size] item-gap` (0 / 2), `[row] side` (0 / 4); `apart*` and `list_item` in crates/ui/src/lib.rs; ~60 hand-made lists call them
+  (`python3 /root/design-scratch/hovd.py <crate>` lists hover sites that don't). Not done: assembly_panels 996, 3176, 3314, assembly_view 5572.
+- New with it: idle document tabs show a hover in the new look (Classic: none, as before); the rail's open button shows on the gallery sheet.
+- The sheet looked at once (10:35): right in light and dark; it was cut off at the bottom, page height is 1720 now.
+- **OWED to the lead**, names in /root/lead-scratch/design/ (none exists yet): `near-features-light.png`, `near-features-dark.png` (whole 1600x1000
+  windows from near/pics: feature list with a hovered row beside a selected one; add a scene if none of the three shows it) and `near-gallery.png`
+  (neighbours.png from shots-mac or shots). Look at them first; check that `list_item`'s 4 px margin doesn't crowd rows with little padding.
+- Also owed: Classic picture compare of three scenes against e232b38473 before the 17:00 cut (not done; design-next landed on tests and tokens only).
 
-## design-next (parked/design-next, WIP commit `ac6ac521f4` on `377f46eb6e`; reword it): the lead's five points of 08:45. NO FULL COMPILE YET, guard passes
+## design-corners (branch agent/design-corners in noshape-wt/design-ui, parked/design-corners, `58ef94890e`): the next stack. NEVER COMPILED
+
+Three commits on design-next's old hash `33d41c0bc4` (next: `git rebase --onto origin/main 33d41c0bc4 agent/design-corners` once design-next is on main):
+1. ~430 typed corners: 2, 3 and 4 px are Classic's radius tokens small, control and popup, so they take the token; other corners of control-sized
+   things go through `noshape_ui::corner(own)`, at least `[radius] least` (Classic 0, light 8). Script corn.py; what it left typed (small swatches,
+   marks): corn-left.txt. preferences-ui is left out (look's).
+2. crates/ui/src/pane.rs, laid over a screen's own chain, nothing in Classic: `page_tabs` on the row and `page_tab(d, on)` on the tab (33 blue
+   underlined strips became the dialogs' pills), `page_toggle(d, on)` (4 filter toggles).
+3. `page_button` (66 grey outlined buttons are filled; an outline with a colour stays). Scripts tabs.py, pbtn.py; btns.py lists what is left (long).
+Next in it: compile, guard, refs, the tests of all studios, Classic compare, then the survey pictures (survey.sh, 43 scenes) to see what still
+looks old; then hand-made menus and shadows (79 typed shadows: menu_frame), pane header lines, table cells. `hand.py assembly-ui` ranks functions.
+
+## design-next: the lead's five points of 08:45, what they hold (tests green, NO PICTURES looked at yet)
 
 1. Dialog rows: a switch, a name over a field and the header start and end at the card's padding (330 to 594), no inset of their own.
 2. toolbar_card is as wide as its place (the sketch's ended after the search field).
