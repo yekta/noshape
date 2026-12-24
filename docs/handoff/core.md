@@ -1,6 +1,6 @@
 # core: state
 
-Rewritten 23:37 UTC, 12-24.
+Rewritten 23:51 UTC, 12-24.
 **Lead 23:3x: the v0.4.113 candidate is named (fb6ed5490a), main is open: land the fillet stack once its whole round is clean on the final code, then the gentle Fill; no deadline. vibe2 only for the land queue until qa's verdict.**
 08:32:52: I emptied ~/agents on vibe2 and spark by mistake (rmwt.sh without a name). The lead runs the recovery; restore nothing yourself, and
 leave vibe2's ~/recovered-agents-1224 to qa. core-scratch/rmwt.sh takes <host> <core-name>, one host a call. Kept data: ~/keep/core on the hosts.
@@ -19,28 +19,13 @@ ymini tmp/core-s4/shp/TI-pm0.txt): 104 differ; c2-steak-mold-draft and c2-housin
 clamp-guillem, c2-cov-frame-gusset: a straight edge between concave arcs, alone): main cut 1.2 to 1.7 times what the edge's length allows; live refuses it (bracket case f):
 the error is right. Ok -> Ok: tori for B-spline corners as live's (knob-tim, bushing2-0-joshua, cf-mortise-and-tenon); the outline rounded on past the face with
 propagation (exercise-evana, exercise-anthony). NOT LOOKED AT: Ok -> Ok faces of c2-duct-multipart, c2-rib-wrap, cf-transform-pattern, clamp-guillem.
-**BLOCKS THE LAND: picks that end in an error got slower**, the corner try after OCCT failed (ThirdUnpicked) works for seconds in its tools' Booleans: c2-rib-wrap face
-(2.4684, -16.4921, 40.2491) 0.24 -> 12 s, c2-loft-paths-guides faces (50.4624, -89.7621, 8.0887) 0.6 -> 6.8 s, cf-wiring 2 -> 7 s, cf-hose-routing 10 -> 30 s,
-bracket03-mattie 1.2 -> 3.8 s, c2-tpd-fillet-variable 0.7 -> 2.1 s (one measurement each). 93d38c9760: a corner try's Booleans share one budget (CORNER_WORK in detail.rs, with_tools_work and
-TOOLS_LEFT in blend_section.rs), and a square corner that failed before OCCT isn't tried again after it. NEXT: read the measured steps, set CORNER_WORK well above the largest
-accepted try, REMOVE the eprintln "work: corner" in concave_first and put the doc comment and the const back in order (it stands between them), then rebuild TI and repeat
-features_a, parity and both pick halves. Also possible: refuse a lofted tool of negative volume before its Boolean (c2-loft-paths-guides' first tool, -2.7e-4 mm3); whether an
-accepted fillet has one: `grep -l "volume Ok(-" ~/noshape-host/tmp/core-s4/negk/t.*` on ymini after .chk0.sh's walk (/tmp/core-keep.log here says "patched" when the traces are kept).
-
-93d38c9760 did NOT compile (with_work_counted wasn't exported; .cs.sh hid the error behind C++ warnings, now it prints clippy's exit code). Fixed in 377e0ef72d (head, a third WIP commit to fold),
-put into .hang.sh's copy on ymini before its build. Clippy again on spark: /tmp/core-cc.log, read "clippy rc".
-**Runs on ymini:**
-- `core-chain2` (systemd unit; duct/chain2.sh, /tmp/core-chain2.log, the step going on: /tmp/core-job2.log): core-gentle's .t2.sh (tests passed, its parity ran at 23:08) ->
-  core-gaparc's .hang.sh (builds 93d38c9760 as tmp/core-s4/TC, .meas.sh: each corner try's steps, "ok" and "no", in tmp/core-s4/meas/sum; then the nine slow picks of .hang.list,
-  DB against TC, 420 s at most) -> core-gentle's .chkg.sh GF (patches.py, shapes, times). Don't edit core-gaparc before .hang.sh has started there (rb.sh copies it then).
-- `core-chain` was STOPPED before .chk0.sh: its checks would have been of 4114f58ffb, out of date once the budget is set. After CORNER_WORK is set: .tb.sh, .pick0.sh 0/2 and 1/2,
-  .chk0.sh once, on the final code (the scripts are in core-tight5: copy them to core-gaparc).
-- core-tight5 is now branch core-leftout (parked/core-leftout, cbe53febe5 = the stack + a trace): .lo.sh (/tmp/core-lo.log, a Bash task: start it again if the session restarted) counts
-  the fillets that come out Ok with a picked edge still there ("left out: pick ..."), over the 195 documents' own fillets and qa's picks. See LEFT-OUT below.
-DB (main 7cca160432) is older than the dock 479a8b793f: a difference in rib rounds or their times can be the dock's.
-Then: fold, rebase, doubled ticket rows, .m6.sh on the rebased branch, land.sh from core-gaparc. Then remove core-tight5, core-gaparc, their
-host copies, branches core-tightcorner, core-runon, core-tight5, core-fil3 and their parked copies, vibe2 ~/tmp/core/ref, ymini tmp/core-s4/{hang,hangq,meas,negk,TC}.
-Probes: core-scratch/duct/wp.py, wq.py (a pick's edges, what it removed, new faces, main against TI), lc.py (the bracket).
+**23:51: the budget is set and the WIPs are folded; five commits rebased on 2f67e5c52c (head 7980997ba5, pushed).** Measured over 29 documents' picks: the largest accepted corner try
+took 40,058 steps at a square corner and 6,479 at another; refused ones up to 2.7 M. Budgets (MixedCorners::work in detail.rs): 240k and 60k. Not compiled yet at the time of writing.
+**The whole round runs by itself on ymini2: unit core-chain3** (/tmp/core-chain3.log; step log /tmp/core-job3.log): .r1.sh (builds DM = this tree without the stack, by .stack.patch, and TI;
+parity of both), .r2.sh (both pick halves, DM against TI: shp/TI-pm0.txt, -pm1.txt), .chk0.sh TI (fil1 picks, shapes of 195 documents, tools' work, times against DM and r111cli). Everything on ymini2, so times compare.
+If only the stack's crates files change, write .stack.patch again (git diff origin/main..HEAD -- crates) before a rerun. Spark: clippy + features_a, model-core, model, kernel tests -> /tmp/core-cc.log (a Bash task; dies with the session).
+TO READ in the picks: the slow failing ones (c2-rib-wrap face (2.4684, -16.4921, 40.2491), c2-loft-paths-guides, cf-wiring, cf-hose-routing, bracket03-mattie, c2-tpd-fillet-variable), the 7 Ok -> Error above again and no others,
+the Ok -> Ok faces not looked at, "never tried" ones with .miss2.sh. Then: check doubled ticket rows (RAIL-EDGE-FILLET-ALONE stands twice on main, lines 56/57: take one out in the stack), land.sh, sha to the lead, clean up.
 
 ## 2. FILL-G0-LAYOUT, a part that can land: worktree core-gentle (parked/core-gentle, head e413eebaac, WIP commits on 2f9e3ce55c: squash them)
 A Fill of position-only edges no steeper than 45 degrees bends as live's (|D3|^2 + |D2|^2 / area over the whole box) over its plain projection: 0.01 to 0.74 mm off live's on seven
@@ -48,6 +33,16 @@ synthetic triangles of 100 mm (C++, test a_gentle_g0_fill_bends_as_live), 0.4 to
 (off_conic > 0.04): there a bowl costs that bending nothing and the height doesn't settle (live's closed spline 0.4 to 6.6 mm off with the mesh and the rim's weight, an octagon
 moves by 0.3; core-scratch/fill/uv/r2-r5.py). Those and steep rims keep today's fill; the ticket says so and stays open.
 g++-13 build 0 (e413eebaac's C++). An earlier version (without the conic rule) passed all kernel, model-core and model tests but the closed spline's case, since taken out; the final one passes all (764, 165, 866). Left: core-chain2's steps, then an own land after the stack.
+
+**Parity of the gentle Fill (GF on ymini against DB): no difference (same 2562 features and 162 models).** Left: unit core-chain2's .chkg.sh GF (patches.py, shapes, times; /tmp/core-chain2.log), then squash and land after the stack.
+
+## 2b. New: Move face turned over (parked/core-turnedface 5ea35ccf54, on main; MOVE-FACE-ROTATE-100-NO-ERROR, P2)
+A planar side rotated past its neighbour (100 degrees about its top edge) is an error, as live: the part would lie on the face's wrong side. Test move_face_rotated_past_its_neighbour_is_an_error (features_c.rs).
+Tests and clippy on spark -> /tmp/core-tf.log. Before landing: shapes over all documents (no saved Ok -> Error) and live2's angles (80 to 350 degrees, asked in the relay file).
+
+## 2c. LEFT-OUT: a pick left sharp without a word (parked/core-leftout; part of FILLET-FACE-CHAIN-VERTEX)
+Unit core-lo waits for core-chain3, checks out core-leftout in core-tight5 and counts left-out picks over 195 documents (.lo.sh on ymini2, /tmp/core-lo.log). The small duct's eS,eF: the rolling balls' run-on way is the last
+to work ("run on: 2 tools, 2 pieces kept", 1.716 + 0.424 mm3), the result equals eS alone (-1.9722). Live: Error; each edge alone works in ours, so the last fallback would round them one at a time.
 
 ## 3. Next
 - FILLET-REFUSAL-MINUTES: TOOLS_WORK (blend_section.rs, still u64::MAX / 2) from .chk0.sh's "tools work" list, well above the largest accepted, with core-scratch/ref/v2.sh and ref/syn.py; the
