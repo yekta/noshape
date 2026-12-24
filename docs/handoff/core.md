@@ -1,26 +1,21 @@
 # core: state
 
-Rewritten 23:55 UTC, 12-23 (replaces the handoff of 23:49). core-dip is on main (97bb0f9eee) and cleaned up everywhere.
-KEEP ymini2's tmp/core-s4/q252 and old252 (the 252 check documents and the older saves).
+Rewritten 00:48 UTC, 12-24 (replaces the handoff of 23:55). KEEP ymini2's tmp/core-s4/q252 and old252 (the 252 check documents, older saves).
 
-## In flight (two worktrees; logs in core-scratch)
-1. core-runout (70ddd66505, parked/core-runout; for the 17:00 release): FILLET OF SEPARATE EDGES, PROPAGATION OFF. A block's flat side picked:
-   ours was 14 faces, 7861.972 mm3 (v0.4.111 too); now live's 12 and 7859.564 (within 0.02). Tests green on ymini2 23:46: a_picked_ 3,
-   model 861, model-core --lib 165. Only model-core (blend_section.rs), a model test and the ticket row: no gate (lead agrees), no GCC 13.
-   WAITING in ymini2's slot since 23:49 (.fin5.sh, log fin5.log): full parity of main against this, shapes.py and feature_times.py over
-   the 252 documents, times against v0.4.111 and main. To read: 0 other parity differences, rust-zero-solid-f197's Fillet 1 unchanged,
-   nothing slower. All green: land.sh (it runs clippy), then clean up.
-2. core-t2red (parked/core-t2red, TWO commits): THE RED T2 TESTS. None is a fault that v0.4.111 lacks (the lead knows).
-   a. 3db4473f2d, tests only: parting_line_draft_on_curves_as_live by distance to our faces (volumes against live's within 0.05 mm3, as before),
-      std_sheet_metal within one of the last digit, ops regen_profile's failed fillet removed (it builds since ba70dc6466). Lead: land it now,
-      alone, if it passes on main WITHOUT the kernel change.
-   b. e96248620a, shell.cpp op_draft_parting_curve: level_parting_line_matches_occt, a REAL fault since v0.4.76, 0.007 mm3 of 6016; the curves
-      go through the fewest samples within 1e-8 m. Closes PLDRAFT-VOLUME (tick it and the T2 rows). Lead: no gate of its own, it goes into
-      bool's next gate after the release: rebase once shell2c is on main (same file), keep it ONE commit, tell bool and the lead when its own
-      checks are done (if late, the gate after).
-   WAITING on spark behind bool's gate (.t2s.sh, log t2s.log): the tests with main's shell.cpp ("base", decides a), then with ours ("new").
-   GCC 13 builds on vibe2 (g13t2.log, "build 0" is green). Then for b: full Mac parity, patches.py on both saves, shapes.py,
-   c2-parting-line-draft-parting-line's Split 3 as fast as main (0.3 s).
+## In flight (three worktrees; logs in core-scratch)
+1. core-runout (parked/core-runout; for the 17:00 release): FILLET OF SEPARATE EDGES, PROPAGATION OFF: a block's flat side as live (12 faces,
+   7859.564 mm3). ALL CHECKS GREEN (ymini2): parity the same on 189 documents, shapes 0 of 4380 features differ over 252 documents, f197 the
+   same, 0 slower than main. Against v0.4.111 four rows are slower on main too (Shells and Chamfer 6, bool has them). In land.sh since
+   00:45 (land-ro.log). Once on main: remove the worktree, its copies (ymini2, vibe2; rmwt.sh), both branches.
+2. core-t2tests (9b563ce0d9): two T2 tests corrected (std_sheet_metal within one of the last digit; ops regen_profile's failed fillet
+   removed). Pass on main without the kernel change. In land.sh since 00:48 (land-t2t.log). Then the same cleanup.
+3. core-t2red (6ab2e64e67, parked/core-t2red; stacked on 2; ONE commit): the draft from a curved parting line, a real fault since v0.4.76:
+   shell.cpp op_draft_parting_curve and features_c::parting_line_draft_on_curves_as_live, which fails without it (normals 1.2e-6 off), as does
+   kernel level_parting_line_matches_occt. With it all green on ymini2 00:47 (kernel 5, model 41, .t2s.sh), GCC 13 build green.
+   TO DO: rebase once shell2c (bool, 483fa7016d or its landed sha) is on main, same file. Then full Mac parity, patches.py on both saves,
+   shapes.py and feature_times.py (.fin5.sh in core-runout is the pattern; copied to core-scratch/scripts), GCC 13 again,
+   c2-parting-line-draft-parting-line's Split 3 as fast as main (0.3 s); tick PLDRAFT-VOLUME and the T2 rows; tell bool and the lead: it
+   goes into bool's next gate, after the release, as one commit.
 
 ## Next
 1. FILL-G0-LAYOUT (P2; parked/core-fillg0, core-scratch/fill/NOTES-1221.md, end). live2's spline profiles SA20, SB35, SC40 came back as exact
