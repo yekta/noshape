@@ -602,7 +602,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
             // The base row points the way it moved, the target row back.
             let moved_glyph = r.moved.map(|m| if m.down == m.at_base { GLYPH_MOVED_DOWN } else { GLYPH_MOVED_UP });
             // Live cp-922: base icon at x 6, "≠" centred at 181, target icon at 204.
-            let (ink, faint) = if noshape_ui::floating() { (pal.text, pal.text_muted) } else { (rgb(0x000000).into(), rgb(0xaaaaaa).into()) };
+            let (ink, faint) = if noshape_ui::floating() { (pal.text, pal.text_muted) } else { (rgb(0x000000), rgb(0xaaaaaa)) };
             let name = |show: bool, w: Option<f32>| {
                 let c = h_flex().gap(px(4.)).min_w_0();
                 let c = match w {
