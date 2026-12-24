@@ -438,6 +438,16 @@ pub fn last_slab_work() -> u64 {
     ffi::last_slab_work()
 }
 
+/// The ways this thread's last [`shell_solid`] tried, in order, separated by spaces.
+pub fn last_shell_ways() -> String {
+    ffi::last_shell_ways()
+}
+
+/// The steps of work this thread's last [`shell_solid`] spent on its offset sheets, counted the same on every machine.
+pub fn last_sheet_work() -> u64 {
+    ffi::last_sheet_work()
+}
+
 /// Hollow a solid like Parasolid's shell: offsets of the kept faces are
 /// extended until they meet (faces whose offset vanishes disappear, walls that
 /// overlap merge), removed faces leave an opening. `faces` may be empty (closed

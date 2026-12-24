@@ -214,6 +214,11 @@ rust::Vec<double> shell_wall_distances(const OcShape& face, rust::Slice<const do
 // The steps of work this thread's last slab route took (by_slabs_retried).
 thread_local uint64_t t_last_slab_work = 0;
 uint64_t              last_slab_work() { return t_last_slab_work; }
+// The ways op_shell_solid tried, in order, and the steps its offset sheets took.
+thread_local std::string t_shell_ways;
+rust::String             last_shell_ways() { return rust::String(t_shell_ways); }
+thread_local uint64_t    t_last_sheet_work = 0;
+uint64_t                 last_sheet_work() { return t_last_sheet_work; }
 
 namespace {
 
@@ -9493,7 +9498,6 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       gp_XYZ g;
       return quad::eval_grad_near(S[(size_t)j], p, g, size, false);
     };
-    auto quick_value = [&](int j, const gp_XYZ& p) { return quick_value_in(sf, j, p); };
     // The crossings: points on three surfaces.
     struct Triple
     {
@@ -15705,6 +15709,8 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   const bool offset_ok = gap > 1e-5 && !collapses && !low_strip(base, removed_set, thickness);
   Built      b;
   t_shell_path = "";
+  t_shell_ways.clear();
+  t_last_sheet_work = 0;
   // method: 0 = automatic, 1 = offset only, 2 = slabs only, 3 = planes only, 4 = quadrics only, 5 = sheets only (tests).
   Tolerances tolerances;
   tolerances.note(base);
@@ -15715,6 +15721,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     // (Also when it starts: a path the budget stops never reports its end.)
     if (dbg)
       std::fprintf(stderr, "shell: %s ...\n", what);
+    t_shell_ways += t_shell_ways.empty() ? what : std::string(" ") + what;
     const auto t0 = std::chrono::steady_clock::now();
     bool       ok = run();
     const auto t1 = std::chrono::steady_clock::now();
@@ -15739,16 +15746,19 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   };
   bool       quadrics_tried = false; // (its second place in the order: not again once failed)
   // (The faces' offset sheets: where an offset folds or a tube is free-form before the ways that lose
-  // such a face, else after them all; once.)
-  bool       sheets_wait = true;
-  const auto by_sheets   = [&](bool folding) {
+  // such a face, else after them all; without the sheets that bound no cavity as soon as that may help.)
+  SheetTries sheets_left;
+  const auto by_sheets = [&](SheetTry which) {
     std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>> from;
     std::string                                        why;
     // (Bounded by its steps, the same on any machine: a free-form tube's Shell takes 11 s on a Mac, over the budget's 30
     // on a slow one, main's CI on Windows; its time is its own, 300 s only a hang guard.)
     const ScopedWork work(SHEET_WORK, true);
     const OwnTime    own(300);
-    const bool       ok = !outward && !removed.empty() && shell_by_sheets(base, removed, thickness, b.result, b.history, from, why, folding, sheets_wait);
+    const bool       ok = !outward && !removed.empty() && shell_by_sheets(base, removed, thickness, b.result, b.history, from, why, which, sheets_left);
+    if (work.w.hit)
+      sheets_left = {false, false, {}};
+    t_last_sheet_work += work.w.used;
     if (dbg)
       std::fprintf(stderr, "sheets: work %llu steps%s, %.1f s\n", (unsigned long long)work.w.used, work.w.hit ? " (spent)" : "", own.took());
     if (!ok || work.w.hit)
@@ -15768,7 +15778,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                     // free-form sharp edges, a twisted hexagon vase, 1.4-2.4 s against 3.7); where it can't, it says so in
                     // 0-7 ms.)
                     (method == 0 && !std::getenv("NOSHAPE_SHELL_NO_QUADRICS") && timed("quadrics", [&] { return quadrics_tried = true, by_quadrics(base, removed, thickness, sign, b); })) ||
-                    (method == 0 && timed("sheets", [&] { return by_sheets(true); })) ||
+                    (method == 0 && timed("sheets", [&] { return by_sheets(SheetTry::Folding); })) ||
                     ((method == 0 || method == 1) && (offset_ok || method == 1) && timed("offset", [&] { return by_offset(base, removed, thickness, sign, b); })) ||
                     ((method == 0 || method == 3) && !std::getenv("NOSHAPE_SHELL_NO_PLANES") && timed("planes", [&] {
                        const bool ok = by_planes(base, removed, thickness, sign, b);
@@ -15794,7 +15804,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                        from_unjoined = !joined.IsNull();
                        return by_slabs_retried(from_unjoined ? unjoined : base, from_unjoined ? removed_unjoined : removed, thickness, sign, b);
                      })) ||
-                    ((method == 0 || method == 5) && sheets_wait && timed("sheets", [&] { return by_sheets(false); }));
+                    ((method == 0 || method == 5) && (sheets_left.all || sheets_left.fewer) && timed("sheets", [&] { return by_sheets(SheetTry::Late); }));
   t_slab_lines = false;
   if (!done)
     fail_op("shell failed");
