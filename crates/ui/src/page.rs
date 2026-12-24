@@ -148,6 +148,11 @@ pub fn page_label<E: Styled>(name: E) -> E {
     if floating() { name.text_size(px(t().font.size.body)).text_color(paint(t().text.primary)) } else { name }
 }
 
+/// A check box's line: as far to its name as from a radio button.
+pub fn page_check<E: Styled>(line: E) -> E {
+    if floating() { line.gap(px(t().space.sm)) } else { line }
+}
+
 /// A line that explains a setting.
 pub fn page_note<E: Styled>(note: E) -> E {
     if floating() { note.text_size(px(t().font.size.label)).text_color(paint(t().text.secondary)) } else { note }

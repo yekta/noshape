@@ -187,8 +187,7 @@ tokens! {
         /// The button that hides or shows the list.
         list_toggle_line: Color,
         list_toggle_hover: Color,
-        /// Over the end of a list that goes on below.
-        more_shadow: Color,
+        /// How far up a list that goes on below fades into its panel.
         more_height: f32,
         tab: ShellTab,
         tabs_fill: Color,
@@ -1116,6 +1115,9 @@ tokens! {
         fill: Color,
         outline: Color,
         text: Color,
+        /// Round the name, so that a part's edge doesn't run through it; width in px, 0: none.
+        rim: Color,
+        rim_width: f32,
         /// Laid over the fill of a selected plane.
         selected: Color,
         /// The selected plane's name, on that fill.

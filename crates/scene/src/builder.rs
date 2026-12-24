@@ -1149,7 +1149,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
             // Isolate takes the names away (qa5 KB3). A FeatureScript feature's
             // planes have none (live 11-02, "Leave planes").
             if !opts.faint_planes && !matches!(pl.reference, Reference::ConstructionPlane { .. }) {
-                scene.instances.extend(plane_name(up, pl, look.text));
+                scene.instances.extend(plane_name(up, pl, look.text, look.rim_width));
             }
         }
     }
@@ -1452,25 +1452,28 @@ const PLANE_NAME_ASC_PX: f64 = 18.4;
 const PLANE_NAME_INSET_PX: f64 = 2.0;
 const PLANE_NAME_BASELINE_PX: f64 = 17.0;
 
-/// A plane's name in its plane, at its upper left corner.
-fn plane_name(up: &Uploader, pl: &PlaneDisplay, ink: noshape_theme::Color) -> Option<Instance> {
+/// A plane's name in its plane, at its upper left corner, with a rim of `rim_width` px round it.
+fn plane_name(up: &Uploader, pl: &PlaneDisplay, ink: noshape_theme::Color, rim_width: f32) -> impl Iterator<Item = Instance> {
     let f = &pl.frame;
-    let text = theme::linear(ink);
     let contours = plane_name_contours(&pl.name);
     // In pixels from the corner, in the plane: the renderer sizes it for each frame's camera.
     let to_px = |q: glam::DVec2| glam::DVec3::new(PLANE_NAME_INSET_PX + q.x * PLANE_NAME_ASC_PX, q.y * PLANE_NAME_ASC_PX - PLANE_NAME_BASELINE_PX, 0.0);
-    let m = noshape_render::overlay::fill_mesh(&contours, to_px, glam::DVec3::Z)?;
+    let look = &theme::view().plane;
+    let rim = (rim_width > 0.0).then(|| noshape_render::overlay::rim_mesh(&contours, 2.0 * f64::from(rim_width) / PLANE_NAME_ASC_PX, to_px, glam::DVec3::Z)).flatten();
+    let name = noshape_render::overlay::fill_mesh(&contours, to_px, glam::DVec3::Z);
     // Live shrinks the name's text box (the ink, 2 px padding, a 24 px line) only to fit the plane's half width and
     // half height.
     let ink_w = contours.iter().flatten().fold(0.0_f64, |a, q| a.max(q.x)) * PLANE_NAME_ASC_PX;
     let max = (pl.half_width / (ink_w + 4.0)).min(pl.half_height / 28.0) as f32;
     // Inside a rounded corner.
-    let inset = 2.0 * pl.half_width.min(pl.half_height) * f64::from(theme::view().plane.corner) * 0.35;
+    let inset = 2.0 * pl.half_width.min(pl.half_height) * f64::from(look.corner) * 0.35;
     let corner = (pl.corner(-1.0, 1.0) + (f.x - f.y) * inset).as_vec3();
     let frame = glam::Mat4::from_cols(f.x.as_vec3().extend(0.0), f.y.as_vec3().extend(0.0), f.normal.as_vec3().extend(0.0), corner.extend(1.0));
     // Just under 1: drawn with the see-through meshes, so it writes no depth and ambient occlusion leaves it alone (it
     // darkened the name by 8 per cent); parts in front still hide it.
-    Some(Instance::new(Drawable::Mesh(up.upload_mesh(&m))).with_transform(frame).pixel_sized(max).with_color([text[0], text[1], text[2], 0.998]).unlit().unpickable().ignore_clip().over_transparent().layer(5))
+    [(rim, look.rim), (name, ink)].into_iter().filter_map(|(m, c)| Some((m?, theme::linear(c)))).map(move |(m, c)| {
+        Instance::new(Drawable::Mesh(up.upload_mesh(&m))).with_transform(frame).pixel_sized(max).with_color([c[0], c[1], c[2], 0.998]).unlit().unpickable().ignore_clip().over_transparent().layer(5)
+    })
 }
 
 /// A plane's border, its corners rounded by `share` of its shorter side.
@@ -1816,7 +1819,7 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
             }
             // The fill would hide the name.
             if flag == state::SELECTED && !dialog && crate::view_look::new_look() && !matches!(pl.reference, Reference::ConstructionPlane { .. }) {
-                lit_names.extend(plane_name(up, pl, theme::view().plane.selected_text));
+                lit_names.extend(plane_name(up, pl, theme::view().plane.selected_text, 0.0));
             }
             let border = if flag == state::HOVER { hov_color } else if flag == state::ERROR { err_color } else { sel_color };
             let border_style = LineSegment::ON_TOP | if crate::view_look::solid_marks() { LineSegment::SMOOTH } else { 0 };

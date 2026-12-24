@@ -317,6 +317,7 @@ impl Render for DecimalPrefsView {
                             .text_size(px(14.))
                             .text_color(pal.text)
                             .map(noshape_ui::page_label)
+                            .map(noshape_ui::page_check)
                             .child(crate::os_ui::checkbox_box(on))
                             .child("Use comma as decimal separator")
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

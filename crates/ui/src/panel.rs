@@ -48,7 +48,7 @@ pub fn dialog(header: impl IntoElement) -> Div {
 pub fn dialog_header(id: &str, icon: impl IntoElement, name: impl Into<SharedString>, ready: bool) -> Div {
     let t = t();
     let part = |part: &str| ElementId::Name(format!("{id}-{part}").into());
-    let ok = icon_button(part("ok"), glyph(Glyph::Check, t.size.icon_small, paint(t.action.text)), Kind::Primary, if ready { State::Idle } else { State::Disabled });
+    let ok = icon_button(part("ok"), glyph(Glyph::Check, t.size.icon_small, paint(if ready { t.action.text } else { t.button.off_text })), Kind::Primary, if ready { State::Idle } else { State::Disabled });
     let cancel = icon_button(part("cancel"), glyph(Glyph::Close, t.size.icon_small, paint(t.text.primary)), Kind::Secondary, State::Idle);
     line(t.space.sm).w_full().pb(px(t.space.xs)).child(icon).child(div().flex_1().min_w_0().truncate().text_size(px(t.font.size.title)).font_weight(bold()).child(name.into())).child(ok).child(cancel)
 }

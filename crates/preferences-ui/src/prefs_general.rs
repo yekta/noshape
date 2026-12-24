@@ -607,6 +607,7 @@ impl Render for UpdatesPrefsView {
                         .text_color(pal.text)
                         .map(noshape_ui::page_label)
                         .cursor_pointer()
+                        .map(noshape_ui::page_check)
                         .child(PreferencesView::checkbox_box(on))
                         .child(tr("Check for updates and download them in the background"))
                         .on_click(cx.listener(move |_, _: &ClickEvent, _, cx| {

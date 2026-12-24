@@ -98,7 +98,7 @@ pub fn button(id: impl Into<ElementId>, label: impl Into<SharedString>, kind: Ki
 /// A square button with an icon: a dialog's ✓ and ✕, a panel header's tools.
 pub fn icon_button(id: impl Into<ElementId>, icon: impl IntoElement, kind: Kind, state: State) -> Button {
     let side = px(t().size.control);
-    base(id, kind, state).size(side).child(icon_of(icon, state))
+    base(id, kind, state).size(side).child(icon_of(icon, if kind == Kind::Primary { State::Idle } else { state }))
 }
 
 /// A toolbar button's look: no fill at rest, a running tool filled.

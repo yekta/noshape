@@ -74,6 +74,7 @@ impl MousePrefsView {
             .line_height(px(21.))
             .text_color(pal.text)
             .map(noshape_ui::page_label)
+            .map(noshape_ui::page_check)
             .child(PreferencesView::checkbox_box(on))
             .child(label)
     }
