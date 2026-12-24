@@ -1,0 +1,391 @@
+{
+ "name": "hm1223-autosize3--t2",
+ "about": "psui 21:13: Auto-size fastener on holes of 8.4, 10, 10.2, 10.5, 11 (rim, ISO 4014), a click on the 10 hole's wall itself, then an ISO 7089 washer and an ISO 4032 nut on a pin of 10 and a dowel pin on the 10 hole",
+ "source": "live2 (lead 12-23 14:4x): natural sketch sessions, synthetic",
+ "area": "asm",
+ "start": "hole-sizes-apart",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Insert"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tab": "Standard content"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Category",
+    "pick": "Bolts & screws"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Class",
+    "pick": "Hex head bolts & screws"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Component",
+    "pick": "Hex head bolt grade A & B ISO 4014"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Size",
+    "pick": "M12"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Category",
+    "pick": "Washers"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Class",
+    "pick": "Plain washers"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Component",
+    "pick": "Plain washer normal grade A ISO 7089"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Auto-size fastener"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     5.1,
+     0,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "washer-10.2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Auto-size fastener"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     53.5,
+     0,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "washer-11"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Auto-size fastener"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     -19.0,
+     0,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "washer-10"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Category",
+    "pick": "Nuts"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Class",
+    "pick": "Hex nuts"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Component",
+    "pick": "Hex nut grade A & B ISO 4032"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Auto-size fastener"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     5.1,
+     0,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "nut-10.2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Auto-size fastener"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     53.5,
+     0,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "nut-11"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Auto-size fastener"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "edge": [
+     -19.0,
+     0,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "nut-10"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  }
+ ]
+}

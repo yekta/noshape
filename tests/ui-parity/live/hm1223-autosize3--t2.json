@@ -1,0 +1,9908 @@
+{
+ "scenario": "hm1223-autosize3--t2",
+ "recorded": "2026-12-24T00:18:18.477Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
+ },
+ "live": {
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "96663039d748842f7c25efc6",
+  "element": "a3b94753de9d809f45e8fe3f",
+  "start": "hole-sizes-apart",
+  "startElement": "f52cd6b745365172bebbde35",
+  "runner": "live2 .nstate-uip-4.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "start hole-sizes-apart asm",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-instance"
+    },
+    {
+     "name": "Origin",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Part 1 <1>",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-instance"
+    },
+    {
+     "name": "Part 2 <1>",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-instance"
+    },
+    {
+     "name": "Mate features (0)",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-folder"
+    }
+   ],
+   "rollbackAfter": null
+  },
+  "parts": [],
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "assembly": {
+   "instances": [
+    {
+     "name": "Part 2 <1>",
+     "fixed": false,
+     "transform": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "Part 1 <1>",
+     "fixed": false,
+     "transform": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "mates": []
+  },
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    6.909,
+    9.684,
+    8.544
+   ],
+   "eye_mm": [
+    52.349,
+    -69.02,
+    61.014
+   ],
+   "width_mm": 157.724,
+   "height_mm": 83.529,
+   "mmPerPixel": 0.094276,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Insert"
+    }
+   },
+   "ok": true,
+   "ti": 43086,
+   "tmove": 43167,
+   "moves": 2,
+   "mt": [
+    43167,
+    43177,
+    43192,
+    43204,
+    43218,
+    43236,
+    43252,
+    43269,
+    43287,
+    43302,
+    43325,
+    43340,
+    43352,
+    43373,
+    43386,
+    43404,
+    43419,
+    43438,
+    43452,
+    43476,
+    43490,
+    43506,
+    43522,
+    43536,
+    43553,
+    43573,
+    43586,
+    43605,
+    43619,
+    43680,
+    43726,
+    43737,
+    43755,
+    43779,
+    43822,
+    43849,
+    43866,
+    43908,
+    43928,
+    43937,
+    43953,
+    43970,
+    43986,
+    44002,
+    44034,
+    44043,
+    44072,
+    44095,
+    44114,
+    44151,
+    44182,
+    44214,
+    44232,
+    44259,
+    44290,
+    44306,
+    44336,
+    44371,
+    44402,
+    44427,
+    44473,
+    44518,
+    44540,
+    44595,
+    44622,
+    44656,
+    44690,
+    44715,
+    44763,
+    44784,
+    44822,
+    44843,
+    44878,
+    44916,
+    44951,
+    44988,
+    45016,
+    45045,
+    45084,
+    45119,
+    45146,
+    45178,
+    45449
+   ],
+   "tdown": 45449,
+   "at": [
+    190,
+    58
+   ],
+   "atExact": [
+    189.875,
+    58
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "noshape ui parity lane4-1115",
+      "Part Studios",
+      "Assemblies",
+      "(Search Part Studios)",
+      "audit 1943 parts",
+      "audit 1990",
+      "block 1995",
+      "frames 1989 c1",
+      "frames 1989 c2",
+      "frames 1989 c3",
+      "frames 1989 c4",
+      "frames 1989 c5",
+      "hole 1987 A",
+      "live2 2233 case 1",
+      "live2 2233 case 2",
+      "live2 2233 case 3",
+      "live2 2233 case r6",
+      "live2 2233 case r10",
+      "live2 2233 case r50",
+      "Part Studio 1",
+      "q flat ops",
+      "Sketch audit 1969",
+      "start apart-k",
+      "start apart-l",
+      "start apart-m",
+      "start apart-o",
+      "start block"
+     ],
+     "fields": [
+      {
+       "label": "Name: A \u2192 Z",
+       "kind": "input",
+       "value": ""
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane4-1115 / Main / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / q flat ops / Sketch audit 1969 / start apart-k / start apart-l ",
+      "inserted": 0,
+      "inputs": [
+       {
+        "placeholder": "Search Part Studios",
+        "value": ""
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 48642,
+   "te": 48643,
+   "shot": "hm1223-autosize3--t2-s01.png"
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 49043,
+   "state": null,
+   "quick": true,
+   "t": 50552,
+   "te": 50552
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "click",
+    "on": {
+     "tab": "Standard content"
+    }
+   },
+   "ok": true,
+   "ti": 50552,
+   "tmove": 50622,
+   "moves": 2,
+   "mt": [
+    50622,
+    50632,
+    50642,
+    50671,
+    50711,
+    50748,
+    50803,
+    50838,
+    50868,
+    50920,
+    50932,
+    50943,
+    50954,
+    50971,
+    50987,
+    51004,
+    51020,
+    51040,
+    51054,
+    51071,
+    51087,
+    51118,
+    51142,
+    51160,
+    51169,
+    51186,
+    51203,
+    51236,
+    51254,
+    51271,
+    51287,
+    51304,
+    51571
+   ],
+   "tdown": 51571,
+   "at": [
+    496,
+    135
+   ],
+   "atExact": [
+    496,
+    135
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "Standard content",
+      "Standard",
+      "Category",
+      "Class",
+      "Component",
+      "Size",
+      "Bearing face",
+      "Material",
+      "Finish",
+      "Part number",
+      "Description",
+      "Hex nut grade A & B M10x1.5 Stainless Steel ",
+      "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Nuts"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Hex nuts"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Hex nut grade A & B ISO 4032"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M10"
+      },
+      {
+       "label": "Bearing face",
+       "kind": "select",
+       "value": "Washer face"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Hex nut grade A & B M10x1.5 Stainless Steel "
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Hex nuts / Hex nuts fine pitch / Prevailing torque hex nuts / Prevailing torque nuts fine pitch / Component / Hex flange nut ISO 4161 / Hex nut grade A & B ISO 4032 / Hex nut grade A & B ISO 4033 / Hex nut grade C ISO ",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Hex nut grade A & B M10x1.5 Stainless Steel "
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 54374,
+   "te": 54374,
+   "shot": "hm1223-autosize3--t2-s03.png"
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 54679,
+   "state": null,
+   "quick": true,
+   "t": 58187,
+   "te": 58187
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "click",
+    "on": {
+     "field": "Category",
+     "pick": "Bolts & screws"
+    }
+   },
+   "ok": true,
+   "ti": 58187,
+   "tmove": 58205,
+   "moves": 1,
+   "mt": [
+    58205,
+    58214,
+    58224,
+    58236,
+    58264,
+    58290,
+    58304,
+    58332,
+    58365,
+    58377,
+    58393,
+    58419
+   ],
+   "at": [
+    434,
+    228
+   ],
+   "via": "native select: option picked by its label",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "Standard content",
+      "Standard",
+      "Category",
+      "Class",
+      "Component",
+      "Size",
+      "Length",
+      "Thread length",
+      "Material",
+      "Finish",
+      "Part number",
+      "Description",
+      "Hex head bolt grade A & B M12x1.75 x 30 Stainless Steel ",
+      "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Bolts & screws"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Hex head bolts & screws"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Hex head bolt grade A & B ISO 4014"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M12"
+      },
+      {
+       "label": "Length",
+       "kind": "select",
+       "value": "30"
+      },
+      {
+       "label": "Thread length",
+       "kind": "select",
+       "value": "30"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Hex head bolt grade A & B M12x1.75 x 30 Stainless Steel "
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Cross recess head screws / Hex head bolts & screws / Self-tapping screws / Set screws (hex socket) / Set screws (slotted) / Slotted head screws / Socket head screws / Component / Hex bolt structural short grade C ISO 7",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Hex head bolt grade A & B M12x1.75 x 30 Stainless Steel "
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 61265,
+   "te": 61265,
+   "shot": "hm1223-autosize3--t2-s05.png"
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 61603,
+   "state": null,
+   "quick": true,
+   "t": 64612,
+   "te": 64612
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "click",
+    "on": {
+     "field": "Class",
+     "pick": "Hex head bolts & screws"
+    }
+   },
+   "ok": true,
+   "ti": 64612,
+   "tmove": 64634,
+   "moves": 1,
+   "mt": [
+    64634,
+    64643,
+    64672
+   ],
+   "at": [
+    434,
+    255
+   ],
+   "via": "native select: option picked by its label",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "Standard content",
+      "Standard",
+      "Category",
+      "Class",
+      "Component",
+      "Size",
+      "Length",
+      "Thread length",
+      "Material",
+      "Finish",
+      "Part number",
+      "Description",
+      "Hex head bolt grade A & B M12x1.75 x 30 Stainless Steel ",
+      "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Bolts & screws"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Hex head bolts & screws"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Hex head bolt grade A & B ISO 4014"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M12"
+      },
+      {
+       "label": "Length",
+       "kind": "select",
+       "value": "30"
+      },
+      {
+       "label": "Thread length",
+       "kind": "select",
+       "value": "30"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Hex head bolt grade A & B M12x1.75 x 30 Stainless Steel "
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Cross recess head screws / Hex head bolts & screws / Self-tapping screws / Set screws (hex socket) / Set screws (slotted) / Slotted head screws / Socket head screws / Component / Hex bolt structural short grade C ISO 7",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Hex head bolt grade A & B M12x1.75 x 30 Stainless Steel "
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 66846,
+   "te": 66846,
+   "shot": "hm1223-autosize3--t2-s07.png"
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 67130,
+   "state": null,
+   "quick": true,
+   "t": 70137,
+   "te": 70137
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "click",
+    "on": {
+     "field": "Component",
+     "pick": "Hex head bolt grade A & B ISO 4014"
+    }
+   },
+   "ok": true,
+   "ti": 70137,
+   "tmove": 70152,
+   "moves": 1,
+   "mt": [
+    70152,
+    70162,
+    70188
+   ],
+   "at": [
+    434,
+    281
+   ],
+   "via": "native select: option picked by its label",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "Standard content",
+      "Standard",
+      "Category",
+      "Class",
+      "Component",
+      "Size",
+      "Length",
+      "Thread length",
+      "Material",
+      "Finish",
+      "Part number",
+      "Description",
+      "Hex head bolt grade A & B M12x1.75 x 30 Stainless Steel ",
+      "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Bolts & screws"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Hex head bolts & screws"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Hex head bolt grade A & B ISO 4014"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M12"
+      },
+      {
+       "label": "Length",
+       "kind": "select",
+       "value": "30"
+      },
+      {
+       "label": "Thread length",
+       "kind": "select",
+       "value": "30"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Hex head bolt grade A & B M12x1.75 x 30 Stainless Steel "
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Cross recess head screws / Hex head bolts & screws / Self-tapping screws / Set screws (hex socket) / Set screws (slotted) / Slotted head screws / Socket head screws / Component / Hex bolt structural short grade C ISO 7",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Hex head bolt grade A & B M12x1.75 x 30 Stainless Steel "
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 72385,
+   "te": 72385,
+   "shot": "hm1223-autosize3--t2-s09.png"
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 72662,
+   "state": null,
+   "quick": true,
+   "t": 75671,
+   "te": 75671
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "click",
+    "on": {
+     "field": "Size",
+     "pick": "M12"
+    }
+   },
+   "ok": true,
+   "ti": 75671,
+   "tmove": 75695,
+   "moves": 1,
+   "mt": [
+    75695,
+    75716,
+    75736,
+    75787
+   ],
+   "at": [
+    416,
+    311
+   ],
+   "via": "native select: option picked by its label",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "Standard content",
+      "Standard",
+      "Category",
+      "Class",
+      "Component",
+      "Size",
+      "Length",
+      "Thread length",
+      "Material",
+      "Finish",
+      "Part number",
+      "Description",
+      "Hex head bolt grade A & B M12x1.75 x 30 Stainless Steel ",
+      "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Bolts & screws"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Hex head bolts & screws"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Hex head bolt grade A & B ISO 4014"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M12"
+      },
+      {
+       "label": "Length",
+       "kind": "select",
+       "value": "30"
+      },
+      {
+       "label": "Thread length",
+       "kind": "select",
+       "value": "30"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Hex head bolt grade A & B M12x1.75 x 30 Stainless Steel "
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Cross recess head screws / Hex head bolts & screws / Self-tapping screws / Set screws (hex socket) / Set screws (slotted) / Slotted head screws / Socket head screws / Component / Hex bolt structural short grade C ISO 7",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Hex head bolt grade A & B M12x1.75 x 30 Stainless Steel "
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 77927,
+   "te": 77927,
+   "shot": "hm1223-autosize3--t2-s11.png"
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 78194,
+   "state": null,
+   "quick": true,
+   "t": 80703,
+   "te": 80703
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "click",
+    "on": {
+     "field": "Category",
+     "pick": "Washers"
+    }
+   },
+   "ok": true,
+   "ti": 80703,
+   "tmove": 80717,
+   "moves": 1,
+   "mt": [
+    80717,
+    80726,
+    80752,
+    80791,
+    80809,
+    80836,
+    80883,
+    80907,
+    80934
+   ],
+   "at": [
+    434,
+    228
+   ],
+   "via": "native select: option picked by its label",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "Standard content",
+      "Standard",
+      "Category",
+      "Class",
+      "Component",
+      "Size",
+      "Material",
+      "Finish",
+      "Part number",
+      "Description",
+      "Plain washer normal grade A M10 Stainless Steel ",
+      "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Washers"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Plain washers"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Plain washer normal grade A ISO 7089"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M10"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Plain washer normal grade A M10 Stainless Steel "
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Plain washers / Plain washers hardened / Component / Chamfered plain washer normal ISO 7090 / Clevis pin plain washer ISO 8738 / Plain washer extra large grade C ISO 7094 / Plain washer large grade A ISO 10673 / Plain ",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Plain washer normal grade A M10 Stainless Steel "
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 83647,
+   "te": 83647,
+   "shot": "hm1223-autosize3--t2-s13.png"
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 83885,
+   "state": null,
+   "quick": true,
+   "t": 86891,
+   "te": 86891
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "click",
+    "on": {
+     "field": "Class",
+     "pick": "Plain washers"
+    }
+   },
+   "ok": true,
+   "ti": 86891,
+   "tmove": 86908,
+   "moves": 1,
+   "mt": [
+    86908,
+    86919,
+    86948
+   ],
+   "at": [
+    434,
+    255
+   ],
+   "via": "native select: option picked by its label",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "Standard content",
+      "Standard",
+      "Category",
+      "Class",
+      "Component",
+      "Size",
+      "Material",
+      "Finish",
+      "Part number",
+      "Description",
+      "Plain washer normal grade A M10 Stainless Steel ",
+      "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Washers"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Plain washers"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Plain washer normal grade A ISO 7089"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M10"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Plain washer normal grade A M10 Stainless Steel "
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Plain washers / Plain washers hardened / Component / Chamfered plain washer normal ISO 7090 / Clevis pin plain washer ISO 8738 / Plain washer extra large grade C ISO 7094 / Plain washer large grade A ISO 10673 / Plain ",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Plain washer normal grade A M10 Stainless Steel "
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 89107,
+   "te": 89107,
+   "shot": "hm1223-autosize3--t2-s15.png"
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 89383,
+   "state": null,
+   "quick": true,
+   "t": 92388,
+   "te": 92388
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "click",
+    "on": {
+     "field": "Component",
+     "pick": "Plain washer normal grade A ISO 7089"
+    }
+   },
+   "ok": true,
+   "ti": 92388,
+   "tmove": 92407,
+   "moves": 1,
+   "mt": [
+    92407,
+    92420,
+    92447
+   ],
+   "at": [
+    434,
+    281
+   ],
+   "via": "native select: option picked by its label",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "Standard content",
+      "Standard",
+      "Category",
+      "Class",
+      "Component",
+      "Size",
+      "Material",
+      "Finish",
+      "Part number",
+      "Description",
+      "Plain washer normal grade A M10 Stainless Steel ",
+      "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Washers"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Plain washers"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Plain washer normal grade A ISO 7089"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M10"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Plain washer normal grade A M10 Stainless Steel "
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Plain washers / Plain washers hardened / Component / Chamfered plain washer normal ISO 7090 / Clevis pin plain washer ISO 8738 / Plain washer extra large grade C ISO 7094 / Plain washer large grade A ISO 10673 / Plain ",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Plain washer normal grade A M10 Stainless Steel "
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 94625,
+   "te": 94625,
+   "shot": "hm1223-autosize3--t2-s17.png"
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 94879,
+   "state": null,
+   "quick": true,
+   "t": 97885,
+   "te": 97885
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Auto-size fastener"
+    }
+   },
+   "ok": true,
+   "ti": 97886,
+   "tmove": 97943,
+   "moves": 2,
+   "mt": [
+    97943,
+    97953,
+    97981,
+    98002,
+    98028,
+    98038,
+    98068,
+    98090,
+    98111,
+    98137,
+    98409
+   ],
+   "tdown": 98409,
+   "at": [
+    526,
+    311
+   ],
+   "atExact": [
+    526,
+    311
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "button",
+     "label": null
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "Standard content",
+      "Standard",
+      "Category",
+      "Class",
+      "Component",
+      "Size",
+      "Material",
+      "Finish",
+      "Part number",
+      "Description",
+      "Plain washer normal grade A M10 Stainless Steel ",
+      "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Washers"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Plain washers"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Plain washer normal grade A ISO 7089"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M10"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Plain washer normal grade A M10 Stainless Steel "
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Plain washers / Plain washers hardened / Component / Chamfered plain washer normal ISO 7090 / Clevis pin plain washer ISO 8738 / Plain washer extra large grade C ISO 7094 / Plain washer large grade A ISO 10673 / Plain ",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Plain washer normal grade A M10 Stainless Steel "
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "To size the component, select a circular edge or cylindrical face. \u00d7 Close",
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 100429,
+   "te": 100429,
+   "shot": "hm1223-autosize3--t2-s19.png"
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 100852,
+   "state": null,
+   "quick": true,
+   "t": 101763,
+   "te": 101763
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "click",
+    "on": {
+     "edge": [
+      5.1,
+      0,
+      20
+     ],
+     "instance": "Part 1 <1>"
+    }
+   },
+   "ok": true,
+   "ti": 101764,
+   "tmove": 101872,
+   "moves": 2,
+   "mt": [
+    101872,
+    101889,
+    101916,
+    101939,
+    101954,
+    101968,
+    101986,
+    102031,
+    102044,
+    102059,
+    102074,
+    102085,
+    102104,
+    102123,
+    102137,
+    102151,
+    102168,
+    102185,
+    102201,
+    102218,
+    102235,
+    102256,
+    102271,
+    102288,
+    102303,
+    102322,
+    102337,
+    102356,
+    102392,
+    102402,
+    102424,
+    102437,
+    102458,
+    102471,
+    102484,
+    102501,
+    102517,
+    102535,
+    102553,
+    102568,
+    102587,
+    102605,
+    102626,
+    102643,
+    102656,
+    102669,
+    102685,
+    102702,
+    102718,
+    102734,
+    102751,
+    104119
+   ],
+   "hover": [
+    "KHFB"
+   ],
+   "tdown": 104119,
+   "at": [
+    1015,
+    453
+   ],
+   "atExact": [
+    1014.523365533287,
+    453.446674578157
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "Standard content",
+      "Standard",
+      "Category",
+      "Class",
+      "Component",
+      "Size",
+      "Material",
+      "Finish",
+      "Part number",
+      "Description",
+      "Plain washer normal grade A M10 Stainless Steel ",
+      "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Washers"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Plain washers"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Plain washer normal grade A ISO 7089"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M10"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Plain washer normal grade A M10 Stainless Steel "
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Plain washers / Plain washers hardened / Component / Chamfered plain washer normal ISO 7090 / Clevis pin plain washer ISO 8738 / Plain washer extra large grade C ISO 7094 / Plain washer large grade A ISO 10673 / Plain ",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Plain washer normal grade A M10 Stainless Steel "
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Component has been sized to M10. \u00d7 Close",
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 106830,
+   "te": 106830,
+   "shot": "hm1223-autosize3--t2-s21.png"
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 107219,
+   "state": null,
+   "quick": true,
+   "t": 110727,
+   "te": 110727
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "shot",
+    "name": "washer-10.2"
+   },
+   "ok": true,
+   "ti": 110727,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1223-autosize3--t2-washer-10.2.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "Standard content",
+      "Standard",
+      "Category",
+      "Class",
+      "Component",
+      "Size",
+      "Material",
+      "Finish",
+      "Part number",
+      "Description",
+      "Plain washer normal grade A M10 Stainless Steel ",
+      "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Washers"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Plain washers"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Plain washer normal grade A ISO 7089"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M10"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Plain washer normal grade A M10 Stainless Steel "
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Plain washers / Plain washers hardened / Component / Chamfered plain washer normal ISO 7090 / Clevis pin plain washer ISO 8738 / Plain washer extra large grade C ISO 7094 / Plain washer large grade A ISO 10673 / Plain ",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Plain washer normal grade A M10 Stainless Steel "
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 112917,
+   "te": 112917
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Auto-size fastener"
+    }
+   },
+   "ok": true,
+   "ti": 112917,
+   "tmove": 112958,
+   "moves": 2,
+   "mt": [
+    112958,
+    112975,
+    113124,
+    113140,
+    113157,
+    113172,
+    113187,
+    113204,
+    113220,
+    113240,
+    113270,
+    113317,
+    113328,
+    113340,
+    113350,
+    113368,
+    113384,
+    113401,
+    113416,
+    113434,
+    113450,
+    113467,
+    113484,
+    113500,
+    113518,
+    113534,
+    113550,
+    113567,
+    113583,
+    113600,
+    113617,
+    113634,
+    113650,
+    113667,
+    113684,
+    113700,
+    113717,
+    113734,
+    113750,
+    113768,
+    113839,
+    113941,
+    113957,
+    113972,
+    113988,
+    114004,
+    114021,
+    114034,
+    114101,
+    114127,
+    114185,
+    114449
+   ],
+   "tdown": 114449,
+   "at": [
+    526,
+    311
+   ],
+   "atExact": [
+    526,
+    311
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "button",
+     "label": null
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "Standard content",
+      "Standard",
+      "Category",
+      "Class",
+      "Component",
+      "Size",
+      "Material",
+      "Finish",
+      "Part number",
+      "Description",
+      "Plain washer normal grade A M10 Stainless Steel ",
+      "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Washers"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Plain washers"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Plain washer normal grade A ISO 7089"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M10"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Plain washer normal grade A M10 Stainless Steel "
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Plain washers / Plain washers hardened / Component / Chamfered plain washer normal ISO 7090 / Clevis pin plain washer ISO 8738 / Plain washer extra large grade C ISO 7094 / Plain washer large grade A ISO 10673 / Plain ",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Plain washer normal grade A M10 Stainless Steel "
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "To size the component, select a circular edge or cylindrical face. \u00d7 Close",
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 116394,
+   "te": 116394,
+   "shot": "hm1223-autosize3--t2-s24.png"
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 116643,
+   "state": null,
+   "quick": true,
+   "t": 117548,
+   "te": 117548
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "click",
+    "on": {
+     "edge": [
+      53.5,
+      0,
+      20
+     ],
+     "instance": "Part 1 <1>"
+    }
+   },
+   "ok": true,
+   "ti": 117548,
+   "tmove": 117588,
+   "moves": 2,
+   "mt": [
+    117588,
+    117596,
+    117610,
+    117628,
+    117637,
+    117649,
+    117666,
+    117684,
+    117700,
+    117717,
+    117734,
+    117750,
+    117767,
+    117783,
+    117800,
+    117817,
+    117834,
+    117850,
+    117866,
+    117883,
+    117901,
+    117916,
+    117933,
+    117950,
+    117967,
+    117984,
+    118000,
+    118017,
+    118034,
+    118051,
+    118069,
+    118085,
+    118101,
+    118117,
+    118134,
+    118151,
+    118170,
+    118183,
+    118200,
+    118222,
+    118233,
+    118250,
+    118268,
+    118285,
+    118301,
+    118317,
+    118334,
+    118351,
+    118368,
+    118383,
+    118399,
+    118419,
+    118437,
+    118452,
+    118467,
+    118484,
+    118502,
+    118517,
+    118538,
+    118549,
+    118572,
+    118583,
+    118600,
+    118617,
+    118634,
+    118650,
+    118666,
+    118683,
+    118700,
+    118716,
+    118733,
+    118750,
+    118767,
+    118784,
+    118800,
+    118816,
+    118833,
+    118850,
+    118867,
+    118883,
+    118904,
+    118917,
+    118933,
+    118950,
+    118967,
+    118984,
+    119000,
+    119017,
+    119036,
+    119052,
+    119067,
+    119084,
+    119100,
+    119118,
+    119135,
+    119151,
+    119167,
+    119185,
+    120475
+   ],
+   "hover": [
+    "KHVB"
+   ],
+   "tdown": 120475,
+   "at": [
+    1459,
+    582
+   ],
+   "atExact": [
+    1459.1273014070441,
+    581.7927753199493
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "Standard content",
+      "Standard",
+      "Category",
+      "Class",
+      "Component",
+      "Size",
+      "Material",
+      "Finish",
+      "Part number",
+      "Description",
+      "Plain washer normal grade A M12 Stainless Steel ",
+      "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Washers"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Plain washers"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Plain washer normal grade A ISO 7089"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M12"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Plain washer normal grade A M12 Stainless Steel "
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Plain washers / Plain washers hardened / Component / Chamfered plain washer normal ISO 7090 / Clevis pin plain washer ISO 8738 / Plain washer extra large grade C ISO 7094 / Plain washer large grade A ISO 10673 / Plain ",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Plain washer normal grade A M12 Stainless Steel "
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Component has been sized to M12. \u00d7 Close",
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 122545,
+   "te": 122545,
+   "shot": "hm1223-autosize3--t2-s26.png"
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 122838,
+   "state": null,
+   "quick": true,
+   "t": 126346,
+   "te": 126346
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "shot",
+    "name": "washer-11"
+   },
+   "ok": true,
+   "ti": 126346,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1223-autosize3--t2-washer-11.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "Standard content",
+      "Standard",
+      "Category",
+      "Class",
+      "Component",
+      "Size",
+      "Material",
+      "Finish",
+      "Part number",
+      "Description",
+      "Plain washer normal grade A M12 Stainless Steel ",
+      "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Washers"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Plain washers"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Plain washer normal grade A ISO 7089"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M12"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Plain washer normal grade A M12 Stainless Steel "
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Plain washers / Plain washers hardened / Component / Chamfered plain washer normal ISO 7090 / Clevis pin plain washer ISO 8738 / Plain washer extra large grade C ISO 7094 / Plain washer large grade A ISO 10673 / Plain ",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Plain washer normal grade A M12 Stainless Steel "
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 128427,
+   "te": 128427
+  },
+  {
+   "step": 29,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Auto-size fastener"
+    }
+   },
+   "ok": true,
+   "ti": 128427,
+   "tmove": 128478,
+   "moves": 2,
+   "mt": [
+    128478,
+    128500,
+    128612,
+    128625,
+    128638,
+    128655,
+    128672,
+    128687,
+    128704,
+    128720,
+    128742,
+    128758,
+    128771,
+    128834,
+    128945,
+    128960,
+    128975,
+    128990,
+    129005,
+    129021,
+    129038,
+    129053,
+    129070,
+    129088,
+    129109,
+    129121,
+    129176,
+    129310,
+    129326,
+    129339,
+    129355,
+    129373,
+    129391,
+    129407,
+    129423,
+    129435,
+    129515,
+    129634,
+    129650,
+    129666,
+    129681,
+    129698,
+    129714,
+    129727,
+    129740,
+    129755,
+    129773,
+    129785,
+    129876,
+    129976,
+    129991,
+    130004,
+    130020,
+    130037,
+    130053,
+    130070,
+    130087,
+    130102,
+    130120,
+    130164,
+    130173,
+    130182,
+    130200,
+    130216,
+    130234,
+    130250,
+    130266,
+    130283,
+    130299,
+    130317,
+    130334,
+    130351,
+    130370,
+    130385,
+    130401,
+    130417,
+    130433,
+    130453,
+    130468,
+    130484,
+    130501,
+    130521,
+    130534,
+    130551,
+    130568,
+    130583,
+    130602,
+    130622,
+    130713,
+    130914,
+    130931,
+    130948,
+    130966,
+    130987,
+    131008,
+    131099,
+    131122,
+    131252,
+    131518
+   ],
+   "tdown": 131518,
+   "at": [
+    526,
+    311
+   ],
+   "atExact": [
+    526,
+    311
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "button",
+     "label": null
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "Standard content",
+      "Standard",
+      "Category",
+      "Class",
+      "Component",
+      "Size",
+      "Material",
+      "Finish",
+      "Part number",
+      "Description",
+      "Plain washer normal grade A M12 Stainless Steel ",
+      "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Washers"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Plain washers"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Plain washer normal grade A ISO 7089"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M12"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Plain washer normal grade A M12 Stainless Steel "
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Plain washers / Plain washers hardened / Component / Chamfered plain washer normal ISO 7090 / Clevis pin plain washer ISO 8738 / Plain washer extra large grade C ISO 7094 / Plain washer large grade A ISO 10673 / Plain ",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Plain washer normal grade A M12 Stainless Steel "
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "To size the component, select a circular edge or cylindrical face. \u00d7 Close",
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 133712,
+   "te": 133712,
+   "shot": "hm1223-autosize3--t2-s29.png"
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 134100,
+   "state": null,
+   "quick": true,
+   "t": 135011,
+   "te": 135011
+  },
+  {
+   "step": 31,
+   "do": {
+    "do": "click",
+    "on": {
+     "edge": [
+      -19,
+      0,
+      20
+     ],
+     "instance": "Part 1 <1>"
+    }
+   },
+   "ok": true,
+   "ti": 135011,
+   "tmove": 135123,
+   "moves": 2,
+   "mt": [
+    135123,
+    135138,
+    135165,
+    135192,
+    135204,
+    135228,
+    135244,
+    135279,
+    135302,
+    135327,
+    135355,
+    135386,
+    135400,
+    135419,
+    135440,
+    135466,
+    135480,
+    135494,
+    135509,
+    135531,
+    135557,
+    135576,
+    135588,
+    135601,
+    135623,
+    135639,
+    135661,
+    135685,
+    136980
+   ],
+   "hover": [
+    "JH9"
+   ],
+   "tdown": 136980,
+   "at": [
+    793,
+    390
+   ],
+   "atExact": [
+    793.140000769701,
+    389.53880210135554
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "Standard content",
+      "Standard",
+      "Category",
+      "Class",
+      "Component",
+      "Size",
+      "Material",
+      "Finish",
+      "Part number",
+      "Description",
+      "Plain washer normal grade A M10 Stainless Steel ",
+      "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Washers"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Plain washers"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Plain washer normal grade A ISO 7089"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M10"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Plain washer normal grade A M10 Stainless Steel "
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Plain washers / Plain washers hardened / Component / Chamfered plain washer normal ISO 7090 / Clevis pin plain washer ISO 8738 / Plain washer extra large grade C ISO 7094 / Plain washer large grade A ISO 10673 / Plain ",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Plain washer normal grade A M10 Stainless Steel "
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Component has been sized to M10. \u00d7 Close",
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 139076,
+   "te": 139076,
+   "shot": "hm1223-autosize3--t2-s31.png"
+  },
+  {
+   "step": 32,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 139408,
+   "state": null,
+   "quick": true,
+   "t": 142916,
+   "te": 142916
+  },
+  {
+   "step": 33,
+   "do": {
+    "do": "shot",
+    "name": "washer-10"
+   },
+   "ok": true,
+   "ti": 142916,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1223-autosize3--t2-washer-10.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "Standard content",
+      "Standard",
+      "Category",
+      "Class",
+      "Component",
+      "Size",
+      "Material",
+      "Finish",
+      "Part number",
+      "Description",
+      "Plain washer normal grade A M10 Stainless Steel ",
+      "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Washers"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Plain washers"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Plain washer normal grade A ISO 7089"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M10"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Plain washer normal grade A M10 Stainless Steel "
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Plain washers / Plain washers hardened / Component / Chamfered plain washer normal ISO 7090 / Clevis pin plain washer ISO 8738 / Plain washer extra large grade C ISO 7094 / Plain washer large grade A ISO 10673 / Plain ",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Plain washer normal grade A M10 Stainless Steel "
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 145102,
+   "te": 145102
+  },
+  {
+   "step": 34,
+   "do": {
+    "do": "click",
+    "on": {
+     "field": "Category",
+     "pick": "Nuts"
+    }
+   },
+   "ok": true,
+   "ti": 145102,
+   "tmove": 145125,
+   "moves": 1,
+   "mt": [
+    145125,
+    145170,
+    145448,
+    145472,
+    145487,
+    145508,
+    145542,
+    145571,
+    145593,
+    145629,
+    145773,
+    145967,
+    145984,
+    146004,
+    146034,
+    146060,
+    146075,
+    146090,
+    146114,
+    146141,
+    146162,
+    146177,
+    146196,
+    146228,
+    146246,
+    146271,
+    146288,
+    146302,
+    146345,
+    146379,
+    146597,
+    146655,
+    146694,
+    146723,
+    146741,
+    146755,
+    146768,
+    146798,
+    146834,
+    146870
+   ],
+   "at": [
+    434,
+    228
+   ],
+   "via": "native select: option picked by its label",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "Standard content",
+      "Standard",
+      "Category",
+      "Class",
+      "Component",
+      "Size",
+      "Bearing face",
+      "Material",
+      "Finish",
+      "Part number",
+      "Description",
+      "Hex nut grade A & B M10x1.5 Stainless Steel ",
+      "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Nuts"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Hex nuts"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Hex nut grade A & B ISO 4032"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M10"
+      },
+      {
+       "label": "Bearing face",
+       "kind": "select",
+       "value": "Washer face"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Hex nut grade A & B M10x1.5 Stainless Steel "
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Hex nuts / Hex nuts fine pitch / Prevailing torque hex nuts / Prevailing torque nuts fine pitch / Component / Hex flange nut ISO 4161 / Hex nut grade A & B ISO 4032 / Hex nut grade A & B ISO 4033 / Hex nut grade C ISO ",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Hex nut grade A & B M10x1.5 Stainless Steel "
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 149628,
+   "te": 149628,
+   "shot": "hm1223-autosize3--t2-s34.png"
+  },
+  {
+   "step": 35,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 149943,
+   "state": null,
+   "quick": true,
+   "t": 152954,
+   "te": 152954
+  },
+  {
+   "step": 36,
+   "do": {
+    "do": "click",
+    "on": {
+     "field": "Class",
+     "pick": "Hex nuts"
+    }
+   },
+   "ok": true,
+   "ti": 152954,
+   "tmove": 152971,
+   "moves": 1,
+   "mt": [
+    152971,
+    152982,
+    153033
+   ],
+   "at": [
+    434,
+    255
+   ],
+   "via": "native select: option picked by its label",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "Standard content",
+      "Standard",
+      "Category",
+      "Class",
+      "Component",
+      "Size",
+      "Bearing face",
+      "Material",
+      "Finish",
+      "Part number",
+      "Description",
+      "Hex nut grade A & B M10x1.5 Stainless Steel ",
+      "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Nuts"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Hex nuts"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Hex nut grade A & B ISO 4032"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M10"
+      },
+      {
+       "label": "Bearing face",
+       "kind": "select",
+       "value": "Washer face"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Hex nut grade A & B M10x1.5 Stainless Steel "
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Hex nuts / Hex nuts fine pitch / Prevailing torque hex nuts / Prevailing torque nuts fine pitch / Component / Hex flange nut ISO 4161 / Hex nut grade A & B ISO 4032 / Hex nut grade A & B ISO 4033 / Hex nut grade C ISO ",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Hex nut grade A & B M10x1.5 Stainless Steel "
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 155410,
+   "te": 155411,
+   "shot": "hm1223-autosize3--t2-s36.png"
+  },
+  {
+   "step": 37,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 155865,
+   "state": null,
+   "quick": true,
+   "t": 158874,
+   "te": 158874
+  },
+  {
+   "step": 38,
+   "do": {
+    "do": "click",
+    "on": {
+     "field": "Component",
+     "pick": "Hex nut grade A & B ISO 4032"
+    }
+   },
+   "ok": true,
+   "ti": 158875,
+   "tmove": 158905,
+   "moves": 1,
+   "mt": [
+    158905,
+    158920,
+    158959
+   ],
+   "at": [
+    434,
+    281
+   ],
+   "via": "native select: option picked by its label",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "Standard content",
+      "Standard",
+      "Category",
+      "Class",
+      "Component",
+      "Size",
+      "Bearing face",
+      "Material",
+      "Finish",
+      "Part number",
+      "Description",
+      "Hex nut grade A & B M10x1.5 Stainless Steel ",
+      "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Nuts"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Hex nuts"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Hex nut grade A & B ISO 4032"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M10"
+      },
+      {
+       "label": "Bearing face",
+       "kind": "select",
+       "value": "Washer face"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Hex nut grade A & B M10x1.5 Stainless Steel "
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Hex nuts / Hex nuts fine pitch / Prevailing torque hex nuts / Prevailing torque nuts fine pitch / Component / Hex flange nut ISO 4161 / Hex nut grade A & B ISO 4032 / Hex nut grade A & B ISO 4033 / Hex nut grade C ISO ",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Hex nut grade A & B M10x1.5 Stainless Steel "
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 161242,
+   "te": 161242,
+   "shot": "hm1223-autosize3--t2-s38.png"
+  },
+  {
+   "step": 39,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 161589,
+   "state": null,
+   "quick": true,
+   "t": 164594,
+   "te": 164594
+  },
+  {
+   "step": 40,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Auto-size fastener"
+    }
+   },
+   "ok": true,
+   "ti": 164594,
+   "tmove": 164647,
+   "moves": 2,
+   "mt": [
+    164647,
+    164656,
+    164673,
+    164682,
+    164706,
+    164727,
+    164749,
+    164774,
+    164814,
+    165090
+   ],
+   "tdown": 165090,
+   "at": [
+    511,
+    311
+   ],
+   "atExact": [
+    511,
+    311
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "button",
+     "label": null
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "Standard content",
+      "Standard",
+      "Category",
+      "Class",
+      "Component",
+      "Size",
+      "Bearing face",
+      "Material",
+      "Finish",
+      "Part number",
+      "Description",
+      "Hex nut grade A & B M10x1.5 Stainless Steel ",
+      "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Nuts"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Hex nuts"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Hex nut grade A & B ISO 4032"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M10"
+      },
+      {
+       "label": "Bearing face",
+       "kind": "select",
+       "value": "Washer face"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Hex nut grade A & B M10x1.5 Stainless Steel "
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Hex nuts / Hex nuts fine pitch / Prevailing torque hex nuts / Prevailing torque nuts fine pitch / Component / Hex flange nut ISO 4161 / Hex nut grade A & B ISO 4032 / Hex nut grade A & B ISO 4033 / Hex nut grade C ISO ",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Hex nut grade A & B M10x1.5 Stainless Steel "
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "To size the component, select a circular edge or cylindrical face. \u00d7 Close",
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 167171,
+   "te": 167171,
+   "shot": "hm1223-autosize3--t2-s40.png"
+  },
+  {
+   "step": 41,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 167534,
+   "state": null,
+   "quick": true,
+   "t": 168442,
+   "te": 168442
+  },
+  {
+   "step": 42,
+   "do": {
+    "do": "click",
+    "on": {
+     "edge": [
+      5.1,
+      0,
+      20
+     ],
+     "instance": "Part 1 <1>"
+    }
+   },
+   "ok": true,
+   "ti": 168442,
+   "tmove": 168489,
+   "moves": 2,
+   "mt": [
+    168489,
+    168500,
+    168529,
+    168555,
+    168578,
+    168588,
+    168599,
+    168618,
+    168634,
+    168657,
+    168669,
+    168681,
+    168698,
+    168716,
+    168733,
+    168750,
+    168764,
+    168781,
+    168799,
+    168817,
+    168832,
+    168849,
+    168864,
+    168880,
+    168899,
+    168915,
+    168932,
+    168949,
+    168964,
+    168981,
+    169001,
+    169015,
+    169032,
+    169049,
+    169066,
+    169082,
+    169099,
+    169116,
+    169132,
+    169148,
+    169167,
+    169181,
+    169199,
+    169216,
+    169232,
+    169249,
+    169266,
+    169282,
+    169299,
+    169316,
+    169333,
+    169349,
+    169365,
+    170658
+   ],
+   "hover": [
+    "KHFB"
+   ],
+   "tdown": 170658,
+   "at": [
+    1015,
+    453
+   ],
+   "atExact": [
+    1014.523365533287,
+    453.446674578157
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "Standard content",
+      "Standard",
+      "Category",
+      "Class",
+      "Component",
+      "Size",
+      "Bearing face",
+      "Material",
+      "Finish",
+      "Part number",
+      "Description",
+      "Hex nut grade A & B M12x1.75 Stainless Steel ",
+      "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Nuts"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Hex nuts"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Hex nut grade A & B ISO 4032"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M12"
+      },
+      {
+       "label": "Bearing face",
+       "kind": "select",
+       "value": "Washer face"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Hex nut grade A & B M12x1.75 Stainless Steel "
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Hex nuts / Hex nuts fine pitch / Prevailing torque hex nuts / Prevailing torque nuts fine pitch / Component / Hex flange nut ISO 4161 / Hex nut grade A & B ISO 4032 / Hex nut grade A & B ISO 4033 / Hex nut grade C ISO ",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Hex nut grade A & B M12x1.75 Stainless Steel "
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Component has been sized to M12. \u00d7 Close",
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 172724,
+   "te": 172724,
+   "shot": "hm1223-autosize3--t2-s42.png"
+  },
+  {
+   "step": 43,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 173056,
+   "state": null,
+   "quick": true,
+   "t": 176566,
+   "te": 176566
+  },
+  {
+   "step": 44,
+   "do": {
+    "do": "shot",
+    "name": "nut-10.2"
+   },
+   "ok": true,
+   "ti": 176566,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1223-autosize3--t2-nut-10.2.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "Standard content",
+      "Standard",
+      "Category",
+      "Class",
+      "Component",
+      "Size",
+      "Bearing face",
+      "Material",
+      "Finish",
+      "Part number",
+      "Description",
+      "Hex nut grade A & B M12x1.75 Stainless Steel ",
+      "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Nuts"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Hex nuts"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Hex nut grade A & B ISO 4032"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M12"
+      },
+      {
+       "label": "Bearing face",
+       "kind": "select",
+       "value": "Washer face"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Hex nut grade A & B M12x1.75 Stainless Steel "
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Hex nuts / Hex nuts fine pitch / Prevailing torque hex nuts / Prevailing torque nuts fine pitch / Component / Hex flange nut ISO 4161 / Hex nut grade A & B ISO 4032 / Hex nut grade A & B ISO 4033 / Hex nut grade C ISO ",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Hex nut grade A & B M12x1.75 Stainless Steel "
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 178732,
+   "te": 178732
+  },
+  {
+   "step": 45,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Auto-size fastener"
+    }
+   },
+   "ok": true,
+   "ti": 178732,
+   "tmove": 178796,
+   "moves": 2,
+   "mt": [
+    178796,
+    178823,
+    178961,
+    178975,
+    178989,
+    179001,
+    179020,
+    179037,
+    179053,
+    179067,
+    179085,
+    179097,
+    179179,
+    179290,
+    179307,
+    179336,
+    179358,
+    179378,
+    179393,
+    179415,
+    179444,
+    179462,
+    179476,
+    179491,
+    179525,
+    179618,
+    179737,
+    179752,
+    179764,
+    179776,
+    179789,
+    179806,
+    179820,
+    179838,
+    179855,
+    179866,
+    179912,
+    179922,
+    179932,
+    179949,
+    179964,
+    179983,
+    179998,
+    180015,
+    180031,
+    180049,
+    180065,
+    180081,
+    180097,
+    180116,
+    180149,
+    180179,
+    180198,
+    180467
+   ],
+   "tdown": 180467,
+   "at": [
+    511,
+    311
+   ],
+   "atExact": [
+    511,
+    311
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "button",
+     "label": null
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "Standard content",
+      "Standard",
+      "Category",
+      "Class",
+      "Component",
+      "Size",
+      "Bearing face",
+      "Material",
+      "Finish",
+      "Part number",
+      "Description",
+      "Hex nut grade A & B M12x1.75 Stainless Steel ",
+      "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Nuts"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Hex nuts"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Hex nut grade A & B ISO 4032"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M12"
+      },
+      {
+       "label": "Bearing face",
+       "kind": "select",
+       "value": "Washer face"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Hex nut grade A & B M12x1.75 Stainless Steel "
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Hex nuts / Hex nuts fine pitch / Prevailing torque hex nuts / Prevailing torque nuts fine pitch / Component / Hex flange nut ISO 4161 / Hex nut grade A & B ISO 4032 / Hex nut grade A & B ISO 4033 / Hex nut grade C ISO ",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Hex nut grade A & B M12x1.75 Stainless Steel "
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "To size the component, select a circular edge or cylindrical face. \u00d7 Close",
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 182512,
+   "te": 182512,
+   "shot": "hm1223-autosize3--t2-s45.png"
+  },
+  {
+   "step": 46,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 182820,
+   "state": null,
+   "quick": true,
+   "t": 183726,
+   "te": 183726
+  },
+  {
+   "step": 47,
+   "do": {
+    "do": "click",
+    "on": {
+     "edge": [
+      53.5,
+      0,
+      20
+     ],
+     "instance": "Part 1 <1>"
+    }
+   },
+   "ok": true,
+   "ti": 183727,
+   "tmove": 183804,
+   "moves": 2,
+   "mt": [
+    183804,
+    183819,
+    183850,
+    183873,
+    183899,
+    183926,
+    183943,
+    183958,
+    183967,
+    183984,
+    183998,
+    184017,
+    184040,
+    184055,
+    184066,
+    184082,
+    184100,
+    184122,
+    184137,
+    184155,
+    184165,
+    184182,
+    184198,
+    184219,
+    184235,
+    184251,
+    184265,
+    184287,
+    184299,
+    184323,
+    184342,
+    184363,
+    184374,
+    184384,
+    184402,
+    184418,
+    184439,
+    184461,
+    184472,
+    184484,
+    184497,
+    184515,
+    184535,
+    184549,
+    184564,
+    184582,
+    184597,
+    184615,
+    184632,
+    184649,
+    184664,
+    184681,
+    184699,
+    184714,
+    184732,
+    184748,
+    184764,
+    184783,
+    184800,
+    184818,
+    184835,
+    184849,
+    184864,
+    184881,
+    184897,
+    184915,
+    184934,
+    184956,
+    184967,
+    184984,
+    185000,
+    185020,
+    185031,
+    185050,
+    185064,
+    185081,
+    185097,
+    185116,
+    185133,
+    185148,
+    185164,
+    185181,
+    185197,
+    185214,
+    185235,
+    185251,
+    185265,
+    185281,
+    185300,
+    185315,
+    185338,
+    185352,
+    185364,
+    185380,
+    185398,
+    185415,
+    185432,
+    185450,
+    185465,
+    186753
+   ],
+   "hover": [
+    "KHVB"
+   ],
+   "tdown": 186753,
+   "at": [
+    1459,
+    582
+   ],
+   "atExact": [
+    1459.1273014070441,
+    581.7927753199493
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "Standard content",
+      "Standard",
+      "Category",
+      "Class",
+      "Component",
+      "Size",
+      "Bearing face",
+      "Material",
+      "Finish",
+      "Part number",
+      "Description",
+      "Hex nut grade A & B M12x1.75 Stainless Steel ",
+      "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Nuts"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Hex nuts"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Hex nut grade A & B ISO 4032"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M12"
+      },
+      {
+       "label": "Bearing face",
+       "kind": "select",
+       "value": "Washer face"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Hex nut grade A & B M12x1.75 Stainless Steel "
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Hex nuts / Hex nuts fine pitch / Prevailing torque hex nuts / Prevailing torque nuts fine pitch / Component / Hex flange nut ISO 4161 / Hex nut grade A & B ISO 4032 / Hex nut grade A & B ISO 4033 / Hex nut grade C ISO ",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Hex nut grade A & B M12x1.75 Stainless Steel "
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Component has been sized to M12. \u00d7 Close",
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 188923,
+   "te": 188923,
+   "shot": "hm1223-autosize3--t2-s47.png"
+  },
+  {
+   "step": 48,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 189189,
+   "state": null,
+   "quick": true,
+   "t": 192696,
+   "te": 192696
+  },
+  {
+   "step": 49,
+   "do": {
+    "do": "shot",
+    "name": "nut-11"
+   },
+   "ok": true,
+   "ti": 192696,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1223-autosize3--t2-nut-11.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "Standard content",
+      "Standard",
+      "Category",
+      "Class",
+      "Component",
+      "Size",
+      "Bearing face",
+      "Material",
+      "Finish",
+      "Part number",
+      "Description",
+      "Hex nut grade A & B M12x1.75 Stainless Steel ",
+      "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Nuts"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Hex nuts"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Hex nut grade A & B ISO 4032"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M12"
+      },
+      {
+       "label": "Bearing face",
+       "kind": "select",
+       "value": "Washer face"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Hex nut grade A & B M12x1.75 Stainless Steel "
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Hex nuts / Hex nuts fine pitch / Prevailing torque hex nuts / Prevailing torque nuts fine pitch / Component / Hex flange nut ISO 4161 / Hex nut grade A & B ISO 4032 / Hex nut grade A & B ISO 4033 / Hex nut grade C ISO ",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Hex nut grade A & B M12x1.75 Stainless Steel "
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 194820,
+   "te": 194820
+  },
+  {
+   "step": 50,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Auto-size fastener"
+    }
+   },
+   "ok": true,
+   "ti": 194820,
+   "tmove": 194866,
+   "moves": 2,
+   "mt": [
+    194866,
+    194884,
+    195001,
+    195022,
+    195035,
+    195054,
+    195068,
+    195087,
+    195102,
+    195118,
+    195135,
+    195227,
+    195337,
+    195423,
+    195528,
+    195549,
+    195562,
+    195576,
+    195590,
+    195605,
+    195618,
+    195634,
+    195650,
+    195669,
+    195684,
+    195701,
+    195764,
+    195894,
+    195908,
+    195922,
+    195937,
+    195952,
+    195969,
+    195986,
+    196002,
+    196091,
+    196207,
+    196220,
+    196234,
+    196252,
+    196268,
+    196284,
+    196302,
+    196318,
+    196336,
+    196353,
+    196369,
+    196385,
+    196474,
+    196664,
+    196687,
+    196716,
+    196739,
+    196765,
+    196785,
+    196801,
+    196825,
+    196837,
+    196853,
+    196937,
+    197065,
+    197078,
+    197091,
+    197109,
+    197122,
+    197135,
+    197155,
+    197176,
+    197195,
+    197212,
+    197231,
+    197346,
+    197527,
+    197574,
+    197590,
+    197608,
+    197623,
+    197638,
+    197653,
+    197670,
+    197681,
+    197701,
+    197765,
+    197780,
+    197797,
+    197814,
+    197830,
+    197847,
+    197863,
+    197881,
+    197898,
+    197918,
+    197933,
+    197948,
+    197964,
+    197980,
+    198013,
+    198042,
+    198067,
+    198336
+   ],
+   "tdown": 198336,
+   "at": [
+    511,
+    311
+   ],
+   "atExact": [
+    511,
+    311
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "button",
+     "label": null
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "Standard content",
+      "Standard",
+      "Category",
+      "Class",
+      "Component",
+      "Size",
+      "Bearing face",
+      "Material",
+      "Finish",
+      "Part number",
+      "Description",
+      "Hex nut grade A & B M12x1.75 Stainless Steel ",
+      "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Nuts"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Hex nuts"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Hex nut grade A & B ISO 4032"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M12"
+      },
+      {
+       "label": "Bearing face",
+       "kind": "select",
+       "value": "Washer face"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Hex nut grade A & B M12x1.75 Stainless Steel "
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Hex nuts / Hex nuts fine pitch / Prevailing torque hex nuts / Prevailing torque nuts fine pitch / Component / Hex flange nut ISO 4161 / Hex nut grade A & B ISO 4032 / Hex nut grade A & B ISO 4033 / Hex nut grade C ISO ",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Hex nut grade A & B M12x1.75 Stainless Steel "
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "To size the component, select a circular edge or cylindrical face. \u00d7 Close",
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 200346,
+   "te": 200346,
+   "shot": "hm1223-autosize3--t2-s50.png"
+  },
+  {
+   "step": 51,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 200626,
+   "state": null,
+   "quick": true,
+   "t": 201533,
+   "te": 201533
+  },
+  {
+   "step": 52,
+   "do": {
+    "do": "click",
+    "on": {
+     "edge": [
+      -19,
+      0,
+      20
+     ],
+     "instance": "Part 1 <1>"
+    }
+   },
+   "ok": true,
+   "ti": 201533,
+   "tmove": 201610,
+   "moves": 2,
+   "mt": [
+    201610,
+    201621,
+    201652,
+    201679,
+    201708,
+    201725,
+    201736,
+    201755,
+    201774,
+    201787,
+    201797,
+    201821,
+    201832,
+    201849,
+    201866,
+    201881,
+    201897,
+    201914,
+    201931,
+    201951,
+    201966,
+    201981,
+    201998,
+    202017,
+    202031,
+    202049,
+    202066,
+    202081,
+    202098,
+    202114,
+    203410
+   ],
+   "hover": [
+    "JH9"
+   ],
+   "tdown": 203410,
+   "at": [
+    793,
+    390
+   ],
+   "atExact": [
+    793.140000769701,
+    389.53880210135554
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "Standard content",
+      "Standard",
+      "Category",
+      "Class",
+      "Component",
+      "Size",
+      "Bearing face",
+      "Material",
+      "Finish",
+      "Part number",
+      "Description",
+      "Hex nut grade A & B M10x1.5 Stainless Steel ",
+      "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Nuts"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Hex nuts"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Hex nut grade A & B ISO 4032"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M10"
+      },
+      {
+       "label": "Bearing face",
+       "kind": "select",
+       "value": "Washer face"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Hex nut grade A & B M10x1.5 Stainless Steel "
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Hex nuts / Hex nuts fine pitch / Prevailing torque hex nuts / Prevailing torque nuts fine pitch / Component / Hex flange nut ISO 4161 / Hex nut grade A & B ISO 4032 / Hex nut grade A & B ISO 4033 / Hex nut grade C ISO ",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Hex nut grade A & B M10x1.5 Stainless Steel "
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Component has been sized to M10. \u00d7 Close",
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 205627,
+   "te": 205627,
+   "shot": "hm1223-autosize3--t2-s52.png"
+  },
+  {
+   "step": 53,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 205973,
+   "state": null,
+   "quick": true,
+   "t": 209482,
+   "te": 209482
+  },
+  {
+   "step": 54,
+   "do": {
+    "do": "shot",
+    "name": "nut-10"
+   },
+   "ok": true,
+   "ti": 209482,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1223-autosize3--t2-nut-10.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "Standard content",
+      "Standard",
+      "Category",
+      "Class",
+      "Component",
+      "Size",
+      "Bearing face",
+      "Material",
+      "Finish",
+      "Part number",
+      "Description",
+      "Hex nut grade A & B M10x1.5 Stainless Steel ",
+      "Insert"
+     ],
+     "fields": [
+      {
+       "label": "Standard content",
+       "kind": "select",
+       "value": "Onshape standard content"
+      },
+      {
+       "label": "Standard",
+       "kind": "select",
+       "value": "ISO"
+      },
+      {
+       "label": "Category",
+       "kind": "select",
+       "value": "Nuts"
+      },
+      {
+       "label": "Class",
+       "kind": "select",
+       "value": "Hex nuts"
+      },
+      {
+       "label": "Component",
+       "kind": "select",
+       "value": "Hex nut grade A & B ISO 4032"
+      },
+      {
+       "label": "Size",
+       "kind": "select",
+       "value": "M10"
+      },
+      {
+       "label": "Bearing face",
+       "kind": "select",
+       "value": "Washer face"
+      },
+      {
+       "label": "Material",
+       "kind": "select",
+       "value": "Stainless Steel"
+      },
+      {
+       "label": "Finish",
+       "kind": "select",
+       "value": "Plain"
+      },
+      {
+       "label": "Part number",
+       "kind": "input",
+       "value": ""
+      },
+      {
+       "label": "Description",
+       "kind": "input",
+       "value": "Hex nut grade A & B M10x1.5 Stainless Steel "
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / Standard content / Onshape standard content / Custom standard content / Standard / ANSI inch / DIN / ISO / NAS / PEM\u00ae / SAE / Category / Bolts & screws / Nuts / O-rings / Pins / Washers / Class / Hex nuts / Hex nuts fine pitch / Prevailing torque hex nuts / Prevailing torque nuts fine pitch / Component / Hex flange nut ISO 4161 / Hex nut grade A & B ISO 4032 / Hex nut grade A & B ISO 4033 / Hex nut grade C ISO ",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": "Hex nut grade A & B M10x1.5 Stainless Steel "
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 211623,
+   "te": 211623
+  },
+  {
+   "step": 55,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 211623,
+   "pointer": {
+    "at": [
+     793,
+     389
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 211629,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 215108,
+   "te": 215108,
+   "shot": "hm1223-autosize3--t2-s55.png"
+  },
+  {
+   "step": 56,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 350,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 215349,
+   "state": null,
+   "quick": true,
+   "t": 215703,
+   "te": 215703
+  },
+  {
+   "step": 57,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 215703,
+   "pointer": {
+    "at": [
+     793,
+     389
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 215709,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 219151,
+   "te": 219151,
+   "shot": "hm1223-autosize3--t2-s57.png"
+  },
+  {
+   "step": 58,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 350,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 219423,
+   "state": null,
+   "quick": true,
+   "t": 219778,
+   "te": 219778
+  },
+  {
+   "step": 59,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 219778,
+   "pointer": {
+    "at": [
+     793,
+     389
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 219785,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 157.724,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 223246,
+   "te": 223246,
+   "shot": "hm1223-autosize3--t2-s59.png"
+  },
+  {
+   "step": 60,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 350,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 223524,
+   "state": null,
+   "quick": true,
+   "t": 223881,
+   "te": 223881
+  }
+ ],
+ "t0_epoch_ms": 1798071455795,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
+}

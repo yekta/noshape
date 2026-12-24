@@ -308,6 +308,145 @@
    ]
   }
  },
+ "hole-sizes-apart": {
+  "units": "mm",
+  "features": [
+   {
+    "type": "newSketch",
+    "name": "Sketch 1",
+    "plane": "Top",
+    "shapes": [
+     {
+      "corner_rectangle": [
+       [
+        -60,
+        -20
+       ],
+       [
+        60,
+        20
+       ]
+      ]
+     },
+     {
+      "circle": [
+       [
+        -48,
+        0
+       ],
+       [
+        -43.8,
+        0
+       ]
+      ]
+     },
+     {
+      "circle": [
+       [
+        -24,
+        0
+       ],
+       [
+        -19.0,
+        0
+       ]
+      ]
+     },
+     {
+      "circle": [
+       [
+        0,
+        0
+       ],
+       [
+        5.1,
+        0
+       ]
+      ]
+     },
+     {
+      "circle": [
+       [
+        24,
+        0
+       ],
+       [
+        29.25,
+        0
+       ]
+      ]
+     },
+     {
+      "circle": [
+       [
+        48,
+        0
+       ],
+       [
+        53.5,
+        0
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "type": "extrude",
+    "name": "Extrude 1",
+    "params": {
+     "entities": [
+      "Sketch 1 region 0"
+     ],
+     "endBound": "BLIND",
+     "depth": "20 mm",
+     "operationType": "NEW"
+    }
+   },
+   {
+    "type": "newSketch",
+    "name": "Sketch 2",
+    "plane": "Top",
+    "shapes": [
+     {
+      "circle": [
+       [
+        80,
+        0
+       ],
+       [
+        85,
+        0
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "type": "extrude",
+    "name": "Extrude 2",
+    "params": {
+     "entities": [
+      "Sketch 2 region 0"
+     ],
+     "endBound": "BLIND",
+     "depth": "30 mm",
+     "operationType": "NEW"
+    }
+   }
+  ],
+  "assembly": {
+   "instances": [
+    {
+     "part": "Part 1",
+     "fixed": true
+    },
+    {
+     "part": "Part 2"
+    }
+   ]
+  },
+  "about": "a plate with holes of 8.4, 10, 10.2, 10.5 and 11 at x = -48 + 24 i, and a pin of 10 beside it at (80, 0) (hm1223-autosize)"
+ },
  "pin-block-apart": {
   "units": "mm",
   "features": [
