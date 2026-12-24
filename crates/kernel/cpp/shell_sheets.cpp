@@ -3145,9 +3145,8 @@ struct Cloud
   }
 };
 
-// The middles of a face's nu x nv cells that lie in it. (Only by its edges is each one asked for: between them a row's
-// neighbours are in it or not alike, a tenth of the time.)
-std::vector<gp_Pnt2d> net_in(const TopoDS_Face& f, int nu, int nv)
+// Which of a face's nu x nv cells lie by its edges.
+std::vector<char> cells_by_edges(const TopoDS_Face& f, int nu, int nv)
 {
   double u0, u1, v0, v1;
   BRepTools::UVBounds(f, u0, u1, v0, v1);
@@ -3159,16 +3158,12 @@ std::vector<gp_Pnt2d> net_in(const TopoDS_Face& f, int nu, int nv)
       for (int x = std::max(0, i - 1); x <= std::min(nu - 1, i + 1); ++x)
         by_edge[(size_t)(y * nu + x)] = 1;
   };
-  bool all = false;
-  for (TopExp_Explorer x(f, TopAbs_EDGE); x.More() && !all; x.Next())
+  for (TopExp_Explorer x(f, TopAbs_EDGE); x.More(); x.Next())
   {
     double                          a, b;
     const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(TopoDS::Edge(x.Current()), f, a, b);
     if (c.IsNull())
-    {
-      all = true;
-      break;
-    }
+      return std::vector<char>((size_t)(nu * nv), 1);
     // (Steps under a cell, halved where the curve goes quicker.)
     std::vector<std::pair<double, gp_Pnt2d>> ahead;
     double                                   w = a;
@@ -3188,15 +3183,25 @@ std::vector<gp_Pnt2d> net_in(const TopoDS_Face& f, int nu, int nv)
       mark(q);
     }
   }
+  return by_edge;
+}
+
+// The middles of the cells of rows j0..j1 that lie in the face. (Only by its edges is each one asked for: between them a
+// row's neighbours are in it or not alike, a tenth of the time.)
+std::vector<gp_Pnt2d> net_in(const TopoDS_Face& f, int nu, int nv, const std::vector<char>& by_edge, int j0, int j1)
+{
+  double u0, u1, v0, v1;
+  BRepTools::UVBounds(f, u0, u1, v0, v1);
+  const double            du = (u1 - u0) / nu, dv = (v1 - v0) / nv;
   BRepTopAdaptor_FClass2d in(f, 1e-9);
   std::vector<gp_Pnt2d>   out;
-  for (int j = 0; j < nv; ++j)
+  for (int j = j0; j < j1; ++j)
   {
     int was = -1; // (the last one's away from the edges)
     for (int i = 0; i < nu; ++i)
     {
       const gp_Pnt2d q(u0 + du * (i + 0.5), v0 + dv * (j + 0.5));
-      const bool     asked = all || by_edge[(size_t)(j * nu + i)];
+      const bool     asked = by_edge[(size_t)(j * nu + i)];
       if (asked || was < 0)
         was = in.Perform(q) != TopAbs_OUT;
       if (was)
@@ -3229,21 +3234,42 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
       if (!work_steps((uint64_t)(nu * nv / 30)))
         by[k] = {nu, nv};
     }
+    std::vector<std::vector<char>> by_edges(of.size());
     OSD_Parallel::For(0, (int)of.size(), [&](int k) {
-      const auto [nu, nv] = by[(size_t)k];
-      if (nu == 0)
-        return;
-      const TopoDS_Face&        f = of[(size_t)k];
+      if (const auto [nu, nv] = by[(size_t)k]; nu > 0)
+        by_edges[(size_t)k] = cells_by_edges(of[(size_t)k], nu, nv);
+    });
+    // (A face's rows in runs of a few hundred cells to ask for: one large face holds half of them all.)
+    struct Run
+    {
+      size_t                                 face;
+      int                                    from, to;
+      std::vector<std::pair<gp_Pnt, gp_Vec>> at;
+    };
+    std::vector<Run> runs;
+    for (size_t k = 0; k < of.size(); ++k)
+      for (int j = 0, from = 0, ask = 0; j < by[k][1]; ++j)
+      {
+        const auto row = by_edges[k].begin() + (std::ptrdiff_t)j * by[k][0];
+        ask += (int)std::count(row, row + by[k][0], (char)1);
+        if (ask >= 200 || j + 1 == by[k][1])
+          runs.push_back({k, from, j + 1, {}}), from = j + 1, ask = 0;
+      }
+    OSD_Parallel::For(0, (int)runs.size(), [&](int i) {
+      Run&                      r = runs[(size_t)i];
+      const TopoDS_Face&        f = of[r.face];
       const BRepAdaptor_Surface on(f);
       gp_Pnt                    p;
       gp_Vec                    a, b;
-      for (const gp_Pnt2d& q : net_in(f, nu, nv))
+      for (const gp_Pnt2d& q : net_in(f, by[r.face][0], by[r.face][1], by_edges[r.face], r.from, r.to))
       {
         on.D1(q.X(), q.Y(), p, a, b);
         if (const gp_Vec n = a.Crossed(b); n.Magnitude() > 1e-20)
-          out[(size_t)k].emplace_back(p, n.Normalized() * (f.Orientation() == TopAbs_REVERSED ? 1 : -1));
+          r.at.emplace_back(p, n.Normalized() * (f.Orientation() == TopAbs_REVERSED ? 1 : -1));
       }
     });
+    for (const Run& r : runs)
+      out[r.face].insert(out[r.face].end(), r.at.begin(), r.at.end());
     return out;
   };
   Cloud                            faces{0.999 * t, {}, {}}, open{t, {}, {}}, sides{0.5 * t, {}, {}};
