@@ -513,6 +513,30 @@ fn helix_on_an_extruded_circles_edge_starts_at_the_sketch_x() {
     assert!(a.distance(DVec3::new(0.0129, 0.0, 0.0)) < 1e-9, "starts at {a:?}");
 }
 
+/// Live L35: on a cylinder's face the helix starts at the extrude's end, on +x for a cylinder along z and on -y for one
+/// along x, whatever way the cylinder's own x points (helix.fs aligns the frame canonically).
+#[test]
+fn helix_on_a_cylinder_starts_where_live_does() {
+    for (plane, centre, start, end) in [
+        (DatumPlane::Top, DVec2::ZERO, DVec3::new(0.01, 0.0, 0.03), DVec3::new(0.01, 0.0, 0.0)),
+        (DatumPlane::Right, DVec2::new(0.03, 0.03), DVec3::new(0.03, 0.02, 0.03), DVec3::new(0.0, 0.02, 0.03)),
+    ] {
+        let mut s = Studio::new();
+        let mut sk = noshape_sketch::Sketch::new();
+        sk.add_circle(centre, 0.01);
+        let sid = s.sketch(Reference::Plane(plane), sk);
+        s.extrude_largest(sid, "30 mm");
+        let r = s.ok();
+        let side = r.context.bodies[0].faces.iter().find(|n| matches!(&***n, TopoName::Face { role: Role::Side(_), .. })).unwrap();
+        let side = Reference::Face((**side).clone());
+        s.add("helix", move |p| p.set("entities", ParamValue::Query(vec![side])));
+        let r = s.ok();
+        let w = r.context.bodies.iter().find(|b| b.kind == BodyKind::Wire).expect("the helix");
+        let (a, b) = w.shape.edges()[0].endpoints().unwrap();
+        assert!(a.distance(start) < 1e-9 && b.distance(end) < 1e-9, "{plane:?}: from {a:?} to {b:?}");
+    }
+}
+
 #[test]
 fn helix_on_cylinder_face_uses_face_height() {
     let mut s = Studio::new();

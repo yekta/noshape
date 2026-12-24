@@ -3,7 +3,7 @@
 //! Isoparametric curve, Edit curve, Routing curve, Offset curve; Isocline
 //! reports a clear error.
 
-use super::bshared::{add_wire_bodies, canonical_x, chain_wires, curve_edges, extent_along, face_shapes, order_chain, replace_wire_body, sample_chain, sketch_edge};
+use super::bshared::{add_wire_bodies, chain_wires, curve_edges, extent_along, face_shapes, order_chain, replace_wire_body, sample_chain, sketch_edge};
 use crate::display::BodyKind;
 use crate::naming::ShapeNames;
 use crate::reference::Reference;
@@ -15,6 +15,13 @@ use std::collections::BTreeMap;
 use std::f64::consts::{PI, TAU};
 
 // ------------------------------------------------------------------ helix
+
+/// Where a helix's angles start (helix.fs takes the axis frame through alignCanonically): world x across the axis, and
+/// for an axis along x, z cross the axis (live L35: cylinders along -z, -x and (0.5, 0, 0.866)).
+fn helix_x(z: DVec3) -> DVec3 {
+    let x = DVec3::X - z * z.x;
+    if x.length_squared() > 1e-8 { x.normalize() } else { DVec3::Z.cross(z).normalize() }
+}
 
 /// A helix's frame as helix.fs's local coordinate system: where it starts (on its axis), its way (Opposite
 /// direction applied), its start direction and radius, its taper, and the face's height for Cylinder / Cone.
@@ -47,7 +54,7 @@ pub(crate) fn helix_frame(ev: &EvalCtx) -> FResult<(DVec3, DVec3, DVec3, f64, f6
             if opposite {
                 dir = -dir;
             }
-            (origin, dir, canonical_x(dir), ev.length("startRadius")?, 0.0, None)
+            (origin, dir, helix_x(dir), ev.length("startRadius")?, 0.0, None)
         }
         "CIRCLE" => {
             let no_circle = || crate::regen::eval::err_at(&["edge"], "Select a circle or arc.");
@@ -65,19 +72,19 @@ pub(crate) fn helix_frame(ev: &EvalCtx) -> FResult<(DVec3, DVec3, DVec3, f64, f6
             let Some(&(bi, fi)) = ev.resolve_faces(ev.query("entities")).first() else { return crate::regen::eval::err_at(&["entities"], "Select a cone or cylinder.") };
             let face = ev.face_shape(bi, fi)?;
             match face.face_surface()? {
-                k::Surface::Cylinder { origin, axis, x_dir, radius } => {
+                k::Surface::Cylinder { origin, axis, radius, .. } => {
                     let a = axis.normalize();
                     let (lo, hi) = extent_along(&face, origin, a)?;
-                    if opposite { (origin + a * hi, -a, x_dir, radius, 0.0, Some(hi - lo)) } else { (origin + a * lo, a, x_dir, radius, 0.0, Some(hi - lo)) }
+                    if opposite { (origin + a * hi, -a, helix_x(-a), radius, 0.0, Some(hi - lo)) } else { (origin + a * lo, a, helix_x(a), radius, 0.0, Some(hi - lo)) }
                 }
-                k::Surface::Cone { origin, axis, x_dir, ref_radius, half_angle, .. } => {
+                k::Surface::Cone { origin, axis, ref_radius, half_angle, .. } => {
                     let a = axis.normalize();
                     let (lo, hi) = extent_along(&face, origin, a)?;
                     let rad = |t: f64| ref_radius + t * half_angle.tan();
                     if opposite {
-                        (origin + a * hi, -a, x_dir, rad(hi), -half_angle, Some(hi - lo))
+                        (origin + a * hi, -a, helix_x(-a), rad(hi), -half_angle, Some(hi - lo))
                     } else {
-                        (origin + a * lo, a, x_dir, rad(lo), half_angle, Some(hi - lo))
+                        (origin + a * lo, a, helix_x(a), rad(lo), half_angle, Some(hi - lo))
                     }
                 }
                 _ => return crate::regen::eval::err_at(&["entities"], "Select a cone or cylinder."),
@@ -2578,4 +2585,18 @@ pub fn filleted_polyline(pts: &[DVec3], r: &[f64], closed: bool) -> FResult<Shap
         }
     }
     Ok(k::make_wire(&edges)?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Live L35's three cylinders.
+    #[test]
+    fn helix_angles_start_where_live_does() {
+        let tilted = DVec3::new(0.5, 0.0, 0.75f64.sqrt());
+        for (z, x) in [(-DVec3::Z, DVec3::X), (-DVec3::X, -DVec3::Y), (tilted, DVec3::new(0.75f64.sqrt(), 0.0, -0.5))] {
+            assert!(helix_x(z).distance(x) < 1e-12, "{z:?}: {:?}", helix_x(z));
+        }
+    }
 }
