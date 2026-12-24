@@ -5685,6 +5685,69 @@ fn a_picked_face_whose_tangent_edges_cant_be_rounded_rounds_its_own() {
     }
 }
 
+/// The edge of a lip that goes on in line as a slanted face's edge, picked alone: as live (fillet-face-chain-duct-1224),
+/// its round ends at the wall beside the lip, extended, and leaves the edge that goes on as it is.
+#[test]
+fn a_lips_round_stops_where_its_edge_goes_on_in_line_with_another_face() {
+    let outline = |points: &[(f64, f64)]| {
+        let mut sk = noshape_sketch::Sketch::new();
+        let at: Vec<DVec2> = points.iter().map(|p| DVec2::new(p.0, p.1) * 1e-3).collect();
+        for i in 0..at.len() {
+            sk.add_line(at[i], at[(i + 1) % at.len()]);
+        }
+        sk
+    };
+    let mut t = T::new();
+    let side = outline(&[(-20.0, 0.0), (20.0, 0.0), (20.0, 16.0), (62.0, 50.0), (72.0, 50.0), (67.0, 70.0), (46.0, 70.0), (-20.0, 16.0)]);
+    let front = outline(&[(0.0, 0.0), (-40.0, 0.0), (-40.0, 16.0), (-90.0, 50.0), (-90.0, 70.0), (0.0, 70.0)]);
+    for (plane, sketch, operation) in [(DatumPlane::Right, side, "NEW"), (DatumPlane::Front, front, "INTERSECT")] {
+        let id = t.sketch(Reference::Plane(plane), sketch);
+        let region = t.regions(id)[0].clone();
+        let x = t.extrude(region, "1400 mm", operation);
+        t.set(x, "symmetric", b(true));
+    }
+    let body = t.ok().context.bodies[0].clone();
+    let volume = |b: &Body| b.shape.volume().unwrap() * 1e9;
+    let edge = edge_near(&body, DVec3::new(-0.09, 0.067, 0.05));
+    t.add("fillet", &[("entities", q(vec![edge])), ("radius", e("1 mm")), ("tangentPropagation", b(false))]);
+    let r = t.ok();
+    let round = &r.context.bodies[0];
+    let (faces, less) = (round.shape.faces().len(), volume(round) - volume(&body));
+    // (1 - pi/4) r2 over the length left by the wall and the slanted back, integrated by hand
+    assert!(faces == 13 && (less + 2.0748).abs() < 1e-3, "{faces} faces, {less} mm3");
+    for end in [DVec3::new(-0.09, 0.06323529, 0.051), DVec3::new(-0.09, 0.07175, 0.051), DVec3::new(-0.089, 0.062, 0.05), DVec3::new(-0.089, 0.072, 0.05)] {
+        assert!(round.shape.vertices().iter().any(|v| v.vertex_point().is_ok_and(|p| p.distance(end) < 1e-7)), "no corner at {end}");
+    }
+}
+
+/// An L-bracket's inner edge and the edges beside it on one leg: the concave round first, then the ball rolls round it
+/// and off the part along the other leg's side, a torus the leg's wall cuts (live's rule at such a corner,
+/// fillet-face-chain-duct-1224). The volume from the same geometry integrated by hand.
+#[test]
+fn a_brackets_inner_corner_is_rounded_with_the_edges_of_one_leg() {
+    for propagation in [false, true] {
+        let mut t = T::new();
+        let mut sk = noshape_sketch::Sketch::new();
+        let at = [(0.0, 0.0), (0.06, 0.0), (0.06, 0.02), (0.02, 0.02), (0.02, 0.05), (0.0, 0.05)].map(|p| DVec2::new(p.0, p.1));
+        for i in 0..at.len() {
+            sk.add_line(at[i], at[(i + 1) % at.len()]);
+        }
+        let id = t.sketch(Reference::Plane(DatumPlane::Right), sk);
+        let region = t.regions(id)[0].clone();
+        let x = t.extrude(region, "40 mm", "NEW");
+        t.set(x, "symmetric", b(true));
+        let body = t.ok().context.bodies[0].clone();
+        let volume = |b: &Body| b.shape.volume().unwrap() * 1e9;
+        let picks = [DVec3::new(0.0, 0.02, 0.02), DVec3::new(0.02, 0.04, 0.02), DVec3::new(-0.02, 0.04, 0.02)].map(|p| edge_near(&body, p)).to_vec();
+        t.add("fillet", &[("entities", q(picks)), ("radius", e("2 mm")), ("tangentPropagation", b(propagation))]);
+        let r = t.ok();
+        let round = &r.context.bodies[0];
+        let tori = round.shape.faces().iter().filter(|f| matches!(f.face_surface(), Ok(noshape_kernel::Surface::Torus { .. }))).count();
+        let more = volume(round) - volume(&body);
+        assert!(tori == 2 && (more + 39.9124).abs() < 1e-3, "propagation {propagation}: {tori} tori, {more} mm3");
+    }
+}
+
 /// One edge of a groove's rim where it crosses a chamfered hole, picked alone: as live (rail-edge-fillet-1224), its round
 /// runs on along the groove past the hole's wall and the rim's other edge, one face down to the underside.
 #[test]

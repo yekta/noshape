@@ -1340,8 +1340,62 @@ fn tangent_continues(body: &Shape, at: DVec3, dir: DVec3, skip: usize) -> bool {
     tangent_next(body, at, dir, skip).is_some()
 }
 
+/// The faces an edge's round stops at where another edge goes on in line past its end `at` (`out` leads out of it): the
+/// round doesn't lie on that edge's faces, so it ends at the wall its own face meets there in a concave edge, extended
+/// (live fillet-face-chain-duct-1224: a lip's edge going on as a slanted face's).
+fn walls_past(shape: &Shape, faces: &[Shape], ef: &[Vec<u32>], edge: usize, at: DVec3, out: DVec3, scale: f64) -> Vec<usize> {
+    let Some((next, _)) = tangent_next_edge(shape, at, out, edge) else { return Vec::new() };
+    let (Some(own), Some(on)) = (ef.get(edge), ef.get(next)) else { return Vec::new() };
+    let normal = |f: u32| faces[f as usize].normal_at_point(at).ok().and_then(|n| n.try_normalize());
+    let goes_on = |f: u32| on.contains(&f) || normal(f).is_none_or(|n| on.iter().any(|o| normal(*o).is_none_or(|m| n.dot(m) > 0.9998)));
+    let left: Vec<u32> = own.iter().copied().filter(|f| !goes_on(*f)).collect();
+    if left.is_empty() {
+        return Vec::new();
+    }
+    let edges = shape.edges();
+    let concave = |f: u32, e: usize, wall: u32| -> Option<bool> {
+        let i = edges[e].edge_info().ok()?;
+        let t = (i.first_param + i.last_param) / 2.0;
+        let fr = frame_at(shape, [&faces[f as usize], &faces[wall as usize]], edges[e].point_at(t).ok()?, edges[e].tangent_at(t).ok()?.try_normalize()?, scale).ok()?;
+        Some(fr.u[0].dot(fr.m[1]) < -1e-6)
+    };
+    let ends_here = |e: usize| edges[e].endpoints().is_ok_and(|(a, b)| a.distance(at) <= scale * 1e-7 || b.distance(at) <= scale * 1e-7);
+    left.iter()
+        .flat_map(|&f| ef.iter().enumerate().filter(move |(e, fs)| *e != edge && fs.len() == 2 && fs.contains(&f)).map(move |(e, fs)| (f, e, if fs[0] == f { fs[1] } else { fs[0] })))
+        .filter(|&(f, e, wall)| wall != f && !own.contains(&wall) && ends_here(e) && concave(f, e, wall) == Some(true))
+        .map(|(_, _, wall)| wall as usize)
+        .collect()
+}
+
+/// A tool cut off at the faces its round stops at ([`walls_past`]), kept where the edge is (`mid` on it), and its names.
+fn stopped_at(tool: Shape, names: Vec<Name>, walls: &[(&Shape, DVec3)], mid: DVec3, generated: &Name, r: f64, scale: f64) -> FResult<(Shape, Vec<Name>)> {
+    let mut kept = tool.clone();
+    for (wall, at) in walls {
+        kept = if wall.is_planar() {
+            let n = wall.normal_at_point(*at)?.normalize();
+            let away = if (mid - *at).dot(n) > 0.0 { -n } else { n };
+            k::cut(&kept, &half_space((*at, away), r)?)?.shape
+        } else {
+            keep_by_face(&kept, wall, Some(mid), true, 4.0 * r, r)?.ok_or_else(|| fail("nothing of the round before the wall it stops at"))?
+        };
+    }
+    let faces = tool.faces();
+    let name = |f: &Shape| {
+        super::helpers_a::point_on_face_estimate(f)
+            .and_then(|q| faces.iter().zip(&names).find(|(t, _)| t.contains_point(q, scale * 1e-6).unwrap_or(false)))
+            .map_or_else(|| generated.clone(), |(_, n)| n.clone())
+    };
+    let names = kept.faces().iter().map(name).collect();
+    Ok((kept, names))
+}
+
 /// The body's edge an edge's end continues into tangentially: a point a tenth along it.
 fn tangent_next(body: &Shape, at: DVec3, dir: DVec3, skip: usize) -> Option<DVec3> {
+    tangent_next_edge(body, at, dir, skip).map(|(_, p)| p)
+}
+
+/// [`tangent_next`] with that edge's index.
+fn tangent_next_edge(body: &Shape, at: DVec3, dir: DVec3, skip: usize) -> Option<(usize, DVec3)> {
     body.edges().iter().enumerate().find_map(|(j, e)| {
         if j == skip {
             return None;
@@ -1361,7 +1415,7 @@ fn tangent_next(body: &Shape, at: DVec3, dir: DVec3, skip: usize) -> Option<DVec
         if e.tangent_at(t0).ok()?.normalize().dot(dir) * sign <= 0.9998 {
             return None;
         }
-        e.point_at(t0 + (t1 - t0) * 0.1).ok()
+        Some((j, e.point_at(t0 + (t1 - t0) * 0.1).ok()?))
     })
 }
 
@@ -2531,6 +2585,15 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             Ok((if shape.classify_point(probe, scale * 1e-9)? == k::PointClass::Outside { r_ext } else { 0.0 }, false))
         };
         let ((e0, trim0), (e1, trim1)) = (ext_at(true)?, ext_at(false)?);
+        let walls_at = |is_start: bool, ext: f64| -> FResult<Vec<(&Shape, DVec3)>> {
+            if !spec.run_on || ext <= 0.0 || !(if is_start { free_start(ci) } else { free_end(ci) }) {
+                return Ok(Vec::new());
+            }
+            let (p, out) = if is_start { (c.start, -tangent_dir(c, true)?) } else { (c.end, tangent_dir(c, false)?) };
+            let square_to = |w: usize| faces[w].normal_at_point(p).is_ok_and(|n| n.normalize().dot(out).abs() > 0.1);
+            Ok(walls_past(shape, &faces, &ef, c.index, p, out, scale).into_iter().filter(|w| square_to(*w)).map(|w| (&faces[w], p)).collect())
+        };
+        let (walls0, walls1) = (walls_at(true, e0)?, walls_at(false, e1)?);
         let (tool, names, convex) = match &info.curve {
             k::Curve::Line { .. } => {
                 let d = (c.end - c.start).normalize();
@@ -2547,9 +2610,13 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 }
                 // Running on into a tangent neighbour: the section carries on until it
                 // leaves the part (a chamfer's prism, G7), not a fixed distance.
-                let reach = |end: DVec3, out: DVec3, ext: f64| -> FResult<f64> {
+                // (Or, where it stops at a wall, past what the wall's slant leaves of it.)
+                let reach = |end: DVec3, out: DVec3, ext: f64, walls: &[(&Shape, DVec3)]| -> FResult<f64> {
                     if ext <= 0.0 || !spec.run_on {
                         return Ok(ext);
+                    }
+                    if !walls.is_empty() {
+                        return Ok(6.0 * ext);
                     }
                     let bb = shape.bounding_box(false)?;
                     let limit = (bb.max - bb.min).length() + ext;
@@ -2563,7 +2630,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                     }
                     Ok(limit)
                 };
-                let (e0, e1) = (reach(c.start + d * a, -d, e0)?, reach(c.start + d * b, d, e1)?);
+                let (e0, e1) = (reach(c.start + d * a, -d, e0, &walls0)?, reach(c.start + d * b, d, e1, &walls1)?);
                 let p0 = c.start + d * (a - e0);
                 let (face, edges3, convex) = section_face(p0, &fr, spec, side1_first)?;
                 // (Overflow's run-on is a concave round's. A convex one between planes taller than one of them runs past
@@ -2628,6 +2695,13 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 (tool, names, convex)
             }
             _ => return Err(fail("only lines and arcs")),
+        };
+        let (tool, names) = if convex && !(walls0.is_empty() && walls1.is_empty()) {
+            let mid = c.shape.point_at((info.first_param + info.last_param) / 2.0)?;
+            let generated = Arc::new(TopoName::face(feature, Role::Generated(ename.clone())));
+            stopped_at(tool, names, &[walls0, walls1].concat(), mid, &generated, spec.r1.max(spec.r2), scale)?
+        } else {
+            (tool, names)
         };
         let named = NamedShape::new(tool, names);
         if convex {

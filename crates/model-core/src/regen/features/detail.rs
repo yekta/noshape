@@ -64,19 +64,33 @@ fn propagate(shape: &k::Shape, edges: &[usize], rules: impl FnOnce(&mut TangentL
     set.into_iter().collect()
 }
 
+/// The edges through each of `points`, None where one has none.
+fn edges_at(shape: &k::Shape, points: &[DVec3], tol: f64) -> FResult<Option<Vec<usize>>> {
+    let edges = shape.edges();
+    let mut found = Vec::new();
+    for p in points {
+        let v = k::make_vertex(*p)?;
+        let Some(e) = edges.iter().position(|e| k::distance(&v, e).is_ok_and(|d| d.distance < tol)) else { return Ok(None) };
+        found.push(e);
+    }
+    Ok(Some(found))
+}
+
 /// A round's edges with a mixed corner (three picked edges at a vertex, convex and concave) as live's: the concave ones
 /// rounded first, then the convex ones with the edges they run on into tangentially round the concave rounds, so each
 /// such corner is one face of their chain 3.5 back from the vertex (c2-genesis-trunk-hanger's "3.7": six corner faces of
 /// 40.115 mm², live conic-fillet-corners-1201), not caps where the tools crossed. False (the body as it was) where
 /// there's no such corner or either pass fails.
-fn concave_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &super::blend_section::BlendSpec) -> FResult<bool> {
+/// `beside_unpicked`: at corners whose third edge isn't picked, the convex rounds roll round the concave ones and off the
+/// part along that edge's side (live fillet-face-chain-duct-1224's face; an L-bracket's inner face).
+fn concave_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &super::blend_section::BlendSpec, beside_unpicked: bool) -> FResult<bool> {
     let before = ev.ctx.bodies[bi].clone();
     let shape = &before.shape;
     let Some(links) = TangentLinks::new(shape) else { return Ok(false) };
     let convexity: BTreeMap<usize, i32> = edges.iter().map(|&e| (e, links.convexity(e))).collect();
     let mixed = links.vertex_edges.iter().any(|ve| {
         let picked: Vec<i32> = ve.iter().filter_map(|e| convexity.get(&(*e as usize)).copied()).collect();
-        ve.len() == 3 && picked.len() == 3 && picked.contains(&1) && picked.contains(&-1)
+        ve.len() == 3 && picked.len() == if beside_unpicked { 2 } else { 3 } && picked.contains(&1) && picked.contains(&-1)
     });
     let (concave, convex): (Vec<usize>, Vec<usize>) = edges.iter().partition(|&&e| convexity[&e] < 0);
     if !mixed || convex.iter().any(|e| convexity[e] == 0) {
@@ -102,18 +116,35 @@ fn concave_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &super::ble
     let now = ev.ctx.bodies[bi].shape.clone();
     let tol = now.bounding_box(false).map(|b| b.diagonal()).unwrap_or(1.0) * 1e-7;
     let now_edges = now.edges();
-    let mut picked = Vec::new();
-    for p in middles {
-        let v = k::make_vertex(p)?;
-        match now_edges.iter().position(|e| k::distance(&v, e).is_ok_and(|d| d.distance < tol)) {
-            Some(e) => picked.push(e),
-            None => return restore(ev),
-        }
-    }
+    let Some(picked) = edges_at(&now, &middles, tol)? else { return restore(ev) };
     let chain = tangent_chain(&now, &picked, true);
     let spec = super::blend_section::BlendSpec { over_rounds: true, ..spec.clone() };
-    if super::blend_section::section_blend(ev, bi, &chain, &spec).is_err() || ev.ctx.bodies.len() != bodies {
-        return restore(ev);
+    if !beside_unpicked {
+        if super::blend_section::section_blend(ev, bi, &chain, &spec).is_err() || ev.ctx.bodies.len() != bodies {
+            return restore(ev);
+        }
+        return Ok(true);
+    }
+    // (Only on the new rounds' own ends, each next to a pick; each run on its own, its ends rolling off the part.)
+    let middle = |e: usize| now_edges[e].edge_info().ok().and_then(|i| now_edges[e].point_at(0.5 * (i.first_param + i.last_param)).ok());
+    let ends = |e: usize| now_edges[e].endpoints().map(|(a, b)| [a, b]).unwrap_or([DVec3::NAN; 2]);
+    let meet = |e: usize, o: usize| ends(o).iter().any(|a| ends(e).iter().any(|b| a.distance(*b) < tol));
+    let new = |e: usize| middle(e).and_then(|p| k::make_vertex(p).ok()).is_some_and(|v| links.edges.iter().all(|o| k::distance(&v, o).is_ok_and(|d| d.distance > tol)));
+    let mut left: Vec<usize> = chain.into_iter().filter(|&e| picked.contains(&e) || (picked.iter().any(|&o| meet(e, o)) && new(e))).collect();
+    let mut runs = Vec::new();
+    while let Some(first) = left.pop() {
+        let mut run = vec![first];
+        while let Some(i) = left.iter().position(|&e| run.iter().any(|&o| meet(e, o))) {
+            run.push(left.remove(i));
+        }
+        let Some(middles) = run.iter().map(|&e| middle(e)).collect::<Option<Vec<DVec3>>>() else { return restore(ev) };
+        runs.push(middles);
+    }
+    for run in runs {
+        let Some(edges) = edges_at(&ev.ctx.bodies[bi].shape, &run, tol)? else { return restore(ev) };
+        if super::blend_section::section_blend(ev, bi, &edges, &spec).is_err() || ev.ctx.bodies.len() != bodies {
+            return restore(ev);
+        }
     }
     Ok(true)
 }
@@ -1167,7 +1198,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             if let Some(p) = &spec.partial {
                 super::blend_section::check_partial(&body.shape, &edges, p)?;
             }
-            if spec.partial.is_none() && propagate && !faces_only && concave_first(ev, bi, &edges, &spec)? {
+            if spec.partial.is_none() && propagate && !faces_only && concave_first(ev, bi, &edges, &spec, false)? {
                 continue;
             }
             super::blend_section::section_blend(ev, bi, &edges, &spec)?;
@@ -1403,6 +1434,8 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             // A wall thinning to a zero-angle cusp between a convex and a concave pick: the concave rounds first, on the
             // wall raised past the plate (asm-scissor-lift's Studio 9cbb0e Fillet 18).
             Err(_) if !width && super::cusp_blend::cusp_wall_round(ev, bi, &edges, radius).unwrap_or(false) => continue,
+            // Concave and convex picks meeting at a corner whose third edge isn't picked.
+            Err(_) if !width && concave_first(ev, bi, &edges, &unpropagated(radius), true).unwrap_or(false) => continue,
             Err(_) if cut_slivers && propagate && !faces_only && tangent_chain(&body.shape, &picked, false) != edges => {
                 work.push((bi, picked, false));
                 continue;
