@@ -5299,15 +5299,20 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
 }
 
 bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t, TopoDS_Shape& result,
-                     occ::handle<BRepTools_History>& history, std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>>& faces, std::string& why, bool folding, bool& waits)
+                     occ::handle<BRepTools_History>& history, std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>>& faces, std::string& why, SheetTry which, SheetTries& left)
 {
   // (A sheet that can't be made may be one the cavity never comes to. All of them first: a sheet run on past its face can
   // bound the cavity where the face's own offset doesn't. Where nothing folds the ordinary ways, a tenth of a second
   // quicker, come first; after them the second try is made even with all the sheets there.)
-  bool settled = false;
-  waits        = false;
-  return by_sheets(solid, removed, t, result, history, faces, why, folding, false, settled, waits) ||
-         (!settled && by_sheets(solid, removed, t, result, history, faces, why, folding, true, settled, waits));
+  bool settled = false, waits = false;
+  if (which == SheetTry::Folding || left.all)
+  {
+    const bool ok = by_sheets(solid, removed, t, result, history, faces, why, which == SheetTry::Folding, false, settled, waits);
+    left          = {waits, waits || !settled};
+    if (ok || which == SheetTry::Folding)
+      return ok;
+  }
+  return left.fewer && by_sheets(solid, removed, t, result, history, faces, why, false, true, settled, waits);
 }
 
 std::vector<double> sheet_distances(const TopoDS_Face& face, const std::vector<gp_Pnt>& points, bool threads)
