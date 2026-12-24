@@ -538,7 +538,7 @@ impl DrawingEditor {
                         .border_b(px(2.))
                         .border_color(gpui_kit::rgb(0x1b5faa))
                         .map(noshape_ui::page_title)
-                        .child(div().flex_1().text_center().text_size(px(18.67)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x1b5faa)).child(title)),
+                        .child(div().flex_1().text_center().text_size(px(18.67)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x1b5faa)).map(noshape_ui::page_title).child(title)),
                 )
                 .child(div().flex_1().min_h_0().child(body))
                 .into_any_element(),

@@ -3455,7 +3455,8 @@ impl FeatureDialog {
                 .cursor_pointer()
                 .border_b_1()
                 .border_color(hsla(0., 0., 0., 0.))
-                .hover(|d| d.bg(gpui_kit::rgb(0xeaeaea)))
+                .when(!noshape_ui::floating(), |d| d.hover(|d| d.bg(gpui_kit::rgb(0xeaeaea))))
+                .map(|d| noshape_ui::pane_flip(d, false))
                 // Live (dom dialog-*.txt): flip icons are 20 x 19 svgs, the sprite at 19 px.
                 .child(crate::assets::icon(icon, 19., cx))
                 .tooltip(crate::ui::tooltip(tip))
@@ -4697,7 +4698,8 @@ impl FeatureDialog {
                             .justify_center()
                             .cursor_pointer()
                             .when(self.cs_target.as_deref() == Some(path), |d| d.bg(gpui_kit::rgb(0xeaeaea)))
-                            .hover(|d| d.bg(gpui_kit::rgb(0xeaeaea)))
+                            .when(!noshape_ui::floating(), |d| d.hover(|d| d.bg(gpui_kit::rgb(0xeaeaea))))
+                            .map(|d| noshape_ui::pane_flip(d, self.cs_target.as_deref() == Some(path)))
                             .child(crate::assets::icon("create-selection", 20., cx))
                             .tooltip(crate::ui::tooltip("Create selection"))
                             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
