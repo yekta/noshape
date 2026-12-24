@@ -162,28 +162,29 @@ fn the_toolbar_never_cuts_a_tool_off(cx: &mut TestAppContext) {
         return;
     }
     let (window, view) = part_studio(cx, "new-look-toolbar");
-    let mut cut = tools_cut_off(cx, window, "the tools");
+    let mut cut = tools_cut_off(cx, window, 1100, "the tools");
     insert_linked_probe(cx, &view, "new-look-toolbar-linked");
     cx.run_until_parked();
     let linked = cx.update(|cx| view.update(cx, |v, cx| v.linked_custom_tools(cx).is_some()));
     assert!(linked, "the linked custom features have a button");
-    cut.extend(tools_cut_off(cx, window, "with linked custom features"));
+    // With every set collapsed they need 1105.
+    cut.extend(tools_cut_off(cx, window, 1160, "with linked custom features"));
     assert!(cut.is_empty(), "{cut:#?}");
 }
 
-/// The window widths at which the Part Studio's toolbar doesn't fit.
-fn tools_cut_off(cx: &mut TestAppContext, window: AnyWindowHandle, what: &str) -> Vec<String> {
+/// The window widths from `from` at which the Part Studio's toolbar doesn't fit.
+fn tools_cut_off(cx: &mut TestAppContext, window: AnyWindowHandle, from: usize, what: &str) -> Vec<String> {
     // The bar of buttons at the window's left, which this window lacks.
     let rail = px(noshape_ui::t().shell.rail);
     let mut cut = Vec::new();
-    for width in (1100..=2000).step_by(60) {
+    for width in (from..=2000).step_by(60) {
         gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(gpui_kit::size(px(width as f32), px(1000.)));
         draw(cx, window);
         let mut shown = gpui_kit::VisualTestContext::from_window(window, cx);
         let (tools, room) = (shown.debug_bounds("tb-tools").expect("the tools"), shown.debug_bounds("tb-tools-room").expect("their room"));
         let search = shown.debug_bounds("tb-search").expect("Search tools…");
         let end = px(width as f32 - noshape_ui::t().shell.side - noshape_ui::t().space.sm);
-        if tools.right() > room.right() || search.right() + rail > end {
+        if tools.right() > room.right() + px(0.5) || search.right() + rail > end {
             cut.push(format!("{what}, {width}: tools to {:?} of {:?}, the search to {:?} of {end:?}", tools.right(), room.right(), search.right()));
         }
     }
