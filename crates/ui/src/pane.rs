@@ -21,6 +21,21 @@ pub fn tabs_at<E: Styled + InteractiveElement>(row: E, side: f32) -> E {
     if floating() { row.mx(px(side)) } else { row }
 }
 
+/// [`tabs_at`] in a wide dialog, only as wide as `width`.
+pub fn tabs_of<E: Styled + InteractiveElement>(row: E, side: f32, width: f32) -> E {
+    if floating() { tabs_at(row, side).w(px(width)) } else { row }
+}
+
+/// A [`pane_tab`] among settings, as wide as its text.
+pub fn pane_choice(tab: Stateful<Div>, on: bool) -> Stateful<Div> {
+    if floating() { pane_tab(tab, on).mr_0().flex_none().px(px(t().space.md)) } else { tab }
+}
+
+/// The size of a letter that stands for a style: B, I.
+pub fn letter_size(own: f32) -> Pixels {
+    px(if floating() { t().font.size.title } else { own })
+}
+
 /// One of the tabs in [`page_tabs`].
 pub fn pane_tab(tab: Stateful<Div>, on: bool) -> Stateful<Div> {
     let t = t();
