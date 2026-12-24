@@ -37,15 +37,15 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-24 22:27)
+## NOW (12-24 22:58)
 
 - **spark is open again** for crate tests and replays (DECISIONS 12-24 22:19): one at a time through its queue, nothing heavy.
-- **Windows CI test (lead, for 05:00, land by about 00:00, send the lead the sha):** fbde6ad9b0 on branch psui-turn in psui-spark. In tests a `cx.update` ends
-  with a redraw and the viewport's clock is real time: a redraw over 500 ms ended the turn before the next read. Both tests that `expect("the turn")` now
-  move the clock themselves (`test_clock`, `end_turn`). Every other reader of `animation()` was checked: own clock already (nav_feel_tests, 5488), or falls back to
-  the camera, which is the same once the turn is over (16846, 18241), or waits for none. On spark `~/tmp/psui/turn-sp.out`: [full] part-studio-ui,
-  [slow-new] both with a 600 ms late redraw put in (must pass), [slow-old] the same without the test clock (must fail). Unit `psui-turnland` lands it by itself
-  when [full] and [slow-new] are green: /root/psui-scratch/turnland.log, ends TURNLAND-END.
+- **Windows CI test (lead, on main by about 00:15):** 801a4dbfd8 (psui-spark, branch psui-turn), in land.sh's precheck since 22:52 by unit `psui-turnland`
+  (/root/psui-scratch/turnland.log, ends TURNLAND-END; `land.sh --status` for the result). Cause: a `cx.update` in a test ends with a redraw, the viewport's clock
+  is real time, and a redraw over 500 ms ended the turn before the next read; both `expect("the turn")` tests now move the clock (`test_clock`, `end_turn`).
+  Full part-studio-ui on spark: 1422 passed. With a 600 ms late redraw put in: the menu test passes with the fix, fails without it. The filter missed the
+  test that failed on CI (`n_in_a_sketch_centres…`): its own delayed run is spark `~/tmp/psui/turn2-sp.out` ([ci-slow-new] must be exit 0, [ci-slow-old] not 0).
+  If [ci-slow-new] is red, tell the lead at once.
 - **psui-uf3, branch psui-ctrlbox, four commits, NOT queued** (37fa454760, f37c5e7aa5, b17c076091, 5d10e7110d). The Ctrl box now takes off PARTS only: a selected
   face, edge, mate or connector stays under every Ctrl box (live2 22:20: hm1224-asm-ctrlbox and -ctrlbox2, one take each, agree with each other; their second
   takes run tonight). Test `a_ctrl_box_takes_off_parts_only`. First run ever of this code and the triad's: spark `~/tmp/psui/tri-sp.out` (full assembly-ui,
