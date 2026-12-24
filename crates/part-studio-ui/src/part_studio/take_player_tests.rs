@@ -211,6 +211,18 @@ impl Player {
                 cx.update_window(self.window, |_, _, cx| view.update(cx, |v, _| v.sketch.as_mut().map(|e| e.set_show_constraints(set)))).unwrap();
                 draw(cx, self.window);
             }
+            "click" if matches!(on["button"].as_str(), Some("ok" | "cancel")) => {
+                let (view, ok) = (self.view.clone(), on["button"] == "ok");
+                cx.update_window(self.window, |_, w, cx| {
+                    view.update(cx, |v, cx| if ok { v.accept_edit(false, w, cx) } else { v.cancel_edit(w, cx) });
+                })
+                .unwrap();
+                draw(cx, self.window);
+                wait_until(cx, self.window, |cx| !view.read(cx).ui_busy());
+                if view.read_with(cx, |v, _| v.sketch.is_some()) {
+                    return Err(format!("the sketch stays open after {on}"));
+                }
+            }
             "click" if on.get("tool").is_some() => {
                 let name = on["menu"].as_str().or(on["tool"].as_str()).unwrap_or_default();
                 let t = crate::part_studio::shortcut_cmds::sketch_tool(name).ok_or(format!("tool {name}"))?;
@@ -366,7 +378,12 @@ fn play(cx: &mut TestAppContext, start: Option<Value>, take: &Value, live: &Valu
         } else if p.shift == (0.0, 0.0) && s["on"].get("sketch_point").is_some() {
             Err("the take has no camera".into())
         } else {
-            p.step(cx, s, live)
+            let played = p.step(cx, s, live);
+            // (Its sketch closed: the next one starts anew.)
+            if view.read_with(cx, |v, _| v.sketch.is_none()) {
+                (command, plane) = (false, None);
+            }
+            played
         };
         if let Err(e) = played {
             stopped = json!({ "step": i + 1, "why": e });
