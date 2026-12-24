@@ -1,27 +1,30 @@
-# design: current state (2026-12-24 21:45 UTC)
+# design: current state (2026-12-24 22:43 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-screens; agent/design-corners below it), design-handoff
 (agent/classic-land), design-theme (detached, only for this file). Scratch: /root/design-scratch. Data to keep on spark goes to ~/keep/design.
 
-## FIRST NOW (21:45)
+## FIRST NOW (22:43)
 
-0. **spark is off limits (lead 21:09)**: start and retry nothing there, also when it answers again, until the lead says so. Pictures and compares: vibe2's slot in tickets under
-   20 min; builds on vibe2 or ymini. My spark scripts show/unit.sh, scrapp.sh, app-pics3.sh stop at line 2 (take the line out later); don't run the older ones either.
+0. **Hosts (lead 22:19, 22:40)**: vibe2 is kept for the release until qa's verdict on the 05:00 one: no builds, no tickets there (mine is out). spark is open for small jobs, one at a
+   time through its queue; if it stops answering, start nothing there and tell the lead at once. ymini as before.
 1. **Release list for 05:00**: unchanged, reported at 20:30: `f77ced11a5`, `6740c250a8`, `4940bcc201`, `603b78c6ae`.
 2. **design-screens `24f13440b2`** (worktree design-ui, parked/design-screens) = look's parked/look-screens `e14dcebf09` + my 15. look lands first (after its Classic compare, for
    the release after tonight's); then `rebase --onto origin/main <look's last commit>`, table.py, guard, clippy, own Classic compare on vibe2 (drawings in dark above all), land.sh.
-   Guard and Classic's table are right on it. Clippy and 12 crates' tests wait for ymini's slot since 21:15 (allcheck.sh then mactest.sh; allcheck.log, mactest-ymini.log): the
-   last green run was `b9adb94b7e` at 21:02, so the commits after it are NOT tested, and the drawing's and mate dialog's bounds tests may need a look.
+   Guard, Classic's table and the 12 UI crates' tests are right on it (2259 passed on ymini, 22:35). Clippy had 0 problems, but may have started before the last commit: run it
+   again after the rebase.
    New since then: the Sheets panel takes look's `side_body`; mate connector, Animate, Display states, interference, zebra, dynamic suppression, create selection and "Select items
    to insert" are `narrow_form`s (`own_header` for headers with their own height, `select_height` for a dropdown's row; `param_row(_plain)` are `row_width` wide);
    `edge_strip` / `edge_cell` (shell.rs) make the drawing's right-hand buttons a card; `sheet-surround` in dark is surface.app, so the left bar and the panels stand out.
    Side panels are look's: `side_panel`, `side_body`, `set_side_panel_open`, `compare_pane` in shell.rs. Don't write a second set.
-3. **Pictures for the user** (light and dark). Done: /root/lead-scratch/design/show-assembly-{light,dark}.png (21:40, assembly with its mates). Unit design-vapp (21:42) builds the
-   app on vibe2 again and then queues the ticket (vpics.sh, list a-show-drawing-sheet, a-show-drawing-table, b-show-mate) in one go; vapp.out, vpics.log. Then look at crops of the
-   right-hand card, the Sheets handle and the surround in dark, the gap under the mate type; copy to show-drawing-sheet-, show-drawing-table-, show-mate-{light,dark}.png and give
-   the lead the names. The 21:40 pictures were otherwise good: toolbar whole at 1600, Sheet1 chip, handle, error mark and dialog padding as asked.
-4. On vibe2 ~/tmp/design (app, tree, sv, sv-light, sv-dark) and, once the lead frees it, on spark ~/tmp/design/app and tree: delete by name when all pictures are done. The other 25 scenes (list l2) have
+3. **Pictures for the user** (light and dark). The assembly ones (show-assembly-{light,dark}.png) are done, the user has seen them. Unit design-show (22:41, sparkshow.sh,
+   sparkshow.log) builds the app on spark, then shoots a-show-drawing-sheet, a-show-drawing-table and b-show-mate in one ticket, one app at a time, into svl/ and svd/. At 22:42 it
+   waited for psui's run there. "NO BUILD" in the log = read scrapp.log. Then look at crops of the right-hand card, the Sheets handle and the surround in dark, the gap under the
+   mate type; copy to /root/lead-scratch/design/show-drawing-sheet-, show-drawing-table-, show-mate-{light,dark}.png and give the lead the names.
+   **To mend (lead, 22:3x)**: the faint white edge under the left panel in the light assembly picture (x 60, y 940 to 950). Cause seen in the pixels: the left bar's shadow goes on
+   below the card and stops dead at x 60, as the list beside it shows none below itself (cut off or painted over at y 940). Both cards should cast the same shadow there; new look
+   only, look at it in the Part Studio too. shell.rs `list_panel` / `rail` are also in look's branch: mend it on top of that.
+4. On vibe2 ~/tmp/design (app, tree, sv, sv-light, sv-dark) and on spark ~/tmp/design/app and tree: delete by name when all pictures are done. The other 25 scenes (list l2) have
    no pictures and nothing is queued for them.
 5. **Seen in the 19 drawing and assembly pictures of 19:57** (svl/, svd/ drw-*, asm-*). Mended in `f8c5748702`, not seen yet: tool help card's head, Styles hint, "Exploded views"
    title, "Editing Explode 1" banner. Open: the outlined search field of Insert parts, the callout dialog's crowded bottom row, the "1 dangling annotation(s)" chip.
