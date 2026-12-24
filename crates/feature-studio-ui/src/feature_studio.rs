@@ -1122,7 +1122,7 @@ impl FeatureStudioView {
                 .border_t_0()
                 .border_color(rgb(0xd7d7d7))
                 .rounded_b(px(10.))
-                .map(noshape_ui::page_banner)
+                .map(noshape_ui::toolbar_notice)
                 .child(div().text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).text_color(rgb(0x333333)).child(text))
                 .child(help);
             return crate::ui::toolbar()
@@ -1173,7 +1173,7 @@ impl FeatureStudioView {
                     .gap(px(10.))
                     .bg(rgb(0xffffff))
                     .rounded_b(px(10.))
-                    .map(noshape_ui::page_banner)
+                    .map(noshape_ui::toolbar_notice)
                     .child(div().text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).text_color(rgb(0x333333)).child(text))
                     .child(back),
             )

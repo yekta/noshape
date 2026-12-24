@@ -1730,7 +1730,7 @@ impl ReleaseDialog {
             .gap(px(4.))
             // Live (release.json): no asterisk; Approvers' ? reads "Required for action Submit".
             .child(h_flex().gap(px(4.)).text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(label).when(approvers && !read_only, |d| {
-                d.child(div().id("rel-approvers-help").text_size(px(12.)).text_color(pal.text_muted).child("ⓘ").tooltip(crate::ui::tooltip("Required for action Submit")))
+                d.child(div().id("rel-approvers-help").text_size(px(12.)).text_color(pal.text_muted).map(|d| if noshape_ui::floating() { d.child(crate::ui::glyph("help-outline", noshape_ui::t().size.icon_small, pal.text_muted)) } else { d.child("ⓘ") }).tooltip(crate::ui::tooltip("Required for action Submit")))
             }))
             .child(
                 h_flex()
@@ -2098,6 +2098,7 @@ impl Render for ReleaseDialog {
                         .child(
                             div()
                                 .id("rel-view-workflow")
+                                .map(|d| crate::ui_script::mark(d, || "menu:View workflow".into()))
                                 .px(px(16.))
                                 .py(px(4.))
                                 .text_size(px(14.))

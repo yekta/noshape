@@ -99,6 +99,24 @@ pub fn toolbar_slot<E: Styled>(slot: E) -> E {
     slot.mr(px(t.shell.side)).ml(px(left))
 }
 
+/// A bar that says what is on show in the middle of a toolbar: on the [`toolbar_card`] itself.
+pub fn toolbar_notice<E: Styled>(bar: E) -> E {
+    if !floating() {
+        return bar;
+    }
+    bar.mt_0().border_0().rounded(px(0.)).bg(gpui_kit::transparent_black()).text_color(paint(t().text.primary))
+}
+
+/// The row of a studio's toolbar with a [`toolbar_notice`] over its tools.
+pub fn notice_row(bar: impl IntoElement) -> Div {
+    let t = t();
+    let row = div().absolute().top_0().left_0().right_0().h(px(t.shell.toolbar)).flex().justify_center();
+    if !floating() {
+        return row.bg(paint(t.surface.panel)).child(bar);
+    }
+    row.bg(paint(t.surface.app)).child(toolbar_slot(div()).flex_1().min_w_0().child(toolbar_card().justify_center().child(bar)))
+}
+
 /// The strip of buttons at the window's left, which open its panels.
 pub fn rail() -> Div {
     let t = t();
