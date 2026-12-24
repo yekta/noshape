@@ -1,51 +1,39 @@
-# design: current state (2026-12-24 17:56 UTC)
+# design: current state (2026-12-24 18:20 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-screens; agent/design-corners below it), design-handoff
-(agent/classic-land), design-theme (detached, only for this file). Scratch: /root/design-scratch. spark's ~/agents was deleted by mistake at 08:32
-(first builds are full); ~/tmp/design is still there; data to keep goes to ~/keep/design.
+(agent/classic-land), design-theme (detached, only for this file). Scratch: /root/design-scratch. Data to keep on spark goes to ~/keep/design.
 
-## FIRST NOW (17:56): Classic on its way to main, before 22:30 for the 05:00 release
+## FIRST NOW (18:20)
 
-`ae5faece97` (agent/classic-land, worktree design-handoff, 25 commits): the Classic fix with corners. Its check on ymini passed at 17:53 (clippy 0 problems,
-11 theme and 25 ui tests). Unit land7 is in land.sh since then (its own clippy, then the queue). **Not on main yet.** Read land1.out, then
-`NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh --status` once 2 minutes after QUEUED (a conflict shows at once) and once more after an hour. Failed: rebase,
-`cv/table.py <tree>`, guard2/runnx.sh, then units ck3d (`ck2.sh`) and land7 (`ck3wait.sh`) again; send qa the new sha.
-
-**Its pictures are qa's now** (qa, 17:46): an own app of `ae5faece97` on spark, my 9 takes first, then all 168, against v0.4.112 (v0.4.111 if that isn't built),
-and 77 behaviour takes; qa writes when one differs for real. So the old compare (c27own, stopped by the lead at 17:45) is not queued again, and my app build for
-it (c29app) is stopped, nothing left on spark. Expected left over: `ver-filter-types` (clock), `ver-restore-keep-cards.dark` 08 (the picture tool turns dark on
-after the kit's theme is filled; read in the code, not tried), help's system check, the profile's total, "Noshape images" in Insert image.
-
-| Unit (17:56) | Host | What | Log |
-|---|---|---|---|
-| land7 | here | land.sh of the Classic branch, once | land1.out |
-| crn1 | ymini, queued | clippy and the 11 crates' tests of the rebased corners `bb705e69b8` | crn1.out, crn1.log |
-| crncmp | spark | qa's classic27.sh for `bb705e69b8` (builds its app, then 31 takes against v0.4.112) | crncmp.out |
-| scrapp | spark, waits for look's build | app of design-screens at `f3897e34ed`; if it builds it replaces the survey's app `~/tmp/design/app` | scrapp.out |
-| survey | spark, second in the queue | 43 scenes, light and dark (8 assembly, 11 drawings) | survey2.log; pictures to svl/ and svd/ |
-
-1. **design-corners** `bb705e69b8`: its three commits on `ae5faece97`, no conflicts, guard passed, table unchanged; tests and compare are running. NOT pushed yet:
-   `parked/design-corners` is still `8e41f44a6b`, which look-screens stands on. crn1 green: push it, look follows. Both green and Classic on main:
-   rebase (`git rebase origin/main` drops what landed), rename3.sh, table.py, guard, clippy, land.
-2. **design-screens** `710ee5d2e3` (pushed as parked/design-screens) = corners + look's 5 commits of parked/look-screens (copied, for its `pane_*`; look lands them)
-   + my 5. If look's change or land first, rebase mine onto that. **The last three of mine are NOT compiled yet**: guard passed, nothing else. Its check
-   runs as unit scr2 on ymini (queued 17:56 behind crn1: clippy, theme and ui tests): scr2.out, scr2.log.
-   - split buttons have one shared look: `pane_split`, `pane_half` (Configure, Add input, the visibility box in Part Studio, assembly and Variable Studio, Insert
-     configuration); test `split_buttons_end_round`. Animate's and Explode's switches use `pane_flip`; the dragged explode step `drag_pill`; "In progress" `page_badge`;
-     the "Exploded view" note, the high quality bar.
-   - main buttons that can't work yet use look's `os::dimmed` (6 dialogs); every ✕ has the same strength (12 places).
-   - drawings: pick fields use `pane_picks` (it takes any element now), ✓/✕ of Show/hide parts, Show/hide sketches and Revision table are the shared ones,
-     the revision table's corner choice, the inspection table's rows.
-3. **Pictures for the lead**: when the survey is done look at crops of svl/ and svd/, mend, copy the good ones to
-   /root/lead-scratch/design/show-<screen>-{light,dark}.png and give the lead the names. If scrapp wasn't BUILT before the survey began, the pictures show main's
-   older look: run it again. The survey's list to look at: number fields in assembly dialogs, merge cards' gap, table heads, banners over the toolbar, isolate's legend, split
-   buttons, Insert group of standard content, explode's active row, search buttons joined to a field, menu row widths, B/I in drawing properties, the tolerance
-   dialog with two rows, note colours in dark, hatch dialog, measured values, drag pills, the dragged tab, print setup.
+1. **Classic fix `2d00834e0d`** (was `ae5faece97`; worktree design-handoff): in the land queue since 17:55:32, checked there, not on main at 18:15; needed before
+   22:30. qa's compare is clean (lead: 125 pictures the same, only the known Restore text). Read `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh --status` once
+   around 18:55. Failed: rebase, `cv/table.py <tree>`, guard2/runnx.sh, units ck3d (`ck2.sh`) and land (`ck3wait.sh`) again; send qa the new sha.
+2. **design-corners `bb705e69b8`**: clippy and the 11 crates' tests green on ymini (18:16), pushed as parked/design-corners (look-screens can follow). Its compare in
+   Classic runs on spark (unit crncmp, crncmp.out). Compare clean and the Classic fix on main: `git rebase origin/main` (drops what landed), rename3.sh, table.py,
+   guard, clippy, land.
+3. **design-screens** (parked/design-screens) = corners + look's 5 commits of parked/look-screens (copied for their `pane_*`; look lands them) + my 7. If look's
+   change or land first, rebase mine onto that. Unit scr2 on ymini (queued behind others: clippy, theme and ui tests; scr2.out, scr2.log) checks the newest commit:
+   `push.sh ymini` brought its waiting tree the files. Not compiled yet: my last three commits. It needs its own compare before it lands, after corners and look's.
+   - split buttons `pane_split`, `pane_half`; switches `pane_flip`; `drag_pill`; badges; main buttons that can't work yet `os::dimmed`; every ✕ one strength.
+   - drawings: pick fields `pane_picks` and their entries `pane_pick`, ✓/✕, the table corners `page_tile`, Header/Title toggles `page_toggle`, inspection rows.
+   - 18:20: `noshape_ui::faded(own)` (can't be used: one strength), `muted(own)` (stands back), `whole(own)` (only Classic fades it) in 110 places of drawings, assembly,
+     Part Studio, Variable Studio, start and app-core; Classic keeps `own`. Tree icons keep 0.8. Tests `one_strength_for_what_fades`,
+     `picks_and_side_panels_keep_classics_look`.
+   - the right-hand panels of Part Studio, assembly (BOM) and drawings share `pane_side` and `page_title` (ink instead of blue); the axis flip and Create selection
+     buttons of the feature dialog are `pane_flip`.
+4. **Survey** (unit survey, spark, many jobs before it at 18:20): 43 scenes, light and dark (8 assembly, 11 drawings) with `~/tmp/design/app`; survey2.log, pictures to svl/
+   and svd/. The app there is `f3897e34ed`; unit scrapp2 builds the newest one and replaces it if it compiles (scrapp.out, scrapp.log).
+   Then contact sheets, look at crops, mend, copy the good ones to /root/lead-scratch/design/show-<screen>-{light,dark}.png, drawings and assembly first, names to the lead.
+   To look at: number fields in assembly dialogs, merge cards' gap, table heads, banners over the toolbar, split buttons, Insert group of standard content,
+   explode's active row, search buttons joined to a field, menu row widths, B/I in drawing properties, the tolerance dialog with two rows, note colours in dark,
+   hatch dialog, measured values, drag pills, the dragged tab, print setup, side panel titles, faded buttons, entries in pick fields, the hole table's corners.
    Then delete `~/tmp/design/app` and `~/tmp/design/tree` on spark by name.
-4. Left by hand in drawings and assembly: `hand.py <tree> <crate…>` (hovers, corners, opacity without a shared piece), `fills.py <crate…>` (typed-in fills, run in crates/). What
-   is left there is mostly art, rulers, handles and thin lines. Also open: `[view3d.dimension] callout`.
-5. look owns Isolate, command palette, section and analysis panels, feature-studio-ui, history-ui, release-ui, preferences-ui: leave those files alone.
+5. Left by hand: `hand.py <tree> <crate…>`, `fade.py <crate…>`, `fills.py <crate…>` (run in crates/). All of it was read on 12-24: what is left is art, rulers, handles,
+   drop lines and thin lines. Open: `[view3d.dimension] callout`, the chooser's split button (drawing_chooser.rs:430), two notes in feature_dialog.rs (4944, 5743).
+6. look owns Isolate, command palette, section and analysis panels, feature-studio-ui, history-ui, release-ui, preferences-ui: leave those files alone.
+
+A background waiter ends after 2 h at most; the unit it waits for runs on: start the waiter again, not the unit.
 
 ## FIRST: CLASSIC-LOOK-1224, on main (the rule and what was wrong)
 
