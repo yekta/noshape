@@ -1034,8 +1034,10 @@ impl DrawingEditor {
                 .justify_center()
                 .text_size(px(12.))
                 .cursor_pointer()
-                .when(selected, |d| d.text_color(blue).font_weight(FontWeight::MEDIUM).child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(blue)))
+                .when(selected, |d| d.text_color(blue).font_weight(FontWeight::MEDIUM))
+                .when(selected && !noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(blue)))
                 .when(!selected, |d| d.text_color(pal.text))
+                .map(|d| noshape_ui::pane_tab(d, selected))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.sheets_by_ref = id == "dr-sort-ref";
@@ -1062,7 +1064,7 @@ impl DrawingEditor {
                     .h(px(37.))
                     .flex_none()
                     .justify_center()
-                    .child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(blue).child(format!("Sheets ({})", self.drawing.sheets.len())))
+                    .child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(blue).map(noshape_ui::centred_title).child(format!("Sheets ({})", self.drawing.sheets.len())))
                     .child(
                         div()
                             .id("dr-add-sheet")
@@ -1075,17 +1077,15 @@ impl DrawingEditor {
                             .items_center()
                             .justify_center()
                             .rounded(px(noshape_ui::t().radius.popup))
-                            .bg(rgb(0xffffff))
-                            .shadow_sm()
+                            .map(|d| noshape_ui::pane_card_tool(d, |d| d.bg(rgb(0xffffff)).shadow_sm().hover(|d| d.bg(rgb(0xeaeaea)))))
                             .cursor_pointer()
-                            .hover(|d| d.bg(rgb(0xeaeaea)))
                             .child(crate::assets::icon("sheet-insert", 20., cx))
                             .tooltip(crate::ui::tooltip("Insert sheet"))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.add_sheet_after(si, cx))),
                     ),
             )
-            .child(div().h(px(2.)).flex_none().bg(blue))
-            .child(h_flex().h(px(29.)).flex_none().bg(rgb(0xffffff)).border_b_1().border_color(noshape_ui::rule(rgb(0xdbdbdb))).child(tab("dr-sort-sheet", "Sort by sheet", !by_ref, cx)).child(tab("dr-sort-ref", "Sort by reference", by_ref, cx)))
+            .child(div().h(px(2.)).flex_none().bg(noshape_ui::seam(blue)))
+            .child(h_flex().h(px(29.)).flex_none().bg(rgb(0xffffff)).border_b_1().border_color(noshape_ui::rule(rgb(0xdbdbdb))).map(noshape_ui::page_tabs).child(tab("dr-sort-sheet", "Sort by sheet", !by_ref, cx)).child(tab("dr-sort-ref", "Sort by reference", by_ref, cx)))
             .child(div().relative().flex().flex_col().flex_1().min_h_0().child(list).child(strip));
         // Over the canvas's left: the sheet stays where it is (live2 shortcuts-1118 Ctrl+S).
         panel.into_any_element()

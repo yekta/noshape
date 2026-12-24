@@ -4580,10 +4580,10 @@ impl PartStudioView {
                 .bg(rgb(0xffffff))
                 .border_1()
                 .border_color(rgb(0x1651b0))
-                .rounded(px(2.))
+                .rounded(noshape_ui::corner(2.))
                 .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(1.)), blur_radius: px(3.), spread_radius: px(0.), inset: false }])
                 .child(Input::new(st).xsmall().appearance(false).text_size(px(13.33)).text_align(TextAlign::Right).px(px(3.)).h(px(25.)))
-                .when(focused, |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(rgb(0x1651b0))))
+                .when(focused && !noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(rgb(0x1651b0))))
                 .into_any_element(),
             None => Input::new(st).xsmall().into_any_element(),
         };
