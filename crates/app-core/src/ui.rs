@@ -605,7 +605,7 @@ impl Render for PlacedTooltip {
         let w = self.width.get();
         let clamp_x = |x: Pixels, w: Pixels| x.min(win - w - px(2.)).max(px(2.));
         let at = match (self.side, w) {
-            (TipSide::Right, _) => point(a.right() + px(3.), mid_y),
+            (TipSide::Right, _) => point(a.right() + px(3.) + if self.user { noshape_ui::list_tip_gap() } else { px(0.) }, mid_y),
             (TipSide::Left, Some(w)) => point(clamp_x(a.left() - px(2.) - w, w), mid_y),
             (TipSide::Above, Some(w)) => point(clamp_x(a.center().x - w * 0.5, w), a.top() - px(4.) - h),
             // (Live cov-1120 R8: 3 px under the rollback bar's 7 px line, centred in its 26 px row.)

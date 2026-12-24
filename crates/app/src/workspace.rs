@@ -1074,7 +1074,7 @@ impl Workspace {
                             .on_click(|_, _, cx| crate::files::show_start_window(cx))
                             .child(crate::assets::icon("noshape-logo", 24., cx))
                             // The wordmark: #4a4a4a, white in dark mode (live dk-921).
-                            .child(noshape_ui::brand().font_weight(FontWeight::NORMAL).text_color(crate::theme::themed(0x4a4a4a, 0xffffff)).child("Noshape")),
+                            .child(noshape_ui::brand().font_weight(FontWeight::NORMAL).when(!noshape_ui::floating(), |d| d.text_color(crate::theme::themed(0x4a4a4a, 0xffffff))).child("Noshape")),
                     )
                     .child(self.render_doc_menu(cx))
                     .child(match self.renaming_doc.as_ref() {

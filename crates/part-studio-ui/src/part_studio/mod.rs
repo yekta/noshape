@@ -5609,7 +5609,7 @@ impl PartStudioView {
         if skipped > 0 {
             rows.push(div().h(px(row_h * skipped as f32)).flex_none().into_any_element());
         }
-        v_flex()
+        let list = v_flex()
             .id("feature-list")
             .joined()
             .debug_selector(|| "feature-list".into())
@@ -5646,7 +5646,11 @@ impl PartStudioView {
                     }
                 })),
         )
-        .into_any_element()
+        .into_any_element();
+        match noshape_ui::more_below(&self.ui.list_scroll) {
+            Some(fade) => div().relative().size_full().child(list).child(fade).into_any_element(),
+            None => list,
+        }
     }
 
     /// The parts list under the features, in its own cached slice (see

@@ -1,6 +1,6 @@
 use crate::{Glyph, glyph, layers, line, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{AnyElement, Div, FontWeight, InteractiveElement as _, ParentElement, Stateful, Styled, div, px};
+use gpui_kit::{AnyElement, Div, FontWeight, InteractiveElement as _, IntoElement as _, ParentElement, Pixels, ScrollHandle, Stateful, Styled, canvas, div, fill, linear_color_stop, linear_gradient, px};
 use noshape_theme::{NoticeTone, PanelStyle};
 use std::cell::Cell;
 
@@ -127,6 +127,23 @@ pub fn list_toggle(cell: Stateful<Div>, shown: bool, icon: impl FnOnce() -> AnyE
     let border = px(t.size.border);
     let cell = cell.justify_center().bg(paint(t.surface.panel)).hover(move |d| d.bg(hover)).child(icon());
     cell.ml(-border).border(border).border_color(paint(t.shell.list_toggle_line))
+}
+
+/// How much further from the list a row's tooltip opens: past [`list_toggle`]'s tab.
+pub fn list_tip_gap() -> Pixels {
+    if floating() { px(TAB + t().space.sm) } else { px(0.) }
+}
+
+/// Over the end of a list that goes on below: its last line fades into the panel. `None` where lists are simply cut.
+pub fn more_below(scroll: &ScrollHandle) -> Option<AnyElement> {
+    let (scroll, t) = (scroll.clone(), t());
+    let panel = paint(t.surface.panel);
+    let fade = canvas(|_, _, _| {}, move |bounds, _, window, _| {
+        if scroll.max_offset().y + scroll.offset().y > px(1.) {
+            window.paint_quad(fill(bounds, linear_gradient(180., linear_color_stop(panel.opacity(0.), 0.), linear_color_stop(panel, 1.))));
+        }
+    });
+    floating().then(|| fade.absolute().left_0().right_0().bottom_0().h(px(t.size.row)).into_any_element())
 }
 
 /// Measure and its neighbours at the graphics area's bottom right.
