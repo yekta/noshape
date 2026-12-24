@@ -2669,6 +2669,76 @@ fn a_shells_wall_check_refuses_only_a_missing_wall() {
     assert!(keeps(&part, &bottom, &fuse(&without, &sleeve).unwrap().shape), "the sleeve is there");
 }
 
+/// A plate and a cup thinner than two of the Shell's walls, opened at a face the walls meet behind: an error, not the part
+/// back (motor-mount-jack at 2 mm came back less a sliver). The check behind it sees the narrowest opening, on a plane and
+/// on a cylinder.
+#[test]
+fn a_shell_that_opens_nothing_is_an_error() {
+    set_working_scale(1000.0).unwrap();
+    let mm = 1e-3;
+    let b = |a: [f64; 3], b: [f64; 3]| bx(a.map(|x| x * mm), b.map(|x| x * mm));
+    let c = |z: f64, r: f64, h: f64| cyl_z(0.0, 0.0, z * mm, r * mm, h * mm);
+    let plate = b([0.0; 3], [60.0, 40.0, 3.0]);
+    let front = faces_where(&plate, |c| c.y.abs() < 1e-9);
+    let cup = cut(&c(0.0, 14.35, 40.0), &c(2.25, 12.1, 40.0)).unwrap().shape;
+    let rim = faces_where(&cup, |c| (c.z - 40.0 * mm).abs() < 1e-9);
+    for (name, part, open) in [("plate", &plate, &front), ("cup", &cup, &rim)] {
+        assert_eq!(open.len(), 1, "{name}");
+        let r = shell_solid(part, open, 2.0 * mm, ShellSide::Inside, ShellMethod::Auto);
+        assert!(r.is_err(), "{name}: {:?} mm3 of {} by {}", r.map(|r| vol(&r.shape) * 1e9), vol(part) * 1e9, last_shell_path());
+        assert!(!shell_opens_somewhere(part, open, part, 2.0 * mm).unwrap(), "{name}: the part itself");
+    }
+    // (Thicker than two walls by a little: a hollow as narrow.)
+    for gap in [0.02, 0.5] {
+        let plate = b([0.0; 3], [60.0, 40.0, 4.0 + gap]);
+        let front = faces_where(&plate, |c| c.y.abs() < 1e-9);
+        let r = shell_solid(&plate, &front, 2.0 * mm, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+        let hollow = (vol(&plate) - vol(&r)) * 1e9;
+        assert!((hollow - 56.0 * 38.0 * gap).abs() < 1e-3, "{gap}: {hollow}");
+    }
+    let elsewhere = cut(&plate, &b([10.0, 10.0, 1.4], [20.0, 30.0, 1.6])).unwrap().shape;
+    assert!(!shell_opens_somewhere(&plate, &front, &elsewhere, 2.0 * mm).unwrap(), "a hollow that isn't at the opening");
+    let slit = cut(&plate, &b([7.0, -1.0, 1.4], [7.3, 30.0, 1.41])).unwrap().shape;
+    assert!(shell_opens_somewhere(&plate, &front, &slit, 2.0 * mm).unwrap(), "a slit in the front");
+    let side = faces_where(&cup, |c| (c.z - 20.0 * mm).abs() < 1e-9);
+    assert_eq!(side.len(), 1);
+    assert!(!shell_opens_somewhere(&cup, &side, &cup, 2.0 * mm).unwrap(), "the cup's side");
+    let hole = cut(&cup, &b([14.0, 0.1, 7.0], [15.0, 0.2, 7.1])).unwrap().shape;
+    assert!(shell_opens_somewhere(&cup, &side, &hole, 2.0 * mm).unwrap(), "a hole in the cup's side");
+    assert!(shell_opens_somewhere(&plate, &[&faces_where(&plate, |c| (c.y - 40.0 * mm).abs() < 1e-9)[..], &front].concat(), &slit, 2.0 * mm).unwrap(), "one of two faces");
+}
+
+/// The check behind it sees a ring a hundredth of a wall wide in a plane, a cylinder, a cone and a loft's face, between the
+/// points it looks at, and none where the ring is filled.
+#[test]
+fn a_shells_opening_check_sees_a_thin_ring() {
+    set_working_scale(1000.0).unwrap();
+    let mm = 1e-3;
+    let block = bx([-20.0 * mm, -20.0 * mm, 0.0], [20.0 * mm, 20.0 * mm, 20.0 * mm]);
+    let rod = cyl_z(0.0, 0.0, 0.0, 10.0 * mm, 30.0 * mm);
+    let cone = make_cone(&Plane::from_normal(DVec3::ZERO, DVec3::Z), 10.0 * mm, 5.0 * mm, 30.0 * mm, std::f64::consts::TAU).unwrap();
+    let (loft, top, _) = lofted_and_shelled();
+    let ring = |z: f64, h: f64, r: f64, w: f64| cut(&cyl_z(0.0, 0.0, z * mm, (r + w) * mm, h * mm), &cyl_z(0.0, 0.0, (z - 1.0) * mm, r * mm, (h + 2.0) * mm)).unwrap().shape;
+    let side = |s: &Shape| faces_where(s, |c| c.z > 1.0 * mm && c.z < 29.0 * mm && c.x.abs() < 1e-6 && c.y.abs() < 1e-6);
+    let (flat, round, slanted) = (faces_where(&block, |c| (c.z - 20.0 * mm).abs() < 1e-9), side(&rod), side(&cone));
+    // (Of the loft: its four sides, a slit across them.)
+    let sides: Vec<Shape> = loft.faces().into_iter().filter(|f| !matches!(f.face_surface(), Ok(Surface::Plane(_)))).collect();
+    let across = bx([-50.0 * mm, -50.0 * mm, 11.3 * mm], [50.0 * mm, 50.0 * mm, 11.31 * mm]);
+    let inner = make_cylinder(&Plane::from_normal(DVec3::new(8.0 * mm, 10.0 * mm, 0.0), DVec3::Z), 2.0 * mm, 20.0 * mm, std::f64::consts::TAU).unwrap();
+    for (name, part, open, tool) in [
+        ("plane", &block, &flat, ring(15.0, 10.0, 7.3, 0.01)),
+        ("cylinder", &rod, &round, ring(11.3, 0.01, 8.0, 5.0)),
+        ("cone", &cone, &slanted, ring(11.3, 0.01, 4.0, 9.0)),
+        ("loft", &loft, &sides, cut(&across, &inner).unwrap().shape),
+    ] {
+        assert!(!open.is_empty() && top.len() == 1, "{name}");
+        let r = cut(part, &tool).unwrap().shape;
+        assert!(vol(&r) < vol(part), "{name}");
+        assert!(shell_opens_somewhere(part, open, &r, mm).unwrap(), "{name}: a ring");
+        assert!(!shell_opens_somewhere(part, open, part, mm).unwrap(), "{name}: the part");
+    }
+}
+
 /// The same loft shelled as a user does, by the slabs (7 s on a Mac, up to 33 s of CPU on a server).
 #[test]
 #[ignore = "T2: 7 to 33 s"]

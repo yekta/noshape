@@ -852,6 +852,8 @@ pub(crate) mod ffi {
         fn last_slab_work() -> u64;
         /// Whether `result` has a wall under every face of `solid` but the removed ones (a Shell's own check).
         fn shell_keeps_its_wall(solid: &OcShape, removed: &OcShapeList, result: &OcShape, thickness: f64, outward: bool) -> Result<bool>;
+        /// Whether `result` is open right behind one of the removed faces of `solid` (a Shell's own check).
+        fn shell_opens_somewhere(solid: &OcShape, removed: &OcShapeList, result: &OcShape, thickness: f64) -> Result<bool>;
         fn op_unify_whole(s: &OcShape) -> Result<OpOut>;
         fn op_unify_precise(s: &OcShape) -> Result<OpOut>;
         /// NOSHAPE_KERNEL_PROFILE: prints the calls since the last mark under `label` and starts again (an empty
