@@ -4084,6 +4084,13 @@ impl SketchEditor {
             let snapped = snapped.filter(|e| {
                 start_at.is_none() || !self.screen_metric().zip(data.sketch.point(*e)).is_some_and(|(m, q)| m.box_len(q - p) >= self.world_per_px * INFERENCE_PX)
             });
+            // (A line's or arc's end the pointer lights in passing wakes too, no snap on it: 8 px right of the pointer, live2
+            // ev1215-sketch-line2-midpoint-wake-3px, -along-8px.)
+            let lit_end = (snapped.is_none() && start_at.is_none() && self.tool == Tool::Line && self.clicks.is_empty()).then(|| {
+                let on_point = self.lit_from(p).0;
+                let ends = data.sketch.entities().filter(|e| matches!(e.kind(), EntityKind::Line | EntityKind::Arc)).filter_map(|e| data.sketch.endpoints(e.id)).flat_map(|(s, e)| [s, e]);
+                ends.filter_map(|e| Some((e, data.sketch.point(e)?))).filter(|(e, q)| on_point(*q) && !placed(*e)).min_by(|a, b| (a.1 - p).length().total_cmp(&(b.1 - p).length()))
+            }).flatten();
             if let Some(e) = snapped.filter(|e| self.snapped_point != Some(*e) && !placed(*e)) {
                 self.wake(e);
                 // (Only the point the pointer was on when the tool started: one walked onto later stays woken, live2
@@ -4092,6 +4099,9 @@ impl SketchEditor {
                 if start_at.is_some_and(on_start) {
                     self.start_woke = Some(e);
                 }
+            }
+            if let Some((e, _)) = lit_end {
+                self.wake(e);
             }
             if let Some((e, Some(at))) = self.placed_point.filter(|_| self.tool == Tool::Point && last != Some(p))
                 && input_now().saturating_duration_since(at) >= PLACED_POINT_LAG
@@ -18445,6 +18455,40 @@ mod tests {
                 assert_eq!((line.1.y - 24.23e-3).abs() < 1e-9, started, "started {started} at {at:?}: {line:?}");
             }
         }
+    }
+
+    /// Live2 ev1215-sketch-line2-midpoint-wake-* (Top, 0.275 mm/px; two takes each): from a stop by line 2's middle the
+    /// pointer walks to line 1's middle past line 2's start, which wakes when a move lights it (8 px right of the pointer's
+    /// pixel, not 9): the new line's end is level with it and plumb with line 1's middle.
+    #[test]
+    fn a_line_start_passed_on_the_way_wakes_as_live2_midpoint_wake() {
+        let at = |x: f64, y: f64| v(x - 1082.0, 519.5 - y) * LIVE_WPP;
+        let mut wrong = vec![];
+        for (from, wakes) in [((1237.47, 430.93), true), ((1235.5, 430.57), true), ((1234.52, 430.39), true), ((1233.54, 430.2), false), ((1239.58, 427.53), true), ((1241.68, 424.13), true)] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = LIVE_WPP;
+            ed.screen_map = Some((DVec2::ZERO, v(LIVE_WPP, 0.0), v(0.0, -LIVE_WPP)));
+            for line in [[(1119.0, 501.0), (1191.0, 501.0)], [(1228.0, 446.0), (1246.0, 417.0)]] {
+                for (x, y) in line {
+                    live_walk(&mut ed, &mut d, at(x, y));
+                    click(&mut ed, &mut d, at(x, y));
+                }
+                ed.cancel();
+                ed.set_tool(Tool::Line);
+            }
+            let start = d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).map(|e| e.id).max().and_then(|l| d.sketch.endpoints(l)).map(|(s, _)| d.sketch.point(s).unwrap()).unwrap();
+            ed.pointer_move(&mut d, at(from.0, from.1), false, false);
+            live_walk(&mut ed, &mut d, at(1155.0, 501.0));
+            for (x, y) in [(1064.0, 403.0), (1157.0, 439.0)] {
+                live_walk(&mut ed, &mut d, at(x, y));
+                click(&mut ed, &mut d, at(x, y));
+            }
+            let end = d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).map(|e| e.id).max().and_then(|l| d.sketch.endpoints(l)).map(|(_, e)| d.sketch.point(e).unwrap()).unwrap();
+            if ((end.y - start.y).abs() < 1e-9) != wakes {
+                wrong.push((from, end * 1e3));
+            }
+        }
+        assert!(wrong.is_empty(), "{wrong:?}");
     }
 
     /// Live hms1215-none-c, -line-c s35 (Top, 0.275 mm/px): a circle centred (20, 25), its rim clicked at (30, 25) on
