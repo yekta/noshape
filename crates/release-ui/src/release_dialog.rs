@@ -3231,6 +3231,7 @@ impl Render for ReleaseDraftsPanel {
         v_flex()
             .size_full()
             .bg(pal.panel)
+            .map(noshape_ui::side_body)
             .child(
                 h_flex()
                     .h(px(37.))

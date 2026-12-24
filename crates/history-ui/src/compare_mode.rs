@@ -689,6 +689,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
             .bg(rgb(0xffffff))
             .border_r_1()
             .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
+            .map(noshape_ui::compare_pane)
             .child(
                 h_flex()
                     .h(px(48.))

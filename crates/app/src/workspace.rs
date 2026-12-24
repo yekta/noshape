@@ -2542,6 +2542,7 @@ impl Render for Workspace {
         let ws = self.ws_slices(cx);
         let title = ws.title.cached(StyleRefinement::default().w_full().h(px(crate::ui::navbar_h())).flex_none());
         noshape_ui::set_toolbar_over_rail(self.toolbar_over_rail());
+        noshape_ui::set_side_panel_open(self.left_panel_open());
         let rail = ws.rail.cached(StyleRefinement::default().w(px(crate::ui::rail_w())).h_full().flex_none());
         let tabs = ws.tabs.cached(StyleRefinement::default().w_full().h(px(crate::ui::tab_bar_h())).flex_none());
         if let Some((DocPanel::Performance(panel), _)) = &self.doc_panel {
@@ -2691,7 +2692,7 @@ impl Render for Workspace {
                                 DocPanel::WhereUsed(w) => w.clone().into_any_element(),
                             })
                         }),
-                    }.map(|panel| div().w(px(crate::history_panel::PANEL_W)).h_full().flex_none().border_r_1().border_color(pal.border).child(panel)))
+                    }.map(|panel| noshape_ui::side_panel(panel, crate::history_panel::PANEL_W).when(!noshape_ui::floating(), |d| d.border_color(pal.border))))
                     // Onshape: the left panels run the window's full height;
                     // the tab bar sits under the content only.
                     .child(

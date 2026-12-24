@@ -377,3 +377,23 @@ fn compare_revisions_opens_revision_a_and_b_under_the_row(cx: &mut TestAppContex
     click(cx, "rel-compare-0");
     assert!(bounds(cx, "rel-compare-a-0").is_none(), "a second click closes it");
 }
+
+/// Every page of Company settings opens in every theme (Numbering schemes' tabs took two hover looks in the new one and
+/// stopped the app).
+#[gpui::test]
+fn every_page_of_company_settings_opens_in_every_theme(cx: &mut TestAppContext) {
+    use crate::company_settings::{Section, show};
+    cx.update(gpui_kit::init);
+    register_hooks();
+    for theme in ["light", "dark", "classic-light", "classic-dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            for section in Section::ALL {
+                cx.update(|cx| show(section, cx));
+                let window = *cx.windows().first().expect("its window");
+                draw(cx, window);
+                let shown = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("company-page").expect("the page");
+                assert!(shown.size.height > px(0.), "{theme}: {section:?}");
+            }
+        });
+    }
+}

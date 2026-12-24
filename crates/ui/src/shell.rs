@@ -1,6 +1,6 @@
 use crate::{Glyph, glyph, layers, line, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{AnyElement, Div, FontWeight, InteractiveElement as _, IntoElement as _, ParentElement, Pixels, ScrollHandle, Stateful, Styled, canvas, div, fill, linear_color_stop, linear_gradient, px};
+use gpui_kit::{AnyElement, Div, FontWeight, InteractiveElement as _, IntoElement, ParentElement, Pixels, ScrollHandle, Stateful, Styled, canvas, div, fill, linear_color_stop, linear_gradient, px};
 use noshape_theme::{NoticeTone, PanelStyle};
 use std::cell::Cell;
 
@@ -21,6 +21,50 @@ pub fn toolbar_card() -> Div {
 
 thread_local! {
     static OVER_RAIL: Cell<bool> = const { Cell::new(false) };
+    static PANEL_OPEN: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Whether a [`side_panel`] is open, which the studio then stands beside instead of the [`rail`].
+pub fn set_side_panel_open(open: bool) {
+    PANEL_OPEN.with(|c| c.set(open && floating()));
+}
+
+fn side_panel_open() -> bool {
+    PANEL_OPEN.with(Cell::get)
+}
+
+/// A panel opened by the [`rail`], `width` wide: a card that goes on from the rail's, down to where that ends.
+pub fn side_panel(panel: impl IntoElement, width: f32) -> Div {
+    let t = t();
+    let border = px(t.size.border);
+    if !floating() {
+        return div().w(px(width)).h_full().flex_none().border_r(border).border_color(paint(t.border.subtle)).child(panel);
+    }
+    let card = side_body(div()).w(px(width)).h_full().overflow_hidden().border_l(border).border_color(paint(t.border.subtle)).shadow(shadow(|s| &s.panel));
+    div().h_full().flex_none().mr(px(t.shell.side)).pb(px(t.shell.tabs)).child(card.child(panel))
+}
+
+/// The ground of what stands in a [`side_panel`], round where the panel is.
+pub fn side_body<E: Styled>(body: E) -> E {
+    if floating() { body.bg(paint(t().surface.panel)).rounded_r(px(t().radius.panel)) } else { body }
+}
+
+/// The pane that takes a studio's list's place while versions are compared: a card of its own beside the [`side_panel`].
+pub fn compare_pane<E: Styled>(pane: E) -> E {
+    if !floating() {
+        return pane;
+    }
+    pane.border_color(gpui_kit::transparent_black()).bg(paint(t().surface.panel)).rounded(px(t().radius.panel)).shadow(shadow(|s| &s.panel))
+}
+
+/// A studio's sheet under its toolbar, or a pane in its place: a card with the window's margin around it.
+pub fn studio_sheet<E: Styled>(sheet: E) -> E {
+    if !floating() {
+        return sheet;
+    }
+    let t = t();
+    let left = if side_panel_open() { 0. } else { t.shell.gap };
+    sheet.ml(px(left)).mr(px(t.shell.side)).p(px(t.space.xs)).bg(paint(t.surface.panel)).rounded(px(t.radius.panel)).shadow(shadow(|s| &s.panel))
 }
 
 /// Whether the toolbar runs over the [`rail`] too, which then starts below it (nothing stands between them).
@@ -45,7 +89,14 @@ pub fn toolbar_slot<E: Styled>(slot: E) -> E {
     if !floating() {
         return slot.w_full();
     }
-    slot.mr(px(t.shell.side)).ml(px(if toolbar_over_rail() { t.shell.side - t.shell.rail } else { t.shell.side }))
+    let left = if toolbar_over_rail() {
+        t.shell.side - t.shell.rail
+    } else if side_panel_open() {
+        0.
+    } else {
+        t.shell.side
+    };
+    slot.mr(px(t.shell.side)).ml(px(left))
 }
 
 /// The strip of buttons at the window's left, which open its panels.
@@ -186,7 +237,9 @@ pub fn list_panel() -> Div {
         let border = px(t.size.border);
         return list.border_r(border).border_t(border).border_b(border);
     }
-    list.border_l(px(t.size.border)).px(px(t.space.sm)).py(px(t.space.sm)).rounded_r(px(t.radius.panel)).shadow(shadow(|s| &s.panel))
+    let radius = px(t.radius.panel);
+    let list = list.px(px(t.space.sm)).py(px(t.space.sm)).rounded_r(radius).shadow(shadow(|s| &s.panel));
+    if side_panel_open() { list.rounded_l(radius) } else { list.border_l(px(t.size.border)) }
 }
 
 /// The document's tabs under the 3D view.
