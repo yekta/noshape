@@ -270,7 +270,7 @@ impl DrawingEditor {
                 );
             }
             let width: f32 = COLS.iter().map(|c| c.1).sum();
-            div().id(key).mx(px(1.)).overflow_x_scroll().border_1().border_color(gpui_kit::rgb(0xdddddd)).child(v_flex().min_w(px(width)).child(header).child(list)).into_any_element()
+            div().id(key).mx(px(1.)).overflow_x_scroll().border_1().border_color(gpui_kit::rgb(0xdddddd)).map(noshape_ui::page_frame).child(v_flex().min_w(px(width)).child(header).child(list)).into_any_element()
         };
         let info = v_flex()
             .m(px(5.))
