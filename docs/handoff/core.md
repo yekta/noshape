@@ -1,6 +1,6 @@
 # core: state
 
-Rewritten 20:35 UTC, 12-24.
+Rewritten 20:29 UTC, 12-24.
 08:32:52: I emptied ~/agents on vibe2 and spark by mistake (rmwt.sh without a name). The lead runs the recovery; restore nothing yourself, and
 leave vibe2's ~/recovered-agents-1224 to qa. core-scratch/rmwt.sh takes <host> <core-name>, one host a call. Kept data: ~/keep/core on the hosts.
 Lead 20:27: the dock (landed 20:22, 479a8b793f) is on the 05:00 list. The stack lands only after the lead has named the 05:00 candidate (about midnight), for the release
@@ -29,10 +29,9 @@ bool's stack carries a9ea39e380; qa sees two fillets of c2-impeller-loft fail wi
 help find whether they run out of steps.
 
 ## Next
-0. FILL-UV-FLAT is in (live/core/fill-uv-flat-1224, one take). (FILL-G0-LAYOUT: mirroring the cases explains nothing (uv/j9.py); the 10 mm arches carry a quartic part as large as the misfit. Asked live2 for flat ones, FILL-UV-FLAT; then uv/j8.py again.)
-1. FILL-G0-LAYOUT (P2; core-scratch/fill/NOTES-1221.md, end): live's plane isn't the rim's least-squares plane (D60 0.327 -> 0.111 mm with another
-   one), and the shift isn't a quadratic form of the heights. FILL-UV-STEP is in: the drift is smooth in the height, but at 5 and
-   20 mm the axes are the mirror image of those at 2.5, 10, 15: mirror the cases into one frame, then try the quadratic form again (uv/j8.py).
+1. FILL-G0-LAYOUT (P2; core-scratch/fill/NOTES-1221.md, end; uv/k1-k9.py on live's flat arches, fill-uv-flat-1224): live's drift grows with the height squared, but isn't
+   a quadratic form of the heights; what is left over is a smooth quadratic field over the rectangle. One foot-point step onto a quadratic start surface explains 78 to 86 %
+   of every case, with the same six numbers at 2.5 and 10 mm. NEXT: those six numbers from the rim. No plane rule tried so far gives them.
 2. FILLET-FACE-CHAIN-VERTEX (P2): live rounds the whole chain of the duct's lip (20 faces, live/core/fillet-face-chain-duct-1224).
 3. RAIL-EDGE-FILLET-SMALL, KNIFE-KEPT-EDGE, REVOLVE-POLE-VERTEX, BOUNDARY-HELD-FREE-RIM's rest (P3). MOVE-FACE-EXTEND, IMPELLER-47-SPEED.
 
