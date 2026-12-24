@@ -4675,7 +4675,7 @@ impl PartStudioView {
     /// collapsed set 56 (38 for a single tool); Undo / Redo 70, "Search
     /// tools…" 173, 7 px at the end; room = the window minus the 40 px rail
     /// column. Returns the index in `order` from which sets collapse.
-    fn toolbar_collapse_from(order: &[usize], removed: &[String], custom: usize, add_split: bool, search_hidden: bool, viewport_w: f32) -> usize {
+    fn toolbar_collapse_from(order: &[usize], removed: &[String], custom: usize, linked: bool, add_split: bool, search_hidden: bool, viewport_w: f32) -> usize {
         let is_removed = |id: &str| removed.iter().any(|r| r == id);
         let gap = noshape_ui::toolbar_set_gap();
         let widths: Vec<(f32, f32)> = order
@@ -4683,7 +4683,7 @@ impl PartStudioView {
             .map(|&gi| {
                 if gi == ADD_CUSTOM_SET {
                     // ⊞ is a split tool once custom features are added to it.
-                    let w = if is_removed(ADD_CUSTOM[0]) { 0. } else if add_split { gap + 34. + crate::ui::TOOL_CARET_W } else { gap + 34. } + if custom > 0 { gap + 52. } else { 0. };
+                    let w = if is_removed(ADD_CUSTOM[0]) { 0. } else if add_split { gap + 34. + crate::ui::TOOL_CARET_W } else { gap + 34. } + if custom > 0 { gap + 52. } else { 0. } + if linked && noshape_ui::floating() { gap + 52. } else { 0. };
                     return (w, w);
                 }
                 let items: Vec<Vec<&str>> = TOOLBAR[gi].iter().map(|it| it.iter().copied().filter(|id| !is_removed(id)).collect::<Vec<_>>()).filter(|v| !v.is_empty()).collect();
@@ -4741,7 +4741,8 @@ impl PartStudioView {
         let is_removed = |id: &str| removed.iter().any(|r| r == id);
         // Compiled already, else none yet (the background compile redraws when done).
         let custom = self.doc.read(cx).custom_features_if_compiled().map(|s| s.feature_types()).unwrap_or_default();
-        let collapse_from = if customizing { usize::MAX } else { Self::toolbar_collapse_from(&order, &removed, custom.len(), !self.ui.toolbar.custom_features.is_empty(), hidden, viewport_w) };
+        let mut linked = self.linked_custom_tools(cx);
+        let collapse_from = if customizing { usize::MAX } else { Self::toolbar_collapse_from(&order, &removed, custom.len(), linked.is_some(), !self.ui.toolbar.custom_features.is_empty(), hidden, viewport_w) };
         fn field(v: &mut PartStudioView) -> Option<&mut crate::toolbar_customize::Customize> {
             v.ui.tb_custom.as_mut()
         }
@@ -4765,7 +4766,7 @@ impl PartStudioView {
                     first = false;
                 }
                 // Live's toolbar: Linked custom features in this Part Studio, then Custom features in this workspace.
-                if let Some(linked) = self.linked_custom_tools(cx) {
+                if let Some(linked) = linked.take() {
                     bar = bar.child(crate::ui::tool_separator()).child(linked);
                 }
                 if !custom.is_empty() {
@@ -4814,7 +4815,7 @@ impl PartStudioView {
         }
         // ⊞ removed: the custom features still end the toolbar.
         if !custom_shown {
-            if let Some(linked) = self.linked_custom_tools(cx) {
+            if let Some(linked) = linked.take() {
                 bar = bar.child(crate::ui::tool_separator()).child(linked);
             }
             if !custom.is_empty() {

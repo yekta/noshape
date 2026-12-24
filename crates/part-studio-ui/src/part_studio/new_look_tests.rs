@@ -161,7 +161,18 @@ fn the_toolbar_never_cuts_a_tool_off(cx: &mut TestAppContext) {
     if !in_theme("the_toolbar_never_cuts_a_tool_off") {
         return;
     }
-    let (window, _view) = part_studio(cx, "new-look-toolbar");
+    let (window, view) = part_studio(cx, "new-look-toolbar");
+    let mut cut = tools_cut_off(cx, window, "the tools");
+    insert_linked_probe(cx, &view, "new-look-toolbar-linked");
+    cx.run_until_parked();
+    let linked = cx.update(|cx| view.update(cx, |v, cx| v.linked_custom_tools(cx).is_some()));
+    assert!(linked, "the linked custom features have a button");
+    cut.extend(tools_cut_off(cx, window, "with linked custom features"));
+    assert!(cut.is_empty(), "{cut:#?}");
+}
+
+/// The window widths at which the Part Studio's toolbar doesn't fit.
+fn tools_cut_off(cx: &mut TestAppContext, window: AnyWindowHandle, what: &str) -> Vec<String> {
     // The bar of buttons at the window's left, which this window lacks.
     let rail = px(noshape_ui::t().shell.rail);
     let mut cut = Vec::new();
@@ -173,8 +184,8 @@ fn the_toolbar_never_cuts_a_tool_off(cx: &mut TestAppContext) {
         let search = shown.debug_bounds("tb-search").expect("Search tools…");
         let end = px(width as f32 - noshape_ui::t().shell.side - noshape_ui::t().space.sm);
         if tools.right() > room.right() || search.right() + rail > end {
-            cut.push(format!("{width}: tools to {:?} of {:?}, the search to {:?} of {end:?}", tools.right(), room.right(), search.right()));
+            cut.push(format!("{what}, {width}: tools to {:?} of {:?}, the search to {:?} of {end:?}", tools.right(), room.right(), search.right()));
         }
     }
-    assert!(cut.is_empty(), "{cut:#?}");
+    cut
 }
