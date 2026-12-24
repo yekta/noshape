@@ -1,31 +1,31 @@
-# live handoff (2026-12-24 20:14 UTC): RESUME HERE
+# live handoff (2026-12-24 21:07 UTC): RESUME HERE
 
 There is one live agent now (thread name "live (live2)"). This file: what is done today and what comes next. How to run the lanes, the
 rules in force and settled questions: docs/handoff/live2.md. Older text of this file: docs/handoff/archive/live.md.
-Requests come in by /root/lead-scratch/relay/live2-c153-0750.md and /root/onshape-research/live/REQUESTS.md (read to bool 15:05, core 15:27, both answered).
+Requests come in only by /root/lead-scratch/relay/live2-c153-0750.md (live/REQUESTS.md stays closed for live, lead 19:15).
 
-## Order (lead, 12-24 ~20:05)
-psui's EDGE-REACH; then dimdrag2 as it finishes; core's FILLET-L-CORNER; then psui's other requests and core's FILL-UV-FLAT. A declined call: skip that one action, name it in the next report, carry on. Never wait.
-Requests come ONLY in the relay file (lead 19:15); live/REQUESTS.md stays closed for live. Kept on purpose in the REST scratch document: the tabs "live2 corners t1", "live2 corners t2" (never delete them) and "live2 L corner ...".
+## Order (lead, 12-24 ~21:05)
+1 EDGE-REACH as its takes finish, to psui. 2 psui's Ctrl box in an assembly. 3 skasm: ELLIPSE-CLICKS, dimreach, then LEVEL-ACROSS-LOW, FILLET-GAP, DIM-EDGE-ON-PLANE. 4 the rest below. (FILLET-L-CORNER and FILL-UV-FLAT are done; core needs nothing more.)
+A declined call: skip that one action, name it in the next report, carry on. Never wait. Kept on purpose in the REST scratch document: the tabs "live2 corners t1", "live2 corners t2" (never delete them), "live2 L corner ..." and "live2 uvflat ...".
 
 ## Next (both lanes record by themselves; order in l24/c420/L2.q and L4.q; l24 = /root/live2-scratch/l24)
-- **L4 (20:14):** hm1224-drw-dimdrag2 t1 (running), reach-hole t1, reach-over t1, both t2, dimdrag2 t2, dimreach (two), drw-sectiondrag / -detaildrag / -tabledrag (two each), ses-editlate5 t2.
-- **L2 (20:14):** third takes: chainarc (running), rare-drag, ibjoin-3, feel-flange; then rare-edit, rare-onto, rare-poly (two each), rare-level t1, asm-dialoghover (two), rare-snap t1.
-- **EDGE-REACH (psui 19:15, relay; c431/reach.py, cells by step in c431/reach.cells.json):** hm1224-reach-hole = a to d (two through holes, Chamfer open, then no dialog), hm1224-reach-over = e, f (edge, rim and corner over another part, corner over the
-  background). Read 'hover' and the selection after the click per cell.
-- **FILLET-L-CORNER (core):** t1 read, t2 runs; live/core/fillet-l-corner-1224/index.md; script c431/lcorner.js, reader c431/lc.py.
-- **Settled today, evening:** crossway, perppoint (a, b; case c open: the view was turned over in every second sketch), dimfil, asm-triad2, shell-walls-corners (bool closed it), arcrad (one take, never snaps): all told, takes landed or queued.
-- **dimreach** (hover edge at D = 7.5 to 10; reader c431/dfr.py): skasm waits for it.
-- **Third takes** (live/skasm/third-takes-1224.md): patseed-d and patseed-d3 t3 agree with t1 (the pattern stays open). us201-tangent-circle t3 is recorded, not compared. Then chainarc s68 + s138, rare-drag s126, ibjoin-3 s163, feel-flange s224.
-- **drw-dimdrag2** (c431/dd2.py) covers line, arrow, extension lines, selected first, 3 to 14 px, Escape; then land it with drw-dimdrag t2. The section / detail / table seeds move Right before each drag, so a Ctrl+Z after a drag that changed nothing takes back only that.
-- **psui's other requests (relay 19:15):** EDGE-MIDDLE with other tools and sides (P2), three small ones (P3). **core's:** FILL-UV-FLAT (P3).
+- **L4 (21:07):** reach-over t1 (old, wrong zoom, runs out), reach2-hole t1, reach2-over t1, both t2, drw-dimdrag2 t2, drw-sectiondrag / -detaildrag / -tabledrag (two each), ses-editlate5 t2, edgemid2 (two), thinmass t1.
+- **L2 (21:07):** rare-edit t1 (running), asm-ctrlbox t1, ellclick t1, dimreach t1, the t2 of these three, lowlevel (two), then rare-onto, rare-edit t2, rare-poly (two), rare-level t1, asm-dialoghover (two), rare-snap t1.
+- **EDGE-REACH (psui 19:15):** c431/reach.py, reader `python3 c431/rr.py hole|over t1`. hm1224-reach2-hole = a to d (two through holes, Chamfer open, then no dialog; right, up, left, down, two slants), -reach2-over = e, f. The first take
+  (hm1224-reach-hole t1) had shift+5 in it, which refits the view (1.55 times larger): its cells only say "nothing from 6.2 px straight, 7.4 px at 45 degrees".
+- **Ctrl box (psui 20:5x):** c431/cbox.py, hm1224-asm-ctrlbox; shots <kind>-<box>-<lr|rl>-0 before and without -0 after the box; read the selection and the rows.
+- **skasm 20:44:** c431/sk4.py: hm1224-ellclick (ELLIPSE-CLICKS), hm1224-lowlevel (LEVEL-ACROSS-LOW, FILLET-GAP, DIM-EDGE-ON-PLANE). dimreach (hover edge at D = 7.5 to 10): reader c431/dfr.py.
+- **perppoint** a, b settled; case c open (the view was turned over in every second sketch): record the five offsets from one side only if skasm asks.
+- **drw-dimdrag2 t1 read:** the dimension line, both extension lines and a line of a selected dimension move nothing; the arrow and the text do. The text of a dimension moves from 8 px on, not at 3 and 6 px. Escape while held: nothing moves.
+  After t2: behaviours.md, land it with drw-dimdrag t2, tell psui. The section / detail / table seeds move Right before each drag, so a Ctrl+Z after a drag that changed nothing takes back only that.
+- **EDGE-MIDDLE (psui, P2):** hm1224-edgemid2 (c431/midd.py). **Thin strip (P3):** hm1224-thinmass t1 (Part 2's volume and box).
 - **ses-editlate5 replaces editlate3 and 4:** at (75,-9) the vertical constraint's icon lies over the 40 and takes the hover and the double-click; editlate5 places it at (85,-14).
 - Then new two-take recordings: balloons, mate connector and slider / pin slot / parallel limits under a drag, break lines.
 - **Seeds:** "mods" is a STRING ('shift'); a list fails every click. "mod" is Ctrl here. In a take's jsonl the step number is the seed's index + 1. The first 3 point arc of a sketch
   may not draw: put a spare one first. The assembly canvas ends at y 961.
 
 ## Queued to land
-05fb20f0 "live2: the fourth click of a chain, ..." (perppoint, dimfil, asm-triad2, arcrad); f81af3dc (crossway).
+5cb43b6b "live2: third takes of a chain with an arc, ..." (chainarc, rare-drag, ibjoin-3, feel-flange, the error row's tooltip; all told).
 
 ## Done today (names hm1224-..., two takes each unless said; rules in /root/onshape-research/live/behaviours.md, last entries)
 - **psui, told:** drw-viewdrag, drw-viewdrag2 (by an edge), asm-treedrag, asm-multidrag2 (both free), asm-multidrag4 (one fixed), drw-box, asm-box3 (Escape takes the box off, the release selects nothing), drw-leaderdrag2, asm-emptydrag2.
