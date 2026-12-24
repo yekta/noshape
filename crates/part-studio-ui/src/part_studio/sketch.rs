@@ -4870,7 +4870,7 @@ impl PartStudioView {
                 let (view, dialog) = (view.clone(), dialog.clone());
                 // Live: the dialog's checkbox rows (box 4 px in from the edge).
                 crate::ui::os_checkbox(id, label, on)
-                    .ml(px(-2.))
+                    .when(!noshape_ui::switches(), |d| d.ml(px(-2.)))
                     .map(|d| crate::ui_script::mark(d, move || format!("checkbox:{label}")))
                     .on_click(move |_, _, cx| {
                         view.update(cx, |this, cx| {
@@ -4902,12 +4902,10 @@ impl PartStudioView {
                 // Live (dom/dialog-sketch-empty): 3 px under the footer's top.
                 .relative()
                 .top(px(-1.))
-                .outline()
+                .map(|b| if noshape_ui::floating() { b.ghost() } else { b.outline().rounded(px(3.5)).border_color(pal.border_strong) })
                 .w(px(22.))
                 .h(px(22.))
                 .p_0()
-                .rounded(px(3.5))
-                .border_color(pal.border_strong)
                 .selected(cm_open || pi_open)
                 .tooltip("Show sketch diagnostics tools")
                 // (The parity suite clicks it by its tooltip.)

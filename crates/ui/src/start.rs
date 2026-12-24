@@ -154,12 +154,32 @@ pub fn start_split_line() -> Div {
 pub fn start_panel(panel: Div) -> Div {
     let s = s();
     let (line, card) = (px(t().size.border), s.page_radius > 0.);
-    if card { panel.ml(px(s.page_gap)).mb(px(s.page_gap)).rounded(px(s.page_radius)).border(line).border_color(paint(s.page_line)).bg(paint(s.page)).overflow_hidden() } else { panel.border_l(line).border_color(paint(s.side_line)) }
+    if card { panel.mx(px(s.page_gap)).mb(px(s.page_gap)).rounded(px(s.page_radius)).border(line).border_color(paint(s.page_line)).bg(paint(s.page)).overflow_hidden() } else { panel.border_l(line).border_color(paint(s.side_line)) }
 }
 
 pub fn start_panel_title(band: Div) -> Div {
     let l = &s().panel;
-    band.h(px(l.title_height)).flex_none().border_b(px(t().size.border)).border_color(paint(l.title_line))
+    band.h(px(l.title_height)).px(px(l.title_side)).flex_none().border_b(px(t().size.border)).border_color(paint(l.title_line))
+}
+
+/// What the panel's margins take of its column.
+pub fn start_panel_margins() -> f32 {
+    if s().page_radius > 0. { 2. * s().page_gap } else { 0. }
+}
+
+/// Holds a document's picture in the panel; `empty` where there is none.
+pub fn start_preview(room: Div, empty: bool) -> Div {
+    if crate::floating() && empty { start_picture(room).mb(px(t().space.md)) } else { room }
+}
+
+/// Around a list in the panel.
+pub fn start_panel_box(list: Div) -> Div {
+    if crate::floating() { list.mt(px(t().space.sm)) } else { list.mt(px(14.)).rounded(px(2.)).border(px(t().size.border)).border_color(paint(s().panel.box_line)) }
+}
+
+/// Between an icon and the name after it, `classic` in Classic.
+pub fn start_icon_gap(classic: f32) -> f32 {
+    if crate::floating() { s().nav.gap } else { classic }
 }
 
 /// What the panel is about.
@@ -169,7 +189,7 @@ pub fn start_panel_name<E: Styled>(name: E) -> E {
 }
 
 pub fn start_panel_section<E: Styled>(section: E) -> E {
-    section.border_t(px(t().size.border)).border_color(paint(s().panel.line))
+    section.mb(px(s().panel.gap)).border_t(px(t().size.border)).border_color(paint(s().panel.line))
 }
 
 pub fn start_panel_heading<E: Styled>(heading: E) -> E {

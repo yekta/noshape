@@ -70,7 +70,7 @@ pub fn labelled(label: impl Into<SharedString>, control: impl IntoElement) -> Di
     let t = t();
     let label = div().text_size(px(t.font.size.label)).font_weight(medium()).text_color(paint(t.text.faint)).child(label.into());
     match t.field.label {
-        FieldLabel::Stacked => div().flex().flex_col().gap(px(t.space.xs)).w_full().child(label.px(px(t.space.xxs))).child(control),
+        FieldLabel::Stacked => div().flex().flex_col().gap(px(t.space.xs)).w_full().child(label).child(control),
         FieldLabel::Inline => line(t.space.sm).w_full().child(label.flex_none()).child(div().flex_1().min_w_0().child(control)),
     }
 }

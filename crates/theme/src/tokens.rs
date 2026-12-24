@@ -711,6 +711,9 @@ tokens! {
         line: Color,
         title_line: Color,
         title_height: f32,
+        title_side: f32,
+        gap: f32,
+        box_line: Color,
     }
 }
 
