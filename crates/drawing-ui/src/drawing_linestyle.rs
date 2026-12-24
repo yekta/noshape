@@ -132,7 +132,7 @@ impl DrawingEditor {
             (n.to_string(), d.color == c, std::rc::Rc::new(move |d: &mut LinestyleDlg| d.color = c) as Set)
         }).collect();
         let c = d.color.unwrap_or([0, 0, 0]);
-        let swatch = div().size(px(18.)).border_1().border_color(gpui_kit::rgb(0x999999)).bg(gpui_kit::rgb(((c[0] as u32) << 16) | ((c[1] as u32) << 8) | c[2] as u32));
+        let swatch = div().size(px(18.)).border_1().border_color(gpui_kit::rgb(0x999999)).bg(gpui_kit::rgb(crate::drawing_color::rgb_hex(c))).map(|d| noshape_ui::page_swatch(d, crate::drawing_color::rgb_hex(c)));
         let chips: Vec<AnyElement> = d.edges.iter().enumerate().map(|(i, _)| {
             h_flex().id(("ls-edge", i)).h(px(22.)).px(px(4.)).gap(px(4.)).bg(gpui_kit::rgb(0xeeeeee)).rounded(px(noshape_ui::t().radius.small)).text_size(px(12.))
                 .child(format!("{view_name} : entity"))

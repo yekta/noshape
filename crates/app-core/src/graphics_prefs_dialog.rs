@@ -295,6 +295,7 @@ impl GraphicsPrefsDialog {
                             .border_1()
                             .border_color(rgb(0xaaaaaa))
                             .bg(rgb(hex))
+                            .map(|d| noshape_ui::page_swatch(d, hex))
                             .cursor_pointer()
                             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                                 this.picker = if this.picker == Some(key) { None } else { Some(key) };
@@ -335,6 +336,7 @@ impl GraphicsPrefsDialog {
                 .border_1()
                 .border_color(if hex == current { pal.accent } else { rgb(0xaaaaaa) })
                 .bg(rgb(hex))
+                .map(|d| noshape_ui::page_swatch(d, hex))
                 .cursor_pointer()
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.update(|g| (c.set)(g, hex), cx)))
         });

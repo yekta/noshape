@@ -1401,6 +1401,7 @@ impl Render for MetaForm {
                     .border_color(noshape_ui::rule(rgb(0xdee2e6)))
                     .child(
                         h_flex()
+                            .joined()
                             .gap(px(9.))
                             .pl(px(3.))
                             .child(undo_button("meta-undo", "undo", "Undo", can_undo).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.undo(false, window, cx))))
@@ -1428,6 +1429,7 @@ impl Render for MetaForm {
                     .child(div().flex_1())
                     .child(
                         h_flex()
+                            .joined()
                             .gap(px(5.25))
                             .pr(px(1.))
                             .child(footer_button("meta-apply", "Apply", true, dirty).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.save(false, window, cx))))
@@ -1786,6 +1788,7 @@ pub fn open_instance_properties(instance: String, designator: String, on_save: i
                     h_flex()
                         .h(px(58.))
                         .px(px(14.))
+                        .joined()
                         .gap(px(8.))
                         .justify_end()
                         .border_t_1()

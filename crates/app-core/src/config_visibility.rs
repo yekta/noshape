@@ -869,7 +869,7 @@ impl VisibilityDialog {
         // Incomplete conditions don't count yet (Onshape disables the preview
         // until every condition is valid).
         let (vis, eff) = self.complete_only().visibility(&self.preview);
-        let mut col = v_flex().p(px(25.)).gap(px(2.)).child(div().mb(px(10.)).text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Configurations"));
+        let mut col = v_flex().p(px(25.)).joined().gap(px(2.)).child(div().mb(px(10.)).text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Configurations"));
         for (k, (input, v)) in self.cfg.inputs.iter().zip(&vis).enumerate() {
             if !v.visible && !self.show_hidden {
                 continue;
@@ -1132,6 +1132,7 @@ impl Render for VisibilityDialog {
         let footer = h_flex()
             .h(px(64.))
             .px(px(12.))
+            .joined()
             .gap(px(4.))
             .border_t_1()
             .border_color(os::modal_rule())

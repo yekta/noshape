@@ -259,6 +259,7 @@ impl PartStudioView {
         Some(
             v_flex()
                 .p(px(4.))
+                .joined()
                 .gap(px(6.))
                 .child(
                     h_flex()

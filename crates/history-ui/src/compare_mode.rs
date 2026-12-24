@@ -880,13 +880,25 @@ fn dialog_column(f: &FeatureCompare, base: bool, cx: &App) -> AnyElement {
                 .into_any_element(),
             ParamShape::Bool => {
                 let on = v == "true";
+                let grey = rgb(0xcccccc);
                 h_flex()
                     .h(px(26.))
                     .px(px(6.))
                     .gap(px(6.))
                     .text_size(px(13.33))
                     .text_color(pal.text)
-                    .child(div().size(px(13.)).flex_none().rounded(px(2.)).border_1().border_color(if changed { rgb(CHANGED) } else { rgb(0xcccccc) }).bg(if on { rgb(0xcccccc) } else { rgb(0xffffff) }))
+                    .child(
+                        div()
+                            .size(px(13.))
+                            .flex_none()
+                            .rounded(px(2.))
+                            .border_1()
+                            .border_color(if changed { rgb(CHANGED) } else { grey })
+                            .bg(if on { grey } else { rgb(0xffffff) })
+                            .map(|d| noshape_ui::check_read(d, on))
+                            .when(noshape_ui::floating() && changed, |d| d.border_color(rgb(CHANGED)))
+                            .when(noshape_ui::floating() && on, |d| d.child(div().size_full().rounded(px(1.)).bg(grey))),
+                    )
                     .child(p.label.clone())
                     .into_any_element()
             }

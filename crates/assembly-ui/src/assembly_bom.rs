@@ -406,7 +406,7 @@ impl AssemblyView {
                     BomCell::Text(t) if user_column(*c) && ![bom::NO_VALUE, bom::NOT_APPLICABLE, bom::NO_MATERIAL].contains(&t.as_str()) => el.child(div().truncate().child(crate::ui::user_text(t.clone()))),
                     BomCell::Text(t) => el.child(div().truncate().child(t.clone())),
                     BomCell::Check(b) => el.justify_center().child(crate::os_ui::checkbox(SharedString::from(format!("bom-chk-{r}-{c:?}")), "", *b)),
-                    BomCell::Color(col) => el.child(div().size(px(16.)).border_1().border_color(border).bg(gpui_kit::Rgba { r: srgb(col[0]), g: srgb(col[1]), b: srgb(col[2]), a: 1.0 })),
+                    BomCell::Color(col) => el.child(div().size(px(16.)).rounded(noshape_ui::corner(0.)).border_1().border_color(noshape_ui::rule(border)).bg(gpui_kit::Rgba { r: srgb(col[0]), g: srgb(col[1]), b: srgb(col[2]), a: 1.0 })),
                 };
                 let (line2, c2) = (line.clone(), *c);
                 // Click selects the cell; double-click edits (live 4).

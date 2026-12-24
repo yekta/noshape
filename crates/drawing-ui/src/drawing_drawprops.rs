@@ -884,7 +884,8 @@ impl DrawingEditor {
                 .id(id)
                 .size(px(26.))
                 .cursor_pointer()
-                .bg(gpui_kit::rgb_static(((c[0] as u32) << 16) | ((c[1] as u32) << 8) | c[2] as u32))
+                .bg(gpui_kit::rgb_static(crate::drawing_color::rgb_hex(c)))
+                .map(|d| noshape_ui::page_swatch(d, crate::drawing_color::rgb_hex(c)))
                 .on_click(move |_, w, cx| {
                     let set = set.clone();
                     ed.update(cx, |t, cx| t.open_color_dialog(cur, set, w, cx))

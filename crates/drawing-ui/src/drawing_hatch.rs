@@ -571,11 +571,11 @@ impl DrawingEditor {
         let angles: Vec<String> = std::iter::once("Auto".to_string()).chain((0..=12).map(|k| format!("{}.0°", k * 15))).collect();
         // Color: the swatch (presets) and ☑ Drawing properties.
         let c = d.color.unwrap_or([0, 0, 0]);
-        let swatch_color = gpui_kit::rgb(((c[0] as u32) << 16) | ((c[1] as u32) << 8) | c[2] as u32);
+        let swatch_color = gpui_kit::rgb(crate::drawing_color::rgb_hex(c));
         let swatch = {
             let ed = ed.clone();
             let current = d.color;
-            div().id("hd-color").size(px(22.)).bg(if drawing_color { gpui_kit::rgb(0x000000) } else { swatch_color }).when(drawing_color, |e| e.cursor_not_allowed()).when(!drawing_color, |e| {
+            div().id("hd-color").size(px(22.)).bg(if drawing_color { gpui_kit::rgb(0x000000) } else { swatch_color }).map(|d| noshape_ui::page_swatch(d, if drawing_color { 0 } else { crate::drawing_color::rgb_hex(c) })).when(drawing_color, |e| e.cursor_not_allowed()).when(!drawing_color, |e| {
                 e.cursor_pointer().on_click(move |ev, window, cx| {
                     let ed = ed.clone();
                     let entries: Vec<MenuEntry> = crate::drawing_drawprops::COLORS

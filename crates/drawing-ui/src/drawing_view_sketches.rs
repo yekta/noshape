@@ -49,7 +49,7 @@ impl DrawingEditor {
         let d = self.view_sketches.as_ref()?;
         let pal = p();
         let list = self.view_sketch_list(d.view);
-        let mut rows = v_flex().p(px(6.)).gap(px(2.));
+        let mut rows = v_flex().p(px(6.)).joined().gap(px(2.));
         for (i, (f, name)) in list.into_iter().enumerate() {
             let on = d.picked.contains(&f);
             rows = rows.child(h_flex().h(px(24.)).child(crate::drawing_chrome::DrCheckbox::new(("vs-sketch", i)).user().label(name).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {

@@ -432,6 +432,7 @@ impl Render for FsSearchPane {
         let row1 = h_flex()
             .h(px(42.))
             .px(px(8.))
+            .joined()
             .gap(px(8.))
             .child(
                 div()

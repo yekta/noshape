@@ -75,6 +75,18 @@ pub fn pane_button<E: Styled>(mut button: E) -> E {
     button.border_color(line.unwrap_or_else(gpui_kit::transparent_black))
 }
 
+/// A colour to choose or to change, `hex` as the drawing or the part gets it: Classic dark shows some in a colour of
+/// its own. An outline stays only where it means something (the chosen colour's).
+pub fn page_swatch<E: Styled>(mut swatch: E, hex: u32) -> E {
+    if !floating() {
+        return swatch;
+    }
+    let t = t();
+    let line = swatch.style().border_color.filter(|line| line.s > 0.25);
+    let edge = line.unwrap_or_else(|| paint(t.border.subtle));
+    swatch.bg(paint(noshape_theme::Color::rgb(hex))).rounded(px(t.radius.small)).border(px(t.size.border)).border_color(edge)
+}
+
 /// A menu or list of choices with a screen's own box: its lines are [`crate::list_item`]s.
 pub fn page_menu<E: Styled + InteractiveElement>(frame: E) -> E {
     if floating() { menu_frame(frame).px_0().border(px(t().size.border)) } else { frame }

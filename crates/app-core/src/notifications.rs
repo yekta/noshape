@@ -283,6 +283,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                 .h(px(40.))
                 .flex_none()
                 .px(px(10.))
+                .joined()
                 .gap(px(8.))
                 .border_b_1()
                 .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))

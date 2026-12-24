@@ -285,6 +285,7 @@ impl Render for NumberingPrefsView {
                     .px(px(34.))
                     .pt(px(20.))
                     .pb(px(14.))
+                    .joined()
                     .gap(px(6.))
                     .child(bold("Number generation"))
                     .child(gen_select)

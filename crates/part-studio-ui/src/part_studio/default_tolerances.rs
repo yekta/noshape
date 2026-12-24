@@ -69,6 +69,7 @@ fn icon_button(id: &'static str, icon: &'static str, pressed: bool, cx: &App) ->
         .cursor_pointer()
         .when(pressed, |d| d.bg(rgb(0x9fd0f5)).border_1().border_color(rgb(0x5aa9e6)))
         .when(!pressed, |d| d.hover(|d| d.bg(pal.row_hover)))
+        .map(|d| noshape_ui::page_toggle(d, pressed))
         .child(crate::assets::icon(icon, 20., cx))
 }
 
@@ -194,6 +195,7 @@ impl PartStudioView {
             .px(px(6.))
             .flex()
             .items_center()
+            .joined()
             .gap(px(4.))
             .rounded(px(noshape_ui::t().radius.control))
             .border_1()
@@ -343,6 +345,7 @@ impl PartStudioView {
             h_flex()
                 .h(px(32.))
                 .px(px(10.))
+                .joined()
                 .gap(px(8.))
                 .text_size(px(11.))
                 .text_color(pal.text)

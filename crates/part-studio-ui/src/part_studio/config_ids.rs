@@ -195,6 +195,7 @@ impl Render for FsIdsDialog {
                     .child(
                         h_flex()
                             .justify_end()
+                            .joined()
                             .gap(px(8.))
                             .child(os::primary_button("fsid-ok", if multiple { "Break references and change IDs" } else { "Break references and change ID" }).disabled(!can_confirm).on_click(move |_, window, cx| {
                                 on_confirm(new_id.clone(), renames.clone(), cx);

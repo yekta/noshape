@@ -483,6 +483,7 @@ impl Render for ItemProperties {
                     .border_color(noshape_ui::rule(rgb(0xdee2e6)))
                     .child(
                         h_flex()
+                            .joined()
                             .gap(px(9.))
                             .pl(px(3.))
                             .child(undo_button("item-undo", "undo", "Undo", can_undo).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.undo(false, window, cx))))

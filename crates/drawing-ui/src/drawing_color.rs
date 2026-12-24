@@ -73,7 +73,11 @@ fn hex(c: [u8; 3]) -> String {
 }
 
 fn rgba(c: [u8; 3]) -> Hsla {
-    gpui_kit::rgb(((c[0] as u32) << 16) | ((c[1] as u32) << 8) | c[2] as u32).into()
+    gpui_kit::rgb(rgb_hex(c)).into()
+}
+
+pub(crate) fn rgb_hex(c: [u8; 3]) -> u32 {
+    ((c[0] as u32) << 16) | ((c[1] as u32) << 8) | c[2] as u32
 }
 
 impl DrawingEditor {
@@ -139,6 +143,7 @@ impl DrawingEditor {
                 .bg(rgba(c))
                 .border_1()
                 .border_color(if c == color { pal.accent } else { gpui_kit::rgb(0xcccccc) })
+                .map(|d| noshape_ui::page_swatch(d, rgb_hex(c)))
                 .cursor_pointer()
                 .on_click(cx.listener(move |this, _: &ClickEvent, w, cx| this.pick_color(c, w, cx)))
         };
@@ -188,7 +193,7 @@ impl DrawingEditor {
             .child(
                 h_flex()
                     .gap(px(6.))
-                    .child(div().size(px(28.)).bg(rgba(color)).border_1().border_color(gpui_kit::rgb(0x999999)))
+                    .child(div().size(px(28.)).bg(rgba(color)).border_1().border_color(gpui_kit::rgb(0x999999)).map(|d| noshape_ui::page_swatch(d, rgb_hex(color))))
                     .child(div().text_size(px(12.)).child("Hex"))
                     .child(div().w(px(80.)).child(Input::new(&d.hex).xsmall().text_size(px(13.)).text_color(noshape_ui::ink(gpui_kit::rgb(0x000000))).pl(px(2.))))
                     .child(div().text_size(px(12.)).child("R"))
@@ -204,7 +209,7 @@ impl DrawingEditor {
         for (i, c) in customs.into_iter().enumerate() {
             custom_row = custom_row.child(swatch(SharedString::from(format!("cd-custom-{i}")), c, 18., cx));
         }
-        custom_row = custom_row.child(div().id("cd-add").size(px(18.)).flex().items_center().justify_center().border_1().border_color(gpui_kit::rgb(0xbbbbbb)).cursor_pointer().child("+").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+        custom_row = custom_row.child(div().id("cd-add").size(px(18.)).flex().items_center().justify_center().border_1().border_color(gpui_kit::rgb(0xbbbbbb)).rounded(noshape_ui::corner(0.)).map(noshape_ui::page_button).cursor_pointer().child("+").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
             this.edit("Save custom color", cx, |dr| {
                 if !dr.props.custom_colors.contains(&color) {
                     dr.props.custom_colors.push(color);

@@ -434,7 +434,7 @@ impl HistoryPanel {
             });
             crate::os_menu::open(under(&ba), menu, window, cx);
         });
-        let mut types = h_flex().w(px(148.)).flex_wrap().gap(px(6.)).pl(px(3.)).pt(px(4.));
+        let mut types = h_flex().joined().w(px(148.)).flex_wrap().gap(px(6.)).pl(px(3.)).pt(px(4.));
         for (kind, icon, tip) in FILTER_KINDS {
             let on = edit.kinds.contains(&kind);
             types = types.child(crate::ui::icon_button(SharedString::from(format!("hist-f-kind-{kind}")), icon, 30., on, cx).tooltip(tip).map(|d| crate::ui_script::mark(d, || format!("button:Tab types:{tip}"))).on_click(cx.listener(move |t, _: &ClickEvent, _, cx| {
@@ -518,6 +518,7 @@ impl HistoryPanel {
             .child(
                 h_flex()
                     .justify_end()
+                    .joined()
                     .gap(px(4.))
                     .pt(px(14.))
                     .pb(px(10.))
@@ -1255,7 +1256,7 @@ fn stale_drawings_warning(doc: &Entity<DocModel>, stale: &Rc<std::cell::RefCell<
     let note = format!("These drawings should be updated before creating a version: {}", names.iter().map(|(_, n)| n.as_str()).collect::<Vec<_>>().join(", "));
     // Live: each drawing is a link that opens it in a new browser tab (here
     // another window), the dialog staying open.
-    let links = h_flex().flex_wrap().gap(px(4.)).text_color(rgb(0x094174)).children(names.into_iter().enumerate().map(|(i, (tab, name))| {
+    let links = h_flex().joined().flex_wrap().gap(px(4.)).text_color(rgb(0x094174)).children(names.into_iter().enumerate().map(|(i, (tab, name))| {
         let doc = doc.clone();
         div()
             .id(("stale-drawing", i))

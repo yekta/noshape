@@ -1236,6 +1236,7 @@ impl Render for IdsDialog {
                     .child(
                         h_flex()
                             .justify_end()
+                            .joined()
                             .gap(px(8.))
                             .child(gpui_kit::component::Disableable::disabled(crate::os_ui::primary_button("vid-ok", if multiple { "Break references and change IDs" } else { "Break references and change ID" }), !can_confirm).on_click(move |_, window, cx| {
                                 let (old, new_id, renames) = (input_id.clone(), new_id.clone(), renames.clone());

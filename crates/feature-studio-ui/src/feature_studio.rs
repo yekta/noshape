@@ -2146,7 +2146,7 @@ impl FeatureStudioView {
             .into_any_element()
         };
         let snip_area: AnyElement = if stage >= 3 {
-            let mut area = h_flex().flex_none().relative().gap(px(2.));
+            let mut area = h_flex().joined().flex_none().relative().gap(px(2.));
             for (i, (tip, letter, _)) in SNIPPET_MENUS.iter().enumerate() {
                 let anchor: Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
                 let a2 = anchor.clone();

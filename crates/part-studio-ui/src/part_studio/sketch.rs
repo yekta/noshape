@@ -5065,7 +5065,7 @@ impl PartStudioView {
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.cm_update(cx, |c| f(c))))
         };
         let heading = |t: &'static str| div().pt(px(4.)).text_size(px(13.33)).font_weight(FontWeight::SEMIBOLD).child(t);
-        let mut body = v_flex().px(px(5.)).gap(px(2.));
+        let mut body = v_flex().px(px(5.)).joined().gap(px(2.));
         let collapsed = cm.collapsed;
         body = body.child(
             h_flex()

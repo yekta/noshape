@@ -1464,7 +1464,7 @@ impl PartStudioView {
         // Filter row: funnel, "Filter inputs", kind toggles, ⋯.
         // Live (183): window-style icons (dark frame with a header band).
         let kinds = [("cfg-filter-list", "List"), ("cfg-filter-checkbox", "Checkbox"), ("cfg-filter-variable", "Configuration variable")];
-        let mut toggles = h_flex().ml(px(9.)).gap(px(10.));
+        let mut toggles = h_flex().ml(px(9.)).joined().gap(px(10.));
         // Live: plain icons; clicking one shows only inputs of that kind.
         for (k, (icon, tip)) in kinds.iter().enumerate() {
             let only = self.ui.cfg_only_kinds[k];
@@ -2516,6 +2516,7 @@ impl PartStudioView {
                 .relative()
                 .h(px(24.))
                 .px(px(10.))
+                .joined()
                 .gap(px(14.))
                 .bg(gpui_kit::rgb(0xffffff))
                 .border_1()
@@ -2718,7 +2719,7 @@ impl PartStudioView {
                     cp::CellKind::Appearance => {
                         let swatch = cp::parse_color(&value).map(|c| {
                             let s = |x: f32| if x <= 0.003_130_8 { x * 12.92 } else { 1.055 * x.powf(1.0 / 2.4) - 0.055 };
-                            div().size(px(14.)).flex_none().border_1().border_color(grid).bg(gpui_kit::Rgba { r: s(c[0]), g: s(c[1]), b: s(c[2]), a: c[3] })
+                            div().size(px(14.)).flex_none().rounded(noshape_ui::corner(0.)).border_1().border_color(noshape_ui::rule(grid)).bg(gpui_kit::Rgba { r: s(c[0]), g: s(c[1]), b: s(c[2]), a: c[3] })
                         });
                         let part2 = part.clone();
                         cell()
