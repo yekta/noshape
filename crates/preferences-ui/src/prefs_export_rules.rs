@@ -183,6 +183,7 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
             .border_1()
             .border_color(if error.is_some() { rgb(RED) } else { gpui_kit::rgb_static(0x999999) })
             .bg(rgb(0xffffff))
+            .map(|d| noshape_ui::page_input(d, error.is_some()))
             .font_family(mono.clone())
             .text_size(px(12.))
             .child(div().absolute().top_0().bottom_0().left(px(17.)).right(px(6.)).flex().items_center().overflow_hidden().whitespace_nowrap().text_color(pal.text).child(overlay))

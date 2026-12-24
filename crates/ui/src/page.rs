@@ -87,6 +87,16 @@ pub fn page_select(field: Stateful<Div>, width: f32, open: bool) -> Stateful<Div
     select_box(field, false).w(px(width)).when(open, |d| d.border_color(paint(t().select.focus)))
 }
 
+/// The frame of a text box drawn by hand, a dialog's too.
+pub fn page_input<E: Styled>(frame: E, invalid: bool) -> E {
+    if !floating() {
+        return frame;
+    }
+    let t = t();
+    let line = if invalid { paint(t.danger.text) } else { gpui_kit::transparent_black() };
+    frame.rounded(px(t.radius.control)).bg(paint(t.surface.control)).border_color(line)
+}
+
 /// A framed list, box or table on the page.
 pub fn page_box<E: Styled>(list: E) -> E {
     if floating() { list.border_color(paint(t().border.subtle)).rounded(px(t().radius.control)) } else { list }

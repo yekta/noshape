@@ -195,7 +195,7 @@ pub fn account_title_bar(cx: &App) -> AnyElement {
             h_flex()
                 .w_full()
                 .h_full()
-                .child(h_flex().gap(px(5.)).pl(px(8.)).child(crate::assets::icon("noshape-logo", 22., cx)).child(div().text_size(px(21.)).font_weight(FontWeight::LIGHT).text_color(pal.text_muted).child("Noshape")))
+                .child(h_flex().gap(px(5.)).pl(px(8.)).child(crate::assets::icon("noshape-logo", 22., cx)).child(noshape_ui::brand().when(!noshape_ui::floating(), |d| d.font_weight(FontWeight::LIGHT)).child("Noshape")))
                 .child(div().flex_1())
                 .child(
                     h_flex()
@@ -1127,7 +1127,7 @@ impl PreferencesView {
                     .w(px(460.))
                     .gap(px(6.))
                     .child(os::field_label("Name"))
-                    .child(os::input_h(Input::new(&self.name), 32.).text_size(px(14.)))
+                    .child(os::input_h(Input::new(&self.name), 32.).text_size(px(14.)).map(noshape_ui::input_box))
                     .child(div().text_size(px(12.)).text_color(pal.text_muted).map(noshape_ui::page_note).child(format!("Shown as the author in Versions and history. Leave empty to use your account name ({os_name})."))),
             )
             .child(h_flex().mt(px(25.)).pl(px(15.)).child(Self::save_button("profile-save", "Save", changed).when(changed, |b| {
