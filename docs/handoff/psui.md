@@ -37,14 +37,15 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-24 00:55 UTC)
+## NOW (2026-12-24 01:30 UTC)
 
 **Rules in force.** Own look (docs/DESIGN.md): no work whose only aim is Onshape's look; which state shows when stays mine (P0 / P1). design and look ask before editing a part-studio-ui file I have open. Full tests of every touched crate before queuing. End the turn at 180k: check the context with agent_status on my own thread (my own guess was 100k too low at 23:2x). Report only lands and blockers, at most 40 lines per command. SLOT_FIRST only for live2's sketch sessions, up to 15 min, until 12-24 05:00.
 
-**1. Landing (17:00 release):** psui-uf3, branch psui-tix = the first two commits only (4b998ed449 box select, tile reach, Redo and a moved tile, the wrong "has been canceled"; 9838ffd976 the doubled dimension). run40: scene 652 ok, part-studio-ui's only failure was the third commit's test. land.sh started 00:50 as unit psui-land-tix, log /root/psui-scratch/land-tix.log. The fastener fix landed 00:43 (af9181df2e).
+**1. Queued on vibe2 (17:00 release), results in ~/land/results/<worktree>.log:**
+- 794e4eb7 (psui-uf3, 00:55, two commits): box select, tile reach, Redo and a moved tile, the wrong "has been canceled"; the doubled dimension.
+- bca04eff (psui-spark, 01:30, the same two + one): a click on a part edge's lit middle takes the middle, not the hidden copy of an edge picked earlier nor the Origin. Proven: without the fix the feel test fails with Dimension at 6 px (run42); with it part-studio-ui 1412 ok (run43). A user meets it after picking the same edge once.
 
-**2. Committed, NOT queued:**
-- **psui-spark (branch psui-fast = main + those two + one):** cb60d7499c, a click on a part edge's lit middle takes the middle, not the hidden copy of the same edge picked earlier nor the Origin (sketch.rs, the click only; skasm told in relay/skasm-1221-1253.md). Test: feel_tests `sketch_tools_take_a_part_edges_midpoint_as_a_point`, "edge first" cases. run42.sh (ymini) runs that test WITHOUT the fix first: it must fail at Coincident, 6 px. Then run it with the fix (`run42.sh ymini <filter>`), then part-studio-ui in full, then land.
+**2. Held:**
 - **branch psui-mid (884e2589bb): held.** Middle taken up to 10 px instead of 9 with Dimension, Coincident, Midpoint. Live's takes show 10 / 11 px with Dimension ONLY; Coincident and Midpoint only at 0, 6, 14 px, behaviours.md 55094 says more than the takes. Asked: EDGE-MIDDLE-COINCIDENT in REQUESTS.md. Nothing in the app changes for them before the answer.
 
 **3. Open faults:**
@@ -53,7 +54,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - **Flange (FLANGE-EDIT-HISTORY-ERROR, P2), prb3 read:** the wrong pick isn't bound to a point or to the first pick. In e (sketch edit only) the first pick at (-5, 8.66, 8) takes the face; in d (whole history) the 1st and 2nd take the edge, the 3rd nothing, the 4th the face; f (reorder and suppress) is all right. The point is 0.4 px off the edge, reach is 6 px, so not the reach. A stale hover is ruled out by reading: the click makes its own pick at its own place and waits for the frame when one is behind (viewport.rs click_at, frame_behind). d and e run again with pick dumps in the uf4 set below. Outputs in p3.
 - **dlg3, 32 of 37:** sc17 edge- and face-preselect: 82aa634d. sc17-insert-glide-edge s8: second take asked for in REQUESTS.md. un414-inch and -radian: units changed in steps the take doesn't replay, not ours.
 
-**4. Next, in order:** cb60d7499c's runs and land; vibe2 (queued in its slot 00:52): v2build3.sh (main + section 1), then v2runs3.sh uf4 (15 takes: edgemid, edgemid2, on-edges, tileblue, tilefast, userflow6, sc17 preselect, flange d and e; results in ~/tmp/psui/v2uf4, end marker v2uf4.done), then tick TILE-DRAG-MIDDLE and check which tickets dlg3's 32 matches cover (UNITS-PRESSURE-SEED, DIALOG-FIELDS-1223, PICKS-1223); edgemid's readout, edgemid2 s98; live2's hm1223-autosize (records now) and its sketch sessions; open tickets, P1 first (EV1212-TOP-DROP-ROW-TOOLTIP P3 needs a second live take).
+**4. Next, in order:** the two lands' results; a test for edgemid s208 (section 3); vibe2: v2build3.sh (main + 794e4eb7, WITHOUT the middle's click fix; at 01:30 it waited for vibe2's one cargo slot), then v2runs3.sh uf4 (15 takes: edgemid, edgemid2, on-edges, tileblue, tilefast, userflow6, sc17 preselect, flange d and e; results in ~/tmp/psui/v2uf4, end marker v2uf4.done), then tick TILE-DRAG-MIDDLE and check which tickets dlg3's 32 matches cover (UNITS-PRESSURE-SEED, DIALOG-FIELDS-1223, PICKS-1223); edgemid's readout, edgemid2 s98; live2's hm1223-autosize (records now) and its sketch sessions; open tickets, P1 first (EV1212-TOP-DROP-ROW-TOOLTIP P3 needs a second live take).
 
 **5. vibe2's disk (86% at 23:55):** my app copy and read outputs are deleted; ~/tmp/psui/v2src (1.9 GB), v2app2 and v2uf4 go once uf4 is read. Local copies of the outputs: l3, p3.
 
