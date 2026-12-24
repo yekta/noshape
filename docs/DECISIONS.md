@@ -696,3 +696,9 @@ feature_times.py still apply (Booleans and blends call these sums to accept a re
 - motor-mount-jack, Shell 1 mm inwards at (0, 0, 113.494): an error in v0.4.111, now Ok with its opening whole. Not a wrong body: the removed cone face is nowhere more than 0.71 mm from a face that stays, so
   1 mm walls cover all of it, and the rest is hollow with full walls. It is the closed hollow behind a whole rim that live makes of the sleeve on a block. Live hasn't been asked for this shape itself.
   The refusal of Shells that open nothing must let it through.
+
+## 12-24 16:17: Shell walls that exactly touch (lead; live2's takes shell-walls-fill-1224, shell-walls-touch-1224; adds to 15:11)
+
+- Inwards, with nothing left to hollow: walls that meet along a surface are Ok and leave the part unchanged (plate 3 mm at 1.5, box 40 x 30 at 15, cup 2.25 at 1.125); walls that meet along a line are the error
+  "Could not shell part with selections." (cube 40 at 20, box 40 x 40 at 20, cylinder d40 at 20). Any thicker is the error in both.
+- Walls that meet in a single point: not measured in live; they keep v0.4.111's result until they are.
