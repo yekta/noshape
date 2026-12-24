@@ -2400,6 +2400,7 @@ impl Render for ReleaseDialog {
                     .when((bg, fg) == BAND_WARNING, |d| d.border_1().border_color(gpui_kit::rgb(BAND_WARNING_BORDER)).text_size(px(14.)))
                     .when((bg, fg) == BAND_DANGER, |d| d.border_1().border_color(gpui_kit::rgb(BAND_DANGER_BORDER)).text_size(px(14.)))
                     .when((bg, fg) != BAND_WARNING && (bg, fg) != BAND_DANGER, |d| d.text_size(px(12.)))
+                    .map(noshape_ui::page_notice)
                     .text_color(gpui_kit::rgb(fg))
                     .child(text)
                     .into_any_element()

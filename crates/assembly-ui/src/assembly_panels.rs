@@ -5276,6 +5276,7 @@ impl AssemblyView {
                 .cursor_pointer()
                 .when(open, |d| d.bg(rgb(0xdef1fb)).border_1().border_color(rgb(0x90cef1)))
                 .when(!open, |d| d.hover(|d| d.bg(rgb(0xeaeaea))))
+                .map(|d| noshape_ui::page_toggle(d, open))
                 .child(crate::assets::icon(&icon_path("tm-sort"), 20., cx))
                 .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -5813,6 +5814,7 @@ impl AssemblyView {
                         .cursor_pointer()
                         .when(menu == Some(ix), |d| d.bg(rgb(0xdef1fb)).border_1().border_color(rgb(0x90cef1)))
                         .when(menu != Some(ix), |d| d.hover(|d| d.bg(rgb(0xeaeaea))))
+                        .map(|d| noshape_ui::page_toggle(d, menu == Some(ix)))
                         .tooltip(crate::ui::tooltip("Sort"))
                         .child(crate::assets::icon(&icon_path("tm-sort"), 20., cx))
                         .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
