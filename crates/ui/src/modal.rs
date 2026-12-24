@@ -1,6 +1,6 @@
 use crate::{floating, paint, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{AnyElement, Div, FontWeight, InteractiveElement as _, ParentElement as _, Pixels, Stateful, Styled, div, px};
+use gpui_kit::{AnyElement, Div, FontWeight, Hsla, InteractiveElement as _, ParentElement as _, Pixels, Stateful, Styled, div, px};
 use noshape_theme::FieldStyle;
 
 /// A dialog in the middle of the window: its corners, outline and surface (the fields on it are `surface.control`).
@@ -85,6 +85,27 @@ pub fn check_box(on: bool, mark: impl FnOnce() -> AnyElement) -> Div {
         .border_color(paint(line))
         .bg(paint(fill))
         .when(on, |d| d.child(mark()))
+}
+
+/// A page's own checkbox (its mark inside) in the look of [`check_box`]; Classic keeps it as it came.
+pub fn check_frame<E: Styled>(cell: E, on: bool) -> E {
+    if !floating() {
+        return cell;
+    }
+    let t = t();
+    let look = &t.modal;
+    let (line, fill) = if on { (look.check_on, look.check_on) } else { (look.check_line, look.check_fill) };
+    cell.size(px(13.)).rounded(px(look.check_radius)).border(px(t.size.border)).border_color(paint(line)).bg(paint(fill))
+}
+
+/// The mark in a [`check_frame`] that is on.
+pub fn check_ink(own: impl Into<Hsla>) -> Hsla {
+    if floating() { gpui_kit::white() } else { own.into() }
+}
+
+/// [`check_frame`] of a box that only shows a value, its mark a small square inside.
+pub fn check_read(cell: Div, on: bool) -> Div {
+    if !floating() { cell } else { check_frame(cell, false).when(on, |d| d.p(px(2.))) }
 }
 
 /// The value of a small dialog's setting, at its row's end.

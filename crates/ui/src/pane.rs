@@ -2,7 +2,7 @@
 
 use crate::{apart_across, floating, form_edge, key_fill, medium, menu_frame, modal, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{Div, InteractiveElement, Stateful, Styled, px, relative};
+use gpui_kit::{Div, Hsla, InteractiveElement, Stateful, Styled, px, relative};
 use noshape_theme::{FieldStyle, TabStyle};
 
 /// The row a pane's tabs stand in: Current document | Other documents.
@@ -48,7 +48,17 @@ pub fn page_toggle(cell: Stateful<Div>, on: bool) -> Stateful<Div> {
     if t.form.tabs == TabStyle::Underlined {
         return cell;
     }
-    cell.shadow(Vec::new()).when(on, |d| d.bg(paint(t.shell.rail_on)))
+    cell.shadow(Vec::new()).border_color(gpui_kit::transparent_black()).when(on, |d| d.bg(paint(t.shell.rail_on)))
+}
+
+/// One of a few pictures to choose from, `on` when chosen.
+pub fn page_tile(cell: Stateful<Div>, on: bool) -> Stateful<Div> {
+    if !floating() {
+        return cell;
+    }
+    let t = t();
+    let cell = cell.rounded(px(t.radius.control)).border(px(t.size.border)).border_color(paint(if on { t.accent.fill } else { t.border.subtle }));
+    if on { cell.bg(paint(t.state.selected)) } else { cell }
 }
 
 /// A button a screen outlines itself: themes with filled fields fill it instead, and keep only an outline that means
@@ -112,6 +122,11 @@ pub fn page_head<E: Styled>(bar: E) -> E {
     bar.bg(gpui_kit::transparent_black()).border(px(0.)).border_b(line).border_color(paint(t().border.subtle))
 }
 
+/// A pane's name standing alone: no underline, as there is no other tab beside it.
+pub fn page_title<E: Styled>(title: E) -> E {
+    if floating() { title.border_color(gpui_kit::transparent_black()) } else { title }
+}
+
 /// The bar of buttons at a pane's bottom.
 pub fn page_foot<E: Styled>(bar: E) -> E {
     if !floating() {
@@ -119,4 +134,19 @@ pub fn page_foot<E: Styled>(bar: E) -> E {
     }
     let line = px(t().size.border);
     bar.bg(gpui_kit::transparent_black()).border(px(0.)).border_t(line).border_color(paint(t().border.subtle))
+}
+
+/// A page's own ✓ button in the colours of a dialog's.
+pub fn page_accept(button: Stateful<Div>) -> Stateful<Div> {
+    if !floating() {
+        return button;
+    }
+    let look = &t().form.action;
+    let hover = paint(look.accept_hover);
+    button.rounded(px(look.radius)).bg(paint(look.accept)).hover(move |d| d.bg(hover))
+}
+
+/// The mark on [`page_accept`].
+pub fn accept_ink(own: impl Into<Hsla>) -> Hsla {
+    if floating() { paint(t().form.action.accept_mark) } else { own.into() }
 }

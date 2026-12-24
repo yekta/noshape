@@ -135,7 +135,7 @@ impl AssemblyView {
                     .gap(px(6.))
                     .rounded(px(noshape_ui::t().radius.small))
                     .cursor_pointer()
-                    .when(row == sel, |d| d.bg(pal.accent_soft))
+                    .when(row == sel, |d| d.bg(noshape_ui::chosen(pal.accent_soft)))
                     .map(|d| noshape_ui::apart_down(d, 0.))
                     .when(row != sel, |d| d.hover(|d| d.bg(pal.row_hover)))
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {

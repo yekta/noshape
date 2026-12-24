@@ -964,7 +964,7 @@ impl VariableStudioView {
         let check = if on {
             div().size(px(20.)).child(crate::assets::icon("checked-checkbox", 20., cx)).into_any_element()
         } else {
-            div().size(px(20.)).flex().items_center().justify_center().child(div().size(px(13.)).rounded(px(2.)).border_1().border_color(rgb(0x888888))).into_any_element()
+            div().size(px(20.)).flex().items_center().justify_center().child(noshape_ui::check_frame(div().size(px(13.)).rounded(px(2.)).border_1().border_color(rgb(0x888888)), false)).into_any_element()
         };
         let probe = self.footer_bounds.clone();
         let help_probe = self.help_bounds.clone();

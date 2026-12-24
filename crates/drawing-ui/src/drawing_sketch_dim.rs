@@ -107,7 +107,7 @@ impl DrawingEditor {
                         cx.notify();
                     }
                 }))
-                .child(div().w(px(80.)).h(px(22.)).bg(rgb(0xffffff)).border_1().border_color(rgb(0x000000)).child(Input::new(&input).appearance(false).text_size(px(13.33)).text_color(rgb(0x000000))))
+                .child(div().w(px(80.)).h(px(22.)).bg(rgb(0xffffff)).border_1().border_color(rgb(0x000000)).map(noshape_ui::input_box).child(Input::new(&input).appearance(false).text_size(px(13.33)).text_color(rgb(0x000000))))
                 // The "± 0.1" button (tolerance / precision): the dimension palette.
                 .child(
                     div()
@@ -125,6 +125,7 @@ impl DrawingEditor {
                         .text_size(px(11.))
                         .text_color(rgb(0x333333))
                         .cursor_pointer()
+                        .map(noshape_ui::page_button)
                         .child("± 0.1")
                         .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                             this.sketch_dim_edit = None;

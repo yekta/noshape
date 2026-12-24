@@ -120,6 +120,7 @@ impl RenderOnce for DrCheckbox {
                 // Unchecked, the box is see-through (live: the dialog's #fdfdfd inside).
                 .when(checked, |d| d.bg(gpui_kit::rgb(0x1651b0)))
                 .when(checked, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).with_size(px(10.)).text_color(gpui_kit::rgb_static(0xffffff))))
+                .map(|d| noshape_ui::check_frame(d, checked))
         };
         div()
             .id(self.id)

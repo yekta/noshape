@@ -276,7 +276,7 @@ impl DrawingEditor {
                 )
                 // The rectangle tool (live: center-point rectangle; pressed
                 // while placing).
-                .child(h_flex().px(px(3.)).py(px(4.)).child(div().id("rr-rect").tooltip(crate::ui::tooltip("Rectangle")).size(px(28.)).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.small)).when(placing, |e| e.bg(gpui_kit::rgb(0xdfe7ee)).border_1().border_color(gpui_kit::rgb(0xb8c4cf))).child(crate::ui::glyph("center-rectangle", 18., ink))))
+                .child(h_flex().px(px(3.)).py(px(4.)).child(div().id("rr-rect").tooltip(crate::ui::tooltip("Rectangle")).size(px(28.)).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.small)).when(placing, |e| e.bg(gpui_kit::rgb(0xdfe7ee)).border_1().border_color(gpui_kit::rgb(0xb8c4cf))).map(|e| noshape_ui::page_toggle(e, placing)).child(crate::ui::glyph("center-rectangle", 18., ink))))
                 .child(field)
                 .into_any_element(),
         )

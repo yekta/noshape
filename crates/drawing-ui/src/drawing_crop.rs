@@ -227,6 +227,7 @@ impl DrawingEditor {
                 .border_1()
                 .cursor_pointer()
                 .when(on, |d| d.bg(gpui_kit::rgb(0xcfdbe5)).border_color(gpui_kit::rgb(0x9aa5af)))
+                .map(|d| noshape_ui::page_toggle(d, on))
                 .when(!on, |d| d.border_color(gpui_kit::transparent_black()).hover(|d| d.bg(gpui_kit::rgb(0xe6ebef))))
                 .child(crate::assets::icon(icon, 20., cx))
                 .tooltip(crate::ui::tooltip(*tip))

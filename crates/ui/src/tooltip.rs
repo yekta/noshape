@@ -1,6 +1,6 @@
-use crate::{line, medium, paint, shadow, shortcut, t};
-use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{Div, ParentElement as _, SharedString, Styled as _, div, phi, px};
+use crate::{floating, line, medium, paint, shadow, shortcut, t};
+use gpui_kit::prelude::FluentBuilder;
+use gpui_kit::{Div, ParentElement as _, SharedString, Styled, div, phi, px};
 
 /// A tooltip's box: a [`tip_name`] and, once the pointer has rested, a [`tip_body`] under it.
 pub fn tip() -> Div {
@@ -46,6 +46,34 @@ pub fn tip_name(alone: bool) -> Div {
 pub fn tip_body() -> Div {
     let t = t();
     div().p(px(t.tooltip.padding)).rounded_b(px(t.tooltip.radius)).bg(paint(t.surface.raised))
+}
+
+/// A page's own tooltip with the outline of [`tip`]; Classic keeps it as it came (so [`tip_top`] and [`tip_under`]).
+pub fn tip_edge<E: Styled>(frame: E) -> E {
+    if !floating() {
+        return frame;
+    }
+    let t = t();
+    frame.rounded(px(t.tooltip.radius)).shadow(shadow(|_| &t.tooltip.shadow)).text_color(paint(t.text.primary))
+}
+
+/// Its name's band, in the look of [`tip_name`].
+pub fn tip_top<E: Styled + FluentBuilder>(band: E, alone: bool) -> E {
+    if !floating() {
+        return band;
+    }
+    let t = t();
+    let radius = px(t.tooltip.radius);
+    band.rounded_t(radius).when(alone, |d| d.rounded_b(radius)).bg(paint(t.surface.tooltip)).font_weight(medium())
+}
+
+/// What stands under it, in the look of [`tip_body`].
+pub fn tip_under<E: Styled>(body: E) -> E {
+    if !floating() {
+        return body;
+    }
+    let t = t();
+    body.rounded_b(px(t.tooltip.radius)).bg(paint(t.surface.raised))
 }
 
 /// A tool's tooltip: its name, its keys and what it does.

@@ -164,7 +164,7 @@ impl Render for NumberingPrefsView {
         let line = rgb(0x999999);
         let bold = |t: &'static str| div().text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(t);
         // Tabs: Bootstrap nav-tabs (the active one bordered, open at the bottom).
-        let tabs = h_flex().items_end().border_b_1().border_color(rgb(0xdee2e6)).children(TABS.iter().enumerate().map(|(i, t)| {
+        let tabs = h_flex().items_end().border_b_1().border_color(rgb(0xdee2e6)).map(noshape_ui::page_tabs).children(TABS.iter().enumerate().map(|(i, t)| {
             let active = i == tab;
             div()
                 .id(SharedString::from(format!("numbering-tab-{i}")))
@@ -177,6 +177,7 @@ impl Render for NumberingPrefsView {
                 .rounded_t(noshape_ui::corner(4.))
                 .when(active, |d| d.border_color(rgb(0xdee2e6)).bg(rgb(0xffffff)))
                 .when(!active, |d| d.border_color(rgba(0)).cursor_pointer().hover(|d| d.border_color(rgb(0xe9ecef))))
+                .map(|d| noshape_ui::page_tab(d, active))
                 .child(*t)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.tab = i;

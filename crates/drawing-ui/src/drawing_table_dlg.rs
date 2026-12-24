@@ -533,6 +533,7 @@ impl DrawingEditor {
                 .border_1()
                 .border_color(gpui_kit::rgb(0x909090))
                 .when(on, |e| e.border_b_2().border_color(pal.accent))
+                .map(|e| noshape_ui::page_tile(e, on))
                 .child(crate::ui::glyph("table", 20., ink))
                 .child(div().absolute().size(px(4.)).rounded_full().bg(ink).when(top, |e| e.top(px(1.))).when(!top, |e| e.bottom(px(1.))).when(left, |e| e.left(px(1.))).when(!left, |e| e.right(px(1.))))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
