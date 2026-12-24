@@ -1012,7 +1012,7 @@ impl DrawingEditor {
                         .gap(px(6.))
                         .border_1()
                         .border_color(gpui_kit::rgb(0xcccccc))
-                        .bg(crate::theme::light().panel)
+                        .bg(crate::drawing_view::panel_ground())
                         .text_size(px(13.33))
                         .cursor_pointer()
                         .map(|d| crate::ui_script::mark(d, || "button:Insert".into()))

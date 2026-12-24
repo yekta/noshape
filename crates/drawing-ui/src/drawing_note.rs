@@ -269,7 +269,7 @@ impl DrawingEditor {
         }
         let font_names: Vec<String> = fonts.iter().flatten().map(|e| e.0.clone()).collect();
         let font_value = font_label.clone();
-        let field = |w: f32| div().w(px(w)).h(px(24.)).bg(crate::theme::light().panel).border_1().border_color(gpui_kit::rgb(0xd3d7d9)).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box);
+        let field = |w: f32| div().w(px(w)).h(px(24.)).bg(crate::drawing_view::panel_ground()).border_1().border_color(gpui_kit::rgb(0xd3d7d9)).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box);
         // (Found by its value, as live's select: live2 drw-note-panel-dropdowns.)
         let font_box = crate::ui_script::mark(field(238.), { let v = font_label.clone(); move || format!("dropdown:{v}") })
             .id("note-font")
@@ -543,7 +543,7 @@ impl DrawingEditor {
                 .pr(px(4.))
                 .flex()
                 .items_center()
-                .bg(crate::theme::light().panel)
+                .bg(crate::drawing_view::panel_ground())
                 .border_b_1()
                 .border_color(gpui_kit::rgb(0xdddddd))
                 .map(noshape_ui::input_box)

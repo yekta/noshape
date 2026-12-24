@@ -507,7 +507,7 @@ impl DrawingEditor {
                 .gap(px(4.))
                 .border_1()
                 .border_color(gpui_kit::rgb(0xcccccc))
-                .bg(crate::theme::light().panel)
+                .bg(crate::drawing_view::panel_ground())
                 .text_size(px(14.))
                 .when(!enabled, |b| b.opacity(noshape_ui::faded(0.4)))
                 .when(enabled, |b| b.cursor_pointer().hover(|b| b.bg(p().panel_hover)))
