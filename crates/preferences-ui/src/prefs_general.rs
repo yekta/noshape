@@ -338,7 +338,7 @@ impl EnvProfilePrefsView {
                 .footer(
                     os::modal_footer()
                         // Live: the primary blue at 40 % until the name is valid.
-                        .child(os::modal_ok(os::primary_button("env-create", tr("Create")).when(error.is_some(), |b| b.opacity(0.4))))
+                        .child(os::modal_ok(os::dimmed(os::primary_button("env-create", tr("Create")), error.is_some())))
                         .child(os::modal_cancel(os::cancel_button("env-create-cancel", tr("Cancel"), cx))),
                 )
                 .on_ok(move |_, _, cx| {

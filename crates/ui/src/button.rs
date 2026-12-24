@@ -95,6 +95,13 @@ pub fn button(id: impl Into<ElementId>, label: impl Into<SharedString>, kind: Ki
         .child(div().text_size(px(t.font.size.body)).font_weight(FontWeight(t.button.weight)).child(label.into()))
 }
 
+/// A main button that can't do its work yet; the caller still gets a click on it. Elsewhere the caller dims it.
+pub fn quiet_button(button: Button) -> Button {
+    let look = &t().button;
+    let (fill, text) = (paint(look.off.over(t().surface.panel)), paint(look.off_text));
+    button.custom(ButtonCustomVariant::solid(fill, text, fill, fill, (fill, text)))
+}
+
 /// A square button with an icon: a dialog's ✓ and ✕, a panel header's tools.
 pub fn icon_button(id: impl Into<ElementId>, icon: impl IntoElement, kind: Kind, state: State) -> Button {
     let side = px(t().size.control);
