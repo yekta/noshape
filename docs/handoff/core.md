@@ -7,12 +7,11 @@ Lead 15:1x: rail edge (shapes, times, land), then the tight corner, then FILL-G0
 builds on spark or ymini, nothing heavy on vibe. A finding of qa on the release comes before everything.
 
 ## Runs going on by themselves (local background tasks: after a restart check them with ps here and on the host)
-- vibe2: core-dockland .why.sh (waits for the one build slot), /tmp/core-why.log: tab C's rounds with the checks on and off, "TT" lines name each
-  face that every_face_stays misses (type, area, how much of its rim is picked, r).
-- ymini2: core-dockland .gone.sh, /tmp/core-gone.log: which kernel tests fail without every_face_stays, and all faces it misses in them.
-- ymini: core-tight5 .t1y.sh, /tmp/core-ti.log; the same on spark, /tmp/core-tis.log (the tight corner's new tool, first build).
-- ymini2 from 16:31: core-dockland .ft2.sh, /tmp/core-ft2.log. It times the guarded code (DK): good for "no other document slower", not for the dock.
-- ymini2 from 16:34: core-gaparc .chk.sh GP, /tmp/core-chk.log, then .pick.sh GP 0/2 and 1/2, /tmp/core-pick0.log and /tmp/core-pick1.log.
+- vibe2: core-scratch/dk/same.sh, /tmp/core-same.log: the private dock's shapes after every feature, check on against check off (shapes.py diff).
+- ymini: core-tight5 .t1y.sh, /tmp/core-ti.log (one tool per chain, commit "one tool per chain"); an older state waits on spark (/tmp/core-tis.log).
+- ymini2: core-gaparc .chk.sh GP, /tmp/core-chk.log, then .pick.sh GP 0/2 and 1/2, /tmp/core-pick0.log, /tmp/core-pick1.log. Its local task may be
+  stopped at its two-hour limit: count what the logs hold.
+- .ft2.sh (feature times of the guarded dock build) was stopped at its limit with nothing measured; not started again, the check changes.
 
 ## In flight (three worktrees)
 0. FOUND 16:22, before anything of 1 or 2 lands: the check that turns the fast way away on the private dock's tab C is every_face_stays. The kernel
@@ -20,9 +19,14 @@ builds on spark or ymini, nothing heavy on vibe. A finding of qa on the release 
    the round is built, then dropped because a face of the part is gone. After it OCCT's retries take 897 / 1,383 ms, and in the end the same tools
    build the round anyway (blend.slivers.by_tools, 149 / 256 ms), which has no such check. Whether the two results are the same is NOT CHECKED.
    The check came for the kernel test chamfer_then_fillets_shell_like_onshape (shell.rs), where OCCT's later retries are right and the tools are not.
-   Next: read the two logs above. Guess, not proven: on the ribs the lost face is one the rounds of its own picked edges eat up (a rib as wide as
-   two radii, a full round); then allow only such a face (its rim picked, its width within the rounds' reach) and keep dropping the rest. Then compare
-   the early result with the one the retries end in (faces, volume) on tabs A and C, then kernel tests, parity, shapes, times again.
+   PROVEN 16:38 (vibe2, the same build, in turns, 3 each): Rib Round 1 on tab C 1,330-1,889 ms with the check, 358-381 without it; the
+   end check (chains_end_square) changes nothing there. The faces it misses on tab C (r 0.4 mm): two flat rings of 97.71 mm2, one with one long side
+   picked (245.5 of 489.3 mm of rim), one with both: so each about 0.4 mm wide, as wide as the radius.
+   Without the check one kernel test of 762 fails: blend::overlapping_rounds_of_a_narrow_rib_are_their_common (r 0.72 on both edges of a 1.2 mm rib:
+   the rounds overlap). The faces it misses in all kernel tests: 40 x 4 mm, both long edges, r 2.5; that rib; 40 x 20 mm, one edge, r 50 (twice). So
+   every one there is narrower than its rounds' reach. Idea: let a lost flat face through where the setbacks of its picked edges (r tan(half the
+   turn)) add up to no more than its width, drop it otherwise. OPEN: tab C's second ring has both sides picked; whether its two setbacks fit in 0.4 mm
+   depends on the edges' angles, NOT MEASURED. First read /tmp/core-same.log: only if the shapes are the same may tab C's case go through at all.
    core-dockland's features.cpp holds the UNCOMMITTED diagnosis (prints and NOSHAPE_T_* switches; copy: core-scratch/dk/why-diag.patch): never commit
    it, `git checkout crates/kernel/cpp/features.cpp` first. Core-dockspeed and core-tight5 contain the same check.
 1. DOCK-RIB-ROUND-SPEED alone: core-dockland (parked/core-dockland, one WIP commit on 7cca160432, merges cleanly with main). No bool gate.
@@ -44,7 +48,8 @@ builds on spark or ymini, nothing heavy on vibe. A finding of qa on the release 
    c. FILLET-REFUSAL-MINUTES (P2): the tools' Boolean ran in OCCT without a limit. blend_section.rs TOOLS_WORK is still u64::MAX / 2: choose it well
       above the largest accepted "work: fillet.tools" of .chk.sh, time core-scratch/ref/v2.sh's two cases and ref/syn.py's thread (live: Error after
       0.5 s at 1 mm, Ok at 0.02 mm with 8 faces). It may land after a and b.
-3. core-tight5 (parked/core-tight5, on core-dockspeed): FILLET-TIGHT-CORNER without propagation. NOT BUILT OR TESTED YET. OCCT itself builds the tight
+3. core-tight5 (parked/core-tight5, on core-dockspeed): FILLET-TIGHT-CORNER without propagation. R8.5 is as live (13 faces, 26827.315); R4.5 and R6
+   failed because the top and the bottom rim are two chains, now one tool per chain (not tested yet). OCCT itself builds the tight
    corner when the whole rim is rounded (that is why propagation matches live); it only can't end the rounds where they run out. So the new
    blend_section/tight.rs (tight_corners_blend, called in detail.rs before section_blend) rounds a plain block with the same edges, made 2 r longer, and
    cuts what the round took from it out of the part. The test a_round_wider_than_its_corners_runs_round_them prints "TT" lines and `continue`s
