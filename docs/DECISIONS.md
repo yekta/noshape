@@ -672,3 +672,8 @@ feature_times.py still apply (Booleans and blends call these sums to accept a re
   call skips that one call, not the job; bugs get fixed, releases go out once green and qa's GO is there, agents always have a next task.
 - 12-24 08:29: v0.4.112 is cut from main for 17:00, not from release/v0.4.112: it needs FILLET-FACE-PROPAGATION-DUCT (core), both Shell race fixes and bool-late's Shell times
   (within 0.1 s of v0.4.111). If bool-late's gate fails, the release branch keeps v0.4.111's Shell plus the first race fix (682dedcc15).
+- 12-24 08:35: **Loss of ~/agents on vibe2 and spark (08:32:52)**: a cleanup script without a name ran `rm -rf ~/agents/`. rb.sh copies come back with the next run; kept data comes back from its owners
+  (corpora: bool; qa-keep: qa). A failure there after 08:32 that names a missing file is this, not the code. From now on: 1) a script that deletes takes exactly one name, refuses an empty one,
+  `.`, `..`, a slash or a wildcard (`${1:?}`), prints the full path and its size first, and never runs on more than one host in one call; 2) data that can't be built again (corpora, recordings,
+  kept inputs, timing scripts) lives in `~/keep/<agent>/`, outside ~/agents, which only its owner deletes from; ~/agents holds only what a build brings back; 3) the corpora and such inputs have a
+  second copy on another of our machines (private ones: vibe2 and the local machine only).
