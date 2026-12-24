@@ -42,7 +42,7 @@ pub use modal::*;
 pub use page::*;
 pub use panel::{dialog, dialog_header, panel, rail_button, toolbar, toolbar_separator};
 pub use progress::*;
-pub use row::{count, divider, open_mark, related_line, rollback_line, row, section_header};
+pub use row::{count, divider, error_mark, open_mark, related_line, rollback_line, row, section_header};
 pub use section::*;
 pub use pane::*;
 pub use segmented::{segment, segment_track, segmented};
