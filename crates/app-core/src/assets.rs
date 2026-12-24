@@ -252,7 +252,7 @@ mod tests {
         assert!(leaks.is_empty(), "see-through inside: {leaks:?}");
     }
 
-    /// The new look's icons name roles, never colours, replace an icon of the same name, and draw something in both tones.
+    /// The new look's icons name roles, never colours, replace an icon of the same name (`page-*` replace glyphs of the Documents page), and draw something in both tones.
     #[test]
     fn flat_icons_hold_roles_only() {
         use gpui_kit::{DevicePixels, SvgRenderer, SvgSize, size};
@@ -261,7 +261,7 @@ mod tests {
         let mut checked = 0;
         for file in super::AppIcons::iter().filter(|f| f.starts_with("icons/flat/")) {
             let svg = String::from_utf8(super::AppIcons::get(&file).unwrap().data.into_owned()).unwrap();
-            if super::AppIcons::get(&file.replace("flat/", "")).is_none() {
+            if !file.starts_with("icons/flat/page-") && super::AppIcons::get(&file.replace("flat/", "")).is_none() {
                 wrong.push(format!("{file}: no icon has this name"));
             }
             for paint in ["fill=\"", "stroke=\""] {
