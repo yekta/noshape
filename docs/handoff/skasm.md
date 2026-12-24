@@ -1,30 +1,37 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-24 15:58 UTC. Read docs/DECISIONS.md
+Updated 2026-12-24 16:44 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 
-## Now (12-24 15:58 UTC; this part wins over everything below)
+## Now (12-24 16:44 UTC; this part wins over everything below)
 
-**The lead's order (15:15):** all fixes below in the 05:00 release, the sha list to the lead by 22:30; then p14 on spark in tickets of 30 min; DIM-DRAG-KINDS' limit once live2's radius / diameter takes are in; then the open sketch and mate differences by priority. ymini and ymini2 are held for the release until about 16:30: spark or vibe2. The release v0.4.112 stays at 9dae17cfa8, so the rim fix's own release version was dropped (branch and folder gone).
+**The lead's order (16:13):** 1) read p14's results as they come and fix what differs in what a drag or click does first; 2) SKETCH-SNAP-PRIORITY-CROWDED, its own run on spark; 3) the open sketch and mate differences by priority in docs/TICKETS.md. DIM-DRAG-KINDS, CROSS-DRAWN-WAY and PERP-PLUMB-NO-ORIGIN wait for live2. **The sha list for the 05:00 release to the lead by 22:30.** ymini and ymini2 stay with the release until qa is through; builds on vibe2 or spark. At most 40 lines of output per command, end the turn at 180k.
 
 **1. Landing (vibe2's queue):**
-- **On main (for the sha list to the lead by 22:30):** batch 1, last commit ff3253cc (a plane's row joins the picks; plumb 8 px left to 6 right; tangent backwards), 15:36; the rim drag fix e893d264, 15:42. Take each commit's sha from `git log origin/main`, the queue rebases.
-- **Being checked together since 15:42:** 6cf187af batch 2 (agent/skasm-l2: level line across an upright one; named model edge) and 30059cfd the mate fix (agent/skasm-mate, worktree skasm-par: a pin mated to a rounded corner's arc no longer lands turned a quarter; an X at 45° is a tie that live's rounding of cos and sin decides; 39 tests green on vibe2, mt.log; ASM-FASTENED-EDGE-ORIENTATION, its replay asm-spline-revolute-pin-to-fillet-arc-ok is left, app-70 doesn't have the fix).
-- **Unit skasm-l23 (/root/tmp/skasm/l23.sh, log l23.log) goes on by itself in worktree skasm-open (don't switch it):** batch 2 on main -> agent/skasm-l3 (spline handle's tip; a value gives way to a line's end) queued -> on main -> "END 0". "END failed ..." or "END timeout ...": mend that commit, run the rest of the script by hand.
+- **On main, for the sha list:** batch 1 442b36cb1d (a plane's row joins the picks), 5ff56264b4 (plumb 8 px left to 6 right), ff3253cc5a (tangent backwards); e893d264a5 (the rim drag); batch 2 8d62248891 (level line across an upright one), e3d8669e58 (named model edge); 22709095e0 (the mate's quarter turn).
+- **Queued:** batch 3 **f8a8f2bc** (worktree skasm-open: a spline handle's tip; a value gives way to a line's end), queued by hand at about 16:27 after l23.sh's try failed on a git fetch; l23.sh is over. **0f9b5e84** (worktree skasm-handoff: run.py skips the tooltip of Onshape's site links, two tickets closed), being checked since 16:22.
+- After the mate fix: asm-spline-revolute-pin-to-fillet-arc-ok still has to be replayed on app-71.
 
-**2. Spark, by themselves, app-70 (= all seven fixes, without the mate one):** unit skasm-b18: p14 (107 takes, tickets of 30; b14.log "PART …"; at 15:42 its first ticket p14x-aa had no result yet, behind the release's old-look runs), then p16 (what differs in p14, on v0.4.111's app; b16.log). Then unit skasm-b17: **p17** (223 takes named in my open tickets that no app since 12-23 had replayed, the P1s and all mate drags first; tickets of 28; b17.log; list made by open.py). Results: spark ~/tmp/skasm/p14x-a?.log and p17x-a?.log; close or re-rank the tickets from them. p13 (skasm-b13.sh, 37 takes) only if p17 leaves something of it.
+**2. Runs going on by themselves (units; none had a result at 16:44; logs in /root/tmp/skasm):**
+- **skasm-b18** (b14.log "PART ..."): p14 on spark, app-70 (all seven fixes, not the mate one), 107 takes in tickets of 30, then p16 (b16.log). Results spark ~/tmp/skasm/p14x-a?.log. The lead put its first ticket back in line at 16:26. p17 left spark (unit skasm-b17 stopped, p13 too).
+- **skasm-sn** (sn.log): SNAP-PRIORITY-CROWDED on spark, app-70: ticket sn1 = qa's seven chunks hm1218-snapprio-k1 to -k6, -k3d (from /root/qa-scratch/suites/snapprio/chunks-noundo), then sn2 = snapk2, narrow, p26far (23 takes). Results spark ~/tmp/skasm/sn1.log, sn2.log, states in ~/tmp/skasm/snb/. All differing steps of a take: `stepdiffs.py run.py LIVE OURS`. The last run (12-19) was 714/763 and 635/652; most of it was fixed since.
+- **skasm-v18** (v18.log "PART ..."): vibe2, **app-71** (= main with batch 2 and the mate fix, copied from the land queue's own build), ten tickets of 28: the P1s and 48 takes of the last three days with no replay found (assembly multi, tree and dialog drags first), then p17 (223 takes of my open tickets). Lists p17v-a?, p18v-a?, results ~/tmp/skasm/<list>.log, states ~/tmp/skasm/vb/.
+- **skasm-pl1 (vibe2), skasm-pl2 (spark)**: the test build of the take player, waiting for a build slot; **skasm-pw** (pw.log) then plays 12 takes on the host that is ready first.
+
+**The take player (new, NOT RUN YET, only clippy is clean):** branch agent/skasm-all in worktree skasm-par (main + batches 2 and 3 + the mate fix + its one commit): crates/part-studio-ui take_player_tests.rs and tools/ui-parity/play.py play live's sketch takes in test windows, without the app or a slot (tests/ui-parity/README.md, last part). First compare the 12 of sample.lst with their app replays (ptcircz--t1 may differ, the others match in the app); mend the player until they agree, then play all empty-start takes, then snapprio's chunks with --graphics (for them add the chunks to tests/ui-parity on the host; `sketch_takes` lists empty starts only). Land it alone, on origin/main, once it is right. Stop the other pl unit when one has built.
+
+**Closed today:** SK-INFER-SAMPLE-1222, EV1214-SKETCH-DRIFT-L2EE, ASM-453, GLYPH-CIRCLE, SKETCH-DRAW-EDGE-CASES. EXPLODE-TRIAD-DRAG is probably fixed (ex135-specify-direction has the same drag and matches): v18 has all ex135 takes. `stat.py` (run from skasm-handoff, reads all-results.txt gathered from spark's logs) lists each open ticket's takes with their last result.
 
 **3. After that:** the takes that still differ in p14 and p17, those that change what a drag or a click does first.
 - hm1223-feel-bracket s230: the R5 value 5.5 px from its own arc gives way, live's moves: waits for DIM-DRAG-KINDS. The 6 px limit stays until then.
 - Should match on app-70: ev1215-line2-midpoint-wake, vperp2 s429, hm1218-bracket s211, ptcircref2 s185, ptcircz s54, edgecoin / edgemidp s73, sk546-drag-equal-circles-rim s45 (its test is on main since a23d98566e).
-- Not fitted, small: pg164-ell-drag-rim s27 and ea167-drag-rim s30 (0.4 %), ev1213-…-onto-circle-rim s23 (one take), sketch-hover-over-d s77 (0.0001 mm); mate drags asm453-revolute-drag-after-ok s13 (0.5° off) and asm433-rev-drag-spin (0.1°): see p17 first.
-- SKETCH-SNAP-PRIORITY-CROWDED (P1): hm1218-snapprio has 3893 steps a take and needs a run of its own.
+- Not fitted, small: pg164-ell-drag-rim s27 and ea167-drag-rim s30 (0.4 %), ev1213-…-onto-circle-rim s23 (one take), sketch-hover-over-d s77 (0.0001 mm); mate drags asm453-revolute-drag-after-ok s13 (0.5° off) and asm433-rev-drag-spin (0.1°): under a pixel, closed (revfit3.py).
 - Not ours: dxf485-insert-fix s15, hole17-sketch-three-points-ok s13, ev1214-hole-tab-walk s50 (psui's), hm1218-arcs s288, undermid s418 (own look), arcscorner s204, sk31-time-drags s78 (DECISIONS be0bb3b0c3), tanh s333, sk28-offset-loop-drag s22 (live's click never arrived), feel-states t2 s134 (live's t1 agrees with ours).
 
 **Waiting for live2 (REQUESTS.md 11976 on):** DIM-DRAG-KINDS (own curve / another curve first, then (a) to (h)), CROSS-DRAWN-WAY, PERP-PLUMB-NO-ORIGIN (then the square chain line, 7b09cbedd2 on agent/skasm-perplevel).
 
-**Tickets to add or close once replayed:** POINT-TOOL-LINGER, LINES-APART-ORDER, FIX-WITH-PLANE, DIM-EXTENSION-LINE-DRAG. Landed shas to qa / psui through the relay. **Clean up:** worktree skasm-open after its lands (copies on ymini, vibe2, spark), branches agent/skasm-l1, -l2, -l3, -rim; app-69, app-70, app-base on spark after p17; vibe2 ~/tmp/skasm/rp.
+**Tickets to add or close once replayed:** POINT-TOOL-LINGER, LINES-APART-ORDER, FIX-WITH-PLANE, DIM-EXTENSION-LINE-DRAG. Landed shas to qa / psui through the relay. **Clean up:** worktree skasm-open after its lands (copies on ymini, vibe2, spark), branches agent/skasm-l1, -l2, -l3, -rim; app-69, app-70, app-base on spark after sn2 and p16; vibe2 ~/tmp/skasm (app-71, vb, play) after v18; branch agent/skasm-mate.
 Don't switch a worktree's branch while rb.sh still copies it. A replay's scenario AND its live/ file must be on the host first. Scripts (/root/tmp/skasm): cl.py TAKE (each click's new constraints), two.py (t1 against t2), dj.py TAKE OURS FROM TO, cmp15.sh, ho.py (this part from now.md).
 
 ### 0. State and order (lead 21:41: box and tangent fixes, then the solver change ALONE, then live2's new pairs; ordinary slot tickets, no SLOT_FIRST)
