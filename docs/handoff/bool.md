@@ -2,27 +2,32 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-24 08:30 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-24 08:36 UTC.
 
-## RESUME HERE (12-24 08:30 UTC)
+## RESUME HERE (12-24 08:36 UTC)
 0. RULE (DECISIONS f9aa846dca): before a Boolean, fillet or volume land: tools/parity/feature_times.py over every document, v0.4.111's released CLI against the change's release build, on one quiet Mac
    (ymini2 bool-keep/s2t: R110, R111, MAIN = main before shell2c, SH2D = shell2c, STK = the stack of 1, LATE = 2; shp/all = 195 documents, with cli-suppress-stall, cli-suppress-segv, cli-delete-crash and cli-draft-segv
    in it for good: their Shells caught shell2c's slowdown; `tools/turns.py <rounds> <dirs,comma> <doc> <feature>` times one feature in turns); private documents on vibe2 only. ("c2/" = /root/bool-scratch/c2.)
    The user's stop is over (lead, 08:28). The 17:00 release comes from main.
-1. THE STACK, parked/bool-stack-1224 (gated as 6a67ce66bc, 07:38, rebased to 8a2d822a5e, the same change; worktree bool-2cm): SENT TO THE LAND QUEUE on the lead's word: read /root/bool-scratch/land-stk.out to QUEUED.
+00. VIBE2'S ~/agents WAS EMPTIED between ~08:13 and 08:33:15 (who or what: unknown, the lead told 08:36): bool-corpora (with the 211 Shell cases), bool-gate, bool-keep, all build copies. The Shell corpus has a full local copy:
+   /root/core-scratch/shellcorpus/cases (422 files; private: vibe2 and local only). Not checked: whether the other corpora and bool-keep have one. A run there that says "cases 0" is void.
+1. THE STACK, parked/bool-stack-1224 (gated as 6a67ce66bc, 07:38, rebased to 8a2d822a5e, the same change; worktree bool-2cm): on the lead's word to land: the first land.sh failed at
+   clippy (its folder on vibe2 went away under it), sent again 08:35: read /root/bool-scratch/land-stk.out to QUEUED, then see it land.
    Both race fixes, the cheaper second try, Chamfer 6, the sleeve, the points on all threads.
 2. THE SECOND SHEET TRY LAST = parked/bool-late 11bdb972df (worktree bool-sleeve, two commits on 8a2d822a5e: the points quicker, and the order). Shell2c's second sheet try (without the sheets that bound nothing) now
    comes after the other ways. 211 cases 0 differ; 195 documents' shapes 0 differ; 761 kernel tests and the model's 14 Shell tests pass. ymini2, ms (v0.4.111 / stack / this): suppress-stall Shell 3 95 / 374 / 97,
    Shell 7 156 / 343 / 158, suppress-segv Shell 6 82 / 181 / 83, delete-crash Shell 1 411 / 548 / 515, Shell 2 219 / 353 / 223, draft-segv Shell 7 884 / 973 / 966. vibe2: 9488beaf16edb737 240 before shell2c / 400 / 238.
-   GATE NOT STARTED: delete-crash Shell 1 (an error in v0.4.111 too: every way fails, the second try still runs) is 104 ms slower, over the lead's 0.1 s. Asked the lead 08:29: (a) gate as it is, or (b) shorten that try
-   first. On "a": `FIRST=1 W=bool-sleeve bash /root/bool-scratch/gate-spark.sh 11bdb972df51a487a41ded4d8ba18cbe10011f87 late` as a systemd unit (SLOT_FIRST is the lead's word for this gate), then land. The last gate took 199 min. spark restarted at ~08:18.
+   ITS GATE RUNS on spark since 08:33 (unit bool-lategate, c2/lategate.out, SLOT_FIRST on the lead's word; main's side isn't cached, the last one took 199 min; rc 3 "Shell corpus isn't on this host" = passed with the 211
+   cases). Beside it unit bool-crates11 = the crate tests on ymini2 (c2/crates11.out). Once passed: land AT ONCE after 1 (the lead wants it on main by ~12:15, candidate 12:30). delete-crash Shell 1's +104 ms (an error in
+   v0.4.111 too) is accepted by the lead; shortening that failing try is a later P3. RULE (lead): a number a hair over a rule: start the gate and tell the lead, don't wait for the answer.
 3. THE FIRST RACE CRASHES (shell.cpp, surface_of in drop_far_edges, every release since v0.4.90; "no crash" before was wrong): corpus cases 342b72b0a94ce72b and 34128ac8edc70e58 in one run on vibe2, 5 at a time: segfault
    in 3 of 160 runs on main before shell2c, 2 of 60 with shell2c, 0 of 320 with the fixes; two core dumps, both in GeomAdaptor_TransformedSurface::initTransformedCache (c2/core, private). NEXT (lead's 3, after the gate has
    started): a T2 test that crashes without the fix, from synthetic parts (these two are untraced: private, never in the repo); and a list of the other OCCT surface or curve adaptors that threads share, without fixing them.
 4. SHELL-HEM-HANG (P1): OCCT patch 0042 = parked/bool-hem a855b33b98 (worktree bool-races: the patch, its test, the two race fixes, which drop out once 1 is on main). IntersectionWithAnArc searched a line of no length for
    ever; now it gives the line's one point and the caller's own tolerance takes it or not (in the document those lie 0.05-0.18 mm off: no touch). PASSED on ymini with a private OCCT (only that file compiled anew): kernel
-   758 (no such line met in them), the new ops test a_shell_whose_fuse_meets_a_line_of_no_length_ends 0.3 s. RUNNING: the same test on the host's own OCCT, must fail at its 60 s (c2/hemtest.out); the 211 cases on vibe2
-   against c2/new2c.txt (c2/hem211.out; the first run hit the race of 3). LEFT: the proof about the point, written down for the lead; its own gate after 2's. The lead installs the OCCT with the land: never touch /opt/occt.
+   758 (no such line met in them), the new ops test a_shell_whose_fuse_meets_a_line_of_no_length_ends 0.3 s. RUNNING: the same test on the host's own OCCT, must fail at its 60 s (c2/hemtest.out). The 211 cases on vibe2
+   against c2/new2c.txt: TO REPEAT from the local corpus (first run hit the race of 3, the second found no corpus; kbin-hem on vibe2 has the patch and the race fixes). LEFT: the proof about the point, written down for the lead; its own gate after 2's. The lead installs the OCCT with the land: never touch /opt/occt.
+   AFTER 0042's proof (lead): T2 bool_patterns::crossing_helical_grooves was red on spark on ae3521c04: find out why.
 5. T2 ON SPARK (12-23's run was on a11280a05): after the gates measure cli_shell_gpf_shell3_on_the_merged_cylinder there: spark had 53629.43 mm3, the new pin is 53628.55 +- 0.5 (ymini 53628.55): correct the pin if it
    still differs. a_96_slab_fuzz_...: "0 steps" in the full run = its first slab attempt built, the retry it counts never ran; alone it passes (1.50 M steps); why isn't known. The other four are known tickets.
 6. 53877acd294246ff misses 1 of 2814 wall points on both sides (4.33 34.73 2.50, old): look at it after 3.
