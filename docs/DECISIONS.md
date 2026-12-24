@@ -730,4 +730,5 @@ force now for v0.4.113.
 ## 2026-12-24 22:55, a slower refusal on c2-extension-spring doesn't hold v0.4.113 (lead)
 Two 1 mm Shells on this one part end in the same error as in v0.4.112, but take 8.1 s and 2.7 s instead of 0.1 s (qa, timed alone, five times).
 No Shell that worked is touched, so bool's stack ships as it was checked. The fix is bool's first job for the next release, before the links
-Shell. This covers these two picks only: another part whose Shell takes 0.1 s and 20 % longer is reported to the lead before the cut.
+Shell. Widened at 23:0x, qa's
+list complete: two more picks of the same spring (2.7 s) and two of rust-mirror-min (0.2 s instead of 0.1 s), all refusals too. Another part whose Shell takes 0.1 s and 20 % longer is reported to the lead before the cut.
