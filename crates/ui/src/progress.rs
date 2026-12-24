@@ -1,6 +1,6 @@
 use crate::{floating, layers, paint, t};
 use gpui_kit::{Animation, AnimationExt as _, Div, Hsla, IntoElement, ParentElement as _, PathBuilder, Pixels, Point, SharedString, Styled as _, Window, canvas, div, fill, point, px, size};
-use noshape_theme::ArcEnds;
+use noshape_theme::{ArcEnds, ProgressLook};
 use std::f32::consts::TAU;
 use std::time::Duration;
 
@@ -9,8 +9,7 @@ pub const SPINNER_TURN: Duration = Duration::from_millis(1100);
 
 /// The spinner's arcs at `t` (0 to 1) into a turn, drawn in order: (from, to radians clockwise from 3 o'clock, colour):
 /// the whole ring, then the quarter turning with it.
-pub fn spinner_arcs(at: f32) -> [(f32, f32, Hsla); 2] {
-    let look = &t().progress;
+pub fn spinner_arcs(look: &ProgressLook, at: f32) -> [(f32, f32, Hsla); 2] {
     let start = at * TAU - TAU / 4.;
     [(0., TAU, paint(look.ring)), (start, start + TAU / 4., paint(look.arc))]
 }
@@ -26,7 +25,7 @@ pub fn spinner(side: f32) -> impl IntoElement {
             canvas(
                 |_, _, _| {},
                 move |bounds, _, window, _| {
-                    let [ring, arc] = spinner_arcs(at);
+                    let [ring, arc] = spinner_arcs(look, at);
                     for (from, to, color) in [ring, arc] {
                         paint_arc(bounds.center(), radius, width, from, to, color, window);
                     }
