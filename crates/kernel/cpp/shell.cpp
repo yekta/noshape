@@ -1086,6 +1086,22 @@ bool still_wide(const BRepAdaptor_Surface& s, const gp_Pnt2d& q, double t)
   return along_u.Crossed(along_v).Magnitude() > 1e-4 * size;
 }
 
+// How far `p` is from a face's whole surface, past the face's own edges too.
+std::optional<double> from_whole_surface(const BRepAdaptor_Surface& s, const gp_Pnt& p)
+{
+  double u, v;
+  switch (s.GetType())
+  {
+    case GeomAbs_Plane: ElSLib::Parameters(s.Plane(), p, u, v); break;
+    case GeomAbs_Cylinder: ElSLib::Parameters(s.Cylinder(), p, u, v); break;
+    case GeomAbs_Cone: ElSLib::Parameters(s.Cone(), p, u, v); break;
+    case GeomAbs_Sphere: ElSLib::Parameters(s.Sphere(), p, u, v); break;
+    case GeomAbs_Torus: ElSLib::Parameters(s.Torus(), p, u, v); break;
+    default: return {};
+  }
+  return p.Distance(s.Value(u, v));
+}
+
 // Whether a point `t` under a kept face is no nearer to another one, nor past a removed one: walls so thick leave something,
 // if only where they touch along a sheet.
 bool walls_leave_a_point(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t)
@@ -1123,6 +1139,13 @@ bool walls_leave_a_point(const TopoDS_Shape& solid, const std::vector<TopoDS_Sha
   const double                   least = t * (1 - 1e-5);
   IntCurvesFace_ShapeIntersector through;
   through.Load(opened, 1e-7 * t);
+  // (Where faces meet in an inner corner, their walls go on till they meet: a mitre, farther from the corner than `t`.)
+  struct Corner
+  {
+    gp_Pnt foot;
+    int    faces;
+    bool   filled;
+  };
   int looked = 0;
   for (const auto& [f, of_f] : kept)
   {
@@ -1148,14 +1171,27 @@ bool walls_leave_a_point(const TopoDS_Shape& solid, const std::vector<TopoDS_Sha
       if (++looked > 1000)
         return false;
       const TopoDS_Vertex v = BRepBuilderAPI_MakeVertex(at);
+      std::vector<Corner> corners;
       if (std::any_of(kept.begin(), kept.end(), [&](const auto& g) {
             Bnd_Box wide = g.second;
-            wide.Enlarge(t);
+            wide.Enlarge(2 * t);
             if (wide.IsOut(at))
               return false;
             const BRepExtrema_DistShapeShape d(v, g.first);
-            return !d.IsDone() || d.Value() < least;
+            if (!d.IsDone() || d.Value() < least)
+              return true;
+            const gp_Pnt foot = d.PointOnShape2(1);
+            const auto   gap  = from_whole_surface(BRepAdaptor_Surface(g.first, false), at);
+            const bool   in_wall = gap && *gap < least;
+            const auto   same = std::find_if(corners.begin(), corners.end(), [&](const Corner& c) { return c.foot.Distance(foot) < 1e-6 * t; });
+            if (same == corners.end())
+              corners.push_back({foot, 1, in_wall});
+            else
+              *same = {foot, same->faces + 1, same->filled && in_wall};
+            return false;
           }))
+        continue;
+      if (std::any_of(corners.begin(), corners.end(), [](const Corner& c) { return c.faces > 1 && c.filled; }))
         continue;
       through.Perform(gp_Lin(p, way), 1e-5 * t, least);
       if (through.NbPnt() == 0)
@@ -1216,8 +1252,8 @@ std::optional<double> parallel_gap(const BRepAdaptor_Surface& a, const BRepAdapt
 }
 
 // Whether two faces are as far apart as two walls, or a kept and a removed one as one (walls touch along a sheet nowhere
-// else), and no two just a little farther: a slit would be left there.
-bool faces_as_far_as_walls(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t)
+// else), and no two nearer (thicker walls there than touch) or up to `clear` times as far: a slit would be left there.
+bool faces_as_far_as_walls(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t, double clear)
 {
   ShapeIMap rm;
   for (const TopoDS_Shape& f : removed)
@@ -1237,7 +1273,7 @@ bool faces_as_far_as_walls(const TopoDS_Shape& solid, const std::vector<TopoDS_S
       if (!gap)
         continue;
       const double walls = *gap / (a_gone || b_gone ? t : 2 * t);
-      if (walls >= 1 + 2e-5 && walls <= 1.25)
+      if (walls > 2e-5 && std::abs(walls - 1) >= 2e-5 && walls <= clear)
         return false;
       any = any || std::abs(walls - 1) < 2e-5;
     }
@@ -1246,12 +1282,15 @@ bool faces_as_far_as_walls(const TopoDS_Shape& solid, const std::vector<TopoDS_S
 
 // Whether an inward shell's walls touch all over what they'd leave: live keeps the part as it is, and fails when they are
 // any thicker (a 3 mm plate opened at its front, 1.5 mm and 1.51: shell-walls-fill-1224); a cube or a cylinder at half its
-// width, where they meet in a line only, fails too (shell-walls-touch-1224). (Only where it's certain that ones a
-// quarter thicker leave nothing: the part goes back as it is.)
+// width, where they meet in a line only, fails too (shell-walls-touch-1224). (Only where it's certain that ones half
+// as thick again, or a quarter, leave nothing: the part goes back as it is.)
 bool walls_just_touch(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t, bool prove = true)
 {
-  return faces_as_far_as_walls(solid, removed, t) && simple_faces(solid) && !walls_leave_a_point(solid, removed, 1.001 * t) && walls_leave_a_point(solid, removed, t) &&
-         (!prove || walls_fill_part(solid, removed, 1.25 * t, 7000000));
+  if (!faces_as_far_as_walls(solid, removed, t, 1.25))
+    return false;
+  const double thicker = faces_as_far_as_walls(solid, removed, t, 1.5) ? 1.5 : 1.25;
+  return simple_faces(solid) && !walls_leave_a_point(solid, removed, 1.001 * t) && walls_leave_a_point(solid, removed, t) &&
+         (!prove || walls_fill_part(solid, removed, thicker * t, 7000000));
 }
 
 bool blind_hole_floor_too_thin(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t)
