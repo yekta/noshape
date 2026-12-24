@@ -17,6 +17,33 @@ pub fn form_edge<E: Styled>(frame: E) -> E {
     if floating() { frame.rounded(px(t.form.radius)) } else { frame }
 }
 
+/// [`form_edge`] for a narrow dialog whose rows run to its edges at `width`: themes with room beside the settings add
+/// it around the rows. Its header is a [`narrow_header`], its fields' own room an [`inset`].
+pub fn narrow_form<E: Styled>(frame: E, width: f32) -> E {
+    let frame = form_edge(frame);
+    if !floating() {
+        return frame.w(px(width));
+    }
+    let look = &t().form;
+    frame.w(px(width + 2. * look.pad)).px(px(look.pad)).pb(px(look.bottom))
+}
+
+/// The [`form_header`] of a [`narrow_form`], from edge to edge.
+pub fn narrow_header() -> Div {
+    let header = form_header();
+    if floating() { header.mx(px(-t().form.pad)) } else { header }
+}
+
+/// The room a [`narrow_form`]'s field keeps beside itself, where the dialog has none.
+pub fn inset(own: f32) -> Pixels {
+    px(if floating() { 0. } else { own })
+}
+
+/// How wide a [`narrow_form`]'s row is: `own`, or the whole room where all settings are equally wide.
+pub fn row_width(own: f32) -> gpui_kit::DefiniteLength {
+    if floating() { gpui_kit::relative(1.) } else { px(own).into() }
+}
+
 /// Where a feature dialog opens in the graphics area.
 pub fn form_place() -> Point<Pixels> {
     let look = &t().form;

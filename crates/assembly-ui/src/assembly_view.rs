@@ -5193,7 +5193,7 @@ impl AssemblyView {
                     }),
             )
             // In error: the red ! badge on its icon, as a failing mate's (live2 errors-1118 oe15).
-            .child(div().relative().flex_none().child(crate::ui::tree_icon(icon, suppressed || hidden, cx)).when(error.is_some(), |d| d.child(div().absolute().right(px(-4.)).bottom(px(-4.)).child(crate::assets::icon(&icon_path("error"), 10., cx)))))
+            .child(div().relative().flex_none().child(crate::ui::tree_icon(icon, suppressed || hidden, cx)).when(error.is_some(), |d| d.child(crate::ui::error_mark(0., cx))))
             .child(match self.rename_field(behaviors::RenameRow::Instance(top), cx).filter(|_| is_top) {
                 Some(field) => field,
                 // The state glyphs follow the name (Onshape), not the row's right edge.
@@ -5570,7 +5570,7 @@ impl AssemblyView {
                     .relative()
                     .when(dim, |d| d.opacity(noshape_ui::muted(0.5)))
                     .child(crate::assets::icon(&icon, 14., cx))
-                    .when(!ok && !inactive, |d| d.child(div().absolute().right(px(-4.)).bottom(px(-4.)).child(crate::assets::icon(&icon_path("error"), 10., cx)))),
+                    .when(!ok && !inactive, |d| d.child(crate::ui::error_mark(3., cx))),
             )
             .child(match self.rename_field(behaviors::RenameRow::Feature(id), cx) {
                 Some(field) => field,
@@ -7060,7 +7060,7 @@ impl AssemblyView {
             .map(|e| format!("{name} did not regenerate properly: {e}"));
         let items = RELATION_KINDS.iter().map(|k| (SharedString::from(noshape_ops::assembly::relation_name(*k)), SharedString::from(noshape_ops::assembly::relation_name(*k)))).collect();
         self.relation_select.update(cx, |sel, _| sel.set_items(items, noshape_ops::assembly::relation_name(kind)));
-        let select = div().w(px(194.)).h(px(28.)).child(self.relation_select.clone());
+        let select = div().w(noshape_ui::row_width(194.)).h(px(28.)).child(self.relation_select.clone());
         let rows: Vec<AnyElement> = [r.a, r.b]
             .into_iter()
             .enumerate()
@@ -7121,7 +7121,7 @@ impl AssemblyView {
             .pb(px(2.))
             .child(div().id("rel-type-field").tooltip(crate::ui::tooltip("Relation type")).child(select))
             // The Mate(s) field is active while the dialog is open.
-            .child(div().px(px(3.)).pt(px(5.)).child(crate::os_ui::query_box("rel-mates", "Mate(s)", true, rows)))
+            .child(div().px(noshape_ui::inset(3.)).pt(px(5.)).child(crate::os_ui::query_box("rel-mates", "Mate(s)", true, rows)))
             .child(div().h(px(5.)))
             .child(value)
             // Live dom/dialog-relation-*: the help ? at the right of the
@@ -7137,12 +7137,11 @@ impl AssemblyView {
             }))).child(div().flex_1()).child(div().mr(px(4.)).mb(px(3.)).child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999))))));
         v_flex()
             .id("relation-dialog")
-            .w(px(220.))
             .bg(pal.dialog_bg)
-            .map(noshape_ui::form_edge)
+            .map(|d| noshape_ui::narrow_form(d, 220.))
             .text_color(pal.text)
             .child(
-                noshape_ui::form_header()
+                noshape_ui::narrow_header()
                     .child(
                         div()
                             .id("rel-title")

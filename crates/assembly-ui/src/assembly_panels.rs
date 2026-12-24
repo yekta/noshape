@@ -2066,7 +2066,7 @@ impl AssemblyView {
                 }))
                 .child(value_row("Instance count", count, n))
                 .into_any_element();
-            body.child(div().px(px(3.)).pt(px(5.)).child(axis_box(this, ids[0], axis, "Direction", n, cx)))
+            body.child(div().px(noshape_ui::inset(3.)).pt(px(5.)).child(axis_box(this, ids[0], axis, "Direction", n, cx)))
                 .child(div().h(px(5.)))
                 .child(if n == 1 { configurable(this, "pat-cfg-distance2", distance, length_row("Distance", distance, n, cx).into_any_element(), noshape_model::assembly::config::param::DISTANCE_2, cx) } else { length_row("Distance", distance, n, cx).into_any_element() })
                 .child(h_flex().child(if n == 1 { configurable(this, "pat-cfg-count2", count, count_row, noshape_model::assembly::config::param::COUNT_2, cx) } else { count_row }).child(toggle(ids[1], icon, opposite, cx, flip)))
@@ -2091,12 +2091,12 @@ impl AssemblyView {
                     cx.notify();
                 })))
         };
-        let mut body = v_flex().pb(px(2.)).child(div().px(px(3.)).pt(px(5.)).child(instances));
+        let mut body = v_flex().pb(px(2.)).child(div().px(noshape_ui::inset(3.)).pt(px(5.)).child(instances));
         let (opposite, equal, centered, second) = (s.opposite, s.equal, s.centered, s.second);
         match kind {
             PatternDialogKind::Linear | PatternDialogKind::Circular => {
                 let circular = kind == PatternDialogKind::Circular;
-                body = body.child(div().px(px(3.)).pt(px(5.)).child(axis_box(self, "pat-axis", &s.axis, if circular { "Axis of pattern" } else { "Direction" }, 0, cx)));
+                body = body.child(div().px(noshape_ui::inset(3.)).pt(px(5.)).child(axis_box(self, "pat-axis", &s.axis, if circular { "Axis of pattern" } else { "Direction" }, 0, cx)));
                 // Unflipped, Onshape shows the art of its *-opposite symbols
                 // (live dark/dk-987), like the Part Studio dialogs.
                 let flip = match (circular, opposite) {
@@ -2194,12 +2194,12 @@ impl AssemblyView {
                 let pending = mirror_pending(s);
                 let open = s.strategy_open;
                 body = body
-                    .child(div().px(px(3.)).pt(px(5.)).child(axis_box(self, "pat-axis", &s.axis, "Mirror plane", 0, cx)))
+                    .child(div().px(noshape_ui::inset(3.)).pt(px(5.)).child(axis_box(self, "pat-axis", &s.axis, "Mirror plane", 0, cx)))
                     .child(
                         h_flex()
                             .id("mir-strategy")
                             .map(|d| crate::ui_script::mark(d, || "button:Mirror strategy…".into()))
-                            .mx(px(3.))
+                            .mx(noshape_ui::inset(3.))
                             .mt(px(5.))
                             // Live dom/dialog-asm-mirror-filled: 27 px, 2 px padding,
                             // the 20 px mirror-button sprite, 14 px text 4 px after it.
@@ -2229,7 +2229,7 @@ impl AssemblyView {
                 // field's error (its label's tooltip).
                 let mate_tip = (kind == PatternDialogKind::Replicate && !s.scope_refs.is_empty() && s.mate.is_none()).then(|| SharedString::from("Missing mate to be matched."));
                 let mate_err = mate_tip.is_some();
-                body = body.child(crate::ui_script::mark(div().px(px(3.)).pt(px(5.)), || "field:Mate to be matched".into()).child(os::query_box_tip("pat-mate", "Mate to be matched", mate_tip, false, mate_rows).when(mate_err, os::query_box_error)));
+                body = body.child(crate::ui_script::mark(div().px(noshape_ui::inset(3.)).pt(px(5.)), || "field:Mate to be matched".into()).child(os::query_box_tip("pat-mate", "Mate to be matched", mate_tip, false, mate_rows).when(mate_err, os::query_box_error)));
                 if kind == PatternDialogKind::Replicate {
                     // Live ("qa5 assembly" 5, help: Replicate 6–7): the match
                     // scope, then "Parts to find match in" (red while empty).
@@ -2240,7 +2240,7 @@ impl AssemblyView {
                     self.replicate_select.update(cx, |sel, _| sel.set_items(items, scope.label()));
                     // Live: "Edge match scope" for an edge-based mate.
                     let scope_tip = if self.replicate_on_edge(s, cx) { "Edge match scope" } else { "Face match scope" };
-                    body = body.child(div().id("rep-scope-field").pt(px(6.)).tooltip(crate::ui::tooltip(scope_tip)).child(div().w(px(194.)).h(px(28.)).child(self.replicate_select.clone())));
+                    body = body.child(div().id("rep-scope-field").pt(px(6.)).tooltip(crate::ui::tooltip(scope_tip)).child(div().w(noshape_ui::row_width(194.)).h(px(28.)).child(self.replicate_select.clone())));
                     let names: HashMap<InstanceId, String> = self.assembly(cx).map(|a| a.instances.iter().map(|i| (i.id, i.name.clone())).collect()).unwrap_or_default();
                     let parts_field = replicate_scope_field(scope);
                     let rows: Vec<AnyElement> = s
@@ -2277,7 +2277,7 @@ impl AssemblyView {
                     let active = s.active == Some(2);
                     // Live (qa5 A19): empty, the field is red (label and border).
                     let scope_tip = s.scope_refs.is_empty().then(|| SharedString::from("A target scope must be selected."));
-                    body = body.child(crate::ui_script::mark(div().px(px(3.)).pt(px(5.)), move || format!("field:{parts_field}")).child(os::query_box_tip("rep-parts", parts_field, scope_tip, active, rows).when(s.scope_refs.is_empty(), os::query_box_error).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    body = body.child(crate::ui_script::mark(div().px(noshape_ui::inset(3.)).pt(px(5.)), move || format!("field:{parts_field}")).child(os::query_box_tip("rep-parts", parts_field, scope_tip, active, rows).when(s.scope_refs.is_empty(), os::query_box_error).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(p) = &mut this.pattern {
                             p.active = Some(2);
                         }
@@ -2327,12 +2327,11 @@ impl AssemblyView {
                 close(this, cx);
                 window.focus(&this.focus, cx);
             }))
-            .w(px(220.))
             .bg(pal.dialog_bg)
-            .map(noshape_ui::form_edge)
+            .map(|d| noshape_ui::narrow_form(d, 220.))
             .text_color(pal.text)
             .child(
-                noshape_ui::form_header()
+                noshape_ui::narrow_header()
                     .child(
                         div()
                             .id("pat-title")
@@ -2679,12 +2678,11 @@ impl AssemblyView {
                     }
                 }))
                 .on_action(cx.listener(move |this, _: &crate::actions::Cancel, _, cx| close(this, cx)))
-                .w(px(220.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .map(|d| noshape_ui::narrow_form(d, 220.))
                 .text_color(pal.text)
                 .child(
-                    noshape_ui::form_header()
+                    noshape_ui::narrow_header()
                         .child(div().flex_1().truncate().child(crate::ui::user_text(name)))
                         .child(
                             div()
@@ -2703,7 +2701,8 @@ impl AssemblyView {
                 )
                 .child(
                     v_flex()
-                        .p(px(3.))
+                        .py(px(3.))
+                        .px(noshape_ui::inset(3.))
                         .gap(px(5.))
                         .child(div().text_size(px(12.)).text_color(pal.text_muted).child("Assembly to mirror"))
                         .child(h_flex().h(px(27.)).px(px(4.)).gap(px(4.)).border_1().border_color(pal.border).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box).child(crate::assets::icon("tab-assembly", 16., cx)).child(div().text_size(px(13.33)).truncate().child(source)))
@@ -4036,7 +4035,7 @@ impl AssemblyView {
         let replacement = s.replacement.as_ref().map(|(_, n)| n.clone());
         let field = h_flex()
             .id("rep-component")
-            .mx(px(3.))
+            .mx(noshape_ui::inset(3.))
             .h(px(28.))
             .px(px(5.))
             .gap(px(4.))
@@ -4061,12 +4060,11 @@ impl AssemblyView {
             .id("rep-dialog")
             .occlude()
             .child(crate::ui::panel_probe("asm-replace"))
-            .w(px(220.))
             .bg(pal.dialog_bg)
-            .map(noshape_ui::form_edge)
+            .map(|d| noshape_ui::narrow_form(d, 220.))
             .text_color(pal.text)
             .child(
-                noshape_ui::form_header()
+                noshape_ui::narrow_header()
                     .child(crate::ui::panel_title("asm-replace", div().flex_1().text_color(if missing { red } else { pal.text }).child("Replace instance")))
                     .child(
                         div()
@@ -4085,7 +4083,7 @@ impl AssemblyView {
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_replace(cx))),
                     ),
             )
-            .child(div().mx(px(3.)).mt(px(5.)).mb(px(4.)).child(crate::os_ui::query_box("rep-instances", "Instances to replace", !picking, entries)))
+            .child(div().mx(noshape_ui::inset(3.)).mt(px(5.)).mb(px(4.)).child(crate::os_ui::query_box("rep-instances", "Instances to replace", !picking, entries)))
             .child(field)
             .child(crate::os_ui::checkbox("rep-all", "Replace all instances", all).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(s) = &mut this.replace_panel {
@@ -4096,7 +4094,7 @@ impl AssemblyView {
                 this.ui.checkbox_focus = Some("Replace all instances");
                 cx.notify();
             })))
-            .child(h_flex().h(px(22.)).px(px(4.)).justify_end().child(super::props::help_dot()));
+            .child(h_flex().h(px(22.)).px(noshape_ui::inset(4.)).justify_end().child(super::props::help_dot()));
         if !picking {
             return dialog.into_any_element();
         }
@@ -4921,7 +4919,7 @@ impl AssemblyView {
         let view = cx.entity();
         let kind_select = div()
             .id("se-kind")
-            .w(px(194.))
+            .w(noshape_ui::row_width(194.))
             .h(px(26.))
             .px(px(6.))
             .flex()
@@ -4957,7 +4955,7 @@ impl AssemblyView {
             });
         let mut body = v_flex()
             .child(crate::ui_script::mark(div().py(px(1.5)).child(kind_select), move || format!("dropdown:{}", if rotation { "Rotation" } else { "Translation" })))
-            .child(div().mx(px(3.)).my(px(4.)).child(crate::os_ui::query_box("se-instances", "Instances", active == 0, inst_rows).on_click(Self::step_edit_activate(0, cx))))
+            .child(div().mx(noshape_ui::inset(3.)).my(px(4.)).child(crate::os_ui::query_box("se-instances", "Instances", active == 0, inst_rows).on_click(Self::step_edit_activate(0, cx))))
             .child(crate::os_ui::param_checkbox("se-specify", if rotation { "Specify axis" } else { "Specify direction" }, specify).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(s) = &mut this.step_edit {
                     s.specify = !s.specify;
@@ -4991,7 +4989,7 @@ impl AssemblyView {
                     this.reapply_display(cx);
                 }));
             let query = crate::os_ui::query_box("se-direction", if rotation { "Axis" } else { "Direction" }, active == 1, dir_rows).on_click(Self::step_edit_activate(1, cx));
-            body = body.child(h_flex().mx(px(3.)).my(px(4.)).child(div().flex_1().min_w_0().child(query)).child(crate::ui_script::mark_first(flip, || "button:Opposite direction".into())));
+            body = body.child(h_flex().mx(noshape_ui::inset(3.)).my(px(4.)).child(div().flex_1().min_w_0().child(query)).child(crate::ui_script::mark_first(flip, || "button:Opposite direction".into())));
         }
         body = body
             .child({
@@ -5009,17 +5007,16 @@ impl AssemblyView {
                 this.reapply_display(cx);
             })));
         if lines {
-            body = body.child(div().mx(px(3.)).my(px(4.)).child(crate::os_ui::query_box("se-line-refs", "Edges, vertices, or faces", active == 2, line_rows).on_click(Self::step_edit_activate(2, cx))));
+            body = body.child(div().mx(noshape_ui::inset(3.)).my(px(4.)).child(crate::os_ui::query_box("se-line-refs", "Edges, vertices, or faces", active == 2, line_rows).on_click(Self::step_edit_activate(2, cx))));
         }
         v_flex()
             .id("se-dialog")
             .occlude()
-            .w(px(220.))
             .bg(pal.dialog_bg)
-            .map(noshape_ui::form_edge)
+            .map(|d| noshape_ui::narrow_form(d, 220.))
             .text_color(pal.text)
             .child(
-                noshape_ui::form_header()
+                noshape_ui::narrow_header()
                     .child(div().flex_1().text_color(if invalid { red } else { pal.text }).map(|d| if s.named { d.child(crate::ui::user_text(title)) } else { d.child(title) }))
                     .child(
                         div()
@@ -5039,7 +5036,7 @@ impl AssemblyView {
                     ),
             )
             .child(body.pb(px(2.)))
-            .child(h_flex().h(px(22.)).px(px(4.)).justify_end().child(super::props::help_dot()))
+            .child(h_flex().h(px(22.)).px(noshape_ui::inset(4.)).justify_end().child(super::props::help_dot()))
             .into_any_element()
     }
 
@@ -6161,7 +6158,7 @@ fn pattern_icon(icon: &'static str, error: bool, cx: &App) -> AnyElement {
         .flex_none()
         .relative()
         .child(svg().path(icon_path(icon)).size_3p5().text_color(p().text_muted))
-        .when(error, |d| d.child(div().absolute().right(px(-4.)).bottom(px(-4.)).child(crate::assets::icon(&icon_path("error"), 10., cx))))
+        .when(error, |d| d.child(crate::ui::error_mark(3., cx)))
         .into_any_element()
 }
 

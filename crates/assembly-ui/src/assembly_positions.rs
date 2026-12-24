@@ -803,11 +803,10 @@ impl AssemblyView {
         }
         Some(
             v_flex()
-                .w(px(220.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .map(|d| noshape_ui::narrow_form(d, 220.))
                 .child(
-                    noshape_ui::form_header()
+                    noshape_ui::narrow_header()
                         .child(div().flex_1().truncate().child("Driving mate selector"))
                         .child(
                             div()
@@ -827,7 +826,7 @@ impl AssemblyView {
                         ),
                 )
                 .child(
-                    div().p(px(3.)).child(
+                    div().py(px(3.)).px(noshape_ui::inset(3.)).child(
                         v_flex()
                             .rounded(px(noshape_ui::t().radius.small))
                             .border_1()
@@ -837,7 +836,7 @@ impl AssemblyView {
                             .child(list),
                     ),
                 )
-                .child(h_flex().h(px(22.)).justify_end().pr(px(4.)).child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x888888)))))
+                .child(h_flex().h(px(22.)).justify_end().pr(noshape_ui::inset(4.)).child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x888888)))))
                 .into_any_element(),
         )
     }

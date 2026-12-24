@@ -313,7 +313,7 @@ impl DrawingEditor {
         let up_to_date = !out_of_date && self.sources.len() >= views::referenced_sources(&self.drawing).len();
         let imported = self.drawing.sheets.iter().any(|s| s.imported.is_some());
         let groups = self.toolbar_groups();
-        let container = f32::from(window.viewport_size().width) - 46.;
+        let container = f32::from(window.viewport_size().width) - 46. - noshape_ui::toolbar_sides();
         let (medium, compact) = (container < 1707., container < 1373.);
         let mut bar = crate::ui::toolbar()
             .pl(px(4.))

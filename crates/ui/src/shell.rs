@@ -84,6 +84,11 @@ pub fn rail_column(joined: bool) -> Div {
     div().relative().h_full().flex_none().pt(px(top)).children(rail_card(joined, top))
 }
 
+/// The room a [`toolbar_card`] keeps beside itself, where it doesn't run from edge to edge.
+pub fn toolbar_sides() -> f32 {
+    if floating() { 2. * t().shell.side } else { 0. }
+}
+
 /// The room of a [`toolbar_card`]'s view at the top of a studio.
 pub fn toolbar_slot<E: Styled>(slot: E) -> E {
     let t = t();
