@@ -654,7 +654,11 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                         if (lb - a).length() <= 1e-9 * (1.0 + a.length()) {
                             return lb.y > 0.0 && la.y > lb.y;
                         }
-                        return on_inside(w, la, lb);
+                        // Drawn rightward across one drawn downward, from beside it: Perpendicular (live2 hm1224-crosslevel, 4 to
+                        // 30 px off its middle; ev1214-sketch-trim-* s19), but Horizontal across one drawn upward (te150e to
+                        // te150i, te455) and one ending level with the Origin (ev1212-sketch-two-crossing-lines s17).
+                        let crosses = a.x < la.x && la.x < cursor.x && lb.y < a.y && a.y < la.y;
+                        return on_inside(w, la, lb) || crosses && lb.y.abs() > 1e-9;
                     }
                     // Started on it plumb over or level with a point (the Origin), Vertical (live sketch-line-on-line-mid-iv s14,
                     // pi193-int-line-coincident s61: an Intersection line).
@@ -1510,6 +1514,27 @@ mod tests {
             let got = infer(&sk, pointer, &ctx).into_iter().next().expect("lit");
             assert_eq!((got.kind, got.constraints.clone()), (InferenceKind::Tangent, vec![AutoConstraint::TangentTo(c)]), "{end}");
             assert!((got.position - end).length() < 2e-3, "{} for {end}", got.position);
+        }
+    }
+
+    /// Live2 hm1224-crosslevel (t1 = t2), te150g-p2b, ev1212-sketch-two-crossing-lines s17 (mm): a level line drawn across
+    /// an upright one from beside it is Perpendicular to one drawn downward, Horizontal across one drawn upward or one
+    /// ending level with the Origin.
+    #[test]
+    fn a_level_line_across_an_upright_one_is_perpendicular_when_that_was_drawn_downward() {
+        for (from, to, start, end, want) in [
+            (v(-139.89, 33.18), v(-139.89, -6.75), v(-149.80, 13.08), v(-129.97, 13.08), InferenceKind::Perpendicular),
+            (v(140.16, 33.18), v(140.16, -6.75), v(130.25, 8.95), v(150.07, 8.95), InferenceKind::Perpendicular),
+            (v(15.0, -9.5), v(15.0, 10.3), v(5.1, 0.0), v(39.8, 0.0), InferenceKind::Horizontal),
+            (v(20.1, 15.0), v(20.1, 0.0), v(10.2, 5.1), v(30.0, 5.1), InferenceKind::Horizontal),
+            (v(20.1, 18.0), v(20.1, -7.8), v(10.2, 5.1), v(19.0, 5.1), InferenceKind::Horizontal),
+        ] {
+            let mut sk = Sketch::new();
+            let l = sk.add_line(from, to);
+            sk.add_constraint(ConstraintKind::Vertical { a: l, b: None }).unwrap();
+            let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(start), snap_radius: 7.5 / 3.63154, ..Default::default() };
+            let got = infer(&sk, end, &ctx).into_iter().find(|i| matches!(i.kind, InferenceKind::Perpendicular | InferenceKind::Horizontal)).expect("lit");
+            assert_eq!(got.kind, want, "{from} to {to}, drawn from {start}");
         }
     }
 
