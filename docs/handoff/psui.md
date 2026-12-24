@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-24 14:50 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-24 15:22 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -37,35 +37,22 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-24 14:50 UTC)
+## NOW (12-24 15:22 UTC)
 
-**Rules in force.** Own look (docs/DESIGN.md): no work whose only aim is Onshape's look; which state shows when stays mine (P0 / P1). design and look ask before editing a part-studio-ui file I have open. Full tests of every touched crate before queuing. End the turn at 180k: check the context with agent_status on my own thread (my own guess was 100k too low at 23:2x). Report only lands and blockers, at most 40 lines per command. SLOT_FIRST only for live2's sketch sessions, up to 15 min, until 12-24 05:00.
+**Rules in force.** Own look (docs/DESIGN.md): no work whose only aim is Onshape's look; which state shows when stays mine (P0 / P1). design and look ask before editing a part-studio-ui file I have open. Full tests of every touched crate before queuing. End the turn at 180k: check the context with agent_status on my own thread every ten calls (a fresh turn starts near 90k). Report only lands and blockers, at most 40 lines per command.
 
-**Read first on waking (14:50).**
-- Both Macs are held for the release's timing and qa until about 15:15: start nothing there. The lead: test on vibe2 with rb.sh, cargo -j 4, no slot.
-- `/root/psui-scratch/v2t.log` (unit psui-v2t; psui-uf3 worktree, branch psui-cross e73d65cca9 = the six commits below on main 90105be665): drawing, scene, drawing-ui, assembly-ui, ops, app-core on vibe2; ends V2T-END. Per crate vibe2 ~/keep/psui/v2t-<crate>.log. The ymini runs before it (ym4, ym5) gave no results: a compile error in a test (fixed), then stopped by the lead.
-- **Lands by itself when green:** unit psui-dragland (/root/psui-scratch/dragland.sh, log drag-land.log: TESTS-GREEN / TESTS-RED, QUEUED, DRAG-END) waits for V2T-END and lands branch **psui-land** (psui-handoff worktree, c5a3498456: commits 1 to 5, not 6). Do not touch psui-handoff before DRAG-END. TESTS-RED: read the crate's log, fix on psui-cross and psui-land, land by hand.
-- Landed: cffd656fda (a drawing's box lights nothing). Queued 14:0x from psui-spark: 7fddbcc9 (Tab after the page's last button comes to the dialog's first field; part-studio-ui 1416 passed). Result in vibe2 ~/land/results/psui-spark.log; its branch is psui-dlg.
-- spark: sbuild.sh waits for skasm's and qa's runs (`~/tmp/psui/sapp.ready` says READY or BUILD-FAILED), then sq30.sh starts tickets of at most 30 min: the flange probes (s-probe), uf5, uf6, uf7, uf9, uf8. Results `~/tmp/psui/s-<list>/*.txt`, times in `times`, end `sq.end`. The local timer psui-sqstop touches `~/tmp/psui/sq.stop` at 15:00 by itself (the release's checks); after the release's old-look run remove it and start sq30.sh again: it goes on where it was.
+**The lead's order (15:1x).** 1) The drag fixes land, red ones first; they should be in the 05:00 release: **sha list to the lead by 22:30**. 2) The crossing box and the drags with live2's second takes. 3) uf5, uf6, sc17, tileblue and the flange probes on spark, tickets of at most 90 min. 4) Then the open dialog differences by priority in docs/TICKETS.md. ymini and ymini2 are held until about 16:30: spark or vibe2. Never wait for the lead.
 
-**The six commits (branch psui-cross in psui-uf3):**
-1. 9952f113c2 drawing views dragged together. Settled (hm1224-drw-viewdrag, -viewdrag2, two takes each).
-2. e3d6f4a499 assembly parts dragged together. Settled (hm1224-asm-multidrag2, -4, two takes each).
-3. 85f8376a36 an instance row dropped on another's middle goes below. Settled (hm1224-asm-treedrag).
-4. cc84d6cb0a a note's leader dragged by its line moves nothing, the release selects it. Settled 14:45 (hm1224-drw-leaderdrag t1 = -leaderdrag2 t1 for the middle). Not compared with ours yet: -leaderdrag2 s37 to s66, a leader's TIP dragged (its view edge selected while held, cleared on release), its tail, the note's text.
-5. 9b1cff4d70 Escape takes a dragged box off in a drawing. Settled 14:05 (hm1224-drw-box, two takes, pixels alike).
-6. e73d65cca9 a crossing box dragged in an assembly lights nothing (removes BoxTouched, box_preview, crossing_tops). DO NOT LAND: see the next line.
-**Crossing box in an assembly:** open. hm1224-asm-box2 (two takes): a crossing box from y 80 round both parts, pointer ending on empty canvas, outlines nothing; every drag from y 965 started below the canvas (it ends at y 961), so its half boxes and Escape say nothing. sel-gestures-1122's asm-box-crossing-mid is a real box WITH the part outlined #FFC20E. Either the pointer's place or a part only partly inside decides: six cases asked of live2 in the relay (14:4x). Then change commit 6 to that rule or drop it.
-**Read a take:** drwr.py `<recording> [from] [to]` (drawings), asmrp.py `<rt/sc/x.json> <rt/out/x.json>` (assembly positions, selection, undo), shotpair.py (pixels between two steps), undosel.py (selection after undo).
+**Read first on waking.**
+- `/root/psui-scratch/drag-land.log` (unit psui-dragland: TESTS-GREEN or -RED, WRONG-TREE, REBASE-CONFLICT, QUEUED, DRAG-END). It lands psui-handoff's branch **psui-land** (d1165db196, six fixes) by itself once `v2t.log` says exit 0 for all six crates: at 15:22 drawing, scene, drawing-ui, assembly-ui and ops were green, app-core was compiling. Don't touch psui-handoff before DRAG-END. docs/AGENT_API.md compared: the same as the test run's.
+- The six: drawing views dragged together; assembly parts dragged together; an instance row dropped on another's middle; Escape in a drawing's box; a note's leader dragged by its middle; an assembly's crossing box lights nothing (settled by hm1224-asm-box3, two takes, checked in pixels). Then sha list to the lead.
+- `/root/psui-scratch/tip.log` (unit psui-tip, starts after v2t; vibe2 ~/keep/psui/tip-drawing-ui.log; ends TIP-END): drawing-ui's full tests for **6d1fadc0c6**, branch psui-tip in psui-uf3, on psui-land: an unselected note's leader is dragged by its end, orange while held; a dragged note is orange, text and leader (live hm1224-drw-leaderdrag2 t1 s39 to s64). WAITS for that take's t2 (recording; /root/live2-scratch/l24/rt/out): compare selection at s39 to s42 (Front's edge while held, nothing after) and the pixels of tip-held, tail-held, text-held; if alike and green, land it from psui-uf3 rebased on main after the six. The tail drag (the bend) is as ours.
+- live2 records hm1224-asm-emptydrag: does a free selected part move with a drag from empty canvas (ours: yes, no box). With a fixed one selected live draws no box and keeps the selection (ours alike by reading the code, no test yet); with Ctrl the box shows and takes nothing away that isn't selected.
+- **spark:** sbuild.sh builds psui-land plus the TEMPORARY pick dump (branch psui-rp fefe57e56e, never land it) and waits for the cargo lock behind qa's run; then `~/tmp/psui/sapp.ready` says READY or BUILD-FAILED. sq90.sh then queues by itself, one ticket of at most 88 min after another: s-probe (flange e and d with the dump), uf5, uf10 (the drag and box takes above), uf6, uf9, uf8. Results `~/tmp/psui/s-<list>/*.txt`, `times`, `s-<list>.done`, end `sq.end`; `touch ~/tmp/psui/sq.stop` ends it.
+- Landed today: cffd656fda (a drawing's box lights nothing), d37f07c11c (Tab after the page's last button comes to the dialog's first field), ff634f3855, 2602161b57.
 
-**1. Landed today:** ff634f3855 (Dimension, Coincident and Midpoint take a part edge's middle up to 10 px, the edge from 11 px); 2602161b57 (a fastener inserted on a selected hole counts as inserted: Undo on, the cross takes it away).
-
-**Replays run on spark now** (lead 11:04: never on vibe2 by day; 3 apps at a time). Scripts in spark ~/keep/psui (copies in /root/psui-scratch): sbuild.sh builds psui-spark's tree into ~/tmp/psui/sapp, with its source in ~/tmp/psui/ssrc (sapp.ready says READY or BUILD-FAILED); sq.sh and sq789.sh then queue the tickets; sruns.sh `<list> <s a take> <display> [timeout]` writes one line a take to ~/tmp/psui/s-<list>/ and s-<list>.done.
-- The app holds main 6596d7ea6f, the Delete note and a TEMPORARY pick dump (NOSHAPE_PICK_DUMP=1 prints the ids round the pointer; last commit of psui-fast, never land it).
-- s-probe: flange-probe-e and -d with the dump (the .stderr file, lines PICK-DUMP): which id covers the missing piece of the edge.
-- uf5, 18 takes: userflow6, edgemid, edgemid2, edgemidp, edgecoin, centreother, axisreach, tileblue, sc17 edge and face, gsel.
-- uf6, 16 takes: autosize2, autosize3, extdrag, fixplane, perpside-a, -b, rimtangent-edge; un414-inch-type-units and fields-helix-end-point-profiles-3. If those last two match: tick UNITS-PRESSURE-SEED and, with dlg3's matches, DIALOG-FIELDS-1223 (un414-mass-kg s14 and rel-props s13 are the recorder's).
-- uf7: live2's six drag takes (first takes: change nothing before the second ones). uf8 (58) and uf9 (32): hover, selection and drag takes of 12-19 to 12-23 for which no matching replay is on record.
+**Lists on spark.** uf5, 18 takes: userflow6, edgemid, edgemid2, edgemidp, edgecoin, centreother, axisreach, tileblue, sc17 edge and face, gsel. uf6, 16: autosize2, autosize3, extdrag, fixplane, perpside-a, -b, rimtangent-edge; un414-inch-type-units and fields-helix-end-point-profiles-3 (if these two match: tick UNITS-PRESSURE-SEED and, with dlg3's matches, DIALOG-FIELDS-1223; un414-mass-kg s14 and rel-props s13 are the recorder's). uf8 (58) and uf9 (32): hover, selection and drag takes of 12-19 to 12-23 with no matching replay on record.
+**Read a take:** drwr.py `<recording> [from] [to]` (drawings), asmrp.py `<rt/sc/x--tN.json> <rt/out/x--tN.json>` (assembly), shotpair.py (pixels between two steps), undosel.py. In live2's shots the canvas ends at y 961.
 
 **2. uf4's misses, each read:**
 - sc17-edge- and -face-preselect-insert-ok: Undo is the app's (fixed above). The mates count is the RECORDING's: live's list shows "Fastened 1", its reader gives no mates.
