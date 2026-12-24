@@ -34,7 +34,13 @@ fn pictures() {
             let built = builder::build(&model.display, &options, &mut off.cache, &up);
             let plane: Vec<_> = model.display.planes.iter().take(1).map(|p| p.reference.clone()).collect();
             let picked = builder::with_highlights(&built, &model.display, &plane, None, &[], Vec::new(), Highlighting::default(), &up);
-            let lit = builder::with_highlights(&built, &model.display, &one_of_each(&model.display), None, &[], Vec::new(), Highlighting::default(), &up);
+            // Its sketches shown, to light what is in them.
+            let mut shown = StudioDisplay::clone(&model.display);
+            for sketch in &mut shown.sketches {
+                sketch.hidden = false;
+            }
+            let with_sketches = builder::build(&shown, &options, &mut off.cache, &up);
+            let lit = builder::with_highlights(&with_sketches, &shown, &one_of_each(&shown), None, &[], Vec::new(), Highlighting::default(), &up);
             let mut scene = built.scene;
             let mut style = png::viewport_style(&GraphicsPrefs::default());
             style.background_top = match look {
@@ -70,8 +76,7 @@ fn pictures() {
 
 /// Sketch curves, points and a region, and a part's edge and vertex.
 fn one_of_each(display: &StudioDisplay) -> Vec<Reference> {
-    let sketches = display.sketches.iter().filter(|s| !s.hidden);
-    let of_sketches = sketches.flat_map(|s| {
+    let of_sketches = display.sketches.iter().flat_map(|s| {
         let (sketch, entity) = (s.feature, |entity| Reference::SketchEntity { sketch: s.feature, entity });
         let regions = s.regions.iter().take(1).map(move |r| Reference::SketchRegion { sketch, key: r.key.clone() });
         s.curves.iter().step_by(2).map(move |c| entity(c.entity)).chain(s.points.iter().step_by(3).map(move |p| entity(p.entity))).chain(regions)
