@@ -1,4 +1,4 @@
-# design: current state (2026-12-24 13:20 UTC)
+# design: current state (2026-12-24 13:25 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-corners, the next stack), design-handoff
@@ -23,6 +23,14 @@ Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the pl
 - Not differences: clock times, free memory, the temp folder's name, the profile's ms, "Noshape images" (renamed on purpose).
 - design-corners comes behind it and touches the same files: rebase, run `table.py` and look at each new row before committing the table, and keep
   its new `check_*`, `tip_*` and `page_*` helpers from bringing the differences back.
+
+## Runs under way (12-24 13:25; once each, results arrive as task notes)
+
+- ymini2: Classic fix `41c4f18e8c`, log `/root/design-scratch/cvcheck.log`. Green: `classic27.sh`, then land.
+- ymini: design-corners `8e2d1806d6` (`parked/design-corners`), log `cxcheck.log`. The run before it failed: `crates/ui/src/lib.rs` didn't export the new
+  helpers (now `pub use pane::*` and `tooltip::*`). Clippy had stopped at drawing-ui, so later crates and all crate tests are still unchecked.
+  It then needs the rebase over the Classic fix; not ready for look's 14:30 build, so the 14:45 pictures come from main.
+- `u2pics.sh` ended at its limit without pictures: start it once more when look's `u2` is on spark.
 
 ## Now (12-24 12:49)
 
