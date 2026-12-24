@@ -908,6 +908,12 @@ fn a_fastener_inserted_on_a_selected_hole_leaves_nothing_selected(cx: &mut TestA
         })).unwrap();
         settle(cx, m.window, &m.view);
         assert_eq!(state(cx), (0, 0, 3), "{what}: inserted, nothing selected");
+        // Undo is on at once, before ✓ (sc17-edge-preselect-insert-ok s10), and ✕ takes the bolt and its mate away.
+        assert!(cx.update(|cx| m.view.read(cx).history_state(cx).0), "{what}: Undo on");
+        cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.cancel_insert(w, cx))).unwrap();
+        settle(cx, m.window, &m.view);
+        let left = cx.update(|cx| m.view.read(cx).assembly(cx).map(|a| (a.instances.len(), a.mates.len())));
+        assert_eq!(left, Some((2, 0)), "{what}: cancelled");
     }
 }
 

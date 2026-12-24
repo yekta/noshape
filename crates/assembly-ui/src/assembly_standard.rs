@@ -281,6 +281,9 @@ impl AssemblyView {
                 // The holes picked before are used up: nothing stays selected (live sc17-edge-preselect-insert,
                 // -face-preselect-insert).
                 self.clear_selection();
+                if self.insert_open {
+                    self.ui.insert_inserted.extend(ids);
+                }
                 self.refresh_scene(false, cx);
             }
         }
