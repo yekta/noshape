@@ -160,16 +160,27 @@ impl Sketch {
         }
     }
 
-    /// Point entity at a cut: the cutting curve's endpoint if it is there,
-    /// otherwise a new point constrained onto the cutting curve.
+    /// Point entity at a cut: the cutting curve's endpoint if it is there, otherwise a new point on the cutting curve's
+    /// midpoint point, or on the curve itself.
     fn point_at_cut(&mut self, cut: &Cut, res: &mut EditResult) -> EntityId {
         if let Some(p) = cut.at_point {
             return p;
         }
         let p = self.add_point(cut.p);
         res.created.push(p);
-        self.add_c(res, ConstraintKind::Coincident { a: p, b: cut.other });
+        let on = self.midpoint_at(cut).unwrap_or(cut.other);
+        self.add_c(res, ConstraintKind::Coincident { a: p, b: on });
         p
+    }
+
+    /// The midpoint point of the cutting curve, when the cut is there: the new end is tied to it, not to the curve (live2
+    /// hm1223-arcscorner--t2: an upright level with two sides' midpoints, trimmed at both, can't slide along them).
+    fn midpoint_at(&self, cut: &Cut) -> Option<EntityId> {
+        let tol = 4.0 * self.tool_tol();
+        self.constraints().find_map(|c| match c.kind {
+            ConstraintKind::Midpoint { point, curve } if curve == cut.other && self.point(point).is_some_and(|q| (q - cut.p).length() <= tol) => Some(point),
+            _ => None,
+        })
     }
 
     /// Marks the Coincident [`Self::point_at_cut`] gave a fit spline's new end `p` as [`crate::constraints::Hints::trim_snap`].

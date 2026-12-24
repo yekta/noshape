@@ -84,6 +84,50 @@ fn a_trimmed_off_end_held_by_a_relation_stays_a_point() {
 
 /// Live ea167-trim and ea167-trim-line-first: a quarter ellipse trimmed away whole leaves its ends that are level or
 /// plumb with its centre, on the origin; an end only Coincident on a line goes.
+/// Live2 hm1223-arcscorner--t2 s195 (its constraintRefs), hm1223-arcsdrag s191: a D shape's upright level with the middles
+/// of its bottom and top, trimmed at both, ends on those midpoints; dragged 4 mm it moves nothing.
+#[test]
+fn an_upright_trimmed_at_two_sides_middles_stays_on_them() {
+    let mut sk = Sketch::new();
+    let bottom = sk.add_line(v(10.0, 0.0), v(30.0, 0.0));
+    let (corner, right) = sk.endpoints(bottom).unwrap();
+    let centre = sk.add_point(v(30.0, 10.0));
+    let top = sk.add_line(v(30.0, 20.0), v(10.0, 20.0));
+    let (high, left_top) = sk.endpoints(top).unwrap();
+    let arc = sk.add_arc_between(centre, right, high).unwrap();
+    let left = sk.add_line_between(left_top, corner).unwrap();
+    let (low, up) = (sk.add_point(v(20.0, 0.0)), sk.add_point(v(20.0, 20.0)));
+    let upright = sk.add_line(v(20.0, -4.8), v(20.0, 25.1));
+    let (from, to) = sk.endpoints(upright).unwrap();
+    for k in [
+        ConstraintKind::Fix { entity: corner },
+        ConstraintKind::Horizontal { a: bottom, b: None },
+        ConstraintKind::Length { curve: bottom, value: 20.0 },
+        ConstraintKind::Vertical { a: left, b: None },
+        ConstraintKind::Horizontal { a: top, b: None },
+        ConstraintKind::Tangent { a: arc, b: bottom },
+        ConstraintKind::Radius { curve: arc, value: 10.0 },
+        ConstraintKind::Midpoint { point: low, curve: bottom },
+        ConstraintKind::Midpoint { point: up, curve: top },
+        ConstraintKind::Vertical { a: from, b: Some(low) },
+        ConstraintKind::Vertical { a: to, b: Some(up) },
+    ] {
+        sk.add_constraint(k).unwrap();
+    }
+    sk.trim(upright, v(20.0, -2.5)).unwrap();
+    sk.trim(upright, v(20.0, 22.5)).unwrap();
+    let (a, b) = sk.endpoints(upright).unwrap();
+    let tied = |p: EntityId, q: EntityId| sk.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { a, b } if (a, b) == (p, q) || (a, b) == (q, p)));
+    assert!(tied(a, low) && tied(b, up), "{:?}", sk.constraints().map(|c| c.kind.clone()).collect::<Vec<_>>());
+    assert!(!tied(a, bottom) && !tied(b, top));
+    let before: Vec<DVec2> = [a, b, high, left_top].map(|p| sk.point(p).unwrap()).to_vec();
+    sk.drag(&[(DragHandle::Entity { id: upright, grab: v(20.0, 10.0) }, v(24.0, 10.0))]);
+    let after: Vec<DVec2> = [a, b, high, left_top].map(|p| sk.point(p).unwrap()).to_vec();
+    for (p, q) in before.iter().zip(&after) {
+        assert!((*p - *q).length() < 1e-3, "{before:?} {after:?}");
+    }
+}
+
 #[test]
 fn an_arc_trimmed_away_whole_leaves_its_ends_level_with_the_origin() {
     for on_line in [false, true] {
