@@ -1,36 +1,36 @@
-# design: current state (2026-12-24 18:46 UTC)
+# design: current state (2026-12-24 19:24 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-screens; agent/design-corners below it), design-handoff
 (agent/classic-land), design-theme (detached, only for this file). Scratch: /root/design-scratch. Data to keep on spark goes to ~/keep/design.
 
-## FIRST NOW (18:46)
+## FIRST NOW (19:24)
 
-1. **The Classic fix is on main** (`f77ced11a5`, 18:37; qa's compare clean, qa has the sha of the queue). The sha list for the 05:00 release is due to the lead at
-   22:30: `f77ced11a5`, and the corners if they are on main by then.
-2. **design-corners `f0722702b6`** (worktree design-handoff, parked/design-corners): rebased on main at 18:45, three commits, no conflicts, guard and Classic's table fine. Its
-   tests were green before the rebase (`bb705e69b8`). Only its compare in Classic stands before the land: unit crncmp (of `bb705e69b8`, the same changes) waits for
-   its app's build on spark (first in the build queue at 18:45), then takes a slot ticket behind about 12 others. Clean: run land.sh from design-handoff at once
-   (its own clippy, then the queue); look waits for it. `unit crncmp` is not to be started twice.
-3. **design-screens** (parked/design-screens) = the rebased corners + look's 6 commits of parked/look-screens (branch agent/design-look5; look lands them) + my 7,
-   rebased at 18:46 without conflicts. Unit scr2 (ymini, next in its queue: clippy, theme and ui tests; scr2.out, scr2.log) and unit scrapp2 (spark, the survey's app)
-   check exactly this commit: their waiting trees were brought the files. It needs its own compare before it lands, after corners and look's.
-   - split buttons `pane_split`, `pane_half`; switches `pane_flip`; `drag_pill`; badges; main buttons that can't work yet `os::dimmed`; every ✕ one strength.
-   - drawings: pick fields `pane_picks` and their entries `pane_pick`, ✓/✕, the table corners `page_tile`, Header/Title toggles `page_toggle`, inspection rows.
-   - 18:20: `noshape_ui::faded(own)` (can't be used: one strength), `muted(own)` (stands back), `whole(own)` (only Classic fades it) in 110 places of drawings, assembly,
-     Part Studio, Variable Studio, start and app-core; Classic keeps `own`. Tree icons keep 0.8. Tests `one_strength_for_what_fades`,
-     `picks_and_side_panels_keep_classics_look`.
-   - the right-hand panels of Part Studio, assembly (BOM) and drawings share `pane_side` and `page_title` (ink instead of blue); the axis flip and Create selection
-     buttons of the feature dialog are `pane_flip`.
-4. **Survey** (unit survey, spark, many jobs before it at 18:20): 43 scenes, light and dark (8 assembly, 11 drawings) with `~/tmp/design/app`; survey2.log, pictures to svl/
-   and svd/. The app there is `f3897e34ed`; unit scrapp2 builds the newest one and replaces it if it compiles (scrapp.out, scrapp.log).
-   Then contact sheets, look at crops, mend, copy the good ones to /root/lead-scratch/design/show-<screen>-{light,dark}.png, drawings and assembly first, names to the lead.
-   To look at: number fields in assembly dialogs, merge cards' gap, table heads, banners over the toolbar, split buttons, Insert group of standard content,
-   explode's active row, search buttons joined to a field, menu row widths, B/I in drawing properties, the tolerance dialog with two rows, note colours in dark,
-   hatch dialog, measured values, drag pills, the dragged tab, print setup, side panel titles, faded buttons, entries in pick fields, the hole table's corners.
+1. **The Classic fix is on main** (`f77ced11a5`, 18:37). Still to do: tell qa that sha (promised). The sha list for the 05:00 release goes to the lead by 22:30: `f77ced11a5`,
+   and the corners if they are on main by then.
+2. **design-corners `f0722702b6`** (worktree design-handoff, parked/design-corners; rebased, compiled and tested before the rebase as `bb705e69b8`). Only the compare in Classic
+   stands before the land. Unit design-crncmp2 (crncmp2.sh, output crncmp2.out) holds qa's build folder until `mainbb705e69` is built on spark, then runs classic27.sh with
+   OLDLOOK_FIRST=1 (the lead allowed SLOT_FIRST for this one run; at most 90 min). Clean: land.sh from design-handoff at once, without asking; look waits for it.
+   A picture differs: mend it, compare only its takes. Clean by 22:00 or it misses tonight's list. A slot ticket that is missing while its process waits was set aside
+   by the lead and comes back by itself: leave it alone.
+3. **design-screens `298b2588ac`** (worktree design-ui, parked/design-screens) = the rebased corners + look's 6 commits of parked/look-screens (tip `8728389f7a`; look lands them)
+   + my 8. `f8381ca77b` (one commit before) compiles without warnings, theme and ui tests pass. The newest one is NOT compiled yet: unit design-scr3 on ymini (clippy, 11 crates'
+   tests; scr3.out, scr3.log) waits in the queue there and got its files at 19:23. It needs its own compare in Classic before it lands, after corners and look's.
+   - 19:23: `ink()` on arrows and typed text that stayed black in dark (rgb(0x000000) has no [bridge-hex] entry on purpose); 7 more [bridge-hex] colours; the folder path beside
+     the tabs as tabs (it was Classic's arrow plates), `tab_cell` for "+" and the tab manager; sheet name chip; constraint marks of a drawing's sketch; the hole palette's picked value.
+   - before: `faded`/`muted`/`whole`, `pane_side`, `page_title` in ink, `pane_flip`, `pane_split`/`pane_half`, `pane_picks`/`pane_pick`, `drag_pill`, `page_tile` in tables.
+4. **Pictures for the user** (drawing sheet, drawing table, assembly with its mates): unit design-pics1 (list l1: 8 show scenes, 11 drawings, 8 assembly; pics1.log), then
+   design-pics2 (list l2, the other 25; pics2.log); spark tickets of 19:19, the lead has put l1 fourth. Pictures come to svl/ (light) and svd/ (dark). `a-show-*` = my own documents
+   (plate, pin, arm, peg with three mates; show/mk.py, not tried yet), `b-show-*` = the same scenes with the suite's documents if those fail. They are drawn with spark's
+   `~/tmp/design/app`: `f3897e34ed`, or `f8381ca77b` once unit design-scrapp2 has built it (scrapp.out).
+   Then: look at crops, mend, copy the good ones to /root/lead-scratch/design/show-<screen>-{light,dark}.png, names to the lead at once.
+   To look at: number fields in assembly dialogs, merge cards' gap, table heads, banners over the toolbar, split buttons, Insert group of standard content, explode's active
+   row, search buttons joined to a field, menu row widths, B/I in drawing properties, the tolerance dialog with two rows, note colours in dark, hatch dialog, measured
+   values, drag pills, the dragged tab, print setup, side panel titles, faded buttons, entries in pick fields, the hole table's corners, the folder path.
    Then delete `~/tmp/design/app` and `~/tmp/design/tree` on spark by name.
-5. Left by hand: `hand.py <tree> <crate…>`, `fade.py <crate…>`, `fills.py <crate…>` (run in crates/). All of it was read on 12-24: what is left is art, rulers, handles,
-   drop lines and thin lines. Open: `[view3d.dimension] callout`, the chooser's split button (drawing_chooser.rs:430), two notes in feature_dialog.rs (4944, 5743).
+5. Left by hand: `hand.py <tree> <crate…>`, `fade.py`, `fills.py`, `unmapped.py` (typed colours without a theme entry). Open: the chooser's split button (drawing_chooser.rs:410:
+   `pane_split`, name half `pane_half` only in the new look, the arrow is a Button), its filter buttons (1315: Classic's top line and side lines), standard content's own
+   scrollbar with arrows (assembly_standard.rs:655), `[view3d.dimension] callout`, two notes in feature_dialog.rs (4944, 5743). For look: compare_mode.rs:614 draws black names.
 6. look owns Isolate, command palette, section and analysis panels, feature-studio-ui, history-ui, release-ui, preferences-ui: leave those files alone.
 
 A background waiter ends after 2 h at most; the unit it waits for runs on: start the waiter again, not the unit.
