@@ -5804,14 +5804,15 @@ impl SketchEditor {
         self.in_pixel_square(q, self.pick_pixel_centre(p, None))
     }
 
-    /// With Dimension on, a line exactly under the pointer is taken before a construction circle beside it, which wins from
-    /// 1 px off the line (live2 hm1223-polyscan, both takes; ev1211-polygon-dims-undo-redo s26). With no tool the circle
+    /// With Dimension on, a line through the pointer's pixel is taken before a construction circle beside it, which wins
+    /// from the next pixel on (live2 hm1223-polyscan, both takes; ev1211-polygon-dims-undo-redo s26). With no tool the circle
     /// wins there too (live2 hm1223-circleoverside2).
-    pub fn line_before_circle(&self, sk: &Sketch, picked: EntityId, p: DVec2) -> EntityId {
+    pub fn line_before_circle(&self, sk: &Sketch, picked: EntityId, p: DVec2, pointer: Option<DVec2>) -> EntityId {
         let circle = sk.entity(picked).is_some_and(|e| e.construction && e.kind() == EntityKind::Circle);
         if self.tool != Tool::Dimension || !circle {
             return picked;
         }
+        let p = self.screen_to_plane(self.pick_pixel_centre(p, pointer));
         let off = |e: EntityId| self.screen_metric().map_or_else(|| sk.distance_to(e, p), |m| sk.screen_distance_to(e, p, &m)).unwrap_or(f64::MAX);
         sk.entities().find(|e| e.kind() == EntityKind::Line && off(e.id) < self.world_per_px * 0.5).map_or(picked, |e| e.id)
     }
@@ -5927,7 +5928,6 @@ impl SketchEditor {
         m * (m.inverse() * dir).perp().normalize_or_zero()
     }
 
-    #[cfg(test)]
     fn screen_to_plane(&self, s: DVec2) -> DVec2 {
         let Some((o, ex, ey)) = self.screen_map else { return s };
         o + glam::DMat2::from_cols(ex, ey) * s
@@ -18899,7 +18899,8 @@ mod tests {
         assert!(ed.apply_dimension(&mut d, far, "60", &units, &vars).is_err(), "the impossible one still is");
     }
 
-    /// Live2 hm1223-polyscan (3.63 px/mm, Dimension on): a polygon's side, its construction circle 1.7 px inside it.
+    /// Live2 hm1223-polyscan (3.63 px/mm, Dimension on): a polygon's side in pixel 1191, its construction circle 1.7 px
+    /// inside it.
     #[test]
     fn dimension_takes_the_line_it_is_exactly_on_before_a_construction_circle() {
         let (mut ed, mut d) = editor(Tool::Dimension);
@@ -18911,21 +18912,21 @@ mod tests {
         d.sketch.set_construction(circle, true).unwrap();
         let mut at = |tool: Tool, px: f64| {
             ed.tool = tool;
-            ed.line_before_circle(&d.sketch, circle, v(r + px * 2.754e-4, 3.0e-3))
+            let pointer = v(px, 454.0);
+            ed.line_before_circle(&d.sketch, circle, ed.screen_to_plane(pointer), Some(pointer))
+        let origin = d.sketch.add_point(mm(0.0, 0.0));
         };
-        assert_eq!([-1.0, 0.0, 1.0].map(|px| at(Tool::Dimension, px)), [circle, side, circle]);
-        assert_eq!(at(Tool::Select, 0.0), circle, "with no tool the circle");
+        assert_eq!([1190.0, 1191.0, 1192.0].map(|px| at(Tool::Dimension, px)), [circle, side, circle]);
+        assert_eq!(at(Tool::Select, 1191.0), circle, "with no tool the circle");
     }
 
     /// Live ev1215-sketch-line-tangent-from-outside-arc-lower s26 (0.275 mm/px): the Line tool rests on an arc's middle,
     /// the line starts level with it, not with the Origin 0.14 mm below: a point there, MIDPOINT on the arc.
-        let origin = d.sketch.add_point(mm(0.0, 0.0));
     #[test]
     fn a_line_starts_level_with_an_arcs_woken_middle() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
         let (mut ed, mut d) = editor(Tool::Line);
         ed.world_per_px = 2.754e-4;
-        ed.screen_map = Some((DVec2::ZERO, v(2.754e-4, 0.0), v(0.0, -2.754e-4)));
         let r = 9.9132e-3;
         let arc = d.sketch.add_arc_angles(mm(0.0, 0.1377), r, std::f64::consts::FRAC_PI_2, 1.5 * std::f64::consts::PI);
         ed.pointer_move(&mut d, mm(-9.95, 0.1377), false, false);
@@ -18942,6 +18943,7 @@ mod tests {
     /// Live2 ev1212-sketch-arc-ends-on-line-endpoints s18: a 3 point arc from a line's start to its end (its midpoint
     /// woken on the way), the third click plumb over that midpoint: two COINCIDENTs, no point at the midpoint.
     #[test]
+        ed.screen_map = Some((v(r - 1191.7 * 2.754e-4, 3.0e-3 + 454.0 * 2.754e-4), v(2.754e-4, 0.0), v(0.0, -2.754e-4)));
     fn an_arcs_third_click_over_a_woken_midpoint_leaves_no_point() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
         let (mut ed, mut d) = editor(Tool::Arc3);
