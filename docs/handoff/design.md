@@ -5,6 +5,19 @@ Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the pl
 (agent/design-next, landing), design-theme (detached, only for this file). Scratch: /root/design-scratch. spark's ~/agents was deleted by mistake at 08:32
 (first builds are full); ~/tmp/design is still there; data to keep goes to ~/keep/design.
 
+## FIRST: CLASSIC-LOOK-1224 (P1, lead 13:05; sha to the lead by 15:00, then the same commit on main)
+
+- One small commit on 8540ef5503: worktree design-handoff now stands on branch `fix/classic-look-112` (nothing changed yet). Classic back to
+  v0.4.111's exact values, values and mappings only; each with a test against v0.4.111's value. Clippy and tests of the touched crates on
+  ymini2: tell the lead when the ticket waits. design-corners (may be green on ymini, `cxcheck.log`) and the pictures wait behind it.
+- qa's list: `/root/qa-scratch/suites/oldlook/8540ef55-where.txt`; pictures `/root/qa-scratch/tmp-ol/out/a` (v0.4.111), `/b`. c41700a5 was right:
+  read `git diff c41700a5 8540ef55 -- <file>`, one crate at a time (over all crates it is slow).
+- Found: classic-dark's `[bridge-hex]` turns #1651b0 into #3e94ff, #bd3039 into #ff6b6b, #dee2e6 into #495057, #fab601 into #dba517. So the
+  button and the routing curve now go through the map and did not before (`rgb_static`, or mapped twice); the mixer's swatch no longer does.
+  start_window.rs lost `rgb_static(if lit { 0x769fcc } else { 0x1651b0 })` (a button's fill): the first place to look.
+  rel-rc-refresh's lines #3c3c3c = classic-dark `[modal] line`, were `[modal] rule` (#495057).
+  Filter button #dfdfdf = classic-light `on-hover` (line 330), was #eaeaea (light), #666666 (dark). Not traced: a2b9df, f1f5fa, 888888, the 1 px.
+
 ## Now (12-24 12:49)
 
 - `agent/design-corners` (worktree design-ui, `parked/design-corners`, `ad68501152`, eight commits, on main of 12:48). New since the
