@@ -770,7 +770,7 @@ impl AssemblyView {
                 .into_iter()
                 .collect();
             // Marked by its label for the UI script (live mistake-asm-mate-connector-realign-edge s6 clicks "Primary axis entity").
-            crate::ui_script::mark(div().debug_selector(move || id.into()).px(px(3.)).pt(px(5.)), move || format!("field:{label}"))
+            crate::ui_script::mark(div().debug_selector(move || id.into()).px(noshape_ui::inset(3.)).pt(px(5.)), move || format!("field:{label}"))
                 .child(os::query_box(SharedString::from(id.to_string()), label, active, rows).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(m) = &mut this.mc {
                         if !(m.active && m.slot == slot) {
@@ -852,7 +852,7 @@ impl AssemblyView {
         use noshape_model::assembly::config::param as cp;
         let body = v_flex()
             .pb(px(1.))
-            .child(div().id("mcd-origin-type-tt").w(px(194.)).h(px(28.)).tooltip(crate::ui::tooltip("Origin type")).child(s.origin_sel.clone()))
+            .child(div().id("mcd-origin-type-tt").w(noshape_ui::row_width(194.)).h(px(28.)).tooltip(crate::ui::tooltip("Origin type")).child(s.origin_sel.clone()))
             .child(origin)
             .children(between_field)
             .child(div().h(px(5.)))
@@ -877,15 +877,15 @@ impl AssemblyView {
                 // (Each box unlabelled: the ui-parity runner finds it by its order, "field:#n", live asm-mate-connector-move-offset.)
                 let axis_row = |icon: &'static str, st: &Entity<crate::quantity_field::QuantityInput>, n: usize, cx: &App| {
                     h_flex()
-                        .w(px(194.))
+                        .w(noshape_ui::row_width(194.))
                         .h(px(29.))
                         .child(div().size(px(26.)).flex_none().flex().items_center().justify_center().child(crate::assets::icon(icon, 26., cx)))
-                        .child(crate::ui_script::mark(div().w(px(168.)).h(px(26.)).child(st.clone()), move || format!("field:#{n}")))
+                        .child(crate::ui_script::mark(div().w(px(168.)).flex_grow(1.).h(px(26.)).child(st.clone()), move || format!("field:#{n}")))
                 };
                 d.child(cfg("mcd-cfg-x", axis_row("xyz-along-x", &s.inputs[0], 0, cx).into_any_element(), cp::TRANSLATION[0], Some(s.inputs[0].read(cx).state().clone())))
                     .child(cfg("mcd-cfg-y", axis_row("xyz-along-y", &s.inputs[1], 1, cx).into_any_element(), cp::TRANSLATION[1], Some(s.inputs[1].read(cx).state().clone())))
                     .child(cfg("mcd-cfg-z", axis_row("xyz-along-z", &s.inputs[2], 2, cx).into_any_element(), cp::TRANSLATION[2], Some(s.inputs[2].read(cx).state().clone())))
-                    .child(cfg("mcd-cfg-axis", div().id("mcd-rot-axis-tt").w(px(194.)).h(px(28.)).tooltip(crate::ui::tooltip("Rotation axis")).child(s.axis_sel.clone()).into_any_element(), cp::ROTATION_AXIS, None))
+                    .child(cfg("mcd-cfg-axis", div().id("mcd-rot-axis-tt").w(noshape_ui::row_width(194.)).h(px(28.)).tooltip(crate::ui::tooltip("Rotation axis")).child(s.axis_sel.clone()).into_any_element(), cp::ROTATION_AXIS, None))
                     .child(cfg("mcd-cfg-rot", value_row("Rotation angle", &s.inputs[3]).into_any_element(), cp::ROTATION, Some(s.inputs[3].read(cx).state().clone())))
             })
             .child(
@@ -924,11 +924,11 @@ impl AssemblyView {
                     .child(div().flex_1())
                     // Live (qa5/asm-043, MT8): no preview slider; the `?` on
                     // the flip row.
-                    .child(div().mr(px(4.)).child(super::props::help_dot())),
+                    .child(div().mr(noshape_ui::inset(4.)).child(super::props::help_dot())),
             );
         let title = if implicit { "Mate connector".to_string() } else { s.name.clone() };
         let ok = s.on.is_some() || s.touched;
-        let header = noshape_ui::form_header()
+        let header = noshape_ui::narrow_header()
             .child(
                 div()
                     .id("mcd-title")
@@ -977,9 +977,8 @@ impl AssemblyView {
         v_flex()
             .id("mc-dialog")
             .debug_selector(|| "mc-dialog".into())
-            .w(px(220.))
             .bg(pal.dialog_bg)
-            .map(noshape_ui::form_edge)
+            .map(|d| noshape_ui::narrow_form(d, 220.))
             .text_color(pal.text)
             .child(header)
             .child(body)

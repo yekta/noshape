@@ -202,12 +202,11 @@ impl AssemblyView {
                 .id("aintf-dialog")
                 .occlude()
                 .child(crate::ui::panel_probe("asm-interference"))
-                .w(px(220.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .map(|d| noshape_ui::narrow_form(d, 220.))
                 .text_color(pal.text)
                 .child(
-                    noshape_ui::form_header()
+                    noshape_ui::narrow_header()
                         .child(crate::ui::panel_title("asm-interference", div().flex_1().child("Interference detection")))
                         // Live: only ✕ (btn-close, 28 px, op .5).
                         .child(
@@ -220,11 +219,11 @@ impl AssemblyView {
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_interference(cx))),
                         ),
                 )
-                .child(div().mx(px(3.)).mt(px(5.)).mb(px(5.)).child(crate::os_ui::query_box("aintf-instances", "Instances to analyze", true, entries)))
+                .child(div().mx(noshape_ui::inset(3.)).mt(px(5.)).mb(px(5.)).child(crate::os_ui::query_box("aintf-instances", "Instances to analyze", true, entries)))
                 .child(check("aintf-std", "Include standard content", include, |d| d.include_standard = !d.include_standard, true, cx))
                 .child(check("aintf-top", "Show top level only", top_only, |d| d.top_only = !d.top_only, false, cx))
-                .child(div().mx(px(3.)).mt(px(5.)).child(crate::os_ui::query_box("aintf-results", "Interferences", false, rows).cursor_default()))
-                .child(h_flex().h(px(22.)).px(px(4.)).justify_end().child(super::props::help_dot()))
+                .child(div().mx(noshape_ui::inset(3.)).mt(px(5.)).child(crate::os_ui::query_box("aintf-results", "Interferences", false, rows).cursor_default()))
+                .child(h_flex().h(px(22.)).px(noshape_ui::inset(4.)).justify_end().child(super::props::help_dot()))
                 .into_any_element(),
         )
     }

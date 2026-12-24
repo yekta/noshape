@@ -34,6 +34,23 @@ pub fn narrow_header() -> Div {
     if floating() { header.mx(px(-t().form.pad)) } else { header }
 }
 
+/// A [`narrow_form`]'s header that has its own height and text: themes with one header for all dialogs give it theirs.
+pub fn own_header(header: Div) -> Div {
+    if !floating() {
+        return header;
+    }
+    let (look, pad) = (&t().form.header, t().form.pad);
+    header
+        .mx(px(-pad))
+        .h(px(look.height))
+        .pl(px(look.left))
+        .pr(px(look.right))
+        .border_color(paint(look.line))
+        .bg(paint(look.fill))
+        .text_size(px(look.size))
+        .font_weight(FontWeight(look.weight))
+}
+
 /// The room a [`narrow_form`]'s field keeps beside itself, where the dialog has none.
 pub fn inset(own: f32) -> Pixels {
     px(if floating() { 0. } else { own })

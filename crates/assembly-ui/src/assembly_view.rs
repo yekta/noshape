@@ -6388,43 +6388,31 @@ impl AssemblyView {
 
     // ------------------------------------------------------------ render: panels
 
-    /// A panel frame; `plain_close`: Onshape's grey × at 50 % (`btn-close`,
-    /// live dom dialog-animate) instead of the red cancel ✕.
-    pub(super) fn panel_frame_with(title: &str, body: impl IntoElement, close: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static, id: &'static str, plain_close: bool) -> Div {
-        Self::panel_frame_full(title, body, close, id, plain_close, None)
-    }
-
-    fn panel_frame_full(title: &str, body: impl IntoElement, close: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static, id: &'static str, plain_close: bool, drag: Option<&'static str>) -> Div {
+    /// A panel's frame, `width` wide, with Onshape's grey × (`btn-close`, live dom dialog-animate).
+    pub(super) fn panel_frame_with(title: &str, width: f32, body: impl IntoElement, close: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static, id: &'static str) -> Div {
         let pal = p();
-        let title = div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).truncate().child(title.to_string());
         // Onshape dialog frame: white at 95%, no border or radius, 28 px header (§3.9).
         v_flex()
-            .w(px(280.))
             .max_h(px(560.))
             .bg(pal.dialog_bg)
-            .map(noshape_ui::form_edge)
+            .map(|d| noshape_ui::narrow_form(d, width))
             .text_color(pal.text)
-            .when_some(drag, |d, key| d.child(crate::ui::panel_probe(key)))
             .child(
                 h_flex()
                     .h(px(28.))
                     .flex_none()
                     .pl(px(6.))
                     // Live `ns-dialog-header`: white, 1 px `#d7d7d7` under it.
-                    .bg(crate::theme::p().panel)
+                    .bg(pal.panel)
                     .border_b_1()
                     .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))
-                    .child(match drag {
-                        Some(key) => crate::ui::panel_title(key, title).into_any_element(),
-                        None => title.into_any_element(),
-                    })
-                    .child(if plain_close {
-                        // Live (dom dialog-animate): an 11 px #333 × at opacity .5; the icon
-                        // itself carries .58, so .86 here.
-                        Button::new(id).ghost().child(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333))).opacity(noshape_ui::whole(0.86)).w(px(28.)).h(px(28.)).p_0().rounded(px(0.)).on_click(close)
-                    } else {
-                        Button::new(id).ghost().child(svg().path(icon_path("dialog-cancel")).size(px(24.)).text_color(pal.cancel)).w(px(28.)).h(px(28.)).p_0().rounded(px(0.)).on_click(close)
-                    }),
+                    .text_size(px(13.))
+                    .font_weight(FontWeight::MEDIUM)
+                    .map(noshape_ui::own_header)
+                    .child(div().flex_1().truncate().child(title.to_string()))
+                    // Live (dom dialog-animate): an 11 px #333 × at opacity .5; the icon
+                    // itself carries .58, so .86 here.
+                    .child(Button::new(id).ghost().child(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333))).opacity(noshape_ui::whole(0.86)).w(px(28.)).h(px(28.)).p_0().rounded(px(0.)).on_click(close)),
             )
             .child(body)
     }

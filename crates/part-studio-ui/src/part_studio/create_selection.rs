@@ -383,7 +383,7 @@ impl PartStudioView {
         let field = v_flex()
             .id("cs-selection")
             .track_focus(&cs.focus)
-            .mx(px(3.))
+            .mx(noshape_ui::inset(3.))
             .mt(px(5.))
             .min_h(px(26.))
             .max_h(px(160.))
@@ -461,13 +461,12 @@ impl PartStudioView {
                 .absolute()
                 .left(cs.pos.x)
                 .top(cs.pos.y)
-                .w(px(220.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .map(|d| noshape_ui::narrow_form(d, 220.))
                 .text_color(pal.text)
                 .child(
                     // Header: title and a red ✕, no ✓ (live).
-                    noshape_ui::form_header()
+                    noshape_ui::narrow_header()
                         .child(
                             div()
                                 .id("cs-title")
@@ -503,8 +502,8 @@ impl PartStudioView {
                 .child(self.render_cs_select(list, current, cs.list_open, cx))
                 .child(field)
                 .child(checkbox)
-                .child(div().h(px(21.)).px(px(3.)).text_size(px(12.)).line_height(px(21.)).child(result))
-                .child(h_flex().h(px(27.)).px(px(3.)).justify_center().child(add))
+                .child(div().h(px(21.)).px(noshape_ui::inset(3.)).text_size(px(12.)).line_height(px(21.)).child(result))
+                .child(h_flex().h(px(27.)).px(noshape_ui::inset(3.)).justify_center().child(add))
                 .child(
                     // ? help row (live 54b: 27 px, the ? centred 15.5 px down).
                     h_flex()
@@ -549,7 +548,7 @@ impl PartStudioView {
                 }))
         });
         v_flex()
-            .w(px(194.))
+            .w(noshape_ui::row_width(194.))
             .child(
                 h_flex()
                     .id("cs-kind")
@@ -577,7 +576,7 @@ impl PartStudioView {
                             v_flex()
                                 .id("cs-kind-list")
                                 .occlude()
-                                .w(px(194.))
+                                .w(px(if noshape_ui::floating() { 220. } else { 194. }))
                                 .py(px(1.))
                                 .bg(gpui_kit::rgb(0xffffff))
                                 .border_1()

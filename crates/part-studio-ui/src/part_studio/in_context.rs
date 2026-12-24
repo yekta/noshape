@@ -630,12 +630,11 @@ impl PartStudioView {
                 .id("insert-go")
                 .occlude()
                 .map(|d| noshape_ui::form_placed(d, 0., 3.))
-                .w(px(220.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .map(|d| noshape_ui::narrow_form(d, 220.))
                 .text_color(pal.text)
                 .child(
-                    noshape_ui::form_header()
+                    noshape_ui::narrow_header()
                         .child(div().flex_1().truncate().child("Select items to insert"))
                         .child(
                             div()
@@ -656,8 +655,8 @@ impl PartStudioView {
                                 })),
                         ),
                 )
-                .child(div().px(px(3.)).pt(px(5.)).child(field))
-                .child(h_flex().h(px(22.)).justify_end().pr(px(4.)).child(help))
+                .child(div().px(noshape_ui::inset(3.)).pt(px(5.)).child(field))
+                .child(h_flex().h(px(22.)).justify_end().pr(noshape_ui::inset(4.)).child(help))
                 .into_any_element(),
         )
     }

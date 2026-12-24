@@ -613,12 +613,11 @@ impl AssemblyView {
             v_flex()
                 .id("azebra-dialog")
                 .occlude()
-                .w(px(220.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .map(|d| noshape_ui::narrow_form(d, 220.))
                 .text_color(pal.text)
                 .child(
-                    noshape_ui::form_header()
+                    noshape_ui::narrow_header()
                         .child(div().flex_1().child("Zebra stripes"))
                         .child(
                             div()
@@ -640,7 +639,7 @@ impl AssemblyView {
                 .child(crate::os_ui::param_row_plain("Stripe count", d.stripes.clone()))
                 .child(check("azebra-flip", "Flip stripes", flip, |s| s.flip = !s.flip, cx))
                 .child(check("azebra-edges", "Show edges", edges, |s| s.show_edges = !s.show_edges, cx))
-                .child(h_flex().h(px(22.)).px(px(4.)).justify_end().child(super::props::help_dot()))
+                .child(h_flex().h(px(22.)).px(noshape_ui::inset(4.)).justify_end().child(super::props::help_dot()))
                 .into_any_element(),
         )
     }

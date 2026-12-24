@@ -387,7 +387,7 @@ pub fn param_row(label: impl Into<SharedString>, field: impl IntoElement) -> Div
     // flip icon at 443).
     h_flex()
         .flex_none()
-        .w(px(194.))
+        .w(noshape_ui::row_width(194.))
         .h(px(26.))
         .pl(px(5.))
         .pr(px(3.))
@@ -402,7 +402,7 @@ pub fn param_row_plain(label: impl Into<SharedString>, field: impl IntoElement) 
     let pal = p();
     h_flex()
         .flex_none()
-        .w(px(194.))
+        .w(noshape_ui::row_width(194.))
         .h(px(26.))
         .pl(px(5.))
         .pr(px(3.))
