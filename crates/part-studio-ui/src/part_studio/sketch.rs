@@ -7094,9 +7094,10 @@ impl PartStudioView {
                         .child(
                             button("bez-deg-ok")
                                 .bg(pal.accept)
+                                .map(noshape_ui::page_accept)
                                 .when(invalid, crate::ui::disabled_accept)
                                 .when(!invalid, |d| d.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.commit_degree(id, window, cx))))
-                                .child(Icon::new(gpui_kit::component::IconName::Check).with_size(px(16.)).text_color(gpui_kit::rgb_static(0xffffff))),
+                                .child(Icon::new(gpui_kit::component::IconName::Check).with_size(px(16.)).text_color(noshape_ui::accept_ink(gpui_kit::rgb_static(0xffffff)))),
                         )
                         .child(
                             button("bez-deg-cancel")
@@ -7105,6 +7106,7 @@ impl PartStudioView {
                                 .border_color(rgb(0xcccccc))
                                 .cursor_pointer()
                                 .hover(|d| d.bg(pal.panel_hover))
+                                .map(noshape_ui::page_button)
                                 .child(crate::assets::icon("dim-cancel", 22., cx))
                                 .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.close_degree_edit(window, cx))),
                         )
