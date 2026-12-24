@@ -1138,7 +1138,7 @@ def normalize_live(state):
         # recorder keeps it, is each constraint's name and sorted entity ids.
         refs = sk.pop("constraintRefs", None)
         if refs and sk.get("constraints") is not None and len(refs) == len(sk["constraints"]):
-            sk["constraints"] = sorted(name for name, _ in {(r[0], tuple(r[1])) for r in refs})
+            sk["constraints"] = sorted(name for name, _ in {(r[0], tuple(r[1] or ())) for r in refs})
         for k in ("entities", "constraints", "dimensions", "geometry"):
             if sk.get(k) is None:
                 sk.pop(k, None)
