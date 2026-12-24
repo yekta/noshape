@@ -186,7 +186,7 @@ impl Render for AddLibraryDialog {
                                 crate::preferences_window::show(crate::preferences_window::Page::Preferences, cx);
                             }),
                     )
-                    .child(div().when(!can_add, |d| d.opacity(0.4)).child(os::primary_button("matlib-add", "Add").on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+                    .child(div().child(os::dimmed(os::primary_button("matlib-add", "Add"), !can_add).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                         let Some(i) = this.selected else { return };
                         let Some(r) = this.rows().get(i).cloned() else { return };
                         match &r {

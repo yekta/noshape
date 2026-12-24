@@ -274,7 +274,7 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
             )
             .footer(
                 os::modal_footer()
-                    .child(os::modal_ok(os::primary_button("er-ok", tr(if editing.is_some() { "Save changes" } else { "Add" })).when(error.is_some(), |b| b.opacity(0.4))))
+                    .child(os::modal_ok(os::dimmed(os::primary_button("er-ok", tr(if editing.is_some() { "Save changes" } else { "Add" })), error.is_some())))
                     .child(os::modal_cancel(os::cancel_button("er-cancel", tr("Cancel"), cx))),
             )
             .on_ok(move |_, _, cx| {
