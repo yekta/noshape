@@ -715,3 +715,9 @@ spark, the user's production machine, restarted at about 08:18 and stopped answe
 isn't known: at 08:18 none of our logs shows a job of ours running there (the gate had ended at 07:38), at 21:04 an app build had just started. Until the lead reopens it: no build, slot ticket, replay, sync or retry goes there, also
 when it answers again. The Boolean gate never runs on spark again. Its work goes to vibe2 (x86, private docs, app pictures) and the Macs.
 An agent that sees a host restart by itself tells the lead at once.
+
+## 2026-12-24 22:19, spark is open again for small jobs (lead)
+Replaces the closing of 21:12. This evening's stop was spark's network (21:04 to 21:42): the machine never restarted, our jobs ran on through it, and
+image generation has run normally since. Why it restarted at 08:18 this morning is still unknown. So: crate tests and replays may run there again,
+one at a time within the limits (10 cores, 24 GB), through the queue. The Boolean gate, the T2 nightly and anything else heavy stay off spark. The
+05:00 release's own checks stay on vibe2 and the Macs. If spark stops answering, start nothing again there and tell the lead at once.
