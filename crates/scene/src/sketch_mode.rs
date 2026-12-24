@@ -1316,8 +1316,8 @@ pub struct SketchEditor {
     /// pointer rests on when Line starts gives no alignment).
     snapped_point: Option<EntityId>,
     /// The point the Point tool placed last, and when if it was placed on nothing: snapped onto it doesn't wake (live
-    /// hm1219-hooksnap s126), a move beside a free one does once it is there ([`PLACED_POINT_LAG`]), beside one that is
-    /// level with others or on a circle not (live2 hm1221-ptcircref2 s185, hm1220-ptcircz s54).
+    /// hm1219-hooksnap s126), a move beside a free one does once it is there ([`PLACED_POINT_LAG`]), beside one level or
+    /// plumb with others not (live2 hm1221-ptcircref2 s185).
     placed_point: Option<(EntityId, Option<std::time::Instant>)>,
     /// The points the Point tool placed off other points: aligned with while it stays on, however many (live
     /// hm1221-ptcircref2: the 10° sweep round a circle levels with points placed up to 31 clicks before).
@@ -26655,17 +26655,21 @@ mod tests {
             assert!(!level(Some(px), &not_yet), "{px} px right, too early");
         }
         assert!(!level(None, &there), "no move beside it");
-        // One placed on a circle doesn't wake: the walk to the next point starts 6 px right of it.
+        // One placed level with another doesn't wake: the next one straight above it isn't plumb with it (hm1221-ptcircref2 s185).
         let (mut ed, mut d) = editor(Tool::Point);
         ed.screen_map = Some((DVec2::ZERO, v(PX, 0.0), v(0.0, -PX)));
-        d.sketch.add_circle(v(0.0, 0.0), 132.0 * PX);
-        let at = v(-3.0 * PX, -132.0 * PX);
-        ed.pointer_move(&mut d, at, false, false);
-        click(&mut ed, &mut d, at);
+        let (first, level_with_it) = (v(123.0 * PX, 95.0 * PX), v(183.0 * PX, 95.0 * PX));
+        ed.pointer_move(&mut d, first, false, false);
+        click(&mut ed, &mut d, first);
         ed.placed_point = ed.placed_point.map(|(e, t)| (e, t.map(there)));
-        ed.pointer_move(&mut d, at + v(6.0 * PX, 0.0), false, false);
-        ed.pointer_move(&mut d, at + v(19.0 * PX, 2.0 * PX), false, false);
-        assert!(!ed.inference.as_ref().is_some_and(|i| i.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalWith(_)))), "one on a circle");
+        ed.pointer_move(&mut d, first + v(PX, 0.0), false, false);
+        ed.pointer_move(&mut d, level_with_it, false, false);
+        click(&mut ed, &mut d, level_with_it);
+        ed.placed_point = ed.placed_point.map(|(e, t)| (e, t.map(there)));
+        ed.pointer_move(&mut d, level_with_it + v(6.0 * PX, 0.0), false, false);
+        ed.pointer_move(&mut d, level_with_it + v(0.0, 60.0 * PX), false, false);
+        let took = ed.inference.as_ref().map(|i| i.constraints.clone()).unwrap_or_default();
+        assert!(!took.iter().any(|c| matches!(c, AutoConstraint::VerticalWith(_))), "one level with another: {took:?}");
     }
 
     /// Live hm1219-boxclick s130 (3.6315 px/mm; 18 takes agree): Point tool, a point on a circle's centre, one on the
