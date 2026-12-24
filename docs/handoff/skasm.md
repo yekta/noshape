@@ -1,20 +1,19 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-24 15:24 UTC. Read docs/DECISIONS.md
+Updated 2026-12-24 15:58 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 
-## Now (12-24 15:23 UTC; this part wins over everything below)
+## Now (12-24 15:58 UTC; this part wins over everything below)
 
 **The lead's order (15:15):** all fixes below in the 05:00 release, the sha list to the lead by 22:30; then p14 on spark in tickets of 30 min; DIM-DRAG-KINDS' limit once live2's radius / diameter takes are in; then the open sketch and mate differences by priority. ymini and ymini2 are held for the release until about 16:30: spark or vibe2. The release v0.4.112 stays at 9dae17cfa8, so the rim fix's own release version was dropped (branch and folder gone).
 
 **1. Landing (vibe2's queue):**
-- fce4a602 the rim drag fix (a drag from the rim round a dimension's value draws a box): being checked on its own since 15:11.
-- 8ce8e472 batch 1 (agent/skasm-l1: a plane's row joins the picks; plumb 8 px left to 6 right; tangent backwards): being checked since 15:02.
-- **Unit skasm-l23 (/root/tmp/skasm/l23.sh, log l23.log) goes on by itself in worktree skasm-open (don't switch it):** batch 1 on main -> agent/skasm-l2 (level line across an upright one; named model edge) queued -> on main -> agent/skasm-l3 (spline handle's tip; a value gives way to a line's end) queued -> "END 0". "END failed …": a red one; mend that commit, run the rest of the script by hand. All seven are green together (v2: 185 UI tests; sketch and scene in full).
-- **agent/skasm-mate (worktree skasm-par), 95f19e20bb:** a pin mated to a rounded corner's arc no longer lands turned a quarter (ASM-FASTENED-EDGE-ORIENTATION; an X at 45° is a tie which live's rounding of cos and sin decides; the measured arcs e4, e5 and the pin all fit). Tests: unit skasm-mt on vibe2, log mt.log. Green: land.sh in a unit.
+- **On main (for the sha list to the lead by 22:30):** batch 1, last commit ff3253cc (a plane's row joins the picks; plumb 8 px left to 6 right; tangent backwards), 15:36; the rim drag fix e893d264, 15:42. Take each commit's sha from `git log origin/main`, the queue rebases.
+- **Being checked together since 15:42:** 6cf187af batch 2 (agent/skasm-l2: level line across an upright one; named model edge) and 30059cfd the mate fix (agent/skasm-mate, worktree skasm-par: a pin mated to a rounded corner's arc no longer lands turned a quarter; an X at 45° is a tie that live's rounding of cos and sin decides; 39 tests green on vibe2, mt.log; ASM-FASTENED-EDGE-ORIENTATION, its replay asm-spline-revolute-pin-to-fillet-arc-ok is left, app-70 doesn't have the fix).
+- **Unit skasm-l23 (/root/tmp/skasm/l23.sh, log l23.log) goes on by itself in worktree skasm-open (don't switch it):** batch 2 on main -> agent/skasm-l3 (spline handle's tip; a value gives way to a line's end) queued -> on main -> "END 0". "END failed ..." or "END timeout ...": mend that commit, run the rest of the script by hand.
 
-**2. Spark, by themselves, app-70 (= all seven fixes, without the mate one):** unit skasm-b18: p14 (107 takes, tickets of 30; b14.log "PART …"), then p16 (what differs in p14, on v0.4.111's app; b16.log). Then unit skasm-b17: **p17** (223 takes named in my open tickets that no app since 12-23 had replayed, the P1s and all mate drags first; tickets of 28; b17.log; list made by open.py). Results: spark ~/tmp/skasm/p14x-a?.log and p17x-a?.log; close or re-rank the tickets from them. p13 (skasm-b13.sh, 37 takes) only if p17 leaves something of it.
+**2. Spark, by themselves, app-70 (= all seven fixes, without the mate one):** unit skasm-b18: p14 (107 takes, tickets of 30; b14.log "PART …"; at 15:42 its first ticket p14x-aa had no result yet, behind the release's old-look runs), then p16 (what differs in p14, on v0.4.111's app; b16.log). Then unit skasm-b17: **p17** (223 takes named in my open tickets that no app since 12-23 had replayed, the P1s and all mate drags first; tickets of 28; b17.log; list made by open.py). Results: spark ~/tmp/skasm/p14x-a?.log and p17x-a?.log; close or re-rank the tickets from them. p13 (skasm-b13.sh, 37 takes) only if p17 leaves something of it.
 
 **3. After that:** the takes that still differ in p14 and p17, those that change what a drag or a click does first.
 - hm1223-feel-bracket s230: the R5 value 5.5 px from its own arc gives way, live's moves: waits for DIM-DRAG-KINDS. The 6 px limit stays until then.
