@@ -405,7 +405,7 @@ pub fn render_bar(doc: &Entity<DocModel>, cx: &App) -> Option<AnyElement> {
             .border_t_0()
             .border_color(rgb(0xcccccc))
             .rounded_b(px(6.))
-            .map(noshape_ui::page_banner)
+            .map(noshape_ui::toolbar_notice)
             .child(word("Comparing".into(), 0x333333))
             .child(link("compare-go-base", s.base_label.clone(), s.base_side))
             .child(word("and".into(), 0x333333))
@@ -692,7 +692,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
             .map(noshape_ui::compare_pane)
             .child(
                 h_flex()
-                    .h(px(48.))
+                    .map(|d| if noshape_ui::floating() { d.pb(px(noshape_ui::t().space.xs)) } else { d.h(px(48.)) })
                     .flex_none()
                     .items_start()
                     .pt(px(4.))
@@ -703,7 +703,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
                     .child(side(s.target_label.clone(), TARGET_RED, units_label(&s.target))),
             )
             .children(config_section(doc, a, b, s))
-            .child(div().px(px(4.)).pt(px(10.)).pb(px(4.)).text_size(px(13.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("Features"))
+            .child(div().px(px(if noshape_ui::floating() { 10. } else { 4. })).pt(px(10.)).pb(px(4.)).text_size(px(13.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("Features"))
             .child(div().id("compare-features").flex_1().min_h_0().overflow_y_scroll().child(v_flex().children(feature_rows)))
             .child(
                 h_flex()

@@ -38,8 +38,8 @@ pub struct ReleasePrefsView {
     /// Workflows: 0 Release workflow, 1 Obsoletion workflow.
     workflow_tab: usize,
     new_scheme: Option<NewScheme>,
-    /// The shown workflow tab's chart, rasterized at a scale: (scale, tab, image).
-    chart: Option<(f32, usize, Arc<RenderImage>)>,
+    /// The shown workflow tab's chart, rasterized at a scale: (scale, tab, its page's colour, image).
+    chart: Option<(f32, usize, String, Arc<RenderImage>)>,
     _subs: Vec<Subscription>,
 }
 
@@ -263,9 +263,10 @@ impl Render for ReleasePrefsView {
 
         // ---- Workflows
         let sf = window.scale_factor();
-        if self.chart.as_ref().is_none_or(|(s, tab, _)| *s != sf || *tab != self.workflow_tab) {
+        let page = chart::inks().page;
+        if self.chart.as_ref().is_none_or(|(s, tab, on, _)| *s != sf || *tab != self.workflow_tab || *on != page) {
             let svg = if self.workflow_tab == 0 { release_chart_svg() } else { obsoletion_chart_svg() };
-            self.chart = crate::release_dialog::workflow::rasterize(&svg, CHART_W, CHART_H, sf).map(|i| (sf, self.workflow_tab, i));
+            self.chart = crate::release_dialog::workflow::rasterize(&svg, CHART_W, CHART_H, sf).map(|i| (sf, self.workflow_tab, page, i));
         }
         let tab = |i: usize, t: &'static str, cx: &mut Context<Self>| {
             let active = self.workflow_tab == i;
@@ -287,13 +288,13 @@ impl Render for ReleasePrefsView {
         let workflow = if self.workflow_tab == 0 {
             v_flex()
                 .child(div().pt(px(12.)).text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("Noshape default release workflow"))
-                .children(self.chart.as_ref().map(|(_, _, img)| img_el(img.clone()).mt(px(8.))))
+                .children(self.chart.as_ref().map(|(.., img)| img_el(img.clone()).mt(px(8.))))
                 .child(div().pt(px(8.)).text_size(px(13.)).text_color(pal.text).child("This is Noshape's default release workflow."))
                 .child(div().pt(px(14.)).max_w(px(700.)).text_size(px(13.)).text_color(pal.text).child("The creator of a Release candidate specifies a set of approvers and a set of observers who will be notified when the Release candidate is transitioned. Observers are optional, and approvers may be optional or required depending on company settings."))
         } else {
             v_flex()
                 .child(div().pt(px(12.)).text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("Noshape default obsoletion workflow"))
-                .children(self.chart.as_ref().map(|(_, _, img)| img_el(img.clone()).mt(px(8.))))
+                .children(self.chart.as_ref().map(|(.., img)| img_el(img.clone()).mt(px(8.))))
                 .child(div().pt(px(8.)).text_size(px(13.)).text_color(pal.text).child("This is Noshape's default obsoletion workflow."))
         };
         let workflows = section("Workflows", Some(crate::assets::icon("help-gray", 20., cx)))
@@ -528,13 +529,25 @@ const CHART_H: f32 = 285.;
 mod chart {
     use std::fmt::Write as _;
 
+    /// What stands on a state's colour or the diamond's.
+    const LABEL: &str = "#1f1f1f";
+
+    pub fn inks() -> crate::release_dialog::workflow::Inks {
+        crate::release_dialog::workflow::inks(LABEL)
+    }
+
+    fn ink() -> String {
+        inks().ink
+    }
+
     pub fn open(w: f32, h: f32) -> String {
-        format!(r##"<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" font-family="Roboto" font-size="13" fill="#1f1f1f"><rect width="100%" height="100%" fill="#ffffff"/>"##)
+        let (page, ink) = (inks().page, ink());
+        format!(r##"<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" font-family="Roboto" font-size="13" fill="{ink}"><rect width="100%" height="100%" fill="{page}"/>"##)
     }
 
     pub fn line(s: &mut String, pts: &[(f32, f32)]) {
         let d: Vec<String> = pts.iter().map(|(x, y)| format!("{x},{y}")).collect();
-        let _ = write!(s, r##"<polyline points="{}" fill="none" stroke="#1f1f1f" stroke-width="1.2"/>"##, d.join(" "));
+        let _ = write!(s, r##"<polyline points="{}" fill="none" stroke="{}" stroke-width="1.2"/>"##, d.join(" "), ink());
     }
 
     /// An arrowhead with its tip at `(x, y)`, pointing right, down or up.
@@ -544,18 +557,22 @@ mod chart {
             'd' => format!("{x},{y} {},{} {},{}", x - 3.5, y - 7., x + 3.5, y - 7.),
             _ => format!("{x},{y} {},{} {},{}", x - 3.5, y + 7., x + 3.5, y + 7.),
         };
-        let _ = write!(s, r##"<polygon points="{pts}" fill="#1f1f1f"/>"##);
+        let _ = write!(s, r##"<polygon points="{pts}" fill="{}"/>"##, ink());
     }
 
     pub fn text(s: &mut String, x: f32, y: f32, t: &str, anchor: &str) {
         let _ = write!(s, r#"<text x="{x}" y="{y}" text-anchor="{anchor}">{t}</text>"#);
     }
 
+    fn label(s: &mut String, x: f32, y: f32, t: &str) {
+        let _ = write!(s, r#"<text x="{x}" y="{y}" text-anchor="middle" fill="{LABEL}">{t}</text>"#);
+    }
+
     /// The approval diamond centred at `(x, y)`.
     pub fn diamond(s: &mut String, x: f32, y: f32) {
-        let _ = write!(s, r##"<polygon points="{x},{} {},{y} {x},{} {},{y}" fill="#f5d664" stroke="#1f1f1f" stroke-width="1.2"/>"##, y - 45., x + 46., y + 45., x - 46.);
-        text(s, x, y - 3., "Approval", "middle");
-        text(s, x, y + 13., "required?", "middle");
+        let _ = write!(s, r##"<polygon points="{x},{} {},{y} {x},{} {},{y}" fill="#f5d664" stroke="{}" stroke-width="1.2"/>"##, y - 45., x + 46., y + 45., x - 46., ink());
+        label(s, x, y - 3., "Approval");
+        label(s, x, y + 13., "required?");
     }
 
     /// A state card: frame, colour panel, label (lines split at `\n`) and
@@ -563,13 +580,14 @@ mod chart {
     /// (△ struck through, Obsolete).
     pub fn card(s: &mut String, (x, y): (f32, f32), h: f32, fill: &str, label: &str, caption: &str, marker: &str) {
         let w = 80.;
-        let _ = write!(s, r##"<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4" fill="#ffffff" stroke="#1f1f1f" stroke-width="1.5"/>"##);
+        let (page, ink) = (inks().page, ink());
+        let _ = write!(s, r##"<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4" fill="{page}" stroke="{ink}" stroke-width="1.5"/>"##);
         let _ = write!(s, r##"<rect x="{}" y="{}" width="{}" height="{}" fill="{fill}" stroke="#898d92"/>"##, x + 6., y + 7., w - 12., h - 31.);
         let lines: Vec<&str> = label.split('\n').collect();
         let mid = y + (h - 24.) / 2. + 8.;
         for (i, l) in lines.iter().enumerate() {
             let ly = mid + 16. * (i as f32 - (lines.len() - 1) as f32 / 2.);
-            let _ = write!(s, r#"<text x="{}" y="{ly}" text-anchor="middle" font-size="13">{l}</text>"#, x + w / 2.);
+            let _ = write!(s, r#"<text x="{}" y="{ly}" text-anchor="middle" font-size="13" fill="{LABEL}">{l}</text>"#, x + w / 2.);
         }
         // The caption and its marker centred under the panel (Roboto 11 px:
         // "Workspace" about 52 px, "Version" 38 px).
@@ -581,17 +599,17 @@ mod chart {
         let triangle = format!("{mx},{} {},{} {},{}", cy - 6., mx - 6., cy + 5., mx + 6., cy + 5.);
         match marker {
             "circle" => {
-                let _ = write!(s, r##"<circle cx="{mx}" cy="{cy}" r="5" fill="none" stroke="#1f1f1f" stroke-width="1.2"/>"##);
+                let _ = write!(s, r##"<circle cx="{mx}" cy="{cy}" r="5" fill="none" stroke="{ink}" stroke-width="1.2"/>"##);
             }
             "solid" => {
-                let _ = write!(s, r##"<polygon points="{triangle}" fill="#1f1f1f"/>"##);
+                let _ = write!(s, r##"<polygon points="{triangle}" fill="{ink}"/>"##);
             }
             "crossed" => {
-                let _ = write!(s, r##"<polygon points="{triangle}" fill="none" stroke="#1f1f1f" stroke-width="1.2"/>"##);
-                let _ = write!(s, r##"<path d="M{} {}L{} {}M{} {}L{} {}" stroke="#1f1f1f" stroke-width="1.2"/>"##, mx - 6., cy - 6., mx + 6., cy + 5., mx + 6., cy - 6., mx - 6., cy + 5.);
+                let _ = write!(s, r##"<polygon points="{triangle}" fill="none" stroke="{ink}" stroke-width="1.2"/>"##);
+                let _ = write!(s, r##"<path d="M{} {}L{} {}M{} {}L{} {}" stroke="{ink}" stroke-width="1.2"/>"##, mx - 6., cy - 6., mx + 6., cy + 5., mx + 6., cy - 6., mx - 6., cy + 5.);
             }
             _ => {
-                let _ = write!(s, r##"<polygon points="{triangle}" fill="none" stroke="#1f1f1f" stroke-width="1.2"/>"##);
+                let _ = write!(s, r##"<polygon points="{triangle}" fill="none" stroke="{ink}" stroke-width="1.2"/>"##);
             }
         }
     }
@@ -689,6 +707,19 @@ fn obsoletion_chart_svg() -> String {
 
 #[cfg(test)]
 mod tests {
+    /// The charts stand on the page's own colour in every theme; what is written on a state stays dark.
+    #[test]
+    fn the_workflow_charts_take_the_themes_colours() {
+        for name in ["light", "dark", "classic-light"] {
+            let theme = noshape_theme::shipped(name).unwrap();
+            let (page, svg) = noshape_theme::scoped(theme, || (super::chart::inks().page, super::release_chart_svg()));
+            assert!(svg.contains(&format!("height=\"100%\" fill=\"{page}\"")), "{name}");
+            assert!(resvg::usvg::Tree::from_str(&svg, &Default::default()).is_ok(), "{name}");
+            assert!(svg.contains("fill=\"#1f1f1f\">Released</text>"), "{name}");
+            assert!(name != "dark" || !svg.contains("#ffffff"), "{name}");
+        }
+    }
+
     #[test]
     fn the_workflow_charts_parse() {
         for svg in [super::release_chart_svg(), super::obsoletion_chart_svg()] {

@@ -2704,14 +2704,10 @@ impl Render for Workspace {
                                 .child(content)
                                 // Compare mode: the toolbar row becomes white with the
                                 // centred "Comparing Main and V3" bar (live 953).
-                                .children(crate::compare_mode::render_bar(&self.doc, cx).map(|bar| {
-                                    div().absolute().top_0().left_0().right_0().h(px(crate::ui::toolbar_h())).bg(crate::theme::p().panel).occlude().flex().justify_center().child(bar)
-                                }))
+                                .children(crate::compare_mode::render_bar(&self.doc, cx).map(|bar| noshape_ui::notice_row(bar).occlude()))
                                 // A protected workspace (workspace_protection.rs): its banner
                                 // at the top centre (not over the compare bar).
-                                .children(crate::workspace_protection::render_banner(&self.doc, matches!(self.active.and_then(|a| self.views.get(&a)), Some(TabView::PartStudio(_))), cx).filter(|_| crate::compare_mode::rows(&self.doc, cx).is_none()).map(|banner| {
-                                    div().absolute().top_0().left_0().right_0().h(px(crate::ui::toolbar_h())).bg(crate::theme::p().panel).occlude().flex().justify_center().child(banner)
-                                }))
+                                .children(crate::workspace_protection::render_banner(&self.doc, matches!(self.active.and_then(|a| self.views.get(&a)), Some(TabView::PartStudio(_))), cx).filter(|_| crate::compare_mode::rows(&self.doc, cx).is_none()).map(|banner| noshape_ui::notice_row(banner).occlude()))
                                 .children(self.render_toast(cx))
                                 // Onshape: at the feature dialog's place (below the toolbar, right of the list).
                                 .children(self.units_panel.as_ref().map(|(p, _)| div().absolute().top(px(39.)).left(px(self.active.map_or(crate::ui::left_panel_min_w(), crate::ui::left_panel_w))).child(p.clone())))

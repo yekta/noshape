@@ -180,10 +180,11 @@ impl Lightbox {
             let t = (hs.0 / dx.abs().max(1e-6)).min(hs.1 / dy.abs().max(1e-6)).min(1.);
             (a.0 + dx * t, a.1 + dy * t)
         };
+        let Inks { page, ink, link, quiet, frame } = inks("#000000");
         let mut s = String::new();
         let _ = write!(
             s,
-            r##"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{w}" height="{h}" viewBox="0 0 {w} {h}" font-family="Roboto"><defs><marker id="wkfl-end-arrow" viewBox="0 -5 10 10" refX="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,-5L10,0L0,5L2,0" fill="#cccccc" stroke-width="0"/></marker></defs><rect x="0.5" y="0.5" width="{}" height="{}" fill="#ffffff" stroke="#d7d7d7" stroke-width="1"/><g transform="translate({} {}) scale({})">"##,
+            r##"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{w}" height="{h}" viewBox="0 0 {w} {h}" font-family="Roboto"><defs><marker id="wkfl-end-arrow" viewBox="0 -5 10 10" refX="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,-5L10,0L0,5L2,0" fill="{link}" stroke-width="0"/></marker></defs><rect x="0.5" y="0.5" width="{}" height="{}" fill="{page}" stroke="{frame}" stroke-width="1"/><g transform="translate({} {}) scale({})">"##,
             w - 1.,
             h - 1.,
             self.tx,
@@ -199,7 +200,7 @@ impl Lightbox {
             let len = ((p1.0 - p0.0).powi(2) + (p1.1 - p0.1).powi(2)).sqrt().max(1e-3);
             let back = 8f32.min(len);
             let p1 = (p1.0 - (p1.0 - p0.0) / len * back, p1.1 - (p1.1 - p0.1) / len * back);
-            let _ = write!(s, r##"<line id="e_{i}" x1="{}" y1="{}" x2="{}" y2="{}" stroke="#cccccc" stroke-width="2" marker-end="url(#wkfl-end-arrow)"/>"##, p0.0, p0.1, p1.0, p1.1);
+            let _ = write!(s, r##"<line id="e_{i}" x1="{}" y1="{}" x2="{}" y2="{}" stroke="{link}" stroke-width="2" marker-end="url(#wkfl-end-arrow)"/>"##, p0.0, p0.1, p1.0, p1.1);
         }
         for (st, &(x, y)) in wf.states.iter().zip(&self.at) {
             let here = st.name == self.here;
@@ -210,10 +211,10 @@ impl Lightbox {
                 r##"<rect x="{}" y="{}" width="{nw}" height="{nh}" rx="4" ry="4" fill="{}" stroke="{color}" stroke-width="4"/>"##,
                 x - nw / 2.,
                 y - nh / 2.,
-                if here { color } else { "#ffffff" }
+                if here { color } else { page.as_str() }
             );
             // Label: centred, baseline at y + bbox.height / 4.
-            let _ = write!(s, r##"<text x="{x}" y="{}" text-anchor="middle" font-size="12" font-weight="{}" fill="#000000">{}</text>"##, y + 14. / 4., if here { 700 } else { 500 }, st.label);
+            let _ = write!(s, r##"<text x="{x}" y="{}" text-anchor="middle" font-size="12" font-weight="{}" fill="{}">{}</text>"##, y + 14. / 4., if here { 700 } else { 500 }, if here { "#000000" } else { ink.as_str() }, st.label);
         }
         // Edge labels: on the centre-to-centre path, 125 px from the source,
         // 3 px off it; turned to read left to right when the edge points left.
@@ -225,10 +226,10 @@ impl Lightbox {
                 let _ = write!(s, r##"<path id="ep_{i}" d="M {} {} L {} {}" fill="none" stroke="none"/>"##, b.0, b.1, a.0, a.1);
                 // Rotating the label 180° about its box keeps the box on the
                 // same side of the edge.
-                let _ = write!(s, r##"<text font-size="12" fill="#555555" dy="{}"><textPath xlink:href="#ep_{i}" startOffset="{}">{}</textPath></text>"##, 3. + 12. * (0.927 - 0.244), (len - 125. - tw).max(0.), t.label);
+                let _ = write!(s, r##"<text font-size="12" fill="{quiet}" dy="{}"><textPath xlink:href="#ep_{i}" startOffset="{}">{}</textPath></text>"##, 3. + 12. * (0.927 - 0.244), (len - 125. - tw).max(0.), t.label);
             } else {
                 let _ = write!(s, r##"<path id="ep_{i}" d="M {} {} L {} {}" fill="none" stroke="none"/>"##, a.0, a.1, b.0, b.1);
-                let _ = write!(s, r##"<text font-size="12" fill="#555555" dy="-3"><textPath xlink:href="#ep_{i}" startOffset="125">{}</textPath></text>"##, t.label);
+                let _ = write!(s, r##"<text font-size="12" fill="{quiet}" dy="-3"><textPath xlink:href="#ep_{i}" startOffset="125">{}</textPath></text>"##, t.label);
             }
         }
         s.push_str("</g></svg>");
@@ -265,6 +266,26 @@ static FONTS: std::sync::LazyLock<Arc<resvg::usvg::fontdb::Database>> = std::syn
     db.set_sans_serif_family("Roboto");
     Arc::new(db)
 });
+
+/// The colours of a workflow's drawing: its page, the ink on it, the links, their names and the page's frame. A
+/// state's name stands on the state's own light colour, so it stays dark.
+pub(crate) struct Inks {
+    pub page: String,
+    pub ink: String,
+    pub link: String,
+    pub quiet: String,
+    pub frame: String,
+}
+
+/// The [`Inks`] of the theme, with Classic's `ink`.
+pub(crate) fn inks(ink: &str) -> Inks {
+    if !noshape_ui::floating() {
+        return Inks { page: "#ffffff".into(), ink: ink.into(), link: "#cccccc".into(), quiet: "#555555".into(), frame: "#d7d7d7".into() };
+    }
+    let t = noshape_ui::t();
+    let hex = |c| format!("#{:08x}", u32::from(Rgba::from(noshape_ui::paint(c))));
+    Inks { page: hex(t.surface.panel), ink: hex(t.text.primary), link: hex(t.icon.secondary_line), quiet: hex(t.text.secondary), frame: hex(t.border.subtle) }
+}
 
 /// SVG → GPUI image (BGRA): `svg` (opaque: a background rect fills it) as
 /// an image `w` x `h` at scale `sf`.
@@ -313,7 +334,7 @@ impl super::ReleaseDialog {
             lb.fit(w, h);
             lb.fitted = true;
         }
-        let key = format!("{w}x{h}@{sf}:{:.2},{:.2},{:.4}:{:?}", lb.tx, lb.ty, lb.k, lb.at);
+        let key = format!("{}:{w}x{h}@{sf}:{:.2},{:.2},{:.4}:{:?}", inks("").page, lb.tx, lb.ty, lb.k, lb.at);
         if lb.image.as_ref().is_none_or(|(k, _)| *k != key) {
             let svg = lb.svg(w, h, window);
             lb.image = rasterize(&svg, w, h, sf).map(|i| (key, i));
