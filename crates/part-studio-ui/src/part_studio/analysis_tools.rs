@@ -1124,10 +1124,11 @@ impl PartStudioView {
                 }
             }
             let angle = |rad: f64| if t.options.radians { format!("{} rad", noshape_units::format_number(rad, 3)) } else { format!("{} deg", noshape_units::format_number(rad.to_degrees(), 2)) };
+            let ink = if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().text.primary) } else { gpui_kit::rgb(0x111111).into() };
             for (name, e) in [("Max", hi), ("Min", lo)] {
                 if let Some((len, at)) = e {
                     let text = format!("{name}: {}", angle(len));
-                    let label = crate::overlay_labels::HaloText { text: &text, text_size: 13.0, color: gpui_kit::rgb(0x111111).into(), halo: gpui_kit::rgb(0xffffff).into(), above: 13.0 };
+                    let label = crate::overlay_labels::HaloText { text: &text, text_size: 13.0, color: ink, halo: gpui_kit::rgb(0xffffff).into(), above: 13.0 };
                     out.extend(crate::overlay_labels::halo_text(window, cx, &label, at));
                 }
             }

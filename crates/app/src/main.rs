@@ -246,8 +246,10 @@ fn fill_kit_theme(cx: &mut App) {
         code.style.editor_line_number = Some(gpui_kit::rgba_static(number).into());
         code.style.editor_active_line_number = Some(gpui_kit::rgba_static(number).into());
         if noshape_ui::floating() {
-            // The code on the same sheet as its toolbar.
             let look = noshape_ui::t();
+            t.scrollbar_thumb = noshape_ui::paint(look.icon.secondary);
+            t.scrollbar_thumb_hover = noshape_ui::paint(look.icon.secondary_line);
+            // The code on the same sheet as its toolbar.
             let sheet = Some(noshape_ui::paint(look.surface.panel));
             code.style.editor_background = sheet;
             code.style.editor_gutter_background = sheet;

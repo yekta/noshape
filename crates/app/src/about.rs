@@ -42,7 +42,7 @@ pub fn open(window: &mut Window, cx: &mut App) {
         // Live's reader: a modal with no title, fields or buttons (its content is an iframe).
         noshape_app_core::ui_script::note_dialog(|| serde_json::json!({ "kind": "modal", "title": "", "fields": [], "buttons": [] }));
         // Live's colours: text #131313, links #0000ee, the version #666, the footer's rule #dee2e6, the ✕ #999.
-        let link = rgb(0x0000ee);
+        let link = if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().accent.text) } else { rgb(0x0000ee).into() };
         dialog
             .w(px(800.))
             .margin_top(px(25.))
