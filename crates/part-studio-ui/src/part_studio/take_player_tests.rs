@@ -1,0 +1,418 @@
+//! Plays live's sketch takes (tests/ui-parity) in a test window, without the app: a sketch on a default plane or a part's
+//! face, seen through live's recorded camera, with live's pointer path and rests on the replay's clock. It stops
+//! at the first step it can't play. tools/ui-parity/play.py runs it and compares with live by run.py's rules; what
+//! differs there is replayed in the app before it counts.
+
+use super::*;
+use gpui_kit::{Pixels, px};
+use serde_json::{Value, json};
+
+/// The ms between a walked pointer's moves (the app's ui_script.rs, LIVE_MOVE_MS).
+const MOVE_MS: u64 = 34;
+
+struct Player {
+    window: AnyWindowHandle,
+    view: Entity<PartStudioView>,
+    /// The pointer, in live's window pixels.
+    pointer: Option<(f64, f64)>,
+    /// From live's window pixels to the test window's.
+    shift: (f64, f64),
+    /// Live's window width.
+    width: Option<f64>,
+    /// The longest step of an approach (recorder 12-08.10 on), else three moves.
+    walk: Option<f64>,
+    round: bool,
+    held: Option<(f64, f64)>,
+}
+
+fn pair(v: &Value) -> Option<(f64, f64)> {
+    Some((v.get(0)?.as_f64()?, v.get(1)?.as_f64()?))
+}
+
+fn vec3(v: &Value) -> Option<glam::DVec3> {
+    Some(glam::DVec3::new(v.get(0)?.as_f64()?, v.get(1)?.as_f64()?, v.get(2)?.as_f64()?))
+}
+
+impl Player {
+    fn at(&self, p: (f64, f64)) -> Point<Pixels> {
+        gpui_kit::point(px((p.0 + self.shift.0) as f32), px((p.1 + self.shift.1) as f32))
+    }
+
+    fn send(&self, cx: &mut TestAppContext, ev: gpui_kit::PlatformInput) {
+        cx.update_window(self.window, |_, w, cx| {
+            w.dispatch_event(ev, cx);
+        })
+        .unwrap();
+        self.settle(cx);
+    }
+
+    /// A frame, and with graphics what the pointer is over, as picked in it.
+    fn settle(&self, cx: &mut TestAppContext) {
+        draw(cx, self.window);
+        if !RENDERING.get() {
+            return;
+        }
+        let t = std::time::Instant::now();
+        loop {
+            cx.update(|cx| self.view.read(cx).gpu.deliver_frames());
+            draw(cx, self.window);
+            let waits = cx.update(|cx| {
+                let vp = self.view.read(cx).viewport.read(cx);
+                vp.frame_pending() || vp.pick_pending() || vp.hover_pending() || !vp.hover_settled() || vp.hover_refresh_pending()
+            });
+            if !waits || t.elapsed().as_secs() > 20 {
+                break;
+            }
+            cx.executor().advance_clock(std::time::Duration::from_millis(10));
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+    }
+
+    fn wait(&self, cx: &mut TestAppContext, ms: u64) {
+        let mut left = ms;
+        while left > 0 {
+            let d = left.min(50);
+            noshape_scene::sketch_mode::advance_replay_clock(d);
+            cx.executor().advance_clock(std::time::Duration::from_millis(d));
+            left -= d;
+        }
+        self.settle(cx);
+    }
+
+    /// Live's camera, its canvas centre on ours.
+    fn look(&mut self, cx: &mut TestAppContext, c: &Value) -> Option<()> {
+        let (dir, up, target) = (vec3(&c["direction"])?, vec3(&c["up"])?, vec3(&c["target_mm"])?);
+        let (k, w, h) = (c["mmPerPixel"].as_f64()?, c["width_mm"].as_f64()?, c["height_mm"].as_f64()?);
+        // (Live's canvas reaches the window's right edge: an older take's starts after a panel, at 627 px, not 246.)
+        let left = self.width.map_or(246.0, |all| all - (w / k).round());
+        let live = (left + (w / k).round() / 2.0, 76.0 + (h / k).round() / 2.0);
+        let view = self.view.clone();
+        self.shift = cx
+            .update_window(self.window, |_, _, cx| {
+                view.update(cx, |v, cx| {
+                    v.viewport.update(cx, |vp, cx| {
+                        let (size, o) = (vp.size(), vp.origin());
+                        let centre = (f64::from(f32::from(o.x)) + size.x / 2.0, f64::from(f32::from(o.y)) + size.y / 2.0);
+                        let shift = ((centre.0 - live.0).floor(), (centre.1 - live.1).floor());
+                        // Live's centre between our pixels: the target moves by the rest.
+                        let off = (centre.0 - live.0 - shift.0, centre.1 - live.1 - shift.1);
+                        let cam = &mut vp.camera;
+                        cam.projection = noshape_render::camera::Projection::Orthographic;
+                        cam.rotation = noshape_render::Camera::look_rotation(dir, up);
+                        cam.distance = k * 1e-3 * size.y / 2.0 / (cam.fov_y * 0.5).tan();
+                        let right = dir.cross(up).normalize();
+                        cam.target = target * 1e-3 + (right * off.0 - up * off.1) * k * 1e-3;
+                        vp.request_frame(cx);
+                        shift
+                    })
+                })
+            })
+            .unwrap();
+        draw(cx, self.window);
+        Some(())
+    }
+
+    /// Where live's pointer went for this step: the whole pixel and the exact one it aimed at.
+    fn target(&self, cx: &mut TestAppContext, on: &Value, live: &Value) -> Option<((f64, f64), (f64, f64))> {
+        let floor = |p: (f64, f64)| (p.0.floor(), p.1.floor());
+        if let Some(p) = pair(&live["atExact"]).or_else(|| pair(&live["at"])) {
+            return Some((floor(p), p));
+        }
+        if let Some(p) = pair(&on["px"]) {
+            return Some((floor(p), p));
+        }
+        let p = pair(&on["sketch_point"])?;
+        let q = cx.update(|cx| {
+            let v = self.view.read(cx);
+            let vp = v.viewport.read(cx);
+            let q = vp.project(v.sketch.as_ref()?.frame.to_world(DVec2::new(p.0, p.1) * 1e-3))?;
+            let o = vp.origin();
+            Some((q.x + f64::from(f32::from(o.x)) - self.shift.0, q.y + f64::from(f32::from(o.y)) - self.shift.1))
+        })?;
+        let d = pair(&on["dpx"]).unwrap_or_default();
+        let q = (q.0 + d.0, q.1 + d.1);
+        let at = if self.round { (q.0.round(), q.1.round()) } else { floor(q) };
+        Some((at, if self.round { at } else { q }))
+    }
+
+    fn glide(&mut self, cx: &mut TestAppContext, at: (f64, f64), to: (f64, f64), moves: Option<usize>, gaps: &[f64], modifiers: Modifiers) {
+        let from = self.pointer.unwrap_or(at);
+        let n = moves.unwrap_or_else(|| self.walk.map_or(3, |s| (((to.0 - from.0).hypot(to.1 - from.1) / s).ceil() as usize).max(3)));
+        let pressed_button = self.held.map(|_| gpui_kit::MouseButton::Left);
+        for k in 1..=n {
+            let f = k as f64 / n as f64;
+            let p = if k < n { ((from.0 + (to.0 - from.0) * f).floor(), (from.1 + (to.1 - from.1) * f).floor()) } else { at };
+            noshape_app_core::ui_script::set_exact_pointer((k == n).then(|| self.at(to)));
+            self.send(cx, gpui_kit::PlatformInput::MouseMove(gpui_kit::MouseMoveEvent { position: self.at(p), pressed_button, modifiers }));
+            if k < n {
+                self.wait(cx, gaps.get(k - 1).map_or(MOVE_MS, |g| g.round().max(0.0) as u64));
+            }
+        }
+        self.pointer = Some(to);
+    }
+
+    fn button(&self, cx: &mut TestAppContext, p: (f64, f64), button: gpui_kit::MouseButton, down: bool, n: usize, modifiers: Modifiers) {
+        let position = self.at(p);
+        self.send(
+            cx,
+            if down {
+                gpui_kit::PlatformInput::MouseDown(gpui_kit::MouseDownEvent { button, position, modifiers, click_count: n, first_mouse: false })
+            } else {
+                gpui_kit::PlatformInput::MouseUp(gpui_kit::MouseUpEvent { button, position, modifiers, click_count: n })
+            },
+        );
+    }
+
+    fn state(&self, cx: &mut TestAppContext) -> Value {
+        cx.update_window(self.window, |_, w, cx| {
+            let s = self.view.read(cx).ui_state(w, cx);
+            json!({ "sketch": s["sketch"], "selection": s["selection"], "focus": s["focus"] })
+        })
+        .unwrap()
+    }
+
+    /// One step; what it can't play is the error.
+    fn step(&mut self, cx: &mut TestAppContext, s: &Value, live: &Value) -> Result<(), String> {
+        let what = s["do"].as_str().unwrap_or_default();
+        let on = &s["on"];
+        let words: Vec<String> = s.get("modifiers").or_else(|| s.get("mods")).and_then(Value::as_array).map(|a| a.iter().filter_map(|m| m.as_str()).map(str::to_lowercase).collect()).unwrap_or_default();
+        let one = ["modifier", "mods", "modifiers"].iter().find_map(|k| s[*k].as_str()).unwrap_or_default().to_lowercase();
+        let has = |m: &str| one == m || words.iter().any(|w| w == m) || s[m].as_bool() == Some(true);
+        let m = Modifiers { shift: has("shift"), control: has("ctrl") || has("control") || has("mod"), alt: has("alt"), ..Default::default() };
+        let times: Vec<f64> = live["mt"].as_array().map(|a| a.iter().filter_map(Value::as_f64).collect()).unwrap_or_default();
+        let gaps: Vec<f64> = times.windows(2).map(|w| w[1] - w[0]).collect();
+        match what {
+            "wait" => self.wait(cx, s["ms"].as_u64().unwrap_or(300)),
+            "shot" | "js" => {}
+            "key" => {
+                let key = s["key"].as_str().unwrap_or_default();
+                // (The view's own keys: live's camera is taken after each step.)
+                if matches!(key, "n" | "f" | "shift+7" | "shift+5") {
+                    return Ok(());
+                }
+                let k = key.replace("mod+", "secondary-").replace("shift+", "shift-").replace("alt+", "alt-").to_lowercase();
+                let k = match k.strip_prefix("arrow") {
+                    Some(d) => d.to_string(),
+                    None => k,
+                };
+                gpui_kit::Keystroke::parse(&k).map_err(|_| format!("key {key}"))?;
+                keys(cx, self.window, &[&k]);
+            }
+            "type" => {
+                let text = s["text"].as_str().ok_or("type")?;
+                for c in text.chars() {
+                    let k = if c == ' ' { "space".to_string() } else { c.to_string() };
+                    keys(cx, self.window, &[&k]);
+                }
+            }
+            "click" if on.get("checkbox").and_then(Value::as_str) == Some("Show constraints") => {
+                let set = on["set"].as_bool().unwrap_or(true);
+                let view = self.view.clone();
+                cx.update_window(self.window, |_, _, cx| view.update(cx, |v, _| v.sketch.as_mut().map(|e| e.set_show_constraints(set)))).unwrap();
+                draw(cx, self.window);
+            }
+            "click" if on.get("tool").is_some() => {
+                let name = on["menu"].as_str().or(on["tool"].as_str()).unwrap_or_default();
+                let t = crate::part_studio::shortcut_cmds::sketch_tool(name).ok_or(format!("tool {name}"))?;
+                let view = self.view.clone();
+                cx.update_window(self.window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(t, w, cx))).unwrap();
+                draw(cx, self.window);
+                // (The pointer is on the toolbar.)
+                self.pointer = pair(&live["at"]).or(self.pointer);
+            }
+            // (Zooms and turns: live's camera is taken after each step.)
+            "wheel" => self.pointer = pair(&live["atExact"]).or_else(|| pair(&live["at"])).or(self.pointer),
+            "hover" if ["tool", "button", "field", "feature", "tab", "menu", "dropdown"].iter().any(|k| on.get(k).is_some()) => {
+                self.pointer = pair(&live["at"]).or(self.pointer);
+                self.wait(cx, s["ms"].as_u64().unwrap_or(1500));
+            }
+            "hover" | "click" | "dblclick" | "rclick" => {
+                let spot = ["sketch_point", "px", "empty", "world"].iter().any(|k| on.get(k).is_some());
+                let (at, to) = self.target(cx, on, live).filter(|_| spot).ok_or(format!("{what} {on}"))?;
+                if at.0 < 250.0 || at.1 < 80.0 {
+                    return Err(format!("{what} off the canvas"));
+                }
+                let once = s["jump"].as_bool() == Some(true) || (what == "hover" && times.len() == 1);
+                self.glide(cx, at, to, once.then_some(1), &gaps, Modifiers::default());
+                if what == "hover" {
+                    self.wait(cx, s["ms"].as_u64().unwrap_or(1500));
+                    return Ok(());
+                }
+                self.wait(cx, s["rest_ms"].as_u64().unwrap_or(500));
+                let mods = |modifiers| gpui_kit::PlatformInput::ModifiersChanged(gpui_kit::ModifiersChangedEvent { modifiers, capslock: Default::default() });
+                if m != Modifiers::default() {
+                    self.send(cx, mods(m));
+                    self.wait(cx, 150);
+                }
+                let button = if what == "rclick" { gpui_kit::MouseButton::Right } else { gpui_kit::MouseButton::Left };
+                for n in 1..=if what == "dblclick" { 2 } else { 1 } {
+                    self.button(cx, at, button, true, n, m);
+                    self.button(cx, at, button, false, n, m);
+                }
+                if m != Modifiers::default() {
+                    self.send(cx, mods(Modifiers::default()));
+                }
+                self.wait(cx, 100);
+            }
+            "drag" => {
+                let px = live["dragPx"].as_array().ok_or("drag without its pixels")?;
+                let (a, b) = (px.first().and_then(pair).ok_or("drag")?, px.get(1).and_then(pair).ok_or("drag")?);
+                if s["button"].as_str().is_some_and(|b| b != "left") || s["to"].get("path").is_some() {
+                    return Err("this drag".into());
+                }
+                let r = |p: (f64, f64)| if self.round { (p.0.round(), p.1.round()) } else { (p.0.floor(), p.1.floor()) };
+                let (a, b) = (r(a), r(b));
+                self.glide(cx, a, a, Some(3), &[20.0, 20.0], m);
+                let rest = live["tdown"].as_f64().zip(live["tmove"].as_f64()).map_or(60, |(d, t)| (d - t).clamp(0.0, 2000.0) as u64);
+                self.wait(cx, rest);
+                self.button(cx, a, gpui_kit::MouseButton::Left, true, 1, m);
+                self.held = Some(a);
+                let n = s["moves"].as_u64().unwrap_or(15) as usize;
+                self.glide(cx, b, b, Some(n), &vec![s["interval_ms"].as_f64().unwrap_or(20.0); n], m);
+                self.wait(cx, s["end_ms"].as_u64().unwrap_or(100));
+                if s["hold"].as_bool() != Some(true) {
+                    self.button(cx, b, gpui_kit::MouseButton::Left, false, 1, m);
+                    self.held = None;
+                }
+                self.wait(cx, 100);
+            }
+            "release" if self.held.is_some() => {
+                let p = self.pointer.unwrap_or_default();
+                self.button(cx, p, gpui_kit::MouseButton::Left, false, 1, m);
+                self.held = None;
+                self.wait(cx, 100);
+            }
+            _ => return Err(format!("{what} {on}")),
+        }
+        Ok(())
+    }
+}
+
+/// The flat face of a part at `p` (mm).
+fn face_at(v: &PartStudioView, p: DVec3) -> Option<Reference> {
+    let p = p * 1e-3;
+    v.display.bodies.iter().find_map(|b| {
+        let at = |k: u32| glam::Vec3::from(b.mesh.positions[k as usize]).as_dvec3();
+        b.face_refs.iter().zip(&b.mesh.face_ranges).find_map(|(r, &(first, count))| {
+            b.mesh.indices[first as usize..(first + count) as usize]
+                .as_chunks::<3>()
+                .0
+                .iter()
+                .any(|&[a, c, d]| {
+                    let (a, c, d) = (at(a), at(c), at(d));
+                    let n = (c - a).cross(d - a);
+                    let inside = |x: DVec3, y: DVec3| (y - x).cross(p - x).dot(n) >= -1e-12;
+                    (p - a).dot(n.normalize_or_zero()).abs() < 1e-7 && inside(a, c) && inside(c, d) && inside(d, a)
+                })
+                .then(|| r.clone())
+        })
+    })
+}
+
+/// The steps before the sketch is open: its command and its plane or face, in either order.
+fn opening(s: &Value, v: &PartStudioView) -> Option<(bool, Option<Reference>)> {
+    let on = &s["on"];
+    if s["do"].as_str() != Some("click") {
+        let view_key = matches!(s["key"].as_str(), Some("n" | "f" | "shift+7" | "Escape"));
+        return (view_key || matches!(s["do"].as_str(), Some("wait" | "shot" | "js" | "hover"))).then_some((false, None));
+    }
+    if on["tool"].as_str() == Some("Sketch") {
+        return Some((true, None));
+    }
+    if let Some(p) = vec3(&on["face"]) {
+        return Some((false, Some(face_at(v, p)?)));
+    }
+    let plane = match on["plane"].as_str()? {
+        "Top" => DatumPlane::Top,
+        "Front" => DatumPlane::Front,
+        "Right" => DatumPlane::Right,
+        _ => return None,
+    };
+    Some((false, Some(Reference::Plane(plane))))
+}
+
+fn play(cx: &mut TestAppContext, start: Option<Value>, take: &Value, live: &Value) -> Value {
+    let steps = take["steps"].as_array().cloned().unwrap_or_default();
+    let seen = live["steps"].as_array().cloned().unwrap_or_default();
+    let (window, view) = part_studio_from(cx, "take-player", start);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(gpui_kit::size(px(2200.), px(1300.)));
+    draw(cx, window);
+    wait_until(cx, window, |cx| view.read(cx).context.is_some() && !view.read(cx).ui_busy());
+    let recorded = live["recorded"].as_str().unwrap_or_default();
+    let recorder = live["app"]["recorder"].as_str().unwrap_or_default();
+    // (As run.py's live_walks_paths: live2's own recorder, "live2 2026-12-08.10" on.)
+    let version = recorder.split("live2 ").nth(1).and_then(|r| r.split_whitespace().next()).and_then(|r| r.split_once('.'));
+    let walk = version.is_some_and(|(day, n)| (day, n.parse::<u32>().unwrap_or(0)) >= ("2026-12-08", 10)).then_some(10.0);
+    let mut p = Player { window, view: view.clone(), pointer: None, shift: (0.0, 0.0), width: live["app"]["viewport"][0].as_f64(), walk, round: recorded.get(..16).unwrap_or_default() >= "2026-11-26T14:05", held: None };
+    let camera = |i: usize| seen.get(i).map(|s| &s["state"]["camera"]).filter(|c| c["orthographic"].as_bool() == Some(true));
+    let (mut command, mut plane, mut out, mut stopped) = (false, None, Vec::new(), Value::Null);
+    for (i, s) in steps.iter().enumerate() {
+        let live = seen.get(i).unwrap_or(&Value::Null);
+        let played = if !(command && plane.is_some()) {
+            match cx.update(|cx| opening(s, view.read(cx))) {
+                Some((c, pl)) => {
+                    command |= c;
+                    plane = plane.or(pl);
+                    if command && let Some(pl) = plane.clone() {
+                        sketch_on(cx, window, &view, pl);
+                    }
+                    Ok(())
+                }
+                None => Err(format!("before the sketch: {s}")),
+            }
+        } else if p.shift == (0.0, 0.0) && s["on"].get("sketch_point").is_some() {
+            Err("the take has no camera".into())
+        } else {
+            p.step(cx, s, live)
+        };
+        if let Err(e) = played {
+            stopped = json!({ "step": i + 1, "why": e });
+            break;
+        }
+        // The view this step left live in, for the next one.
+        if let Some(c) = camera(i).or_else(|| (i + 1..steps.len()).take(12).find_map(camera).filter(|_| p.shift == (0.0, 0.0))) {
+            p.look(cx, c);
+        }
+        let state = if command && plane.is_some() { p.state(cx) } else { Value::Null };
+        out.push(json!({ "step": i + 1, "do": s, "ok": true, "state": state }));
+    }
+    close_windows(cx);
+    json!({ "steps": out, "stopped": stopped })
+}
+
+/// A new sketch on `plane`, the canvas focused, with no tool.
+fn sketch_on(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, plane: Reference) {
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.selection = vec![plane];
+            v.start_feature("sketch", w, cx);
+        });
+        w.activate_window();
+    })
+    .unwrap();
+    draw(cx, window);
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    sketch_in_tool(cx, window, view.clone(), Tool::Select);
+}
+
+/// The takes named in NOSHAPE_TAKES (a file, one a line), from NOSHAPE_TAKES_DIR (tests/ui-parity), every n-th from
+/// the i-th (NOSHAPE_TAKES_PART "i/n"); a file a take in NOSHAPE_TAKES_OUT. NOSHAPE_TAKES_GRAPHICS draws for real, so that a
+/// part's edges and the dimensions' values take the pointer (slower).
+#[gpui::test]
+#[ignore = "T2: a tool, run by tools/ui-parity/play.py"]
+fn plays_live_sketch_takes(cx: &mut TestAppContext) {
+    let var = |n: &str| std::env::var(n).unwrap_or_else(|_| panic!("{n} is not set"));
+    let (dir, out) = (std::path::PathBuf::from(var("NOSHAPE_TAKES_DIR")), std::path::PathBuf::from(var("NOSHAPE_TAKES_OUT")));
+    let part = var("NOSHAPE_TAKES_PART");
+    let (i, n) = part.split_once('/').and_then(|(i, n)| Some((i.parse::<usize>().ok()?, n.parse::<usize>().ok()?))).expect("i/n");
+    let read = |p: std::path::PathBuf| std::fs::read_to_string(p).ok().and_then(|s| serde_json::from_str::<Value>(&s).ok());
+    let starts = read(dir.join("starts.json")).unwrap_or_default();
+    RENDERING.set(std::env::var_os("NOSHAPE_TAKES_GRAPHICS").is_some());
+    for name in std::fs::read_to_string(var("NOSHAPE_TAKES")).unwrap().lines().skip(i).step_by(n) {
+        let (Some(take), Some(live)) = (read(dir.join(format!("{name}.json"))), read(dir.join(format!("live/{name}.json")))) else { continue };
+        let start = take["start"].as_str().filter(|s| *s != "empty");
+        let start = start.map(|s| starts[s].clone());
+        let played = play(cx, start, &take, &live);
+        std::fs::write(out.join(format!("{name}.json")), played.to_string()).unwrap();
+    }
+}

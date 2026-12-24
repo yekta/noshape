@@ -848,3 +848,12 @@ app-core `ui_script::mark` (`tool:`, `field:`, `feature:`, `part:`, `tab:`, `che
 inactive window gets no focus events, so fields would not select their text on focus).
 `NOSHAPE_UI_SHOTS=<dir>` also saves the screen after each step as `<dir>/NN.png` (ImageMagick's `import`, X11), for
 side-by-side looks against live's screenshots.
+
+### Sketch takes without the app (skasm, 12-24)
+
+`tools/ui-parity/play.py <test binary> <out> [-j N] [--graphics] [take ...]` plays sketch takes in test windows
+(crates/part-studio-ui `take_player_tests.rs`): live's camera, pointer path and rests, on the replay's clock, and
+compares the sketch by run.py's rules. The binary is the one `cargo test -p noshape-part-studio-ui --lib --no-run`
+builds; no display and no slot. It stops at the first step it can't play (another dialog, a field, a feature) and says
+which. Use it to check a change of the inferences over every sketch take, and to find what differs; a difference is
+replayed in the app before it counts.

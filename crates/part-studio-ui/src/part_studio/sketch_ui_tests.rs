@@ -12275,6 +12275,8 @@ mod bspline;
 mod hover_matrix;
 #[path = "snap_matrix_tests.rs"]
 mod snaps;
+#[path = "take_player_tests.rs"]
+mod take_player;
 #[path = "list_feel_tests.rs"]
 mod list;
 #[path = "measure_feel_tests.rs"]
