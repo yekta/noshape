@@ -4,6 +4,8 @@ use crate::{Color, Theme};
 
 const TEXT: f32 = 4.5;
 const GRAPHIC: f32 = 3.0;
+/// A drawing sheet is white in every theme.
+const PAPER: Color = Color::rgb(0xffffff);
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Shortfall {
@@ -61,5 +63,27 @@ pub fn shortfalls(t: &Theme) -> Vec<Shortfall> {
         check(name, line, "view3d.background", bg, GRAPHIC);
     }
     check("view3d.plane.text", v.plane.text, "view3d.background", bg, TEXT);
+    let cube = &v.cube.solid;
+    for (on, face) in [("lit", cube.lit), ("shade", cube.shade), ("hover", cube.hover)] {
+        check("view3d.cube.solid.label", cube.label, &format!("view3d.cube.solid.{on}"), face, TEXT);
+    }
+    for (name, handle) in [("idle", &v.handle.idle), ("quiet", &v.handle.quiet), ("hovered", &v.handle.hovered), ("dragged", &v.handle.dragged)] {
+        check(&format!("view3d.handle.{name}.outline"), handle.outline, "view3d.background", bg, GRAPHIC);
+    }
+    let sheet = &v.sheet;
+    for (name, mark) in [
+        ("selected", sheet.selected),
+        ("related", sheet.related),
+        ("center", sheet.center),
+        ("drawn", sheet.drawn),
+        ("snap", sheet.snap),
+        ("point", sheet.point),
+        ("guide", sheet.guide),
+        ("guide-cross", sheet.guide_cross),
+        ("error", sheet.error),
+        ("dangling", sheet.dangling),
+    ] {
+        check(&format!("view3d.sheet.{name}"), mark, "paper", PAPER, GRAPHIC);
+    }
     out
 }
