@@ -1364,6 +1364,12 @@ impl PartStudioView {
             Some(q) => data.sketch.entities().find(on(q)).map_or(e, |x| x.id),
             None => e,
         };
+        // A lone sketch point on a circle's centre is taken before the centre (live2 hm1219-pointpick s272, -boxhist-pp1).
+        let owners = |e: noshape_sketch::EntityId| data.sketch.entities().filter(move |x| x.id != e && x.point_refs().contains(&e));
+        let e = match data.sketch.point(e).filter(|_| owners(e).any(|x| x.center() == Some(e))) {
+            Some(q) => data.sketch.entities().filter(on(q)).find(|x| owners(x.id).next().is_none()).map_or(e, |x| x.id),
+            None => e,
+        };
         // On its own curve, a curve's end takes over 8 px before it and the curve is back at 9 (live hover-pick-1120;
         // cn163-sym-lines s44: 9.4 px from a line's start, on the line, the line); on screen that is the point's square.
         if screen.is_none() && data.sketch.point(e).is_some_and(|q| (q - p).length() > ed.world_per_px * 8.5) {

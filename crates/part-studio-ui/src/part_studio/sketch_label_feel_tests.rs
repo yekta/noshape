@@ -641,6 +641,41 @@ fn a_dimensions_value_gives_way_to_a_line_past_its_plate(cx: &mut TestAppContext
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// Live2 hm1219-pointpick s272, hm1219-boxhist-pp1 (two takes each): a click where a sketch point stands on a circle's
+/// centre takes the point, not the centre.
+#[gpui::test]
+fn a_click_on_a_point_at_a_circles_centre_takes_the_point(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "point-on-centre", Tool::Circle);
+    cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+        vp.camera.set_view(noshape_render::StandardView::Top);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    pointer.click(cx, &view, DVec2::new(600., 300.));
+    pointer.click(cx, &view, DVec2::new(680., 300.));
+    keys(cx, window, &["escape", "escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Point, w, cx))).unwrap();
+    draw(cx, window);
+    pointer.click(cx, &view, DVec2::new(600., 300.));
+    keys(cx, window, &["escape", "escape"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let (centre, point) = cx.update(|cx| {
+        let sk = &view.read(cx).sketch_data(cx).unwrap().sketch;
+        let centre = sk.entities().find_map(|e| e.center()).expect("the circle's centre");
+        let at = sk.point(centre).unwrap();
+        let point = sk.entities().find(|e| e.id != centre && !e.external && sk.point(e.id).is_some_and(|q| (q - at).length() < 1e-9)).expect("the point on it").id;
+        (centre, point)
+    });
+    pointer.move_to(cx, &view, DVec2::new(500., 420.));
+    pointer.move_to(cx, &view, DVec2::new(601., 301.));
+    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover), Some(point), "the hover; the centre is {centre:?}");
+    pointer.click(cx, &view, DVec2::new(601., 301.));
+    assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone()), vec![point], "the click; the centre is {centre:?}");
+}
+
 /// Live2 hm1223-feel-states s130 (two takes): a drag begun 15 px below a dimension value's middle, in the rim round its
 /// plate, draws a box and takes what it holds; a click there takes the dimension, a drag from the value moves it.
 #[gpui::test]
