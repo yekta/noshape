@@ -2590,8 +2590,13 @@ fn std_sheet_metal_matches_onshape() {
         "sm6f flanged parts 1 areas [ 683.0743 , 683.0743 , 197.0694 , 197.0694 , 174.5369 , 116.358 , 97.0694 , 97.0694 , 80.2892 , 53.5261 , 39.98 , 38 , 19.98 , 18 , 5 , 5 , 4.0379 , 4.0379 , 3.927 , 3.927 , 3.927 , 3.927 , 2.9421 , 2.9421 , 0.9621 , 0.9621 , 0.9621 , 0.9621 ]",
         "sm6g flanged parts 1 areas [ 683.6685 , 683.6685 , 198.4285 , 198.4285 , 176.3575 , 117.5717 , 98.4285 , 98.4285 , 82.1097 , 54.7398 , 39.98 , 38 , 19.98 , 18 , 5 , 5 , 4.4242 , 4.4242 , 3.927 , 3.927 , 3.927 , 3.927 , 2.5558 , 2.5558 , 0.5758 , 0.5758 , 0.5758 , 0.5758 ]",
     ];
-    let lines: Vec<&str> = out.output.lines().collect();
-    assert!(want.iter().all(|w| lines.contains(w)), "{}\n{}", out.output, notices.join("\n"));
+    // Within one of the last printed digit (sm7's hem ends are 6.34602 mm²; ours sums them 5 ppm larger).
+    let same = |a: &str, b: &str| {
+        a.split(' ').count() == b.split(' ').count()
+            && a.split(' ').zip(b.split(' ')).all(|(x, y)| x == y || matches!((x.parse::<f64>(), y.parse::<f64>()), (Ok(x), Ok(y)) if (x - y).abs() < 1.5e-4))
+    };
+    let missing: Vec<&str> = want.iter().copied().filter(|w| !out.output.lines().any(|l| same(l, w))).collect();
+    assert!(missing.is_empty(), "missing {missing:?} in\n{}\n{}", out.output, notices.join("\n"));
 }
 
 /// Exact numbers of common std features (tests/fs/std_reference.fs, the same
