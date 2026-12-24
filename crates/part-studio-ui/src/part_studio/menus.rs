@@ -2604,7 +2604,7 @@ impl PartStudioView {
                             .mb(px(9.))
                             .ml(side(5.))
                             .w(noshape_ui::measure_width() - side(5.) - side(13.))
-                            .rounded(px(2.))
+                            .rounded(px(noshape_ui::t().radius.small))
                             .border_1()
                             .border_color(outline)
                             .bg(fill)
@@ -3566,7 +3566,7 @@ fn measured_si(m: &Measurement) -> Option<(f64, Dim)> {
 /// A bottom-right button's keyboard focus: a 1.5 px `#1651b0` ring, as the dialogs' help link.
 fn focus_ring(d: Stateful<Div>) -> Stateful<Div> {
     let blue: Hsla = gpui_kit::rgb(0x1651b0).into();
-    d.focus(move |s| s.rounded(px(5.)).shadow(vec![BoxShadow { color: blue, offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(1.5), inset: false }]))
+    d.focus(move |s| s.rounded(noshape_ui::corner(5.)).shadow(vec![BoxShadow { color: blue, offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(1.5), inset: false }]))
 }
 
 /// The feature an edge's or vertex's menu names: a fillet's or chamfer's when it is on one of its faces (live ui-parity

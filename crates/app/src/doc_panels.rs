@@ -136,7 +136,7 @@ impl Render for NotesPanel {
                     this.editor = None;
                     cx.notify();
                 })))
-                .child(header_icon("notes-preview", "show-preview", "Show preview").when(self.preview, |d| d.bg(pal.panel_active).rounded(px(3.))).on_click(cx.listener(|this, _, _, cx| {
+                .child(header_icon("notes-preview", "show-preview", "Show preview").when(self.preview, |d| d.bg(pal.panel_active).rounded(px(noshape_ui::t().radius.control))).on_click(cx.listener(|this, _, _, cx| {
                     this.preview = !this.preview;
                     cx.notify();
                 })))
@@ -576,7 +576,7 @@ impl Render for WhereUsedPanel {
                     .h(px(26.))
                     .px(px(4.))
                     .gap(px(6.))
-                    .rounded(px(2.))
+                    .rounded(px(noshape_ui::t().radius.small))
                     .cursor_pointer()
                     .map(|d| noshape_ui::apart_down(d, 0.))
                     .hover(|d| d.bg(pal.panel_hover))

@@ -415,7 +415,7 @@ impl DrawingEditor {
             .w(px(57.))
             .h(px(30.))
             .flex_none()
-            .rounded(px(3.))
+            .rounded(px(noshape_ui::t().radius.control))
             .border_1()
             .border_color(line)
             .child(
@@ -772,7 +772,7 @@ impl DrawingEditor {
             (false, Some(c)) => OTHER_SOURCES.get(c).map(|s| s.0).unwrap_or("Back"),
             _ => "Search results",
         };
-        let nav = |id: &'static str, icon: &'static str, tip: &'static str| div().id(id).size(px(22.)).flex().items_center().justify_center().rounded(px(2.)).cursor_pointer().hover(|d| d.bg(pal.row_hover)).child(crate::ui::glyph(icon, 14., pal.text)).tooltip(crate::ui::tooltip(tip));
+        let nav = |id: &'static str, icon: &'static str, tip: &'static str| div().id(id).size(px(22.)).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.small)).cursor_pointer().hover(|d| d.bg(pal.row_hover)).child(crate::ui::glyph(icon, 14., pal.text)).tooltip(crate::ui::tooltip(tip));
         h_flex()
             .px(px(6.))
             .py(px(4.))
@@ -808,7 +808,7 @@ impl DrawingEditor {
                 .mx(px(4.))
                 .my(px(4.))
                 .p(px(4.))
-                .rounded(px(5.))
+                .rounded(noshape_ui::corner(5.))
                 .border_1()
                 .border_color(gpui_kit::rgb(0xb2ddf6))
                 .bg(gpui_kit::rgb(0xdef1fb))
@@ -1594,7 +1594,7 @@ fn chooser_square(id: &'static str, icon: &'static str, tip: &'static str, on: b
         .flex()
         .items_center()
         .justify_center()
-        .rounded(px(3.))
+        .rounded(px(noshape_ui::t().radius.control))
         .border_1()
         .border_color(gpui_kit::rgb(0xdddddd))
         .cursor_pointer()

@@ -441,7 +441,7 @@ impl Render for ItemProperties {
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(px(3.))
+                .rounded(px(noshape_ui::t().radius.control))
                 .when(!on, |d| d.opacity(0.25))
                 .when(on, |d| d.cursor_pointer().hover(|d| d.bg(rgb(0xeeeeee))))
                 .tooltip(crate::ui::tooltip(tip))

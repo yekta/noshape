@@ -1215,7 +1215,7 @@ impl PartStudioView {
                 .min_h(px(26.))
                 // Live: the empty caption (6 + 13.33 + 5) overflows its 24 px box rather than growing the field.
                 .when(empty, |d| d.h(px(26.)).overflow_hidden())
-                .rounded(px(2.))
+                .rounded(px(noshape_ui::t().radius.small))
                 .border_1()
                 .border_color(if active { pal.accent } else { gpui_kit::rgb(0xd7d7d7) })
                 .when(active, |d| d.bg(crate::theme::p().query_active))
@@ -1336,7 +1336,7 @@ impl PartStudioView {
                 let picked = self.ui.interference_picked;
                 let row = |id: SharedString, text: String| h_flex().id(id).h(px(24.)).pl(px(6.)).pr(px(20.)).text_size(px(13.33)).text_color(gpui_kit::rgb(0x666666)).child(div().flex_1().truncate().child(text));
                 let mut list = v_flex()
-                    .rounded(px(2.))
+                    .rounded(px(noshape_ui::t().radius.small))
                     .border_1()
                     .border_color(gpui_kit::rgb(0xd7d7d7))
                     .child(div().pt(px(6.)).px(px(6.)).pb(px(2.)).text_size(px(12.)).line_height(px(13.33)).text_color(gpui_kit::rgb(0x666666)).child("Interferences"));
@@ -1442,7 +1442,7 @@ impl PartStudioView {
                         .px(px(6.))
                         .gap(px(6.))
                         .border_1()
-                        .rounded(px(2.))
+                        .rounded(px(noshape_ui::t().radius.small))
                         .border_color(if picking { pal.accent } else { gpui_kit::rgb(0xbdbdbd) })
                         .cursor_pointer()
                         .child(crate::assets::icon("image", 16., cx))
@@ -1611,7 +1611,7 @@ impl PartStudioView {
                                 .id("at-refresh")
                                 .size(px(26.))
                                 .p(px(3.))
-                                .rounded(px(3.))
+                                .rounded(px(noshape_ui::t().radius.control))
                                 .cursor_pointer()
                                 .hover(|d| d.bg(pal.panel_hover))
                                 .child(crate::assets::icon("refresh", 20., cx))
@@ -1686,7 +1686,7 @@ impl PartStudioView {
                     .pt(px(4.))
                     .pb(px(4.))
                     .pr(px(8.))
-                    .rounded(px(5.))
+                    .rounded(noshape_ui::corner(5.))
                     .bg(gpui_kit::rgba(0xffffffbf))
                     .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(1.)), blur_radius: px(4.), spread_radius: px(0.), inset: false }])
                     .child(table)

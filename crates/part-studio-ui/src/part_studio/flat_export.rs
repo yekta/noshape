@@ -166,7 +166,7 @@ impl PartStudioView {
                     // label holds both; Chrome hands a disabled select's click to the label): no list opens (live
                     // fields-exp377-face-dxf-3 s14).
                     .when(s.workspace_units, |d| {
-                        d.child(div().id("fx-units-off").absolute().inset_0().rounded(px(4.)).bg(gpui_kit::rgba(0x00000011)).occlude().on_click(move |_, w, cx| {
+                        d.child(div().id("fx-units-off").absolute().inset_0().rounded(px(noshape_ui::t().radius.popup)).bg(gpui_kit::rgba(0x00000011)).occlude().on_click(move |_, w, cx| {
                             off.borrow_mut().workspace_units = false;
                             w.focus(&keys, cx);
                             w.refresh();

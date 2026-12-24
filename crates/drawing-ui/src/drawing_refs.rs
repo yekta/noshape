@@ -320,7 +320,7 @@ impl DrawingEditor {
                                 .flex_none()
                                 .items_center()
                                 .justify_center()
-                                .rounded(px(3.))
+                                .rounded(px(noshape_ui::t().radius.control))
                                 .border_1()
                                 .border_color(gpui_kit::rgb(0xaaaaaa))
                                 .cursor_pointer()
@@ -458,7 +458,7 @@ impl DrawingEditor {
                             .px(px(10.5))
                             .flex()
                             .items_center()
-                            .rounded(px(5.25))
+                            .rounded(noshape_ui::corner(5.25))
                             // Disabled: a pale blue, the text still white (live drawing/294).
                             .bg(if enabled { blue } else { gpui_kit::rgb(0xa2b9df) })
                             .text_size(px(14.))

@@ -94,7 +94,7 @@ impl DrawingEditor {
                 .top(px((p[1] + 18.0) as f32))
                 .px(px(6.))
                 .py(px(3.))
-                .rounded(px(3.))
+                .rounded(px(noshape_ui::t().radius.control))
                 .bg(gpui_kit::rgb(0x333333))
                 .text_color(gpui_kit::white())
                 .text_size(px(12.))

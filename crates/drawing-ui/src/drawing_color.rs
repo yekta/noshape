@@ -228,7 +228,7 @@ impl DrawingEditor {
                     v_flex()
                         .w(px(330.))
                         .bg(pal.modal_bg)
-                        .rounded(px(4.))
+                        .rounded(px(noshape_ui::t().radius.popup))
                         .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.25), offset: point(px(0.), px(6.)), blur_radius: px(18.), spread_radius: px(0.), inset: false }])
                         .text_color(pal.text)
                         .child(h_flex().h(px(36.)).px(px(10.)).border_b_1().border_color(pal.border).child(div().flex_1().text_size(px(15.)).child("Color")))

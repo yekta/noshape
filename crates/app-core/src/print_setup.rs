@@ -70,7 +70,7 @@ pub fn panel<V: 'static>(state: &PrintPanel, view: &Entity<V>, on: fn(&mut V, Ac
             .px(px(5.))
             .flex()
             .items_center()
-            .rounded(px(3.))
+            .rounded(px(noshape_ui::t().radius.control))
             .border_1()
             .border_color(gpui_kit::rgb(0xaaaaaa))
             .bg(gpui_kit::rgb(0xffffff))

@@ -544,7 +544,7 @@ impl Render for FileTabView {
                     .gap(px(10.))
                     .items_center()
                     .bg(crate::theme::p().panel)
-                    .rounded(px(5.))
+                    .rounded(noshape_ui::corner(5.))
                     .border_1()
                     .border_color(gpui_kit::rgb(0xd3d7d9))
                     .text_color(pal.text)

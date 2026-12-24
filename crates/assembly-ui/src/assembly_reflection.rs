@@ -168,7 +168,7 @@ impl AssemblyView {
                         .min_h(px(26.))
                         .px(px(6.))
                         .gap(px(6.))
-                        .rounded(px(2.))
+                        .rounded(px(noshape_ui::t().radius.small))
                         .border_1()
                         .border_color(if picking { pal.accent } else { rgb(0xd7d7d7) })
                         .when(picking, |d| d.bg(rgb(0xdef1fb)))
@@ -189,7 +189,7 @@ impl AssemblyView {
                             .flex()
                             .items_center()
                             .justify_center()
-                            .rounded(px(3.))
+                            .rounded(px(noshape_ui::t().radius.control))
                             .cursor_pointer()
                             .when(s.opposite, |d| d.bg(rgb(0xeaeaea)))
                             .tooltip(crate::ui::tooltip("Opposite direction"))
@@ -261,8 +261,8 @@ impl AssemblyView {
                 .child(div().w(px(48.)).text_color(pal.text_muted).child(label))
                 .child(h_flex().flex_1().border_b_1().border_color(rgb(0xd7d7d7)).child(div().flex_1().text_color(pal.text).child(value)).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., pal.text)))
         };
-        let button = |id: &'static str, label: &'static str| div().id(id).px(px(12.)).py(px(4.)).border_1().border_color(rgb(0xbdbdbd)).rounded(px(2.)).text_size(px(13.)).cursor_pointer().hover(|d| d.bg(pal.panel_hover)).child(label);
-        let mut body = v_flex().flex_1().p(px(6.)).gap(px(6.)).child(gpui_kit::base::input::input_frame(div().border_1().border_color(rgb(0xbdbdbd)).rounded(px(2.)).map(noshape_ui::input_box).child(Input::new(&search).appearance(false).small())));
+        let button = |id: &'static str, label: &'static str| div().id(id).px(px(12.)).py(px(4.)).border_1().border_color(rgb(0xbdbdbd)).rounded(px(noshape_ui::t().radius.small)).text_size(px(13.)).cursor_pointer().hover(|d| d.bg(pal.panel_hover)).child(label);
+        let mut body = v_flex().flex_1().p(px(6.)).gap(px(6.)).child(gpui_kit::base::input::input_frame(div().border_1().border_color(rgb(0xbdbdbd)).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box).child(Input::new(&search).appearance(false).small())));
         match tab {
             2 => {
                 let view = cx.entity();

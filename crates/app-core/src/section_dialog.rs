@@ -197,7 +197,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                 .on_click(act(Action::PopupPick(i)))
         };
         let square = || div().size(px(6.)).border_1().border_color(inks.dot);
-        let button = |id: &'static str, tip: &'static str, a: Action| div().id(id).size(px(26.)).flex_none().flex().items_center().justify_center().rounded(px(3.)).cursor_pointer().tooltip(crate::ui::tooltip(tip)).on_click(act(a));
+        let button = |id: &'static str, tip: &'static str, a: Action| div().id(id).size(px(26.)).flex_none().flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.control)).cursor_pointer().tooltip(crate::ui::tooltip(tip)).on_click(act(a));
         v_flex()
             .id("sec-plane-popup")
             .occlude()

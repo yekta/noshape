@@ -693,7 +693,7 @@ impl DrawingEditor {
                         .h(px(32.))
                         .px(px(6.))
                         .gap(px(5.))
-                        .rounded(px(3.))
+                        .rounded(px(noshape_ui::t().radius.control))
                         .border_1()
                         .border_color(gpui_kit::rgb(0xaaaaaa))
                         .bg(gpui_kit::rgb(0xeeeeee))

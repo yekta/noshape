@@ -223,7 +223,7 @@ impl DrawingEditor {
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(px(2.))
+                .rounded(px(noshape_ui::t().radius.small))
                 .border_1()
                 .cursor_pointer()
                 .when(on, |d| d.bg(gpui_kit::rgb(0xcfdbe5)).border_color(gpui_kit::rgb(0x9aa5af)))
@@ -295,7 +295,7 @@ impl DrawingEditor {
                 );
             }
         }
-        let field = div().mx(px(3.)).mt(px(1.)).mb(px(3.)).px(px(7.)).bg(gpui_kit::rgb(0xdbf1fa)).border_1().border_color(gpui_kit::rgb(0x1b5faa)).rounded(px(2.)).text_size(px(12.)).text_color(gpui_kit::rgb(0x616b73));
+        let field = div().mx(px(3.)).mt(px(1.)).mb(px(3.)).px(px(7.)).bg(gpui_kit::rgb(0xdbf1fa)).border_1().border_color(gpui_kit::rgb(0x1b5faa)).rounded(px(noshape_ui::t().radius.small)).text_size(px(12.)).text_color(gpui_kit::rgb(0x616b73));
         let field = if pending {
             field.py(px(3.)).child(div().child("Edit closed profile")).child(
                 h_flex()

@@ -50,7 +50,7 @@ impl DrawingEditor {
                 .left(px(10.))
                 .px(px(6.))
                 .py(px(2.))
-                .rounded(px(3.))
+                .rounded(px(noshape_ui::t().radius.control))
                 .bg(theme_with_alpha(pal.panel, 0.85))
                 .text_size(px(12.))
                 .text_color(pal.text_muted)

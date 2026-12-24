@@ -265,7 +265,7 @@ impl AddItemsDialog {
                             .id(SharedString::from(format!("cfg-{}-{}-{}", tab.0, id, o.id)))
                             .px(px(6.))
                             .py(px(2.))
-                            .rounded(px(3.))
+                            .rounded(px(noshape_ui::t().radius.control))
                             .border_1()
                             .border_color(if on { pal.accent } else { gpui_kit::rgb(0xcccccc) })
                             .when(on, |d| d.bg(pal.row_hover))
@@ -681,7 +681,7 @@ impl Render for AddItemsDialog {
                 None => {
                     left = left
                         .child(kind_tabs)
-                        .child(div().p(px(6.)).child(gpui_kit::base::input::input_frame(div().border_1().rounded(px(3.)).border_color(gpui_kit::rgb(0xcccccc)).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).small()))))
+                        .child(div().p(px(6.)).child(gpui_kit::base::input::input_frame(div().border_1().rounded(px(noshape_ui::t().radius.control)).border_color(gpui_kit::rgb(0xcccccc)).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).small()))))
                         .children(self.render_changes(cx))
                         .children(none_available)
                         .child(div().id("add-tree").flex_1().overflow_y_scroll().child(tree));
@@ -1720,7 +1720,7 @@ impl ReleaseDialog {
                         cx.notify();
                     }))
                 });
-            deferred(anchored().child(v_flex().mt(px(32.)).w(px(380.)).bg(pal.panel).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(px(3.)).shadow_md().child(row))).with_priority(2)
+            deferred(anchored().child(v_flex().mt(px(32.)).w(px(380.)).bg(pal.panel).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(noshape_ui::corner(3.)).shadow_md().child(row))).with_priority(2)
         });
         v_flex()
             .gap(px(4.))
@@ -1737,7 +1737,7 @@ impl ReleaseDialog {
                     .min_h(px(30.))
                     .px(px(4.))
                     .border_1()
-                    .rounded(px(3.))
+                    .rounded(px(noshape_ui::t().radius.control))
                     .border_color(gpui_kit::rgb(0xcccccc))
                     .children(chips)
                     .when(!read_only, |d| d.child(div().px(px(4.)).text_size(px(13.)).italic().text_color(pal.text_muted).child("Search users or teams")))
@@ -1930,7 +1930,7 @@ impl Render for ReleaseDialog {
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(px(3.))
+                .rounded(px(noshape_ui::t().radius.control))
                 .border_1()
                 .border_color(gpui_kit::rgb(0xaaaaaa))
                 .bg(gpui_kit::rgb(0xffffff))
@@ -1949,7 +1949,7 @@ impl Render for ReleaseDialog {
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(px(3.))
+                .rounded(px(noshape_ui::t().radius.control))
                 .cursor_pointer()
                 .hover(|d| d.bg(gpui_kit::rgb(0xeaeaea)))
                 .child(crate::assets::icon(icon, 18., cx))
@@ -1976,7 +1976,7 @@ impl Render for ReleaseDialog {
                     .joined()
                     .gap(px(4.))
                     .font_weight(FontWeight::NORMAL)
-                    .child(gpui_kit::base::input::input_frame(div().flex_1().h(px(28.)).flex().items_center().border_1().rounded(px(3.)).border_color(gpui_kit::rgb(0xcccccc)).map(|d| crate::ui_script::mark(d, || "field:Search items".into())).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).small())))
+                    .child(gpui_kit::base::input::input_frame(div().flex_1().h(px(28.)).flex().items_center().border_1().rounded(px(noshape_ui::t().radius.control)).border_color(gpui_kit::rgb(0xcccccc)).map(|d| crate::ui_script::mark(d, || "field:Search items".into())).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).small())))
                     // Live (release.json 2_filter): "Toggle filters", only with more than one item type listed.
                     .when(present_kinds.len() > 1, |d| {
                         d.child(small("rel-filter", "filter", "Toggle filters", cx).when(self.filter_open || !self.kinds.is_empty(), |d| d.bg(gpui_kit::rgb(0xeaeaea))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -2068,7 +2068,7 @@ impl Render for ReleaseDialog {
                         .bg(gpui_kit::rgb(0xffffff))
                         .border_1()
                         .border_color(gpui_kit::rgb(0xcccccc))
-                        .rounded(px(4.))
+                        .rounded(px(noshape_ui::t().radius.popup))
                         .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.18), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }])
                         .child(
                             div()
@@ -2117,7 +2117,7 @@ impl Render for ReleaseDialog {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .rounded(px(3.))
+                    .rounded(px(noshape_ui::t().radius.control))
                     .border_1()
                     .border_color(if on { pal.accent } else { gpui_kit::rgb(0xd7d7d7) })
                     .when(on, |d| d.bg(pal.row_hover))
@@ -2203,7 +2203,7 @@ impl Render for ReleaseDialog {
                     .flex()
                     .items_center()
                     .border_1()
-                    .rounded(px(3.))
+                    .rounded(px(noshape_ui::t().radius.control))
                     .border_color(if bad { red } else { gpui_kit::rgb(0xcccccc) })
                     .map(noshape_ui::input_box)
                     .child(Input::new(st).appearance(false).small().disabled(read_only || locked || self.mode == Mode::Obsolete))
@@ -2387,7 +2387,7 @@ impl Render for ReleaseDialog {
                     .mb(px(4.))
                     .px(px(10.))
                     .py(px(6.))
-                    .rounded(px(3.))
+                    .rounded(px(noshape_ui::t().radius.control))
                     .bg(gpui_kit::rgb(bg))
                     .when((bg, fg) == BAND_WARNING, |d| d.border_1().border_color(gpui_kit::rgb(BAND_WARNING_BORDER)).text_size(px(14.)))
                     .when((bg, fg) == BAND_DANGER, |d| d.border_1().border_color(gpui_kit::rgb(BAND_DANGER_BORDER)).text_size(px(14.)))
@@ -2419,7 +2419,7 @@ impl Render for ReleaseDialog {
                                     .mb(px(4.))
                                     .px(px(10.))
                                     .py(px(6.))
-                                    .rounded(px(3.))
+                                    .rounded(px(noshape_ui::t().radius.control))
                                     .bg(gpui_kit::rgb(bg))
                                     .text_size(px(12.))
                                     .text_color(gpui_kit::rgb(fg))
@@ -2509,7 +2509,7 @@ impl Render for ReleaseDialog {
                     .when(self.mode != Mode::Review, |d| d.child(
                         h_flex()
                             .gap(px(4.))
-                            .child(gpui_kit::base::input::input_frame(div().flex_1().h(px(30.)).flex().items_center().border_1().rounded(px(3.)).border_color(gpui_kit::rgb(0xcccccc)).map(|d| { let l = name_label.clone(); crate::ui_script::mark(d, move || format!("field:{l}")) }).map(noshape_ui::input_box).child(Input::new(&self.name).appearance(false).small().disabled(read_only))))
+                            .child(gpui_kit::base::input::input_frame(div().flex_1().h(px(30.)).flex().items_center().border_1().rounded(px(noshape_ui::t().radius.control)).border_color(gpui_kit::rgb(0xcccccc)).map(|d| { let l = name_label.clone(); crate::ui_script::mark(d, move || format!("field:{l}")) }).map(noshape_ui::input_box).child(Input::new(&self.name).appearance(false).small().disabled(read_only))))
                             // Numbering schemes › Release names: "Generate next
                             // release name" (not for obsoletions).
                             .when(self.seq_names && self.mode == Mode::Release, |d| {
@@ -2576,7 +2576,7 @@ impl Render for ReleaseDialog {
                 .flex()
                 .items_center()
                 .px(px(11.))
-                .rounded(px(3.))
+                .rounded(px(noshape_ui::t().radius.control))
                 .text_size(px(14.))
                 .text_color(gpui_kit::rgb_static(0xffffff))
                 .bg(gpui_kit::rgb(bg))
@@ -2600,7 +2600,7 @@ impl Render for ReleaseDialog {
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(px(3.))
+                .rounded(px(noshape_ui::t().radius.control))
                 .when(!on, |d| d.opacity(0.3))
                 .when(on, |d| d.border_1().border_color(gpui_kit::rgb(0xaaaaaa)).cursor_pointer().hover(|d| d.bg(gpui_kit::rgb(0xeaeaea))))
                 .child(crate::assets::icon(icon, 18., cx))
@@ -2645,7 +2645,7 @@ impl Render for ReleaseDialog {
                                     .bg(gpui_kit::rgb(0xffffff))
                                     .border_1()
                                     .border_color(gpui_kit::rgb(0xcccccc))
-                                    .rounded(px(4.))
+                                    .rounded(px(noshape_ui::t().radius.popup))
                                     .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
                                     .child(item("rel-draft-save", "Save draft").on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                                         if this.save_draft(cx) {
@@ -2731,7 +2731,7 @@ impl Render for ReleaseDialog {
                                         .bg(gpui_kit::rgb(0xffffff))
                                         .border_1()
                                         .border_color(gpui_kit::rgb(0xcccccc))
-                                        .rounded(px(4.))
+                                        .rounded(px(noshape_ui::t().radius.popup))
                                         .child(item("rel-menu-reject", "Reject").on_click(move |_, window, cx| {
                                             reject_view.update(cx, |t, _| t.draft_menu = false);
                                             confirm_reject_override(reject_view.clone(), window, cx);
@@ -2915,7 +2915,7 @@ fn release_button_colored(id: &'static str, text: &'static str, on: u32, off: u3
         .flex()
         .items_center()
         .px(px(11.))
-        .rounded(px(3.))
+        .rounded(px(noshape_ui::t().radius.control))
         .text_size(px(14.))
         .text_color(gpui_kit::rgb_static(0xffffff))
         .bg(gpui_kit::rgb(if enabled { on } else { off }))
@@ -3319,7 +3319,7 @@ pub fn open_revision_history(doc: Entity<DocModel>, part_number: String, window:
                     }
                     None => {
                         let item = item.clone();
-                        d.child(div().id(SharedString::from(format!("rh-obs-{k}"))).px(px(12.)).py(px(6.)).rounded(px(3.)).cursor_pointer().text_size(px(14.)).text_color(gpui_kit::rgb_static(0xffffff)).bg(gpui_kit::rgb(0xbd3039)).child("Obsolete revision").map(|d| crate::ui_script::mark(d, || "button:Obsolete revision".into())).on_click(move |_, window, cx| {
+                        d.child(div().id(SharedString::from(format!("rh-obs-{k}"))).px(px(12.)).py(px(6.)).rounded(px(noshape_ui::t().radius.control)).cursor_pointer().text_size(px(14.)).text_color(gpui_kit::rgb_static(0xffffff)).bg(gpui_kit::rgb(0xbd3039)).child("Obsolete revision").map(|d| crate::ui_script::mark(d, || "button:Obsolete revision".into())).on_click(move |_, window, cx| {
                             window.close_dialog(cx);
                             // (Its Obsoletion name starts empty, required: live rel-obsolete.)
                             if let Some(it) = item.clone() {

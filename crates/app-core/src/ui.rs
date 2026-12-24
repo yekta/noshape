@@ -1010,7 +1010,7 @@ pub fn search_tools_toggle(id: impl Into<ElementId>, open: bool) -> Stateful<Div
             .flex()
             .items_center()
             .justify_center()
-            .map(|d| if noshape_ui::floating() { noshape_ui::key_fill(d) } else { d.pt(px(2.)).relative().top(px(2.)).rounded(px(2.)).border_1().border_b_2().border_color(pal.field_outline) })
+            .map(|d| if noshape_ui::floating() { noshape_ui::key_fill(d) } else { d.pt(px(2.)).relative().top(px(2.)).rounded(px(noshape_ui::t().radius.small)).border_1().border_b_2().border_color(pal.field_outline) })
             .text_size(px(11.))
             .text_color(pal.text)
             .child(t)
@@ -1275,7 +1275,7 @@ pub enum AlertKind {
 /// An alert box (top-center toasts), without positioning (§4.9).
 pub fn alert(kind: AlertKind) -> Div {
     let (fill, outline, text) = alert_colors(kind);
-    h_flex().gap(px(7.)).px(px(10.)).py(px(6.)).rounded(px(4.)).bg(fill).border_1().border_color(outline).text_size(px(13.)).text_color(text)
+    h_flex().gap(px(7.)).px(px(10.)).py(px(6.)).rounded(noshape_ui::corner(4.)).bg(fill).border_1().border_color(outline).text_size(px(13.)).text_color(text)
 }
 
 /// A button on a side rail: full width x 31 px, 20 px icon (§3.3, §3.6).
@@ -1699,7 +1699,7 @@ pub fn initials_icon(name: &str) -> Div {
         .justify_center()
         .border_1()
         .border_color(gpui_kit::rgb(0x999999))
-        .rounded(px(3.))
+        .rounded(px(noshape_ui::t().radius.control))
         .bg(gpui_kit::rgb(0xffffff))
         .text_size(px(11.))
         .text_color(gpui_kit::rgb(0x333333))
@@ -1719,7 +1719,7 @@ pub fn initials_row_icon(name: &str, failing: bool, selected: bool) -> Div {
             .justify_center()
             .border_1()
             .border_color(gpui_kit::rgb(0x999999))
-            .rounded(px(2.))
+            .rounded(px(noshape_ui::t().radius.small))
             .text_size(px(10.))
             .line_height(px(15.))
             .font_weight(if selected { FontWeight::SEMIBOLD } else { FontWeight::NORMAL })

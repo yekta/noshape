@@ -1017,7 +1017,7 @@ impl StartView {
             list.push(spacer(skipped));
         }
         let rows = v_flex().mt(px(6.)).border_1().border_color(rgb(0xcccccc)).children(list);
-        let button = |id: &'static str| h_flex().id(id).debug_selector(move || id.into()).h(px(32.)).px(px(10.)).gap(px(6.)).rounded(px(3.)).border_1().border_color(rgb(0xaaaaaa)).bg(rgb(0xffffff)).cursor_pointer().text_size(px(14.)).text_color(pal.text).map(move |d| crate::ui_script::mark(d, move || format!("button:{}", if id == "sel-trash" { "Trash" } else { "Deselect all" })));
+        let button = |id: &'static str| h_flex().id(id).debug_selector(move || id.into()).h(px(32.)).px(px(10.)).gap(px(6.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(rgb(0xaaaaaa)).bg(rgb(0xffffff)).cursor_pointer().text_size(px(14.)).text_color(pal.text).map(move |d| crate::ui_script::mark(d, move || format!("button:{}", if id == "sel-trash" { "Trash" } else { "Deselect all" })));
         let (v1, v2) = (view.clone(), view.clone());
         let docs: Vec<PathBuf> = items.iter().filter(|i| !i.2).map(|i| i.0.clone()).collect();
         v_flex()
@@ -1033,7 +1033,7 @@ impl StartView {
                     .child(button("sel-deselect").child("Deselect all").on_click(move |_, _, cx| v2.update(cx, |t, cx| t.deselect_all(cx)))),
             )
             .child(div().mt(px(20.)).child(heading("Labels".into())))
-            .child(div().mt(px(8.)).rounded(px(2.)).border_1().border_color(rgb(0xcccccc)).child(Self::label_checklist(&view, &docs, &self.label_search, &self.labels, cx)))
+            .child(div().mt(px(8.)).rounded(px(noshape_ui::t().radius.small)).border_1().border_color(rgb(0xcccccc)).child(Self::label_checklist(&view, &docs, &self.label_search, &self.labels, cx)))
             .into_any_element()
     }
 
@@ -2064,7 +2064,7 @@ impl StartView {
                 .mt(px(20.))
                 .mb(px(5.))
                 .h(px(30.))
-                .rounded(px(3.))
+                .rounded(px(noshape_ui::t().radius.control))
                 .border_1()
                 .border_color(rgb(0xaaaaaa))
                 .bg(rgb(0xffffff))
@@ -2305,7 +2305,7 @@ impl StartView {
             .bg(pal.panel)
             .border_1()
             .border_color(rgb(0xd7d7d7))
-            .rounded(px(4.))
+            .rounded(px(noshape_ui::t().radius.popup))
             .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }])
             .px(px(5.))
             .text_color(pal.text)
@@ -2326,7 +2326,7 @@ impl StartView {
                                 .px(px(7.))
                                 .flex()
                                 .items_center()
-                                .rounded(px(3.5))
+                                .rounded(noshape_ui::corner(3.5))
                                 .border_1()
                                 .border_color(rgb(0xaaaaaa))
                                 .text_size(px(12.25))
@@ -2432,7 +2432,7 @@ impl StartView {
             (Some(_), Some(d)) if panel == DocPanel::Properties => match &self.props {
                 Some(pe) => {
                     let label = |t: &'static str, required: bool| h_flex().h(px(26.)).items_end().pb(px(4.)).text_size(px(14.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(t).when(required, |d| d.child(div().ml(px(4.)).text_color(rgb(0xaa252d)).child("*")));
-                    let boxed = |el: AnyElement, h: f32| div().h(px(h)).border_1().border_color(rgb(0xaaaaaa)).rounded(px(3.)).px(px(10.)).flex().items_center().child(el);
+                    let boxed = |el: AnyElement, h: f32| div().h(px(h)).border_1().border_color(rgb(0xaaaaaa)).rounded(px(noshape_ui::t().radius.control)).px(px(10.)).flex().items_center().child(el);
                     // Live documents/113: 32 px fields, 21 px between a field and the next label.
                     let gap = || div().h(px(9.));
                     v_flex()
@@ -2526,7 +2526,7 @@ impl StartView {
                                 .h_full()
                                 .border_1()
                                 .border_color(rgb(0xaaaaaa))
-                                .rounded_l(px(4.))
+                                .rounded_l(noshape_ui::corner(4.))
                                 .map(noshape_ui::input_box)
                                 .child(div().flex_1().child(Input::new(&self.history_search).appearance(false).cleanable(true).text_size(px(14.)).h(px(28.)).px(px(6.))))
                                 // ▾: the filter panel (live documents/117).
@@ -2546,7 +2546,7 @@ impl StartView {
                                         })),
                                 ),
                         )
-                        .child(div().size(px(30.)).flex().items_center().justify_center().border_1().border_l_0().border_color(rgb(0xaaaaaa)).rounded_r(px(4.)).child(crate::assets::icon("search", 20., cx)))
+                        .child(div().size(px(30.)).flex().items_center().justify_center().border_1().border_l_0().border_color(rgb(0xaaaaaa)).rounded_r(px(noshape_ui::t().radius.popup)).child(crate::assets::icon("search", 20., cx)))
                         .when(self.history_filter_open, |d| d.child(deferred(div().absolute().top(px(31.)).right(px(0.)).child(self.render_history_filter(&d_tabs, cx))).with_priority(2))),
                 )
                 .child({
@@ -2557,7 +2557,7 @@ impl StartView {
                             .flex()
                             .items_center()
                             .justify_center()
-                            .rounded(px(3.))
+                            .rounded(px(noshape_ui::t().radius.control))
                             .cursor_pointer()
                             .when(on, |d| d.bg(rgb(0xeaeaea)))
                             .when(!on, |d| d.hover(|d| d.bg(rgb(0xeaeaea))))
@@ -2657,7 +2657,7 @@ impl StartView {
                         };
                         graph = graph.child(dot);
                         let name_el = if r.workspace {
-                            div().px(px(3.)).rounded(px(3.)).border_1().border_color(pal.accent).bg(rgb(0xd0dbe5)).font_weight(FontWeight::MEDIUM).child(crate::ui::user_text(r.name.clone()))
+                            div().px(px(3.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(pal.accent).bg(rgb(0xd0dbe5)).font_weight(FontWeight::MEDIUM).child(crate::ui::user_text(r.name.clone()))
                         } else {
                             div().font_weight(FontWeight::MEDIUM).text_color(pal.text).child(crate::ui::user_text(r.name.clone()))
                         };
@@ -3858,7 +3858,7 @@ impl StartView {
         h_flex()
             .gap_1()
             .px(px(5.))
-            .rounded(px(3.))
+            .rounded(px(noshape_ui::t().radius.control))
             .bg(pal.info_fill)
             .border_1()
             .border_color(pal.info_outline)
@@ -4049,7 +4049,7 @@ impl StartView {
             .h(px(28.))
             .px(px(7.))
             .gap(px(4.))
-            .rounded(px(3.5))
+            .rounded(noshape_ui::corner(3.5))
             .cursor_pointer()
             .hover(|d| d.bg(rgb(0xeaeaea)))
             .text_size(px(14.))
@@ -4259,7 +4259,7 @@ impl StartView {
                             .child(div().flex_none().child(crate::assets::icon(icon, 16., cx)))
                             .child(name)
                             .child(h_flex().flex_none().gap(px(1.)).text_size(px(11.)).text_color(pal.text).child(os::page_icon(os::GLYPH_WORKSPACE, 14., pal.text, cx)).child(crate::ui::user_text(h.at.clone())))
-                            .children(state.map(|s| div().flex_none().px(px(4.)).rounded(px(3.)).bg(rgb(0xe2e2e2)).text_size(px(11.)).text_color(rgb(0x666666)).child(s))),
+                            .children(state.map(|s| div().flex_none().px(px(4.)).rounded(px(noshape_ui::t().radius.control)).bg(rgb(0xe2e2e2)).text_size(px(11.)).text_color(rgb(0x666666)).child(s))),
                     )
                     .children(pins.center.iter().map(col_cell))
                     .child(cell(200.).child(props.part_number.clone().unwrap_or_default()))
@@ -4994,7 +4994,7 @@ pub fn help_menu(cx: &App) -> AnyElement {
         .custom(variant)
         .h(px(30.))
         .px(px(4.))
-        .rounded(px(3.))
+        .rounded(px(noshape_ui::t().radius.control))
         .child(h_flex().gap(px(6.)).child(crate::assets::icon("help", 20., cx)).child(os::glyph(os::GLYPH_CARET, 8., pal.text)))
         .os_dropdown_menu(HELP_MENU, false, |m, _, _| crate::start_hooks::help_items(m))
         .debug_selector(|| HELP_MENU.into())
@@ -5014,7 +5014,7 @@ fn user_menu(cx: &App) -> AnyElement {
         .custom(variant)
         .h(px(30.))
         .px(px(4.))
-        .rounded(px(3.))
+        .rounded(px(noshape_ui::t().radius.control))
         .child(
             h_flex()
                 .gap(px(5.))
@@ -5326,7 +5326,7 @@ impl Location {
             let (c, p, f2) = (self.chosen.clone(), self.picked.clone(), f.clone());
             // A click selects the folder (it takes the keyboard), a double-click goes into it (live docs-new-doc-location).
             list = list.child(
-                os::row_states(h_flex().id(SharedString::from(format!("loc-{i}"))).map(|d| crate::ui_script::mark(d, || format!("list_row:{}", folder_label(f)))).focusable().h(px(30.)).px(px(8.)).gap(px(7.)).rounded(px(3.)).cursor_pointer().text_size(px(14.)), picked.as_ref() == Some(f))
+                os::row_states(h_flex().id(SharedString::from(format!("loc-{i}"))).map(|d| crate::ui_script::mark(d, || format!("list_row:{}", folder_label(f)))).focusable().h(px(30.)).px(px(8.)).gap(px(7.)).rounded(px(noshape_ui::t().radius.control)).cursor_pointer().text_size(px(14.)), picked.as_ref() == Some(f))
                     .child(os::page_icon(os::GLYPH_FOLDER, 18., pal.text, cx))
                     .child(div().flex_1().min_w_0().truncate().child(folder_label(f)))
                     .on_click(move |e, window, _| {
@@ -5349,7 +5349,7 @@ impl Location {
                     .h(px(30.))
                     .px(px(8.))
                     .gap(px(7.))
-                    .rounded(px(3.))
+                    .rounded(px(noshape_ui::t().radius.control))
                     .bg(rgb(0xdeecf9))
                     .text_size(px(14.))
                     .capture_key_down(move |e: &KeyDownEvent, window, cx| {
@@ -5377,7 +5377,7 @@ impl Location {
             .h(px(242.))
             .border_1()
             .border_color(pal.border_strong)
-            .rounded(px(4.))
+            .rounded(px(noshape_ui::t().radius.popup))
             .child(
                 h_flex()
                     .h(px(40.))
@@ -5413,7 +5413,7 @@ impl Location {
                                 .flex()
                                 .items_center()
                                 .justify_center()
-                                .rounded(px(3.))
+                                .rounded(px(noshape_ui::t().radius.control))
                                 .cursor_pointer()
                                 .hover(|d| d.bg(rgb(0xeaeaea)))
                                 .tooltip(crate::ui::tooltip("New folder"))
@@ -5439,7 +5439,7 @@ impl Location {
                             .flex()
                             .items_center()
                             .justify_center()
-                            .rounded(px(3.))
+                            .rounded(px(noshape_ui::t().radius.control))
                             .cursor_pointer()
                             .hover(|d| d.bg(rgb(0xeaeaea)))
                             .tooltip(crate::ui::tooltip("Sort"))
@@ -5495,7 +5495,7 @@ impl LabelPick {
             .flex_wrap()
             .gap(px(4.))
             .px(px(4.))
-            .rounded(px(3.))
+            .rounded(px(noshape_ui::t().radius.control))
             .border_1()
             .border_color(if focused { rgb(0x3e94ff) } else { rgb(0xcccccc) })
             .bg(if none { rgb(0xeeeeee) } else { rgb(0xffffff) });
@@ -5506,7 +5506,7 @@ impl LabelPick {
                     .h(px(24.))
                     .px(px(6.))
                     .gap(px(4.))
-                    .rounded(px(3.))
+                    .rounded(px(noshape_ui::t().radius.control))
                     .bg(rgb(0xe9eef2))
                     .text_size(px(13.33))
                     .text_color(pal.text)
@@ -5522,7 +5522,7 @@ impl LabelPick {
         let matches: Vec<String> = self.all.iter().filter(|l| !chosen.contains(l) && (query.is_empty() || l.to_lowercase().contains(&query))).cloned().collect();
         let mut col = v_flex().relative().child(field);
         if focused && !none {
-            let mut list = v_flex().absolute().top(px(36.)).left_0().right_0().py(px(4.)).rounded(px(3.)).border_1().border_color(rgb(0xcccccc)).bg(rgb(0xffffff)).shadow_md();
+            let mut list = v_flex().absolute().top(px(36.)).left_0().right_0().py(px(4.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(rgb(0xcccccc)).bg(rgb(0xffffff)).shadow_md();
             if matches.is_empty() {
                 list = list.child(noshape_ui::empty_line(div().h(px(27.)).px(px(10.)).flex().items_center().text_size(px(14.)).text_color(pal.text_muted)).child("No matching labels"));
             }
@@ -5632,7 +5632,7 @@ fn prompt_name(prompt: NamePrompt, window: &mut Window, cx: &mut App, then: impl
                                 .h(px(34.))
                                 .flex()
                                 .items_center()
-                                .rounded(px(3.))
+                                .rounded(px(noshape_ui::t().radius.control))
                                 .bg(rgb(0xffffff))
                                 .map(|d| if focused { d.border_2().border_color(rgb(0x3e94ff)).pl(px(9.)).pr(px(14.)) } else { d.border_1().border_color(rgb(0xaaaaaa)).pl(px(10.)).pr(px(15.)) })
                                 .map(noshape_ui::input_box)
@@ -5693,7 +5693,7 @@ impl Render for ThumbPopover {
             .bg(rgb(0xffffff))
             .border_1()
             .border_color(border)
-            .rounded(px(4.))
+            .rounded(px(noshape_ui::t().radius.popup))
             .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(2.)), blur_radius: px(6.), spread_radius: px(0.), inset: false }])
             .map(|d| match &self.img {
                 Some(img) => d.child(gpui_kit::img(img.clone()).size_full().object_fit(ObjectFit::Contain)),

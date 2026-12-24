@@ -246,7 +246,7 @@ pub type PropagationRows = Vec<(FeatureId, String, Vec<Option<bool>>)>;
 pub fn open_propagation_dialog(owner_name: String, inputs: Vec<(String, String)>, rows: PropagationRows, checked: Vec<Vec<bool>>, on_confirm: OnConfirm, window: &mut Window, cx: &mut App) {
     let width = 320. + 300. * inputs.len() as f32;
     let dialog = cx.new(|_| PropagationDialog { studio_name: owner_name, inputs, rows, checked, on_confirm });
-    window.open_dialog(cx, move |d, _, _| d.w(px(width)).margin_top(px(80.)).close_button(false).p_0().gap_0().rounded(px(4.)).child(dialog.clone()));
+    window.open_dialog(cx, move |d, _, _| d.w(px(width)).margin_top(px(80.)).close_button(false).p_0().gap_0().rounded(px(noshape_ui::t().radius.popup)).child(dialog.clone()));
 }
 
 /// The dialog's state: references (rows), inputs (columns) and the
@@ -387,7 +387,7 @@ impl Render for PropagationDialog {
             .child(div().pt(px(10.)).pb(px(18.)).map(|d| {
                 if self.rows.is_empty() {
                     d.child(
-                        div().mx(px(10.)).p(px(14.)).rounded(px(5.25)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(px(14.)).text_color(pal.text).child(NO_MATCH),
+                        div().mx(px(10.)).p(px(14.)).rounded(noshape_ui::corner(5.25)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(px(14.)).text_color(pal.text).child(NO_MATCH),
                     )
                 } else {
                     d.child(table)

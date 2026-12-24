@@ -289,7 +289,7 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
         // Live (part-studio/2244): a selection with nothing to measure says so in a 202 px info box.
         .when(nothing, |d| {
             let (fill, outline, text) = crate::ui::alert_colors(crate::ui::AlertKind::Info);
-            d.child(div().mt(px(6.)).mb(px(9.)).ml(side(5.)).w(noshape_ui::measure_width() - side(5.) - side(13.)).rounded(px(2.)).border_1().border_color(outline).bg(fill).pt(px(4.)).pb(px(7.)).px(px(11.)).text_size(px(14.)).line_height(px(21.)).text_color(text).child("No measurements available for current selection."))
+            d.child(div().mt(px(6.)).mb(px(9.)).ml(side(5.)).w(noshape_ui::measure_width() - side(5.) - side(13.)).rounded(px(noshape_ui::t().radius.small)).border_1().border_color(outline).bg(fill).pt(px(4.)).pb(px(7.)).px(px(11.)).text_size(px(14.)).line_height(px(21.)).text_color(text).child("No measurements available for current selection."))
         })
         .children(result_rows)
         // Live: a 1 px `#d7d7d7` line over a 21 px `#eee` band with the ?.

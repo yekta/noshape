@@ -292,7 +292,7 @@ impl AssemblyView {
                     .h(px(23.))
                     .px(px(10.))
                     .gap(px(8.))
-                    .rounded(px(3.5))
+                    .rounded(noshape_ui::corner(3.5))
                     .border_1()
                     .border_color(border)
                     .bg(rgb(0xffffff))

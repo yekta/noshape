@@ -112,6 +112,11 @@ pub fn apart(gap: f32) -> Pixels {
     px(((t().size.item_gap - gap) / 2.).max(0.))
 }
 
+/// The corner of a control that measures `own` where the theme doesn't ask for rounder ones.
+pub fn corner(own: f32) -> Pixels {
+    px(own.max(t().radius.least))
+}
+
 /// A flex row with its children centred.
 pub(crate) fn line(gap: f32) -> Div {
     div().flex().items_center().gap(px(gap))

@@ -532,7 +532,7 @@ impl DrawingEditor {
                         .flex()
                         .items_center()
                         .justify_center()
-                        .rounded(px(2.))
+                        .rounded(px(noshape_ui::t().radius.small))
                         .bg(bg)
                         .child(crate::assets::icon(icon, 15., cx))
                         .on_hover(cx.listener(move |this, h: &bool, _, cx| {

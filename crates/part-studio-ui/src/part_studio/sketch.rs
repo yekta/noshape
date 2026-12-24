@@ -4905,7 +4905,7 @@ impl PartStudioView {
                 // Live (dom/dialog-sketch-empty): 3 px under the footer's top.
                 .relative()
                 .top(px(-1.))
-                .map(|b| if noshape_ui::floating() { b.ghost() } else { b.outline().rounded(px(3.5)).border_color(pal.border_strong) })
+                .map(|b| if noshape_ui::floating() { b.ghost() } else { b.outline().rounded(noshape_ui::corner(3.5)).border_color(pal.border_strong) })
                 .w(px(22.))
                 .h(px(22.))
                 .p_0()
@@ -5055,7 +5055,7 @@ impl PartStudioView {
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(px(3.))
+                .rounded(px(noshape_ui::t().radius.control))
                 .cursor_pointer()
                 .map(|d| noshape_ui::apart_down(d, 0.))
                 .hover(|d| d.bg(gpui_kit::rgb(0xeaeaea)))
@@ -7009,7 +7009,7 @@ impl PartStudioView {
                     .px(px(4.))
                     .flex()
                     .items_center()
-                    .rounded(px(4.))
+                    .rounded(noshape_ui::corner(4.))
                     .when_some(bg, |d, bg| d.bg(bg))
                     // Configured dimensions have a gold outline (Onshape).
                     .when(is_configured, |d| d.border_1().border_color(configured_line()))
@@ -7075,7 +7075,7 @@ impl PartStudioView {
                 && *ee == id
             {
                 let invalid = Self::typed_degree(st, cx).is_none();
-                let button = |id: &'static str| div().id(id).ml(px(4.)).size(px(22.)).flex().items_center().justify_center().rounded(px(4.));
+                let button = |id: &'static str| div().id(id).ml(px(4.)).size(px(22.)).flex().items_center().justify_center().rounded(noshape_ui::corner(4.));
                 out.push(
                     div()
                         .absolute()
@@ -7084,7 +7084,7 @@ impl PartStudioView {
                         .flex()
                         .items_center()
                         .p(px(2.))
-                        .rounded(px(4.))
+                        .rounded(px(noshape_ui::t().radius.popup))
                         .bg(pal.panel)
                         .shadow_md()
                         .occlude()
@@ -7117,7 +7117,7 @@ impl PartStudioView {
                     .left(px(x + 10.0))
                     .top(px(y - 24.0))
                     .px_1()
-                    .rounded(px(3.))
+                    .rounded(px(noshape_ui::t().radius.control))
                     .bg(with_alpha(pal.panel_raised, 0.85))
                     .border_1()
                     .border_color(pal.border)
@@ -7726,7 +7726,7 @@ impl PartStudioView {
                                         .flex()
                                         .items_center()
                                         .justify_center()
-                                        .rounded(px(4.))
+                                        .rounded(noshape_ui::corner(4.))
                                         .bg(p().accept)
                                         .when(invalid, crate::ui::disabled_accept)
                                         .cursor_pointer()
@@ -7747,7 +7747,7 @@ impl PartStudioView {
                                         .flex()
                                         .items_center()
                                         .justify_center()
-                                        .rounded(px(4.))
+                                        .rounded(noshape_ui::corner(4.))
                                         .bg(rgb(0xffffff))
                                         .border_1()
                                         .border_color(edge)
@@ -7839,7 +7839,7 @@ impl PartStudioView {
                     .bg(rgb(bg))
                     .border_1()
                     .border_color(rgb(edge))
-                    .rounded(px(2.))
+                    .rounded(px(noshape_ui::t().radius.small))
                     .text_size(px(13.))
                     .text_color(rgb(ink))
                     .whitespace_nowrap()

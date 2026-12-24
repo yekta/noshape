@@ -136,7 +136,7 @@ fn select(id: &'static str, value: &str, open: bool, width: f32, options: Vec<St
                 .h(px(34.))
                 .px(px(12.))
                 .border_1()
-                .rounded(px(4.))
+                .rounded(noshape_ui::corner(4.))
                 .border_color(rgb(0xcccccc))
                 .map(noshape_ui::input_box)
                 .cursor_pointer()
@@ -153,7 +153,7 @@ fn option(id: SharedString, text: &'static str) -> Stateful<Div> {
 
 /// A 34 px bordered box of the flow chart (inputs and previews).
 fn chart_box(w: f32) -> Div {
-    div().w(px(w)).h(px(34.)).flex().items_center().px(px(8.)).border_1().rounded(px(2.)).border_color(rgb(0xcccccc)).bg(rgb(0xffffff)).text_size(px(14.))
+    div().w(px(w)).h(px(34.)).flex().items_center().px(px(8.)).border_1().rounded(px(noshape_ui::t().radius.small)).border_color(rgb(0xcccccc)).bg(rgb(0xffffff)).text_size(px(14.))
 }
 
 impl Render for NumberingPrefsView {
@@ -174,7 +174,7 @@ impl Render for NumberingPrefsView {
                 .text_size(px(14.))
                 .text_color(pal.text)
                 .border_1()
-                .rounded_t(px(4.))
+                .rounded_t(noshape_ui::corner(4.))
                 .when(active, |d| d.border_color(rgb(0xdee2e6)).bg(rgb(0xffffff)))
                 .when(!active, |d| d.border_color(rgba(0)).cursor_pointer().hover(|d| d.border_color(rgb(0xe9ecef))))
                 .child(*t)
@@ -318,7 +318,7 @@ impl Render for NumberingPrefsView {
                                 .id("numbering-save")
                                 .px(px(12.))
                                 .py(px(7.))
-                                .rounded(px(4.))
+                                .rounded(noshape_ui::corner(4.))
                                 .text_size(px(14.))
                                 .text_color(gpui_kit::rgb_static(0xffffff))
                                 .bg(gpui_kit::rgb_static(0x1651b0))

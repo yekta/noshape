@@ -128,7 +128,7 @@ pub fn template_list(t: &RevisionTemplate, on_saved: OnSaved, cx: &App) -> AnyEl
                 .child(div().text_size(px(12.)).child("Edit"))
                 .h(px(24.))
                 .px(px(8.))
-                .rounded(px(3.))
+                .rounded(px(noshape_ui::t().radius.control))
                 .on_click(move |_, window, cx| open_editor(template.clone(), on_saved.clone(), window, cx)),
         );
     v_flex().pt(px(14.)).child(label).child(v_flex().w(px(1000.)).mt(px(8.)).mb(px(25.)).child(header).child(row)).into_any_element()
@@ -204,7 +204,7 @@ impl Render for TemplateEditor {
                 .child(h_flex().gap(px(4.)).text_size(px(13.)).child("Add column").child(crate::ui::menu_arrow("drawing-tool-caret", 10., pal.text)))
                 .h(px(22.))
                 .px(px(10.))
-                .rounded(px(3.))
+                .rounded(px(noshape_ui::t().radius.control))
                 .border_1()
                 .border_color(rgb(0xaaaaaa))
                 .bg(rgb(0xffffff))
@@ -283,7 +283,7 @@ impl Render for TemplateEditor {
                         v_flex()
                             .gap(px(5.))
                             .child(os::field_label("Name"))
-                            .child(gpui_kit::base::input::input_frame(div().h(px(34.)).border_1().rounded(px(4.)).border_color(rgb(0xaaaaaa)).flex().items_center().map(noshape_ui::input_box).child(Input::new(&self.name).appearance(false).px(px(10.)).text_size(px(14.)))))
+                            .child(gpui_kit::base::input::input_frame(div().h(px(34.)).border_1().rounded(noshape_ui::corner(4.)).border_color(rgb(0xaaaaaa)).flex().items_center().map(noshape_ui::input_box).child(Input::new(&self.name).appearance(false).px(px(10.)).text_size(px(14.)))))
                             .child(status),
                     )
                     .child(

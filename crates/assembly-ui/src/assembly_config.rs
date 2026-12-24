@@ -334,7 +334,7 @@ impl AssemblyView {
         v_flex()
             .items_center()
             .pt(px(8.))
-            .child(h_flex().rounded(px(5.25)).border_1().border_color(border).bg(crate::theme::p().panel).child(main).child(caret))
+            .child(h_flex().rounded(noshape_ui::corner(5.25)).border_1().border_color(border).bg(crate::theme::p().panel).child(main).child(caret))
             .child(div().mt(px(noshape_ui::empty_top(105.))).child(crate::ui::empty_art("config-illustration", crate::assets::icon("config-illustration", 160., cx))))
             .child(
                 noshape_ui::empty_text(
@@ -539,7 +539,7 @@ impl AssemblyView {
                         .bg(if picking { pal.panel_active } else { pal.panel })
                         .border_1()
                         .border_color(grid)
-                        .rounded(px(3.5))
+                        .rounded(noshape_ui::corner(3.5))
                         .cursor_pointer()
                         .when(picking, |d| d.opacity(0.5))
                         .hover(|d| d.bg(pal.panel_hover))
@@ -759,7 +759,7 @@ impl AssemblyView {
                         div().pt(px(5.)).pr(px(5.)).child(
                             v_flex()
                                 .p(px(14.))
-                                .rounded(px(5.25))
+                                .rounded(noshape_ui::corner(5.25))
                                 .bg(pal.info_fill)
                                 .border_1()
                                 .border_color(pal.info_outline)
@@ -989,7 +989,7 @@ impl AssemblyView {
             .hover(|d| d.bg(pal.panel_hover))
             .child(crate::ui::glyph("ui-caret-up", 10., pal.text))
             .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(view.clone(), e.position(), Anchor::BottomLeft, window, cx));
-        h_flex().rounded(px(3.)).border_1().border_color(border).bg(pal.panel).child(main).child(caret).into_any_element()
+        h_flex().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).child(main).child(caret).into_any_element()
     }
 
     /// The docked 712 px Configuration panel.
@@ -1065,7 +1065,7 @@ impl AssemblyView {
                             .h(px(30.))
                             .border_1()
                             .border_color(pal.border_strong)
-                            .rounded(px(2.))
+                            .rounded(px(noshape_ui::t().radius.small))
                             .flex()
                             .items_center()
                             .map(noshape_ui::input_box)
@@ -1086,7 +1086,7 @@ impl AssemblyView {
                         .flex()
                         .items_center()
                         .justify_center()
-                        .rounded(px(3.))
+                        .rounded(px(noshape_ui::t().radius.control))
                         .cursor_pointer()
                         .when(only, |d| d.bg(pal.panel_active))
                         .hover(|d| d.bg(pal.panel_hover))
@@ -1202,7 +1202,7 @@ impl AssemblyView {
         let border = rgb(0xaaaaaa);
         let view = cx.entity();
         let split = h_flex()
-            .rounded(px(3.))
+            .rounded(px(noshape_ui::t().radius.control))
             .border_1()
             .border_color(border)
             .child(

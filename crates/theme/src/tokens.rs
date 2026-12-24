@@ -989,6 +989,8 @@ tokens! {
         small: f32,
         /// Buttons, fields, rows.
         control: f32,
+        /// The least a control's corner measures where the screen names its own.
+        least: f32,
         /// Menus, popovers, tooltips.
         popup: f32,
         /// Floating panels and dialogs.

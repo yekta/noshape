@@ -149,7 +149,7 @@ impl DrawingEditor {
         type Set = std::rc::Rc<dyn Fn(&mut EdgeConditionSpec)>;
         let dropdown = |id: &'static str, label: &str, w: f32, items: Vec<(&'static str, bool, Set)>| {
             let ed = ed.clone();
-            Button::new(id).ghost().xsmall().w(px(w)).h(px(26.)).dropdown_caret(true).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(px(3.)).label(label.to_string()).os_dropdown_menu(SharedString::from(format!("{id}-dd")), false, move |mut m, _, _| {
+            Button::new(id).ghost().xsmall().w(px(w)).h(px(26.)).dropdown_caret(true).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(px(noshape_ui::t().radius.control)).label(label.to_string()).os_dropdown_menu(SharedString::from(format!("{id}-dd")), false, move |mut m, _, _| {
                 for (l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(*l).checked(*on).on_click(move |_, _, cx| {

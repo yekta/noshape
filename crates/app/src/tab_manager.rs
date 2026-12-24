@@ -686,7 +686,7 @@ impl Render for TabManager {
                     None => crate::assets::icon(icon, 130., cx),
                 }))
         });
-        let key = |t: &'static str| div().px(px(3.)).border_1().border_color(rgb(0xaaaaaa)).rounded(px(2.)).bg(rgb(0xffffff)).child(t);
+        let key = |t: &'static str| div().px(px(3.)).border_1().border_color(rgb(0xaaaaaa)).rounded(px(noshape_ui::t().radius.small)).bg(rgb(0xffffff)).child(t);
         let any_filter = !self.kinds.is_empty();
         v_flex()
             .id("tab-manager")
@@ -751,7 +751,7 @@ impl Render for TabManager {
             )
             // Live document/30: the search box 6 px under the header, the filter row
             // 40 px, rows from y 154.
-            .when(self.show_search, |d| d.child(div().px(px(6.)).pt(px(6.)).flex_none().map(|d| noshape_app_core::ui_script::mark(d, || "field:Search tabs".into())).child(gpui_kit::base::input::input_frame(div().h(px(30.)).border_1().border_color(rgb(0xaaaaaa)).rounded(px(4.)).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).text_size(px(14.)).pl(px(5.)))))))
+            .when(self.show_search, |d| d.child(div().px(px(6.)).pt(px(6.)).flex_none().map(|d| noshape_app_core::ui_script::mark(d, || "field:Search tabs".into())).child(gpui_kit::base::input::input_frame(div().h(px(30.)).border_1().border_color(rgb(0xaaaaaa)).rounded(noshape_ui::corner(4.)).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).text_size(px(14.)).pl(px(5.)))))))
             .when(self.show_filters, |d| d.child(
                 h_flex()
                     .h(px(41.))
@@ -770,7 +770,7 @@ impl Render for TabManager {
                             .h(px(24.))
                             .flex()
                             .items_center()
-                            .rounded(px(3.))
+                            .rounded(px(noshape_ui::t().radius.control))
                             .border_1()
                             .border_color(pal.border)
                             .text_size(px(12.))
@@ -840,7 +840,7 @@ impl TabManager {
             .bg(pal.panel)
             .border_1()
             .border_color(rgb(0xd7d7d7))
-            .rounded(px(3.))
+            .rounded(px(noshape_ui::t().radius.control))
             .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }])
             .track_focus(&self.sort_focus)
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| {
@@ -891,7 +891,7 @@ fn tm_toggle(id: &'static str, icon: &'static str, on: bool, cx: &App) -> Statef
         .flex()
         .items_center()
         .justify_center()
-        .rounded(px(3.))
+        .rounded(px(noshape_ui::t().radius.control))
         .cursor_pointer()
         .when(on, |d| d.bg(rgb(0xeaeaea)).shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.247), offset: point(px(0.), px(1.)), blur_radius: px(1.), spread_radius: px(0.), inset: true }]))
         .when(!on, |d| d.hover(|d| d.bg(rgb(0xeaeaea))))

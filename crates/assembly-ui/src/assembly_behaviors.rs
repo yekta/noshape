@@ -3678,7 +3678,7 @@ impl AssemblyView {
                         .flex()
                         .items_center()
                         .justify_center()
-                        .rounded(px(3.))
+                        .rounded(px(noshape_ui::t().radius.control))
                         .cursor_pointer()
                         .hover(|d| d.bg(rgb(0xeaeaea)))
                         .child(crate::assets::icon(icon, 20., cx))
@@ -4356,7 +4356,7 @@ impl AssemblyView {
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(px(3.))
+                .rounded(px(noshape_ui::t().radius.control))
                 .when(enabled, |d| d.cursor_pointer().hover(|d| d.bg(p().panel_hover)))
                 .child(div().opacity(if enabled { 1. } else { 0.4 }).child(crate::assets::icon(icon, 20., cx)))
                 .tooltip(crate::ui::tooltip(tip))
@@ -4821,7 +4821,7 @@ impl AssemblyView {
                         .child(div().flex_1().pl(px(3.)).child("Select other"))
                         .child(div().id("so-close").map(|d| noshape_ui::cancel_box(d, false)).child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(close)),
                 )
-                .child(div().id("so-list").h(px(list_h)).flex_none().border_1().border_color(pal.border).rounded(px(2.)).hover(|d| d.border_color(gpui_kit::rgb(0x1651b0))).child(v_flex().id("so-rows").size_full().overflow_y_scroll().children(rows)))
+                .child(div().id("so-list").h(px(list_h)).flex_none().border_1().border_color(pal.border).rounded(px(noshape_ui::t().radius.small)).hover(|d| d.border_color(gpui_kit::rgb(0x1651b0))).child(v_flex().id("so-rows").size_full().overflow_y_scroll().children(rows)))
                 // Live: the help row, its "?" 14 px, 4 px from the right.
                 .child(h_flex().h(px(28.)).flex_none().items_start().justify_end().pt(px(10.)).pr(px(4.)).child(crate::ui::glyph("help-dot", 14., crate::theme::help_dot(0xa0a0a0))))
                 .into_any_element(),
@@ -4891,7 +4891,7 @@ impl AssemblyView {
                 // Live workflows-1123 07 s19: white, and the row under it untinted while the pointer is on it.
                 .mr(px(6.))
                 .h(px(30.))
-                .rounded(px(3.))
+                .rounded(px(noshape_ui::t().radius.control))
                 .border_1()
                 .border_color(rgb(0xaaaaaa))
                 .bg(rgb(0xffffff))
@@ -6520,7 +6520,7 @@ fn filter_help() -> AnyElement {
         .bg(gpui_kit::rgb(0xffffff))
         .border_1()
         .border_color(gpui_kit::rgb(0xd7d7d7))
-        .rounded(px(3.))
+        .rounded(px(noshape_ui::t().radius.control))
         .shadow_md()
         .text_size(px(12.))
         .text_color(pal.text)

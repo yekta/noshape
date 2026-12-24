@@ -125,7 +125,7 @@ impl PartStudioView {
             .w(px(44.))
             .h(px(28.))
             .p_0()
-            .rounded(px(3.))
+            .rounded(px(noshape_ui::t().radius.control))
             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                 // Opens under the button, right-aligned with it (live: 222 px,
                 // Onshape's context-menu style). The button's bottom-right

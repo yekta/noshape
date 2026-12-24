@@ -455,7 +455,7 @@ impl DrawingEditor {
                 .bg(gpui_kit::rgb(0xffffff))
                 .border_1()
                 .border_color(border)
-                .rounded(px(4.))
+                .rounded(px(noshape_ui::t().radius.popup))
                 .overflow_hidden()
                 .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
                 .text_size(px(12.))

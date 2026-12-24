@@ -199,7 +199,7 @@ impl DrawingEditor {
     }
 
     pub(crate) fn render_regenerating(&self) -> Option<AnyElement> {
-        self.cached_view().then(|| div().absolute().top(px(8.)).left(px(8.)).bg(crate::theme::p().panel).rounded(px(3.)).pr(px(8.)).child(cache::regenerating_row()).into_any_element())
+        self.cached_view().then(|| div().absolute().top(px(8.)).left(px(8.)).bg(crate::theme::p().panel).rounded(px(noshape_ui::t().radius.control)).pr(px(8.)).child(cache::regenerating_row()).into_any_element())
     }
 
     /// The sheet was rebuilt: `shown` with every view's geometry, `exact` with its exact geometry.

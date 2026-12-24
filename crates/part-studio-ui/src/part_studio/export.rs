@@ -499,7 +499,7 @@ fn open_modal((base, title): (String, SharedString), assembly: bool, parts_only:
                     .items_center()
                     .border_1()
                     .border_color(gpui_kit::rgb(if empty { 0xdc3545 } else { 0xaaaaaa }))
-                    .rounded(px(4.))
+                    .rounded(noshape_ui::corner(4.))
                     .bg(pal.panel)
                     .map(noshape_ui::input_box)
                     .child(Input::new(&file).appearance(false).text_size(px(14.))),
@@ -526,7 +526,7 @@ fn open_modal((base, title): (String, SharedString), assembly: bool, parts_only:
                                 }))
                                 // Live: "Version" is grayed out while "Use latest
                                 // version" is checked.
-                                .when(disabled, |d| d.child(div().absolute().inset_0().rounded(px(4.)).bg(gpui_kit::rgba(0x00000011)).occlude())),
+                                .when(disabled, |d| d.child(div().absolute().inset_0().rounded(px(noshape_ui::t().radius.popup)).bg(gpui_kit::rgba(0x00000011)).occlude())),
                         ),
                     )
                 }
@@ -538,7 +538,7 @@ fn open_modal((base, title): (String, SharedString), assembly: bool, parts_only:
                         div()
                             .mt(px(mt))
                             .child(crate::os_ui::field_label(label.clone()))
-                            .child(crate::ui_script::mark(div().mt(px(FIELD_MT)).h(px(34.)).px(px(1.)).flex().items_center().border_1().border_color(gpui_kit::rgb(border)).rounded(px(4.)).bg(pal.panel).map(noshape_ui::input_box).child(Input::new(&input).appearance(false).text_size(px(14.))), move || format!("field:{label}")))
+                            .child(crate::ui_script::mark(div().mt(px(FIELD_MT)).h(px(34.)).px(px(1.)).flex().items_center().border_1().border_color(gpui_kit::rgb(border)).rounded(noshape_ui::corner(4.)).bg(pal.panel).map(noshape_ui::input_box).child(Input::new(&input).appearance(false).text_size(px(14.))), move || format!("field:{label}")))
                             .when_some(error, |d, e| d.child(div().mt(px(4.)).text_size(px(12.)).text_color(gpui_kit::rgb(0xdc3545)).child(e))),
                     )
                 }

@@ -524,7 +524,7 @@ impl DrawingEditor {
                 .border_1()
                 .border_color(if on { gpui_kit::rgba(0x52a8eccc) } else { gpui_kit::rgba(0xccccccff) })
                 .when(on, |e| e.shadow(vec![BoxShadow { color: hsla(206. / 360., 0.81, 0.62, 0.6), offset: point(px(0.), px(0.)), blur_radius: px(8.), spread_radius: px(0.), inset: false }]))
-                .rounded(px(4.))
+                .rounded(px(noshape_ui::t().radius.popup))
                 .bg(crate::theme::light().panel)
                 .flex()
                 .items_center()
@@ -560,7 +560,7 @@ impl DrawingEditor {
                 .bg(crate::theme::light().panel)
                 .border_1()
                 .border_color(gpui_kit::rgb(0xcccccc))
-                .rounded(px(4.))
+                .rounded(noshape_ui::corner(4.))
                 .child(
                     h_flex()
                         .size_full()
@@ -618,7 +618,7 @@ impl DrawingEditor {
         let tol_items: Vec<(String, bool, Act)> = tol_list.iter().map(|&l| (l.to_string(), tol == l, std::rc::Rc::new(move |d: &mut PaletteDlg| d.tol = l) as Act)).collect();
         let symbols = {
             let ed = ed.clone();
-            Button::new("dp-sym").ghost().w(px(45.)).h(px(30.)).p_0().border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(px(4.)).child(h_flex().gap(px(5.)).child(div().text_size(px(20.)).text_color(ink).child("Ø")).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., gpui_kit::rgb(0x000000)))).os_dropdown_menu("dp-sym-dd", true, move |mut m, _, _| {
+            Button::new("dp-sym").ghost().w(px(45.)).h(px(30.)).p_0().border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(noshape_ui::corner(4.)).child(h_flex().gap(px(5.)).child(div().text_size(px(20.)).text_color(ink).child("Ø")).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., gpui_kit::rgb(0x000000)))).os_dropdown_menu("dp-sym-dd", true, move |mut m, _, _| {
                 for s in SYMBOLS {
                     let e = ed.clone();
                     m = m.item(crate::os_menu::OsMenuItem::new(s).on_click(move |_, window, cx| {
@@ -660,8 +660,8 @@ impl DrawingEditor {
                 .p_0()
                 .border_1()
                 .border_color(gpui_kit::rgb(0xcccccc))
-                .when(right, |b| b.rounded_r(px(4.)).rounded_l(px(0.)))
-                .when(!right, |b| b.rounded(px(4.)))
+                .when(right, |b| b.rounded_r(noshape_ui::corner(4.)).rounded_l(px(0.)))
+                .when(!right, |b| b.rounded(noshape_ui::corner(4.)))
                 // Live: the content and an 8 x 4 black caret.
                 .child(h_flex().gap(px(3.)).child(content).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., gpui_kit::rgb(0x000000))))
                 .os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
@@ -686,7 +686,7 @@ impl DrawingEditor {
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(px(4.))
+                .rounded(noshape_ui::corner(4.))
                 .border_1()
                 .border_color(gpui_kit::rgb(0xcccccc))
                 .when(on, |e| e.bg(gpui_kit::rgb(0xdfe7ee)))
@@ -776,7 +776,7 @@ impl DrawingEditor {
                 .child(crate::ui_script::mark(field(&d.prefix, Some(80.), row_h), || "field:Prefix".into()))
                 // Live drawing-hole-callout-panel: "Count type: <type>".
                 .child(crate::ui_script::mark(div().id("dp-count-tip"), || "dropdown:Count type".into()).tooltip(crate::ui::tooltip(format!("Count type: {}", opts.count.name()))).child(menu_tall("dp-count", small(format!("{n}{}", self.drawing.props.hole_indicator)), 104., row_h, counts)))
-                .child(v_flex().w(px(145.)).h(px(row_h)).px(px(10.)).justify_center().rounded(px(2.)).bg(gpui_kit::rgb(0xe8e8e8)).text_size(px(12.)).text_color(gpui_kit::rgb(0x8a8a8a)).children(preview))
+                .child(v_flex().w(px(145.)).h(px(row_h)).px(px(10.)).justify_center().rounded(px(noshape_ui::t().radius.small)).bg(gpui_kit::rgb(0xe8e8e8)).text_size(px(12.)).text_color(gpui_kit::rgb(0x8a8a8a)).children(preview))
                 .child(crate::ui_script::mark(div().id("dp-hunits-tip"), || "dropdown:Units".into()).tooltip(crate::ui::tooltip("Dimension units")).child(menu_tall("dp-units", small(unit_label), 58., row_h, unit_items)))
                 .child(crate::ui_script::mark(field(&d.suffix, Some(80.), row_h), || "field:Suffix".into()))
         } else {
@@ -786,7 +786,7 @@ impl DrawingEditor {
             let value_combo = h_flex()
                 .h(px(30.))
                 .ml(px(10.))
-                .child(div().w(px(85.)).h(px(30.)).border_1().border_color(gpui_kit::rgb(0xdddddd)).rounded_l(px(4.)).bg(crate::theme::light().panel).flex().items_center().px(px(6.)).text_color(gpui_kit::rgb(0x555555)).map(noshape_ui::input_box).child(Input::new(&d.value).appearance(false).xsmall().text_size(px(14.)).text_center()))
+                .child(div().w(px(85.)).h(px(30.)).border_1().border_color(gpui_kit::rgb(0xdddddd)).rounded_l(noshape_ui::corner(4.)).bg(crate::theme::light().panel).flex().items_center().px(px(6.)).text_color(gpui_kit::rgb(0x555555)).map(noshape_ui::input_box).child(Input::new(&d.value).appearance(false).xsmall().text_size(px(14.)).text_center()))
                 .child(crate::ui_script::mark(div().id("dp-prec-tip"), { let t = format!("Precision: {prec_label}"); move || format!("button:{t}") }).tooltip(crate::ui::tooltip(format!("Precision: {prec_label}"))).child(pbutton("dp-prec", div().into_any_element(), 20., prec_items.clone(), true)));
             let tol_icon = v_flex()
                 .items_center()
@@ -843,7 +843,7 @@ impl DrawingEditor {
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(px(4.))
+                .rounded(noshape_ui::corner(4.))
                 .border_1()
                 .border_color(gpui_kit::rgb(0xcccccc))
                 .when(shown, |e| e.bg(gpui_kit::rgb(0xdfe7ee)))
@@ -862,7 +862,7 @@ impl DrawingEditor {
                         h_flex()
                             .h(px(30.))
                             .ml(px(4.))
-                            .child(div().w(px(if hole { 180. } else { 85. })).h(px(30.)).border_1().border_color(gpui_kit::rgb(0xdddddd)).rounded_l(px(4.)).when(hole, |e| e.rounded_r(px(4.))).bg(gpui_kit::rgb(0xeeeeee)).flex().items_center().justify_center().text_size(px(14.)).text_color(gpui_kit::rgb(0x999999)).child(value))
+                            .child(div().w(px(if hole { 180. } else { 85. })).h(px(30.)).border_1().border_color(gpui_kit::rgb(0xdddddd)).rounded_l(noshape_ui::corner(4.)).when(hole, |e| e.rounded_r(noshape_ui::corner(4.))).bg(gpui_kit::rgb(0xeeeeee)).flex().items_center().justify_center().text_size(px(14.)).text_color(gpui_kit::rgb(0x999999)).child(value))
                             .when(!hole, |e| e.child(pbutton("dp-dual-prec", div().into_any_element(), 20., prec_items, true))),
                     )
                     .child(div().w(px(50.)))
@@ -925,7 +925,7 @@ impl DrawingEditor {
         // Tolerance values / Fit options (hole callouts: under Override).
         let show_tol = !hole || opts.override_tol;
         let flip = |id: &'static str, upper: bool, cx: &mut Context<Self>| {
-            div().id(id).w(px(20.)).h(px(26.)).flex().items_center().justify_center().border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(px(2.)).cursor_pointer().text_size(px(12.)).child("±").on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+            div().id(id).w(px(20.)).h(px(26.)).flex().items_center().justify_center().border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(px(noshape_ui::t().radius.small)).cursor_pointer().text_size(px(12.)).child("±").on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                 // "+" / "-": flip one value's sign (+/+ or -/- tolerances).
                 let Some(d) = &this.palette else { return };
                 let st = if upper { d.tol_a.clone() } else { d.tol_b.clone() };
@@ -997,7 +997,7 @@ impl DrawingEditor {
                     .px(px(6.))
                     .flex()
                     .items_center()
-                    .rounded(px(4.))
+                    .rounded(noshape_ui::corner(4.))
                     .border_1()
                     .border_color(gpui_kit::rgb(0xcccccc))
                     .when(shown, |e| e.bg(gpui_kit::rgb(0xdfe7ee)))

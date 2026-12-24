@@ -249,7 +249,7 @@ impl Render for TabCard {
             .bg(gpui_kit::rgb(0xffffff))
             .border_1()
             .border_color(gpui_kit::rgb(0xd7d7d7))
-            .rounded(px(4.))
+            .rounded(px(noshape_ui::t().radius.popup))
             .shadow(shadow)
             .child(picture)
             // Over the bottom border (the notch's top half is the art).

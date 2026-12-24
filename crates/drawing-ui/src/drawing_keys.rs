@@ -256,7 +256,7 @@ impl DrawingEditor {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .rounded(px(3.))
+                    .rounded(px(noshape_ui::t().radius.control))
                     .cursor_pointer()
                     .hover(|d| d.bg(rgb(0xeaeaea)))
                     .child(crate::assets::icon(&crate::assets::icon_path(icon), 20., cx))

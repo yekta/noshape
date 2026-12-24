@@ -232,7 +232,7 @@ impl DrawingEditor {
             let link = div().id("dr-image-ref").text_size(px(12.)).text_color(pal.accent).child(crate::ui::user_text(name)).when_some(tab, |l, t| l.cursor_pointer().on_click(move |_, w, cx| crate::actions::request_activate_tab(t, w, cx)));
             body.push(row("Reference", h_flex().gap(px(6.)).child(crate::assets::icon("image", 18., cx)).child(link).into_any_element()));
             if in_progress {
-                body.push(h_flex().pl(px(83.)).pt(px(3.)).pb(px(4.)).child(div().h(px(22.)).px(px(3.)).flex().items_center().rounded(px(2.)).bg(gpui_kit::rgb(0x9ccef0)).text_size(px(12.)).child("In progress")).into_any_element());
+                body.push(h_flex().pl(px(83.)).pt(px(3.)).pb(px(4.)).child(div().h(px(22.)).px(px(3.)).flex().items_center().rounded(px(noshape_ui::t().radius.small)).bg(gpui_kit::rgb(0x9ccef0)).text_size(px(12.)).child("In progress")).into_any_element());
             }
         }
         Some(

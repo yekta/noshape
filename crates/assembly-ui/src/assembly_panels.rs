@@ -1938,7 +1938,7 @@ impl AssemblyView {
                 // The query takes mate connectors: Onshape's 26 px "Select mate
                 // connector" button, the 20 px mate-connector-button sprite
                 // (live dom/dialog-asm-*-pattern-*, -mirror-*).
-                .child(div().id(SharedString::from(format!("{id}-mc"))).flex_none().size(px(26.)).flex().items_center().justify_center().rounded(px(3.)).hover(|d| d.bg(pal.panel_hover)).tooltip(crate::ui::tooltip("Select mate connector (ctrl+m)")).child(crate::assets::icon("mc-select", 20., cx)))
+                .child(div().id(SharedString::from(format!("{id}-mc"))).flex_none().size(px(26.)).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.control)).hover(|d| d.bg(pal.panel_hover)).tooltip(crate::ui::tooltip("Select mate connector (ctrl+m)")).child(crate::assets::icon("mc-select", 20., cx)))
         };
         let regen_error = self.pattern_regen_error(s, cx);
         // Live E13: a bad count leaves the title black (the field is pink).
@@ -2196,7 +2196,7 @@ impl AssemblyView {
                             .border_1()
                             .border_color(if pending { pal.error } else if open { pal.accent } else { pal.border })
                             .when(pending, |d| d.bg(pal.error_fill).text_color(pal.text_invalid))
-                            .rounded(px(2.))
+                            .rounded(px(noshape_ui::t().radius.small))
                             .cursor_pointer()
                             .hover(|d| d.bg(pal.panel_hover))
                             .tooltip(crate::ui::tooltip("Select how instances are mirrored."))
@@ -2625,7 +2625,7 @@ impl AssemblyView {
                         .p(px(3.))
                         .gap(px(5.))
                         .child(div().text_size(px(12.)).text_color(pal.text_muted).child("Assembly to mirror"))
-                        .child(h_flex().h(px(27.)).px(px(4.)).gap(px(4.)).border_1().border_color(pal.border).rounded(px(2.)).child(crate::assets::icon("tab-assembly", 16., cx)).child(div().text_size(px(13.33)).truncate().child(source)))
+                        .child(h_flex().h(px(27.)).px(px(4.)).gap(px(4.)).border_1().border_color(pal.border).rounded(px(noshape_ui::t().radius.small)).child(crate::assets::icon("tab-assembly", 16., cx)).child(div().text_size(px(13.33)).truncate().child(source)))
                         .child(
                             h_flex()
                                 .id("dm-strategy")
@@ -2636,7 +2636,7 @@ impl AssemblyView {
                                 .border_1()
                                 .border_color(if pending { pal.error } else if open { pal.accent } else { pal.border })
                                 .when(pending, |d| d.bg(pal.error_fill).text_color(pal.text_invalid))
-                                .rounded(px(2.))
+                                .rounded(px(noshape_ui::t().radius.small))
                                 .cursor_pointer()
                                 .hover(|d| d.bg(pal.panel_hover))
                                 .tooltip(crate::ui::tooltip("Select how instances are mirrored."))
@@ -2930,7 +2930,7 @@ impl AssemblyView {
                                 .px(px(12.))
                                 .flex()
                                 .items_center()
-                                .rounded(px(4.))
+                                .rounded(noshape_ui::corner(4.))
                                 .bg(pal.accent)
                                 .text_color(rgb(0xffffff))
                                 .text_size(px(14.))
@@ -3104,7 +3104,7 @@ impl AssemblyView {
                 .px(px(11.))
                 .flex()
                 .items_center()
-                .rounded(px(3.))
+                .rounded(px(noshape_ui::t().radius.control))
                 .border_1()
                 .border_color(rgb(0xaaaaaa))
                 .bg(rgb(0xffffff))
@@ -3440,7 +3440,7 @@ impl AssemblyView {
                 pane = pane.child(
                     // Live 801: 20 px in, 5 px from the right, 9 px under the tree; the
                     // info tokens #def1fb / #b2ddf6; the text on one line.
-                    div().ml(px(20.)).mr(px(5.)).mt(px(9.)).mb(px(14.)).pt(px(15.)).px(px(15.)).pb(px(31.)).rounded(px(4.)).border_1().border_color(rgb(0xb2ddf6)).bg(rgb(0xdef1fb)).text_size(px(13.33)).text_color(rgb(0x094174)).child(
+                    div().ml(px(20.)).mr(px(5.)).mt(px(9.)).mb(px(14.)).pt(px(15.)).px(px(15.)).pb(px(31.)).rounded(noshape_ui::corner(4.)).border_1().border_color(rgb(0xb2ddf6)).bg(rgb(0xdef1fb)).text_size(px(13.33)).text_color(rgb(0x094174)).child(
                         v_flex()
                             .child(div().font_weight(FontWeight::BOLD).child("Build steps by dragging components"))
                             // Live 801: the body line at 12 px (one line in the panel).
@@ -3759,7 +3759,7 @@ impl AssemblyView {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .rounded(px(2.))
+                    .rounded(px(noshape_ui::t().radius.small))
                     .border_1()
                     .border_color(pal.border)
                     .text_size(px(13.33))
@@ -3953,7 +3953,7 @@ impl AssemblyView {
             .h(px(28.))
             .px(px(5.))
             .gap(px(4.))
-            .rounded(px(2.))
+            .rounded(px(noshape_ui::t().radius.small))
             .border_1()
             .border_color(if missing { red } else { pal.border })
             .when(missing, |d| d.bg(gpui_kit::rgb(0xf9ebec)))
@@ -5118,7 +5118,7 @@ impl AssemblyView {
             .bg(pal.panel)
             .border_1()
             .border_color(rgb(0xd7d7d7))
-            .rounded(px(3.))
+            .rounded(px(noshape_ui::t().radius.control))
             .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }])
             .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| {
                 this.ui.insert_sort_menu = None;
@@ -5264,7 +5264,7 @@ impl AssemblyView {
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(px(3.))
+                .rounded(px(noshape_ui::t().radius.control))
                 .cursor_pointer()
                 .when(open, |d| d.bg(rgb(0xdef1fb)).border_1().border_color(rgb(0x90cef1)))
                 .when(!open, |d| d.hover(|d| d.bg(rgb(0xeaeaea))))
@@ -5357,7 +5357,7 @@ impl AssemblyView {
         let has_text = self.ui.insert_url.as_ref().is_some_and(|s| !s.read(cx).value().trim().is_empty());
         let header_btn = |id: &'static str, icon: &'static str, tip: SharedString| {
             // Live 611: dark `#333` home and ‹ (back) glyphs.
-            div().id(id).size(px(30.)).flex().items_center().justify_center().rounded(px(3.)).cursor_pointer().hover(|d| d.bg(rgb(0xeaeaea))).tooltip(crate::ui::tooltip(tip)).child(crate::ui::glyph(icon, if icon == "ui-chevron-left" { 16. } else { 20. }, rgb(0x333333)))
+            div().id(id).size(px(30.)).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.control)).cursor_pointer().hover(|d| d.bg(rgb(0xeaeaea))).tooltip(crate::ui::tooltip(tip)).child(crate::ui::glyph(icon, if icon == "ui-chevron-left" { 16. } else { 20. }, rgb(0x333333)))
         };
         // The opened document: home · ‹ · name / ⑂ version, Create version…,
         // Version graph; Part Studios | Assemblies; search; tree.
@@ -5372,7 +5372,7 @@ impl AssemblyView {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .rounded(px(3.))
+                    .rounded(px(noshape_ui::t().radius.control))
                     .border_1()
                     .border_color(rgb(0xaaaaaa))
                     .cursor_pointer()
@@ -5515,7 +5515,7 @@ impl AssemblyView {
                         .flex()
                         .items_center()
                         .justify_center()
-                        .rounded(px(3.))
+                        .rounded(px(noshape_ui::t().radius.control))
                         .cursor_pointer()
                         .when(on, |d| d.bg(rgb(0xeaeaea)).shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.25), offset: point(px(0.), px(1.)), blur_radius: px(1.), spread_radius: px(0.), inset: true }]))
                         .when(!on, |d| d.hover(|d| d.bg(pal.panel_hover)))
@@ -5556,7 +5556,7 @@ impl AssemblyView {
                         .mx(px(4.))
                         .mb(px(4.))
                         .p(px(4.))
-                        .rounded(px(5.25))
+                        .rounded(noshape_ui::corner(5.25))
                         .border_1()
                         .border_color(rgb(0xb2ddf6))
                         .bg(rgb(0xdef1fb))
@@ -5672,7 +5672,7 @@ impl AssemblyView {
                         .ml(px(6.))
                         .flex_1()
                         .h(px(30.))
-                        .rounded_l(px(3.))
+                        .rounded_l(px(noshape_ui::t().radius.control))
                         .border_1()
                         .border_color(rgb(0xcccccc))
                         .relative()
@@ -5686,7 +5686,7 @@ impl AssemblyView {
                         .flex()
                         .items_center()
                         .justify_center()
-                        .rounded_r(px(3.))
+                        .rounded_r(px(noshape_ui::t().radius.control))
                         .border_1()
                         .border_l_0()
                         .border_color(if has_text { rgb(0x90cef1) } else { rgb(0xeaeaea) })
@@ -5796,7 +5796,7 @@ impl AssemblyView {
                         .flex()
                         .items_center()
                         .justify_center()
-                        .rounded(px(3.))
+                        .rounded(px(noshape_ui::t().radius.control))
                         .cursor_pointer()
                         .when(menu == Some(ix), |d| d.bg(rgb(0xdef1fb)).border_1().border_color(rgb(0x90cef1)))
                         .when(menu != Some(ix), |d| d.hover(|d| d.bg(rgb(0xeaeaea))))
@@ -5950,7 +5950,7 @@ impl AssemblyView {
                             .text_size(px(13.33))
                             .font_weight(FontWeight::LIGHT)
                             .child(div().truncate().child(crate::ui::user_text(r.name.clone())))
-                            .when(!r.part_number.is_empty(), |h| h.child(div().flex_none().px(px(4.)).rounded(px(2.)).bg(rgb(0xe5e5e5)).child(crate::ui::user_text(r.part_number.clone()))))
+                            .when(!r.part_number.is_empty(), |h| h.child(div().flex_none().px(px(4.)).rounded(px(noshape_ui::t().radius.small)).bg(rgb(0xe5e5e5)).child(crate::ui::user_text(r.part_number.clone()))))
                             .when(!r.revision.is_empty(), |h| h.child(div().flex_none().text_color(pal.text_muted).child(format!("({})", r.revision)))),
                     )
                     .child(crate::assets::icon(&icon_path("legend-release"), 20., cx))

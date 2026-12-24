@@ -1065,7 +1065,7 @@ impl FeatureStudioView {
                     v_flex()
                         .min_w(px(53.))
                         .bg(bg)
-                        .rounded(px(3.))
+                        .rounded(px(noshape_ui::t().radius.control))
                         .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.25), offset: point(px(0.), px(1.)), blur_radius: px(3.), spread_radius: px(0.), inset: false }])
                         .child(
                             h_flex()
@@ -1136,7 +1136,7 @@ impl FeatureStudioView {
             .px(px(8.))
             .flex()
             .items_center()
-            .rounded(px(3.))
+            .rounded(px(noshape_ui::t().radius.control))
             .bg(pal.accent)
             .cursor_pointer()
             .text_size(px(12.))
@@ -1177,7 +1177,7 @@ impl FeatureStudioView {
             let c = cell.clone();
             canvas(move |b, _, _| c.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full()
         };
-        let cell = |id: SharedString| h_flex().id(id).relative().flex_none().h(px(32.)).px(px(6.)).gap(px(2.)).rounded(px(3.)).cursor_pointer().hover(|d| d.bg(pal.border));
+        let cell = |id: SharedString| h_flex().id(id).relative().flex_none().h(px(32.)).px(px(6.)).gap(px(2.)).rounded(px(noshape_ui::t().radius.control)).cursor_pointer().hover(|d| d.bg(pal.border));
         let pos = self.editor.read(cx).cursor_position();
         let symbols = outline_of(self.editor.read(cx));
         let current = symbols.iter().rev().find(|s| s.from <= pos.line as usize + 1).map(Symbol::label);
@@ -1815,7 +1815,7 @@ impl FeatureStudioView {
                     .group("fs-commit")
                     .h(px(30.))
                     .px(px(10.))
-                    .rounded_l(px(5.25))
+                    .rounded_l(noshape_ui::corner(5.25))
                     .rounded_r(px(0.))
                     .child(div().text_size(px(14.)).child("Commit"))
                     .when_some(pale, |b, v| b.custom(v).bg(rgb(0x8aa8d7)))
@@ -1829,7 +1829,7 @@ impl FeatureStudioView {
                     .h(px(30.))
                     .w(px(18.))
                     .p_0()
-                    .rounded_r(px(5.25))
+                    .rounded_r(noshape_ui::corner(5.25))
                     .rounded_l(px(0.))
                     .child(os::glyph(os::GLYPH_CHEVRON_DOWN, 14., gpui_kit::rgb_static(0xffffff)))
                     .when_some(pale, |b, v| b.custom(v).bg(rgb(0x8aa8d7)).group_hover("fs-commit", |s| s.bg(rgb(0x809ecd))))
@@ -1964,7 +1964,7 @@ impl FeatureStudioView {
                     .bg(rgb(0xffffff))
                     .border_1()
                     .border_color(rgb(0xcccccc))
-                    .rounded(px(4.))
+                    .rounded(px(noshape_ui::t().radius.popup))
                     .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
                     .pt(px(8.))
                     .px(px(8.))
@@ -2099,7 +2099,7 @@ impl FeatureStudioView {
             canvas(move |b, _, _| c.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full()
         };
         // Toolbar cells: 32 px, transparent, `#d7d7d7` hover (live toolbar tooltips list).
-        let cell = |id: SharedString| h_flex().id(id).relative().flex_none().h(px(32.)).px(px(6.)).gap(px(2.)).rounded(px(3.)).cursor_pointer().hover(|d| d.bg(pal.border));
+        let cell = |id: SharedString| h_flex().id(id).relative().flex_none().h(px(32.)).px(px(6.)).gap(px(2.)).rounded(px(noshape_ui::t().radius.control)).cursor_pointer().hover(|d| d.bg(pal.border));
         let tools_anchor: Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
         // Fit-to-width stage, re-picked from the last frame's layout; the toolbar is a cached slice: it is the one
         // to draw again (notifying this view alone left the first frame's stage on).
@@ -2303,7 +2303,7 @@ impl FeatureStudioView {
                     .gap(px(6.))
                     .border_1()
                     .border_color(rgb(0xaaaaaa))
-                    .rounded(px(3.))
+                    .rounded(px(noshape_ui::t().radius.control))
                     .cursor_pointer()
                     .tooltip(crate::ui::user_tooltip(monitor_name.clone()))
                     .child(os::page_icon(os::GLYPH_PULSE, 18., pal.text, cx))
