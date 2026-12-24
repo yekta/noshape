@@ -1,4 +1,4 @@
-# look: handoff (2026-12-24, 23:15 UTC)
+# look: handoff (2026-12-24, 23:35 UTC)
 
 Owns the icons, the 3D view's look and the view cube (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt`
 and `prompt-look.txt`). Everything shows only with `NOSHAPE_THEME=light|dark`; Classic is unchanged.
@@ -10,10 +10,10 @@ theme's colours, the test that hovered and selected show at once, arrows and che
 at a time, through its slot; if it stops answering, start nothing again and tell the lead at once. ymini's tickets stay as they are; ymini2 stays quiet for qa. At most 40 lines of output per command; contact sheets or one crop, never each full picture; end
 the turn at 180k with this file landed; never wait for the lead.
 
-## NOW: look-screens (worktree `look-screens`, branch `agent/look-screens` = `parked/look-screens`, `04bd167fed`, 18 commits on main of 23:05)
+## NOW: look-screens (worktree `look-screens`, branch `agent/look-screens` = `parked/look-screens`, `23b1997cdf`, 19 commits on main of 23:05)
 
-**Land it when the Classic compare is clean, ck11 and ck12 are green and the lead has named the 05:00 candidate (not before 00:30; no deadline, it goes into the release after). If u3 still waits at 01:00, tell the lead.**
-The last two commits, not compiled yet: the PDF tab, selected code, Release's help mark and the export rules' completions in the theme's colours; and the lead's four points of 23:12: Release management at one left edge, the workflow diagrams in
+**The candidate is named (`fb6ed5490a`), main is open: land it once the Classic compare is clean and ck12 and ck13 are green, no deadline (lead, 23:30). vibe2 is only for the land queue until qa's verdict. If u3 still waits at 01:00, tell the lead.**
+Two late commits, not compiled yet when this was written: the PDF tab, selected code, Release's help mark and the export rules' completions in the theme's colours; and the lead's four points of 23:12: Release management at one left edge, the workflow diagrams in
 the theme's font, V1 red in Compare's bar, compared parts shaded like any part (`Look::compare_same`: the theme's first part colour; Classic keeps its white).
 
 Isolate, tool search, analysis panels, Feature Studio, history, releases (design has drawings, assemblies and the shared parts). Up to `9b96c3fcf9` clippy and the tests of its crates are green (ymini); the last two commits are in ck10. **It stays parked until the
@@ -43,10 +43,12 @@ Classic compare is clean, then it lands, for the release after 25 Dec 05:00.** d
 | Unit | Host | What | Result |
 |---|---|---|---|
 | ck8, ck9, ck10 (finished) | ymini | clippy and tests of all its crates up to `261816ac46`: exit 0 | ck*.log |
-| ck11 | ymini | clippy and tests of ui, release-ui, part-studio-ui, assembly-ui at `480dffeac2` (the same patch before the rebase) | ck11.finished |
+| ck11 (finished, red) | ymini | its one failed test was my toolbar test (a pixel's rounding; with linked features 1100 px is 5 px too narrow even with every set collapsed, left so): mended in `23b1997cdf`. Clippy's errors came from a stale noshape-ui there (file times; touched since) | ck11.log |
+| ck13 | ymini | after ck12: clippy of ui, part-studio-ui, assembly-ui and the test `new_look` of part-studio-ui | ck13.finished |
+| b2 | spark | s2 built from `04bd167fed` early (the chain builds again after u3): shows compile errors sooner | b-s2.finished |
 | ck12 | ymini | after ck11: render, scene, app-core, release-ui, history-ui, feature-studio-ui, preferences-ui, noshape at `04bd167fed` | ck12.finished |
 | sp | spark | u3: workflow popup, Feature Studio with code and a notice, history; sketch and assembly toolbars at 1600 (light). The app is built, its slot ticket waits behind skasm's | u3.finished |
-| v111 | spark | the app of v0.4.111 for the compare (`~/tmp/look/bin/v111`) | b-v111.finished |
+| v111 | spark | finished: the app of v0.4.111 for the compare (`~/tmp/look/bin/v111`) | b-v111.finished |
 | chain (`chain.sh`) | spark | after both: s2 built from look-screens as checked out, then one ticket each: u4 (22 windows: the lead's four points, the PDF tab (`s-pdf-tab`, Classic too: `ccmp.py u4`), analysis draft and measure labels, Feature Studio search and snippets), ka and kb (the Classic compare, 212 windows; 12 took a minute there) | u4, ka, kb.finished |
 
 vibe2 isn't needed any more: the compare runs on spark. Pictures already good in `/root/lead-scratch/design/`: `show-history-empty`, `show-release`, `show-compare`, `show-numbering`, `show-release-settings`, each `-light` and `-dark`.
