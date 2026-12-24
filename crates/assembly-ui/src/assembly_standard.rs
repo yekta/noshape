@@ -683,8 +683,10 @@ impl AssemblyView {
                                 window.paint_path(path, grey);
                             }
                         };
-                        tri(window, 3.5, true);
-                        tri(window, h - 7.5, false);
+                        if !noshape_ui::floating() {
+                            tri(window, 3.5, true);
+                            tri(window, h - 7.5, false);
+                        }
                         let track = h - 2.0 * ARROW;
                         let thumb = (track * h / (h + max)).max(16.0);
                         let offset = -f32::from(paint.offset().y);

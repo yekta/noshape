@@ -4945,6 +4945,7 @@ impl FeatureDialog {
                 .p_1p5()
                 .rounded_md()
                 .bg(with_alpha(pal.info, 0.12))
+                .map(noshape_ui::page_notice)
                 .text_xs()
                 .text_color(pal.info)
                 .child(div().flex_1().child(format!("Newer version available: {}", newer.label)))
@@ -5742,7 +5743,7 @@ impl Render for FeatureDialog {
             // (one more pixel when that rounds up, e.g. Fillet).
             .when(footer_pad > 0., |d| d.child(div().flex_none().h(px(footer_pad))))
             .when(self.show_help && !self.ty.description.is_empty(), |d| {
-                d.child(div().mx_3().mb_2().p_2().rounded_md().bg(pal.app_bg).text_xs().text_color(pal.text_muted).child(format!("{}: {}.", self.ty.name, self.ty.description)))
+                d.child(div().mx_3().mb_2().p_2().rounded_md().map(noshape_ui::page_notice).bg(pal.app_bg).text_xs().text_color(pal.text_muted).child(format!("{}: {}.", self.ty.name, self.ty.description)))
             })
             // Onshape shows regeneration errors as the red title (with the
             // message as its tooltip), not as an inline alert; warnings get the alert.
