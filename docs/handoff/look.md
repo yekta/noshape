@@ -1,4 +1,4 @@
-# look: handoff (2026-12-24, 21:46 UTC)
+# look: handoff (2026-12-24, 22:45 UTC)
 
 Owns the icons, the 3D view's look and the view cube (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt`
 and `prompt-look.txt`). Everything shows only with `NOSHAPE_THEME=light|dark`; Classic is unchanged.
@@ -6,13 +6,13 @@ and `prompt-look.txt`). Everything shows only with `NOSHAPE_THEME=light|dark`; C
 **On main:** the icons, the 3D look, the view cube, the performance fixes, Preferences, the lead's review points, and since 21:11 look-paper (`1671213497`, `6d6969a8ea`): a dark view prints and downloads in the light
 theme's colours, the test that hovered and selected show at once, arrows and checks in the icons' line. For the 05:00 release the lead has `/root/lead-scratch/design/look-shas-0500.txt` (38 commits, all on main).
 
-**Lead's orders that hold (24 Dec, evening):** **spark is closed to us** until the lead says so, also when it answers again (production; docs/DECISIONS.md `a9873d5749`): start and retry nothing there. qa needs ymini2 quiet: builds and
-tests go to ymini, the app to vibe2, pictures in vibe2's slot in tickets of at most 20 minutes (bool's checks first). At most 40 lines of output per command; contact sheets or one crop, never each full picture; end the turn at 180k
-with this file landed; never wait for the lead.
+**Lead's orders that hold (24 Dec, 22:40):** until qa's verdict on the 05:00 release **vibe2 is kept for the release: no builds, no tickets there** (so the Classic compare waits too). **spark is open for small jobs** (docs/DECISIONS.md, 22:19): one job
+at a time, through its slot; if it stops answering, start nothing again and tell the lead at once. ymini's tickets stay as they are; ymini2 stays quiet for qa. At most 40 lines of output per command; contact sheets or one crop, never each full picture; end
+the turn at 180k with this file landed; never wait for the lead.
 
-## NOW: look-screens (worktree `look-screens`, branch `agent/look-screens` = `parked/look-screens`, `9b96c3fcf9`, 12 commits on main `6df9afda98`)
+## NOW: look-screens (worktree `look-screens`, branch `agent/look-screens` = `parked/look-screens`, `261816ac46`, 14 commits on main `6df9afda98`)
 
-Isolate, tool search, analysis panels, Feature Studio, history, releases (design has drawings, assemblies and the shared parts). Clippy and the tests of its crates are green (ymini, 21:37). **It stays parked until the
+Isolate, tool search, analysis panels, Feature Studio, history, releases (design has drawings, assemblies and the shared parts). Up to `9b96c3fcf9` clippy and the tests of its crates are green (ymini); the last two commits are in ck10. **It stays parked until the
 Classic compare is clean, then it lands, for the release after 25 Dec 05:00.** design lands after it (`parked/design-screens` sits on `e14dcebf09`): tell design when it's in, and before then if `side_body`, `list_panel` or `toolbar_slot` change.
 
 | Screen | State |
@@ -21,10 +21,10 @@ Classic compare is clean, then it lands, for the release after 25 Dec 05:00.** d
 | Tool search | done; seen |
 | Analysis panels (curvature, draft, thickness, zebra, deviation, interference, connection, mass, measure) | done; the angle labels' ink in dark mended after s0, not seen again |
 | Section panel | design's, done |
-| Feature Studio | done; found words, snippet fields and scroll bars in dark mended after s0, not seen again |
-| History, compare, merge, protection | done; the panel as a card not seen yet |
-| Releases, drafts, Company settings (numbering schemes) | done; numbering schemes crashed in s0, mended with a test, not seen yet |
-| Empty, error, loading | done; not seen yet |
+| Feature Studio | done, seen in u1; real code with a notice comes with u2 |
+| History, compare, merge, protection | the panel as a card is clean in u1; Compare's bar now stands on the toolbar's card (`toolbar_notice`, `notice_row` in shell.rs; version and protection bars too), its units no longer cut off: judge in u2 |
+| Releases, drafts, Company settings (numbering schemes) | numbering schemes opens; mended after u1, judge in u2: Approvers' help icon (was an empty box), workflow diagrams in the theme's colours (were white in dark), Preferences' headings, one left edge |
+| Empty, error, loading | done; the empty history is clean and copied (`show-history-empty-{light,dark}.png`) |
 | Printing: 3D view | light colours in every new theme (on main) |
 | Printing: drawing | takes no colour from the theme; test `a_drawing_prints_the_same_in_every_theme`, parts' colours equal in light and dark (theme test) |
 
@@ -38,20 +38,20 @@ Classic compare is clean, then it lands, for the release after 25 Dec 05:00.** d
 
 | Unit | Host | What | Log, result |
 |---|---|---|---|
-| ck8 (finished 21:37) | ymini | clippy and tests of ui, release-ui, history-ui, feature-studio-ui, app-core, assembly-ui, part-studio-ui, theme, noshape: both exit 0 | ck8.log |
-| ck9 | ymini | clippy and tests of drawing-ui (the print test) and ui-test-support | ck9.log, ck9.finished |
-| mut | ymini, after ck9 | the settings test without the crash's fix (must fail) and with it (must pass), in ymini's copy only | mut.log, mut.finished |
-| vb (finished 21:44) | vibe2 | the app of `9b96c3fcf9`: `~/tmp/look/bin/s2` there, exit 0; v0.4.111's release is beside it as `v111` | vb-s2.log |
-| u1 | vibe2's slot, ticket of 21:11, at most 20 min | the pictures the user waits for: `s-rel-rc-dialog s-rel-settings s-fs-open s-fs-notices-panel s-ver-search-no-results s-ver-compare-no-differences`, light and dark | `~/tmp/look/u1.out` on vibe2, u1.finished, win/u1/u1 |
+| ck8, ck9, mut (finished) | ymini | clippy and tests of all its crates at `9b96c3fcf9`: exit 0. The settings test fails without the crash's fix and passes with it | ck8.log, ck9.log, mut.finished |
+| ck10 | ymini | clippy and tests of ui, release-ui, history-ui, app-core, feature-studio-ui, noshape at `261816ac46` | ck10.log, ck10.finished |
+| sp (`sp.sh s2 u2`) | spark | the app of `261816ac46` is built there (exit 0, 22:4x); shoots 12 windows in its slot (at most 20 min): `s-rel-rc-dialog s-rel-view-workflow s-rel-settings s-fs-code-notice s-ver-compare-no-differences s-ver-history-open`, light and dark. No retries | b-s2.log, u2.finished (`NO APP` when the build failed), win/u2/u2 |
+
+My ticket u2 is out of vibe2's queue. vibe2 still has the app of about 22:16 (`~/tmp/look/bin/s2`) and v0.4.111 (`v111`), for the Classic compare. `/root/look-scratch/v3/jobs-u2.txt` has spark's paths, `jobs-k*.txt` vibe2's.
 
 ops' spawn guard (its allowed file is now `ui-test-support/src/lib.rs`) has not run; the land queue runs it.
 
 **Then:**
-1. Judge with `sheet.py u1 light out.png <scene without s->[:NN]` (numbering schemes are steps 3 and 4 of rel-settings), mend, copy the best full windows to
-   `/root/lead-scratch/design/show-<screen>-{light,dark}.png` (history's too, now with the card) and send the lead the names.
-2. **Classic compare on vibe2**, once the release's checks are done there (not queued yet): `v3/jobs-k1.txt` to `jobs-k6.txt` (212 windows: 53 scenes, both Classic themes, `v111` as clu1 and `s2` as clu2), one ticket each: `v7.sh k1` ... `v7.sh k6` in detached
-   units one after the other, then `ccmp.py k1` ... `k6`. A difference can also come from another agent's work since v0.4.111: look before mending. If code changes after `9b96c3fcf9`, build first (`vb2.sh s2`).
-3. Rebase, `land1.sh look-screens <name>` detached, tell design and the lead the sha. Then remove `~/tmp/look` and `~/agents/look-screens` on vibe2, the copy on ymini, on spark (only when it is open) `~/tmp/look` and `~/agents/look-*`, the tag `look-s1`, the worktree.
+1. Judge with `sheet.py u2 light out.png <scene without s->[:NN]` (the dialog is step 2 of rel-rc-dialog, numbering schemes and releases are steps 3 and 4 of rel-settings, Compare is step 3), mend, copy the best full windows to
+   `/root/lead-scratch/design/show-<screen>-{light,dark}.png` (history's too, now with the card) and send the lead the names, with `show-history-empty`. Company settings is a window of its own, 1280 x 900 at the top left: crop to it.
+2. **Classic compare on vibe2**, only after qa's verdict on the 05:00 release (not queued yet): `v3/jobs-k1.txt` to `jobs-k6.txt` (212 windows: 53 scenes, both Classic themes, `v111` as clu1 and `s2` as clu2), one ticket each: `v7.sh k1` ... `v7.sh k6` in detached
+   units one after the other, then `ccmp.py k1` ... `k6`. A difference can also come from another agent's work since v0.4.111: look before mending. Check first that `s2` there is from the commit to land, else build (`vb2.sh s2`).
+3. Rebase, `land1.sh look-screens <name>` detached, tell design and the lead the sha. Then remove `~/tmp/look` and `~/agents/look-screens` on vibe2, the copy on ymini, on spark `~/tmp/look` and `~/agents/look-*`, the tag `look-s1`, the worktree.
 
 **GitHub performance:** green on all systems after the 17:00 release of 24 Dec.
 
@@ -59,7 +59,7 @@ ops' spawn guard (its allowed file is now `ui-test-support/src/lib.rs`) has not 
 a run of the same worktree was building, or the next run compiles the old ones.
 
 **How to run, `/root/look-scratch`:** `vb2.sh <bin>` builds look-screens as checked out on vibe2 into `~/tmp/look/bin/<bin>`; `v7.sh <run>` shoots `v3/jobs-<run>.txt` there (3 apps, one ticket of 1150 s, app `s2`) into `win/<run>`
-(`v6b.sh`, `v5.sh`, `relink.sh`, `back.sh` do it on spark: closed). `v3/sc` holds the scenes, `v3/host/job.sh` one window. Pages are 992 px tall on a 1000 px display: crop them. `flange.noshape` with `flange.xdo` is the app without a script.
+(on spark: `sp.sh <bin> <run>`, build and pictures one after the other). `v3/sc` holds the scenes, `v3/host/job.sh` one window. Pages are 992 px tall on a 1000 px display: crop them. `flange.noshape` with `flange.xdo` is the app without a script.
 `wake.sh <name>...` waits for the first unseen `<name>.finished`; `landed.sh <sha> <worktree> <name>` writes one when a land is on main or failed; `r3.sh <after> <name> <host> <worktree> <crates>` is clippy and tests once `<after>.finished` is there
 (`now.finished` is). land.sh takes over 10 minutes at times: only detached. A run waiting for a slot was synced when it started: rsync later commits into its copy as rb.sh does, before it starts.
 
