@@ -488,6 +488,7 @@ impl DrawingEditor {
                                         .border_color(gpui_kit::rgb(0xd3d7d9))
                                         .when(flip, |d| d.bg(gpui_kit::rgb(0xcfdbe5)))
                                         .cursor_pointer()
+                                        .map(noshape_ui::page_button)
                                         .tooltip(crate::ui::tooltip("Opposite direction"))
                                         .child(crate::assets::icon("section-flip", 20., cx))
                                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -545,6 +546,7 @@ impl DrawingEditor {
                                                 .border_color(gpui_kit::rgb(0xd3d7d9))
                                                 .when(opp, |d| d.bg(gpui_kit::rgb(0xcfdbe5)))
                                                 .cursor_pointer()
+                                                .map(noshape_ui::page_button)
                                                 .child(crate::assets::icon(&crate::assets::icon_path("flip"), 16., cx))
                                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                                     if let Some(d) = &mut this.section_dlg {
@@ -655,6 +657,7 @@ impl DrawingEditor {
                                                 .border_color(gpui_kit::rgb(0xd3d7d9))
                                                 .when(flip, |d| d.bg(gpui_kit::rgb(0xcfdbe5)))
                                                 .cursor_pointer()
+                                                .map(noshape_ui::page_button)
                                                 .tooltip(crate::ui::tooltip("Opposite direction"))
                                                 .child(crate::assets::icon(&crate::assets::icon_path("flip"), 16., cx))
                                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

@@ -2,11 +2,11 @@
 
 use crate::{apart_across, medium, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{Div, InteractiveElement as _, Stateful, Styled, px, relative};
-use noshape_theme::TabStyle;
+use gpui_kit::{Div, InteractiveElement, Stateful, Styled, px, relative};
+use noshape_theme::{FieldStyle, TabStyle};
 
 /// The row a pane's tabs stand in: Current document | Other documents.
-pub fn page_tabs<E: Styled>(row: E) -> E {
+pub fn page_tabs<E: Styled + InteractiveElement>(row: E) -> E {
     let t = t();
     if t.form.tabs == TabStyle::Underlined {
         return row;
@@ -49,4 +49,18 @@ pub fn page_toggle(cell: Stateful<Div>, on: bool) -> Stateful<Div> {
         return cell;
     }
     cell.shadow(Vec::new()).when(on, |d| d.bg(paint(t.shell.rail_on)))
+}
+
+/// A button a screen outlines itself: themes with filled fields fill it instead, and keep only an outline that means
+/// something (picking, an error).
+pub fn page_button<E: Styled>(mut button: E) -> E {
+    let t = t();
+    if t.field.style == FieldStyle::Underlined {
+        return button;
+    }
+    let style = button.style();
+    let line = style.border_color.filter(|line| line.s > 0.25);
+    let plain = style.background.as_ref().and_then(|fill| fill.color().and_then(|fill| fill.as_solid())).is_none_or(|fill| fill.s < 0.25);
+    let button = if plain { button.bg(paint(t.button.secondary)) } else { button };
+    button.border_color(line.unwrap_or_else(gpui_kit::transparent_black))
 }

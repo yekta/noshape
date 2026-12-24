@@ -6473,6 +6473,7 @@ impl AssemblyView {
                             .hover(|d| d.bg(pal.panel_hover))
                             .text_size(px(14.))
                             .text_color(pal.text)
+                            .map(noshape_ui::page_button)
                             .tooltip(crate::ui::tooltip("Solve full assembly"))
                             .child("Solve")
                             .on_click(move |_, _, cx| d4.update(cx, |_, cx| cx.emit(MateDialogEvent::Solve)))
@@ -6506,6 +6507,7 @@ impl AssemblyView {
                             .border_color(gpui_kit::rgb(0xaaaaaa))
                             .bg(crate::theme::p().panel)
                             .cursor_pointer()
+                            .map(noshape_ui::page_button)
                             .tooltip(crate::ui::tooltip("Cancel"))
                             .cursor(gpui_kit::CursorStyle::Arrow).child(crate::assets::icon("dialog-cancel", 24., cx))
                             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.close_mate(window, cx))),
@@ -6729,6 +6731,7 @@ impl AssemblyView {
                     .border_color(gpui_kit::rgb(0xaaaaaa))
                     .cursor_pointer()
                     .hover(|d| d.bg(pal.panel_hover))
+                    .map(noshape_ui::page_button)
                     .child(crate::assets::icon(&icon_path(icon), 20., cx))
                     .tooltip(move |w, cx| gpui_kit::component::tooltip::Tooltip::new(tip).build(w, cx))
             };

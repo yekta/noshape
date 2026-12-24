@@ -531,6 +531,7 @@ impl PartStudioView {
                             .border_color(gpui_kit::rgb(0xaaaaaa))
                             .cursor_pointer()
                             // Live (dom/dialog-assign-material): svg-icon-add-button, a 12 px "+" (2 px, #333).
+                            .map(noshape_ui::page_button)
                             .child(crate::assets::icon("add-button", 20., cx))
                             .tooltip(crate::ui::tooltip("Add material library…"))
                             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.open_add_material_library(window, cx))),

@@ -675,6 +675,7 @@ impl AssemblyView {
                                 .bg(rgb(0xffffff))
                                 .text_size(px(14.))
                                 .cursor_pointer()
+                                .map(noshape_ui::page_button)
                                 .tooltip(crate::ui::tooltip("Add a new named position for this assembly"))
                                 .child("Add named position")
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -869,6 +870,7 @@ pub fn yellow_banner(text: String, done: impl Fn(&ClickEvent, &mut Window, &mut 
                 .border_color(rgb(0xaaaaaa))
                 .bg(rgb(0xffffff))
                 .cursor_pointer()
+                .map(noshape_ui::page_button)
                 .child("Done")
                 .on_click(done),
             || "button:Done".to_string(),

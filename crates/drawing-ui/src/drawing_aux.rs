@@ -191,6 +191,7 @@ impl DrawingEditor {
                                         .border_color(gpui_kit::rgb(0xd3d7d9))
                                         .when(reverse, |d| d.bg(gpui_kit::rgb(0xcfdbe5)))
                                         .cursor_pointer()
+                                        .map(noshape_ui::page_button)
                                         .tooltip(crate::ui::tooltip("Reverse"))
                                         .child(crate::assets::icon(&crate::assets::icon_path("flip"), 18., cx))
                                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -334,6 +335,7 @@ impl DrawingEditor {
                                         .border_color(gpui_kit::rgb(0xd3d7d9))
                                         .when(reverse, |d| d.bg(gpui_kit::rgb(0xcfdbe5)))
                                         .cursor_pointer()
+                                        .map(noshape_ui::page_button)
                                         .tooltip(crate::ui::tooltip("Reverse"))
                                         .child(crate::assets::icon(&crate::assets::icon_path("flip"), 18., cx))
                                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

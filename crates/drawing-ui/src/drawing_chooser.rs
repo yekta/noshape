@@ -1015,6 +1015,7 @@ impl DrawingEditor {
                         .text_size(px(13.33))
                         .cursor_pointer()
                         .map(|d| crate::ui_script::mark(d, || "button:Insert".into()))
+                        .map(noshape_ui::page_button)
                         .child(crate::assets::icon("insert", 16., cx))
                         .child("Insert")
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.open_insert_chooser(cx))),

@@ -325,6 +325,7 @@ impl DrawingEditor {
                                 .border_1()
                                 .border_color(gpui_kit::rgb(0xaaaaaa))
                                 .cursor_pointer()
+                                .map(noshape_ui::page_button)
                                 .tooltip(crate::ui::tooltip("Version graph"))
                                 .child(crate::ui::glyph("version-graph", 20., ink))
                                 .on_click(cx.listener(move |this, ev: &ClickEvent, window, cx| {

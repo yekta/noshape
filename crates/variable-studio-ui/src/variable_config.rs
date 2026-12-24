@@ -145,6 +145,7 @@ impl VariableStudioView {
             .cursor_pointer()
             .when(self.config_open, |d| d.bg(pal.panel_active))
             .hover(|d| d.bg(pal.panel_hover))
+            .map(noshape_ui::page_button)
             .tooltip(crate::ui::tooltip("Configuration panel"))
             .child(crate::assets::icon("configuration", 20., cx))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -1077,6 +1078,7 @@ impl VariableStudioView {
             .border_1()
             .border_color(rgb(0xaaaaaa))
             .cursor_pointer()
+            .map(noshape_ui::page_button)
             .child(div().px(px(4.)).child(crate::assets::icon("configuration", 18., cx)))
             .child(div().w(px(18.)).h_full().flex().items_center().justify_center().border_l_1().border_color(rgb(0xaaaaaa)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

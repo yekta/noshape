@@ -1243,6 +1243,7 @@ impl Render for MetaForm {
                                     .rounded_r(noshape_ui::corner(3.5))
                                     .bg(rgb(0xffffff))
                                     .cursor_pointer()
+                                    .map(noshape_ui::page_button)
                                     .tooltip(crate::ui::tooltip("Calculate value"))
                                     .map(|d| crate::ui_script::mark(d, || "button:Calculate value".into()))
                                     .child(svg().path(crate::assets::icon_path("calculate-button")).size(px(20.)).text_color(rgb(0x333333)))

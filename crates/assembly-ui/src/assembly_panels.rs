@@ -3112,6 +3112,7 @@ impl AssemblyView {
                 .text_color(pal.text)
                 .cursor_pointer()
                 .hover(|d| d.bg(pal.panel_hover))
+                .map(noshape_ui::page_button)
                 .tooltip(crate::ui::tooltip("Add exploded view"))
                 .child("Add exploded view")
                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.add_exploded_view(cx)))
@@ -5378,6 +5379,7 @@ impl AssemblyView {
                     .cursor_pointer()
                     .when(on, |d| d.bg(rgb(0xeaeaea)))
                     .hover(|d| d.bg(pal.panel_hover))
+                    .map(noshape_ui::page_button)
                     .child(crate::assets::icon(&icon_path(icon), 20., cx))
                     .tooltip(crate::ui::tooltip(tip))
             };

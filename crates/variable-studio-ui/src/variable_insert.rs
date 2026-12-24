@@ -448,6 +448,7 @@ fn config_box(ctx: &Rows, id: TabId, key: &(Option<std::path::PathBuf>, TabId), 
                 .cursor_pointer()
                 .hover(|d| d.bg(pal.panel_hover))
                 .text_size(px(14.))
+                .map(noshape_ui::page_button)
                 .child("Generate")
                 .on_click(move |_, window, cx| {
                     if !changed {
@@ -792,6 +793,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                 .cursor_pointer()
                 .when(on, |d| d.bg(rgb(0xeaeaea)))
                 .hover(|d| d.bg(pal.panel_hover))
+                .map(noshape_ui::page_button)
                 .tooltip(crate::ui::tooltip(tip))
                 .child(crate::assets::icon(icon, 20., cx))
         };

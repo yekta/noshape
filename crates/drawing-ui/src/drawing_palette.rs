@@ -691,6 +691,7 @@ impl DrawingEditor {
                 .border_color(gpui_kit::rgb(0xcccccc))
                 .when(on, |e| e.bg(gpui_kit::rgb(0xdfe7ee)))
                 .cursor_pointer()
+                .map(noshape_ui::page_button)
                 .child(content)
                 .tooltip(crate::ui::tooltip(tip))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.edit_palette(f, cx)))
@@ -848,6 +849,7 @@ impl DrawingEditor {
                 .border_color(gpui_kit::rgb(0xcccccc))
                 .when(shown, |e| e.bg(gpui_kit::rgb(0xdfe7ee)))
                 .cursor_pointer()
+                .map(noshape_ui::page_button)
                 .child(crate::ui::glyph("eye", 16., ink))
                 .tooltip(crate::ui::tooltip("Show/hide units"))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.edit_palette(move |d| d.cur.format.dual_fmt.show_unit = Some(!shown), cx)));
@@ -1004,6 +1006,7 @@ impl DrawingEditor {
                     .cursor_pointer()
                     .text_size(px(12.))
                     .text_color(ink)
+                    .map(noshape_ui::page_button)
                     .child(if hole {
                         v_flex().items_center().line_height(px(9.)).child(div().text_size(px(10.)).underline().child("XX")).child(div().text_size(px(8.)).child("xx")).into_any_element()
                     } else {

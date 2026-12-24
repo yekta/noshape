@@ -285,6 +285,7 @@ impl Render for ImportPanel {
                 .border_color(rgb(0xaaaaaa))
                 .cursor_pointer()
                 .when(on, |d| d.bg(rgb(0xeaeaea)))
+                .map(noshape_ui::page_button)
                 .tooltip(crate::ui::tooltip(tip))
                 .child(crate::assets::icon(icon, 20., cx))
         };

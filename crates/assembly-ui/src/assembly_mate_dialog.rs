@@ -1533,6 +1533,7 @@ impl Render for MateDialog {
                                     .text_color(crate::theme::p().text)
                                     .cursor_pointer()
                                     .hover(|d| d.bg(gpui_kit::rgb(0xe6e6e6)))
+                                    .map(noshape_ui::page_button)
                                     .child("Solve")
                                     .tooltip(crate::ui::tooltip("Solve full assembly"))
                                     .on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(MateDialogEvent::Solve))),

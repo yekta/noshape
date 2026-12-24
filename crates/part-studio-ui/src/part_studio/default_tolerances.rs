@@ -150,6 +150,7 @@ impl PartStudioView {
                 .text_size(px(13.33))
                 .text_color(rgb(0x999999))
                 .hover(|d| d.border_color(pal.accent))
+                .map(noshape_ui::page_button)
                 .child(crate::assets::icon("insp-default-tol", 18., cx))
                 .child("Select default tolerances…"),
         }

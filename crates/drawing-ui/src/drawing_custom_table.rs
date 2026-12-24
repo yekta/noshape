@@ -511,6 +511,7 @@ impl DrawingEditor {
                 .when(!enabled, |b| b.opacity(0.4))
                 .when(enabled, |b| b.cursor_pointer().hover(|b| b.bg(p().panel_hover)))
                 .when(pressed, |b| b.bg(gpui_kit::rgb(0xe6e6e6)).child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(p().accent)))
+                .map(noshape_ui::page_button)
                 .child(crate::ui::glyph(icon, 18., ink))
                 .child(label)
                 .when(enabled, |b| {

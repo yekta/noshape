@@ -236,6 +236,7 @@ fn row<F: Fn(&ClickEvent, &mut Window, &mut App) + 'static>(i: usize, r: Referen
                     .border_1()
                     .border_color(rgb(0xaaaaaa))
                     .cursor_pointer()
+                    .map(noshape_ui::page_button)
                     .tooltip(crate::ui::tooltip("Version graph"))
                     .child(crate::ui::glyph("version-graph", 20., rgb(0x333333)))
                     .on_click(on(ReferenceAct::Graph(i))),
