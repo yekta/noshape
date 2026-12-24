@@ -1315,8 +1315,8 @@ pub struct SketchEditor {
     /// hm1219-hooksnap s126), a move beside a free one does once it is there ([`PLACED_POINT_LAG`]), beside one level or
     /// plumb with others not (live2 hm1221-ptcircref2 s185).
     placed_point: Option<(EntityId, Option<std::time::Instant>)>,
-    /// The points the Point tool placed off other points: aligned with while it stays on, however many (live
-    /// hm1221-ptcircref2: the 10° sweep round a circle levels with points placed up to 31 clicks before).
+    /// The points the Point tool placed off other points: aligned with, however many, until the pointer is on no snap
+    /// (live hm1221-ptcircref2: the 10° sweep round a circle levels with points placed up to 31 clicks before).
     tool_points: Vec<EntityId>,
     /// The pointer snapped onto the origin since the tool started ([`InferenceContext::origin_woken`]).
     origin_woke: bool,
@@ -4098,6 +4098,10 @@ impl SketchEditor {
                 && data.sketch.point(e).is_some_and(self.lit_from(p).0)
             {
                 self.wake(e);
+            }
+            // (Off every snap on the way, the Point tool's points are let go: live2 hm1220-ptcircz s54.)
+            if self.tool == Tool::Point && self.inference.is_none() {
+                self.tool_points.clear();
             }
             self.snapped_point = snapped;
             self.origin_woke |= self.inference.as_ref().and_then(|i| i.entity).is_some_and(|e| e == noshape_sketch::ORIGIN || is_origin(&data.sketch, e));
@@ -26674,6 +26678,26 @@ mod tests {
         ed.pointer_move(&mut d, level_with_it + v(0.0, 60.0 * PX), false, false);
         let took = ed.inference.as_ref().map(|i| i.constraints.clone()).unwrap_or_default();
         assert!(!took.iter().any(|c| matches!(c, AutoConstraint::VerticalWith(_))), "one level with another: {took:?}");
+    }
+
+    /// Live2 hm1220-ptcircz s54 (6.69 px/mm, two takes): points on a circle at 45° and 90°, then one at 135° level with
+    /// the first: on the circle only when the pointer cut the corner between them, 10 px inside the rim.
+    #[test]
+    fn the_point_tools_points_are_let_go_once_the_pointer_is_on_nothing() {
+        for (way, want) in [(v(-47.0 * PX, 114.0 * PX), false), (v(-51.0 * PX, 123.5 * PX), true)] {
+            let (mut ed, mut d) = editor(Tool::Point);
+            ed.screen_map = Some((DVec2::ZERO, v(PX, 0.0), v(0.0, -PX)));
+            d.sketch.add_circle(v(0.0, 0.0), 133.8 * PX);
+            for at in [v(95.0 * PX, 95.0 * PX), v(0.0, 134.0 * PX)] {
+                ed.pointer_move(&mut d, at, false, false);
+                click(&mut ed, &mut d, at);
+            }
+            ed.pointer_move(&mut d, way, false, false);
+            let last = v(-94.0 * PX, 95.0 * PX);
+            ed.pointer_move(&mut d, last, false, false);
+            let took = ed.inference.as_ref().map(|i| i.constraints.clone()).unwrap_or_default();
+            assert_eq!(took.iter().any(|c| matches!(c, AutoConstraint::HorizontalWith(_))), want, "over {way:?}: {took:?}");
+        }
     }
 
     /// Live hm1219-boxclick s130 (3.6315 px/mm; 18 takes agree): Point tool, a point on a circle's centre, one on the
