@@ -428,17 +428,19 @@ struct PoolContext
   double                   cpu0, wall0;
   const PoolContext*       clock;
   uint32_t                 settings;
+  WorkBudget*              work; // (a bound that counts all threads; when put back, the thread's own)
 };
-thread_local PoolContext        t_pool_context{nullptr, nullptr, nullptr, 0, 0, nullptr, 0};
+thread_local PoolContext        t_pool_context{nullptr, nullptr, nullptr, 0, 0, nullptr, 0, nullptr};
 thread_local const PoolContext* t_pool_clock = nullptr; // the job this thread is running a part of
 } // namespace
 
 extern "C" void* noshape_pool_capture()
 {
-  const uint32_t settings = brep_thread_settings();
-  if (t_cancel == nullptr && t_deadline == nullptr && t_spent == nullptr && settings == 0)
+  const uint32_t    settings = brep_thread_settings();
+  WorkBudget* const work     = t_work != nullptr && t_work->all_threads ? t_work : nullptr;
+  if (t_cancel == nullptr && t_deadline == nullptr && t_spent == nullptr && settings == 0 && work == nullptr)
     return nullptr;
-  t_pool_context = {t_cancel, t_deadline, t_spent, t_deadline != nullptr ? deadline_now(*t_deadline) : 0, steady_seconds(), nullptr, settings};
+  t_pool_context = {t_cancel, t_deadline, t_spent, t_deadline != nullptr ? deadline_now(*t_deadline) : 0, steady_seconds(), nullptr, settings, work};
   return &t_pool_context;
 }
 
@@ -447,11 +449,13 @@ extern "C" void* noshape_pool_enter(void* context)
   if (context == nullptr)
     return nullptr;
   const PoolContext* c  = static_cast<const PoolContext*>(context);
-  PoolContext* previous = new PoolContext{t_cancel, t_deadline, t_spent, 0, 0, t_pool_clock, set_brep_thread_settings(c->settings)};
+  PoolContext* previous = new PoolContext{t_cancel, t_deadline, t_spent, 0, 0, t_pool_clock, set_brep_thread_settings(c->settings), t_work};
   t_cancel              = c->cancel;
   t_deadline            = c->deadline;
   t_spent               = c->spent;
   t_pool_clock          = c;
+  if (c->work != nullptr)
+    t_work = c->work;
   return previous;
 }
 
@@ -464,6 +468,7 @@ extern "C" void noshape_pool_leave(void* previous)
   t_deadline           = p->deadline;
   t_spent              = p->spent;
   t_pool_clock         = p->clock;
+  t_work               = p->work;
   set_brep_thread_settings(p->settings);
   delete p;
 }
