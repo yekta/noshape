@@ -61,29 +61,42 @@ fn a_shell_taking_only_slivers_fails_through_a_working_cut() {
 /// searched a line of no length for ever (patch 0042). Built well under a second; the minute is a hang guard.
 #[test]
 fn a_shell_whose_fuse_meets_a_line_of_no_length_ends() {
+    // (In a process of its own, ended at the limit: a loop on OCCT's pool threads would keep this one from exiting.)
+    const NAME: &str = "shell_tickets::a_shell_whose_fuse_meets_a_line_of_no_length_ends";
+    if std::env::var_os("NOSHAPE_TEST_HEM_CHILD").is_none() {
+        let mut child = std::process::Command::new(std::env::current_exe().unwrap()).args([NAME, "--exact", "--nocapture"]).env("NOSHAPE_TEST_HEM_CHILD", "1").spawn().unwrap();
+        let end = std::time::Instant::now() + std::time::Duration::from_secs(60);
+        loop {
+            if let Some(status) = child.try_wait().unwrap() {
+                assert!(status.success(), "{status}");
+                return;
+            }
+            if std::time::Instant::now() > end {
+                child.kill().unwrap();
+                child.wait().unwrap();
+                panic!("the Shell didn't end in 60 s");
+            }
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+    }
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/cf-sheet-metal-hem.noshape");
     let tmp = std::env::temp_dir().join(format!("noshape-shell-hem-{}", std::process::id()));
     std::fs::create_dir_all(&tmp).unwrap();
     let copy = tmp.join("cf-sheet-metal-hem.noshape");
     std::fs::copy(&path, &copy).unwrap();
-    let (send, got) = std::sync::mpsc::channel();
-    std::thread::Builder::new().stack_size(64 << 20).spawn(move || {
-        let mut ctx = Ctx::new();
-        let mut call = |tool: &str, args: Value| {
-            let op = registry::by_tool_name(tool).unwrap();
-            registry::run(&mut ctx, op, &args).map(|o| o.value).unwrap_or_else(|e| panic!("{tool}: {}", e.to_json()))
-        };
-        call("document_open", json!({ "path": copy }));
-        let tab = "Derived source 0c79ad99a48b2ad4f5e01a78";
-        let faces = call("query_entities", json!({ "tab": tab, "kind": "faces", "near": [-29.355726, -40.637985, 3.633802], "limit": 9 }));
-        let bend = faces["faces"].as_array().unwrap().iter().find(|f| (f["area"].as_f64().unwrap() - 1256.637).abs() < 0.01).unwrap_or_else(|| panic!("{faces}"))["id"].clone();
-        let shell = call("feature_add", json!({ "tab": tab, "type": "shell", "params": { "entities": [bend], "thickness": "1 mm", "oppositeDirection": true } }));
-        let parts = call("query_parts", json!({ "tab": tab, "check": true }));
-        let _ = send.send((shell["feature_status"]["status"].clone(), parts["parts"][0].clone()));
-    }).unwrap();
-    let ended = got.recv_timeout(std::time::Duration::from_secs(60));
+    let mut ctx = Ctx::new();
+    let mut call = |tool: &str, args: Value| {
+        let op = registry::by_tool_name(tool).unwrap();
+        registry::run(&mut ctx, op, &args).map(|o| o.value).unwrap_or_else(|e| panic!("{tool}: {}", e.to_json()))
+    };
+    call("document_open", json!({ "path": copy }));
+    let tab = "Derived source 0c79ad99a48b2ad4f5e01a78";
+    let faces = call("query_entities", json!({ "tab": tab, "kind": "faces", "near": [-29.355726, -40.637985, 3.633802], "limit": 9 }));
+    let bend = faces["faces"].as_array().unwrap().iter().find(|f| (f["area"].as_f64().unwrap() - 1256.637).abs() < 0.01).unwrap_or_else(|| panic!("{faces}"))["id"].clone();
+    let shell = call("feature_add", json!({ "tab": tab, "type": "shell", "params": { "entities": [bend], "thickness": "1 mm", "oppositeDirection": true } }));
+    let parts = call("query_parts", json!({ "tab": tab, "check": true }));
     let _ = std::fs::remove_dir_all(&tmp);
-    let (status, part) = ended.expect("the Shell ends");
+    let (status, part) = (&shell["feature_status"]["status"], &parts["parts"][0]);
     assert_eq!(status, "Ok");
     assert_eq!(part["valid"], true, "{part}");
     assert!((part["volume"].as_f64().unwrap() - 84539.02).abs() < 0.05 && part["faces"] == 66, "{part}");
