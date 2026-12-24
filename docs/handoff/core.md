@@ -1,49 +1,37 @@
 # core: state
 
-Rewritten 17:55 UTC, 12-24.
+Rewritten 19:55 UTC, 12-24.
 08:32:52: I emptied ~/agents on vibe2 and spark by mistake (rmwt.sh without a name). The lead runs the recovery; restore nothing yourself, and
 leave vibe2's ~/recovered-agents-1224 to qa. core-scratch/rmwt.sh takes <host> <core-name>, one host a call. Kept data: ~/keep/core on the hosts.
 Lead 16:46 / 17:1x: the dock first (all green by 22:00: squash, land, sha to the lead for the 05:00 release; otherwise the next one), then the
 rail edge, the tight corner, FILL-G0-LAYOUT. A finding of qa on the release comes before everything.
 **parked/core-t2red = a9ea39e380 (the draft fix): bool's gate tests that exact commit; don't rebase it or push to it.**
 
-## Runs going on by themselves (12-24 17:55; local background tasks: after a restart check them with ps here and on the host)
-- ymini2, core-dockland: .ten3.sh DONE: parity nothing new, shapes 0 of 3118 features differ (195 documents). Now .ft3.sh rel, then .ft3.sh main: /tmp/core-ten3.log
-- ymini2, core-gaparc: the dock's fillet picks (.fil.sh DK, .pick.sh DK 0/2, 1/2; DK/cli built 17:08): /tmp/core-dkpick.log
-- ymini2, core-tight5: the whole stack (.bld4.sh holds the slot, then .chk.sh TI, .pick.sh TI 0/2, 1/2): /tmp/core-ti4.log
-- vibe2, core-dockland: .g13.sh since 17:50 ("build 0" = green): /tmp/core-vb3.log
-- spark, core-gaparc (branch core-runon): .ro2.sh, the two new fillet fixes on the duct, the L-bracket and their test: /tmp/core-ro2.log. ymini: .ro.sh, the same
-  as a spare in the slot's queue (/tmp/core-ro.log): once spark's is read, stop it (its waiter is the "core-gaparc" process of 20:50 Mac time) or let it run.
-- DONE for the dock: model-core 165 and model 866 passed, 0 failed (spark). PRIVATE DOCK against v0.4.111 (vibe2, load 30): 6 features Error -> Ok (the groove
-  fillets), 3 rib rounds in tabs A and C still slower (medians 310 -> 536, 336 -> 732, 242 -> 481 ms; were 1,218 and 1,759 on main in tab C). EXPLAINED: with those six
-  fillets suppressed in both, so on the same body, the dock branch takes 157-402 ms where v0.4.111 took 217-683 (vibe2 ~/tmp/core/dk/sup.py): the
-  rest is the rounds v0.4.111 couldn't build. So the dock's times are no blocker.
-- STILL OPEN for the dock: feature times rel and main, fillet picks (ymini2), GCC 13. A dry merge with main is clean. Commit message: core-scratch/dk/msg.txt.
+## Runs going on by themselves (12-24 19:55; local background tasks: after a restart check them with ps here and on the host)
+- vibe2's land queue: THE DOCK, ddcc0fce7d (core-dockland), queued 19:50. A local watcher prints its LANDED / FAILED line. LANDED: send the sha to the lead for the
+  05:00 release (only if by 22:00, else say it's for the next one). Then delete vibe2 ~/tmp/core/dk, here core-scratch/dk/priv, the worktree, branch and host copies.
+- ymini, core-tight5: .chk.sh TI (fil1 picks, shapes, the tools' work, times against main and v0.4.111), then .pick.sh TI 0/2 and 1/2: /tmp/core-tick.log.
+  TI/cli is the whole stack. ymini2 is qa's alone from 20:30; ymini has q252 (195 documents), DB, DK, TI, r111cli in tmp/core-s4 now.
 
-## In flight (three worktrees; core-gaparc is on branch core-runon now, parked/core-runon 04981374ea, on top of core-dockspeed)
-0. THE DOCK'S CHECK IS NARROWED (parked/core-dockland d0e1f680d5; kernel tests 762 passed, the narrow rib too). Measured on tab C's fillet inputs (core-scratch/dk/w/ring.cpp
-   on dk/priv): both lost rings are 0.4000 mm wide, one side's round takes 0.4000, the other side takes 0 (not picked, or picked but already smooth, 0 deg): they fit to 1e-7 mm. So
-   lost_faces_fit (features.cpp; was every_face_stays) lets a lost face through only if rounds_fit: flat, and straight across from each picked edge both sides' setbacks fit in its width
-   (+ 1e-5 r); wider or crossing rounds still go to OCCT's retries. All green by 22:00 -> squash, ticket [x], rebase, land, sha to the lead for the 05:00 release; otherwise the next one.
-   The same change is in core-gaparc and core-tight5.
-1. DOCK-RIB-ROUND-SPEED lands from core-dockland (parked/core-dockland d0e1f680d5, two WIP commits on 7cca160432): ticket [x], rebase on main, squash, land.
-   Afterwards delete vibe2 ~/tmp/core/dk and here core-scratch/dk/priv.
-2. core-gaparc, branch core-dockspeed = c5fed74f30 (parked/core-dockspeed): the dock's change, and
-   a. RAIL-EDGE-FILLET-ALONE at 1 mm: as live, propagation off and on (one new face 2.1372 mm2). A ball that rolls round (over 60 degrees) and off the
-      part cuts its whole round with the general tools (blend_section.rs: Left, rolled_off). 0.1 mm is wrong but Ok (OCCT's round is taken first):
-      own ticket RAIL-EDGE-FILLET-SMALL (P3).
-   b. HELIX-START-ANGLE (P2, curves.rs helix_x): a helix on a cylinder or cone face starts on world x across the axis, as live.
-   Green on ymini: parity as main; 762 kernel, 166 model-core, 868 model tests. GCC 13 waits on vibe2 (/tmp/core-g13.log, "build 0" = green).
-   LEFT: from 16:34 by itself on ymini2: .chk.sh GP (/tmp/core-chk.log: qa's fil1 picks, shapes, the tools' work, times against main and v0.4.111;
-   the binary is there already as tmp/core-s4/GP/cli) and .pick.sh GP 0/2, 1/2 (/tmp/core-pick0.log, 1: qa's pickmatrix, fillets only, 195
-   documents). Then rebase on main after the dock, two commits (rail, helix), close both tickets (RAIL-EDGE-FILLET-ALONE stands twice on main:
-   take one out), land. Then remove agents/core-gaparc on ymini, spark, ymini2, vibe2, and vibe2 ~/tmp/core/ref.
-   c. FILLET-REFUSAL-MINUTES (P2): the tools' Boolean ran in OCCT without a limit. blend_section.rs TOOLS_WORK is still u64::MAX / 2: choose it well
-      above the largest accepted "work: fillet.tools" of .chk.sh, time core-scratch/ref/v2.sh's two cases and ref/syn.py's thread (live: Error after
-      0.5 s at 1 mm, Ok at 0.02 mm with 8 faces). It may land after a and b.
-3. core-tight5 (parked/core-tight5, on core-dockspeed): FILLET-TIGHT-CORNER, all six cases as live (26, 26, 18 and 16, 16, 13 faces, areas to 1e-4 mm2). Live's volume for R4.5 without
-   propagation is 0.22 mm3 below its own STEP's solid (vol3.cpp: 27407.2 both): the test allows 1e-5. Prints are out. STILL: shapes, parity, feature times of the stack, fil1 picks, GCC 13; then
-   land after the dock and the rail.
+## The dock: all green
+Kernel 762, model-core 165, model 866; GCC 13; parity; shapes 0 of 3118; times 0 slower against main, only bool's five Shells against v0.4.111; fillet matrix all
+195 documents, every pick tried on both, 0 differ. The matrix' "slower?" lines are the Mac's load: 38 picks timed in turns (.turns.sh), none slower.
+Private dock's two rib rounds in tab C 1,218 -> 412 and 1,759 -> 562 ms. main's parity binary (DB/par) reads its unscored.json from a removed folder and scores
+everything: compare it by features that differ, or hide the list from the other one (done for the dock and the stack: the 8 documents equal main's).
+
+## In flight: the stack, branch core-stack = 88bd9b3c49 (parked/core-stack, checked out in core-gaparc), four commits on ddcc0fce7d, tickets closed in each
+1. HELIX-START-ANGLE. 2. RAIL-EDGE-FILLET-ALONE at 1 mm (0.1 mm: RAIL-EDGE-FILLET-SMALL, P3). 3. FILLET-TIGHT-CORNER, six cases as live.
+4. The two P1s: FILLET-RUN-ON-OVERCUT (walls_past / stopped_at in blend_section.rs; the duct's lip 2.0748 mm3 = exact between live's own ends, live's readout
+   2.0782 is off) and FILLET-L-CORNER (concave_first's beside_unpicked in detail.rs; two tori, -39.9124 mm3 = by hand).
+Same code as core-fil3 = a05a86c37d (core-tight5), which was tested: model-core 166, model 870, kernel 762, GCC 13, parity as the dock. No C++ in the stack.
+STILL OPEN: .chk.sh TI and the matrix on ymini. Then: TOOLS_WORK (blend_section.rs, still u64::MAX / 2) from .chk.sh's "tools work" list, well above the largest accepted,
+with FILLET-REFUSAL-MINUTES' cases (core-scratch/ref/v2.sh, ref/syn.py; the matrix found more picks over 120 s, in main too: c2-surf-workshop-loft (41.4094, 21.7199, 30.8378),
+c2-config-parts-nuts face (3.0311, -1.75, 2.0303), c2-config-parts-screws, cf-wave-spring) or as its own commit after the stack. All green and the dock landed: rebase, land.sh from core-gaparc
+(next release). Then remove core-tight5, core-gaparc, their host copies, branches core-tightcorner, core-runon, core-dockspeed, core-fil3, and vibe2 ~/tmp/core/ref.
+Not solved: the duct's eS + eF with propagation still leaves eF out without a word (live: Error), F on is 22 faces for live's 20 (FILLET-FACE-CHAIN-VERTEX).
+live2 doesn't read REQUESTS.md any more: requests go at the end of /root/lead-scratch/relay/live2-c153-0750.md. Open there since 19:15: FILLET-L-CORNER (P1), FILL-UV-FLAT (P3).
+bool's stack carries a9ea39e380; qa sees two fillets of c2-impeller-loft fail with it ("Ansaugflansch zum Gehaeuse", "Flansch zum Stroemungskanal"): if bool asks,
+help find whether they run out of steps.
 
 ## Next
 0. (FILL-G0-LAYOUT: mirroring the cases explains nothing (uv/j9.py); the 10 mm arches carry a quartic part as large as the misfit. Asked live2 for flat ones, FILL-UV-FLAT; then uv/j8.py again.)
