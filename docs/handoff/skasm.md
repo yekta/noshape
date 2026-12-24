@@ -1,24 +1,30 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-24 08:43 UTC. Read docs/DECISIONS.md
+Updated 2026-12-24 09:17 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 
-## Now (12-24 08:43 UTC; this part wins over everything below)
+## Now (12-24 09:17 UTC; this part wins over everything below)
 
 **Order (lead 08:33):** clean up, POINT-TOOL-LINGER, the two dimensioned lines and Fix with a plane, then the open replay differences, sketch feel first. What lands by about 12:00 goes into the 17:00 release. Small sound lands.
 
 **On main:** the whole old stack (the 12 commits as ef94126193..c6f6f9a4b4, 07:45); worktree skasm-nx, the old branches and the host copies are removed. Its few unlanded recordings are in /root/tmp/skasm/untracked/nx-1224.
 
-**In tests, five commits, branch agent/skasm-apart, worktree skasm-par (5bc9095be3; agent/skasm-open, worktree skasm-open, is the same tree):**
-1. 5338bad154 two lines a distance apart: the end farthest from the dragged one stays. The formula fits all 48 live drags to 0.0001 mm (/root/tmp/skasm/lo.py).
+**Nothing is in the land queue. In tests, five commits, branch agent/skasm-apart, worktree skasm-par (19fb7f0864):**
+1. 5338bad154 two lines a distance apart: the end farthest from the dragged one stays (the formula fits all 48 live drags to 0.0001 mm).
 2. 349b3a1efd Fix with a plane or a model edge picked besides adds nothing and says why; a face is left out.
-3. 994545a88e POINT-TOOL-LINGER: a move beside the Point tool's new point, 180 ms after its click or later, wakes it.
-4. aa4e613a0c Dimension takes a polygon's side where its construction circle is out of reach (polyscan s121). Its test hasn't been shown to fail without the fix yet.
-5. 5bc9095be3 DIM-EXTENSION-LINE-DRAG: a drag from a dimension's lines box-selects, only the value moves it (feel-states s130, likely feel-bracket s222).
+3. f40fd85252 POINT-TOOL-LINGER: a move beside the Point tool's new point, 180 ms after its click or later, wakes it. (Its first version didn't compile; fixed inside the commit.)
+4. 9f4a75da82 Dimension takes a polygon's side where its construction circle is out of reach (polyscan s121). Its test hasn't been shown to fail without the fix.
+5. 19fb7f0864 DIM-EXTENSION-LINE-DRAG: a drag from a dimension's lines box-selects, only the value moves it (feel-states s130, likely feel-bracket s222).
 
-**Runs (all were waiting for a slot at this time):** unit skasm-five: scene + sketch on ymini2, all of part-studio-ui on ymini, then /root/tmp/skasm/five.done says GREEN or TESTS RED (logs five-scene.log, five-ui.log). Unit skasm-b11 on spark: scene + sketch of the first three commits (b11-test.log), the app of all five, then 99 replays (list p11.txt; results spark ~/tmp/skasm/p11.txt.log, states bis/app-69/). Unit skasm-ap1: two small early tests, can be ignored.
-**Then:** both green and no new difference in the replays: `bash /root/tmp/skasm/land.sh` in a unit (it lands skasm-par). One red: take that commit out, land the others.
+**A sixth, on top of them, branch agent/skasm-open, worktree skasm-open:** a line's end dropped 6 px right of a circle's rim lands on it (ev1213-sketch-drag-line-end-1p5-outside-circle-rim s23). Its scene tests aren't back, and it needs its own replay (that take, -2-, -2p5- and -onto-circle-rim); app-69 doesn't hold it.
+
+**Runs (local units; each log ends with an END line):**
+- skasm-five, on ymini: scene 661 + 11 and sketch 72 + 268 are GREEN (09:14); all of part-studio-ui is running (/root/tmp/skasm/five-ui.log). five.done then says GREEN or TESTS RED.
+- skasm-b11, on spark: its test part failed on the compile error above, which ymini's run has replaced. The app build of the five (corrected source copied over) was waiting at 09:15 behind design-handoff's build; then 99 replays by themselves: list p11.txt, b11.log, results spark ~/tmp/skasm/p11.txt.log, states bis/app-69/.
+- skasm-op2, on ymini: the sixth's scene tests, WITH the fix and then WITHOUT it, where the lib tests should fail at "rim 6 px out" (op2.log).
+
+**Then:** five.done GREEN and no new difference in the replays: run /root/tmp/skasm/land.sh in a unit (it lands skasm-par). One red: take that commit out, land the others. The sixth lands after its replay.
 
 **Differs on main's app too, same step (so not from the stack):** hm1218-vperp--t1 s211, s245, s387 (same upright line, live VERTICAL, ours PERPENDICULAR; the lit start edge decides, hm1218-vperp2); ev1214-sketch-trim-tool-hover-segments-of-a-cross s19 (a level line clicked across an upright's middle:
 live PERPENDICULAR, ours HORIZONTAL and the upright's MIDPOINT); hm1223-undermid--t1 s418 (a click at 890,431 picks nothing in live, 1 in ours); ev1215-sketch-line2-midpoint-wake-2px-150/300/600ms, -3px-300ms s27.
