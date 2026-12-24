@@ -999,7 +999,7 @@ fn check_row_mixed(id: impl Into<ElementId>, text: impl Into<SharedString>, on: 
                 .border_color(if on { rgb(0x1651b0) } else { rgb(0xaaaaaa) })
                 .bg(if on { rgb(0x1651b0) } else { rgb(0xffffff) })
                 .when(mixed, |d| d.child(div().w(px(8.)).h(px(2.)).bg(rgb(0xffffff))))
-                .when(on && !mixed, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(px(11.)).text_color(gpui_kit::rgb_static(0xffffff)))),
+                .when(on && !mixed, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(px(11.)).text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff))))),
         )
         .child(text)
 }
@@ -1021,6 +1021,7 @@ pub fn footer_button(id: &'static str, text: &'static str, primary: bool, enable
         .when(!primary, |d| d.bg(gpui_kit::rgb_static(0xd7d7d7)).text_color(gpui_kit::rgb_static(0x333333)))
         .when(!enabled, |d| d.opacity(0.4))
         .when(enabled, |d| d.cursor_pointer())
+        .map(|d| if primary { noshape_ui::page_primary(d, enabled, None) } else { noshape_ui::page_second(d) })
         .child(text)
 }
 

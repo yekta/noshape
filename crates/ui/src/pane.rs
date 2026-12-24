@@ -75,6 +75,62 @@ pub fn pane_button<E: Styled>(mut button: E) -> E {
     button.border_color(line.unwrap_or_else(gpui_kit::transparent_black))
 }
 
+/// A screen's own main button, whose colour under the pointer is `hover` in Classic, where it has one.
+pub fn page_primary(button: Stateful<Div>, enabled: bool, hover: Option<Hsla>) -> Stateful<Div> {
+    if !floating() {
+        return button.when_some(hover, |d, fill| d.hover(move |d| d.bg(fill)));
+    }
+    let t = t();
+    let (fill, text) = if enabled { (t.action.fill, t.action.text) } else { (t.button.off, t.button.off_text) };
+    let hover = paint(t.action.hover);
+    button.rounded(px(t.radius.control)).bg(paint(fill)).text_color(paint(text)).opacity(1.).when(enabled, |d| d.hover(move |d| d.bg(hover)))
+}
+
+/// A main button's fill, its fill under the pointer and its text while there is nothing for it to do; `own` in Classic.
+pub fn primary_at_rest(own: [Hsla; 3]) -> [Hsla; 3] {
+    let look = &t().button;
+    if floating() { [look.off, look.off, look.off_text].map(paint) } else { own }
+}
+
+/// [`page_primary`] where the click takes something away or turns it down.
+pub fn page_danger(button: Stateful<Div>, enabled: bool) -> Stateful<Div> {
+    if !floating() {
+        return button;
+    }
+    let t = t();
+    let (fill, hover) = (t.danger.fill, paint(t.button.danger_hover.over(t.danger.fill)));
+    let fill = if enabled { fill } else { fill.with_alpha(t.opacity.disabled).over(t.surface.panel) };
+    let text = if enabled { t.text.on_accent } else { t.button.danger_off_text };
+    button.rounded(px(t.radius.control)).bg(paint(fill)).text_color(paint(text)).opacity(1.).when(enabled, |d| d.hover(move |d| d.bg(hover)))
+}
+
+/// An option of a list drawn as the system's own select: under the pointer, and where it is the chosen one (`on`), in
+/// `fill` and `text` in Classic.
+pub fn page_option(option: Stateful<Div>, on: bool, fill: impl Into<Hsla>, text: impl Into<Hsla>) -> Stateful<Div> {
+    let (fill, text) = (fill.into(), text.into());
+    if !floating() {
+        return option.when(on, |d| d.bg(fill).text_color(text)).hover(move |d| d.bg(fill).text_color(text));
+    }
+    let t = t();
+    let hover = paint(t.state.hover);
+    option.when(on, |d| d.bg(paint(t.state.selected)).text_color(paint(t.text.selected))).when(!on, |d| d.hover(move |d| d.bg(hover)))
+}
+
+/// The button beside [`page_primary`].
+pub fn page_second(button: Stateful<Div>) -> Stateful<Div> {
+    if !floating() {
+        return button;
+    }
+    let t = t();
+    let hover = paint(t.button.secondary_hover.over(t.button.secondary));
+    button.rounded(px(t.radius.control)).bg(paint(t.button.secondary)).text_color(paint(t.text.primary)).hover(move |d| d.bg(hover))
+}
+
+/// Text on the accent colour, `own` in Classic.
+pub fn on_accent(own: impl Into<Hsla>) -> Hsla {
+    if floating() { paint(t().text.on_accent) } else { own.into() }
+}
+
 /// A colour to choose or to change, `hex` as the drawing or the part gets it: Classic dark shows some in a colour of
 /// its own. An outline stays only where it means something (the chosen colour's).
 pub fn page_swatch<E: Styled>(mut swatch: E, hex: u32) -> E {

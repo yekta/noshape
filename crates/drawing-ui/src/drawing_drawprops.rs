@@ -157,7 +157,7 @@ fn select_field(id: &'static str, current: String, w: f32) -> Stateful<Div> {
 fn arrowhead_glyph(t: noshape_model::drawing::sheet::ArrowType) -> impl IntoElement {
     use noshape_model::drawing::sheet::ArrowType;
     canvas(|_, _, _| {}, move |b, _, window, _| {
-        let ink = gpui_kit::rgb_static(0x333333);
+        let ink = noshape_ui::ink(gpui_kit::rgb_static(0x333333));
         let (l, y) = (b.left(), b.top() + px(4.5));
         let at = |x: f32, dy: f32| point(l + px(x), y + px(dy));
         let stroke = |window: &mut Window, pts: &[Point<Pixels>]| {

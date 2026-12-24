@@ -2938,6 +2938,7 @@ impl AssemblyView {
                                 .text_size(px(14.))
                                 .when(pending == 0, |d| d.opacity(0.42))
                                 .when(pending > 0, |d| d.cursor_pointer())
+                                .map(|d| noshape_ui::page_primary(d, pending > 0, None))
                                 .child("Update")
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     // Live: Update makes (or reuses) each Derived part's "<Part Studio>-Mirrored" Part
@@ -4061,7 +4062,7 @@ impl Render for ExplodeRollbackDrag {
             .bg(rgb(0x1651b0))
             .text_size(px(13.33))
             .font_weight(FontWeight::SEMIBOLD)
-            .text_color(gpui_kit::rgb_static(0xffffff))
+            .text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff)))
             .child("Rollback bar"))
     }
 }

@@ -99,6 +99,16 @@ pub fn accept_box(cell: Stateful<Div>, blocked: bool, lit: bool) -> Stateful<Div
     action_box(cell, if blocked { look.accept_off } else { look.accept }).when(blocked, |d| d.opacity(look.off_opacity)).when(!blocked && (lit || floating()), |d| d.hover(move |d| d.bg(hover)))
 }
 
+/// [`accept_box`] over a ✓ box whose Classic look its screen draws.
+pub fn page_accept_box(cell: Stateful<Div>, blocked: bool) -> Stateful<Div> {
+    if floating() { accept_box(cell, blocked, false) } else { cell }
+}
+
+/// [`cancel_box`] over a ✕ box whose Classic look its screen draws.
+pub fn page_cancel_box(cell: Stateful<Div>) -> Stateful<Div> {
+    if floating() { cancel_box(cell, false) } else { cell }
+}
+
 /// ✕ of a dialog that draws it as a box of its own, around [`cancel_sign`]; `lit` under the pointer.
 pub fn cancel_box(cell: Stateful<Div>, lit: bool) -> Stateful<Div> {
     let look = &t().form.action;

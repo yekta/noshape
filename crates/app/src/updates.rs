@@ -272,7 +272,7 @@ const CARD_BOTTOM: f32 = 40.;
 fn card_button(id: &'static str, label: &'static str, primary: bool) -> Stateful<Div> {
     let d = div().id(id).flex_none().h(px(22.)).px(px(9.)).flex().items_center().rounded(px(noshape_ui::t().radius.control)).text_size(px(13.)).cursor_pointer().child(label);
     if primary {
-        d.bg(gpui_kit::rgb(0x1651b0)).text_color(gpui_kit::rgb_static(0xffffff)).hover(|d| d.bg(gpui_kit::rgb(0x0f3f8f)))
+        d.bg(gpui_kit::rgb(0x1651b0)).text_color(gpui_kit::rgb_static(0xffffff)).map(|d| noshape_ui::page_primary(d, true, Some(gpui_kit::rgb(0x0f3f8f).into())))
     } else {
         d.text_color(gpui_kit::rgb(0x1651b0)).hover(|d| d.underline())
     }

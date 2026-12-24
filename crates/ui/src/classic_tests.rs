@@ -138,3 +138,26 @@ fn a_drawing_dialogs_tick_box_keeps_its_green(cx: &mut TestAppContext) {
     in_classic(cx, || drawing_apply(div().id("ok"), false).into_any_element(), |cx, dark| assert_eq!(fills(cx, false), [hex(0x009400)], "dark: {dark}"));
     in_classic(cx, || drawing_apply(div().id("ok"), true).into_any_element(), |cx, dark| assert_eq!(fills(cx, false), [hex(0xcae8ca)], "dark: {dark}"));
 }
+
+fn fill(of: &mut impl Styled) -> Option<Background> {
+    of.style().background.as_ref().and_then(|fill| fill.color())
+}
+
+/// A screen's own buttons stay blue, green and red in Classic, and are the look's own buttons in the others.
+#[test]
+fn a_screens_own_buttons_take_the_look() {
+    let drawn = || div().id("own").bg(gpui_kit::rgb_static(0x1651b0));
+    themes(|_| {
+        for mut button in [page_primary(drawn(), true, None), page_primary(drawn(), false, None), page_danger(drawn(), true), page_second(drawn())] {
+            assert_eq!(fill(&mut button), Some(hex(0x1651b0)));
+        }
+    });
+    for theme in ["light", "dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            assert_eq!(fill(&mut page_primary(drawn(), true, None)), Some(paint(t().action.fill).into()));
+            assert_eq!(fill(&mut page_primary(drawn(), false, None)), Some(paint(t().button.off).into()));
+            assert_eq!(fill(&mut page_danger(drawn(), true)), Some(paint(t().danger.fill).into()));
+            assert_eq!(fill(&mut page_second(drawn())), Some(paint(t().button.secondary).into()));
+        });
+    }
+}

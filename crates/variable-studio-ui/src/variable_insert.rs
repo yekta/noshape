@@ -859,7 +859,8 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                     .items_center()
                     .justify_center()
                     .bg(pal.accept).when(!changed, crate::ui::disabled_accept)
-                    .child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into()))
+                    .map(|d| noshape_ui::page_accept_box(d, !changed))
+                    .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)), || "button:ok".into()))
                     .on_click(move |_, window, cx| {
                         let _ = (&doc_ok, &st_ok);
                         if changed {
@@ -877,7 +878,8 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                     .flex()
                     .items_center()
                     .justify_center()
-                    .child(crate::assets::icon("dialog-cancel", 24., cx))
+                    .map(noshape_ui::page_cancel_box)
+                    .child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)))
                     .on_click(move |_, window, cx| {
                         end_preview(&doc_x, cx);
                         if let Some(b) = before_x.clone() {

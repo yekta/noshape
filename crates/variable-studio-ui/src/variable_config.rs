@@ -381,7 +381,7 @@ impl VariableStudioView {
             // "Usages ①" once a value is set to it (live vs-922).
             .when(matches!(input.kind, ConfigInputKind::Variable { .. }) && cfg.configured.iter().any(|c| c.input == iid), |d| {
                 let n = cfg.configured.iter().filter(|c| c.input == iid).count();
-                d.child(h_flex().flex_none().gap(px(4.)).text_size(px(13.)).text_color(pal.text).child("Usages").child(div().min_w(px(16.)).h(px(16.)).px(px(4.)).rounded_full().bg(rgb(0x1651b0)).flex().items_center().justify_center().text_size(px(11.)).text_color(gpui_kit::white()).child(n.to_string())))
+                d.child(h_flex().flex_none().gap(px(4.)).text_size(px(13.)).text_color(pal.text).child("Usages").child(div().min_w(px(16.)).h(px(16.)).px(px(4.)).rounded_full().bg(rgb(0x1651b0)).flex().items_center().justify_center().text_size(px(11.)).text_color(noshape_ui::on_accent(gpui_kit::white())).child(n.to_string())))
             })
             .child(
                 div()

@@ -175,7 +175,7 @@ pub fn bell_button(open: bool, toggle: impl Fn(&mut Window, &mut App) + 'static,
         .tooltip(crate::ui::tooltip("Notifications"))
         .child(crate::assets::icon("bell", 20., cx))
         .children(badge(count).map(|b| {
-            div().absolute().top(px(2.)).right(px(0.)).min_w(px(15.)).h(px(15.)).px(px(3.)).rounded_full().bg(gpui_kit::rgb(0x1651b0)).flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb_static(0xffffff)).child(b)
+            div().absolute().top(px(2.)).right(px(0.)).min_w(px(15.)).h(px(15.)).px(px(3.)).rounded_full().bg(gpui_kit::rgb(0x1651b0)).flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff))).child(b)
         }))
         .on_click(move |_, window, cx| toggle(window, cx))
         .into_any_element()
@@ -211,7 +211,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                         .gap(px(6.))
                         .child(div().size(px(7.)).flex_none().rounded_full().when(n.unread, |d| d.bg(blue)))
                         .child(crate::ui::glyph(if n.open { "ui-caret-down" } else { "ui-caret-right" }, 9., pal.text))
-                        .when(n.failed, |d| d.child(div().size(px(14.)).flex_none().rounded_full().bg(gpui_kit::rgb(0xd9534f)).flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb_static(0xffffff)).child("i")))
+                        .when(n.failed, |d| d.child(div().size(px(14.)).flex_none().rounded_full().bg(gpui_kit::rgb(0xd9534f)).flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff))).child("i")))
                         .child(div().flex_1().min_w_0().truncate().text_size(px(13.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(crate::ui::user_text(n.title.clone())))
                         .child(div().flex_none().text_size(px(11.)).text_color(pal.text_muted).child(time_label(n.time, now))),
                 )

@@ -1143,6 +1143,7 @@ impl FeatureStudioView {
             .cursor_pointer()
             .text_size(px(12.))
             .text_color(gpui_kit::rgb_static(0xffffff))
+            .map(|d| noshape_ui::page_primary(d, true, None))
             .child(format!("Return to {branch}"))
             .on_click(move |_, _, cx| {
                 doc.update(cx, |d, cx| {
@@ -1806,7 +1807,10 @@ impl FeatureStudioView {
         // Pale #8aa8d7 (live document/70: the primary blue at 50%); with the pointer on it (a commit just clicked) darker,
         // (85,127,194), and the ▾ beside it (128,158,205) (live workflows-1123 13 s3, s6, 14 s7). The fill is set
         // solid: a custom variant draws its colour at 20%.
-        let pale = clean.then(|| ButtonCustomVariant::new(cx).color(rgb(0x8aa8d7).into()).foreground(rgb(0xffffff).into()).hover(rgb(0x557fc2).into()).active(rgb(0x557fc2).into()).shadow(false));
+        let [rest, lit, text] = noshape_ui::primary_at_rest([rgb(0x8aa8d7), rgb(0x557fc2), rgb(0xffffff)].map(Hsla::from));
+        let [_, menu_lit, menu_ink] = noshape_ui::primary_at_rest([rest, rgb(0x809ecd).into(), gpui_kit::rgb_static(0xffffff).into()]);
+        let pale = clean.then(|| ButtonCustomVariant::new(cx).color(rest).foreground(text).hover(lit).active(lit).shadow(false));
+        let caret = if clean { menu_ink } else { noshape_ui::paint(noshape_ui::t().action.text) };
         let anchor: Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
         let probe = anchor.clone();
         h_flex()
@@ -1822,7 +1826,7 @@ impl FeatureStudioView {
                     .rounded_l(noshape_ui::corner(5.25))
                     .rounded_r(px(0.))
                     .child(div().text_size(px(14.)).child("Commit"))
-                    .when_some(pale, |b, v| b.custom(v).bg(rgb(0x8aa8d7)))
+                    .when_some(pale, |b, v| b.custom(v).bg(rest))
                     .debug_selector(|| "fs-commit".into())
                     .tooltip("Commit Feature Studio (cmd+s/ctrl+s)").map(|d| crate::ui_script::mark(d, || "button:Commit Feature Studio".into()))
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.commit(cx))),
@@ -1835,8 +1839,8 @@ impl FeatureStudioView {
                     .p_0()
                     .rounded_r(noshape_ui::corner(5.25))
                     .rounded_l(px(0.))
-                    .child(os::glyph(os::GLYPH_CHEVRON_DOWN, 14., gpui_kit::rgb_static(0xffffff)))
-                    .when_some(pale, |b, v| b.custom(v).bg(rgb(0x8aa8d7)).group_hover("fs-commit", |s| s.bg(rgb(0x809ecd))))
+                    .child(os::glyph(os::GLYPH_CHEVRON_DOWN, 14., caret))
+                    .when_some(pale, move |b, v| b.custom(v).bg(rest).group_hover("fs-commit", move |s| s.bg(menu_lit)))
                     .debug_selector(|| "fs-commit-menu".into())
                     .map(|d| crate::ui_script::mark(d, || "caret:Commit Feature Studio".into()))
                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {

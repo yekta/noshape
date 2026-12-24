@@ -100,7 +100,7 @@ pub fn check_frame<E: Styled>(cell: E, on: bool) -> E {
 
 /// The mark in a [`check_frame`] that is on.
 pub fn check_ink(own: impl Into<Hsla>) -> Hsla {
-    if floating() { gpui_kit::white() } else { own.into() }
+    if floating() { paint(t().text.on_accent) } else { own.into() }
 }
 
 /// [`check_frame`] of a box that only shows a value, its mark a small square inside.
