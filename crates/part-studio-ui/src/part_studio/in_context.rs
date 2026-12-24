@@ -406,11 +406,11 @@ impl PartStudioView {
                             .ml(px(7.5))
                             .mr(px(4.5))
                             .size(px(20.))
-                            .opacity(0.5)
+                            .opacity(0.5).map(noshape_ui::page_cancel_box)
                             .cursor_pointer()
                             .tooltip(crate::ui::tooltip("Exit context"))
                             // Bootstrap `btn-close` (live 551: an 11 px ✕).
-                            .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 20., rgb(0x000000)))
+                            .child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 20., rgb(0x000000))))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.exit_context(cx)))
                             .map(|d| crate::ui_script::mark(d, || "button:Exit context".to_string())),
                     )),
@@ -761,7 +761,7 @@ impl PartStudioView {
                         .border_b_1()
                         .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
                         .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x333333)).child("Hide/show context instances"))
-                        .child(div().id("hs-close").size(px(28.)).flex().items_center().justify_center().opacity(0.5).cursor_pointer().child(crate::assets::icon("panel-close", 20., cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(div().id("hs-close").size(px(28.)).flex().items_center().justify_center().opacity(0.5).map(noshape_ui::page_cancel_box).cursor_pointer().child(noshape_ui::cancel_sign(crate::assets::icon("panel-close", 20., cx))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             if let Some(c) = &mut this.ui.in_context {
                                 c.hide_show_open = false;
                             }

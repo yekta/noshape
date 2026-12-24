@@ -113,7 +113,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
                         .id("nv-close")
                         .map(|d| noshape_ui::cancel_box(d, false))
                         .cursor_pointer()
-                        .opacity(0.5)
+                        .when(!noshape_ui::floating(), |d| d.opacity(0.5))
                         .child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 23., gpui_kit::rgb(0x333333))))
                         .on_click(act(Action::Close)),
                 ),

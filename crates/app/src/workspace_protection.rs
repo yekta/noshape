@@ -131,7 +131,7 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
                     ),
             )
             // Live: Apply stays pale until the box changes; Enter does the same.
-            .footer(os::modal_footer().child(os::modal_ok(div().when(!changed, |d| d.opacity(0.4)).child(os::primary_button("ok", "Apply")))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
+            .footer(os::modal_footer().child(os::modal_ok(div().child(os::dimmed(os::primary_button("ok", "Apply"), !changed)))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
             .on_ok(move |_, _, cx| {
                 let v = on2.get();
                 if v == saved {

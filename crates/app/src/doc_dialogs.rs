@@ -63,7 +63,7 @@ pub fn document_details(doc: Entity<DocModel>, window: &mut Window, cx: &mut App
                         })
                     }),
             )
-            .footer(os::modal_footer().child(os::modal_ok(div().when(!changed, |d| d.opacity(0.4)).child(os::primary_button("ok", "Update")))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
+            .footer(os::modal_footer().child(os::modal_ok(div().child(os::dimmed(os::primary_button("ok", "Update"), !changed)))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
             .on_ok(move |_, _, cx| {
                 let desc = d.read(cx).value().to_string();
                 if desc == saved && nrm2.get() == nrm_saved {
@@ -120,7 +120,7 @@ pub fn restore_deleted_workspaces(doc: Entity<DocModel>, window: &mut Window, cx
         let (doc, picked) = (doc.clone(), picked.clone());
         os::modal(dialog, "Restore deleted workspaces", 598.)
             .child(os::modal_body().children(rows))
-            .footer(os::modal_footer().child(os::modal_ok(div().when(!any, |d| d.opacity(0.4)).child(os::primary_button("ok", "Restore selected")))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
+            .footer(os::modal_footer().child(os::modal_ok(div().child(os::dimmed(os::primary_button("ok", "Restore selected"), !any)))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
             .on_ok(move |_, _, cx| {
                 let ids = picked.borrow().clone();
                 if ids.is_empty() {

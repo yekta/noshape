@@ -527,7 +527,7 @@ impl PartStudioView {
                 .child(
                     noshape_ui::form_header()
                         .child(div().flex_1().ml(px(-2.)).child("Add custom tables"))
-                        .child(div().id("cta-close").map(|d| noshape_ui::cancel_box(d, false)).opacity(0.5).cursor_pointer().child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 14., pal.text))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(div().id("cta-close").map(|d| noshape_ui::cancel_box(d, false)).when(!noshape_ui::floating(), |d| d.opacity(0.5)).cursor_pointer().child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 14., pal.text))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.ct.add = None;
                             cx.notify();
                         }))),

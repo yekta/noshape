@@ -312,7 +312,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
             )
             // Live document/77: 13 px over the buttons, 10 under them.
             // A bare assembly's Import is disabled until Upload only is ticked (live upload-only-1118).
-            .footer(os::modal_footer().pb(px(10.)).child(os::modal_ok(div().when(bare && !c.upload_only, |d| d.opacity(0.4)).child(os::primary_button("ok", "Import")))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
+            .footer(os::modal_footer().pb(px(10.)).child(os::modal_ok(div().child(os::dimmed(os::primary_button("ok", "Import"), bare && !c.upload_only)))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
             .on_ok(move |_, window, cx| {
                 let (c, on_ok) = (ch.get(), on_ok.clone());
                 if bare && !c.upload_only {
