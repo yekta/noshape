@@ -89,7 +89,7 @@ pub fn panel<V: 'static>(state: &PrintPanel, view: &Entity<V>, on: fn(&mut V, Ac
         .w(px(220.))
         .h(px(132.))
         .bg(with_alpha(gpui_kit::rgb(0xffffff), 0.95))
-        .map(noshape_ui::form_edge)
+        .map(noshape_ui::page_flyout)
         .text_color(pal.text)
         .child(
             h_flex()
@@ -105,7 +105,8 @@ pub fn panel<V: 'static>(state: &PrintPanel, view: &Entity<V>, on: fn(&mut V, Ac
                         .justify_center()
                         .cursor_pointer()
                         .opacity(0.5)
-                        .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 23., gpui_kit::rgb(0x333333)))
+                        .map(noshape_ui::page_cancel_box)
+                        .child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 23., gpui_kit::rgb(0x333333))))
                         .on_click(act(Action::Close)),
                 ),
         )

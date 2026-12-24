@@ -169,7 +169,7 @@ pub fn drag_pill(pill: Div) -> Div {
         return pill;
     }
     let t = t();
-    pill.rounded(px(t.radius.control)).bg(paint(t.action.fill)).text_color(paint(t.text.on_accent)).font_weight(bold()).border_color(gpui_kit::transparent_black()).shadow(shadow(|s| &s.popup))
+    pill.rounded(px(t.radius.control)).bg(paint(t.action.fill)).text_color(paint(t.text.on_accent)).font_weight(crate::bold()).border_color(gpui_kit::transparent_black()).shadow(shadow(|s| &s.popup))
 }
 
 /// A colour to choose or to change, `hex` as the drawing or the part gets it: Classic dark shows some in a colour of
@@ -224,6 +224,12 @@ pub fn page_banner<E: Styled>(bar: E) -> E {
 /// A small dialog over the graphics area.
 pub fn page_dialog<E: Styled>(frame: E) -> E {
     if floating() { form_edge(frame) } else { frame }
+}
+
+/// A small card beside the feature list whose settings Classic sets flush with its edge, at a height of its own.
+pub fn page_flyout<E: Styled>(card: E) -> E {
+    let card = form_edge(card);
+    if floating() { card.h_auto().p(px(t().space.xs)) } else { card }
 }
 
 /// A dialog in the middle of the window.

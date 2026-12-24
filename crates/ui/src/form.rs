@@ -106,7 +106,7 @@ pub fn page_accept_box(cell: Stateful<Div>, blocked: bool) -> Stateful<Div> {
 
 /// [`cancel_box`] over a ✕ box whose Classic look its screen draws.
 pub fn page_cancel_box(cell: Stateful<Div>) -> Stateful<Div> {
-    if floating() { cancel_box(cell, false) } else { cell }
+    if floating() { cancel_box(cell, false).opacity(1.) } else { cell }
 }
 
 /// ✕ of a dialog that draws it as a box of its own, around [`cancel_sign`]; `lit` under the pointer.
