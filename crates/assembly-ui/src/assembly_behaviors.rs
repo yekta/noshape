@@ -5159,7 +5159,7 @@ impl AssemblyView {
         let units = self.units(cx);
         let (bx, by, bz) = (b.rotation * DVec3::X, b.rotation * DVec3::Y, b.rotation * DVec3::Z);
         let on = onshape_mate_values(&a, &b);
-        let width = |text: &str| noshape_sketch::text::layout_text(text, noshape_sketch::text::DEFAULT_FONT, false, false).width * asc;
+        let width = |text: &str| noshape_scene::view_look::label(text).width * asc;
         // Text axes turned so it never reads mirrored or upside down.
         let readable = |center: DVec3, mut x: DVec3, mut y: DVec3| {
             if let (Some(c), Some(px_), Some(py_)) = (vp.project(center), vp.project(center + x * wpp * 40.0), vp.project(center + y * wpp * 40.0)) {
@@ -5242,7 +5242,7 @@ impl AssemblyView {
         let mut polys: Vec<Vec<Point<Pixels>>> = Vec::new();
         let mut hits: Vec<(MateId, usize, DVec2, DVec2)> = Vec::new();
         for d in &dims {
-            let layout = noshape_sketch::text::layout_text(&d.text, noshape_sketch::text::DEFAULT_FONT, false, false);
+            let layout = noshape_scene::view_look::label(&d.text);
             let base = d.center - d.x * (layout.width * d.asc * 0.5) - d.y * (d.asc * 0.5);
             let (mut lo, mut hi) = (DVec2::splat(f64::INFINITY), DVec2::splat(f64::NEG_INFINITY));
             for contour in layout.polylines(6) {

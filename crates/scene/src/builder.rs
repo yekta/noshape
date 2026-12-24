@@ -1494,13 +1494,17 @@ fn ring_mesh(ring: &[[f32; 3]], normal: [f32; 3], pick_id: u32) -> MeshData {
     MeshData { positions: ring.to_vec(), normals: vec![normal; ring.len()], pick_ids: vec![pick_id; ring.len()], indices: (1..n - 1).flat_map(|i| [0, i, i + 1]).collect() }
 }
 
+type Contours = Arc<Vec<Vec<glam::DVec2>>>;
+
 /// A plane name's glyph outlines (ascender 1), laid out once per name.
-fn plane_name_contours(name: &str) -> Arc<Vec<Vec<glam::DVec2>>> {
+fn plane_name_contours(name: &str) -> Contours {
     thread_local! {
-        static CACHE: std::cell::RefCell<HashMap<String, Arc<Vec<Vec<glam::DVec2>>>>> = Default::default();
+        /// Classic's and the new look's.
+        static CACHE: std::cell::RefCell<[HashMap<String, Contours>; 2]> = Default::default();
     }
     CACHE.with(|c| {
         let mut c = c.borrow_mut();
+        let c = &mut c[usize::from(crate::view_look::new_look())];
         if let Some(t) = c.get(name) {
             return t.clone();
         }
@@ -1508,7 +1512,7 @@ fn plane_name_contours(name: &str) -> Arc<Vec<Vec<glam::DVec2>>> {
         if c.len() > 512 {
             c.clear();
         }
-        let t = Arc::new(noshape_sketch::text::layout_text(name, noshape_sketch::text::DEFAULT_FONT, false, false).polylines(6));
+        let t = Arc::new(crate::view_look::label(name).polylines(6));
         c.insert(name.to_string(), t.clone());
         t
     })

@@ -9062,10 +9062,12 @@ fn in_plane_contours(text: &str, top_left: glam::DVec3, x: glam::DVec3, y: glam:
 
 pub(super) fn plane_text(text: &str) -> std::rc::Rc<PlaneText> {
     thread_local! {
-        static CACHE: std::cell::RefCell<std::collections::HashMap<String, std::rc::Rc<PlaneText>>> = Default::default();
+        /// Classic's and the new look's.
+        static CACHE: std::cell::RefCell<[std::collections::HashMap<String, std::rc::Rc<PlaneText>>; 2]> = Default::default();
     }
     CACHE.with(|c| {
         let mut c = c.borrow_mut();
+        let c = &mut c[usize::from(noshape_scene::view_look::new_look())];
         if let Some(t) = c.get(text) {
             return t.clone();
         }
@@ -9073,7 +9075,7 @@ pub(super) fn plane_text(text: &str) -> std::rc::Rc<PlaneText> {
         if c.len() > 512 {
             c.clear();
         }
-        let layout = noshape_sketch::text::layout_text(text, noshape_sketch::text::DEFAULT_FONT, false, false);
+        let layout = noshape_scene::view_look::label(text);
         let t = std::rc::Rc::new(PlaneText { width: layout.width, polylines: layout.polylines(6) });
         c.insert(text.to_string(), t.clone());
         t

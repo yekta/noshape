@@ -16,6 +16,11 @@ pub fn set_new_look(on: bool) {
     NEW.store(on, Ordering::Relaxed);
 }
 
+/// A label drawn in the 3D view (a plane's name, a dimension's value), laid out in the look's font.
+pub fn label(text: &str) -> noshape_sketch::text::TextLayout {
+    if new_look() { noshape_sketch::text::layout_label(text) } else { noshape_sketch::text::layout_text(text, noshape_sketch::text::DEFAULT_FONT, false, false) }
+}
+
 static NEW: LazyLock<AtomicBool> = LazyLock::new(|| AtomicBool::new(matches!(std::env::var("NOSHAPE_THEME").as_deref(), Ok("light" | "dark"))));
 
 /// The [`LineSegment`] style of a datum plane's border.
