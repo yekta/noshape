@@ -1,61 +1,51 @@
-# design: current state (2026-12-24 17:04 UTC)
+# design: current state (2026-12-24 17:56 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
-180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-corners, the next stack), design-handoff
+180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-screens; agent/design-corners below it), design-handoff
 (agent/classic-land), design-theme (detached, only for this file). Scratch: /root/design-scratch. spark's ~/agents was deleted by mistake at 08:32
 (first builds are full); ~/tmp/design is still there; data to keep goes to ~/keep/design.
 
-## FIRST NOW (17:45): Classic on its way to main, before 22:30 for the 05:00 release
+## FIRST NOW (17:56): Classic on its way to main, before 22:30 for the 05:00 release
 
-`ae5faece97` (branch agent/classic-land, worktree design-handoff, 25 commits): the Classic fix with corners, on main `7d98bf7cf3`. Its first landing
-(`007f95e6d0`) FAILED at 17:19 on a conflict with look's change in `crates/ui/src/lib.rs`. Resolved (both names kept), look's new `form.foot.knob-off` is in
-Classic's table, guard 2 passed. **Not on main.** Unit ck3d checks it on ymini (clippy, theme and ui tests); unit land7 then runs land.sh once if green.
+`ae5faece97` (agent/classic-land, worktree design-handoff, 25 commits): the Classic fix with corners. Its check on ymini passed at 17:53 (clippy 0 problems,
+11 theme and 25 ui tests). Unit land7 is in land.sh since then (its own clippy, then the queue). **Not on main yet.** Read land1.out, then
+`NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh --status` once 2 minutes after QUEUED (a conflict shows at once) and once more after an hour. Failed: rebase,
+`cv/table.py <tree>`, guard2/runnx.sh, then units ck3d (`ck2.sh`) and land7 (`ck3wait.sh`) again; send qa the new sha.
 
-The 48 pictures of `2cf9de085e`, all explained (qa's list by place: /root/qa-scratch/suites/oldlook/2cf9de08-where.txt):
-- 34 of the 48 are drawing takes: #009400 drawn as #009500. Mended, one token each.
-- `doc-tab-manager-type-filter` and part of `ver-filter-types`: the icon buttons outside the toolbar had 5 px corners, ours 3. Mended: `page_icon_button`,
-  `[tool] page-radius`; pressed they take the fill of a running tool, as before.
-- `ver-restore-keep-cards.dark` 08.png: the disabled Restore's text is paler in ours. By the code not a difference a user sees: the picture tool turns dark
-  on (`ui_script.rs` apply_view) after the app filled the kit's theme, so v0.4.111 drew the light theme's #666 there, and the app itself #ccc as ours.
-  Read in the code, not tried in a real dark app. It stays in every compare of this take.
-- `ver-filter-types`: the rest is the clock (…32 AM / …33 AM). Help's system check and the profile's total: expected.
-- `sketch-tool-insert-image`: "Noshape images" is expected; in dark (04, 06, 08) also the open sketch's name in the 3D view, #90cef1 instead of #def1fb.
-  Mended in classic-dark.toml. Classic's table held the wrong value: a role that replaces a mapped `rgb(…)` needs the mapped colour in dark.
+**Its pictures are qa's now** (qa, 17:46): an own app of `ae5faece97` on spark, my 9 takes first, then all 168, against v0.4.112 (v0.4.111 if that isn't built),
+and 77 behaviour takes; qa writes when one differs for real. So the old compare (c27own, stopped by the lead at 17:45) is not queued again, and my app build for
+it (c29app) is stopped, nothing left on spark. Expected left over: `ver-filter-types` (clock), `ver-restore-keep-cards.dark` 08 (the picture tool turns dark on
+after the kit's theme is filled; read in the code, not tried), help's system check, the profile's total, "Noshape images" in Insert image.
 
-| Unit | Host | What | Log |
+| Unit (17:56) | Host | What | Log |
 |---|---|---|---|
-| ck3d, land7 | ymini, here | the Classic branch: check, then land.sh once, else NOT LANDED and why | ck3.log, land1.out |
-| c29app | spark | builds the app of `730523acfb` into design-handoff's target there (waits for other builds) | c28app.log |
-| c27own | spark, queued | was the compare of `f8602829c2`; I made its ticket serve the new commit: its list is now 9 takes (fix9.list), its app is that same target file | /root/qa-scratch/suites/oldlook/**f8602829-classic.txt (the name is wrong: it holds `730523acfb`)** |
-| survey | spark, queued | 43 scenes, light and dark, app of `2cf9de085e` | survey2.log; pictures to svl/ and svd/ |
+| land7 | here | land.sh of the Classic branch, once | land1.out |
+| crn1 | ymini, queued | clippy and the 11 crates' tests of the rebased corners `bb705e69b8` | crn1.out, crn1.log |
+| crncmp | spark | qa's classic27.sh for `bb705e69b8` (builds its app, then 31 takes against v0.4.112) | crncmp.out |
+| scrapp | spark, waits for look's build | app of design-screens at `f3897e34ed`; if it builds it replaces the survey's app `~/tmp/design/app` | scrapp.out |
+| survey | spark, second in the queue | 43 scenes, light and dark (8 assembly, 11 drawings) | survey2.log; pictures to svl/ and svd/ |
 
-1. Read land1.out, then `NOSHAPE_LAND_QUEUE_HOST=vibe2 land.sh --status` once 2 minutes after QUEUED (a conflict shows at once) and again after an hour. Failed: rebase,
-   `cv/table.py`, guard, ck3d and land7 again: `systemd-run … ck2.sh`, then `ck3wait.sh` (it waits for a unit named design-ck3d and writes ck3.out).
-2. c27own: it only counts if c28app ended with BUILT before the compare began (compare the app file's time on spark with host.log's). Otherwise run the 9 takes
-   again with the new app. Expected left over: `ver-filter-types` (clock) and `ver-restore-keep-cards.dark` 08. The app is newer than v0.4.111 by all of
-   main, so another agent's change can show too.
-   The fix of the sketch's name was copied into both waiting trees (ymini, spark) after their runs were queued and before they built: check that the app
-   has it (sketch-tool-insert-image dark 04 without the name's difference).
-   17:01: the rebase was clean for git but didn't compile: look's new `ui/src/page.rs` has `page_button`, `page_tab` and `page_head` too. Mine (pane.rs) are now
-   `pane_button`, `pane_tab`, `pane_head`: after rebasing design-corners run `/root/design-scratch/rename3.sh <tree>`, then clippy before anything else.
-3. The three corners commits are rebased onto `007f95e6d0`: agent/design-corners, `8e41f44a6b`, `parked/design-corners`; `[form.foot]` is left to look's
-   `553b7e9e68`; guard 2 and table.py clean, clippy and the tests of the 11 crates passed on ymini at 17:29. To do: rebase again after the Classic branch is on main, then their own compare
-   (`/root/qa-scratch/bin/classic27.sh <HEAD>`), then land.
-   - `53fd331a89`: tolerance rows, `page_swatch`, small boxes, `.joined()` on 45 groups (only hit areas change in Classic). `rgb_hex` was `hex`.
-   - `d2c4eef12d`: preview slider in dark (`[form.foot]` in dark.toml), related rows in a faint blue without a line, measured values with room
-     (`corner_values`, `corner_values_alone`), Print setup's buttons.
-   - `6fbf55cfd4`: `page_primary`, `page_danger`, `page_second`, `page_option`, `primary_at_rest`, `page_accept_box`, `page_cancel_box`, `on_accent`; the kit's
-     main button takes `[action]` (app/src/main.rs; Classic's values are the same #1651b0). Used in the release, properties, reference, import, numbering
-     and toolbar dialogs, version bar, Feature Studio's Commit, update card. Ticks are `check_ink`, now `text.on-accent` (dark on the light blue of
-     dark). Test: `a_screens_own_buttons_take_the_look`. Guard 2 passed.
-4. Pictures looked at so far, look's, in /root/lead-scratch/design/: show-extrude in light and dark; show-part, show-menu and show-prefs-dialog only in light;
-   show-rows and show-prefs only in dark. Not looked at: the other themes of those, and show-prefs-keys. All are older than the fixes of point 3. When the survey ends: look at each picture, fix, copy the good ones as
-   show-<screen>-light/dark.png and tell the lead the names.
-   look lands `[form.foot]` in dark.toml (the preview slider) and `os::dimmed(button, off)`: when rebasing `d2c4eef12d` take look's section and drop mine;
-   then put `os::dimmed` where ~10 dialogs of mine still dim their main button with `opacity(0.4)`. Preferences in the new look is on main.
-5. Tell look: preferences-ui's own ticks (mouse_prefs 86, units_prefs 323, preferences_window 593) take `noshape_ui::check_ink`, its blue main buttons
-   (`rgb_static(0x1651b0)` in drawing, mouse, units and material prefs) `page_primary`; a new Classic role needs a row in classic.txt.
-6. spark: ~/tmp/design/app is a hard link to qa's main2cf9de08; ~/tmp/design/tree is a copy of the scripts. Delete both by name when the survey is done.
+1. **design-corners** `bb705e69b8`: its three commits on `ae5faece97`, no conflicts, guard passed, table unchanged; tests and compare are running. NOT pushed yet:
+   `parked/design-corners` is still `8e41f44a6b`, which look-screens stands on. crn1 green: push it, look follows. Both green and Classic on main:
+   rebase (`git rebase origin/main` drops what landed), rename3.sh, table.py, guard, clippy, land.
+2. **design-screens** `710ee5d2e3` (pushed as parked/design-screens) = corners + look's 5 commits of parked/look-screens (copied, for its `pane_*`; look lands them)
+   + my 5. If look's change or land first, rebase mine onto that. **The last three of mine are NOT compiled yet**: guard passed, nothing else. Its check
+   runs as unit scr2 on ymini (queued 17:56 behind crn1: clippy, theme and ui tests): scr2.out, scr2.log.
+   - split buttons have one shared look: `pane_split`, `pane_half` (Configure, Add input, the visibility box in Part Studio, assembly and Variable Studio, Insert
+     configuration); test `split_buttons_end_round`. Animate's and Explode's switches use `pane_flip`; the dragged explode step `drag_pill`; "In progress" `page_badge`;
+     the "Exploded view" note, the high quality bar.
+   - main buttons that can't work yet use look's `os::dimmed` (6 dialogs); every ✕ has the same strength (12 places).
+   - drawings: pick fields use `pane_picks` (it takes any element now), ✓/✕ of Show/hide parts, Show/hide sketches and Revision table are the shared ones,
+     the revision table's corner choice, the inspection table's rows.
+3. **Pictures for the lead**: when the survey is done look at crops of svl/ and svd/, mend, copy the good ones to
+   /root/lead-scratch/design/show-<screen>-{light,dark}.png and give the lead the names. If scrapp wasn't BUILT before the survey began, the pictures show main's
+   older look: run it again. The survey's list to look at: number fields in assembly dialogs, merge cards' gap, table heads, banners over the toolbar, isolate's legend, split
+   buttons, Insert group of standard content, explode's active row, search buttons joined to a field, menu row widths, B/I in drawing properties, the tolerance
+   dialog with two rows, note colours in dark, hatch dialog, measured values, drag pills, the dragged tab, print setup.
+   Then delete `~/tmp/design/app` and `~/tmp/design/tree` on spark by name.
+4. Left by hand in drawings and assembly: `hand.py <tree> <crate…>` (hovers, corners, opacity without a shared piece), `fills.py <crate…>` (typed-in fills, run in crates/). What
+   is left there is mostly art, rulers, handles and thin lines. Also open: `[view3d.dimension] callout`.
+5. look owns Isolate, command palette, section and analysis panels, feature-studio-ui, history-ui, release-ui, preferences-ui: leave those files alone.
 
 ## FIRST: CLASSIC-LOOK-1224, on main (the rule and what was wrong)
 
