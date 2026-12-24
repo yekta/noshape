@@ -1297,6 +1297,8 @@ pub struct SketchEditor {
     /// The model edges that end under the pointer at the tool change: they don't wake as it leaves along them (live
     /// rev591-line-down s77: a line back to such an edge's other end takes no HORIZONTAL with it).
     held_edges: Vec<noshape_model::reference::Reference>,
+    /// Where the pointer was as the tool started: a rim there stays asleep until left or rested on elsewhere.
+    held_rim_at: Option<DVec2>,
     /// A Line start's woken midpoints and quadrants, linked when the line is made.
     start_mid_links: Vec<MidLink>,
     /// The first entity id made since the sketch was opened ([`InferenceContext::opened_below`]); None in a headless
@@ -2371,6 +2373,7 @@ impl SketchEditor {
             held_quad_at: None,
             held_vertex_at: None,
             held_edges: Vec::new(),
+            held_rim_at: None,
             start_mid_links: Vec::new(),
             opened_below: None,
             snapped_point: None,
@@ -2541,6 +2544,7 @@ impl SketchEditor {
         // centre straight above the ellipse's just-placed top quadrant takes no VERTICAL with it.)
         self.held_quad_at = self.cursor;
         self.held_vertex_at = self.cursor;
+        self.held_rim_at = self.cursor;
         self.held_edges = match self.cursor {
             Some(p) => {
                 let (on_point, _) = self.lit_from(p);
@@ -3909,6 +3913,7 @@ impl SketchEditor {
                 }
             }
             let on = data.sketch.pick_on_screen(p, self.world_per_px * 9.0, self.screen_metric().as_ref());
+            let rested_on_rim = last != self.held_rim_at && self.last_move.is_some_and(|(t, was)| was.is_some() && was == on && input_now().duration_since(t) >= POINT_AT_START_REST);
             self.last_move = Some((input_now(), on));
             if self.tool == Tool::Line && self.clicks.is_empty() && self.chain_end.is_none() {
                 self.note_passed_lines(&data.sketch, last, p, on);
@@ -3952,10 +3957,12 @@ impl SketchEditor {
             let metric = self.screen_metric();
             let near = |e: EntityId| data.sketch.point(e).is_none_or(|q| metric.as_ref().map_or((q - p).length(), |m| m.len(q - p)) <= reach);
             // (A circle's or arc's rim wakes only as near as it snaps: live2 2398c1a3 -line-end-{1p75,2}-outside-circle-rim,
-            // a line ending 7 px right of the rim takes no TANGENT; and only as the pointer arrives on it, not where it rests
-            // as Line starts: ev1213-sketch-drag-line-end-1p5-outside-circle-rim s17, a line 8 deg off the tangent of the
-            // circle just drawn.)
-            let arrived = last.is_none_or(|l| metric.as_ref().map_or((l - p).length(), |m| m.len(l - p)) > self.world_per_px * 0.05);
+            // a line ending 7 px right of the rim takes no TANGENT; and not the one the pointer is on as Line starts, until it
+            // left it or rested on it elsewhere: ev1213-sketch-drag-line-end-1p5-outside-circle-rim s17, a line 8 deg off the
+            // tangent of the circle just drawn; -hovered-circle-then-near-tangent-line, rested on its top, takes it.)
+            let on_rim = |h: EntityId, q: DVec2| {
+                data.sketch.curve(h).is_some_and(|c| noshape_sketch::inference::curve_in_reach(&c, q, metric.as_ref(), self.world_per_px * INFERENCE_PX))
+            };
             let rim_ok = |h: EntityId| {
                 data.sketch.curve(h).is_none_or(|c| {
                     metric.is_none() || !matches!(c, Curve2::Circle { .. } | Curve2::Arc { .. }) || noshape_sketch::inference::curve_in_reach(&c, p, metric.as_ref(), self.world_per_px * INFERENCE_PX)
@@ -3963,7 +3970,12 @@ impl SketchEditor {
             };
             let picked = data.sketch.pick_on_screen(p, reach, metric.as_ref()).or(self.hover.filter(|h| near(*h)));
             let line = |h: &EntityId| matches!(data.sketch.curve(*h), Some(Curve2::Line { .. }));
-            let rim = picked.filter(|h| arrived && !is_point(&data.sketch, *h) && !line(h) && rim_ok(*h));
+            let rim = picked.filter(|h| !is_point(&data.sketch, *h) && !line(h) && rim_ok(*h));
+            let held = rim.filter(|h| !rested_on_rim && self.held_rim_at.is_some_and(|at| on_rim(*h, at)));
+            if held.is_none() {
+                self.held_rim_at = None;
+            }
+            let rim = rim.filter(|_| held.is_none());
             if let Some(h) = self.lit_line(&data.sketch, p).or(rim) {
                 self.wake_curve(h);
             }
@@ -15569,6 +15581,9 @@ mod tests {
                 ed.pointer_move(&mut d, v(0.040, 0.010), false, false);
             }
             ed.pointer_move(&mut d, v(0.0250583, 0.0150074), false, false);
+            for k in 1..=10 {
+                ed.pointer_move(&mut d, v(0.0250583, 0.0150074).lerp(v(0.0360728, 0.0282249), k as f64 / 10.0), false, false);
+            }
             click(&mut ed, &mut d, v(0.0360728, 0.0282249));
             click(&mut ed, &mut d, v(0.0300148, 0.0221669));
             let tangent = d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Tangent { .. }));
