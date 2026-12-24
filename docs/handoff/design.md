@@ -1,28 +1,27 @@
-# design: current state (2026-12-24 20:30 UTC)
+# design: current state (2026-12-24 21:45 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-screens; agent/design-corners below it), design-handoff
 (agent/classic-land), design-theme (detached, only for this file). Scratch: /root/design-scratch. Data to keep on spark goes to ~/keep/design.
 
-## FIRST NOW (20:30)
+## FIRST NOW (21:45)
 
-1. **Release list for 05:00, to the lead by 22:30**: `f77ced11a5` (the Classic fix; qa knows it) and the corners, on main as `6740c250a8`, `4940bcc201`, `603b78c6ae` (20:22). Their
-   compare in Classic was read: nothing to mend. look has already rebased onto them.
-2. **design-screens `f8c5748702`** (worktree design-ui, parked/design-screens) = main `479a8b793f` + look's 6 commits (look lands them) + my 11. NOT compiled since `298b2588ac`:
-   three commits wait for clippy and tests: dark drawings, `c0ea435b8b` (the lead's four points of 20:22), `f8c5748702` (leftovers of item 5).
-   Units: design-vapp (vibe2, app build from nothing, tree of `c0ea435b8b`; vapp.log, vapp.out), design-scr5 (ymini, clippy and 11 crates' tests; its host tree has
-   `f8c5748702`, pushed with push.sh; scr5.out). Mend what they say, then look at the pictures, then its own compare in Classic (drawings above all), rebase, land. Next release.
-   - The four points: `narrow_form`, `narrow_header`, `inset`, `row_width` (crates/ui/src/form.rs) give the assembly's 220 px dialogs (mate, relation, group, pattern, mirror,
-     replace, explode step, folder name, reflection, named positions) the Extrude dialog's side room; they are 244 wide in the new look. `edge_handle` = the Sheets handle; the
-     Sheet1 chip was rounded in `298b2588ac`. `noshape_ui::error_mark` through `crate::ui::error_mark(out, cx)`: small red disc at the icon's corner, as the sketches' grey one.
-     Drawing toolbar: the 19:57 window was 1918 wide on a 1600 screen, so the picture was cut, not the bar. Live folds at fixed widths and so do we (Full from 1707, Medium from
-     1373); `toolbar_sides()` counts the card's margins in the new look, by arithmetic (its full row ends about 20 px later than live's threshold allows). Check at 1600.
-3. **Pictures for the user** (drawing sheet, drawing table, assembly with its mates; light and dark): spark is out (bool's gate until ~23:00; my units and ticket there are
-   ended). Unit design-vpics (vpics.sh, vpics.log): one ticket on vibe2, 7th in the queue at 20:28, under 20 min, list l4 = b-show-mate, c-show-assembly-1..3 (three ways to seat the
-   arm, take the best), a-show-drawing-table, a-show-drawing-sheet, b-show-drawing-table. If the app isn't there within 5 min of its turn it says NO APP: then start the unit again.
-   It brings the pictures into svl/ (light) and svd/ (dark), over the 19:57 ones. Lay out with `sheet.py <out> <w> <cols> <file[:x,y,w,h]>...`; copy the good ones to
-   /root/lead-scratch/design/show-<screen>-{light,dark}.png, names to the lead at once. The app there: vibe2 ~/tmp/design/app.
-4. On vibe2 ~/tmp/design (app, tree, sv, sv-light, sv-dark) and on spark ~/tmp/design/app and tree: delete by name when all pictures are done. The other 25 scenes (list l2) have
+0. **spark is off limits (lead 21:09)**: start and retry nothing there, also when it answers again, until the lead says so. Pictures and compares: vibe2's slot in tickets under
+   20 min; builds on vibe2 or ymini. My spark scripts show/unit.sh, scrapp.sh, app-pics3.sh stop at line 2 (take the line out later); don't run the older ones either.
+1. **Release list for 05:00**: unchanged, reported at 20:30: `f77ced11a5`, `6740c250a8`, `4940bcc201`, `603b78c6ae`.
+2. **design-screens `24f13440b2`** (worktree design-ui, parked/design-screens) = look's parked/look-screens `e14dcebf09` + my 15. look lands first (after its Classic compare, for
+   the release after tonight's); then `rebase --onto origin/main <look's last commit>`, table.py, guard, clippy, own Classic compare on vibe2 (drawings in dark above all), land.sh.
+   Guard and Classic's table are right on it. Clippy and 12 crates' tests wait for ymini's slot since 21:15 (allcheck.sh then mactest.sh; allcheck.log, mactest-ymini.log): the
+   last green run was `b9adb94b7e` at 21:02, so the commits after it are NOT tested, and the drawing's and mate dialog's bounds tests may need a look.
+   New since then: the Sheets panel takes look's `side_body`; mate connector, Animate, Display states, interference, zebra, dynamic suppression, create selection and "Select items
+   to insert" are `narrow_form`s (`own_header` for headers with their own height, `select_height` for a dropdown's row; `param_row(_plain)` are `row_width` wide);
+   `edge_strip` / `edge_cell` (shell.rs) make the drawing's right-hand buttons a card; `sheet-surround` in dark is surface.app, so the left bar and the panels stand out.
+   Side panels are look's: `side_panel`, `side_body`, `set_side_panel_open`, `compare_pane` in shell.rs. Don't write a second set.
+3. **Pictures for the user** (light and dark). Done: /root/lead-scratch/design/show-assembly-{light,dark}.png (21:40, assembly with its mates). Unit design-vapp (21:42) builds the
+   app on vibe2 again and then queues the ticket (vpics.sh, list a-show-drawing-sheet, a-show-drawing-table, b-show-mate) in one go; vapp.out, vpics.log. Then look at crops of the
+   right-hand card, the Sheets handle and the surround in dark, the gap under the mate type; copy to show-drawing-sheet-, show-drawing-table-, show-mate-{light,dark}.png and give
+   the lead the names. The 21:40 pictures were otherwise good: toolbar whole at 1600, Sheet1 chip, handle, error mark and dialog padding as asked.
+4. On vibe2 ~/tmp/design (app, tree, sv, sv-light, sv-dark) and, once the lead frees it, on spark ~/tmp/design/app and tree: delete by name when all pictures are done. The other 25 scenes (list l2) have
    no pictures and nothing is queued for them.
 5. **Seen in the 19 drawing and assembly pictures of 19:57** (svl/, svd/ drw-*, asm-*). Mended in `f8c5748702`, not seen yet: tool help card's head, Styles hint, "Exploded views"
    title, "Editing Explode 1" banner. Open: the outlined search field of Insert parts, the callout dialog's crowded bottom row, the "1 dangling annotation(s)" chip.
