@@ -2,41 +2,36 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-24 04:19 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-24 08:30 UTC.
 
-## RESUME HERE (12-24 04:19 UTC)
-0. RULE (DECISIONS f9aa846dca): before a Boolean, fillet or volume land: tools/parity/feature_times.py over every document, v0.4.110's released CLI against the change's release build, on one quiet Mac
-   (ymini2 bool-keep/s2t: R110/cli, R111/cli, MAIN/cli = main f81dbc1b89, SH2D/cli = shell2c, SLV/cli = the sleeve, CHAM/cli = the Chamfer fix; shp/all = 191 documents; `tools/turns.py <rounds> <dirs,comma>
-   <doc> <feature>` times one feature in turns); private documents on vibe2 only. ("c2/" = /root/bool-scratch/c2.)
-1. SHELL2C LANDED 01:17 as 40000c858e; its copies, parked/bool-shell2c and parked/bool-s2out are gone. THE USER STOPPED THE LEAD at ~02:20: releases wait for the user, and no exception from a gate is given
-   until then. release/v0.4.112 (the lead's) has v0.4.111's Shell, without shell2c: no work for bool there.
-2. TWO RACES IN SHELL (found 12-24 when the sleeve's wall check crashed a kernel test run on ymini, heap corruption). Threads shared a BRepAdaptor_Surface, which OCCT fills on its first read without a lock (a face
-   with a location) or rewrites at each read (a B-spline's span). Fixed as two commits, first in the stack (parked/bool-races, worktree bool-races):
-   a. shell.cpp, surface_of (since 11-16, every release since v0.4.90): 121 collisions in 8,000 Shells of moved parts, no crash, the same volumes. The lead doesn't hold v0.4.112 for it. No reliable test possible.
-   b. shell_sheets.cpp, Spread (came with shell2c, only on main): 6,900 of 226,000 distances wrong in the cup Shells, 0 with the fix. BLOCKS any release with shell2c. Test a_walls_check_measures_the_same_on_all_threads
-      fails 5 of 5 without the fix, passes 5 of 5 with it (at 20,000 points a face; 5,000 now). The other parallel loops in the kernel were looked through by a script and by eye for shared adaptors: none more found.
-   Kernel tests 758 + 12 and the model's 14 Shell tests pass. LEFT: the 211 cases (unit bool-fixr, below), then ONE MESSAGE to the lead with the results (it asked for that), then the stack's gate. Not to be queued before it.
-3. THE STACK = parked/bool-stack-1224 (worktree bool-2cm), commits separate, in this order: the two race fixes; the cheaper second try; Chamfer 6; the sleeve's three; the dead sheets' points on all threads.
-   - RUNNING: unit bool-stkg = its gate on spark (c2/stkg.out, started 04:19, 3rd in the queue; the last one took 142 min); unit bool-fixr = 211 cases on vibe2 for the fixes (kbin-fix), then the stack (kbin-stk2), in one ticket
-     (c2/fixr.out). Expected: the fixes 0 differ from c2/new2c.txt; the stack 0 differ from c2/slv.txt. The stack's version before the race fixes gave exactly that at 04:10.
-   - core's draft fix (parked/core-t2red) is OUT: it makes c2-parting-line-draft-parting-line's Split 3 81 -> 409 ms and Draft 1 98 -> 214; core's handoff says it isn't ready.
-   - PASSED on ymini: brep 77, kernel 760, the model's Shell 14 and draft 23 (on f4799068ae: the same but for the threads test). On ymini2, before the race fixes: shapes of 191 documents 0 differ from shell2c's and the
-     sleeve's, no feature slower than v0.4.110 but the three from core's fix (c2/stk9.out). The feature times weren't run again since.
-   - THE CHEAPER SECOND TRY: 211 cases 0 differ; the points are the same as asking for each on all 139 faces there. Shell's ways, ms, medians in turns on a busy vibe2 (main before shell2c / shell2c / this):
-     0b0f65ef84ee7747 559 / 651 / 473: solved. 9488beaf16edb737 287 / 432 / 399: STILL ~110 MS SLOWER, a little over the limit (100 ms and 15 %). What is left: the dead sheets (~85 ms there, 36 on ymini) and four fuses,
-     each at a looser tolerance, that lose the same piece. The last commit takes the dead sheets on ymini from 36 to 13 ms; on vibe2 nothing was gained (busy host). Time it once vibe2 is quiet and tell the lead.
-   - CHAMFER 6: the gate must show that no cut a fuzzy try mends today has a tool that intersects itself (corpus, parity56).
-   - THE SLEEVE: 3 of the 211 differ from shell2c's, all explained: 13655d43da6b7386 (private) has every wall now, 18620.03 mm3, 68 faces (18153.95, 47); df69bc4319557774 65177 -> 65116 mm3 (tolerances put back, one thin
-     spot fewer); 2756e521fec08ecc only its history digest. Seams 90 and 270 still fail with an error: SHELL-SLANTED-SLEEVE-SEAM (P2, old).
-4. T2 ON SPARK (12-23's run was on a11280a05): after the gates measure cli_shell_gpf_shell3_on_the_merged_cylinder there: spark had 53629.43 mm3, the new pin is 53628.55 +- 0.5 (ymini 53628.55): correct the pin if it
+## RESUME HERE (12-24 08:30 UTC)
+0. RULE (DECISIONS f9aa846dca): before a Boolean, fillet or volume land: tools/parity/feature_times.py over every document, v0.4.111's released CLI against the change's release build, on one quiet Mac
+   (ymini2 bool-keep/s2t: R110, R111, MAIN = main before shell2c, SH2D = shell2c, STK = the stack of 1, LATE = 2; shp/all = 195 documents, with cli-suppress-stall, cli-suppress-segv, cli-delete-crash and cli-draft-segv
+   in it for good: their Shells caught shell2c's slowdown; `tools/turns.py <rounds> <dirs,comma> <doc> <feature>` times one feature in turns); private documents on vibe2 only. ("c2/" = /root/bool-scratch/c2.)
+   The user's stop is over (lead, 08:28). The 17:00 release comes from main.
+1. THE STACK, parked/bool-stack-1224 (gated as 6a67ce66bc, 07:38, rebased to 8a2d822a5e, the same change; worktree bool-2cm): SENT TO THE LAND QUEUE on the lead's word: read /root/bool-scratch/land-stk.out to QUEUED.
+   Both race fixes, the cheaper second try, Chamfer 6, the sleeve, the points on all threads.
+2. THE SECOND SHEET TRY LAST = parked/bool-late 11bdb972df (worktree bool-sleeve, two commits on 8a2d822a5e: the points quicker, and the order). Shell2c's second sheet try (without the sheets that bound nothing) now
+   comes after the other ways. 211 cases 0 differ; 195 documents' shapes 0 differ; 761 kernel tests and the model's 14 Shell tests pass. ymini2, ms (v0.4.111 / stack / this): suppress-stall Shell 3 95 / 374 / 97,
+   Shell 7 156 / 343 / 158, suppress-segv Shell 6 82 / 181 / 83, delete-crash Shell 1 411 / 548 / 515, Shell 2 219 / 353 / 223, draft-segv Shell 7 884 / 973 / 966. vibe2: 9488beaf16edb737 240 before shell2c / 400 / 238.
+   GATE NOT STARTED: delete-crash Shell 1 (an error in v0.4.111 too: every way fails, the second try still runs) is 104 ms slower, over the lead's 0.1 s. Asked the lead 08:29: (a) gate as it is, or (b) shorten that try
+   first. On "a": `FIRST=1 W=bool-sleeve bash /root/bool-scratch/gate-spark.sh 11bdb972df51a487a41ded4d8ba18cbe10011f87 late` as a systemd unit (SLOT_FIRST is the lead's word for this gate), then land. The last gate took 199 min. spark restarted at ~08:18.
+3. THE FIRST RACE CRASHES (shell.cpp, surface_of in drop_far_edges, every release since v0.4.90; "no crash" before was wrong): corpus cases 342b72b0a94ce72b and 34128ac8edc70e58 in one run on vibe2, 5 at a time: segfault
+   in 3 of 160 runs on main before shell2c, 2 of 60 with shell2c, 0 of 320 with the fixes; two core dumps, both in GeomAdaptor_TransformedSurface::initTransformedCache (c2/core, private). NEXT (lead's 3, after the gate has
+   started): a T2 test that crashes without the fix, from synthetic parts (these two are untraced: private, never in the repo); and a list of the other OCCT surface or curve adaptors that threads share, without fixing them.
+4. SHELL-HEM-HANG (P1): OCCT patch 0042 = parked/bool-hem a855b33b98 (worktree bool-races: the patch, its test, the two race fixes, which drop out once 1 is on main). IntersectionWithAnArc searched a line of no length for
+   ever; now it gives the line's one point and the caller's own tolerance takes it or not (in the document those lie 0.05-0.18 mm off: no touch). PASSED on ymini with a private OCCT (only that file compiled anew): kernel
+   758 (no such line met in them), the new ops test a_shell_whose_fuse_meets_a_line_of_no_length_ends 0.3 s. RUNNING: the same test on the host's own OCCT, must fail at its 60 s (c2/hemtest.out); the 211 cases on vibe2
+   against c2/new2c.txt (c2/hem211.out; the first run hit the race of 3). LEFT: the proof about the point, written down for the lead; its own gate after 2's. The lead installs the OCCT with the land: never touch /opt/occt.
+5. T2 ON SPARK (12-23's run was on a11280a05): after the gates measure cli_shell_gpf_shell3_on_the_merged_cylinder there: spark had 53629.43 mm3, the new pin is 53628.55 +- 0.5 (ymini 53628.55): correct the pin if it
    still differs. a_96_slab_fuzz_...: "0 steps" in the full run = its first slab attempt built, the retry it counts never ran; alone it passes (1.50 M steps); why isn't known. The other four are known tickets.
-5. 53877acd294246ff misses 1 of 2814 wall points on both sides (4.33 34.73 2.50, old): look at it after 3.
-6. S3 (bool-shell3s = parked/bool-shell3s, one commit on c41019fd9c): the sheets route says when a kept face's offset folds; then the ways after it are skipped. Hose cup refusals 27-39 s -> 0.8-10.3 s;
+6. 53877acd294246ff misses 1 of 2814 wall points on both sides (4.33 34.73 2.50, old): look at it after 3.
+7. S3 (bool-shell3s = parked/bool-shell3s, one commit on c41019fd9c): the sheets route says when a kept face's offset folds; then the ways after it are skipped. Hose cup refusals 27-39 s -> 0.8-10.3 s;
    1b21da33 and bf37be35 build as before. After shell2c: rebase, the 211 cases (no ok -> err), timing, gate, land; then the sheets route's own refusal (up to 10 s).
-7. After that: SHELL-FOLD-THICKNESSES (P3, parked; causes and next steps at the end of s2/NOTES.md), T2-SPHERES-CURVED-CUT-DECLINED (P2), T2-BOOL-CORPUS-RECORDINGS (P3), T2-SCREW-THREAD-OCCT-REFERENCE
+8. After that: SHELL-FOLD-THICKNESSES (P3, parked; causes and next steps at the end of s2/NOTES.md), T2-SPHERES-CURVED-CUT-DECLINED (P2), T2-BOOL-CORPUS-RECORDINGS (P3), T2-SCREW-THREAD-OCCT-REFERENCE
    (P3: accept OCCT's refusal, 7617d940a1); gate-host.py's SHELLS_KNOWN loses 99b55ec93fe844a6, abf39e203b00b604, e1140496de966138.
    RULE: the machine the agents run on stays free (DECISIONS 7cb755fa3f): no replays or heavy runs there.
-- CLEANUP DUE once 3 lands (R111, MAIN and SH2D on ymini2 stay until the lead says): worktrees bool-2cm, bool-races, bool-sleeve and their copies on ymini, ymini2, vibe2 and spark (bool-2cm-gate-spark, bool-gate-base-spark); c2/{brep-t,
+- CLEANUP DUE once 1 and 2 land (R111, MAIN and SH2D on ymini2 stay until the lead says): worktrees bool-2cm, bool-races, bool-sleeve and their copies on ymini, ymini2, vibe2 and spark (bool-2cm-gate-spark, bool-gate-base-spark); c2/{brep-t,
   slvd,nos,pr,seam}, /root/tmp/bool/{fuse6,two} (private, here), vibe2 ~/tmp/bool/{walls,slv} (private), ymini bool-keep/s2o, ymini2 s2t/{SLV,CHAM,STK,BAc,cr,st}; can go now: parked/bool-back, bool-shell2b, bool-s1, bool-uf3.
 - CONTEXT: end the turn at 180k (lead 15:52: it had reached 320k).
 - LANDED: SHELL S1 04d20d23ae, S2 a26cdd56e2, the knurls 1061e08ee5, CORE-VOL 08640d929b.
