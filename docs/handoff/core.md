@@ -1,6 +1,6 @@
 # core: state
 
-Rewritten 20:29 UTC, 12-24.
+Rewritten 20:47 UTC, 12-24.
 08:32:52: I emptied ~/agents on vibe2 and spark by mistake (rmwt.sh without a name). The lead runs the recovery; restore nothing yourself, and
 leave vibe2's ~/recovered-agents-1224 to qa. core-scratch/rmwt.sh takes <host> <core-name>, one host a call. Kept data: ~/keep/core on the hosts.
 Lead 20:27: the dock (landed 20:22, 479a8b793f) is on the 05:00 list. The stack lands only after the lead has named the 05:00 candidate (about midnight), for the release
@@ -9,14 +9,15 @@ RAIL-EDGE-FILLET-SMALL (the 1 mm case is in the stack), then FILL-G0-LAYOUT. A f
 **parked/core-t2red = a9ea39e380 (the draft fix): bool's gate tests that exact commit; don't rebase it or push to it.**
 
 ## Runs going on by themselves (after a restart check them with ps here and on the host)
-- ymini, core-tight5: .chk.sh TI = .m8.sh (the fillet tests), .bld4.sh (cli, parity binary, parity against DB), .chk0.sh (fil1 picks, shapes, the tools' work, times against
-  main and v0.4.111), then .pick.sh TI 0/2 and 1/2: all in /tmp/core-tick.log. ymini has q252 (195 documents), DB, DK, TI, r111cli in tmp/core-s4.
+- ymini, core-tight5, TI/cli = the whole stack with commit 5: the fillet tests (190 passed, all 12 of live's bracket cases) and parity (nothing new) are done, 20:46.
+  Now .pick.sh TI 0/2 and 1/2, then .chk0.sh TI (fil1 picks, shapes, the tools' work, times against main and v0.4.111), all in /tmp/core-tick.log. After those:
+  model-core, model and kernel tests once on the rebased branch.
 - The matrix' "slower?" lines are the Mac's load: time them in turns (.turns.sh); "never tried": .miss2.sh with the documents.
 
 ## In flight: the stack, branch core-stack (parked/core-stack, checked out in core-gaparc), five commits on 479a8b793f, tickets closed in each
 1. HELIX-START-ANGLE. 2. RAIL-EDGE-FILLET-ALONE at 1 mm (0.1 mm: RAIL-EDGE-FILLET-SMALL, P3). 3. FILLET-TIGHT-CORNER, six cases as live.
 4. FILLET-RUN-ON-OVERCUT (walls_past / stopped_at in blend_section.rs) and FILLET-L-CORNER (concave_first's beside_unpicked in detail.rs).
-5. NEW, untested at 20:35: the L corner on one side (live/core/fillet-l-corner-1224; core-scratch/duct/lc.py runs all 12 cases through a CLI): concave_first runs before OCCT
+5. NEW, its tests and parity green at 20:46: the L corner on one side (live/core/fillet-l-corner-1224; core-scratch/duct/lc.py runs all 12 cases through a CLI): concave_first runs before OCCT
    (inner + one side edge: a torus, no B-spline patch), at_concave_arc (an arc of the inner round picked alone rolls off at both ends; the side edge alone is an error as
    in live). Its test holds every one of live's cases; live's volume of the inner face is 0.05 to 0.1 mm3 off, its STEP measures as ours.
 Commits 1 to 4 = core-fil3 a05a86c37d (core-tight5, where 5 lies uncommitted), tested: model-core 166, model 870, kernel 762, GCC 13, parity as the dock. No C++ in the stack.
