@@ -8542,7 +8542,7 @@ impl PartStudioView {
         // Inspection datums: black, the selected one in the selection
         // color.
         let sel = Rgba::from(Hsla::from(pal.accent));
-        let ink = noshape_scene::view_look::new_look().then(|| crate::theme::rgba(crate::theme::view().dimension.callout)).unwrap_or_default();
+        let ink = if noshape_scene::view_look::new_look() { crate::theme::rgba(crate::theme::view().dimension.callout) } else { Rgba::default() };
         for (contours, selected) in self.annotation_contours(cx) {
             let color = if selected { [sel.r, sel.g, sel.b, 1.0] } else { [ink.r, ink.g, ink.b, 1.0] };
             fills.push(noshape_render::overlay::WorldFill { contours: std::sync::Arc::new(contours), color });
