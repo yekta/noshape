@@ -893,7 +893,7 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   suites/uipv-hole2; compared after the setup shot): switching a Ø 5 mm hole to Countersink, live's countersink diameter defaults to
   11.2 mm (title "Ø 5 mm ↧ 12 mm | ⌵Ø 11.2 mm X 90°"), ours 10 mm (2 x the hole). live hole-countersink-tab: Ø 6.35 mm -> ⌵Ø 13.44 mm.
   Not a fixed ratio (2.24 / 2.12): take live's table. ev1211-hole-on-sketch-point matches after setup.
-- [ ] P2 **SPEED-0498-REGEN (core)** (qa 12-13 21:1x, v0.4.98 smoke, release CLIs, vibex9 same run, median of 5, re-timed twice alone):
+- [x] (core 12-24: with today's build the three documents take 2.4, 0.9 and 0.8 s on ymini under load, where v0.4.97 took 8.3, 2.1 and 2.2 s on vibex9) P2 **SPEED-0498-REGEN (core)** (qa 12-13 21:1x, v0.4.98 smoke, release CLIs, vibex9 same run, median of 5, re-timed twice alone):
   v0.4.98 regenerates slower than v0.4.97: tickets/cli-suppress-segv 8.3 / 8.8 -> 11.4 / 12.2 s (1.38x, +3 s), slow1151-pre 2.1 ->
   2.7-2.8 s, slow1151-before-extrude 2.2 -> 2.65 s (1.2-1.3x); results SAME. 0.4.97's smoke had 0 slower docs. Bisect v0.4.97..v0.4.98
   (354 commits) on cli-suppress-segv. Timings: /root/qa-scratch/compat/rel-0.4.98-speed{,-rerun}.txt. Lead: not blocking (< 2x).
@@ -972,15 +972,15 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
 - [x] verified (qa 12-13 22:4x, green dcce77946, uipv-psuifix on vibe2: ev1212-bool-union-then-pocket-across-seam-undo-redo + ev1212-chamfer-pocket-in-boss-rim-undo-redo match) P2 **EV1212-POCKET-SKETCH-AUTOHIDE (psui)** ev1212-bool-union-then-pocket-across-seam-undo-redo s137-148 (also
   ev1212-chamfer-pocket-in-boss-rim s136+, rows[4]): after the pocket's Extrude OK on the union's top face, live hides the consumed
   sketch's row (rows[5].hidden true), ours leaves it shown; same after redo; undo shows it on both.
-- [ ] P2 **EV1212-UNION-EDGE-OWNER (core)** ev1212-bool-union-then-chamfer-undo-redo s136-147 (qa 12-13 00:4x, green
+- [x] (fixed by core 11e0f5fa0e, 12-13: an edge the union made is "Edge of Boolean 1") P2 **EV1212-UNION-EDGE-OWNER (core)** ev1212-bool-union-then-chamfer-undo-redo s136-147 (qa 12-13 00:4x, green
   454fbd6d3/694e591f0, suites/uipv-ev1212r): after a Boolean union, Chamfer's edge pick at (25, 15, 10) is named "Edge of Boolean 1" in
   live, ours "Edge of Extrude 2". Live names an edge the union made after the Boolean. (The scenario's distance field, 0.5 mm in live /
   ours 5 mm, is a remembered value on an un-retaken seed: not this row.)
-- [ ] P2 **MAC-FILLET-HANG-INVALID-SOLID (core)** ticket doc cli-fillet-hang, Part 1 after Fillet 2: Linux volume 19149.24 mm³, macOS
+- [x] (fixed by core 7202353f27, 12-13: Fillet 2 builds on exact quarter circles, valid with live's 14 faces) P2 **MAC-FILLET-HANG-INVALID-SOLID (core)** ticket doc cli-fillet-hang, Part 1 after Fillet 2: Linux volume 19149.24 mm³, macOS
   65370.08, same topology (18/44/26), same bounding box 60x40x34.94. On both, the centroid lies outside the bounding box (Linux z 36.7,
   macOS z -13.6) and the edge tolerance is 19.7 / 18.2 mm: the solid is invalid on both platforms, so its volume is noise. Make Fillet 2
   give a valid solid (or fail), then both agree. Repeatable 3/3 on each; probe qa-scratch/bin/macprobe.py, compat/mac/227d9cb68.txt.
-- [ ] P3 **MAC-IMPELLER-LOFT-TOPOLOGY (core)** corpus c2-impeller-loft Part 1: Linux 112 faces / 254 edges / 134 vertices, macOS 112 / 253 /
+- [x] (fixed by core b2058f0844, 12-13: a fillet chain's free ends in the same order on every OS) P3 **MAC-IMPELLER-LOFT-TOPOLOGY (core)** corpus c2-impeller-loft Part 1: Linux 112 faces / 254 edges / 134 vertices, macOS 112 / 253 /
   133 (one edge and one vertex fewer), volume equal (115917.94). Same in the shipped v0.4.97 macOS CLI.
   bool 12-13 06:52, why the split is that sensitive (core keeps the ordering cause): split-53 (Linux) / split-54 (Mac) is a 5 mm
   piece cut by a sheet that grazes one of its edges, touching it at a vertex and crossing it 0.21 mm on, 1.93e-7 off it between
@@ -1105,7 +1105,7 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   job checked out e1043d5d89. (The red runs 48579870158 / 48616920993 were scheduled: those test tag last-green, a
   dispatch tests its own sha.) Close when 48ffe92f lands.
 ## psui 12-10 17:20: a face merged by a later feature names it in its history (live rv565-set-block s21); owner core (lead 12-10)
-- [ ] P2 **MERGED-FACE-HISTORY (core)**: block, then an Add Extrude 17 mm off its top: the front face (Extrude 1's side and
+- [x] (fixed by core 11112fbda7: a merged face lights the feature that merged into it too) P2 **MERGED-FACE-HISTORY (core)**: block, then an Add Extrude 17 mm off its top: the front face (Extrude 1's side and
   Extrude 2's, merged; ours merges too, 6 faces, Extrude 1's name) picked into Revolve's field lights Extrude 1 AND Extrude 2
   in live; ours lights Extrude 1 only. Lead's ruling: a face merged by a later feature keeps its creator and adds the merging
   feature to its history (model-core, where the face is named); psui's feature-list highlight then shows both. Test:
@@ -2107,7 +2107,7 @@ ma127 Material 10/12, bo128 Boolean 3/12, lp129 Linear pattern 12/13, tg130 Tag 
 - [ ] P2 **EXPLODE-TRIAD-DRAG (skasm)** (all 6 ex135 takes, s7/s9): in an Explode step, a drag from the part's triad (world z +4 above the picked face) 80 px up moves live's part 6 mm along z; ours stays at 0.
 - [x] (fixed, skasm 12-23, 644dc29dd4: ex135-specify-direction matches) P2 **EXPLODE-FLIP (skasm)** (skasm 12-23, ex135-specify-direction): with Specify direction on, live's Explode step dialog has a flip-direction button; ours has none. What a click does to the part, the Distance and the keyboard is asked of live2 (relay 12-23 02:26).
 - [x] verified 12-06 uipv-rv131 (green 8e3194100a: Revolve 1 red from s7 on, as live; the take still differs on New/Add, REVOLVE-OP-ADD-ON-ERROR) P2 **REVOLVE-AXIS-NORMAL-NO-ERROR (core)** (rv131-axis-normal s8): Revolve axis = edge (0, 0, 3), normal to the face (20, 15, 10): live stays red, REVOLVE_PERPENDICULAR "Revolve 1 did not regenerate properly: Revolved face is perpendicular to axis."; ours ok.
-- [ ] P2 **MOVE-FACE-ROTATE-100-NO-ERROR (core)** (mf132-rotate-100 s21): Rotate 100 deg about an edge of the moved face: live's title turns red and ✓ gives DIRECT_EDIT_MOVE_FACE_FAILED "… Could not transform selected faces as requested."; ours ok.
+- [ ] (core 12-24: in work on parked/core-turnedface, an error where the face would end with the part on its wrong side) P2 **MOVE-FACE-ROTATE-100-NO-ERROR (core)** (mf132-rotate-100 s21): Rotate 100 deg about an edge of the moved face: live's title turns red and ✓ gives DIRECT_EDIT_MOVE_FACE_FAILED "… Could not transform selected faces as requested."; ours ok.
 - [x] fixed (psui 12-04 23:48, to verify) P2 **MOVE-FACE-UP-TO-OFFSET-CHECKBOX (psui; core 12-04 20:1x: not the feature)** VERIFIED 12-07 23:54 on green 8d2134dd: all match (mf132-up-to-face-offset; uipv-tv1-1207). (mf132-up-to-face-offset s18): Up to entity (Part 2's top up to Part 1's top at (20, 20, 20)): both show the Offset distance checkbox unticked; the click on it ticks live's (a 0 mm field and a flip follow), but in ours the runner finds it not shown and it stays unticked. It is a FIRST_IN_ROW | DISPLAY_SHORT bool: its hit target.
 - [x] fixed (psui 12-04 23:48, to verify) P2 **DRW-VIEW-PROPS-FIELDS (psui, lead 12-04 20:0x; dx parked)** VERIFIED 12-08 01:07 on green 8d2134dd/052c39c2: all match (vp136-cancel; uipv-tv1/tv2-1207). (vp136-cancel s5, -projected-orientation s5, -name-duplicate s12): View properties from a view's context menu: ours has no Rotation angle field; a projected view's (Right) dialog has no orientation dropdown (live: Right -> Top turns the whole family); Name "Front" on Right + OK: live accepts it (two views named Front), ours keeps Right.
 - [x] (psui 12-23: spark replays on main of 12-22 and 12-23: vp136-scale-ratio, -projected-suppress-alignment, -orientation-iso all match) REOPENED fixed (psui 12-04 23:48, to verify) P3 **DRW-VIEW-SCALE-ON-OK (psui, lead 12-04 20:0x; dx parked)** STILL FAILS 12-08 01:07 on green 8d2134dd/052c39c2 (uipv-tv1/tv2-1207): vp136-scale-ratio s8 .drawing.selection[0].kind: live "EDGE" / ours "VIEW" (8/14 states). (vp136-scale-ratio s8, -projected-suppress-alignment s18; -orientation-iso s5): Enter in Scale (1:2, 2) changes our views at once, live's data only on OK (both end the same). After picking Isometric, live's selection is an EDGE, ours the VIEW.
