@@ -2619,7 +2619,7 @@ fn a_part_edges_midpoint_over_the_origin_is_taken_before_the_origin(cx: &mut Tes
 }
 
 /// Live hm1223-userflow6 s189, live2 hm1223-edgemid: in a sketch the Dimension, Coincident and Midpoint tools on a part
-/// edge, straight or an arc, take its midpoint as a point up to 9 px from it, the edge itself elsewhere.
+/// edge, straight or an arc, take its midpoint as a point up to 10 px from it, the edge itself elsewhere.
 #[gpui::test]
 fn sketch_tools_take_a_part_edges_midpoint_as_a_point(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
@@ -2657,7 +2657,7 @@ fn sketch_tools_take_a_part_edges_midpoint_as_a_point(cx: &mut TestAppContext) {
     let per_px = cx.update(|cx| view.read(cx).viewport.read(cx).camera.world_per_pixel(view.read(cx).viewport.read(cx).size().y));
     let (line_near, line_far) = (line_mid + DVec2::X * 6.0 * per_px, DVec2::new(0.036, 0.0));
     // The middle's reach along the edge (live2 hm1223-edgemid, hm1224-edgemidp).
-    let (line_last, line_past) = (line_mid + DVec2::X * 10.0 * per_px, line_mid + DVec2::X * 11.0 * per_px);
+    let (line_last, line_past) = (line_mid + DVec2::X * 9.5 * per_px, line_mid + DVec2::X * 10.5 * per_px);
     let tools = [Tool::Dimension, Tool::Constraint(ConstraintTool::Coincident), Tool::Constraint(ConstraintTool::Midpoint)];
     // The edge first: picked once, it leaves its middle to the next tool (live2 hm1223-edgemid s392: 6 px from it).
     let edge_first = tools.map(|t| [(t, line_far, None), (t, line_near, Some(line_mid))]);
@@ -2729,6 +2729,89 @@ fn sketch_tools_take_a_part_edges_midpoint_as_a_point(cx: &mut TestAppContext) {
     let picks = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().tool_picks().len());
     let (p, made) = point(cx);
     assert!(picks == 2 && made == 0 && p.distance(own) < 1e-5, "beside the middle after an undo: {picks} picks, {made} constraints, the point at {p:?}");
+}
+
+/// Live hm1223-edgemid s162/s178 (two takes) and hm1224-edgemidp: with Dimension a click 9.5 px along a part edge from its
+/// middle takes the middle, 10.5 px takes the edge, on a straight edge and on an arc.
+#[gpui::test]
+fn the_dimension_tool_takes_an_edges_middle_up_to_10_px_along_it(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "dim-edge-midpoint-reach", Some(starts["maker-plate"].clone()));
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid) && !view.read(cx).ui_busy());
+    let vp = cx.update(|cx| view.read(cx).viewport.clone());
+    vp.update(cx, |vp, cx| {
+        let size = vp.size();
+        vp.camera.set_view(noshape_render::StandardView::Top);
+        vp.camera.fit_sphere(glam::DVec3::new(0.030, 0.020, 0.005), 0.040, size.x / size.y);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    let at = |cx: &mut TestAppContext, x: f64, y: f64| cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(x, y, 0.010)).unwrap());
+    let middle = at(cx, 0.030, 0.020);
+    pointer.move_to(cx, &view, middle);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selection = v.hover.clone().into_iter().collect();
+        v.start_feature("sketch", w, cx);
+    })).unwrap();
+    draw(cx, window);
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    use crate::sketch_mode::Tool;
+    let tool = |cx: &mut TestAppContext, t: Tool| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(t, w, cx))).unwrap();
+        draw(cx, window);
+    };
+    let click = |cx: &mut TestAppContext, p: DVec2| {
+        pointer.move_to(cx, &view, p);
+        pointer.click(cx, &view, p);
+    };
+    let keys = |cx: &mut TestAppContext, k: &str| {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes(k);
+        draw(cx, window);
+    };
+    tool(cx, Tool::Point);
+    let own = at(cx, 0.036, 0.012);
+    click(cx, own);
+    keys(cx, "escape");
+    // The plate's front edge, and its R8 corner at the front right.
+    let line = |t: f64| DVec2::new(0.030 + 0.020 * t, 0.0);
+    let arc = |t: f64| DVec2::new(0.052, 0.008) + DVec2::from_angle((t - 1.0) * std::f64::consts::FRAC_PI_4) * 0.008;
+    let edges: [(&str, &dyn Fn(f64) -> DVec2); 2] = [("line", &line), ("arc", &arc)];
+    let mut wrong = Vec::new();
+    for (name, along) in edges {
+        let middle = along(0.0);
+        let mid = at(cx, middle.x, middle.y);
+        for px in [0.0, 6.0, 9.5, 9.9, 10.1, 10.5, 14.0, -9.5, -9.9, -10.1, -10.5] {
+            // The place on the edge that far from the middle, across or down, whichever is more.
+            let (mut near, mut far) = (0.0, 0.95_f64.copysign(px));
+            for _ in 0..40 {
+                let t = (near + far) / 2.0;
+                let q = along(t);
+                if (at(cx, q.x, q.y) - mid).abs().max_element() < px.abs() { near = t } else { far = t }
+            }
+            let q = along(near);
+            let p = at(cx, q.x, q.y);
+            tool(cx, Tool::Dimension);
+            click(cx, own);
+            click(cx, p);
+            let (picks, took) = cx.update(|cx| {
+                let v = view.read(cx);
+                let d = v.sketch_data(cx).unwrap();
+                let picks = v.sketch.as_ref().unwrap().tool_picks();
+                (picks.len(), picks.last().is_some_and(|e| d.sketch.point(*e).is_some_and(|q| q.distance(middle) < 1e-5)))
+            });
+            if picks != 2 || took != (px.abs() < 10.0) {
+                wrong.push((name, px, picks, took));
+            }
+            click(cx, own + DVec2::new(60.0, -40.0));
+            keys(cx, "enter");
+            keys(cx, "escape");
+            keys(cx, "secondary-z");
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:?}");
 }
 
 /// Live B357 dov357-origin-first (psui REQUESTS DIM-ORIGIN-VERTEX): in a sketch on the block's top face, the Dimension
