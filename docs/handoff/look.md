@@ -1,25 +1,38 @@
-# look: handoff (2026-12-24, 00:55 UTC)
+# look: handoff (2026-12-24, 01:15 UTC)
 
 Owns the icons, the 3D view's look and the view cube (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt`
 and `prompt-look.txt`). Everything shows only with `NOSHAPE_THEME=light|dark`; Classic is unchanged.
 
 **On main:** the click fix, the 3D icons, thin lines, the 3D look from the theme files, the lead's picture notes (the shadow falls to the
-side, the callout's halo, darker cube arrows: `10cafa07`), and the performance fixes (`11a078b208`, `bf7aee12ae`). Nothing is queued.
+side, the callout's halo, darker cube arrows: `10cafa07`), and the performance fixes (`11a078b208`, `bf7aee12ae`). Queued: `1cf2ea00`.
 
-## In flight
+## In flight (the jobs go on by themselves)
 
-- **"Viewport performance" (perf.yml):** red since v0.4.44, because the result store and the cached display lost the mesh a pattern's instances
-  share: 1,000 uploads on a reopen wedged GitHub's virtual GPU, and the WindowServer with it. Fixed; ymini shows 2 tessellated and none uploaded
-  on every open. The proof is bench run 51463304602 (branch `agent/look-perf`, built from source). When it is green: delete that branch on origin,
-  and `~/noshape-host/look-perf` on both Macs. The next release's run (05:00 UTC) shows it on main.
-- **State sheets** (lead, 00:40): each thing at rest, under the pointer, selected and both, light and dark. Scenarios `v2/lk-{states,sk,cube}.json`
-  on vibe2 (`~/tmp/look/`, run s1, the newest green app; its software renderer leaves out the contact shadow).
-- **Bracket and callout pictures:** run n1 on spark waits for a build of `agent/look-pics` (worktree look-notes: main plus "pictures only: the
-  software renderer draws the shadow"; never to land).
+1. **Queued to land, `1cf2ea00`** (two commits, worktree look-handoff, branch `agent/look-font`; log `/root/look-scratch/land-font.log`):
+   plane names, the cube's names and values in the 3D view in DM Sans; hovered and selected dimension and pattern label boxes in the constraint
+   tiles' colours. Tested on ymini as `f1` (before the box change, which only clippy has checked); Classic's pictures are the same.
+   Still to look at in the app: the boxes, in light and dark.
+2. **GitHub performance run 51463304602** (`gh run view 51463304602`; branch `agent/look-perf`, bench jobs only, built from source): at 01:10 still in
+   "Build (macOS, from source)" since 23:26, limit 240 min; the bench jobs stop after 90. Cause and fix: since v0.4.44 the result store and the
+   cached display lost the mesh a pattern's instances share, so a reopen uploaded 1,000 meshes and wedged GitHub's virtual GPU. On ymini every open
+   now tessellates 2 and uploads none (`/root/look-scratch/perf/fixed.log`). Green: say how long it took, delete `agent/look-perf` on origin and
+   `~/noshape-host/look-perf` on both Macs. The first run on main is the one after the 05:00 UTC release: read it too. Red: the next cause.
+3. **State sheets**, run `s1` on vibe2 (`~/tmp/look/s1.out`, "done" at the end; second in the slot's line at 01:10): at rest, under the pointer,
+   selected, both, light and dark, for face, edge, vertex, plane, sketch region, line, point, and in the sketch line, point, region, constraint tile.
+   Scenarios `/root/look-scratch/v2/lk-{states,sk,cube}.json`, app = green `45a23067b8` (without item 1). A local job fetches them to
+   `/root/look-scratch/win/s1` and writes `/root/look-scratch/states1/{states,cube}-{light,dark}.png`; if it is gone:
+   `rsync -a --exclude out --exclude none vibe2:tmp/look/s1/ win/s1/`, then `draw/states.py s1 states1`.
+   Not covered yet: the cube's corner and an arrow under the pointer (add `px` steps once the cube's place is read from `cube-*.png`). The cube has no edge
+   targets (an edge lights a face) and no selected state (a click turns the view). Look at crops of at most 800 px, then give the lead the
+   paths in `/root/lead-scratch/design/` with one line on what to change.
+4. **Bracket and callout pictures**, run `n1` on spark (`~/tmp/look/n1.out`; the app is built, `/root/look-scratch/n1-build.log`; sixth in the slot's line):
+   scenes lk-rest, lk-hole, lk-states, with the shadow, from `agent/look-pics` (main plus "pictures only: the software renderer draws the shadow";
+   never to land). They land in `/root/look-scratch/win/n1/notes/<theme>/<scene>`; if the local job is gone: `fetch.sh n1`.
 
 ## Waiting on others
 
-- **design's land 2:** then the constraint tiles and the two preference rows. Keep main's `[view3d]` values where its theme files conflict.
+- **design's land 2.** After it: the constraint tiles again (new sheet), the two preference rows, and the state sheets once more if its colours
+  change them. Keep main's `[view3d]` values where its theme files conflict.
 - **design's `[icon]` table** has `secondary-line` with my two values; when it is on main, `icon_roles.rs` reads it and its own table goes.
 
 ## The look's values
@@ -31,12 +44,12 @@ side, the callout's halo, darker cube arrows: `10cafa07`), and the performance f
 
 ## Later
 
-1. The theme's font for cube and plane names, dimension label boxes (`dimension_label_colors`, `pattern_label_box`).
+1. Gold outline of a configured dimension (`0xffc20e` in sketch.rs) is still a fixed colour.
 2. Known: the cube has no edge targets (hit zones are Classic's), and hides the axis parts behind it that Classic shows at 30 %.
 
 ## Worktrees
 
-- `look-handoff` (this file, branch `agent/look-docs`) and `look-notes` (pictures). Commit this file by name, never `-a`: `f81dbc1b89` put
+- `look-handoff` (item 1, until it is on main) and `look-notes` (this file, branch `agent/look-docs`; for pictures check out `agent/look-pics`). Commit this file by name, never `-a`: `f81dbc1b89` put
   design's handoff back to an older version that way.
 - `agent/look-window` stays in git for its pictures-only commits (the shadow, the `NOSHAPE_PICTURES` switch); never to land.
 - `agent/look-revert` (`1211020d21`) takes back the first 21 commits; only for a failure that can't be fixed.
