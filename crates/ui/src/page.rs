@@ -1,4 +1,4 @@
-use crate::{floating, paint, select_box, shadow, t};
+use crate::{floating, list_item, paint, select_box, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{Div, FontWeight, InteractiveElement as _, Stateful, Styled, px};
 
@@ -191,6 +191,6 @@ pub fn page_head<E: Styled>(row: E) -> E {
 /// A line of a list one picks from.
 pub fn page_pick(row: Stateful<Div>, on: bool) -> Stateful<Div> {
     let hover = paint(t().state.hover);
-    let row = row.rounded(px(t().radius.small)).text_size(px(t().font.size.body)).text_color(paint(t().text.primary));
+    let row = list_item(row).text_size(px(t().font.size.body)).text_color(paint(t().text.primary));
     row.when(on, |d| d.bg(paint(t().state.pressed))).when(!on, |d| d.hover(move |d| d.bg(hover)))
 }
