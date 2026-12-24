@@ -5179,6 +5179,8 @@ private:
     for (const int f : set_face)
     {
       surface_of.emplace_back(faces[(size_t)f], false);
+      // (Read once here: a moved face's adaptor makes its moved surface on its first read, no lock, and the threads share it.)
+      distance_from_surface(surface_of.back(), gp_XYZ());
       std::array<double, 4> b{};
       BRepTools::UVBounds(faces[(size_t)f], b[0], b[1], b[2], b[3]);
       box_of.push_back(b);
