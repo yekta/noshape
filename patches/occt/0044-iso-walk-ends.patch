@@ -1,0 +1,66 @@
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntPatch/IntPatch_Intersection.cxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntPatch/IntPatch_Intersection.cxx
+@@ -2338,6 +2338,11 @@
+       {
+         break;
+       }
++      // noshape (patch 0044): a range too short for the step to move on has this one point.
++      if (t + dt <= t)
++      {
++        break;
++      }
+     }
+ 
+     if (aD1NormMax <= aTol)
+--- a/src/ModelingData/TKG3d/Geom/Geom_OsculatingSurface.cxx
++++ b/src/ModelingData/TKG3d/Geom/Geom_OsculatingSurface.cxx
+@@ -801,6 +801,11 @@
+     {
+       theS->D1(T, theParam, P, D1U, D1V);
+       D1NormMax = std::max(D1NormMax, D1U.Magnitude());
++      // noshape (patch 0044): a range too short for a tenth of it to move on has this one point.
++      if (T + Step <= T)
++      {
++        break;
++      }
+     }
+ 
+ #ifdef OCCT_DEBUG
+@@ -819,6 +824,11 @@
+     {
+       theS->D1(theParam, T, P, D1U, D1V);
+       D1NormMax = std::max(D1NormMax, D1V.Magnitude());
++      // noshape (patch 0044): a range too short for a tenth of it to move on has this one point.
++      if (T + Step <= T)
++      {
++        break;
++      }
+     }
+ #ifdef OCCT_DEBUG
+     std::cout << " D1NormMax = " << D1NormMax << std::endl;
+--- a/src/ModelingData/TKGeomBase/ProjLib/ProjLib_ProjectedCurve.cxx
++++ b/src/ModelingData/TKGeomBase/ProjLib/ProjLib_ProjectedCurve.cxx
+@@ -100,6 +100,11 @@
+     {
+       S.D1(T, Param, P, D1U, D1V);
+       D1NormMax = std::max(D1NormMax, D1U.Magnitude());
++      // noshape (patch 0044): a range too short for a tenth of it to move on has this one point.
++      if (T + Step <= T)
++      {
++        break;
++      }
+     }
+ 
+     if (D1NormMax > TolMax || D1NormMax < TolMin)
+@@ -115,6 +120,11 @@
+     {
+       S.D1(Param, T, P, D1U, D1V);
+       D1NormMax = std::max(D1NormMax, D1V.Magnitude());
++      // noshape (patch 0044): a range too short for a tenth of it to move on has this one point.
++      if (T + Step <= T)
++      {
++        break;
++      }
+     }
+ 
+     if (D1NormMax > TolMax || D1NormMax < TolMin)
