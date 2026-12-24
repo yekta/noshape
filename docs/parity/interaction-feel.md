@@ -1063,6 +1063,7 @@ one on a Slider and a fixed one):
 | Undo while dragging | greyed until the release (not for a fixed part) | the same (fixed asm, same test) | = |
 | release over the part | the hover look comes back | the same | = |
 | free part | the grab point stays under the pointer | the same (`a_dragged_free_instance_takes_the_whole_move_from_the_press`) | = |
+| several selected, one of them or another part dragged (hm1224-asm-multidrag2, -3, -4) | the dragged part and every selected one move by the same way, never turning; a fixed one stays, also when it is the one dragged (the selected free ones then move); one undo step, the selection stays | the same (`a_dragged_part_takes_the_other_selected_parts_along`) | = |
 | Slider | follows only the pointer's component along its axis on screen, all of it (-155 px for -152) | the same (`a_slider_drag_follows_the_pointer_on_screen_in_an_iso_view`) | = |
 | Revolute | turns about the pivot, the screen angle following the pointer's round it | the same (drawn to the pointer's ray: `a_ball_drag_turns_as_an_arcball`, `a_revolute_drag_stops_at_its_limits`) | = |
 | fixed part | never moves; a 36 × 16 px ground glyph (white box over hatching) lying on its face, where the drag started, till the release | never moves, glyph at the grab point till release, but drawn flat on the screen, not in the face's plane (qa 11-22 049f4e313, FEEL-ASM-FIXED-GLYPH) | = (fixed asm 11-22: along the face's own x in its plane; verified qa 20:2x on green 496a5d0b3, edges FEEL-ASM-FIXED-GLYPH-AA verified 11-25) |

@@ -396,6 +396,55 @@ fn a_dragged_free_instance_takes_the_whole_move_from_the_press(cx: &mut TestAppC
     assert!((moved - DVec2::new(100.0, 0.0)).length() < 0.5, "a 100 px drag moves the part 100 px: {moved:?}");
 }
 
+/// Live hm1224-asm-multidrag: a free part dragged takes the other selected parts along by the same move, itself selected
+/// or not (s36, s53), in one undo step; a selected fixed one stays (s9).
+#[gpui::test]
+fn a_dragged_part_takes_the_other_selected_parts_along(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let path = document(cx, "drag-several", |ctx| {
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 2" }));
+        call(ctx, "assembly_set_state", json!({ "instances": ["Part 1 <1>", "Part 2 <1>"], "fixed": false }));
+    });
+    let (window, view) = open_from_top(cx, &path, 2);
+    let centre = |cx: &mut TestAppContext, name: &str| {
+        let (lo, hi) = screen_box(cx, &view, name);
+        (lo + hi) * 0.5
+    };
+    let id = |cx: &mut TestAppContext, name: &str| cx.update(|cx| view.read(cx).assembly(cx).unwrap().instances.iter().find(|i| i.name == name).unwrap().id);
+    let (one, two) = (id(cx, "Part 1 <1>"), id(cx, "Part 2 <1>"));
+    let by = DVec2::new(90.0, -20.0);
+    let moves = |cx: &mut TestAppContext, selected: Vec<InstanceId>, dragged: InstanceId| {
+        cx.update(|cx| view.update(cx, |v, _| v.selected = selected.clone()));
+        let (a, b) = (centre(cx, "Part 1 <1>"), centre(cx, "Part 2 <1>"));
+        let from = if dragged == one { a } else { b };
+        drag(cx, window, &view, from, from + by);
+        wait_until(cx, window, &view, |v, _| v.drag.is_none());
+        settle(cx, window, &view);
+        assert_eq!(cx.update(|cx| view.read(cx).selected.clone()), selected, "the selection stays");
+        (centre(cx, "Part 1 <1>") - a, centre(cx, "Part 2 <1>") - b)
+    };
+    let near = |m: DVec2, to: DVec2| (m - to).length() < 0.5;
+    for (selected, dragged) in [(vec![one], two), (vec![one, two], two), (vec![one, two], one)] {
+        let (a0, b0) = (centre(cx, "Part 1 <1>"), centre(cx, "Part 2 <1>"));
+        let (a, b) = moves(cx, selected.clone(), dragged);
+        assert!(near(a, by) && near(b, by), "{selected:?}: Part 1 by {a:?}, Part 2 by {b:?}");
+        cx.update(|cx| view.read(cx).doc.clone().update(cx, |d, cx| d.undo(cx)));
+        settle(cx, window, &view);
+        assert!(near(centre(cx, "Part 1 <1>"), a0) && near(centre(cx, "Part 2 <1>"), b0), "one undo puts both back");
+    }
+    cx.update(|cx| view.update(cx, |v, cx| v.edit("Fix", cx, |a| a.instances.iter_mut().filter(|i| i.id == one).for_each(|i| i.fixed = true))));
+    settle(cx, window, &view);
+    for (selected, dragged) in [(vec![one], two), (vec![one, two], two), (vec![one, two], one), (vec![two], one)] {
+        let (a, b) = moves(cx, selected.clone(), dragged);
+        assert!(near(a, DVec2::ZERO) && near(b, by), "{selected:?}, {dragged:?} dragged: the fixed part stays: {a:?}, {b:?}");
+        cx.update(|cx| view.read(cx).doc.clone().update(cx, |d, cx| d.undo(cx)));
+        settle(cx, window, &view);
+    }
+    let (a, b) = moves(cx, vec![one], one);
+    assert!(near(a, DVec2::ZERO) && near(b, DVec2::ZERO), "a fixed part dragged alone moves nothing: {a:?}, {b:?}");
+}
+
 /// Live behaviours "feel (3D): assembly" (qa FEEL-ASM-DRAG-LIT, feel/3d-asm/free-during-drag.png): a free part dragged by
 /// its face shows no hover look for the whole drag; after the release the face under the pointer lights again.
 #[gpui::test]

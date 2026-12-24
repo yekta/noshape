@@ -4093,8 +4093,10 @@ impl AssemblyView {
                 };
                 let local = pose.inverse().transform_point(grab);
                 let normal = self.viewport.read(cx).camera.forward();
+                let ids = if nested.is_some() { vec![top] } else { self.dragged_with(top, cx) };
+                let start = if ids != [top] { ids.iter().filter_map(|id| self.result.solved.placement(*id).map(|p| (*id, p))).collect() } else { HashMap::new() };
                 self.drag = Some(DragState {
-                    top,
+                    top: ids[0],
                     press: *position,
                     pressed_at: std::time::Instant::now(),
                     started: false,
@@ -4104,11 +4106,11 @@ impl AssemblyView {
                     pending: None,
                     busy: false,
                     handle: None,
-                    ids: vec![top],
-                    start: HashMap::new(),
+                    ids,
+                    start,
                     ring_v0: DVec3::ZERO,
                     value: 0.0,
-                    grab0: DVec3::ZERO,
+                    grab0: grab,
                     offset: DVec3::ZERO,
                     triad_preview: None,
                     ball_snap: None,
@@ -4412,13 +4414,26 @@ impl AssemblyView {
         Self::moved_placements(&Self::manip_motion(handle, axis, center, value, DVec3::ZERO), start)
     }
 
+    /// The selected instances a drag moves.
+    fn selected_free(&self, cx: &App) -> Vec<InstanceId> {
+        let Some(asm) = self.assembly(cx) else { return Vec::new() };
+        self.selected.iter().copied().filter(|id| asm.instance(*id).is_some_and(|i| !i.fixed && !i.suppressed && !i.hidden)).collect()
+    }
+
+    /// The instances a drag of `top` moves by the same move: `top` and the other selected ones, `top` selected or not; a
+    /// fixed one stays, also when it is the one dragged (live hm1224-asm-multidrag2, -3, -4).
+    fn dragged_with(&self, top: InstanceId, cx: &App) -> Vec<InstanceId> {
+        let others: Vec<InstanceId> = self.selected_free(cx).into_iter().filter(|id| *id != top).collect();
+        let fixed = self.assembly(cx).and_then(|a| a.instance(top)).is_none_or(|i| i.fixed);
+        std::iter::once(top).filter(|_| !fixed || others.is_empty()).chain(others.iter().copied()).collect()
+    }
+
     /// A left-drag from empty space with something selected (live "nav2
     /// selection" (7): Part 1 <1> moved with the pointer): the selected
     /// instances that can move follow the pointer in the view plane through
     /// their bounds' centre; a fixed one shows the no-drop cursor.
     fn start_selection_drag(&mut self, position: DVec2, cx: &mut Context<Self>) {
-        let Some(asm) = self.assembly(cx) else { return };
-        let ids: Vec<InstanceId> = self.selected.iter().copied().filter(|id| asm.instance(*id).is_some_and(|i| !i.fixed && !i.suppressed && !i.hidden)).collect();
+        let ids = self.selected_free(cx);
         let mut bb: Option<(DVec3, DVec3)> = None;
         for id in if ids.is_empty() { &self.selected } else { &ids } {
             if let Some((a, b)) = self.result.instance_bounds(*id) {
@@ -4694,8 +4709,12 @@ impl AssemblyView {
                 let m = Self::manip_motion(h, d.plane_normal, d.plane_point, d.value, d.offset);
                 SolveOptions { targets: Self::moved_placements(&m, &d.start), start: Some(start), nested_start: Some(self.result.solved.nested.clone()), ..Default::default() }
             }
-            // The selection dragged from empty space: each instance keeps
-            // its offset to the grab point.
+            // Several dragged at once, all free: they move in the plane of the screen, never turning.
+            None if !d.start.is_empty() && d.start.keys().all(|id| self.result.prepared.moves_alone(id)) => {
+                let m = Frame::new(target - d.grab0, glam::DQuat::IDENTITY);
+                SolveOptions { targets: Self::moved_placements(&m, &d.start), start: Some(d.origin.clone()), nested_start: Some(self.result.solved.nested.clone()), ..Default::default() }
+            }
+            // Several dragged at once, from a part or from empty space: each instance keeps its offset to the grab point.
             None if !d.start.is_empty() => {
                 let drags = d.ids.iter().filter_map(|id| d.start.get(id).map(|p| (*id, placement_to_frame(p).inverse().transform_point(d.grab0), target))).collect();
                 SolveOptions { drags, drag_view: Some(d.plane_normal), start: Some(d.origin.clone()), nested_start: Some(self.result.solved.nested.clone()), ..Default::default() }
