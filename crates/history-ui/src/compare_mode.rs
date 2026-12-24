@@ -594,7 +594,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
             };
             let mark = match r.status {
                 _ if r.moved.is_some() => None,
-                Some(ChangeKind::Modified) => Some(("≠", if on { 0xffffff } else { MARK_GOLD })),
+                Some(ChangeKind::Modified) => Some(("≠", if on && !noshape_ui::floating() { 0xffffff } else { MARK_GOLD })),
                 Some(ChangeKind::Removed) => Some((">", TARGET_RED)),
                 Some(ChangeKind::Added) => Some(("<", MARK_GREEN)),
                 None => None,
@@ -629,8 +629,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
                 .border_color(noshape_ui::rule(rgb(0xdee2e6)))
                 .text_size(px(13.))
                 .cursor_pointer()
-                .when(on, |d| d.bg(rgb(BASE_ROW)))
-                .when(!on, |d| d.hover(|d| d.bg(pal.panel_hover)))
+                .map(|d| noshape_ui::page_line(d, on, true, [rgb(BASE_ROW), pal.panel_hover]))
                 .child(name(in_base, Some(158.)))
                 .child(
                     div()
@@ -642,7 +641,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
                         // Live workflows-1123 18 s24: the ">" 11 px tall beside 13 px names.
                         .text_size(px(22.))
                         .children(mark.map(|(m, c)| div().text_color(rgb(c)).child(m)))
-                        .children(moved_glyph.map(|g| crate::os_ui::glyph(g, 14., rgb(if on { 0xffffff } else { MARK_GOLD })))),
+                        .children(moved_glyph.map(|g| crate::os_ui::glyph(g, 14., rgb(if on && !noshape_ui::floating() { 0xffffff } else { MARK_GOLD })))),
                 )
                 .child(name(in_target, None))
                 .when(sketch, |row| {

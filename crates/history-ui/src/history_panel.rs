@@ -24,6 +24,16 @@ use std::rc::Rc;
 pub(crate) const VERSION_DOT_R: f32 = 5.5;
 const LANES: [u32; 6] = [0x1651b0, 0xfab601, 0x3ad4a7, 0xb689be, 0x3e94ff, 0xb88a00];
 
+/// A workspace's name in a chip of its lane's colour: a soft fill without an outline in the new look.
+pub(crate) fn lane_chip<E: Styled>(chip: E, lane: usize) -> E {
+    if !noshape_ui::floating() {
+        return chip;
+    }
+    let look = noshape_ui::t();
+    let fill = if lane == 0 { noshape_ui::paint(look.accent.soft) } else { Rgba { a: look.opacity.soft, ..rgb(lane_color(lane)) }.into() };
+    chip.border_color(gpui_kit::transparent_black()).bg(fill)
+}
+
 /// A workspace lane's colour (graph lines and workspace chips).
 pub(crate) fn lane_color(lane: usize) -> u32 {
     LANES[lane % LANES.len()]
@@ -383,7 +393,8 @@ impl HistoryPanel {
                 .pl(px(8.))
                 .pr(px(6.))
                 .border_b_1()
-                .border_color(noshape_ui::rule(rgb(0xeaeaea)))
+                .border_color(rgb(0xeaeaea))
+                .map(noshape_ui::input_box)
                 .cursor_pointer()
                 .text_size(px(14.))
                 .text_color(pal.text)
@@ -458,7 +469,7 @@ impl HistoryPanel {
             ]);
             serde_json::json!({ "title": "Search history", "kind": "other", "tabs": [], "fields": fields, "error": null })
         });
-        let date = |f: &Entity<crate::date_time_field::DateTimeField>, tip: &'static str| div().map(|d| crate::ui_script::mark(d, || format!("field:{tip}"))).w(px(148.)).h(px(34.)).pl(px(4.)).border_b_1().border_color(noshape_ui::rule(rgb(0xeaeaea))).flex().items_center().id(tip).tooltip(crate::ui::tooltip(tip)).child(f.clone());
+        let date = |f: &Entity<crate::date_time_field::DateTimeField>, tip: &'static str| div().map(|d| crate::ui_script::mark(d, || format!("field:{tip}"))).w(px(148.)).h(px(34.)).pl(px(4.)).border_b_1().border_color(rgb(0xeaeaea)).map(noshape_ui::input_box).flex().items_center().id(tip).tooltip(crate::ui::tooltip(tip)).child(f.clone());
         // Live: Search is off while a date is partly typed (an invalid date-time input).
         let dates_ok = !self.date_from.read(cx).is_partial() && !self.date_to.read(cx).is_partial();
         v_flex()
@@ -634,9 +645,8 @@ impl HistoryPanel {
                     .text_size(px(11.))
                     .text_color(pal.text)
                     .cursor_pointer()
-                    .when(f == current, |d| d.font_weight(noshape_ui::bold()).bg(crate::theme::themed(0xb2ddf6, 0x092046)))
-                    .map(noshape_ui::list_item)
-                    .when(f != current, |d| d.hover(|d| d.bg(crate::theme::themed(0xdef1fb, 0x666666))))
+                    .when(f == current, |d| d.font_weight(noshape_ui::bold()))
+                    .map(|d| noshape_ui::page_line(d, f == current, true, [crate::theme::themed(0xb2ddf6, 0x092046), crate::theme::themed(0xdef1fb, 0x666666)]))
                     .child(label)
                     .on_click(cx.listener(move |t, _: &ClickEvent, _, cx| {
                         cx.stop_propagation();
@@ -1863,15 +1873,14 @@ impl Render for HistoryPanel {
                     .cursor_pointer()
                     .text_size(px(13.))
                     .text_color(pal.text_muted)
-                    .bg(crate::theme::themed(0xf5f5f5, 0x333333))
+                    .when(!noshape_ui::floating(), |d| d.bg(crate::theme::themed(0xf5f5f5, 0x333333)))
                     // Live: #b2ddf6, dark #092046 (dk-9a0), not the list's #134e96.
-                    .when(selected, |d| d.bg(crate::theme::themed(0xb2ddf6, 0x092046)))
+                    .map(|d| noshape_ui::page_line(d, selected, compare_side.is_none() && self.node_hover.as_deref() != Some(r.key.as_str()), [crate::theme::themed(0xb2ddf6, 0x092046), crate::theme::themed(0xdef1fb, 0x666666)]))
                     .when_some(compare_side, |d, (base, _)| {
                         let (fill, bar) = if base { (crate::compare_mode::BASE_ROW, crate::compare_mode::BASE_BLUE) } else { (crate::compare_mode::TARGET_ROW, crate::compare_mode::TARGET_RED) };
                         d.bg(rgb(fill)).border_l(px(3.)).border_color(rgb(bar))
                     })
                     .when(picked, |d| d.bg(rgb(crate::compare_mode::BASE_ROW)))
-                    .when(!selected && compare_side.is_none() && self.node_hover.as_deref() != Some(r.key.as_str()), |d| d.hover(|d| d.bg(crate::theme::themed(0xdef1fb, 0x666666))))
                     // Live history-feel-1117 g-03: change rows are grey, the name only, its author and time in the
                     // tooltip.
                     .tooltip(crate::ui::user_tooltip(format!("{}: Change by {} at {}", r.name, r.author, history_time(r.time))))
@@ -1893,6 +1902,7 @@ impl Render for HistoryPanel {
                             .border_1()
                             .border_color(rgb(LANES[r.lane % LANES.len()]))
                             .bg(if r.lane == 0 { rgb(0xd0dbe5) } else { rgb(0xfff4d6) })
+                            .map(|d| lane_chip(d, r.lane))
                             .font_weight(FontWeight::MEDIUM)
                             .text_color(pal.text)
                             .when(self.doc.read(cx).session.branch_protected(b), |d| d.child(crate::assets::icon("lock", 12., cx)))
@@ -1918,13 +1928,12 @@ impl Render for HistoryPanel {
                     .line_height(px(21.))
                     .text_color(pal.text_muted)
                     // Live: #b2ddf6, dark #092046 (dk-9a0), not the list's #134e96.
-                    .when(selected, |d| d.bg(crate::theme::themed(0xb2ddf6, 0x092046)))
+                    .map(|d| noshape_ui::page_line(d, selected, compare_side.is_none() && self.node_hover.as_deref() != Some(r.key.as_str()), [crate::theme::themed(0xb2ddf6, 0x092046), crate::theme::themed(0xdef1fb, 0x666666)]))
                     .when_some(compare_side, |d, (base, _)| {
                         let (fill, bar) = if base { (crate::compare_mode::BASE_ROW, crate::compare_mode::BASE_BLUE) } else { (crate::compare_mode::TARGET_ROW, crate::compare_mode::TARGET_RED) };
                         d.bg(rgb(fill)).border_l(px(3.)).border_color(rgb(bar))
                     })
                     .when(picked, |d| d.bg(rgb(crate::compare_mode::BASE_ROW)))
-                    .when(!selected && compare_side.is_none() && self.node_hover.as_deref() != Some(r.key.as_str()), |d| d.hover(|d| d.bg(crate::theme::themed(0xdef1fb, 0x666666))))
                     // Beside the panel's right edge, not under the pointer (qa HISTFEEL-CHANGE-TOOLTIP); a version's after
                     // 2.27 s with its description under the title (live2 doc-feel-1119 L31).
                     .map(|d| match r.kind {
@@ -2211,7 +2220,7 @@ impl Render for HistoryPanel {
         let legend_item = |icon: AnyElement, label: &'static str, faint: bool| {
             let text = div().text_size(px(14.)).font_weight(if faint { FontWeight::NORMAL } else { FontWeight::SEMIBOLD }).text_color(if faint { rgb(0x888888) } else { pal.text }).child(label);
             // The workspace label sits in the workspace chip.
-            let text = if label == "Workspace" { text.px(px(3.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(pal.accent).bg(rgb(0xd0dbe5)) } else { text };
+            let text = if label == "Workspace" { text.px(px(3.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(pal.accent).bg(rgb(0xd0dbe5)).map(|d| lane_chip(d, 0)) } else { text };
             h_flex().gap(px(4.)).child(icon).child(text)
         };
         // The page (live 2435 q2435-vh-30s): 105 px margins, the document's icon and name (24 px, 500) over a rule.

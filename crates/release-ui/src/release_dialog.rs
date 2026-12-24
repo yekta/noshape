@@ -270,6 +270,7 @@ impl AddItemsDialog {
                             .border_1()
                             .border_color(if on { pal.accent } else { gpui_kit::rgb(0xcccccc) })
                             .when(on, |d| d.bg(pal.row_hover))
+                            .map(|d| noshape_ui::page_tile(d, on))
                             .text_size(px(12.))
                             .cursor_pointer()
                             .child(crate::ui::user_text(o.name.clone()))
@@ -289,6 +290,7 @@ impl AddItemsDialog {
                         .border_1()
                         .border_color(if on { pal.accent } else { gpui_kit::rgb(0xcccccc) })
                         .when(on, |d| d.bg(pal.accent))
+                        .map(|d| noshape_ui::check_frame(d, on))
                         .cursor_pointer()
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             this.pending.entry(tab).or_default().0.insert(iid.clone(), (!on).to_string());
@@ -565,9 +567,7 @@ impl Render for AddItemsDialog {
                                     .pl(px(34.))
                                     .gap(px(4.))
                                     .cursor_pointer()
-                                    .when(on, |d| d.bg(blue))
-                                    .map(noshape_ui::list_item)
-                                    .when(!on, |d| d.hover(|d| d.bg(pal.row_hover)))
+                                    .map(|d| noshape_ui::page_line(d, on, true, [blue, pal.row_hover]))
                                     .child(picture(&it, 70., "part", cx))
                                     .child(div().text_size(px(14.)).text_color(pal.text).child(crate::ui::user_text(it.name.clone())))
                                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.toggle(it.clone(), cx))),
@@ -587,9 +587,7 @@ impl Render for AddItemsDialog {
                             .pl(px(34.))
                             .gap(px(4.))
                             .cursor_pointer()
-                            .when(on, |d| d.bg(blue))
-                            .map(noshape_ui::list_item)
-                            .when(!on, |d| d.hover(|d| d.bg(pal.row_hover)))
+                            .map(|d| noshape_ui::page_line(d, on, true, [blue, pal.row_hover]))
                             .child(picture(&it, 70., icon, cx))
                             .child(div().text_size(px(14.)).text_color(pal.text).child(crate::ui::user_text(it.name.clone())))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.toggle(it.clone(), cx))),
@@ -612,7 +610,7 @@ impl Render for AddItemsDialog {
                 .h(px(42.))
                 .pr(px(12.))
                 .gap(px(4.))
-                .bg(blue)
+                .map(|d| noshape_ui::page_line(d, true, false, [blue, blue]))
                 .child(picture(it, 70., icon, cx))
                 .child(div().flex_1().text_size(px(14.)).text_color(pal.text).child(crate::ui::user_text(it.name.clone())))
                 .child(div().id(SharedString::from(format!("add-x-{k}"))).cursor_pointer().child(Icon::new(IconName::Close).with_size(px(18.)).text_color(gpui_kit::rgb(0xbd3039))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.toggle(it2.clone(), cx))))
@@ -3207,8 +3205,7 @@ impl Render for ReleaseDraftsPanel {
                 .py(px(8.))
                 .gap(px(16.))
                 .cursor_pointer()
-                .when(selected, |d| d.bg(gpui_kit::rgb(0xbfe1f5)))
-                .when(!selected, |d| d.hover(|d| d.bg(pal.row_hover)))
+                .map(|d| noshape_ui::page_line(d, selected, true, [gpui_kit::rgb(0xbfe1f5), pal.row_hover]))
                 .child(crate::assets::icon(icon, 40., cx))
                 .child(
                     v_flex()

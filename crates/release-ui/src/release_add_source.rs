@@ -453,9 +453,8 @@ impl AddItemsDialog {
             h_flex()
                 .id("add-graph-main")
                 .h(px(36.))
-                .map(noshape_ui::list_item)
-                .when(this_doc, |d| d.cursor_pointer().hover(|d| d.bg(pal.panel_hover)))
-                .when(this_doc && on_main, |d| d.bg(noshape_ui::chosen(gpui_kit::rgb(0xb2ddf6))))
+                .when(this_doc, |d| d.cursor_pointer())
+                .map(|d| noshape_ui::page_line(d, this_doc && on_main, this_doc, [gpui_kit::rgb(0xb2ddf6), pal.panel_hover]))
                 .child(node(true, s.versions.is_empty()))
                 .child(div().flex_1().text_size(px(13.33)).italic().text_color(gpui_kit::rgb(0x999999)).child("Main"))
                 .when(this_doc, |d| {
@@ -475,9 +474,7 @@ impl AddItemsDialog {
                     .id(SharedString::from(format!("add-graph-v-{i}")))
                     .h(px(36.))
                     .cursor_pointer()
-                    .when(on, |r| r.bg(noshape_ui::chosen(gpui_kit::rgb(0xb2ddf6))))
-                    .map(noshape_ui::list_item)
-                    .when(!on, |r| r.hover(|r| r.bg(pal.panel_hover)))
+                    .map(|r| noshape_ui::page_line(r, on, true, [gpui_kit::rgb(0xb2ddf6), pal.panel_hover]))
                     .child(node(false, i + 1 == n))
                     .child(div().flex_1().text_size(px(13.33)).text_color(pal.text).child(crate::ui::user_text(v.label.clone())))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {

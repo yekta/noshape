@@ -116,6 +116,15 @@ pub fn page_option(option: Stateful<Div>, on: bool, fill: impl Into<Hsla>, text:
     option.when(on, |d| d.bg(paint(t.state.selected)).text_color(paint(t.text.selected))).when(!on, |d| d.hover(move |d| d.bg(hover)))
 }
 
+/// A line of a list a screen draws itself, chosen (`on`) or under the pointer (`free` while nothing else fills it), in
+/// `own`'s two fills in Classic. Rounded fills need no line between them.
+pub fn page_line(line: Stateful<Div>, on: bool, free: bool, own: [impl Into<Hsla>; 2]) -> Stateful<Div> {
+    let own = own.map(Into::into);
+    let [chosen, hover] = if floating() { [t().state.selected, t().row.hover].map(paint) } else { own };
+    let line = if floating() { line.border_color(gpui_kit::transparent_black()) } else { line };
+    crate::list_item(line).when(on, |d| d.bg(chosen)).when(free && !on, |d| d.hover(move |d| d.bg(hover)))
+}
+
 /// The button beside [`page_primary`].
 pub fn page_second(button: Stateful<Div>) -> Stateful<Div> {
     if !floating() {

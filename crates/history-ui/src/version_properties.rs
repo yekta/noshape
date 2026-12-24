@@ -335,8 +335,7 @@ impl ItemProperties {
             .pr(px(8.))
             .border_b_1()
             .border_color(noshape_ui::rule(rgb(0xdddddd)))
-            .when(selected, |d| d.bg(noshape_ui::chosen(rgb(0xb2ddf6))))
-            .when(!selected, |d| d.hover(|d| d.bg(rgb(0xe5f3fb))))
+            .map(|d| noshape_ui::page_line(d, selected, true, [rgb(0xb2ddf6), rgb(0xe5f3fb)]))
             .child(div().id("chev").w(px(12.)).h_full().flex_none().flex().items_center().when_some(chevron, |d, (open, toggle)| {
                 d.cursor_pointer()
                     .map(|d| crate::ui_script::mark(d, || "button:Expand".into()))
@@ -456,7 +455,7 @@ impl Render for ItemProperties {
                     .w_full()
                     .h(px(body_h))
                     .items_start()
-                    .child(div().w(px(300.)).h_full().flex_none().bg(rgb(0xf5f5f5)).border_r_1().border_color(noshape_ui::rule(rgb(0xcccccc))).child(tree))
+                    .child(div().w(px(300.)).h_full().flex_none().bg(noshape_ui::head_fill(rgb(0xf5f5f5))).border_r_1().border_color(noshape_ui::rule(rgb(0xcccccc))).child(tree))
                     .child(
                         v_flex()
                             .flex_1()

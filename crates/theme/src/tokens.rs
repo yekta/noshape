@@ -950,6 +950,8 @@ tokens! {
         muted: f32,
         /// An item being dragged.
         ghost: f32,
+        /// A chip's fill, made from the colour it stands for.
+        soft: f32,
         backdrop: f32,
     }
 }
