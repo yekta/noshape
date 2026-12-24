@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-24 07:34)
+# QA handoff (agent qa; current state only, updated 2026-12-24 08:47)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,39 +7,14 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-24 02:03 UTC)
-Waiter: `sleep 5; bash /root/qa-scratch/bin/wait4.sh` (run_in_background, timeout 7200000; re-arm after each fire; `pgrep -f 'bin/[w]ait4.sh'`: it dies with the session). Every new "qa cut" line in /tmp/lead/qa-alerts fires it. Standing OK (lead 14:0x): read each result and go on without waiting; only a NO-GO that changes the branch, and the tag, are the lead's.
-One look at everything: `bash bin/st.sh`. Results and PENDING lines: /root/qa-scratch/scores-1212.txt. agent_status right before every message_agent; >200k -> PENDING line / lead relay. A final reply doesn't always reach the lead in time: anything urgent goes by message_agent.
-
-**STATE 12-24 07:34 (newest; the NOW block below is how it was at 02:03).** The user stopped the lead at 02:15; it waits for the user's "go on" or "hold the release". Don't message the lead (a message starts it): results go in the final reply. The cut is no longer c41700a5 but release/v0.4.112 = befd361d81 (c41700a564 with v0.4.111's Shell, CI 51489817710); nothing of mine ran on it: wait for the lead's order.
-**Verdict so far: NO-GO for both** (P0 FILLET-FACE-PROPAGATION-DUCT, core: a picked face's fillet with propagation Ok -> Error; the fillet code is the same in both). c41700a5 also on speed: Shells only (cli-suppress-stall 3 and 7, cli-suppress-segv 6, cli-delete-crash 1 and 2, cli-draft-segv 7).
-| Check of c41700a5 | Result |
-|---|---|
-| CI, clicks through a plane, old look | green on 3 OSes; 18 of 18; 1743 the same, every other one read, fine |
-| Linux compat, MACDIFF, Ok to Error | same but the dock (6 fillets Error -> Ok, wanted); 0 of 191; 0 in 253 documents |
-| Speed | 9 slower rows, all Shell; nine A/B rows 9 ok; the dock 6.6 -> 12.6 s (P2 DOCK-RIB-ROUND-SPEED) |
-| Shapes, knurls, Boundary surfaces | 257 of 257, 0 lost; 7 of 7; 16 in 252 public documents, 0 to look at |
-| Patterns reopened (CLI) | 88 of 94 same; 5 = new surfaces on purpose; c2-hunting-knife = older fault (P3 KNIFE-KEPT-EDGE) |
-| Patterns reopened (app), Boundary surfaces in private documents | 12 of 12 same (a newer green); none there |
-| Picks (80 documents, 3 lists again) | 5 faces in 3 documents Ok -> Error with propagation (the P0: duct, cli-draft-segv, cli-suppress-stall), 2 edges (P2); no Shell differs; 20 that failed build now |
-Nothing of c41700a5 is open. Not told yet, all past 200k: core (P0 FILLET-FACE-PROPAGATION-DUCT, P2 RAIL-EDGE-FILLET-ALONE, P2, P3), bool (P1 SHELL-HEM-HANG, older: a Shell that never ends), live2 (the P0 request in REQUESTS). For the next build: bin/pickmatrix.sh, bin/fil1.py (single fillets), documents and lists kept in vibe2 ~/agents/qa-keep/picks (the scripts read ~/tmp/qa/reopen: copy them back). Still paused: vibe2's assembly runner (`kill -CONT 1398472`), when the lead goes on. Waiter now: `bash bin/wait5.sh`.
-
-**NOW (12-24 02:03 UTC): v0.4.112's candidate is c41700a56417bf1f18e1e4ed12f13cb279a7d2c0, CI 51481059610, started 01:18. Verdict GO / NO-GO to the lead by 04:30 (message_agent), with what wasn't measured.** Everything runs by itself; each end writes a "qa cut" line in /tmp/lead/qa-alerts. All OPEN at this time, nothing read. Paths under /root/qa-scratch.
-| check | unit | result | clean when |
-|---|---|---|---|
-| all the usual ones (CI, compat, OKERR, NETSTORE, MACDIFF, A/B) | qa-cand1224 | compat/cand1223-c41700a5.log ("still missing: …", ends CAND1223-DONE), compat/c41700a5.txt, compat/abmac-rest-c41700a5.txt | "all measured and clean" |
-| every feature's time and Ok -> Error, 252 documents, ymini | in qa-cand1224 (featspeed.sh) | compat/featspeed/c41700a5.txt, c41700a5-okerr.txt | 0 slower, FSOKERR 0 (253 docs) |
-| shapes, knurls | in qa-cand1224 (walks.sh) | compat/c41700a5-shapes-final.txt, c41700a5-knurls.txt, walks-c41700a5.log | read each difference |
-| Boundary surfaces | qa-patches-c41700a5 | compat/c41700a5-patches.txt | PATCHES-DONE clean |
-| old look + clicks through a plane, spark, one ticket with the app build (OLDLOOK_FIRST) | qa-oldlook-c41700a5 | suites/oldlook/c41700a5.txt | 18 ok; 0 real, 0 partly (read each one; "Noshape images" is wanted) |
-| pattern documents saved by v0.4.111, opened, saved, reopened: 94 by CLI, 12 in the app (waits for a green app with the candidate), vibe2 | qa-reopen-c41700a5 | compat/c41700a5-reopen.txt | REOPEN-DONE and REOPENAPP-DONE 0 differ, 0 NOT MEASURED |
-| Fillet on single faces / edges with and without propagation, Shell with single faces removed, 80 documents, vibe2 | qa-picks-c41700a5 | compat/c41700a5-picks.txt, picks1/2.json | 0 "Ok before and not now"; read each DIFFERS (c41700a564 changes "alone" picks on round corners on purpose); its "slower?" lines are noise |
-- **02:04, fixed**: the Mac's cleanup had removed ymini's agents/qa-bisect/cli, so no macOS CLI could be copied and the nine fixed A/B rows ended "nores". Folder made again, abmac.sh and macfirst.sh now make it themselves. Unit **qa-abagain-c41700a5** (bin/abagain.sh) builds both CLIs and times the nine rows again into the same list. featspeed.sh, walks.sh and patchwalk.sh wait for these CLIs until 02:48: if one says "no macOS CLI", start it again (`bin/featspeed.sh <sha> 0.4.111` with FIRST="cli-shell-gpf cli-fillet2-segv", `bin/walks.sh 0.4.111 <sha>`, `bin/patchwalk.sh 0.4.111 <sha>`).
-- **02:05**: vibe2's slot is another job's (load 54-67); my five tickets wait there since 01:28-01:34: the app reopen check, the CLI one, compat, picks, maclin.
-- **The lead's five features, to give it from featspeed at once** (core saw them slower than v0.4.111 with two timings at once): cli-suppress-stall Shell 3, Shell 7, Chamfer 6 (accepted, DECISIONS 22:38); cli-suppress-segv Shell 6; cli-delete-crash Shell 1. The lead times them alone on ymini too (its slot was the lead's at 01:3x). Also cli-shell-gpf Shell 3, near 2.0-2.1 s.
-- Accepted slower: the Chamfer 6 above, Shell corpus cases 9488beaf16edb737 and 0b0f65ef84ee7747 (DECISIONS 00:44). Anything else over 20 % and 0.1 s: tell the lead at once.
-- Verdict form: `bin/cand1223.sh verdict c41700a56417bf1f18e1e4ed12f13cb279a7d2c0`. Afterwards: remove vibe2's ~/tmp/qa/reopen and `kill -CONT 1398472` (assembly runner, paused); asm-pattern-std was withdrawn too, its model is in ~/qa-par-again.
-
+## RESUME HERE (12-24 08:47 UTC)
+Waiter: `bash /root/qa-scratch/bin/wait5.sh` (run_in_background, timeout 7200000; re-arm after each fire): every new "qa cut" line in /tmp/lead/qa-alerts fires it. One look: `bash bin/st.sh`. Results and PENDING lines: /root/qa-scratch/scores-1212.txt. agent_status right before every message_agent; >200k -> PENDING line / lead relay.
+**Orders (lead 08:36)**: v0.4.112 is cut from MAIN for 17:00; the lead sends the sha about 12:30, my GO or NO-GO by about 15:30 with what isn't measured. release/v0.4.112 is dropped. Before the candidate: check main as it is, then core's fillet fix (core says 11:30) with the picks lists, and the Shell times when bool-late (11bdb972df) is on main. Decide alone, bugs straight to their agent and into TICKETS.
+**Start the candidate**: `systemd-run -q --unit qa-cand1225 -p MemoryMax=4G -p MemorySwapMax=0 -E HOME=/root -E PATH=$PATH /usr/bin/bash /root/qa-scratch/bin/cand1225.sh <full sha> <CI run id>`; verdict form `bin/cand1225.sh verdict <sha>`. It is cand1224.sh plus bin/pickmatrix.sh (picks), bin/fil1.sh (every pick that once failed, three radii), the four crash documents (cli-suppress-stall, cli-suppress-segv, cli-delete-crash, cli-draft-segv) timed first and in the A/B rows for good, bin/reopen.sh. `MAIN=1` checks main without CI and cut-pin.
+**Running since 08:37**: qa-main58f5 = `MAIN=1 cand1225.sh 58f500e8bd` (log compat/cand1223-58f500e8.log); qa-picks-f95cabde and qa-fil1-f95cabde (that CLI, same modelling code but the sketch solver; compat/f95cabde-picks.txt, -fil1.txt); qa-sparkapp (suites/oldlook/sparkapp.log); qa-mainwatch (alerts each modelling commit on main until 13:00). f95cabde's compat check: OKERR 0, only the dock differs (wanted).
+**Loss of ~/agents on vibe2 and spark at 08:32:52 (DECISIONS 08:35)**: my kept data is now in **~/keep/qa** on both (the scripts are changed; ~/agents/qa-keep is a link to it on both). vibe2: picks (documents, lists, scripts, old-0.4.111.json = v0.4.111's results, so only the new version is run), compat-v0443, clis; second copies /root/qa-scratch/keep-copy/picks and /root/tmp/qa-macdocs (corpus, tickets, compat-v0443). spark: apps/base111 and the candidate's app (bin/sparkapp.sh builds them, outside the slot). Gone: qa-bisect's build folder on vibe2 (the first compat build there is cold), spark's qa-parity. nightly.sh copies its scripts there by itself. My scripts' deletes stop on an empty name (`${D:?}`).
+**Stopped at 08:43**: vibe2's assembly runner (its folder was lost; scripts in vibe2 ~/recovered-agents-1224) and qa-parity1222. After the release: the assemblies in vibe2 ~/qa-par/models that are missing in ~/qa-par/assemblies.log, plus asm-robot-relations, asm-linear-relations, asm-pattern-std, asm-hinge-live; then the exchange suite and the export score.
+**c41700a5 was a NO-GO** (P0 FILLET-FACE-PROPAGATION-DUCT; Shell times); its results are in compat/*c41700a5*. Tickets from it: TICKETS "qa 12-24". Accepted slower: cli-suppress-stall Chamfer 6; Shell corpus cases 9488beaf16edb737 and 0b0f65ef84ee7747; cli-delete-crash Shell 1 (+104 ms with bool-late, an error in both; lead 08:33).
 **0. The 05:00 candidate of 12-24, v0.4.112 (lead 18:5x; main in the early hours)**: start it with `systemd-run -q --unit qa-cand1224 -E HOME=/root -E PATH=$PATH -E OLDLOOK_FIRST=1 /usr/bin/bash /root/qa-scratch/bin/cand1224.sh <full sha> <CI run id>` (= cand1223.sh plus three checks, all needed for "all measured and clean"); verdict form `bin/cand1223.sh verdict <sha>`. v0.4.111's Ok -> Error baseline is recorded (20:24, 0 against v0.4.110).
 - **Clicks through a plane** (suites/oldlook/planeclick.py, runs inside bin/oldlook.sh on spark): 18 of 18 on v0.4.111 and on main 30263e8bd8 (12-23 23:20). look's fix is on main as **e47f4488b8** (19:48; 46cb4d5224 was its id before the rebase). c29aee5811, which is older, had 6 WRONG, so the check finds the fault. No script looks for either id.
 - **Old look against v0.4.111, pixel for pixel** (host.py, takes.list = 168 takes, light and dark, about 30 min or more in spark's slot). The 6 pictures that differed on main c29aee5811 were read 23:2x: **no change in the look**. Four are a text cursor's blink (Sheet properties' name, the Feature Studio's editor, the DXF dialog, Chamfer's field); two (Plane, Hem) are the 3D view's first rough frame: software drawing shows a 1x frame and the smooth one 150 ms later (render/worker.rs SETTLE); both looks occur in both versions (4 of 242 pictures in v0.4.111, 7 of 242 on main). The other 101 differ within one app too.
@@ -47,7 +22,7 @@ Nothing of c41700a5 is open. Not told yet, all past 200k: core (P0 FILLET-FACE-P
 - 12-24 00:44 (lead): self-test and the 43-take replay withdrawn, the candidate's own compare replaces them (all 43 are in takes.list). bin/oldlook.sh now builds the app inside the same slot ticket (spark's cargo queue knows no SLOT_FIRST); for this candidate the lead allows it first: start with `-E OLDLOOK_FIRST=1`.
 - **Boundary surfaces in every saved document**: bin/patchwalk.sh (core's patches.py, 252 public documents on ymini2, five private on vibe2); result compat/<sha8>-patches.txt. Tried on 04e2763054: finds the pipe's Bottom, 720 -> 2,402 mm2.
 - **Accepted slower (DECISIONS 12-23 22:38)**: cli-suppress-stall's Chamfer 6, 0.39 -> 1.2 s, an error in both; in featspeed.py for v0.4.111 -> candidate only, up to 1.5 s. If the document's whole time holds in the A/B, it is this.
-- After the release: delete spark's ~/agents/qa-parity/oldlook-* and noshape-base111.
+- After the release: delete spark's ~/agents/qa-parity/oldlook-* and ~/keep/qa/apps.
 
 **1. v0.4.111 = 30663c7e600156bb19ac15cf4b25d4df585df498: published 12-23 18:38 UTC; install and in-app update v0.4.110 -> v0.4.111 GO on Linux, macOS and Windows** (18:52, reported to the lead; log compat/rel-0.4.111-install.log, evidence compat/rel-0.4.111-evidence).
 - compat/cut-pin is removed; the Linux baseline is recorded (REL0111-DONE 20:24).
@@ -197,7 +172,7 @@ Nothing of c41700a5 is open. Not told yet, all past 200k: core (P0 FILLET-FACE-P
 - A/B: bin/ab-feat.py (2 CLIs), bin/abn-feat.py <runs> <cli,cli,..> (n CLIs; full paths, no ~), bin/ab-sum.py <jsonl> [live-regen.json].
   Since 11-17 10:50 both write "parts_same" (each CLI's final parts on a fresh copy, outside the timed runs; scp sig.py + nscli.py
   beside them, else None). parts_same False = the builds model different geometry: no regression claim from such an A/B.
-- Speed: mac/opentime.py, mac/modeltime.py (vibex7 copies in ~/agents/qa-keep), bin/nightly-sum.py, mac/live-regen.json.
+- Speed: mac/opentime.py, mac/modeltime.py (vibex7 copies in ~/keep/qa), bin/nightly-sum.py, mac/live-regen.json.
 - Live's times (live 11-17): bin/livetime.py reads <models>/<doc>/live.jsonl: the last "fresh-copy" line (median of 3
   fresh copies) else "open-sum" (no timing_kind); per_feature_ms by name or featureId, mapped to names. The nightly rebuilds
   mac/live-regen.json from it (its 84-doc set kept; .kinds beside it) and the SCORE row says "live: N of 84 fresh-copy";
