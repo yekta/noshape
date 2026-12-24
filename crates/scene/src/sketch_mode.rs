@@ -2470,8 +2470,8 @@ impl SketchEditor {
         // Insert spline points too (live sketch-spline-insert-points s14: the right-clicked spline unselected), and
         // Fillet / Chamfer, a selected corner point not taken (live sc181-fillet-preselect, -chamfer-preselect).
         let left_pattern = self.tool != previous && matches!(previous, Tool::LinearPattern | Tool::CircularPattern);
-        // Extend too (live cq197-extend-to-construction: nothing selected; Trim keeps it, cq173-trim-construction).
-        let clears = self.tool.draws() || matches!(self.tool, Tool::Dimension | Tool::SplinePoint | Tool::Fillet | Tool::Chamfer | Tool::Extend) || left_pattern;
+        // Extend too (live cq197-extend-to-construction: nothing selected; Split, live2 hm1223-feel-bracket s132; Trim keeps it, cq173-trim-construction).
+        let clears = self.tool.draws() || matches!(self.tool, Tool::Dimension | Tool::SplinePoint | Tool::Fillet | Tool::Chamfer | Tool::Extend | Tool::Split) || left_pattern;
         // Offset too, keeping its selection (live om204-offset-construction: `q` on a line, an empty click, Offset: a
         // solid offset).
         if (clears || self.tool == Tool::Offset) && std::mem::take(&mut self.construction_from_selection) && (self.selection.is_empty() || self.selection != self.construction_picked) {
