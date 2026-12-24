@@ -681,3 +681,10 @@ feature_times.py still apply (Booleans and blends call these sums to accept a re
 - 12-24 10:52: **v0.4.112 goes without bool-late** (its gate: the cup with a thin hose then takes 27-30 s, against 1.3 s). Main's Shells of four crash-test documents stay 0.1-0.3 s slower than v0.4.111's
   (cli-suppress-stall Shell 3 95 -> 374 and Shell 7 156 -> 343 ms, cli-suppress-segv Shell 6 82 -> 181, cli-delete-crash Shell 1 411 -> 548, Shell 2 219 -> 353): exempt from the speed rule for this one
   cut, because the same code builds Shells that failed before, takes out a crash, and no other of 195 documents is slower. bool brings them back for the next release: P1.
+
+## 12-24 15:11: an inward Shell that opens nothing is an error, as in live (lead; bool)
+
+- A Shell whose walls fill the whole part came back Ok as the unchanged part (15 of the 211 cases, and one less a sliver). Live says "Could not shell part with selections." (a 40 mm cube fails from
+  20 mm walls and builds at 19.9 mm). Ours says the same, from the release after v0.4.112. This is the one allowed Ok -> Error of a Shell: nothing is lost, the part was never hollowed.
+- Still Ok: a closed hollow behind a rim that stays whole (a sleeve on a block), any opening however narrow, and several removed faces of which only some open.
+- The gate lists every case, public document and private document that changes, by name; each must be a Shell that hollowed nothing. In a saved document the features after it must come out as before.
