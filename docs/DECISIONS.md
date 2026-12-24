@@ -721,3 +721,8 @@ Replaces the closing of 21:12. This evening's stop was spark's network (21:04 to
 image generation has run normally since. Why it restarted at 08:18 this morning is still unknown. So: crate tests and replays may run there again,
 one at a time within the limits (10 cores, 24 GB), through the queue. The Boolean gate, the T2 nightly and anything else heavy stay off spark. The
 05:00 release's own checks stay on vibe2 and the Macs. If spark stops answering, start nothing again there and tell the lead at once.
+
+## 2026-12-24 22:40, vibe2 is kept for the release until qa's verdict (lead)
+Before each cut, from the time the lead says so until qa's verdict, vibe2 runs only the land queue, main's watcher, qa's release checks and the
+Boolean gate for the candidate. Everything else (builds, tests, sketch-take players, pictures) runs on the Macs and, if small, on spark. In
+force now for v0.4.113.
