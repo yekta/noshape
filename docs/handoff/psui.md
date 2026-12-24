@@ -37,9 +37,15 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-24 12:14 UTC)
+## NOW (12-24 12:21 UTC)
 
 **Rules in force.** Own look (docs/DESIGN.md): no work whose only aim is Onshape's look; which state shows when stays mine (P0 / P1). design and look ask before editing a part-studio-ui file I have open. Full tests of every touched crate before queuing. End the turn at 180k: check the context with agent_status on my own thread (my own guess was 100k too low at 23:2x). Report only lands and blockers, at most 40 lines per command. SLOT_FIRST only for live2's sketch sessions, up to 15 min, until 12-24 05:00.
+
+**0. New at 12:21.** psui-uf3 (branch psui-tix) now holds FOUR commits, none compiled or tested: 878d793e81, 770bbd3eac, 9dc57db305 (read once more, nothing to change) and 2ef3687a7c: a box dragged in a drawing lights nothing before the release. That fourth one needs no second take: live's shots of 11-18 (drawing-feel-1118 F), 11-21 (fc-1121; its written note was wrong) and today's hm1224-drw-box t1 agree. It can land as soon as its tests pass; the other three wait for live2's second takes (drw-viewdrag t2 / viewdrag2, asm-multidrag2 / 3, asm-treedrag t2).
+- **Escape while a box is dragged in a drawing:** hm1224-drw-box t1 s99 to s104: the box goes at once and the release selects nothing. drawing-feel-1118 said the release still selects, and ours does that (`cancel`, drawing_tools.rs about 159; test `esc_mid_box_does_nothing_and_an_empty_box_keeps_the_selection`). Not coded: hm1224-drw-box--t2 decides.
+- **Crossing box in an assembly:** hm1224-asm-box t1 s12 and s30 light no touched part while held; sel-gestures-1122 has it outlined, and ours outlines it (`Viewport::box_preview`, set in assembly_view.rs about 3488). asm-box t2 and asm-box2 s46 decide; s139 of asm-box2 is Escape during the box.
+- **A note's leader (hm1224-drw-leaderdrag t1, first take):** hovered, the leader alone is lit and its edge is blue, not the note's text box; the note hovered lights its text box and that edge, not the leader. Dragged by its middle (s41) nothing moves, and the release selects the leader. OURS by the code: a press on the leader's line starts `MoveAnnotation` (start_drag, drawing_tools.rs about 2510), so the whole note moves, and the leader's hover lights the note (interaction-feel.md row "Note leader"). Not coded, waits for t2. The end drags weren't recorded (t1's Undo took the leader away); live2 is asked for them in the relay.
+- Readers: /root/psui-scratch/drwr2.sh `<recording> [from] [to]` (state changes per step), shotpair.py `<take> x0 y0 x1 y1 a:b …` (pixels changed between two steps' shots).
 
 **1. Landed today:** ff634f3855 (Dimension, Coincident and Midpoint take a part edge's middle up to 10 px, the edge from 11 px); 2602161b57 (a fastener inserted on a selected hole counts as inserted: Undo on, the cross takes it away).
 
