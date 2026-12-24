@@ -16284,6 +16284,44 @@ fn an_edited_empty_lofts_title_tooltip_names_its_error(cx: &mut TestAppContext) 
     assert_eq!(crate::ui_script::shown_tooltip().as_deref(), Some("Loft 1 did not regenerate properly: Select profiles in order from start to finish."));
 }
 
+/// Live2 hm1224-fixplane: two line ends and a plane or a model edge picked, then Fix: nothing is added, the selection
+/// clears and a banner says why, until the next constraint; a face picked with them is left out.
+#[gpui::test]
+fn fix_with_a_plane_or_a_model_edge_picked_too_adds_nothing(cx: &mut TestAppContext) {
+    let (window, view, edge, _, _, _) = sketch_on_top_face(cx, "fix-with-plane", Tool::Select);
+    let (face, ends) = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let face = v.display.bodies[0].face_refs[0].clone();
+            let line = v.with_sketch(cx, |_, d| d.sketch.add_line(DVec2::new(-0.07, -0.04), DVec2::new(-0.04, -0.05))).unwrap();
+            let (a, b) = v.sketch_data(cx).unwrap().sketch.endpoints(line).unwrap();
+            (face, vec![a, b])
+        })
+    });
+    let fix = |cx: &mut TestAppContext, row: Vec<Reference>, model: Vec<Reference>| {
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                v.selection = row;
+                let ed = v.sketch.as_mut().unwrap();
+                (ed.selection, ed.model_selection) = (ends.clone(), model);
+                v.constraint(ConstraintTool::Fix, w, cx);
+            })
+        })
+        .unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let ed = v.sketch.as_ref().unwrap();
+            let picked = ed.selection.len() + ed.model_selection.len() + v.selection.len();
+            (v.sketch_data(cx).unwrap().sketch.constraints().count(), picked, v.message.as_ref().map(|m| m.1.clone()))
+        })
+    };
+    let refused = (0, 0, Some("A constraint must involve something from the sketch.".to_string()));
+    assert_eq!(fix(cx, vec![Reference::Plane(DatumPlane::Front)], vec![]), refused, "the plane's row");
+    assert_eq!(fix(cx, vec![], vec![Reference::Plane(DatumPlane::Front)]), refused, "the plane in the view");
+    assert_eq!(fix(cx, vec![], vec![edge]), refused, "a model edge");
+    assert_eq!(fix(cx, vec![], vec![face]), (2, 0, None), "a face");
+}
+
 /// Live 1571 (qa sketch Use with a preselection): an edge of the model selected in the sketch, then u: it is projected
 /// at once (a line), the selection clears and the Use tool doesn't stay on.
 #[gpui::test]

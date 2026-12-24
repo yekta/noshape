@@ -3652,6 +3652,21 @@ impl PartStudioView {
         }
         // Selected model edges / vertices take part as linked external entities.
         let mut model = self.sketch.as_mut().map(|ed| std::mem::take(&mut ed.model_selection)).unwrap_or_default();
+        // Fix with sketch picks and a plane or a model edge fixes nothing; a face with them is left out (live2
+        // hm1224-fixplane, sketch-hover-over-d s101).
+        if c == ConstraintTool::Fix && self.sketch.as_ref().is_some_and(|ed| !ed.selection.is_empty()) {
+            if self.selection.iter().chain(&model).any(|r| matches!(r, Reference::Plane(_) | Reference::Edge(_))) {
+                self.selection.clear();
+                if let Some(ed) = &mut self.sketch {
+                    ed.selection.clear();
+                }
+                self.message = Some((noshape_model::display::FeatureStatus::Error, crate::sketch_mode::CONSTRAINT_NEEDS_SKETCH.into()));
+                self.refresh_scene(false, cx);
+                cx.notify();
+                return;
+            }
+            model.retain(|r| !matches!(r, Reference::Face(_)));
+        }
         // Pierce takes a model edge where it crosses the sketch plane, an edge's midpoint picked as the edge; a face, or
         // an edge along the plane, is refused (live pi175-pierce-face, pi160-pierce-parallel: live picked the edge there).
         let pierce = c == ConstraintTool::Pierce;
@@ -3696,7 +3711,7 @@ impl PartStudioView {
             self.regen_sync(window, cx);
             // Live 2270: a constraint added takes the last refusal's banner away; "Sketch could not be solved." stays
             // while the sketch still doesn't solve (live sketch-hover-over-d s38: Fix in an over-defined sketch).
-            if self.message.as_ref().is_some_and(|(k, m)| *k == noshape_model::display::FeatureStatus::Warning && m != crate::sketch_mode::SKETCH_NOT_SOLVED) {
+            if self.message.as_ref().is_some_and(|(k, m)| m == crate::sketch_mode::CONSTRAINT_NEEDS_SKETCH || *k == noshape_model::display::FeatureStatus::Warning && m != crate::sketch_mode::SKETCH_NOT_SOLVED) {
                 self.message = None;
             }
         }
