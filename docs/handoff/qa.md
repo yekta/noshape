@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-24 13:26)
+# QA handoff (agent qa; current state only, updated 2026-12-24 15:15)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,28 +7,25 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-24 13:46 UTC)
-**CANDIDATE (final): release/v0.4.112 = bda0c48643fd7f879ae7267621d9bf7c9a4e9cce, CI 51597153422.** It differs from 67168fa1ddbeb351b874e0f068f1ed350dd9421c only by one removed kernel test: everything is built and measured as **67168fa1** and is copied to the new sha's names at the end. compat/cut-pin = bda0c48643. The lead gave the go at 13:36; **status to the lead at 14:45**, verdict as soon as the last result is in, the train is 17:00; anything red = one line to the lead at once.
-All runs go on by themselves as units qa-*-67168fa1; each alerts in /tmp/lead/qa-alerts ("qa cut ..."). Paths under /root/qa-scratch, scripts in bin/.
-| check | unit, host | result |
-|---|---|---|
-| both release CLIs | clis (clis112.sh): vibe2, ymini -> both Macs | compat/maincli-67168fa1.log (MAINCLI-OK), compat/abmac-build-67168fa1dd.log (BUILD-OK) |
-| britatap, loftmir-loft, crash957's two faces alone | mac, ymini2 | **DONE, green** at 13:43: 30 faces 59,044.167 mm3; Ok; both faces v0.4.111's error in 3-4 s: compat/67168fa1-alone-mac.txt |
-| single fillets, 42 | mac, ymini2 | **DONE**: 2 worse = the two known RAIL-EDGE P2s: compat/67168fa1-fil1.txt |
-| all Shell picks (1 and 2 mm) against v0.4.111 | mac, ymini2, 3 lanes | macpicks/new-67168fa1.txt (WORSE, OUT OF TIME, HANG, NOT MEASURED; last line MACDIFF-PICKS) |
-| v0.4.111's last picks (c2-sm-tablet-stand 2 mm, faces that hang) | oldrest, ymini2, after the new ones | the same file, compared again; alert "both halves whole" |
-| timing rows (12), then features + Ok -> Error (253 documents), then MACDIFF's Mac half and comparison | late (late112.sh all), ymini, in this order (lead 13:46) | compat/abmac-rest-67168fa1.txt; compat/featspeed/67168fa1.txt, -first.txt, -okerr.txt; compat/mac/67168fa1dd...txt |
-| knurls, then shapes of 257 documents | shapes (walks.sh), ymini2's build slot, private ones vibe2 | compat/67168fa1-knurls.txt, -shapes-final.txt |
-| fillet picks; MACDIFF's Linux half; private documents; loftmir-loft at 30 and 100 s and the x86 Shell picks | linux, vibe2, one slot ticket each | compat/67168fa1-fillpicks.txt; compat/mac/early-67168fa1.log; compat/67168fa1-priv.txt; compat/67168fa1-boolfix.txt |
-| old look part 1 (31 takes, plane clicks), twelve ui-parity takes of psui and skasm, old look part 2 (137) | look, spark, SLOT_FIRST=1 (lead: these only) | suites/oldlook/67168fa1-first.txt; compat/67168fa1-takes.txt (store/takes112.list); suites/oldlook/67168fa1-rest.txt |
-| bool's 211 cases | bool | **DONE** (lead 13:43): 127 build, volumes and counts the same; case 2756e521fec08ecc has another face history, bool explains it to the lead |
-- **The Shell picks, single fillets and the four alone run on bool's macOS CLI** (ymini2 qa-cut/cli/67168fa1-bool, from ymini bool-races 13:34): kernel, brep and model sources and patches equal to the candidate's, other: scene, render, ui, sketch/text.rs (label font). The lead agreed (13:46). Say so in the verdict.
-- **"timing rows 67168fa1 START on ymini" in the alerts: tell the lead at once** (the queue there is held for them), and again when "timing rows are through". If psui's test still holds ymini's slot at 14:00, tell the lead (it stops it); our ticket 1798119671.19437 is alone at the front. CI uploads no CLI (no upload step in ci.yml found; look once more when its macOS release build is done).
-- spark: the app is built inside part 1's own ticket since 13:47 (design's classic27.sh 41c4f18e8c holds sparkapp.sh's folder and waits itself); it starts when skasm's bis.sh p15b.txt (in the slot since 13:27) ends.
-- Waiter: `bash /root/qa-scratch/bin/wait5.sh` (run_in_background, timeout 7200000; re-arm after each fire).
-- **Verdict**: read each list; earlyoom on vibe2 (`sudo -n journalctl -u earlyoom --since "13:40" | grep "sending SIG"`); the old look must match v0.4.111 but for doc-help-menu-system-check, fs-profile-total-badge (vary in both versions) and sketch-tool-insert-image (wanted, 45a23067b8); exempt slower Shells: cli-suppress-stall 3 and 7, cli-suppress-segv 6, cli-delete-crash 1 and 2; `bin/candalias.sh <67168fa1 full> <bda0c486 full>`, then the same from 15408ccc516fc59bfb2fcf736d34903cc0d8d5fd for what runs no Shell (never overwrites); `bin/cand1225.sh verdict bda0c48643fd7f879ae7267621d9bf7c9a4e9cce`; GO/NO-GO with what isn't measured.
-- design asks for a command: `/root/qa-scratch/bin/classic27.sh <commit>`.
-- qa-cand1225 (15408ccc) and qa-macpicks-old are stopped (superseded); /root/qa-scratch/tmp-src.4Pvd can go.
+## RESUME HERE (12-24 15:15 UTC)
+**CANDIDATE (final, lead 15:0x): release/v0.4.112 = 9dae17cfa8310dffa931bb6aa8d1f563504c1853, CI 51610371931** (= bda0c48643 + d66d4432b1, one condition in shell.cpp). 4ac97bfd1d (with the refusal) is withdrawn, its runs are stopped. compat/cut-pin = 9dae17cfa8. The lead: "No more changes to the candidate unless one of these is red. Verdict to me as soon as it's read", without waiting for CI. The user's rule: a correct release matters more than 17:00.
+Everything left runs detached (systemd units qa-*-9dae17cf, all alert in /tmp/lead/qa-alerts as "qa cut ..."). Paths under /root/qa-scratch, scripts in bin/ (last112.sh <sha> <part>).
+| left for the verdict | unit, host | log | green = |
+|---|---|---|---|
+| all 1,688 Mac Shell picks, 5 wide; then every changed or newly Ok body checked | qa-picks-9dae17cf, ymini2 (nohup, qa-cut/qa-shells/new.log) | macpicks/new-9dae17cf-live.{log,txt} (every 90 s), new-9dae17cf.txt, changed-9dae17cf.txt, shellbody/chg-9dae17cf.txt | changed: 0 WORSE, 0 DIFF, NEWOK only from the list below; bodycheck "right" but for motor-mount-jack 1 mm (OPENING CLOSED, known). Error -> HANG or out of time on the loaded Mac: repeat alone in both versions (qa-shells/alone/onepick.py) before it counts: c2-config-parts-sprockets 1 mm (18.2917, -12.2221, 0.0) outwards is the first (Error 55 s -> HANG 120 s, load 65) |
+| timing rows (12), features + Ok -> Error (253 documents), MACDIFF | qa-mac-9dae17cf (yhold.sh: ONE ticket, 1798125166.74305, 75 min at most), ymini | compat/abmac-rest-9dae17cf.txt(.tmp); compat/featspeed/9dae17cf.txt, -first.txt, -okerr.txt; compat/mac/<sha>.txt | rows: HOLD only cli-suppress-stall, cli-delete-crash (cli-suppress-segv exempt too); FSOKERR 0; slower lines only the exempt Shells; MACDIFF 0 |
+| Linux CLI, then MACDIFF's Linux half and the five private documents | qa-clis, qa-priv, vibe2 (third in the build queue behind psui) | compat/maincli-9dae17cf.log (MAINCLI-OK); compat/mac/early-9dae17cf.log; compat/9dae17cf-priv.txt | private: only dock and AppleWatchDock differ, Error -> Ok of Rib Dip R 1, Rib Dip R Dizi, Halka Dip R. **Not in by the time the picks are read: give the verdict without it and say so** |
+| shapes of 257 documents | qa-shapes, after the picks | compat/9dae17cf-shapes-final.txt | 0 lost, the 12 public differences of 15408ccc. Not asked for: doesn't hold the verdict |
+| 4 takes again in the candidate and v0.4.111 | qa-takes4, spark (waits in the slot) | compat/67168fa1-takes4.txt | hm1224-fixplane s45 (Shift-click on Front in the tree is refused with "Click a selection field in the dialog first.") and hm1223-edgemid s178 (a midpoint where live takes the edge): the same in v0.4.111 = no hold, ticket for skasm / psui |
+| reopen check of the app | qa-reopenapp-67168fa1, spark (waits in the slot) | compat/67168fa1-reopenapp.txt | not needed for the verdict |
+
+**Done for the verdict** (on 67168fa1dd; no Shell involved, the lead says it counts): old look part 1 and 2 (274 takes of part 2: 0 real, 0 partly; part 1 only the 3 known), plane clicks 18 of 18, fillet picks 1,653 and 42 single fillets (2 worse = RAIL-EDGE P2s), knurls 7 of 7, 195 documents ALL-SAME and NETSTORE 7/7 (15408ccc), private documents (2 known), public shapes (0 lost, 12 known), features 253 (0 Ok -> Error), MACDIFF 0, psui's and skasm's takes 8 of 12 (hm1223-feel-bracket s222: box selection left out on purpose; hm1223-edgemid2: tooltip timing; the other two above).
+**Done on 9dae17cfa8:** britatap's Shell alone, 5 in turns: median 4.33 s before, 4.31 s now. First 16 Shells by body (shellbody/first-9dae17cf.txt): loftmir-loft 2 mm (8, 10, 20) = v0.4.111's 28 faces, (-8, 10, 20) an error; motor-mount-jack 2 mm all five openings an error (three also with NOSHAPE_BLEND_BUDGET=300); britatap right; crash957's two faces the error. bool runs the 211 cases.
+- **Newly Ok, allowed (checked right on 67168fa1 and 9dae17cf):** c2-sm-tablet-stand 1 mm outwards (0, 0, 15.5358) and (52.9842, -35.5, 42.3017); draft-pool-hang-2133 and -b184 1 mm outwards (-30.4021, -3.3864, ..); motor-mount-jack 1 mm inwards (0, 0, 113.494) (walls right, opening closed: the hollow doesn't reach the narrow face).
+- **Body check:** bin/shellmesh.py (Mac: the picked part before and after as STL + face) then bin/bodycheck.py <dir> [points] (tri.so from tri.cpp): overlaps, wall thickness, opening. Limits set on v0.4.111's bodies. A change list with bodies: bin/changed.py.
+- **For the 05:00 release, to file:** loftmir-loft 1 mm (8, 10, 20) inwards has its rim twice in v0.4.111 too (9 overlapping points of 4,500); motor-mount-jack 2 mm (0, 0, 60.4968), Ok in both versions, has thin spots at 86 of 452 points. TICKETS P0 SHELL-JACK-NOT-OPENED and SHELL-LOFT-RIM-TWICE (d72e817ee4): tick by body on the release.
+- **After the tag:** qa-rel0112 (rel0112.sh) already waits for v0.4.112's release run: 3-OS install and update from v0.4.111, compat/rel-0.4.112-install.log.
+- Waiter: `bash /root/qa-scratch/bin/wait5.sh` (run_in_background, timeout 7200000; re-arm after each fire). Before the verdict: earlyoom on vibe2 (`sudo -n journalctl -u earlyoom --since "13:40" | grep "sending SIG"`; 0 at 14:22).
 
 **Results on 15408ccc that carry over where no Shell or look is involved** (it and 8540ef55 are withdrawn; TICKETS SHELL-BRITATAP-REFUSED P0, SHELL-CRASH957-ENDLESS P1; both fixed in the candidate):
 | check on 15408ccc | state 13:02 | where |
