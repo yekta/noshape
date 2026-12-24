@@ -1,51 +1,57 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-24 21:47 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
+Updated 2026-12-24 22:34 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
 when a line here points there).
 
-## Now (12-24 21:47 UTC)
+## Now (12-24 22:34 UTC)
 
 **The lead's order (21:08):** 1) the line-waking stack: the player over all 3,002 takes, five of the 23 in the app (short
 ticket on vibe2), tests; land after the lead has named the 05:00 candidate (around midnight). 2) qa's three sketch tickets.
-3) b095b83b9a (answered: 8acecb713d, the screen's y was the wrong way round with a view). 4) the rest of the 144, biggest cause first. **spark is away: start and retry nothing
+3) b095b83b9a (answered: 89e928bbdc, the screen's y was the wrong way round with a view). 4) the rest of the 144, biggest cause first. **spark is away: start and retry nothing
 there until the lead says so, also when it answers again.** vibe2's slot is short: only what must be seen in the app.
 p17v-ac, pr-00 and pq-01 are out of the queue (units skasm-a72, -pq, -pq3, -v18 stopped); the Macs stay with the release.
 
-**1. The stack: agent/skasm-next = 3a81cc1958 (worktree /root/projects/noshape-wt/skasm-next), 18 commits on 69c7a51044, one fix
-each.** NOT landed. Clippy is clean over scene, sketch, part-studio-ui and noshape with their tests (21:29); NO test has run yet.
-The hashes changed at 21:28 (a fillet test that didn't compile was folded into its commit): docs/TICKETS.md still names the old
-ones (f935f88e1e, 2a7b28cd26, eb446d57d9, fff48cd6bf, ef3ed406f6, e2701aa6b8, 981aaea1d7, e85ba368bd, 684f2f81f8). Put
-the landed ones there.
+**1. The stack: agent/skasm-next = c0d750a46c (worktree /root/projects/noshape-wt/skasm-next), 19 commits on 69c7a51044, one fix
+each.** NOT landed. The first test run (22:12) had 8 failures, all fixed and folded into their commits; sketch and scene passed at
+22:29, before the last two changes (the plumb rule from a chain's third line on; Trim keeps a selected construction curve).
+docs/TICKETS.md still names older hashes: put the landed ones there.
 - 4ff6d9cb28 skasm: before a line's first click a line's end the pointer lights in passing wakes (live2 ev1215-sketch-line2-midpoint-wake)
-- 90762c0fec skasm: a level line drawn across one drawn downward is Perpendicular either way, and above the middle of one ending level with the Origin
-- 1bfa51b933 skasm: a centre point arc's end clicked near the Origin or a point off its circle takes neither (live ac476-arc-end-origin-1..3, cparc-en
+- 90762c0fec skasm: a level line drawn across one drawn downward is Perpendicular either way, and above the middle of one ending level with the Origin (live2 hm1224-crossway)
+- 1bfa51b933 skasm: a centre point arc's end clicked near the Origin or a point off its circle takes neither (live ac476-arc-end-origin-1..3, cparc-end-1121)
 - 6988186223 skasm: Enter with a line and then a corner picked for Sketch fillet rounds the corner (live2 hm1221-skfillet-boxclick s308)
-- 19b301f4c2 skasm: Sketch fillet of two lines never lengthens them: when the arc would miss one, both stay picked and Enter makes nothing (live2 hm12
-- 46ba638931 skasm: a level or plumb line's end takes a curve ahead within a point's reach only, not 8.2 px off (live2 hm1218-vperp2 s429)
-- 267922b901 skasm: an ellipse goes through its third click; one clicked beyond the major axis' end is refused with live's words (live2 hm1224-rare-sn
-- da8e2dd934 skasm: with a line square to it picked, a plane seen edge on is the Dimension tool's second pick (live2 hm1224-ses-editlate s97)
-- 88e2d60296 skasm: the script runner finds a toolbar button named with its key (live2 hm1224-ses-arcprofile s102)
-- 8acecb713d skasm: a spline handle's tip levels 7.5 px above the Origin in the app too, not only without a view (live sp154r-handle-drag s38)
-- 82cde8d594 skasm: Equal on an arc and a circle keeps the one further left, as with two circles (live cg573-place-curves s64)
-- b34871bed8 skasm: a chain's square line ends plumb with a point or the Origin before level with one (live2 hm1224-perplevel, hm1224-perppoint)
-- 06e4648f31 skasm: the take player plays a sketch's ok and cancel, and the next sketch after them
-- 1392cdf91e skasm: Shift keeps a 3 point arc's third click off the half circle (live2 hm1224-dimown4 s139, 20 arcs)
-- 061b9e7f44 skasm: a line's midpoint less than a pixel from a point's vertical or level is taken (live2 hm1224-ses-slotplate s180)
-- a86ec465f7 skasm: a line's end dropped on a point brings its line there as it was, the point's own geometry unmoved (live2 hms1215-none-g-line_end s
-- 1c59ba2773 skasm: Split cuts an arc by its middle too, where clicked (live2 arcmidsplit, hm1219-sktools2-split s152)
-- 3a81cc1958 skasm: Equal and Horizontal on several lines keep each line's held start; Equal takes the shortest's length (live ev1214-sketch-three-lin
-- Open beside 3a81cc1958: Parallel on three lines (live keeps the third, one take only: not fitted).
+- 19b301f4c2 skasm: Sketch fillet of two lines never lengthens them: when the arc would miss one, both stay picked and Enter makes nothing (live2 hm1219-sktools-fillet s240)
+- b1089b6834 skasm: a level or plumb line's end takes a curve ahead within a point's reach only, not 8.2 px off (live2 hm1218-vperp2 s429)
+- a80a8cc6e1 skasm: an ellipse goes through its third click; one clicked beyond the major axis' end is refused with live's words (live2 hm1224-rare-snap s127, rare-level s55)
+- 89a7114a5c skasm: with a line square to it picked, a plane seen edge on is the Dimension tool's second pick (live2 hm1224-ses-editlate s97)
+- 08099d41e4 skasm: the script runner finds a toolbar button named with its key (live2 hm1224-ses-arcprofile s102)
+- 89e928bbdc skasm: a spline handle's tip levels 7.5 px above the Origin in the app too, not only without a view (live sp154r-handle-drag s38)
+- 5001566784 skasm: Equal on an arc and a circle keeps the one further left, as with two circles (live cg573-place-curves s64)
+- 993c9ab200 skasm: a chain's square line ends plumb with a point or the Origin before level with one (live2 hm1224-perplevel, hm1224-perppoint)
+- 1206099431 skasm: the take player plays a sketch's ok and cancel, and the next sketch after them
+- ced989565d skasm: Shift keeps a 3 point arc's third click off the half circle (live2 hm1224-dimown4 s139, 20 arcs)
+- 1c0dc1561f skasm: a line's midpoint less than 0.4 px from a point's vertical or level is taken (live2 hm1224-ses-slotplate s180)
+- 5a3a338803 skasm: a line's end dropped on a point brings its line there as it was, the point's own geometry unmoved (live2 hms1215-none-g-line_end s65)
+- c8eabf7686 skasm: Split cuts an arc by its middle too, where clicked (live2 arcmidsplit, hm1219-sktools2-split s152)
+- 04b28e621e skasm: Equal and Horizontal on several lines keep each line's held start; Equal takes the shortest's length (live ev1214-sketch-three-lines-selected-toolbar-equal, -horizontal)
+- c0d750a46c skasm: under Trim a selected construction curve stays selected as the pointer crosses it, so a click on it only unselects it (live cq173-trim-construction s46-47)
+- Open beside them: Parallel on three lines (live keeps the third, one take only: not fitted).
 
-**2. Running (units on this server, logs in /root/tmp/skasm):**
-- **skasm-p5** (script p5.sh; summary **/root/tmp/skasm/p5.log**, test output **/root/tmp/skasm/p5t.log**): it got the slot and was compiling at 21:46. It had waited for
-  vibe2's one build slot ("cargo: waiting for one of 1 build slots" is p5t.log's last line; held by look-screens since 21:27).
-  The slot has no order: whoever polls first gets it. It runs: full tests of app-core, sketch, scene, part-studio-ui
-  (TESTS n, 0 is green), the player's binary (BUILD), all takes, `played / NEW / WORSE / END`; results all5.res.
-  The new player goes on after a sketch's ok and cancel, so a take that "worsens" may only have gone further than before.
-- **skasm-p6** (p6.sh; p6.log, p6b.log, p6t.log): waits for p5's BUILD line, then builds the app (vibe2 ~/tmp/skasm/app-73), runs
-  noshape's ui_script tests, and plays about 40 takes in the app (list and results vibe2 ~/tmp/skasm/p6, p6.log): eight
-  line2-midpoint-wake of the 23, crossway, perplevel, perppoint, sp154r, te150-split-arc, sktools2-split and the rest. Ends with END.
-- **Worktree skasm-par** (/root/projects/noshape-wt/skasm-par, branch agent/skasm-midwake) is at 3a81cc1958 for both: don't edit
+**2. Running (units on this server, scripts pN.sh and logs pN.log in /root/tmp/skasm, each ends with END):**
+- **skasm-p5**: the player over all 3,022 takes with the first stack (results all5.res). WORSE there: some takes fail only on the
+  loaded host; play each again alone with `few.sh BIN OUT TAKE...` (at most 4) before it counts.
+- **skasm-p6**: the app of a stack two changes older (vibe2 ~/tmp/skasm/app-73), noshape's ui_script tests (APPTESTS, p6t.log),
+  then about 40 takes in the app, eight line2-midpoint-wake of the 23 among them. hm1224-perppoint may differ at s164 there.
+- **skasm-p9**: once p6 has printed APPTESTS: skasm-par reset to the tip, clippy, the player's binary play7, full tests of sketch,
+  scene, part-studio-ui (p9t.log; TESTS 0 is green).
+- **skasm-p8**: after p5 and p9: the player over all takes with play7 (all6.res), each worse take again alone ("again").
+- **skasm-p10**: after p9: a debug build (dbg.py patches skasm-par, taken back after) that plays hm1218-snapprio and prints which snap
+  takes the block's corner from 8 to 9 px at 0.0889 mm/px (s2505, s2523; live stops below 8 px). Never commit that patch.
+- live2 (relay, 22:20): ELLIPSE-CLICKS first take: an ellipse's 2nd and 3rd click take only a line's end or a Point (QUADRANT, then
+  COINCIDENT), never a midpoint or a line; an elliptical arc's start beyond the long axis' end is not refused (minor = half the
+  major). Code it when hm1224-ellclick has its second take. Asked at 22:21: RIM-AT-LINE-END, LINE-UP-FROM-RIM.
+- Read and left: ta1218-vert-f26 (our rule covers it, the player differs), sn152-on-line (0.36 mm in a turned view),
+  te150g-p2 (one take against the measured reach), sketch-mirror-box-select (its sibling take disagrees).
+- **Worktree skasm-par** (/root/projects/noshape-wt/skasm-par, branch agent/skasm-midwake) belongs to p6, p9 and p10: don't edit
   or reset it while they run. If p5 fails: stop skasm-p6, fix in skasm-next, reset skasm-par to it, `bash clip.sh` (clippy,
   needs no build slot), start both again (systemd-run lines as in "How to run").
 - Background watchers wait on p5's TESTS and END lines; they die at 2 h, the units don't.
