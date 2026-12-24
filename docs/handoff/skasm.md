@@ -1,40 +1,36 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-24 02:14 UTC. Read docs/DECISIONS.md
+Updated 2026-12-24 05:31 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 
-## Now (12-24 02:14 UTC; this part wins over everything below)
+## Now (12-24 05:31 UTC; this part wins over everything below)
 
-**Order (lead):** the tangent, then the solver change ALONE, then the rest; all for the 17:00 release. No SLOT_FIRST on spark, one Mac per run. Nothing of this has landed yet.
+**Order (lead):** the tangent, then the solver change ALONE, then the rest; all for the 17:00 release. No SLOT_FIRST on spark, one Mac per run.
 
-**READY TO LAND, two checks left: 61e1dd6960** (branch agent/skasm-reach, land worktree skasm-par, clean, on main of 02:00; 3 files). A tangent from an arc's end, a perpendicular and a rim's tangent through the start: 7.5 px from the MIDDLE of the
-pointer's pixel at any length; at an arc's end VERTICAL first, then the tangent, then HORIZONTAL. It replaces agent/skasm-two and the held perpendicular. live2 confirmed it (84 cases, both sides; second takes only if they differ). Tests: sketch 71 + 261, scene 653 and
-part-studio-ui sketch 1343 green; the snap matrix's one failure was my bound in the row wake/circle/tangent-line, corrected.
-1. unit **skasm-t75** (t75.log, ymini): the snap tests with the corrected row; must say END 0.
-2. unit **skasm-b69** (b69.log; waits on spark behind qa's run): builds skasm-nx as spark ~/tmp/skasm/app-69 and swaps p69.txt (104 takes) into the waiting ticket p7.txt (unit skasm-p7, results spark ~/tmp/skasm/p7.txt.log; "not swapped": queue p69.txt as an ordinary ticket).
-   For this landing read hm1223-tanh, -tanr, -tanv, -perpreach2, vperp, ev1213 perpendicular and preach takes. Then `git fetch; git rebase origin/main`, `touch -c` the .rs files, unit skasm-land with /root/tmp/skasm/land.sh.
+**LANDING: 89522b134e** (branch agent/skasm-reach, worktree skasm-par, on main aa2d80585d; unit skasm-land, /root/tmp/skasm/land.log): a tangent, a perpendicular and a rim's tangent through the start reach 7.5 px from the middle of the pointer's pixel.
+Crate tests green (sketch, scene, UI sketch, snap 21), tanr, perpreach2 and preach match. Don't touch skasm-par until the log says END 0 (QUEUED).
 
-**agent/skasm-par2 (worktree skasm-nx, clean, HEAD 33ff517c69) holds everything, for the landings after it.** UI tests (sketch 1343, snap 21) green at 6659325e41. The same replays decide each:
-- 6659325e41 (fixup of 907b72e43a) Dimension on a polygon's side goes by the pointer's pixel (polyscan s89, ev1211-polygon-dims-undo-redo s26).
-- 9a85f7a39b (fixup of 7d1f9674b3) a length typed beside a conflict: a line whose start is only level with a point keeps its end, exactly (sketch-hover-over-b s74).
-- ceb52b4ddf **the D shape's cause was Trim, not the solver:** live ties a trimmed end to the side's midpoint point (constraintRefs of hm1223-arcscorner--t2 s195), ours to the side only, so the ends slid. Settles, to be shown by replay: arcs s236,
-  arcscorner s196, arcsdrag s191. Lands on its own; the solver change's takes need it.
-- e594148b97 (squash with 2bd012a9d6, the solver change) distpar: `place_lines_apart` in shapes.rs, from live's 12 points. 50371fab35 rim under the pointer as Line starts. c65120da13 an arc's end stays. All three not replayed.
+**Replays of the whole stack (app-69 = skasm-nx 33ff517c69, spark ~/tmp/skasm/p7.txt.log and p8.txt.log): 83 of 104 match.** Next landings, by cherry-pick in skasm-par, in this order:
+1. **ceb52b4ddf** (Trim ends on the side's midpoint point), on its own: arcs gets past s236, arcscorner past s196, arcsdrag past s191.
+2. **2bd012a9d6 + e594148b97 squashed** (the solver change), ALONE: distpar t1, t2 match. BEFORE it, find out arcsdrag s197: the arc's middle dragged from (40,10) to (43,12) moves nothing in live; ours grows the arc (its end 30,20 -> 33.05,19.52) and lowers the top side.
+   Suspects: c65120da13 (the arc grows) or the solver change; a scene test without c65120da13 tells.
+3. **8d03875870** (level circle): levcirc-b, -e, -f, -g all match, both takes.
+4. **907b72e43a + 6659325e41** (Dimension on a polygon's side): ev1211-polygon-dims matches, polyscan past s89; new s121: Dimension on, click at (1195,454) picks 1 in live, 0 in ours.
+5. **7d1f9674b3 + 9a85f7a39b** (length beside a conflict): sketch-hover-over-b matches.
+6. **50371fab35** (rim as Line starts): -1p5-outside-circle-rim gets from s17 to s23 (live 1 constraint, ours 0; not explained); -2 and -2p5 match.
+7. **23f9bc086c, 800bf139de** (trim Coincidents, Split drops the selection): feel-bracket past s132, now s222 (redo: live true, ours false; known). c65120da13 only after arcsdrag s197. 1731c79b9e: its own four takes (ev1215-sketch-line-tangent-from-outside-arc-*) were not in the list. bafc1ef8b4 tests.
 
-**Other runs:** skasm-rpc (the rim take ev1213-sketch-drag-line-end-1p5-outside-circle-rim) and skasm-rpd (four midpoint-wake takes), both main's app on vibe2, waiting in its slot; rpd only confirms the next line.
+**Differs on main's app too, same step (so not from the stack):** hm1218-vperp--t1 s211, s245, s387 (same upright line, live VERTICAL, ours PERPENDICULAR; the lit start edge decides, hm1218-vperp2); ev1214-sketch-trim-tool-hover-segments-of-a-cross s19 (a level line clicked across an upright's middle:
+live PERPENDICULAR, ours HORIZONTAL and the upright's MIDPOINT); hm1223-undermid--t1 s418 (a click at 890,431 picks nothing in live, 1 in ours); ev1215-sketch-line2-midpoint-wake-2px-150/300/600ms, -3px-300ms s27.
+On the 12-23 app-sol too: hole17-sketch-three-points-ok s7 (likely POINT-TOOL-LINGER), ev1213-sketch-drag-line-end-onto-circle-rim s23, ev1213-sketch-chain-slanted-then-perpendicular-exact s11.
+**Reached or repeated, not explained:** arcscorner t1, t2 s204 (a held drag released: live selects 1, ours 2), arcs s288 (a click in the Extrude dialog adds a region in ours), feel-states s130 (a box round a circle picks nothing), vperp2 s429, sk31-time-drags s78. Known: tanv s164, tanh s333 (after the recording's end).
 
-**Read from five.txt (app-sol, done, 49 match):** tanr t1 and t2 match, tanh t1 and t2 differ only in the state after the recording's end, so the old tangent was right on its takes; the new rule needs them again (in p69).
-- ev1215-sketch-line2-midpoint-wake-2px-*, -3px-300ms, -along-8px-300ms s27: NOT the tangent's by the code: main dropped the wake within 3 px of a line on purpose on 12-16 (3f2c38428d, extra points in 4 replays). Old open difference; a test of live's six stops is in /root/tmp/skasm/wake-test.rs.
-- hm1223-feel-states s130: a box right round a circle picks nothing in ours, matched twice on app-feel: p69 runs it again.
-- hm1223-underlabel s292: a click 8 px left of and 4 px off a line's end picks it in live, not in ours (edge of the reach).
-- hm1223-tanv s164: VERTICAL held 8.0 px left of the start, 7.5 from the pixel's middle: same rule likely, asked (REQUESTS AXIS-REACH-PIXEL-MIDDLE).
-
-**Next items:** tr185-dim-line s61 (a dimensioned line dragged by the Transform's square is not moved in ours; the scene test moves it, so look in part-studio-ui; without a dimension it works; the new UI test with the dimension passes too, so the replay itself must show it). POINT-TOOL-LINGER, answered in full (relay, hm1224-pointlinger6; no code written yet, so no branch): the point just placed exists for snaps about 0.2 s after the click (a move at 160 ms doesn't count,
-200 ms does); from then on any move within 7.5 px of the pixel's middle wakes it, no rest needed. Ours never wakes it: `placed` in sketch_mode.rs pointer_move, `placed_point` set in the Tool::Point click; keep hooksnap s126 and pointpick-glyph s68. DIM-EXTENSION-LINE-DRAG (relay 01:41): only the text drags a dimension.
-Listed, one take each, not fitted: sketch-offset-open-chain s12 (the pick stays after a click on empty space), sketch-offset-circle-inward s9 (live's state read late), used22-upstream-follow s54 (live's used lines don't follow), text23-off-face s27.
-Close: the tickets whose lista / listb takes match, BRAND-IN-UI-TEXT (~5675; branch agent/skasm-brand goes).
-Scripts: stp.py LIVE OURS FROM TO, shift.py (reach and offset fit), axis.py (level / upright), lenscan.py, split.py FILE MARKERS (stage single hunks), t73.sh, b69.sh; notes-0140.md.
+**Next code:** POINT-TOOL-LINGER (relay, hm1224-pointlinger6; no code yet): the point just placed exists for snaps about 0.2 s after the click (160 ms no, 200 ms yes); from then any move within 7.5 px of the pixel's middle wakes it, no rest needed. `placed` in sketch_mode.rs pointer_move, `placed_point` set in the Tool::Point click;
+keep hooksnap s126 and pointpick-glyph s68. Then DIM-EXTENSION-LINE-DRAG (relay 01:41): only the text drags a dimension. tr185-dim-line s61: neither the scene nor the UI test shows it.
+Listed, one take each: hm1223-underlabel s292, sketch-offset-open-chain s12, sketch-offset-circle-inward s9, used22-upstream-follow s54, text23-off-face s27.
+Close: tickets whose lista / listb takes match, BRAND-IN-UI-TEXT (~5675); delete branches agent/skasm-brand, agent/skasm-two.
+Scripts (/root/tmp/skasm): stp.py LIVE OURS FROM TO, vp.py TAKE (each line's constraints), newln.py, shift.py, axis.py, split.py; v69/ our states. A replay's scenario AND its live/ file must be on the host first. bis.sh on spark: displays 5976 to 5981, none left running.
 
 ### 0. State and order (lead 21:41: box and tangent fixes, then the solver change ALONE, then live2's new pairs; ordinary slot tickets, no SLOT_FIRST)
 1. **On main:** the stack (to 52a8dd4eab), effdd1f2 (Line chain), b71984447a, 76450ebb94 (dragged ends and level lines), c348edaf69 (a filleted corner takes no MIDPOINT on its own arc), 561083edc8 (the box fix).
