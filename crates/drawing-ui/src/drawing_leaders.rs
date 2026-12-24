@@ -114,9 +114,14 @@ impl DrawingEditor {
         ae::branch_point(self.built.as_deref(), a, self.leader_from?)
     }
 
-    /// A drag starting on a leader's bend: the landing's length.
+    /// A drag starting on a leader's bend, or on the level landing from it to the note's text (live hm1224-drw-leaderdrag2
+    /// s51): the landing's length.
     pub fn leader_bend_drag(&self, start: [f64; 2]) -> Option<Drag> {
-        let Some(LeaderHit::Bend { id, leader }) = self.leader_hit(start) else { return None };
+        let (id, leader) = match self.leader_hit(start)? {
+            LeaderHit::Bend { id, leader } => (id, leader),
+            LeaderHit::Stroke { id, leader, seg: 0, .. } if self.has_landing(id, leader) && !self.on_text_of(id, start) => (id, leader),
+            _ => return None,
+        };
         let orig = self.current_sheet().annotations.iter().find(|a| a.id == id)?.clone();
         Some(Drag::LeaderBend { id, leader, start, orig })
     }
@@ -124,10 +129,17 @@ impl DrawingEditor {
     /// A drag starting on a leader's line, off its note's text, moves nothing.
     pub fn leader_line_drag(&self, start: [f64; 2]) -> Option<Drag> {
         let Some(LeaderHit::Stroke { id, leader, .. }) = self.leader_hit(start) else { return None };
+        (!self.on_text_of(id, start)).then_some(Drag::LeaderLine { id, leader })
+    }
+
+    fn has_landing(&self, id: u64, leader: usize) -> bool {
+        self.current_sheet().annotations.iter().find(|a| a.id == id).is_some_and(|a| self.leader_paths_of(a).iter().any(|(i, p)| *i == leader && p.head == 2))
+    }
+
+    fn on_text_of(&self, id: u64, p: [f64; 2]) -> bool {
         let picks = self.picks_of(Sel::Annotation(id));
         let texts = self.built.iter().flat_map(|b| &b.geometry.texts).filter(|t| picks.contains(&t.pick));
-        let on_text = texts.map(noshape_model::drawing::font::text_box).any(|q| noshape_model::drawing::views::point_in_polygon(start, &q));
-        (!on_text).then_some(Drag::LeaderLine { id, leader })
+        texts.map(noshape_model::drawing::font::text_box).any(|q| noshape_model::drawing::views::point_in_polygon(p, &q))
     }
 
     pub fn select_leader(&mut self, id: u64, leader: usize, cx: &mut Context<Self>) {

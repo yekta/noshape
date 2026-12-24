@@ -4665,6 +4665,45 @@ fn the_end_of_an_unselected_notes_leader_is_dragged(cx: &mut TestAppContext) {
     assert_eq!(cx.update(|cx| editor.read(cx).selection.clone()), Vec::new(), "nothing selected");
 }
 
+/// Live hm1224-drw-leaderdrag2 (s51-58): a leader pressed on its level landing, beside the note's text, moves its bend
+/// sideways at the text's height; the note and the tip stay, and the release leaves nothing selected.
+#[gpui::test]
+fn a_leader_dragged_by_its_landing_moves_the_bend_sideways(cx: &mut TestAppContext) {
+    SUGGESTED.set(true);
+    SETUP.set(Some(note_led_to_a_corner));
+    let (window, editor) = drawing(cx, "feel-leader-landing-drag");
+    real_sheet(cx, window, &editor);
+    let note = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).current_sheet().annotations.iter().find(|a| matches!(a.kind, noshape_model::drawing::AnnotationKind::Note { .. })).cloned().expect("the note"));
+    let path = |cx: &mut TestAppContext, a: &noshape_model::drawing::Annotation| cx.update(|cx| editor.read(cx).leader_paths_of(a).into_iter().next().expect("its leader").1.points);
+    let drag = |cx: &mut TestAppContext, from: [f64; 2], by: f32| {
+        let p = at_window(cx, &editor, from);
+        let mut v = VisualTestContext::from_window(window, cx);
+        v.simulate_mouse_move(p, None, Modifiers::default());
+        v.simulate_mouse_down(p, MouseButton::Left, Modifiers::default());
+        for k in [0.5, 1.0] {
+            v.simulate_mouse_move(p + Point::new(px(by * k), px(12. * k)), Some(MouseButton::Left), Modifiers::default());
+        }
+        v.simulate_mouse_up(p + Point::new(px(by), px(12.)), MouseButton::Left, Modifiers::default());
+        draw(cx, window);
+    };
+    let before = note(cx);
+    let points = path(cx, &before);
+    // The bend first, by itself, so that the landing is long enough to press it away from the bend.
+    let out = if points[1][0] >= points[0][0] { 60. } else { -60. };
+    drag(cx, points[1], out);
+    let long = note(cx);
+    let points = path(cx, &long);
+    let press = [points[0][0] + (points[1][0] - points[0][0]) * 0.3, points[0][1]];
+    assert!(!cx.update(|cx| matches!(editor.read(cx).leader_hit(press), Some(crate::drawing_leaders::LeaderHit::Bend { .. }))), "pressed off the bend");
+    drag(cx, press, out * 0.5);
+    let after = note(cx);
+    let moved = path(cx, &after);
+    let step = cx.update(|cx| editor.read(cx).tol_mm(30.));
+    assert!(((moved[1][0] - points[1][0]).abs() - step).abs() < step * 0.05 && (moved[1][1] - points[1][1]).abs() < 1e-9, "the bend by 30 px sideways: {points:?} to {moved:?}");
+    assert_eq!((after.position, moved.last()), (before.position, points.last()), "the note and the tip stay");
+    assert_eq!(cx.update(|cx| { let e = editor.read(cx); (e.selection.clone(), e.leader_sel) }), (Vec::new(), None), "nothing selected");
+}
+
 /// Live drw-drag-feel-1122 N and L: a hovered note with a leader keeps its text plain (no tan box); its leader's end
 /// dragged over another view edge lights that edge orange (no view frame, the old edge not lit blue), and released on
 /// the empty sheet leaves the note selected.
