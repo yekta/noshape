@@ -1,4 +1,4 @@
-# look: handoff (2026-12-24, 11:04 UTC)
+# look: handoff (2026-12-24, 11:13 UTC)
 
 Owns the icons, the 3D view's look and the view cube (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt`
 and `prompt-look.txt`). Everything shows only with `NOSHAPE_THEME=light|dark`; Classic is unchanged.
@@ -10,11 +10,11 @@ vertex or plane under the pointer (behaviours.md, "Hover / select look matrix"; 
 
 ## In flight (systemd units on vibe; each writes `/root/look-scratch/<name>.finished`; `wake.sh <name>...` waits for the first)
 
-**Order (lead, 10:35):** see the lands through (fix forward), the pictures (Preferences, then land it; the Documents page; the user's show set), then docs/DESIGN.md's order. Builds on ymini
-(`NOSHAPE_RB_HOST=ymini`). Bool's gate on spark is over; skasm's replays go before my pictures there.
+**Order (lead, 11:10):** this file's order is right. Both Macs are bool's until about 12:45, so my Mac runs wait in the queue; spark's build slot comes after skasm's replays. Read the pictures as they
+come, write the next icons and 3D states, check contrast in both themes against docs/DESIGN.md. GitHub: read the release candidate's CI (about 13:00), the first run with my performance fixes; don't wait for 17:00.
 
-1. **On main:** the 23 Documents page icons (`26a6abd482`; design wires them with `page_icon`, in design-next). **In the land queue:** cube labels and the sketch's dark fixes (`90067769`, checking since 10:13),
-   empty pages, spinner and icon tones (`f8ac29b7`, checking since 10:32). Red: the next task.
+1. **On main:** the 23 Documents page icons (`26a6abd482`), the view cube's labels (`23e71ccd2b`), the sketch's dark fixes (`6596d7ea6f`). **In the land queue:** empty pages, spinner and icon tones
+   (`f8ac29b7`, checking since 10:32). Red: the next task.
 2. **Pictures: unit `look-u3` -> `u3.finished`** (log `u3.log`, `u3.built` when the app is built). Its app build waits in spark's build queue behind skasm's replays (source copied 10:46), then the pictures of
    `jobs-u3.txt` go into `win/u3/` after skasm's first list (`/root/tmp/skasm/b12.log` END). The app is branch `pics/u3` (= `parked/look-pics`, never lands): Preferences, cube labels, empty pages, page icons and
    design-next as of 581fbd4c80. It compiles (`chk3`). In it:
@@ -25,15 +25,22 @@ vertex or plane under the pointer (behaviours.md, "Hover / select look matrix"; 
    Remove `bin/u1` and `bin/u2` on spark when done.
 3. **Preferences: `agent/look-prefs` = `parked/look-prefs`** (`6963c6fb19`, on `agent/look-empty`): clippy and tests pass (`pn1`), not seen on screen yet. Before landing: look at the pictures, fix, rebase onto main
    once the empty pages and design-next are there, and cherry-pick `80c12a3675` from `pics/u3` (`page_pick` uses design's `list_item`, 2 px between rows).
-4. **Drawing sheet and 3D handles: `agent/look-sheet` = `parked/look-sheet`** (worktree look-handoff, three commits on main, not landed): `[view3d.sheet]` (hover, selected, snap, guide, ghost ... on a drawing; plain
-   values, the paper is white in dark too; `drawing_view::sheet_marks()`), `[view3d.handle]` (`view_look::handle(state, classic)` hands Classic its own colours back: Part Studio and assembly arrows and triads, section
-   handles, the sketch's move and rotate handles), `[view3d.mate]`, the mate connector's disc. Theme, scene and drawing-ui's tests passed for the first commit. **Unit `look-sh3` -> `sh3.finished`** (ymini) runs
-   clippy and tests of theme, scene, drawing-ui, assembly-ui, part-studio-ui for all three (`sh2` failed only on a stale build of `scene` and an unused import, since removed). Then a second short set of pictures
-   (`sheet` and `tools` lines of `jobs-u3.txt`, light and dark), look, land. The style guard's counts are lowered already.
+4. **The old fixed colours in the 3D view and on drawings, and contrast: `agent/look-sheet` = `parked/look-sheet`** (worktree look-handoff, eight commits on main, not landed, not seen on screen):
+   the drawing sheet's marks, drag handles, mate signs, connector discs (as before), and new since 11:05:
+   - contrast (light and dark; the theme's test now checks these pairs): a drawing's snap, guide and related marks, the quiet handle's rim, the dark cube's fully lit face (its label was 4.28:1);
+   - in dark: hidden edges were as strong as the visible ones; a feature's shown dimensions, annotations and the flat pattern's outline were black on black; Extend's line, the inspector's red;
+   - in light: the inference dashes and squares, related geometry (was a pale yellow at 1.02:1, now blue), the crossing and zoom boxes, the open sketch's frame and name;
+   - picked drawing lines and grips, pattern, route and FeatureScript points, the circular pattern's arc: tokens instead of Onshape's colours. Classic's token values are the old constants.
+   New tokens: `[view3d.select-box]`, `[view3d.sketch] frame, name`, `[view3d.sketch-tool] inference, related`, `[view3d.dimension] hover, selected`, `[view3d.edge] hidden, hidden-unshaded` (docs/VIEW3D-LOOK.md).
+   **Unit `look-sh6` -> `sh6.finished`** (ymini, waits for its slot) runs clippy and tests of theme, scene, app-core, drawing-ui, assembly-ui, part-studio-ui for all eight. No full run has passed yet: `sh3` and `sh4`
+   failed on two compile errors, since fixed. Then pictures (`sheet` and `tools` lines of `jobs-u3.txt`, light and dark; add: shown dimensions, flat pattern, hidden edges, an inference line, a
+   crossing box), look, land. The style guard passes.
+   Left as it is: hovered and picked amber is under 3:1 on the light background (1.4 to 1.7); it lies wider than the line, mostly on parts. `/root/look-scratch/contrast/c.py` lists every pair.
 5. Assembly and drawing toolbars' icons were looked at beside the fillet family: none need redrawing. Every Classic icon but the kept nine has a new one.
 6. Worktrees: look-notes (`pics/u3`), look-handoff (`agent/look-sheet`), look-empty (`agent/look-empty`; remove with its host copies once landed).
 7. For the lead's review: `/root/lead-scratch/design/look-states-{light,dark}.png`, `look-cube-{light,dark}.png`.
-8. **GitHub performance.** Unit `look-gh-main` writes `gh-main.finished` with the first run on main after the next release (v0.4.112, 17:00). Linux and Windows are still unproven. Red: the next cause.
+8. **GitHub performance.** Read the release candidate's CI run (about 13:00). Unit `look-gh-main` also writes `gh-main.finished` with the first run on main after the release. Linux and Windows are still unproven.
+   Red: the next cause.
 
 After editing files while a run of that worktree waits or compiles, `touch -c` them before the next run (cargo skipped `scene` in `sh2`).
 
