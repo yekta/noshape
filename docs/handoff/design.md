@@ -1,4 +1,4 @@
-# design: current state (2026-12-24 11:15 UTC)
+# design: current state (2026-12-24 12:12 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-corners, the next stack), design-handoff
@@ -7,28 +7,25 @@ Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the pl
 
 ## Lands
 
-- On main: land 1, land 2 (a41b4c7589), design-ui (`e232b38473`).
-- **design-next is QUEUED as `9c58b122`** (precheck passed, 11:11): the five points and the hover shapes, stacked on look's five commits
-  `14dc906e0d..f8ac29b725` (queue/look-empty, in the batch checked since 10:32; both change the gallery's list of pages, that was the conflict that
-  failed `e3bfa944`). If look's batch fails, fix forward with look's reason in mind; the lead reports. Its worktree (design-handoff) and host copies
-  go once it is on main AND near.sh is done.
-- look owns `crates/preferences-ui`. Tell look (when below 200k tokens): a normal rebase onto main is enough; `noshape_ui::list_item` is the row for
-  its hand-made lists (material_libraries.rs:132), `corner` and the `page_*` helpers (crates/ui/src/pane.rs) are there for its panes.
+- On main: land 1, land 2 (a41b4c7589), design-ui (`e232b38473`), **design-next (`c048b0d8e2`, 12:02): the five points and the hover shapes.** Its worktree
+  (design-handoff) and host copies can go once the gallery sheet and the feature list are drawn from it (or draw them from design-ui).
+- look owns `crates/preferences-ui`. Tell look (when below 200k tokens): `noshape_ui::list_item` is the row for its hand-made lists
+  (material_libraries.rs:132), `corner` and the `page_*` helpers (crates/ui/src/pane.rs) are there for its panes.
 
-## What runs where (lead 11:10)
+## What runs where (lead 11:46 and 12:10)
 
-Both Macs are bool's until about 12:45: nothing of mine there. spark: one short picture ticket, behind skasm's replays. vibe2: load 50 to 87, one
-build slot. In the background since about 11:10 (2 h limit):
-- `u2pics.sh ds-rows ds-extrude ds-menu ds-sketch-part ds-sketch ds-docs ds-asm`: waits for look's app ~/tmp/look/bin/u2 on spark (its tree look-notes
-  has the hover shapes and the five points), then one slot ticket, light and dark; pictures into /root/design-scratch/u2/<theme>/<scene>/, log u2pics.log.
-  `ds-rows` is the feature list: Extrude 2 selected, Fillet 1 under it hovered. If the wait ends without pictures, start it again.
-- `near.sh ds-fillet ds-extrude ds-hold` (vibe2, design-handoff's tree of 10:48): the app's build waits for the slot; the fallback for the same pictures
-  (`ds-rows` is on vibe2 too: `ssh vibe2 "~/bin/slot bash ~/tmp/design/pics-host.sh ds-rows"` once the app is built).
-nx.sh (design-handoff) and cx.sh (design-ui) always end with 0: read their "exit" line. Background runs need timeout 7200000.
+The release candidate goes first on vibe2, spark, ymini and ymini2 until about 14:45. Until then: screens in code, no builds beyond what is queued.
+- `mac2.sh` (background, once): design-ui's clippy and all tests on ymini2, behind qa's tickets: cxcheck.log. Clippy of noshape, assembly-ui and gallery
+  had passed in the run the lead stopped at 12:07 (older base); no test had run. `push.sh ymini2 design-ui` puts newer files into the waiting copy.
+- `u2pics.sh ds-rows ds-extrude ds-menu ds-sketch-part ds-sketch ds-docs ds-asm` (background): waits for look's app ~/tmp/look/bin/u2 on spark, then one
+  slot ticket, light and dark; pictures into /root/design-scratch/u2/<theme>/<scene>/. `ds-rows` is the feature list: Extrude 2 selected, Fillet 1 under
+  it hovered. If the wait ended without pictures (2 h limit, about 13:10), start it again.
+- The gallery's pages can't be drawn on a Mac over ssh (no headless GPU): spark or vibe2, after 14:45 or in a gap.
+cx.sh (design-ui) always ends with 0: read its "exit" line. Background runs need timeout 7200000. Never retry a run the lead stopped.
 
 ## FIRST: "Hover shapes never touch" (the user, through the lead, 12-24; DESIGN.md has the rule)
 
-Done and landing with design-next. Tests on the Macs, all green: theme 10, ui 16 (every kind: shapes 2 px apart, every pixel between two neighbours
+On main (`c048b0d8e2`). Tests on the Macs, all green: theme 10, ui 16 (every kind: shapes 2 px apart, every pixel between two neighbours
 belongs to one), assembly-ui 306, part-studio-ui 1413, app-core, start-ui, drawing-ui and the other studios. The part-studio, app-core, start-ui and
 assembly runs were before the last small changes (document tabs hover, `segment`); the app crate itself is only checked by the land queue.
 - How: `Styled::shape_inset` (vendor/gpui-pre) draws fill, border and shadow smaller, layout and hit area stay; `PopupMenu::row_inset`; tokens
@@ -38,15 +35,15 @@ assembly runs were before the last small changes (document tabs hover, `segment`
 - The sheet looked at once (10:35): right in light and dark; it was cut off at the bottom, page height is 1720 now.
 - **OWED to the lead**, names in /root/lead-scratch/design/ (none exists yet): `near-features-light.png`, `near-features-dark.png` (whole 1600x1000
   windows from near/pics: feature list with a hovered row beside a selected one; add a scene if none of the three shows it) and `near-gallery.png`
-  (neighbours.png of the gallery: shots/ has only the old one that is cut off; draw it again on a Mac after 12:45 with
+  (neighbours.png of the gallery: shots/ has only the old one that is cut off; draw it again on spark or vibe2 with
   `rb.sh bash -c "cargo run -q -p noshape-gallery --features shots -- --shots target-shots"`). Look at them first; check that `list_item`'s 4 px margin doesn't crowd rows with little padding.
 - Also owed: Classic picture compare of three scenes against e232b38473 before the 17:00 cut (not done; design-next landed on tests and tokens only).
 
-## design-corners (branch agent/design-corners in noshape-wt/design-ui, parked/design-corners, `10a5d94bbf`): the next stack
+## design-corners (branch agent/design-corners in noshape-wt/design-ui, parked/design-corners, `1a8dd59d0a`): the next stack
 
-Four commits on design-next's `221a574163` (once that is on main: `git rebase --onto origin/main 221a574163 agent/design-corners`). The first three compiled
-before the rebase, but for the assembly's last fix; the fourth and the rebased tree were NEVER COMPILED. Guard passes. Next, after 12:45:
-`cx.sh ymini cxcheck "cargo clippy --keep-going -p noshape -p noshape-assembly-ui -p noshape-gallery --all-targets && cargo test --no-fail-fast -p …"`
+Four commits on main `4ad31cc11d`. Compiled so far: clippy of the app, assembly-ui and gallery, before the last rebase; tests never ran. Guard passes.
+Next: read cxcheck.log (the queued run is this line):
+`cx.sh ymini2 cxcheck "cargo clippy --keep-going -p noshape -p noshape-assembly-ui -p noshape-gallery --all-targets && cargo test --no-fail-fast -p …"`
 (theme, ui, app-core, start-, assembly-, drawing-, variable-studio-, feature-studio-, history-, release-, part-studio-ui), refs, Classic compare, land.
 The newest commit: `page_menu`, `page_card`, `page_dialog`, `page_modal` in crates/ui/src/pane.rs, laid over 51 boxes that type their own shadow (boxes.py
 holds the list; Classic: no change). To look at in the pictures: square header fills at round corners, lists whose lines touch the edge. After it: the
