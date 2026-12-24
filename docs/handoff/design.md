@@ -1,4 +1,4 @@
-# design: current state (2026-12-24 13:46 UTC)
+# design: current state (2026-12-24 14:21 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-corners, the next stack), design-handoff
@@ -31,23 +31,23 @@ The runs of 13:16-13:37 died with the session at 13:40 and were started again on
 
 | Unit | Host | What | Log in /root/design-scratch |
 |---|---|---|---|
-| cv | ymini2 | Classic fix `41c4f18e8c`: theme tests green (the table of every Classic role too), clippy clean, crate tests of app-core, part-studio-ui, release-ui, gallery running; 2 of ui's 23 tests failed, the tests' own fault (the pointer began on the button), fixed in `f8602829c2` | cvcheck.log |
-| c27 | spark | qa's `classic27.sh 41c4f18e8c` (app build, then the takes against v0.4.111); waits for skasm's bis run and psui's build | c27.log |
+| (cv) | ymini2 | DONE: Classic fix `41c4f18e8c`: theme, app-core, part-studio-ui, release-ui, gallery green, clippy clean; ui 21 of 23, the two are the tests' own fault, fixed in `f8602829c2` | cvcheck.log |
+| c27own | spark | `c27own.sh`: app of `f8602829c2` in ~/agents/design-handoff, then qa's Classic takes with it (`classic27.sh` failed at 14:13: qa's shared build folder there reused an older compiled GPUI, "no method joined"; tell qa) | c27app.log, c27.log |
 | v2 | vibe2 | app from `f8602829c2`'s tree but for the test fix, for the pictures; waits for the host's one build slot (cargo's wrapper; not bypassed) | v2app.log |
 | cvui | vibe2 | after v2: theme and ui tests with the test fix | cvui.log |
-| cx | ymini | design-corners (rebased tree was pushed into its waiting copy): clippy, 11 crates' tests | cxcheck.log |
+| cx | ymini | design-corners `e6068d5228` once more since 14:13: clippy, 11 crates' tests (the first run stopped at a type error in config_panel.rs, fixed) | cxcheck.log |
 
 What follows:
-1. cv's crate tests + cvui green, c27 with only its three expected differences: land from noshape-wt/design-handoff (`agent/classic-values`,
+1. cv's crate tests + cvui green, c27own with only its three expected differences: land from noshape-wt/design-handoff (`agent/classic-values`,
    `f8602829c2`, on main `90105be665`, `parked/classic-values`): `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` in the background.
    A new Classic colour role on main fails the table's test: `cv/table.py <tree>` writes the row; check its value against v0.4.111 first.
 2. v2 done: on vibe2 `~/tmp/design/pics-host.sh ds-rows ds-docs` (it takes the app from ~/agents/design-handoff/target), copy
    `~/tmp/design/pics/<theme>`, look at them, then `/root/lead-scratch/design/show-gap-{light,dark}.png` and `show-docs-*.png`, names to the
    lead; then ds-extrude ds-menu ds-sketch-part ds-sketch ds-asm. On spark `~/tmp/design/pics-app.sh <app> <scenes>` does the same for any
-   app (c27 leaves `~/keep/qa/apps/main41c4f18e`). `main8540ef55` there is the release branch: it has NO row gap, don't use it.
+   app (c27own leaves `~/agents/design-handoff/target/debug/noshape`). `main8540ef55` there is the release branch: it has NO row gap, don't use it.
 3. cx green and `classic27.sh` on it: land design-corners.
 
-## design-corners now: `491b5152b4` (`parked/design-corners`), 12 commits on the Classic fix, guard 2 passed, refs broken 0
+## design-corners now: `e6068d5228` (`parked/design-corners`), 12 commits on the Classic fix, guard 2 passed, refs broken 0
 
 New since 13:25, not compiled yet: `page_track`/`page_knob` (the four sliders: compare, view's graphics settings, isolate, in-context),
 `page_banner` (compare, repair, version bar, Feature Studio's two, workspace protection), `page_switch` (co-complete, only unread),
