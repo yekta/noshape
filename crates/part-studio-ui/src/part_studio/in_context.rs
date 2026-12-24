@@ -588,7 +588,8 @@ impl PartStudioView {
             .border_1()
             .border_color(rgb(0x1651b0))
             .bg(rgb(0xdef1fb))
-            .text_color(rgb(0x555555));
+            .text_color(rgb(0x555555))
+            .map(|d| noshape_ui::pane_picks(d, true));
         if items.is_empty() {
             field = field.child(div().h(px(24.)).px(px(6.)).flex().items_center().text_size(px(12.)).child("Select parts/surfaces/sketches"));
         } else {

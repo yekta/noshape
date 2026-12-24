@@ -1,6 +1,6 @@
 use crate::{floating, form_tab, form_tabs, medium, paint, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{Div, Hsla, IntoElement, ParentElement as _, Pixels, Stateful, Styled, div, px};
+use gpui_kit::{Div, Hsla, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Stateful, Styled, div, px};
 use noshape_theme::{AppearanceLook, Color, FieldStyle, TabStyle};
 
 fn a() -> &'static AppearanceLook {
@@ -114,4 +114,27 @@ pub fn appearance_add() -> Div {
 /// A picked face's name, and the sign that lets go of it.
 pub fn appearance_pick() -> (Hsla, Hsla) {
     (paint(a().pick), paint(a().cross))
+}
+
+/// A line of the Appearances panel, `on` while its part is selected: a row like the lists', without Classic's grid.
+pub fn swatch_row(row: Stateful<Div>, on: bool) -> Stateful<Div> {
+    if !floating() {
+        return row;
+    }
+    let row = crate::list_item(row.border(px(0.)).h(px(t().size.control)).bg(gpui_kit::transparent_black()));
+    if on { row.bg(paint(t().state.selected)) } else { row.hover(|d| d.bg(paint(t().row.hover))) }
+}
+
+/// A part of a [`swatch_row`]: the name, or what stands around the colour.
+pub fn swatch_cell<E: Styled>(cell: E) -> E {
+    if !floating() {
+        return cell;
+    }
+    let t = t();
+    cell.h_full().border(px(0.)).bg(gpui_kit::transparent_black()).px(px(t.space.sm)).py(px(t.space.xs)).text_size(px(t.font.size.body)).font_weight(gpui_kit::FontWeight::NORMAL)
+}
+
+/// How many faces a [`swatch_row`] colours.
+pub fn swatch_count(count: Div) -> Div {
+    if floating() { count.w_auto().flex_1().border_color(gpui_kit::transparent_black()).text_color(paint(t().text.secondary)) } else { count }
 }

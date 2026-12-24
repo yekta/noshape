@@ -330,7 +330,7 @@ pub fn pane_head<E: Styled>(bar: E) -> E {
         return bar;
     }
     let line = px(t().size.border);
-    bar.bg(gpui_kit::transparent_black()).border(px(0.)).border_b(line).border_color(paint(t().border.subtle))
+    bar.bg(gpui_kit::transparent_black()).shadow(Vec::new()).border(px(0.)).border_b(line).border_color(paint(t().border.subtle))
 }
 
 /// A panel along the window's right edge.
@@ -386,7 +386,7 @@ pub fn page_foot<E: Styled>(bar: E) -> E {
         return bar;
     }
     let line = px(t().size.border);
-    bar.bg(gpui_kit::transparent_black()).border(px(0.)).border_t(line).border_color(paint(t().border.subtle))
+    bar.bg(gpui_kit::transparent_black()).shadow(Vec::new()).border(px(0.)).border_t(line).border_color(paint(t().border.subtle))
 }
 
 /// A page's own ✓ button in the colours of a dialog's.
@@ -402,4 +402,38 @@ pub fn page_accept(button: Stateful<Div>) -> Stateful<Div> {
 /// The mark on [`page_accept`].
 pub fn accept_ink(own: impl Into<Hsla>) -> Hsla {
     if floating() { paint(t().form.action.accept_mark) } else { own.into() }
+}
+
+/// The field a name in a list or on a tab turns into while it is renamed.
+pub fn rename_box<E: Styled>(field: E) -> E {
+    if floating() { field.rounded(px(t().radius.small)).border_color(paint(t().border.focus)) } else { field }
+}
+
+/// A short word or number set off beside a name, such as a part's state.
+pub fn tag<E: Styled>(word: E) -> E {
+    if !floating() {
+        return word;
+    }
+    let t = t();
+    word.px(px(t.space.xs + 2.)).rounded(px(t.radius.small)).bg(paint(t.button.secondary)).text_color(paint(t.text.secondary))
+}
+
+/// The cell of a table while its value is typed: its outline says enough.
+pub fn cell_edit<E: Styled>(cell: E) -> E {
+    if floating() { cell.shadow(Vec::new()).border_color(paint(t().border.focus)) } else { cell }
+}
+
+/// A value shown beside the pointer.
+pub fn pointer_note<E: Styled>(note: E) -> E {
+    if floating() { page_card(note).rounded(px(t().radius.small)).px(px(t().space.sm)) } else { note }
+}
+
+/// Where a dragged thing can be let go.
+pub fn drop_zone<E: Styled>(zone: E) -> E {
+    if floating() { zone.rounded(px(t().radius.control)) } else { zone }
+}
+
+/// A picture of a choice in a form.
+pub fn preview_tile<E: Styled>(tile: E) -> E {
+    if floating() { tile.rounded(px(t().radius.control)).border_color(paint(t().border.subtle)) } else { tile }
 }

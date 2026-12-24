@@ -286,7 +286,7 @@ fn thread_tiles(style: ThreadStyle) -> AnyElement {
         })
         .size_full()
     };
-    let frame = |side: bool| div().w(px(96.)).h(px(96.)).flex_none().bg(gpui_kit::rgb(0xffffff)).border_1().border_color(gpui_kit::rgb(0x9b9b9b)).child(tile(side));
+    let frame = |side: bool| div().w(px(96.)).h(px(96.)).flex_none().bg(gpui_kit::rgb(0xffffff)).border_1().border_color(gpui_kit::rgb(0x9b9b9b)).map(noshape_ui::preview_tile).child(tile(side));
     h_flex().items_start().gap(px(14.)).child(frame(false)).child(frame(true)).into_any_element()
 }
 

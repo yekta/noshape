@@ -1055,6 +1055,7 @@ impl PartStudioView {
                 .bg(rgb_u32(if selected { 0xdef1fb } else { 0xeaeaea }))
                 .when(!selected, |d| d.border_t_1().border_r_1().border_b_1())
                 .border_color(grid)
+                .map(noshape_ui::swatch_cell)
                 .child(
                     // Translucent colors show over a checkerboard (live `checkerboard-background`).
                     div().size_full().rounded(noshape_ui::corner(4.)).border_1().border_color(grid).bg(rgb_u32(0xffffff)).child(div().size_full().rounded(noshape_ui::corner(3.)).bg(c)).when(c.a < 0.99, |d| {
@@ -1104,6 +1105,7 @@ impl PartStudioView {
                 .w_full()
                 .cursor_pointer()
                 .when(selected, |d| d.border_2().border_color(rgb_u32(0x1651b0)))
+                .map(|d| noshape_ui::swatch_row(d, selected))
                 .child(
                     div()
                         .flex_1()
@@ -1117,6 +1119,7 @@ impl PartStudioView {
                         .text_size(px(14.))
                         .font_weight(noshape_ui::bold())
                         .text_color(pal.text)
+                        .map(noshape_ui::swatch_cell)
                         .when(off, |d| d.line_through().text_color(pal.text_faint))
                         .truncate()
                         .child(label),
@@ -1139,7 +1142,8 @@ impl PartStudioView {
                 .bg(rgb_u32(0xffffff))
                 .text_size(px(14.))
                 .text_color(pal.text)
-                .child(struck(div().flex_1().h_full().flex().items_center().pl(px(4.)).border_l_1().border_r_1().border_b_1().border_color(grid).truncate()).child(label))
+                .map(|d| noshape_ui::swatch_row(d, false))
+                .child(struck(div().flex_1().h_full().flex().items_center().pl(px(4.)).border_l_1().border_r_1().border_b_1().border_color(grid).map(noshape_ui::swatch_cell).truncate()).child(label))
                 .child(
                     h_flex()
                         .flex_1()
@@ -1149,7 +1153,8 @@ impl PartStudioView {
                         .border_r_1()
                         .border_b_1()
                         .border_color(grid)
-                        .child(struck(div().w(px(228.)).h(px(27.)).flex().items_center().pl(px(4.)).border_1().border_color(rgb_u32(0xd7d7d7)).text_size(px(13.33))).when(off, |d| d.opacity(noshape_ui::faded(0.5))).child(selections(count)))
+                        .map(noshape_ui::swatch_cell)
+                        .child(struck(div().w(px(228.)).h(px(27.)).flex().items_center().pl(px(4.)).border_1().border_color(rgb_u32(0xd7d7d7)).text_size(px(13.33)).map(noshape_ui::swatch_count)).when(off, |d| d.opacity(noshape_ui::faded(0.5))).child(selections(count)))
                         .child(
                             div().w(px(111.)).h(px(27.)).rounded(noshape_ui::corner(4.)).border_1().border_color(grid).bg(rgb_u32(0xffffff)).when(off, |d| d.opacity(noshape_ui::faded(0.5))).child(div().size_full().rounded(px(noshape_ui::t().radius.control)).bg(c)).when(off, |d| {
                                 d.relative().child(

@@ -998,6 +998,7 @@ impl PartStudioView {
                     .border_2()
                     .border_color(gpui_kit::rgb(0x1651b0))
                     .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.247), offset: point(px(1.), px(1.)), blur_radius: px(6.), spread_radius: px(0.), inset: true }])
+                    .map(noshape_ui::cell_edit)
                     .text_size(px(13.33))
                     .on_key_down(move |e: &KeyDownEvent, _, cx| {
                         if e.keystroke.key == "escape" {
