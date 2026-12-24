@@ -18,7 +18,9 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 - d47dd03af6 a line leading away from a hovered circle is tangent to it backwards, the circle on its right (rimtangent-edge s60 to s96, 8 of 8).
 - 3846f18f59 a level line drawn rightward across an upright one drawn DOWNWARD is Perpendicular (crosslevel, trim-cross s19); across one drawn upward, or ending on the Origin's level, Horizontal (te150*, te455, two-crossing-lines).
 - 7b09cbedd2 a chain's square line: VERTICAL with a point before HORIZONTAL with the Origin (perplevel, perpendicular-exact s11).
-- then a model edge a constraint names (reference_only) no longer makes far upright lines Perpendicular (vperp s211, s245, s387), and a spline handle's tip levels 7.5 px above (sp154r-handle-drag s38).
+- 92718d6953 a model edge a constraint names (reference_only) no longer makes far upright lines Perpendicular (vperp s211, s245, s387).
+- 224d94ee16 a spline handle's tip dropped 7.5 px above a level lands on it (sp154r-handle-drag s38).
+**First on waking:** `tail -c 300 /root/tmp/skasm/pr.log` and `grep -E 'test result|FAILED|^END' pr.log`; `tail -1 /root/tmp/skasm/b18.log`. The units skasm-pr, skasm-b18 and skasm-b13 are detached; no watcher outlives the compaction. (The last two commits were copied to the Mac by rsync while the run waited for its slot: if pr.log is red in a way that looks like an old file, run it again.)
 **When pr.log is green:** land all of them (land.sh in a unit from skasm-par; `git diff --stat origin/main...HEAD` first), ONE land, one fix per commit. The lead's rule is replay first where it can be had: p14 builds this same tree and starts with their takes. If p14 is hours away, land on the tests and replay after.
 
 **Runs (local units, logs /root/tmp/skasm, results on spark ~/tmp/skasm/LIST.txt.log, states bis/APP/TAKE.json(.stderr)):**
