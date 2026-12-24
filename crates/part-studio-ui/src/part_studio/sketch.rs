@@ -287,6 +287,8 @@ fn glyph_linger_redraw(cx: &mut Context<PartStudioView>) -> Task<()> {
 const PREVIEW_TEXT_PX: f64 = 9.0;
 /// How near a dimension's line the pointer hovers it, in px.
 const DIM_LINE_REACH_PX: f64 = 4.0;
+/// Half the side of the square with no tool on that a curve lights in.
+const SELECT_SQUARE_PX: f64 = 5.6;
 /// A line's active on-the-fly box in the sketch plane: 24 px high, 5 px side padding, 1 px border and 14 px text in
 /// `#788188` on white at 80 % (live workflow 05: (235,241,245) over the face's (155,187,206)).
 const OTF_BOX_TEXT_PX: f64 = PREVIEW_TEXT_PX * 14.0 / 13.0;
@@ -1260,8 +1262,7 @@ impl PartStudioView {
         };
         // Live's pick square: 5 px round the pointer's pixel (behaviours "MOUSE_PICK_RADIUS_PX"). fc11d (11-21, iso, no
         // tool, outside the region) lit a 16° line at 6 px across, not 7 (a half side of 4.85 to 5.66); qa mmq-14 took
-        // a spline 5.9 px off.
-        const OUTSIDE_SQUARE: f64 = 5.6;
+        // a spline 5.9 px off: `SELECT_SQUARE_PX`.
         // Inside a region a level or plumb line lights no farther than outside it (hm1222-drawreach), a slanted one does.
         let square_on = || match d.sketch.curve(e) {
             Some(noshape_sketch::Curve2::Line { a, b }) => {
@@ -1307,7 +1308,7 @@ impl PartStudioView {
             (None, Some(m)) if ed.tool.draws() => d.sketch.screen_distance_to(e, tool_at(p), &m).is_some_and(|x| x <= ed.world_per_px * TOOL_REACH),
             (None, Some(m)) if ed.tool == Tool::Select && self.sketch_region_pick_at(p).is_some() => {
                 if square_on() {
-                    d.sketch.screen_box_distance_to(e, select_at(p), &m).is_some_and(|x| x <= ed.world_per_px * OUTSIDE_SQUARE)
+                    d.sketch.screen_box_distance_to(e, select_at(p), &m).is_some_and(|x| x <= ed.world_per_px * SELECT_SQUARE_PX)
                 } else {
                     d.sketch.screen_distance_to(e, p, &m).is_some_and(|x| x <= curve_r)
                 }
@@ -1316,7 +1317,7 @@ impl PartStudioView {
             (None, Some(m)) if !matches!(ed.tool, Tool::Select | Tool::Fillet) || self.sketch_region_pick_at(p).is_some() => {
                 d.sketch.screen_distance_to(e, p, &m).is_some_and(|x| x <= curve_r)
             }
-            (None, Some(m)) => d.sketch.screen_box_distance_to(e, select_at(p), &m).is_some_and(|x| x <= ed.world_per_px * OUTSIDE_SQUARE),
+            (None, Some(m)) => d.sketch.screen_box_distance_to(e, select_at(p), &m).is_some_and(|x| x <= ed.world_per_px * SELECT_SQUARE_PX),
             (None, None) => d.text_of_entity(e).is_some() || d.sketch.curve(e).is_some_and(|c| c.closest(p).2 <= r),
         }
     }
@@ -6194,9 +6195,10 @@ impl PartStudioView {
     /// text and about 6 px round it: a curve seen past the plate within the pointer's reach wins, on the plate too; one
     /// under it never does (live2 12-23 DIM-VALUE-HIT-BOX: lines 11 and 16 px above the text's middle, 22 beside and 18
     /// below it win; 8 above, 17 beside and 13 below never). So does a constraint's tile past the value's own box, and a
-    /// curve's end past the plate over its whole pick square (live2 hm1223-underlabel s292: 8 px off).
-    pub(super) fn dim_label_yields(&self, id: u64, at: DVec2, vp: &crate::viewport::Viewport, cx: &App) -> bool {
-        const REACH_PX: f64 = 6.0;
+    /// curve's end past the plate over its whole pick square (live2 hm1223-underlabel s292: 8 px off). The press reaches
+    /// less far than the hover: a curve 6.5 px off lights and the drag takes the value (live2 hm1224-dimown-radius).
+    pub(super) fn dim_label_yields(&self, id: u64, at: DVec2, pressed: bool, vp: &crate::viewport::Viewport, cx: &App) -> bool {
+        let reach = if pressed { 6.0 } else { 6.6 };
         let Some(ed) = self.sketch.as_ref().filter(|ed| !dims_in_plane(ed, &vp.camera)) else { return false };
         let (Some((middle, half)), true) = (vp.label_middle(id), dim_label_of(id).is_some()) else { return false };
         let Some(data) = self.sketch_data(cx) else { return false };
@@ -6212,6 +6214,13 @@ impl PartStudioView {
         let end_past_plate = |q: &DVec2| {
             vp.project(ed.frame.to_world(*q)).is_some_and(|q| (q - centre).abs().cmpge(plate - 0.5).any() && (q - pixel).abs().max_element() <= square)
         };
+        // Only a curve that lights there takes the pointer: with no tool one in the pick square, 7 px off across a slanted
+        // one, 5 or 6 off a level one.
+        let lights = |e| {
+            let (Some((o, ex, ey)), Some(m), false) = (ed.screen_map, ed.screen_metric(), ed.tool.draws() || ed.tool == Tool::Dimension) else { return true };
+            let c = ed.pick_pixel_centre(cursor, Some(at)) + DVec2::new(0.5, -0.5);
+            data.sketch.screen_box_distance_to(e, o + ex * c.x + ey * c.y, &m).is_some_and(|x| x <= SELECT_SQUARE_PX * ed.world_per_px)
+        };
         data.sketch.entities().filter(|e| !e.reference_only && data.sketch.curve(e.id).is_some()).any(|e| {
             let Some(d) = data.sketch.distance_to(e.id, cursor).filter(|d| *d <= 1.5 * square * px) else { return false };
             let path = data.sketch.tessellate(e.id, 0.2 * px);
@@ -6221,10 +6230,11 @@ impl PartStudioView {
             {
                 return true;
             }
-            d <= REACH_PX * px
+            d <= reach * px
+                && lights(e.id)
                 && path.windows(2).any(|w| {
                     let (Some(a), Some(b)) = (vp.project(ed.frame.to_world(w[0])), vp.project(ed.frame.to_world(w[1]))) else { return false };
-                    noshape_scene::sketch_mode::clip_outside_box([a, b], centre, plate).iter().any(|[a, b]| noshape_scene::sketch_mode::segment_distance(at, *a, *b) <= REACH_PX)
+                    noshape_scene::sketch_mode::clip_outside_box([a, b], centre, plate).iter().any(|[a, b]| noshape_scene::sketch_mode::segment_distance(at, *a, *b) <= reach)
                 })
         })
     }

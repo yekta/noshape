@@ -342,8 +342,8 @@ enum AxisTag {
     Tagged,
 }
 
-/// [`Viewport::label_yields`]: the label's id, the pointer (viewport-local logical px).
-pub type LabelYields = std::rc::Rc<dyn Fn(u64, DVec2, &Viewport, &App) -> bool>;
+/// [`Viewport::label_yields`]: the label's id, the pointer (viewport-local logical px), whether it is pressed there.
+pub type LabelYields = std::rc::Rc<dyn Fn(u64, DVec2, bool, &Viewport, &App) -> bool>;
 
 /// The pointer's first move onto an entity: a face gives its middle for it, its nearest point from the next move on
 /// (live2 12-23 MC-CYL-AXIS-ENDS: rest changes nothing; a second move within the same frame still belongs to the
@@ -1361,9 +1361,9 @@ impl Viewport {
         self.press_pos
     }
 
-    /// The label the pointer takes at `p`: the one there, unless it gives way.
-    fn label_taken_at(&self, p: DVec2, cx: &App) -> Option<u64> {
-        self.label_at(p).filter(|id| !self.label_yields.as_ref().is_some_and(|y| y(*id, p, self, cx)))
+    /// The label the pointer takes at `p`, resting or `pressed`: the one there, unless it gives way.
+    fn label_taken_at(&self, p: DVec2, pressed: bool, cx: &App) -> Option<u64> {
+        self.label_at(p).filter(|id| !self.label_yields.as_ref().is_some_and(|y| y(*id, p, pressed, self, cx)))
     }
 
     fn set_hover_label(&mut self, id: Option<u64>, cx: &mut Context<Self>) {
@@ -3033,7 +3033,7 @@ impl Viewport {
         self.box_pick_pending = false;
         self.press_path = (0.0, p);
         self.last_pos = p;
-        if let Some(id) = self.label_taken_at(p, cx) {
+        if let Some(id) = self.label_taken_at(p, true, cx) {
             cx.emit(ViewportEvent::LabelDown { id, button: e.button, click_count: e.click_count, modifiers: e.modifiers });
             if e.button != MouseButton::Left {
                 self.drag = Drag::None;
@@ -3214,7 +3214,7 @@ impl Viewport {
                 }
             }
             Drag::None | Drag::Pending(_) => {
-                let label = if self.pointer_inside { self.label_taken_at(p, cx) } else { None };
+                let label = if self.pointer_inside { self.label_taken_at(p, false, cx) } else { None };
                 self.set_hover_label(label, cx);
                 // (The executor's clock: the test clock in tests, so a move's speed never depends on the machine.)
                 let now = self.exec.now();

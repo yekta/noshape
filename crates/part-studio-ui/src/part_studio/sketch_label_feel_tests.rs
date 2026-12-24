@@ -577,6 +577,8 @@ fn a_dimensions_value_gives_way_to_a_line_past_its_plate(cx: &mut TestAppContext
         (-8., false, (0., -14.), false),
         (13., false, (0., 13.), false),
         (18., false, (0., 15.), true),
+        (16.5, false, (0., 10.), false),
+        (17.5, false, (0., 10.), false),
         (-side - 2., true, (-side, 0.), true),
         (side + 2., true, (side, 0.), true),
         (-side + 3., true, (-side + 1., 0.), false),
@@ -586,15 +588,21 @@ fn a_dimensions_value_gives_way_to_a_line_past_its_plate(cx: &mut TestAppContext
         (0., true, (4., -14.), true),
     ] {
         let (across, along) = if upright { (DVec2::X, DVec2::Y) } else { (DVec2::Y, DVec2::X) };
-        beside.push((across * at - along * 60.0, across * at + along * 60.0, DVec2::new(off.0, off.1), line_wins, false));
+        beside.push((across * at - along * 60.0, across * at + along * 60.0, DVec2::new(off.0, off.1), line_wins, line_wins, false));
     }
     // A line's end (live2 hm1223-underlabel s292, hm1223-undermid): past the plate it takes the pointer 7 px off, 11 px
     // off or at the value's middle it doesn't.
     for (end, off, wins) in [((16., 14.), (9., 10.), true), ((16., 14.), (5., 6.), false), ((0., 0.), (0., 0.), false)] {
         let end = DVec2::new(end.0, end.1);
-        beside.push((end, end + DVec2::new(128., 23.), DVec2::new(off.0, off.1), wins, true));
+        beside.push((end, end + DVec2::new(128., 23.), DVec2::new(off.0, off.1), wins, wins, true));
     }
-    for (a, b, off, wins, end) in beside {
+    // A slanted line past the plate's corner: 5.5 px off it lights and takes the drag, 6.4 px off it lights and the drag
+    // takes the value (live2 hm1224-dimown-radius, -dimown-diameter), farther off the value lights.
+    for (far, wins, takes_press) in [(5.5, true, true), (6.4, true, false), (9., false, false)] {
+        let (off, out, along) = (DVec2::new(side - 2., 10.), DVec2::ONE.normalize(), DVec2::new(1., -1.).normalize() * 60.);
+        beside.push((off + out * far - along, off + out * far + along, off, wins, takes_press, false));
+    }
+    for (a, b, off, wins, takes_press, end) in beside {
         let line = cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
             let (ed, vp) = (v.sketch.as_ref().unwrap(), v.viewport.read(cx));
             let local = |p: DVec2| {
@@ -614,6 +622,13 @@ fn a_dimensions_value_gives_way_to_a_line_past_its_plate(cx: &mut TestAppContext
         let taken = if end { cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.endpoints(line).map(|(a, _)| a)) } else { Some(line) };
         if (hover.is_some() && hover == taken, value) != (wins, !wins) {
             wrong.push(format!("a line from {a:?} to {b:?}, the pointer at {off:?}: hover {hover:?}, the value lit {value} (live the {})", if wins { "line" } else { "value" }));
+        }
+        let pressed = cx.update(|cx| {
+            let v = view.read(cx);
+            v.dim_label_yields(crate::part_studio::sketch::dim_label_hit(cid), middle + off, true, v.viewport.read(cx), cx)
+        });
+        if pressed != takes_press {
+            wrong.push(format!("a line from {a:?} to {b:?}, pressed at {off:?}: the value gives way {pressed}"));
         }
         cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
             let dialog = v.edit.as_ref().unwrap().dialog.clone();

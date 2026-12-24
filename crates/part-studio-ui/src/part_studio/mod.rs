@@ -637,7 +637,7 @@ impl PartStudioView {
             // What a box takes is worked out here (box_select.rs): it selects at the release.
             vp.box_by_pick = false;
             vp.long_press_cancels = Some(std::time::Duration::from_millis(520));
-            vp.label_yields = Some(std::rc::Rc::new(move |id, at, vp, cx| view.upgrade().is_some_and(|v| v.read(cx).dim_label_yields(id, at, vp, cx))));
+            vp.label_yields = Some(std::rc::Rc::new(move |id, at, pressed, vp, cx| view.upgrade().is_some_and(|v| v.read(cx).dim_label_yields(id, at, pressed, vp, cx))));
             vp
         });
         let mut subs = Vec::new();
