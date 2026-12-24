@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-23 15:50)
+# QA handoff (agent qa; current state only, updated 2026-12-24 02:03)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,9 +7,23 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-23 15:50 UTC)
+## RESUME HERE (12-24 02:03 UTC)
 Waiter: `sleep 5; bash /root/qa-scratch/bin/wait4.sh` (run_in_background, timeout 7200000; re-arm after each fire; `pgrep -f 'bin/[w]ait4.sh'`: it dies with the session). Every new "qa cut" line in /tmp/lead/qa-alerts fires it. Standing OK (lead 14:0x): read each result and go on without waiting; only a NO-GO that changes the branch, and the tag, are the lead's.
 One look at everything: `bash bin/st.sh`. Results and PENDING lines: /root/qa-scratch/scores-1212.txt. agent_status right before every message_agent; >200k -> PENDING line / lead relay. A final reply doesn't always reach the lead in time: anything urgent goes by message_agent.
+
+**NOW (12-24 02:03 UTC): v0.4.112's candidate is c41700a56417bf1f18e1e4ed12f13cb279a7d2c0, CI 51481059610, started 01:18. Verdict GO / NO-GO to the lead by 04:30 (message_agent), with what wasn't measured.** Everything runs by itself; each end writes a "qa cut" line in /tmp/lead/qa-alerts. All OPEN at this time, nothing read. Paths under /root/qa-scratch.
+| check | unit | result | clean when |
+|---|---|---|---|
+| all the usual ones (CI, compat, OKERR, NETSTORE, MACDIFF, A/B) | qa-cand1224 | compat/cand1223-c41700a5.log ("still missing: …", ends CAND1223-DONE), compat/c41700a5.txt, compat/abmac-rest-c41700a5.txt | "all measured and clean" |
+| every feature's time and Ok -> Error, 252 documents, ymini | in qa-cand1224 (featspeed.sh) | compat/featspeed/c41700a5.txt, c41700a5-okerr.txt | 0 slower, FSOKERR 0 (253 docs) |
+| shapes, knurls | in qa-cand1224 (walks.sh) | compat/c41700a5-shapes-final.txt, c41700a5-knurls.txt, walks-c41700a5.log | read each difference |
+| Boundary surfaces | qa-patches-c41700a5 | compat/c41700a5-patches.txt | PATCHES-DONE clean |
+| old look + clicks through a plane, spark, one ticket with the app build (OLDLOOK_FIRST) | qa-oldlook-c41700a5 | suites/oldlook/c41700a5.txt | 18 ok; 0 real, 0 partly (read each one; "Noshape images" is wanted) |
+| pattern documents saved by v0.4.111, opened, saved, reopened: 94 by CLI, 12 in the app (waits for a green app with the candidate), vibe2 | qa-reopen-c41700a5 | compat/c41700a5-reopen.txt | REOPEN-DONE and REOPENAPP-DONE 0 differ, 0 NOT MEASURED |
+| Fillet on single faces / edges with and without propagation, Shell with single faces removed, 80 documents, vibe2 | qa-picks-c41700a5 | compat/c41700a5-picks.txt, picks1/2.json | 0 "Ok before and not now"; read each DIFFERS (c41700a564 changes "alone" picks on round corners on purpose); its "slower?" lines are noise |
+- **The lead's five features, to give it from featspeed at once** (core saw them slower than v0.4.111 with two timings at once): cli-suppress-stall Shell 3, Shell 7, Chamfer 6 (accepted, DECISIONS 22:38); cli-suppress-segv Shell 6; cli-delete-crash Shell 1. The lead times them alone on ymini too (its slot was the lead's at 01:3x). Also cli-shell-gpf Shell 3, near 2.0-2.1 s.
+- Accepted slower: the Chamfer 6 above, Shell corpus cases 9488beaf16edb737 and 0b0f65ef84ee7747 (DECISIONS 00:44). Anything else over 20 % and 0.1 s: tell the lead at once.
+- Verdict form: `bin/cand1223.sh verdict c41700a56417bf1f18e1e4ed12f13cb279a7d2c0`. Afterwards: remove vibe2's ~/tmp/qa/reopen and `kill -CONT 1398472` (assembly runner, paused); asm-pattern-std was withdrawn too, its model is in ~/qa-par-again.
 
 **0. The 05:00 candidate of 12-24, v0.4.112 (lead 18:5x; main in the early hours)**: start it with `systemd-run -q --unit qa-cand1224 -E HOME=/root -E PATH=$PATH -E OLDLOOK_FIRST=1 /usr/bin/bash /root/qa-scratch/bin/cand1224.sh <full sha> <CI run id>` (= cand1223.sh plus three checks, all needed for "all measured and clean"); verdict form `bin/cand1223.sh verdict <sha>`. v0.4.111's Ok -> Error baseline is recorded (20:24, 0 against v0.4.110).
 - **Clicks through a plane** (suites/oldlook/planeclick.py, runs inside bin/oldlook.sh on spark): 18 of 18 on v0.4.111 and on main 30263e8bd8 (12-23 23:20). look's fix is on main as **e47f4488b8** (19:48; 46cb4d5224 was its id before the rebase). c29aee5811, which is older, had 6 WRONG, so the check finds the fault. No script looks for either id.
