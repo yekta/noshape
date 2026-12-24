@@ -226,6 +226,7 @@ impl PartStudioView {
                             .border_1()
                             .border_color(pal.menu_outline)
                             .shadow_md()
+                            .map(noshape_ui::page_menu)
                             .children(CHARACTERISTIC_TYPES.iter().map(|t| {
                                 let t: &'static str = t;
                                 crate::os_ui::checkbox(SharedString::from(format!("insp-type-{t}")), t, ticked.contains(&t)).h(px(32.)).text_size(px(14.)).text_color(pal.text).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -436,6 +437,7 @@ impl PartStudioView {
                 .h(px(560.))
                 .bg(rgb(0xffffff))
                 .shadow_md()
+                .map(noshape_ui::page_dialog)
                 .text_color(pal.text)
                 .child(
                     h_flex()

@@ -775,6 +775,7 @@ impl DrawingEditor {
             .border_color(pal.border_strong)
             .rounded_md()
             .shadow_md()
+            .map(noshape_ui::page_dialog)
             .text_sm()
             .text_color(pal.text)
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())

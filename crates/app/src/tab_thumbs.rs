@@ -251,6 +251,7 @@ impl Render for TabCard {
             .border_color(gpui_kit::rgb(0xd7d7d7))
             .rounded(px(noshape_ui::t().radius.popup))
             .shadow(shadow)
+            .map(noshape_ui::page_card)
             .child(picture)
             // Over the bottom border (the notch's top half is the art).
             .child(div().absolute().top(px(CARD_H - 2.)).left(px(CARD_W * 0.5 - 9.)).child(crate::assets::icon("tab-card-notch", 16., cx)));

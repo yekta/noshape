@@ -842,6 +842,7 @@ impl TabManager {
             .border_color(rgb(0xd7d7d7))
             .rounded(px(noshape_ui::t().radius.control))
             .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }])
+            .map(noshape_ui::page_menu)
             .track_focus(&self.sort_focus)
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| {
                 if ev.keystroke.key == "escape" {

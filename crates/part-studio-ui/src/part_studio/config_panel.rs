@@ -3264,6 +3264,7 @@ impl PartStudioView {
                                             .border_1()
                                             .border_color(pal.menu_outline)
                                             .shadow_md()
+                                            .map(noshape_ui::page_menu)
                                             .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| {
                                                 this.ui.inspection_more = false;
                                                 cx.notify();

@@ -5121,6 +5121,7 @@ impl AssemblyView {
             .border_color(rgb(0xd7d7d7))
             .rounded(px(noshape_ui::t().radius.control))
             .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }])
+            .map(noshape_ui::page_menu)
             .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| {
                 this.ui.insert_sort_menu = None;
                 cx.notify();

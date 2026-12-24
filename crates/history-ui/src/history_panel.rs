@@ -470,6 +470,7 @@ impl HistoryPanel {
             .border_color(rgb(0xd7d7d7))
             .rounded(px(noshape_ui::t().radius.popup))
             .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }])
+            .map(noshape_ui::page_card)
             .px(px(5.))
             .text_color(pal.text)
             .on_mouse_down_out(cx.listener(|t, _: &MouseDownEvent, _, cx| {
@@ -611,6 +612,7 @@ impl HistoryPanel {
             .border_color(rgb(0xd7d7d7))
             .rounded(px(noshape_ui::t().radius.popup))
             .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }])
+            .map(noshape_ui::page_menu)
             .on_mouse_down_out(cx.listener(|t, _: &MouseDownEvent, _, cx| {
                 t.close_branch_menu();
                 t.branch_menu_closed_at = Some(std::time::Instant::now());

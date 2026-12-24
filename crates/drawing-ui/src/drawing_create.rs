@@ -639,6 +639,7 @@ impl Render for CreateDrawingDialog {
                     .bg(pal.modal_bg)
                     .rounded(px(noshape_ui::t().radius.popup))
                     .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.25), offset: point(px(0.), px(6.)), blur_radius: px(18.), spread_radius: px(0.), inset: false }])
+                    .map(noshape_ui::page_modal)
                     .text_color(pal.text)
                     .child(
                         h_flex()

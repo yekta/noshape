@@ -358,6 +358,7 @@ impl PartStudioView {
                 .w(px(120.))
                 .bg(gpui_kit::rgb(0xffffff))
                 .shadow_md()
+                .map(noshape_ui::page_dialog)
                 .text_color(pal.text)
                 .on_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| match e.keystroke.key.as_str() {
                     "enter" => {

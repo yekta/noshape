@@ -268,6 +268,7 @@ pub fn panel<V: 'static>(
         .bg(gpui_kit::rgb(0xf5f5f5))
         .text_color(pal.text)
         .shadow(shadow(5., 10.))
+        .map(noshape_ui::page_modal)
         // Dropping a toolbar tool here takes it out of the toolbar.
         .on_drop(cx.listener(move |this, d: &ToolDrag, _, cx| {
             if let Some(c) = field(this) {

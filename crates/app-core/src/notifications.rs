@@ -276,6 +276,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
         .border_color(gpui_kit::rgb(0xd7d7d7))
         .rounded(px(noshape_ui::t().radius.popup))
         .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+        .map(noshape_ui::page_card)
         .occlude()
         .child(
             h_flex()

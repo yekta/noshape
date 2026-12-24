@@ -413,6 +413,7 @@ impl VisibilityDialog {
             .border_color(gpui_kit::rgb(0xcccccc))
             .rounded(px(noshape_ui::t().radius.popup))
             .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.18), offset: point(px(0.), px(4.)), blur_radius: px(6.), spread_radius: px(0.), inset: false }])
+            .map(noshape_ui::page_menu)
             .children(rows)
             .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| {
                 this.menu = None;

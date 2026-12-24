@@ -1148,7 +1148,7 @@ impl SelectItemPanel {
             _ => Vec::new(),
         };
         let results = (!hits.is_empty()).then(|| {
-            let mut list = v_flex().id("sel-frame-results").occlude().absolute().top(px(38.)).left(px(6.)).right(px(6.)).max_h(px(330.)).overflow_y_scroll().bg(pal.panel).border_1().border_color(gpui_kit::rgb(0xcccccc)).shadow_md();
+            let mut list = v_flex().id("sel-frame-results").occlude().absolute().top(px(38.)).left(px(6.)).right(px(6.)).max_h(px(330.)).overflow_y_scroll().bg(pal.panel).border_1().border_color(gpui_kit::rgb(0xcccccc)).shadow_md().map(noshape_ui::page_menu);
             for (i, (name, path, levels)) in hits.into_iter().enumerate() {
                 list = list.child(
                     v_flex()
@@ -1159,6 +1159,7 @@ impl SelectItemPanel {
                         .px(px(10.))
                         .cursor_pointer()
                         .when(i == 0, |d| d.bg(gpui_kit::rgb(0xdef1fb)))
+                        .map(noshape_ui::list_item)
                         .hover(|d| d.bg(gpui_kit::rgb(0xdef1fb)))
                         .child(div().text_size(px(14.)).child(name))
                         .child(div().truncate().italic().text_size(px(13.)).text_color(gpui_kit::rgb(0x999999)).child(path))
@@ -1311,7 +1312,7 @@ impl SelectItemPanel {
         let hits = frame_library::search(&query);
         let results = (!hits.is_empty()).then(|| {
             let q = query.trim().to_lowercase();
-            let mut list = v_flex().id("sel-frame-results").occlude().absolute().top(px(38.)).left(px(6.)).right(px(6.)).max_h(px(330.)).overflow_y_scroll().bg(pal.panel).border_1().border_color(gpui_kit::rgb(0xcccccc)).shadow_md();
+            let mut list = v_flex().id("sel-frame-results").occlude().absolute().top(px(38.)).left(px(6.)).right(px(6.)).max_h(px(330.)).overflow_y_scroll().bg(pal.panel).border_1().border_color(gpui_kit::rgb(0xcccccc)).shadow_md().map(noshape_ui::page_menu);
             for (i, (s, p)) in hits.iter().copied().enumerate() {
                 let at = p.to_lowercase().find(&q).unwrap_or(0);
                 let (a, m, b) = (p[..at].to_string(), p[at..at + q.len()].to_string(), p[at + q.len()..].to_string());
@@ -1325,6 +1326,7 @@ impl SelectItemPanel {
                         .gap(px(14.))
                         .cursor_pointer()
                         .when(i == 0, |d| d.bg(gpui_kit::rgb(0xdef1fb)))
+                        .map(noshape_ui::list_item)
                         .hover(|d| d.bg(gpui_kit::rgb(0xdef1fb)))
                         .child(div().size(px(44.)).flex_none().rounded_full().bg(gpui_kit::rgb(0xf3f3f3)).flex().items_center().justify_center().children(thumb.map(|t| gpui_kit::img(t).size(px(40.)))))
                         .child(
@@ -2397,7 +2399,7 @@ fn library_results(id: &'static str, query: &str, rows: Vec<LibraryRow>, (at, to
     let pick = std::rc::Rc::new(pick);
     (!rows.is_empty()).then(|| {
         let q = query.trim().to_lowercase();
-        let mut list = v_flex().id(id).debug_selector(move || id.into()).occlude().absolute().top(px(top)).left(px(6.)).right(px(6.)).max_h(px(height)).overflow_y_scroll().bg(pal.panel).border_1().border_color(gpui_kit::rgb(0xcccccc)).shadow_md();
+        let mut list = v_flex().id(id).debug_selector(move || id.into()).occlude().absolute().top(px(top)).left(px(6.)).right(px(6.)).max_h(px(height)).overflow_y_scroll().bg(pal.panel).border_1().border_color(gpui_kit::rgb(0xcccccc)).shadow_md().map(noshape_ui::page_menu);
         for (i, hit) in rows.into_iter().enumerate() {
             let name = hit.name.clone();
             let (a, m, b) = match name.to_lowercase().find(&q) {
