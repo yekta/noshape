@@ -893,7 +893,7 @@ pub fn text_tool_button(id: impl Into<ElementId>, icon: &str, label: impl Into<S
 /// capped at 75 % of the window height (`max-height: 675px` at 900) and
 /// scrolls inside it with Chrome's native scrollbar; it never flips up.
 pub fn fit_tool_menu(menu: gpui_kit::component::menu::PopupMenu, window: &Window) -> gpui_kit::component::menu::PopupMenu {
-    menu.scrollable(true).native_scrollbar(true).tool_list(true).max_h(window.viewport_size().height * 0.75)
+    menu.scrollable(true).native_scrollbar(true).tool_list(true).row_inset(noshape_ui::apart(1.)).max_h(window.viewport_size().height * 0.75)
 }
 
 /// The drawing toolbar's caret cell: live drawing/08 shows a filled 8 x 4 px blue
