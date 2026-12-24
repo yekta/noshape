@@ -1,4 +1,4 @@
-# design: current state (2026-12-24 09:23 UTC)
+# design: current state (2026-12-24 10:28 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-ui, waiting to land: leave it clean), design-handoff (agent/design-next,
@@ -18,14 +18,15 @@ the stack after it), design-theme (detached, only for this file). Scratch: /root
 ## What runs where (lead 09:16)
 
 Until about 12:30 spark is bool's release gate's: no build and no picture job there. Builds go to ymini (NOSHAPE_RB_HOST=ymini); on ymini2 only short
-tickets. No pictures on the Macs; the lead allows vibe2's slot for the few pictures of "FIRST" below. Running (all on design-next `7a94e4ec49`):
-- `nx.sh ymini2 nxui` (tests of theme and ui, log /root/design-scratch/nxui.log), `nx.sh ymini nxcheck` (cargo check -p noshape, nxcheck.log)
-- `near.sh ds-fillet ds-extrude ds-hold` on vibe2: the gallery's pages and the app's build without the slot, then light and dark windows on it;
-  near.log, results in /root/design-scratch/shots/neighbours.png and /root/design-scratch/near/pics/<theme>/<scene>/.
+tickets. No pictures on the Macs; the lead allows vibe2's slot for the few pictures of "FIRST" below. Running (all on design-next `581fbd4c80`):
+- `near.sh ds-fillet ds-extrude ds-hold` on vibe2: gallery pages, theme and ui tests (nxui.log), the app's build, then light and dark windows on the
+  slot; near.log, results in /root/design-scratch/shots/neighbours.png and /root/design-scratch/near/pics/<theme>/<scene>/.
+- `nx.sh ymini nxcore` (tests of app-core and start-ui), `nx.sh ymini2 nxasm` (tests of assembly-ui). Then part-studio-ui and the other edited crates.
+  nx.sh always ends with 0: read its "exit" line. Background runs need timeout 7200000, the queues take over half an hour.
 
 ## FIRST: "Hover shapes never touch" (the user, through the lead, 12-24; DESIGN.md has the rule), before the five points
 
-Written, NOT COMPILED YET, commits `cbeb59b1ff` and `7a94e4ec49` of design-next; guard passes. Lands with design-next or before it, whichever is sooner.
+Written, compile errors of theme, ui, gallery and start-ui fixed as they came, first full compile still to pass; commits `cbeb59b1ff` to `581fbd4c80` of design-next (squash into one); guard passes. Lands with design-next or before it, whichever is sooner.
 - vendor/gpui-pre: `Styled::shape_inset(x, y)` draws fill, border and shadow smaller than the element; layout and hit area stay whole (style.rs).
   vendor/gpui-component: `PopupMenu::row_inset` (toolbar dropdowns, whose rows have 1 px between them). app-core/src/ui.rs:896 calls it.
 - Tokens `[size] item-gap` (Classic 0, light 2) and `[row] side` (0 / 4). crates/ui/src/lib.rs: `apart`, `apart_down`, `apart_across`, `apart_both` and
