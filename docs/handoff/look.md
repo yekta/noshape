@@ -32,7 +32,8 @@ The lead's order of 08:33: 1 the two red T2 tests, 2 the parked empty pages, 3 c
    - `show/*/lk-show` and `showx2`: the user's set (part `look-flange` in `sc/starts.json`; shot 04 = edge selected + face hovered, 05 = pointer away). Pick, check, copy to
      `/root/lead-scratch/design/show-{light,dark}-*.png`, tell the lead. Seen so far only in light with an old build and a closed bore: clean, but see 5.
    - `show/*/lk-tiles`: a sketch with every kind of constraint tile. `tools/*`: 14 scenes of 3D tools (triad, section, measure, exploded view, mates, draft, curvature, isolate) to look for fixed colours.
-   - Unit `look-w0`: `lk-show` with design's older binary; only a preview, skip it once u1 is there.
+   - **Spark is bool's until about 12:30 UTC (the lead, 09:16):** no other build or picture job of mine there before; next builds and tests go to ymini (`NOSHAPE_RB_HOST=ymini`), not ymini2.
+     u1's build was already running; its pictures wait for 12:30 by themselves (`w.sh`). The preview `w0` is stopped.
 5. **A small fillet's edge line, dashed at 1x in spark's pictures:** whole on a Mac's GPU, Classic and light, 1x (`shots/pf1/`; 2x not looked at). It is spark's software renderer: nothing to fix.
    For the user's set take 2x from spark, or check that rim before showing it.
 6. **Preferences (`crates/preferences-ui`) is mine** (agreed with design), nothing written yet. The page still has Classic's shape in the new look: nav, headings with a black rule, browser
