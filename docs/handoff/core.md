@@ -1,16 +1,19 @@
 # core: state
 
-Rewritten 15:28 UTC, 12-24.
+Rewritten 17:22 UTC, 12-24.
 08:32:52: I emptied ~/agents on vibe2 and spark by mistake (rmwt.sh without a name). The lead runs the recovery; restore nothing yourself, and
 leave vibe2's ~/recovered-agents-1224 to qa. core-scratch/rmwt.sh takes <host> <core-name>, one host a call. Kept data: ~/keep/core on the hosts.
-Lead 15:1x: rail edge (shapes, times, land), then the tight corner, then FILL-G0-LAYOUT; ymini2 only after 16:30 (a P0 of the release has it);
-builds on spark or ymini, nothing heavy on vibe. A finding of qa on the release comes before everything.
+Lead 16:46 / 17:1x: the dock first (all green by 22:00: squash, land, sha to the lead for the 05:00 release; otherwise the next one), then the
+rail edge, the tight corner, FILL-G0-LAYOUT. A finding of qa on the release comes before everything.
+**parked/core-t2red = a9ea39e380 (the draft fix): bool's gate tests that exact commit; don't rebase it or push to it.**
 
-## Runs going on by themselves (12-24 16:56; local background tasks: after a restart check them with ps here and on the host)
-- ymini2: core-dockland .ten3.sh (builds DK new, parity, shapes against DB), then .ft3.sh rel and .ft3.sh main (feature times): /tmp/core-ten3.log
-- vibe2: core-dockland .vb.sh (private dock's times against v0.4.111), then .g13.sh: /tmp/core-vb3.log
-- spark: core-dockland .m4.sh (model-core, model tests): /tmp/core-m4.log
-- ymini: core-tight5 .m4.sh (kernel, model-core, model tests of the whole stack): /tmp/core-m4t.log
+## Runs going on by themselves (12-24 17:22; local background tasks: after a restart check them with ps here and on the host)
+- ymini2, core-dockland: .ten3.sh DONE: parity nothing new, shapes 0 of 3118 features differ (195 documents). Now .ft3.sh rel, then .ft3.sh main: /tmp/core-ten3.log
+- ymini2, core-gaparc: the dock's fillet picks (.fil.sh DK, .pick.sh DK 0/2, 1/2; DK/cli built 17:08): /tmp/core-dkpick.log
+- ymini2, core-tight5: the whole stack (.bld4.sh, .chk.sh TI, .pick.sh TI 0/2, 1/2): /tmp/core-ti4.log
+- vibe2, core-dockland: .vb.sh (private dock against v0.4.111: tab C decides), then .g13.sh: /tmp/core-vb3.log (at 17:21 waiting for the slot)
+- spark, core-dockland: .m4.sh, model-core rc 0, model tests going on: /tmp/core-m4.log
+- ymini is free. The stack's kernel (762), model-core (166) and model (868) tests are green there.
 
 ## In flight (three worktrees)
 0. THE DOCK'S CHECK IS NARROWED (parked/core-dockland d0e1f680d5; kernel tests 762 passed, the narrow rib too). Measured on tab C's fillet inputs (core-scratch/dk/w/ring.cpp
@@ -18,12 +21,8 @@ builds on spark or ymini, nothing heavy on vibe. A finding of qa on the release 
    lost_faces_fit (features.cpp; was every_face_stays) lets a lost face through only if rounds_fit: flat, and straight across from each picked edge both sides' setbacks fit in its width
    (+ 1e-5 r); wider or crossing rounds still go to OCCT's retries. All green by 22:00 -> squash, ticket [x], rebase, land, sha to the lead for the 05:00 release; otherwise the next one.
    The same change is in core-gaparc and core-tight5.
-1. DOCK-RIB-ROUND-SPEED alone: core-dockland (parked/core-dockland, one WIP commit on 7cca160432, merges cleanly with main). No bool gate.
-   Green: GCC 13; parity equal to main; shapes 0 of 3118 features differ (195 documents); feature times half 0/2 (98 documents, 0 slower but
-   c2-lora-enclosure-ribs' Ribs once, scatter); all kernel, model-core and model tests (run on core-gaparc, whose C++ is the same).
-   LEFT: .ft2.sh on ymini2, starts by itself at 16:31 (/tmp/core-ft2.log: half 1/2, the ribs again, everything against v0.4.111);
-   the private dock's times (.vb.sh on vibe2, /tmp/core-vb.log, waits for the build slot). Then ticket [x], commit message, rebase, land; afterwards
-   delete vibe2 ~/tmp/core/dk and here core-scratch/dk/priv.
+1. DOCK-RIB-ROUND-SPEED lands from core-dockland (parked/core-dockland d0e1f680d5, two WIP commits on 7cca160432): ticket [x], rebase on main, squash, land.
+   Afterwards delete vibe2 ~/tmp/core/dk and here core-scratch/dk/priv.
 2. core-gaparc, branch core-dockspeed = c5fed74f30 (parked/core-dockspeed): the dock's change, and
    a. RAIL-EDGE-FILLET-ALONE at 1 mm: as live, propagation off and on (one new face 2.1372 mm2). A ball that rolls round (over 60 degrees) and off the
       part cuts its whole round with the general tools (blend_section.rs: Left, rolled_off). 0.1 mm is wrong but Ok (OCCT's round is taken first):
@@ -46,7 +45,10 @@ builds on spark or ymini, nothing heavy on vibe. A finding of qa on the release 
 1. FILL-G0-LAYOUT (P2; core-scratch/fill/NOTES-1221.md, end): live's plane isn't the rim's least-squares plane (D60 0.327 -> 0.111 mm with another
    one), and the shift isn't a quadratic form of the heights. FILL-UV-STEP is in: the drift is smooth in the height, but at 5 and
    20 mm the axes are the mirror image of those at 2.5, 10, 15: mirror the cases into one frame, then try the quadratic form again (uv/j8.py).
-2. FILLET-FACE-CHAIN-VERTEX (P2): live rounds the whole chain of the duct's lip (20 faces, live/core/fillet-face-chain-duct-1224).
+2. FILLET-L-CORNER (P1, new, mine; core-scratch/duct/NOTES.md has the numbers, scripts and plan): the inner face of a plain L-bracket can't be filleted
+   (error at 90, 130 and 60 deg; v0.4.111 too). In two steps it builds, so the plan is detail.rs `concave_first` as a fallback for circular rounds. Asked live2 (FILLET-L-CORNER, parts 1 and 2).
+   FILLET-RUN-ON-OVERCUT (P1, new, mine): a lone round runs on along the whole edge in line with it, though the face beside it is another. The code: blend_section.rs ~2505.
+   FILLET-FACE-CHAIN-VERTEX (P2): live rounds the whole chain of the duct's lip (20 faces, live/core/fillet-face-chain-duct-1224).
 3. RAIL-EDGE-FILLET-SMALL, KNIFE-KEPT-EDGE, REVOLVE-POLE-VERTEX, BOUNDARY-HELD-FREE-RIM's rest (P3). MOVE-FACE-EXTEND, IMPELLER-47-SPEED.
 
 ## Check set on ymini2 (tmp/core-s4)
