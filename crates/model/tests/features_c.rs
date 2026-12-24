@@ -7886,6 +7886,39 @@ fn shell_keeps_a_boss_wall_whole_as_live() {
     assert_eq!(rb.context.bodies[0].shape.faces().len(), ra.context.bodies[0].shape.faces().len());
 }
 
+/// Walls that just touch along a sheet leave the part as it was; along a line, or any thicker, the Shell is an error (live
+/// shell-walls-fill-1224, shell-walls-touch-1224).
+#[test]
+fn shell_whose_walls_touch_keeps_the_part_as_live() {
+    for (a, b, h, front, t, ok) in [
+        (60.0, 40.0, 3.0, true, "1.5 mm", true), (60.0, 40.0, 3.0, true, "1.51 mm", false), (60.0, 40.0, 3.0, false, "3 mm", true),
+        (60.0, 40.0, 3.0, false, "4 mm", false), (40.0, 30.0, 60.0, false, "15 mm", true), (40.0, 40.0, 40.0, false, "20 mm", false),
+    ] {
+        let mut s = Studio::new();
+        let mut sk = noshape_sketch::Sketch::new();
+        polyline(&mut sk, &[(0.0, 0.0), (a, 0.0), (a, b), (0.0, b)], true);
+        let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+        let region = s.region(sid);
+        s.add("extrude", move |p| {
+            p.set("entities", q(region));
+            p.set("depth", expr(&format!("{h} mm")));
+        });
+        let r = s.ok();
+        let was = volume(&r, 0);
+        let at = if front { DVec3::new(mm(a / 2.0), 0.0, mm(h / 2.0)) } else { DVec3::new(mm(a / 2.0), mm(b / 2.0), mm(h)) };
+        let face = face_nearest(&r, 0, at);
+        s.add("shell", move |p| {
+            p.set("entities", ParamValue::Query(vec![face]));
+            p.set("thickness", expr(t));
+        });
+        let status = s.last_status();
+        assert_eq!(status.0 == FeatureStatus::Ok, ok, "{a} x {b} x {h} at {t}: {status:?}");
+        if ok {
+            assert!(near(volume(&s.ok(), 0), was, 1e-9), "{a} x {b} x {h} at {t}");
+        }
+    }
+}
+
 /// Live seed 1223 (b) (live/bool/shell-1223-1209): a block x 0..12.12, y ±5.88, z ±7.44 with an r 5.37 boss from
 /// z 4.5 to 23.13 shelled 1.5 mm outward without the boss's wall and the block's top next to it: an error.
 #[test]
