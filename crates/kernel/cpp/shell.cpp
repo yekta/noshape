@@ -2373,9 +2373,9 @@ bool plane_normal(const TopoDS_Face& f, gp_Dir& n)
 // take 1.5 M steps on the Mac.
 constexpr uint64_t SLAB_WORK = 4500000;
 
-// The offset sheets' work bound (op_shell_solid_unbudgeted): a hose cup's 2.6 mm, the most of those that build, takes
-// 0.35 M steps on a Mac, 0.6-1.05 M on Windows.
-constexpr uint64_t SHEET_WORK = 3000000;
+// The offset sheets' work bound (op_shell_solid_unbudgeted), over all threads: a hose cup's 2.5 mm, the most of those
+// that build, takes 2.3 M steps.
+constexpr uint64_t SHEET_WORK = 8000000;
 
 // While one lives a time budget running on this thread waits `more` seconds longer, and what the work took isn't on it.
 struct OwnTime
@@ -15734,7 +15734,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     std::string                                        why;
     // (Bounded by its steps, the same on any machine: a free-form tube's Shell takes 11 s on a Mac, over the budget's 30
     // on a slow one, main's CI on Windows; its time is its own, 300 s only a hang guard.)
-    const ScopedWork work(SHEET_WORK);
+    const ScopedWork work(SHEET_WORK, true);
     const OwnTime    own(300);
     const bool       ok = !outward && !removed.empty() && shell_by_sheets(base, removed, thickness, b.result, b.history, from, why, folding, sheets_wait);
     if (dbg)
