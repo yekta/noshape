@@ -37,13 +37,15 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-24 11:41 UTC)
+## NOW (12-24 12:08 UTC)
 
 **Rules in force.** Own look (docs/DESIGN.md): no work whose only aim is Onshape's look; which state shows when stays mine (P0 / P1). design and look ask before editing a part-studio-ui file I have open. Full tests of every touched crate before queuing. End the turn at 180k: check the context with agent_status on my own thread (my own guess was 100k too low at 23:2x). Report only lands and blockers, at most 40 lines per command. SLOT_FIRST only for live2's sketch sessions, up to 15 min, until 12-24 05:00.
 
 **1. Landed today:** ff634f3855 (Dimension, Coincident and Midpoint take a part edge's middle up to 10 px, the edge from 11 px); 2602161b57 (a fastener inserted on a selected hole counts as inserted: Undo on, the cross takes it away).
 
-**Lead 11:52, in force:** spark is the release candidate's until about 14:45. Until then: open tickets (hover, snap, selection, drags first, then dialogs) and live2's assembly and drawing drags; tests on ymini2; two or three fixes at once, one commit each, land what is green. All of 09e9ce6b is on main (11:21) and in the candidate. psui-uf3 (branch psui-tix) is clean on origin/main of 11:40.
+**Lead 12:10, in force:** spark AND ymini2 are the release candidate's until about 14:45: until then only write and read code; tests and builds after that. Open tickets (hover, snap, selection, drags first, then dialogs) and live2's drags; two or three fixes at once, one commit each, land what is green. All of 09e9ce6b is on main (11:21) and in the candidate. psui-uf3 (branch psui-tix) is clean on origin/main of 11:40.
+
+**After about 14:45, on spark:** the lead stopped my app build at 12:07 (not the code's fault), so sq.sh and sq789.sh ended and NOTHING is queued there. Start again, after `cat ~/.slot-q/*` shows the candidate is done: sync psui-spark with rb.sh, then on spark `rm ~/tmp/psui/sapp.ready`, and detached (`nohup setsid bash … > x.wait 2>&1 < /dev/null &`) ~/keep/psui/sbuild.sh, sq.sh, sq789.sh. The lists uf5 to uf9 are in ~/tmp/psui, the flange probes in ~/tmp/psui/probe.
 
 **live2's drags (first takes only at 11:40: the scripts of the second takes lie in /root/live2-scratch/l24/rt/sc, their recordings aren't there yet; change nothing before they agree).** Read against our code, not replayed:
 - hm1224-drw-viewdrag: `dragged_view_positions` (crates/drawing/src/drawing/moves.rs) already takes the parent along across its axis, and Escape in a held drag cancels. OURS DIFFERS in s58 to s61: Front and Isometric selected and Isometric dragged: live moves both by the same amount, Right follows Front in y and Top in x; `Drag::MoveViews` holds one view only (drawing_tools.rs about 1760 and 2201). Fix: every selected view as a seed first, then the views that follow.
