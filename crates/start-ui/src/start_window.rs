@@ -1011,7 +1011,7 @@ impl StartView {
             if skipped > 0 {
                 list.push(spacer(std::mem::take(&mut skipped)));
             }
-            list.push(Self::selection_row(&view, i, item));
+            list.push(Self::selection_row(&view, i, item, cx));
         }
         if skipped > 0 {
             list.push(spacer(skipped));
@@ -1043,7 +1043,7 @@ impl StartView {
     }
 
     /// A row of the "N selections" list: icon, name, ✕.
-    fn selection_row(view: &Entity<StartView>, i: usize, (path, name, folder): &(PathBuf, String, bool)) -> AnyElement {
+    fn selection_row(view: &Entity<StartView>, i: usize, (path, name, folder): &(PathBuf, String, bool), cx: &App) -> AnyElement {
         let pal = p();
         let (v, p1) = (view.clone(), path.clone());
         h_flex()
@@ -1135,7 +1135,7 @@ impl StartView {
                 }));
             os::modal_doc_page(dialog, "Move documents and folders to", 460.)
                 // Live (docs-move-dialog): the folder browser (Home, Back, the place, New folder, Sort) under the title.
-                .child(os::modal_body().child(location.render(cx)).child(count).when(shown.get(), |d| d.child(Self::selection_box(&items))))
+                .child(os::modal_body().child(location.render(cx)).child(count).when(shown.get(), |d| d.child(Self::selection_box(&items, cx))))
                 .footer(move_footer(&loc, items.iter().all(|i| already_in(&i.0, &loc.chosen.borrow())), cx))
                 .on_ok(move |_, window, cx| {
                     if loc.open_picked(cx) {
@@ -1606,7 +1606,7 @@ impl StartView {
 
     /// The bordered list of the items a trash dialog acts on (live
     /// documents/70): 1 px `#ccc`, one row per item with its icon.
-    fn selection_box(items: &[(PathBuf, String, bool)]) -> Div {
+    fn selection_box(items: &[(PathBuf, String, bool)], cx: &App) -> Div {
         let pal = p();
         div().mt(px(14.)).ml(px(10.)).py(px(6.)).px(px(22.)).border_1().border_color(rgb(0xcccccc)).children(items.iter().map(|(_, name, folder)| {
             h_flex()
@@ -1656,7 +1656,7 @@ impl StartView {
                                         }),
                                 ),
                         )
-                        .when(shown.get(), |d| d.child(Self::selection_box(&items))),
+                        .when(shown.get(), |d| d.child(Self::selection_box(&items, cx))),
                 )
                 // Live docs-import-feel-1118: Enter does nothing here (no OK decision for it to take), Esc closes.
                 .footer(
@@ -1733,7 +1733,7 @@ impl StartView {
                 .child(
                     os::modal_body()
                         .child(div().text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(pal.text).child("1 selection will be permanently deleted from your trash; you can't undo this action."))
-                        .child(Self::selection_box(&[(PathBuf::new(), item.name.clone(), item.folder)])),
+                        .child(Self::selection_box(&[(PathBuf::new(), item.name.clone(), item.folder)], cx)),
                 )
                 .footer(os::modal_footer().child(os::modal_ok(os::danger_button("ok", "Delete forever", cx))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
                 .on_ok(move |_, window, cx| {
@@ -3803,11 +3803,11 @@ impl StartView {
                 .child(noshape_ui::start_switch_line())
             })
             .child(
-                view_toggle("view-grid", os::GLYPH_GRID_VIEW, "Grid", self.view == ViewMode::Grid)
+                view_toggle("view-grid", os::GLYPH_GRID_VIEW, "Grid", self.view == ViewMode::Grid, cx)
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.set_view(ViewMode::Grid, cx))),
             )
             .child(
-                view_toggle("view-list", os::GLYPH_LIST_VIEW, "List", self.view == ViewMode::List)
+                view_toggle("view-list", os::GLYPH_LIST_VIEW, "List", self.view == ViewMode::List, cx)
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.set_view(ViewMode::List, cx))),
             )
             .into_any_element()
@@ -5041,7 +5041,7 @@ fn user_menu(cx: &App) -> AnyElement {
 }
 
 /// A 28x26 view toggle (list / grid): `#eaeaea` when on.
-fn view_toggle(id: &'static str, glyph: &'static [u8], tip: &'static str, selected: bool) -> Stateful<Div> {
+fn view_toggle(id: &'static str, glyph: &'static [u8], tip: &'static str, selected: bool, cx: &App) -> Stateful<Div> {
     let pal = p();
     div()
         .id(id)
@@ -5537,6 +5537,7 @@ impl LabelPick {
                         .cursor_pointer()
                         .text_size(px(14.))
                         .text_color(pal.text)
+                        .map(noshape_ui::list_item)
                         .hover(|d| d.bg(rgb(0xeaeaea)))
                         .child(os::page_icon(os::GLYPH_LABEL, 16., pal.text, cx))
                         .child(l.clone())

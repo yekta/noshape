@@ -415,6 +415,7 @@ impl TabManager {
             .pl(px(if compact { 16. } else { 22. } + depth as f32 * 20.))
             .cursor_pointer()
             .when(picked, |d| d.bg(pal.accent_soft))
+            .map(noshape_ui::list_item)
             .when(!picked && zone != Some(TmDrop::Into), |d| d.hover(|d| d.bg(pal.panel_hover)))
             .child(div().absolute().top_0().bottom_0().left(px(2. + depth as f32 * 20.)).flex().items_center().child(os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 14., pal.text)))
             .drag_threshold(TM_DRAG_PX)
@@ -867,6 +868,7 @@ impl TabManager {
                     .cursor_pointer()
                     .text_color(if cur { pal.text } else { rgb(0x555555) })
                     .when(cur, |d| d.bg(rgb(0xb2ddf6)).font_weight(FontWeight::BOLD))
+                    .map(noshape_ui::list_item)
                     .when(!cur, |d| d.hover(|d| d.bg(pal.row_hover)))
                     .child(s.label())
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {

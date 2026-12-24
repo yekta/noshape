@@ -475,6 +475,7 @@ impl PartStudioView {
                     .py(px(2.))
                     .text_size(px(13.33))
                     .cursor_pointer()
+                    .map(noshape_ui::list_item)
                     .hover(|d| d.bg(gpui_kit::rgb(0x1e90ff)).text_color(gpui_kit::rgb_static(0xffffff)))
                     .child(n.clone())
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {

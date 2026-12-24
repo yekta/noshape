@@ -1,4 +1,4 @@
-use crate::{Glyph, State, bold, glyph, line, paint, t};
+use crate::{Glyph, State, apart_down, bold, glyph, line, paint, t};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{relative, AnyElement, Div, ElementId, InteractiveElement as _, ParentElement as _, SharedString, Stateful, Styled as _, div, px};
 
@@ -12,7 +12,7 @@ pub fn row(id: impl Into<ElementId>, depth: usize, state: State) -> Stateful<Div
         State::On => Some(t.state.selected),
         State::Idle | State::Disabled => None,
     };
-    line(t.space.sm)
+    apart_down(line(t.space.sm), 0.)
         .id(id)
         .w_full()
         .h(px(t.size.row))

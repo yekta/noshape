@@ -730,6 +730,7 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
                         .text_size(px(14.))
                         .cursor_pointer()
                         .when(on, |d| d.bg(pal.accent_soft))
+                        .map(noshape_ui::list_item)
                         .when(!on, |d| d.hover(|d| d.bg(rgb(0xdef1fb))))
                         .child(os::glyph(os::GLYPH_DOCUMENT, 18., pal.text_muted))
                         .child(div().flex_1().truncate().child(crate::ui::user_text(name.clone())))

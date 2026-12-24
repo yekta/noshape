@@ -844,6 +844,7 @@ impl DrawingEditor {
                     .px(px(6.))
                     .gap(px(8.))
                     .cursor_pointer()
+                    .map(noshape_ui::list_item)
                     .hover(|d| d.bg(pal.row_hover))
                     .child(div().text_size(px(10.)).text_color(pal.text).child("▲"))
                     .child(v_flex().min_w_0().child(div().truncate().text_size(px(13.33)).child(crate::ui::user_text(r.name.clone()))).child(div().text_size(px(12.)).text_color(gpui_kit::rgb(0x999999)).child(second)))
@@ -868,6 +869,7 @@ impl DrawingEditor {
                     .cursor_pointer()
                     .text_size(px(13.33))
                     .when(i == d.version, |d| d.bg(gpui_kit::rgb(0xb2ddf6)))
+                    .map(noshape_ui::list_item)
                     .hover(|d| d.bg(pal.row_hover))
                     .child(crate::assets::icon("version", 14., cx))
                     .child(crate::ui::user_text(v.label.clone()))
@@ -888,7 +890,7 @@ impl DrawingEditor {
     fn render_other_documents(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         let blue = gpui_kit::rgb(0x1651b0);
-        let row = |id: SharedString| h_flex().id(id).h(px(32.)).pl(px(16.)).pr(px(6.)).gap(px(6.)).cursor_pointer().text_size(px(14.)).hover(|d| d.bg(pal.row_hover));
+        let row = |id: SharedString| h_flex().id(id).h(px(32.)).pl(px(16.)).pr(px(6.)).gap(px(6.)).cursor_pointer().text_size(px(14.)).map(noshape_ui::list_item).hover(|d| d.bg(pal.row_hover));
         let mut col = v_flex().flex_1().min_h_0();
         let has_text = self.chooser.url.as_ref().is_some_and(|s| !s.read(cx).value().trim().is_empty());
         col = col.child(
@@ -1106,7 +1108,7 @@ impl DrawingEditor {
                 .when(on, |d| d.font_weight(FontWeight::MEDIUM).border_b_2().border_color(blue))
                 .child(label)
         };
-        let row_base = |id: SharedString, indent: f32| h_flex().id(id).min_h(px(22.)).pl(px(6. + indent)).pr(px(6.)).gap(px(6.)).cursor_pointer().hover(|d| d.bg(pal.row_hover)).text_size(px(13.33));
+        let row_base = |id: SharedString, indent: f32| h_flex().id(id).min_h(px(22.)).pl(px(6. + indent)).pr(px(6.)).gap(px(6.)).cursor_pointer().map(noshape_ui::list_item).hover(|d| d.bg(pal.row_hover)).text_size(px(13.33));
         let mut list = v_flex().id("dr-chooser-list").flex_1().min_h_0().overflow_y_scroll()
             // A press in the list takes the focus from the search box (live drw-insert-view-top-1to1 s2: the row's).
             .on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, window, cx| window.focus(&this.focus, cx)));
@@ -1162,6 +1164,7 @@ impl DrawingEditor {
                             .pr(px(6.))
                             .gap(px(6.))
                             .cursor_pointer()
+                            .map(noshape_ui::list_item)
                             .hover(|d| d.bg(pal.row_hover))
                             .text_size(px(13.33))
                             .font_weight(FontWeight::LIGHT)
@@ -1488,6 +1491,7 @@ impl DrawingEditor {
                             .cursor_pointer()
                             .text_size(px(13.33))
                             .when(on, |d| d.bg(gpui_kit::rgb(0xb2ddf6)))
+                            .map(noshape_ui::list_item)
                             .hover(|d| d.bg(pal.row_hover))
                             .child(crate::assets::icon(if pin.is_none() { "branch" } else { "version" }, 14., cx))
                             .child(label)

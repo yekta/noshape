@@ -191,6 +191,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                 .text_size(px(14.))
                 .text_color(pal.text)
                 .cursor_pointer()
+                .map(noshape_ui::list_item)
                 .hover(|d| d.bg(pal.row_hover))
                 .child(label)
                 .on_click(act(Action::PopupPick(i)))

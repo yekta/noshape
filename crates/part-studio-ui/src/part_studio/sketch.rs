@@ -5054,6 +5054,7 @@ impl PartStudioView {
                 .justify_center()
                 .rounded(px(3.))
                 .cursor_pointer()
+                .map(|d| noshape_ui::apart_down(d, 0.))
                 .hover(|d| d.bg(gpui_kit::rgb(0xeaeaea)))
                 .when(on, |d| d.bg(gpui_kit::rgb(0xdcdcdc)))
                 .child(crate::assets::icon(icon, 20., cx))

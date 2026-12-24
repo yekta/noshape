@@ -138,6 +138,7 @@ impl FsNoticesPanel {
                 .h(px(22.))
                 .cursor_pointer()
                 .when(picked, |d| d.bg(rgb(0xddeeff)))
+                .map(noshape_ui::list_item)
                 .when(!picked, |d| d.hover(|d| d.bg(rgb(0xf5f5f5))))
                 .child(div().w(px(38.)).flex_none().pl(px(23.)).child(os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 10., pal.text)))
                 .child(div().w(px(28.)).flex_none().pl(px(5.)).child(crate::assets::icon(notice_icon(e.severity == Severity::Error, e.severity == Severity::Info), 16., cx)))
@@ -161,6 +162,7 @@ impl FsNoticesPanel {
                 .h(px(22.))
                 .pl(px(if std { 50. } else { 66. }))
                 .cursor_pointer()
+                .map(noshape_ui::list_item)
                 .hover(|d| d.bg(rgb(0xf5f5f5)))
                 .when(std, |d| {
                     d.child(
@@ -347,6 +349,7 @@ impl Render for FsNoticesPanel {
                             .id(SharedString::from(format!("fsn-{tab}-{i}")))
                             .map(|d| crate::ui_script::mark(d, || mark))
                             .cursor_pointer()
+                            .map(noshape_ui::list_item)
                             .hover(|d| d.bg(rgb(0xf5f5f5)))
                             .child(
                                 h_flex()

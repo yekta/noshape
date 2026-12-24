@@ -233,6 +233,7 @@ impl PartStudioView {
                             .gap_2()
                             .text_size(px(13.))
                             .cursor_pointer()
+                            .map(noshape_ui::list_item)
                             .hover(|d| d.bg(pal.panel_hover))
                             .child(crate::assets::icon("image", 16., cx))
                             .child(img.name().to_string())

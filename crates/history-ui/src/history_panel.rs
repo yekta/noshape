@@ -630,6 +630,7 @@ impl HistoryPanel {
                     .text_color(pal.text)
                     .cursor_pointer()
                     .when(f == current, |d| d.font_weight(FontWeight::BOLD).bg(crate::theme::themed(0xb2ddf6, 0x092046)))
+                    .map(noshape_ui::list_item)
                     .when(f != current, |d| d.hover(|d| d.bg(crate::theme::themed(0xdef1fb, 0x666666))))
                     .child(label)
                     .on_click(cx.listener(move |t, _: &ClickEvent, _, cx| {

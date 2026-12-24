@@ -1,4 +1,4 @@
-use crate::{State, floating, line, paint, shadow, t};
+use crate::{State, apart_down, floating, line, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{AnyElement, BoxShadow, Div, ElementId, InteractiveElement, IntoElement, ParentElement as _, SharedString, Stateful, StyleRefinement, Styled, div, point, px};
 use noshape_theme::KeyStyle;
@@ -27,7 +27,7 @@ pub fn menu_frame<E: Styled + InteractiveElement>(frame: E) -> E {
 }
 
 pub fn menu_row_corner<E: Styled>(row: E) -> E {
-    row.rounded(px(t().menu.corner))
+    apart_down(row, 0.).rounded(px(t().menu.corner))
 }
 
 /// The line between a menu's groups; `margin` is the room a docked menu leaves above and below it.
@@ -65,7 +65,7 @@ pub fn select_focus(style: StyleRefinement) -> StyleRefinement {
 pub fn menu_item(id: impl Into<ElementId>, icon: Option<AnyElement>, name: impl Into<SharedString>, keys: &str, danger: bool, state: State) -> Stateful<Div> {
     let t = t();
     let hover = paint(t.state.hover);
-    line(t.space.sm)
+    apart_down(line(t.space.sm), 0.)
         .id(id)
         .h(px(t.size.row))
         .px(px(t.space.sm))

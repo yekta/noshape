@@ -1,4 +1,4 @@
-use crate::{layers, paint, t};
+use crate::{apart_down, layers, paint, t};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{BoxShadow, Div, FontWeight, InteractiveElement as _, ParentElement as _, Stateful, Styled, div, point, px};
 use noshape_theme::{Color, StartLook};
@@ -32,7 +32,8 @@ pub fn start_side<E: Styled>(side: E) -> E {
 pub fn start_nav(row: Stateful<Div>, on: bool, label: bool) -> Stateful<Div> {
     let n = &s().nav;
     let hover = paint(n.hover);
-    row.relative()
+    apart_down(row, 0.)
+        .relative()
         .flex()
         .items_center()
         .mx(px(n.side))

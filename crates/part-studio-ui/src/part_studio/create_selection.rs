@@ -350,6 +350,7 @@ impl PartStudioView {
                     .pr(px(4.))
                     .text_size(px(13.33))
                     .text_color(gpui_kit::rgb(0x555555))
+                    .map(noshape_ui::list_item)
                     .hover(|d| d.bg(with_alpha(gpui_kit::rgb(0xffffff), 0.35)))
                     .on_hover(cx.listener(move |this, on: &bool, _, cx| {
                         let want = on.then(|| r3.clone());
@@ -531,6 +532,7 @@ impl PartStudioView {
                 .text_size(px(13.33))
                 .text_color(gpui_kit::rgb(0x000000))
                 .when(on, |d| d.bg(highlight).text_color(gpui_kit::rgb_static(0xffffff)))
+                .map(noshape_ui::list_item)
                 .hover(|d| d.bg(highlight).text_color(gpui_kit::rgb_static(0xffffff)))
                 .child(*label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {

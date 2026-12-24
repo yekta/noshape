@@ -629,6 +629,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                                 .gap(px(8.))
                                 .text_size(px(14.))
                                 .cursor_pointer()
+                                .map(noshape_ui::list_item)
                                 .hover(|d| d.bg(rgb(0xdef1fb)))
                                 .child(os::glyph(if k == 0 { os::GLYPH_DOCUMENT } else { os::GLYPH_FOLDER }, 18., pal.text_muted))
                                 .child(div().flex_1().truncate().child(*label))
@@ -684,6 +685,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                                 .gap(px(6.))
                                 .text_size(px(14.))
                                 .cursor_pointer()
+                                .map(noshape_ui::list_item)
                                 .hover(|d| d.bg(rgb(0xdef1fb)))
                                 .child(os::glyph(os::GLYPH_DOCUMENT, 18., pal.text_muted))
                                 .child(div().flex_1().truncate().child(crate::ui::user_text(name)))
@@ -757,6 +759,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                                     .rounded(px(3.))
                                     .cursor_pointer()
                                     .when(on, |d| d.bg(pal.accent_soft).font_weight(FontWeight::MEDIUM))
+                                    .map(|d| noshape_ui::apart_down(d, 0.))
                                     .hover(|d| d.bg(rgb(0xdef1fb)))
                                     .child(crate::ui::user_text(v.label.clone()))
                                     .on_click(move |_, window, _| {
@@ -1016,6 +1019,7 @@ fn version_rows(state: &Rc<RefCell<DialogState>>, path: &std::path::Path, rows: 
             .text_color(pal.text)
             .cursor_pointer()
             .when(on, |d| d.bg(rgb(0xb2ddf6)))
+            .map(noshape_ui::list_item)
             .hover(|d| d.bg(rgb(0xdef1fb)))
             .child(label)
             .on_click(move |_, window, _| {

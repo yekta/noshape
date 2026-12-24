@@ -6512,6 +6512,7 @@ impl AssemblyView {
                 .h(px(40.))
                 .pl(px(4. + indent))
                 .cursor_pointer()
+                .map(noshape_ui::list_item)
                 .when(lit, |d| d.hover(|d| d.bg(pal.row_hover)))
                 .child(div().w(px(14.)).h_full().flex_none().flex().items_center().children(expander))
                 .child(div().w(px(70.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(match thumb {

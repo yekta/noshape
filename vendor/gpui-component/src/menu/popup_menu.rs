@@ -306,6 +306,8 @@ pub struct PopupMenu {
     scrollable: bool,
     /// NOSHAPE PATCH: Chrome's native scrollbar instead of the overlay one.
     native_scrollbar: bool,
+    /// NOSHAPE PATCH: how far inside a row, above and below, its fill is drawn (see `row_inset`).
+    row_inset: Pixels,
     /// NOSHAPE PATCH: Onshape's toolbar dropdown spacing (see `tool_list`).
     tool_list: bool,
     shift_x: Pixels,
@@ -358,6 +360,7 @@ impl PopupMenu {
             scrollable: false,
             native_scrollbar: false,
             tool_list: false,
+            row_inset: px(0.),
             shift_x: px(0.),
             native_overflow: false,
             native_cap: Pixels::ZERO,
@@ -472,6 +475,12 @@ impl PopupMenu {
     /// list.
     pub fn native_scrollbar(mut self, on: bool) -> Self {
         self.native_scrollbar = on;
+        self
+    }
+
+    /// NOSHAPE PATCH: draws the rows' fills `inset` further in above and below; the rows still meet.
+    pub fn row_inset(mut self, inset: Pixels) -> Self {
+        self.row_inset = inset;
         self
     }
 
@@ -1280,6 +1289,7 @@ impl PopupMenu {
             // NOSHAPE PATCH: a toolbar dropdown's row (live2 feel/shadows "Toolbar dropdown list box model"): a 1 px
             // margin inside the border, 6 px padding (the left's 5 more in the row's icon cell).
             .when(self.tool_list, |this| this.mx(px(1.)).pl(px(1.)).pr(px(6.)))
+            .shape_inset(px(0.), self.row_inset)
             .rounded(radius)
             .items_center()
             .selected(selected)

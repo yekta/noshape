@@ -157,12 +157,13 @@ pub fn tab_bar() -> Div {
 }
 
 /// One of the document's tabs; `on` is the one shown.
-pub fn document_tab<E: Styled + ParentElement>(tab: E, on: bool) -> E {
+pub fn document_tab(tab: Stateful<Div>, on: bool) -> Stateful<Div> {
     let t = t();
     let look = &t.shell.tab;
     let tab = tab.bg(paint(if on { look.on } else { look.fill })).text_color(paint(if on { look.on_text } else { look.text })).text_size(px(t.font.size.body)).shadow(layers(if on { &look.on_shadow } else { &look.shadow }));
     if floating() {
-        return tab.h(px(look.height)).mt(px(look.top)).rounded(px(look.radius));
+        let hover = paint(t.state.hover);
+        return tab.h(px(look.height)).mt(px(look.top)).rounded(px(look.radius)).when(!on, |d| d.hover(move |d| d.bg(hover)));
     }
     let tab = tab.h(px(if on { look.height + t.size.border } else { look.height })).rounded_b(px(look.radius));
     if on { tab.child(div().absolute().left_0().right_0().bottom_0().h(px(t.size.focus_ring)).bg(paint(look.on_line))) } else { tab }

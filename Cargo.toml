@@ -173,7 +173,8 @@ gpui-pre-macos = { path = "vendor/gpui-pre-macos" }
 # NOSHAPE PATCH (agent psui): `note_mouse_button_time` / `released_hold`, a
 # release's hold by the OS's event times (src/interactive.rs).
 # NOSHAPE PATCH (agent design): `InteractiveElement::joined`, a container whose children leave no dead space between
-# their hit areas (src/joined.rs, hooks in `Div` / `Interactivity::prepaint`).
+# their hit areas (src/joined.rs, hooks in `Div` / `Interactivity::prepaint`), and `Styled::shape_inset`, a fill drawn
+# smaller than its element (src/style.rs).
 gpui-pre = { path = "vendor/gpui-pre" }
 # NOSHAPE PATCH (agent nav): gpui's Windows platform turns touch-screen (and
 # pen) pointer messages into raw touches instead of emulated mouse input

@@ -223,7 +223,7 @@ impl AddItemsDialog {
                 ),
         );
         if menu_open {
-            let item = |id: &'static str, label: &'static str| div().id(id).px(px(10.)).py(px(4.)).text_size(px(13.)).cursor_pointer().hover(|d| d.bg(pal.row_hover)).child(label);
+            let item = |id: &'static str, label: &'static str| div().id(id).px(px(10.)).py(px(4.)).text_size(px(13.)).cursor_pointer().map(noshape_ui::list_item).hover(|d| d.bg(pal.row_hover)).child(label);
             let defaults = cfg.defaults();
             col = col.child(
                 v_flex()
@@ -565,6 +565,7 @@ impl Render for AddItemsDialog {
                                     .gap(px(4.))
                                     .cursor_pointer()
                                     .when(on, |d| d.bg(blue))
+                                    .map(noshape_ui::list_item)
                                     .when(!on, |d| d.hover(|d| d.bg(pal.row_hover)))
                                     .child(picture(&it, 70., "part", cx))
                                     .child(div().text_size(px(14.)).text_color(pal.text).child(crate::ui::user_text(it.name.clone())))
@@ -586,6 +587,7 @@ impl Render for AddItemsDialog {
                             .gap(px(4.))
                             .cursor_pointer()
                             .when(on, |d| d.bg(blue))
+                            .map(noshape_ui::list_item)
                             .when(!on, |d| d.hover(|d| d.bg(pal.row_hover)))
                             .child(picture(&it, 70., icon, cx))
                             .child(div().text_size(px(14.)).text_color(pal.text).child(crate::ui::user_text(it.name.clone())))
@@ -1709,7 +1711,7 @@ impl ReleaseDialog {
                 .when(taken, |d| d.text_color(pal.text_muted))
                 .when(!taken, |d| {
                     let me = me.clone();
-                    d.cursor_pointer().hover(|d| d.bg(pal.row_hover)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    d.cursor_pointer().map(noshape_ui::list_item).hover(|d| d.bg(pal.row_hover)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         let list = if approvers { &mut this.approvers } else { &mut this.observers };
                         if !list.contains(&me) {
                             list.push(me.clone());
@@ -2633,7 +2635,7 @@ impl Render for ReleaseDialog {
                             cx.notify();
                         })))
                         .when(open, |d| {
-                            let item = |id: &'static str, label: &'static str| div().id(id).px(px(12.)).py(px(6.)).text_size(px(13.)).text_color(pal.accent).cursor_pointer().hover(|d| d.bg(gpui_kit::rgb(0xf2f2f2))).child(label).map(|d| crate::ui_script::mark(d, move || format!("menu:{label}")));
+                            let item = |id: &'static str, label: &'static str| div().id(id).px(px(12.)).py(px(6.)).text_size(px(13.)).text_color(pal.accent).cursor_pointer().map(noshape_ui::list_item).hover(|d| d.bg(gpui_kit::rgb(0xf2f2f2))).child(label).map(|d| crate::ui_script::mark(d, move || format!("menu:{label}")));
                             d.child(
                                 v_flex()
                                     .absolute()
@@ -2718,7 +2720,7 @@ impl Render for ReleaseDialog {
                                 cx.notify();
                             })))
                             .when(open, |d| {
-                                let item = |id: &'static str, label: &'static str| div().id(id).px(px(12.)).py(px(6.)).text_size(px(13.)).text_color(pal.accent).cursor_pointer().hover(|d| d.bg(gpui_kit::rgb(0xf2f2f2))).child(label).map(|d| crate::ui_script::mark(d, move || format!("menu:{label}")));
+                                let item = |id: &'static str, label: &'static str| div().id(id).px(px(12.)).py(px(6.)).text_size(px(13.)).text_color(pal.accent).cursor_pointer().map(noshape_ui::list_item).hover(|d| d.bg(gpui_kit::rgb(0xf2f2f2))).child(label).map(|d| crate::ui_script::mark(d, move || format!("menu:{label}")));
                                 let reject_view = cx.entity();
                                 d.child(
                                     v_flex()

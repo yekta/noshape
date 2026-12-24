@@ -578,6 +578,7 @@ impl Render for WhereUsedPanel {
                     .gap(px(6.))
                     .rounded(px(2.))
                     .cursor_pointer()
+                    .map(|d| noshape_ui::apart_down(d, 0.))
                     .hover(|d| d.bg(pal.panel_hover))
                     .child(crate::assets::icon(icon, 16., cx))
                     .child(div().text_size(px(13.33)).text_color(pal.text).truncate().child(crate::ui::user_text(tab_name)))

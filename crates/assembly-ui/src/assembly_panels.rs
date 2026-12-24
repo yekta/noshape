@@ -1081,6 +1081,7 @@ impl AssemblyView {
             .px_2()
             .joined()
             .gap_2()
+            .map(|d| noshape_ui::apart_down(d, 0.))
             .rounded_sm()
             .text_sm()
             .text_color(if c.suppressed || hidden { pal.text_faint } else if failed { pal.error } else { pal.text })
@@ -1234,6 +1235,7 @@ impl AssemblyView {
             .pr_1()
             .joined()
             .gap_1p5()
+            .map(|d| noshape_ui::apart_down(d, 0.))
             .rounded_sm()
             .text_sm()
             .text_color(if suppressed { pal.text_faint } else if error.is_some() { pal.error } else { pal.text })
@@ -5131,6 +5133,7 @@ impl AssemblyView {
                     .text_color(rgb(0x555555))
                     .cursor_pointer()
                     .when(on, |d| d.bg(rgb(0xb2ddf6)))
+                    .map(noshape_ui::list_item)
                     .when(!on, |d| d.hover(|d| d.bg(pal.row_hover)))
                     .child(div().w(px(28.)).flex_none().flex().justify_center().children(on.then(|| crate::assets::icon(&icon_path("menu-check"), 14., cx))))
                     .child(label)
@@ -5456,6 +5459,7 @@ impl AssemblyView {
                             .h(px(36.))
                             .cursor_pointer()
                             .when(on, |r| r.bg(rgb(0xb2ddf6)))
+                            .map(noshape_ui::list_item)
                             .when(!on, |r| r.hover(|r| r.bg(pal.panel_hover)))
                             .debug_selector(move || format!("ins-other-v-{i}"))
                             .child(node(false, i + 1 == n, i + 1 == n, d.marks.get(i).copied().unwrap_or(0)))
@@ -5601,6 +5605,7 @@ impl AssemblyView {
                     .h(px(40.))
                     .pl(px(4. + indent))
                     .cursor_pointer()
+                    .map(noshape_ui::list_item)
                     .hover(|d| d.bg(pal.row_hover))
                     .child(div().w(px(14.)).h_full().flex_none().flex().items_center().children(expander))
                     .child(div().w(px(70.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
@@ -5710,6 +5715,7 @@ impl AssemblyView {
                         .cursor_pointer()
                         .text_size(px(14.67))
                         .text_color(pal.text)
+                        .map(noshape_ui::list_item)
                         .hover(|d| d.bg(pal.panel_hover))
                         .child(crate::assets::icon(&icon_path(icon), 20., cx))
                         .child(div().truncate().child(label.to_string()))
@@ -5836,6 +5842,7 @@ impl AssemblyView {
                         .h(px(52.))
                         .pl(px(2.))
                         .cursor_pointer()
+                        .map(noshape_ui::list_item)
                         .hover(|d| d.bg(pal.panel_hover))
                         .child(div().w(px(74.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(crate::ui::glyph("folder", 28., rgb(0x999999))))
                         .child(div().flex_1().min_w_0().truncate().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(crate::ui::user_text(name)))
@@ -5881,6 +5888,7 @@ impl AssemblyView {
                     .h(px(52.))
                     .pl(px(2.))
                     .cursor_pointer()
+                    .map(noshape_ui::list_item)
                     .hover(|d| d.bg(pal.panel_hover))
                     .tooltip(crate::ui::tooltip(match &version {
                         Some(v) => format!("{} -- {v}", d.name),
@@ -5928,6 +5936,7 @@ impl AssemblyView {
                     .pr(px(8.))
                     .gap(px(4.))
                     .cursor_pointer()
+                    .map(noshape_ui::list_item)
                     .hover(|d| d.bg(pal.row_hover))
                     .child(div().w(px(70.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
                         Some(img) => gpui_kit::img(img).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
