@@ -10,11 +10,11 @@ struct Stage(fn() -> AnyElement);
 
 impl Render for Stage {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        div().size_full().flex().flex_col().items_start().child(div().debug_selector(|| "it".into()).child((self.0)()))
+        div().size_full().flex().flex_col().items_start().p(px(20.)).child(div().debug_selector(|| "it".into()).child((self.0)()))
     }
 }
 
-/// Draws an element at the window's corner in Classic light and dark, and calls `check` with the window and whether it is dark.
+/// Draws an element near the window's corner in Classic light and dark, and calls `check` with the window and whether it is dark.
 fn in_classic(cx: &mut TestAppContext, element: fn() -> AnyElement, check: impl Fn(&mut VisualTestContext, bool)) {
     cx.update(gpui_kit::init);
     for (theme, dark) in [("classic-light", false), ("classic-dark", true)] {
@@ -36,6 +36,7 @@ fn hex(colour: u32) -> Background {
 fn fills(cx: &mut VisualTestContext, hovered: bool) -> Vec<Background> {
     let middle = cx.debug_bounds("it").unwrap().center();
     cx.simulate_mouse_move(if hovered { middle } else { point(px(390.), px(190.)) }, None, Modifiers::default());
+    cx.update(|window, _| window.refresh());
     cx.run_until_parked();
     cx.filled_shapes().into_iter().map(|(_, fill)| fill).collect()
 }
@@ -99,7 +100,8 @@ fn an_appearances_yellow_is_darker_in_dark() {
 }
 
 fn top(cx: &mut VisualTestContext, side: f32) -> Pixels {
-    cx.filled_shapes().iter().find(|(b, _)| b.size == size(px(side), px(side))).expect("the box is drawn").0.top()
+    let row = cx.debug_bounds("it").unwrap().top();
+    cx.filled_shapes().iter().find(|(b, _)| b.size == size(px(side), px(side))).expect("the box is drawn").0.top() - row
 }
 
 /// 27 px rows: a dialog's box in the middle, drawn at 7; a feature dialog's at 8.
@@ -115,6 +117,6 @@ fn an_opening_tooltips_title_stands_in_the_middle_of_its_band(cx: &mut TestAppCo
     in_classic(cx, || tip().child(tip_title(false).child(div().debug_selector(|| "title".into()).child("Filter inputs"))).into_any_element(), |cx, dark| {
         let (band, title) = (cx.debug_bounds("it").unwrap(), cx.debug_bounds("title").unwrap());
         assert_eq!(band.size.height, px(26.), "dark: {dark}");
-        assert!((title.size.height - px(12. * 1.618)).abs() < px(0.6) && (title.top() - px(3.3)).abs() < px(0.5), "{title:?} dark: {dark}");
+        assert!((title.size.height - px(12. * 1.618)).abs() < px(0.6) && (title.top() - band.top() - px(3.3)).abs() < px(0.5), "{title:?} dark: {dark}");
     });
 }
