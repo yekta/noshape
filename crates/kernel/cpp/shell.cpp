@@ -15460,15 +15460,16 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   };
   bool       quadrics_tried = false; // (its second place in the order: not again once failed)
   // (The faces' offset sheets: where an offset folds or a tube is free-form before the ways that lose
-  // such a face, else after them all.)
-  const auto by_sheets = [&](bool folding) {
+  // such a face, else after them all; once.)
+  bool       sheets_wait = true;
+  const auto by_sheets   = [&](bool folding) {
     std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>> from;
     std::string                                        why;
     // (Bounded by its steps, the same on any machine: a free-form tube's Shell takes 11 s on a Mac, over the budget's 30
     // on a slow one, main's CI on Windows; its time is its own, 300 s only a hang guard.)
     const ScopedWork work(SHEET_WORK);
     const OwnTime    own(300);
-    const bool       ok = !outward && !removed.empty() && shell_by_sheets(base, removed, thickness, b.result, b.history, from, why, folding);
+    const bool       ok = !outward && !removed.empty() && shell_by_sheets(base, removed, thickness, b.result, b.history, from, why, folding, sheets_wait);
     if (dbg)
       std::fprintf(stderr, "sheets: work %llu steps%s, %.1f s\n", (unsigned long long)work.w.used, work.w.hit ? " (spent)" : "", own.took());
     if (!ok || work.w.hit)
@@ -15506,7 +15507,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                        from_unjoined = !joined.IsNull();
                        return by_slabs_retried(from_unjoined ? unjoined : base, from_unjoined ? removed_unjoined : removed, thickness, sign, b);
                      })) ||
-                    ((method == 0 || method == 5) && timed("sheets", [&] { return by_sheets(false); }));
+                    ((method == 0 || method == 5) && sheets_wait && timed("sheets", [&] { return by_sheets(false); }));
   if (!done)
     fail_op("shell failed");
   // (Not the offset sheets': they decide each cell of the cavity themselves.)
