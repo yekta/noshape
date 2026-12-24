@@ -1943,12 +1943,11 @@ impl AssemblyView {
             v_flex()
                 .id("folder-name-dialog")
                 .occlude()
-                .w(px(220.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .map(|d| noshape_ui::narrow_form(d, 220.))
                 .text_color(pal.text)
                 .child(
-                    noshape_ui::form_header()
+                    noshape_ui::narrow_header()
                         .child(div().flex_1().child("Folder name"))
                         .child(
                             div()
@@ -4623,16 +4622,15 @@ impl AssemblyView {
         let body = v_flex()
             .pb(px(2.))
             // The Instances field is active while the dialog is open.
-            .child(div().px(px(3.)).pt(px(5.)).child(crate::os_ui::query_box("grp-instances", "Instances", true, rows)))
-            .child(h_flex().justify_end().px(px(4.)).pt(px(4.)).pb(px(2.)).child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))));
+            .child(div().px(noshape_ui::inset(3.)).pt(px(5.)).child(crate::os_ui::query_box("grp-instances", "Instances", true, rows)))
+            .child(h_flex().justify_end().px(noshape_ui::inset(4.)).pt(px(4.)).pb(px(2.)).child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))));
         v_flex()
             .id("group-dialog")
-            .w(px(220.))
             .bg(pal.dialog_bg)
-            .map(noshape_ui::form_edge)
+            .map(|d| noshape_ui::narrow_form(d, 220.))
             .text_color(pal.text)
             .child(
-                noshape_ui::form_header()
+                noshape_ui::narrow_header()
                     .child(
                         div()
                             .id("grp-title")

@@ -75,6 +75,16 @@ pub fn pane_button<E: Styled>(mut button: E) -> E {
     button.border_color(line.unwrap_or_else(gpui_kit::transparent_black))
 }
 
+/// The handle of a folded panel at the left edge of the work area: a card whose left side is the edge.
+pub fn edge_handle<E: Styled>(handle: E) -> E {
+    if !floating() {
+        return handle;
+    }
+    let t = t();
+    let corner = px(t.radius.control);
+    handle.border_0().rounded_tr(corner).rounded_br(corner).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
+}
+
 /// A screen's own main button, whose colour under the pointer is `hover` in Classic, where it has one.
 pub fn page_primary(button: Stateful<Div>, enabled: bool, hover: Option<Hsla>) -> Stateful<Div> {
     if !floating() {

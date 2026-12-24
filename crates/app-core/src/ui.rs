@@ -1170,6 +1170,16 @@ pub fn underdefined_mark(at: gpui_kit::Point<Pixels>, cx: &App) -> Div {
     mark.left(at.x).top(at.y).child(assets::icon("list-underdefined-overlay", 12., cx))
 }
 
+/// The mark at the lower right of a list icon in error; `out`: how far the icon's box ends before the mark does.
+/// Classic: live's 10 px red "!" disc, 4 px out.
+pub fn error_mark(out: f32, cx: &App) -> Div {
+    let mark = div().absolute();
+    if noshape_ui::floating() {
+        return mark.right(px(-out)).bottom(px(-3.)).child(noshape_ui::error_mark());
+    }
+    mark.right(px(-4.)).bottom(px(-4.)).child(assets::icon("error", 10., cx))
+}
+
 /// Collapsible caret (▾/▸) in a 16 px column (§4.11).
 /// Gives an input its placeholder (set once). The input draws it itself,
 /// in gpui-base's app-wide `PlaceholderStyle` (Onshape's italic), so it

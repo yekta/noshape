@@ -66,10 +66,20 @@ pub fn count(number: usize) -> Div {
 pub fn open_mark() -> Div {
     let t = t();
     let ring = px(t.size.border);
-    div().size(px(t.space.sm) + ring * 2.).rounded_full().bg(paint(t.surface.panel)).flex().items_center().justify_center().child(
-        div().size(px(t.space.sm)).rounded_full().bg(paint(t.text.faint)).flex().items_center().justify_center()
-            .child(div().w(px(t.space.xs)).h(ring).bg(paint(t.surface.panel))),
-    )
+    corner_mark(t.text.faint).child(div().w(px(t.space.xs)).h(ring).bg(paint(t.surface.panel)))
+}
+
+/// The red disc with an exclamation mark on a row's icon while it is in error, where and as big as [`open_mark`].
+pub fn error_mark() -> Div {
+    let t = t();
+    let (bar, sign) = (px(t.size.border), paint(t.surface.panel));
+    corner_mark(t.danger.fill).flex_col().gap(bar).child(div().w(bar).h(px(t.space.xs - t.size.border)).bg(sign)).child(div().size(bar).bg(sign))
+}
+
+fn corner_mark(fill: noshape_theme::Color) -> Div {
+    let t = t();
+    let size = t.space.sm + 2. * t.size.border;
+    div().size(px(size)).rounded_full().border(px(t.size.border)).border_color(paint(t.surface.panel)).bg(paint(fill)).flex().items_center().justify_center()
 }
 
 /// A hairline between two parts.
