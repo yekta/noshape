@@ -5563,3 +5563,34 @@ fn a_picked_flat_side_alone_runs_out_on_the_round_corners() {
     let rounds: Vec<f64> = shape.faces().iter().map(|f| f.area().unwrap() * 1e6).filter(|a| (a - 117.2151).abs() < 1e-3).collect();
     assert!(shape.faces().len() == 12 && rounds.len() == 2 && (v - 7859.564).abs() < 0.02, "{} faces, {} rounds, {v} mm3", shape.faces().len(), rounds.len());
 }
+
+/// The same on a 60 x 34 x 14 mm block with corners of R5, R4, R8 and R6, one with a radius over the corner's (live
+/// fillet-flat-off-1223: its volumes to their 3 ppm, the two rounds' areas).
+#[test]
+fn a_picked_flat_side_runs_out_on_corners_of_other_sizes() {
+    let cases = [
+        (DVec3::NEG_Y, "3 mm", 27923.128, 263.6790),
+        (DVec3::X, "3 mm", 28032.661, 130.8853),
+        (DVec3::NEG_Y, "4.5 mm", 27649.938, 400.8768),
+    ];
+    for (side, radius, volume, round) in cases {
+        let mut t = T::new();
+        t.block(0.0, 0.0, 0.06, 0.034, "14 mm");
+        for (x, y, r) in [(0.0, 0.0, "5 mm"), (0.06, 0.0, "4 mm"), (0.06, 0.034, "8 mm"), (0.0, 0.034, "6 mm")] {
+            let b = t.regen().context.bodies[0].clone();
+            let at = DVec3::new(x, y, 0.007);
+            let i = b.shape.edges().iter().position(|e| e.edge_info().is_ok_and(|i| ((i.start + i.end) * 0.5 - at).length() < 1e-9)).unwrap();
+            t.add("fillet", &[("entities", q(vec![Reference::Edge((*b.edges[i]).clone())])), ("radius", e(r))]);
+        }
+        let r = t.ok();
+        let b0 = &r.context.bodies[0];
+        assert!((b0.shape.volume().unwrap() * 1e9 - 28136.376).abs() < 0.02);
+        let i = b0.shape.faces().iter().position(|f| f.face_plane().ok().flatten().is_some_and(|p| p.unit_normal().dot(side) > 0.9)).unwrap();
+        t.add("fillet", &[("entities", q(vec![Reference::Face((*b0.faces[i]).clone())])), ("radius", e(radius)), ("tangentPropagation", b(false))]);
+        let r = t.ok();
+        let shape = &r.context.bodies[0].shape;
+        let v = shape.volume().unwrap() * 1e9;
+        let rounds = shape.faces().iter().filter(|f| (f.area().unwrap() * 1e6 - round).abs() < 1e-3).count();
+        assert!(shape.faces().len() == 12 && rounds == 2 && (v - volume).abs() < 0.1, "{side:?} {radius}: {} faces, {rounds} rounds, {v} mm3", shape.faces().len());
+    }
+}
