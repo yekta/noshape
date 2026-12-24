@@ -1382,6 +1382,12 @@ impl AssemblyView {
         self.install_scene(built, opts, geometry_changed, cx);
     }
 
+    /// Built at once, after a background build still holding the cache: the page takes the scene right away.
+    fn rebuild_scene_for_print(&mut self, cx: &mut Context<Self>) {
+        drop(self.cache.lock());
+        self.rebuild_scene(true, cx);
+    }
+
     /// A new evaluation's scene, built off the UI thread (infento's took 0.6 s); the previous one stays drawn, without
     /// picks, until it is in.
     fn rebuild_scene_in_background(&mut self, cx: &mut Context<Self>) {
@@ -7373,7 +7379,9 @@ impl AssemblyView {
         match a {
             Action::Print | Action::Download => {
                 let name = self.doc.read(cx).session.doc.tab(self.tab).map(|t| t.name.clone()).unwrap_or_else(|| "Assembly".into());
-                crate::print_setup::export(a == Action::Print, &self.viewport, &state.setup, &name, window, cx);
+                let setup = state.setup.clone();
+                let source = crate::print_setup::source(self, &self.viewport.clone(), Self::rebuild_scene_for_print, cx);
+                crate::print_setup::export(a == Action::Print, source, &setup, &name, window, cx);
                 self.print = None;
                 window.focus(&self.focus, cx);
             }

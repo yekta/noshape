@@ -332,7 +332,10 @@ fn print(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         let (rw, rh, ss) = pr::render_plan(iw, ih);
         pr::to_size(off.render_png_supersampled(scene, &camera, &style, (rw, rh), ss, pr::line_scale(rh, frame_h))?, iw, ih)
     };
-    let out = image_with(ctx, &call, &render)?;
+    let out = match pr::paper_theme() {
+        Some(light) => noshape_scene::palette::scoped(light, || image_with(ctx, &call, &render)),
+        None => image_with(ctx, &call, &render),
+    }?;
     let png = out.images.into_iter().next().map(|i| i.png).ok_or_else(|| OpError::new("render_failed", "no image"))?;
     let bytes = if pdf { pr::page_pdf(&png, &setup).map_err(|e| OpError::new("render_failed", e))? } else { png };
     std::fs::write(&file, &bytes).map_err(|e| OpError::new("io", format!("writing {file}: {e}")).with_param("file"))?;

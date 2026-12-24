@@ -1,0 +1,167 @@
+//! What only Noshape's own look has. The look is the process's (`NOSHAPE_THEME`), so each theme has a run of its own.
+
+use super::feel::gpu_pointer;
+use super::hover_matrix::{Matrix, matrix_studio};
+use super::*;
+use noshape_theme::Color;
+
+const THEME: &str = "NOSHAPE_THEME";
+
+/// Whether this is a theme's own run; else it starts `test` in one for each new theme.
+fn in_theme(test: &str) -> bool {
+    if let Ok(theme) = std::env::var(THEME) {
+        crate::theme::set_dark(theme == "dark");
+        return true;
+    }
+    let name = format!("{}::{test}", module_path!().split_once("::").unwrap().1);
+    for theme in ["light", "dark"] {
+        let run = std::process::Command::new(std::env::current_exe().unwrap()).args([&name, "--exact", "--nocapture"]).env(THEME, theme).output().unwrap();
+        let said = String::from_utf8_lossy(&run.stdout);
+        assert!(run.status.success() && said.contains("1 passed"), "{theme}: {said}{}", String::from_utf8_lossy(&run.stderr));
+    }
+    false
+}
+
+/// The strongest contrast with white within 4 px of `at` on the page Print makes of the view.
+fn on_page(cx: &mut TestAppContext, m: &Matrix, at: DVec2) -> f32 {
+    let (source, geometry, size) = cx.update(|cx| {
+        m.view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            let source = crate::print_setup::source(v, &vp, PartStudioView::rebuild_scene, cx);
+            (source, vp.read(cx).camera_geometry(), vp.read(cx).size())
+        })
+    });
+    let mut r = noshape_render::Renderer::new().expect("a renderer");
+    r.set_camera_geometry(noshape_render::renderer::SYNC_TARGET, geometry);
+    let (width, height, style) = (2 * size.x as u32, 2 * size.y as u32, noshape_scene::print::print_style(&source.style));
+    let f = r.render(noshape_render::RenderParams { scene: &source.scene, camera: &source.camera, width, height, device_pixel_ratio: 2.0, style: &style, pick: false }).expect("a frame");
+    let px = f.bgra.as_chunks::<4>().0;
+    let (x, y) = (2 * at.x as usize, 2 * at.y as usize);
+    let white = Color::rgb(0xffffff);
+    let ratio = |p: &[u8; 4]| Color::rgb(u32::from_be_bytes([0, p[2], p[1], p[0]])).contrast(white);
+    (y - 8..y + 8).flat_map(|y| (x - 8..x + 8).map(move |x| (x, y))).map(|(x, y)| ratio(&px[y * width as usize + x])).fold(1.0, f32::max)
+}
+
+#[gpui::test]
+fn a_sketch_line_reads_on_the_printed_page(cx: &mut TestAppContext) {
+    if !in_theme("a_sketch_line_reads_on_the_printed_page") {
+        return;
+    }
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = matrix_studio(cx, "new-look-print");
+    let line = m.screen(cx, [70., 5., 0.]);
+    m.reset(cx);
+    let before = m.crop(cx, line);
+    let mut faint = Vec::new();
+    let mut check = |cx: &mut TestAppContext, what: &str, at: DVec2| {
+        let ratio = on_page(cx, &m, at);
+        if ratio < 3.0 {
+            faint.push(format!("{what} {ratio:.2}"));
+        }
+    };
+    check(cx, "a finished sketch's line", line);
+    m.pointer.click(cx, &m.view, line);
+    m.park(cx);
+    check(cx, "a selected line", line);
+    m.reset(cx);
+    assert!(before == m.crop(cx, line), "the view is as it was after printing");
+    m.edit_sketch(cx);
+    let line = m.screen(cx, [70., 5., 0.]);
+    check(cx, "a line of the sketch being edited", line);
+    assert!(faint.is_empty(), "below 3:1 on white: {faint:?}");
+}
+
+/// The colours the pixel at `at` had, one after the other, in the frames shown while `act` ran and for 0.6 s after.
+fn shown_at(cx: &mut TestAppContext, m: &Matrix, at: DVec2, act: impl FnOnce(&mut TestAppContext)) -> Vec<[u8; 3]> {
+    let vp = m.pointer.vp.clone();
+    m.pointer.settle(cx, &m.view);
+    cx.update(|cx| vp.update(cx, |v, cx| (v.record_frames(true), v.request_frame(cx))));
+    m.pointer.settle(cx, &m.view);
+    act(cx);
+    for _ in 0..6 {
+        m.pointer.frames(cx, &m.view);
+    }
+    let frames = cx.update(|cx| vp.read(cx).recorded_frames());
+    cx.update(|cx| vp.update(cx, |v, _| v.record_frames(false)));
+    let mut seen: Vec<[u8; 3]> = Vec::new();
+    for f in &frames {
+        let scale = f64::from(f.size(0).width.0) / cx.update(|cx| vp.read(cx).size().x);
+        let i = 4 * ((at.y * scale) as usize * f.size(0).width.0 as usize + (at.x * scale) as usize);
+        let b = f.as_bytes(0).expect("its pixels");
+        seen.push([b[i + 2], b[i + 1], b[i]]);
+    }
+    seen.dedup();
+    seen
+}
+
+/// What is painted in `row` now: its boxes and their colours.
+fn row_quads(cx: &mut TestAppContext, m: &Matrix, row: Bounds<gpui_kit::Pixels>) -> Vec<String> {
+    let (scale, quads) = cx.update_window(m.window, |_, w, _| (w.scale_factor(), w.painted_quads())).unwrap();
+    let inside = |q: &&gpui_kit::Quad| {
+        let mid = q.bounds.center();
+        row.contains(&gpui_kit::point(px(mid.x.0 / scale), px(mid.y.0 / scale))) && q.bounds.size.height.0 <= (f32::from(row.size.height) + 1.0) * scale
+    };
+    quads.iter().filter(inside).map(|q| format!("{:?} {:?}", q.bounds, q.background)).collect()
+}
+
+#[gpui::test]
+fn hovered_and_selected_show_at_once(cx: &mut TestAppContext) {
+    if !in_theme("hovered_and_selected_show_at_once") {
+        return;
+    }
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = matrix_studio(cx, "new-look-at-once");
+
+    // The 3D view: an edge.
+    let edge = m.screen(cx, [10., 0., 20.]);
+    m.reset(cx);
+    let hovered = shown_at(cx, &m, edge, |cx| m.pointer.move_to(cx, &m.view, edge));
+    assert_eq!(hovered.len(), 2, "an edge hovered: as it was, then its colour: {hovered:02x?}");
+    m.pointer.click(cx, &m.view, edge);
+    m.park(cx);
+    let selected = shown_at(cx, &m, edge, |cx| m.reset(cx));
+    assert_eq!(selected.len(), 2, "an edge no longer selected: {selected:02x?}");
+    let clicked = shown_at(cx, &m, edge, |cx| {
+        m.pointer.move_to(cx, &m.view, edge);
+        m.pointer.click(cx, &m.view, edge);
+        m.park(cx);
+    });
+    assert!(clicked.last() == selected.first() && clicked.len() <= 4, "hovered, hovered and selected, selected: {clicked:02x?}");
+
+    // The view cube: a face, off its name.
+    m.reset(cx);
+    let cube = gpui_kit::VisualTestContext::from_window(m.window, cx).debug_bounds("view-cube").expect("the view cube");
+    let (origin, rotation) = cx.update(|cx| (m.pointer.vp.read(cx).origin(), m.pointer.vp.read(cx).camera.rotation));
+    let hit = |p: DVec2| noshape_render::overlay::view_cube::widget_hit(rotation, p);
+    let near = |c: [i8; 3]| c.iter().map(|v| v.abs()).sum::<i8>() == 1 && DVec3::from(c.map(f64::from)).dot(rotation * DVec3::Z) > 0.3;
+    let face = |p: &DVec2| hit(*p).is_some_and(|c| near(c.0) && [DVec2::X, DVec2::Y, -DVec2::X, -DVec2::Y].iter().all(|d| hit(*p + *d * 3.0) == Some(c)));
+    let faces: Vec<DVec2> = (-40..=40).flat_map(|x| (-40..=40).map(move |y| DVec2::new(f64::from(x), f64::from(y)))).filter(face).collect();
+    let on = *faces.iter().max_by(|a, b| a.y.total_cmp(&b.y)).expect("a face of the cube");
+    let centre = DVec2::new(f64::from(f32::from(cube.origin.x - origin.x)), f64::from(f32::from(cube.origin.y - origin.y))) + DVec2::from(noshape_render::overlay::view_cube::CENTER);
+    let on_view = (centre + DVec2::new(on.x, -on.y)).round();
+    let lit = shown_at(cx, &m, on_view, |cx| m.pointer.move_to(cx, &m.view, on_view));
+    assert_eq!(lit.len(), 2, "the cube's face hovered at {on_view}, {on} from its centre: {lit:02x?}");
+    let unlit = shown_at(cx, &m, on_view, |cx| m.park(cx));
+    assert_eq!(unlit, [lit[1], lit[0]], "the pointer off the cube's face again");
+
+    // A row of the feature list.
+    let id = cx.update(|cx| m.view.read(cx).display.sketches.iter().find(|s| s.name == "Sketch 1").map(|s| s.feature).expect("Sketch 1"));
+    let row = gpui_kit::VisualTestContext::from_window(m.window, cx).debug_bounds(Box::leak(format!("feature-row-{id:?}").into_boxed_str())).expect("its row");
+    let settle = |cx: &mut TestAppContext| (0..6).for_each(|_| m.pointer.frames(cx, &m.view));
+    settle(cx);
+    let rest = row_quads(cx, &m, row);
+    let first = |cx: &mut TestAppContext| {
+        draw(cx, m.window);
+        row_quads(cx, &m, row)
+    };
+    gpui_kit::VisualTestContext::from_window(m.window, cx).simulate_mouse_move(row.center(), None, Modifiers::default());
+    let hovered = first(cx);
+    settle(cx);
+    assert_ne!(hovered, rest, "a hovered row is filled");
+    assert_eq!(hovered, row_quads(cx, &m, row), "the first frame of a hovered row is the last");
+    gpui_kit::VisualTestContext::from_window(m.window, cx).simulate_click(row.center(), Modifiers::default());
+    let selected = first(cx);
+    settle(cx);
+    assert_ne!(selected, hovered, "a selected row is filled in its own colour");
+    assert_eq!(selected, row_quads(cx, &m, row), "the first frame of a selected row is the last");
+}

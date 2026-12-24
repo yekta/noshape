@@ -12271,6 +12271,8 @@ fn select_other_in_a_sketch_on_a_face(cx: &mut TestAppContext) {
 mod feel;
 #[path = "bspline_pick_tests.rs"]
 mod bspline;
+#[path = "new_look_tests.rs"]
+mod new_look_tests;
 #[path = "hover_matrix_tests.rs"]
 mod hover_matrix;
 #[path = "snap_matrix_tests.rs"]

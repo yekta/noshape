@@ -9982,7 +9982,9 @@ impl PartStudioView {
         let Some(state) = &mut self.print else { return };
         match a {
             Action::Print | Action::Download => {
-                crate::print_setup::export(a == Action::Print, &self.viewport, &state.setup, &name, window, cx);
+                let setup = state.setup.clone();
+                let source = crate::print_setup::source(self, &self.viewport.clone(), Self::rebuild_scene, cx);
+                crate::print_setup::export(a == Action::Print, source, &setup, &name, window, cx);
                 self.print = None;
                 window.focus(&self.focus, cx);
             }

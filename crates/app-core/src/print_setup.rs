@@ -140,13 +140,39 @@ fn note_state(setup: &PrintSetup) {
     crate::ui_script::note_focus(|| serde_json::json!({ "kind": "field", "label": null, "text": setup.paper, "selection": [null, null], "all": false }));
 }
 
+/// What [`export`] renders: the GPU, the scene, its camera and style, and the graphics area.
+pub struct PrintSource {
+    gpu: crate::gpu::Gpu,
+    pub scene: std::sync::Arc<noshape_render::Scene>,
+    pub camera: noshape_render::Camera,
+    pub style: noshape_render::Style,
+    area: glam::DVec2,
+}
+
+/// What `viewport` shows. In the new look's dark theme `rebuild` builds the scene once in the light theme's colours, which
+/// can be read on the white page, and then again as it was.
+pub fn source<V>(view: &mut V, viewport: &Entity<Viewport>, rebuild: fn(&mut V, &mut Context<V>), cx: &mut Context<V>) -> PrintSource {
+    let shown = |cx: &App| {
+        let vp = viewport.read(cx);
+        let (gpu, scene, camera, style) = vp.print_source();
+        PrintSource { gpu, scene, camera, style, area: vp.size() }
+    };
+    let Some(light) = pr::paper_theme() else { return shown(cx) };
+    let source = gpui_kit::with_light_colors(|| {
+        noshape_theme::scoped(light, || {
+            rebuild(view, cx);
+            PrintSource { style: noshape_render::Style { look: noshape_scene::view_look::current(&crate::graphics_prefs::get(cx)), ..shown(cx).style }, ..shown(cx) }
+        })
+    });
+    rebuild(view, cx);
+    source
+}
+
 /// Download image (`pdf` false: a PNG saved where the user says, named after the tab) or Print (`pdf`: the page
-/// opened in the system viewer to print), rendered off the UI thread from what `viewport` shows; failures go to the
+/// opened in the system viewer to print), rendered off the UI thread from its [`source`]; failures go to the
 /// notifications.
-pub fn export(pdf: bool, viewport: &Entity<Viewport>, setup: &PrintSetup, tab: &str, window: &mut Window, cx: &mut App) {
-    let vp = viewport.read(cx);
-    let (gpu, scene, camera, style) = vp.print_source();
-    let area = vp.size();
+pub fn export(pdf: bool, source: PrintSource, setup: &PrintSetup, tab: &str, window: &mut Window, cx: &mut App) {
+    let PrintSource { gpu, scene, camera, style, area } = source;
     let (.., frame_h) = setup.frame((area.x, area.y));
     let camera = pr::frame_camera(&camera, area.y, frame_h);
     let (iw, ih) = setup.image_size();

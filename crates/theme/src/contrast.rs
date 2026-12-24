@@ -63,6 +63,7 @@ pub fn shortfalls(t: &Theme) -> Vec<Shortfall> {
         ("view3d.sketch.under-defined", v.sketch.under_defined),
         ("view3d.sketch.conflict", v.sketch.conflict),
         ("view3d.sketch.frame", v.sketch.frame),
+        ("view3d.sketch.inactive", v.sketch.inactive),
         ("view3d.sketch-tool.inference", v.sketch_tool.inference),
         ("view3d.sketch-tool.related", v.sketch_tool.related),
         ("view3d.select-box.window", v.select_box.window),

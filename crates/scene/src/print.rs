@@ -116,6 +116,11 @@ pub fn frame_camera(camera: &Camera, area_h: f64, frame_h: f64) -> Camera {
     c
 }
 
+/// The theme of what is drawn on the white page: the light one where the new look is dark. Classic prints what it shows.
+pub fn paper_theme() -> Option<&'static noshape_theme::Theme> {
+    (crate::view_look::new_look() && crate::palette::is_dark()).then(noshape_theme::light_part)
+}
+
 /// The print's look: the view's style on white (live's downloaded image has no background gradient).
 pub fn print_style(style: &Style) -> Style {
     Style { background_top: [1.0; 4], background_bottom: [1.0; 4], ..*style }
