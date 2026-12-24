@@ -2707,7 +2707,9 @@ fn a_shell_that_opens_nothing_is_an_error() {
     for (name, part, open) in [("plate", &plate, &front), ("cup", &cup, &rim)] {
         assert_eq!(open.len(), 1, "{name}");
         let r = shell_solid(part, open, 2.0 * mm, ShellSide::Inside, ShellMethod::Auto);
-        assert!(r.is_err(), "{name}: {:?} mm3 of {} by {}", r.map(|r| vol(&r.shape) * 1e9), vol(part) * 1e9, last_shell_path());
+        let ways = last_shell_ways();
+        assert!(r.as_ref().is_err_and(|e| e.to_string().contains("the walls fill the part")), "{name}: {:?} mm3 of {} by {ways}", r.map(|r| vol(&r.shape) * 1e9), vol(part) * 1e9);
+        assert!(!ways.contains("slabs"), "{name}: seen only after {ways}");
         assert!(!shell_opens_somewhere(part, open, part, 2.0 * mm).unwrap(), "{name}: the part itself");
     }
     // (Thicker than two walls by a little: a hollow as narrow.)
