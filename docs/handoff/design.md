@@ -5,10 +5,10 @@ Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the pl
 (agent/classic-land), design-theme (detached, only for this file). Scratch: /root/design-scratch. spark's ~/agents was deleted by mistake at 08:32
 (first builds are full); ~/tmp/design is still there; data to keep goes to ~/keep/design.
 
-## FIRST NOW (17:04): Classic on its way to main, before 22:30 for the 05:00 release
+## FIRST NOW (17:19): Classic on its way to main, before 22:30 for the 05:00 release
 
-`730523acfb` (branch agent/classic-land, `parked/classic-land`, worktree design-handoff): `2cf9de085e` (the Classic fix with corners) rebased onto main
-`9e77eb365d`, 23 commits; guard 2 passed, refs without a broken name. **Its clippy and tests were still running at 17:04, and it is not landed yet.**
+`007f95e6d0` (branch agent/classic-land, worktree design-handoff): the Classic fix with corners, rebased by land.sh onto main of 17:07. Clippy without a
+problem and the 36 theme and ui tests passed on ymini as `f24e82703b`, the same commits. **Queued to land at 17:19 (24 commits, nothing before it, one batch being checked). Not on main yet:** `land.sh --status` once, after about an hour.
 
 The 48 pictures of `2cf9de085e`, all explained (qa's list by place: /root/qa-scratch/suites/oldlook/2cf9de08-where.txt):
 - 34 of the 48 are drawing takes: #009400 drawn as #009500. Mended, one token each.
@@ -23,13 +23,13 @@ The 48 pictures of `2cf9de085e`, all explained (qa's list by place: /root/qa-scr
 
 | Unit | Host | What | Log |
 |---|---|---|---|
-| ck3b | ymini | clippy of everything, theme and ui tests of `730523acfb` | ck3.out, ck3.log |
-| land4 | here | `landgreen.sh`: waits for ck3; green: land.sh once, else writes NOT LANDED and why | land1.out |
+| ym2 | ymini | `8e41f44a6b` (parked/design-corners): clippy passed, the 11 crates' tests running | ym1.out, cxcheck.log |
+| scr1 | ymini, after ym2 | `44ca77e80d` (parked/design-screens): clippy of everything, theme and ui tests | scr1.out, scr1.log |
 | c29app | spark | builds the app of `730523acfb` into design-handoff's target there (waits for other builds) | c28app.log |
 | c27own | spark, queued | was the compare of `f8602829c2`; I made its ticket serve the new commit: its list is now 9 takes (fix9.list), its app is that same target file | /root/qa-scratch/suites/oldlook/**f8602829-classic.txt (the name is wrong: it holds `730523acfb`)** |
 | survey | spark, queued | 43 scenes, light and dark, app of `2cf9de085e` | survey2.log; pictures to svl/ and svd/ |
 
-1. Read land1.out. NOT LANDED: mend what it names, then ck2.sh (it writes ck3) and land.sh again. land.sh queued is not landed: see `land.sh --status` once.
+1. `land.sh --status` once. Failed: mend what it names, then ck2.sh (it writes ck3) and land.sh again. Queued is not landed.
 2. c27own: it only counts if c28app ended with BUILT before the compare began (compare the app file's time on spark with host.log's). Otherwise run the 9 takes
    again with the new app. Expected left over: `ver-filter-types` (clock) and `ver-restore-keep-cards.dark` 08. The app is newer than v0.4.111 by all of
    main, so another agent's change can show too.
@@ -37,9 +37,9 @@ The 48 pictures of `2cf9de085e`, all explained (qa's list by place: /root/qa-scr
    has it (sketch-tool-insert-image dark 04 without the name's difference).
    17:01: the rebase was clean for git but didn't compile: look's new `ui/src/page.rs` has `page_button`, `page_tab` and `page_head` too. Mine (pane.rs) are now
    `pane_button`, `pane_tab`, `pane_head`: after rebasing design-corners run `/root/design-scratch/rename3.sh <tree>`, then clippy before anything else.
-3. The three commits above it are rebased (onto the state before `730523acfb`: rebase again): branch agent/design-corners (worktree design-ui), HEAD `ca6ece4e0f`, `parked/design-corners`. The 11 crates'
-   tests were green on ymini before the rebase (`6fbf55cfd4`, 16:46, 0 problems); after it only guard 2 ran. To do: clippy and tests, their own compare
-   (`classic27.sh <HEAD>` as a unit), then land.
+3. The three corners commits are rebased onto `007f95e6d0`: agent/design-corners, `8e41f44a6b`, `parked/design-corners`; `[form.foot]` is left to look's
+   `553b7e9e68`; guard 2 and table.py clean, clippy passed, tests in unit ym2. To do after the Classic branch is on main: their own compare
+   (`classic27.sh 8e41f44a6b`), then land.
    - `53fd331a89`: tolerance rows, `page_swatch`, small boxes, `.joined()` on 45 groups (only hit areas change in Classic). `rgb_hex` was `hex`.
    - `d2c4eef12d`: preview slider in dark (`[form.foot]` in dark.toml), related rows in a faint blue without a line, measured values with room
      (`corner_values`, `corner_values_alone`), Print setup's buttons.
@@ -82,8 +82,13 @@ The 48 pictures of `2cf9de085e`, all explained (qa's list by place: /root/qa-scr
 - 13:25 to 14:13: `page_track`/`page_knob`, `page_banner`, `page_switch`, Insert's sort buttons, the release dialog's bands, Rho and Bézier boxes.
 - Check in pictures: number fields in assembly dialogs (height, focus ring, error), the merge cards' gap, table heads without a grey band, the banners over
   the toolbar, Rho's grip row, isolate's legend track (unchanged).
-- Next in code: GD&T rows (drawing_gdt 447), compare's read-only checkbox (compare_mode 889), swatch frames (drawing colour, line style, BOM), the
-  assembly search's key chips, dropped-file and drag ghosts; then ~200 no-dead-space places (`dead.py <crate>`; many are gaps where clicks may fall through).
+- **look has these screens now (17:15): Isolate, command palette, section and analysis panels, feature-studio-ui, history-ui, release-ui.** Don't edit
+  their files. look builds on parked/design-corners and follows its pushes; a shared piece look needs in crates/ui is mine to add.
+- design-screens (branch agent/design-screens, worktree design-ui, on top of design-corners): `drag_pill` (every ghost that follows the pointer),
+  `tab_ghost`, `page_flyout` (print setup), three old ✕ as `page_cancel_box`. Lands after design-corners, with its own compare. GD&T, swatches and key chips
+  were done already. `dead.py` counted groups that were joined; corrected, its 45 places are containers and wrappers: no dead gaps are left to do.
+- Next: `os::dimmed` for the dialogs' main buttons at opacity 0.4 (doc_dialogs 66 and 123, agent_setup 332, import_dialog 315, workspace_protection 134,
+  start_window 2860) once look's commit is on main; then the survey's pictures.
 
 ## Added 12-24 12:20: two commits of design-corners
 
