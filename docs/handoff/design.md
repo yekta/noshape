@@ -7,29 +7,29 @@ parked/design-ui), design-theme (detached, only for this file). Scratch: /root/d
 
 ## Land 1 is on main (f3f939f9); look has been told
 
-## Land 2: `4e182bb9fe` (parked/design-land2), in design-handoff; land.sh started 02:50, log /root/design-scratch/land2.log
+## Land 2: `99eb38f2` (parked/design-land2 holds an older copy), queued 04:01 from design-handoff, being checked at 04:14
 
-- On main of 01:33 (`5050975cbb`). Clippy clean and tests of ui, theme, app-core, part-studio-ui with no failure on `551b3ed9c3` (ymini2);
-  `4e182bb9fe` adds one theme value (Classic light's focused checkbox ring is `border.focus`), built on spark, tests not repeated.
-- Classic against main itself on spark: extrude-symmetric, fillet-asymmetric-toggle, sketch-key-m, light and dark: 18 same, 0 different.
+- The first try (`b780cb04`) failed at 03:29: theme test `every_mistake_is_reported`, broken by my ring fix (a reference to `border.focus`; now the
+  colour itself). Tests of theme and ui pass since. After any theme file change run `cargo test -p noshape-theme -p noshape-ui` before land.sh.
+- Classic against main on spark: extrude-symmetric, fillet-asymmetric-toggle, sketch-key-m, light and dark: 18 same, 0 different.
 - **view-cube-iso 01, 03 and measure-two-faces 05 are noise**: a build differs from itself there.
 
-## design-ui: `f1d5afc18f` (parked/design-ui), on land 2's `4e182bb9fe`
+## design-ui: `1b9f2e7e32` (parked/design-ui), on land 2's `764537a607`: when land 2 is on main, `git rebase --onto origin/main 764537a607 agent/design-ui`
 
-- /root/design-scratch/uicheck.log: clippy of all 14 app crates and all their tests on ymini2, for `62ae1b681f` (clippy clean; tests were still
-  running at 02:50; the same code on the main of 23:12: 2316 passed, 0 failed). After it only two theme values changed.
-- Full Classic compare against land 2 (spark ~/tmp/design/uicmp.log, 02:45): 122 same, 20 different. Seven are the noise above (and 2 px of an
+- Clippy of all 14 app crates clean and all their tests 2319 passed, 0 failed (ymini2) on `62ae1b681f`; since then theme values only, tests of ui and theme
+  pass on `1b9f2e7e32`.
+- Full Classic compare against land 2 (spark ~/tmp/design/uicmp.log, 02:45): 122 same, 20 different. Six are the noise above (and 2 px of an
   edge in measure-two-faces.light 02). appearance-part-mixer-tab.dark 02 03 is the swatch, fixed for every theme (agreed). The other 12 were
   the assembly's "show as list" button, 12 px too far left: `[search] beside` is 24 in Classic now.
   - uire.sh is queued on spark (uire.log, "ui recheck done"): the assembly's two scenes and the three small ones against noshape-old2.
-    When it says "different 0": rebase on main once land 2 is there, touch -c, run crates/ui's tests again (the walk test
-    `search_and_its_buttons` meets the wider gap: not run since), land.sh from design-ui.
+    When it says "different 0": rebase on main once land 2 is there, touch -c, run the tests of theme and ui, land.sh from design-ui.
 - Then tell look (the empty and loading states, stacked on `d973508424`): the new hash, `git rebase --onto <new> d973508424`; and
   `[icon] secondary-line` is on main. I stay out of look's files: ui/src/empty.rs, progress.rs, display_cache.rs, pending.rs, thickness.rs,
   notifications, the empty and loading branches of start_window.rs and of the panels.
-- **Pictures**: buildpics.sh has been running on spark since 02:47 (buildpics.log; ~/tmp/design/pics/light and dark, scenes ds-*), then the fade check:
-  ~/tmp/design/fades-<step>.png shows the frames of every step that changes more than once. A tooltip may fade; a real transition goes.
-  Look at them (the five points too), copy the best to /root/lead-scratch/design/, send the lead the paths with a line per picture.
+- **Pictures** are done on spark, none looked at yet: ~/tmp/design/pics/light and dark (ds-extrude ds-sketch-part ds-menu ds-docs ds-hole ds-measure
+  ds-appearance ds-asm). Look at them (the five points too), copy the best to /root/lead-scratch/design/, send the lead the paths, a line each.
+- **Fade check**: four steps still change more than once: tool-hover (2, last at 318 ms), rail-hover (6, 402 ms), strip-hover (6, 204 ms), open-dialog (2,
+  121 ms). Their frames: ~/tmp/design/fades-<step>.png. A tooltip may fade; a real transition goes (the user's rule).
 - Scripts: uicmp.sh compares land 2 against main (main.patch takes l2tree back to main) and design-ui against land 2;
   where.sh <out> <scene/step>… prints the box and colours of the differing pixels.
 - ~/.slot-aside on spark: tickets are set aside there on purpose and come back with their places. Don't stop and requeue.
