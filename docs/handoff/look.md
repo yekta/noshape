@@ -10,10 +10,11 @@ theme's colours, the test that hovered and selected show at once, arrows and che
 at a time, through its slot; if it stops answering, start nothing again and tell the lead at once. ymini's tickets stay as they are; ymini2 stays quiet for qa. At most 40 lines of output per command; contact sheets or one crop, never each full picture; end
 the turn at 180k with this file landed; never wait for the lead.
 
-## NOW: look-screens (worktree `look-screens`, branch `agent/look-screens` = `parked/look-screens`, `8226090b3c`, 16 commits on main of 23:05)
+## NOW: look-screens (worktree `look-screens`, branch `agent/look-screens` = `parked/look-screens`, `04bd167fed`, 18 commits on main of 23:05)
 
-**Land it once the Classic compare is clean and the lead has named the 05:00 candidate (about 00:30, lead 23:05).** On top of it `agent/look-tabs` (worktree look-tabs, `a205ef9f7a`, never compiled): the PDF tab, selected code, Release's help
-mark, the export rules' completions. After look-screens has landed: check that branch out in the look-screens worktree (keeps the target), clippy and tests of app-core, feature-studio-ui, release-ui, preferences-ui, pictures, land.
+**Land it when the Classic compare is clean, ck11 and ck12 are green and the lead has named the 05:00 candidate (not before 00:30; no deadline, it goes into the release after). If u3 still waits at 01:00, tell the lead.**
+The last two commits, not compiled yet: the PDF tab, selected code, Release's help mark and the export rules' completions in the theme's colours; and the lead's four points of 23:12: Release management at one left edge, the workflow diagrams in
+the theme's font, V1 red in Compare's bar, compared parts shaded like any part (`Look::compare_same`: the theme's first part colour; Classic keeps its white).
 
 Isolate, tool search, analysis panels, Feature Studio, history, releases (design has drawings, assemblies and the shared parts). Up to `9b96c3fcf9` clippy and the tests of its crates are green (ymini); the last two commits are in ck10. **It stays parked until the
 Classic compare is clean, then it lands, for the release after 25 Dec 05:00.** design lands after it (`parked/design-screens` sits on `e14dcebf09`): tell design when it's in, and before then if `side_body`, `list_panel` or `toolbar_slot` change.
@@ -43,9 +44,10 @@ Classic compare is clean, then it lands, for the release after 25 Dec 05:00.** d
 |---|---|---|---|
 | ck8, ck9, ck10 (finished) | ymini | clippy and tests of all its crates up to `261816ac46`: exit 0 | ck*.log |
 | ck11 | ymini | clippy and tests of ui, release-ui, part-studio-ui, assembly-ui at `480dffeac2` (the same patch before the rebase) | ck11.finished |
+| ck12 | ymini | after ck11: render, scene, app-core, release-ui, history-ui, feature-studio-ui, preferences-ui, noshape at `04bd167fed` | ck12.finished |
 | sp | spark | u3: workflow popup, Feature Studio with code and a notice, history; sketch and assembly toolbars at 1600 (light). The app is built, its slot ticket waits behind skasm's | u3.finished |
 | v111 | spark | the app of v0.4.111 for the compare (`~/tmp/look/bin/v111`) | b-v111.finished |
-| chain (`chain.sh`) | spark | after both: s2 built from look-screens as checked out, then one ticket each: u4 (analysis draft and measure labels, Feature Studio search and snippets), ka and kb (the Classic compare, 212 windows; 12 took a minute there) | u4, ka, kb.finished |
+| chain (`chain.sh`) | spark | after both: s2 built from look-screens as checked out, then one ticket each: u4 (22 windows: the lead's four points, the PDF tab (`s-pdf-tab`, Classic too: `ccmp.py u4`), analysis draft and measure labels, Feature Studio search and snippets), ka and kb (the Classic compare, 212 windows; 12 took a minute there) | u4, ka, kb.finished |
 
 vibe2 isn't needed any more: the compare runs on spark. Pictures already good in `/root/lead-scratch/design/`: `show-history-empty`, `show-release`, `show-compare`, `show-numbering`, `show-release-settings`, each `-light` and `-dark`.
 
