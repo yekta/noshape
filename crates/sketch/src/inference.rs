@@ -654,14 +654,15 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                         if (lb - a).length() <= 1e-9 * (1.0 + a.length()) {
                             return lb.y > 0.0 && la.y > lb.y;
                         }
-                        // Drawn rightward across one drawn downward, from beside it: Perpendicular (live2 hm1224-crosslevel, 4 to
-                        // 30 px off its middle; ev1214-sketch-trim-* s19), but Horizontal across one drawn upward (te150e to
-                        // te150i, te455) and one ending level with the Origin (ev1212-sketch-two-crossing-lines s17).
-                        let crosses = a.x < la.x && la.x < cursor.x && lb.y < a.y && a.y < la.y;
+                        // Drawn across one drawn downward, either way, from beside it: Perpendicular (live2 hm1224-crossway,
+                        // hm1224-crosslevel, 4 to 30 px off its middle), but Horizontal across one drawn upward (te150e to
+                        // te150i, te455) and below the middle of one ending level with the Origin
+                        // (ev1212-sketch-two-crossing-lines s17).
+                        let crosses = (a.x - la.x) * (cursor.x - la.x) < 0.0 && lb.y < a.y && a.y < la.y;
                         // Toward one drawn downward that the pointer woke, not reaching it, too (live2 hm1224-ses-slotplate s58: a
                         // rectangle's side crossed on the way to the start).
                         let toward = a.x < cursor.x && cursor.x <= la.x && lb.y < a.y && a.y < la.y && ctx.woken.contains(&w);
-                        return on_inside(w, la, lb) || (crosses || toward) && lb.y.abs() > 1e-9;
+                        return on_inside(w, la, lb) || (crosses || toward) && (lb.y.abs() > 1e-9 || a.y > la.y * 0.5);
                     }
                     // Started on it plumb over or level with a point (the Origin), Vertical (live sketch-line-on-line-mid-iv s14,
                     // pi193-int-line-coincident s61: an Intersection line).
@@ -1532,8 +1533,8 @@ mod tests {
     }
 
     /// Live2 hm1224-crosslevel (t1 = t2), te150g-p2b, ev1212-sketch-two-crossing-lines s17 (mm): a level line drawn across
-    /// an upright one from beside it is Perpendicular to one drawn downward, Horizontal across one drawn upward or one
-    /// ending level with the Origin.
+    /// an upright one from beside it is Perpendicular to one drawn downward, Horizontal across one drawn upward or below the
+    /// middle of one ending level with the Origin. Either way and above that middle too (hm1224-crossway, t1 = t2).
     #[test]
     fn a_level_line_across_an_upright_one_is_perpendicular_when_that_was_drawn_downward() {
         for (from, to, start, end, want) in [
@@ -1541,7 +1542,19 @@ mod tests {
             (v(140.16, 33.18), v(140.16, -6.75), v(130.25, 8.95), v(150.07, 8.95), InferenceKind::Perpendicular),
             (v(15.0, -9.5), v(15.0, 10.3), v(5.1, 0.0), v(39.8, 0.0), InferenceKind::Horizontal),
             (v(20.1, 15.0), v(20.1, 0.0), v(10.2, 5.1), v(30.0, 5.1), InferenceKind::Horizontal),
-            (v(20.1, 18.0), v(20.1, -7.8), v(10.2, 5.1), v(19.0, 5.1), InferenceKind::Horizontal),
+            // hm1224-crossway's twelve.
+            (v(-149.8, 90.18), v(-149.8, 50.25), v(-159.99, 72.28), v(-139.89, 72.28), InferenceKind::Perpendicular),
+            (v(-123.91, -29.88), v(-123.91, -69.81), v(-133.83, -47.78), v(-113.73, -47.78), InferenceKind::Perpendicular),
+            (v(-97.75, 40.07), v(-97.75, 0.0), v(-107.94, 22.44), v(-87.84, 22.44), InferenceKind::Perpendicular),
+            (v(-71.87, 50.25), v(-71.87, 90.18), v(-81.78, 72.28), v(-61.96, 72.28), InferenceKind::Horizontal),
+            (v(-45.99, -69.81), v(-45.99, -29.88), v(-55.9, -47.78), v(-35.8, -47.78), InferenceKind::Horizontal),
+            (v(-19.83, 0.0), v(-19.83, 40.07), v(-29.74, 22.44), v(-9.91, 22.44), InferenceKind::Horizontal),
+            (v(20.1, 90.18), v(20.1, 50.25), v(30.01, 72.28), v(10.19, 72.28), InferenceKind::Perpendicular),
+            (v(46.26, -29.88), v(46.26, -69.81), v(56.17, -47.78), v(36.07, -47.78), InferenceKind::Perpendicular),
+            (v(72.15, 40.07), v(72.15, 0.0), v(82.06, 22.44), v(62.23, 22.44), InferenceKind::Perpendicular),
+            (v(98.03, 50.25), v(98.03, 90.18), v(108.22, 72.28), v(88.12, 72.28), InferenceKind::Horizontal),
+            (v(124.19, -69.81), v(124.19, -29.88), v(134.1, -47.78), v(114.0, -47.78), InferenceKind::Horizontal),
+            (v(150.07, 0.0), v(150.07, 40.07), v(160.26, 22.44), v(140.16, 22.44), InferenceKind::Horizontal),
         ] {
             let mut sk = Sketch::new();
             let l = sk.add_line(from, to);
