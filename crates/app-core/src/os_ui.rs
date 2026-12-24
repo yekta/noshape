@@ -49,6 +49,9 @@ pub const GLYPH_BACK: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBo
 pub const GLYPH_SEARCH: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="7.7" cy="7.7" r="5.6" stroke-width="2"/><path d="M12.2 12.2 17.4 17.4" stroke-width="2.6"/></svg>"#;
 pub const GLYPH_CARET: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="currentColor"><path d="M0 2h8L4 6z"/></svg>"#;
 pub const GLYPH_CARET_UP: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" fill="currentColor"><path d="M0 6h8L4 2z"/></svg>"#;
+// The new look's arrows in place of the two filled ones.
+const ARROW_DOWN: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8L12 16.5L21 8"/></svg>"#;
+const ARROW_UP: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16L12 7.5L21 16"/></svg>"#;
 pub const GLYPH_CHEVRON_DOWN: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"><path d="m4.4 7.3 5.6 5.2 5.6-5.2"/></svg>"#;
 pub const GLYPH_CHEVRON_RIGHT: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"><path d="m7.3 4.4 5.2 5.6-5.2 5.6"/></svg>"#;
 /// Label (tag) glyph for the documents page's Labels.
@@ -79,7 +82,50 @@ pub fn input_h(input: gpui_kit::component::input::Input, h: f32) -> gpui_kit::co
 }
 
 pub fn glyph(data: &'static [u8], size: f32, color: impl Into<Hsla>) -> Icon {
+    let data = match data {
+        GLYPH_CARET if noshape_ui::floating() => ARROW_DOWN,
+        GLYPH_CARET_UP if noshape_ui::floating() => ARROW_UP,
+        _ => data,
+    };
     Icon::empty().data(data).size(px(size)).text_color(color.into())
+}
+
+/// A glyph of the Documents page as an icon: the new look draws its own art of that name, Classic the glyph in `color`.
+pub fn page_icon(data: &'static [u8], size: f32, color: impl Into<Hsla>, cx: &App) -> AnyElement {
+    let name = match data {
+        GLYPH_OWNED => "page-owned",
+        GLYPH_RECENT => "page-recent",
+        GLYPH_FOLDER => "page-folder",
+        GLYPH_FOLDER_LIBRARY => "page-folder-library",
+        GLYPH_LABEL => "page-label",
+        GLYPH_LABEL_ADD => "page-label-add",
+        GLYPH_TRASH => "page-trash",
+        GLYPH_DOCUMENT => "page-document",
+        GLYPH_SORT => "page-sort",
+        GLYPH_LIST_VIEW => "page-list",
+        GLYPH_GRID_VIEW => "page-grid",
+        GLYPH_WORKSPACE => "page-workspace",
+        GLYPH_CREATED => "page-created",
+        GLYPH_OPEN => "page-open",
+        GLYPH_HOME => "page-home",
+        GLYPH_BACK => "page-back",
+        GLYPH_SEARCH => "page-search",
+        GLYPH_PLUS => "page-plus",
+        GLYPH_GRIP => "page-grip",
+        _ => "",
+    };
+    match crate::assets::has_flat_icon(name) {
+        true => crate::assets::icon(name, size, cx),
+        false => glyph(data, size, color).into_any_element(),
+    }
+}
+
+/// [`label_add_glyph`] as a [`page_icon`].
+pub fn label_add_icon(size: f32, color: impl Into<Hsla>, cx: &App) -> AnyElement {
+    match crate::assets::has_flat_icon("page-label-add") {
+        true => page_icon(GLYPH_LABEL_ADD, size, color, cx),
+        false => label_add_glyph(size, color).into_any_element(),
+    }
 }
 
 /// "Create label" (live documents/100): the tag in `color` with Onshape's

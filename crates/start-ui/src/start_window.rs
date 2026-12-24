@@ -1029,7 +1029,7 @@ impl StartView {
                 h_flex()
                     .mt(px(14.))
                     .justify_between()
-                    .child(button("sel-trash").child(os::glyph(os::GLYPH_TRASH, 16., pal.text)).child("Trash").on_click(move |_, window, cx| v1.update(cx, |t, cx| t.trash_selected(window, cx))))
+                    .child(button("sel-trash").child(os::page_icon(os::GLYPH_TRASH, 16., pal.text, cx)).child("Trash").on_click(move |_, window, cx| v1.update(cx, |t, cx| t.trash_selected(window, cx))))
                     .child(button("sel-deselect").child("Deselect all").on_click(move |_, _, cx| v2.update(cx, |t, cx| t.deselect_all(cx)))),
             )
             .child(div().mt(px(20.)).child(heading("Labels".into())))
@@ -1053,7 +1053,7 @@ impl StartView {
             .when(i > 0, |d| d.border_t_1().border_color(rgb(0xcccccc)))
             .text_size(px(14.))
             .text_color(pal.text)
-            .child(os::glyph(if *folder { os::GLYPH_FOLDER } else { os::GLYPH_DOCUMENT }, 18., pal.text))
+            .child(os::page_icon(if *folder { os::GLYPH_FOLDER } else { os::GLYPH_DOCUMENT }, 18., pal.text, cx))
             .child(div().flex_1().min_w_0().truncate().child(crate::ui::user_text(name.clone())))
             .child(div().id(("sel-remove", i)).cursor_pointer().child(os::glyph(os::GLYPH_CLOSE, 14., rgb(0x666666))).on_click(move |_, _, cx| v.update(cx, |t, cx| t.deselect(&p1, cx))))
             .into_any_element()
@@ -1613,7 +1613,7 @@ impl StartView {
                 .gap(px(8.))
                 .text_size(px(14.))
                 .text_color(pal.text)
-                .child(os::glyph(if *folder { os::GLYPH_FOLDER } else { os::GLYPH_DOCUMENT }, 18., pal.text))
+                .child(os::page_icon(if *folder { os::GLYPH_FOLDER } else { os::GLYPH_DOCUMENT }, 18., pal.text, cx))
                 .child(crate::ui::user_text(name.to_string()))
         }))
     }
@@ -2097,7 +2097,7 @@ impl StartView {
                 .pl(px(20.))
                 .map(noshape_ui::start_panel_section)
                 .cursor_pointer()
-                .child(os::label_add_glyph(20., pal.text))
+                .child(os::label_add_icon(20., pal.text, cx))
                 .child(div().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child("Create new label"))
                 .on_click(move |_, window, cx| v.update(cx, |t, cx| t.create_label(Some(p2.clone()), window, cx))),
         )
@@ -2109,22 +2109,25 @@ impl StartView {
     fn render_labels_nav(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         let open = self.labels_open;
+        let nav = &noshape_ui::t().start.nav;
+        let after = noshape_ui::floating();
+        let arrow = |here: bool| here.then(|| os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 10., pal.text));
         let mut col = v_flex().joined().child(
             h_flex()
                 .id("nav-labels")
                 .map(|d| noshape_ui::start_nav(d, false, false))
-                // (The arrow stands left of the icon, which is level with the other places'.)
-                .pl(px((noshape_ui::t().start.nav.inset - 13.).max(0.)))
+                // Its icon is level with the other places': the arrow stands left of it, or after the name as a feature's.
+                .pl(px(if after { nav.inset } else { (nav.inset - 13.).max(0.) }))
                 .pr(px(8.))
                 .joined()
-                .gap(px(if noshape_ui::floating() { 2. } else { 4. }))
-                .child(os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 10., pal.text))
-                .child(os::glyph(os::GLYPH_LABEL, 20., pal.text))
-                .child(div().flex_1().child("Labels"))
+                .gap(px(noshape_ui::start_icon_gap(4.)))
+                .children(arrow(!after))
+                .child(os::page_icon(os::GLYPH_LABEL, 20., pal.text, cx))
+                .child(h_flex().flex_1().gap(px(nav.gap)).child("Labels").children(arrow(after)))
                 .child(
                     div()
                         .id("nav-label-add")
-                        .child(os::label_add_glyph(20., pal.text))
+                        .child(os::label_add_icon(20., pal.text, cx))
                         .tooltip(crate::ui::tooltip("Create label"))
                         .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                             cx.stop_propagation();
@@ -2148,8 +2151,8 @@ impl StartView {
                         .id(("nav-label", k))
                         .map(|d| noshape_ui::start_nav(d, active, true))
                         .pl(px(40.))
-                        .gap(px(7.))
-                        .child(os::glyph(os::GLYPH_LABEL, 16., color))
+                        .gap(px(noshape_ui::start_icon_gap(7.)))
+                        .child(os::page_icon(os::GLYPH_LABEL, 16., color, cx))
                         .child(div().truncate().child(crate::ui::user_text(l)))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.set_source(source.clone(), cx)))
                         .map(|d| crate::ui_script::mark(d, || mark_name)),
@@ -2397,8 +2400,8 @@ impl StartView {
                 .h(px(32.))
                 .px(px(15.))
                 .mt(px(11.))
-                .gap(px(4.))
-                .child(os::glyph(os::GLYPH_DOCUMENT, 20., pal.text))
+                .gap(px(noshape_ui::start_icon_gap(4.)))
+                .child(os::page_icon(os::GLYPH_DOCUMENT, 20., pal.text, cx))
                 .child(noshape_ui::start_panel_name(div()).truncate().child(crate::ui::user_text(name)))
         };
         // Live documents/24: a section is 53 px with one value (label and value
@@ -2462,18 +2465,20 @@ impl StartView {
                     h_flex()
                         .h(px(32.))
                         .mt(px(13.))
-                        .gap(px(4.))
-                        .child(os::glyph(os::GLYPH_DOCUMENT, 20., pal.text))
+                        .gap(px(noshape_ui::start_icon_gap(4.)))
+                        .child(os::page_icon(os::GLYPH_DOCUMENT, 20., pal.text, cx))
                         .child(noshape_ui::start_panel_name(div()).truncate().child(crate::ui::user_text(d.name.clone()))),
                 )
                 .child(
                     div()
                         .h(px(170.))
                         .my(px(5.))
+                        .map(|d| noshape_ui::start_preview(d, e.thumbnail.is_none()))
                         .flex()
                         .items_center()
                         .justify_center()
-                        .children(e.thumbnail.clone().map(|t| gpui_kit::img(t).w(px(285.)).h(px(170.)).object_fit(ObjectFit::Contain))),
+                        .children(e.thumbnail.clone().map(|t| gpui_kit::img(t).w(px(285.)).h(px(170.)).object_fit(ObjectFit::Contain)))
+                        .when(noshape_ui::floating() && e.thumbnail.is_none(), |d| d.child(os::page_icon(os::GLYPH_DOCUMENT, 40., pal.text_faint, cx))),
                 )
                 .child(section("Owner", vec!["me".into()]))
                 .child(section("Document description", if d.description.is_empty() { vec![] } else { vec![d.description.clone()] }))
@@ -2497,7 +2502,7 @@ impl StartView {
                                     cx.notify();
                                 })),
                         )
-                        .when(self.details_labels_open, |d| d.child(div().mt(px(14.)).rounded(px(2.)).border_1().border_color(rgb(0xcccccc)).child(Self::label_checklist(&cx.entity(), std::slice::from_ref(&e.path), &self.label_search, &self.labels, cx)))),
+                        .when(self.details_labels_open, |d| d.child(div().map(noshape_ui::start_panel_box).child(Self::label_checklist(&cx.entity(), std::slice::from_ref(&e.path), &self.label_search, &self.labels, cx)))),
                 )
                 .child(section("Created by", vec![who(&d.created_by), lib::format_onshape_time(d.created)]))
                 .child(section("Last modified by", vec![who(&d.modified_by), lib::format_onshape_time(d.modified)]))
@@ -2734,7 +2739,7 @@ impl StartView {
                         h_flex()
                             .h(px(32.))
                             .gap(px(4.))
-                            .child(os::glyph(self.selected.as_deref().map_or(os::GLYPH_FOLDER, |f| self.folder_glyph(f)), 20., pal.text))
+                            .child(os::page_icon(self.selected.as_deref().map_or(os::GLYPH_FOLDER, |f| self.folder_glyph(f)), 20., pal.text, cx))
                             .child(noshape_ui::start_panel_name(div()).truncate().child(crate::ui::user_text(name))),
                     )
                     .child(div().h(px(8.)))
@@ -2761,13 +2766,12 @@ impl StartView {
     fn doc_panel_frame(&self, title: &'static str, body: AnyElement, cx: &mut Context<Self>) -> Div {
         let pal = p();
         v_flex()
-            .w(px(340.))
+            .w(px(340. - noshape_ui::start_panel_margins()))
             .h_full()
             .flex_none()
             .map(noshape_ui::start_panel)
             .child(
                 h_flex()
-                    .px(px(10.))
                     .map(noshape_ui::start_panel_title)
                     .child(div().flex_1().text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(title))
                     .child(
@@ -3083,7 +3087,7 @@ impl StartView {
                                         .justify_center()
                                         .cursor_pointer()
                                         .map(noshape_ui::start_search_go)
-                                        .child(os::glyph(os::GLYPH_SEARCH, 17., pal.text))
+                                        .child(os::page_icon(os::GLYPH_SEARCH, 17., pal.text, cx))
                                         .on_click({
                                             let search = self.search.clone();
                                             move |_, window, cx| search.update(cx, |s, cx| s.focus(window, cx))
@@ -3126,7 +3130,7 @@ impl StartView {
             .map(|d| crate::ui_script::mark(d, || format!("nav:{label}")))
             .pl(px(nav.inset))
             .gap(px(nav.gap))
-            .child(os::glyph(glyph, 20., color))
+            .child(os::page_icon(glyph, 20., color, cx))
             .child(label)
             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.set_source(source.clone(), cx)))
     }
@@ -3313,7 +3317,7 @@ impl StartView {
             .pl(px(20.))
             .gap(px(6.))
             .map(noshape_ui::start_title)
-            .child(os::glyph(glyph, 18., pal.text))
+            .child(os::page_icon(glyph, 18., pal.text, cx))
             .child(
                 // Live dom/documents-folder-row: parent crumbs 16 px / 400
                 // `#666`, the leaf 16 px / 500 `#333`, blue › between them.
@@ -3339,7 +3343,7 @@ impl StartView {
         let last = crumbs.len().saturating_sub(1);
         for (i, c) in crumbs.into_iter().enumerate() {
             let target = c.clone();
-            row = row.child(os::glyph(os::GLYPH_CHEVRON_RIGHT, 14., pal.accent)).child(os::glyph(os::GLYPH_FOLDER, 18., pal.text)).child(
+            row = row.child(os::glyph(os::GLYPH_CHEVRON_RIGHT, 14., pal.accent)).child(os::page_icon(os::GLYPH_FOLDER, 18., pal.text, cx)).child(
                 div().id(("crumb", i)).map(|d| {
                     let name = folder_label(&c);
                     crate::ui_script::mark(d, move || format!("crumb:{name}"))
@@ -3450,7 +3454,7 @@ impl StartView {
                     .px(px(8.))
                     .gap(px(8.))
                     .map(|d| noshape_ui::start_tile(d, true, selected, hovered))
-                    .child(os::glyph(self.folder_glyph(&f), 20., pal.text))
+                    .child(os::page_icon(self.folder_glyph(&f), 20., pal.text, cx))
                     .child(self.inline_rename_field(&f, cx).unwrap_or_else(|| div().flex_1().min_w_0().child(label).into_any_element()))
                     // Its Send to trash in a white pill at the right end (live's Share is cloud-only).
                     .when(hovered && trashable, |d| {
@@ -3464,7 +3468,7 @@ impl StartView {
                                     .size(px(20.))
                                     .cursor_pointer()
                                     .tooltip(crate::ui::tooltip("Send to trash"))
-                                    .child(os::glyph(os::GLYPH_TRASH, 20., pal.text))
+                                    .child(os::page_icon(os::GLYPH_TRASH, 20., pal.text, cx))
                                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                                         cx.stop_propagation();
                                         this.confirm_trash(vec![(f.clone(), name.clone(), true)], window, cx);
@@ -3546,7 +3550,7 @@ impl StartView {
                                         .text_color(pal.text)
                                         // Only the chevron folds it (live: a click on the word does nothing).
                                         .child(div().id("folders-chevron").cursor_pointer().child(os::glyph(if expanded { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., pal.text)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_folders(cx))))
-                                        .child(os::glyph(os::GLYPH_FOLDER, 20., pal.text))
+                                        .child(os::page_icon(os::GLYPH_FOLDER, 20., pal.text, cx))
                                         .child(div().ml(px(1.)).child(caption)),
                                 )
                                 .child(div().flex_1())
@@ -3661,7 +3665,7 @@ impl StartView {
                     .id(("folder-row", i))
                     .h(px(42.))
                     .map(|r| noshape_ui::start_row(r, selected))
-                    .child(h_flex().w(px(350.)).flex_none().pl(px(16.)).gap(px(10.)).child(os::glyph(self.folder_glyph(f), 20., pal.text)).child(div().min_w_0().truncate().child(crate::ui::user_text(name))))
+                    .child(h_flex().w(px(350.)).flex_none().pl(px(16.)).gap(px(10.)).child(os::page_icon(self.folder_glyph(f), 20., pal.text, cx)).child(div().min_w_0().truncate().child(crate::ui::user_text(name))))
                     .child(div().w(px(200.)).flex_none().pl(px(16.)).child(lib::format_onshape_time(modified)))
                     .child(div().w(px(200.)).flex_none().pl(px(16.)).child("me"))
                     .when(trash_id.is_none(), |r| {
@@ -3724,7 +3728,7 @@ impl StartView {
                     .px(px(6.))
                     .gap(px(8.))
                     .map(|d| noshape_ui::start_tile(d, false, selected, false))
-                    .child(noshape_ui::start_picture(div()).w(px(82.)).h(px(54.)).flex_none().flex().items_center().justify_center().child(self.thumbnail(&d, 76., 48., false)))
+                    .child(noshape_ui::start_picture(div()).w(px(82.)).h(px(54.)).flex_none().flex().items_center().justify_center().child(self.thumbnail(&d, 76., 48., false, cx)))
                     .child(div().flex_1().min_w_0().truncate().child(crate::ui::user_text(d.name.clone())))
                     // A card opens its document on one click (live docs-recent-card-open).
                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
@@ -3752,7 +3756,7 @@ impl StartView {
                         .cursor_pointer()
                         .map(noshape_ui::start_caption)
                         .child(os::glyph(if open { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., pal.text))
-                        .child(os::glyph(os::GLYPH_RECENT, 20., pal.text))
+                        .child(os::page_icon(os::GLYPH_RECENT, 20., pal.text, cx))
                         .child(div().ml(px(1.)).child("Last opened by me"))
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.recent_open = !this.recent_open;
@@ -3781,7 +3785,7 @@ impl StartView {
                         .w(px(28.))
                         .h(px(28.))
                         .map(|d| noshape_ui::start_switch(d, false))
-                        .child(os::glyph(os::GLYPH_SORT, 20., p().text))
+                        .child(os::page_icon(os::GLYPH_SORT, 20., p().text, cx))
                         .os_dropdown_menu("folder-sort-dd", false, move |m, _, _| {
                             let item = |label: &'static str, k: FolderSort| {
                                 let v = view.clone();
@@ -3809,7 +3813,7 @@ impl StartView {
             .into_any_element()
     }
 
-    fn thumbnail(&self, d: &DocEntry, w: f32, h: f32, big: bool) -> AnyElement {
+    fn thumbnail(&self, d: &DocEntry, w: f32, h: f32, big: bool, cx: &App) -> AnyElement {
         let pal = p();
         // Onshape document thumbnails: the model on white; documents
         // without one show the gray document glyph.
@@ -3817,18 +3821,22 @@ impl StartView {
         match &d.thumbnail {
             Some(img) => base.child(gpui_kit::img(img.clone()).size_full()).into_any_element(),
             None => {
-                let (ic, color) = if d.broken { (Icon::new(IconName::TriangleAlert), pal.warning) } else { (icon(os::GLYPH_DOCUMENT), pal.text_faint) };
+                let size = if big { 40. } else { 22. };
                 base.flex()
                     .items_center()
                     .justify_center()
-                    .child(ic.size(px(if big { 40. } else { 22. })).text_color(color))
+                    .when(noshape_ui::floating(), noshape_ui::start_picture)
+                    .child(match d.broken {
+                        true => Icon::new(IconName::TriangleAlert).size(px(size)).text_color(pal.warning).into_any_element(),
+                        false => os::page_icon(os::GLYPH_DOCUMENT, size, pal.text_faint, cx),
+                    })
                     .into_any_element()
             }
         }
     }
 
     /// A list row's thumbnail, its popover over it while hovered (see [`ThumbPopover`]).
-    fn row_thumbnail(&self, d: &DocEntry) -> AnyElement {
+    fn row_thumbnail(&self, d: &DocEntry, cx: &App) -> AnyElement {
         let anchor: Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
         let (a2, img) = (anchor.clone(), d.thumbnail.clone());
         div()
@@ -3836,7 +3844,7 @@ impl StartView {
             .debug_selector(|| format!("doc-thumb:{}", d.name))
             .relative()
             .flex_none()
-            .child(self.thumbnail(d, 64.0, 36.0, false))
+            .child(self.thumbnail(d, 64.0, 36.0, false, cx))
             .child(canvas(move |b, _, _| a2.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
             .tooltip(move |_, cx| {
                 let (img, anchor) = (img.clone(), anchor.get());
@@ -4046,7 +4054,7 @@ impl StartView {
             .hover(|d| d.bg(rgb(0xeaeaea)))
             .text_size(px(14.))
             .text_color(pal.text)
-            .child(os::glyph(os::GLYPH_PLUS, 14., pal.text))
+            .child(os::page_icon(os::GLYPH_PLUS, 14., pal.text, cx))
             .child("Add")
             .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -4085,7 +4093,7 @@ impl StartView {
                     this.save_prefs();
                     cx.notify();
                 })))
-                .child(div().w(px(142.)).map(|d| crate::ui_script::mark(d, || "field:Search…".into())).child(os::input_h(Input::new(&self.col_search).prefix(os::glyph(os::GLYPH_SEARCH, 14., pal.text_muted)), 32.).text_size(px(14.)).pl(px(7.)))),
+                .child(div().w(px(142.)).map(|d| crate::ui_script::mark(d, || "field:Search…".into())).child(os::input_h(Input::new(&self.col_search).prefix(os::page_icon(os::GLYPH_SEARCH, 14., pal.text_muted, cx)), 32.).text_size(px(14.)).pl(px(7.)))),
         );
         for (i, (c, shown)) in self.columns.clone().into_iter().enumerate() {
             if !q.is_empty() && !c.label().to_lowercase().contains(&q) {
@@ -4113,7 +4121,7 @@ impl StartView {
                             })
                             .opacity(0.7)
                             .cursor_grab()
-                            .child(os::glyph(os::GLYPH_GRIP, 16., pal.text))
+                            .child(os::page_icon(os::GLYPH_GRIP, 16., pal.text, cx))
                             .on_drag(ColDrag(i, c.label().into()), |d, _, _, cx| cx.new(|_| d.clone())),
                     )
                     .child(c.label())
@@ -4247,10 +4255,10 @@ impl StartView {
                             .pl(px(16.))
                             .pr(px(15.))
                             .gap(px(8.))
-                            .child(self.thumbnail(d, 64.0, 36.0, false))
+                            .child(self.thumbnail(d, 64.0, 36.0, false, cx))
                             .child(div().flex_none().child(crate::assets::icon(icon, 16., cx)))
                             .child(name)
-                            .child(h_flex().flex_none().gap(px(1.)).text_size(px(11.)).text_color(pal.text).child(os::glyph(os::GLYPH_WORKSPACE, 14., pal.text)).child(crate::ui::user_text(h.at.clone())))
+                            .child(h_flex().flex_none().gap(px(1.)).text_size(px(11.)).text_color(pal.text).child(os::page_icon(os::GLYPH_WORKSPACE, 14., pal.text, cx)).child(crate::ui::user_text(h.at.clone())))
                             .children(state.map(|s| div().flex_none().px(px(4.)).rounded(px(3.)).bg(rgb(0xe2e2e2)).text_size(px(11.)).text_color(rgb(0x666666)).child(s))),
                     )
                     .children(pins.center.iter().map(col_cell))
@@ -4388,7 +4396,7 @@ impl StartView {
                             .pl(px(16.))
                             .pr(px(15.))
                             .gap(px(14.))
-                            .child(self.row_thumbnail(d))
+                            .child(self.row_thumbnail(d, cx))
                             .child(self.inline_rename_field(&d.path, cx).unwrap_or_else(|| {
                                 // A plain click on the name opens the document (live2 11-13); Ctrl / Shift select as on the row.
                                 let d5 = d.clone();
@@ -4415,7 +4423,7 @@ impl StartView {
                             }))
                             // The workspace chip (live documents-list: 14 px workspace icon, 11 px name).
                             .when(!d.workspace.is_empty(), |r| {
-                                r.child(h_flex().flex_none().ml(px(-7.)).gap(px(1.)).text_size(px(11.)).text_color(pal.text).child(os::glyph(os::GLYPH_WORKSPACE, 14., pal.text)).child(crate::ui::user_text(d.workspace.clone())))
+                                r.child(h_flex().flex_none().ml(px(-7.)).gap(px(1.)).text_size(px(11.)).text_color(pal.text).child(os::page_icon(os::GLYPH_WORKSPACE, 14., pal.text, cx)).child(crate::ui::user_text(d.workspace.clone())))
                             })
                             .when(open, |r| r.child(Self::open_badge())),
                     )
@@ -4426,7 +4434,7 @@ impl StartView {
                     .when(alone && !d.trashed, |r| {
                         let (d3, d4) = (d.clone(), d.clone());
                         // (Scripts name them "Send to trash" / "Labels".)
-                        let icon = |id: &'static str, glyph: &'static [u8], name: &'static str, tip: &'static str| div().id(id).debug_selector(move || format!("row-icon:{name}")).map(|d| crate::ui_script::mark(d, move || format!("row_icon:{name}"))).size(px(20.)).flex_none().cursor_pointer().tooltip(crate::ui::tooltip(tip)).child(os::glyph(glyph, 20., pal.text));
+                        let icon = |id: &'static str, glyph: &'static [u8], name: &'static str, tip: &'static str| div().id(id).debug_selector(move || format!("row-icon:{name}")).map(|d| crate::ui_script::mark(d, move || format!("row_icon:{name}"))).size(px(20.)).flex_none().cursor_pointer().tooltip(crate::ui::tooltip(tip)).child(os::page_icon(glyph, 20., pal.text, cx));
                         // Over the row's right end in view (before its right-pinned cells), however far it scrolls sideways.
                         r.child(
                             h_flex()
@@ -5029,7 +5037,7 @@ fn view_toggle(id: &'static str, glyph: &'static [u8], tip: &'static str, select
         .w(px(28.))
         .h(px(26.))
         .map(|d| noshape_ui::start_switch(d, selected))
-        .child(os::glyph(glyph, 18., pal.text))
+        .child(os::page_icon(glyph, 18., pal.text, cx))
         .tooltip(crate::ui::tooltip(tip))
 }
 
@@ -5307,7 +5315,7 @@ impl Location {
             // A click selects the folder (it takes the keyboard), a double-click goes into it (live docs-new-doc-location).
             list = list.child(
                 os::row_states(h_flex().id(SharedString::from(format!("loc-{i}"))).map(|d| crate::ui_script::mark(d, || format!("list_row:{}", folder_label(f)))).focusable().h(px(30.)).px(px(8.)).gap(px(7.)).rounded(px(3.)).cursor_pointer().text_size(px(14.)), picked.as_ref() == Some(f))
-                    .child(os::glyph(os::GLYPH_FOLDER, 18., pal.text))
+                    .child(os::page_icon(os::GLYPH_FOLDER, 18., pal.text, cx))
                     .child(div().flex_1().min_w_0().truncate().child(folder_label(f)))
                     .on_click(move |e, window, _| {
                         if e.click_count() >= 2 {
@@ -5339,7 +5347,7 @@ impl Location {
                             window.refresh();
                         }
                     })
-                    .child(os::glyph(os::GLYPH_FOLDER, 18., pal.text))
+                    .child(os::page_icon(os::GLYPH_FOLDER, 18., pal.text, cx))
                     .child(div().flex_1().min_w_0().map(|d| crate::ui_script::mark(d, || "field:New folder name".into())).child(Input::new(&st).appearance(false).text_size(px(14.)))),
             );
         }
@@ -5366,20 +5374,20 @@ impl Location {
                     .gap(px(12.))
                     .border_b_1()
                     .border_color(os::modal_rule())
-                    .child(div().id("loc-home").map(|d| crate::ui_script::mark(d, || "button:Home".into())).cursor_pointer().child(os::glyph(os::GLYPH_HOME, 20., pal.text)).on_click(go(self.root.clone())))
+                    .child(div().id("loc-home").map(|d| crate::ui_script::mark(d, || "button:Home".into())).cursor_pointer().child(os::page_icon(os::GLYPH_HOME, 20., pal.text, cx)).on_click(go(self.root.clone())))
                     .child(
                         div()
                             .id("loc-back")
                             .map(|d| crate::ui_script::mark(d, || "button:Back".into()))
                             .when(!at_root || picked.is_some(), |d| d.cursor_pointer().on_click(go(parent)))
-                            .child(os::glyph(os::GLYPH_BACK, 18., pal.text)),
+                            .child(os::page_icon(os::GLYPH_BACK, 18., pal.text, cx)),
                     )
                     .child(
                         h_flex()
                             .gap(px(5.))
                             .text_size(px(14.))
                             .font_weight(FontWeight::SEMIBOLD)
-                            .child(os::glyph(if at_root { os::GLYPH_OWNED } else { os::GLYPH_FOLDER }, 18., pal.text))
+                            .child(os::page_icon(if at_root { os::GLYPH_OWNED } else { os::GLYPH_FOLDER }, 18., pal.text, cx))
                             .child(self.shown()),
                     )
                     .child(div().flex_1())
@@ -5423,7 +5431,7 @@ impl Location {
                             .cursor_pointer()
                             .hover(|d| d.bg(rgb(0xeaeaea)))
                             .tooltip(crate::ui::tooltip("Sort"))
-                            .child(os::glyph(os::GLYPH_SORT, 20., pal.text))
+                            .child(os::page_icon(os::GLYPH_SORT, 20., pal.text, cx))
                             .os_dropdown_menu("loc-sort-dd", false, move |m, _, _| {
                                 let item = |label: &'static str, k: FolderSort| {
                                     let sort = sort.clone();
@@ -5490,7 +5498,7 @@ impl LabelPick {
                     .bg(rgb(0xe9eef2))
                     .text_size(px(13.33))
                     .text_color(pal.text)
-                    .child(os::glyph(os::GLYPH_LABEL, 14., pal.text))
+                    .child(os::page_icon(os::GLYPH_LABEL, 14., pal.text, cx))
                     .child(l.clone())
                     .child(div().id(("new-doc-label-x", k)).cursor_pointer().child(os::glyph(os::GLYPH_CLOSE, 10., pal.text_muted)).on_click(move |_, window, _| {
                         c.borrow_mut().retain(|x| *x != l2);
@@ -5518,7 +5526,7 @@ impl LabelPick {
                         .text_size(px(14.))
                         .text_color(pal.text)
                         .hover(|d| d.bg(rgb(0xeaeaea)))
-                        .child(os::glyph(os::GLYPH_LABEL, 16., pal.text))
+                        .child(os::page_icon(os::GLYPH_LABEL, 16., pal.text, cx))
                         .child(l.clone())
                         .on_mouse_down(MouseButton::Left, move |_, window, cx| {
                             c.borrow_mut().push(l.clone());

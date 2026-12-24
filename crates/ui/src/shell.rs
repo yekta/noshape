@@ -16,7 +16,7 @@ pub fn toolbar_card() -> Div {
     if !floating() {
         return bar.h(px(t.shell.toolbar)).px(px(t.space.xxs));
     }
-    bar.h(px(t.size.toolbar)).px(px(t.space.sm)).rounded(px(t.radius.panel)).shadow(shadow(|s| &s.panel))
+    bar.w_full().h(px(t.size.toolbar)).px(px(t.space.sm)).rounded(px(t.radius.panel)).shadow(shadow(|s| &s.panel))
 }
 
 thread_local! {

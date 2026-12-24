@@ -208,7 +208,7 @@ pub fn form_label() -> Div {
     let name = div().min_w_0().truncate();
     match t.field.label {
         FieldLabel::Inline => name,
-        FieldLabel::Stacked => name.px(px(t.space.xxs)).line_height(px(label_line())).text_size(px(t.font.size.label)).font_weight(medium()).text_color(paint(t.text.faint)),
+        FieldLabel::Stacked => name.line_height(px(label_line())).text_size(px(t.font.size.label)).font_weight(medium()).text_color(paint(t.text.faint)),
     }
 }
 

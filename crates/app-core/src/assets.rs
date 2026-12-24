@@ -38,6 +38,11 @@ fn flat_icon(name: &str) -> Option<Cow<'static, [u8]>> {
     icon_roles::new_look().then(|| AppIcons::get(&format!("icons/flat/{name}.svg")))?.map(|f| f.data)
 }
 
+/// Whether the new look shows and draws this icon.
+pub fn has_flat_icon(name: &str) -> bool {
+    flat_icon(name).is_some()
+}
+
 /// Asset path of an app icon, falling back to a generic icon.
 pub fn icon_path(name: &str) -> SharedString {
     if flat_icon(name).is_some() {

@@ -276,7 +276,7 @@ level = "text.secondary"
 
 [form.header]
 height = 52
-left = 14
+left = 12
 right = 12
 gap = 6
 fill = "white / 0%"
@@ -308,7 +308,7 @@ line = "white / 0%"
 
 [form.foot]
 height = 36
-left = 14
+left = 12
 right = 12
 gap = "space.sm"
 track = "grey.200"
@@ -512,9 +512,12 @@ heading-weight = "font.weight.medium"
 heading-ink = "text.secondary"
 value = 13
 value-weight = "font.weight.regular"
-line = "border.subtle"
-title-line = "border.subtle"
+line = "white / 0%"
+title-line = "white / 0%"
 title-height = 40
+title-side = 14
+gap = 6
+box-line = "border.subtle"
 
 [modal]
 radius = "radius.panel"
