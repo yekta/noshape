@@ -2540,6 +2540,9 @@ impl ReadonlyCode {
 
 /// Ace's selection: #90bbf1 (live workflows-1123 14 s5), twilight's white at 20% in the dark theme.
 fn ace_selection() -> Hsla {
+    if noshape_ui::floating() {
+        return noshape_ui::paint(noshape_ui::t().accent.soft);
+    }
     if gpui_kit::hex_theme_active() { gpui_kit::rgba(0xddf0ff33).into() } else { gpui_kit::rgb(0x90bbf1).into() }
 }
 

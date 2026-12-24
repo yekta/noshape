@@ -192,7 +192,7 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
         let candidates = completions(&text, conv.read(cx).cursor(), scope);
         let list = complete.filter(|_| !candidates.is_empty()).map(|sel| {
             let sel = sel.min(candidates.len() - 1);
-            let mut col = v_flex().id("er-complete").absolute().top(px(42.)).left_0().w(px(360.)).max_h(px(220.)).overflow_y_scroll().bg(rgb(0xffffff)).border_1().border_color(rgb(0xcccccc)).shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }]).text_size(px(13.)).font_family("Roboto Mono");
+            let mut col = v_flex().id("er-complete").absolute().top(px(42.)).left_0().w(px(360.)).max_h(px(220.)).overflow_y_scroll().bg(rgb(0xffffff)).border_1().border_color(rgb(0xcccccc)).shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }]).map(noshape_ui::page_popup).text_size(px(13.)).font_family("Roboto Mono");
             for (k, (name, meta)) in candidates.iter().enumerate() {
                 let (c2, n2) = (conv.clone(), name.to_string());
                 col = col.child(
@@ -201,7 +201,7 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
                         .h(px(22.))
                         .px(px(6.))
                         .cursor_pointer()
-                        .when(k == sel, |d| d.bg(rgb(0xcad6fa)))
+                        .when(k == sel, |d| d.bg(if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().state.selected) } else { rgb(0xcad6fa).into() }))
                         .child(div().flex_1().child(name.to_string()))
                         .child(div().text_color(rgb(0x999999)).child(tr(meta)))
                         .on_click(move |_, window, cx| accept(&c2, &n2, window, cx)),
