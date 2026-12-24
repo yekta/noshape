@@ -5,7 +5,7 @@ use glam::DVec3;
 use noshape_model::document::TabContent;
 use noshape_ops::Ctx;
 use noshape_render::{Camera, RenderParams};
-use noshape_scene::builder::{self, DisplayMode, SceneOptions};
+use noshape_scene::builder::{self, DisplayMode, Highlighting, SceneOptions};
 use noshape_scene::{GraphicsPrefs, palette, png, view_look};
 
 const FILES: [&str; 3] = ["live-30-features", "big-plate", "nist-mtc-crada-assembly"];
@@ -29,7 +29,10 @@ fn pictures() {
             view_look::set_new_look(look != "classic");
             let up = off.renderer.uploader();
             let options = SceneOptions { display_mode: DisplayMode::ShadedWithEdges, show_planes: file == FILES[0], ..Default::default() };
-            let mut scene = builder::build(&model.display, &options, &mut off.cache, &up).scene;
+            let built = builder::build(&model.display, &options, &mut off.cache, &up);
+            let plane: Vec<_> = model.display.planes.iter().take(1).map(|p| p.reference.clone()).collect();
+            let picked = builder::with_highlights(&built, &model.display, &plane, None, &[], Vec::new(), Highlighting::default(), &up);
+            let mut scene = built.scene;
             let mut style = png::viewport_style(&GraphicsPrefs::default());
             style.background_top = match look {
                 "classic" => palette::background(),
@@ -40,11 +43,15 @@ fn pictures() {
             let (w, h) = (1600, 1000);
             let (lo, hi) = scene.bounds().expect("something to draw");
             let cut = noshape_render::ClipPlane { normal: glam::Vec3::X, d: (lo.x + hi.x) * 0.5, center: (lo + hi) * 0.5, tangent: glam::Vec3::Y };
-            for (view, down, clip) in [("", -0.8, None), ("-low", -0.12, None), ("-cut", -0.8, Some(cut))] {
+            for (view, down, clip) in [("", -0.8, None), ("-low", -0.12, None), ("-cut", -0.8, Some(cut)), ("-plane", -0.8, None)] {
+                if view == "-plane" && file != FILES[0] {
+                    continue;
+                }
                 scene.clip = clip;
+                let scene = if view == "-plane" { &picked } else { &scene };
                 let mut camera = Camera { rotation: Camera::look_rotation(DVec3::new(-1.0, 1.0, down).normalize(), DVec3::Z), ..Default::default() };
                 camera.fit_box(lo.as_dvec3(), hi.as_dvec3(), f64::from(w) / f64::from(h));
-                let frame = off.renderer.render(RenderParams { scene: &scene, camera: &camera, width: w, height: h, device_pixel_ratio: 1.0, style: &style, pick: false }).unwrap();
+                let frame = off.renderer.render(RenderParams { scene, camera: &camera, width: w, height: h, device_pixel_ratio: 1.0, style: &style, pick: false }).unwrap();
                 std::fs::write(format!("{out}/{file}{view}-{look}.png"), png::encode_png(frame.bgra, w, h, w, h).unwrap()).unwrap();
             }
         }

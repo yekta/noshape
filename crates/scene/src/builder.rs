@@ -1149,24 +1149,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
             // Isolate takes the names away (qa5 KB3). A FeatureScript feature's
             // planes have none (live 11-02, "Leave planes").
             if !opts.faint_planes && !matches!(pl.reference, Reference::ConstructionPlane { .. }) {
-                let text = theme::linear(look.text);
-                let contours = plane_name_contours(&pl.name);
-                // In pixels from the corner, in the plane: the renderer sizes it for each frame's camera.
-                let to_px = |q: glam::DVec2| glam::DVec3::new(PLANE_NAME_INSET_PX + q.x * PLANE_NAME_ASC_PX, q.y * PLANE_NAME_ASC_PX - PLANE_NAME_BASELINE_PX, 0.0);
-                if let Some(m) = noshape_render::overlay::fill_mesh(&contours, to_px, glam::DVec3::Z) {
-                    // Live shrinks the name's text box (the ink, 2 px padding, a 24 px line) only to fit the plane's
-                    // half width and half height.
-                    let ink_w = contours.iter().flatten().fold(0.0_f64, |a, q| a.max(q.x)) * PLANE_NAME_ASC_PX;
-                    let max = (pl.half_width / (ink_w + 4.0)).min(pl.half_height / 28.0) as f32;
-                    // Inside a rounded corner.
-                    let inset = 2.0 * pl.half_width.min(pl.half_height) * f64::from(look.corner) * 0.35;
-                    let corner = (pl.corner(-1.0, 1.0) + (f.x - f.y) * inset).as_vec3();
-                    let frame = glam::Mat4::from_cols(f.x.as_vec3().extend(0.0), f.y.as_vec3().extend(0.0), f.normal.as_vec3().extend(0.0), corner.extend(1.0));
-                    // Just under 1: drawn with the see-through meshes, so it
-                    // writes no depth and ambient occlusion leaves it alone
-                    // (it darkened the name 8 %); parts in front still hide it.
-                    scene.instances.push(Instance::new(Drawable::Mesh(up.upload_mesh(&m))).with_transform(frame).pixel_sized(max).with_color([text[0], text[1], text[2], 0.998]).unlit().unpickable().ignore_clip().over_transparent().layer(5));
-                }
+                scene.instances.extend(plane_name(up, pl, look.text));
             }
         }
     }
@@ -1469,6 +1452,27 @@ const PLANE_NAME_ASC_PX: f64 = 18.4;
 const PLANE_NAME_INSET_PX: f64 = 2.0;
 const PLANE_NAME_BASELINE_PX: f64 = 17.0;
 
+/// A plane's name in its plane, at its upper left corner.
+fn plane_name(up: &Uploader, pl: &PlaneDisplay, ink: noshape_theme::Color) -> Option<Instance> {
+    let f = &pl.frame;
+    let text = theme::linear(ink);
+    let contours = plane_name_contours(&pl.name);
+    // In pixels from the corner, in the plane: the renderer sizes it for each frame's camera.
+    let to_px = |q: glam::DVec2| glam::DVec3::new(PLANE_NAME_INSET_PX + q.x * PLANE_NAME_ASC_PX, q.y * PLANE_NAME_ASC_PX - PLANE_NAME_BASELINE_PX, 0.0);
+    let m = noshape_render::overlay::fill_mesh(&contours, to_px, glam::DVec3::Z)?;
+    // Live shrinks the name's text box (the ink, 2 px padding, a 24 px line) only to fit the plane's half width and
+    // half height.
+    let ink_w = contours.iter().flatten().fold(0.0_f64, |a, q| a.max(q.x)) * PLANE_NAME_ASC_PX;
+    let max = (pl.half_width / (ink_w + 4.0)).min(pl.half_height / 28.0) as f32;
+    // Inside a rounded corner.
+    let inset = 2.0 * pl.half_width.min(pl.half_height) * f64::from(theme::view().plane.corner) * 0.35;
+    let corner = (pl.corner(-1.0, 1.0) + (f.x - f.y) * inset).as_vec3();
+    let frame = glam::Mat4::from_cols(f.x.as_vec3().extend(0.0), f.y.as_vec3().extend(0.0), f.normal.as_vec3().extend(0.0), corner.extend(1.0));
+    // Just under 1: drawn with the see-through meshes, so it writes no depth and ambient occlusion leaves it alone (it
+    // darkened the name by 8 per cent); parts in front still hide it.
+    Some(Instance::new(Drawable::Mesh(up.upload_mesh(&m))).with_transform(frame).pixel_sized(max).with_color([text[0], text[1], text[2], 0.998]).unlit().unpickable().ignore_clip().over_transparent().layer(5))
+}
+
 /// A plane's border, its corners rounded by `share` of its shorter side.
 fn plane_ring(pl: &PlaneDisplay, share: f64) -> Vec<[f32; 3]> {
     const STEPS: usize = 8;
@@ -1709,6 +1713,7 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
     // (mesh, colour, flat after the see-through meshes, a picked region's tint)
     // (mesh, colour, picked, tint, pick through)
     let mut overlay_regions: Vec<(MeshData, [f32; 4], bool, bool, bool)> = Vec::new();
+    let mut lit_names: Vec<Instance> = Vec::new();
     let mut overlay_lines = LineData::default();
     let mut hidden_hover = LineData::default();
     let sel_color = theme::linear(theme::view().highlight.selected);
@@ -1806,6 +1811,10 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
                 let n: [f32; 3] = f.normal.as_vec3().into();
                 let fill = theme::linear(if dialog { theme::view().plane.picked } else { theme::view().plane.selected });
                 overlay_regions.push((ring_mesh(&ring, n, 0), fill, true, false, true));
+            }
+            // The fill would hide the name.
+            if flag == state::SELECTED && !dialog && crate::view_look::new_look() && !matches!(pl.reference, Reference::ConstructionPlane { .. }) {
+                lit_names.extend(plane_name(up, pl, theme::view().plane.selected_text));
             }
             let border = if flag == state::HOVER { hov_color } else if flag == state::ERROR { err_color } else { sel_color };
             for i in 0..ring.len() {
@@ -2095,6 +2104,7 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
         let inst = if tint { inst.region_tint() } else { inst };
         scene.instances.push(if picked { inst.unlit().over_transparent() } else { inst });
     }
+    scene.instances.extend(lit_names.into_iter().map(|name| name.layer(HIGHLIGHT_FILL_LAYER + 1)));
     if !overlay_lines.segments.is_empty() {
         scene.instances.push(Instance::new(Drawable::Lines(up.upload_lines(&overlay_lines))).per_primitive_color().unpickable().ignore_clip().layer(HIGHLIGHT_LINES_LAYER));
     }

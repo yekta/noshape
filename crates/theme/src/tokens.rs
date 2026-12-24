@@ -343,6 +343,8 @@ tokens! {
         text: Color,
         /// Laid over the fill of a selected plane.
         selected: Color,
+        /// The selected plane's name, on that fill.
+        selected_text: Color,
         /// The same for a plane picked in an open dialog's field.
         picked: Color,
         /// The corners' radius, a share of the shorter side; 0: square corners and today's border.
