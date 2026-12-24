@@ -4319,13 +4319,18 @@ impl AssemblyView {
                 }
                 for o in occurrences {
                     if remove {
-                        self.selected.retain(|x| *x != o);
-                        self.ui.entity_sel.retain(|(p, _)| p[0] != o);
+                        // Only a part comes off: a selected face or edge of it stays (live hm1224-asm-box3 s116, s122,
+                        // hm1224-asm-ctrlbox2), with its instance.
+                        let entities = &self.ui.entity_sel;
+                        self.selected.retain(|x| *x != o || entities.iter().any(|(p, _)| p[0] == o));
                     } else if !self.selected.contains(&o) {
                         self.selected.push(o);
                     }
                 }
-                self.selected_mate = None;
+                // (A selected mate or mate connector stays under a Ctrl box, live hm1224-asm-ctrlbox2.)
+                if !remove {
+                    self.selected_mate = None;
+                }
                 self.ui.scroll_to_selection = true;
                 if self.triad.as_ref().is_some_and(|(ids, _)| *ids != self.selected) {
                     self.triad = None;

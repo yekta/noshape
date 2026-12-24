@@ -1030,8 +1030,8 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
         // moves, as live's runner moves it (what it passes over can wake a
         // sketch inference).
         let mut pointer: Option<Point<Pixels>> = None;
-        // A button a "hold" drag left down, and where (the "release" step lets it go).
-        let mut held: Option<(MouseButton, Point<Pixels>, Point<Pixels>)> = None;
+        // A button a "hold" drag left down, where, and its keys (the "release" step lets it go, then the keys).
+        let mut held: Option<(MouseButton, Point<Pixels>, Point<Pixels>, Modifiers)> = None;
         for (i, step) in scenario["steps"].as_array().cloned().unwrap_or_default().into_iter().enumerate() {
             STEP.store(i, std::sync::atomic::Ordering::Relaxed);
             let step = ours_step(step);
@@ -1394,7 +1394,7 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                                 sleep(cx, plan.end_ms).await;
                             }
                             if plan.hold {
-                                held = Some((plan.button, b, a));
+                                held = Some((plan.button, b, a, mods));
                             } else {
                                 // (A drag's time is its release's.)
                                 let up = PlatformInput::MouseUp(MouseUpEvent { button: plan.button, position: b, modifiers: mods, click_count: 1 });
@@ -1464,8 +1464,8 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                 },
                 // The modifiers a held "key" step left down (Ctrl+Space's switcher) let go.
                 "release" => {
-                    if let Some((button, at, _)) = held.take() {
-                        let _ = cx.update(|window, cx| window.dispatch_event(PlatformInput::MouseUp(MouseUpEvent { button, position: at, modifiers: Modifiers::default(), click_count: 1 }), cx));
+                    if let Some((button, at, _, modifiers)) = held.take() {
+                        let _ = cx.update(|window, cx| window.dispatch_event(PlatformInput::MouseUp(MouseUpEvent { button, position: at, modifiers, click_count: 1 }), cx));
                     }
                     let ev = PlatformInput::ModifiersChanged(ModifiersChangedEvent { modifiers: Modifiers::default(), capslock: Default::default() });
                     let _ = cx.update(|window, cx| window.dispatch_event(ev, cx));

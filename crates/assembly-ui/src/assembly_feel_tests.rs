@@ -349,6 +349,73 @@ fn a_box_takes_whole_instances_as_live(cx: &mut TestAppContext) {
     assert_eq!(screen_box(cx, &view, "Part 1 <1>"), before, "and doesn't move it");
 }
 
+/// Live hm1224-asm-box3 (s113-122, two takes): with a face selected, a Ctrl box round both parts, either way round,
+/// changes nothing: the face stays (a selected part it takes off, sel-gestures-1122), and nothing is added.
+#[gpui::test]
+fn a_ctrl_box_takes_off_parts_only(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (window, view) = mated_blocks(cx, "ctrl-box-face");
+    let boxes = ["Part 1 <1>", "Part 2 <1>"].map(|n| screen_box(cx, &view, n));
+    let lo = boxes[0].0.min(boxes[1].0) - DVec2::splat(20.0);
+    let hi = boxes[0].1.max(boxes[1].1) + DVec2::splat(20.0);
+    let on = (boxes[0].0 + boxes[0].1) * 0.5;
+    move_to(cx, window, &view, on);
+    wait_until(cx, window, &view, |v, _| v.hover.as_ref().is_some_and(|t| t.kind == crate::scene_builder::PickKind::Face));
+    let w = at_window(cx, &view, on);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(w, Modifiers::default());
+    wait_until(cx, window, &view, |v, _| !v.ui.entity_sel.is_empty());
+    settle(cx, window, &view);
+    let selection = |cx: &mut TestAppContext| cx.update(|cx| {
+        let v = view.read(cx);
+        (v.selected.clone(), v.ui.entity_sel.clone())
+    });
+    let picked = selection(cx);
+    assert_eq!((picked.0.len(), picked.1.len()), (1, 1), "the face selected, its instance with it");
+    let ctrl = Modifiers { control: true, ..Default::default() };
+    for (what, a, b) in [("to the right", lo, hi), ("to the left", hi, lo)] {
+        drag_with(cx, window, &view, a, b, ctrl, |cx| {
+            assert!(cx.update(|cx| view.read(cx).viewport.read(cx).box_drag()), "{what}: a box while held");
+        });
+        settle(cx, window, &view);
+        assert_eq!(selection(cx), picked, "a Ctrl box {what} changes nothing");
+    }
+    // A selected edge and a selected mate stay too, whatever the box takes; a selected part comes off once it is taken
+    // (hm1224-asm-ctrlbox, -ctrlbox2).
+    let part = picked.0[0];
+    let edge = cx.update(|cx| {
+        let v = view.read(cx);
+        let occ = v.result.occurrences.iter().find(|o| o.top() == part).unwrap();
+        (occ.path.clone(), occ.edge_refs[0].clone())
+    });
+    let mate = cx.update(|cx| view.read(cx).assembly(cx).unwrap().mates[0].id);
+    let ctrl_box = |cx: &mut TestAppContext, a: DVec2, b: DVec2| {
+        drag_with(cx, window, &view, a, b, ctrl, |_| {});
+        settle(cx, window, &view);
+    };
+    let empty = (lo - DVec2::splat(15.0), lo - DVec2::splat(2.0));
+    for (a, b) in [(lo, hi), (hi, lo), empty] {
+        cx.update(|cx| view.update(cx, |v, _| v.ui.entity_sel = vec![edge.clone()]));
+        ctrl_box(cx, a, b);
+        assert_eq!(selection(cx), (vec![part], vec![edge.clone()]), "the edge stays");
+    }
+    for (a, b) in [(lo, hi), (hi, lo), empty] {
+        cx.update(|cx| view.update(cx, |v, _| {
+            v.clear_selection();
+            v.selected_mate = Some(mate);
+        }));
+        ctrl_box(cx, a, b);
+        assert_eq!((cx.update(|cx| view.read(cx).selected_mate), selection(cx)), (Some(mate), Default::default()), "the mate stays, nothing added");
+    }
+    for ((a, b), left) in [(empty, 1), ((lo, hi), 0), ((hi, lo), 0)] {
+        cx.update(|cx| view.update(cx, |v, _| {
+            v.clear_selection();
+            v.selected = vec![part];
+        }));
+        ctrl_box(cx, a, b);
+        assert_eq!(selection(cx).0.len(), left, "the part");
+    }
+}
+
 /// Live sel-gestures-1122 (assembly): a click on a selected face keeps it selected, a Shift+click too (no toggle).
 #[gpui::test]
 fn a_click_on_a_selected_face_keeps_it(cx: &mut TestAppContext) {
