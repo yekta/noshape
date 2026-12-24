@@ -1,4 +1,4 @@
-# look: handoff (2026-12-24, 08:05 UTC)
+# look: handoff (2026-12-24, 08:46 UTC)
 
 Owns the icons, the 3D view's look and the view cube (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt`
 and `prompt-look.txt`). Everything shows only with `NOSHAPE_THEME=light|dark`; Classic is unchanged.
@@ -10,23 +10,38 @@ vertex or plane under the pointer (behaviours.md, "Hover / select look matrix"; 
 
 ## In flight (systemd units on vibe; each writes `/root/look-scratch/<name>.finished`; `wake.sh <name>...` waits for the first)
 
-1. **For the lead's review: the final state sheets**, looked at, light and dark: `/root/lead-scratch/design/look-states-light.png`, `look-states-dark.png`, and the cube's
-   states in `look-cube-light.png`, `look-cube-dark.png`. With the edge, sketch line, constraint tile and cube corner rows. The cube has no edge to pick, as in live: its outline
-   stands for the hidden face ("Cube, hidden Left"). Point 4: live shows no difference for a selected face, point or plane under the pointer; an edge and a
-   shown sketch line only add the midpoint mark; ours does the same. Preferences' two icon rows and the value labels were looked at too: good (that page's buttons are still the old ones, design's).
-2. Landed since: the region's amber, the whole midpoint ring, and the tools' dimension lines (pattern, fillet leader) in the theme's ink. Looked at in the app, light and dark.
-3. **Empty pages, spinner, loading states and the icons' tones from the theme**, worktree look-empty, branch `agent/look-empty`, pushed as `parked/look-empty`
-   (`50a7decf41`), five commits on design's `d973508424`. Tests, style guard, pictures and the Classic compare are done; the icons with the theme's tones have not been looked at in a picture.
-   It waits for design's new hash (the lead, 24 Dec 07:3x: don't rebase onto a guess; the lead itself is stopped by the user), then `git rebase --onto <new> d973508424`, check, land.
-   Not done: preferences' "No tools added" (that crate has no noshape-ui); the panels' "Learn more" links keep their mapped colour.
-   The gallery's pictures on a Mac: `gal.sh <name>` with line 515 of `vendor/gpui-pre-wgpu/src/wgpu_context.rs` patched to include `METAL`, as `g4.sh` does; never commit that.
-4. **GitHub performance.** Both macOS jobs are green (branch run 51463304602). Linux and Windows never reached the benchmark there. There was no 05:00 release on
-   24 Dec, and v0.4.111 is older than the fixes: unit `look-gh-main` writes `gh-main.finished` with the first run on main after the next release. Red: the next cause.
+The lead's order of 08:33: 1 the two red T2 tests, 2 the parked empty pages, 3 constraint tiles and preference rows, then docs/DESIGN.md's order, 4 the `show-*.png` pictures.
+
+1. **The two T2 tests** (`view_look_pictures`, `frame_gpu_perf`): neither spark nor the look. They are tools run by hand that need `NOSHAPE_TEST_OUT` and
+   `NOSHAPE_PERF`, wrongly marked "T2", so the nightly ran them without. They have no bar; their `#[ignore]` reason now says so. `e9d02080dc`, being checked by the land queue since 08:38.
+2. **Empty pages, spinner, icon tones:** worktree look-empty, `agent/look-empty` = `parked/look-empty`, five commits on design's `377f46eb6e` (design confirmed that hash;
+   design-ui is in its precheck). On top, only for the pictures' build: `10a0375379` (the same change as in 3; leave it out when landing).
+   Unit `look-e2b` -> `e2t.finished`: clippy and tests of its crates on ymini2. Then: look at the icon tones (run u1), and land once design-ui is on main.
+3. **Worktree look-handoff, `agent/look-cube-text` = `parked/look-cube-text`,** two commits on main, new look only:
+   - `a65577b9a0` the cube's labels by exact pixel coverage (`crates/render/src/overlay/coverage.rs`); unit `look-ct1` -> `ct1.finished`: clippy and tests of render (it runs the tree before the next commit).
+     Its cost per frame is not measured: do it (labels are filled every frame of a turn) before landing.
+   - `54cb061235` in the dark theme Offset's distance was black on dark, the polygon's readout a white chip, the ƒ mark too dark. **Not compiled yet.** Test part-studio-ui, then
+     look at `lk-off`, `lk-pol2` (in `v2/`, not on spark yet).
+4. **Pictures.** Unit `look-u1` -> `u1.finished`: builds the app from look-empty on spark (`~/tmp/look/bin/u1`; waits behind bool's gate), then `jobs-u1.txt`, into `win/u1/`:
+   - `show/*/lk-show` and `showx2`: the user's set (part `look-flange` in `sc/starts.json`; shot 04 = edge selected + face hovered, 05 = pointer away). Pick, check, copy to
+     `/root/lead-scratch/design/show-{light,dark}-*.png`, tell the lead. Seen so far only in light with an old build and a closed bore: clean, but see 5.
+   - `show/*/lk-tiles`: a sketch with every kind of constraint tile. `tools/*`: 14 scenes of 3D tools (triad, section, measure, exploded view, mates, draft, curvature, isolate) to look for fixed colours.
+   - Unit `look-w0`: `lk-show` with design's older binary; only a preview, skip it once u1 is there.
+5. **A small fillet's edge line looks dashed at 1x** (the housing's rim in lk-show, in the old build on spark's software renderer). Unit `look-pf1` -> `pf1.finished`, pictures in `shots/pf1/`: the same
+   part on a Mac's GPU, classic and light, 1x and 2x. Dashed in both looks and only on spark: leave it. Else see `EDGE_DEPTH_BIAS` / `in_front_of_faces` in render.
+6. **Preferences (`crates/preferences-ui`) is mine** (agreed with design), nothing written yet. The page still has Classic's shape in the new look: nav, headings with a black rule, browser
+   checkboxes, tabs, key chips, legend, lists, save buttons, "No tools added". Plan: a `page.rs` in `crates/ui` in the pattern of `start.rs` / `empty.rs` (`if !floating() { return as it was }`), from tokens that exist
+   (`start.nav`, `modal.check-*`, `button()`), then use it in `preferences_window.rs`, `prefs_general.rs` and the others. It needs design-ui, so it is stacked on 2.
+   From design's next stack: `noshape_ui::toggle` has no side padding (add no offset), `GLYPH_CARET` becomes the chevron by itself, and `flat/ui-caret-*` are design's until that lands.
+7. The constraint tiles have the new look already (theme `[view3d.tile]`), seen idle, hovered and selected, light and dark; run u1 shows all kinds.
+8. For the lead's review: `/root/lead-scratch/design/look-states-{light,dark}.png`, `look-cube-{light,dark}.png`.
+9. **GitHub performance.** Unit `look-gh-main` writes `gh-main.finished` with the first run on main after the next release (v0.4.112, 17:00). Linux and Windows are still unproven. Red: the next cause.
 
 Known, left as it is: the contact shadow darkens lit lines too (in Classic as well). A label that appears under a resting pointer (a circular pattern's
 count, right after the click) keeps its resting text colour until the pointer moves: GPUI switches a hover's text only then.
+In a start of ui-parity, an Extrude REMOVE without `oppositeDirection` cuts the other way: write `false`.
 
-To clean up: `bin/s6` and `s6.ready` on spark (`~/tmp/look/bin`), once no more pictures are wanted.
+To clean up: `bin/u1` on spark once no more pictures are wanted. `~/agents` on spark and vibe2 was emptied at 08:32, so `host/job.sh` now runs from `~/tmp/look/src`.
 
 ## The look's values
 
@@ -37,18 +52,19 @@ To clean up: `bin/s6` and `s6.ready` on spark (`~/tmp/look/bin`), once no more p
 
 ## Later
 
-1. Gold outline of a configured dimension (`0xffc20e` in sketch.rs) is still a fixed colour.
+1. The gold outline of a configured dimension (`0xffc20e` in sketch.rs) is a fixed colour; it shows in both themes.
 2. Known: the cube has no edge targets (hit zones are Classic's), and hides the axis parts behind it that Classic shows at 30 %.
 
 ## Worktrees
 
-- `look-handoff` (all landed; the pictures test runs from it), `look-empty` (item 3) and `look-notes` (this file, detached; for pictures check out `agent/look-pics`). Commit this file by name, never `-a`: `f81dbc1b89` put
-  design's handoff back to an older version that way.
+- `look-handoff` (item 3), `look-empty` (items 2 and 6), `look-notes` (this file, detached; `agent/look-pics` = `parked/look-pics` is the scratch commit of item 5, never to land).
+  Commit this file by name, never `-a`: `f81dbc1b89` put design's handoff back to an older version that way.
 - `agent/look-window` stays in git for its pictures-only commits (the shadow, the `NOSHAPE_PICTURES` switch); never to land.
 - `agent/look-revert` (`1211020d21`) takes back the first 21 commits; only for a failure that can't be fixed.
 
 ## Tools, in `/root/look-scratch`
 
+- `r1.sh <name> <host> <worktree> <crates>`: clippy and tests. `w.sh <run>`: `jobs-<run>.txt` on spark with a binary that is there. `pics.sh <name>`: the 3D pictures test on ymini. `bore/f.py`: builds the flange with the CLI.
 - `mac-font.sh <name>` (ymini, look-handoff), `mac-empty.sh <name> [clippy]` and `gal.sh <name>` (ymini2, look-empty), `v2/get.sh <run>` (vibe2, jobs in `v2/jobs-<run>.txt`,
   copied there first). Start them with `systemd-run -u look-<name> -E HOME=/root -E PATH="$PATH"`: a wait inside the harness ends after two hours at most.
 - `mac-notes.sh <new name> ["scene app ops pictures bench"]` (ymini, worktree look-notes): clippy, build, the groups side
