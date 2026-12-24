@@ -1,37 +1,34 @@
-# look: handoff (2026-12-24, 16:14 UTC)
+# look: handoff (2026-12-24, 16:58 UTC)
 
 Owns the icons, the 3D view's look and the view cube (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt`
 and `prompt-look.txt`). Everything shows only with `NOSHAPE_THEME=light|dark`; Classic is unchanged.
 
 **On main:** the icons, the 3D look, the view cube, the performance fixes, Documents page icons, sheet and sketch marks, the darker amber for lines and points in light, the assembly's colours, the Feature Studio's
-icons, one frame for the value boxes over the 3D view, the named views' remove button, a configured dimension's outline as a token.
+icons, one frame for the value boxes over the 3D view, the named views' remove button, a configured dimension's outline as a token; since 16:52 (`9e77eb36`) Preferences and the lead's review points.
 
 **Lead's orders that hold (24 Dec, 15:15 and later):** builds on spark or ymini; at most 40 lines of output per command; look at a contact sheet or one crop, never at each full picture; end the turn at 180k with this
 file landed; never wait for the lead. Preferences lands only with a Classic compare against v0.4.111 (done, below).
 
 ## In flight
 
-1. **In the land queue since 15:54: 12 commits up to `bccad66dc0`** (worktree look-notes; clippy passed, the queue runs the full tests). Unit `look-landed-u4` writes `landed-u4.finished` ("on main" or "FAILED"). They hold
-   Preferences in the new look; `ui_script::wrap_row` (scripted scenes draw list rows as far apart as the app, 30 px, not 28: qa and psui should know when it is on main); the lead's review points: the tooltip clears the
-   list's tab, "Noshape" as strong in both themes, a list that goes on fades at its end (`shell.more-height`), quiet Save buttons (`button.off`, `off-text`), check boxes 8 px from their names, a rim round plane names
-   (`view3d.plane.rim`, `rim-width`; the names keep Onshape's place); the line under a related row stays inside its round corners.
-2. **Two commits on top, not queued** (`pics/u4` = `parked/look-pics`): `os::dimmed` (the main button of Preferences' dialogs quiet while it can't be used; Classic dims it as before), and `view3d.light.gloss` (0.3; Classic 1):
-   the shine burned pale faces out to white, seen on a flat pattern. Only the shader's `soft_fragment` changed. No clippy or tests yet for these two.
-   Unit `look-seq7` builds them on spark as `v5` (`b-v5.finished`) and shoots `v3/jobs-vn.txt` (`vn.finished`, pictures in `win/vn`): lk-flat and lk-show 2x in light and dark, flange and docs-labels in Classic.
-   Next: judge the shine in one crop (flat pattern: the right flange must stand off the background; the flange part: its roundings still catch light; else change `gloss`), copy `win/vn/showx2/<theme>/lk-show/04.png`
-   over `show-part-<theme>.png`, link `win/<x>/clu1` to `win/cb/clu1` and `clu2` to `win/vn/clu2` and run `ccmp.py <x>` (the scenes not shot are listed as missing), then clippy and tests, rebase, land.
-3. **Classic compare against v0.4.111** (qa's app `~/keep/qa/apps/base111` on spark, pictures `win/cb/clu1`): the 58 Preferences pictures are identical, with the queued commits and with `os::dimmed`. Documents differ only in
-   clock times, version number and the footer's path; the flange in one pixel by one step, as main does without my commits.
-4. **The red part in the 3D view was a broken build,** not the code: a killed compile had left stale objects behind. A clean build of the same commit is right. So never stop a compile, and check the pixel at 940,470 of
-   `lk-show/01.png` (light about 167,169,171) after a build.
-5. **Pictures, in `/root/lead-scratch/design/`, whole window, `-light` and `-dark`.** Final: `show-rows`, `show-extrude`, `show-menu`, `show-sketch`, `show-asm`, `show-docs`, `show-prefs`, `show-prefs-keys`, `show-prefs-dialog`,
-   `look-states`, `look-cube`. `show-part` is good but has the old shine: replace it after 2. `show-gap` is older than the review's fixes; `show-rows` shows the same thing and replaces it.
-   Looked at as sheets and clean: design's scenes, the 83 tool, Feature Studio and drawing pictures, a hovered mate, the flat pattern but for its shine, the merge dialog.
-6. **Clean up:** `~/tmp/look` on vibe2 is gone. `~/agents/look-notes` there (7.7 GB) is the land precheck's warm folder: remove it after the second land is queued. On spark `~/tmp/look/bin` holds v3, v4 and v5: keep the last.
-7. **GitHub performance:** unit `look-gh-main` writes `gh-main.finished` after the release (`perf.yml` runs when a Release run completes). Its last run, 51463304602: Linux failed, Windows cancelled at 90 min. Red: the
+1. **In the land queue since 16:55: 4 commits up to `1d1a230e5c`** (worktree look-notes, branch `pics/u4` = `parked/look-pics`). Unit `look-landed-u5` writes `landed-u5.finished` ("on main" or "FAILED"). They hold
+   `os::dimmed` (the main button of Preferences' dialogs quiet while it can't be used; Classic dims it as before); `view3d.light.gloss` (0.3; unused in Classic), which keeps the shine from burning pale faces out to white;
+   the dialogs' preview slider and held "Final" button in dark, which had kept light's greys (`[form.foot]` in `dark.toml`, `knob-off`, two checks in `contrast.rs`). Tests: clippy and the tests of theme, scene, ui, app-core,
+   render and preferences-ui passed on ymini, except `ui` with the slider's one line, which the queue tests.
+2. **Classic compares:** Preferences (58 pictures) and the Extrude dialog's foot (10) are identical to v0.4.111. The flange differs in one pixel by one step, as main does without my commits. Documents differ only in clock
+   times, version number and the footer's path.
+3. **Pictures, final, in `/root/lead-scratch/design/`, each `-light` and `-dark`, from the build with all of the above.** Whole window: `show-rows`, `show-part`, `show-extrude`, `show-menu`, `show-sketch`, `show-asm`, `show-docs`,
+   `show-prefs`, `show-prefs-keys`, `show-prefs-dialog`, `state-face`, `state-plane`, `state-sketch`, `state-cube`. Sheets of crops: `look-states` (13 things at rest, hovered, selected, both), `look-cube`.
+   (`show-sketch`, `show-docs` and the three `show-prefs*` are from the build before the shine and slider fixes, which show in none of them.)
+4. **Clean up is done:** nothing of mine is left on vibe2; spark holds only `~/tmp/look/bin/v6`, the build of 1.
+5. **GitHub performance:** unit `look-gh-main` writes `gh-main.finished` after the release (`perf.yml` runs when a Release run completes). Its last run, 51463304602: Linux failed, Windows cancelled at 90 min. Red: the
    next cause.
-8. **For design:** the disabled ✓ of feature dialogs (`accept_box`) and about 10 dialogs that dim their main button by hand (`opacity(0.4)` round `os::primary_button`) still look louder than the page's quiet buttons; `os::dimmed`
-   is there for the latter once 2 is on main. Drawings, Feature Studios, history and releases are design's list, so I stay out of them.
+6. **With design** (told, agreed): design moves its dialogs that dim their main button by hand to `os::dimmed` once 1 is on main, and leaves `[form.foot]` to me. The disabled ✓ (`accept_box`) still looks louder than the page's
+   quiet buttons. Drawings, Feature Studios, history and releases are design's list. qa and psui know that scripted scenes' rows are 30 px apart in the new look (28 in Classic, as before).
+7. Next: docs/DESIGN.md's order within my area (icons, 3D look, cube).
+
+**Two traps.** Never stop a compile: a killed one left stale objects and drew a red part (check the pixel at 940,470 of `lk-show/01.png`, light about 167,169,171). And rb.sh keeps file times: `touch -c` files edited while
+a run of the same worktree was building, or the next run compiles the old ones.
 
 **How to run, `/root/look-scratch`:** `v4b.sh <bin>` builds look-notes as checked out on spark into `~/tmp/look/bin/<bin>` (log `b-<bin>.log`); `v4.sh <run>` shoots `v3/jobs-<run>.txt` there (3 apps) into `win/<run>`;
 `seq7.sh` does one after the other. `v3/sc` holds the scenes, `v3/host/job.sh` one window. Pages are 992 px tall on a 1000 px display: crop them. `flange.noshape` with `flange.xdo` is the app without a script.
@@ -56,7 +53,7 @@ The style guard runs here in seconds: `cd crates/app; LOWER_STYLE_GUARD=1 CARGO_
 
 - Icon tones: `primary`, `secondary` (blocks), `secondary-line` (strokes up to 2.75 units, small dots and arrow heads); the values are in the theme files' `[icon]`.
 - Plane names in light stay `#5f6d88`: the lightest tone the theme's 4.5:1 test allows (`themes_can_be_read`).
-- Light theme's part light: fill 0.22, key 0.44, sky 0.56, wrap 0.3; gloss 0.3 when item 2 lands.
+- Light theme's part light: fill 0.22, key 0.44, sky 0.56, wrap 0.3; gloss 0.3 when item 1 lands.
 - **States switch at once** (docs/DESIGN.md "Components"): read in the code of the cube and the 3D view, no fades found; not measured in the running app.
 
 ## Later
