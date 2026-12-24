@@ -156,8 +156,10 @@ impl DrawingEditor {
             self.view_drag_cancelled = true;
             return;
         }
-        // Esc while a box is dragged does nothing: the release still selects (live drawing-feel-1118 F-esc).
+        // Esc while a box is dragged takes the box off: the release selects nothing (live hm1224-drw-box s99-104).
         if matches!(self.drag, Drag::SelectBox { .. }) {
+            self.drag = Drag::None;
+            cx.notify();
             return;
         }
         self.projection_parent_lit = false;

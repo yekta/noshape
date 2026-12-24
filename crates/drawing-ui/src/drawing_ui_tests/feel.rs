@@ -2069,10 +2069,10 @@ fn a_dragged_view_moves_alone_until_release_and_esc_puts_it_back(cx: &mut TestAp
     }
 }
 
-/// Live drawing-feel-1118 (F): Esc while a box is dragged does nothing and the release still selects; a box over empty
-/// sheet keeps what was selected.
+/// Live hm1224-drw-box (s99-104): Esc while a box is dragged takes the box off at once and the release selects nothing;
+/// a box over empty sheet keeps what was selected (drawing-feel-1118 F).
 #[gpui::test]
-fn esc_mid_box_does_nothing_and_an_empty_box_keeps_the_selection(cx: &mut TestAppContext) {
+fn esc_takes_a_dragged_box_off_and_an_empty_box_keeps_the_selection(cx: &mut TestAppContext) {
     SUGGESTED.set(true);
     let (window, editor) = drawing(cx, "feel-box-esc");
     real_sheet(cx, window, &editor);
@@ -2088,6 +2088,8 @@ fn esc_mid_box_does_nothing_and_an_empty_box_keeps_the_selection(cx: &mut TestAp
         v.simulate_mouse_move(q, Some(MouseButton::Left), Modifiers::default());
         if esc {
             cx.update(|cx| editor.update(cx, |e, cx| e.cancel(cx)));
+            assert!(cx.update(|cx| matches!(editor.read(cx).drag, noshape_scene::drawing_tools::Drag::None)), "no box left");
+            VisualTestContext::from_window(window, cx).simulate_mouse_move(q + Point::new(px(5.), px(5.)), Some(MouseButton::Left), Modifiers::default());
         }
         let mut v = VisualTestContext::from_window(window, cx);
         v.simulate_mouse_up(q, MouseButton::Left, Modifiers::default());
@@ -2098,8 +2100,9 @@ fn esc_mid_box_does_nothing_and_an_empty_box_keeps_the_selection(cx: &mut TestAp
     let other = cx.update(|cx| editor.read(cx).built.as_ref().and_then(|b| b.placements.iter().find(|p| p.id != pl.id).map(|p| p.id))).expect("a second view");
     cx.update(|cx| editor.update(cx, |e, _| e.selection = vec![Sel::View(other)]));
     let sel = drag_box(cx, a, b, true);
-    assert!(sel.iter().any(|s| view_of(&Some(*s)) == Some(pl.id)), "Esc mid-box: the release still takes the view: {sel:?}");
-    assert!(sel.contains(&Sel::View(other)), "Esc mid-box clears nothing: {sel:?}");
+    assert_eq!(sel, vec![Sel::View(other)], "Esc mid-box: the release selects nothing and clears nothing");
+    let sel = drag_box(cx, a, b, false);
+    assert!(sel.iter().any(|s| view_of(&Some(*s)) == Some(pl.id)), "the same box without Esc takes the view: {sel:?}");
     // A box well away from every view, on empty sheet.
     let far = cx.update(|cx| {
         let e = editor.read(cx);
