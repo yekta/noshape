@@ -1135,10 +1135,11 @@ def normalize_live(state):
     sk = (state or {}).get("sketch")
     if isinstance(sk, dict):
         # The same constraint on the same entities counts once (docs/DECISIONS.md, 12-23): `constraintRefs`, where live's
-        # recorder keeps it, is each constraint's name and sorted entity ids.
+        # recorder keeps it, is each constraint's name and sorted entity ids (a pattern names none: each counts).
         refs = sk.pop("constraintRefs", None)
         if refs and sk.get("constraints") is not None and len(refs) == len(sk["constraints"]):
-            sk["constraints"] = sorted(name for name, _ in {(r[0], tuple(r[1] or ())) for r in refs})
+            named = {(r[0], tuple(r[1])) for r in refs if r[1]}
+            sk["constraints"] = sorted([name for name, _ in named] + [r[0] for r in refs if not r[1]])
         for k in ("entities", "constraints", "dimensions", "geometry"):
             if sk.get(k) is None:
                 sk.pop(k, None)
