@@ -250,7 +250,9 @@ impl CreateDrawingDialog {
                 .cursor_pointer()
                 .text_color(if on { pal.accent } else { pal.text })
                 // Live drawing/01: the current standard is blue, semibold and underlined.
-                .when(on, |d| d.font_weight(FontWeight::SEMIBOLD).underline())
+                .when(on, |d| d.font_weight(FontWeight::SEMIBOLD))
+                .when(on && !noshape_ui::floating(), |d| d.underline())
+                .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.standard = label;
@@ -357,7 +359,8 @@ impl CreateDrawingDialog {
                                 .pl(px(6.))
                                 .cursor_pointer()
                                 .text_size(px(14.67))
-                                .when(on, |d| d.border_l_4().border_color(pal.accent).font_weight(FontWeight::SEMIBOLD).text_color(pal.accent))
+                                .when(on && !noshape_ui::floating(), |d| d.border_l_4().border_color(pal.accent).font_weight(FontWeight::SEMIBOLD).text_color(pal.accent))
+                                .when(on && noshape_ui::floating(), |d| d.pl(px(10.)).bg(noshape_ui::chosen(gpui_kit::rgb(0xb2ddf6))))
                                 .map(noshape_ui::list_item)
                                 .when(!on, |d| d.pl(px(10.)).text_color(pal.text).hover(|d| d.bg(pal.row_hover)))
                                 .child(crate::assets::icon(&crate::assets::icon_path(icon), 20., cx))
@@ -382,7 +385,7 @@ impl CreateDrawingDialog {
                     .h_full()
                     .min_h_0()
                     .pl_3()
-                    .child(h_flex().h(px(42.)).flex_none().border_b_1().border_color(pal.border).child(std_tab("All", cur, cx)).child(std_tab("ANSI", cur, cx)).child(std_tab("ISO", cur, cx)).child(std_tab("JIS", cur, cx)))
+                    .child(h_flex().h(px(42.)).flex_none().border_b_1().border_color(pal.border).map(|d| noshape_ui::tabs_of(d, 0., 320.)).child(std_tab("All", cur, cx)).child(std_tab("ANSI", cur, cx)).child(std_tab("ISO", cur, cx)).child(std_tab("JIS", cur, cx)))
                     .child(list)
                     .when(self.source_filter == RECENT, |e| {
                         e.child(div().flex_none().py(px(6.)).child(crate::drawing_chrome::DrCheckbox::new("cd-show-builtin").label("Show Noshape drawing templates").checked(self.show_builtin).on_click(cx.listener(|this, v: &bool, _, cx| {
@@ -413,6 +416,7 @@ impl CreateDrawingDialog {
                 .cursor_pointer()
                 .when(on, |d| d.font_weight(FontWeight::SEMIBOLD).text_color(pal.accent).pb(px(1.)).border_b(px(3.)).border_color(pal.accent))
                 .when(!on, |d| d.text_color(gpui_kit::rgb(0x666666)).pb(px(4.)))
+                .map(|d| noshape_ui::pane_choice(d, on))
                 .child(text)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     f(&mut this.ct);
@@ -440,8 +444,7 @@ impl CreateDrawingDialog {
                 .map(noshape_ui::input_box)
                 .cursor_pointer()
                 .text_size(px(14.))
-                .font_weight(FontWeight::SEMIBOLD)
-                .text_color(pal.accent)
+                .when(!noshape_ui::floating(), |d| d.font_weight(FontWeight::SEMIBOLD).text_color(pal.accent))
                 .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                 .child(div().flex_1().truncate().child(label))
                 .child(os::glyph(os::GLYPH_CARET, 8., gpui_kit::rgb(0x777777)))
@@ -487,7 +490,7 @@ impl CreateDrawingDialog {
                     cx.notify();
                 }))
         };
-        let standards = ["ANSI", "ISO", "JIS"].into_iter().fold(h_flex(), |r, s| r.child(choice(format!("cd-cs-{s}"), s, ct.standard == s, cx, Box::new(move |t| t.set_standard(s)))));
+        let standards = ["ANSI", "ISO", "JIS"].into_iter().fold(noshape_ui::tabs_at(h_flex(), 0.), |r, s| r.child(choice(format!("cd-cs-{s}"), s, ct.standard == s, cx, Box::new(move |t| t.set_standard(s)))));
         let sizes: Vec<String> = custom_sizes(ct.standard).iter().map(|(_, s)| s.list_name().to_string()).collect();
         let units = CUSTOM_UNITS.iter().position(|(u, _)| *u == ct.units).unwrap_or(0);
         let zones: Vec<String> = ZONE_COUNTS.iter().map(|n| n.to_string()).collect();
@@ -506,7 +509,7 @@ impl CreateDrawingDialog {
                     .gap(px(16.))
                     .items_center()
                     .child(div().w(px(133.)).flex_none().text_right().text_size(px(14.)).line_height(px(22.)).text_color(gpui_kit::rgb(0x333333)).child("Decimal").child(div().child("separator")))
-                    .child(h_flex().child(choice("cd-dec-period".into(), "Period (12.34)", !ct.comma, cx, Box::new(|t| t.comma = false))).child(choice("cd-dec-comma".into(), "Comma (12,34)", ct.comma, cx, Box::new(|t| t.comma = true)))),
+                    .child(noshape_ui::tabs_at(h_flex(), 0.).child(choice("cd-dec-period".into(), "Period (12.34)", !ct.comma, cx, Box::new(|t| t.comma = false))).child(choice("cd-dec-comma".into(), "Comma (12,34)", ct.comma, cx, Box::new(|t| t.comma = true)))),
             )
             .child(
                 h_flex()
@@ -519,20 +522,20 @@ impl CreateDrawingDialog {
         let right = v_flex()
             .flex_1()
             .pt(px(11.))
-            .child(row(122., "Border", h_flex().child(choice("cd-border-on".into(), "Include", ct.border, cx, Box::new(|t| t.border = true))).child(choice("cd-border-off".into(), "Do not include", !ct.border, cx, Box::new(|t| t.border = false))).into_any_element()))
+            .child(row(122., "Border", noshape_ui::tabs_at(h_flex(), 0.).child(choice("cd-border-on".into(), "Include", ct.border, cx, Box::new(|t| t.border = true))).child(choice("cd-border-off".into(), "Do not include", !ct.border, cx, Box::new(|t| t.border = false))).into_any_element()))
             // Live 815-a: "Do not include" hides the zone rows.
             .when(ct.border, |c| {
                 c.child(row(122., "Horizontal zones", drop("cd-hzones", zones.clone(), zone_at(ct.zones[0]), |t, i| t.zones[0] = ZONE_COUNTS[i]).into_any_element()))
                     .child(row(122., "Vertical zones", drop("cd-vzones", zones, zone_at(ct.zones[1]), |t, i| t.zones[1] = ZONE_COUNTS[i]).into_any_element()))
-                    .child(row(122., "Start zones", h_flex().child(choice("cd-start-br".into(), "Bottom right", !ct.top_left, cx, Box::new(|t| t.top_left = false))).child(choice("cd-start-tl".into(), "Top left", ct.top_left, cx, Box::new(|t| t.top_left = true))).into_any_element()))
+                    .child(row(122., "Start zones", noshape_ui::tabs_at(h_flex(), 0.).child(choice("cd-start-br".into(), "Bottom right", !ct.top_left, cx, Box::new(|t| t.top_left = false))).child(choice("cd-start-tl".into(), "Top left", ct.top_left, cx, Box::new(|t| t.top_left = true))).into_any_element()))
             })
-            .child(row(122., "Titleblock", h_flex().child(choice("cd-tb-on".into(), "Include", ct.title_block, cx, Box::new(|t| t.title_block = true))).child(choice("cd-tb-off".into(), "Do not include", !ct.title_block, cx, Box::new(|t| t.title_block = false))).into_any_element()));
+            .child(row(122., "Titleblock", noshape_ui::tabs_at(h_flex(), 0.).child(choice("cd-tb-on".into(), "Include", ct.title_block, cx, Box::new(|t| t.title_block = true))).child(choice("cd-tb-off".into(), "Do not include", !ct.title_block, cx, Box::new(|t| t.title_block = false))).into_any_element()));
         h_flex()
             .flex_1()
             .items_start()
             .pt(px(4.))
             .child(left)
-            .child(div().w(px(1.)).h(px(262.)).flex_none().bg(gpui_kit::rgb(0xd0dbe5)))
+            .child(div().w(px(1.)).h(px(262.)).flex_none().bg(noshape_ui::rule(gpui_kit::rgb(0xd0dbe5))))
             .child(right)
             .into_any_element()
     }
@@ -552,7 +555,10 @@ impl Render for CreateDrawingDialog {
                 .cursor_pointer()
                 // Live drawing/01: blue, semibold and underlined; the other tab `#555`.
                 .text_color(if on { pal.accent } else { gpui_kit::rgb(0x555555) })
-                .when(on, |d| d.font_weight(FontWeight::SEMIBOLD).underline())
+                .when(on, |d| d.font_weight(FontWeight::SEMIBOLD))
+                .when(on && !noshape_ui::floating(), |d| d.underline())
+                .map(|d| noshape_ui::pane_tab(d, on))
+                .when(noshape_ui::floating(), |d| d.mr_0().text_size(px(noshape_ui::t().font.size.body)))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.custom = value;
@@ -655,8 +661,8 @@ impl Render for CreateDrawingDialog {
                             .child(div().flex_1())
                             .child(Button::new("cd-close").ghost().child(crate::ui::glyph("close", 16., pal.text_muted)).on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(CreateDrawingEvent::Cancel)))),
                     )
-                    .child(h_flex().px(px(15.)).pt(px(14.)).child(page_tab("Existing templates", !custom, cx, false)).child(page_tab("Custom template", custom, cx, true)))
-                    .child(div().mx(px(15.)).border_b_1().border_color(pal.border))
+                    .child(h_flex().px(px(15.)).pt(px(14.)).map(|d| noshape_ui::tabs_of(d, 15., 320.)).child(page_tab("Existing templates", !custom, cx, false)).child(page_tab("Custom template", custom, cx, true)))
+                    .child(div().mx(px(15.)).border_b_1().border_color(noshape_ui::seam(pal.border)))
                     .child(div().flex().flex_1().min_h_0().px(px(15.)).pt_2().child(body))
                     .child(div().px(px(15.)).pt_2().text_size(px(16.)).font_weight(FontWeight::SEMIBOLD).child("Options"))
                     .child(
