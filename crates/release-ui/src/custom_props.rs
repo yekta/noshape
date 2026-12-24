@@ -201,7 +201,7 @@ fn button(id: &'static str, label: &'static str, primary: bool) -> Stateful<Div>
         .rounded(noshape_ui::corner(4.))
         .text_size(px(14.))
         .cursor_pointer()
-        .when(primary, |d| d.bg(rgb(0x1651b0)).text_color(rgb(0xffffff)))
+        .when(primary, |d| d.bg(rgb(0x1651b0)).text_color(rgb(0xffffff)).map(|d| noshape_ui::page_primary(d, true, None)))
         .when(!primary, |d| d.border_1().border_color(rgb(0xcccccc)).map(noshape_ui::pane_button).text_color(rgb(0x333333)))
         .child(label)
 }

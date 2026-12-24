@@ -420,7 +420,7 @@ impl PartStudioView {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .when(patterns, |d| d.child(Icon::new(IconName::Check).with_size(px(10.)).text_color(gpui_kit::rgb_static(0xffffff))))
+                    .when(patterns, |d| d.child(Icon::new(IconName::Check).with_size(px(10.)).text_color(noshape_ui::check_ink(gpui_kit::rgb_static(0xffffff)))))
                     .map(|d| noshape_ui::check_frame(d, patterns)),
             )
             .child(div().text_size(px(13.33)).text_color(gpui_kit::rgb(0x666666)).child("Select patterns"))
@@ -533,9 +533,8 @@ impl PartStudioView {
                 .items_center()
                 .text_size(px(13.33))
                 .text_color(noshape_ui::ink(gpui_kit::rgb(0x000000)))
-                .when(on, |d| d.bg(highlight).text_color(gpui_kit::rgb_static(0xffffff)))
                 .map(noshape_ui::list_item)
-                .hover(|d| d.bg(highlight).text_color(gpui_kit::rgb_static(0xffffff)))
+                .map(|d| noshape_ui::page_option(d, on, highlight, gpui_kit::rgb_static(0xffffff)))
                 .child(*label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(cs) = &mut this.ui.create_selection {

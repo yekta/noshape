@@ -242,7 +242,7 @@ fn button(id: &'static str, label: &'static str, primary: bool, enabled: bool) -
         .when(!primary, |d| d.bg(gpui_kit::rgb(0xffffff)).border_1().border_color(gpui_kit::rgb(0xaaaaaa)).text_color(gpui_kit::rgb(0x333333)))
         .when(!enabled, |d| d.opacity(0.25))
         .when(enabled, |d| d.cursor_pointer())
-        .map(noshape_ui::pane_button)
+        .map(|d| if primary { noshape_ui::page_primary(d, enabled, None) } else { noshape_ui::pane_button(d) })
         .child(label)
 }
 

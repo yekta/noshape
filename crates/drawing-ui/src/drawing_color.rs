@@ -209,7 +209,7 @@ impl DrawingEditor {
         for (i, c) in customs.into_iter().enumerate() {
             custom_row = custom_row.child(swatch(SharedString::from(format!("cd-custom-{i}")), c, 18., cx));
         }
-        custom_row = custom_row.child(div().id("cd-add").size(px(18.)).flex().items_center().justify_center().border_1().border_color(gpui_kit::rgb(0xbbbbbb)).rounded(noshape_ui::corner(0.)).map(noshape_ui::page_button).cursor_pointer().child("+").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+        custom_row = custom_row.child(div().id("cd-add").size(px(18.)).flex().items_center().justify_center().border_1().border_color(gpui_kit::rgb(0xbbbbbb)).rounded(noshape_ui::corner(0.)).map(noshape_ui::pane_button).cursor_pointer().child("+").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
             this.edit("Save custom color", cx, |dr| {
                 if !dr.props.custom_colors.contains(&color) {
                     dr.props.custom_colors.push(color);

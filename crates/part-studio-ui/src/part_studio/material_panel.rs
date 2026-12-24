@@ -476,7 +476,7 @@ impl PartStudioView {
                     .text_size(px(13.33))
                     .cursor_pointer()
                     .map(noshape_ui::list_item)
-                    .hover(|d| d.bg(gpui_kit::rgb(0x1e90ff)).text_color(gpui_kit::rgb_static(0xffffff)))
+                    .map(|d| noshape_ui::page_option(d, false, gpui_kit::rgb(0x1e90ff), gpui_kit::rgb_static(0xffffff)))
                     .child(n.clone())
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if let Some(m) = &mut this.ui.material_panel {

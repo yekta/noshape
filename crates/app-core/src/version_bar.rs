@@ -57,6 +57,7 @@ pub fn render(id: &'static str, doc: &Entity<DocModel>, text: String, extras: Ve
         .cursor_pointer()
         .text_size(px(12.))
         .text_color(rgb_static(0xffffff))
+        .map(|d| noshape_ui::page_primary(d, true, None))
         .child(format!("Return to {branch}"))
         // Back to the workspace; the Versions and history panel closes (live ver-view-version-return).
         .on_click(move |_, _, cx| {

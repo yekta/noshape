@@ -185,6 +185,7 @@ pub fn render_banner(doc: &Entity<DocModel>, part_studio: bool, cx: &App) -> Opt
                     .text_size(px(12.))
                     .font_weight(FontWeight::NORMAL)
                     .text_color(gpui_kit::rgb_static(0xffffff))
+                    .map(|d| noshape_ui::page_primary(d, true, None))
                     .child("Make a copy to edit")
                     .on_click(move |_, window, cx| crate::doc_dialogs::copy_workspace(d.clone(), window, cx)),
             )

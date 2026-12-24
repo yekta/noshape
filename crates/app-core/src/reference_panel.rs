@@ -176,6 +176,7 @@ impl ReferencePanel {
                         .bg(if enabled { rgb(0x1651b0) } else { rgb(0xa2b9df) })
                         .text_size(px(14.))
                         .text_color(rgb_static(0xffffff))
+                        .map(|d| noshape_ui::page_primary(d, enabled, None))
                         .child(update)
                         .when(enabled, |d| d.cursor_pointer().on_click(on(ReferenceAct::Update))),
                 ),
@@ -204,7 +205,7 @@ fn row<F: Fn(&ClickEvent, &mut Window, &mut App) + 'static>(i: usize, r: Referen
                         .border_1()
                         .border_color(rgb(0x767676))
                         .bg(if r.checked { rgb(0x1651b0) } else { rgb(0xffffff) })
-                        .when(r.checked, |d| d.child(Icon::new(IconName::Check).size(px(10.)).text_color(rgb_static(0xffffff))))
+                        .when(r.checked, |d| d.child(Icon::new(IconName::Check).size(px(10.)).text_color(noshape_ui::on_accent(rgb_static(0xffffff)))))
                         .map(|d| noshape_ui::check_frame(d, r.checked))
                         .on_click(on(ReferenceAct::Check(i))),
                 ),

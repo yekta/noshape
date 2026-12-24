@@ -467,6 +467,7 @@ impl DrawingEditor {
                             .text_size(px(14.))
                             .text_color(gpui_kit::rgb_static(0xffffff))
                             .when(enabled, |d| d.cursor_pointer())
+                            .map(|d| noshape_ui::page_primary(d, enabled, None))
                             .child(if tab == 0 { "Update all" } else { "Update selected" })
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 if enabled {

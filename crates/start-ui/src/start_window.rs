@@ -4081,7 +4081,7 @@ impl StartView {
                 .border_1()
                 .border_color(if checked || partial { pal.accent } else { rgb(0xadadad) })
                 .bg(if checked || partial { pal.accent } else { rgb(0xffffff) })
-                .when(checked, |d| d.child(crate::ui::glyph("check", 11., gpui_kit::rgb_static(0xffffff))))
+                .when(checked, |d| d.child(crate::ui::glyph("check", 11., noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff)))))
                 .when(partial && !checked, |d| d.child(div().w(px(8.)).h(px(2.)).bg(rgb(0xffffff))))
         };
         let mut panel = v_flex().w(px(194.)).py(px(4.)).bg(pal.panel).border_1().border_color(rgb(0xeeeeee)).shadow_md().map(noshape_ui::page_menu).child(

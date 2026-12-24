@@ -355,7 +355,7 @@ fn checkbox_with(id: impl Into<ElementId>, label: AnyElement, on: bool) -> State
 /// Chrome's native checkbox box (13 px, `#0075ff` when checked): the Preferences pages' checkboxes and the drawing
 /// dialogs' native ones (moved from `PreferencesView::checkbox_box`).
 pub fn checkbox_box(on: bool) -> Div {
-    noshape_ui::check_box(on, || Icon::new(gpui_kit::component::IconName::Check).size(px(11.)).text_color(gpui_kit::rgb_static(0xffffff)).into_any_element())
+    noshape_ui::check_box(on, || Icon::new(gpui_kit::component::IconName::Check).size(px(11.)).text_color(noshape_ui::check_ink(gpui_kit::rgb_static(0xffffff))).into_any_element())
 }
 
 /// A dialog row with a 12 px `#666` label at the left and a value field

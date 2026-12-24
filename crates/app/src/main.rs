@@ -185,15 +185,16 @@ fn fill_kit_theme(cx: &mut App) {
         t.window_border = pal.border_strong.into();
         // Primary buttons stay #1651b0 in dark (live dk-910/920: Create,
         // Share, Try Professional).
-        let button_blue: Hsla = gpui_kit::rgb_static(0x1651b0).into();
-        t.primary = button_blue;
-        t.primary_hover = pal.accent_hover.into();
-        t.primary_active = button_blue;
-        t.primary_foreground = white;
-        t.button_primary = button_blue;
-        t.button_primary_hover = pal.accent_hover.into();
-        t.button_primary_active = button_blue;
-        t.button_primary_foreground = white;
+        let action = &noshape_ui::t().action;
+        let [fill, hover, pressed, text] = [action.fill, action.hover, action.pressed, action.text].map(noshape_ui::paint);
+        t.primary = fill;
+        t.primary_hover = hover;
+        t.primary_active = pressed;
+        t.primary_foreground = text;
+        t.button_primary = fill;
+        t.button_primary_hover = hover;
+        t.button_primary_active = pressed;
+        t.button_primary_foreground = text;
         t.secondary = pal.panel.into();
         t.secondary_hover = pal.panel_hover.into();
         t.secondary_active = pal.panel_active.into();

@@ -2593,6 +2593,7 @@ impl Render for ReleaseDialog {
                 .bg(gpui_kit::rgb(bg))
                 .when(!enabled, |d| d.opacity(0.5))
                 .when(enabled, |d| d.cursor_pointer())
+                .map(|d| main_look(d, bg, enabled))
                 .child(text)
                 .map(|d| crate::ui_script::mark(d, move || format!("button:{text}")))
         };
@@ -2723,12 +2724,12 @@ impl Render for ReleaseDialog {
                     .child(
                         h_flex()
                             .relative()
-                            .child(release_button_colored("rel-reject", "Reject", 0xbd3039, 0xe9a7ab, commented).rounded_r(px(0.)).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+                            .child(release_button_colored("rel-reject", "Reject", RED, 0xe9a7ab, commented).rounded_r(px(0.)).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                                 if !this.comment_input.read(cx).value().trim().is_empty() {
                                     confirm_reject_override(cx.entity(), window, cx);
                                 }
                             })))
-                            .child(release_button_colored("rel-reject-menu", "▴", 0xbd3039, 0xbd3039, true).px(px(6.)).rounded_l(px(0.)).border_l_1().border_color(gpui_kit::rgb(0x9a262d)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                            .child(release_button_colored("rel-reject-menu", "▴", RED, RED, true).px(px(6.)).rounded_l(px(0.)).border_l_1().border_color(gpui_kit::rgb(0x9a262d)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.draft_menu = !this.draft_menu;
                                 cx.notify();
                             })))
@@ -2762,7 +2763,7 @@ impl Render for ReleaseDialog {
                 let ok = !name_empty && !self.notes.read(cx).value().trim().is_empty();
                 // Live (release.json obsolete-candidate-dialog): Apply, Submit (needs approvers), Obsolete (red), Close.
                 footer = footer.child(button("rel-apply", "Apply", 0x1651b0, false)).child(self.submit_button(ok, cx));
-                footer = footer.child(button("rel-obsolete", "Obsolete", 0xbd3039, ok && self.approvers.is_empty()).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+                footer = footer.child(button("rel-obsolete", "Obsolete", RED, ok && self.approvers.is_empty()).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                     if this.commit(cx) {
                         close(window, cx);
                     }
@@ -2934,8 +2935,16 @@ fn release_button_colored(id: &'static str, text: &'static str, on: u32, off: u3
         .text_color(gpui_kit::rgb_static(0xffffff))
         .bg(gpui_kit::rgb(if enabled { on } else { off }))
         .when(enabled, |d| d.cursor_pointer())
+        .map(|d| main_look(d, on, enabled))
         .child(text)
         .map(|d| crate::ui_script::mark(d, move || format!("button:{text}")))
+}
+
+/// What turns a candidate down or takes a revision back is red in every look.
+const RED: u32 = 0xbd3039;
+
+fn main_look(button: Stateful<Div>, fill: u32, enabled: bool) -> Stateful<Div> {
+    if fill == RED { noshape_ui::page_danger(button, enabled) } else { noshape_ui::page_primary(button, enabled, None) }
 }
 
 fn release_button(id: &'static str, text: &'static str, enabled: bool) -> Stateful<Div> {
@@ -3334,7 +3343,7 @@ pub fn open_revision_history(doc: Entity<DocModel>, part_number: String, window:
                     }
                     None => {
                         let item = item.clone();
-                        d.child(div().id(SharedString::from(format!("rh-obs-{k}"))).px(px(12.)).py(px(6.)).rounded(px(noshape_ui::t().radius.control)).cursor_pointer().text_size(px(14.)).text_color(gpui_kit::rgb_static(0xffffff)).bg(gpui_kit::rgb(0xbd3039)).child("Obsolete revision").map(|d| crate::ui_script::mark(d, || "button:Obsolete revision".into())).on_click(move |_, window, cx| {
+                        d.child(div().id(SharedString::from(format!("rh-obs-{k}"))).px(px(12.)).py(px(6.)).rounded(px(noshape_ui::t().radius.control)).cursor_pointer().text_size(px(14.)).text_color(gpui_kit::rgb_static(0xffffff)).bg(gpui_kit::rgb(RED)).map(|d| noshape_ui::page_danger(d, true)).child("Obsolete revision").map(|d| crate::ui_script::mark(d, || "button:Obsolete revision".into())).on_click(move |_, window, cx| {
                             window.close_dialog(cx);
                             // (Its Obsoletion name starts empty, required: live rel-obsolete.)
                             if let Some(it) = item.clone() {
