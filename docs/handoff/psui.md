@@ -37,21 +37,21 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-24 23:15)
+## NOW (12-24 23:50)
 
-- **spark is open** for crate tests and replays (DECISIONS 12-24 22:19): one at a time through its queue, nothing heavy.
-- **Windows CI test:** 801a4dbf in the land queue's check since 23:02 (on main by about 00:15; `land.sh --status` once). Proven with a 600 ms late redraw: both
-  tests pass with the fix, both fail without it (the CI one with the same panic as on Windows). If it failed to land: fix at once.
-- **psui-uf3, branch psui-ctrlbox: four commits and a fixup for the triad's (8b8cd40879), NOT queued.** The first run had 2 of 311 red, both triad tests: the value box
-  didn't get the keyboard back after an empty click (`left_manip_box` read too late: removed), and a wrong number in the ring test (20 deg, not 15, that way
-  round). Also changed: after an arrow or ring drag only the FIRST empty click keeps the selection, the second clears it (live2 22:56, hm1224-asm-triad3 t1; no older take
-  clicks twice; t2 is queued). Running on spark: `~/tmp/psui/tri2.out` (triad tests, full assembly-ui, TRI-DONE), then crep.sh by itself: `~/tmp/psui/crep.out`
-  (REPS, then CREP-DONE; the CREP-DONE line already there is the red first run's), results `s-crep/*.txt`. If green: autosquash the fixup. If red: fix, `touch -c`, sync
+- **Lead 23:3x:** the v0.4.113 candidate is named (fb6ed5490a), main is open. Land in this order, each once its tests and replays are green, one land at a time: (1) Ctrl box,
+  leader, run.py; (2) the triad; (3) the edge reach (10 x 10 px square). Tests and replays on spark or ymini2; vibe2 only for the land queue. The Windows fix is on main.
+- **psui-uf3, branch psui-ctrlbox, rebased on 5a64f4d866 and squashed:** 45763aebee (Ctrl box), 00e36ec75c (leader), 754262bbef (run.py), and the triad on top. None queued.
+  The triad now also has live2's answers (relay 22:56, 23:31; first takes, hm1224-asm-triad3, -4, -5): after an arrow or ring drag the first click elsewhere changes nothing
+  (empty space, or another part's face while the box is open), the second empty one clears; a plane square's drag as the ball's; a ring dragged again counts on from the first
+  start (`triad_drag_goes_on`). New code of 23:45 has not compiled or run yet. **Land (1) alone:** a branch at 754262bbef (its assembly tests passed in the red run, all
+  but the two triad ones; drawing-ui 254 passed at 20:48), after the replays of box3, emptydrag2 and leaderdrag2.
+- **Runs on spark:** `~/tmp/psui/tri2.out` (the triad tests, full assembly-ui, TRI-DONE; its cargo waits behind the edge tests, 5 jobs of others in the queue), then crep.sh by itself:
+  `~/tmp/psui/crep.out` (REPS, CREP-DONE; the CREP-DONE line already there is the red first run's), results `s-crep/*.txt`. If red: fix, `touch -c`, sync
   (`NOSHAPE_RB_HOST=spark tools/tiers/rb.sh true`), start /root/psui-scratch/tri2-sp.sh there again.
-- **Land** them only once the lead has named the 05:00 candidate. Then tick TAKE-ASM-EMPTYDRAG-CTRL, TAKE-ASM-BOX-CTRL, TAKE-DRW-LEADER-SELECT, TAKE-ASM-TRIAD-FIELD;
-  rows in the feel matrix with their takes.
-- **Not coded, waits for triad3 t2:** a number typed while an arrow is held stays in the box and is never applied during that drag (Enter puts the drag's
-  value back). triad4 (cases 5 to 8) records next.
+- After landing: tick TAKE-ASM-EMPTYDRAG-CTRL, TAKE-ASM-BOX-CTRL, TAKE-DRW-LEADER-SELECT, TAKE-ASM-TRIAD-FIELD; rows in the feel matrix with their takes. Replay
+  hm1224-asm-ctrlbox2, -triad3, -triad4, -triad5 when they are on main.
+- **Not coded, waits for triad3 t2:** a number typed while an arrow is held stays in the box and is never applied during that drag (Enter puts the drag's value back).
 - **Edge reach (next release; psui-handoff, branch psui-flange3, two commits, NOT queued):** `square_of` for every edge, so over the background and another part's
   face as over its own. Live's window is 10 x 10 px (behaviours.md 55233): ours 11 x 11 misses 7 of 61 rim cells, one px less at the top 2 (reachfit3.py), but that
   depends on where our canvas draws the rim, so the replays decide: spark `~/tmp/psui/edge.out` (render, app-core, part-studio-ui tests, then reach2-hole and
@@ -59,8 +59,8 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - **Before / after over every pick, reach and edge take:** spark `~/tmp/psui/pd.out` (pd-sp.sh, starts after EDGE-DONE, 3 tickets of 85 min, ends PD-DONE): a TEMP app
   (papp, pickdiff.patch, never in git) picks by both rules and writes `s-pd/diff/<take>` where they differ. 1125 first takes; one without a file there is unaffected.
   Replay only those with a file, old app against new; none that matches may stop. If the window changes after edge.out, run it again.
-- **Drawing drag threshold:** live moves nothing at 4 right + 3 up (behaviours.md 55206), ours drags from more than 4 px measured straight (`drag_threshold_px`); perhaps live
-  measures each axis by itself. hm1224-drw-dimdrag2 (queued) measures it.
+- **Drawing dimension drag, settled (relay 23:31, hm1224-drw-dimdrag2, two takes):** only the text and an arrow move a dimension, never its line or extension lines, also when
+  selected; the text moves from 8 px on, 3 and 6 px do nothing; Escape while held: nothing moves. Ours: from more than 4 px (`drag_threshold_px`). To code after the three lands.
 - **Small, new (live2 22:20, both ctrlbox takes):** a click on empty canvas clears a selected mate and part, but NOT a selected mate connector (Space clears
   all). Ours clears it: `click_select`, `None if !additive => clear_selection()`. After the second takes, next release.
 - **spark's uf lists** (uf5 6 of 18, uf10 6 of 9, uf6, uf9, uf8 none): `rm ~/tmp/psui/sq.stop`, then sq90.sh detached with uf5 uf10 uf6 uf9 uf8, but only after crep is
