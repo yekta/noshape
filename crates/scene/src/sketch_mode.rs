@@ -14630,6 +14630,20 @@ fn what_moves(sk: &Sketch, c: ConstraintTool, ids: &[EntityId]) -> Vec<EntityId>
     if anchored(*second) && !anchored(*first) {
         return vec![*first];
     }
+    // Concentric and Normal: one with a point level or plumb with the Origin stays too (live2 hm1219-sktools4-concentric
+    // s160, -normal s160, three takes each: drawn plumb with the Origin and picked second, the free first moves to it).
+    let aligned = |x: EntityId| {
+        let own = sk.entity(x).map(|e| e.point_refs()).unwrap_or_default();
+        let still = |q: EntityId| pinned(q) || sk.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if (a == q && pinned(b)) || (b == q && pinned(a))));
+        sk.constraints().any(|k| match k.kind {
+            ConstraintKind::Horizontal { a, b: Some(b) } | ConstraintKind::Vertical { a, b: Some(b) } => (own.contains(&a) && still(b)) || (own.contains(&b) && still(a)),
+            _ => false,
+        })
+    };
+    let held = |x: EntityId| anchored(x) || aligned(x);
+    if matches!(c, ConstraintTool::Concentric | ConstraintTool::Normal) && held(*second) && !held(*first) {
+        return vec![*first];
+    }
     vec![*second]
 }
 
@@ -25946,6 +25960,28 @@ mod tests {
                 let Some(Curve2::Line { a, b }) = sk.curve(l) else { panic!() };
                 assert!((a - mm(want[0], want[1])).length() < 0.02e-3 && (b - mm(want[2], want[3])).length() < 0.02e-3, "{point_first}: {a} {b}, live {want:?}");
             }
+        }
+    }
+
+    /// Live2 hm1219-sktools4-concentric s160: a circle drawn plumb under the Origin and picked second keeps its place, the
+    /// free one picked first moves onto it.
+    #[test]
+    fn concentric_moves_the_free_circle_onto_one_plumb_with_the_origin_picked_second() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let mut sk = Sketch::new();
+        let origin = sk.add_point(mm(0., 0.));
+        sk.set_external(origin, true).unwrap();
+        let plumb = sk.add_circle(mm(0., -29.8771), 5e-3);
+        let free = sk.add_circle(mm(20.1017, -26.8481), 7e-3);
+        let centre = |sk: &Sketch, c: EntityId| sk.entity(c).unwrap().center().unwrap();
+        let of_plumb = centre(&sk, plumb);
+        sk.add_constraint(ConstraintKind::Vertical { a: of_plumb, b: Some(origin) }).unwrap();
+        let ids = [free, plumb];
+        assert_eq!(apply_constraint(&mut sk, ConstraintTool::Concentric, &ids), Ok(1));
+        assert!(solve_after_constraint(&mut sk, ConstraintTool::Concentric, &ids));
+        for c in ids {
+            let at = sk.point(centre(&sk, c)).unwrap();
+            assert!((at - mm(0., -29.8771)).length() < 0.02e-3, "{at}");
         }
     }
 
