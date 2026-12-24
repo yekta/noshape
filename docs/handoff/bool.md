@@ -2,9 +2,9 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-24 13:16 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-24 13:20 UTC.
 
-## RESUME HERE (12-24 13:16 UTC)
+## RESUME HERE (12-24 13:20 UTC)
 0. RULE (DECISIONS f9aa846dca): before a Boolean, fillet or volume land: tools/parity/feature_times.py over every document, v0.4.111's released CLI against the change's release build, on one quiet Mac
    (ymini2 bool-keep/s2t: R110, R111, MAIN = before shell2c, SH2D = shell2c, STK = main's stack, LATE, ONE, FIX; shp/all = 195 documents, with cli-suppress-stall, cli-suppress-segv, cli-delete-crash and cli-draft-segv
    in it for good: their Shells caught shell2c's slowdown; `tools/turns.py <rounds> <dirs,comma> <doc> <feature>` times one feature in turns); private documents on vibe2 only. ("c2/" = /root/bool-scratch/c2.)
@@ -12,16 +12,16 @@ docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-24 13:16 UT
 1. TODAY'S RELEASE (v0.4.112, 17:00; lead). FOUR COMMITS = parked/bool-rel112 253071db5b (worktree bool-races, branch bool-rel112, on 8540ef5503); the lead already put them on release/v0.4.112 (48262a88cb,
    the kernel files the same) and CI run 51592453707 is set for it. ANYTHING RED: one line to the lead at once, so CI is stopped.
    (a) 1b15dec0ef: the loft test's clippy error. (b) e39625860c: SHEET_WORK 3 M -> 8 M, still counted on the calling thread. With EVERY thread counted the highest total of a Shell that builds is 2,316,333 (a hose
-   cup, 2.5 mm; the same to the step in each run on a host); 15 documents and 409 picks build none from sheets, failed tries at most 147,414. The 211 cases (unit bool-swc, c2/swc.out) still wait for vibe2's slot:
-   a total over 2.67 M there means a higher limit. (c) ca0ee6c0f6: the wall check refused c2-surf-workshop-britatap's right Shell (1 mm outwards, face 133.7689 0 318.6671): the refused points printed are on the
+   cup, 2.5 mm; the same to the step in each run on a host); 15 documents and 409 picks build none from sheets, failed tries at most 147,414. The 211 cases: none builds from sheets, failed tries at most 270,673; SLAB_WORK's highest
+   1,492,806 of 4.5 M, left as it is. SETTLED (lead 13:20). (c) ca0ee6c0f6: the wall check refused c2-surf-workshop-britatap's right Shell (1 mm outwards, face 133.7689 0 318.6671): the refused points printed are on the
    fillet round the opening, half a wall out past the opening's plane. Such points are skipped now, outwards only; qa found the body right by rays of its own. (d) 253071db5b: crash957-after-del-sk4's Shell (faces
    52.9999 10.5 -1.2697 and -13.2933 0.5 -10.2873, 1 mm outwards) ran without end on the Mac, always in ProjLib_Function (BOPAlgo_MPC, projecting a curve on a cylinder; that loop asks no time limit). SUSPECTED, not
    proven: f220883278's straight edges as lines. They come only in a second try now, where the wall check refused the first body. On Linux that Shell ends with and without the lines.
    RUNNING: vibe2 unit bool-swg (c2/swg.out: build, clippy, Shell tests with kbinG); ymini ticket 1798117513.67660 = unit bool-swe (its source was replaced by the four commits), then unit bool-swh
    (c2/swh.out): the sleeve test, all Shell tests, and v0.4.111 against new for britatap, both crash957 faces and two loftmir-loft picks. crash957 must end in about v0.4.111's time (15 s in the lead's run): send
    the lead both times. britatap must be Ok with 30 faces and 59,044.167 mm3. The sleeve test passes without the lines on Linux; the Mac isn't known. Watchers end with a compaction: read the files.
-   GREEN: tell the lead and qa (qa then runs all Shell picks on ymini2, both versions; a pick that is worse comes to me first), then land the same commits on main as they are, before 3.
-2. ON MAIN: the loft fix cf981203ea (parked/bool-loftwall) is QUEUED since 12:32, not on main at 13:15. Once it is: tell qa the sha; (a) is then on main already, so 1 lands as three commits. If it fails, its worktree
+   The lead wants both results TOGETHER (red: one line at once). GREEN: tell the lead and qa (qa then runs all Shell picks on ymini2, both versions; a pick that is worse comes to me first), then land the same commits on main as they are, before 3.
+2. ON MAIN: the loft fix cf981203ea (parked/bool-loftwall) is QUEUED since 12:32, not on main at 13:19. Once it is: tell qa the sha; (a) is then on main already, so 1 lands as three commits. If it fails, its worktree
    name is bool-races. Then the TWO T2 TESTS = parked/bool-t2tests 8da710b5aa (directory bool-hand): the race in Shell's threads and crossing grooves (ours is exact, OCCT's own body 1.6e-5 off: compared at 1e-4).
    Rebase and land. The 2 mm Shell picks in full order were green at 12:24; the picks scripts' exit codes are done and in use by qa.
 3. TONIGHT'S GATE on spark for the 05:00 release of 12-25 (FIRST=1, start by 23:00 at the latest, tell the lead when it can start): the slow Shells, the count over all threads, core's draft fix parked/core-t2red
