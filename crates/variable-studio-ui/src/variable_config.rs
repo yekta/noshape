@@ -922,7 +922,7 @@ impl VariableStudioView {
         };
         let mut body = v_flex().child(row("vci-name", "Name", &d.name));
         if d.variable {
-            let mut tabs = h_flex();
+            let mut tabs = noshape_ui::page_tabs(h_flex());
             for (i, (label, _)) in VAR_KINDS.iter().enumerate() {
                 let on = d.kind == i;
                 tabs = tabs.child(
@@ -938,6 +938,7 @@ impl VariableStudioView {
                         .text_size(px(12.))
                         .when(on, |d| d.font_weight(FontWeight::MEDIUM).text_color(blue).border_b_2().border_color(blue))
                         .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(rgb(0xd7d7d7)))
+                        .map(|d| noshape_ui::page_tab(d, on))
                         .child(*label)
                         .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                             // Live: the kind tab takes the click, the field loses the keyboard.

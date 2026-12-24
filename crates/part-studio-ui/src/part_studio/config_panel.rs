@@ -543,13 +543,14 @@ impl PartStudioView {
                                 .text_size(px(13.33))
                                 .when(active, |d| d.border_b_2().border_color(pal.accent).font_weight(FontWeight::MEDIUM).text_color(pal.emphasis))
                                 .when(!active, |d| d.border_b_1().border_color(pal.border).text_color(pal.text))
+                                .map(|d| noshape_ui::page_tab(d, active))
                                 .child(label)
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     this.ui.cfg_properties_tab = props;
                                     cx.notify();
                                 }))
                         };
-                        h_flex().child(tab("cfg-tab-configs", "Configurations", !on, false)).child(tab("cfg-tab-props", "Configured properties", on, true)).into_any_element()
+                        h_flex().map(noshape_ui::page_tabs).child(tab("cfg-tab-configs", "Configurations", !on, false)).child(tab("cfg-tab-props", "Configured properties", on, true)).into_any_element()
                     } else {
                         div()
                             .h(px(26.))

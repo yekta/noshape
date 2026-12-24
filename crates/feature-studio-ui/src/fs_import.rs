@@ -269,6 +269,7 @@ impl Render for ImportPanel {
                 .cursor_pointer()
                 .when(on, |d| d.text_color(blue).font_weight(FontWeight::MEDIUM).border_b_2().border_color(blue))
                 .when(!on, |d| d.text_color(pal.text))
+                .map(|d| noshape_ui::page_tab(d, on))
                 .child(div().w_full().text_center().child(label))
         };
         let square = |id: &'static str, icon: &'static str, tip: &'static str, on: bool, cx: &App| {
@@ -302,7 +303,7 @@ impl Render for ImportPanel {
             .flex_none()
             .border_b_1()
             .border_color(rgb(LINE))
-            .child(tab("fsimp-current", "Current document", !self.other, 150., 28.).on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
+            .map(noshape_ui::page_tabs).child(tab("fsimp-current", "Current document", !self.other, 150., 28.).on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
                 t.other = false;
                 t.graph = false;
                 cx.notify();

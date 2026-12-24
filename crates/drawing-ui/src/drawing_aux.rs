@@ -127,6 +127,7 @@ impl DrawingEditor {
                 .border_b_1()
                 .when(on, |d| d.border_b_2().border_color(pal.accent).text_color(pal.emphasis).font_weight(FontWeight::MEDIUM))
                 .when(!on, |d| d.border_color(gpui_kit::rgb(0xdddddd)).text_color(pal.text))
+                .map(|d| noshape_ui::page_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some((_, d)) = &mut this.aux_edit {
@@ -161,7 +162,7 @@ impl DrawingEditor {
                     v_flex()
                         .p(px(3.))
                         .child(gpui_kit::base::input::input_frame(div().mt(px(1.)).border_b_1().border_color(pal.accent).map(noshape_ui::input_box).child(Input::new(&d.label).appearance(false).small().text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).pl(px(3.)))))
-                        .child(h_flex().mt(px(3.)).child(tab("auxe-normal", "Normal", 0, cx)).child(tab("auxe-inline", "In line", 1, cx)).child(tab("auxe-axis", "Axis", 2, cx)))
+                        .child(h_flex().mt(px(3.)).map(noshape_ui::page_tabs).child(tab("auxe-normal", "Normal", 0, cx)).child(tab("auxe-inline", "In line", 1, cx)).child(tab("auxe-axis", "Axis", 2, cx)))
                         .child(
                             h_flex()
                                 .mt(px(3.))
@@ -248,6 +249,7 @@ impl DrawingEditor {
                 .border_b_1()
                 .when(on, |d| d.border_b_2().border_color(pal.accent).text_color(pal.emphasis).font_weight(FontWeight::MEDIUM))
                 .when(!on, |d| d.border_color(gpui_kit::rgb(0xdddddd)).text_color(pal.text))
+                .map(|d| noshape_ui::page_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(d) = &mut this.aux_dlg {
@@ -303,7 +305,7 @@ impl DrawingEditor {
                     v_flex()
                         .p(px(3.))
                         .child(gpui_kit::base::input::input_frame(div().mt(px(1.)).border_b_1().border_color(pal.accent).map(noshape_ui::input_box).child(Input::new(&d.label).appearance(false).small().text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).pl(px(3.)))))
-                        .child(h_flex().mt(px(3.)).child(tab("aux-normal", "Normal", 0, cx)).child(tab("aux-inline", "In line", 1, cx)).child(tab("aux-axis", "Axis", 2, cx)))
+                        .child(h_flex().mt(px(3.)).map(noshape_ui::page_tabs).child(tab("aux-normal", "Normal", 0, cx)).child(tab("aux-inline", "In line", 1, cx)).child(tab("aux-axis", "Axis", 2, cx)))
                         .child(
                             h_flex()
                                 .mt(px(3.))

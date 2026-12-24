@@ -1106,6 +1106,7 @@ impl DrawingEditor {
                 .cursor_pointer()
                 .text_color(if on { blue } else { pal.text })
                 .when(on, |d| d.font_weight(FontWeight::MEDIUM).border_b_2().border_color(blue))
+                .map(|d| noshape_ui::page_tab(d, on))
                 .child(label)
         };
         let row_base = |id: SharedString, indent: f32| h_flex().id(id).min_h(px(22.)).pl(px(6. + indent)).pr(px(6.)).gap(px(6.)).cursor_pointer().map(noshape_ui::list_item).hover(|d| d.bg(pal.row_hover)).text_size(px(13.33));
@@ -1370,7 +1371,7 @@ impl DrawingEditor {
             )
             .child(
                 h_flex()
-                    .child(tab_btn("dr-ch-cur", "Current document", !self.chooser.other).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .map(noshape_ui::page_tabs).child(tab_btn("dr-ch-cur", "Current document", !self.chooser.other).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.chooser.other = false;
                         cx.notify();
                     })))

@@ -2699,10 +2699,11 @@ impl FeatureDialog {
                 .text_size(px(12.))
                 .when(on, |d| d.font_weight(FontWeight::MEDIUM).text_color(blue).border_b_2().border_color(blue))
                 .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)))
+                .map(|d| noshape_ui::page_tab(d, on))
                 .child(label)
         };
         let target = h_flex()
-            .child(tab("cv-feature".into(), "Feature", !c.configuration, 95.).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+            .map(noshape_ui::page_tabs).child(tab("cv-feature".into(), "Feature", !c.configuration, 95.).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(c) = &mut this.create_var {
                     c.configuration = false;
                 }

@@ -160,6 +160,7 @@ impl DrawingEditor {
                 .border_b_1()
                 .when(on, |e| e.border_b_2().border_color(pal.accent).text_color(pal.emphasis).font_weight(FontWeight::MEDIUM))
                 .when(!on, |e| e.border_color(gpui_kit::rgb(0xdddddd)).text_color(pal.text))
+                .map(|d| noshape_ui::page_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(d) = &mut this.centermark_dlg {
@@ -187,7 +188,7 @@ impl DrawingEditor {
             }
             serde_json::json!({ "kind": "drawing-panel", "title": "Centermark", "text": text })
         });
-        let mut body = v_flex().p(px(3.)).child(h_flex().child(tab("cm-single", "Single", 0, cx)).child(tab("cm-circ", "Circular", 1, cx)).child(tab("cm-lin", "Linear", 2, cx)));
+        let mut body = v_flex().p(px(3.)).child(h_flex().map(noshape_ui::page_tabs).child(tab("cm-single", "Single", 0, cx)).child(tab("cm-circ", "Circular", 1, cx)).child(tab("cm-lin", "Linear", 2, cx)));
         match d.mode {
             1 => {
                 body = body

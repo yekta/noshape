@@ -894,6 +894,7 @@ fn tm_toggle(id: &'static str, icon: &'static str, on: bool, cx: &App) -> Statef
         .rounded(px(noshape_ui::t().radius.control))
         .cursor_pointer()
         .when(on, |d| d.bg(rgb(0xeaeaea)).shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.247), offset: point(px(0.), px(1.)), blur_radius: px(1.), spread_radius: px(0.), inset: true }]))
+        .map(|d| noshape_ui::page_toggle(d, on))
         .when(!on, |d| d.hover(|d| d.bg(rgb(0xeaeaea))))
         .child(crate::assets::icon(icon, 20., cx))
 }

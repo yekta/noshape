@@ -459,7 +459,7 @@ impl DrawingEditor {
         let tab = d.tab;
         // The other tab greys while a pick is pending (live drw-dims-1123 datum.md).
         let pending = matches!(self.tool, Tool::Datum { anchor: Some(_) } | Tool::DatumTarget { anchor: Some(_) });
-        let tabs = h_flex().border_b_1().border_color(gpui_kit::rgb(0xe0e0e0)).children([(0u8, "Datum"), (1, "Datum target")].into_iter().map(|(t, name)| {
+        let tabs = h_flex().border_b_1().border_color(gpui_kit::rgb(0xe0e0e0)).map(noshape_ui::page_tabs).children([(0u8, "Datum"), (1, "Datum target")].into_iter().map(|(t, name)| {
             let on = t == tab;
             let greyed = pending && !on;
             div()
@@ -473,8 +473,9 @@ impl DrawingEditor {
                 .justify_center()
                 .text_size(px(13.))
                 .when(!greyed, |e| e.cursor_pointer())
-                .when(greyed, |e| e.text_color(gpui_kit::rgb(0xb3b3b3)))
                 .when(on, |e| e.text_color(blue).border_b_2().border_color(blue))
+                .map(|d| noshape_ui::page_tab(d, on))
+                .when(greyed, |e| e.text_color(gpui_kit::rgb(0xb3b3b3)))
                 .child(name)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if greyed {

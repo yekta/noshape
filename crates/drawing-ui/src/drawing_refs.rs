@@ -271,6 +271,7 @@ impl DrawingEditor {
                 .cursor_pointer()
                 .when(on, |d| d.font_weight(FontWeight::MEDIUM).text_color(blue).border_b_2().border_color(blue))
                 .when(!on, |d| d.text_color(ink))
+                .map(|d| noshape_ui::page_tab(d, on))
                 .child(label)
         };
         let n = m.docs.iter().filter(|d| d.newer).count();
@@ -418,7 +419,7 @@ impl DrawingEditor {
                         .bg(gpui_kit::rgb(0xffffff))
                         .border_b_1()
                         .border_color(gpui_kit::rgb(0xeeeeee))
-                        .child(tab_button("rm-tab-latest", "Update to latest", 0).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .map(noshape_ui::page_tabs).child(tab_button("rm-tab-latest", "Update to latest", 0).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             if let Some(m) = &mut this.ref_manager {
                                 m.tab = 0;
                             }

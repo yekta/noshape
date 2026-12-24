@@ -485,6 +485,7 @@ impl PartStudioView {
                 .cursor_pointer()
                 .when(on, |d| d.text_color(blue).font_weight(FontWeight::MEDIUM).border_b_2().border_color(blue))
                 .when(!on, |d| d.text_color(p().text))
+                .map(|d| noshape_ui::page_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(a) = this.ui.ct.add.as_mut() {
@@ -528,7 +529,7 @@ impl PartStudioView {
                             cx.notify();
                         }))),
                 )
-                .child(h_flex().h(px(32.)).flex_none().child(tab("cta-current", "Current document", !other, cx)).child(tab("cta-other", "Other documents", other, cx)))
+                .child(h_flex().h(px(32.)).flex_none().map(noshape_ui::page_tabs).child(tab("cta-current", "Current document", !other, cx)).child(tab("cta-other", "Other documents", other, cx)))
                 .child(v_flex().flex_1().min_h_0().child(body))
                 .child(
                     h_flex()

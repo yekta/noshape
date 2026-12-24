@@ -5146,10 +5146,11 @@ impl PartStudioView {
                 .text_size(px(13.33))
                 .when(on, |d| d.text_color(blue).font_weight(FontWeight::MEDIUM).border_b_2().border_color(blue))
                 .when(!on, |d| d.border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)))
+                .map(|d| noshape_ui::page_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.cm_update(cx, |c| c.by_entity = entity)))
         };
-        body = body.child(h_flex().mt(px(4.)).child(tab("cm-sort-c", "Sort by constraint", !by_entity, false, cx)).child(tab("cm-sort-e", "Sort by entity", by_entity, true, cx)));
+        body = body.child(h_flex().mt(px(4.)).map(noshape_ui::page_tabs).child(tab("cm-sort-c", "Sort by constraint", !by_entity, false, cx)).child(tab("cm-sort-e", "Sort by entity", by_entity, true, cx)));
         // "Flow 1": the constraint's type and its number among that type's.
         let mut seen: std::collections::HashMap<&'static str, usize> = std::collections::HashMap::new();
         let numbers: std::collections::HashMap<noshape_sketch::ConstraintId, usize> = data

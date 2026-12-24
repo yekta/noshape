@@ -627,6 +627,7 @@ impl Render for AddItemsDialog {
                 .cursor_pointer()
                 .when(on, |d| d.text_color(pal.emphasis).border_b_2().border_color(pal.accent))
                 .when(!on, |d| d.text_color(pal.text))
+                .map(|d| noshape_ui::page_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                     this.kind = i;
@@ -654,6 +655,7 @@ impl Render for AddItemsDialog {
                 .cursor_pointer()
                 .when(on, |d| d.text_color(pal.emphasis).font_weight(FontWeight::MEDIUM).border_b_2().border_color(pal.accent))
                 .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(gpui_kit::rgb(0xdddddd)))
+                .map(|d| noshape_ui::page_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if this.other != other {
@@ -665,12 +667,12 @@ impl Render for AddItemsDialog {
                     cx.notify();
                 }))
         };
-        let kind_tabs = h_flex().border_b_1().border_color(gpui_kit::rgb(0xdddddd)).children(ADD_KINDS.iter().enumerate().map(|(i, (l, _))| tab_button(i, l, cx)).collect::<Vec<_>>());
+        let kind_tabs = h_flex().border_b_1().border_color(gpui_kit::rgb(0xdddddd)).map(noshape_ui::page_tabs).children(ADD_KINDS.iter().enumerate().map(|(i, (l, _))| tab_button(i, l, cx)).collect::<Vec<_>>());
         let mut left = v_flex().w(px(400.)).h_full().border_r_1().border_color(gpui_kit::rgb(0xdddddd));
         // Release management › "Allow adding items from other documents"; off, the document's title row comes first
         // (live rel-1121b rl-b-add).
         if !self.obsolete && release_settings().allow_other_documents {
-            left = left.child(h_flex().child(doc_tab("add-current-doc", "Current document", !self.other, false, cx)).child(doc_tab("add-other-docs", "Other documents", self.other, true, cx)));
+            left = left.child(h_flex().map(noshape_ui::page_tabs).child(doc_tab("add-current-doc", "Current document", !self.other, false, cx)).child(doc_tab("add-other-docs", "Other documents", self.other, true, cx)));
         }
         if self.other && self.source.is_none() {
             left = left.child(div().id("add-browser").flex_1().overflow_y_scroll().child(self.render_browser(cx)));

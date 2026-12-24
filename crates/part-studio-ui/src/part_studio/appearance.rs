@@ -1338,6 +1338,7 @@ impl PartStudioView {
                 .cursor_pointer()
                 .when(on, |d| d.text_color(pal.emphasis).font_weight(FontWeight::MEDIUM).border_b_2().border_color(pal.accent))
                 .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(pal.border))
+                .map(|d| noshape_ui::page_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.ui.appearance_sketches = sketches;
@@ -1360,7 +1361,7 @@ impl PartStudioView {
             .when(empty.is_some(), |d| d.flex_1())
             // Live (dom/panel-appearance.txt): the tab row has 4 px of top
             // padding under the title (tabs 111–137, rows from 147).
-            .child(h_flex().w_full().mt(px(-1.)).mx(px(-5.)).child(tab("ap-tab-parts", "Parts and surfaces", !sketches_tab, false, cx)).child(tab("ap-tab-sketches", "Sketches and curves", sketches_tab, true, cx)))
+            .child(h_flex().w_full().mt(px(-1.)).mx(px(-5.)).map(noshape_ui::page_tabs).child(tab("ap-tab-parts", "Parts and surfaces", !sketches_tab, false, cx)).child(tab("ap-tab-sketches", "Sketches and curves", sketches_tab, true, cx)))
             .when(empty.is_none(), |d| d.child(v_flex().pt(px(10.)).children(rows)))
             .children(empty)
             .into_any_element()

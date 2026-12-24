@@ -2566,6 +2566,7 @@ impl Render for SelectItemPanel {
                 .cursor_pointer()
                 .when(on, |d| d.text_color(blue).font_weight(FontWeight::MEDIUM).border_b_2().border_color(blue))
                 .when(!on, |d| d.text_color(p().text))
+                .map(|d| noshape_ui::page_tab(d, on))
                 // Three tabs: a two-word label on two lines (live D134 f15: "Current / document").
                 .when(three, |d| d.child(v_flex().items_center().line_height(px(21.6)).children(label.split(' ').map(|w| div().child(w)))))
                 .when(!three, |d| d.child(label))
@@ -2780,7 +2781,7 @@ impl Render for SelectItemPanel {
                     .flex_none()
                     .border_t_1()
                     .border_color(line)
-                    .child(tab("sel-current", "Current document", !other && !in_libraries, cx))
+                    .map(noshape_ui::page_tabs).child(tab("sel-current", "Current document", !other && !in_libraries, cx))
                     .child(tab("sel-other", "Other documents", other && !in_libraries, cx))
                     .when(self.libraries, |d| d.child(tab("sel-libraries", "Libraries", in_libraries, cx))),
             )
