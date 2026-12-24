@@ -427,6 +427,12 @@ pub fn shell_wall_distances(face: &Shape, points: &[DVec3], threads: bool) -> Re
     Ok(ffi::shell_wall_distances(face.raw(), &flat, threads)?)
 }
 
+/// Whether `result` has a wall under every face of `solid` but the `removed` ones: a Shell's own check (tests).
+#[doc(hidden)]
+pub fn shell_keeps_its_wall(solid: &Shape, removed: &[Shape], result: &Shape, thickness: f64, side: ShellSide) -> Result<bool> {
+    Ok(ffi::shell_keeps_its_wall(solid.raw(), &vec_to_list(removed), result.raw(), thickness, side == ShellSide::Outside)?)
+}
+
 /// The steps of work this thread's last slab route (the "slabs" path) took, counted the same on every machine.
 pub fn last_slab_work() -> u64 {
     ffi::last_slab_work()
