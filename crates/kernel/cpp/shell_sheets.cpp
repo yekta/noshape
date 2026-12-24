@@ -3222,13 +3222,13 @@ std::vector<char> cells_by_edges(const TopoDS_Face& f, int nu, int nv)
 
 // The middles of the cells of rows j0..j1 that lie in the face. (Only by its edges is each one asked for: between them a
 // row's neighbours are in it or not alike, a tenth of the time.)
-std::vector<gp_Pnt2d> net_in(const TopoDS_Face& f, int nu, int nv, const std::vector<char>& by_edge, int j0, int j1)
+std::vector<std::pair<gp_Pnt2d, bool>> net_in(const TopoDS_Face& f, int nu, int nv, const std::vector<char>& by_edge, int j0, int j1)
 {
   double u0, u1, v0, v1;
   BRepTools::UVBounds(f, u0, u1, v0, v1);
   const double            du = (u1 - u0) / nu, dv = (v1 - v0) / nv;
   BRepTopAdaptor_FClass2d in(f, 1e-9);
-  std::vector<gp_Pnt2d>   out;
+  std::vector<std::pair<gp_Pnt2d, bool>> out;
   for (int j = j0; j < j1; ++j)
   {
     int was = -1; // (the last one's away from the edges)
@@ -3239,7 +3239,7 @@ std::vector<gp_Pnt2d> net_in(const TopoDS_Face& f, int nu, int nv, const std::ve
       if (asked || was < 0)
         was = in.Perform(q) != TopAbs_OUT;
       if (was)
-        out.push_back(q);
+        out.emplace_back(q, i % 2 == 0 && j % 2 == 0);
       if (asked)
         was = -1;
     }
@@ -3260,9 +3260,15 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
     from = now;
   };
   // (Each face's points on all threads, its steps counted first.)
+  struct Point
+  {
+    gp_Pnt p;
+    gp_Vec n;
+    bool   first; // (one in four, evenly)
+  };
   const auto net = [t](const std::vector<TopoDS_Face>& of) {
-    std::vector<std::vector<std::pair<gp_Pnt, gp_Vec>>> out(of.size());
-    std::vector<std::array<int, 2>>                     by(of.size(), {0, 0});
+    std::vector<std::vector<Point>> out(of.size());
+    std::vector<std::array<int, 2>> by(of.size(), {0, 0});
     for (size_t k = 0; k < of.size(); ++k)
     {
       const BRepAdaptor_Surface on(of[k]);
@@ -3284,9 +3290,9 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
     // (A face's rows in runs of a few hundred cells to ask for: one large face holds half of them all.)
     struct Run
     {
-      size_t                                 face;
-      int                                    from, to;
-      std::vector<std::pair<gp_Pnt, gp_Vec>> at;
+      size_t             face;
+      int                from, to;
+      std::vector<Point> at;
     };
     std::vector<Run> runs;
     for (size_t k = 0; k < of.size(); ++k)
@@ -3303,45 +3309,38 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
       const BRepAdaptor_Surface on(f);
       gp_Pnt                    p;
       gp_Vec                    a, b;
-      for (const gp_Pnt2d& q : net_in(f, by[r.face][0], by[r.face][1], by_edges[r.face], r.from, r.to))
+      for (const auto& [q, first] : net_in(f, by[r.face][0], by[r.face][1], by_edges[r.face], r.from, r.to))
       {
         on.D1(q.X(), q.Y(), p, a, b);
         if (const gp_Vec n = a.Crossed(b); n.Magnitude() > 1e-20)
-          r.at.emplace_back(p, n.Normalized() * (f.Orientation() == TopAbs_REVERSED ? 1 : -1));
+          r.at.push_back({p, n.Normalized() * (f.Orientation() == TopAbs_REVERSED ? 1 : -1), first});
       }
     });
     for (const Run& r : runs)
       out[r.face].insert(out[r.face].end(), r.at.begin(), r.at.end());
     return out;
   };
-  Cloud                            faces(0.999 * t), open(t), sides(0.5 * t);
-  std::vector<std::vector<gp_Pnt>> off(kept.size());
-  std::vector<TopoDS_Face>         walls, away;
+  Cloud                    faces(0.999 * t), open(t);
+  std::vector<TopoDS_Face> walls, away;
   for (const Kept& K : kept)
     walls.push_back(K.face);
   for (const TopoDS_Shape& f : removed)
     away.push_back(TopoDS::Face(f));
   const auto on_walls = net(walls);
   lap("net");
+  struct Off
+  {
+    size_t face;
+    gp_Pnt p;
+  };
+  std::vector<Off> asked[2]; // (the first quarter, the rest)
   for (size_t k = 0; k < kept.size(); ++k)
-    for (const auto& [p, n] : on_walls[k])
-      faces.add(p), off[k].push_back(p.Translated(n * t));
+    for (const Point& x : on_walls[k])
+      faces.add(x.p), asked[x.first ? 0 : 1].push_back({k, x.p.Translated(x.n * t)});
   for (const auto& ps : net(away))
-    for (const auto& x : ps)
-      open.add(x.first);
+    for (const Point& x : ps)
+      open.add(x.p);
   lap("cubes");
-  // (Each point apart, not each face: one large one holds a third of them.)
-  std::vector<std::pair<size_t, gp_Pnt>> asked;
-  for (size_t k = 0; k < kept.size(); ++k)
-    for (const gp_Pnt& p : off[k])
-      asked.emplace_back(k, p);
-  std::vector<char> inside(asked.size(), 0);
-  OSD_Parallel::For(0, (int)asked.size(), [&](int i) { inside[(size_t)i] = faces.any(asked[(size_t)i].second); });
-  std::vector<size_t> of;
-  for (size_t i = 0; i < asked.size(); ++i)
-    if (!inside[i])
-      sides.add(asked[i].second), of.push_back(asked[i].first);
-  lap("inside");
   // (Between two faces' offsets by an inward edge the cavity goes round it, in the end by their mitre: points of that way too.)
   TopTools_IndexedDataMapOfShapeListOfShape by_edge;
   for (const Kept& K : kept)
@@ -3389,33 +3388,51 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
           mitres[(size_t)i].push_back(r);
     }
   });
+  std::vector<Off> clear; // (the points in no wall)
   for (const auto& ps : mitres)
     for (const gp_Pnt& p : ps)
-      sides.add(p), of.push_back(kept.size());
+      clear.push_back({kept.size(), p});
   lap("mitres");
-  // (From the opening on, over sides near one another: by a fold the cavity's side is a straight piece no face's offset is.)
-  // (A point reached leaves its cube: none is asked about twice; done once every face is reached.)
-  std::vector<char> starts(of.size(), 0);
-  std::vector<int>  next;
-  OSD_Parallel::For(0, (int)of.size(), [&](int i) { starts[(size_t)i] = open.any(sides.at[(size_t)i]); });
-  for (size_t i = 0; i < of.size(); ++i)
-    if (starts[i])
-      next.push_back((int)i);
+  // (From the opening on, over sides near one another: by a fold the cavity's side is a straight piece no face's offset is.
+  // Where a quarter of the points reaches every face, the others can't unreach one.)
   size_t dead = kept.size();
-  for (Kept& K : kept)
-    K.dead = true;
-  lap("starts");
-  while (!next.empty() && dead > 0)
+  for (const std::vector<Off>& more : asked)
   {
-    const int i = next.back();
-    next.pop_back();
-    if (of[(size_t)i] < kept.size() && kept[of[(size_t)i]].dead)
-      kept[of[(size_t)i]].dead = false, --dead;
-    sides.move_near(i, next);
+    // (Each point apart, not each face: one large one holds a third of them.)
+    std::vector<char> inside(more.size(), 0);
+    OSD_Parallel::For(0, (int)more.size(), [&](int i) { inside[(size_t)i] = faces.any(more[(size_t)i].p); });
+    for (size_t i = 0; i < more.size(); ++i)
+      if (!inside[i])
+        clear.push_back(more[i]);
+    lap("inside");
+    Cloud sides(0.5 * t);
+    for (const Off& x : clear)
+      sides.add(x.p);
+    std::vector<char> starts(clear.size(), 0);
+    std::vector<int>  next;
+    OSD_Parallel::For(0, (int)clear.size(), [&](int i) { starts[(size_t)i] = open.any(clear[(size_t)i].p); });
+    for (size_t i = 0; i < clear.size(); ++i)
+      if (starts[i])
+        next.push_back((int)i);
+    dead = kept.size();
+    for (Kept& K : kept)
+      K.dead = true;
+    lap("starts");
+    // (A point reached leaves its cube: none is asked about twice; done once every face is reached.)
+    while (!next.empty() && dead > 0)
+    {
+      const size_t i = (size_t)next.back();
+      next.pop_back();
+      if (const size_t k = clear[i].face; k < kept.size() && kept[k].dead)
+        kept[k].dead = false, --dead;
+      sides.move_near((int)i, next);
+    }
+    lap("reached");
+    if (dead == 0)
+      break;
   }
-  lap("reached");
   if (dbg)
-    std::fprintf(stderr, "sheets:   dead: %zu points, %zu sides, %zu cubes\n", asked.size(), of.size(), faces.cubes.size());
+    std::fprintf(stderr, "sheets:   dead: %zu of %zu faces, %zu points, %zu sides, %zu cubes\n", dead, kept.size(), asked[0].size() + asked[1].size(), clear.size(), faces.cubes.size());
 }
 
 // Whether a removed face none of the `openings` lies on has a point further than the wall from every kept face (but by an
