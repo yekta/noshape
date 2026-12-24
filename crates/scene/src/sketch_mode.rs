@@ -9729,7 +9729,13 @@ impl SketchEditor {
         let scaled = chain_end.is_none() && data.sketch.scale_for_edit(cid);
         let opts = match chain_end {
             Some((curve, p)) => noshape_sketch::SolveOptions { light: vec![curve], still: vec![p], ..data.sketch.dimension_edit_options(cid) },
-            None => (!scaled).then(|| data.sketch.free_line_edit_options(cid)).flatten().unwrap_or_else(|| data.sketch.dimension_edit_options(cid)),
+            None => match (!scaled).then(|| data.sketch.free_line_edit_options(cid)).flatten() {
+                Some(free) => {
+                    data.sketch.place_free_line(cid);
+                    free
+                }
+                None => data.sketch.dimension_edit_options(cid),
+            },
         };
         Ok(DimensionSolve { cid, opts, solved, labels, value })
     }
@@ -18864,14 +18870,21 @@ mod tests {
     }
 
     /// Live sketch-hover-over-b s47, s74: 50 typed between two fixed points can't be solved; 30 typed on a level line apart
-    /// from them still moves the line's start.
+    /// from them, its start level with the Origin, still moves the line's start and keeps its end.
     #[test]
     fn a_length_typed_beside_an_impossible_one_still_solves() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
         let (mut ed, mut d) = editor(Tool::Dimension);
         let (a, b) = (d.sketch.add_point(mm(-15.0, 27.0)), d.sketch.add_point(mm(30.0, 30.0)));
         let line = d.sketch.add_line(mm(39.82, 0.0), mm(59.8, 0.0));
-        for kind in [ConstraintKind::Fix { entity: a }, ConstraintKind::Fix { entity: b }, ConstraintKind::Horizontal { a: line, b: None }] {
+        let start = d.sketch.endpoints(line).unwrap().0;
+        for kind in [
+            ConstraintKind::Fix { entity: origin },
+            ConstraintKind::Fix { entity: a },
+            ConstraintKind::Fix { entity: b },
+            ConstraintKind::Horizontal { a: line, b: None },
+            ConstraintKind::Horizontal { a: start, b: Some(origin) },
+        ] {
             d.sketch.add_constraint(kind).unwrap();
         }
         let (units, vars) = (UnitPrefs::default(), noshape_units::EmptyScope);
@@ -18881,7 +18894,7 @@ mod tests {
         assert_eq!(ed.apply_dimension(&mut d, len, "30", &units, &vars), Ok(()));
         let (s, e) = d.sketch.endpoints(line).unwrap();
         let (s, e) = (d.sketch.point(s).unwrap() * 1e3, d.sketch.point(e).unwrap() * 1e3);
-        assert!(((e - s).length() - 30.0).abs() < 1e-6, "{s} {e}");
+        assert!((s - DVec2::new(29.8, 0.0)).length() < 1e-6 && (e - DVec2::new(59.8, 0.0)).length() < 1e-6, "{s} {e}");
         assert_eq!([a, b].map(|p| d.sketch.point(p).unwrap()), [mm(-15.0, 27.0), mm(30.0, 30.0)], "the fixed points stay");
         assert!(ed.apply_dimension(&mut d, far, "60", &units, &vars).is_err(), "the impossible one still is");
     }
@@ -18906,6 +18919,7 @@ mod tests {
 
     /// Live ev1215-sketch-line-tangent-from-outside-arc-lower s26 (0.275 mm/px): the Line tool rests on an arc's middle,
     /// the line starts level with it, not with the Origin 0.14 mm below: a point there, MIDPOINT on the arc.
+        let origin = d.sketch.add_point(mm(0.0, 0.0));
     #[test]
     fn a_line_starts_level_with_an_arcs_woken_middle() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);

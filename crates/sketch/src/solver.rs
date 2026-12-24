@@ -1880,13 +1880,25 @@ impl Sketch {
     /// A free line's length set anew (its typed box, or its dimension edited when the sketch isn't scaled): its start,
     /// the first click, moves along it and its end stays (live 2022, all four directions). Free: nothing else holds
     /// the line or its end points but its own Horizontal or Vertical (live line-length-edit-end-1201 (e): a pasted
-    /// horizontal line's original, 30 -> 40, -4.76 .. 35.24).
+    /// horizontal line's original, 30 -> 40, -4.76 .. 35.24), its start level with a point along it too (live
+    /// sketch-hover-over-b s74).
     pub fn free_line_edit_options(&self, cid: ConstraintId) -> Option<SolveOptions> {
         let c = self.constraint(cid)?;
         let ConstraintKind::Length { curve, .. } = c.kind else { return None };
         let (start, end) = self.endpoints(curve).filter(|_| self.kind(curve) == Some(EntityKind::Line))?;
         let mine = [curve, start, end];
-        let own = |k: &ConstraintKind| matches!(k, ConstraintKind::Horizontal { a, b: None } | ConstraintKind::Vertical { a, b: None } if *a == curve);
+        let (level, upright) = self.constraints().fold((false, false), |(h, v), k| match k.kind {
+            ConstraintKind::Horizontal { a, b: None } if a == curve => (true, v),
+            ConstraintKind::Vertical { a, b: None } if a == curve => (h, true),
+            _ => (h, v),
+        });
+        let start_with = |a: EntityId, b: EntityId| (a == start) != (b == start) && ![a, b].contains(&end);
+        let own = |k: &ConstraintKind| match *k {
+            ConstraintKind::Horizontal { a, b: None } | ConstraintKind::Vertical { a, b: None } => a == curve,
+            ConstraintKind::Horizontal { a, b: Some(b) } => level && start_with(a, b),
+            ConstraintKind::Vertical { a, b: Some(b) } => upright && start_with(a, b),
+            _ => false,
+        };
         if self.constraints().any(|k| k.id != cid && !own(&k.kind) && k.kind.entities().iter().any(|e| mine.contains(e))) {
             return None;
         }
@@ -1895,6 +1907,17 @@ impl Sketch {
         }
         // A dimension edit: a length of 0 collapses the line (live sketch-dim-typed-zero s12).
         Some(SolveOptions { light: vec![curve, start], still: vec![end], allow_collapse: true, ..Default::default() })
+    }
+
+    /// Puts the start of a line [`Self::free_line_edit_options`] calls free at its new length from the end, exactly: beside
+    /// a conflict elsewhere the solve alone leaves it a tenth of a mm off (live sketch-hover-over-b s74).
+    pub fn place_free_line(&mut self, cid: ConstraintId) {
+        let Some(ConstraintKind::Length { curve, value }) = self.constraint(cid).map(|c| c.kind.clone()) else { return };
+        let Some((start, end)) = self.endpoints(curve) else { return };
+        let (Some(a), Some(b)) = (self.point(start), self.point(end)) else { return };
+        if let Some(d) = (b - a).try_normalize().filter(|_| value > 0.0) {
+            let _ = self.set_point(start, b - d * value);
+        }
     }
 
     /// A line its own Fix pins (the line, not its ends), held by nothing else but its Horizontal or Vertical: its new
