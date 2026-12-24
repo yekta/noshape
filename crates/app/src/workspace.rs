@@ -1797,7 +1797,7 @@ impl Workspace {
                 breadcrumb("tab-home", grey, None, false)
                     .pl(px(8.))
                     .pr(px(5.))
-                    .child(div().size(px(20.)).flex().items_center().justify_center().child(os::glyph(os::GLYPH_HOME, 18., pal.text_muted)))
+                    .child(div().size(px(20.)).flex().items_center().justify_center().child(os::page_icon(os::GLYPH_HOME, 18., pal.text_muted, cx)))
                     .tooltip(crate::ui::tooltip("All tabs"))
                     .map(|d| noshape_app_core::ui_script::mark(d, || "button:All tabs".into()))
                     // Not a drop target: a tab dropped on it stays in its folder (live doc-folder-drag-to-all-tabs,
@@ -2166,7 +2166,7 @@ impl Workspace {
                 .text_color(pal.text)
                 .child(div().flex_none().child(match g.icon {
                     Some(i) => crate::assets::icon(i, 20., cx),
-                    None => os::glyph(os::GLYPH_FOLDER, 20., pal.text).into_any_element(),
+                    None => os::page_icon(os::GLYPH_FOLDER, 20., pal.text, cx),
                 }))
                 .child(div().min_w_0().truncate().child(crate::ui::user_text(g.name.clone())))
         });

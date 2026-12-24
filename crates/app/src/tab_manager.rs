@@ -402,7 +402,7 @@ impl TabManager {
         let zone = self.drop_at.filter(|(t, _)| *t == id).map(|(_, z)| z);
         let name_el = match self.renaming.as_ref().filter(|r| r.0 == id) {
             Some((_, st, _)) => div().w(px(200.)).child(Input::new(st).h(px(26.)).text_size(px(14.))).into_any_element(),
-            None => h_flex().gap(px(4.)).min_w_0().text_size(px(14.)).text_color(pal.text).child(os::glyph(os::GLYPH_FOLDER, 20., pal.text)).child(div().truncate().child(crate::ui::user_text(name.clone()))).into_any_element(),
+            None => h_flex().gap(px(4.)).min_w_0().text_size(px(14.)).text_color(pal.text).child(os::page_icon(os::GLYPH_FOLDER, 20., pal.text, cx)).child(div().truncate().child(crate::ui::user_text(name.clone()))).into_any_element(),
         };
         // Live2 (tm-between-rows, tm-onto-folder-row): a folder row is a tab row (picture, name, "Folder") with its
         // chevron in the indent.
@@ -433,7 +433,7 @@ impl TabManager {
             .map(|d| match compact {
                 true => d.gap(px(6.)).child(name_el),
                 false => d
-                    .child(div().w(px(70.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(os::glyph(os::GLYPH_FOLDER, 30., pal.text)))
+                    .child(div().w(px(70.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(os::page_icon(os::GLYPH_FOLDER, 30., pal.text, cx)))
                     .child(v_flex().pl(px(7.)).flex_1().min_w_0().child(h_flex().h(px(21.)).child(name_el)).child(div().h(px(19.)).text_size(px(12.6)).line_height(px(18.9)).italic().text_color(pal.text_muted).child("Folder"))),
             })
             .on_click(cx.listener(move |this, e: &ClickEvent, window, cx| {

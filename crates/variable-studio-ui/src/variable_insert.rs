@@ -663,7 +663,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                             .text_size(px(14.))
                             .font_weight(FontWeight::MEDIUM)
                             .cursor_pointer()
-                            .child(os::glyph(os::GLYPH_BACK, 16., pal.text))
+                            .child(os::page_icon(os::GLYPH_BACK, 16., pal.text, cx))
                             .child(back)
                             .on_click(move |_, window, _| {
                                 st.borrow_mut().place = None;
@@ -687,7 +687,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                                 .cursor_pointer()
                                 .map(noshape_ui::list_item)
                                 .hover(|d| d.bg(rgb(0xdef1fb)))
-                                .child(os::glyph(os::GLYPH_DOCUMENT, 18., pal.text_muted))
+                                .child(os::page_icon(os::GLYPH_DOCUMENT, 18., pal.text_muted, cx))
                                 .child(div().flex_1().truncate().child(crate::ui::user_text(name)))
                                 .on_click(move |_, window, _| {
                                     let mut s = st.borrow_mut();
@@ -715,7 +715,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                             .text_size(px(14.))
                             .font_weight(FontWeight::MEDIUM)
                             .cursor_pointer()
-                            .child(os::glyph(os::GLYPH_BACK, 16., pal.text))
+                            .child(os::page_icon(os::GLYPH_BACK, 16., pal.text, cx))
                             .child(crate::ui::user_text(name))
                             .on_click(move |_, window, _| {
                                 st.borrow_mut().document = None;
@@ -901,7 +901,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                 .bg(crate::theme::p().panel)
                 .map(noshape_ui::input_box)
                 .child(gpui_kit::component::input::Input::new(&url).appearance(false).text_size(px(13.33)).pl(px(5.)))
-                .child(div().px(px(6.)).child(os::glyph(os::GLYPH_SEARCH, 14., crate::theme::p().text_muted))),
+                .child(div().px(px(6.)).child(os::page_icon(os::GLYPH_SEARCH, 14., crate::theme::p().text_muted, cx))),
         );
         let (doc_e, before_e) = (doc_c.clone(), before_c.clone());
         // The studios' rows (noted as they were built) after the search box, as `state.dialog`.

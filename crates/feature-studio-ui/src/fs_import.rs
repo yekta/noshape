@@ -361,7 +361,7 @@ impl Render for ImportPanel {
             .border_b_1()
             .border_color(rgb(LINE))
             .when(self.other, |d| {
-                d.child(div().id("fsimp-back").cursor_pointer().child(os::glyph(os::GLYPH_BACK, 16., pal.text)).on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
+                d.child(div().id("fsimp-back").cursor_pointer().child(os::page_icon(os::GLYPH_BACK, 16., pal.text, cx)).on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
                     t.other_doc = None;
                     cx.notify();
                 })))

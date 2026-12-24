@@ -216,7 +216,7 @@ impl FsNoticesPanel {
                         .gap(px(5.))
                         .rounded(px(3.))
                         .hover(|d| d.bg(pal.border))
-                        .child(os::glyph(os::GLYPH_PULSE, 20., rgb(0x666666)))
+                        .child(os::page_icon(os::GLYPH_PULSE, 20., rgb(0x666666), cx))
                         .child(div().text_size(px(14.)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x666666)).child("Monitor"))
                         .child(os::glyph(os::GLYPH_CARET, 8., rgb(0x1651b0)))
                         // Live 2361: a dropdown of Monitor and Profile for this studio.

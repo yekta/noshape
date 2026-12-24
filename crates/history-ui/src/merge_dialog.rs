@@ -283,10 +283,10 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
             let on = st.overall == s;
             let color = if on { rgb(BLUE) } else { rgb(0x333333) };
             let icon = match s {
-                Strategy::Keep if merge_offered => "icons/merge-card-keep-x.svg",
-                Strategy::Keep => "icons/merge-card-keep.svg",
-                Strategy::Merge => "icons/merge-card-merge.svg",
-                Strategy::Replace => "icons/merge-card-replace.svg",
+                Strategy::Keep if merge_offered => "merge-card-keep-x",
+                Strategy::Keep => "merge-card-keep",
+                Strategy::Merge => "merge-card-merge",
+                Strategy::Replace => "merge-card-replace",
             };
             let first = match s {
                 Strategy::Keep => h_flex().gap(px(4.)).child("Keep").child(chip(&plan.target, plan.target_lane, 13.)),
@@ -333,7 +333,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
                 .cursor_pointer()
                 .border_b(px(3.))
                 .border_color(if on { rgb(BLUE).into() } else { gpui_kit::transparent_white() })
-                .child(svg().path(icon).w(px(24.)).h(px(48.)).flex_none().text_color(color))
+                .child(svg().path(crate::assets::icon_path(icon)).w(px(24.)).h(px(48.)).flex_none().text_color(color))
                 .child(v_flex().text_size(px(13.)).line_height(px(20.)).text_color(color).child(first).child(div().italic().child(count)).children(link))
                 .on_click(move |_, window, _| {
                     let mut st = state.borrow_mut();

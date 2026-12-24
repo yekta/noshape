@@ -590,7 +590,7 @@ impl PartStudioView {
                         .px(px(6.))
                         .gap(px(6.))
                         .cursor_pointer()
-                        .child(crate::os_ui::glyph(crate::os_ui::GLYPH_BACK, 16., pal.text))
+                        .child(crate::os_ui::page_icon(crate::os_ui::GLYPH_BACK, 16., pal.text, cx))
                         .child(div().text_size(px(14.)).font_weight(FontWeight::MEDIUM).child(CATEGORIES[c].0))
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             if let Some(a) = this.ui.ct.add.as_mut() {
@@ -616,7 +616,7 @@ impl PartStudioView {
                             .cursor_pointer()
                             .map(noshape_ui::list_item)
                             .hover(|d| d.bg(gpui_kit::rgb(0xdef1fb)))
-                            .child(crate::os_ui::glyph(crate::os_ui::GLYPH_DOCUMENT, 18., pal.text))
+                            .child(crate::os_ui::page_icon(crate::os_ui::GLYPH_DOCUMENT, 18., pal.text, cx))
                             .child(div().truncate().text_size(px(14.)).child(crate::ui::user_text(name)))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 if let Some(a) = this.ui.ct.add.as_mut() {
@@ -667,7 +667,7 @@ impl PartStudioView {
             .border_t_1()
             .border_color(gpui_kit::rgb(0xeeeeee))
             .when(other, |h| {
-                h.child(div().id("cta-home").size(px(30.)).flex().items_center().justify_center().cursor_pointer().child(crate::os_ui::glyph(crate::os_ui::GLYPH_HOME, 20., pal.text)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                h.child(div().id("cta-home").size(px(30.)).flex().items_center().justify_center().cursor_pointer().child(crate::os_ui::page_icon(crate::os_ui::GLYPH_HOME, 20., pal.text, cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     if let Some(a) = this.ui.ct.add.as_mut() {
                         a.doc = None;
                         a.category = None;
@@ -675,7 +675,7 @@ impl PartStudioView {
                     }
                     cx.notify();
                 })))
-                .child(div().id("cta-back").size(px(30.)).flex().items_center().justify_center().cursor_pointer().child(crate::os_ui::glyph(crate::os_ui::GLYPH_BACK, 16., pal.text)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                .child(div().id("cta-back").size(px(30.)).flex().items_center().justify_center().cursor_pointer().child(crate::os_ui::page_icon(crate::os_ui::GLYPH_BACK, 16., pal.text, cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     if let Some(a) = this.ui.ct.add.as_mut() {
                         a.doc = None;
                         a.graph = false;

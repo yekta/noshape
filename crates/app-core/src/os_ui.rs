@@ -90,8 +90,8 @@ pub fn glyph(data: &'static [u8], size: f32, color: impl Into<Hsla>) -> Icon {
     Icon::empty().data(data).size(px(size)).text_color(color.into())
 }
 
-/// A glyph of the Documents page as an icon: the new look draws its own art of that name, Classic the glyph in `color`.
-pub fn page_icon(data: &'static [u8], size: f32, color: impl Into<Hsla>, cx: &App) -> AnyElement {
+/// The new look's own art for a glyph, "" where it has none.
+fn page_name(data: &'static [u8]) -> &'static str {
     let name = match data {
         GLYPH_OWNED => "page-owned",
         GLYPH_RECENT => "page-recent",
@@ -112,11 +112,35 @@ pub fn page_icon(data: &'static [u8], size: f32, color: impl Into<Hsla>, cx: &Ap
         GLYPH_SEARCH => "page-search",
         GLYPH_PLUS => "page-plus",
         GLYPH_GRIP => "page-grip",
+        GLYPH_OUTLINE => "page-code-outline",
+        GLYPH_TEXT_MODE => "page-code-text",
+        GLYPH_SYMBOL_MODE => "page-code-symbol",
+        GLYPH_IMPORT_MODE => "page-code-import",
+        GLYPH_FUNCTION => "page-code-function",
+        GLYPH_EXPAND_ALL => "page-expand-all",
+        GLYPH_COLLAPSE_ALL => "page-collapse-all",
+        GLYPH_NEW_FEATURE => "page-new-feature",
+        GLYPH_FS_IMPORT => "page-import",
+        GLYPH_BRUSH => "page-format",
+        GLYPH_PULSE => "page-profile",
         _ => "",
     };
-    match crate::assets::has_flat_icon(name) {
-        true => crate::assets::icon(name, size, cx),
-        false => glyph(data, size, color).into_any_element(),
+    if crate::assets::has_flat_icon(name) { name } else { "" }
+}
+
+/// A glyph of a page or a Feature Studio as an icon: the new look draws its own art of that name, Classic the glyph in `color`.
+pub fn page_icon(data: &'static [u8], size: f32, color: impl Into<Hsla>, cx: &App) -> AnyElement {
+    match page_name(data) {
+        "" => glyph(data, size, color).into_any_element(),
+        name => crate::assets::icon(name, size, cx),
+    }
+}
+
+/// `item` with [`page_icon`]'s icon.
+pub fn page_item(item: crate::os_menu::OsMenuItem, data: &'static [u8], size: f32, color: impl Into<Hsla>) -> crate::os_menu::OsMenuItem {
+    match page_name(data) {
+        "" => item.icon(glyph(data, size, color)),
+        name => item.icon_name(name),
     }
 }
 

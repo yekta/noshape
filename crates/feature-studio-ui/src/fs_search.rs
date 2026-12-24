@@ -294,11 +294,11 @@ impl FsSearchPane {
         let (v1, v2, v3) = (cx.entity(), cx.entity(), cx.entity());
         let menu = crate::os_menu::OsMenu::build(window, cx, move |m, _, _| {
             use crate::os_menu::OsMenuItem as I;
-            let icon = |g: &'static [u8]| os::glyph(g, 16., p().text);
+            let icon = |item: I, g: &'static [u8]| os::page_item(item, g, 16., p().text);
             m.select_list(260.)
-                .item(I::new("Search for text").icon(icon(os::GLYPH_TEXT_MODE)).checked(mode == Mode::Text).on_click(move |_, w, cx| v1.update(cx, |t, cx| t.set_mode(Mode::Text, w, cx))))
-                .item(I::new("Search for symbol").icon(icon(os::GLYPH_SYMBOL_MODE)).checked(mode == Mode::Symbol).on_click(move |_, w, cx| v2.update(cx, |t, cx| t.set_mode(Mode::Symbol, w, cx))))
-                .item(I::new("Search for standard library import").icon(icon(os::GLYPH_IMPORT_MODE)).checked(mode == Mode::Import).on_click(move |_, w, cx| v3.update(cx, |t, cx| t.set_mode(Mode::Import, w, cx))))
+                .item(icon(I::new("Search for text"), os::GLYPH_TEXT_MODE).checked(mode == Mode::Text).on_click(move |_, w, cx| v1.update(cx, |t, cx| t.set_mode(Mode::Text, w, cx))))
+                .item(icon(I::new("Search for symbol"), os::GLYPH_SYMBOL_MODE).checked(mode == Mode::Symbol).on_click(move |_, w, cx| v2.update(cx, |t, cx| t.set_mode(Mode::Symbol, w, cx))))
+                .item(icon(I::new("Search for standard library import"), os::GLYPH_IMPORT_MODE).checked(mode == Mode::Import).on_click(move |_, w, cx| v3.update(cx, |t, cx| t.set_mode(Mode::Import, w, cx))))
         });
         crate::os_menu::open_anchored(at, Anchor::TopLeft, menu, window, cx);
     }
@@ -406,7 +406,7 @@ impl Render for FsSearchPane {
             .border_1()
             .border_color(rgb(0xaaaaaa))
             .cursor_pointer()
-            .child(os::glyph(mode_glyph, 20., pal.text))
+            .child(os::page_icon(mode_glyph, 20., pal.text, cx))
             .child(os::glyph(os::GLYPH_CARET, 8., pal.text))
             .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
@@ -495,11 +495,11 @@ impl Render for FsSearchPane {
                 .px(px(8.))
                 .joined()
                 .gap(px(6.))
-                .child(div().id("fss-expand").cursor_pointer().child(os::glyph(os::GLYPH_EXPAND_ALL, 18., pal.text)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                .child(div().id("fss-expand").cursor_pointer().child(os::page_icon(os::GLYPH_EXPAND_ALL, 18., pal.text, cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     this.collapsed.clear();
                     cx.notify();
                 })))
-                .child(div().id("fss-collapse").cursor_pointer().child(os::glyph(os::GLYPH_COLLAPSE_ALL, 18., pal.text)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                .child(div().id("fss-collapse").cursor_pointer().child(os::page_icon(os::GLYPH_COLLAPSE_ALL, 18., pal.text, cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     this.collapsed = this.groups.iter().map(|g| g.tab).collect();
                     cx.notify();
                 })))

@@ -1194,7 +1194,7 @@ impl FeatureStudioView {
                     .max_w(px(204.))
                     .when(self.outline.is_some(), |d| d.bg(pal.border))
                     .tooltip(crate::ui::tooltip("Module outline (cmd+shift+O / ctrl+shift+O)")).map(|d| crate::ui_script::mark(d, || "button:Module outline".into()))
-                    .child(os::glyph(os::GLYPH_OUTLINE, 20., pal.text))
+                    .child(os::page_icon(os::GLYPH_OUTLINE, 20., pal.text, cx))
                     .child(div().flex_grow(1.).flex_shrink(1.).min_w_0().truncate().text_size(px(14.)).text_color(pal.text).child(current.unwrap_or_else(|| "Module outline".into())))
                     .child(os::glyph(os::GLYPH_CHEVRON_DOWN, 14., pal.text))
                     .child(probe(&out_anchor))
@@ -1756,8 +1756,8 @@ impl FeatureStudioView {
         let (v1, v2) = (cx.entity(), cx.entity());
         let menu = crate::os_menu::OsMenu::build(window, cx, move |m, _, _| {
             m.dropdown()
-                .item(crate::os_menu::OsMenuItem::new("Import").icon(os::glyph(os::GLYPH_FS_IMPORT, 20., p().text)).on_click(move |_, w, cx| v1.update(cx, |this, cx| this.toggle_import(w, cx))))
-                .item(crate::os_menu::OsMenuItem::new("Format Studio").icon(os::glyph(os::GLYPH_BRUSH, 20., p().text)).on_click(move |_, w, cx| v2.update(cx, |this, cx| this.format(w, cx))))
+                .item(os::page_item(crate::os_menu::OsMenuItem::new("Import"), os::GLYPH_FS_IMPORT, 20., p().text).on_click(move |_, w, cx| v1.update(cx, |this, cx| this.toggle_import(w, cx))))
+                .item(os::page_item(crate::os_menu::OsMenuItem::new("Format Studio"), os::GLYPH_BRUSH, 20., p().text).on_click(move |_, w, cx| v2.update(cx, |this, cx| this.format(w, cx))))
         });
         crate::os_menu::open_anchored(at, Anchor::TopLeft, menu, window, cx);
     }
@@ -1931,7 +1931,7 @@ impl FeatureStudioView {
                     .cursor_pointer()
                     .map(noshape_ui::list_item)
                     .hover(|d| d.bg(rgb(0xdef1fb)))
-                    .child(os::glyph(os::GLYPH_FUNCTION, 16., pal.text))
+                    .child(os::page_icon(os::GLYPH_FUNCTION, 16., pal.text, cx))
                     .child(div().flex_1().min_w_0().truncate().text_size(px(14.)).text_color(pal.text).child(s.label()))
                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                         this.outline = None;
@@ -2165,7 +2165,7 @@ impl FeatureStudioView {
                         .w(px(32.))
                         .when(self.import_panel.is_some(), |d| d.bg(pal.border))
                         .tooltip(crate::ui::tooltip("Import")).map(|d| crate::ui_script::mark(d, || "button:Import".into()))
-                        .child(os::glyph(os::GLYPH_FS_IMPORT, 20., pal.text))
+                        .child(os::page_icon(os::GLYPH_FS_IMPORT, 20., pal.text, cx))
                         .child(probe(&self.import_anchor))
                         .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.toggle_import(window, cx))),
                 )
@@ -2173,7 +2173,7 @@ impl FeatureStudioView {
                     cell("fs-format".into())
                         .w(px(32.))
                         .tooltip(crate::ui::tooltip("Format Feature Studio")).map(|d| crate::ui_script::mark(d, || "button:Format Feature Studio".into()))
-                        .child(os::glyph(os::GLYPH_BRUSH, 20., pal.text))
+                        .child(os::page_icon(os::GLYPH_BRUSH, 20., pal.text, cx))
                         .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.format(window, cx))),
                 )
                 .child(probe(&self.tb.snip_full))
@@ -2213,7 +2213,7 @@ impl FeatureStudioView {
                             .w(px(32.))
                             .when(self.import_panel.is_some(), |d| d.bg(pal.border))
                             .tooltip(crate::ui::tooltip("Import")).map(|d| crate::ui_script::mark(d, || "button:Import".into()))
-                            .child(os::glyph(os::GLYPH_FS_IMPORT, 20., pal.text))
+                            .child(os::page_icon(os::GLYPH_FS_IMPORT, 20., pal.text, cx))
                             .child(probe(&self.import_anchor))
                             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.toggle_import(window, cx))),
                         crate::ui::tool_caret("fs-import-caret", cx).map(|d| crate::ui_script::mark(d, || "caret:Import".into())).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
@@ -2253,7 +2253,7 @@ impl FeatureStudioView {
             .child(
                 cell("fs-new".into())
                     .tooltip(crate::ui::tooltip("New feature")).map(|d| crate::ui_script::mark(d, || "button:New feature".into()))
-                    .child(os::glyph(os::GLYPH_NEW_FEATURE, 20., pal.text))
+                    .child(os::page_icon(os::GLYPH_NEW_FEATURE, 20., pal.text, cx))
                     .when(stage >= 2, |d| d.child(div().relative().text_size(px(14.)).text_color(pal.text).child("New feature").child(probe(&self.tb.new_label))))
                     .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.insert_new_feature(window, cx))),
             )
@@ -2306,7 +2306,7 @@ impl FeatureStudioView {
                     .rounded(px(3.))
                     .cursor_pointer()
                     .tooltip(crate::ui::user_tooltip(monitor_name.clone()))
-                    .child(os::glyph(os::GLYPH_PULSE, 18., pal.text))
+                    .child(os::page_icon(os::GLYPH_PULSE, 18., pal.text, cx))
                     .child(div().min_w_0().pr(px(4.)).truncate().text_size(px(14.)).text_color(pal.text).child(monitor_name))
                     .child(div().w(px(14.)).flex_none().h_full().flex().items_center().justify_center().border_l_1().border_color(rgb(0xaaaaaa)).child(os::glyph(os::GLYPH_CARET, 8., pal.text)))
                     .child(probe(&mon_anchor))
