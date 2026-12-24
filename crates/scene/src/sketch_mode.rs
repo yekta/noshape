@@ -14590,16 +14590,17 @@ fn carry_free_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
 
 /// Which of two picks Equal changes: the bigger, in either pick order (live sk35-equal-lines-ab/-ba: the 40 mm line
 /// shrinks to 20; live2 11-17 part 2b), never one that can't move (live used22-equal-to-used s21: the own line grows to
-/// the used one's length). Two circles: the one centred further left keeps its radius, unless only its centre is held:
+/// the used one's length). Two circles or arcs: the one centred further left keeps its radius, unless only its centre is held:
 /// one on the Origin takes the other's (live2 hm1222-equalkeep, -equalkeep2, cn180, cn195-equal-circles-big-first,
-/// sk35-equal-circles-ab, sk546-drag-equal-circles-rim s34; height, size, drawing and pick order don't matter).
+/// sk35-equal-circles-ab, sk546-drag-equal-circles-rim s34; an arc: cg573-place-curves s64, cc153-equal-arc-circle; height,
+/// size, drawing and pick order don't matter).
 fn equal_mover(sk: &Sketch, first: EntityId, second: EntityId) -> EntityId {
     let pinned = |x: EntityId| sk.entity(x).is_some_and(|e| e.external) || sk.constraints().any(|k| k.kind == ConstraintKind::Fix { entity: x });
-    let circle = |x: EntityId| sk.kind(x) == Some(EntityKind::Circle);
-    if circle(first) && circle(second) && !pinned(first) && !pinned(second) {
+    let round = |x: EntityId| sk.kind(x).is_some_and(|k| k.is_circular());
+    if round(first) && round(second) && !pinned(first) && !pinned(second) {
         let held = |q: EntityId| pinned(q) || sk.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if (a == q && pinned(b)) || (b == q && pinned(a))));
-        let centre_held = |x: EntityId| sk.entity(x).and_then(|e| e.point_refs().first().copied()).is_some_and(held);
-        let x = |c: EntityId| sk.entity(c).and_then(|e| sk.point(*e.point_refs().first()?)).map_or(0.0, |q| q.x);
+        let centre_held = |x: EntityId| sk.entity(x).and_then(|e| e.center()).is_some_and(held);
+        let x = |c: EntityId| sk.entity(c).and_then(|e| sk.point(e.center()?)).map_or(0.0, |q| q.x);
         let (left, right) = if x(second) < x(first) { (second, first) } else { (first, second) };
         return if centre_held(left) && !centre_held(right) { left } else { right };
     }
@@ -21486,6 +21487,34 @@ mod tests {
             for (c, was) in [(a, ca), (b, cb)] {
                 assert!((radius(&sk, c) - kept).abs() < 1e-9, "{ca:?} and {cb:?}, reversed {reversed}: {}", radius(&sk, c));
                 assert!((sk.point(centre(&sk, c)).unwrap() - at(was)).length() < 1e-9, "{was:?} moved");
+            }
+        }
+    }
+
+    /// Live cg573-place-curves s64 (a bigger arc left of a circle: the circle grows to it, the arc stays) and
+    /// cc153-equal-arc-circle, cc192-equal-arc-first-circle s43 (a bigger arc right of a circle: the arc shrinks).
+    #[test]
+    fn equal_on_an_arc_and_a_circle_keeps_the_left_one() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let radius = |sk: &Sketch, e: EntityId| match sk.curve(e) {
+            Some(Curve2::Circle { radius, .. } | Curve2::Arc { radius, .. }) => radius * 1e3,
+            _ => f64::NAN,
+        };
+        let left_arc = [mm(51.6786, 13.2796), mm(64.7108, 21.0654), mm(37.1743, 17.7611)];
+        let right_arc = [mm(60.1673, 4.7438), mm(70.0, 10.4438), mm(50.3346, 10.4438)];
+        for (arc, circle, r, arc_first) in [(left_arc, mm(86.1893, 3.1667), 14.8697, true), (left_arc, mm(86.1893, 3.1667), 14.8697, false), (right_arc, mm(15.1451, 15.0074), 4.957, true), (right_arc, mm(15.1451, 15.0074), 4.957, false)] {
+            let mut sk = Sketch::new();
+            let end = arc[0] + (arc[2] - arc[0]).normalize() * arc[0].distance(arc[1]);
+            let a = sk.add_arc(arc[0], arc[1], end);
+            let c = sk.add_circle(circle, r * 1e-3);
+            let kept = if arc[0].x < circle.x { radius(&sk, a) } else { r };
+            let ids = if arc_first { [a, c] } else { [c, a] };
+            assert_eq!(apply_constraint(&mut sk, ConstraintTool::Equal, &ids), Ok(1));
+            assert!(solve_after_constraint(&mut sk, ConstraintTool::Equal, &ids));
+            assert!((radius(&sk, a) - kept).abs() < 1e-6 && (radius(&sk, c) - kept).abs() < 1e-6, "{arc:?} arc first {arc_first}: {} {}, live {kept}", radius(&sk, a), radius(&sk, c));
+            for (e, was) in [(a, arc[0]), (c, circle)] {
+                let centre = sk.entity(e).unwrap().center().unwrap();
+                assert!((sk.point(centre).unwrap() - was).length() < 1e-9, "{was:?} moved");
             }
         }
     }

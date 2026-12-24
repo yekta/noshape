@@ -1125,6 +1125,10 @@ impl Sketch {
         if [b, c, s, e].iter().any(|id| !self.constraints_on(*id).is_empty()) {
             return;
         }
+        // (Of two, Equal keeps the one centred further left: live cg573-place-curves s64.)
+        if equal && center.x < ac.x {
+            return;
+        }
         let (to, r) = if equal { (center, ar) } else { (ac, radius) };
         for (id, p) in [(c, to), (s, to + DVec2::from_angle(start_angle) * r), (e, to + DVec2::from_angle(end_angle) * r)] {
             let _ = self.set_point(id, p);
