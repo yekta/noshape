@@ -6209,7 +6209,7 @@ impl PartStudioView {
             }
             let (bg, fg) = dimension_label_colors(ed, cid, driving);
             let (marker, rest) = dim_label_marker(&text);
-            let marker = marker.map(|(t, color)| (super::plane_text(t), rgb(color)));
+            let marker = marker.map(|(t, color)| (super::plane_text(t), marker_color(color, bg.is_some(), fg)));
             let rest = super::plane_text(rest);
             let marker_w = marker.as_ref().map_or(0.0, |(t, _)| t.width * asc + 4.0 * wpp);
             let (hw, hh) = (0.5 * (marker_w + rest.width * asc) + 4.0 * wpp, 13.5 * wpp);
@@ -6235,11 +6235,12 @@ impl PartStudioView {
             let full = noshape_units::format_quantity(Quantity::new(d, Dim::LENGTH), &units);
             let t = super::plane_text(full.split(' ').next().unwrap_or_default());
             let (anchor, hw, hh) = (ed.frame.to_world(at), 0.5 * t.width * asc + 2.0 * wpp, 11.0 * wpp);
-            if ed.offset_label_hot(&data.sketch) {
-                out.push(fill(vec![rect(anchor, hw, hh), rect(anchor, hw - wpp, hh - wpp).into_iter().rev().collect()], rgb(0xd99c3e)));
-                out.push(fill(vec![rect(anchor, hw - wpp, hh - wpp)], rgb(0xccb396)));
+            let (hot, ink) = offset_label_colors(ed.offset_label_hot(&data.sketch));
+            if let Some((bg, edge)) = hot {
+                out.push(fill(vec![rect(anchor, hw, hh), rect(anchor, hw - wpp, hh - wpp).into_iter().rev().collect()], edge));
+                out.push(fill(vec![rect(anchor, hw - wpp, hh - wpp)], bg));
             }
-            out.push(fill(glyphs(&t, anchor - x * (hw - 2.0 * wpp) - y * (0.5 * DIGIT_H * asc)), rgb(0x000000)));
+            out.push(fill(glyphs(&t, anchor - x * (hw - 2.0 * wpp) - y * (0.5 * DIGIT_H * asc)), ink));
         }
         out
     }
@@ -6260,7 +6261,7 @@ impl PartStudioView {
             let (marker, rest) = dim_label_marker(&text);
             let mut leaves = Vec::new();
             if let Some((t, color)) = marker {
-                leaves.push(crate::overlay_labels::Leaf { text: t, italic: true, color: rgb(color).into(), margin_right: 4.0 });
+                leaves.push(crate::overlay_labels::Leaf { text: t, italic: true, color: marker_color(color, bg.is_some(), fg).into(), margin_right: 4.0 });
             }
             leaves.push(crate::overlay_labels::Leaf { text: rest, italic: false, color: fg.into(), margin_right: 0.0 });
             let b = crate::overlay_labels::RowBox {
@@ -6973,7 +6974,7 @@ impl PartStudioView {
                     .text_size(px(16.))
                     .text_color(fg)
                     .whitespace_nowrap()
-                    .children(dim_label_parts(text))
+                    .children(dim_label_parts(text, |color| marker_color(color, bg.is_some(), fg)))
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {
                         let h = *h && !this.labels_inert() && !this.placing_dimension();
                         if let Some(u) = this.ui_mut() {
@@ -7755,6 +7756,7 @@ impl PartStudioView {
             && let Some((x, y)) = project(pos)
         {
             let w = crate::sketch_mode::label_width_px(&text) as f32 * 13.0 / 14.0 + 8.0;
+            let (bg, edge, ink) = if view_look::new_look() { (drawn.box_fill.hex(), drawn.box_edge.hex(), drawn.box_text.hex()) } else { (0xf8f9fa, 0x9ea6ac, 0x616b73) };
             out.push(
                 div()
                     .absolute()
@@ -7764,12 +7766,12 @@ impl PartStudioView {
                     .px(px(4.))
                     .flex()
                     .items_center()
-                    .bg(rgb(0xf8f9fa))
+                    .bg(rgb(bg))
                     .border_1()
-                    .border_color(rgb(0x9ea6ac))
+                    .border_color(rgb(edge))
                     .rounded(px(2.))
                     .text_size(px(13.))
-                    .text_color(rgb(0x616b73))
+                    .text_color(rgb(ink))
                     .whitespace_nowrap()
                     .child(text)
                     .into_any_element(),
@@ -7826,6 +7828,9 @@ impl PartStudioView {
             let full = noshape_units::format_quantity(Quantity::new(d, Dim::LENGTH), &units);
             let text = full.split(' ').next().unwrap_or_default().to_string();
             let w = crate::sketch_mode::label_width_px(&text) as f32;
+            let hot = !in_plane && ed.offset_label_hot(&data.sketch);
+            let (hot_box, hot_ink) = offset_label_colors(hot);
+            let ink = if hot && view_look::new_look() { hot_ink } else { rgb(drawn.ink.hex()) };
             out.push(
                 // Black, no box; hovered a tan box (live offset-look-1121).
                 div()
@@ -7836,10 +7841,10 @@ impl PartStudioView {
                     .px(px(1.))
                     .border_1()
                     .border_color(gpui::transparent_black())
-                    .when(!in_plane && ed.offset_label_hot(&data.sketch), |d| d.bg(rgb(0xccb396)).border_color(rgb(0xd99c3e)))
+                    .when_some(hot_box, |d, (bg, edge)| d.bg(bg).border_color(edge))
                     .text_size(px(16.))
                     // In an oblique view drawn in the plane (`sketch_dimension_fills`); this box stays to hover and click.
-                    .text_color(if in_plane { gpui::transparent_black() } else { rgb(drawn.ink.hex()).into() })
+                    .text_color(if in_plane { gpui::transparent_black() } else { ink.into() })
                     .cursor_pointer()
                     .whitespace_nowrap()
                     // (Its click is the graphics area's: a picked curve in reach under it takes the click.)
@@ -9260,6 +9265,27 @@ fn dim_label_of(hit: u64) -> Option<noshape_sketch::ConstraintId> {
     (hit & !0xffff_ffff == DIM_LABEL_HIT).then_some(noshape_sketch::ConstraintId(hit as u32))
 }
 
+/// Offset's distance as drawn in the sketch's plane: under the pointer its box's fill and edge, and its text.
+fn offset_label_colors(hot: bool) -> (Option<(Rgba, Rgba)>, Rgba) {
+    if !view_look::new_look() {
+        return (hot.then(|| (rgb(0xccb396), rgb(0xd99c3e))), rgb(0x000000));
+    }
+    if !hot {
+        return (None, rgb(noshape_scene::palette::view().sketch_tool.ink.hex()));
+    }
+    let look = view_look::tile(false, false, false, true);
+    (Some((rgb(look.fill), rgb(look.edge.unwrap_or(look.fill)))), rgb(look.ink))
+}
+
+/// A marker beside its value: in the new look a driven value's grey, on a lit box the value's own ink.
+fn marker_color(classic: u32, boxed: bool, value: Rgba) -> Rgba {
+    match (view_look::new_look(), boxed) {
+        (false, _) => rgb(classic),
+        (true, true) => value,
+        (true, false) => crate::theme::rgba(crate::theme::view().dimension.driven),
+    }
+}
+
 /// A label's ƒx (variable) / ƒ (expression) marker with its color, and the
 /// value after it.
 fn dim_label_marker(text: &str) -> (Option<(&'static str, u32)>, &str) {
@@ -9272,9 +9298,9 @@ fn dim_label_marker(text: &str) -> (Option<(&'static str, u32)>, &str) {
     }
 }
 
-fn dim_label_parts(text: String) -> Vec<AnyElement> {
+fn dim_label_parts(text: String, color_of: impl Fn(u32) -> Rgba) -> Vec<AnyElement> {
     match dim_label_marker(&text) {
-        (Some((t, color)), rest) => vec![div().italic().mr(px(4.)).text_color(rgb(color)).child(t).into_any_element(), rest.to_string().into_any_element()],
+        (Some((t, color)), rest) => vec![div().italic().mr(px(4.)).text_color(color_of(color)).child(t).into_any_element(), rest.to_string().into_any_element()],
         (None, _) => vec![text.into_any_element()],
     }
 }
