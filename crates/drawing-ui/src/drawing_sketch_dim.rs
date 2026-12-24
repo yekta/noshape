@@ -8,6 +8,7 @@
 
 use crate::drawing_view::*;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
 /// The open value box of a sketch dimension.
