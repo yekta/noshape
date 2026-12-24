@@ -2324,7 +2324,7 @@ impl SelectItemPanel {
             }
         }
         if docs.is_empty() && self.docs.as_ref().is_some_and(|d| !d.is_empty()) {
-            list = list.child(div().pl(px(10.)).h(px(28.)).flex().items_center().text_size(px(12.)).font_weight(FontWeight::SEMIBOLD).child("No documents found"));
+            list = list.child(noshape_ui::empty_line(div().pl(px(10.)).h(px(28.)).flex().items_center().text_size(px(12.)).font_weight(FontWeight::SEMIBOLD)).child("No documents found"));
         }
         for (i, d) in docs.into_iter().enumerate() {
             let (version, has) = self.doc_info.get(&d.path).cloned().unwrap_or_default();

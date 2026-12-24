@@ -4392,7 +4392,7 @@ impl AssemblyView {
             );
         }
         if states.is_empty() {
-            body = body.child(div().px_1().text_size(px(13.33)).text_color(pal.text).child("No display states created"));
+            body = body.child(noshape_ui::empty_line(div().px_1().text_size(px(13.33)).text_color(pal.text)).child("No display states created"));
         } else {
             // Sorted by name; the select's indices map back to the states'.
             let mut order: Vec<usize> = (0..states.len()).collect();

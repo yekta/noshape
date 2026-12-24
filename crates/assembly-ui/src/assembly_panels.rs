@@ -3139,14 +3139,16 @@ impl AssemblyView {
                     .items_center()
                     .child(h_flex().mt(px(2.)).w_full().h(px(34.)).justify_center().bg(rgb(0xeaeaea)).border_l_1().border_b_1().border_color(rgb(0xaaaaaa)).child(add_button("ex-add-top", cx)))
                     // Live assembly/800: the illustration is 148x149 px of ink at 1489,243.
-                    .child(div().mt(px(92.)).child(crate::assets::icon("exploded-views-empty", 170., cx)))
+                    .child(div().mt(px(noshape_ui::empty_top(92.))).child(crate::ui::empty_art("exploded-views-empty", crate::assets::icon("exploded-views-empty", 170., cx))))
                     .child(
-                        v_flex()
-                            .mt(px(9.))
-                            .w(px(420.))
-                            .items_center()
-                            .text_size(px(13.33))
-                            .text_color(pal.text_muted)
+                        noshape_ui::empty_text(
+                            v_flex()
+                                .mt(px(noshape_ui::empty_gap(9.)))
+                                .w(px(420.))
+                                .items_center()
+                                .text_size(px(13.33))
+                                .text_color(pal.text_muted),
+                        )
                             .child(div().text_center().child("Add exploded views to visualize how components fit together in an assembly by moving instances from their mated positions."))
                             .child(div().id("ex-learn").mt(px(4.)).font_weight(FontWeight::BOLD).text_color(rgb(0x094174)).underline().cursor_pointer().child("Learn more about exploded views.").on_click(|_, _, cx| noshape_app_core::help::open("Exploded views", cx))),
                     ),
@@ -5824,7 +5826,7 @@ impl AssemblyView {
             col = col.child(section(0, "Folders", crate::ui::glyph("folder", 18., pal.text).into_any_element(), cx));
             if !closed[0] && dirs.is_empty() {
                 // (Live: a grey folder picture over "No folders found.")
-                col = col.child(v_flex().h(px(150.)).items_center().justify_center().gap(px(16.)).child(crate::ui::glyph("folder", 80., rgb(0xdddddd))).child(div().text_size(px(13.33)).text_color(pal.text).child("No folders found.")));
+                col = col.child(v_flex().h(px(150.)).items_center().justify_center().gap(px(16.)).child(crate::ui::glyph("folder", 80., rgb(0xdddddd))).child(noshape_ui::empty_line(div().text_size(px(13.33)).text_color(pal.text)).child("No folders found.")));
             }
             for (i, dir) in dirs.into_iter().enumerate().filter(|_| !closed[0]) {
                 let name = dir.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
@@ -5854,7 +5856,7 @@ impl AssemblyView {
             col = col.child(self.render_insert_sort_menu(ix, &memory, cx));
         }
         if docs.is_empty() && !loading && !(q.is_none() && closed[1]) {
-            col = col.child(div().pl(px(10.)).h(px(28.)).flex().items_center().text_size(px(12.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("No documents found"));
+            col = col.child(noshape_ui::empty_line(div().pl(px(10.)).h(px(28.)).flex().items_center().text_size(px(12.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text)).child("No documents found"));
         }
         for (i, d) in docs.into_iter().enumerate() {
             let path = d.path.clone();

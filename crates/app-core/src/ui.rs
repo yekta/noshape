@@ -1223,6 +1223,23 @@ pub fn glyph(name: &str, size: f32, color: impl Into<Hsla>) -> Svg {
     svg().path(assets::icon_path(name)).size(px(size)).flex_none().text_color(color.into())
 }
 
+/// The picture of an empty panel, quiet and of one size. Classic draws `classic`.
+pub fn empty_art(name: &str, classic: impl IntoElement) -> AnyElement {
+    empty_sign(name, noshape_ui::t().empty.panel_art, classic)
+}
+
+/// [`empty_art`] from a small icon instead of a picture.
+pub fn empty_icon(name: &str, classic: impl IntoElement) -> AnyElement {
+    empty_sign(name, noshape_ui::t().empty.art_size, classic)
+}
+
+fn empty_sign(name: &str, size: f32, classic: impl IntoElement) -> AnyElement {
+    if !noshape_ui::floating() {
+        return classic.into_any_element();
+    }
+    glyph(name, size, noshape_ui::paint(noshape_ui::t().empty.art_ink)).into_any_element()
+}
+
 /// The arrow of a button that opens a menu. Classic draws `classic` in `color`; the new look has one neutral chevron
 /// for all of them, in the middle of the same `size` box.
 pub fn menu_arrow(classic: &str, size: f32, color: impl Into<Hsla>) -> Svg {

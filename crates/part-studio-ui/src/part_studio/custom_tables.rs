@@ -237,7 +237,7 @@ impl PartStudioView {
             );
         }
         let body = match self.ui.ct.result.as_ref().filter(|((t, _, _), _)| *t == shown).map(|(_, r)| r.clone()) {
-            None => div().p(px(8.)).text_size(px(13.33)).text_color(pal.text_muted).child("Loading…").into_any_element(),
+            None => noshape_ui::empty_line(div().p(px(8.)).text_size(px(13.33)).text_color(pal.text_muted)).child("Loading…").into_any_element(),
             Some(r) => match &r.tables {
                 Err(_) => div().p(px(8.)).text_size(px(14.)).text_color(pal.text).child(TABLE_ERRORS).into_any_element(),
                 Ok(tables) => v_flex().children(tables.iter().enumerate().map(|(i, t)| self.table_section(i, t, cx))).into_any_element(),
@@ -497,7 +497,7 @@ impl PartStudioView {
         let shown = if other { add.doc.as_ref() } else { add.current.as_ref() };
         let body: AnyElement = match shown {
             None if other => self.render_categories(cx),
-            None => div().p(px(10.)).text_size(px(11.)).font_weight(FontWeight::BOLD).child("No tables available.").into_any_element(),
+            None => noshape_ui::empty_line(div().p(px(10.)).text_size(px(11.)).font_weight(FontWeight::BOLD)).child("No tables available.").into_any_element(),
             Some(d) => self.render_doc_tables(d, other, cx),
         };
         Some(
@@ -602,7 +602,7 @@ impl PartStudioView {
                 // nothing is shared, public or a sample here.
                 let docs = if matches!(c, 1..=3) { crate::part_studio_hooks::other_documents(&self.doc.read(cx).session.path) } else { Vec::new() };
                 if docs.is_empty() {
-                    list = list.child(div().p(px(10.)).text_size(px(11.)).font_weight(FontWeight::BOLD).child("No documents available."));
+                    list = list.child(noshape_ui::empty_line(div().p(px(10.)).text_size(px(11.)).font_weight(FontWeight::BOLD)).child("No documents available."));
                 }
                 for (i, path) in docs.into_iter().enumerate() {
                     let name = path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
@@ -796,7 +796,7 @@ impl PartStudioView {
             }
         }
         if !any && d.tables.is_some() {
-            rows = rows.child(div().p(px(10.)).text_size(px(11.)).font_weight(FontWeight::BOLD).child("No tables available."));
+            rows = rows.child(noshape_ui::empty_line(div().p(px(10.)).text_size(px(11.)).font_weight(FontWeight::BOLD)).child("No tables available."));
         }
         col.child(rows).into_any_element()
     }

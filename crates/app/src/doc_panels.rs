@@ -167,11 +167,11 @@ impl Render for NotesPanel {
                 })
                 .into_any_element(),
             None if self.notes.trim().is_empty() => v_flex()
-                .pt(px(30.))
+                .pt(px(noshape_ui::empty_top(30.)))
                 .items_center()
-                .gap(px(20.))
-                .child(svg().path(crate::assets::icon_path("notes-empty")).size(px(140.)).text_color(if gpui_kit::hex_theme_active() { crate::theme::p().illustration } else { gpui_kit::rgb(0xebebeb) }))
-                .child(div().text_size(px(14.67)).line_height(px(22.)).text_color(pal.text_muted).child("Instructions, description, or notes for this document"))
+                .gap(px(noshape_ui::empty_gap(20.)))
+                .child(crate::ui::empty_art("notes-empty", svg().path(crate::assets::icon_path("notes-empty")).size(px(140.)).text_color(if gpui_kit::hex_theme_active() { crate::theme::p().illustration } else { gpui_kit::rgb(0xebebeb) })))
+                .child(noshape_ui::empty_text(div().text_size(px(14.67)).line_height(px(22.)).text_color(pal.text_muted)).child("Instructions, description, or notes for this document"))
                 .into_any_element(),
             None => markdown(&self.notes).into_any_element(),
         };

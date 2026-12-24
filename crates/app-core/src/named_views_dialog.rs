@@ -136,7 +136,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
                 )
                 .child(square("nv-add", crate::ui::glyph("add-button", 20., add_color).into_any_element(), add_border).tooltip(crate::ui::tooltip("Add view")).on_click(act(Action::Add))),
         )
-        .when(props.views.is_empty(), |d| d.child(div().px(px(5.)).h(px(26.)).flex().items_center().text_size(px(12.)).child("No views created")))
+        .when(props.views.is_empty(), |d| d.child(noshape_ui::empty_line(div().px(px(5.)).h(px(26.)).flex().items_center().text_size(px(12.))).child("No views created")))
         .when(!props.views.is_empty(), |d| {
             d.child(
                 h_flex()
