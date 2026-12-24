@@ -418,7 +418,7 @@ impl DrawingEditor {
             .rounded(px(noshape_ui::t().radius.control))
             .border_1()
             .border_color(line)
-            .map(noshape_ui::pane_button)
+            .map(noshape_ui::pane_split)
             .child(
                 div()
                     .id(SharedString::from(last_id.clone()))
@@ -430,6 +430,7 @@ impl DrawingEditor {
                     .justify_center()
                     .border_r_1()
                     .border_color(line)
+                    .when(noshape_ui::floating(), |d| noshape_ui::pane_half(d, true, line))
                     .tooltip(crate::ui::tooltip("Set to last viewed configuration"))
                     .child(crate::assets::icon("configuration", 20., cx))
                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
@@ -1321,8 +1322,8 @@ impl DrawingEditor {
                     .justify_center()
                     .rounded(px(2.))
                     .cursor_pointer()
-                    .hover(|d| d.bg(gpui_kit::rgb(0xeaeaea)))
-                    .when(on, |d| d.bg(gpui_kit::rgb(0xeaeaea)).border_l_1().border_r_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xe4e4e4))).child(div().absolute().top_0().left_0().right_0().h(px(1.)).bg(gpui_kit::rgb(0xb6b6b6))))
+                    .map(|d| noshape_ui::pane_tool(d, on, gpui_kit::rgb(0xeaeaea)))
+                    .when(on && !noshape_ui::floating(), |d| d.border_l_1().border_r_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xe4e4e4))).child(div().absolute().top_0().left_0().right_0().h(px(1.)).bg(gpui_kit::rgb(0xb6b6b6))))
                     .child(crate::assets::icon(icon, 20., cx))
                     .tooltip(crate::ui::tooltip(*tip))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {

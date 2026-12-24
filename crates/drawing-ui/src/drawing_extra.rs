@@ -697,7 +697,7 @@ impl DrawingEditor {
 
     /// Left of the drawing tool dialogs: the canvas's left edge, beside the Sheets panel when it is open over it.
     pub fn dialog_left(&self) -> f32 {
-        if self.sheets_open { SHEETS_W - 2. } else { 0. }
+        noshape_ui::form_left(if self.sheets_open { SHEETS_W - 2. } else { 0. })
     }
 
     /// Onshape's Sheets panel: a 258 px `#fafafa` panel over the drawing area's left. Blue "Sheets (n)" title with
