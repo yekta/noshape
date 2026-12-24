@@ -295,6 +295,54 @@ impl Sketch {
         self.place_polygon(&p, to, (v2 - to).length() / (v0 - c).length())
     }
 
+    /// Two lines held by nothing but the distance between them, an end of one dragged to `to`: the first free end of the
+    /// line drawn first stays, and the other two move straight onto their lines (live2 hm1223-distpar s56, s61, s73, two
+    /// takes). The geometry replaced.
+    pub(crate) fn place_lines_apart(&mut self, handle: DragHandle, to: DVec2) -> Option<Replaced> {
+        let DragHandle::Point(p) = handle else { return None };
+        let mine = self.entities().find(|e| e.kind() == EntityKind::Line && e.point_refs().contains(&p))?.id;
+        let (distance, a, b) = self.constraints().find_map(|c| match c.kind {
+            ConstraintKind::Distance { a, b, .. } if c.driving && (a == mine || b == mine) => Some((c.id, a, b)),
+            _ => None,
+        })?;
+        let (first, second) = (EntityId(a.0.min(b.0)), EntityId(a.0.max(b.0)));
+        let ((s, e), (o, q)) = (self.endpoints(first)?, self.endpoints(second)?);
+        if first == second || [first, second].iter().any(|l| self.kind(*l) != Some(EntityKind::Line)) {
+            return None;
+        }
+        let ends = [s, e, o, q];
+        let own = [first, second, s, e, o, q];
+        let tied = self.constraints().any(|k| k.id != distance && k.kind.entities().iter().any(|x| own.contains(x)))
+            || self.entities().any(|x| if own.contains(&x.id) { x.external } else { x.point_refs().iter().any(|r| ends.contains(r)) });
+        if tied {
+            return None;
+        }
+        let at = [self.point(s)?, self.point(e)?, self.point(o)?, self.point(q)?];
+        let dir = (at[1] - at[0]).try_normalize()?;
+        // (The second line lies this far to the left of the first.)
+        let apart = dir.perp_dot(at[2] - at[0]);
+        let side = |k: usize| if k < 2 { 0.0 } else { apart };
+        let d = ends.iter().position(|x| *x == p)?;
+        let h = (0..4).find(|k| *k != d)?;
+        // Along the lines from the held end to the dragged one, `rise` to the left of it.
+        let (run, rise) = (to - at[h], side(d) - side(h));
+        let along = (run.length_squared() - rise * rise).max(0.0).sqrt();
+        if along <= 1e-9 {
+            return None;
+        }
+        let along = along.copysign(dir.dot(run));
+        let u = run.rotate(DVec2::new(along, -rise)).try_normalize()?;
+        let moved: Vec<(EntityId, DVec2)> = (0..4).filter(|k| *k != h).map(|k| {
+            let base = at[h] + u.perp() * (side(k) - side(h));
+            (ends[k], if k == d { to } else { base + u * (at[k] - base).dot(u) })
+        }).collect();
+        let before = moved.iter().filter_map(|(id, _)| Some((*id, self.entity(*id)?.geometry.clone()))).collect();
+        for (id, q) in moved {
+            self.set_point(id, q).ok()?;
+        }
+        Some(before)
+    }
+
     /// A polygon pinned at its centre, dragged by a side (or the seed's middle point) to `to`: it grows about the
     /// centre, the side moving out by as much as the pointer did from the press (live pg164-ipoly-drag-side pressed
     /// 41.0294, released 50.1165: 40.2033 -> 49.2904; -drag-corner 10.1885 -> 15.1451). The handle and where the

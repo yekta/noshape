@@ -37,6 +37,29 @@ pub(crate) struct Cache {
     pub drag_graph: Option<(u64, std::sync::Arc<crate::drag_hold::DragGraph>)>,
     /// [`Sketch::solve`] skips the DOF analysis ([`Sketch::set_quick_solves`]).
     pub quick: bool,
+    pub spare: SpareParallels,
+}
+
+/// The distances whose parallel row is spare (`System::drop_spare_parallels`), at a revision: found by a solve, which only
+/// borrows the sketch.
+#[derive(Debug, Default)]
+pub(crate) struct SpareParallels(std::sync::Mutex<Option<(u64, std::sync::Arc<std::collections::HashSet<ConstraintId>>)>>);
+
+impl SpareParallels {
+    pub fn at(&self, revision: u64) -> Option<std::sync::Arc<std::collections::HashSet<ConstraintId>>> {
+        self.0.lock().ok()?.as_ref().filter(|(r, _)| *r == revision).map(|(_, s)| s.clone())
+    }
+    pub fn keep(&self, revision: u64, spare: std::collections::HashSet<ConstraintId>) {
+        if let Ok(mut s) = self.0.lock() {
+            *s = Some((revision, std::sync::Arc::new(spare)));
+        }
+    }
+}
+
+impl Clone for SpareParallels {
+    fn clone(&self) -> Self {
+        Self(std::sync::Mutex::new(self.0.lock().ok().and_then(|s| s.clone())))
+    }
 }
 
 /// A 2D sketch: entities + constraints.

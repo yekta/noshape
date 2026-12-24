@@ -344,6 +344,8 @@ pub(crate) struct System {
     weight: Vec<f64>,
     alias_redundant: Vec<ConstraintId>,
     invalid: Vec<ConstraintId>,
+    /// The rows by which a distance between two lines keeps them parallel.
+    parallels: HashSet<u32>,
     /// Drag targets per representative parameter.
     drag_target: HashMap<u32, f64>,
 }
@@ -393,6 +395,54 @@ impl System {
     }
 }
 
+/// Lines that turn together, by the Horizontal, Vertical, Parallel and Perpendicular constraints alone.
+#[derive(Default)]
+struct Turns {
+    /// The line each is tied to, and whether at right angles to it.
+    to: HashMap<EntityId, (EntityId, bool)>,
+}
+
+impl Turns {
+    fn root(&self, mut e: EntityId) -> (EntityId, bool) {
+        let mut square = false;
+        while let Some(&(up, s)) = self.to.get(&e) {
+            (e, square) = (up, square ^ s);
+        }
+        (e, square)
+    }
+
+    /// Whether `a` and `b` are held at right angles (true), parallel (false) or neither; `add` holds them so.
+    fn tie(&mut self, a: EntityId, b: EntityId, add: Option<bool>) -> Option<bool> {
+        let ((ra, sa), (rb, sb)) = (self.root(a), self.root(b));
+        if ra == rb {
+            return Some(sa ^ sb);
+        }
+        if let Some(square) = add {
+            self.to.insert(ra, (rb, sa ^ sb ^ square));
+        }
+        add
+    }
+}
+
+fn turned_together(sk: &Sketch, excluded: &HashSet<ConstraintId>) -> Turns {
+    // (No line has this id.)
+    let axis = EntityId(u32::MAX);
+    let mut turns = Turns::default();
+    for c in sk.constraints().filter(|c| c.driving && !excluded.contains(&c.id)) {
+        let (a, b, square) = match c.kind {
+            ConstraintKind::Horizontal { a, b: None } => (a, axis, false),
+            ConstraintKind::Vertical { a, b: None } => (a, axis, true),
+            ConstraintKind::Parallel { a, b } => (a, b, false),
+            ConstraintKind::Perpendicular { a, b } => (a, b, true),
+            _ => continue,
+        };
+        if [a, b].iter().all(|e| *e == axis || sk.kind(*e) == Some(EntityKind::Line)) {
+            turns.tie(a, b, Some(square));
+        }
+    }
+    turns
+}
+
 fn alias_pair(sk: &Sketch, kind: &ConstraintKind) -> Option<(EntityId, EntityId)> {
     let center = |id: EntityId| -> Option<EntityId> {
         let e = sk.entity(id)?;
@@ -421,6 +471,7 @@ impl System {
             src: Vec::new(),
             weight: vec![1.0; n],
             alias_redundant: Vec::new(),
+            parallels: HashSet::new(),
             invalid: Vec::new(),
             drag_target: HashMap::new(),
         };
@@ -448,6 +499,7 @@ impl System {
                 }
             }
         }
+        let mut turns: Option<Turns> = None;
         // point-on-curve coincidences (keyed by representative x parameter)
         let mut on_curve: HashSet<(u32, EntityId)> = HashSet::new();
         for c in sk.constraints() {
@@ -490,6 +542,15 @@ impl System {
             }
             match res {
                 Ok(()) => {
+                    if let ConstraintKind::Distance { a, b, .. } = c.kind
+                        && sys.eqs.last().is_some_and(|e| matches!(e.kind, EqKind::Parallel))
+                    {
+                        if turns.get_or_insert_with(|| turned_together(sk, excluded)).tie(a, b, None).is_some() {
+                            sys.eqs.pop();
+                        } else {
+                            sys.parallels.insert(sys.eqs.len() as u32 - 1);
+                        }
+                    }
                     for _ in before..sys.eqs.len() {
                         sys.src.push(Src::Constraint(c.id));
                     }
@@ -532,6 +593,21 @@ impl System {
                 *i = find(uf, *i);
             }
         }
+        if !sys.parallels.is_empty() {
+            match sk.cache.spare.at(sk.cache.revision).filter(|_| excluded.is_empty()) {
+                Some(spare) => {
+                    let spare = sys.parallels.iter().copied().filter(|&k| matches!(sys.src[k as usize], Src::Constraint(c) if spare.contains(&c))).collect();
+                    sys.drop_rows(&spare);
+                }
+                None => {
+                    let spare = sys.spare_parallels();
+                    if excluded.is_empty() {
+                        sk.cache.spare.keep(sk.cache.revision, spare.iter().filter_map(|&k| if let Src::Constraint(c) = sys.src[k as usize] { Some(c) } else { None }).collect());
+                    }
+                    sys.drop_rows(&spare);
+                }
+            }
+        }
         for t in drag {
             let (id, k, v) = match *t {
                 DragTarget::Coord { point, comp, value } => (point, comp as u32, value),
@@ -549,6 +625,59 @@ impl System {
             }
         }
         sys
+    }
+
+    /// The distances' parallel rows where the lines are parallel by the other relations already: there one says nothing
+    /// new, and it would change which side gives way.
+    fn spare_parallels(&self) -> HashSet<u32> {
+        let free = |i: &&u32| !self.p.fixed[**i as usize];
+        let mut uf: Vec<u32> = (0..self.p.values.len() as u32).collect();
+        for eq in &self.eqs {
+            let mut inputs = eq.inputs.iter().filter(free);
+            let Some(&first) = inputs.next() else { continue };
+            for &i in inputs {
+                let (a, b) = (find(&mut uf, first), find(&mut uf, i));
+                uf[a.max(b) as usize] = a.min(b);
+            }
+        }
+        let mut root_of = |eq: &Eq| eq.inputs.iter().find(free).map(|&i| find(&mut uf, i));
+        let roots: HashSet<u32> = self.parallels.iter().filter_map(|&k| root_of(&self.eqs[k as usize])).collect();
+        // (Row by row, the parallels last: one of them left over follows from what came before it. The parts holding none
+        // of them are left out.)
+        let mut order: Vec<usize> = (0..self.eqs.len()).filter(|&k| root_of(&self.eqs[k]).is_some_and(|r| roots.contains(&r))).collect();
+        order.sort_by_key(|&k| self.parallels.contains(&(k as u32)));
+        let mut var_of: std::collections::HashMap<u32, u32> = std::collections::HashMap::new();
+        let (mut buf, mut g): (SmallVec<[f64; 16]>, SmallVec<[f64; 16]>) = Default::default();
+        let mut rows: Vec<SparseRow> = Vec::with_capacity(order.len());
+        for &k in &order {
+            let eq = &self.eqs[k];
+            self.gather(eq, &mut buf);
+            g.clear();
+            g.resize(buf.len(), 0.0);
+            eq.eval_grad(&buf, &mut g);
+            let mut row = SparseRow::default();
+            for (i, d) in eq.inputs.iter().zip(&g).filter(|(i, d)| free(i) && d.is_finite()) {
+                let n = var_of.len() as u32;
+                let col = *var_of.entry(*i).or_insert(n);
+                match row.iter_mut().find(|e| e.0 == col) {
+                    Some(e) => e.1 += d,
+                    None => row.push((col, *d)),
+                }
+            }
+            rows.push(row);
+        }
+        let mut spare: HashSet<u32> = crate::dof::analyze_sparse(&rows, var_of.len(), &[]).redundant_rows.into_iter().map(|r| order[r] as u32).filter(|k| self.parallels.contains(k)).collect();
+        spare.extend(self.parallels.iter().filter(|&&k| root_of(&self.eqs[k as usize]).is_none()));
+        spare
+    }
+
+    fn drop_rows(&mut self, spare: &HashSet<u32>) {
+        let kept: Vec<u32> = (0..self.eqs.len() as u32).filter(|k| !spare.contains(k)).collect();
+        self.parallels = kept.iter().enumerate().filter(|(_, k)| self.parallels.contains(k)).map(|(n, _)| n as u32).collect();
+        let mut k = 0..;
+        self.eqs.retain(|_| k.next().is_some_and(|k| !spare.contains(&k)));
+        let mut k = 0..;
+        self.src.retain(|_| k.next().is_some_and(|k| !spare.contains(&k)));
     }
 
     fn try_alias(&mut self, a: EntityId, b: EntityId) -> AliasResult {
@@ -1281,6 +1410,25 @@ fn par_keep<T: Copy + Send + Sync>(items: Vec<T>, keep: impl Fn(T) -> bool + Syn
     })
 }
 
+/// A component's rows and equations, but for a distance's parallel row where the lines are parallel by the other
+/// relations already: that one over-defines nothing.
+fn without_spare_parallels<'a>(sys: &System, rows: &'a [SparseRow], comp: &'a Comp) -> (std::borrow::Cow<'a, [SparseRow]>, std::borrow::Cow<'a, [u32]>) {
+    let is_parallel = |k: &usize| sys.parallels.contains(&comp.eqs[*k]);
+    if sys.parallels.is_empty() || !(0..rows.len()).any(|k| is_parallel(&k)) {
+        return (rows.into(), comp.eqs.as_slice().into());
+    }
+    // (Row by row, the parallels last: one of them left over follows from what came before it.)
+    let mut order: Vec<usize> = (0..rows.len()).filter(|k| !is_parallel(k)).collect();
+    order.extend((0..rows.len()).filter(is_parallel));
+    let ordered: Vec<SparseRow> = order.iter().map(|k| rows[*k].clone()).collect();
+    let spare: HashSet<usize> = crate::dof::analyze_sparse(&ordered, comp.vars.len(), &[]).redundant_rows.into_iter().map(|p| order[p]).filter(is_parallel).collect();
+    if spare.is_empty() {
+        return (rows.into(), comp.eqs.as_slice().into());
+    }
+    let (rows, eqs): (Vec<SparseRow>, Vec<u32>) = (0..rows.len()).filter(|k| !spare.contains(k)).map(|k| (rows[k].clone(), comp.eqs[k])).unzip();
+    (rows.into(), eqs.into())
+}
+
 /// The driving dimension equation `eq` comes from, if any.
 fn driving_dimension(sk: &Sketch, sys: &System, eq: u32) -> Option<ConstraintId> {
     match sys.src[eq as usize] {
@@ -1370,9 +1518,9 @@ fn analyze(sk: &Sketch, sys: &mut System, out: &Outcome, conflicting: &[Constrai
     // defined. Per component, the motions that move it ([`own_motions`]) are asked of the rank analysis.
     let (line_queries, mut line_moves) = line_motion_queries(sk, sys, out);
     for (ci, comp) in out.comps.iter().enumerate() {
-        let rows = &out.comp_rows[ci];
+        let (rows, eqs) = without_spare_parallels(sys, &out.comp_rows[ci], comp);
         let queries: Vec<SparseRow> = line_queries[ci].iter().map(|(_, q)| q.clone()).collect();
-        let mut a = crate::dof::analyze_component_with(rows, comp.vars.len(), &queries);
+        let mut a = crate::dof::analyze_component_with(&rows, comp.vars.len(), &queries);
         if a.rank < comp.vars.len() && out.comp_ok[ci] && (a.free.contains(&false) || a.query_free.contains(&false)) {
             free_to_second_order(sk, sys, comp, &out.var_of, &line_queries[ci], &mut a);
         }
@@ -1391,8 +1539,8 @@ fn analyze(sk: &Sketch, sys: &mut System, out: &Outcome, conflicting: &[Constrai
         // 10 mm dimensioned too: "Sketch could not be solved."). Not where a
         // curve has collapsed: the rank drops there without a redundancy
         // (live solves a rectangle's height set to 0).
-        if !a.redundant_rows.is_empty() && !a.redundant_rows.iter().any(|ri| driving_dimension(sk, sys, comp.eqs[*ri]).is_some()) {
-            let dims: Vec<usize> = (0..rows.len()).filter(|ri| driving_dimension(sk, sys, comp.eqs[*ri]).is_some()).collect();
+        if !a.redundant_rows.is_empty() && !a.redundant_rows.iter().any(|ri| driving_dimension(sk, sys, eqs[*ri]).is_some()) {
+            let dims: Vec<usize> = (0..rows.len()).filter(|ri| driving_dimension(sk, sys, eqs[*ri]).is_some()).collect();
             let without = |skip: &dyn Fn(usize) -> bool| -> Vec<SparseRow> { rows.iter().enumerate().filter(|(k, _)| !skip(*k)).map(|(_, r)| r.clone()).collect() };
             // (One analysis without any dimension first: the same
             // deficiency there means none takes part.)
@@ -1407,7 +1555,7 @@ fn analyze(sk: &Sketch, sys: &mut System, out: &Outcome, conflicting: &[Constrai
             if involved && !col {
                 for &ri in &dims {
                     if analyze_component(&without(&|k| k == ri), comp.vars.len()).rank == a.rank
-                        && let Some(c) = driving_dimension(sk, sys, comp.eqs[ri])
+                        && let Some(c) = driving_dimension(sk, sys, eqs[ri])
                     {
                         redundant.push(c);
                     }
@@ -1415,7 +1563,7 @@ fn analyze(sk: &Sketch, sys: &mut System, out: &Outcome, conflicting: &[Constrai
             }
         }
         for ri in a.redundant_rows {
-            if let Src::Constraint(c) = sys.src[comp.eqs[ri] as usize] {
+            if let Src::Constraint(c) = sys.src[eqs[ri] as usize] {
                 redundant.push(c);
             }
         }
@@ -2342,6 +2490,15 @@ impl Sketch {
         // A polygon's centre: the polygon goes where live puts it, the solve keeping it there.
         if let [(DragHandle::Point(cp), to)] = *handles
             && let Some(before) = self.place_polygon_about(cp, to)
+        {
+            let report = self.drag_from_here(handles);
+            if report.drag_solved {
+                return report;
+            }
+            self.put_back(before);
+        }
+        if let [(h, to)] = *handles
+            && let Some(before) = self.place_lines_apart(h, to)
         {
             let report = self.drag_from_here(handles);
             if report.drag_solved {
@@ -3460,6 +3617,30 @@ mod analysis_tests {
 mod state_tests {
     use crate::{ConstraintKind, ConstraintState, Sketch};
     use glam::DVec2;
+
+    /// A distance between two lines adds its parallel row only where nothing else keeps them parallel: a spare one moved
+    /// the other side of 60 saved sketches' dimensions by up to 3.5 mm.
+    #[test]
+    fn a_distance_between_two_lines_adds_a_parallel_row_only_where_nothing_else_does() {
+        use crate::constraints::DistanceMode;
+        for upright in [true, false] {
+            let mut sk = Sketch::new();
+            let p = [(0.0, 0.0), (40.0, 0.0), (40.0, 20.0), (0.0, 20.0)].map(|(x, y)| sk.add_point(DVec2::new(x, y)));
+            let l = [0, 1, 2, 3].map(|k| sk.add_line_between(p[k], p[(k + 1) % 4]).unwrap());
+            for k in [0, 2] {
+                sk.add_constraint(ConstraintKind::Horizontal { a: l[k], b: None }).unwrap();
+            }
+            sk.add_constraint(ConstraintKind::Vertical { a: l[1], b: None }).unwrap();
+            if upright {
+                sk.add_constraint(ConstraintKind::Perpendicular { a: l[3], b: l[0] }).unwrap();
+            }
+            sk.add_constraint(ConstraintKind::Distance { a: l[1], b: l[3], value: 40.0, mode: DistanceMode::Minimum }).unwrap();
+            let sys = super::System::build(&sk, &Default::default(), &[]);
+            assert_eq!((sys.parallels.len(), sys.eqs.len()), (if upright { 0 } else { 1 }, sys.src.len()), "{upright}");
+            let r = sk.solve();
+            assert_eq!((r.is_solved(), r.redundant.len(), r.dof), (true, 0, Some(3)), "{upright}: {r:?}");
+        }
+    }
 
     /// Live (behaviours "sketch snapping and hover", 11-12, geometry-full-vs-under): colour goes entity by entity. A
     /// horizontal line from a fixed point with its length free: the line is black (fully defined: its direction and

@@ -607,3 +607,84 @@ fn a_dimension_edit_leaves_a_circular_patterns_centre() {
         assert!(at.distance(want) < 1e-6, "copy {k}: {at:?}, not {want:?}");
     }
 }
+
+/// Live2 hm1223-distpar (t1 = t2): two lines with nothing between them but a 14.87 mm distance, either one's end dragged:
+/// the other turns with it, the distance kept, the first line's free end stays and the rest moves square to the lines.
+#[test]
+fn a_line_a_distance_from_another_turns_with_it() {
+    let at = [v(0.2754, 0.1377), v(40.2033, 0.1377), v(5.2319, 15.0074), v(35.2467, 15.0074)];
+    for (k, want) in [
+        (1, [v(0.2754, 0.1377), v(40.2033, 8.1233), v(4.9847, 16.2437), v(33.8451, 22.0158)]),
+        (3, [v(0.2754, 0.1377), v(39.116, 6.6364), v(5.0633, 16.0152), v(35.2467, 21.0654)]),
+        (0, [v(-3.8551, -5.9203), v(40.2033, 0.1377), v(5.862, 10.4254), v(35.3198, 14.4758)]),
+    ] {
+        let mut sk = Sketch::new();
+        let (la, lb) = (sk.add_line(at[0], at[1]), sk.add_line(at[2], at[3]));
+        sk.add_constraint(ConstraintKind::Distance { a: la, b: lb, value: 14.8697, mode: DistanceMode::Minimum }).unwrap();
+        assert!(sk.solve().is_solved());
+        let ((s, e), (o, q)) = (sk.endpoints(la).unwrap(), sk.endpoints(lb).unwrap());
+        let ends = [s, e, o, q];
+        sk.begin_drag(&[(DragHandle::Point(ends[k]), at[k])]);
+        sk.drag(&[(DragHandle::Point(ends[k]), want[k])]);
+        for (p, w) in ends.iter().zip(want) {
+            assert!(sk.point(*p).unwrap().distance(w) < 1e-3, "end {k} dragged: {:?}, live {w:?}", sk.point(*p));
+        }
+    }
+}
+
+/// A D shape, its left side held by nothing but its 10 mm from the upright axis (hm1218-arcs s236): that distance keeps
+/// the side parallel with the axis too, a drag of a corner doesn't take it off x 10.
+#[test]
+fn a_distance_between_two_lines_keeps_them_parallel() {
+    let mut sk = Sketch::new();
+    let origin = sk.add_point(v(0.0, 0.0));
+    sk.add_constraint(ConstraintKind::Fix { entity: origin }).unwrap();
+    let axis = sk.add_line(v(0.0, -10.0), v(0.0, 50.0));
+    let p = [v(10.0, 0.0), v(30.0, 0.0), v(30.0, 20.0), v(10.0, 20.0)].map(|q| sk.add_point(q));
+    let [bottom, top, left] = [(0, 1), (2, 3), (3, 0)].map(|(a, b)| sk.add_line_between(p[a], p[b]).unwrap());
+    let arc = sk.add_arc(v(30.0, 10.0), v(30.0, 0.0), v(30.0, 20.0));
+    let a = sk.entity(arc).unwrap().point_refs();
+    use ConstraintKind::*;
+    for k in [
+        Vertical { a: axis, b: None },
+        Coincident { a: origin, b: axis },
+        Horizontal { a: bottom, b: None },
+        Horizontal { a: origin, b: Some(p[0]) },
+        Horizontal { a: top, b: None },
+        Coincident { a: a[1], b: p[1] },
+        Coincident { a: a[2], b: p[2] },
+        Tangent { a: arc, b: bottom },
+        Radius { curve: arc, value: 10.0 },
+        Distance { a: axis, b: left, value: 10.0, mode: DistanceMode::Minimum },
+        Distance { a: p[0], b: p[1], value: 20.0, mode: DistanceMode::Minimum },
+    ] {
+        sk.add_constraint(k).unwrap();
+    }
+    let s = sk.solve();
+    assert!(s.is_solved(), "{s:?}");
+    assert_eq!(s.state(left), Some(ConstraintState::FullyConstrained));
+    for (corner, to) in [(0, v(14.0, 0.0)), (3, v(14.0, 20.0)), (1, v(34.0, 0.0))] {
+        sk.begin_drag(&[(DragHandle::Point(p[corner]), sk.point(p[corner]).unwrap())]);
+        sk.drag(&[(DragHandle::Point(p[corner]), to)]);
+        let x = p.map(|e| sk.point(e).unwrap().x);
+        assert!((x[0] - 10.0).abs() < 1e-6 && (x[3] - 10.0).abs() < 1e-6 && (x[1] - 30.0).abs() < 1e-6, "corner {corner}: {x:?}");
+    }
+}
+
+/// A distance from a line's end to another line isn't one between the lines: neither line's direction is tied to the other's.
+#[test]
+fn a_distance_from_a_lines_end_to_a_line_ties_no_directions() {
+    let mut sk = Sketch::new();
+    let base = sk.add_line(v(0.0, 0.0), v(50.0, 0.0));
+    sk.add_constraint(ConstraintKind::Fix { entity: base }).unwrap();
+    let (p, q) = (sk.add_point(v(10.0, 20.0)), sk.add_point(v(40.0, 20.0)));
+    let line = sk.add_line_between(p, q).unwrap();
+    sk.add_constraint(ConstraintKind::Distance { a: p, b: base, value: 20.0, mode: DistanceMode::Minimum }).unwrap();
+    let s = sk.solve();
+    // (Three for the line, two for the fixed one's ends, free along it.)
+    assert_eq!((s.dof, s.state(line)), (Some(5), Some(ConstraintState::UnderConstrained)));
+    sk.begin_drag(&[(DragHandle::Point(q), v(40.0, 20.0))]);
+    sk.drag(&[(DragHandle::Point(q), v(38.0, 34.0))]);
+    let (p, q) = (sk.point(p).unwrap(), sk.point(q).unwrap());
+    assert!((q - v(38.0, 34.0)).length() < 1e-6 && (p.y - 20.0).abs() < 1e-6, "{p:?} {q:?}");
+}
