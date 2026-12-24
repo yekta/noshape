@@ -2627,15 +2627,49 @@ pub fn shell_part(part: &k::Shape, removed: &[k::Shape], t: f64, side: k::ShellS
 /// Whether what an inward shell took away holds a cavity: a piece as far as the wall from every face the shell keeps,
 /// as a cavity bounded by the walls' offsets is (live cli-fillet2-segv's Shell 2: a 19.9 mm wall in a 20 mm plate
 /// fails; ours shaved 0.1 mm slivers touching the kept faces off it). Only checked where little went (under 1% of the
-/// part): one Boolean, at the working scale (qa's cli-suppress-segv Shell 2: in metres OCCT's builder failed after
-/// 0.5 s and the Shell passed on that alone; scaled, 0.3 s, its 0.0016 mm³ slivers).
+/// part): by the result's own faces where they show one, else one Boolean, at the working scale (qa's cli-suppress-segv
+/// Shell 2: in metres OCCT's builder failed after 0.5 s and the Shell passed on that alone; scaled, 0.3 s, its 0.0016 mm³
+/// slivers).
 fn removes_a_cavity(part: &k::Shape, removed: &[k::Shape], result: &k::Shape, t: f64) -> bool {
+    let kept: Vec<k::Shape> = part.faces().into_iter().filter(|f| !removed.iter().any(|r| r.is_same(f))).collect();
+    let kept = k::Shape::compound(&kept);
+    if shows_a_cavity(part, result, &kept, t * 0.99) {
+        return true;
+    }
     let scaled = k::BooleanOptions { scaled: true, ..Default::default() };
     let gone = k::boolean(k::BooleanOp::Cut, std::slice::from_ref(part), std::slice::from_ref(result), &scaled);
     let Ok(gone) = gone.or_else(|_| k::cut(part, result)) else { return true };
-    let kept: Vec<k::Shape> = part.faces().into_iter().filter(|f| !removed.iter().any(|r| r.is_same(f))).collect();
-    let kept = k::Shape::compound(&kept);
     gone.shape.solids().iter().any(|s| k::distance(s, &kept).map_or(true, |d| d.distance > t * 0.99))
+}
+
+/// Whether some of the result's faces that aren't on the part, joined edge to edge, are all `far` from the `kept` ones: they
+/// bound a cavity (c2-config-parts-links' eight pockets in 80 faces: the Boolean that cuts them out took 1.3 s, more than
+/// the Shell). False where that doesn't show at once.
+fn shows_a_cavity(part: &k::Shape, result: &k::Shape, kept: &k::Shape, far: f64) -> bool {
+    let old: std::collections::HashSet<u64> = part.faces().iter().map(k::Shape::hash_code).collect();
+    let mut new: Vec<(Vec<u64>, k::Shape)> = Vec::new();
+    for f in result.faces().into_iter().filter(|f| !old.contains(&f.hash_code())) {
+        let Some(p) = super::helpers_a::inner_point(&f) else { return false };
+        if !on_faces(part, p, 1e-8) {
+            new.push((f.edges().iter().map(k::Shape::hash_code).collect::<Vec<_>>(), f));
+        }
+    }
+    // (A cavity or two: more looks could cost as much as the Boolean.)
+    for _ in 0..2 {
+        let Some(first) = new.pop() else { return false };
+        let mut cavity: Vec<(Vec<u64>, k::Shape)> = vec![first];
+        let mut i = 0;
+        while i < cavity.len() {
+            let (beside, others): (Vec<_>, Vec<_>) = new.into_iter().partition(|(edges, _)| edges.iter().any(|e| cavity[i].0.contains(e)));
+            cavity.extend(beside);
+            new = others;
+            i += 1;
+        }
+        if cavity.iter().all(|(_, f)| k::distance(f, kept).is_ok_and(|d| d.distance > far)) {
+            return true;
+        }
+    }
+    false
 }
 
 /// Whether a shell result is the whole shelled part, not what is left of a
@@ -2924,6 +2958,25 @@ mod tests {
     use crate::regen::context::Body;
     use noshape_kernel as k;
     use std::sync::Arc;
+
+    /// A cavity's own faces show it, closed or open at a removed face; a sliver shaved off a kept face, or a hollow whose
+    /// wall is too thin on one side, doesn't.
+    #[test]
+    fn a_cavity_shows_in_the_shells_own_faces() {
+        let b = |a: [f64; 3], b: [f64; 3]| k::make_box_corners(glam::DVec3::from(a) * 1e-3, glam::DVec3::from(b) * 1e-3).unwrap();
+        let part = b([0.0; 3], [100.0, 100.0, 20.0]);
+        let kept: Vec<k::Shape> = part.faces().into_iter().filter(|f| f.centroid().unwrap().z < 0.0199).collect();
+        assert_eq!(kept.len(), 5);
+        let kept = k::Shape::compound(&kept);
+        for (name, gone, shows) in [
+            ("closed", b([10.0, 10.0, 5.0], [15.0, 15.0, 9.0]), true), ("open", b([10.0, 10.0, 5.0], [15.0, 15.0, 20.0]), true),
+            ("sliver", b([10.0, 10.0, 0.0], [15.0, 15.0, 0.1]), false), ("thin wall", b([4.0, 10.0, 5.0], [15.0, 15.0, 20.0]), false),
+            ("corner", b([0.0, 0.0, 5.0], [15.0, 15.0, 20.0]), false),
+        ] {
+            let result = k::cut(&part, &gone).unwrap().shape;
+            assert_eq!(super::shows_a_cavity(&part, &result, &kept, 5e-3 * 0.99), shows, "{name}");
+        }
+    }
 
     /// A kernel's failure reads as Onshape's text; the feature's own messages stay (qa compat 11-19: knifehandle's
     /// Fillet 2 read "Geometry operation failed: invalid input: arc through 3 points failed (collinear points?)").
