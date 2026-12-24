@@ -1,20 +1,26 @@
-# look: handoff (2026-12-23, 21:45 UTC)
+# look: handoff (2026-12-24, 00:55 UTC)
 
 Owns the icons, the 3D view's look and the view cube (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt`
 and `prompt-look.txt`). Everything shows only with `NOSHAPE_THEME=light|dark`; Classic is unchanged.
 
-**On main:** the click fix (`e47f4488b8`), the 3D icons (`33298e2ab4`), darker thin lines and the cut-open Revolve (`66c2b3d656`), and the
-3D look from the theme files with the lead's picture notes (`c9ca16b5a0`, `b307408268`, `9689a9eb1b`). Nothing of mine is queued.
+**On main:** the click fix, the 3D icons, thin lines, the 3D look from the theme files, the lead's picture notes (the shadow falls to the
+side, the callout's halo, darker cube arrows: `10cafa07`), and the performance fixes (`11a078b208`, `bf7aee12ae`). Nothing is queued.
+
+## In flight
+
+- **"Viewport performance" (perf.yml):** red since v0.4.44, because the result store and the cached display lost the mesh a pattern's instances
+  share: 1,000 uploads on a reopen wedged GitHub's virtual GPU, and the WindowServer with it. Fixed; ymini shows 2 tessellated and none uploaded
+  on every open. The proof is bench run 51463304602 (branch `agent/look-perf`, built from source). When it is green: delete that branch on origin,
+  and `~/noshape-host/look-perf` on both Macs. The next release's run (05:00 UTC) shows it on main.
+- **State sheets** (lead, 00:40): each thing at rest, under the pointer, selected and both, light and dark. Scenarios `v2/lk-{states,sk,cube}.json`
+  on vibe2 (`~/tmp/look/`, run s1, the newest green app; its software renderer leaves out the contact shadow).
+- **Bracket and callout pictures:** run n1 on spark waits for a build of `agent/look-pics` (worktree look-notes: main plus "pictures only: the
+  software renderer draws the shadow"; never to land).
 
 ## Waiting on others
 
-- **The lead's review** of the real-app pictures in `/root/lead-scratch/design/`: `windows-{light,dark}.png` (bracket, imported part,
-  assembly, hole callout) and `icons-app-{light,dark}-{1x,2x}.png` (toolbars, 24 menus, feature list).
-  They were taken from design's land 2 plus my work, on spark, where a switch draws the contact shadow the software renderer leaves out.
-- **design's land 2:** it changes `tokens.rs`, the theme files and `sketch_mode.rs` too. On top of its `dd58a2e4f3` only the plane tones in
-  light.toml and dark.toml conflicted: keep main's `[view3d]` values.
-- **design's `[icon]` table** (branch `agent/design-ui`) has `secondary-line` with my two values. design says when it lands; then
-  `icon_roles.rs` reads it and its own table goes.
+- **design's land 2:** then the constraint tiles and the two preference rows. Keep main's `[view3d]` values where its theme files conflict.
+- **design's `[icon]` table** has `secondary-line` with my two values; when it is on main, `icon_roles.rs` reads it and its own table goes.
 
 ## The look's values
 
@@ -25,24 +31,21 @@ and `prompt-look.txt`). Everything shows only with `NOSHAPE_THEME=light|dark`; C
 
 ## Later
 
-1. Check in the windows: cube arrows in dark, constraint tiles, the two preference rows.
-2. The theme's font for cube and plane names, dimension label boxes (`dimension_label_colors`, `pattern_label_box`).
-3. Known: the cube has no edge targets (hit zones are Classic's), and hides the axis parts behind it that Classic shows at 30 %.
+1. The theme's font for cube and plane names, dimension label boxes (`dimension_label_colors`, `pattern_label_box`).
+2. Known: the cube has no edge targets (hit zones are Classic's), and hides the axis parts behind it that Classic shows at 30 %.
 
 ## Worktrees
 
-- Only `look-handoff` is left (this file, from `agent/look-docs` at main). Commit it by name (`git commit docs/handoff/look.md`), never `-a`:
-  `f81dbc1b89` put design's handoff back to an older version that way.
-- The branch `agent/look-window` (**pictures only, never to land**) stays in git; its worktree and all copies on spark and the Macs are removed.
-  New pictures after land 2: main plus its three commits "pictures only: the software renderer draws the shadow", "a weaker fill light" (check
-  if still needed) and the `NOSHAPE_PICTURES` switch they use.
+- `look-handoff` (this file, branch `agent/look-docs`) and `look-notes` (pictures). Commit this file by name, never `-a`: `f81dbc1b89` put
+  design's handoff back to an older version that way.
+- `agent/look-window` stays in git for its pictures-only commits (the shadow, the `NOSHAPE_PICTURES` switch); never to land.
 - `agent/look-revert` (`1211020d21`) takes back the first 21 commits; only for a failure that can't be fixed.
 
 ## Tools, in `/root/look-scratch`
 
-- `mac-tok.sh <new name> ["scene app ops pictures bench"]` (ymini; it uses a worktree look-icons: make it again first): clippy, build, the groups side
+- `mac-notes.sh <new name> ["scene app ops pictures bench"]` (ymini, worktree look-notes): clippy, build, the groups side
   by side. Classic compare: `python3 -W ignore draw/count.py shots/b0 shots/<name>` prints nothing when it is the same.
-- Pictures: `host/build-icons.sh` and `host/run4.sh <run>` on spark (`~/tmp/look/`, jobs in `jobs-<run>.txt`, needs a worktree look-window there), `fetch.sh <run>`,
+- Pictures: `host/build-icons.sh` and `host/run4.sh <run>` on spark (`~/tmp/look/`, jobs in `jobs-<run>.txt`, runs from look-notes there), `fetch.sh <run>`,
   `draw/icsheet.py <run> <new folder> light1` (and `dark1`, `light2`, `dark2`). `job.sh` gives each app its own `TMPDIR` (else a document opens in another job's app) and sets
   `GPUI_X11_SCALE_FACTOR` for 2x (Xft.dpi has no effect).
 - The bracket's holes are drilled from below: `sc/lk-hole.json` turns to Bottom, where the callout reads upright.
