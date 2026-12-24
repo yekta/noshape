@@ -335,16 +335,18 @@ impl AssemblyView {
             .items_center()
             .pt(px(8.))
             .child(h_flex().rounded(px(5.25)).border_1().border_color(border).bg(crate::theme::p().panel).child(main).child(caret))
-            .child(div().mt(px(105.)).child(crate::assets::icon("config-illustration", 160., cx)))
+            .child(div().mt(px(noshape_ui::empty_top(105.))).child(crate::ui::empty_art("config-illustration", crate::assets::icon("config-illustration", 160., cx))))
             .child(
-                v_flex()
-                    .mt(px(18.))
-                    .items_center()
-                    // Live dom assembly-panel-configuration: 14 px #666 on 21 px
-                    // lines in a 400 px box (its line breaks).
-                    .text_size(px(14.))
-                    .line_height(px(21.))
-                    .text_color(rgb(0x666666))
+                noshape_ui::empty_text(
+                    v_flex()
+                        .mt(px(noshape_ui::empty_gap(18.)))
+                        .items_center()
+                        // Live dom assembly-panel-configuration: 14 px #666 on 21 px
+                        // lines in a 400 px box (its line breaks).
+                        .text_size(px(14.))
+                        .line_height(px(21.))
+                        .text_color(rgb(0x666666)),
+                )
                     .child("Add configurations to create multiple variants of an assembly")
                     .child("using instance configurations, patterns, mates, mate connectors,")
                     .child(h_flex().child("or suppression states.\u{a0}").child(link("acfg-help-1", "Learn more about assembly")))

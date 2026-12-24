@@ -616,14 +616,16 @@ impl VariableStudioView {
         };
         let empty_art = v_flex()
             .items_center()
-            .child(div().mt(px(90.)).child(crate::assets::icon("config-illustration", 160., cx)))
+            .child(div().mt(px(noshape_ui::empty_top(90.))).child(crate::ui::empty_art("config-illustration", crate::assets::icon("config-illustration", 160., cx))))
             .child(
-                v_flex()
-                    .mt(px(18.))
-                    .items_center()
-                    .text_size(px(14.))
-                    .line_height(px(21.))
-                    .text_color(rgb(0x666666))
+                noshape_ui::empty_text(
+                    v_flex()
+                        .mt(px(noshape_ui::empty_gap(18.)))
+                        .items_center()
+                        .text_size(px(14.))
+                        .line_height(px(21.))
+                        .text_color(rgb(0x666666)),
+                )
                     .child("Add configurations to create different variants of the values")
                     .child(h_flex().child("produced by this Variable Studio.\u{a0}").child(link("vcfg-help-1", "Learn more about Variable")))
                     .child(link("vcfg-help-2", "Studio configurations.")),

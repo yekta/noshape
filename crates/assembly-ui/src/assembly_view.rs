@@ -7143,10 +7143,10 @@ impl AssemblyView {
                         d.child(
                             v_flex()
                                 .items_center()
-                                .pt(px(120.))
-                                .gap(px(10.))
-                                .child(div().opacity(0.15).child(crate::assets::icon("variable-table", 180., cx)))
-                                .child(div().max_w(px(400.)).text_size(px(13.33)).text_color(pal.text_muted).text_center().child("Add variables to drive features in the Assembly.")),
+                                .pt(px(noshape_ui::empty_top(120.)))
+                                .gap(px(noshape_ui::empty_gap(10.)))
+                                .child(crate::ui::empty_icon("variable-table", div().opacity(0.15).child(crate::assets::icon("variable-table", 180., cx))))
+                                .child(noshape_ui::empty_text(div().max_w(px(400.)).text_size(px(13.33)).text_color(pal.text_muted).text_center()).child("Add variables to drive features in the Assembly.")),
                         )
                     }),
             )
