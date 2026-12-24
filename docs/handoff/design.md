@@ -1,22 +1,28 @@
-# design: current state (2026-12-24 12:12 UTC)
+# design: current state (2026-12-24 13:20 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-corners, the next stack), design-handoff
-(agent/design-next, landing), design-theme (detached, only for this file). Scratch: /root/design-scratch. spark's ~/agents was deleted by mistake at 08:32
+(agent/classic-values), design-theme (detached, only for this file). Scratch: /root/design-scratch. spark's ~/agents was deleted by mistake at 08:32
 (first builds are full); ~/tmp/design is still there; data to keep goes to ~/keep/design.
 
-## FIRST: CLASSIC-LOOK-1224 (P1, lead 13:05; sha to the lead by 15:00, then the same commit on main)
+## FIRST: CLASSIC-LOOK-1224, on main (lead, 13:08: no hurry, for the 05:00 release; v0.4.112 ships without today's look)
 
-- One small commit on 8540ef5503: worktree design-handoff now stands on branch `fix/classic-look-112` (nothing changed yet). Classic back to
-  v0.4.111's exact values, values and mappings only; each with a test against v0.4.111's value. Clippy and tests of the touched crates on
-  ymini2: tell the lead when the ticket waits. design-corners (may be green on ymini, `cxcheck.log`) and the pictures wait behind it.
-- qa's list: `/root/qa-scratch/suites/oldlook/8540ef55-where.txt`; pictures `/root/qa-scratch/tmp-ol/out/a` (v0.4.111), `/b`. c41700a5 was right:
-  read `git diff c41700a5 8540ef55 -- <file>`, one crate at a time (over all crates it is slow).
-- Found: classic-dark's `[bridge-hex]` turns #1651b0 into #3e94ff, #bd3039 into #ff6b6b, #dee2e6 into #495057, #fab601 into #dba517. So the
-  button and the routing curve now go through the map and did not before (`rgb_static`, or mapped twice); the mixer's swatch no longer does.
-  start_window.rs lost `rgb_static(if lit { 0x769fcc } else { 0x1651b0 })` (a button's fill): the first place to look.
-  rel-rc-refresh's lines #3c3c3c = classic-dark `[modal] line`, were `[modal] rule` (#495057).
-  Filter button #dfdfdf = classic-light `on-hover` (line 330), was #eaeaea (light), #666666 (dark). Not traced: a2b9df, f1f5fa, 888888, the 1 px.
+- Written: worktree design-handoff, branch `agent/classic-values`, `41c4f18e8c`, pushed to `parked/classic-values`. Guard 2 passed, refs broken 0.
+  NOT compiled yet: `/root/design-scratch/cv/ym2.sh` waits in ymini2's slot since 13:16 (theme and ui tests, clippy of six crates, tests of
+  app-core, part-studio-ui, release-ui, gallery; log `cvcheck.log`). Then: qa's 27 takes in Classic on spark (`/root/qa-scratch/bin/classic27.sh`,
+  read its head; before EVERY land from now on), then `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh`.
+- The rule in code: `crates/theme/src/classic.txt` (role, light, dark) against every colour of both Classic themes
+  (`tests::classic_draws_v0_4_111s_colours`); a new role needs a row, by `/root/design-scratch/cv/table.py <tree>`, which also says what differs from
+  c41700a5's own theme files. `cv/pairs.py <tree>`: roles whose light/dark pair v0.4.111's source never drew; look at each new one before writing
+  the table. The table can't see a screen that takes the wrong role: those places are in `crates/ui/src/classic_tests.rs`, and in qa's pictures.
+- Causes, each fixed: main button (was a fixed #1651b0 in dark) and its disabled fill (15 % see-through, not mixed with the panel); error outlines of the
+  feature dialog (`[form] error`, #bd3039 in dark); release dialog's frame (`[modal] form-line`); swatches (mapped in Classic dark, true colours in
+  the new look); an icon button that is on (hover as the others'); the Repair button of the right strip (`strip_close`); a dialog's checkbox
+  (`modal_toggle`) and an opening tooltip's title (`tip_title`), both 1 px.
+- Left on purpose: the drawing dialogs' green ✓. v0.4.111 drew #009500 in 21 files and #009400 in 14; one value is one step off (invisible) in one group.
+- Not differences: clock times, free memory, the temp folder's name, the profile's ms, "Noshape images" (renamed on purpose).
+- design-corners comes behind it and touches the same files: rebase, run `table.py` and look at each new row before committing the table, and keep
+  its new `check_*`, `tip_*` and `page_*` helpers from bringing the differences back.
 
 ## Now (12-24 12:49)
 
