@@ -609,6 +609,12 @@ fn locate_target(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::ass
         if let Some(b) = name.strip_prefix("tool:").and_then(|d| noshape_app_core::ui_script::bounds_of(&format!("button:{d}"))) {
             return Ok(b.center());
         }
+        // ... with its key after the name ("Construction (Q)": live2 hm1224-ses-arcprofile s102 hovers it).
+        if let Some(d) = name.strip_prefix("tool:")
+            && let [(_, b)] = noshape_app_core::ui_script::named(&format!("button:{d} (")).as_slice()
+        {
+            return Ok(b.center());
+        }
         // ... or by the words of its tooltip, when only one has them all (live ev1214-session-mass-properties-tool: "Mass
         // properties" is the corner's "Display mass and section properties", not a tool search).
         // (Names of two words or more: a dropdown's one-word tool stays a search.)
