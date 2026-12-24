@@ -317,6 +317,29 @@ pub fn page_title<E: Styled>(title: E) -> E {
     if floating() { title.border_color(gpui_kit::transparent_black()).text_color(paint(t().text.primary)) } else { title }
 }
 
+/// [`page_title`] of a pane that centres it in Classic: at the left like the other panes' names.
+pub fn pane_name<E: Styled>(title: E) -> E {
+    if floating() { page_title(title).justify_start().px(px(t().space.md)) } else { title }
+}
+
+/// The name on a tool's help card, which has a band of its own in Classic.
+pub fn help_name<E: Styled>(name: E) -> E {
+    if !floating() {
+        return name;
+    }
+    let t = t();
+    name.border_0().bg(gpui_kit::transparent_black()).pt(px(t.space.sm)).h_auto().text_color(paint(t.text.primary))
+}
+
+/// What a pane waits for, in a quiet box; a coloured notice in Classic.
+pub fn pane_hint<E: Styled>(note: E) -> E {
+    if !floating() {
+        return note;
+    }
+    let t = t();
+    note.p(px(t.space.md)).rounded(px(t.radius.control)).border_color(gpui_kit::transparent_black()).bg(paint(t.button.secondary)).text_color(paint(t.text.secondary))
+}
+
 /// The bar of buttons at a pane's bottom.
 pub fn page_foot<E: Styled>(bar: E) -> E {
     if !floating() {

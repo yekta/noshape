@@ -856,6 +856,7 @@ pub fn yellow_banner(text: String, done: impl Fn(&ClickEvent, &mut Window, &mut 
         .bg(rgb(0xfab601))
         .text_size(px(13.))
         .text_color(rgb(0x333333))
+        .map(noshape_ui::page_banner)
         .child(div().pt(px(1.)).child(text))
         .child(div().w(px(60.)))
         .child(crate::ui_script::mark(
