@@ -2,32 +2,30 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-24 13:26 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-24 13:44 UTC.
 
-## RESUME HERE (12-24 13:26 UTC)
+## RESUME HERE (12-24 13:44 UTC)
 0. RULE (DECISIONS f9aa846dca): before a Boolean, fillet or volume land: tools/parity/feature_times.py over every document, v0.4.111's released CLI against the change's release build, on one quiet Mac
    (ymini2 bool-keep/s2t: R110, R111, MAIN = before shell2c, SH2D = shell2c, STK = main's stack, LATE, ONE, FIX; shp/all = 195 documents, with cli-suppress-stall, cli-suppress-segv, cli-delete-crash and cli-draft-segv
    in it for good: their Shells caught shell2c's slowdown; `tools/turns.py <rounds> <dirs,comma> <doc> <feature>` times one feature in turns); private documents on vibe2 only. ("c2/" = /root/bool-scratch/c2.)
    Every Shell change (lead, qa): on vibe2 `~/bin/slot bash ~/keep/qa/picks/shellpicks.sh <cli>` (MMS=1 or 2 for one size a ticket); a pick near the 30 s of CPU again alone with onepick.py.
-1. TODAY'S RELEASE (v0.4.112, 17:00; lead). FOUR COMMITS = parked/bool-rel112b 42c120505b (worktree bool-races, branch bool-rel112b, on 8540ef5503), already the candidate: release/v0.4.112 = 67168fa1dd,
-   CI run 51594380303 started about 13:25. ANYTHING RED: one line to the lead at once, so CI is stopped. Both results below go to the lead IN ONE MESSAGE.
-   (a) 1b15dec0ef: the loft test's clippy error. (b) e39625860c: SHEET_WORK 3 M -> 8 M, counted on the calling thread. SETTLED: with every thread counted the most a Shell that builds takes is 2,316,333 (hose cup,
-   2.5 mm); failed tries at most 270,673; SLAB_WORK's most is 1,492,806 of 4.5 M, left as it is. (c) 66b1a45183 (new): OUTWARD Shells skip the wall check (keeps_its_wall), as v0.4.111, which had none; inward ones keep
-   it with the loft fix. Its first version (a rule that skipped points past the opening within one wall of the removed face) was too narrow: britatap (c2-surf-workshop-britatap, 1 mm outwards, face 133.7689 0
-   318.6671) was still refused on the Mac and its own test failed. (d) 42c120505b: the slabs' straight edges as lines only in a second try, where the wall check refused the first body (inwards only, so); without them
-   crash957-after-del-sk4 (faces 52.9999 10.5 -1.2697 and -13.2933 0.5 -10.2873, 1 mm outwards) ends on the Mac: 3.4 s (v0.4.111 4.3) and 4.4 s (4.8), an error in both versions. It had run without end in OCCT's
-   ProjLib_Function (BOPAlgo_MPC), a loop that asks no time limit.
-   RUNNING, read the files after a compaction (the watchers end with it):
-   - vibe2, unit bool-swk, c2/swk.out: KBIN, CLIPPY, then "RES test result": 89 passed, 0 failed, a_shells_wall_ends_at_the_opening_its_face_rolls_over_to among them. That test is new and never ran: it shells a
-     turned body with a free-form round by the slabs and by Auto; if it fails because the slabs can't build that body or by its bounds (0.93-1.0 of a square wall), the test is wrong, not the code: say so. "scp: No such
-     file" or "rsync error" = the connection: `systemctl reset-failed bool-swk`, start c2/swk.sh again.
-   - ymini, ticket 1798118660.96856 (first in the queue), unit bool-swl (c2/swl.out: the build), then unit bool-swm (c2/swm.out): the sleeve test (4 lines of 245.0442 of 245.0442 mm3), old = v0.4.111 against new for
-     britatap (Ok, 30 faces, 59,044.167 mm3), crash957's two faces (both end, near v0.4.111's times), loftmir-loft inwards (Ok, 1437.659 mm3) and outwards (an error in both), then all Shell tests (89 passed).
-   GREEN: qa starts all Shell picks on ymini2 when the lead says; a pick that is worse comes to me first. Then the same commits on main as they are, before 3 (a normal land; (a) comes with the loft fix, see 2).
-   AFTER THAT on main: parked/bool-opening 8045910531 (WIP on the first version, compiles, never ran): a point is skipped where it is past the opening's PLANE and the kept face's own point is short of it, however
-   wide the fillet (another surface: within a wall, or an edge in common). It replaces the skip for outward Shells only after its own test, the finished britatap body (c2/rel/shell-8.brep, from b/shell-8.brep) and qa's
-   outward picks on the Mac.
-2. ON MAIN: the loft fix LANDED = 495ed629dc: tell qa the sha (asked for it), then parked/bool-loftwall can go. (a) is in it, so 1 lands as three commits (b, c, d).
+1. FIRST: THE LEAD'S QUESTION BEFORE THE TAG (v0.4.112, 17:00). Shell case 2756e521fec08ecc (untraced: vibe2 and here only) builds the same body as before (3.225315367e-5 m3, 43 faces) with another FACE HISTORY.
+   A saved fillet or sketch finds its face through it. Compare v0.4.111, the stack without the last commits, and the new code. NEW = v0.4.111: one line to the lead, fine. NEW differs from v0.4.111: name the faces that
+   changed, then check whether a sketch or fillet saved on them with v0.4.111 still finds its face; one that doesn't HOLDS THE RELEASE.
+   SO FAR: new code 785a9245a2fb0b0b, the candidate before (8540ef5503, slab edges as lines) 7d13ca39020867ff. The records in vibe2 ~/tmp/bool/walls of 12-23 (main, new, new5, 2cm, fix) say 785a..., those with the
+   lines (late, loft, pf) 7d13...: so the lines changed it and the new code took that back. NOT yet shown for v0.4.111 itself: unit bool-sw111 (c2/sw111.out, ends in SW111-DONE) builds its kernel test on vibe2
+   ~/tmp/bool/r111 and runs the case with v0.4.111 (kbin111), the candidate before (../sw/kbin) and the new code (../sw/kbinK).
+   THE CANDIDATE is final: bda0c48643 on release/v0.4.112, CI run 51597153422; mine in it = parked/bool-rel112b c4168f3992 on 8540ef5503: SHEET_WORK 8 M (the most a Shell that builds takes, all threads counted:
+   2,316,333); OUTWARD Shells skip the wall check, as v0.4.111 had none (c2-surf-workshop-britatap's right body was refused); the slabs' straight edges as lines only in a second try where the wall check refused the
+   first body (with them crash957-after-del-sk4 ran without end on a Mac, in OCCT's ProjLib_Function). On ymini, v0.4.111 / new: britatap Ok, 30 faces, 59,044.167 mm3; crash957's two faces end in an error in
+   both, 6.0 / 5.3 s and 5.4 / 4.9 s; the one-wall sleeve whole. 88 Shell tests pass on ymini and vibe2, clippy clean, 211 cases: 127 build, only that history differs. The exact commit's Shell tests: c2/swu-vibe2.out.
+   qa runs all Shell picks on ymini2; a pick that is worse comes to me first.
+   ON THE LIST for 05:00: loftmir-loft on a QUIET Mac, v0.4.111 / new, measured beside other runs: inwards (face 9.4355 1.3091 9.231, 1 mm) 3.6 / 4.7 s, outwards (-8.7473 18.6937 9.2251, an error in both) 2.1 / 3.1 s.
+2. ON MAIN: the loft fix is 495ed629dc (qa has the sha). The release's three code commits = branch bool-main3 dc4108f440 (worktree bool-races; kernel and brep files identical to c4168f3992): unit bool-land-rel3,
+   /root/bool-scratch/land-rel3.out must say QUEUED. AFTER THAT parked/bool-opening 8045910531 (WIP, never ran): the wall check skips a point past the opening's PLANE where the kept face's own point is short of it. It
+   replaces the skip for outward Shells after a test of its own, the finished britatap body (c2/rel/shell-8.brep, from b/shell-8.brep) and qa's outward picks on the Mac. THE TEST must work at the app's working scale
+   of 1000 (corpus replays run at 1): at 1000 OCCT's fuse of the slabs of a turned part with a spline round (c2/rel/t/shell-0.brep) comes back empty, at 1 it builds (9 faces, 1054.6709 mm3) and was refused.
+   RB.SH (after the release): NOSHAPE_RB_ONLY=1 must hold for every later step too (exit 255): a second ssh that failed made it build here. Without the flag: another host first, here last, said in the first line.
    Then the TWO T2 TESTS = parked/bool-t2tests 8da710b5aa (directory bool-hand): the race in Shell's threads and crossing grooves (ours is exact, OCCT's own body 1.6e-5 off: compared at 1e-4).
    Rebase and land. The 2 mm Shell picks in full order were green at 12:24; the picks scripts' exit codes are done and in use by qa.
 3. TONIGHT'S GATE on spark for the 05:00 release of 12-25 (FIRST=1, start by 23:00 at the latest, tell the lead when it can start): the slow Shells, the count over all threads, core's draft fix parked/core-t2red
