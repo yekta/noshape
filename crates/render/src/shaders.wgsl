@@ -32,6 +32,7 @@ struct Look {
     cap_hatch: f32,
     cap_tint: f32,           // how much of the section plane's own colour lies over the cut
     gloss: f32,              // how much of the specular light the new look keeps
+    compare_same: vec3<f32>, // what two compared versions share; 0: COMPARE_SAME
 };
 
 struct Globals {
@@ -393,6 +394,7 @@ fn compare_tint(i: MeshOut, front: bool, own: vec3<f32>) -> vec3<f32> {
     var n = normalize(i.normal);
     if (!front) { n = -n; }
     let same = other.w >= 0.0 && abs(compare_depth(i.world) - other.w) < COMPARE_NEAR_ZERO && dot(n, other.xyz) > COMPARE_NORMAL_FACTOR;
+    if (same && any(g.look.compare_same > vec3(0.0))) { return g.look.compare_same; }
     var tint = COMPARE_SAME;
     if (!same) { tint = select(COMPARE_TARGET, COMPARE_BASE, layer == 1u); }
     return srgb_to_linear(tint);

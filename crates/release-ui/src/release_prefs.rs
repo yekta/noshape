@@ -248,6 +248,7 @@ fn check(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool, ena
 impl Render for ReleasePrefsView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
+        let indent = if noshape_ui::floating() { 0. } else { 15. };
         let changed = self.edited != self.saved;
         let save = |id: &'static str, cx: &mut Context<Self>| os::primary_button(id, "Save release settings").disabled(!changed).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.save(cx)));
         let (save_top, save_bottom) = (save("save-release-settings-top", cx), save("save-release-settings", cx));
@@ -300,11 +301,11 @@ impl Render for ReleasePrefsView {
         let workflows = section("Workflows", Some(crate::assets::icon("help-gray", 20., cx)))
             .child(
                 v_flex()
-                    .pl(px(15.))
+                    .pl(px(indent))
                     .pt(px(8.))
                     .child(toggle("rm-managed", "Enable managed workflows", e.managed_workflows, |s| s.managed_workflows = !s.managed_workflows, cx))
                     .when(e.managed_workflows, |d| {
-                        d.child(h_flex().pt(px(10.)).pl(px(175.)).gap(px(90.)).map(noshape_ui::page_tabs).child(tab(0, "Release workflow", cx)).child(tab(1, "Obsoletion workflow", cx))).child(workflow)
+                        d.child(h_flex().pt(px(10.)).pl(px(175.)).gap(px(90.)).map(noshape_ui::page_tabs).when(noshape_ui::floating(), |d| d.ml_0()).child(tab(0, "Release workflow", cx)).child(tab(1, "Obsoletion workflow", cx))).child(workflow)
                     }),
             );
 
@@ -383,7 +384,7 @@ impl Render for ReleasePrefsView {
         let id_copy = scheme_id.clone();
         let revisions = section("Revisions and part numbers", None).child(
             v_flex()
-                .pl(px(15.))
+                .pl(px(indent))
                 .child(label("Revision scheme"))
                 .child(div().w(px(525.)).child(select))
                 .children(new_scheme)
@@ -414,13 +415,13 @@ impl Render for ReleasePrefsView {
         );
 
         // ---- Access, Actions
-        let access = section("Access", None).child(v_flex().pl(px(15.)).pt(px(8.)).children(rs::ACCESS.iter().enumerate().map(|(i, t)| {
+        let access = section("Access", None).child(v_flex().pl(px(indent)).pt(px(8.)).children(rs::ACCESS.iter().enumerate().map(|(i, t)| {
             check(SharedString::from(format!("rm-access-{i}")), *t, e.access[i], true).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                 this.edited.access[i] = !this.edited.access[i];
                 cx.notify();
             }))
         })));
-        let actions = section("Actions", None).child(v_flex().pl(px(15.)).pt(px(8.)).child(toggle(
+        let actions = section("Actions", None).child(v_flex().pl(px(indent)).pt(px(8.)).child(toggle(
             "rm-new-revision",
             "Require a new revision when an item's properties have changed",
             e.require_new_revision,
@@ -431,7 +432,7 @@ impl Render for ReleasePrefsView {
         // ---- Watermarks
         let watermarks = section("Watermarks", None).child(
             v_flex()
-                .pl(px(15.))
+                .pl(px(indent))
                 .pt(px(8.))
                 // Turning watermarks off also clears the second option (live).
                 .child(toggle("rm-watermark", "Show watermark for drawings", e.show_watermark, |s| {
@@ -450,7 +451,7 @@ impl Render for ReleasePrefsView {
 
         // ---- Release conditions
         let conditions = section("Release conditions", Some(div().pl(px(6.)).text_size(px(13.)).text_color(pal.text_muted).child("Selected conditions will prevent a Release from being created").into_any_element())).child(
-            v_flex().pl(px(15.)).pt(px(8.)).children(rs::CONDITIONS.iter().enumerate().map(|(i, t)| {
+            v_flex().pl(px(indent)).pt(px(8.)).children(rs::CONDITIONS.iter().enumerate().map(|(i, t)| {
                 check(SharedString::from(format!("rm-condition-{i}")), *t, e.conditions[i], true).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.edited.conditions[i] = !this.edited.conditions[i];
                     cx.notify();
@@ -470,7 +471,7 @@ impl Render for ReleasePrefsView {
         });
         let candidate = section("Create Release candidate dialog", None).child(
             v_flex()
-                .pl(px(15.))
+                .pl(px(indent))
                 .pt(px(8.))
                 .child(
                     h_flex()
@@ -492,7 +493,7 @@ impl Render for ReleasePrefsView {
         );
 
         // ---- Obsoletion
-        let obsoletion = section("Obsoletion", None).child(v_flex().pl(px(15.)).pt(px(8.)).child(toggle(
+        let obsoletion = section("Obsoletion", None).child(v_flex().pl(px(indent)).pt(px(8.)).child(toggle(
             "rm-auto-obsolete",
             "Automatically obsolete previous released revisions",
             e.auto_obsolete,
@@ -541,8 +542,8 @@ mod chart {
     }
 
     pub fn open(w: f32, h: f32) -> String {
-        let (page, ink) = (inks().page, ink());
-        format!(r##"<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" font-family="Roboto" font-size="13" fill="{ink}"><rect width="100%" height="100%" fill="{page}"/>"##)
+        let (page, ink, font) = (inks().page, ink(), crate::theme::ui_font());
+        format!(r##"<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" font-family="{font}" font-size="13" fill="{ink}"><rect width="100%" height="100%" fill="{page}"/>"##)
     }
 
     pub fn line(s: &mut String, pts: &[(f32, f32)]) {
@@ -589,10 +590,15 @@ mod chart {
             let ly = mid + 16. * (i as f32 - (lines.len() - 1) as f32 / 2.);
             let _ = write!(s, r#"<text x="{}" y="{ly}" text-anchor="middle" font-size="13" fill="{LABEL}">{l}</text>"#, x + w / 2.);
         }
-        // The caption and its marker centred under the panel (Roboto 11 px:
-        // "Workspace" about 52 px, "Version" 38 px).
+        // The caption and its marker centred under the panel (11 px: "Workspace" about 52 px in Roboto and 58 in
+        // DM Sans, "Version" 38 and 39).
         let cy = y + h - 10.;
-        let text_w = if caption == "Workspace" { 52. } else { 38. };
+        let text_w = match (caption == "Workspace", noshape_ui::floating()) {
+            (true, false) => 52.,
+            (true, true) => 58.,
+            (false, false) => 38.,
+            (false, true) => 39.,
+        };
         let start = x + w / 2. - (text_w + 15.) / 2.;
         let _ = write!(s, r#"<text x="{start}" y="{}" font-size="11">{caption}</text>"#, cy + 4.);
         let mx = start + text_w + 9.5;
@@ -716,6 +722,7 @@ mod tests {
             assert!(svg.contains(&format!("height=\"100%\" fill=\"{page}\"")), "{name}");
             assert!(resvg::usvg::Tree::from_str(&svg, &Default::default()).is_ok(), "{name}");
             assert!(svg.contains("fill=\"#1f1f1f\">Released</text>"), "{name}");
+            assert!(svg.contains(if name == "classic-light" { "font-family=\"Roboto\"" } else { "font-family=\"DM Sans\"" }), "{name}");
             assert!(name != "dark" || !svg.contains("#ffffff"), "{name}");
         }
     }

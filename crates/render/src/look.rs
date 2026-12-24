@@ -42,6 +42,8 @@ pub struct Look {
     pub soft_light: f32,
     /// How dark the parts' shadow on the ground is (0: none).
     pub ground_shadow: f32,
+    /// What two compared versions share (None: Classic's white).
+    pub compare_same: Option<Rgb>,
 }
 
 /// The colours of what is hovered, picked or a dialog's hovered chip: lines, edges and points, and faces.
@@ -102,6 +104,7 @@ impl Default for Look {
             light: Light::default(),
             soft_light: 0.0,
             ground_shadow: 0.0,
+            compare_same: None,
         }
     }
 }
@@ -139,6 +142,8 @@ pub(crate) struct LookUniform {
     cap: CapLook,
     gloss: f32,
     pad: [f32; 2],
+    compare_same: Rgb,
+    pad2: f32,
 }
 
 impl LookUniform {
@@ -175,6 +180,8 @@ impl LookUniform {
             cap: l.cap,
             gloss: light.gloss,
             pad: [0.0; 2],
+            compare_same: l.compare_same.unwrap_or_default(),
+            pad2: 0.0,
         }
     }
 }

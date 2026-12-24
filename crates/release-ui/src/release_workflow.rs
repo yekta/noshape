@@ -7,7 +7,7 @@
 //! like d3-zoom (wheel, drag, double-click) and nodes can be dragged.
 //!
 //! Drawn as SVG (the edge labels follow their edges, rotated) and rendered
-//! with resvg in Roboto.
+//! with resvg in the theme's font.
 
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -182,10 +182,11 @@ impl Lightbox {
             (a.0 + dx * t, a.1 + dy * t)
         };
         let Inks { page, ink, link, quiet, frame } = inks("#000000");
+        let font = crate::theme::ui_font();
         let mut s = String::new();
         let _ = write!(
             s,
-            r##"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{w}" height="{h}" viewBox="0 0 {w} {h}" font-family="Roboto"><defs><marker id="wkfl-end-arrow" viewBox="0 -5 10 10" refX="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,-5L10,0L0,5L2,0" fill="{link}" stroke-width="0"/></marker></defs><rect x="0.5" y="0.5" width="{}" height="{}" fill="{page}" stroke="{frame}" stroke-width="1"/><g transform="translate({} {}) scale({})">"##,
+            r##"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{w}" height="{h}" viewBox="0 0 {w} {h}" font-family="{font}"><defs><marker id="wkfl-end-arrow" viewBox="0 -5 10 10" refX="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,-5L10,0L0,5L2,0" fill="{link}" stroke-width="0"/></marker></defs><rect x="0.5" y="0.5" width="{}" height="{}" fill="{page}" stroke="{frame}" stroke-width="1"/><g transform="translate({} {}) scale({})">"##,
             w - 1.,
             h - 1.,
             self.tx,
@@ -258,10 +259,10 @@ impl Lightbox {
     }
 }
 
-/// The app's UI font for the diagram's text (Onshape's Flama → Roboto).
+/// The themes' UI fonts for the diagram's text (Classic: Onshape's Flama → Roboto).
 static FONTS: std::sync::LazyLock<Arc<resvg::usvg::fontdb::Database>> = std::sync::LazyLock::new(|| {
     let mut db = resvg::usvg::fontdb::Database::new();
-    for data in [&include_bytes!("../../app/assets/fonts/Roboto-Regular.ttf")[..], include_bytes!("../../app/assets/fonts/Roboto-Medium.ttf"), include_bytes!("../../app/assets/fonts/Roboto-Bold.ttf")] {
+    for data in [&include_bytes!("../../app/assets/fonts/Roboto-Regular.ttf")[..], include_bytes!("../../app/assets/fonts/Roboto-Medium.ttf"), include_bytes!("../../app/assets/fonts/Roboto-Bold.ttf"), include_bytes!("../../app/assets/fonts/DMSans-Regular.ttf"), include_bytes!("../../app/assets/fonts/DMSans-Medium.ttf"), include_bytes!("../../app/assets/fonts/DMSans-SemiBold.ttf"), include_bytes!("../../app/assets/fonts/DMSans-Bold.ttf")] {
         db.load_font_data(data.to_vec());
     }
     db.set_sans_serif_family("Roboto");
@@ -292,7 +293,7 @@ pub(crate) fn inks(ink: &str) -> Inks {
 /// an image `w` x `h` at scale `sf`.
 pub(crate) fn rasterize(svg: &str, w: f32, h: f32, sf: f32) -> Option<Arc<RenderImage>> {
     use resvg::{tiny_skia, usvg};
-    let opt = usvg::Options { fontdb: FONTS.clone(), font_family: "Roboto".into(), ..Default::default() };
+    let opt = usvg::Options { fontdb: FONTS.clone(), font_family: crate::theme::ui_font().into(), ..Default::default() };
     let tree = usvg::Tree::from_str(svg, &opt).ok()?;
     let mut pm = tiny_skia::Pixmap::new((w * sf).ceil() as u32, (h * sf).ceil() as u32)?;
     resvg::render(&tree, tiny_skia::Transform::from_scale(sf, sf), &mut pm.as_mut());

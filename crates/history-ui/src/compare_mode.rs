@@ -35,7 +35,7 @@ use std::sync::Arc;
 /// Base (workspace) blue and target (version) red (live 953).
 pub const BASE_BLUE: u32 = 0x1651b0;
 pub const TARGET_RED: u32 = 0xbd3039;
-/// The bar's names (live 953: both dark blue).
+/// The bar's names (live 953: both dark blue); the new look gives each its side's colour.
 const BAR_NAME: u32 = 0x164b7b;
 /// Tab dots (live 952).
 const DOT_YELLOW: u32 = 0xfab601;
@@ -384,14 +384,14 @@ pub fn render_bar(doc: &Entity<DocModel>, cx: &App) -> Option<AnyElement> {
     let pal = p();
     let word = |t: String, c: u32| div().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(rgb(c)).child(t);
     // The names are links (live dom ui2-compare: "Go to 'Main'").
-    let link = |id: &'static str, t: String, side: Side| {
+    let link = |id: &'static str, t: String, side: Side, own: u32| {
         let d = doc.clone();
         div()
             .id(id)
             .cursor_pointer()
             .tooltip(crate::ui::tooltip(format!("Go to '{t}'")))
             .on_click(move |_, _, cx| go_to(&d, side, cx))
-            .child(word(t, BAR_NAME))
+            .child(word(t, if noshape_ui::floating() { own } else { BAR_NAME }))
     };
     let d = doc.clone();
     Some(
@@ -407,9 +407,9 @@ pub fn render_bar(doc: &Entity<DocModel>, cx: &App) -> Option<AnyElement> {
             .rounded_b(px(6.))
             .map(noshape_ui::toolbar_notice)
             .child(word("Comparing".into(), 0x333333))
-            .child(link("compare-go-base", s.base_label.clone(), s.base_side))
+            .child(link("compare-go-base", s.base_label.clone(), s.base_side, BASE_BLUE))
             .child(word("and".into(), 0x333333))
-            .child(link("compare-go-target", s.target_label.clone(), s.target_side))
+            .child(link("compare-go-target", s.target_label.clone(), s.target_side, TARGET_RED))
             .child(
                 div()
                     .id("compare-reverse")

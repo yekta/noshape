@@ -152,12 +152,13 @@ pub fn solid_marks() -> bool {
     view().highlight.mark == Mark::Solid
 }
 
+fn rgb(c: Color) -> [f32; 3] {
+    let [r, g, b, _] = linear(c);
+    [r, g, b]
+}
+
 fn marks() -> Marks {
     let lit = &view().highlight;
-    let rgb = |c| {
-        let [r, g, b, _] = linear(c);
-        [r, g, b]
-    };
     Marks { hover: rgb(lit.hover), selected: rgb(lit.selected), chip: rgb(lit.chip), hover_fill: rgb(lit.hover_fill), selected_fill: rgb(lit.selected_fill), chip_fill: rgb(lit.chip_fill) }
 }
 
@@ -172,6 +173,7 @@ pub fn look() -> Look {
         light: Light { sky: light.sky, ground: light.ground, key: light.key, wrap: light.wrap, fill: light.fill, rim: light.rim, gloss: light.gloss },
         soft_light: light.soft,
         ground_shadow: light.shadow,
+        compare_same: new_look().then(|| rgb(view.part.first)),
         ..Look::default()
     }
 }
