@@ -5600,7 +5600,21 @@ impl SketchEditor {
         self.pending_corner.is_some() || self.invalid_corner.is_some()
     }
 
+    /// A curve is picked for Sketch fillet and more is selected beside it: a corner clicked after it.
+    fn corner_after_pick(&self) -> bool {
+        self.tool == Tool::Fillet && !self.corner_pending() && self.picks.len() == 1 && self.selection.len() > 1
+    }
+
     pub fn commit_corner(&mut self, data: &mut SketchData) -> EditOutcome {
+        // A corner clicked after a picked curve is filleted alone (live2 hm1221-skfillet-boxclick s308).
+        if self.corner_after_pick()
+            && let Some(pid) = self.selection.iter().copied().find(|e| data.sketch.kind(*e) == Some(EntityKind::Point))
+            && let Some(made) = Self::try_fillet_corner(data, pid, self.fillet_radius)
+        {
+            self.picks.clear();
+            self.pending_corners = self.selection.clone();
+            self.pending_corner = Some(made);
+        }
         // Enter on a red preview does nothing (live).
         let Some((preview, result)) = self.pending_corner.take() else { return EditOutcome::none() };
         self.pending_corner_pid = None;
@@ -7304,7 +7318,7 @@ impl SketchEditor {
             EnterTarget::Text
         } else if self.slot_pending() {
             EnterTarget::Slot
-        } else if self.corner_pending() {
+        } else if self.corner_pending() || self.corner_after_pick() {
             EnterTarget::Corner
         } else if self.polygon_sides_pending() {
             EnterTarget::PolygonSides
@@ -23384,20 +23398,28 @@ mod tests {
     /// its right end point clicked: both selected, no fillet previews.
     #[test]
     fn a_point_clicked_after_a_picked_line_joins_the_selection_without_a_fillet() {
-        let (mut ed, mut d) = editor(Tool::Fillet);
-        let r = d.sketch.corner_rectangle(v(0.005, 0.005), v(0.025, 0.015));
-        let top = d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).find(|e| matches!(d.sketch.curve(e.id), Some(Curve2::Line { a, b }) if (a.y - 0.015).abs() < 1e-9 && (b.y - 0.015).abs() < 1e-9)).expect("the top side").id;
-        let corner = r.points.iter().copied().find(|q| d.sketch.point(*q).is_some_and(|c| (c - v(0.025, 0.015)).length() < 1e-9)).expect("the corner");
-        ed.tool_down(&mut d, v(0.015, 0.015), Some(top), false, false);
-        ed.tool_up(&mut d, v(0.015, 0.015));
-        assert_eq!(ed.selection, vec![top]);
-        let at = v(0.025, 0.015) - v(5.0 * PX, 0.0);
-        ed.tool_down(&mut d, at, Some(corner), false, false);
-        ed.tool_up(&mut d, at);
-        assert_eq!((ed.selection.clone(), ed.fillet_preview(&d.sketch).is_none()), (vec![top, corner], true));
-        // s27: Escape ends the tool and both go (the point too).
-        assert!(ed.cancel());
-        assert_eq!((ed.tool, ed.selection.is_empty()), (Tool::Select, true));
+        for enter in [true, false] {
+            let (mut ed, mut d) = editor(Tool::Fillet);
+            let r = d.sketch.corner_rectangle(v(0.005, 0.005), v(0.025, 0.015));
+            let top = d.sketch.entities().filter(|e| e.kind() == EntityKind::Line).find(|e| matches!(d.sketch.curve(e.id), Some(Curve2::Line { a, b }) if (a.y - 0.015).abs() < 1e-9 && (b.y - 0.015).abs() < 1e-9)).expect("the top side").id;
+            let corner = r.points.iter().copied().find(|q| d.sketch.point(*q).is_some_and(|c| (c - v(0.025, 0.015)).length() < 1e-9)).expect("the corner");
+            ed.tool_down(&mut d, v(0.015, 0.015), Some(top), false, false);
+            ed.tool_up(&mut d, v(0.015, 0.015));
+            assert_eq!(ed.selection, vec![top]);
+            let at = v(0.025, 0.015) - v(5.0 * PX, 0.0);
+            ed.tool_down(&mut d, at, Some(corner), false, false);
+            ed.tool_up(&mut d, at);
+            assert_eq!((ed.selection.clone(), ed.fillet_preview(&d.sketch).is_none()), (vec![top, corner], true));
+            // Enter fillets the corner alone (live2 hm1221-skfillet-boxclick s308, three takes).
+            if enter {
+                assert!(ed.enter_target() == EnterTarget::Corner && ed.commit_corner(&mut d).changed);
+                assert_eq!((count(&d, EntityKind::Arc), ed.selection.len(), ed.dim_edit.is_some()), (1, 0, true), "(arcs, selected, box)");
+                continue;
+            }
+            // s27: Escape ends the tool and both go (the point too).
+            assert!(ed.cancel());
+            assert_eq!((ed.tool, ed.selection.is_empty()), (Tool::Select, true));
+        }
     }
 
     /// The arc's middle at `r` for the corner `pid` (where the arrow drags it).
