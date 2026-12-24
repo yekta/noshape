@@ -37,18 +37,22 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-24 23:50)
+## NOW (12-25 00:00)
 
 - **Lead 23:3x:** the v0.4.113 candidate is named (fb6ed5490a), main is open. Land in this order, each once its tests and replays are green, one land at a time: (1) Ctrl box,
   leader, run.py; (2) the triad; (3) the edge reach (10 x 10 px square). Tests and replays on spark or ymini2; vibe2 only for the land queue. The Windows fix is on main.
 - **psui-uf3, branch psui-ctrlbox, rebased on 5a64f4d866 and squashed:** 45763aebee (Ctrl box), 00e36ec75c (leader), 754262bbef (run.py), and the triad on top. None queued.
   The triad now also has live2's answers (relay 22:56, 23:31; first takes, hm1224-asm-triad3, -4, -5): after an arrow or ring drag the first click elsewhere changes nothing
   (empty space, or another part's face while the box is open), the second empty one clears; a plane square's drag as the ball's; a ring dragged again counts on from the first
-  start (`triad_drag_goes_on`). New code of 23:45 has not compiled or run yet. **Land (1) alone:** a branch at 754262bbef (its assembly tests passed in the red run, all
+  start (`triad_drag_goes_on`). **Land (1) alone:** a branch at 754262bbef (its assembly tests passed in the red run, all
   but the two triad ones; drawing-ui 254 passed at 20:48), after the replays of box3, emptydrag2 and leaderdrag2.
-- **Runs on spark:** `~/tmp/psui/tri2.out` (the triad tests, full assembly-ui, TRI-DONE; its cargo waits behind the edge tests, 5 jobs of others in the queue), then crep.sh by itself:
-  `~/tmp/psui/crep.out` (REPS, CREP-DONE; the CREP-DONE line already there is the red first run's), results `s-crep/*.txt`. If red: fix, `touch -c`, sync
-  (`NOSHAPE_RB_HOST=spark tools/tiers/rb.sh true`), start /root/psui-scratch/tri2-sp.sh there again.
+- **Second full assembly-ui run (23:57): 309 passed, only the two triad tests red.** So (1) needs just its replays. In both tests a number typed after the SECOND drag and Enter has
+  no effect: the box and the part keep the drag's value (12 typed: still 1.3 mm; 30 typed: still 10 deg). Neither test types after a first drag, so it isn't known whether the
+  second drag matters. Look first at `apply_manip_value` (assembly_panels.rs ~2484: returns early while `self.drag` is set) and at whether the text reaches the box at all
+  (`simulate_input`; compare an older test that types into this box). May be a real fault, not the tests.
+- **Running on spark:** crep.sh, started 23:58: `~/tmp/psui/crep.out` (BUILT, one slot ticket, REPS, CREP-DONE), results `s-crep/*.txt`; its app holds the triad commit too, whose typing
+  fault doesn't touch box3, emptydrag2 or leaderdrag2. **When those three (t1, t2) match: land 754262bbef alone.** Never sync psui-uf3 while tests run there: the sync deletes tri.log.
+- **Edge reach:** render, app-core and part-studio-ui (1423) all green on spark; its replays wait in the slot (`~/tmp/psui/edge.out`, EDGE-DONE).
 - After landing: tick TAKE-ASM-EMPTYDRAG-CTRL, TAKE-ASM-BOX-CTRL, TAKE-DRW-LEADER-SELECT, TAKE-ASM-TRIAD-FIELD; rows in the feel matrix with their takes. Replay
   hm1224-asm-ctrlbox2, -triad3, -triad4, -triad5 when they are on main.
 - **Not coded, waits for triad3 t2:** a number typed while an arrow is held stays in the box and is never applied during that drag (Enter puts the drag's value back).
