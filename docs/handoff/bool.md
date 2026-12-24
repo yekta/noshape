@@ -2,43 +2,49 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-24 09:20 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-24 12:14 UTC.
 
-## RESUME HERE (12-24 09:20 UTC)
+## RESUME HERE (12-24 12:14 UTC)
 0. RULE (DECISIONS f9aa846dca): before a Boolean, fillet or volume land: tools/parity/feature_times.py over every document, v0.4.111's released CLI against the change's release build, on one quiet Mac
-   (ymini2 bool-keep/s2t: R110, R111, MAIN = main before shell2c, SH2D = shell2c, STK = the stack of 1, LATE = 2; shp/all = 195 documents, with cli-suppress-stall, cli-suppress-segv, cli-delete-crash and cli-draft-segv
+   (ymini2 bool-keep/s2t: R110, R111, MAIN = before shell2c, SH2D = shell2c, STK = main's stack, LATE, ONE, FIX; shp/all = 195 documents, with cli-suppress-stall, cli-suppress-segv, cli-delete-crash and cli-draft-segv
    in it for good: their Shells caught shell2c's slowdown; `tools/turns.py <rounds> <dirs,comma> <doc> <feature>` times one feature in turns); private documents on vibe2 only. ("c2/" = /root/bool-scratch/c2.)
-   The user's stop is over (lead, 08:28). The 17:00 release comes from main.
-00. ~/agents on vibe2 AND spark was deleted at 08:32:52 (core's cleanup script). THE CORPORA NOW LIVE in ~/keep/bool/corpora on vibe2 (all of them, untraced ones too, with shellcorpus) and spark (known origin only: the
-   names in /root/bool-scratch/spark-list.txt and the new recordings), backup here: /root/keep-backup/corpora (private, 700). Back: 1,696 of the 3,421 cases of 12-05 (/root/bool-scratch/restore: manifest.tsv, cov2.tsv,
-   have.py <dir> counts them) and parity56 recorded anew (2,374+ Booleans, the stack's CLI over ymini2's 195 documents: restore/rec-all.py, one minute's work each 50 documents, every Part Studio tab; no document failed).
-   NEXT SMALL JOB after today's release (lead): record the gaps again from their documents or synthetic parts: 96 shfall, 2 gamma-b1, 11 cf-spur-gear, 9 gpf (most of corpus3-6 is gone too: untraced, no source). bool-keep of vibe2 and spark is gone (timing builds are on the Macs).
-1. THE STACK IS ON MAIN (10a2443a63 and the seven before it, 12-24 ~09:20): both race fixes, the cheaper second try, Chamfer 6, the sleeve, the points on all threads. Its worktree and copies are gone.
-2. THE SECOND SHEET TRY LAST = parked/bool-late 11bdb972df (worktree bool-sleeve, two commits on 8a2d822a5e: the points quicker, and the order). Shell2c's second sheet try (without the sheets that bound nothing) now
-   comes after the other ways. 211 cases 0 differ; 195 documents' shapes 0 differ; 761 kernel tests and the model's 14 Shell tests pass. ymini2, ms (v0.4.111 / stack / this): suppress-stall Shell 3 95 / 374 / 97,
-   Shell 7 156 / 343 / 158, suppress-segv Shell 6 82 / 181 / 83, delete-crash Shell 1 411 / 548 / 515, Shell 2 219 / 353 / 223, draft-segv Shell 7 884 / 973 / 966. vibe2: 9488beaf16edb737 240 before shell2c / 400 / 238.
-   ITS GATE RUNS on spark since 08:33 (unit bool-lategate, c2/lategate.out, SLOT_FIRST on the lead's word; main's side isn't cached, the last one took 199 min; its corpora were put back at 08:39-08:46, before its replay; its cache key was made without them: DELETE this run's files in spark ~/agents/bool-gate/cache afterwards; rc 3 "Shell corpus isn't on this host" = passed with the 211
-   cases). Beside it unit bool-crates11 = the crate tests on ymini2 (c2/crates11.out), and unit bool-replaylate = every surviving case on vibe2, the stack's build against this one's (c2/replaylate.out: the untraced ones may not go to spark). Once passed: land AT ONCE after 1 (the lead wants it on main by ~12:15, candidate 12:30). delete-crash Shell 1's +104 ms (an error in
-   v0.4.111 too) is accepted by the lead; shortening that failing try is a later P3. RULE (lead): a number a hair over a rule: start the gate and tell the lead, don't wait for the answer.
-3. THE FIRST RACE CRASHES (shell.cpp, surface_of in drop_far_edges, every release since v0.4.90; "no crash" before was wrong): corpus cases 342b72b0a94ce72b and 34128ac8edc70e58 in one run on vibe2, 5 at a time: segfault
-   in 3 of 160 runs on main before shell2c, 2 of 60 with shell2c, 0 of 320 with the fixes; two core dumps, both in GeomAdaptor_TransformedSurface::initTransformedCache (c2/core, private). THE T2 TEST (synthetic; those two are untraced, never in the repo):
-   shell::a_moved_parts_shell_is_free_of_races in parked/bool-hem 86429ceef9: a moved block with one free-form corner and 15 through holes, 200 Shells in a child process; without the fix it crashed about once in 25 Shells (every try, within 2 s, on ymini), 375 Shells with it none. So ANY moved part with a free-form face and holes could crash in v0.4.90 to v0.4.111. Running both ways: unit bool-racet, c2/racet.out, with the grooves' and the hem test. THE LIST of adaptors threads share: all 55 parallel loops of the kernel's C++, the Rust threads and our OCCT patches' loops read: only the two fixed ones (drop_far_edges, the sheets' Spread) shared one; quad::Surf's (sas, nearest, hint) is shared by march_edge's loop, which never reads those three: safe today, a trap for a change.
-4. SHELL-HEM-HANG (P1): OCCT patch 0042 = parked/bool-hem 86429ceef9 (worktree bool-races: the patch, its test, the race test, the grooves' test; the two race fixes drop out at the rebase). IntersectionWithAnArc searched a line of no length for
-   ever; now it gives the line's one point and the caller's own tolerance takes it or not (in the document those lie 0.05-0.18 mm off: no touch). PASSED on ymini with a private OCCT (only that file compiled anew): kernel
-   758 (no such line met in them), the new ops test a_shell_whose_fuse_meets_a_line_of_no_length_ends 0.3 s. Without the patch it fails at its 60 s; it left its process looping, so it now runs in a child that is killed. The 211 cases on vibe2
-   against c2/new2c.txt: unit bool-hem211b, c2/hem211b.out. THE PROOF: the patch acts only on a line at most 200 ulps of its parameter long, on which the search looped for ever or (from about 50 ulps) stepped over that same stretch; it hands over the line's middle, at most 100 ulps from any point of it, so a real touch there is that point, and the caller keeps it exactly when it lies within its own tolerance; its own gate after 2's. The lead installs the OCCT with the land: never touch /opt/occt.
-   T2 bool_patterns::crossing_helical_grooves on spark: OUR RESULT IS RIGHT (exact volume integrated: 7.7793267e-5 m³, ours 7.7793268e-5, c2/groove.py). OCCT's own cut was invalid, so the test compared nothing; since 008689e484 it is retried with a fuzzy value and comes out valid, 1.6e-5 off. The test now holds ours to the exact volume and a fuzzy OCCT result to 1e-4: in parked/bool-hem, not run yet.
-5. T2 ON SPARK (12-23's run was on a11280a05): after the gates measure cli_shell_gpf_shell3_on_the_merged_cylinder there: spark had 53629.43 mm3, the new pin is 53628.55 +- 0.5 (ymini 53628.55): correct the pin if it
-   still differs. a_96_slab_fuzz_...: "0 steps" in the full run = its first slab attempt built, the retry it counts never ran; alone it passes (1.50 M steps); why isn't known. The other four are known tickets.
-6. 53877acd294246ff misses 1 of 2814 wall points on both sides (4.33 34.73 2.50, old): look at it after 3.
-7. S3 (bool-shell3s = parked/bool-shell3s, one commit on c41019fd9c): the sheets route says when a kept face's offset folds; then the ways after it are skipped. Hose cup refusals 27-39 s -> 0.8-10.3 s;
-   1b21da33 and bf37be35 build as before. After shell2c: rebase, the 211 cases (no ok -> err), timing, gate, land; then the sheets route's own refusal (up to 10 s).
-8. After that: SHELL-FOLD-THICKNESSES (P3, parked; causes and next steps at the end of s2/NOTES.md), T2-SPHERES-CURVED-CUT-DECLINED (P2), T2-BOOL-CORPUS-RECORDINGS (P3), T2-SCREW-THREAD-OCCT-REFERENCE
-   (P3: accept OCCT's refusal, 7617d940a1); gate-host.py's SHELLS_KNOWN loses 99b55ec93fe844a6, abf39e203b00b604, e1140496de966138.
+   Every Shell change (lead, qa): on vibe2 `~/bin/slot bash ~/keep/qa/picks/shellpicks.sh <cli>` (MMS=1 or 2 for one size a ticket); a pick near the 30 s of CPU again alone with onepick.py.
+1. P0 SHELL-LOFT-REFUSED (from qa): the wall check (cf0df0bac0) refused loftmir-loft's right Shell: OCCT's solid classifier took 21 of 100 points in the middle of its walls as outside. FIX = parked/bool-loftwall
+   (worktree bool-races; ac4db7dcc1 is the same patch): a point the classifier calls outside is asked again by rays in six directions, and only a majority of rays that say so refuses the body. In the release candidate
+   v0.4.112 (8540ef5503). Passed: kernel 762, model 865, 195 documents' shapes 0 differ from the stack's, shellpicks 1 mm (652 picks, 0 worse). RUNNING on vibe2 (unit bool-loftv, c2/loftv.out, loftpicks.txt):
+   shellpicks 2 mm, then the 211 cases (loft211.txt against stk2.txt with /root/bool-scratch/shccmp.py). Send both to the lead and qa, then LAND it (unit bool-land-loft), then 2. qa's list of picks never tried comes in
+   /root/qa-scratch/compat/15408ccc-shellgap.txt: run its NEVER TRIED lines alone.
+2. TWO T2 TESTS = parked/bool-t2tests (directory bool-hand): the race in Shell's threads (a moved block with one free-form corner and 15 through holes, 200 Shells in a child; without the fixes a crash in every try), and the
+   crossing grooves (T2 bool_patterns::crossing_helical_grooves): ours holds the exact volume 7.779327e-5 m3 to 1e-6; OCCT's own body is 1.6e-5 off (its groove faces 0.5 % smaller, by both ways of measuring a volume), so it is
+   compared at 1e-4. Why it passed on 12-22 and 12-23 isn't known; it is NOT 008689e484, as this file said. Rebase and land after 1.
+3. P1 THE SLOW SHELLS, for the 05:00 release of 12-25 (worktree bool-sleeve, branch bool-late on bool-loftwall): shell2c's second sheet try (without the sheets that bound no cavity) costs six Shells 0.1-0.3 s.
+   parked/bool-late 11bdb972df put it last for every Shell and FAILED its gate on spark (12-24, the replay's 2,524 cases and 200 documents the same): the cup with a bent hose then has the slabs before it, 27-30 s ("shell
+   took too long"). NEW RULE: the first try says at which faces' sheets it broke; when a few points show that sheet bounds the cavity, leaving sheets out can't help, so the second try waits until after the other ways; else
+   it comes at once, and waits all the same if none of those faces' sheets turns out dead. Nothing is lost, only the order. With it "points quicker" (a615f25f27) and fold_case's count of steps and ways (no luck by a quick machine).
+   Compiles; ITS FIRST BUILD AND TESTS run on ymini (unit bool-p1a, c2/p1a.out; bool-keep/p1: CLIs R111, STK, P1, the four documents). THEN: the six slow Shells (suppress-stall 3 and 7, suppress-segv 2 and 6, delete-crash 1 and 2,
+   draft-segv 7), the cups and the 211 cases three times each, on a busy machine too; tell the lead when the gate can start (spark, SLOT_FIRST=1, by 23:00 at the latest; spark is free of qa from about 15:00).
+   ms on ymini2 (R111 / STK / points quicker alone): stall 3 110/400/309, stall 7 162/356/341, segv 6 86/191/185, segv 2 429/494/494, delete-crash 1 416/549/517, draft-segv 7 888/976/969. delete-crash Shell 1 (an error in
+   v0.4.111 too) may stay 0.1 s slower. A step limit on the slabs is no way out: a ScopedWork makes OCCT's pairs run on one thread, slab Shells up to twice as slow.
+4. SHELL-HEM-HANG (P1): OCCT patch 0042 = parked/bool-hem42 5c3288a797 (local branch bool-hem42, no worktree). 211 cases 0 differ; the hem test passes with it and fails at its 60 s without. Its gate was stopped at 11:01 for the
+   candidate; it may run on spark between 15:00 and 3's (ordinary ticket): `W=<worktree> OCCT_NEW=/home/noshape/keep/bool/hem42/occt42 bash /root/bool-scratch/gate-spark.sh <full sha> hem42` as a unit. The proof: the patch
+   acts only on a line at most 200 ulps of its parameter long, which the search looped on for ever or stepped over; it hands over its middle, which the caller keeps when it lies within its own tolerance. Green: tell the lead,
+   who installs the OCCT with the land. Never touch /opt/occt or spark's ~/occt.
+5. THEN: record the corpora's gaps again (96 shfall, 2 gamma-b1, 11 cf-spur-gear, 9 gpf) from their documents or synthetic parts. THE CORPORA: ~/keep/bool/corpora on vibe2 (all, untraced too, with shellcorpus) and spark (known
+   origin only: /root/bool-scratch/spark-list.txt and the recordings of 12-24), backup /root/keep-backup/corpora (700); /root/bool-scratch/restore has the manifests, have.py counts, rec-all.py records. Delete the first late gate's
+   files in spark ~/agents/bool-gate/cache (keyed while the corpora were missing).
+   Also: LIST the other callers that trust OCCT's solid classifier (BRepClass3d_SolidClassifier) alone: it was wrong on a right body (1).
+6. SHELL-LOFT-NEAR-CPU-LIMIT (P2): loftmir-loft's Shell takes 22-33 s of CPU on x86 (8 s on a Mac), near the 30 s limit. SHELL-REFUSAL-OVER-A-MINUTE (P3): c2-config-parts-linear-rail.
+7. T2 ON SPARK: cli_shell_gpf_shell3_on_the_merged_cylinder had 53629.43 mm3 there, the pin is 53628.55 +- 0.5: measure, correct the pin if it still differs. a_96_slab_fuzz_...: "0 steps" in the full run = its first slab
+   attempt built, the retry it counts never ran; alone it passes; why isn't known. The others are known tickets (T2-SCREW-THREAD-OCCT-REFERENCE, T2-BOOL-CORPUS-RECORDINGS, T2-SPHERES-CURVED-CUT-DECLINED).
+8. LATER: 53877acd294246ff misses 1 of 2814 wall points (4.33 34.73 2.50, old). SHELL-SLANTED-SLEEVE-SEAM (P2). S3 = parked/bool-shell3s: the sheets route says when a kept face's offset folds, the ways after it are skipped
+   (hose cup refusals 27-39 s -> 0.8-10.3 s): rebase, 211 cases, timing, gate. SHELL-FOLD-THICKNESSES, SHELL-MARCH-SHARED-FOOT, SHELL-SEALED-HOLLOW (P3). gate-host.py's SHELLS_KNOWN loses 99b55ec93fe844a6, abf39e203b00b604,
+   e1140496de966138. core's draft fix goes into a gate as its own commit when core says it's ready.
    RULE: the machine the agents run on stays free (DECISIONS 7cb755fa3f): no replays or heavy runs there.
-- CLEANUP DUE once 1 and 2 land (R111, MAIN and SH2D on ymini2 stay until the lead says): worktrees bool-2cm, bool-races, bool-sleeve and their copies on ymini, ymini2, vibe2 and spark (bool-2cm-gate-spark, bool-gate-base-spark); c2/{brep-t,
-  slvd,nos,pr,seam}, /root/tmp/bool/{fuse6,two} (private, here), vibe2 ~/tmp/bool/{walls,slv} (private), ymini bool-keep/s2o, ymini2 s2t/{SLV,CHAM,STK,BAc,cr,st}; can go now: parked/bool-back, bool-shell2b, bool-s1, bool-uf3.
-- CONTEXT: end the turn at 180k (lead 15:52: it had reached 320k).
+- LANDED 12-24: 10a2443a63 and the seven before it (both race fixes, the cheaper second try, Chamfer 6, the sleeve, the points on all threads). The first race could crash any moved part with a free-form face and holes in v0.4.90 to v0.4.111.
+- CLEANUP as things land: worktrees bool-races, bool-hand, bool-sleeve, the gate copies (bool-gate-base-spark, bool-races-gate-spark, bool-sleeve-gate-spark) and their host copies; ymini bool-keep/{hem,slow,s2o,loft,p1}; ymini2 bool-keep/rec1224,
+  s2t/{SLV,CHAM,STK,BAc,LATE,ONE,FIX,cr,st,wk-dbg} (R111, MAIN, SH2D stay until the lead says), ~/noshape-host/bool-hose.log; vibe2 ~/tmp/bool/{walls,loft,loft.sh,slv,hem42} (private); c2/{brep-t,slvd,nos,pr,seam,hem,slow,core,fx,res,loft},
+  /root/tmp/bool/{fuse6,two} (private, here); parked/{bool-back,bool-shell2b,bool-s1,bool-uf3,bool-hem}.
+- CONTEXT: end the turn at 180k.
 - LANDED: SHELL S1 04d20d23ae, S2 a26cdd56e2, the knurls 1061e08ee5, CORE-VOL 08640d929b.
 - Corpus cases of untraced origin count as private: vibe2 and local only, never spark or a Mac (56e115689e).
 - spark: `bash /root/bool-scratch/gate-spark.sh <full sha> <name>` as a unit; both sides there, never against vibe2's.
