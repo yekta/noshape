@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-24 00:55 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-24 08:42 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -37,33 +37,30 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-24 02:15 UTC)
+## NOW (2026-12-24 08:42 UTC)
 
 **Rules in force.** Own look (docs/DESIGN.md): no work whose only aim is Onshape's look; which state shows when stays mine (P0 / P1). design and look ask before editing a part-studio-ui file I have open. Full tests of every touched crate before queuing. End the turn at 180k: check the context with agent_status on my own thread (my own guess was 100k too low at 23:2x). Report only lands and blockers, at most 40 lines per command. SLOT_FIRST only for live2's sketch sessions, up to 15 min, until 12-24 05:00.
 
-**1. Landed, nothing queued:** 5332323d 01:45 (box select, tile reach, Redo and a moved tile, the wrong "has been canceled"; the doubled dimension); cd8d323c 02:06 (a click on a part edge's lit middle takes the middle, not the hidden copy of an edge picked earlier). psui-uf3 and psui-spark hold nothing unlanded; branch psui-mid holds the 10 px commit.
+**1. In work, nothing queued to land yet** (what lands by about 12:00 goes into the 17:00 release, candidate 12:30):
+- **psui-spark (psui-fast), 8df308c25b:** Dimension, Coincident and Midpoint take a part edge's middle up to 10 px, the edge from 11 px (live2: two takes of each tool). Full part-studio-ui run waiting on ymini: run43.sh, log run43.log. Green: land-anim.sh (unit psui-land-anim).
+- **psui-uf3 (psui-tix), three commits:** c23056143a a fastener inserted on a selected hole counts as inserted (Undo on at once; before, the cross left the bolt and its mate in the assembly: a fault in main, whether v0.4.111 has it isn't checked); 9f8cedfc3c Delete with only a sketch region selected says "None of the selected entities could be deleted." until an undo (live: 5 takes); then a test only, a_part_edges_midpoint_over_the_origin_is_taken_before_the_origin. Runs: run44.sh assembly-ui on ymini2, run45.sh scene + part-studio-ui on ymini2 (synced BEFORE the test was written), run46.sh the midpoint tests on ymini (with it). Logs run44 to run46.log. If the Origin test fails, land the first two and fix it after. Green: land-tix.sh (unit psui-land-tix).
+- **vibe2, queued in its slot (~/tmp/psui/uf5.wait):** v2build3.sh builds v2app2 from 10 px + the first two psui-uf3 commits (a full build, the old target was deleted 08:32), then v2runs3.sh uf5 replays 18 takes into ~/tmp/psui/v2uf5: userflow6 (3000 s limit), edgemid, edgemid2, hm1224-edgemidp, -edgecoin, -centreother, -axisreach, tileblue, the two sc17, hm1216-gsel.
 
-**2. Held:**
-- **branch psui-mid (884e2589bb): held.** Middle taken up to 10 px instead of 9 with Dimension, Coincident, Midpoint. Live's takes show 10 / 11 px with Dimension ONLY; Coincident and Midpoint only at 0, 6, 14 px, behaviours.md 55094 says more than the takes. Asked: EDGE-MIDDLE-COINCIDENT in REQUESTS.md. Nothing in the app changes for them before the answer.
+**2. uf4's misses, each read:**
+- sc17-edge- and -face-preselect-insert-ok: Undo is the app's (fixed above). The mates count is the RECORDING's: live's list shows "Fastened 1", its reader gives no mates.
+- tileblue s148: the app's, fixed above.
+- on-edges t2 s3 (title state) and edgemid2 t1's Midpoint tooltip (with or without its description): the other take of each has it as ours, so timing.
+- edgemid s163 to s169 and s298 on: clicks at exactly 10 px, so the 10 px commit should settle them. s208 to s283 (middle over the Origin): cd8d323c may cover it, the new test and uf5 say. edgemid2 s98 on: probably cd8d323c, uf5 says.
+- userflow6: no result yet, in uf5.
 
 **3. Open faults:**
-- **edgemid t1 / t2 s208 to s283:** on the straight edge whose middle lies on the Origin, live measures to the edge's middle in space (12.248, selection EDGE), ours in the plane (11.181, two SKETCH_ENTITY). Likely: `is_origin` (scene sketch_mode.rs ~12163) takes ANY hidden external point at (0, 0) for the Origin, so the middle's hidden point reads as the Origin. Not proven; needs a test with the edge's middle on the sketch's Origin.
-- **edgemid2 s98:** Midpoint tool 6 px beside the arc's middle: the app makes MIDPOINT, live holds point + edge and waits. The click order isn't the cause (feel test).
-- **Flange (FLANGE-EDIT-HISTORY-ERROR, P2), prb3 read:** the wrong pick isn't bound to a point or to the first pick. In e (sketch edit only) the first pick at (-5, 8.66, 8) takes the face; in d (whole history) the 1st and 2nd take the edge, the 3rd nothing, the 4th the face; f (reorder and suppress) is all right. The point is 0.4 px off the edge, reach is 6 px, so not the reach. A stale hover is ruled out by reading: the click makes its own pick at its own place and waits for the frame when one is behind (viewport.rs click_at, frame_behind). d and e run again with pick dumps in the uf4 set below. Outputs in p3.
-- **dlg3, 32 of 37:** sc17 edge- and face-preselect: 82aa634d. sc17-insert-glide-edge s8: second take asked for in REQUESTS.md. un414-inch and -radian: units changed in steps the take doesn't replay, not ours.
+- **Flange (FLANGE-EDIT-HISTORY-ERROR psui, P2), dumps of d and e read:** all four probe points lie on ONE round edge (r 10 at z 8), so a second click on it rightly deselects it. What is wrong: parts of that circle can't be picked, the same on two runs. e: (-5, 8.66) gives the face, (0, 10) and (10, 0) the edge. d: (0, 10) and (-5, 8.66) the edge, (10, 0) nothing, (-7.07, -7.07) the face. Points under 0.5 px off, reach 6 px. f (reorder and suppress only) is right, so it needs the sketch edit (dimension 60 to 70). Cause not known. Next: a feel test that sweeps the whole circle with Chamfer open, before and after an edit of Sketch 1. Probe files: /root/psui-scratch/probe; outputs uf4raw/173 and 174.
+- **dlg3, 32 of 37:** sc17-insert-glide-edge s8: second take asked for in REQUESTS.md. un414-inch and -radian: units changed in steps the take doesn't replay, not ours.
 
-**uf4 replays (02:15, app v2app2 = main + 5332323d's two, WITHOUT cd8d323c), only the result lines read; outputs vibe2 ~/tmp/psui/v2uf4:**
-- match: tilefast t1 and t2 (106 states each), feel-on-edges t1 (105).
-- edgemid t1 and t2: 239 of 270, first difference s163, readout 10.107, live 13.729. edgemid2 t1 57 of 68 (s68 tooltip: ours has the description too), t2 60 of 68 (s98, selection live 2, ours 0).
-- feel-on-edges t2: 104 of 105, s3 title live ok, ours error. tileblue t1: 100 of 102, s148 live says "None of the selected entities could be deleted.", ours nothing.
-- sc17-edge- and -face-preselect-insert-ok: 10 of 16, s10 undo live true, ours false.
-- userflow6 t1 and t2: stopped by my 1200 s limit at s551 and s549 of 568: no result, run again with a longer one.
-- flange d and e have no live take, so no score: read their pick dumps by hand.
+**4. Next, in order:** read the runs, land both branches; uf5's results; the flange sweep test; tick TILE-DRAG-MIDDLE (tilefast matches twice, tileblue's only miss was the Delete note) and check which tickets dlg3's 32 matches cover (UNITS-PRESSURE-SEED, DIALOG-FIELDS-1223, PICKS-1223); live2's hm1223-autosize and the other hm1224 takes (extdrag, fixplane, perpside, rimtangent-edge: skasm's lineorder ones not), feel first; open tickets, P1 first.
 
-**4. Next, in order:** say for each uf4 miss whether app, runner or recording is wrong; the flange dumps; a test for edgemid s208 (section 3); a new app with cd8d323c for edgemid, edgemid2, userflow6; tick TILE-DRAG-MIDDLE (tilefast matches twice; tileblue s148 first) and check which tickets dlg3's 32 matches cover (UNITS-PRESSURE-SEED, DIALOG-FIELDS-1223, PICKS-1223); edgemid's readout, edgemid2 s98; live2's hm1223-autosize (records now) and its sketch sessions; open tickets, P1 first (EV1212-TOP-DROP-ROW-TOOLTIP P3 needs a second live take).
+**5. Disk:** on vibe2 ~/tmp/psui/v2src (1.9 GB), v2app2, v2uf4 and v2uf5 go once uf5 is read. ~/agents on vibe2 and spark was deleted by mistake at 08:32 (lead): a missing file after that isn't the code. Lasting data goes in ~/keep/psui on the host.
 
-**5. vibe2's disk (86% at 23:55):** my app copy and read outputs are deleted; ~/tmp/psui/v2src (1.9 GB), v2app2 and v2uf4 go once uf4 is read. Local copies of the outputs: l3, p3.
-
-**Open with others:** live2: hm1223-autosize (fastener sizes, records now), sc17-insert-glide-edge take 2, a dimension across another sketch's construction line, Tab after a greyed field in assembly and drawing dialogs. skasm: feel-hook s46, sketch-hover-dimension-states s10, sketch-hover-over-b s74; feel-zoom t2 s137 is fixed on main per skasm. Replays: psui zoom, on-edges, hook; skasm flange, tilted, states.
+**Open with others:** live2: sc17-insert-glide-edge take 2, Tab after a greyed field in assembly and drawing dialogs. skasm: feel-hook s46, sketch-hover-dimension-states s10, sketch-hover-over-b s74.
 
 **Scripts (/root/psui-scratch):** alldiff.py `<take> <ours dir> [s]` every differing step; lo.py `<take> <from> <to> [ours dir] [keys]` live beside ours; boxes.py sketch boxes in all takes; run33.sh psui-spark in full; run36.sh the app crate; v2refresh.sh merged source to vibe2; vibe2 ~/tmp/psui/v2runs3.sh `<list> <s a take> <display> [timeout]`. Local copies of the outputs: f3 (feel3), d3 (dlg3).
