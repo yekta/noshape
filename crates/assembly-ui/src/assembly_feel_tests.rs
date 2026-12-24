@@ -7,6 +7,7 @@ use crate::doc_model::DocModel;
 use crate::gpu::Gpu;
 use glam::DVec2;
 use gpui_kit::{AnyWindowHandle, AppContext as _, Bounds, Entity, Modifiers, MouseButton, Point, TestAppContext, WindowBounds, WindowOptions, px, size};
+use noshape_model::assembly::InstanceId;
 use noshape_ops::{Ctx, registry};
 use serde_json::{Value, json};
 

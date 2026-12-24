@@ -5717,6 +5717,18 @@ fn a_dragged_instance_row_drops_between_rows_in_one_undo_step(cx: &mut TestAppCo
     cx.update(|cx| doc.update(cx, |d, cx| d.undo(cx)));
     draw(cx, window);
     assert_eq!(order(cx), before, "one undo puts it back");
+    // On the row's middle the line is below it (live hm1224-asm-treedrag s2, s11).
+    let mut v = gpui_kit::VisualTestContext::from_window(window, cx);
+    v.simulate_mouse_move(from, None, gpui_kit::Modifiers::none());
+    v.simulate_mouse_down(from, gpui_kit::MouseButton::Left, gpui_kit::Modifiers::none());
+    for p in [gpui_kit::point(from.x, from.y - px(10.)), onto, onto] {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(p, Some(gpui_kit::MouseButton::Left), gpui_kit::Modifiers::none());
+        draw(cx, window);
+    }
+    assert_eq!(cx.update(|cx| view.read(cx).ui.list_drop), Some((block, true)), "on the middle: below Part 1");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_up(onto, gpui_kit::MouseButton::Left, gpui_kit::Modifiers::none());
+    draw(cx, window);
+    assert_eq!(order(cx), before, "dropped where it was");
 }
 
 /// Live asm-feel3-1118 (behaviours "instance and mate list, Insert"): a pressed row drags only once the pointer has

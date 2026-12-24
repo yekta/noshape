@@ -5266,8 +5266,9 @@ impl AssemblyView {
             .drag_threshold(behaviors::LIST_DRAG_PX)
             .on_drag(behaviors::InstanceDrag { id: top, label: name.clone().into(), offset: Point::default() }, |d, offset, _, cx| cx.new(|_| behaviors::InstanceDrag { offset, ..d.clone() }))
             .on_drag_move(cx.listener(move |this, e: &DragMoveEvent<behaviors::InstanceDrag>, _, cx| {
-                // Live asm-feel3-1118: the line moves from the gap above the row to the one below at the row's middle.
-                let at = e.bounds.contains(&e.event.position).then(|| (top, e.event.position.y > e.bounds.center().y));
+                // Live asm-feel3-1118: the line moves from the gap above the row to the one below at the row's middle
+                // (hm1224-asm-treedrag s11: on it, below).
+                let at = e.bounds.contains(&e.event.position).then(|| (top, e.event.position.y >= e.bounds.center().y));
                 if at.is_some() && this.ui.list_drop != at {
                     this.ui.list_drop = at;
                     cx.notify();
