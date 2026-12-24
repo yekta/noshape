@@ -623,18 +623,27 @@ fn a_kernel_call_over_its_budget_fails() {
 /// ten 50 ms budgets over a loop that does nothing but allocate, then the heap
 /// still works.
 /// qa BOP-PAIRS-GPF: a CPU budget that runs out while the evaluating thread
-/// takes part in an OCCT thread pool loop stops the work after the loop
-/// (every item done), not inside it (the workers would go on using the
+/// takes part in an OCCT thread pool loop stops each thread's share of it, and
+/// the call goes on only once all have ended (a worker would go on using the
 /// abandoned stack frames).
 #[cfg(target_os = "linux")]
 #[test]
-fn a_budget_never_stops_a_call_inside_an_occt_thread_pool_loop() {
-    // Without the hold (OCCT patch 0005's pool depth) the process died or the
-    // loop stopped part way, here, every time.
+fn a_budget_stops_every_share_of_an_occt_thread_pool_loop() {
+    // Without the hold (OCCT patch 0005's pool depth) the process died here,
+    // every time.
     for _ in 0..3 {
         let e = crash_inside_kernel(5).unwrap_err().to_string();
-        assert!(e.contains("budget 1 after 4096 of 4096"), "{e}");
+        assert!(e.contains("budget 1 inside the loop, all ended"), "{e}");
     }
+}
+
+/// SHELL-ENDLESS-ISO-CHECK: an endless loop on a pool's worker, whose launcher
+/// waits for it without using any CPU, ends with the budget too.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_budget_stops_an_endless_item_of_an_occt_thread_pool_loop() {
+    let e = crash_inside_kernel(21).unwrap_err().to_string();
+    assert!(e.contains("budgets 1/3 1/3 1/3 1/3"), "{e}");
 }
 
 /// ... but a pool job of the evaluating thread alone (OCCT's serial loops go

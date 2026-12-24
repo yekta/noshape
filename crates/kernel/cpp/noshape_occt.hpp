@@ -127,6 +127,10 @@ extern thread_local const std::atomic<bool>* budget_cancel;
 // yet): the jump waits a grace for the cooperative stop as for the deadline.
 extern thread_local double                  budget_cancel_seen;
 extern thread_local int                     budget_hold;
+// How many OCCT pool jobs with workers this thread was running where the budget's jump lands: none is jumped out of
+// (patch 0005 counts them).
+extern thread_local int                     budget_depth;
+extern "C" int                              noshape_osd_pool_depth();
 // The running budget's timer (run_budgeted's), for the crash guard to stop
 // when it recovers past that budget's frame.
 extern thread_local void*                   budget_timer_live;
@@ -140,6 +144,7 @@ struct BudgetSnapshot
   sigjmp_buf* jmp   = budget_jmp;
   void*       timer = budget_timer_live;
   int         hold  = budget_hold; // a BudgetHold jumped past stays counted
+  int         depth = budget_depth;
   int         pairs = pairs_here();
   static int  pairs_here()
   {
@@ -149,7 +154,8 @@ struct BudgetSnapshot
   }
   void restore() const
   {
-    budget_hold = hold;
+    budget_hold  = hold;
+    budget_depth = depth;
     noshape_bop_set_pairs_parallel_here(pairs);
     if (budget_timer_live != timer && budget_timer_live != nullptr)
       budget_timer_stop(budget_timer_live);
@@ -378,6 +384,7 @@ int run_budgeted(double cpu_seconds, F&& f)
   budget_limit          = d.at + std::max(0.1, 0.5 * cpu_seconds);
   budget_cancel         = thread_cancel_flag();
   budget_cancel_seen    = -1;
+  budget_depth          = noshape_osd_pool_depth();
   budget_jmp            = &env;
   // Seen by the signal handler before `f` runs (else a store before an
   // endless loop can be dropped).
@@ -458,6 +465,73 @@ int run_budgeted(double cpu_seconds, F&& f)
 #endif
   return 0;
 }
+
+#ifdef __linux__
+// A timer of this thread's for its shares of OCCT's pool jobs: made once, stopped as the thread ends. It ticks only while
+// the thread works.
+bool share_timer_ready();
+// One thread's share of a pool job under what is left of its launcher's budget, on this thread's CPU time: over it the
+// tick jumps out of the share alone, never out of the job, whose launcher still waits for every share (0 done, 1 over
+// budget, 2 cancelled). A worker's endless loop ran on past every limit, its launcher waiting without using any CPU
+// (SHELL-ENDLESS-ISO-CHECK).
+template <class F>
+int run_pool_share(double cpu_seconds, F&& f)
+{
+  if (budget_timer_live == nullptr && !share_timer_ready())
+  {
+    f();
+    return 0;
+  }
+  sigjmp_buf               env;
+  const BudgetSnapshot     outer;
+  const double             limit_outer    = budget_limit;
+  const double             seen_outer     = budget_cancel_seen;
+  const std::atomic<bool>* cancel_outer   = budget_cancel;
+  sigjmp_buf* const        crash_outer    = crash_guard;
+  Deadline* const          deadline_outer = t_deadline;
+  WorkBudget* const        work_outer     = t_work;
+  const ThreadScopes       scopes;
+  const auto               back = [&] {
+    budget_jmp = nullptr;
+    std::atomic_signal_fence(std::memory_order_seq_cst);
+    budget_limit       = limit_outer;
+    budget_cancel      = cancel_outer;
+    budget_cancel_seen = seen_outer;
+    std::atomic_signal_fence(std::memory_order_seq_cst);
+    outer.restore();
+  };
+  if (sigsetjmp(env, 1) != 0)
+  {
+    const int reason = budget_reason;
+    t_work           = work_outer;
+    scopes.restore();
+    crash_guard = crash_outer;
+    t_deadline  = deadline_outer;
+    back();
+    return reason;
+  }
+  budget_jmp = nullptr;
+  std::atomic_signal_fence(std::memory_order_seq_cst);
+  budget_limit       = thread_cpu_seconds() + cpu_seconds;
+  budget_cancel      = thread_cancel_flag();
+  budget_cancel_seen = -1;
+  budget_depth       = noshape_osd_pool_depth();
+  std::atomic_signal_fence(std::memory_order_seq_cst);
+  budget_jmp = &env;
+  std::atomic_signal_fence(std::memory_order_seq_cst);
+  try
+  {
+    f();
+  }
+  catch (...)
+  {
+    back();
+    throw;
+  }
+  back();
+  return 0;
+}
+#endif
 
 // OCCT's statics made on first use without a lock, made once before any bridge call's work.
 void occt_statics_ready();

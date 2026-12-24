@@ -15,6 +15,7 @@
 #include <Geom_BSplineCurve.hxx>
 #include <Geom_TrimmedCurve.hxx>
 #include <mutex>
+#include <thread>
 #include <map>
 #include <fstream>
 #include <cstdlib>
@@ -3550,7 +3551,8 @@ void crash_inside_kernel(uint8_t kind)
   else if (kind == 5)
   {
     // A budget running out inside an OCCT thread pool loop (qa
-    // BOP-PAIRS-GPF): it stops the work after the loop, never inside it.
+    // BOP-PAIRS-GPF): it stops each thread's share, and the call goes on only
+    // once every share has ended.
     // A pool of its own: the default one may have no thread free (other
     // tests' parallel Booleans), and a job of this thread alone is a serial
     // loop the budget does stop (kind 7).
@@ -3571,7 +3573,31 @@ void crash_inside_kernel(uint8_t kind)
       for (long k = 0; k < 40000000000L; ++k)
         y = y * 1.0000001 + 1e-9;
     });
-    fail_op("budget " + std::to_string(reason) + " after " + std::to_string(done.load()) + " of " + std::to_string(n));
+    const int at = done.load();
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    fail_op("budget " + std::to_string(reason) + (at < n ? " inside the loop" : " after it") + (done.load() == at ? ", all ended" : ", some still run"));
+  }
+  else if (kind == 21)
+  {
+    // One item of a pool loop never ends, on whichever thread it runs: the launcher waits for it without using any CPU
+    // (SHELL-ENDLESS-ISO-CHECK).
+    static const occ::handle<OSD_ThreadPool> pool = new OSD_ThreadPool(4);
+    std::string                              said;
+    for (int endless = 0; endless < 4; ++endless)
+    {
+      std::atomic<int>         done{0};
+      OSD_ThreadPool::Launcher launcher(*pool, 4);
+      const int                reason = run_budgeted(0.05, [&] {
+        launcher.Perform(0, 4, [&](int, int i) {
+          volatile double x = i;
+          while (i == endless)
+            x = x * 1.0000001 + 1e-9;
+          ++done;
+        });
+      });
+      said += std::to_string(reason) + "/" + std::to_string(done.load()) + " ";
+    }
+    fail_op("budgets " + said);
   }
   else if (kind == 10)
   {
@@ -3829,6 +3855,7 @@ thread_local int                      budget_reason = 0;
 thread_local const std::atomic<bool>* budget_cancel = nullptr;
 thread_local double                   budget_cancel_seen = -1;
 thread_local int                      budget_hold   = 0;
+thread_local int                      budget_depth  = 0;
 thread_local void*                    budget_timer_live = nullptr;
 
 double thread_cpu_seconds()
@@ -3854,8 +3881,6 @@ const int budget_signal = SIGRTMIN + 3;
 // later free() waited forever) or the heap half updated (likely
 // BOOL-THREAD-CRASH's late "silent" deaths); the next tick, 100 ms of CPU
 // later, finds the thread back in OCCT.
-extern "C" int noshape_osd_pool_depth(); // OCCT patch 0005 (OSD_ThreadPool.cxx)
-
 bool in_own_code(const void* uctx)
 {
   const ucontext_t* uc = static_cast<const ucontext_t*>(uctx);
@@ -3874,10 +3899,11 @@ bool in_own_code(const void* uctx)
 void on_budget_tick(int, siginfo_t*, void* uctx)
 {
   sigjmp_buf* env = budget_jmp;
-  // Not while this thread runs an OCCT thread pool job (its workers would go
-  // on using the abandoned frames: qa BOP-PAIRS-GPF, BOOL-THREAD-CRASH):
-  // OCCT patch 0005 counts them. The next tick after.
-  if (env == nullptr || budget_hold > 0 || mutex_holds > 0 || noshape_osd_pool_depth() > 0 || !in_own_code(uctx))
+  // Not out of an OCCT thread pool job this thread launched (its workers
+  // would go on using the abandoned frames: qa BOP-PAIRS-GPF,
+  // BOOL-THREAD-CRASH): OCCT patch 0005 counts them. The thread's own share
+  // of one has a jump of its own (run_pool_share).
+  if (env == nullptr || budget_hold > 0 || mutex_holds > 0 || noshape_osd_pool_depth() > budget_depth || !in_own_code(uctx))
     return;
   // A cancel waits a grace too, the next tick (the user's cancel must free
   // the worker within ~100 ms): the deadline's indicator and hook see the
@@ -3947,6 +3973,22 @@ void budget_timer_stop(void* timer)
   timer_t t;
   std::memcpy(&t, &timer, sizeof t);
   timer_delete(t);
+}
+
+bool share_timer_ready()
+{
+  struct Timer
+  {
+    void*      timer = nullptr;
+    const bool on    = budget_timer_start(timer);
+    ~Timer()
+    {
+      if (on)
+        budget_timer_stop(timer);
+    }
+  };
+  thread_local const Timer mine;
+  return mine.on;
 }
 } // namespace noshape
 #endif

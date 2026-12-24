@@ -1,0 +1,53 @@
+--- a/src/FoundationClasses/TKernel/OSD/OSD_ThreadPool.cxx
++++ b/src/FoundationClasses/TKernel/OSD/OSD_ThreadPool.cxx
+@@ -219,6 +219,9 @@
+ extern "C" void* noshape_pool_capture();
+ extern "C" void* noshape_pool_enter(void* theContext);
+ extern "C" void  noshape_pool_leave(void* thePrevious);
++// noshape (patch 0045): runs one thread's share of the job it entered, under what is left of the launching thread's
++// budget (its CPU time doesn't pass while it waits for a worker that never ends); throws when that ran out.
++extern "C" void noshape_pool_share(void (*theShare)(void*), void* theArg);
+ #if defined(__GNUC__)
+ // The defaults for a program that doesn't define the hooks: nothing.
+ extern "C" __attribute__((weak)) void* noshape_pool_capture()
+@@ -232,6 +235,11 @@
+ }
+ 
+ extern "C" __attribute__((weak)) void noshape_pool_leave(void*) {}
++
++extern "C" __attribute__((weak)) void noshape_pool_share(void (*theShare)(void*), void* theArg)
++{
++  theShare(theArg);
++}
+ #endif
+ 
+ namespace
+@@ -257,7 +265,8 @@
+     void* aPrevious = noshape_pool_enter(myContext);
+     try
+     {
+-      myJob.Perform(theThreadIndex);
++      Share aShare{myJob, theThreadIndex};
++      noshape_pool_share(&Share::Run, &aShare);
+     }
+     catch (...)
+     {
+@@ -268,6 +277,18 @@
+   }
+ 
+ private:
++  struct Share
++  {
++    NoshapePoolAccess::Job& Job;
++    int                     Index;
++
++    static void Run(void* theShare)
++    {
++      Share* aShare = static_cast<Share*>(theShare);
++      aShare->Job.Perform(aShare->Index);
++    }
++  };
++
+   NoshapePoolAccess::Job& myJob;
+   void*                   myContext;
+ };
