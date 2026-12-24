@@ -39,6 +39,9 @@
 #include <Geom_BSplineSurface.hxx>
 #include <GeomLProp_SLProps.hxx>
 #include <GeomAPI_Interpolate.hxx>
+#include <BSplCLib.hxx>
+#include <math_Crout.hxx>
+#include <math_Matrix.hxx>
 #include <TColgp_HArray1OfPnt.hxx>
 #include <BRepFill.hxx>
 #include <BRepOffsetAPI_MakeOffset.hxx>
@@ -16668,6 +16671,65 @@ OpOut op_draft_wedges(const OcShape& solid_in, const OcShapeList& faces_in, P3 p
 }
 
 
+// The clamped cubic with `n` equal spans through the first and last of `pts` (leaving and arriving along `tangent`, if
+// given), least squares over them all at the parameters `at`.
+static occ::handle<Geom_BSplineCurve> fitted_cubic(const NCollection_Array1<gp_Pnt>& pts, const NCollection_Array1<double>& at, int n,
+                                                   const gp_Vec* tangent)
+{
+  const int                  np = n + 3, last = pts.Upper();
+  const double               lo = at.First(), span = (at.Last() - lo) / n;
+  NCollection_Array1<double> knots(1, n + 1), flat(1, n + 7);
+  NCollection_Array1<int>    mults(1, n + 1);
+  for (int k = 0; k <= n; ++k)
+    knots.SetValue(k + 1, k == n ? at.Last() : lo + span * k), mults.SetValue(k + 1, k == 0 || k == n ? 4 : 1);
+  for (int k = 1; k <= n + 7; ++k)
+    flat.SetValue(k, knots.Value(std::clamp(k - 3, 1, n + 1)));
+  NCollection_Array1<gp_Pnt> poles(1, np);
+  poles.SetValue(1, pts.First()), poles.SetValue(np, pts.Last());
+  if (tangent != nullptr)
+    poles.SetValue(2, pts.First().Translated(*tangent * (span / 3))), poles.SetValue(np - 1, pts.Last().Translated(*tangent * (-span / 3)));
+  // The normal equations of the poles left nf.
+  const int   from = tangent != nullptr ? 3 : 2, nf = np - 2 * (from - 1);
+  if (nf < 1)
+    return {};
+  math_Matrix m(1, nf, 1, nf, 0.0), r(1, 3, 1, nf, 0.0), w(1, 1, 1, 4);
+  for (int k = pts.Lower(); k <= last; ++k)
+  {
+    int first = 0;
+    if (BSplCLib::EvalBsplineBasis(0, 4, flat, at.Value(k), first, w) != 0)
+      return {};
+    const auto is_free = [&](int i) { return i >= from && i < from + nf; };
+    gp_XYZ     v       = pts.Value(k).XYZ();
+    for (int i = 0; i < 4; ++i)
+      if (!is_free(first + i))
+        v -= poles.Value(first + i).XYZ() * w(1, i + 1);
+    for (int i = 0; i < 4; ++i)
+    {
+      if (!is_free(first + i))
+        continue;
+      const int row = first + i - from + 1;
+      for (int d = 1; d <= 3; ++d)
+        r(d, row) += v.Coord(d) * w(1, i + 1);
+      for (int j = 0; j < 4; ++j)
+        if (is_free(first + j))
+          m(row, first + j - from + 1) += w(1, i + 1) * w(1, j + 1);
+    }
+  }
+  const math_Crout solver(m);
+  if (!solver.IsDone())
+    return {};
+  math_Vector rhs(1, nf), x(1, nf);
+  for (int d = 1; d <= 3; ++d)
+  {
+    for (int i = 1; i <= nf; ++i)
+      rhs(i) = r(d, i);
+    solver.Solve(rhs, x);
+    for (int i = 1; i <= nf; ++i)
+      poles.ChangeValue(from + i - 1).SetCoord(d, x(i));
+  }
+  return new Geom_BSplineCurve(poles, knots, mults, 3);
+}
+
 // Parting-line draft about curved parting edges (Parasolid's taper about a
 // parting line, which OCCT's BRepOffsetAPI_DraftAngle can't do: the drafted
 // face isn't a cone). Each face in `faces` is replaced by the ruled surface
@@ -16883,28 +16945,49 @@ OpOut op_draft_parting_curve(const OcShape& solid_in, const OcShapeList& faces_i
       // Both ends interpolated on the same parameters (the same knots), so
       // the rulings join C(t) to its far end: a degree 3 × 1 B-spline (live:
       // SPLINE, degrees 1 and 3).
-      GeomAPI_Interpolate ip(pts, prm, false, 1e-9), in(near_pts, prm, false, 1e-9);
+      gp_Vec tn, tf;
       if (closed)
       {
-        const gp_Vec tn = c->DN(a, 1);
-        const double h  = (b - a) * 1e-4;
-        const gp_Vec tf = gp_Vec(far_at(a - h), far_at(a + h)) / (2 * h);
-        in.Load(tn, tn, false);
-        ip.Load(tf, tf, false);
+        const double h = (b - a) * 1e-4;
+        tn = c->DN(a, 1);
+        tf = gp_Vec(far_at(a - h), far_at(a + h)) / (2 * h);
       }
-      ip.Perform();
-      in.Perform();
-      if (!ip.IsDone() || !in.IsDone())
-        fail_op("draft: ruling end curve failed");
-      // The knots they don't need removed (each curve within 1e-7 m of itself at every parameter): 128 samples left 129,
-      // and c2-parting-line-draft-parting-line's Split 3 intersected each drafted face in ~48 pieces (0.8 s -> 0.3 s).
-      const auto fewer_knots = [](const occ::handle<Geom_BSplineCurve>& cv) -> occ::handle<Geom_Curve> {
-        const occ::handle<Geom_BSplineCurve> bs = occ::down_cast<Geom_BSplineCurve>(cv->Copy());
-        for (int i = bs->NbKnots() - 1; i >= 2; --i)
-          bs->RemoveKnot(i, 0, Precision::Confusion());
-        return occ::handle<Geom_Curve>(bs);
-      };
-      occ::handle<Geom_Curve> far_curve(fewer_knots(ip.Curve())), start(fewer_knots(in.Curve()));  // direct-init: older GCC (CI) rejects the converting copy-init
+      // A smooth curve: the fewest equal spans whose least-squares cubics keep within 1e-8 m of every sample.
+      occ::handle<Geom_Curve> start, far_curve;
+      double                  least = 1.0; // how far the last of them is off
+      for (int n = 1; n <= N / 2 && start.IsNull(); n += std::min(n, 8))
+      {
+        const occ::handle<Geom_BSplineCurve> s0 = fitted_cubic(near_pts->Array1(), prm->Array1(), n, closed ? &tn : nullptr),
+                                             s1 = fitted_cubic(pts->Array1(), prm->Array1(), n, closed ? &tf : nullptr);
+        const bool both = !s0.IsNull() && !s1.IsNull();
+        double     off  = both ? 0.0 : 1.0;
+        for (int k = 1; both && k <= N + 1 && (off < 1e-8 || n + 8 > N / 2); ++k)
+          off = std::max({off, s0->Value(prm->Value(k)).Distance(near_pts->Value(k)), s1->Value(prm->Value(k)).Distance(pts->Value(k))});
+        least = off;
+        if (off < 1e-8)
+          start = s0, far_curve = s1;
+      }
+      // One of several pieces bends at their joints (a spline's rulings turn there): through every sample, without the
+      // knots it doesn't need (each curve within 1e-7 m of itself at every parameter; 5e-8 for a curve that is smooth but
+      // for its samples' noise, live's saddle): 128 samples left 129, and
+      // c2-parting-line-draft-parting-line's Split 3 intersected each drafted face in ~48 pieces (0.8 s -> 0.3 s).
+      if (start.IsNull())
+      {
+        GeomAPI_Interpolate ip(pts, prm, false, 1e-9), in(near_pts, prm, false, 1e-9);
+        if (closed)
+          in.Load(tn, tn, false), ip.Load(tf, tf, false);
+        ip.Perform();
+        in.Perform();
+        if (!ip.IsDone() || !in.IsDone())
+          fail_op("draft: ruling end curve failed");
+        const auto fewer_knots = [&](const occ::handle<Geom_BSplineCurve>& cv) -> occ::handle<Geom_Curve> {
+          const occ::handle<Geom_BSplineCurve> bs = occ::down_cast<Geom_BSplineCurve>(cv->Copy());
+          for (int i = bs->NbKnots() - 1; i >= 2; --i)
+            bs->RemoveKnot(i, 0, least < 1e-6 ? 5e-8 : 1e-7);
+          return occ::handle<Geom_Curve>(bs);
+        };
+        far_curve = fewer_knots(ip.Curve()), start = fewer_knots(in.Curve());
+      }
       TopoDS_Edge e0 = BRepBuilderAPI_MakeEdge(start, lo, hi).Edge();
       TopoDS_Edge e1 = BRepBuilderAPI_MakeEdge(far_curve, lo, hi).Edge();
       TopoDS_Face rf = BRepFill::Face(e0, e1);
