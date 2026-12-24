@@ -93,6 +93,7 @@ pub fn render(id: &'static str, doc: &Entity<DocModel>, text: String, extras: Ve
                 .gap(px(10.))
                 .bg(rgb(0xffffff))
                 .rounded_b(px(10.))
+                .map(noshape_ui::page_banner)
                 .child(crate::ui::with_tooltip("tt-vb-text", text.clone(), div().id("vb-text").debug_selector({ let t = text.clone(); move || format!("vb-text {t}") }).text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).text_color(rgb(0x333333)).child(text)))
                 .children(extras)
                 .child(back)

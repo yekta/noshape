@@ -294,7 +294,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                         .cursor_pointer()
                         .text_size(px(12.))
                         .text_color(pal.text)
-                        .child(div().w(px(26.)).h(px(14.)).rounded_full().bg(if only_unread { blue } else { gpui_kit::rgb(0xbbbbbb) }).child(div().size(px(10.)).mt(px(2.)).rounded_full().bg(gpui_kit::rgb_static(0xffffff)).when(only_unread, |d| d.ml(px(14.))).when(!only_unread, |d| d.ml(px(2.)))))
+                        .child(noshape_ui::page_switch(div().w(px(26.)).h(px(14.)).rounded_full().bg(if only_unread { blue } else { gpui_kit::rgb(0xbbbbbb) }).child(div().size(px(10.)).mt(px(2.)).rounded_full().bg(gpui_kit::rgb_static(0xffffff)).when(only_unread, |d| d.ml(px(14.))).when(!only_unread, |d| d.ml(px(2.)))), only_unread))
                         .child("Only show unread")
                         .on_click(|_, _, cx| update(cx, |s| s.only_unread = !s.only_unread)),
                 )

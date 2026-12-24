@@ -1113,6 +1113,7 @@ impl FeatureStudioView {
                 .border_t_0()
                 .border_color(rgb(0xd7d7d7))
                 .rounded_b(px(10.))
+                .map(noshape_ui::page_banner)
                 .child(div().text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).text_color(rgb(0x333333)).child(text))
                 .child(help);
             return crate::ui::toolbar()
@@ -1162,6 +1163,7 @@ impl FeatureStudioView {
                     .gap(px(10.))
                     .bg(rgb(0xffffff))
                     .rounded_b(px(10.))
+                    .map(noshape_ui::page_banner)
                     .child(div().text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).text_color(rgb(0x333333)).child(text))
                     .child(back),
             )
@@ -1874,7 +1876,8 @@ impl FeatureStudioView {
             .items_center()
             .px(px(1.))
             .when(on, |d| d.justify_end())
-            .child(div().size(px(10.)).rounded_full().bg(if on { rgb(0xffffff) } else { rgb(0xbbbbbb) }));
+            .child(div().size(px(10.)).rounded_full().bg(if on { rgb(0xffffff) } else { rgb(0xbbbbbb) }))
+            .map(|own| noshape_ui::page_switch(own, on));
         let row = h_flex()
             .id("fs-co-complete")
             .map(|d| crate::ui_script::mark(d, || "checkbox:Co-complete".into()))

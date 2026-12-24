@@ -136,6 +136,7 @@ pub fn render_panel(doc: &Entity<DocModel>, graphics: Option<AnyElement>, cx: &A
                             .border_1()
                             .border_color(rgb(0xcccccc))
                             .rounded_b(px(6.))
+                            .map(noshape_ui::page_banner)
                             .text_size(px(14.))
                             .text_color(pal.text)
                             .child(format!("Viewing {}", s.label))

@@ -213,8 +213,8 @@ impl GraphicsPrefsDialog {
             .mt(px(2.))
             .mb(px(6.))
             .cursor_pointer()
-            .child(div().absolute().left_0().right_0().top(px(6.)).h(px(2.)).bg(rgb(0x777777)))
-            .child(
+            .child(noshape_ui::page_track(div().absolute().left_0().right_0().top(px(6.)).h(px(2.)).bg(rgb(0x777777)), t, 7.))
+            .child(noshape_ui::page_knob(
                 div()
                     .absolute()
                     .top(px(1.))
@@ -226,7 +226,8 @@ impl GraphicsPrefsDialog {
                     .border_1()
                     .border_color(rgb(0x888888))
                     .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.6), offset: point(px(0.), px(0.)), blur_radius: px(3.), spread_radius: px(0.), inset: false }]),
-            )
+                7.,
+            ))
             .child(canvas(move |b, _, _| t1.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
             .on_mouse_down(MouseButton::Left, cx.listener(move |this, e: &MouseDownEvent, _, cx| set(this, e.position.x, t2.get(), cx)))
             .on_mouse_move(cx.listener(move |this, e: &MouseMoveEvent, _, cx| {

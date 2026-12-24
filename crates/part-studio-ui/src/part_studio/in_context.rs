@@ -446,8 +446,8 @@ impl PartStudioView {
                             .h(px(10.))
                             .w_full()
                             .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
-                            .child(div().absolute().top(px(4.)).left_0().right_0().h(px(1.)).bg(rgb(0x888888)))
-                            .child(
+                            .child(noshape_ui::page_track(div().absolute().top(px(4.)).left_0().right_0().h(px(1.)).bg(rgb(0x888888)), slider, 5.))
+                            .child(noshape_ui::page_knob(
                                 div()
                                     .absolute()
                                     .top(px(1.))
@@ -459,7 +459,8 @@ impl PartStudioView {
                                     .border_color(rgb(0x888888))
                                     .bg(rgb(0xffffff))
                                     .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.6), offset: point(px(0.), px(0.)), blur_radius: px(3.), spread_radius: px(0.), inset: false }]),
-                            )
+                                5.,
+                            ))
                             .on_mouse_down(MouseButton::Left, cx.listener(move |this, ev: &MouseDownEvent, _, cx| set_slider(this, ev.position.x, cx)))
                             .on_mouse_move(cx.listener(move |this, ev: &MouseMoveEvent, _, cx| {
                                 if ev.pressed_button == Some(MouseButton::Left) && !cx.has_active_drag() {
