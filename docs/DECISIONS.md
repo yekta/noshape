@@ -677,3 +677,4 @@ feature_times.py still apply (Booleans and blends call these sums to accept a re
   `.`, `..`, a slash or a wildcard (`${1:?}`), prints the full path and its size first, and never runs on more than one host in one call; 2) data that can't be built again (corpora, recordings,
   kept inputs, timing scripts) lives in `~/keep/<agent>/`, outside ~/agents, which only its owner deletes from; ~/agents holds only what a build brings back; 3) the corpora and such inputs have a
   second copy on another of our machines (private ones: vibe2 and the local machine only).
+- 12-24 09:18: **Hover shapes never touch** (user): neighbouring items show 2 px between their hover and selected shapes (token `item-gap`), only drawn, never dead: docs/DESIGN.md "Components".

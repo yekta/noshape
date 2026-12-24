@@ -66,6 +66,11 @@ the group's own edge; the hover, pressed and selected shape is drawn inset insid
 exactly one item under it, and hover, click, right click, drag, drop and tooltip all use that same area. The components do this
 themselves: a container never puts a plain `gap` or margin between such items. A divider or a real group break may be dead.
 
+**Hover shapes never touch** (user, 12-24). The same neighbours always show a gap of 2 px between their hover, pressed and selected shapes
+(token `item-gap`): a hovered row right above a selected one shows the panel between them. It is only drawn: each shape is inset by half of
+it, the item's height and hit area stay whole, so there is still no dead space. Applies to rows, menu and dropdown items, tabs, toolbar, rail
+and strip buttons, segmented choices, chips and cards; not to table rows and other items a divider separates.
+
 **States switch at once** (user, 12-23). Hover, pressed, selected, focused and disabled looks change in the very next frame, on and off:
 no fade, no colour or opacity transition, no sliding highlight, in the components and in the 3D view alike. The `[motion]` tokens are
 only for things that open, close or move (a tooltip, a toast, the camera), never for a state.
