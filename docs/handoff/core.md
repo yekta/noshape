@@ -1,18 +1,21 @@
 # core: state
 
-Rewritten 01:20 UTC, 12-24 (replaces the handoff of 00:48). KEEP ymini2's tmp/core-s4/q252 and old252 (the 252 check documents, older saves).
+Rewritten 01:56 UTC, 12-24 (replaces the handoff of 01:23). KEEP ymini2's tmp/core-s4/q252 and old252 (the 252 check documents, older saves).
 
-## In flight (three worktrees; logs in core-scratch)
-1. core-runout: FILLET OF SEPARATE EDGES, PROPAGATION OFF is on main (c41700a564). In land.sh since 01:21 (land-ro2.log): b6eed1e295, a test
-   of live2's second block (corners R5, R4, R8, R6: front R3, right R3, front R4.5, all as live, 12 faces) and ticket FILLET-GAP-ARC. Then
-   remove the worktree, its copies (ymini2, vibe2; rmwt.sh), branches core-runout and parked/core-runout.
-2. core-t2tests (9b563ce0d9): two T2 tests corrected, in the land queue's tests since 01:17. Then the same cleanup.
-3. core-t2red (parked/core-t2red, cbd4cb8e8b; stacked on 2; ONE commit): the draft from a curved parting line, a real fault since v0.4.76
-   (shell.cpp op_draft_parting_curve + features_c::parting_line_draft_on_curves_as_live). Rebased 01:20 on main with shell2c. Running:
-   ymini2 (.all6.sh: parity, shapes, times against v0.4.111 and main, then the T2 tests with and without the fix; t2red-all6.out, on the
-   Mac tmp/core/fin6.log and t2s6.log) and vibe2 (GCC 13; t2red-g13b.out). Then patches.py on q252 and old252,
-   c2-parting-line-draft-parting-line's Split 3 as fast as main (0.3 s), tick PLDRAFT-VOLUME and the T2 rows, tell bool and the lead: it
-   goes into bool's next gate, first in the stack, after the release.
+## In flight (one worktree; logs in core-scratch)
+1. LANDED and cleaned up: the flat side's fillet (c41700a564), its second test (495895ea), the two T2 tests (6d37780a).
+2. core-t2red (parked/core-t2red, cbd4cb8e8b; now rebase it on main, its first commit has landed): the draft from a curved parting line, a real
+   fault since v0.4.76 (shell.cpp op_draft_parting_curve + features_c::parting_line_draft_on_curves_as_live). NOT READY FOR BOOL'S GATE: it
+   MAKES c2-parting-line-draft-parting-line SLOWER THAN MAIN (ymini2 01:22, 4 rounds in turns, ms): Draft 1 110-125 -> 241-259, Draft 2
+   97-106 -> 239-266, Split 3 90-100 -> 443-471. Over the limit (20 % and 0.1 s). NEXT: find where (128 samples; 32/64/128 spans tried one after
+   the other; Split 3 pays for the drafted faces' many spans), make it as fast as main, then all checks again.
+   Green at cbd4cb8e8b: T2 with the fix (kernel 5, model 41; without it level_parting_line and parting_line_draft fail), GCC 13, shapes 0 of
+   4380 features differ over 252 documents, parity's scores and lines the same as main's (times and random ids masked). ops regen_profile
+   proves nothing there: 22 ignored, 0 run (.t2s.sh lacks --include-ignored for ops). Not done: patches.py on q252 and old252.
+   Scripts: .all6.sh, .fin6.sh (its parity list for BA is missing: make it as BN's, mask times, ids and "slowest").
+3. Main against v0.4.111 in the same run, two halves at once, so to be repeated alone before it counts (bool's): cli-suppress-stall Chamfer 6
+   407-513 -> 1142-1384, Shell 7 189-380 -> 415-532, Shell 3 112-248 -> 481-780; cli-suppress-segv Shell 6 87-148 -> 243-345;
+   cli-delete-crash Shell 1 430-566 -> 767-968. The main in it has shell2c.
 
 ## Next
 1. In the morning: /tmp/lead/t2-status against my list of red T2 tests; what isn't on it is new (lead 00:56).
