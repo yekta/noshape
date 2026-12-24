@@ -1,11 +1,12 @@
 # core: state
 
-Rewritten 23:33 UTC, 12-24.
+Rewritten 23:37 UTC, 12-24.
+**Lead 23:3x: the v0.4.113 candidate is named (fb6ed5490a), main is open: land the fillet stack once its whole round is clean on the final code, then the gentle Fill; no deadline. vibe2 only for the land queue until qa's verdict.**
 08:32:52: I emptied ~/agents on vibe2 and spark by mistake (rmwt.sh without a name). The lead runs the recovery; restore nothing yourself, and
 leave vibe2's ~/recovered-agents-1224 to qa. core-scratch/rmwt.sh takes <host> <core-name>, one host a call. Kept data: ~/keep/core on the hosts.
 Lead 22:5x: NO rb.sh run of mine on vibe2 until qa's verdict on the 05:00 release (DECISIONS 22:40), GCC 13 checks wait for it too. ymini for everything (ymini2 after qa's
 timings); spark only for small tests, one at a time (DECISIONS; if it stops answering, start nothing there and tell the lead).
-Order: the fillet stack with the one-edge corner, full checks, land AFTER THE LEAD HAS NAMED THE 05:00 CANDIDATE (about midnight); then RAIL-EDGE-FILLET-ALONE,
+Order: the fillet stack with the one-edge corner, full checks, land (the go is given, above); then RAIL-EDGE-FILLET-ALONE,
 FILL-G0-LAYOUT. If a saved document changes shape, name it and say which shape is right. A finding of qa on the release comes before everything.
 **parked/core-t2red = a9ea39e380 (the draft fix): bool's gate tests that exact commit; don't rebase it or push to it.** The dock landed (479a8b793f, on the 05:00 list).
 
@@ -37,7 +38,7 @@ put into .hang.sh's copy on ymini before its build. Clippy again on spark: /tmp/
 - core-tight5 is now branch core-leftout (parked/core-leftout, cbe53febe5 = the stack + a trace): .lo.sh (/tmp/core-lo.log, a Bash task: start it again if the session restarted) counts
   the fillets that come out Ok with a picked edge still there ("left out: pick ..."), over the 195 documents' own fillets and qa's picks. See LEFT-OUT below.
 DB (main 7cca160432) is older than the dock 479a8b793f: a difference in rib rounds or their times can be the dock's.
-Then: fold, rebase, doubled ticket rows, .m6.sh on the rebased branch, land.sh from core-gaparc (after the 05:00 candidate is named). Then remove core-tight5, core-gaparc, their
+Then: fold, rebase, doubled ticket rows, .m6.sh on the rebased branch, land.sh from core-gaparc. Then remove core-tight5, core-gaparc, their
 host copies, branches core-tightcorner, core-runon, core-tight5, core-fil3 and their parked copies, vibe2 ~/tmp/core/ref, ymini tmp/core-s4/{hang,hangq,meas,negk,TC}.
 Probes: core-scratch/duct/wp.py, wq.py (a pick's edges, what it removed, new faces, main against TI), lc.py (the bracket).
 
