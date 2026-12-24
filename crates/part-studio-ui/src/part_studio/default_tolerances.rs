@@ -151,7 +151,7 @@ impl PartStudioView {
                 .text_size(px(13.33))
                 .text_color(rgb(0x999999))
                 .hover(|d| d.border_color(noshape_ui::hover_line(rgb(0xcccccc), pal.accent)))
-                .map(noshape_ui::page_button)
+                .map(noshape_ui::pane_button)
                 .child(crate::assets::icon("insp-default-tol", 18., cx))
                 .child("Select default tolerances…"),
         }
@@ -328,7 +328,7 @@ impl PartStudioView {
                 .line_height(px(22.))
                 .text_color(if tab == i { pal.accent } else { pal.text })
                 .when(tab == i, |d| d.border_b_2().border_color(pal.accent))
-                .map(|d| noshape_ui::page_tab(d, tab == i))
+                .map(|d| noshape_ui::pane_tab(d, tab == i))
                 .child(l1)
                 .child(l2)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {

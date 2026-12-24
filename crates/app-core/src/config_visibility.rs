@@ -435,7 +435,7 @@ impl VisibilityDialog {
             .border_1()
             .border_color(gpui_kit::rgb(BORDER))
             .bg(gpui_kit::rgb(0xffffff))
-            .map(noshape_ui::page_button)
+            .map(noshape_ui::pane_button)
             .text_size(px(13.))
             .text_color(pal.text)
             .when(!enabled, |d| d.opacity(0.5).cursor_not_allowed())
@@ -654,7 +654,7 @@ impl VisibilityDialog {
             .bg(gpui_kit::rgb(HEADER_FILL))
             .border_b_1()
             .border_color(gpui_kit::rgb(BORDER))
-            .map(noshape_ui::page_head)
+            .map(noshape_ui::pane_head)
             .when(!expanded, |d| d.rounded_b(noshape_ui::corner(5.)))
             .child(
                 div()
@@ -1094,7 +1094,7 @@ impl Render for VisibilityDialog {
                     .bg(gpui_kit::rgb(HEADER_FILL))
                     .border_1()
                     .border_color(gpui_kit::rgb(BORDER))
-                    .map(noshape_ui::page_head)
+                    .map(noshape_ui::pane_head)
                     .rounded_b(noshape_ui::corner(5.))
                     .child(div().ml(px(5.)).text_size(px(16.)).text_color(pal.text).truncate().child(names))
                     .child(div().id("vis-always-info").child(crate::assets::icon("performance-info", 15., cx)).tooltip(crate::ui::tooltip("These configuration inputs will always be visible"))),

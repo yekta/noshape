@@ -232,7 +232,7 @@ fn studio_rows(ctx: &Rows, src: &noshape_model::Document, external: Option<vars:
                             .border_1()
                             .border_color(rgb(0xaaaaaa))
                             .bg(crate::theme::p().panel)
-                            .map(noshape_ui::page_button)
+                            .map(noshape_ui::pane_button)
                             // ▦ "Set to last viewed configuration" (live vs-insert-config-expand).
                             .child(div().id(SharedString::from(format!("ivs-cfg-open-{id}"))).map(|d| crate::ui_script::mark(d, || open_mark)).px(px(5.)).h_full().flex().items_center().tooltip(crate::ui::tooltip("Set to last viewed configuration")).child(crate::assets::icon("configuration", 18., cx)).on_click({
                                 let (st, key, cfg, doc) = (st.clone(), key.clone(), cfg.clone(), doc.clone());
@@ -450,7 +450,7 @@ fn config_box(ctx: &Rows, id: TabId, key: &(Option<std::path::PathBuf>, TabId), 
                 .cursor_pointer()
                 .hover(|d| d.bg(pal.panel_hover))
                 .text_size(px(14.))
-                .map(noshape_ui::page_button)
+                .map(noshape_ui::pane_button)
                 .child("Generate")
                 .on_click(move |_, window, cx| {
                     if !changed {
@@ -795,7 +795,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                 .cursor_pointer()
                 .when(on, |d| d.bg(rgb(0xeaeaea)))
                 .hover(|d| d.bg(pal.panel_hover))
-                .map(noshape_ui::page_button)
+                .map(noshape_ui::pane_button)
                 .tooltip(crate::ui::tooltip(tip))
                 .child(crate::assets::icon(icon, 20., cx))
         };
@@ -1080,7 +1080,7 @@ pub fn panel_footer(doc: Entity<DocModel>, element: TabId, cx: &App) -> AnyEleme
                 .rounded_r(px(0.))
                 .border_1()
                 .border_color(rgb(0xaaaaaa))
-                .map(noshape_ui::page_button)
+                .map(noshape_ui::pane_button)
                 .child(h_flex().gap(px(3.)).child(crate::assets::icon(icon, 20., cx)).child(div().text_size(px(14.)).child(label)))
                 .on_click(move |_, window, cx| if any_studio { open(d1.clone(), InsertTarget::Element(element), window, cx) } else { create_studio(&d1, element, cx) }),
         )
@@ -1095,7 +1095,7 @@ pub fn panel_footer(doc: Entity<DocModel>, element: TabId, cx: &App) -> AnyEleme
                 .border_1()
                 .border_l_0()
                 .border_color(rgb(0xaaaaaa))
-                .map(noshape_ui::page_button)
+                .map(noshape_ui::pane_button)
                 .child(os::glyph(os::GLYPH_CARET_UP, 7., pal.text))
                 .on_click(move |e, window, cx| {
                     let (d2, d3) = (doc.clone(), doc.clone());
@@ -1204,7 +1204,7 @@ pub fn readonly_table(doc: &Entity<DocModel>, target: InsertTarget, r: &StudioRe
                     .bg(rgb(HEAD_BG))
                     .border_1()
                     .border_color(noshape_ui::rule(rgb(RULE)))
-                    .map(noshape_ui::page_head)
+                    .map(noshape_ui::pane_head)
                     .child(crate::ui::glyph("ui-chevron-down", 11., pal.text))
                     .child(div().text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(title))
                     .child(div().flex_1())

@@ -708,7 +708,7 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
                 .cursor_pointer()
                 .text_color(if on { pal.accent } else { pal.text })
                 .when(on, |d| d.border_b_2().border_color(pal.accent))
-                .map(|d| noshape_ui::page_tab(d, on))
+                .map(|d| noshape_ui::pane_tab(d, on))
                 .map(|d| noshape_app_core::ui_script::mark(d, || format!("button:{label}")))
                 .child(label)
                 .on_click(move |_, window, _| {

@@ -773,7 +773,7 @@ impl Render for TabManager {
                             .rounded(px(noshape_ui::t().radius.control))
                             .border_1()
                             .border_color(pal.border)
-                            .map(noshape_ui::page_button)
+                            .map(noshape_ui::pane_button)
                             .text_size(px(12.))
                             .text_color(if any_filter { pal.text } else { pal.text_faint })
                             .when(any_filter, |d| d.cursor_pointer().hover(|d| d.bg(pal.panel_hover)))

@@ -2311,7 +2311,7 @@ impl FeatureStudioView {
                     .border_color(rgb(0xaaaaaa))
                     .rounded(px(noshape_ui::t().radius.control))
                     .cursor_pointer()
-                    .map(noshape_ui::page_button)
+                    .map(noshape_ui::pane_button)
                     .tooltip(crate::ui::user_tooltip(monitor_name.clone()))
                     .child(os::page_icon(os::GLYPH_PULSE, 18., pal.text, cx))
                     .child(div().min_w_0().pr(px(4.)).truncate().text_size(px(14.)).text_color(pal.text).child(monitor_name))

@@ -835,7 +835,7 @@ impl SelectItemPanel {
                         .rounded(px(noshape_ui::t().radius.control))
                         .border_1()
                         .border_color(gpui_kit::rgb(0xaaaaaa))
-                        .map(noshape_ui::page_button)
+                        .map(noshape_ui::pane_button)
                         .child(
                             div()
                                 .id(SharedString::from(format!("sel-cfg-last-{}", s.tab)))
@@ -1193,7 +1193,7 @@ impl SelectItemPanel {
             .text_color(pal.text)
             .when(!available, |d| d.opacity(0.25))
             .when(available, |d| d.cursor_pointer().hover(|d| d.bg(pal.panel_hover)))
-            .map(noshape_ui::page_button)
+            .map(noshape_ui::pane_button)
             .child("Select")
             .on_click(cx.listener(move |_, _: &ClickEvent, _, cx| {
                 if available {
@@ -1380,7 +1380,7 @@ impl SelectItemPanel {
             .text_color(pal.text)
             .when(changed, |d| d.opacity(0.25))
             .when(!changed, |d| d.cursor_pointer().hover(|d| d.bg(pal.panel_hover)))
-            .map(noshape_ui::page_button)
+            .map(noshape_ui::pane_button)
             .child("Select")
             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                 if changed {
@@ -1549,7 +1549,7 @@ impl SelectItemPanel {
             .text_size(px(14.))
             .cursor_pointer()
             .hover(|d| d.bg(pal.panel_hover))
-            .map(noshape_ui::page_button)
+            .map(noshape_ui::pane_button)
             .child("Done")
             .on_click(cx.listener(move |_, _: &ClickEvent, _, cx| match &done_value {
                 // A user library image goes in as an image of another document would.
@@ -2011,7 +2011,7 @@ impl SelectItemPanel {
                     .text_color(pal.text)
                     .when(!changed, |d| d.opacity(0.25))
                     .when(changed, |d| d.cursor_pointer().hover(|d| d.bg(pal.panel_hover)))
-                    .map(noshape_ui::page_button)
+                    .map(noshape_ui::pane_button)
                     .child(if preview { "Generate preview" } else { "Generate" })
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if preview {
@@ -2051,7 +2051,7 @@ impl SelectItemPanel {
                 .cursor_pointer()
                 .when(on, |d| d.bg(gpui_kit::rgb(0xeaeaea)))
                 .hover(|d| d.bg(p().panel_hover))
-                .map(noshape_ui::page_button)
+                .map(noshape_ui::pane_button)
                 .tooltip(crate::ui::tooltip(tip))
                 .child(crate::assets::icon(icon, 20., cx))
         };
@@ -2246,7 +2246,7 @@ impl SelectItemPanel {
                         .rounded_r(px(noshape_ui::t().radius.control))
                         .when(url_empty, |d| d.opacity(0.25))
                         .cursor_pointer()
-                        .map(noshape_ui::page_button)
+                        .map(noshape_ui::pane_button)
                         .child(crate::ui::glyph("search", 20., pal.text))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             let text = this.url.read(cx).value().trim().to_string();
@@ -2493,7 +2493,7 @@ fn library_select_button(pale: bool) -> Stateful<Div> {
         .text_color(pal.text)
         .when(pale, |d| d.opacity(0.25))
         .when(!pale, |d| d.cursor_pointer().hover(|d| d.bg(pal.panel_hover)))
-        .map(noshape_ui::page_button)
+        .map(noshape_ui::pane_button)
         .child("Select")
 }
 
@@ -2577,7 +2577,7 @@ impl Render for SelectItemPanel {
                 .cursor_pointer()
                 .when(on, |d| d.text_color(blue).font_weight(FontWeight::MEDIUM).border_b_2().border_color(blue))
                 .when(!on, |d| d.text_color(p().text))
-                .map(|d| noshape_ui::page_tab(d, on))
+                .map(|d| noshape_ui::pane_tab(d, on))
                 // Three tabs: a two-word label on two lines (live D134 f15: "Current / document").
                 .when(three, |d| d.child(v_flex().items_center().line_height(px(21.6)).children(label.split(' ').map(|w| div().child(w)))))
                 .when(!three, |d| d.child(label))

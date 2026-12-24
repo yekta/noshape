@@ -334,7 +334,7 @@ impl AssemblyView {
         v_flex()
             .items_center()
             .pt(px(8.))
-            .child(h_flex().rounded(noshape_ui::corner(5.25)).border_1().border_color(border).bg(crate::theme::p().panel).map(noshape_ui::page_button).child(main).child(caret))
+            .child(h_flex().rounded(noshape_ui::corner(5.25)).border_1().border_color(border).bg(crate::theme::p().panel).map(noshape_ui::pane_button).child(main).child(caret))
             .child(div().mt(px(noshape_ui::empty_top(105.))).child(crate::ui::empty_art("config-illustration", crate::assets::icon("config-illustration", 160., cx))))
             .child(
                 noshape_ui::empty_text(
@@ -513,7 +513,7 @@ impl AssemblyView {
             .border_b_1()
             .border_l_1()
             .border_color(grid)
-            .map(noshape_ui::page_head)
+            .map(noshape_ui::pane_head)
             .child(
                 div()
                     .id(SharedString::from(format!("acfg-fold-{iid}")))
@@ -541,7 +541,7 @@ impl AssemblyView {
                         .border_1()
                         .border_color(grid)
                         .rounded(noshape_ui::corner(3.5))
-                        .map(noshape_ui::page_button)
+                        .map(noshape_ui::pane_button)
                         .cursor_pointer()
                         .when(picking, |d| d.opacity(0.5))
                         .hover(|d| d.bg(pal.panel_hover))
@@ -991,7 +991,7 @@ impl AssemblyView {
             .hover(|d| d.bg(pal.panel_hover))
             .child(crate::ui::glyph("ui-caret-up", 10., pal.text))
             .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(view.clone(), e.position(), Anchor::BottomLeft, window, cx));
-        h_flex().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).map(noshape_ui::page_button).child(main).child(caret).into_any_element()
+        h_flex().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).map(noshape_ui::pane_button).child(main).child(caret).into_any_element()
     }
 
     /// The docked 712 px Configuration panel.
@@ -1026,7 +1026,7 @@ impl AssemblyView {
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(if on { rgb(0x1651b0) } else { rgb(0x333333) })
                 .when(on, |d| d.border_b_2().border_color(rgb(0x1651b0)))
-                .map(|d| noshape_ui::page_tab(d, on))
+                .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.ui.cfg_props_tab = id == "acfg-tab-props";
@@ -1209,7 +1209,7 @@ impl AssemblyView {
             .rounded(px(noshape_ui::t().radius.control))
             .border_1()
             .border_color(border)
-            .map(noshape_ui::page_button)
+            .map(noshape_ui::pane_button)
             .child(
                 div()
                     .id("acfgbox-panel")

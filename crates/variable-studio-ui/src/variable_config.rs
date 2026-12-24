@@ -145,7 +145,7 @@ impl VariableStudioView {
             .cursor_pointer()
             .when(self.config_open, |d| d.bg(pal.panel_active))
             .hover(|d| d.bg(pal.panel_hover))
-            .map(noshape_ui::page_button)
+            .map(noshape_ui::pane_button)
             .tooltip(crate::ui::tooltip("Configuration panel"))
             .child(crate::assets::icon("configuration", 20., cx))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -360,7 +360,7 @@ impl VariableStudioView {
             .bg(rgb(0xeaeaea))
             .border_b_1()
             .border_color(rgb(GRID))
-            .map(noshape_ui::page_head)
+            .map(noshape_ui::pane_head)
             .child(
                 div()
                     .id(SharedString::from(format!("vcfg-fold-{iid}")))
@@ -685,7 +685,7 @@ impl VariableStudioView {
             v_flex()
                 .items_center()
                 .pt(px(8.))
-                .child(h_flex().rounded(px(5.25)).border_1().border_color(border).bg(crate::theme::p().panel).map(noshape_ui::page_button).child(main).child(caret))
+                .child(h_flex().rounded(px(5.25)).border_1().border_color(border).bg(crate::theme::p().panel).map(noshape_ui::pane_button).child(main).child(caret))
                 .child(empty_art)
                 .into_any_element()
         } else {
@@ -803,7 +803,7 @@ impl VariableStudioView {
                 .hover(|d| d.bg(pal.panel_hover))
                 .child(crate::ui::glyph("ui-caret-up", 10., pal.text))
                 .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(v.clone(), e.position(), Anchor::BottomLeft, window, cx));
-            h_flex().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).map(noshape_ui::page_button).child(main).child(caret)
+            h_flex().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).map(noshape_ui::pane_button).child(main).child(caret)
         });
         let footer = h_flex()
             .h(px(40.))
@@ -941,7 +941,7 @@ impl VariableStudioView {
                         .text_size(px(12.))
                         .when(on, |d| d.font_weight(FontWeight::MEDIUM).text_color(blue).border_b_2().border_color(blue))
                         .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(rgb(0xd7d7d7)))
-                        .map(|d| noshape_ui::page_tab(d, on))
+                        .map(|d| noshape_ui::pane_tab(d, on))
                         .child(*label)
                         .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                             // Live: the kind tab takes the click, the field loses the keyboard.
@@ -1080,7 +1080,7 @@ impl VariableStudioView {
             .border_1()
             .border_color(rgb(0xaaaaaa))
             .cursor_pointer()
-            .map(noshape_ui::page_button)
+            .map(noshape_ui::pane_button)
             .child(div().px(px(4.)).child(crate::assets::icon("configuration", 18., cx)))
             .child(div().w(px(18.)).h_full().flex().items_center().justify_center().border_l_1().border_color(noshape_ui::rule(rgb(0xaaaaaa))).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

@@ -148,7 +148,7 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
             .border_1()
             .border_color(rgb(0xcccccc))
             .cursor_pointer()
-            .map(noshape_ui::page_button)
+            .map(noshape_ui::pane_button)
             .child(os::page_icon(os::GLYPH_DOCUMENT, 18., pal.text_muted, cx))
             .child(div().text_size(px(14.)).text_color(if file_name.is_some() { pal.text } else { pal.text_faint }).child(file_name.clone().unwrap_or_else(|| "Select CSV file...".into())))
             .on_click(move |_, window, cx| {

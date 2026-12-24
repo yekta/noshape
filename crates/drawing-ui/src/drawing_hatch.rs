@@ -474,7 +474,7 @@ impl DrawingEditor {
                 .text_size(px(13.))
                 .cursor_pointer()
                 .when(on, |e| e.text_color(gpui_kit::rgb(0x1651b0)).font_weight(FontWeight::SEMIBOLD).border_b_2().border_color(gpui_kit::rgb(0x1651b0)))
-                .map(|d| noshape_ui::page_tab(d, on))
+                .map(|d| noshape_ui::pane_tab(d, on))
                 .child(*name)
                 .tooltip(crate::ui::tooltip(tip))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {

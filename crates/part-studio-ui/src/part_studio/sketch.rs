@@ -5146,7 +5146,7 @@ impl PartStudioView {
                 .text_size(px(13.33))
                 .when(on, |d| d.text_color(blue).font_weight(FontWeight::MEDIUM).border_b_2().border_color(blue))
                 .when(!on, |d| d.border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)))
-                .map(|d| noshape_ui::page_tab(d, on))
+                .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.cm_update(cx, |c| c.by_entity = entity)))
         };
@@ -7106,7 +7106,7 @@ impl PartStudioView {
                                 .border_color(rgb(0xcccccc))
                                 .cursor_pointer()
                                 .hover(|d| d.bg(pal.panel_hover))
-                                .map(noshape_ui::page_button)
+                                .map(noshape_ui::pane_button)
                                 .child(crate::assets::icon("dim-cancel", 22., cx))
                                 .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.close_degree_edit(window, cx))),
                         )

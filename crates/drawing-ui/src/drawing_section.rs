@@ -359,7 +359,7 @@ impl DrawingEditor {
                 .border_b_1()
                 .when(on, |d| d.border_b_2().border_color(pal.accent).text_color(pal.emphasis).font_weight(FontWeight::MEDIUM))
                 .when(!on, |d| d.border_color(gpui_kit::rgb(0xdddddd)).text_color(pal.text))
-                .map(|d| noshape_ui::page_tab(d, on))
+                .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 // Live dom/drawing-edit-section: each mode's tooltip.
                 .tooltip(crate::ui::tooltip(["Vertical cut line", "Horizontal cut line", "Angular cut line"][m as usize % 3]))
@@ -467,7 +467,7 @@ impl DrawingEditor {
                                         .rounded(px(noshape_ui::t().radius.small))
                                         .border_1()
                                         .border_color(gpui_kit::rgb(0x9aa5af))
-                                        .map(noshape_ui::page_button)
+                                        .map(noshape_ui::pane_button)
                                         .when(!line_done, |d| d.bg(gpui_kit::rgb(0xcfdbe5)))
                                         .cursor_pointer()
                                         .tooltip(crate::ui::tooltip("Edit cutting line"))
@@ -489,7 +489,7 @@ impl DrawingEditor {
                                         .border_color(gpui_kit::rgb(0xd3d7d9))
                                         .when(flip, |d| d.bg(gpui_kit::rgb(0xcfdbe5)))
                                         .cursor_pointer()
-                                        .map(noshape_ui::page_button)
+                                        .map(noshape_ui::pane_button)
                                         .tooltip(crate::ui::tooltip("Opposite direction"))
                                         .child(crate::assets::icon("section-flip", 20., cx))
                                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -547,7 +547,7 @@ impl DrawingEditor {
                                                 .border_color(gpui_kit::rgb(0xd3d7d9))
                                                 .when(opp, |d| d.bg(gpui_kit::rgb(0xcfdbe5)))
                                                 .cursor_pointer()
-                                                .map(noshape_ui::page_button)
+                                                .map(noshape_ui::pane_button)
                                                 .child(crate::assets::icon(&crate::assets::icon_path("flip"), 16., cx))
                                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                                     if let Some(d) = &mut this.section_dlg {
@@ -659,7 +659,7 @@ impl DrawingEditor {
                                                 .border_color(gpui_kit::rgb(0xd3d7d9))
                                                 .when(flip, |d| d.bg(gpui_kit::rgb(0xcfdbe5)))
                                                 .cursor_pointer()
-                                                .map(noshape_ui::page_button)
+                                                .map(noshape_ui::pane_button)
                                                 .tooltip(crate::ui::tooltip("Opposite direction"))
                                                 .child(crate::assets::icon(&crate::assets::icon_path("flip"), 16., cx))
                                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

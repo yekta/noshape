@@ -278,7 +278,7 @@ impl DrawingEditor {
             .border_1()
             .border_color(gpui_kit::rgb(0xd3d7d9))
             .rounded(px(0.))
-            .map(noshape_ui::page_button)
+            .map(noshape_ui::pane_button)
             .child(crate::assets::icon(&crate::assets::icon_path("title-block"), 18., cx))
             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.select_dwt(si, window, cx))))
             .into_any_element();

@@ -4880,7 +4880,7 @@ impl PartStudioView {
             .cursor_pointer()
             .text_size(px(13.))
             .text_color(p().text)
-            .map(noshape_ui::page_button)
+            .map(noshape_ui::pane_button)
             .child("Done")
             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                 // Done leaves the mode and closes the feature dialog.
@@ -5070,7 +5070,7 @@ impl PartStudioView {
             .cursor_pointer()
             .hover(|d| d.bg(pal.row_hover))
             .text_size(px(13.))
-            .map(noshape_ui::page_button)
+            .map(noshape_ui::pane_button)
             .child(crate::assets::icon("add-custom-features", 18., cx))
             .child("Custom features")
             // The version's custom features (adding them to the toolbar from a
@@ -5103,7 +5103,7 @@ impl PartStudioView {
                 .cursor_pointer()
                 .hover(|d| d.bg(pal.row_hover))
                 .text_size(px(12.))
-                .map(noshape_ui::page_button)
+                .map(noshape_ui::pane_button)
                 .child(format!("Restore to {branch}"))
                 .on_click(move |_, _, cx| doc.update(cx, |_, cx| cx.emit(crate::doc_model::DocEvent::Ui(noshape_ops::UiRequest::Restore { to, name: name.clone() }))))
         });

@@ -6364,7 +6364,7 @@ impl AssemblyView {
                 .border_1()
                 .border_color(border)
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::page_button)
+                .map(noshape_ui::pane_button)
                 .cursor_pointer()
                 .hover(|d| d.bg(pal.panel_hover))
                 .tooltip(crate::ui::tooltip(tip))
@@ -6475,7 +6475,7 @@ impl AssemblyView {
                             .hover(|d| d.bg(pal.panel_hover))
                             .text_size(px(14.))
                             .text_color(pal.text)
-                            .map(noshape_ui::page_button)
+                            .map(noshape_ui::pane_button)
                             .tooltip(crate::ui::tooltip("Solve full assembly"))
                             .child("Solve")
                             .on_click(move |_, _, cx| d4.update(cx, |_, cx| cx.emit(MateDialogEvent::Solve)))
@@ -6510,7 +6510,7 @@ impl AssemblyView {
                             .border_color(gpui_kit::rgb(0xaaaaaa))
                             .bg(crate::theme::p().panel)
                             .cursor_pointer()
-                            .map(noshape_ui::page_button)
+                            .map(noshape_ui::pane_button)
                             .tooltip(crate::ui::tooltip("Cancel"))
                             .cursor(gpui_kit::CursorStyle::Arrow).child(crate::assets::icon("dialog-cancel", 24., cx))
                             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.close_mate(window, cx))),
@@ -6700,7 +6700,7 @@ impl AssemblyView {
                 .cursor_pointer()
                 .text_color(if on { pal.accent } else { pal.text })
                 .when(on, |d| d.font_weight(FontWeight::MEDIUM).border_b_2().border_color(pal.accent))
-                .map(|d| noshape_ui::page_tab(d, on))
+                .map(|d| noshape_ui::pane_tab(d, on))
                 // 100 px tabs wrap their label on two lines (Onshape).
                 .child(div().w_full().whitespace_normal().child(label))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -6734,7 +6734,7 @@ impl AssemblyView {
                     .border_color(gpui_kit::rgb(0xaaaaaa))
                     .cursor_pointer()
                     .hover(|d| d.bg(pal.panel_hover))
-                    .map(noshape_ui::page_button)
+                    .map(noshape_ui::pane_button)
                     .child(crate::assets::icon(&icon_path(icon), 20., cx))
                     .tooltip(move |w, cx| gpui_kit::component::tooltip::Tooltip::new(tip).build(w, cx))
             };

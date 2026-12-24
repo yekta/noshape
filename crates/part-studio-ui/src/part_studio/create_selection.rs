@@ -451,7 +451,7 @@ impl PartStudioView {
                     window.focus(&f, cx);
                 }
             })))
-            .map(noshape_ui::page_button)
+            .map(noshape_ui::pane_button)
             .child("Add selection");
         let grab = cs.grab.clone();
         Some(

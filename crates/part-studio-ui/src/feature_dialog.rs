@@ -2699,7 +2699,7 @@ impl FeatureDialog {
                 .text_size(px(12.))
                 .when(on, |d| d.font_weight(FontWeight::MEDIUM).text_color(blue).border_b_2().border_color(blue))
                 .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)))
-                .map(|d| noshape_ui::page_tab(d, on))
+                .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
         };
         let target = h_flex()
@@ -3701,7 +3701,7 @@ impl FeatureDialog {
                         .cursor_pointer()
                         .text_size(px(14.))
                         .text_color(pal.text_muted)
-                        .map(noshape_ui::page_button)
+                        .map(noshape_ui::pane_button)
                         .child(crate::ui::spec_text(spec.label))
                         // Live's runner clicks a button by its text (rc68-curve-input: Process).
                         .map(|d| crate::ui_script::mark_first(d, || format!("button:{}", crate::i18n::spec(spec.label))))

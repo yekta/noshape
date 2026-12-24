@@ -133,7 +133,7 @@ impl DrawingEditor {
                 .rounded(px(noshape_ui::t().radius.small))
                 .border_1()
                 .border_color(if on { Hsla::from(gpui_kit::rgb(0x9aa5af)) } else { gpui_kit::transparent_black() })
-                .map(noshape_ui::page_button)
+                .map(noshape_ui::pane_button)
                 .when(on, |d| d.bg(gpui_kit::rgb(0xcfdbe5)))
                 .opacity(if enabled { 0.95 } else { 0.3 })
                 .when(enabled && !on, |d| d.cursor_pointer().hover(|d| d.bg(pal.row_hover)))

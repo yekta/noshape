@@ -127,7 +127,7 @@ impl DrawingEditor {
                 .border_b_1()
                 .when(on, |d| d.border_b_2().border_color(pal.accent).text_color(pal.emphasis).font_weight(FontWeight::MEDIUM))
                 .when(!on, |d| d.border_color(gpui_kit::rgb(0xdddddd)).text_color(pal.text))
-                .map(|d| noshape_ui::page_tab(d, on))
+                .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some((_, d)) = &mut this.aux_edit {
@@ -191,7 +191,7 @@ impl DrawingEditor {
                                         .border_color(gpui_kit::rgb(0xd3d7d9))
                                         .when(reverse, |d| d.bg(gpui_kit::rgb(0xcfdbe5)))
                                         .cursor_pointer()
-                                        .map(noshape_ui::page_button)
+                                        .map(noshape_ui::pane_button)
                                         .tooltip(crate::ui::tooltip("Reverse"))
                                         .child(crate::assets::icon(&crate::assets::icon_path("flip"), 18., cx))
                                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -250,7 +250,7 @@ impl DrawingEditor {
                 .border_b_1()
                 .when(on, |d| d.border_b_2().border_color(pal.accent).text_color(pal.emphasis).font_weight(FontWeight::MEDIUM))
                 .when(!on, |d| d.border_color(gpui_kit::rgb(0xdddddd)).text_color(pal.text))
-                .map(|d| noshape_ui::page_tab(d, on))
+                .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(d) = &mut this.aux_dlg {
@@ -335,7 +335,7 @@ impl DrawingEditor {
                                         .border_color(gpui_kit::rgb(0xd3d7d9))
                                         .when(reverse, |d| d.bg(gpui_kit::rgb(0xcfdbe5)))
                                         .cursor_pointer()
-                                        .map(noshape_ui::page_button)
+                                        .map(noshape_ui::pane_button)
                                         .tooltip(crate::ui::tooltip("Reverse"))
                                         .child(crate::assets::icon(&crate::assets::icon_path("flip"), 18., cx))
                                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

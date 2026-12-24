@@ -543,7 +543,7 @@ impl PartStudioView {
                                 .text_size(px(13.33))
                                 .when(active, |d| d.border_b_2().border_color(pal.accent).font_weight(FontWeight::MEDIUM).text_color(pal.emphasis))
                                 .when(!active, |d| d.border_b_1().border_color(pal.border).text_color(pal.text))
-                                .map(|d| noshape_ui::page_tab(d, active))
+                                .map(|d| noshape_ui::pane_tab(d, active))
                                 .child(label)
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     this.ui.cfg_properties_tab = props;
@@ -676,7 +676,7 @@ impl PartStudioView {
             .bg(crate::theme::p().table_header)
             .border_1()
             .border_color(grid)
-            .map(noshape_ui::page_head)
+            .map(noshape_ui::pane_head)
             // ⌄ folds the table; ⋯ = Copy table only (live part-studio/562).
             .child(
                 div()
@@ -1386,7 +1386,7 @@ impl PartStudioView {
                     .border_1()
                     .border_color(border)
                     .bg(pal.panel)
-                    .map(noshape_ui::page_button)
+                    .map(noshape_ui::pane_button)
                     .child(main)
                     .child(caret)
                     .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full()),
@@ -1681,7 +1681,7 @@ impl PartStudioView {
             .border_b_1()
             .border_l_1()
             .border_color(grid)
-            .map(noshape_ui::page_head)
+            .map(noshape_ui::pane_head)
             .child(
                 div()
                     .id(SharedString::from(format!("cfg-fold-{iid}")))
@@ -1729,7 +1729,7 @@ impl PartStudioView {
                         .border_1()
                         .border_color(grid)
                         .rounded(noshape_ui::corner(3.5))
-                        .map(noshape_ui::page_button)
+                        .map(noshape_ui::pane_button)
                         .cursor_pointer()
                         .hover(|d| d.bg(pal.panel_hover))
                         .child(crate::ui::glyph("plus", 14., pal.text))
@@ -2577,7 +2577,7 @@ impl PartStudioView {
             .bg(crate::theme::p().table_header)
             .border_1()
             .border_color(gpui_kit::rgb(0xcccccc))
-            .map(noshape_ui::page_head)
+            .map(noshape_ui::pane_head)
             .child(h_flex().flex_1().min_w_0().gap(px(4.)).text_size(px(16.)).font_weight(FontWeight::MEDIUM).child(div().text_color(pal.text).child("Properties for")).child(part_menu))
             .child(add_menu)
             .children(more);
@@ -2908,7 +2908,7 @@ impl PartStudioView {
             .rounded(px(noshape_ui::t().radius.control))
             .border_1()
             .border_color(border)
-            .map(noshape_ui::page_button)
+            .map(noshape_ui::pane_button)
             .child(
                 // Live (dom/panel-configuration-left-box): 35 x 28 and 20 x 28
                 // halves in a 1 px `#aaa` box, white even while the panel is open.
@@ -3253,7 +3253,7 @@ impl PartStudioView {
                             .justify_center()
                             .cursor_pointer()
                             .when(self.ui.inspection_more, |d| d.bg(gpui_kit::rgb(0xffffff)).border_1().border_color(pal.border_strong))
-                            .map(noshape_ui::page_button)
+                            .map(noshape_ui::pane_button)
                             .child(crate::assets::icon("more", 20., cx))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.ui.inspection_more = !this.ui.inspection_more;
@@ -3317,7 +3317,7 @@ impl PartStudioView {
                 .bg(crate::theme::p().table_header)
                 .border_1()
                 .border_color(gpui_kit::rgb(0xcccccc))
-                .map(noshape_ui::page_head)
+                .map(noshape_ui::pane_head)
                 .child(crate::ui::glyph("ui-chevron-down", 10., pal.text))
                 .child(div().text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(title))
                 .child(div().text_size(px(14.)).text_color(gpui_kit::rgb(0x999999)).child(format!("({shown}/{count})")))
@@ -3330,7 +3330,7 @@ impl PartStudioView {
                 .bg(crate::theme::p().table_header)
                 .border_1()
                 .border_color(gpui_kit::rgb(0xcccccc))
-                .map(noshape_ui::page_head)
+                .map(noshape_ui::pane_head)
                 .child(crate::ui::glyph("ui-chevron-down", 10., pal.text))
                 .child(div().text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(title))
         };
@@ -3554,7 +3554,7 @@ impl PartStudioView {
                 // Upward and leftward from the ▾ at the panel's right edge (to the right it ran off the window).
                 crate::os_menu::open_anchored(e.position(), Anchor::BottomRight, menu, window, cx);
             });
-        h_flex().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).map(noshape_ui::page_button).child(main).child(caret).into_any_element()
+        h_flex().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).map(noshape_ui::pane_button).child(main).child(caret).into_any_element()
     }
 
     /// The parameters of `feature` that are configured, and whether the

@@ -16,7 +16,7 @@ pub fn page_tabs<E: Styled + InteractiveElement>(row: E) -> E {
 }
 
 /// One of the tabs in [`page_tabs`].
-pub fn page_tab(tab: Stateful<Div>, on: bool) -> Stateful<Div> {
+pub fn pane_tab(tab: Stateful<Div>, on: bool) -> Stateful<Div> {
     let t = t();
     if t.form.tabs == TabStyle::Underlined {
         return tab;
@@ -63,7 +63,7 @@ pub fn page_tile(cell: Stateful<Div>, on: bool) -> Stateful<Div> {
 
 /// A button a screen outlines itself: themes with filled fields fill it instead, and keep only an outline that means
 /// something (picking, an error).
-pub fn page_button<E: Styled>(mut button: E) -> E {
+pub fn pane_button<E: Styled>(mut button: E) -> E {
     let t = t();
     if t.field.style == FieldStyle::Underlined {
         return button;
@@ -137,7 +137,7 @@ pub fn key_chip<E: Styled>(key: E) -> E {
 }
 
 /// The bar over a pane's table or section: its name and its buttons.
-pub fn page_head<E: Styled>(bar: E) -> E {
+pub fn pane_head<E: Styled>(bar: E) -> E {
     if !floating() {
         return bar;
     }

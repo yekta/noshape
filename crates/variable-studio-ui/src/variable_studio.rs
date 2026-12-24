@@ -988,7 +988,7 @@ impl VariableStudioView {
                     .bg(rgb(0xffffff))
                     .border_1()
                     .border_color(noshape_ui::rule(rgb(RULE)))
-                    .map(noshape_ui::page_button)
+                    .map(noshape_ui::pane_button)
                     .child(h_flex().gap(px(4.)).child(check).child(div().text_size(px(14.)).child("Insert into all Part Studios and Assemblies")))
                     // A configured studio can't be inserted everywhere (live vs-905: greyed).
                     .when(configured, |b| gpui_kit::component::Disableable::disabled(b, true).opacity(0.5))
@@ -1610,7 +1610,7 @@ impl VariableStudioView {
                     .bg(pal.table_header)
                     .border_1()
                     .border_color(noshape_ui::rule(rgb(RULE)))
-                    .map(noshape_ui::page_head)
+                    .map(noshape_ui::pane_head)
                     .child(
                         h_flex()
                             .id("vs-collapse")
@@ -1836,7 +1836,7 @@ impl VariableStudioView {
             .rounded(noshape_ui::corner(5.25))
             .border_1()
             .border_color(noshape_ui::rule(rgb(RULE)))
-            .map(noshape_ui::page_button)
+            .map(noshape_ui::pane_button)
             .child(h_flex().gap(px(3.)).child(crate::assets::icon("insert-variable", 20., cx)).child(div().text_size(px(14.)).child("Insert Variable Studio")))
             .tooltip("Insert Variable Studio")
             .on_click(move |_, window, cx| crate::variable_insert::open(doc.clone(), crate::variable_insert::InsertTarget::Studio(me), window, cx));
@@ -1865,7 +1865,7 @@ impl VariableStudioView {
                 .border_color(pal.border_strong)
                 .cursor_pointer()
                 .hover(|d| d.bg(pal.panel_hover))
-                .map(noshape_ui::page_button)
+                .map(noshape_ui::pane_button)
                 .child(crate::assets::icon("treelist", 20., cx))
                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     this.cfg_box_collapsed = !this.cfg_box_collapsed;
