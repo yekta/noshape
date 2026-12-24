@@ -38,17 +38,10 @@ help find whether they run out of steps.
 1. FILL-G0-LAYOUT (P2; core-scratch/fill/NOTES-1221.md, end): live's plane isn't the rim's least-squares plane (D60 0.327 -> 0.111 mm with another
    one), and the shift isn't a quadratic form of the heights. FILL-UV-STEP is in: the drift is smooth in the height, but at 5 and
    20 mm the axes are the mirror image of those at 2.5, 10, 15: mirror the cases into one frame, then try the quadratic form again (uv/j8.py).
-1b. BOTH P1 FIXES ARE CODED, not built or tested yet (core-runon, one WIP commit; land after the dock and the rail, as two commits):
-   a. FILLET-RUN-ON-OVERCUT, blend_section.rs `walls_past` / `stopped_at`: where the edge past a vertex lies on another face, the tool is cut at the wall the
-      round's own face meets there in a concave edge, extended. Expected: small duct eF -2.0782 mm3, 13 faces (test a_lips_round_stops_...). Not covered: an
-      L-bracket's side edge after its inner round (a tangent concave arc: straight on 60 mm into the upright), waits for live2's answer.
-   b. FILLET-L-CORNER, detail.rs `concave_first(.., beside_unpicked)`: tried last, only after every other route failed, so no Ok changes. Test
-      a_brackets_inner_corner_... : 2 tori, the part 39.9124 mm3 smaller, integrated by hand. Rerun .ro2.sh: its first run started with the old test filter.
-   c. Seen, not looked at: eS,eF with propagation off is Ok with eF silently left out (OCCT's route); inner + ONE side edge is Ok with a B-spline corner, not a torus.
-2. FILLET-L-CORNER (P1, new, mine; core-scratch/duct/NOTES.md has the numbers, scripts and plan): the inner face of a plain L-bracket can't be filleted
-   (error at 90, 130 and 60 deg; v0.4.111 too). In two steps it builds, so the plan is detail.rs `concave_first` as a fallback for circular rounds. Asked live2 (FILLET-L-CORNER, parts 1 and 2).
-   FILLET-RUN-ON-OVERCUT (P1, new, mine): a lone round runs on along the whole edge in line with it, though the face beside it is another. The code: blend_section.rs ~2505.
-   FILLET-FACE-CHAIN-VERTEX (P2): live rounds the whole chain of the duct's lip (20 faces, live/core/fillet-face-chain-duct-1224).
+1b. Both P1 fixes are built and tested, in core-stack (above). Not covered: an L-bracket's side edge after its inner round (a tangent concave arc: straight on
+   60 mm into the upright), waits for live2's answer.
+   Seen, not looked at: eS,eF with propagation off is Ok with eF silently left out (OCCT's route); inner + ONE side edge is Ok with a B-spline corner, not a torus.
+2. FILLET-FACE-CHAIN-VERTEX (P2): live rounds the whole chain of the duct's lip (20 faces, live/core/fillet-face-chain-duct-1224).
 3. RAIL-EDGE-FILLET-SMALL, KNIFE-KEPT-EDGE, REVOLVE-POLE-VERTEX, BOUNDARY-HELD-FREE-RIM's rest (P3). MOVE-FACE-EXTEND, IMPELLER-47-SPEED.
 
 ## Check set on ymini2 (tmp/core-s4)
