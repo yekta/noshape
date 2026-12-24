@@ -34,6 +34,8 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
 11. **12-24 00:26, wins over 10:**
    - agent/skasm-par2 now ends: 0ece7b6966 (fixup of the perpendicular 43166b0f2a: the matrix row wake/circle/tangent-line had "not at 6 px" without a live source; asked the lead whether the client's 15 px constant
      is enough, and live2 for the number, RIM-TANGENT-REACH), 23f9bc086c (trim keeps one Coincident fewer), 800bf139de (Split drops the selection). All tests of sketch and scene green, the snap matrix green.
+   - **The perpendicular commit is HELD** (live2 12-24: 6.75 px, not 7.5; 6.74 yes, 7.0 no on 80 px, one take each so far): the newest fixup sets PERPENDICULAR_REACH_PX 6.75, also in spark's waiting source. Land only when
+     live2's 300 and 600 px, second takes and RIM-TANGENT-REACH are in the relay and agree.
    - The image library's rename (agent/skasm-brand in skasm-par) is QUEUED to land.
    - hm1223-feel-bracket (vibe2, main's app): 38 of 176, nearly all from four causes: the two trims, Split, and s217 (a corner drag: live keeps the arc's end on the side's piece and grows the arc). s217's rule is uncommitted in skasm-nx
      (`on_a_line` in solver.rs drag_weights, test `an_arcs_end_on_a_sides_piece_stays_when_its_centre_is_carried_along`); tests wait on ymini (unit skasm-t3, t3.log). Commit if green, else drop it. s222 (a drag from a dimension's
