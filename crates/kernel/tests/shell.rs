@@ -2863,6 +2863,29 @@ fn a_closed_cavity_behind_shallow_recesses_is_kept() {
     assert!((vol(&r.shape) * 1e9 - 106127.199).abs() < 0.01, "{} mm³ by {}", vol(&r.shape) * 1e9, last_shell_path());
 }
 
+/// A coiled wire as thick as one wall, its axis just half a wall deep: told before the slabs, seconds on a spring. A box of
+/// walls a tenth as thick, too many points to tell before: by its slabs, no other way after them.
+#[test]
+fn a_thin_wire_and_a_thin_walled_box_are_refused_early() {
+    set_working_scale(1000.0).unwrap();
+    let mm = 1e-3;
+    let coil: Vec<DVec3> = (0..=20).map(|k| f64::from(k) * std::f64::consts::TAU / 16.0).map(|a| DVec3::new(4.0 * a.cos(), 4.0 * a.sin(), 2.0 * a / std::f64::consts::TAU) * mm).collect();
+    let path = make_wire(&[make_interpolated_spline(&coil, &[], false).unwrap()]).unwrap();
+    let round = make_wire(&[make_circle(coil[0], DVec3::new(0.0, 4.0, 1.0 / std::f64::consts::PI).normalize(), 0.5 * mm).unwrap()]).unwrap();
+    let wire = sweep_pipe(&make_face_from_wire(&round, true).unwrap(), &path).unwrap().shape;
+    let end = faces_where(&wire, |c| c.distance(coil[0]) < 0.01 * mm);
+    let block = bx([0.0; 3], [60.0 * mm, 40.0 * mm, 20.0 * mm]);
+    let thin = shell_solid(&block, &faces_where(&block, |c| (c.y - 40.0 * mm).abs() < 1e-9), 0.1 * mm, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+    let rim = faces_where(&thin, |c| (c.y - 40.0 * mm).abs() < 1e-9);
+    for (name, part, open, before) in [("wire", &wire, &end, true), ("thin box", &thin, &rim, false)] {
+        assert_eq!(open.len(), 1, "{name}");
+        let r = shell_solid(part, open, mm, ShellSide::Inside, ShellMethod::Auto);
+        let ways = last_shell_ways();
+        assert!(r.as_ref().is_err_and(|e| e.to_string().contains("the walls fill the part")), "{name}: {:?} by {ways}", r.map(|r| vol(&r.shape) * 1e9));
+        assert!(if before { !ways.contains("slabs") } else { ways.ends_with("slabs") }, "{name}: seen only after {ways}");
+    }
+}
+
 /// A shallow recess counts as no wall before anything is built: a cavity may pass it by, so only what was built tells. A
 /// block as thin without one is told at once.
 #[test]

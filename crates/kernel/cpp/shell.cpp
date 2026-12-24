@@ -16425,14 +16425,15 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
       if (!shallow[i])
         deep.push_back(removed[i]);
   }
-  // (Certain only on a simple part without shallow dents; on others half a wall, as ever: the finished body decides. A quick look here, a long one before
-  // the slabs, by steps: 500,000 take about 20 ms, motor-mount-jack 5.5 million.)
+  // (Certain only on a simple part without shallow dents; on others about half a wall, as ever: the finished body decides. A little more than half: a
+  // wire one wall thick has its axis just there. A quick look here, a long one before the slabs, by steps: 500,000 take about 5 ms, motor-mount-jack 5.5
+  // million, a spring 1.7.)
   const bool simple       = !outward && !deep.empty() && simple_faces(base) && !may_have_a_shallow_dent(base, deep, thickness);
   const auto nothing_left = [&](size_t steps) {
     if (outward || deep.empty())
       return false;
     const auto from   = std::chrono::steady_clock::now();
-    const bool filled = walls_fill_part(base, deep, simple ? thickness : thickness / 2, steps);
+    const bool filled = walls_fill_part(base, deep, simple ? thickness : 0.6 * thickness, steps);
     if (std::getenv("NOSHAPE_SHELL_DEBUG"))
       std::fprintf(stderr, "shell: whether the walls fill the part asked in %.1f ms\n", std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - from).count());
     if (filled)
@@ -16502,6 +16503,9 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
       ok = from_sheets = from_unjoined = false;
       b                                = Built();
       tolerances.put_back();
+      // (By the slabs of a simple part, exact there: no other way finds more, rust-mirror-min's 0.1 mm walls at 1 mm.)
+      if (simple && std::strcmp(what, "slabs") == 0)
+        fail_op("shell failed (the walls fill the part: nothing left to hollow)");
     }
     if (ok)
       t_shell_path = what;
@@ -16558,7 +16562,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                          compare_with_slabs(base, removed, thickness, sign, b);
                        return ok;
                      })) ||
-                    (simple && nothing_left(7000000)) ||
+                    nothing_left(simple ? 7000000 : 3500000) ||
                     ((method == 0 || method == 2) && timed("slabs", [&] {
                        t_slab_lines = t_slab_straight = no_wall = false;
                        from_unjoined = !joined.IsNull();
