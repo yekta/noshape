@@ -57,27 +57,74 @@ fn a_shell_taking_only_slivers_fails_through_a_working_cut() {
     assert_eq!(status.and_then(|s| s.1).as_deref(), Some("Could not shell part with selections."));
 }
 
+/// Runs the test `name` in a process of its own, ended after `limit` seconds (a loop on OCCT's pool threads would keep this
+/// one from exiting). False in that process: do the work.
+fn ended_in_a_child(name: &str, limit: u64) -> bool {
+    const CHILD: &str = "NOSHAPE_TEST_SHELL_CHILD";
+    if std::env::var_os(CHILD).is_some() {
+        return false;
+    }
+    let mut child = std::process::Command::new(std::env::current_exe().unwrap()).args([&format!("shell_tickets::{name}"), "--exact", "--nocapture"]).env(CHILD, "1").spawn().unwrap();
+    let end = std::time::Instant::now() + std::time::Duration::from_secs(limit);
+    loop {
+        if let Some(status) = child.try_wait().unwrap() {
+            assert!(status.success(), "{status}");
+            return true;
+        }
+        if std::time::Instant::now() > end {
+            child.kill().unwrap();
+            child.wait().unwrap();
+            panic!("the Shell didn't end in {limit} s");
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+}
+
+/// c2-sm-tablet-stand shelled 2 mm outwards at two of its faces: 120 s weren't enough in v0.4.112, 5 s now (a Mac's release
+/// build); the limit is a hang guard.
+fn tablet_stand_outwards(test: &str, at: [f64; 3], faces: u64, volume: f64) {
+    if ended_in_a_child(test, 120) {
+        return;
+    }
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/c2-sm-tablet-stand.noshape");
+    let tmp = std::env::temp_dir().join(format!("noshape-shell-{test}-{}", std::process::id()));
+    std::fs::create_dir_all(&tmp).unwrap();
+    let copy = tmp.join("c2-sm-tablet-stand.noshape");
+    std::fs::copy(&path, &copy).unwrap();
+    let mut ctx = Ctx::new();
+    let mut call = |tool: &str, args: Value| {
+        let op = registry::by_tool_name(tool).unwrap();
+        registry::run(&mut ctx, op, &args).map(|o| o.value).unwrap_or_else(|e| panic!("{tool}: {}", e.to_json()))
+    };
+    call("document_open", json!({ "path": copy }));
+    let tab = "Part Studio 1";
+    let near = call("query_entities", json!({ "tab": tab, "kind": "faces", "near": at, "limit": 9 }));
+    let middle = |f: &Value| ["midpoint", "centroid", "center"].iter().find_map(|k| f[*k].as_array().map(|p| [0, 1, 2].map(|i| p[i].as_f64().unwrap())));
+    let face = near["faces"].as_array().unwrap().iter().find(|f| middle(f).is_some_and(|p| (0..3).all(|i| (p[i] - at[i]).abs() < 1e-3))).unwrap_or_else(|| panic!("{near}"))["id"].clone();
+    let shell = call("feature_add", json!({ "tab": tab, "type": "shell", "params": { "entities": [face], "thickness": "2 mm", "oppositeDirection": true } }));
+    let parts = call("query_parts", json!({ "tab": tab, "check": true }));
+    let _ = std::fs::remove_dir_all(&tmp);
+    assert_eq!(shell["feature_status"]["status"], "Ok");
+    let part = &parts["parts"][0];
+    assert!(part["valid"] == true && part["faces"] == faces && (part["volume"].as_f64().unwrap() - volume).abs() < 0.05, "{part}");
+}
+
+#[test]
+fn a_sheet_metal_stand_shelled_outwards_at_its_foot_ends() {
+    tablet_stand_outwards("a_sheet_metal_stand_shelled_outwards_at_its_foot_ends", [0.0, 0.0, 15.5358], 94, 81807.238);
+}
+
+#[test]
+fn a_sheet_metal_stand_shelled_outwards_at_its_side_ends() {
+    tablet_stand_outwards("a_sheet_metal_stand_shelled_outwards_at_its_side_ends", [52.9842, -35.5, 42.3017], 96, 86073.724);
+}
+
 /// qa's ticket SHELL-HEM-HANG, cf-sheet-metal-hem's sheet metal part shelled 1 mm outwards: in its slabs' fuse OCCT
 /// searched a line of no length for ever (patch 0042). Built well under a second; the minute is a hang guard.
 #[test]
 fn a_shell_whose_fuse_meets_a_line_of_no_length_ends() {
-    // (In a process of its own, ended at the limit: a loop on OCCT's pool threads would keep this one from exiting.)
-    const NAME: &str = "shell_tickets::a_shell_whose_fuse_meets_a_line_of_no_length_ends";
-    if std::env::var_os("NOSHAPE_TEST_HEM_CHILD").is_none() {
-        let mut child = std::process::Command::new(std::env::current_exe().unwrap()).args([NAME, "--exact", "--nocapture"]).env("NOSHAPE_TEST_HEM_CHILD", "1").spawn().unwrap();
-        let end = std::time::Instant::now() + std::time::Duration::from_secs(60);
-        loop {
-            if let Some(status) = child.try_wait().unwrap() {
-                assert!(status.success(), "{status}");
-                return;
-            }
-            if std::time::Instant::now() > end {
-                child.kill().unwrap();
-                child.wait().unwrap();
-                panic!("the Shell didn't end in 60 s");
-            }
-            std::thread::sleep(std::time::Duration::from_millis(20));
-        }
+    if ended_in_a_child("a_shell_whose_fuse_meets_a_line_of_no_length_ends", 60) {
+        return;
     }
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/cf-sheet-metal-hem.noshape");
     let tmp = std::env::temp_dir().join(format!("noshape-shell-hem-{}", std::process::id()));
