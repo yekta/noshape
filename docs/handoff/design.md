@@ -1,39 +1,38 @@
-# design: current state (2026-12-24 22:43 UTC)
+# design: current state (2026-12-24 23:14 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-screens; agent/design-corners below it), design-handoff
 (agent/classic-land), design-theme (detached, only for this file). Scratch: /root/design-scratch. Data to keep on spark goes to ~/keep/design.
 
-## FIRST NOW (22:43)
+## FIRST NOW (23:14)
 
-0. **Hosts (lead 22:19, 22:40)**: vibe2 is kept for the release until qa's verdict on the 05:00 one: no builds, no tickets there (mine is out). spark is open for small jobs, one at a
-   time through its queue; if it stops answering, start nothing there and tell the lead at once. ymini as before.
-1. **Release list for 05:00**: unchanged, reported at 20:30: `f77ced11a5`, `6740c250a8`, `4940bcc201`, `603b78c6ae`.
-2. **design-screens `24f13440b2`** (worktree design-ui, parked/design-screens) = look's parked/look-screens `e14dcebf09` + my 15. look lands first (after its Classic compare, for
-   the release after tonight's); then `rebase --onto origin/main <look's last commit>`, table.py, guard, clippy, own Classic compare on vibe2 (drawings in dark above all), land.sh.
-   Guard, Classic's table and the 12 UI crates' tests are right on it (2259 passed on ymini, 22:35). Clippy had 0 problems, but may have started before the last commit: run it
-   again after the rebase.
-   New since then: the Sheets panel takes look's `side_body`; mate connector, Animate, Display states, interference, zebra, dynamic suppression, create selection and "Select items
-   to insert" are `narrow_form`s (`own_header` for headers with their own height, `select_height` for a dropdown's row; `param_row(_plain)` are `row_width` wide);
-   `edge_strip` / `edge_cell` (shell.rs) make the drawing's right-hand buttons a card; `sheet-surround` in dark is surface.app, so the left bar and the panels stand out.
-   Side panels are look's: `side_panel`, `side_body`, `set_side_panel_open`, `compare_pane` in shell.rs. Don't write a second set.
-3. **Pictures for the user** (light and dark). The assembly ones (show-assembly-{light,dark}.png) are done, the user has seen them. Unit design-show (22:41, sparkshow.sh,
-   sparkshow.log) builds the app on spark, then shoots a-show-drawing-sheet, a-show-drawing-table and b-show-mate in one ticket, one app at a time, into svl/ and svd/. At 22:42 it
-   waited for psui's run there. "NO BUILD" in the log = read scrapp.log. Then look at crops of the right-hand card, the Sheets handle and the surround in dark, the gap under the
-   mate type; copy to /root/lead-scratch/design/show-drawing-sheet-, show-drawing-table-, show-mate-{light,dark}.png and give the lead the names.
-   **To mend (lead, 22:3x)**: the faint white edge under the left panel in the light assembly picture (x 60, y 940 to 950). Cause seen in the pixels: the left bar's shadow goes on
-   below the card and stops dead at x 60, as the list beside it shows none below itself (cut off or painted over at y 940). Both cards should cast the same shadow there; new look
-   only, look at it in the Part Studio too. shell.rs `list_panel` / `rail` are also in look's branch: mend it on top of that.
-4. On vibe2 ~/tmp/design (app, tree, sv, sv-light, sv-dark) and on spark ~/tmp/design/app and tree: delete by name when all pictures are done. The other 25 scenes (list l2) have
-   no pictures and nothing is queued for them.
-5. **Seen in the 19 drawing and assembly pictures of 19:57** (svl/, svd/ drw-*, asm-*). Mended in `f8c5748702`, not seen yet: tool help card's head, Styles hint, "Exploded views"
-   title, "Editing Explode 1" banner. Open: the outlined search field of Insert parts, the callout dialog's crowded bottom row, the "1 dangling annotation(s)" chip.
-   Then the list from before: number fields, merge cards' gap, table heads, split buttons, Insert group, explode's active row, menu row widths, B/I in drawing properties, tolerance
-   dialog with two rows, note colours in dark, hatch dialog, drag pills, print setup, hole table's corners, the folder path.
-6. Left by hand: `hand.py <tree> <crate…>`, `fade.py`, `fills.py`, `unmapped.py` (typed colours without a theme entry). Open: the chooser's split button (drawing_chooser.rs:410:
-   `pane_split`, name half `pane_half` only in the new look, the arrow is a Button), its filter buttons (1315: Classic's top line and side lines), standard content's own
-   scrollbar with arrows (assembly_standard.rs:655), `[view3d.dimension] callout`, two notes in feature_dialog.rs (4944, 5743). For look: compare_mode.rs:614 draws black names.
-7. look owns Isolate, command palette, section and analysis panels, feature-studio-ui, history-ui, release-ui, preferences-ui: leave those files alone.
+0. **Hosts**: vibe2 is the release's until qa's verdict on the 05:00 one: nothing of mine there. spark: one job at a time through its queue; if it stops answering, start nothing
+   there and tell the lead at once. ymini as before.
+1. **Release list for 05:00**: unchanged: `f77ced11a5`, `6740c250a8`, `4940bcc201`, `603b78c6ae`.
+2. **design-screens `348af0df09`** (worktree design-ui, parked/design-screens) = look's `a1931728e5` + my 20. look has rewritten its branch since (`8226090b3c`) and lands first.
+   Lead (23:05): Classic compare on spark, then land after the lead names the 05:00 candidate, about 00:30. Order: look on main, `rebase --onto origin/main a1931728e5`,
+   table.py, guard, clippy, theme + ui + UI crates' tests, compare, land.sh. **Nothing of the 5 newest commits has been compiled yet** (tests of 22:35 were on `24f13440b2`).
+   The 5 newest: `tabs-fill` see-through (the tab bar painted over the shadow under the left panels: the lead's white edge at x 60, y 940); `narrow_popup`, `list_form`,
+   `list_header`, `list_close`, `framed_inset`, `beside_form`, `side_room`, `row_gap`, `form_left` (form.rs), `tabs_at` (pane.rs), `seam` (lib.rs), `corner_tool` (shell.rs) for:
+   Variable, Create variable, Rename, Select other, Dependencies, Constraint manager, Profile inspector, Variable Studio's input, callout's last row, chooser's filters and
+   configuration button, the Insert dialog; assembly dialogs open 10 px beside the list (`form_placed`), drawing dialogs 10 px beside the left bar; the light surround of a sheet is
+   surface.app as in dark; the line above a sheet is gone; a drawing's Measure button stands on a card.
+3. **Running (nothing to start again)**:
+   - ymini: `allcheck.sh` (clippy of all look and UI crates), waits behind look, bool and skasm; has the final tree. Result: /root/design-scratch/allcheck.log, `probs.py` on it.
+   - spark: unit design-show5 (`sparkshow5.sh`, sparkshow.log): app from the final tree, then list l5s (11 scenes, light and dark, one app at a time) into svl/ and svd/. At 23:12
+     it waited for psui's test run. "NO BUILD" = read scrapp.log. A compile error shows there first: mend, `push.sh ymini`, rsync to spark:agents/design-ui/src, run once more.
+4. **Then the pictures for the user**: of 23:07 the drawing sheet, drawing table and mate dialog looked right but for three things, mended since: Measure without a card, a thin line
+   above the sheet in dark, the mate dialog against the list. Look at crops of the new ones, copy to /root/lead-scratch/design/show-drawing-sheet-, show-drawing-table-,
+   show-mate-{light,dark}.png and tell the lead the names. Look also at asm-insert, drw-callout, drw-chooser-sort, drw-insert-view, config-variable, select-other, dependencies,
+   assign-material, and at the shadow at x 60, y 940 to 950.
+5. **Classic compare**: `pcrun.sh pc1` (34 drawing scenes), then `pcrun.sh pc2` (33 assembly and Part Studio scenes): each one slot ticket on spark, 1500 s at most, light and dark,
+   my app (~/tmp/design/app) against look's (~/tmp/look/bin/s2; check with look that it is still the app of its last commit). Prints DIFF lines and a total. Not started.
+6. Open from pictures: number fields, merge cards' gap, table heads, Insert group, explode's active row, menu row widths, B/I in drawing properties, tolerance dialog with two rows,
+   note colours in dark, hatch dialog, drag pills, print setup, hole table's corners, the folder path; margins of the 265 to 440 px wide dialogs (Named views, Reference manager,
+   Material, Where used, Mass properties: 5 px beside the rows, 12 in the header). Colours typed in on purpose or still open: `boxes2.py crates/<crate>`.
+7. By hand still: `[view3d.dimension] callout`, gallery live reload and picture test. For look: compare_mode.rs:614 draws black names in dark.
+8. look owns Isolate, command palette, section and analysis panels, feature-studio-ui, history-ui, release-ui, preferences-ui, page.rs: leave those files alone.
+9. When all is done, delete by name: spark ~/tmp/design (app, tree, noshape-*, l2tree, px*), vibe2 ~/tmp/design, worktree design-handoff.
 
 A background waiter ends after 2 h at most; the unit it waits for runs on: start the waiter again, not the unit.
 
