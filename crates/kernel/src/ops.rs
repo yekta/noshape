@@ -420,6 +420,13 @@ pub fn last_shell_path() -> String {
     ffi::last_shell_path()
 }
 
+/// How far `points` are from a face as a Shell's check of its wall measures it, on all threads or this one (tests).
+#[doc(hidden)]
+pub fn shell_wall_distances(face: &Shape, points: &[DVec3], threads: bool) -> Result<Vec<f64>> {
+    let flat: Vec<f64> = points.iter().flat_map(|p| p.to_array()).collect();
+    Ok(ffi::shell_wall_distances(face.raw(), &flat, threads)?)
+}
+
 /// The steps of work this thread's last slab route (the "slabs" path) took, counted the same on every machine.
 pub fn last_slab_work() -> u64 {
     ffi::last_slab_work()
