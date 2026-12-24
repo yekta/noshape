@@ -324,7 +324,7 @@ impl Render for ReleasePrefsView {
                         .child(div().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(rgb(0xaa252d)).child("Name *"))
                         .when(name_empty, |d| d.child(div().text_size(px(12.)).text_color(rgb(0xaa252d)).child("Required field must not be empty."))),
                 )
-                .child(gpui_kit::base::input::input_frame(div().mt(px(4.)).h(px(32.)).border_1().rounded(noshape_ui::corner(4.)).border_color(rgb(0xaaaaaa)).flex().items_center().map(noshape_ui::input_box).child(Input::new(&n.name).appearance(false).px(px(10.)))))
+                .child(gpui_kit::base::input::input_frame(div().mt(px(4.)).h(px(32.)).border_1().rounded(noshape_ui::corner(4.)).border_color(rgb(0xaaaaaa)).flex().items_center().map(noshape_ui::input_box).map(|d| if name_empty { noshape_ui::page_input(d, true) } else { d }).child(Input::new(&n.name).appearance(false).px(px(10.)))))
                 .child(h_flex().pt(px(8.)).gap(px(4.)).text_size(px(14.)).text_color(pal.text).child(div().font_weight(noshape_ui::bold()).child("Revision list")).child("(Select a text file with one revision per line)"))
                 .child(
                     div()

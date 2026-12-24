@@ -469,7 +469,7 @@ impl Render for AddItemsDialog {
         // A version without items of the type (live assembly/612: "No Part
         // Studios available.").
         let none_available = (self.source.is_some() && entries.is_empty()).then(|| {
-            div().pl(px(10.)).h(px(28.)).flex().items_center().text_size(px(12.)).font_weight(FontWeight::SEMIBOLD).text_color(p().text).child(format!("No {} available.", ADD_KINDS[self.kind].0)).into_any_element()
+            noshape_ui::empty_line(div().pl(px(10.)).h(px(28.)).flex().items_center().text_size(px(12.)).font_weight(FontWeight::SEMIBOLD).text_color(p().text)).child(format!("No {} available.", ADD_KINDS[self.kind].0)).into_any_element()
         });
         let is_picked = |picked: &[ReleaseItem], it: &ReleaseItem| picked.iter().any(|p| p.same_object(it));
         // Pictures of the listed rows (a Part Studio row shows the whole studio).
@@ -1320,6 +1320,7 @@ impl ReleaseDialog {
                         .items_center()
                         .justify_center()
                         .children(placeholder)
+                        .children((noshape_ui::floating() && !assembly && c.pictures.is_none()).then(|| noshape_ui::spinner(noshape_ui::t().progress.view)))
                         .children(picture.map(|im| img(ImageSource::Render(im)).size_full().object_fit(ObjectFit::Contain))),
                 )
         };
