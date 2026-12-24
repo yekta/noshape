@@ -567,7 +567,7 @@ impl DrawingEditor {
                     h_flex()
                         .size_full()
                         .child(div().flex_1().min_w_0().flex().justify_center().child(label))
-                        .child(div().w(px(20.)).h_full().flex_none().flex().items_center().justify_center().border_l_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xcccccc))).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., gpui_kit::rgb(0x000000)))),
+                        .child(div().w(px(20.)).h_full().flex_none().flex().items_center().justify_center().border_l_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xcccccc))).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::ink(gpui_kit::rgb(0x000000))))),
                 )
                 .os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 // As wide as the button, or as the longest row (a browser
@@ -620,7 +620,7 @@ impl DrawingEditor {
         let tol_items: Vec<(String, bool, Act)> = tol_list.iter().map(|&l| (l.to_string(), tol == l, std::rc::Rc::new(move |d: &mut PaletteDlg| d.tol = l) as Act)).collect();
         let symbols = {
             let ed = ed.clone();
-            Button::new("dp-sym").ghost().w(px(45.)).h(px(30.)).p_0().border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(noshape_ui::corner(4.)).map(noshape_ui::input_box).child(h_flex().gap(px(5.)).child(div().text_size(px(20.)).text_color(ink).child("Ø")).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., gpui_kit::rgb(0x000000)))).os_dropdown_menu("dp-sym-dd", true, move |mut m, _, _| {
+            Button::new("dp-sym").ghost().w(px(45.)).h(px(30.)).p_0().border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(noshape_ui::corner(4.)).map(noshape_ui::input_box).child(h_flex().gap(px(5.)).child(div().text_size(px(20.)).text_color(ink).child("Ø")).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::ink(gpui_kit::rgb(0x000000))))).os_dropdown_menu("dp-sym-dd", true, move |mut m, _, _| {
                 for s in SYMBOLS {
                     let e = ed.clone();
                     m = m.item(crate::os_menu::OsMenuItem::new(s).on_click(move |_, window, cx| {
@@ -666,7 +666,7 @@ impl DrawingEditor {
                 .when(right, |b| b.rounded_r(noshape_ui::corner(4.)).rounded_l(px(0.)))
                 .when(!right, |b| b.rounded(noshape_ui::corner(4.)))
                 // Live: the content and an 8 x 4 black caret.
-                .child(h_flex().gap(px(3.)).child(content).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., gpui_kit::rgb(0x000000))))
+                .child(h_flex().gap(px(3.)).child(content).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::ink(gpui_kit::rgb(0x000000)))))
                 .os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                     // Esc closes the list and the palette together (live2 drw-dimension-palette-esc-twice).
                     let shut = ed.clone();
@@ -764,7 +764,7 @@ impl DrawingEditor {
                     if let (Some(k), Some(s)) = (k, sel) {
                         run = run.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.select_hole_value(k, window, cx)));
                         if k == s {
-                            run = run.bg(gpui_kit::rgb(0xf7a35c)).text_color(gpui_kit::rgb(0x333333));
+                            run = run.bg(noshape_ui::chosen(gpui_kit::rgb(0xf7a35c))).text_color(gpui_kit::rgb(0x333333));
                         }
                     }
                     line = line.child(run);

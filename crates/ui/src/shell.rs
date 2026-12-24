@@ -297,6 +297,12 @@ pub fn document_tab(tab: Stateful<Div>, on: bool) -> Stateful<Div> {
     if on { tab.child(div().absolute().left_0().right_0().bottom_0().h(px(t.size.focus_ring)).bg(paint(look.on_line))) } else { tab }
 }
 
+/// A button beside the document's tabs: its fill is as high and as round as theirs.
+pub fn tab_cell<E: Styled>(cell: E) -> E {
+    let look = &t().shell;
+    if floating() { cell.shape_inset(crate::apart(0.), px((look.tabs - look.tab.height) / 2.)).rounded(px(look.tab.radius)) } else { cell }
+}
+
 /// A document tab that follows the pointer along the bar.
 pub fn tab_ghost(ghost: Div) -> Div {
     if !floating() {

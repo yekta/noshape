@@ -1968,7 +1968,7 @@ impl AssemblyView {
                         ),
                 )
                 // Live: a 214 px white field with a 1 px `#1651b0` border, 3 px in.
-                .child(gpui_kit::base::input::input_frame(div().m(px(3.)).h(px(30.)).px(px(4.)).flex().items_center().border_1().border_color(rgb(0x1651b0)).bg(rgb(0xffffff)).map(noshape_ui::input_box).child(Input::new(&d.input).appearance(false).text_size(px(13.33)).text_color(rgb(0x000000)).pl(px(2.)))))
+                .child(gpui_kit::base::input::input_frame(div().m(px(3.)).h(px(30.)).px(px(4.)).flex().items_center().border_1().border_color(rgb(0x1651b0)).bg(rgb(0xffffff)).map(noshape_ui::input_box).child(Input::new(&d.input).appearance(false).text_size(px(13.33)).text_color(noshape_ui::ink(rgb(0x000000))).pl(px(2.)))))
                 .into_any_element(),
         )
     }
@@ -4938,7 +4938,7 @@ impl AssemblyView {
                         .justify_center()
                         .cursor_pointer()
                         .map(|d| noshape_ui::pane_half(d, false, rgb(0xeaeaea)))
-                        .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., rgb(0x000000)))
+                        .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::ink(rgb(0x000000))))
                         .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                         .on_click(move |_: &ClickEvent, window, cx| {
                             cx.stop_propagation();
