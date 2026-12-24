@@ -2703,7 +2703,7 @@ impl FeatureDialog {
                 .child(label)
         };
         let target = h_flex()
-            .map(noshape_ui::page_tabs).child(tab("cv-feature".into(), "Feature", !c.configuration, 95.).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+            .map(|d| noshape_ui::tabs_at(d, 0.)).child(tab("cv-feature".into(), "Feature", !c.configuration, 95.).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(c) = &mut this.create_var {
                     c.configuration = false;
                 }

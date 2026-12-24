@@ -15,6 +15,12 @@ pub fn page_tabs<E: Styled + InteractiveElement>(row: E) -> E {
     row.joined().w_auto().mx(px(t.space.sm)).my(px(t.space.xs)).p(line).gap_0().border_0().rounded(px(t.radius.control)).bg(paint(t.segment.track))
 }
 
+/// [`page_tabs`] in a dialog whose settings start `side` from its rows' ends.
+pub fn tabs_at<E: Styled + InteractiveElement>(row: E, side: f32) -> E {
+    let row = page_tabs(row);
+    if floating() { row.mx(px(side)) } else { row }
+}
+
 /// One of the tabs in [`page_tabs`].
 pub fn pane_tab(tab: Stateful<Div>, on: bool) -> Stateful<Div> {
     let t = t();

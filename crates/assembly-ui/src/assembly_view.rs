@@ -6779,13 +6779,13 @@ impl AssemblyView {
                     cx.notify();
                 }))
         };
-        let group_line = gpui_kit::rgb(0xeeeeee);
+        let group_line = noshape_ui::seam(gpui_kit::rgb(0xeeeeee));
         let mut head = v_flex().flex_none().child(
             h_flex()
                 .h(px(54.))
                 .border_b_1()
                 .border_color(group_line)
-                .map(noshape_ui::page_tabs).child(dtab("ins-src-cur", "Current document", source == 0, 100., 54., cx, |u| u.insert_source = 0))
+                .map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(0.))).child(dtab("ins-src-cur", "Current document", source == 0, 100., 54., cx, |u| u.insert_source = 0))
                 .child(dtab("ins-src-other", "Other documents", source == 1, 100., 54., cx, |u| u.insert_source = 1))
                 .child(dtab("ins-src-std", "Standard content", source == 2, 100., 54., cx, |u| u.insert_source = 2)),
         );
@@ -6813,7 +6813,7 @@ impl AssemblyView {
                 .child(
                     h_flex()
                         .h(px(40.))
-                        .px(px(6.))
+                        .px(px(noshape_ui::side_room(6.)))
                         .joined()
                         .gap(px(6.))
                         .border_b_1()
@@ -6837,6 +6837,7 @@ impl AssemblyView {
                         .h(px(32.))
                         .border_b_1()
                         .border_color(group_line)
+                        .map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(0.)))
                         .child(dtab("ins-tab-ps", "Part Studios", tab == 0, 150., 32., cx, |u| u.insert_tab = 0))
                         .child(dtab("ins-tab-asm", "Assemblies", tab == 1, 150., 32., cx, |u| u.insert_tab = 1)),
                 );
@@ -6881,12 +6882,12 @@ impl AssemblyView {
                         h_flex()
                             .h(px(42.))
                             .pt(px(6.))
-                            .px(px(6.))
+                            .px(px(noshape_ui::side_room(6.)))
                             .pb(px(6.))
                             .joined()
                             .gap(px(6.))
                             .border_b_1()
-                            .border_color(pal.border)
+                            .border_color(noshape_ui::seam(pal.border))
                             .child(toggle("rep-f-parts", "part", "Parts", fp, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.ui.insert_filter.0 = !this.ui.insert_filter.0;
                                 cx.notify();
@@ -6909,12 +6910,12 @@ impl AssemblyView {
                     h_flex()
                         .h(px(42.))
                         .pt(px(6.))
-                        .px(px(6.))
+                        .px(px(noshape_ui::side_room(6.)))
                         .pb(px(6.))
                         .joined()
                         .gap(px(6.))
                         .border_b_1()
-                        .border_color(pal.border)
+                        .border_color(noshape_ui::seam(pal.border))
                         .child(toggle("ins-f-parts", "part", "Parts", fp, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.insert_filter.0 = !this.ui.insert_filter.0;
                             cx.notify();
@@ -6969,11 +6970,12 @@ impl AssemblyView {
             .child(
                 h_flex()
                     .h(px(28.))
-                    .px(px(5.))
+                    .px(px(noshape_ui::side_room(5.)))
                     .gap(px(3.))
                     .bg(gpui_kit::rgb(0xeeeeee))
                     .border_t_1()
                     .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))
+                    .map(noshape_ui::page_foot)
                     .text_size(px(12.))
                     .text_color(gpui_kit::rgb(0x666666))
                     // Live 1667: a hint only (Ctrl+Z / the toolbar's Undo

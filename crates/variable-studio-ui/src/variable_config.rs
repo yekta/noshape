@@ -925,7 +925,7 @@ impl VariableStudioView {
         };
         let mut body = v_flex().child(row("vci-name", "Name", &d.name));
         if d.variable {
-            let mut tabs = noshape_ui::page_tabs(h_flex());
+            let mut tabs = noshape_ui::tabs_at(h_flex(), 0.);
             for (i, (label, _)) in VAR_KINDS.iter().enumerate() {
                 let on = d.kind == i;
                 tabs = tabs.child(

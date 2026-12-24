@@ -5367,7 +5367,7 @@ impl AssemblyView {
         Some(
             h_flex()
                 .pt(px(6.))
-                .px(px(6.))
+                .px(px(noshape_ui::side_room(6.)))
                 .pb(px(6.))
                 .gap(px(6.))
                 .child(
@@ -5375,7 +5375,7 @@ impl AssemblyView {
                         .relative()
                         .flex_1()
                         .min_w_0()
-                        .child(crate::ui_script::mark(div().child(crate::ui::input_with_placeholder(st, ph, cx).h(px(30.)).text_size(px(12.)).pl(px(5.)).when(!st.read(cx).value().is_empty(), |i| i.suffix(insert_search_clear(cx)))), move || format!("field:{ph}"))),
+                        .child(crate::ui_script::mark(div().child(crate::ui::input_with_placeholder(st, ph, cx).h(px(30.)).text_size(px(12.)).pl(px(5.)).map(noshape_ui::input_box).when(!st.read(cx).value().is_empty(), |i| i.suffix(insert_search_clear(cx)))), move || format!("field:{ph}"))),
                 )
                 .children(sort)
                 .children(menu)
@@ -5586,7 +5586,7 @@ impl AssemblyView {
                         cx.notify();
                     }))
             };
-            col = col.child(h_flex().h(px(32.)).border_b_1().border_color(noshape_ui::rule(rgb(0xeeeeee))).map(noshape_ui::page_tabs).child(dtab("ins-other-ps", "Part Studios", 0, cx)).child(dtab("ins-other-asm", "Assemblies", 1, cx)));
+            col = col.child(h_flex().h(px(32.)).border_b_1().border_color(noshape_ui::rule(rgb(0xeeeeee))).map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(0.))).child(dtab("ins-other-ps", "Part Studios", 0, cx)).child(dtab("ins-other-asm", "Assemblies", 1, cx)));
             if let Some(b) = self.insert_search_box(cx) {
                 col = col.child(b);
             }
