@@ -18876,6 +18876,7 @@ mod tests {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
         let (mut ed, mut d) = editor(Tool::Dimension);
         let (a, b) = (d.sketch.add_point(mm(-15.0, 27.0)), d.sketch.add_point(mm(30.0, 30.0)));
+        let origin = d.sketch.add_point(mm(0.0, 0.0));
         let line = d.sketch.add_line(mm(39.82, 0.0), mm(59.8, 0.0));
         let start = d.sketch.endpoints(line).unwrap().0;
         for kind in [
@@ -18905,8 +18906,8 @@ mod tests {
     fn dimension_takes_the_line_it_is_exactly_on_before_a_construction_circle() {
         let (mut ed, mut d) = editor(Tool::Dimension);
         ed.world_per_px = 2.754e-4;
-        ed.screen_map = Some((DVec2::ZERO, v(2.754e-4, 0.0), v(0.0, -2.754e-4)));
         let r = 9.9131e-3;
+        ed.screen_map = Some((v(r - 1191.7 * 2.754e-4, 3.0e-3 + 454.0 * 2.754e-4), v(2.754e-4, 0.0), v(0.0, -2.754e-4)));
         let circle = d.sketch.add_circle(DVec2::ZERO, r);
         let side = d.sketch.add_line(v(r, -5.7e-3), v(r, 5.7e-3));
         d.sketch.set_construction(circle, true).unwrap();
@@ -18914,7 +18915,6 @@ mod tests {
             ed.tool = tool;
             let pointer = v(px, 454.0);
             ed.line_before_circle(&d.sketch, circle, ed.screen_to_plane(pointer), Some(pointer))
-        let origin = d.sketch.add_point(mm(0.0, 0.0));
         };
         assert_eq!([1190.0, 1191.0, 1192.0].map(|px| at(Tool::Dimension, px)), [circle, side, circle]);
         assert_eq!(at(Tool::Select, 1191.0), circle, "with no tool the circle");
@@ -18927,6 +18927,7 @@ mod tests {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
         let (mut ed, mut d) = editor(Tool::Line);
         ed.world_per_px = 2.754e-4;
+        ed.screen_map = Some((DVec2::ZERO, v(2.754e-4, 0.0), v(0.0, -2.754e-4)));
         let r = 9.9132e-3;
         let arc = d.sketch.add_arc_angles(mm(0.0, 0.1377), r, std::f64::consts::FRAC_PI_2, 1.5 * std::f64::consts::PI);
         ed.pointer_move(&mut d, mm(-9.95, 0.1377), false, false);
@@ -18943,7 +18944,6 @@ mod tests {
     /// Live2 ev1212-sketch-arc-ends-on-line-endpoints s18: a 3 point arc from a line's start to its end (its midpoint
     /// woken on the way), the third click plumb over that midpoint: two COINCIDENTs, no point at the midpoint.
     #[test]
-        ed.screen_map = Some((v(r - 1191.7 * 2.754e-4, 3.0e-3 + 454.0 * 2.754e-4), v(2.754e-4, 0.0), v(0.0, -2.754e-4)));
     fn an_arcs_third_click_over_a_woken_midpoint_leaves_no_point() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
         let (mut ed, mut d) = editor(Tool::Arc3);
@@ -19558,6 +19558,32 @@ mod tests {
         let (s, e) = (d.sketch.point(s).unwrap() / 1e-3, d.sketch.point(e).unwrap() / 1e-3);
         assert!((s - v(10.1885, 10.0508)).length() < 1e-3 && (e - v(17.1982, 17.0605)).length() < 1e-3, "{s} {e}");
         assert_eq!(d.sketch.constraints().count(), 0, "no Horizontal left");
+    }
+
+    /// Live tr185-dim-line: a level line with its length, dragged by the square and left by a click on white space, is moved
+    /// once the sketch closes: (10.19, 10.05)-(40.20, 10.05) to (20.39, 15.05)-(50.40, 15.05).
+    #[test]
+    fn a_dimensioned_line_dragged_by_the_transforms_square_moves() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 2.754e-4;
+        let (mut ed, mut d) = editor(Tool::Select);
+        ed.world_per_px = wpp;
+        ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+        let l = d.sketch.add_line(mm(10.1885, 10.0508), mm(40.2033, 10.0508));
+        d.sketch.add_constraint(ConstraintKind::Horizontal { a: l, b: None }).unwrap();
+        d.sketch.add_constraint(ConstraintKind::Length { curve: l, value: 30.0148e-3 }).unwrap();
+        ed.selection = vec![l];
+        ed.set_tool(Tool::Transform);
+        ed.apply_preselection(&mut d);
+        drag(&mut ed, &mut d, mm(19.0, 19.0), mm(29.0, 24.0));
+        assert!((ed.xf_offset * 1e3 - v(10.2, 5.0)).length() < 0.3, "{}", ed.xf_offset * 1e3);
+        ed.pointer_move(&mut d, mm(-45.0, -30.0), false, false);
+        click(&mut ed, &mut d, mm(-45.0, -30.0));
+        assert!(ed.tool == Tool::Transform && ed.apply_pattern(&mut d).changed);
+        d.sketch.solve();
+        let (s, e) = d.sketch.endpoints(l).unwrap();
+        let (s, e) = (d.sketch.point(s).unwrap() * 1e3, d.sketch.point(e).unwrap() * 1e3);
+        assert!((s - v(20.3885, 15.0508)).length() < 0.3 && (e - v(50.4033, 15.0508)).length() < 0.3, "{s} {e}");
     }
 
     /// Live tf203-ring-type: a horizontal line turned 90 deg about its start stores VERTICAL in place of HORIZONTAL.

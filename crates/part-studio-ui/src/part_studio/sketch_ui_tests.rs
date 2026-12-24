@@ -3181,16 +3181,22 @@ fn a_transform_arrow_dragged_across_leaves_a_focused_zero_box(cx: &mut TestAppCo
 /// applies it (y 10.4612 -> 20.0612 for 10 mm of travel).
 #[gpui::test]
 fn a_transform_arrow_drag_stays_pending_through_an_empty_click_and_applies_on_the_check(cx: &mut TestAppContext) {
-    yarrow_drag_then_check(cx, None);
+    yarrow_drag_then_check(cx, None, false);
 }
 
 /// As above, pressed on the Y arrow's shaft 18 px from the triad's centre (the take's (15, 16) mm in its zoomed-out view).
 #[gpui::test]
 fn a_transform_arrow_shaft_drag_applies_on_the_check(cx: &mut TestAppContext) {
-    yarrow_drag_then_check(cx, Some(18.0));
+    yarrow_drag_then_check(cx, Some(18.0), false);
 }
 
-fn yarrow_drag_then_check(cx: &mut TestAppContext, shaft_px: Option<f64>) {
+/// Live tr185-dim-line: a line with its length dimensioned, dragged by the square: applied on the check too.
+#[gpui::test]
+fn a_dimensioned_lines_transform_drag_applies_on_the_check(cx: &mut TestAppContext) {
+    yarrow_drag_then_check(cx, None, true);
+}
+
+fn yarrow_drag_then_check(cx: &mut TestAppContext, shaft_px: Option<f64>, dimensioned: bool) {
     use crate::sketch_mode::PatternHandle as H;
     let (window, view) = sketch_with(cx, "sketch-xf-yarrow-check", Tool::Line);
     let at = |cx: &mut TestAppContext, x: f64, y: f64| on_screen(cx, &view, DVec2::new(x, y));
@@ -3199,6 +3205,14 @@ fn yarrow_drag_then_check(cx: &mut TestAppContext, shaft_px: Option<f64>) {
     click(cx, window, &view, (b.x, b.y));
     keys(cx, window, &["escape", "escape", "escape"]);
     let mid = at(cx, 0.015, 0.010);
+    if dimensioned {
+        sketch_in_tool(cx, window, view.clone(), Tool::Dimension);
+        click(cx, window, &view, (mid.x, mid.y));
+        let label = at(cx, 0.020, 0.015);
+        click(cx, window, &view, (label.x, label.y));
+        keys(cx, window, &["escape", "escape", "escape", "escape"]);
+        assert_eq!(cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.constraints().filter(|c| c.kind.is_dimension()).count()), 1);
+    }
     click(cx, window, &view, (mid.x, mid.y));
     assert_eq!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.len()), 1, "the line picked");
     sketch_in_tool(cx, window, view.clone(), Tool::Transform);
@@ -3213,7 +3227,7 @@ fn yarrow_drag_then_check(cx: &mut TestAppContext, shaft_px: Option<f64>) {
         let ed = v.sketch.as_ref().unwrap();
         let hs = ed.pattern_handles(&d.sketch);
         let at = |k: H| hs.iter().find(|(h, _)| *h == k).map(|(_, q)| *q).expect("the triad");
-        let (c, head) = (at(H::Center), at(H::MoveY));
+        let (c, head) = (at(H::Center), at(if dimensioned { H::Move } else { H::MoveY }));
         shaft_px.map_or(head, |px| c + (head - c).normalize() * px * ed.world_per_px)
     });
     let from = on_screen(cx, &view, arrow);
