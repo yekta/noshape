@@ -1,45 +1,51 @@
 # core: state
 
-Rewritten 10:33 UTC, 12-24 (replaces the handoff of 04:06).
+Rewritten 11:04 UTC, 12-24 (replaces the handoff of 10:33).
 08:32:52: I emptied ~/agents on vibe2 and spark by mistake (rmwt.sh without a name). The lead runs the recovery; restore nothing yourself, and
-leave vibe2's ~/recovered-agents-1224 to qa. core-scratch/rmwt.sh now takes <host> <core-name>, one host a call, and refuses anything else.
-Kept data goes to ~/keep/core on the hosts (DECISIONS 43a118cdf8).
+leave vibe2's ~/recovered-agents-1224 to qa. core-scratch/rmwt.sh takes <host> <core-name>, one host a call. Kept data: ~/keep/core on the hosts.
 
 ## Landed today
-c61c010a56 (10:32) FILLET-FACE-PROPAGATION-DUCT (P0): a picked face's fillet runs on along tangent edges; where that fails, the face's own edges
-alone, as v0.4.111 (detail.rs `fillet`: FilletTry / FilletDid). Parity 0 lines, shapes 0 of 3118 (195 documents), 0 slower than main.
-   Retest of qa's 42 picks on 3ce99c93bb (release, ymini2 10:14): the five faces Ok at 0.5, 1 and 2 mm; 37 of 42 exactly as v0.4.111; the two
-   rail edges still Error at 1 mm; the other three round more than v0.4.111 did. model-core --lib 165 green, the new test fails on main's code.
-If qa's check of 253 documents and 55 pick lists finds a new Ok -> Error, that comes before everything else.
+c61c010a56 (10:32) FILLET-FACE-PROPAGATION-DUCT (P0), in the v0.4.112 candidate. If qa's check of 253 documents and 55 pick lists finds a new
+Ok -> Error, that comes before everything else.
 
 ## In flight (two worktrees)
-1. core-gaparc: free, warm on ymini2 and vibe2, next used for DOCK-RIB-ROUND-SPEED. Branch core-tightcorner (f47fab108d) is a WIP probe, not
-   for landing (copy core-scratch/tight-probe.rs).
-2. core-t2red (parked/core-t2red, 26285b7346): the draft from a curved parting line (shell.cpp op_draft_parting_curve, fitted_cubic). A smooth
-   curve: 40-48 equal spans, least squares within 1e-8 m; a kinked one: main's interpolation, knots removed within 1e-7. Not slower, 0 shapes
-   differ. ONE T2 CASE LEFT: features_c::parting_line_draft_on_curves_as_live case B (the saddle), 5.0006e-8 m off, limit 5e-8. Knots
-   removed within 5e-8 fix it but cost the kinked document (c2-parting-line-draft-parting-line, ms, Draft 1 / Draft 2 / Split 3: main
-   98/87/83; 1e-7 100/88/83; 7e-8 173/135/217; 5e-8 328/248/218). So: 5e-8 only for curves that are smooth but noisy (the 64-span fit within
-   ~1e-6 m: the saddle 2.4e-7, the kinked one 2e-5). Then .shell.new, .all8.sh on ymini2, .g13.sh on vibe2, patches.py, bool's gate.
+1. DOCK-RIB-ROUND-SPEED: core-gaparc, branch core-dockspeed (parked/core-dockspeed, WIP commit; not for today's release). What I found, in the
+   dock's third tab, the fillets at places 42 and 43 (0-based; 27 and 54 edges; private: vibe2 ~/tmp/core/dk, mode 700, only there):
+   - v0.4.111 rounded fewer edges there (8 and 32 selections missing, now 4 and 24), so its times aren't for the same work.
+   - 1.07 of 1.55 s: OCCT's first try and its 1e-7 retry build nothing, the 1e-6 and 1e-5 ones do, with slivers; then fillet_by_tools(mode 1)
+     builds the rounds exact and all that is thrown away. Change (features.cpp, retries_hopeless / mode 4, direct build only): the exact build
+     goes first where OCCT and its first retry both built nothing. Measured with an earlier form (before the first retry): 1930 -> 626 and
+     2853 -> 925 ms a run at load ~40, same faces and volumes (102, 134); but two other fillets got 94 and 102 faces for 86 and 86, their
+     first retry builds: hence "and its first retry". The form in the commit is NOT measured yet.
+   - The rest is blend_direct's sections: torus x torus 50-210 ms each (8 and 16 of them), all about one axis. Change (blend_direct.cpp):
+     coaxial_tori_apart (no section) and tangent_along_shared_circle for part face x blend. NOT measured yet.
+   - The kernel test's binary builds on vibe2 (.kt.sh -> ~/tmp/core/dk/kt, log /tmp/core-kt.log); then core-scratch/dk/core-dk10.sh runs the
+     dumped fillets 5-24 (take DBG_NEW out: the route is on; the old faces and volumes: 5: 86, 6: 86, 7: 102, 8: 134, 10: 168, 11: 184,
+     17: 219, 19: 30), core-dk11.sh sums the sections' times. qa holds vibe2's slot for long; these runs take seconds.
+   - Then: a synthetic test (coaxial rounds at a box's corners, ribs), g13, parity, shapes, feature_times over all documents, kernel + model
+     tests. features.cpp + blend_direct.cpp only, so no bool gate.
+   The same commit holds the FILLET-TIGHT-CORNER test (features_a.rs a_round_wider_than_its_corners_runs_round_them, not run yet) and its ticket
+   (P3 now: only the case without propagation is left).
+2. The draft fix: core-t2red, ef0c909de7 (parked/core-t2red), one commit, on 7cca160432. Knots removed within 5e-8 only where the 64-span fit is
+   within 1e-6 m, else 1e-7. T2 all green on ymini (kernel 41, model 22, ops 5), GCC 13 green. LEFT: .nine.sh on ymini2 (main's build is kept
+   in tmp/core-s4/DB; parity, shapes, times; log /tmp/core-nine.log), queued again behind bool's P0 at 11:0x by the lead's order, no rush. Check
+   the kinked document's Draft 1 / Draft 2 / Split 3 (main 98/87/83 ms), run patches.py DB/cli DN/cli, and check the A1-A4 volumes against the
+   ticket's text. Then tell bool and the lead that it's ready for the gate.
+3. FILLET-REFUSAL-MINUTES (P2): a profile is queued on ymini (tmp/core/ref/run.sh, log /tmp/core-ref.log: kernel profile, work trace and `sample`
+   of screws and loft-paths-guides). Each op_fillet has 30 s of CPU; with_exact_arcs, the by-groups fallbacks and the callers each start anew.
+   When done, delete ymini tmp/core/ref.
 
-## Next (the lead's order, 09:4x)
-1. DOCK-RIB-ROUND-SPEED (P2, private document: vibe2 only, ~/bin/slot): whole document 6.6 -> 12.6 s, tab C features 43 and 44.
-2. RAIL-EDGE-FILLET-ALONE (P2): not settled by the P0 fix: c2-config-parts-linear-rail (-91.0196) and cli-draft-segv (-20) at 1 mm without
-   propagation are still Error; v0.4.111 said Ok and rounded next to nothing.
-3. The draft fix (above).
-4. FILLET-TIGHT-CORNER, now P3: with propagation on ours matches live (R4.5 26 faces 26642.342, R6 26 faces 25508.350, R8.5 on two top edges 18
-   faces 25544.892): make the probe a test. Off (live 16 faces 27407.000 at R4.5, ours 14 faces 27416.673): live rounds the sharp block, then
-   the corner's edge with the corner's OWN radius. The ticket needs that rule.
-5. FILL-G0-LAYOUT (P2; core-scratch/fill/NOTES-1221.md, end). Next idea: the shift's quadratic form edge by edge.
-6. FILLET-FACE-CHAIN-VERTEX (P2, new): live rounds the whole chain of the duct's lip (20 faces, live/core/fillet-face-chain-duct-1224).
-7. FILLET-REFUSAL-MINUTES (P2, qa's, new): 1 mm fillets that take 72-244 s to end in an error (screws, loft-paths-guides).
-8. tonight's T2 (/tmp/lead/t2-status) against my list. REVOLVE-POLE-VERTEX, BOUNDARY-HELD-FREE-RIM's rest (794.27 for 800.175) (P3).
-   MOVE-FACE-EXTEND, IMPELLER-47-SPEED.
-The Shells slower than v0.4.111 are bool-late's; nothing for me.
+## Next
+1. RAIL-EDGE-FILLET-ALONE (P2, right after the dock): live2 has the question (REQUESTS.md, 10:38, a synthetic groove across a chamfered hole);
+   then do what live does.
+2. FILL-G0-LAYOUT (P2; core-scratch/fill/NOTES-1221.md, end). Next idea: the shift's quadratic form edge by edge.
+3. FILLET-FACE-CHAIN-VERTEX (P2): live rounds the whole chain of the duct's lip (20 faces, live/core/fillet-face-chain-duct-1224).
+4. KNIFE-KEPT-EDGE, REVOLVE-POLE-VERTEX, BOUNDARY-HELD-FREE-RIM's rest (794.27 for 800.175) (P3). MOVE-FACE-EXTEND, IMPELLER-47-SPEED.
+Tonight's T2 (ae3521c04): nothing new of mine; the failed fillet and the sheet metal test are fixed since (6d37780acd), the two drafts by 2.
 
 ## Check set on ymini2 (tmp/core-s4)
-q252 now holds 195 documents (rebuilt from main's parity run and bool's keep; the older set had 252, the missing 57 not traced). BA = main of
-58f500e8bd, GN = the fix, LN = 3ce99c93bb, r111cli = v0.4.111; pk + pkdocs: qa's picks (fil1.py). Scripts in core-gaparc: .bld.sh, .chk.sh.
+q252 holds 195 documents (57 of the older 252 not traced). LN = 3ce99c93bb, DB = main of 7cca160432 (cli, par), DN = the draft fix, r111cli =
+v0.4.111; pk + pkdocs: qa's picks (fil1.py). Copies of my scripts: core-scratch/duct/wt, core-scratch/dk.
 Never load env.sh over plain ssh while my own job holds the slot.
 
 ## Known
