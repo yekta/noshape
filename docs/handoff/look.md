@@ -1,72 +1,67 @@
-# look: handoff (2026-12-24, 18:45 UTC)
+# look: handoff (2026-12-24, 21:46 UTC)
 
 Owns the icons, the 3D view's look and the view cube (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt`
 and `prompt-look.txt`). Everything shows only with `NOSHAPE_THEME=light|dark`; Classic is unchanged.
 
-**On main:** the icons, the 3D look, the view cube, the performance fixes, Preferences, the lead's review points; since 17:24 also the shine fix (`view3d.light.gloss`), `os::dimmed`, the preview slider in dark and Classic's
-unused gloss (`38304dd36f`). Their pictures (`show-*`, `state-*`, `look-states`, `look-cube` in `/root/lead-scratch/design/`) are final and the lead has seen the state sheet.
+**On main:** the icons, the 3D look, the view cube, the performance fixes, Preferences, the lead's review points, and since 21:11 look-paper (`1671213497`, `6d6969a8ea`): a dark view prints and downloads in the light
+theme's colours, the test that hovered and selected show at once, arrows and checks in the icons' line. For the 05:00 release the lead has `/root/lead-scratch/design/look-shas-0500.txt` (38 commits, all on main).
 
-**Lead's orders that hold (24 Dec, 15:15 and later):** builds on spark or ymini; at most 40 lines of output per command; look at a contact sheet or one crop, never at each full picture; end the turn at 180k with this
-file landed; never wait for the lead. Preferences lands only with a Classic compare against v0.4.111 (done, below).
+**Lead's orders that hold (24 Dec, evening):** **spark is closed to us** until the lead says so, also when it answers again (production; docs/DECISIONS.md `a9873d5749`): start and retry nothing there. qa needs ymini2 quiet: builds and
+tests go to ymini, the app to vibe2, pictures in vibe2's slot in tickets of at most 20 minutes (bool's checks first). At most 40 lines of output per command; contact sheets or one crop, never each full picture; end the turn at 180k
+with this file landed; never wait for the lead.
 
-## NOW: screens taken over from design (lead, 24 Dec, 17:05)
+## NOW: look-screens (worktree `look-screens`, branch `agent/look-screens` = `parked/look-screens`, `9b96c3fcf9`, 12 commits on main `6df9afda98`)
 
-"Isolate's panel and slider, the command palette, the section and analysis panels, Feature Studio, history (versions, branches, compare) and releases." design keeps drawings, the assembly and the shared parts in `crates/ui`; use its
-components, and ask it for a missing one. Per screen: light and dark, 2 px drawn gap without dead space, instant hover and selected, Classic unchanged (compare against v0.4.111 before it lands), full-window pictures
-`show-<screen>-{light,dark}.png` in `/root/lead-scratch/design/`, names to the lead. Builds on ymini, ymini2 or spark.
+Isolate, tool search, analysis panels, Feature Studio, history, releases (design has drawings, assemblies and the shared parts). Clippy and the tests of its crates are green (ymini, 21:37). **It stays parked until the
+Classic compare is clean, then it lands, for the release after 25 Dec 05:00.** design lands after it (`parked/design-screens` sits on `e14dcebf09`): tell design when it's in, and before then if `side_body`, `list_panel` or `toolbar_slot` change.
 
-**Code:** worktree `look-screens`, branch `agent/look-screens` = `parked/look-screens` (`f8fba44c9b`), 6 commits on design's `parked/design-corners` `bb705e69b8` (rebased 18:30, no conflicts). It lands only after design's Classic branch
-and corners are on main; then rebase onto main. With `parked/design-screens` it still conflicts in `ui/src/pane.rs` and `variable_config.rs` (whoever lands second). design uses the pane helpers and knows them. **No picture of it has been looked at yet.** Written:
+| Screen | State |
+|---|---|
+| Isolate: panel, slider, Make transparent | done; seen in the s0 pictures |
+| Tool search | done; seen |
+| Analysis panels (curvature, draft, thickness, zebra, deviation, interference, connection, mass, measure) | done; the angle labels' ink in dark mended after s0, not seen again |
+| Section panel | design's, done |
+| Feature Studio | done; found words, snippet fields and scroll bars in dark mended after s0, not seen again |
+| History, compare, merge, protection | done; the panel as a card not seen yet |
+| Releases, drafts, Company settings (numbering schemes) | done; numbering schemes crashed in s0, mended with a test, not seen yet |
+| Empty, error, loading | done; not seen yet |
+| Printing: 3D view | light colours in every new theme (on main) |
+| Printing: drawing | takes no colour from the theme; test `a_drawing_prints_the_same_in_every_theme`, parts' colours equal in light and dark (theme test) |
 
-- **History, compare, merge:** rows and Properties' tree are `pane_line`; workspace chips a soft fill of their lane's colour (`lane_chip`, token `opacity.soft`); nine more colours in `[bridge-hex]`.
-- **Releases:** Add dialog, drafts, version graph `pane_line`; Company settings stands on Preferences' page. **Feature Studio:** notices, search, import, outline rows; toolbar tools `pane_tool`.
-- **Isolate, analysis panels, tool search:** `pane_form`, `pane_picks`, `pane_flip`, rows `pane_line`. Section panel: design had done it.
-- **Empty, error and loading states (17:55):** empty lists use `empty_line`; errors in lists and forms `pane_error` (new, soft red line); a new scheme without a name has a red outline; Compare revisions shows a spinner until its pictures are drawn.
-
-## Three code tasks (lead, 18:30): worktree `look-paper`, branch `agent/look-paper` = `parked/look-paper`, 2 commits on main `256f626896`
-
-Independent of design, so it lands first, as soon as its tests are green. Nothing of it has compiled yet.
-
-1. `49e124ac7a` **Print and Download image in dark** (new look only; Classic prints what it shows): `print_setup::source` builds the scene once under the light theme (`noshape_theme::scoped`, `print::paper_theme`), takes it for the page and builds it again as it was;
-   the `print` op does the same. In the assembly it waits for a background build that holds the cache. Light theme's finished sketch line `view3d.sketch.inactive` went from `#999999` (2.85:1 on white) to `#8a8a8a`, on screen too, and is now in the theme's contrast check.
-   A colour the user picked in Graphics preferences stays. Test `a_sketch_line_reads_on_the_printed_page` (`part_studio/new_look_tests.rs`): a finished, a selected and an edited sketch's line at least 3:1, and the view as before afterwards.
-2. Same commit, test `hovered_and_selected_show_at_once`: every frame the 3D view shows while an edge or the cube's top face is hovered has the old or the final colour, none between; a feature row's first frame after the move or click equals its last.
-   Both tests start themselves once per theme (`NOSHAPE_THEME` is the process's).
-3. `48b35d86e5` **Glyphs:** the icon set (`icons/flat`) already has its own arrows, checks and crosses, 2 to 2.25 units with round ends. Typed-in ones in `os_ui.rs` that differed now go through `os::plain(glyph, size)`: chevrons from 14 points up, the bold check,
-   the dialog's x and the small bold cross (heavier line, shown at 10 points). They match and stay: `GLYPH_CLOSE`, `GLYPH_EXPANDED`, `GLYPH_COLLAPSED`, chevrons up to 12 points. Not touched: drawing-ui's two select carets (filled, design's area).
+- **The panel as a card (lead's wish, 20:35):** `ui/src/shell.rs`: `side_panel(panel, width)` beside the left bar, `side_body(root)`, `set_side_panel_open` (once, in workspace.rs; `list_panel`, `toolbar_slot`, `studio_sheet` follow it), `compare_pane`.
+  Create version is a dialog and there is no Comments panel, so neither needed it.
+- **Tests:** `every_page_of_company_settings_opens_in_every_theme` (release-ui; the crash in Numbering schemes was a second `.hover()`), `a_drawing_prints_the_same_in_every_theme` (drawing-ui), `parts_have_the_same_colours_in_dark` (theme).
+  A test that needs the new look starts itself per theme with `noshape_ui_test_support::run_in_each_theme`.
+- `python3 /root/look-scratch/unmapped.py [part of a path]` lists typed-in colours that no theme maps. What it still shows in assemblies and drawings is design's; black ones are shadows.
 
 **Runs, all detached (`systemctl is-active look-<unit>`), results in `/root/look-scratch/`. Start none twice:**
 
 | Unit | Host | What | Log, result |
 |---|---|---|---|
-| p1 | ymini2 | look-paper: clippy, then only the two new tests; synced before the glyph commit | p1.log, p1.finished |
-| ck4 | ymini | look-screens as rebased: clippy and tests of 8 crates | ck4.log, ck4.finished |
-| s0 | spark, slot ticket of 17:15 | 212 windows: 53 scenes with `bin/cur` in light and dark, and v0.4.111 in both Classic themes | s0.finished; win/s0/s0/{light,dark}, win/s0/clu1/classic-* |
-| e1 | spark, ticket of 17:58 | 19 scenes of the empty, error and loading states, light and dark (`v3/mk2.py`) | e1.finished, win/e1/e1 |
-| c1 | spark, ticket of 17:58 | the 53 scenes with our app in both Classic themes | c1.finished, win/c1/clu2/classic-* |
-| gh-main | here | GitHub's performance run after the 17:00 release | gh-main.finished |
+| ck8 (finished 21:37) | ymini | clippy and tests of ui, release-ui, history-ui, feature-studio-ui, app-core, assembly-ui, part-studio-ui, theme, noshape: both exit 0 | ck8.log |
+| ck9 | ymini | clippy and tests of drawing-ui (the print test) and ui-test-support | ck9.log, ck9.finished |
+| mut | ymini, after ck9 | the settings test without the crash's fix (must fail) and with it (must pass), in ymini's copy only | mut.log, mut.finished |
+| vb (finished 21:44) | vibe2 | the app of `9b96c3fcf9`: `~/tmp/look/bin/s2` there, exit 0; v0.4.111's release is beside it as `v111` | vb-s2.log |
+| u1 | vibe2's slot, ticket of 21:11, at most 20 min | the pictures the user waits for: `s-rel-rc-dialog s-rel-settings s-fs-open s-fs-notices-panel s-ver-search-no-results s-ver-compare-no-differences`, light and dark | `~/tmp/look/u1.out` on vibe2, u1.finished, win/u1/u1 |
 
-Finished: tt1 and tt2 (clippy and tests of the seven crates before the rebase): exit 0. The app `s1` on spark (`bin/cur` points at it) was built at 17:58 from the code before the rebase (tag `look-s1`), with the empty states in it.
-Asked the lead whether s0 and e1 may go to the front of spark's queue (`SLOT_FIRST=1`); not answered yet, so they keep their place.
+ops' spawn guard (its allowed file is now `ui-test-support/src/lib.rs`) has not run; the land queue runs it.
 
 **Then:**
-1. p1: fix what is red; then `touch -c` the files of both commits and run `p1.sh p2 ymini2` (all tests of its crates; add `-p noshape-history-ui` for the glyphs), then land look-paper.
-2. ck4 red: fix. Its result covers all of look-screens.
-3. **The user is waiting for pictures.** Contact sheets first: `python3 /root/look-scratch/sheet.py s0 light out.png <scene>[:NN] ...` (scene without `s-`; NN is the step's number from 1, default the last; many scenes end by closing the dialog, so name the step), never at full size. Mend, then send the lead the names of the best
-   full-window ones of history, releases, Feature Studio and the empty states, light and dark (`show-<screen>-{light,dark}.png` in `/root/lead-scratch/design/`). Not judged yet: compare's blue and red bars on rounded rows, merge table's stripes, Isolate's legend track, notices' x,
-   measured values' lines, release dialog's bands. In e1, `e-rel-add-none` clicks a tab at a guessed place (560,300), so it may show the wrong tab.
-4. Classic compare: move `win/c1/clu2` into `win/s0/`, then `ccmp.py s0`. After the last code change, build again (`v6b.sh s2`) and repeat it, because s1 is from before the rebase.
-5. Land look-screens after design's branches. Then remove s1, `cur`, the copies on spark, ymini and ymini2, the tag and the worktrees.
+1. Judge with `sheet.py u1 light out.png <scene without s->[:NN]` (numbering schemes are steps 3 and 4 of rel-settings), mend, copy the best full windows to
+   `/root/lead-scratch/design/show-<screen>-{light,dark}.png` (history's too, now with the card) and send the lead the names.
+2. **Classic compare on vibe2**, once the release's checks are done there (not queued yet): `v3/jobs-k1.txt` to `jobs-k6.txt` (212 windows: 53 scenes, both Classic themes, `v111` as clu1 and `s2` as clu2), one ticket each: `v7.sh k1` ... `v7.sh k6` in detached
+   units one after the other, then `ccmp.py k1` ... `k6`. A difference can also come from another agent's work since v0.4.111: look before mending. If code changes after `9b96c3fcf9`, build first (`vb2.sh s2`).
+3. Rebase, `land1.sh look-screens <name>` detached, tell design and the lead the sha. Then remove `~/tmp/look` and `~/agents/look-screens` on vibe2, the copy on ymini, on spark (only when it is open) `~/tmp/look` and `~/agents/look-*`, the tag `look-s1`, the worktree.
 
-**GitHub performance:** the last run seen, 51463304602: Linux failed, Windows cancelled at 90 min. Red: the next cause.
+**GitHub performance:** green on all systems after the 17:00 release of 24 Dec.
 
 **Two traps.** Never stop a compile: a killed one left stale objects and drew a red part (check the pixel at 940,470 of `lk-show/01.png`, light about 167,169,171). And rb.sh keeps file times: `touch -c` files edited while
 a run of the same worktree was building, or the next run compiles the old ones.
 
-**How to run, `/root/look-scratch`:** `v6b.sh <bin>` builds look-screens as checked out (`v4b.sh`: look-notes) on spark into `~/tmp/look/bin/<bin>` (log `b-<bin>.log`); `v5.sh <run>` shoots `v3/jobs-<run>.txt` there (3 apps) into `win/<run>`;
-`seq7.sh` does one after the other. `v3/sc` holds the scenes, `v3/host/job.sh` one window. Pages are 992 px tall on a 1000 px display: crop them. `flange.noshape` with `flange.xdo` is the app without a script.
-`wake.sh <name>...` waits for the first `<name>.finished`; `landed.sh <sha> <worktree> <name>` writes one when a land is on main or failed; `r3.sh start <name> <host> look-notes <crates>` is clippy and tests
-(`touch start.finished` first). The land queue runs clippy and the full tests itself, so with ymini and spark busy go straight there.
+**How to run, `/root/look-scratch`:** `vb2.sh <bin>` builds look-screens as checked out on vibe2 into `~/tmp/look/bin/<bin>`; `v7.sh <run>` shoots `v3/jobs-<run>.txt` there (3 apps, one ticket of 1150 s, app `s2`) into `win/<run>`
+(`v6b.sh`, `v5.sh`, `relink.sh`, `back.sh` do it on spark: closed). `v3/sc` holds the scenes, `v3/host/job.sh` one window. Pages are 992 px tall on a 1000 px display: crop them. `flange.noshape` with `flange.xdo` is the app without a script.
+`wake.sh <name>...` waits for the first unseen `<name>.finished`; `landed.sh <sha> <worktree> <name>` writes one when a land is on main or failed; `r3.sh <after> <name> <host> <worktree> <crates>` is clippy and tests once `<after>.finished` is there
+(`now.finished` is). land.sh takes over 10 minutes at times: only detached. A run waiting for a slot was synced when it started: rsync later commits into its copy as rb.sh does, before it starts.
 
 ## What still shows the old look in my area (read in the code, 13:20)
 
@@ -84,7 +79,7 @@ The style guard runs here in seconds: `cd crates/app; LOWER_STYLE_GUARD=1 CARGO_
 - Icon tones: `primary`, `secondary` (blocks), `secondary-line` (strokes up to 2.75 units, small dots and arrow heads); the values are in the theme files' `[icon]`.
 - Plane names in light stay `#5f6d88`: the lightest tone the theme's 4.5:1 test allows (`themes_can_be_read`).
 - Light theme's part light: fill 0.22, key 0.44, sky 0.56, wrap 0.3; gloss 0.3.
-- **States switch at once** (docs/DESIGN.md "Components"): read in the code of the cube and the 3D view, no fades found; look-paper has the test, not run yet.
+- **States switch at once** (docs/DESIGN.md "Components"): read in the code of the cube and the 3D view, no fades found; test `hovered_and_selected_show_at_once`.
 
 ## Later
 
@@ -92,7 +87,7 @@ The style guard runs here in seconds: `cd crates/app; LOWER_STYLE_GUARD=1 CARGO_
 
 ## Worktrees
 
-- look-screens and look-paper (code, above) and look-notes (only for this file): `git checkout --detach origin/main` in look-notes, commit it by name (never `-a`: `f81dbc1b89` put design's handoff back to an older version that way), land, back to `pics/u4`.
+- look-screens (code, above) and look-notes (only for this file): `git checkout --detach origin/main` in look-notes, commit it by name (never `-a`: `f81dbc1b89` put design's handoff back to an older version that way), land, back to `pics/u4`.
 - `agent/look-window` stays in git for its pictures-only commits (the shadow, the `NOSHAPE_PICTURES` switch); never to land.
 - `agent/look-revert` (`1211020d21`) takes back the first 21 commits; only for a failure that can't be fixed.
 
