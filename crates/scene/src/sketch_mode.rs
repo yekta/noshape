@@ -571,9 +571,6 @@ const EDGE_WAKE_REST: std::time::Duration = std::time::Duration::from_millis(60)
 /// and ev1213-sketch-hover-first-line-start-*: 0.8 s rests on the first line's start or inside did; a pass over line 2
 /// or a rest on an empty spot didn't). Above the replay's 20 ms move steps, below the seeds' rests.
 const POINT_AT_START_REST: std::time::Duration = std::time::Duration::from_millis(250);
-/// How long after the click the Point tool's new point is there to wake: any later move within reach of it wakes it, no
-/// rest needed (live2 hm1224-pointlinger3 to -6: a 1 px move 200 ms after the click does, one at 160 ms doesn't).
-const PLACED_POINT_LAG: std::time::Duration = std::time::Duration::from_millis(180);
 /// The ui-parity runner's clock in ms: the waits it scripts, so a rest is timed as the take's input was, not by how
 /// fast a loaded host runs the replay (lead 12-20: a replay doesn't change with host load).
 static REPLAY_MS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
@@ -1314,9 +1311,8 @@ pub struct SketchEditor {
     /// arrives on it, not while it stays (live ui-parity revolve-dialog-axis, sketch-mirror-undo-midway: the corner the
     /// pointer rests on when Line starts gives no alignment).
     snapped_point: Option<EntityId>,
-    /// The point the Point tool placed last and when: snapped onto it doesn't wake (live hm1219-hooksnap s126), a move
-    /// beside it does once it is there ([`PLACED_POINT_LAG`]).
-    placed_point: Option<(EntityId, std::time::Instant)>,
+    /// The point the Point tool placed last: it doesn't wake (live hm1219-hooksnap s126).
+    placed_point: Option<EntityId>,
     /// The points the Point tool placed off other points: aligned with while it stays on, however many (live
     /// hm1221-ptcircref2: the 10° sweep round a circle levels with points placed up to 31 clicks before).
     tool_points: Vec<EntityId>,
@@ -4057,7 +4053,7 @@ impl SketchEditor {
             // earlier one, live2 0d7bf4d745, e6ca3bf75b ev1213-sketch-chain-*; nor the Point tool's last point, live
             // hm1219-hooksnap s126: a third point clicked 3 px off plumb below the first, snapped onto by the second,
             // only on the circle.)
-            let placed = |e: EntityId| (self.tool == Tool::Line && self.chain_end == Some(e)) || (self.tool == Tool::Point && self.placed_point.is_some_and(|(q, _)| q == e));
+            let placed = |e: EntityId| (self.tool == Tool::Line && self.chain_end == Some(e)) || (self.tool == Tool::Point && self.placed_point == Some(e));
             let start_at = self.tool_start_at.take();
             if self.tool != Tool::Line || self.chain_end.is_some() {
                 self.came_from.clear();
@@ -4079,12 +4075,6 @@ impl SketchEditor {
                 if start_at.is_some_and(on_start) {
                     self.start_woke = Some(e);
                 }
-            }
-            if let Some((e, at)) = self.placed_point.filter(|_| self.tool == Tool::Point && last != Some(p))
-                && input_now().saturating_duration_since(at) >= PLACED_POINT_LAG
-                && data.sketch.point(e).is_some_and(self.lit_from(p).0)
-            {
-                self.wake(e);
             }
             self.snapped_point = snapped;
             self.origin_woke |= self.inference.as_ref().and_then(|i| i.entity).is_some_and(|e| e == noshape_sketch::ORIGIN || is_origin(&data.sketch, e));
@@ -6331,7 +6321,7 @@ impl SketchEditor {
                 let pid = sk.add_point(click.pos);
                 let autos = click.inference.as_ref().map(|i| i.constraints.clone()).unwrap_or_default();
                 Self::apply_auto(sk, pid, None, &autos);
-                self.placed_point = Some((pid, input_now()));
+                self.placed_point = Some(pid);
                 // (One placed onto the tool's own point neither wakes nor leaves that point woken: hooksnap s126. On a
                 // circle's centre it does: boxclick s130.)
                 match autos.iter().find_map(|a| if let AutoConstraint::CoincidentPoint(q) = a { Some(*q) } else { None }).filter(|q| self.tool_points.contains(q)) {
@@ -26613,31 +26603,6 @@ mod tests {
         ed.pointer_move(&mut d, mm(31.5, 50.5), false, false);
         ed.pointer_move(&mut d, mm(30.5, 52.0), false, false);
         assert!(vertical(&ed), "a point from before: {:?}", ed.inference);
-    }
-
-    /// Live2 hm1224-pointlinger3 to -6: a point the Point tool placed on nothing levels the next one when the pointer moved
-    /// beside it, 7 px left or 6 px right of it at most, once the point was there; not without a move, nor by an early one.
-    #[test]
-    fn a_move_beside_the_point_tools_new_point_wakes_it() {
-        use std::time::{Duration, Instant};
-        let there = |at: Instant| at - PLACED_POINT_LAG;
-        let not_yet = |at: Instant| at + Duration::from_secs(3600);
-        let level = |beside: Option<f64>, clicked: &dyn Fn(Instant) -> Instant| {
-            let (mut ed, mut d) = editor(Tool::Point);
-            ed.screen_map = Some((DVec2::ZERO, v(PX, 0.0), v(0.0, -PX)));
-            let at = v(123.0 * PX, 95.0 * PX);
-            ed.pointer_move(&mut d, at, false, false);
-            click(&mut ed, &mut d, at);
-            ed.placed_point = ed.placed_point.map(|(e, t)| (e, clicked(t)));
-            ed.pointer_move(&mut d, at + v(beside.unwrap_or(0.0) * PX, 0.0), false, false);
-            ed.pointer_move(&mut d, at + v(60.0 * PX, 2.0 * PX), false, false);
-            ed.inference.as_ref().is_some_and(|i| i.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalWith(_))))
-        };
-        for (px, want) in [(1.0, true), (6.0, true), (7.0, false), (10.0, false), (-7.0, true), (-8.0, true), (-10.0, false)] {
-            assert_eq!(level(Some(px), &there), want, "{px} px right");
-            assert!(!level(Some(px), &not_yet), "{px} px right, too early");
-        }
-        assert!(!level(None, &there), "no move beside it");
     }
 
     /// Live hm1219-boxclick s130 (3.6315 px/mm; 18 takes agree): Point tool, a point on a circle's centre, one on the
