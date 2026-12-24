@@ -233,7 +233,7 @@ impl AssemblyView {
                 .when(self.ui.tool_query.trim().is_empty(), |d| d.child(div().h(px(42.)).flex().items_center().justify_center().text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(pal.text).child("Start typing to search tools")))
                 .children(suggestions)
                 .when(!self.ui.tool_query.trim().is_empty() && n == 0, |d| {
-                    d.child(div().h(px(42.)).flex().items_center().justify_center().text_size(px(14.)).text_color(pal.text).child("No items match your search"))
+                    d.child(noshape_ui::empty_line(div().h(px(42.)).flex().items_center().justify_center().text_size(px(14.)).text_color(pal.text)).child("No items match your search"))
                 })
                 .when(!self.ui.tool_query.trim().is_empty() && n > 0, |d| {
                     d.child(

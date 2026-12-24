@@ -1354,8 +1354,8 @@ impl PartStudioView {
                 .flex_1()
                 .items_center()
                 .justify_center()
-                .child(svg().path(crate::assets::icon_path(icon)).w(px(200.)).h(px(170.)).flex_none().text_color(pal.illustration))
-                .child(div().mt(px(20.)).text_size(px(14.67)).line_height(px(22.)).text_color(pal.text_muted).child(text))
+                .child(crate::ui::empty_art(icon, svg().path(crate::assets::icon_path(icon)).w(px(200.)).h(px(170.)).flex_none().text_color(pal.illustration)))
+                .child(noshape_ui::empty_text(div().mt(px(noshape_ui::empty_gap(20.))).text_size(px(14.67)).line_height(px(22.)).text_color(pal.text_muted)).child(text))
         });
         v_flex()
             .when(empty.is_some(), |d| d.flex_1())

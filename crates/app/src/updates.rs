@@ -281,14 +281,13 @@ fn card_button(id: &'static str, label: &'static str, primary: bool) -> Stateful
 /// The card's content and look for the update's phase (None: nothing to say).
 fn card_content(u: &Updates) -> Option<(os::BubbleKind, AnyElement)> {
     let v = u.release.as_ref()?.version().to_string();
-    let pal = p();
     let row = || h_flex().gap(px(10.)).items_center();
     Some(match &u.phase {
         Phase::Idle => return None,
         Phase::Downloading => {
             let (done, total) = (u.progress.0.load(Ordering::Relaxed), u.progress.1.load(Ordering::Relaxed));
             let frac = if total > 0 { (done as f32 / total as f32).clamp(0., 1.) } else { 0. };
-            let bar = div().flex_none().w(px(80.)).h(px(4.)).rounded(px(2.)).bg(pal.info_outline).child(div().h_full().rounded(px(2.)).bg(gpui_kit::rgb(0x1651b0)).w(px(80. * frac)));
+            let bar = noshape_ui::progress_bar(frac);
             (os::BubbleKind::Info, row().child(div().min_w_0().truncate().child(format!("Update available: v{v} — downloading {}%", (frac * 100.).round() as u32))).child(bar).into_any_element())
         }
         Phase::Ready => (

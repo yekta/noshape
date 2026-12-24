@@ -280,7 +280,7 @@ impl CreateDrawingDialog {
         // (text rows, live 1627).
         if self.source_filter == CREATED_BY_ME {
             if self.dwts.is_empty() {
-                list = list.child(div().px(px(10.)).py_2().text_size(px(13.)).text_color(pal.text_muted).child("No templates. Export a drawing as DWT (Store file in a new tab) to make one."));
+                list = list.child(noshape_ui::empty_line(div().px(px(10.)).py_2().text_size(px(13.)).text_color(pal.text_muted)).child("No templates. Export a drawing as DWT (Store file in a new tab) to make one."));
             }
             for (i, t) in self.dwts.iter().enumerate() {
                 let sel = self.selected_dwt == Some(i);
@@ -309,7 +309,7 @@ impl CreateDrawingDialog {
         }
         let visible = self.visible_rows();
         if visible.is_empty() && self.source_filter != CREATED_BY_ME {
-            list = list.child(div().px(px(10.)).py_2().text_size(px(13.)).text_color(pal.text_muted).child("No templates for this standard."));
+            list = list.child(noshape_ui::empty_line(div().px(px(10.)).py_2().text_size(px(13.)).text_color(pal.text_muted)).child("No templates for this standard."));
         }
         for i in visible {
             let r = self.rows[i];

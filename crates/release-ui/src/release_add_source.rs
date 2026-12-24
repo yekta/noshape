@@ -581,7 +581,7 @@ impl AddItemsDialog {
             _ => docs.sort_by_key(|d| std::cmp::Reverse(d.modified)),
         }
         if docs.is_empty() && self.browse.docs.as_ref().is_some_and(|d| !d.is_empty()) {
-            col = col.child(div().pl(px(10.)).h(px(28.)).flex().items_center().text_size(px(12.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("No documents found"));
+            col = col.child(noshape_ui::empty_line(div().pl(px(10.)).h(px(28.)).flex().items_center().text_size(px(12.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text)).child("No documents found"));
         }
         for (i, d) in docs.into_iter().enumerate() {
             let path = d.path.clone();

@@ -2417,7 +2417,7 @@ impl StartView {
                 if d.notes.trim().is_empty() {
                     v_flex()
                         .child(name_row(d.name.clone()))
-                        .child(v_flex().items_center().pt(px(43.)).gap(px(20.)).child(svg().path(crate::assets::icon_path("notes-empty")).size(px(140.)).text_color(if gpui_kit::hex_theme_active() { crate::theme::p().illustration } else { gpui_kit::rgb(0xebebeb) })).child(div().text_size(px(14.67)).text_color(rgb(0x666666)).child("No notes available")))
+                        .child(v_flex().items_center().pt(px(noshape_ui::empty_top(43.))).gap(px(noshape_ui::empty_gap(20.))).child(crate::ui::empty_art("notes-empty", svg().path(crate::assets::icon_path("notes-empty")).size(px(140.)).text_color(if gpui_kit::hex_theme_active() { crate::theme::p().illustration } else { gpui_kit::rgb(0xebebeb) }))).child(noshape_ui::empty_text(div().text_size(px(14.67)).text_color(rgb(0x666666))).child("No notes available")))
                         .into_any_element()
                 } else {
                     v_flex()
@@ -2747,10 +2747,10 @@ impl StartView {
             // text one line (14.67 px `#666`) 24 px below it.
             _ => v_flex()
                 .items_center()
-                .pt(px(35.))
-                .gap(px(24.))
-                .child(svg().path(crate::assets::icon_path("documents-empty")).w(px(200.)).h(px(95.)).text_color(crate::theme::p().illustration))
-                .child(div().text_center().text_size(px(14.67)).text_color(rgb(0x666666)).child("Select a document or folder to view its details"))
+                .pt(px(noshape_ui::empty_top(35.)))
+                .gap(px(noshape_ui::empty_gap(24.)))
+                .child(crate::ui::empty_art("documents-empty", svg().path(crate::assets::icon_path("documents-empty")).w(px(200.)).h(px(95.)).text_color(crate::theme::p().illustration)))
+                .child(noshape_ui::empty_text(div().text_center().text_size(px(14.67)).text_color(rgb(0x666666))).child("Select a document or folder to view its details"))
                 .into_any_element(),
         };
         let footer = if panel == DocPanel::Properties && entry.is_some() { self.render_props_footer(cx) } else { None };
@@ -4550,10 +4550,23 @@ impl StartView {
             .into_any_element()
     }
 
+    /// The sign of the place an empty list is.
+    fn empty_place(&self, searching: bool) -> &'static str {
+        if searching {
+            return "search";
+        }
+        match self.source {
+            Source::Recent => "recent",
+            Source::Created | Source::All => "document",
+            Source::Folder(_) => "folder",
+            Source::Label(_) => "tag",
+            Source::Trash => "delete",
+        }
+    }
+
     /// Empty list: the large gray noshape mark and one line of `#666` text,
     /// as Onshape's "No documents owned by you."
     fn render_empty(&self, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let searching = !self.query.trim().is_empty();
         let text: AnyElement = if !self.loaded {
             "Loading documents…".into_any_element()
@@ -4591,17 +4604,16 @@ impl StartView {
             }
         };
         let _ = cx;
-        // Live documents/90–92: centred in the list area, both ways.
-        v_flex()
-            .flex_1()
-            .w_full()
-            .items_center()
-            .justify_center()
-            // The art 166 x 150 in `#eeeeee`, 20 px over the text (live 90: the
-            // glyph's drawing fills ~95 % x 87 % of its box).
-            .gap(px(12.))
-            .child(os::glyph(os::GLYPH_EMPTY, 167., rgb(0xeeeeee)))
-            .child(div().max_w(px(520.)).text_center().text_size(px(14.)).text_color(pal.text).child(text))
+        let look = &noshape_ui::t().empty;
+        let ink = noshape_ui::paint(look.art_ink);
+        // Live documents/90–92: centred in the list area, both ways; the art 166 x 150, 20 px over the text (live 90:
+        // the glyph's drawing fills ~95 % x 87 % of its box).
+        let art = match look.art {
+            noshape_ui::EmptyArt::Mark => os::glyph(os::GLYPH_EMPTY, look.art_size, ink).into_any_element(),
+            noshape_ui::EmptyArt::Place if !self.loaded => return noshape_ui::loading("Loading documents…").flex_1().w_full().into_any_element(),
+            noshape_ui::EmptyArt::Place => crate::ui::glyph(self.empty_place(searching || self.adv_query.is_some()), look.art_size, ink).into_any_element(),
+        };
+        noshape_ui::empty_page(art, text)
             .into_any_element()
     }
 
@@ -5504,7 +5516,7 @@ impl LabelPick {
         if focused && !none {
             let mut list = v_flex().absolute().top(px(36.)).left_0().right_0().py(px(4.)).rounded(px(3.)).border_1().border_color(rgb(0xcccccc)).bg(rgb(0xffffff)).shadow_md();
             if matches.is_empty() {
-                list = list.child(div().h(px(27.)).px(px(10.)).flex().items_center().text_size(px(14.)).text_color(pal.text_muted).child("No matching labels"));
+                list = list.child(noshape_ui::empty_line(div().h(px(27.)).px(px(10.)).flex().items_center().text_size(px(14.)).text_color(pal.text_muted)).child("No matching labels"));
             }
             for (k, l) in matches.into_iter().enumerate() {
                 let (c, st) = (self.chosen.clone(), search.clone());

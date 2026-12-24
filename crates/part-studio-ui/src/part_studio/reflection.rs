@@ -222,7 +222,7 @@ impl PartStudioView {
             0 => {
                 let images: Vec<EnvImageRef> = self.document_images(cx).into_iter().filter(|i| query.is_empty() || i.name().to_lowercase().contains(&query)).collect();
                 if images.is_empty() {
-                    body = body.child(div().py_2().text_size(px(12.)).text_color(pal.text_muted).child("No images in this document"));
+                    body = body.child(noshape_ui::empty_line(div().py_2().text_size(px(12.)).text_color(pal.text_muted)).child("No images in this document"));
                 }
                 for (i, img) in images.into_iter().enumerate() {
                     body = body.child(
@@ -257,7 +257,7 @@ impl PartStudioView {
                 );
             }
             _ => {
-                body = body.child(div().py_2().text_size(px(12.)).text_color(pal.text_muted).child("No images in other documents"));
+                body = body.child(noshape_ui::empty_line(div().py_2().text_size(px(12.)).text_color(pal.text_muted)).child("No images in other documents"));
             }
         }
         Some(

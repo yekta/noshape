@@ -84,6 +84,8 @@ tokens! {
         menu: MenuLook,
         select: SelectLook,
         start: StartLook,
+        empty: EmptyLook,
+        progress: ProgressLook,
         tooltip: TooltipLook,
         view3d: View3d,
         bridge: Bridge<Color>,
@@ -758,6 +760,67 @@ tokens! {
         min_width: f32,
     }
 }
+
+choices! {
+    /// An empty page shows the app's mark, or the sign of the place it is.
+    EmptyArt { Mark = "mark", Place = "place" }
+}
+tokens! {
+    /// A page or panel with nothing on it yet: a picture and a line of text under it.
+    EmptyLook {
+        art: EmptyArt,
+        art_size: f32,
+        /// The picture of a panel, where Classic has a size for each.
+        panel_art: f32,
+        art_ink: Color,
+        gap: f32,
+        text: f32,
+        line: f32,
+        ink: Color,
+        /// The widest its text gets before it wraps.
+        width: f32,
+    }
+}
+tokens! {
+    /// What shows that something is loading or how far it is.
+    ProgressLook {
+        /// A window whose document still opens.
+        page: Color,
+        /// Over what is there already.
+        veil: Color,
+        ring: Color,
+        arc: Color,
+        /// The ring's radius, as a share of its box.
+        radius: f32,
+        /// The ring's width, as a share of its radius.
+        stroke: f32,
+        ends: ArcEnds,
+        /// The box of a page's ring, of a list row's and of the one over the 3D view.
+        large: f32,
+        small: f32,
+        view: f32,
+        /// From the page's ring to its text.
+        gap: f32,
+        /// How far that text moves up into the ring's box.
+        lift: f32,
+        text: f32,
+        ink: Color,
+        /// Under the ring over the 3D view.
+        pill: Color,
+        pill_size: f32,
+        pill_radius: f32,
+        pill_shadow: Vec<ShadowLayer>,
+        bar_width: f32,
+        bar_height: f32,
+        bar_track: Color,
+        bar_fill: Color,
+        /// The steps of a running job.
+        done: Color,
+        waiting: Color,
+        failed: Color,
+    }
+}
+choices! { ArcEnds { Flat = "flat", Round = "round" } }
 
 tokens! {
     TooltipLook {

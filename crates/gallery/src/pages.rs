@@ -10,11 +10,12 @@ pub struct Page {
     pub draw: fn() -> Vec<Div>,
 }
 
-pub const PAGES: [Page; 4] = [
+pub const PAGES: [Page; 5] = [
     Page { name: "Buttons", height: 880., draw: buttons },
     Page { name: "Fields", height: 900., draw: fields },
     Page { name: "Lists", height: 760., draw: lists },
     Page { name: "Panels", height: 860., draw: panels },
+    Page { name: "Empty and loading", height: 760., draw: waiting },
 ];
 
 const STATES: [(&str, State); 5] = [("Idle", State::Idle), ("Hover", State::Hover), ("Pressed", State::Pressed), ("On", State::On), ("Disabled", State::Disabled)];
@@ -134,6 +135,17 @@ fn lists() -> Vec<Div> {
     vec![
         part("List", [feature_list().into_any_element()]),
         div().h_flex().items_start().gap(px(t().space.lg)).child(menu.flex_1()).child(div().flex_1().child(tips)),
+    ]
+}
+
+fn waiting() -> Vec<Div> {
+    let look = &t().progress;
+    let sizes = div().h_flex().items_center().gap(px(t().space.xl)).child(spinner(look.small)).child(view_spinner()).child(loading("Loading studio data…"));
+    let bars = div().h_flex().gap(px(t().space.xl)).children([0., 0.35, 1.].map(progress_bar));
+    let art = glyph(Glyph::Search, t().empty.art_size, paint(t().empty.art_ink));
+    vec![
+        part("Loading", [sizes.into_any_element(), bars.into_any_element()]),
+        part("Empty", [empty_page(art, "No documents with this label.").py(px(t().space.xl)).into_any_element(), empty_line(div()).child("No tables available.").into_any_element()]),
     ]
 }
 

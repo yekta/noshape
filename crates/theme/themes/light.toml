@@ -715,6 +715,44 @@ height = 18
 line = 18
 min-width = 18
 
+[empty]
+art = "place"
+art-size = 64
+panel-art = 112
+art-ink = "icon.secondary-line"
+gap = 16
+text = "font.size.body"
+line = 1.5
+ink = "text.secondary"
+width = 420
+
+[progress]
+page = "surface.app"
+veil = "surface.app / 80%"
+ring = "state.pressed"
+arc = "accent.fill"
+radius = 0.42
+stroke = 0.2
+ends = "round"
+large = 40
+small = 16
+view = 26
+gap = 14
+lift = 0
+text = "font.size.body"
+ink = "text.secondary"
+pill = "surface.raised"
+pill-size = 48
+pill-radius = 24
+pill-shadow = [{ y = 1, blur = 3, color = "black / 8%" }, { y = 8, blur = 24, color = "black / 12%" }]
+bar-width = 96
+bar-height = 4
+bar-track = "state.pressed"
+bar-fill = "accent.fill"
+done = "success.text"
+waiting = "text.faint"
+failed = "danger.text"
+
 [tooltip]
 height = 28
 padding = 8

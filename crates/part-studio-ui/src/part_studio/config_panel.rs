@@ -1234,15 +1234,17 @@ impl PartStudioView {
                         // in the help link (as the other panels').
                         v_flex()
                             .items_center()
-                            .pt(px(100.))
-                            .child(div().opacity(0.15).child(crate::assets::icon("variable-table", 171., cx)))
+                            .pt(px(noshape_ui::empty_top(100.)))
+                            .child(crate::ui::empty_icon("variable-table", div().opacity(0.15).child(crate::assets::icon("variable-table", 171., cx))))
                             .child(
-                                v_flex()
-                                    .mt(px(-1.))
-                                    .items_center()
-                                    .text_size(px(13.33))
-                                    .line_height(px(20.8))
-                                    .text_color(pal.text_muted)
+                                noshape_ui::empty_text(
+                                    v_flex()
+                                        .mt(px(noshape_ui::empty_gap(-1.)))
+                                        .items_center()
+                                        .text_size(px(13.33))
+                                        .line_height(px(20.8))
+                                        .text_color(pal.text_muted),
+                                )
                                     .child("Add variables to drive sketch and feature parameters in the Part")
                                     .child(
                                         h_flex().child("Studio.\u{a0}").child(
@@ -1387,7 +1389,7 @@ impl PartStudioView {
             )
             // Live (part-studio/77, measured at 1×): the illustration's ink
             // 252–401, the text lines' tops 428, 449, 469, 490 (20.8 px lines).
-            .child(div().mt(px(106.)).child(crate::assets::icon("config-illustration", 154., cx)))
+            .child(div().mt(px(noshape_ui::empty_top(106.))).child(crate::ui::empty_art("config-illustration", crate::assets::icon("config-illustration", 154., cx))))
             .child({
                 // Onshape's text in its own four lines (the panel is as wide as
                 // live), the help link continuing the third line (bold,
@@ -1402,12 +1404,14 @@ impl PartStudioView {
                         .child(t)
                         .on_click(|_, _, cx| noshape_app_core::help::open("Configurations", cx))
                 };
-                v_flex()
-                    .mt(px(16.))
-                    .items_center()
-                    .text_size(px(13.33))
-                    .line_height(px(20.8))
-                    .text_color(pal.text_muted)
+                noshape_ui::empty_text(
+                    v_flex()
+                        .mt(px(noshape_ui::empty_gap(16.)))
+                        .items_center()
+                        .text_size(px(13.33))
+                        .line_height(px(20.8))
+                        .text_color(pal.text_muted),
+                )
                     .child("Add configurations to drive different design variants of a Part")
                     .child("Studio using sketch dimensions of parts and surfaces, feature")
                     .child(h_flex().child("parameters, or suppression states.\u{a0}").child(link("cfg-help-1", "Learn more about Part")))
@@ -1599,7 +1603,7 @@ impl PartStudioView {
         }
         // Live2 config.json: a kind toggle (or the filter) leaving no input shows "No results found".
         if shown == 0 {
-            col = col.child(div().px(px(10.)).py(px(12.)).text_size(px(14.)).text_color(pal.text_muted).child("No results found"));
+            col = col.child(noshape_ui::empty_line(div().px(px(10.)).py(px(12.)).text_size(px(14.)).text_color(pal.text_muted)).child("No results found"));
         }
         if !cx.has_active_drag() {
             self.ui.cfg_drop = None;
@@ -3147,7 +3151,7 @@ impl PartStudioView {
         let (illustration, size, gap) = art;
         let pal = p();
         // Live (part-studio/77): 20.8 px lines (21, 21, 21, 20, 21 at 1×).
-        let mut text = v_flex().mt(px(gap)).items_center().text_size(px(13.33)).line_height(px(20.8)).text_color(pal.text_muted);
+        let mut text = noshape_ui::empty_text(v_flex().mt(px(noshape_ui::empty_gap(gap))).items_center().text_size(px(13.33)).line_height(px(20.8)).text_color(pal.text_muted));
         for (i, l) in lines.iter().enumerate() {
             if i + 1 == lines.len() {
                 text = text.child(
@@ -3158,7 +3162,7 @@ impl PartStudioView {
             }
         }
         text = text.child(div().id("panel-help-2").font_weight(FontWeight::BOLD).text_color(gpui_kit::rgb(0x094174)).underline().cursor_pointer().child(link.1).on_click(move |_, _, cx| noshape_app_core::help::open(help, cx)));
-        v_flex().items_center().child(crate::assets::icon(illustration, size, cx)).child(text)
+        v_flex().items_center().child(crate::ui::empty_art(illustration, crate::assets::icon(illustration, size, cx))).child(text)
     }
 
     /// Custom tables (live part-studio/77): "Add custom tables" and the
@@ -3173,7 +3177,7 @@ impl PartStudioView {
             .pt(px(4.))
             .child(self.add_custom_tables_button(cx))
             // Live (part-studio/77): the illustration's ink from y 252.
-            .child(div().mt(px(98.)).child(self.panel_empty_state(
+            .child(div().mt(px(noshape_ui::empty_top(98.))).child(self.panel_empty_state(
                 ("custom-tables-illustration", 160., 15.),
                 &[
                     "Custom tables allow you to view information from the current",
@@ -3270,7 +3274,7 @@ impl PartStudioView {
             )
             .child(div().mt(px(9.)).child(self.render_inspection_tools(cx)))
             // Live (part-studio/77): the illustration's ink 304–453 (170 × 149).
-            .child(div().mt(px(93.)).child(self.panel_empty_state(
+            .child(div().mt(px(noshape_ui::empty_top(93.))).child(self.panel_empty_state(
                 ("inspection-illustration", 172., 9.),
                 &[
                     "Add tolerances to sketch dimensions and feature parameters, or",
