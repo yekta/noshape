@@ -384,19 +384,18 @@ impl FlatView {
             extra_now.extend(selected_zone(f, l, &self.gpu));
         }
         // The open sketch's frame and name, in the 3D view's sketch box colour.
-        let [_, r, g, b8] = noshape_scene::sketch_mode::SKETCH_BOX_COLOR.to_be_bytes();
         let mut fills = Vec::new();
         if let Some(sf) = &self.sketch_frame {
             let mut lines = LineData::default();
             let mut ring: Vec<[f32; 3]> = sf.corners.iter().map(|c| c.as_vec3().to_array()).collect();
             ring.push(ring[0]);
-            lines.push_polyline(&ring, [r, g, b8, 0xff], 0, 1.0, LineSegment::ON_TOP);
+            lines.push_polyline(&ring, crate::theme::view().sketch.frame.rgb8(), 0, 1.0, LineSegment::ON_TOP);
             extra_now.push(Instance::new(Drawable::Lines(self.gpu.uploader().upload_lines(&lines))).per_primitive_color().unpickable().layer(14));
             // The name at its top-left, its height a twentieth of the frame's.
             let asc = 0.045 * sf.corners[0].distance(sf.corners[3]);
             let mut contours = Vec::new();
             super::in_plane_contours(&sf.name, sf.name_at, sf.x, sf.y, asc, &mut contours);
-            let c = gpui_kit::Rgba::from(gpui_kit::Hsla::from(gpui_kit::rgb(noshape_scene::sketch_mode::SKETCH_BOX_COLOR)));
+            let c = crate::theme::rgba(crate::theme::view().sketch.name);
             fills.push(noshape_render::overlay::WorldFill { contours: Arc::new(contours), color: [c.r, c.g, c.b, c.a] });
         }
         self.viewport.update(cx, |vp, cx| vp.set_plane_labels(fills, cx));

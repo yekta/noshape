@@ -3773,11 +3773,13 @@ pub enum BoxStyle {
 /// shows at 0.6 of its color over white (#7296cf, #ffda6e), the infill
 /// exactly at 0.2 (#d0dcef, #fff3cf).
 pub fn box_overlay(a: DVec2, b: DVec2, style: BoxStyle) -> Div {
+    let look = &noshape_scene::palette::view().select_box;
     let (color, alpha, on, off) = match style {
-        BoxStyle::Window => (noshape_scene::palette::pick(0x1651b0, 0x769fcc), 1.0, f32::INFINITY, 0.0),
-        BoxStyle::Crossing => (0xffc20e, 1.0, 9.0, 8.0),
-        BoxStyle::Zoom => (0x90cef1, 0.7, 10.0, 10.0),
+        BoxStyle::Window => (look.window.hex(), 1.0, f32::INFINITY, 0.0),
+        BoxStyle::Crossing => (look.crossing.hex(), 1.0, 9.0, 8.0),
+        BoxStyle::Zoom => (look.zoom.hex(), 0.7, 10.0, 10.0),
     };
+    let (line, soft) = (alpha * look.line, alpha * look.soft);
     let (a, b) = (a.as_vec2(), b.as_vec2());
     let (x0, y0, x1, y1) = (a.x.min(b.x), a.y.min(b.y), a.x.max(b.x), a.y.max(b.y));
     let (w, h) = (x1 - x0, y1 - y0);
@@ -3810,12 +3812,12 @@ pub fn box_overlay(a: DVec2, b: DVec2, style: BoxStyle) -> Div {
             };
             // The line sits on the 0.2 infill: 0.5 on top makes live's 0.6
             // (1 − 0.8 × 0.5).
-            out = out.child(div().absolute().left(px(rect.0)).top(px(rect.1)).w(px(rect.2)).h(px(rect.3)).bg(rgb(color).opacity(alpha * 0.5)));
+            out = out.child(div().absolute().left(px(rect.0)).top(px(rect.1)).w(px(rect.2)).h(px(rect.3)).bg(rgb(color).opacity(line)));
             // Live's canvas line is ~1.5 px: an antialiased pixel at half the
             // colour beside it, outside the box (live 10-27: (114,150,207)
             // then (137,167,215) for the window box).
             let outer = if along_x { (rect.0, if from.y <= 0.0 { -1.0 } else { h }, rect.2, 1.0) } else { (if from.x <= 0.0 { -1.0 } else { w }, rect.1, 1.0, rect.3) };
-            out = out.child(div().absolute().left(px(outer.0)).top(px(outer.1)).w(px(outer.2)).h(px(outer.3)).bg(rgb(color).opacity(alpha * 0.5)));
+            out = out.child(div().absolute().left(px(outer.0)).top(px(outer.1)).w(px(outer.2)).h(px(outer.3)).bg(rgb(color).opacity(soft)));
         }
     }
     out

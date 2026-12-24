@@ -827,9 +827,18 @@ fill = "#9aa5af / 26.5%"
 selected = "#f9bd3f / 60%"
 picked = "#ffbe40 / 64%"
 
+[view3d.select-box]
+window = "accent.fill"
+crossing = "#b9780a"
+zoom = "#5486e4"
+line = 1
+soft = 0.35
+
 [view3d.sketch]
 defined = "grey.900"
 under-defined = "#2563d9"
+frame = "#5486e4"
+name = "#2f5cad"
 conflict = "red.600"
 inactive = "#999999"
 handle = "grey.500"

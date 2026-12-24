@@ -1032,6 +1032,7 @@ tokens! {
         point: Point,
         plane: Plane,
         region: Region,
+        select_box: SelectBox,
         sketch: SketchLines,
         dimension: Dimension,
         tool: ToolBody,
@@ -1136,9 +1137,23 @@ tokens! {
 }
 
 tokens! {
+    /// The box dragged over the view: its line's colour, and how strong the line and the pixel beside it are.
+    SelectBox {
+        window: Color,
+        crossing: Color,
+        zoom: Color,
+        line: f32,
+        soft: f32,
+    }
+}
+
+tokens! {
     SketchLines {
         defined: Color,
         under_defined: Color,
+        /// The open sketch's frame, and its name on that.
+        frame: Color,
+        name: Color,
         conflict: Color,
         /// Sketches that aren't being edited, and wire bodies.
         inactive: Color,

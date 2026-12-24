@@ -11601,17 +11601,23 @@ impl SketchEditor {
             points.points.push(PointSprite { position: w(*q), color: issue_red, pick_id: 0, size: 9.0, style: on_top, _pad: 0 });
         }
         if let Some((q, ents)) = &self.issue_highlight {
+            let (band, dot) = if crate::view_look::new_look() {
+                let lit = &crate::palette::view().highlight;
+                (lit.selected.rgb8(), lit.selected.rgb8())
+            } else {
+                ([0xf2, 0xff, 0x80, 200], [0xf2, 0xe0, 0x30, 255])
+            };
             for e in ents {
                 let pts3: Vec<[f32; 3]> = data.sketch.tessellate(*e, self.world_per_px * 0.5).iter().map(|p| w(*p)).collect();
-                lines.push_polyline(&pts3, [0xf2, 0xff, 0x80, 200], 0, 5.0, on_top);
+                lines.push_polyline(&pts3, band, 0, 5.0, on_top);
             }
-            points.points.push(PointSprite { position: w(*q), color: [0xf2, 0xe0, 0x30, 255], pick_id: 0, size: 14.0, style: on_top, _pad: 0 });
+            points.points.push(PointSprite { position: w(*q), color: dot, pick_id: 0, size: 14.0, style: on_top, _pad: 0 });
         }
         // The sketch frame.
         {
             let (lo, hi) = self.sketch_box();
             let pts3: Vec<[f32; 3]> = [lo, DVec2::new(hi.x, lo.y), hi, DVec2::new(lo.x, hi.y), lo].iter().map(|p| w(*p)).collect();
-            lines.push_polyline(&pts3, crate::palette::rgb8(SKETCH_BOX_COLOR), 0, 1.0, 0);
+            lines.push_polyline(&pts3, crate::palette::view().sketch.frame.rgb8(), 0, 1.0, 0);
         }
         for sg in &dim_preview {
             lines.segments.push(LineSegment { a: w(sg[0]), b: w(sg[1]), color: crate::palette::view().sketch.defined.rgb8(), pick_id: 0, width: 1.5, style: on_top, dash_from: 0.0 });
@@ -15042,9 +15048,6 @@ impl SketchEditor {
     }
 }
 
-/// Onshape's frame around the sketch being edited (`SKETCH_PLANE_LINE_COLOR`
-/// = `--os-color-seaport-500`; the name uses the same colour).
-pub const SKETCH_BOX_COLOR: u32 = 0x90cef1;
 /// Onshape `VIEWPORT_HEIGHT_TO_PLANE_HEIGHT_RATIO`: the frame's height as a
 /// fraction of the graphics area's height when it is first drawn.
 const SKETCH_FRAME_VIEWPORT_RATIO: f64 = 0.7;

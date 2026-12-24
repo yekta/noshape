@@ -8542,8 +8542,9 @@ impl PartStudioView {
         // Inspection datums: black, the selected one in the selection
         // color.
         let sel = Rgba::from(Hsla::from(pal.accent));
+        let ink = noshape_scene::view_look::new_look().then(|| crate::theme::rgba(crate::theme::view().dimension.callout)).unwrap_or_default();
         for (contours, selected) in self.annotation_contours(cx) {
-            let color = if selected { [sel.r, sel.g, sel.b, 1.0] } else { [0.0, 0.0, 0.0, 1.0] };
+            let color = if selected { [sel.r, sel.g, sel.b, 1.0] } else { [ink.r, ink.g, ink.b, 1.0] };
             fills.push(noshape_render::overlay::WorldFill { contours: std::sync::Arc::new(contours), color });
         }
         // Shown dimensions' labels, in their sketch plane.
@@ -8553,7 +8554,7 @@ impl PartStudioView {
         // The sketch's name, in its plane.
         let name = self.sketch_name_contours(cx);
         if !name.is_empty() {
-            let c = Rgba::from(Hsla::from(rgb(crate::sketch_mode::SKETCH_BOX_COLOR)));
+            let c = crate::theme::rgba(crate::theme::view().sketch.name);
             fills.push(noshape_render::overlay::WorldFill { contours: std::sync::Arc::new(name), color: [c.r, c.g, c.b, c.a] });
         }
         // The boxes keep their screen size: their drag handles follow the camera (so does Move face's ring at its

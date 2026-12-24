@@ -57,6 +57,10 @@ pub fn shortfalls(t: &Theme) -> Vec<Shortfall> {
         ("view3d.sketch.defined", v.sketch.defined),
         ("view3d.sketch.under-defined", v.sketch.under_defined),
         ("view3d.sketch.conflict", v.sketch.conflict),
+        ("view3d.sketch.frame", v.sketch.frame),
+        ("view3d.select-box.window", v.select_box.window),
+        ("view3d.select-box.crossing", v.select_box.crossing),
+        ("view3d.select-box.zoom", v.select_box.zoom),
         ("view3d.dimension.driving", v.dimension.driving),
         ("view3d.dimension.driven", v.dimension.driven),
         ("view3d.dimension.hover", v.dimension.hover),
@@ -64,6 +68,7 @@ pub fn shortfalls(t: &Theme) -> Vec<Shortfall> {
     ] {
         check(name, line, "view3d.background", bg, GRAPHIC);
     }
+    check("view3d.sketch.name", v.sketch.name, "view3d.background", bg, TEXT);
     check("view3d.plane.text", v.plane.text, "view3d.background", bg, TEXT);
     let cube = &v.cube.solid;
     for (on, face) in [("lit", cube.lit), ("shade", cube.shade), ("hover", cube.hover)] {
