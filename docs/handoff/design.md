@@ -1,4 +1,4 @@
-# design: current state (2026-12-24 13:25 UTC)
+# design: current state (2026-12-24 13:46 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-corners, the next stack), design-handoff
@@ -24,42 +24,40 @@ Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the pl
 - design-corners comes behind it and touches the same files: rebase, run `table.py` and look at each new row before committing the table, and keep
   its new `check_*`, `tip_*` and `page_*` helpers from bringing the differences back.
 
-## Runs under way (12-24 13:25; once each, results arrive as task notes)
+## Runs under way (12-24 13:46): systemd units, they survive a session's end
 
-- ymini2: Classic fix `41c4f18e8c`, log `/root/design-scratch/cvcheck.log`. Green: `classic27.sh`, then land.
-- ymini: design-corners `8e2d1806d6` (`parked/design-corners`), log `cxcheck.log`. The run before it failed: `crates/ui/src/lib.rs` didn't export the new
-  helpers (now `pub use pane::*` and `tooltip::*`). Clippy had stopped at drawing-ui, so later crates and all crate tests are still unchecked.
-  It then needs the rebase over the Classic fix; not ready for look's 14:30 build, so the 14:45 pictures come from main.
-- `u2pics.sh` ended at its limit without pictures: start it once more when look's `u2` is on spark.
+`systemctl is-active design-<unit>`; start a stopped one with `systemd-run --unit=design-<unit> -E HOME=/root -E PATH=$PATH bash <script>`.
+The runs of 13:16-13:37 died with the session at 13:40 and were started again once.
 
-## Now (12-24 12:49)
+| Unit | Host | What | Log in /root/design-scratch |
+|---|---|---|---|
+| cv | ymini2 | Classic fix `41c4f18e8c`: theme tests green (the table of every Classic role too), clippy clean, crate tests of app-core, part-studio-ui, release-ui, gallery running; 2 of ui's 23 tests failed, the tests' own fault (the pointer began on the button), fixed in `f8602829c2` | cvcheck.log |
+| c27 | spark | qa's `classic27.sh 41c4f18e8c` (app build, then the takes against v0.4.111); waits for skasm's bis run and psui's build | c27.log |
+| v2 | vibe2 | app from `f8602829c2`'s tree but for the test fix, for the pictures; waits for the host's one build slot (cargo's wrapper; not bypassed) | v2app.log |
+| cvui | vibe2 | after v2: theme and ui tests with the test fix | cvui.log |
+| cx | ymini | design-corners (rebased tree was pushed into its waiting copy): clippy, 11 crates' tests | cxcheck.log |
 
-- `agent/design-corners` (worktree design-ui, `parked/design-corners`, `ad68501152`, eight commits, on main of 12:48). New since the
-  parts below: `page_tile`, `page_title`, `page_accept`/`accept_ink`, `check_frame`/`check_ink`/`check_read`,
-  `tip_edge`/`tip_top`/`tip_under`; used by the checkboxes, picture tiles, mate toolbar and flyout, tool search, BOM.
-- Its clippy and crate tests: `/root/design-scratch/ym1.sh` on ymini, in the slot's queue since 12:48 (log `cxcheck.log`; the old ymini2
-  run is stopped). The run before it stopped at one missing import, since fixed; no crate test has run yet. Guard: 2 passed; refs: broken 0
-  (`refs-ui.py`, on the tree without the last three commits).
-- Green: rebase, `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh`, tell look the sha before 14:30 (its shared picture app).
-- Check `git status` after every rebase before a push: a conflict pushed half a stack at 12:47 (repaired).
-- 14:45: pictures as below. Then the next screens: mate dialog's rows, Variable and Feature Studio, history, release; frames left: `boxes2.py`.
+What follows:
+1. cv's crate tests + cvui green, c27 with only its three expected differences: land from noshape-wt/design-handoff (`agent/classic-values`,
+   `f8602829c2`, on main `90105be665`, `parked/classic-values`): `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` in the background.
+   A new Classic colour role on main fails the table's test: `cv/table.py <tree>` writes the row; check its value against v0.4.111 first.
+2. v2 done: on vibe2 `~/tmp/design/pics-host.sh ds-rows ds-docs` (it takes the app from ~/agents/design-handoff/target), copy
+   `~/tmp/design/pics/<theme>`, look at them, then `/root/lead-scratch/design/show-gap-{light,dark}.png` and `show-docs-*.png`, names to the
+   lead; then ds-extrude ds-menu ds-sketch-part ds-sketch ds-asm. On spark `~/tmp/design/pics-app.sh <app> <scenes>` does the same for any
+   app (c27 leaves `~/keep/qa/apps/main41c4f18e`). `main8540ef55` there is the release branch: it has NO row gap, don't use it.
+3. cx green and `classic27.sh` on it: land design-corners.
 
-## What runs when (12-24, lead's plan)
+## design-corners now: `491b5152b4` (`parked/design-corners`), 12 commits on the Classic fix, guard 2 passed, refs broken 0
 
-1. **Until 14:45**: code only, no builds. Next screens: see "Next in code" below. Commit on design-corners (worktree design-ui, HEAD 72f888dd59, all pushed to
-   parked/design-corners, tree clean), then `push.sh ymini2` for the waiting run.
-2. **ymini2, behind qa**: clippy, then all tests (`mac2.sh`, started once, never restarted by itself; log /root/design-scratch/cxcheck.log). Fix what it finds.
-   Six commits, none of the last two ever compiled. Then refs, guard, the Classic compare, and land.
-3. **spark from 14:45**: look builds one app for both of us, branch pics/u4, into spark `~/tmp/look/bin/u2` (main + amber + Preferences; put on the newest main at
-   14:35). No second app from us. If design-corners is green on clippy before 14:30: rebase on main, push as `parked/design-pics`, look merges it in.
-   `u2pics.sh ds-rows ds-extrude ds-menu ds-sketch-part ds-sketch ds-docs ds-asm` waits for that app but stops at its limit about 13:10: start it once more then.
-4. **Pictures for the lead**, whole window, in /root/lead-scratch/design/: `show-gap-light.png`, `show-gap-dark.png` (feature list, ds-rows, hovered next to
-   selected), `show-gap-gallery.png` (sheet of all neighbour kinds, drawn on spark or vibe2: `cargo run -q -p noshape-gallery --features shots -- --shots
-   target-shots`), `show-docs-*.png` (from look's docs-nav-places and docs-labels, /root/look-scratch/win/u4/show/<theme>/). Look at each, then tell the lead.
-5. **Before the 17:00 cut**: the Classic picture compare against e232b38473 (three scenes, at most 3 apps, load below 24) is still owed: the hover shapes are on
-   main without it. If spark has no room in time, tell the lead.
+New since 13:25, not compiled yet: `page_track`/`page_knob` (the four sliders: compare, view's graphics settings, isolate, in-context),
+`page_banner` (compare, repair, version bar, Feature Studio's two, workspace protection), `page_switch` (co-complete, only unread),
+Insert's sort buttons as `page_toggle`, the release dialog's bands as `page_notice`, the conic's Rho box and the Bézier degree box.
+`toggle` and `tooltip` are exported whole. Check in pictures: the banners over the toolbar, Rho's grip row, isolate's legend track (unchanged).
+Mate dialog, Variable and Feature Studio, history and release have no hand-made frames left but single marks (`boxes2.py <crate>`).
+Next: start window 1019, 1611, 5380 (lists' outlines -> `rule`, `page_card`), toolbar_customize, material_library_view 220, doc_panels 391,
+section_dialog 237-239 (`page_button`), merge_dialog 349, note_color, print_setup.
 
-## Added 12-24 12:20: design-corners has two more commits (nothing compiled yet)
+## Added 12-24 12:20: two commits of design-corners
 
 On `parked/design-corners` (worktree design-ui), after the four commits named below:
 - `[bridge-hex]` in light.toml: 126 more typed-in colours (addhex.py; unmapped.py lists what is left). #000000 is left out on purpose: `rgba()` shadows go through
