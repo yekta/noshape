@@ -1,75 +1,61 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-24 21:05 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
+Updated 2026-12-24 21:30 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
 when a line here points there).
 
-## Now (12-24 21:05 UTC)
+## Now (12-24 21:30 UTC)
 
-**The lead's order (20:41):** run the player over all 3,002 takes for the whole stack; play at least five of the 23 newly
-matching line takes in the app; land once the lead has named the 05:00 candidate (around midnight). Meanwhile the open
-differences, biggest cause first, qa's three sketch tickets first (TAKE-ASM-BOX-CTRL is psui's). The sha list for 05:00
-is sent (23 commits, all on main, 426c0b09ad and b095b83b9a included).
+**The lead's order (21:08):** 1) the line-waking stack: the player over all 3,002 takes, five of the 23 in the app (short
+ticket on vibe2), tests; land after the lead has named the 05:00 candidate (around midnight). 2) qa's three sketch tickets.
+3) b095b83b9a (answered: ef3ed406f6). 4) the rest of the 144, biggest cause first. **spark is away: start and retry nothing
+there until the lead says so, also when it answers again.** vibe2's slot is short: only what must be seen in the app.
+p17v-ac, pr-00 and pq-01 are out of the queue (units skasm-a72, -pq, -pq3, -v18 stopped); the Macs stay with the release.
 
-**1. The stack: agent/skasm-next (worktree skasm-next), 11 commits on 69c7a51044, one fix each, NOT compiled or tested yet:**
-- 4ff6d9cb28 a line's end lit in passing wakes before Line's first click (alone, on the Line takes: 23 new matches, 0 worse)
-- 90762c0fec a level line across a downward one is Perpendicular (live2's twelve crossway cases are its test)
-- 1bfa51b933 a centre point arc's end takes no point off its circle nor the Origin (ac476-1 to -3)
-- 6988186223 Enter with a line, then a corner picked for Sketch fillet; 5a624db1d7 Sketch fillet never lengthens two lines
-- f935f88e1e a level line's end takes a curve ahead within a point's reach only (hm1218-vperp2 s429)
-- 2a7b28cd26 an ellipse through its third click, or refused (rare-level s55, rare-snap s127)
-- eb446d57d9 Dimension's second pick takes a plane edge on when a line square to it is picked (ses-editlate s97)
-- fff48cd6bf the script runner finds "Construction (Q)" (ses-arcprofile s102; crate noshape, not in p5's tests)
-- ef3ed406f6 a spline handle's tip levels 7.5 px above the Origin with a view too: b095b83b9a had the screen's y the wrong
-  way round, and its test ran without a view (sp154r-handle-drag s38)
-- 984f8f5c78 Equal on an arc and a circle keeps the one further left (cg573-place-curves s64)
+**1. The stack: agent/skasm-next (worktree skasm-next), 18 commits on 69c7a51044, one fix each.** Clippy on scene,
+part-studio-ui and noshape is clean up to 684f2f81f8; no test has run yet on the last fourteen.
+- 4ff6d9cb28 line's end wakes in passing; 90762c0fec crossway; 1bfa51b933 centre point arc's end; 6988186223 and 5a624db1d7
+  Sketch fillet; f935f88e1e level line's end; 2a7b28cd26 ellipse's third click; eb446d57d9 Dimension takes a plane edge on;
+  fff48cd6bf script runner "Construction (Q)"; ef3ed406f6 spline tip's level with a view; 984f8f5c78 Equal, arc and circle
+- e2701aa6b8 a chain's square line ends plumb (point or Origin) before level with one (hm1224-perplevel, -perppoint)
+- 1e029dfe23 the take player plays a sketch's ok and cancel, and the next sketch after them
+- 981aaea1d7 Shift keeps a 3 point arc's third click off the half circle (hm1224-dimown4, 20 arcs)
+- "a line's midpoint less than a pixel from a point's vertical" (hm1224-ses-slotplate s180; the limit was 0.1 px, now 0.9)
+- e85ba368bd a line's end dropped on a point leaves that point's geometry (hms1215-none-g-line_end, four takes)
+- 684f2f81f8 Split cuts an arc by its middle too (live2 arcmidsplit; in te150-split-arc an icon covered it: replay in the app)
+- db6ecdfe0a Equal / Horizontal on several lines keep held starts (three-lines-selected-*; NOT in the running p5, no clippy yet).
+  -parallel stays open: live keeps the third line, one take only, not fitted.
 
-**2. Running (units, logs in /root/tmp/skasm). At 21:02 both still waited for vibe2's one build slot:**
-- **skasm-p5** (p5.sh; p5.log, p5t.log): full tests of app-core, sketch, scene, part-studio-ui, then the player's build, then
-  all 3,002 takes plus crossway, crosslevel, perppoint, arcrad, dimown and --t3. Ends with `played / NEW / WORSE / END`;
-  results all5.res. skasm-par is reset to 984f8f5c78 and its changed files are copied to vibe2, checked by md5: don't edit
-  skasm-par while p5 or p6 runs. A compile error in the seven later commits shows in p5t.log: fix it in skasm-next, reset
-  skasm-par to it, restart p5.
-- **skasm-p6** (p6.sh; p6.log, p6b.log): after p5's build, the app (vibe2 ~/tmp/skasm/app-73), then 36 takes in it, list
-  ~/tmp/skasm/p6, results ~/tmp/skasm/p6.log: eight line2-midpoint-wake, ac476, sp154r, crossway, vperp2, rare-*, ses-*,
-  the fillets, and leftovers only the app can judge (cc192, cn163, sp154c, keysel, patseed-b, cg573, dt157,
-  mirror-circle-chain, sketch-dim-escape).
-- **skasm-a72, -pq, -pq3, -v18**: app replays in vibe2's slot queue. p17v-ac's ticket holds pr-00's lines (app-72, with
-  426c0b09ad: the fillet takes; tell the lead only if one differs), pr-00's ticket the old p17v-ac lines (app-71). Results
-  vibe2 ~/tmp/skasm/<list>.log. The log p17v-ac.log didn't exist yet at 20:51.
-- Background watchers wait on p5 and on p17v-ac.log; they die at 2 h, the units don't.
+**2. Running (units, logs in /root/tmp/skasm):**
+- **skasm-p5** (p5.log, p5t.log) got the build slot at 21:27 with everything up to 684f2f81f8: full tests of app-core, sketch,
+  scene, part-studio-ui, then all takes; ends with `played / NEW / WORSE / END`, results all5.res. The new player plays on
+  after ok and cancel, so a take that "worsens" may only have gone further: compare the step with the old one's last.
+- **skasm-p6** (p6.log, p6b.log): then the app (vibe2 ~/tmp/skasm/app-73) and about 38 takes in it. Add te150-split-arc.
+- Don't edit skasm-par while p5 or p6 runs. After them: reset it to agent/skasm-next, clippy with `bash /root/tmp/skasm/clip.sh`
+  (needs no build slot), then the full tests again for db6ecdfe0a, crate noshape included (ui_script.rs).
+- vibe2's build slot isn't first come, first served; a waiting run loses nothing by a restart.
 
-**3. qa's tickets, to write into docs/TICKETS.md once p5 and p6 are read (none of it written yet):**
-- TAKE-SKETCH-CONSTRAINTS: vperp2 and sp154r fixed in the stack (reopen the ticket behind b095b83b9a with qa's result and
-  the cause above); ptcircref2 s185 listed (exact tie).
-- TAKE-SKETCH-ELLIPSE: rare-level and rare-snap s127 fixed; rare-snap's second click (live takes no midpoint) asked of live2;
-  rare-drag s31 (live scale 1.5009, ours 1.4541) waits for the third take.
-- TAKE-SKETCH-SESSIONS: editlate and arcprofile fixed; editlate2 s164 is Onshape's own failure: after that undo its sketch
-  takes nothing any more, Use, Line and a drag alike, in both takes. Not a target.
-- hole17-sketch-three-points-ok starts from a prepared document, the player can't: play it in the app before a release.
+**3. qa's tickets are written (docs/TICKETS.md, 88a36f478c):** CONSTRAINTS, ELLIPSE and SESSIONS with their causes,
+SPLINE-TIP-LEVEL reopened, SPLIT-ARC-MIDDLE new, the crowded snaps at 799 of 807. Tick them off once seen in the app.
 
-**4. Found in this round, still open:**
-- cc192-symmetric-arcs s58, cn163-sym-lines s54, in the player only so far: the first pick, a click at (1028, 494) on the
-  arc's middle, selects nothing, twice in a row too and with graphics; 15 px along the arc it selects. Not the Escapes, not
-  key n. Don't know what lies there; p6 shows whether the app does it too.
-- sp154c-tangent-arcs s45: with graphics the tool is right, the shape isn't: live keeps the second arc and slides the
-  first's centre (radius 11.2495 to 11.4909), ours moves the second. One take only: listed, not fitted.
-- keysel s177: the player picks no region without graphics; p6 decides.
-- sketch-offset-circle-inward s10 (iso view, second click 9 px from the first): live 2.9656 inward, ours the default 5.0
-  outward. I was looking for where a second click takes the default (sketch_mode.rs, offset_*).
-- In the player: dimown4 s139, dimown-radius s59 / s63, dimown-diameter s72. Not looked at.
-- PERP-PLUMB-NO-ORIGIN: a and b are settled (PERPENDICULAR to the second line and VERTICAL with the point two back, or
-  with the Origin): redo 7b09cbedd2 from agent/skasm-perplevel; c open. DIMFIL: check a press on a fillet value's leader
-  (hm1224-dimfil, feel-bracket s230).
-- The rest: sktools2-split s152, userflow4 s331, patseed-b s57, dt157 s28, ea167-drag-top s30, slotplate s180,
-  rim590-touch s15, sketch-dim-escape s9, mirror-circle-chain s26, SKETCH-SNAP-PRIORITY-CROWDED (P1; the full takes
-  hm1218-snapprio--t1/-t2 can be played), tr185 s61, used22 s54, text23-off-face, POINT-TOOL-JUMP-SNAP,
-  TEXT-LETTER-HOVER-WHOLE, none-f s124, WAKE-JUMP, sp202 s35, boxhist-n0--t2 s171, tx161 s40 / s58, SPLINE-ARM-DRAG-RESHAPE.
-  All by cause: /root/skasm-scratch/takes-by-cause.txt. A difference of the player's counts only once the app shows it.
-- Listed, not fitted: the archive's list of 12-24 20:07, plus the jump takes ev1213-selected-line s17, sn187-intersection
-  s23, dim-cutoff-showcons s24, cc184 s28, which contradict each other.
+**4. Still open:**
+- SKETCH-SNAP-PRIORITY-CROWDED (P1), eight states, t1 = t2: play with starts.json beside the takes, read with clus.py / cells2.py
+  (vibe2 ~/tmp/skasm, results sn-out). Best lead: s2507, s2525 (close zoom, 0.0889 mm/px): ours takes the block's corner over a
+  line's midpoint from 8.6 px, live from under 7.5; at 0.1778 mm/px both agree. `plane_vertex_snap` limits it to 7.5, so the
+  corner comes from somewhere else (sketch.rs `unhovered_snap`'s `hovered`?): needs a debug build.
+- cc192-symmetric-arcs s58, cn163-sym-lines s54: the first pick, exactly on the curve's middle, selects nothing in the player;
+  p6 shows whether the app does it.
+- hm1219-hooksnap s460 (ours PERPENDICULAR, live on the curve 4.8 px off): see whether f935f88e1e changes it.
+- one take each, not looked into: ev1213-sketch-circle-rim-on-line-endpoint s17 (live TANGENT, ours COINCIDENT with the end),
+  sketch-mirror-box-select s16 (same), ev1213-sketch-line-from-circle-rim-upward s17, te150g-p2 s21, sn152-on-line s25,
+  sk28-trim-drag-through-undo s24 (likely the crossway rule), cq173-trim-construction s47.
+- Not targets: sketch-offset-circle-inward s10 (two newer takes place the default), hm1224-rare-drag s31 (overshoot depends on
+  live's moves), dimown-radius and -diameter (live's dialog lay over those clicks), rim590-touch-*, om400-circle-on-line and
+  bk471-* (read a step late), unwake2-chain2 / -chain3 (one setup). DIMFIL matches to 0.0001 mm: done.
+- The rest by cause: /root/skasm-scratch/takes-by-cause.txt. A difference of the player's counts only once the app shows it.
 
-**5. Waiting for live2** (relay file /root/lead-scratch/relay/live2-c153-0750.md, asked 20:44): ELLIPSE-CLICKS,
-LEVEL-ACROSS-LOW, FILLET-GAP, DIM-EDGE-ON-PLANE; third takes of chainarc, rare-drag, ibjoin-3, feel-flange.
+**5. Waiting for live2** (relay file /root/lead-scratch/relay/live2-c153-0750.md): ELLIPSE-CLICKS, LEVEL-ACROSS-LOW, FILLET-GAP,
+DIM-EDGE-ON-PLANE. The third takes are in (21:06): chainarc = t1 (from s174 t1 = t2), rare-drag s126 = t2, ibjoin-3 = t2,
+feel-flange = t2, patseed-d and -d3 = t1.
 
 **6. After that:** tell qa and psui through the relay that the player is on main, with the landed shas; psui may ask how to
 play edgemid* (the player picks no part edges: the app). Tickets to add or close once replayed: POINT-TOOL-LINGER,
