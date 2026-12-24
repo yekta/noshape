@@ -15477,9 +15477,27 @@ struct Tolerances
   }
 };
 
+// Whether most rays from a point leave the shape through an even number of faces: it is outside. (Rays through an edge
+// tell nothing; none left: false.)
+bool outside_by_rays(IntCurvesFace_ShapeIntersector& faces, const gp_Pnt& p)
+{
+  int votes = 0;
+  for (const gp_Dir& d : {gp_Dir(1, 0.1, 0.2), gp_Dir(-1, 0.13, 0.27), gp_Dir(0.11, 1, -0.3), gp_Dir(0.2, -1, 0.17), gp_Dir(0.13, 0.21, 1), gp_Dir(-0.17, 0.1, -1)})
+  {
+    faces.Perform(gp_Lin(p, d), 0, RealLast());
+    bool clean = faces.IsDone();
+    for (int i = 1; clean && i <= faces.NbPnt(); ++i)
+      clean = faces.State(i) == TopAbs_IN;
+    if (clean)
+      votes += faces.NbPnt() % 2 == 0 ? 1 : -1;
+  }
+  return votes > 0;
+}
+
 // Whether the result has material under every kept face, half a wall deep (a point the part has too thin a wall for is in
 // it or not by the part itself). Where the result still has the kept face, whole or that part of it, facing the same way,
-// it bounds material there: only the other points are looked at, a solid's classifier being slow.
+// it bounds material there: only the other points are looked at, a solid's classifier being slow. A point it finds outside
+// is asked about again by rays: it took the middle of a loft's wall for outside (loftmir-loft).
 bool keeps_its_wall(const TopoDS_Shape& solid, const ShapeIMap& removed, const TopoDS_Shape& result, double t, double sign)
 {
   ShapeIMap whole;
@@ -15523,11 +15541,12 @@ bool keeps_its_wall(const TopoDS_Shape& solid, const ShapeIMap& removed, const T
     return x.Distance(p) <= 1e-6 && du.Crossed(dv).Dot(wall) * side < 0 ? std::optional(gp_Pnt2d(u, v)) : std::nullopt;
   };
   constexpr int     N       = 5;
-  std::atomic<int>  looked  = 0;
+  std::atomic<int>  looked  = 0, inside_after_all = 0;
   std::atomic<bool> missing = false;
   const int         parts   = std::min(16, (int)kept.size());
   OSD_Parallel::For(0, parts, [&](int part) {
-    std::optional<BRepClass3d_SolidClassifier> in_solid, in_result;
+    std::optional<BRepClass3d_SolidClassifier>    in_solid, in_result;
+    std::optional<IntCurvesFace_ShapeIntersector> through_result;
     for (size_t i = (size_t)part; i < kept.size() && !missing; i += (size_t)parts)
     {
       const TopoDS_Face&        f = kept[i];
@@ -15564,12 +15583,19 @@ bool keeps_its_wall(const TopoDS_Shape& solid, const ShapeIMap& removed, const T
         if (!in_solid)
           in_solid.emplace(solid);
         in_solid->Perform(p, 1e-7);
-        missing = missing || in_solid->State() == (sign > 0 ? TopAbs_OUT : TopAbs_IN);
+        if (in_solid->State() != (sign > 0 ? TopAbs_OUT : TopAbs_IN))
+          continue;
+        if (!through_result)
+          through_result.emplace().Load(result, 1e-7);
+        if (outside_by_rays(*through_result, p))
+          missing = true;
+        else
+          ++inside_after_all;
       }
     }
   });
   if (std::getenv("NOSHAPE_SHELL_DEBUG"))
-    std::fprintf(stderr, "shell: %zu kept faces to look under, %d points inside the result of %d faces\n", kept.size(), looked.load(), whole.Extent());
+    std::fprintf(stderr, "shell: %zu kept faces to look under, %d points inside the result of %d faces, %d of them only by rays\n", kept.size(), looked.load(), whole.Extent(), inside_after_all.load());
   return !missing;
 }
 
@@ -15770,6 +15796,14 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
 } // namespace
 
 uint32_t shell_slab_redos() { return t_slab_redos; }
+
+bool shell_keeps_its_wall(const OcShape& solid, const OcShapeList& removed, const OcShape& result, double thickness, bool outward)
+{
+  ShapeIMap gone;
+  for (const TopoDS_Shape& f : removed.items)
+    gone.Add(f);
+  return keeps_its_wall(solid.shape, gone, result.shape, thickness, outward ? 1 : -1);
+}
 
 // On the blends' CPU budget (a failing shell spent 2 min in slab booleans on
 // qa's delete-crash document, live fails or builds in milliseconds); booleans
