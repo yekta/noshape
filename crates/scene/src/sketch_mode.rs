@@ -7171,16 +7171,20 @@ impl SketchEditor {
         }
     }
 
-    /// A 3 point arc's third point snapped onto the semicircle over its ends (live2 arcmid: within 7.5 px of it, inside
-    /// or out, anywhere along it; the arc then gets a MIDPOINT: its centre at the ends' midpoint). The reach is
-    /// measured at the pointer's pixel, half a pixel left and down of the point a click places (live te150b/te150c
-    /// arc probes: 7.98 px off, no snap; 7.11, a snap).
     /// The pointer still on the click it placed at `at` (live keeps the shape it showed until the pointer moves).
     fn rests_on(&self, at: DVec2, pointer: DVec2) -> bool {
         at.distance(pointer) <= self.world_per_px * 0.5
     }
 
+    /// A 3 point arc's third point snapped onto the semicircle over its ends (live2 arcmid: within 7.5 px of it, inside
+    /// or out, anywhere along it; the arc then gets a MIDPOINT: its centre at the ends' midpoint). The reach is
+    /// measured at the pointer's pixel, half a pixel left and down of the point a click places (live te150b/te150c
+    /// arc probes: 7.98 px off, no snap; 7.11, a snap).
+    /// Not with Shift held (live2 hm1224-dimown4: 7.1 px off it, the arc stays at the click).
     fn arc3_semicircle(&self, a: DVec2, b: DVec2, p: DVec2) -> Option<DVec2> {
+        if self.shift_held {
+            return None;
+        }
         let m = (a + b) * 0.5;
         let r = (b - a).length() * 0.5;
         let d = p - m;
@@ -18889,6 +18893,23 @@ mod tests {
             let square = kinds.iter().filter(|k| matches!(k, ConstraintKind::Perpendicular { .. })).count();
             let (plumb, level) = (kinds.iter().any(|k| matches!(k, ConstraintKind::Vertical { .. })), kinds.iter().any(|k| matches!(k, ConstraintKind::Horizontal { .. })));
             assert_eq!((square, plumb, level), (2, true, false), "{x} {y}: {kinds:?}");
+        }
+    }
+
+    /// Live2 hm1224-dimown4 s139 (t1 = t2; 20 such arcs): with Shift held a 3 point arc's third click 7.1 px off the
+    /// half circle over its ends stays there, free; without it, it takes the half circle and MIDPOINT.
+    #[test]
+    fn shift_keeps_a_3_point_arcs_third_click_off_the_half_circle_as_live2_dimown4() {
+        for shift in [true, false] {
+            let (mut ed, mut d) = editor(Tool::Arc3);
+            for (x, y) in [(0.0, 0.0), (29.0, -1.0), (17.0, 21.0)] {
+                let q = v(x * PX, y * PX);
+                ed.pointer_move(&mut d, q, shift, false);
+                ed.tool_down(&mut d, q, None, shift, false);
+                ed.tool_up(&mut d, q);
+            }
+            let held = d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::MidpointOf { .. }));
+            assert_eq!(held, !shift, "shift {shift}");
         }
     }
 
