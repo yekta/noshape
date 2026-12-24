@@ -1,6 +1,6 @@
 # core: state
 
-Rewritten 22:57 UTC, 12-24.
+Rewritten 23:08 UTC, 12-24.
 08:32:52: I emptied ~/agents on vibe2 and spark by mistake (rmwt.sh without a name). The lead runs the recovery; restore nothing yourself, and
 leave vibe2's ~/recovered-agents-1224 to qa. core-scratch/rmwt.sh takes <host> <core-name>, one host a call. Kept data: ~/keep/core on the hosts.
 Lead 22:5x: NO rb.sh run of mine on vibe2 until qa's verdict on the 05:00 release (DECISIONS 22:40), GCC 13 checks wait for it too. ymini for everything (ymini2 after qa's
@@ -26,13 +26,15 @@ accepted try, REMOVE the eprintln "work: corner" in concave_first and put the do
 features_a, parity and both pick halves. Also possible: refuse a lofted tool of negative volume before its Boolean (c2-loft-paths-guides' first tool, -2.7e-4 mm3); whether an
 accepted fillet has one: `grep -l "volume Ok(-" ~/noshape-host/tmp/core-s4/negk/t.*` on ymini after .chk0.sh's walk (/tmp/core-keep.log here says "patched" when the traces are kept).
 
-**Runs going on by themselves on ymini, each a systemd unit here:**
-- `core-chain` (core-scratch/duct/chain.sh, /tmp/core-chain.log, /tmp/core-job.log; worktree core-tight5, still the code of 4114f58ffb, don't edit it): .tb.sh and .pick0.sh TI 0/2 done,
-  .chk0.sh TI running (fil1 picks, shapes of 195 documents, the tools' work, times against DB and r111cli), then .pick0.sh TI 1/2, "## CHAIN DONE".
-- `core-chain2` (duct/chain2.sh, /tmp/core-chain2.log, /tmp/core-job2.log): core-gentle's .t2.sh (kernel, model-core, model tests, builds tmp/core-s4/GF, parity) -> core-gaparc's
-  .hang.sh (builds 93d38c9760 as tmp/core-s4/TC, .meas.sh: each corner try's steps, "ok" and "no", in tmp/core-s4/meas/sum; then the nine slow picks of .hang.list, DB against TC,
-  420 s at most) -> core-gentle's .chkg.sh GF (patches.py, shapes, times).
-- `core-cc`: clippy of 93d38c9760 on spark (.cs.sh in core-gaparc; the run on vibe2 was stopped, nothing of mine is left there): /tmp/core-cc.log. NOT COMPILED before this. If it doesn't compile, fix it in core-gaparc before core-chain2 gets to .hang.sh.
+93d38c9760 compiles, clippy clean (spark).
+**Runs on ymini:**
+- `core-chain2` (systemd unit; duct/chain2.sh, /tmp/core-chain2.log, the step going on: /tmp/core-job2.log): core-gentle's .t2.sh (tests passed, its parity ran at 23:08) ->
+  core-gaparc's .hang.sh (builds 93d38c9760 as tmp/core-s4/TC, .meas.sh: each corner try's steps, "ok" and "no", in tmp/core-s4/meas/sum; then the nine slow picks of .hang.list,
+  DB against TC, 420 s at most) -> core-gentle's .chkg.sh GF (patches.py, shapes, times). Don't edit core-gaparc before .hang.sh has started there (rb.sh copies it then).
+- `core-chain` was STOPPED before .chk0.sh: its checks would have been of 4114f58ffb, out of date once the budget is set. After CORNER_WORK is set: .tb.sh, .pick0.sh 0/2 and 1/2,
+  .chk0.sh once, on the final code (the scripts are in core-tight5: copy them to core-gaparc).
+- core-tight5 is now branch core-leftout (parked/core-leftout, 2b6fcf9d35 = the stack + a trace): .lo.sh (/tmp/core-lo.log, a Bash task: start it again if the session restarted) counts
+  the fillets that come out Ok with a picked edge still there ("left out: pick ..."), over the 195 documents' own fillets and qa's picks. See LEFT-OUT below.
 DB (main 7cca160432) is older than the dock 479a8b793f: a difference in rib rounds or their times can be the dock's.
 Then: fold, rebase, doubled ticket rows, .m6.sh on the rebased branch, land.sh from core-gaparc (after the 05:00 candidate is named). Then remove core-tight5, core-gaparc, their
 host copies, branches core-tightcorner, core-runon, core-tight5, core-fil3 and their parked copies, vibe2 ~/tmp/core/ref, ymini tmp/core-s4/{hang,hangq,meas,negk,TC}.
@@ -43,13 +45,18 @@ A Fill of position-only edges no steeper than 45 degrees bends as live's (|D3|^2
 synthetic triangles of 100 mm (C++, test a_gentle_g0_fill_bends_as_live), 0.4 to 3.4 in a Python model of today's fill. Two or more edges only, and not round a near conic
 (off_conic > 0.04): there a bowl costs that bending nothing and the height doesn't settle (live's closed spline 0.4 to 6.6 mm off with the mesh and the rim's weight, an octagon
 moves by 0.3; core-scratch/fill/uv/r2-r5.py). Those and steep rims keep today's fill; the ticket says so and stays open.
-g++-13 build 0 (e413eebaac's C++). An earlier version (without the conic rule) passed all kernel, model-core and model tests but the closed spline's case, since taken out. Left: core-chain2's steps, then an own land after the stack.
+g++-13 build 0 (e413eebaac's C++). An earlier version (without the conic rule) passed all kernel, model-core and model tests but the closed spline's case, since taken out; the final one passes all (764, 165, 866). Left: core-chain2's steps, then an own land after the stack.
 
 ## 3. Next
 - FILLET-REFUSAL-MINUTES: TOOLS_WORK (blend_section.rs, still u64::MAX / 2) from .chk0.sh's "tools work" list, well above the largest accepted, with core-scratch/ref/v2.sh and ref/syn.py; the
   hanging picks (timed by .hang.sh, /tmp/core-chain2.log): c2-surf-workshop-loft (41.4094, 21.7199, 30.8378) and (43.6064, 0, 35.9207), c2-config-parts-nuts face (3.0311, -1.75, 2.0303), c2-config-parts-screws, cf-wave-spring. Own commit.
-- RAIL-EDGE-FILLET-SMALL (P3, 0.0008 mm3). FILLET-FACE-CHAIN-VERTEX (P2; the duct's eS + eF with propagation leaves eF out without a word, live: Error).
-- KNIFE-KEPT-EDGE, REVOLVE-POLE-VERTEX, BOUNDARY-HELD-FREE-RIM's rest (P3). MOVE-FACE-EXTEND, IMPELLER-47-SPEED.
+- LEFT-OUT (part of FILLET-FACE-CHAIN-VERTEX, P2; main, v0.4.111 and the stack alike): on the synthetic duct (core-scratch/duct/duct.py, SM=1) eF with propagation, and eS + eF,
+  come out Ok with only eS rounded (-1.9722 mm3): the edge picked stays sharp without a word; live: Error. Idea: after a fillet, a sharp pick whose middle still lies on an edge
+  of the part (edge_middles, still_edge in detail.rs on core-leftout) makes that try an error, so the next fallback runs, the last one each edge on its own (eS alone and eF alone
+  both build). FIRST the count from .lo.sh: a saved document's feature mustn't go Ok -> Error (else a ScopeRule). Which route accepts it isn't known (OCCT's own result, probably).
+- RAIL-EDGE-FILLET-SMALL (P3, 0.0008 mm3). KNIFE-KEPT-EDGE, REVOLVE-POLE-VERTEX, BOUNDARY-HELD-FREE-RIM's rest (P3). IMPELLER-47-SPEED.
+- Looked at 23:0x: MOVE-FACE-EXTEND was fixed 12-18 (37ad872b47), closed. Oldest open P2s of mine that are real: IMPORT-ANALYTIC, IMPORT-SPLIT-TOUCHING-LOOPS, CHAMFER-FAIL-RETRIES
+  (240 ms, one fuzz document).
 - bool's stack carries a9ea39e380; two fillets of c2-impeller-loft fail with it ("Ansaugflansch zum Gehaeuse", "Flansch zum Stroemungskanal"): if bool asks, help find whether they run out of steps.
 - Requests to live2 go at the end of /root/lead-scratch/relay/live2-c153-0750.md; none open.
 
