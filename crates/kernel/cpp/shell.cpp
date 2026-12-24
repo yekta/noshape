@@ -2373,9 +2373,10 @@ bool plane_normal(const TopoDS_Face& f, gp_Dir& n)
 // take 1.5 M steps on the Mac.
 constexpr uint64_t SLAB_WORK = 4500000;
 
-// The offset sheets' work bound (op_shell_solid_unbudgeted): a hose cup's 2.6 mm, the most of those that build, takes
-// 0.35 M steps on a Mac, 0.6-1.05 M on Windows.
-constexpr uint64_t SHEET_WORK = 3000000;
+// The offset sheets' work bound (op_shell_solid_unbudgeted), counted on the calling thread, whose share of OCCT's
+// parallel work grows with the machine's load: a hose cup's 2.5 mm, the most of those that build, takes 2.3 M steps on
+// all threads.
+constexpr uint64_t SHEET_WORK = 8000000;
 
 // While one lives a time budget running on this thread waits `more` seconds longer, and what the work took isn't on it.
 struct OwnTime
