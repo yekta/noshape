@@ -657,7 +657,7 @@ impl DrawingEditor {
             .text_xs()
             .border_1()
             .border_color(if closed { gpui_kit::rgb(0xd3d7d9) } else { pal.accent })
-            .when(!closed, |d| d.bg(gpui_kit::rgb(0xdbf1fa)).child("Create closed profile"))
+            .when(!closed, |d| d.bg(gpui_kit::rgb(0xdbf1fa)).child("Create closed profile")).map(|d| noshape_ui::pane_picks(d, !closed))
             .when(closed, |d| {
                 d.child(div().text_color(pal.text_faint).child("Edit closed profile")).child(
                     h_flex()
@@ -863,7 +863,7 @@ impl DrawingEditor {
                         .text_xs()
                         .border_1()
                         .border_color(if on { pal.accent } else { gpui_kit::rgb(0xd3d7d9) })
-                        .when(on, |d| d.bg(gpui_kit::rgb(0xe8f1fb)))
+                        .when(on, |d| d.bg(gpui_kit::rgb(0xe8f1fb))).map(|d| noshape_ui::pane_picks(d, on))
                         .cursor_pointer()
                         .child(if n == 0 { "Select parts".to_string() } else { format!("{n} part{}", if n == 1 { "" } else { "s" }) })
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

@@ -477,7 +477,7 @@ impl DrawingEditor {
                             .text_size(px(12.))
                             .border_1()
                             .border_color(if picking { pal.accent } else { gpui_kit::rgb(0xd3d7d9) })
-                            .when(picking, |d| d.bg(gpui_kit::rgb(0xe8f1fb)))
+                            .when(picking, |d| d.bg(gpui_kit::rgb(0xe8f1fb))).map(|d| noshape_ui::pane_picks(d, picking))
                             .cursor_pointer()
                             .child(if has_ref { "Point" } else { "Depth of section cut" })
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -565,7 +565,7 @@ impl DrawingEditor {
                             .gap(px(3.))
                             .border_1()
                             .border_color(if exclude_picking { pal.accent } else { gpui_kit::rgb(0xd3d7d9) })
-                            .when(exclude_picking, |d| d.bg(gpui_kit::rgb(0xe8f1fb)))
+                            .when(exclude_picking, |d| d.bg(gpui_kit::rgb(0xe8f1fb))).map(|d| noshape_ui::pane_picks(d, exclude_picking))
                             .cursor_pointer()
                             .tooltip(crate::ui::tooltip("Select parts to exclude from cut"))
                             .child(div().text_size(px(12.)).text_color(pal.text_muted).child("Excluded parts"))

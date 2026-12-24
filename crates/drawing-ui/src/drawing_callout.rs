@@ -495,7 +495,7 @@ impl DrawingEditor {
             .p(px(4.))
             .border_1()
             .border_color(pal.accent)
-            .bg(gpui_kit::rgb(0xe4f1fb))
+            .bg(gpui_kit::rgb(0xe4f1fb)).map(|d| noshape_ui::pane_picks(d, true))
             .child(h_flex().child(div().flex_1().text_size(px(10.)).text_color(pal.text_muted).child("Stacked instances")).child(
                 // Live request 1682: ⇅ ("Reorder items") switches the list to
                 // reorder mode, DONE back.

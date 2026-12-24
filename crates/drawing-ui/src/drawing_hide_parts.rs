@@ -80,7 +80,7 @@ impl DrawingEditor {
     pub fn render_hide_parts(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let d = self.hide_parts.as_ref()?;
         let pal = p();
-        let mut field = v_flex().mx(px(8.)).my(px(6.)).min_h(px(28.)).p(px(4.)).gap(px(2.)).border_1().border_color(pal.accent).bg(gpui_kit::rgb(0xe8f1fb));
+        let mut field = v_flex().mx(px(8.)).my(px(6.)).min_h(px(28.)).p(px(4.)).gap(px(2.)).border_1().border_color(pal.accent).bg(gpui_kit::rgb(0xe8f1fb)).map(|d| noshape_ui::pane_picks(d, true));
         if d.parts.is_empty() {
             field = field.child(div().text_size(px(12.)).text_color(pal.text_muted).child("Hidden parts"));
         }
@@ -103,14 +103,9 @@ impl DrawingEditor {
         let header_btn = |id: &'static str, accept: bool, cx: &mut Context<Self>| {
             div()
                 .id(id)
-                .w(px(28.))
-                .h(px(27.))
-                .flex()
-                .items_center()
-                .justify_center()
+                .map(|d| if accept { noshape_ui::drawing_accept(d, false) } else { noshape_ui::drawing_cancel(d) })
                 .cursor_pointer()
-                .when(accept, |e| e.bg(gpui_kit::rgb(0x009500)).child(crate::drawing_chrome::ok_check(18.)))
-                .when(!accept, |e| e.child(crate::drawing_chrome::cancel_x(cx)))
+                .child(if accept { crate::drawing_chrome::ok_check(18.) } else { crate::drawing_chrome::cancel_x(cx) })
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.close_hide_parts(accept, cx)))
         };
         Some(

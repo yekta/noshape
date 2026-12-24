@@ -250,7 +250,8 @@ impl DrawingEditor {
                         .id((if key == "it-d" { "it-drow" } else { "it-crow" }, i))
                         .border_t_1()
                         .border_color(rule)
-                        .when(on, |d| d.bg(gpui_kit::rgb(0xdbe9fb)).text_color(pal.accent))
+                        .map(|d| noshape_ui::pane_line(d, on, noshape_ui::floating(), [gpui_kit::rgb(0xdbe9fb); 2]))
+                    .when(on, |d| d.text_color(pal.accent))
                         // Cross-highlight: the row and its item on the sheet.
                         .on_hover(cx.listener(move |this, hovered: &bool, _, cx| {
                             if *hovered || this.insp_table.hover == Some(rk) {
