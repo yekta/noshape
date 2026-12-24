@@ -1309,6 +1309,8 @@ tokens! {
         wrap: f32,
         fill: f32,
         rim: f32,
+        /// How much of the preferences' specular light shines, so that a pale part doesn't burn out to white.
+        gloss: f32,
         /// The parts' shadow on the ground.
         shadow: f32,
     }

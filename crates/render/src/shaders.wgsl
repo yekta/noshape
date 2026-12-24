@@ -31,6 +31,7 @@ struct Look {
     cap_ink: f32,
     cap_hatch: f32,
     cap_tint: f32,           // how much of the section plane's own colour lies over the cut
+    gloss: f32,              // how much of the specular light the new look keeps
 };
 
 struct Globals {
@@ -303,7 +304,7 @@ fn soft_fragment(world: vec3<f32>, n: vec3<f32>, base: vec3<f32>, ambient: f32, 
     let fill = max(dot(n, normalize(g.camera_up.xyz * 0.3 - right - g.camera_fwd.xyz * 0.5)), 0.0) * g.look.fill;
     let edge_on = 1.0 - clamp(dot(n, eye), 0.0, 1.0);
     let rim = edge_on * edge_on * edge_on * g.look.rim;
-    let lit = c * mix(one, around + key + fill + rim, g.look.soft_light) + spec;
+    let lit = c * mix(one, around + key + fill + rim, g.look.soft_light) + spec * mix(1.0, g.look.gloss, g.look.soft_light);
     return srgb_to_linear(clamp(lit, vec3(0.0), vec3(1.0)));
 }
 
