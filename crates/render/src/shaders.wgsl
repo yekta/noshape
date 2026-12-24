@@ -16,8 +16,11 @@ struct Look {
     soft_light: f32,         // how much of the light below shows; 0: Classic's
     query: vec3<f32>,
     rim: f32,
+    hover_fill: vec3<f32>,   // faces hovered, picked, and a hovered chip's; `Globals`' hover and select are the lines'
     sky: f32,
+    selected_fill: vec3<f32>,
     ground: f32,
+    query_fill: vec3<f32>,
     key: f32,
     wrap: f32,
     fill: f32,
@@ -133,9 +136,9 @@ fn highlight(base: vec3<f32>, st: u32) -> vec3<f32> {
     var c = base;
     if ((st & ERROR) != 0u) { c = mix(c, g.error.rgb, 0.7); }
     if ((st & ACCENT) != 0u) { c = mix(c, g.accent.rgb, 0.55); }
-    if ((st & SELECTED) != 0u) { c = mix(c, g.select.rgb, 0.7); }
-    if ((st & HOVER) != 0u) { c = mix(c, g.hover.rgb, 0.55); }
-    if ((st & QUERY) != 0u) { c = mix(c, g.look.query, 0.7); }
+    if ((st & SELECTED) != 0u) { c = mix(c, g.look.selected_fill, 0.7); }
+    if ((st & HOVER) != 0u) { c = mix(c, g.look.hover_fill, 0.55); }
+    if ((st & QUERY) != 0u) { c = mix(c, g.look.query_fill, 0.7); }
     return c;
 }
 
@@ -469,9 +472,9 @@ fn mesh_shade(i: MeshOut, front: bool, st: u32) -> vec4<f32> {
         }
     }
     // A light selection tint over the shading, mixed in sRGB (state TINT).
-    if ((st & TINT) != 0u) { c = srgb_to_linear(mix(linear_to_srgb(c), linear_to_srgb(g.select.rgb), 0.2)); }
+    if ((st & TINT) != 0u) { c = srgb_to_linear(mix(linear_to_srgb(c), linear_to_srgb(g.look.selected_fill), 0.2)); }
     // A table row's lit face: flat in the hover colour (state FILLED).
-    if ((st & (HOVER | FILLED)) == (HOVER | FILLED)) { c = g.hover.rgb; }
+    if ((st & (HOVER | FILLED)) == (HOVER | FILLED)) { c = g.look.hover_fill; }
     // Back faces revealed by a section cut are tinted so cut solids read well (not the planes and their names: live
     // workflow 28 keeps them blue).
     if (!front && !unlit && g.flags.x != 0u) { c = mix(c, g.accent.rgb * 0.5, 0.5); }

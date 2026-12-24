@@ -467,15 +467,16 @@ fn flat_parts(flat: &FlatPattern, color: [f32; 4], highlight: Option<usize>, hov
     // The hovered row's bend zone outlined in the pre-select colour
     // #FFC685 (live ui-sm4b-2: about 3 px).
     let mut outline = LineData::default();
+    let lit = noshape_scene::palette::view().highlight.hover.rgb8();
     for l in flat.bend_lines.iter().filter(|l| Some(l.bend) == hovered) {
         let d = (l.b - l.a).normalize_or_zero();
         let n = glam::DVec2::new(-d.y, d.x) * (l.allowance / 2.0);
         let p = |q: glam::DVec2| (flat.flat_view_point(q) + glam::DVec3::Z * 2e-5).as_vec3().to_array();
-        outline.push_polyline(&[p(l.a - n), p(l.b - n), p(l.b + n), p(l.a + n), p(l.a - n)], [0xff, 0xc6, 0x85, 0xff], 0, 3.0, LineSegment::ON_TOP);
+        outline.push_polyline(&[p(l.a - n), p(l.b - n), p(l.b + n), p(l.a + n), p(l.a - n)], lit, 0, 3.0, LineSegment::ON_TOP);
     }
     for (a, b) in joint_edges {
         let p = |q: DVec3| (q + DVec3::Z * 2e-5).as_vec3().to_array();
-        outline.push_polyline(&[p(*a), p(*b)], [0xff, 0xc6, 0x85, 0xff], 0, 3.0, LineSegment::ON_TOP);
+        outline.push_polyline(&[p(*a), p(*b)], lit, 0, 3.0, LineSegment::ON_TOP);
     }
     if !outline.segments.is_empty() {
         extra.push(Instance::new(Drawable::Lines(gpu.uploader().upload_lines(&outline))).per_primitive_color().unpickable().layer(13));

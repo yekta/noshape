@@ -11047,7 +11047,7 @@ impl SketchEditor {
         // (68,156,205); qa SKT-USE-HOVER: ours a light-blue line, then a solid 4 px band 2.3x live's orange).
         if self.tool == Tool::Use {
             for pl in &self.use_preview {
-                wide.push((pl.clone(), USE_HOVER_COLOR, 5.0));
+                wide.push((pl.clone(), tool_mark(USE_HOVER_COLOR, crate::palette::view().highlight.hover), 5.0));
                 wide.push((pl.clone(), USE_HOVER_EDGE_COLOR, 2.5));
                 let (Some(&a), Some(&b)) = (pl.first(), pl.last()) else { continue };
                 if a.distance(b) > self.world_per_px {

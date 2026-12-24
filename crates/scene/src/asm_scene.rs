@@ -404,7 +404,8 @@ pub fn build(result: &AssemblyResult, opts: &AsmSceneOptions, cache: &mut AsmGpu
                 scene.instances.push(Instance::new(Drawable::Lines(cached.edges.clone())).with_color([e[0], e[1], e[2], 0.08]).with_transform(t).unpickable().hidden_only().layer(1));
             }
             if opts.xray_tops.contains(&o.top()) {
-                let hidden = if previewed { 0xdcb971 } else { 0xffc04c };
+                let [r, g, b, _] = view_look::hovered(theme::rgb8(if previewed { 0xdcb971 } else { 0xffc04c }));
+                let hidden = u32::from_be_bytes([0, r, g, b]);
                 scene.instances.push(Instance::new(Drawable::Lines(cached.edges.clone())).with_color(theme::lin(hidden)).with_transform(t).unpickable().hidden_only().see_through_self().layer(1));
             }
             if !dimmed && (!opts.hide_edges || sketch) {
@@ -860,7 +861,7 @@ pub fn ghost_hidden(scene: &mut Scene, result: &AssemblyResult, top: noshape_mod
         for e in &o.mesh.edges {
             for w in e.windows(2) {
                 let [a, b] = [w[0], w[1]].map(|p| t.transform_point3(glam::Vec3::from(p)).into());
-                lines.segments.push(LineSegment { a, b, color: theme::rgb8(0xffc04c), pick_id: 0, width: 1.5, style: 0, dash_from: 0.0 });
+                lines.segments.push(LineSegment { a, b, color: view_look::hovered(theme::rgb8(0xffc04c)), pick_id: 0, width: 1.5, style: 0, dash_from: 0.0 });
             }
         }
     }
@@ -1408,7 +1409,8 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
         for id in built.picks.faces_at(p) {
             scene.add_flag(id, state::HOVER | state::OUTLINE);
             scene.hover_outline = true;
-            scene.hover_outline_rgb = Some([0xff, 0xc2, 0x0e]);
+            let [r, g, b, _] = view_look::hovered([0xff, 0xc2, 0x0e, 255]);
+            scene.hover_outline_rgb = Some([r, g, b]);
         }
     }
     // A part's own mate connector hovered or selected: the part banded as a mate pick's, (242,195,108) at 85 %.

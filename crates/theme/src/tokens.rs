@@ -1057,10 +1057,15 @@ tokens! {
 tokens! {
     /// Faces, edges and outlines under the pointer or picked.
     Highlight {
+        /// Lines, edges and points.
         hover: Color,
         selected: Color,
         /// The entity of a dialog's hovered chip.
         chip: Color,
+        /// The same on faces, parts and regions.
+        hover_fill: Color,
+        selected_fill: Color,
+        chip_fill: Color,
         /// How it lies over a line or a point.
         mark: Mark,
     }

@@ -70,6 +70,20 @@ pub fn shortfalls(t: &Theme) -> Vec<Shortfall> {
     ] {
         check(name, line, "view3d.background", bg, GRAPHIC);
     }
+    let plane = v.plane.fill.over(bg);
+    for (name, mark) in [
+        ("view3d.highlight.hover", v.highlight.hover),
+        ("view3d.highlight.selected", v.highlight.selected),
+        ("view3d.highlight.chip", v.highlight.chip),
+        ("view3d.point.hover.disc", v.point.hover.disc),
+        ("view3d.point.selected.disc", v.point.selected.disc),
+        ("view3d.point.hover-on-selected.disc", v.point.hover_on_selected.disc),
+        ("view3d.sketch.trim", v.sketch.trim),
+        ("view3d.sketch.mirror", v.sketch.mirror),
+    ] {
+        check(name, mark, "view3d.background", bg, GRAPHIC);
+        check(name, mark, "view3d.plane.fill", plane, GRAPHIC);
+    }
     check("view3d.sketch.name", v.sketch.name, "view3d.background", bg, TEXT);
     check("view3d.plane.text", v.plane.text, "view3d.background", bg, TEXT);
     let cube = &v.cube.solid;

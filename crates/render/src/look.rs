@@ -25,6 +25,8 @@ pub struct Look {
     pub body_hover_edge: Rgb,
     /// A hovered selection row's entity.
     pub query: Rgb,
+    /// The colours of what is hovered or picked, where they aren't [`crate::Style`]'s (Classic, drawings).
+    pub marks: Option<Marks>,
     /// A lit line or point covers what is under it, with a smooth edge (Classic: its own colour shows through).
     pub solid_marks: bool,
     /// The part edges' width in logical px ([`crate::scene::PART_EDGE_WIDTH`]).
@@ -40,6 +42,17 @@ pub struct Look {
     pub soft_light: f32,
     /// How dark the parts' shadow on the ground is (0: none).
     pub ground_shadow: f32,
+}
+
+/// The colours of what is hovered, picked or a dialog's hovered chip: lines, edges and points, and faces.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Marks {
+    pub hover: Rgb,
+    pub selected: Rgb,
+    pub chip: Rgb,
+    pub hover_fill: Rgb,
+    pub selected_fill: Rgb,
+    pub chip_fill: Rgb,
 }
 
 /// A cut face in a section view: its outline's share of the part's colour (0: black) and ink, the strength of its hatch
@@ -77,6 +90,7 @@ impl Default for Look {
             body_outline: [1.0, 0.527, 0.073],
             body_hover_edge: [1.0, 0.5457, 0.1384],
             query: [0.888, 1.0, 0.216],
+            marks: None,
             solid_marks: false,
             edge_width: crate::scene::PART_EDGE_WIDTH,
             edge_ink: crate::scene::PART_EDGE_INK,
@@ -108,8 +122,11 @@ pub(crate) struct LookUniform {
     soft_light: f32,
     query: Rgb,
     rim: f32,
+    hover_fill: Rgb,
     sky: f32,
+    selected_fill: Rgb,
     ground: f32,
+    query_fill: Rgb,
     key: f32,
     wrap: f32,
     fill: f32,
@@ -118,11 +135,14 @@ pub(crate) struct LookUniform {
     pub ground_reach: f32,
     solid_marks: f32,
     cap: CapLook,
+    pad: [f32; 3],
 }
 
-impl From<&Look> for LookUniform {
-    fn from(l: &Look) -> Self {
+impl LookUniform {
+    /// `hover` and `selected` are the frame's own ([`Marks::hover`]).
+    pub fn new(l: &Look, hover: Rgb, selected: Rgb) -> Self {
         let light = l.light;
+        let line = |own: Rgb, mark: fn(&Marks) -> Rgb| l.marks.as_ref().map_or(own, mark);
         Self {
             face_selected: l.face_selected,
             edge_width: l.edge_width,
@@ -130,13 +150,16 @@ impl From<&Look> for LookUniform {
             edge_ink: l.edge_ink,
             face_picked: l.face_picked,
             region_front: l.region_tint[0],
-            picked_outline: l.picked_outline,
+            picked_outline: line(l.picked_outline, |m| m.selected),
             region_back: l.region_tint[1],
-            body_outline: l.body_outline,
+            body_outline: line(l.body_outline, |m| m.selected),
             region_back_shade: l.region_back_shade,
-            body_hover_edge: l.body_hover_edge,
+            body_hover_edge: line(l.body_hover_edge, |m| m.hover),
             soft_light: l.soft_light,
-            query: l.query,
+            query: line(l.query, |m| m.chip),
+            hover_fill: line(hover, |m| m.hover_fill),
+            selected_fill: line(selected, |m| m.selected_fill),
+            query_fill: line(l.query, |m| m.chip_fill),
             rim: light.rim,
             sky: light.sky,
             ground: light.ground,
@@ -147,6 +170,7 @@ impl From<&Look> for LookUniform {
             ground_reach: 1.0,
             solid_marks: f32::from(u8::from(l.solid_marks)),
             cap: l.cap,
+            pad: [0.0; 3],
         }
     }
 }

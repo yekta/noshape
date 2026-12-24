@@ -16,6 +16,7 @@
 //! renderer's GPU device ([`Renderer::with_device`]): no readback, no copy.
 
 use crate::camera::{Camera, Projection};
+use crate::look::Marks;
 use crate::perf;
 use crate::scene::*;
 use bytemuck::{Pod, Zeroable};
@@ -1869,6 +1870,8 @@ fn make_globals(scene: &Scene, camera: &Camera, width: u32, height: u32, dpr: f3
     // Extra section planes: geometry is removed where any plane clips it.
     let extra = |i: usize| scene.clip_extra.get(i).map(|c| [c.normal.x, c.normal.y, c.normal.z, c.d]).unwrap_or([0.0; 4]);
     let clip_count = if clip_on == 1 { 1 + scene.clip_extra.len().min(2) as u32 } else { 0 };
+    let marks = s.look.marks;
+    let [hover, select] = [marks.map_or(s.hover_color, |Marks { hover: [r, g, b], .. }| [r, g, b, 1.0]), marks.map_or(s.select_color, |Marks { selected: [r, g, b], .. }| [r, g, b, 1.0])];
     // Compare mode: Onshape's depth range, and how much of "both versions"
     // is mixed over the "under" one.
     let (compare, compare2) = match (scene.compare, onshape_near_far(camera, bounds)) {
@@ -1901,8 +1904,8 @@ fn make_globals(scene: &Scene, camera: &Camera, width: u32, height: u32, dpr: f3
         clip3: extra(1),
         bg_top: s.background_top,
         bg_bottom: s.background_bottom,
-        hover: s.hover_color,
-        select: s.select_color,
+        hover,
+        select,
         accent: s.accent_color,
         specular: s.specular,
         dash: s.construction_dash,
@@ -1911,7 +1914,7 @@ fn make_globals(scene: &Scene, camera: &Camera, width: u32, height: u32, dpr: f3
         depth_unit: [onshape_depth_unit(camera, bounds, aspect, scene_radius) as f32, s.lit_line_px, pixel_angle, ortho_depth],
         compare,
         compare2,
-        look: (&s.look).into(),
+        look: crate::look::LookUniform::new(&s.look, [hover[0], hover[1], hover[2]], [select[0], select[1], select[2]]),
     }
 }
 
@@ -3772,7 +3775,7 @@ impl Renderer {
         let body_band = req.scene.body_outline;
         let rgba = |r: f32, g: f32, b: f32, a: f32| [r / 255.0, g / 255.0, b / 255.0, a];
         let select = globals.select.map(|c| linear_to_srgb(c) as f32 / 255.0);
-        let border = req.scene.body_outline_rgb.map_or(rgba(255.0, 192.0, 76.0, 1.0), |c| rgba(f32::from(c[0]), f32::from(c[1]), f32::from(c[2]), 1.0));
+        let border = req.scene.body_outline_rgb.or(req.style.look.marks.map(|m| m.selected.map(|c| linear_to_srgb(c)))).map_or(rgba(255.0, 192.0, 76.0, 1.0), |c| rgba(f32::from(c[0]), f32::from(c[1]), f32::from(c[2]), 1.0));
         let body_rgb = [border, rgba(255.0, 160.0, 51.0, 1.0), [select[0], select[1], select[2], 1.0], rgba(242.0, 195.0, 108.0, 0.85)];
         if body_band && self.body_outline.is_none() {
             self.body_outline = Some(crate::hover_outline::HoverOutline::new(&self.device, COLOR_FORMAT));

@@ -1917,7 +1917,8 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
                 }
             }
             scene.body_outline = true;
-            scene.body_outline_rgb = Some([0xff, 0xa9, 0x0a]);
+            let [r, g, b, _] = theme::view().highlight.selected.rgb8();
+            scene.body_outline_rgb = Some([r, g, b]);
             continue;
         }
         let flag = if error {
@@ -2202,7 +2203,7 @@ pub fn query_region(display: &StudioDisplay, r: &Reference, up: &Uploader) -> Op
     let sk = display.sketches.iter().find(|s| s.feature == *sketch)?;
     let reg = sk.regions.iter().find(|g| &g.key == key)?;
     let n: [f32; 3] = sk.frame.normal.as_vec3().into();
-    let k = theme::linear(theme::view().highlight.chip);
+    let k = theme::linear(theme::view().highlight.chip_fill);
     let m = MeshData { positions: reg.positions.clone(), normals: vec![n; reg.positions.len()], pick_ids: vec![0; reg.positions.len()], indices: reg.indices.clone() };
     Some(Instance::new(Drawable::Mesh(up.upload_mesh(&m))).with_color([k[0], k[1], k[2], 0.7]).unpickable().ignore_clip().layer(8).unlit().over_transparent())
 }
@@ -2221,7 +2222,7 @@ pub fn vertex_disc(position: [f32; 3], rgb: [u8; 4]) -> [PointSprite; 2] {
 /// faces' pick ids would hide it too): a click there reaches what is behind.
 pub fn query_faces(display: &StudioDisplay, faces: &[Reference], up: &Uploader) -> Option<Instance> {
     let m = faces_mesh(display, |r| faces.contains(r))?;
-    let k = theme::linear(theme::view().highlight.chip);
+    let k = theme::linear(theme::view().highlight.chip_fill);
     Some(Instance::new(Drawable::Mesh(up.upload_mesh(&m))).with_color([k[0], k[1], k[2], QUERY_FACE_ALPHA]).unpickable())
 }
 
@@ -2232,7 +2233,7 @@ pub fn compare_feature(display: &StudioDisplay, feature: FeatureId, up: &Uploade
     let (faces, lines) = compare_feature_geometry(display, feature);
     let mut out = Vec::new();
     if let Some(m) = faces {
-        let k = theme::linear(theme::view().highlight.selected);
+        let k = theme::linear(theme::view().highlight.selected_fill);
         out.push(Instance::new(Drawable::Mesh(up.upload_mesh(&m))).with_color([k[0], k[1], k[2], COMPARE_FEATURE_ALPHA]).unpickable().front_only().on_top());
     }
     if !lines.segments.is_empty() {
@@ -2480,8 +2481,8 @@ impl noshape_render::camera_geometry::CameraGeometry for ConnectorGlyphs {
             };
             let lit = &theme::view().highlight;
             let c = match look {
-                ConnectorLook::Hovered if crate::view_look::new_look() => theme::linear(lit.hover),
-                ConnectorLook::Selected if crate::view_look::new_look() => theme::linear(lit.selected),
+                ConnectorLook::Hovered if crate::view_look::new_look() => theme::linear(lit.hover_fill),
+                ConnectorLook::Selected if crate::view_look::new_look() => theme::linear(lit.selected_fill),
                 _ => theme::lin(u32::from(rgb[0]) << 16 | u32::from(rgb[1]) << 8 | u32::from(rgb[2])),
             };
             out.push(Instance::new(Drawable::Mesh(up.upload_mesh(&m))).with_color([c[0], c[1], c[2], alpha * self.opacity]).unlit().unpickable().pick_through().ignore_clip().on_top().layer(30));

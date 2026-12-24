@@ -3,7 +3,7 @@
 use crate::GraphicsPrefs;
 use crate::builder::DisplayMode;
 use crate::palette::{linear, view};
-use noshape_render::{CapLook, Light, LineSegment, Look};
+use noshape_render::{CapLook, Light, LineSegment, Look, Marks};
 use noshape_theme::{Color, Mark, Tile};
 use std::sync::LazyLock;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -57,6 +57,11 @@ pub fn handle(state: Handle, classic: Stroke) -> Stroke {
 /// A picked dot, ring or line that Classic draws in `classic`.
 pub fn lit(classic: [u8; 4]) -> [u8; 4] {
     if new_look() { view().highlight.selected.rgb8() } else { classic }
+}
+
+/// The same for what is hovered.
+pub fn hovered(classic: [u8; 4]) -> [u8; 4] {
+    if new_look() { view().highlight.hover.rgb8() } else { classic }
 }
 
 /// The [`LineSegment`] style of a datum plane's border.
@@ -142,11 +147,21 @@ pub fn solid_marks() -> bool {
     view().highlight.mark == Mark::Solid
 }
 
+fn marks() -> Marks {
+    let lit = &view().highlight;
+    let rgb = |c| {
+        let [r, g, b, _] = linear(c);
+        [r, g, b]
+    };
+    Marks { hover: rgb(lit.hover), selected: rgb(lit.selected), chip: rgb(lit.chip), hover_fill: rgb(lit.hover_fill), selected_fill: rgb(lit.selected_fill), chip_fill: rgb(lit.chip_fill) }
+}
+
 pub fn look() -> Look {
     let view = view();
     let (light, section) = (&view.light, &view.section);
     Look {
         edge_ink: view.edge.ink,
+        marks: new_look().then(marks),
         solid_marks: solid_marks(),
         cap: CapLook { edge: section.edge, ink: section.ink, hatch: section.hatch, tint: section.tint },
         light: Light { sky: light.sky, ground: light.ground, key: light.key, wrap: light.wrap, fill: light.fill, rim: light.rim },

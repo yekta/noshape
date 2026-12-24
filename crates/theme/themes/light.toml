@@ -775,9 +775,12 @@ origin = "grey.800"
 unshaded-face = "#f3f3f4"
 
 [view3d.highlight]
-hover = "#ffc685"
-selected = "#ffa90a"
-chip = "#f2ff80"
+hover = "#b9780a"
+selected = "#ad5200"
+chip = "#7c8500"
+hover-fill = "#ffc685"
+selected-fill = "#ffa90a"
+chip-fill = "#f2ff80"
 mark = "solid"
 
 [view3d.edge]
@@ -794,19 +797,19 @@ dark-part-base = "#1d1d1d"
 dark-part-share = 0.06
 
 [view3d.point.hover]
-disc = "#f8c488"
-ring = "#c49a6a"
-center = "#ffd8ac"
+disc = "view3d.highlight.hover"
+ring = "#8a5804"
+center = "#cf9230"
 
 [view3d.point.selected]
-disc = "#fac012"
-ring = "#c4960b"
-center = "#ffd65b"
+disc = "view3d.highlight.selected"
+ring = "#7d3a00"
+center = "#c56a1c"
 
 [view3d.point.hover-on-selected]
-disc = "#f8c488"
-ring = "#c49a6a"
-center = "#ffb32e"
+disc = "view3d.highlight.hover"
+ring = "#8a5804"
+center = "view3d.highlight.selected"
 
 [view3d.plane]
 fill = "#7d8aa3 / 6.5%"
@@ -842,8 +845,8 @@ name = "#2f5cad"
 conflict = "red.600"
 inactive = "#999999"
 handle = "grey.500"
-trim = "#d7bb94"
-mirror = "#f2ff80"
+trim = "#8a5804"
+mirror = "view3d.highlight.chip"
 
 [view3d.dimension]
 driving = "view3d.sketch.defined"
