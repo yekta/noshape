@@ -5,6 +5,21 @@ Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the pl
 (agent/design-next, landing), design-theme (detached, only for this file). Scratch: /root/design-scratch. spark's ~/agents was deleted by mistake at 08:32
 (first builds are full); ~/tmp/design is still there; data to keep goes to ~/keep/design.
 
+## What runs when (12-24, lead's plan)
+
+1. **Until 14:45**: code only, no builds. Next screens: see "Next in code" below. Commit on design-corners (worktree design-ui, HEAD 72f888dd59, all pushed to
+   parked/design-corners, tree clean), then `push.sh ymini2` for the waiting run.
+2. **ymini2, behind qa**: clippy, then all tests (`mac2.sh`, started once, never restarted by itself; log /root/design-scratch/cxcheck.log). Fix what it finds.
+   Six commits, none of the last two ever compiled. Then refs, guard, the Classic compare, and land.
+3. **spark from 14:45**: look builds one app for both of us, branch pics/u4, into spark `~/tmp/look/bin/u2` (main + amber + Preferences; put on the newest main at
+   14:35). No second app from us. If design-corners is green on clippy before 14:30: rebase on main, push as `parked/design-pics`, look merges it in.
+   `u2pics.sh ds-rows ds-extrude ds-menu ds-sketch-part ds-sketch ds-docs ds-asm` waits for that app but stops at its limit about 13:10: start it once more then.
+4. **Pictures for the lead**, whole window, in /root/lead-scratch/design/: `show-gap-light.png`, `show-gap-dark.png` (feature list, ds-rows, hovered next to
+   selected), `show-gap-gallery.png` (sheet of all neighbour kinds, drawn on spark or vibe2: `cargo run -q -p noshape-gallery --features shots -- --shots
+   target-shots`), `show-docs-*.png` (from look's docs-nav-places and docs-labels, /root/look-scratch/win/u4/show/<theme>/). Look at each, then tell the lead.
+5. **Before the 17:00 cut**: the Classic picture compare against e232b38473 (three scenes, at most 3 apps, load below 24) is still owed: the hover shapes are on
+   main without it. If spark has no room in time, tell the lead.
+
 ## Added 12-24 12:20: design-corners has two more commits (nothing compiled yet)
 
 On `parked/design-corners` (worktree design-ui), after the four commits named below:
