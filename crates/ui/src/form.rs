@@ -86,6 +86,21 @@ pub fn inset(own: f32) -> Pixels {
     px(if floating() { 0. } else { own })
 }
 
+/// The room beside the settings of a dialog that has `own` there.
+pub fn side_room(own: f32) -> f32 {
+    if floating() { t().form.pad } else { own }
+}
+
+/// The room between the settings of a dialog that has `own` there.
+pub fn row_gap(own: f32) -> f32 {
+    if floating() { t().form.gap } else { own }
+}
+
+/// The left edge of a dialog where a feature dialog opens, `own` in Classic.
+pub fn form_left(own: f32) -> f32 {
+    if floating() { own + t().form.left } else { own }
+}
+
 /// How wide a [`narrow_form`]'s row is: `own`, or the whole room where all settings are equally wide.
 pub fn row_width(own: f32) -> gpui_kit::DefiniteLength {
     if floating() { gpui_kit::relative(1.) } else { px(own).into() }
