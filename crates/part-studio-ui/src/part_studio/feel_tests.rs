@@ -2597,30 +2597,34 @@ fn sketch_tools_take_a_part_edges_midpoint_as_a_point(cx: &mut TestAppContext) {
     };
     let (arc_mid, arc_near, arc_far) = (arc(0.0, cx), arc(6.0, cx), arc(16.0, cx));
     let line_mid = DVec2::new(0.030, 0.0);
-    for tool in [Tool::Dimension, Tool::Constraint(ConstraintTool::Coincident), Tool::Constraint(ConstraintTool::Midpoint)] {
-        for (q, point) in [(line_mid, Some(line_mid)), (DVec2::new(0.036, 0.0), None), (arc_mid, Some(arc_mid)), (arc_near, Some(arc_mid)), (arc_far, None)] {
-            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(tool, w, cx))).unwrap();
-            draw(cx, window);
-            let p = at(cx, q.x, q.y);
-            pointer.move_to(cx, &view, p);
-            pointer.click(cx, &view, p);
-            let picks: Vec<Option<DVec2>> = cx.update(|cx| {
-                let v = view.read(cx);
-                let d = v.sketch_data(cx).unwrap();
-                v.sketch.as_ref().unwrap().tool_picks().iter().map(|e| d.sketch.point(*e)).collect()
-            });
-            let same = match (picks.as_slice(), point) {
-                ([Some(p)], Some(m)) => p.distance(m) < 1e-5,
-                ([None], None) => true,
-                _ => false,
-            };
-            assert!(same, "{tool:?} at {q:?}: {picks:?}, not {point:?}");
-            // Its feature's row lights, by the midpoint as by the edge (live hm1223-userflow6 s189).
-            let lit = cx.update(|cx| view.read(cx).related_features(cx).into_iter().collect::<Vec<_>>());
-            let edge_of = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().position(|f| lit == [f.id]));
-            assert!(edge_of.is_some_and(|i| i > 0), "{tool:?} at {q:?} lights {lit:?}");
-            gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
-        }
+    let per_px = cx.update(|cx| view.read(cx).viewport.read(cx).camera.world_per_pixel(view.read(cx).viewport.read(cx).size().y));
+    let (line_near, line_far) = (line_mid + DVec2::X * 6.0 * per_px, DVec2::new(0.036, 0.0));
+    let tools = [Tool::Dimension, Tool::Constraint(ConstraintTool::Coincident), Tool::Constraint(ConstraintTool::Midpoint)];
+    // The edge first: picked once, it leaves its middle to the next tool (live2 hm1223-edgemid s392: 6 px from it).
+    let edge_first = tools.map(|t| [(t, line_far, None), (t, line_near, Some(line_mid))]);
+    let each = tools.map(|t| [(t, line_mid, Some(line_mid)), (t, line_far, None), (t, arc_mid, Some(arc_mid)), (t, arc_near, Some(arc_mid)), (t, arc_far, None)]);
+    for (tool, q, point) in edge_first.into_iter().flatten().chain(each.into_iter().flatten()) {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(tool, w, cx))).unwrap();
+        draw(cx, window);
+        let p = at(cx, q.x, q.y);
+        pointer.move_to(cx, &view, p);
+        pointer.click(cx, &view, p);
+        let picks: Vec<Option<DVec2>> = cx.update(|cx| {
+            let v = view.read(cx);
+            let d = v.sketch_data(cx).unwrap();
+            v.sketch.as_ref().unwrap().tool_picks().iter().map(|e| d.sketch.point(*e)).collect()
+        });
+        let same = match (picks.as_slice(), point) {
+            ([Some(p)], Some(m)) => p.distance(m) < 1e-5,
+            ([None], None) => true,
+            _ => false,
+        };
+        assert!(same, "{tool:?} at {q:?}: {picks:?}, not {point:?}");
+        // Its feature's row lights, by the midpoint as by the edge (live hm1223-userflow6 s189).
+        let lit = cx.update(|cx| view.read(cx).related_features(cx).into_iter().collect::<Vec<_>>());
+        let edge_of = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().position(|f| lit == [f.id]));
+        assert!(edge_of.is_some_and(|i| i > 0), "{tool:?} at {q:?} lights {lit:?}");
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
     }
     // Midpoint with the sketch's own point first (live2 hm1223-edgemid2): the edge's middle 6 px off is a second point,
     // no constraint; the arc 16 px off its middle takes the point to its middle and stays where it is.

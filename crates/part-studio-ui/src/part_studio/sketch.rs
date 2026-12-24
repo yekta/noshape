@@ -2712,6 +2712,12 @@ impl PartStudioView {
                     (Some(e), Some(q)) if q != e && is_point(&q) && !is_point(&e) => Some(q),
                     (h, q) => h.or(q),
                 };
+                // A part edge's lit middle is taken before the unseen copy of an edge picked earlier, and before the Origin
+                // (live2 hm1223-edgemid s392, s208).
+                let mid_lit = matches!(&self.hover, Some(Reference::Implicit { inference: noshape_model::reference::Inference::Midpoint, .. }))
+                    && self.sketch.as_ref().is_some_and(|s| super::behaviors::takes_edge_midpoints(s.tool));
+                let unseen = |e: &noshape_sketch::EntityId| self.sketch_data(cx).is_some_and(|d| d.sketch.entity(*e).is_some_and(|x| x.reference_only));
+                let hovered = hovered.filter(|e| !(mid_lit && unseen(e)));
                 let tip = self.handle_tip_pick(hit, cx).filter(|x| x.1).map(|x| x.0);
                 if let Some(h) = hovered
                     && let Some(ed) = self.sketch.as_mut()
