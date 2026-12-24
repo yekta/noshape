@@ -678,3 +678,6 @@ feature_times.py still apply (Booleans and blends call these sums to accept a re
   kept inputs, timing scripts) lives in `~/keep/<agent>/`, outside ~/agents, which only its owner deletes from; ~/agents holds only what a build brings back; 3) the corpora and such inputs have a
   second copy on another of our machines (private ones: vibe2 and the local machine only).
 - 12-24 09:18: **Hover shapes never touch** (user): neighbouring items show 2 px between their hover and selected shapes (token `item-gap`), only drawn, never dead: docs/DESIGN.md "Components".
+- 12-24 10:52: **v0.4.112 goes without bool-late** (its gate: the cup with a thin hose then takes 27-30 s, against 1.3 s). Main's Shells of four crash-test documents stay 0.1-0.3 s slower than v0.4.111's
+  (cli-suppress-stall Shell 3 95 -> 374 and Shell 7 156 -> 343 ms, cli-suppress-segv Shell 6 82 -> 181, cli-delete-crash Shell 1 411 -> 548, Shell 2 219 -> 353): exempt from the speed rule for this one
+  cut, because the same code builds Shells that failed before, takes out a crash, and no other of 195 documents is slower. bool brings them back for the next release: P1.
