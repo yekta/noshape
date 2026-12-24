@@ -37,13 +37,13 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-24 18:20)
+## NOW (12-24 17:50)
 
 **Rules in force.** Own look (docs/DESIGN.md): no work whose only aim is Onshape's look; which state shows when stays mine (P0 / P1). design and look ask before editing a part-studio-ui file I have open. Full tests of every touched crate before queuing. End the turn at 180k: check the context with agent_status on my own thread every ten calls (a fresh turn starts near 90k). Report only lands and blockers, at most 40 lines per command.
 
 **The lead's order (17:43).** 1) EDGEMID-S178: live's exact distance, the same on an arc, a limit that holds at any fraction of a pixel. 2) skasm's take player for edgemid takes. 3) The flange's round edge: the cause in code. 4) Spark replays as they come, then dialog differences by priority. **Sha list for the 05:00 release to the lead by 22:30.** At most 40 lines a command, end the turn at 180k with the handoff landed, never wait for the lead.
 
-**Since then (18:20).** The leader-end fix landed: 3cc30f3923, 7d98bf7cf3 (add both to the sha list).
+**Since then (17:50).** The leader-end fix landed: 3cc30f3923, 7d98bf7cf3 (add both to the sha list).
 - **EDGEMID-S178, cause found:** the lead was right. Live's middle is at x 1082.5 (canvas centre); s162 clicks 1073 (9.5 px: the middle), s177 clicks 1072 (exactly 10.5 px: the edge); ours took the middle at <= 10.5, a tie. All of live's clicks there come from the left, arc and straight edge alike, so live's limit is only known to lie between 9.5 and 10.5. Set to 10.0 (behaviors.rs TOOL_MIDPOINT_WINDOW_PX), with a test on a line and an arc at 9.5 / 9.9 / 10.1 / 10.5 px both ways (the_dimension_tool_takes_an_edges_middle_up_to_10_px_along_it). Uncommitted in worktree psui-uf3, branch psui-mid2 (on top of the TEMP commit: squash the two into one). Running on ymini: ~/noshape-host/psui-keep/mid.log. Then part-studio-ui's full tests, land, tick the ticket. Asked live2 for the right side and above / below (EDGE-MIDDLE-OTHER-SIDES in REQUESTS).
 - **skasm's take player** (tools/ui-parity/play.py, branch agent/skasm-all, not on main; docs/handoff/skasm.md 3) stops at the first step on a model face or edge and at a dialog's ok, so it can't reach edgemid's s178 (the part is built first); `--graphics` was too slow for skasm. Read, not tried.
 - **Flange, ruled out by reading:** outline lines (not in the pick picture), sketches (both hidden in the rows), the coplanar top face (a picked line is lifted by about its width, far more than the face's push). Left: the edge's pixels aren't drawn, or their id maps to nothing (the circle perhaps split in several edges after the edit). The sweep test is now like the probe (typed 70, circular pattern, 0.275 mm a px, exact top view): worktree psui-handoff, branch psui-flange2, uncommitted, running on ymini2: psui-keep/fl2.log. Scripts /root/psui-scratch/mid.sh, fl2.sh.
