@@ -1860,6 +1860,7 @@ impl VariableStudioView {
                 .border_color(pal.border_strong)
                 .cursor_pointer()
                 .hover(|d| d.bg(pal.panel_hover))
+                .map(noshape_ui::page_button)
                 .child(crate::assets::icon("treelist", 20., cx))
                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     this.cfg_box_collapsed = !this.cfg_box_collapsed;

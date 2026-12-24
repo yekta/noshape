@@ -89,6 +89,7 @@ impl DrawingEditor {
                 .cursor_pointer()
                 .border_1()
                 .border_color(pal.border_strong)
+                .map(noshape_ui::page_button)
                 .child(crate::assets::icon(icon, 20., cx))
                 .tooltip(crate::ui::tooltip(tip))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())

@@ -1938,6 +1938,7 @@ impl Render for ReleaseDialog {
                 .bg(gpui_kit::rgb(0xffffff))
                 .cursor_pointer()
                 .hover(|d| d.bg(gpui_kit::rgb(0xeaeaea)))
+                .map(noshape_ui::page_button)
                 .child(crate::assets::icon(icon, 18., cx))
                 .when(!tip.is_empty(), |d| d.tooltip(crate::ui::tooltip(tip)))
                 // The ui-parity driver's `{"button": "<tooltip>"}` (a row's: the first row's).
@@ -2605,6 +2606,7 @@ impl Render for ReleaseDialog {
                 .rounded(px(noshape_ui::t().radius.control))
                 .when(!on, |d| d.opacity(0.3))
                 .when(on, |d| d.border_1().border_color(gpui_kit::rgb(0xaaaaaa)).cursor_pointer().hover(|d| d.bg(gpui_kit::rgb(0xeaeaea))))
+                .map(noshape_ui::page_button)
                 .child(crate::assets::icon(icon, 18., cx))
                 .tooltip(crate::ui::tooltip(tip))
         };

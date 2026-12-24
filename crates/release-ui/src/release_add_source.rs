@@ -311,6 +311,7 @@ impl AddItemsDialog {
                 .cursor_pointer()
                 .when(on, |d| d.bg(gpui_kit::rgb(0xeaeaea)))
                 .hover(|d| d.bg(pal.panel_hover))
+                .map(noshape_ui::page_button)
                 .child(crate::assets::icon(icon, 20., cx))
                 .tooltip(crate::ui::tooltip(tip))
         };

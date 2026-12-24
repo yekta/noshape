@@ -502,6 +502,7 @@ impl HistoryPanel {
                                     .text_color(rgb(0x999999))
                                     .when(!any_kind, |d| d.opacity(0.4))
                                     .when(any_kind, |d| d.cursor_pointer().text_color(pal.text))
+                                    .map(noshape_ui::page_button)
                                     .child("Clear")
                                     .on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
                                         t.filter_edit.kinds.clear();
@@ -1275,6 +1276,7 @@ fn stale_drawings_warning(doc: &Entity<DocModel>, stale: &Rc<std::cell::RefCell<
         .border_color(rgb(0xaaaaaa))
         .bg(rgb(0xffffff))
         .cursor_pointer()
+        .map(noshape_ui::page_button)
         .tooltip(crate::ui::tooltip("Update drawings."))
         .child(crate::assets::icon("drawing-update", 20., cx))
         .on_click(move |_, window, cx| {

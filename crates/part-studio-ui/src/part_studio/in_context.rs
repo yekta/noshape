@@ -1199,6 +1199,7 @@ fn small_button(id: &'static str, label: &'static str) -> Stateful<Div> {
         .text_size(px(13.))
         .text_color(rgb(0x333333))
         .cursor_pointer()
+        .map(noshape_ui::page_button)
         .child(label)
 }
 

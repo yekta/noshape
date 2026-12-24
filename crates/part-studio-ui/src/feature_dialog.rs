@@ -3701,6 +3701,7 @@ impl FeatureDialog {
                         .cursor_pointer()
                         .text_size(px(14.))
                         .text_color(pal.text_muted)
+                        .map(noshape_ui::page_button)
                         .child(crate::ui::spec_text(spec.label))
                         // Live's runner clicks a button by its text (rc68-curve-input: Process).
                         .map(|d| crate::ui_script::mark_first(d, || format!("button:{}", crate::i18n::spec(spec.label))))

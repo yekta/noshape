@@ -2333,6 +2333,7 @@ impl StartView {
                                 .text_color(rgb(0x999999))
                                 .when(!any_kind, |d| d.opacity(0.4))
                                 .when(any_kind, |d| d.cursor_pointer().text_color(pal.text))
+                                .map(noshape_ui::page_button)
                                 .child("Clear")
                                 .on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
                                     t.history_filter_edit.kinds.clear();

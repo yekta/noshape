@@ -1191,6 +1191,7 @@ impl SelectItemPanel {
             .text_color(pal.text)
             .when(!available, |d| d.opacity(0.25))
             .when(available, |d| d.cursor_pointer().hover(|d| d.bg(pal.panel_hover)))
+            .map(noshape_ui::page_button)
             .child("Select")
             .on_click(cx.listener(move |_, _: &ClickEvent, _, cx| {
                 if available {
@@ -1376,6 +1377,7 @@ impl SelectItemPanel {
             .text_color(pal.text)
             .when(changed, |d| d.opacity(0.25))
             .when(!changed, |d| d.cursor_pointer().hover(|d| d.bg(pal.panel_hover)))
+            .map(noshape_ui::page_button)
             .child("Select")
             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                 if changed {
@@ -1543,6 +1545,7 @@ impl SelectItemPanel {
             .text_size(px(14.))
             .cursor_pointer()
             .hover(|d| d.bg(pal.panel_hover))
+            .map(noshape_ui::page_button)
             .child("Done")
             .on_click(cx.listener(move |_, _: &ClickEvent, _, cx| match &done_value {
                 // A user library image goes in as an image of another document would.
@@ -2004,6 +2007,7 @@ impl SelectItemPanel {
                     .text_color(pal.text)
                     .when(!changed, |d| d.opacity(0.25))
                     .when(changed, |d| d.cursor_pointer().hover(|d| d.bg(pal.panel_hover)))
+                    .map(noshape_ui::page_button)
                     .child(if preview { "Generate preview" } else { "Generate" })
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if preview {
@@ -2043,6 +2047,7 @@ impl SelectItemPanel {
                 .cursor_pointer()
                 .when(on, |d| d.bg(gpui_kit::rgb(0xeaeaea)))
                 .hover(|d| d.bg(p().panel_hover))
+                .map(noshape_ui::page_button)
                 .tooltip(crate::ui::tooltip(tip))
                 .child(crate::assets::icon(icon, 20., cx))
         };
@@ -2237,6 +2242,7 @@ impl SelectItemPanel {
                         .rounded_r(px(noshape_ui::t().radius.control))
                         .when(url_empty, |d| d.opacity(0.25))
                         .cursor_pointer()
+                        .map(noshape_ui::page_button)
                         .child(crate::ui::glyph("search", 20., pal.text))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             let text = this.url.read(cx).value().trim().to_string();
@@ -2483,6 +2489,7 @@ fn library_select_button(pale: bool) -> Stateful<Div> {
         .text_color(pal.text)
         .when(pale, |d| d.opacity(0.25))
         .when(!pale, |d| d.cursor_pointer().hover(|d| d.bg(pal.panel_hover)))
+        .map(noshape_ui::page_button)
         .child("Select")
 }
 

@@ -3245,6 +3245,7 @@ impl PartStudioView {
                             .justify_center()
                             .cursor_pointer()
                             .when(self.ui.inspection_more, |d| d.bg(gpui_kit::rgb(0xffffff)).border_1().border_color(pal.border_strong))
+                            .map(noshape_ui::page_button)
                             .child(crate::assets::icon("more", 20., cx))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.ui.inspection_more = !this.ui.inspection_more;
