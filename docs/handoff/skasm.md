@@ -4,44 +4,37 @@ Updated 2026-12-24 12:18 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 
-## Now (12-24 12:36 UTC; this part wins over everything below)
+## Now (12-24 13:26 UTC; this part wins over everything below)
 
-**Order (lead, 12:20 and after):** (1) **by 14:30, one line to the lead (14:15 if the run isn't done):** did one of the four fixes in the candidate (7f463f5306, 7473db7305, fbbf34ab27, 4607b15b6b) make a take worse? Decide from the replay's log, not from pictures. (2) land the fixes below once tested. (3) p14, then the differing takes, sketch feel first. End the turn at 180k.
+**1. The rim drag fix (the lead waits for its shas when the tests are green; land main's without waiting for an answer):** a drag from the rim round a dimension's value (15 px below its middle, past the plate) draws a box, as in live and in v0.4.111 (hm1223-feel-states s130, two takes). Cause: 80f246b85a's bigger lit box.
+- Main: **18eb076df0**, branch agent/skasm-rim (worktree skasm-open). Test `a_drag_from_the_rim_round_a_dimensions_value_draws_a_box`. State: NOT compiled or tested yet, waiting for ymini's slot (unit skasm-vr, /root/tmp/skasm/vr.log, last line "END rc").
+- release/v0.4.112 (48262a88cb): **395d1599e7**, branch agent/skasm-rim-rel. A second commit, since main's needs db14a6ff8c, which that branch lacks: the flag `pressed_label_by_line` comes along, the drag from a dimension's LINES stays as it was there. NOT tested. Test it after main's (check it out in skasm-open once vr has ended, same filter as vr.sh, scene's `a_drag_from_the_rim` too). It goes in only if that candidate is cut again.
+- The 6 px limit for giving way to a curve stays as it is until live2's DIM-DRAG-KINDS.
+- Don't switch a worktree's branch while rb.sh still copies it (rsync "file has vanished": a mixed tree).
 
-**Candidate 0.4.112 = 8540ef5503**, stays as it is (without 6a4bf89301 and db14a6ff8c, which ship with the next release).
+**2. The six fixes, worktree skasm-par (branch agent/skasm-apart), rebased on main; land two or three at a time once vf.log is green:**
+- Tests: unit skasm-vf, /root/tmp/skasm/vf.log ("PART1 rc" = sketch and scene in full, "END rc" = the UI tests of these changes), waiting for ymini2's slot at 13:26. The full run before (pr.log) had 3 failures: two wrong tests of mine (corrected in their commits: the snap matrix row reach/vertical/left, the backwards tangent) and 7b09cbedd2. All else passed (UI 1416, scene 661, sketch 74 + 268).
+- Batch 1 (branch agent/skasm-l1 = a0d181a5be): f665f840af plane's row joins the picks, 5a76f5c3df plumb band 8 px left to 6 right, a0d181a5be tangent backwards. Land: check out agent/skasm-l1 in skasm-open, /root/tmp/skasm/l1.sh in a unit (log l1.log).
+- Batch 2: 854f9093e6 level line across an upright one, fde57d0136 named model edge. Live's two takes agree on all of batches 1 and 2.
+- Then 72817720dc spline handle's tip (one take only), and e721c7adbe **new, untested:** a value gives way to a line's END past its plate, up to 8 px off (hm1223-underlabel s292, test extended in sketch_label_feel_tests.rs; vf runs it).
+- **Out: 7b09cbedd2** (square chain line, kept on branch agent/skasm-perplevel): it did nothing, ours never offers the chain's own points. In live a chain's square line ends plumb with the point two back 14 of 14 times, always with the Origin's level right there; level with it 0 of 17. Asked: PERP-PLUMB-NO-ORIGIN (now P2, three questions). Don't fit before the answer.
 
-**On main 12:19:** e54c131b21 (was 869cda004e, Point tool). Its test 2b173d1827 (was 9b813496cf) is QUEUED since 12:22 from skasm-par.
+**3. The four fixes: settled with the lead 13:20, they stay** (7f463f5306, 7473db7305, fbbf34ab27, 4607b15b6b): none made a take worse (p15a against p12, `bash /root/tmp/skasm/cmp15.sh`). Only hm1219-hooksnap was still running, which differs between live's own takes.
 
-**Written 12:20 to 12:34 in worktree skasm-par (branch agent/skasm-apart), on top of 2b173d1827, NOT landed, tests running (unit skasm-pr, ymini2, /root/tmp/skasm/pr.log, ends with "END rc"; sketch, scene and part-studio-ui in one run; it waited for the Mac's slot at 12:35):**
-- fe1625437f a plane's or the Origin's row clicked in an open sketch with no tool joins the picks (hm1224-fixplane s45; `sketch_takes_row`, behaviors.rs).
-- a32dc359ef a line turns plumb from 8 px left of its start to 6 px right (axisreach s24, tanv s164; no recording against it).
-- d47dd03af6 a line leading away from a hovered circle is tangent to it backwards, the circle on its right (rimtangent-edge s60 to s96, 8 of 8).
-- 3846f18f59 a level line drawn rightward across an upright one drawn DOWNWARD is Perpendicular (crosslevel, trim-cross s19); across one drawn upward, or ending on the Origin's level, Horizontal (te150*, te455, two-crossing-lines).
-- 7b09cbedd2 a chain's square line: VERTICAL with a point before HORIZONTAL with the Origin (perplevel, perpendicular-exact s11).
-- 92718d6953 a model edge a constraint names (reference_only) no longer makes far upright lines Perpendicular (vperp s211, s245, s387).
-- 224d94ee16 a spline handle's tip dropped 7.5 px above a level lands on it (sp154r-handle-drag s38).
-**First on waking:** `tail -c 300 /root/tmp/skasm/pr.log` and `grep -E 'test result|FAILED|^END' pr.log`; `tail -1 /root/tmp/skasm/b18.log`. The units skasm-pr, skasm-b18 and skasm-b13 are detached; no watcher outlives the compaction. (The last two commits were copied to the Mac by rsync while the run waited for its slot: if pr.log is red in a way that looks like an old file, run it again.)
-**When pr.log is green:** land all of them (land.sh in a unit from skasm-par; `git diff --stat origin/main...HEAD` first), ONE land, one fix per commit. The lead's rule is replay first where it can be had: p14 builds this same tree and starts with their takes. If p14 is hours away, land on the tests and replay after.
+**4. Runs on spark (unit skasm-b18, log b18.log; then skasm-b13):** p15a ends, p15b, then b14b.sh builds skasm-par as app-70 and runs p14 in tickets of 30 takes (the lead: 30 min at most, psui slips in, the release's old-look run goes first from about 15:15), then p16, then p13 (now 37 takes, with the older open ones and the label takes). Results: ~/tmp/skasm/p14x-a?.log, joined into p14.txt.log at the end. Don't edit skasm-par while b14b.sh builds. The perplevel takes will still differ. A failed land or red test doesn't stop p14.
+- p14 now has live2's ses-editlate2, rare-snap, rare-level, rare-drag (follow --t2 at s126).
 
-**Runs (local units, logs /root/tmp/skasm, results on spark ~/tmp/skasm/LIST.txt.log, states bis/APP/TAKE.json(.stderr)):**
-- **skasm-b18:** p15a (12 takes that decide the four fixes, app-base = v0.4.111), p15b, then b14b.sh (builds skasm-par as app-70, runs p14: 103 takes, Point tool first, then the takes of the fixes above, live2's sessions slotplate2, arcprofile and editlate, then the rest), then p16. It waits for qa's old-look run, which ends 13:34 at the latest. Don't edit skasm-par while b14b.sh builds. `A-DONE` in b18.log = p15a finished.
-- **To judge:** `ssh -n spark 'cut -c1-190 ~/tmp/skasm/p15a.txt.log'` against p12.txt.log (app-69, with the fixes): the same first step = there before. app-base matching or differing later = suspect, but v0.4.111 also lacks other commits (80f246b85a, ff634f3855): check in `UI-DUMP step N` that the fix's own code acted.
-- skasm-b13: p13 after b14.
+**5. After that (lead 13:20):** the takes that still differ in p12 and p14, those that change what a drag or a click does first.
+- hm1223-feel-bracket s230: the R5 value 5.5 px from its own arc gives way, live's moves. Waits for DIM-DRAG-KINDS.
+- ev1215-line2-midpoint-wake (2 px, 3 px, along 8 px): should match since the 7.5 px reach: the pointer passes line 2's START 6.65 to 7.35 px off (8.05 at 4 px, no wake). In p13.
+- vperp2 s429, hm1218-bracket s211: fde57d0136 may mend them (p14).
+- hm1221-ptcircref2 s185, edgecoin / edgemidp s73: should match now. hm1220-ptcircz s54 (older rule f5ebfb4f43). ev1213-...-onto-circle-rim s23 (one take). sketch-hover-over-d s77 (0.0001 mm).
+- Not ours: dxf485-insert-fix s15 (the old recording calls an arc "circle"), hole17-sketch-three-points-ok s13 (the Hole dialog's remembered shape), ev1214-hole-tab-walk s50 (psui's), hm1218-arcs s288, undermid s418 (own look), arcscorner s204, sk31-time-drags s78 (DECISIONS be0bb3b0c3), tanh s333.
 
-**What s230 really is (open, for the next release):** the press is on the R5 value and 5.5 px from the fillet's own arc. Our value gives way to a curve within 6 px seen past its plate (`dim_label_yields`, REACH_PX, sketch.rs ~6194; 80f246b85a, new in v0.4.112, from live2's lines 3 to 4 px away); live's value moved. The lead's idea: live may never give a value way to the curve it dimensions. Asked live2, FIRST in DIM-DRAG-KINDS (REQUESTS.md): own curve and another curve at 4, 5, 5.5, 6, 7 px. Don't fit before that.
+**Waiting for live2 (REQUESTS.md):** DIM-DRAG-KINDS (own curve / another curve first, then (a) to (h); (g) = the rim), CROSS-DRAWN-WAY, PERP-PLUMB-NO-ORIGIN. Then one rule per kind of dimension with one test per kind.
 
-**Waiting for live2 (REQUESTS.md):** DIM-DRAG-KINDS (own curve / another curve first, then (a) to (h)); CROSS-DRAWN-WAY (the drawn direction, leftward too); PERP-PLUMB-NO-ORIGIN. Then one rule per kind of dimension with one test per kind.
-
-**Still differing in p12:** hm1221-ptcircref2 s185 (e54c131b21 should mend it), hm1220-ptcircz s54 (older rule f5ebfb4f43), edgecoin / edgemidp (ff634f3855 should mend them), hole17-sketch-three-points-ok s13, dxf485-insert-fix s15, sketch-hover-over-d s77, ev1213-sketch-drag-line-end-onto-circle-rim s23 (live's end 42 deg round the rim from the pointer, single take).
-- **hm1223-feel-states s130 (both):** at the press ours has the 140 degree value lit (labelHover true). The press is 15 px below the click that placed the value: past the 40 x 26 px plate, inside the 52 x 38 px that light. Live draws a box. Likely rule: the 6 px round the plate light and take a click, but don't drag. Asked: (b), (c), (g) in DIM-DRAG-KINDS; don't fit before the answer.
-- ev1214-hole-tab-walk-after-point-pick s50: Tab never enters the Hole dialog in ours; live reaches its fields from the fifth Tab. psui's (told through the relay).
-
-**Settled:** hm1218-arcs s288 (live's own fault), undermid s418 (own look), arcscorner s204 (tie), sk31-time-drags s78 (one Coincident, not two: DECISIONS be0bb3b0c3), tanh s333 (the take's end).
-
-**Open, not fitted:** vperp2 s429, hm1218-bracket s211 (an upright line from a model edge's middle, VERTICAL or PERPENDICULAR); ev1213-sketch-chain-slanted-then-perpendicular-exact s11 (asked: PERP-CROSS-LEVEL-OR-PLUMB); trim-cross s19 (asked: TRIM-CROSS-LEVEL); ev1213-sketch-drag-line-end-onto-circle-rim s23; ev1215-sketch-line2-midpoint-wake s27; hm1223-underlabel s292; tr185-dim-line s61; sk31-time-drags s78; tanv s164, tanh s333; sketch-offset-open-chain s12, sketch-offset-circle-inward s9, used22-upstream-follow s54, text23-off-face s27.
-
-**Tickets to add or close once replayed:** POINT-TOOL-LINGER, LINES-APART-ORDER, FIX-WITH-PLANE, DIM-EXTENSION-LINE-DRAG. **Clean up:** worktree skasm-open (branches agent/skasm-base, -revtest, -open; its copies on ymini and spark), app-69, app-70, app-base on spark after p16, vibe2 ~/tmp/skasm/rp.
-Scripts (/root/tmp/skasm): cl.py TAKE (each click's new constraints), xl.py and xh.py (level lines across upright ones over all recordings), tg.py (tangent lines), vs.py (plumb reach), vp2.py TAKE, dj.py TAKE OURS FROM TO, stp.py, dimbox.py, pxsame.py. A replay's scenario AND its live/ file must be on the host first.
+**Tickets to add or close once replayed:** POINT-TOOL-LINGER, LINES-APART-ORDER, FIX-WITH-PLANE, DIM-EXTENSION-LINE-DRAG. Landed shas to qa / psui through the relay. **Clean up:** worktree skasm-open after its lands (its copies on ymini and spark), branches agent/skasm-l1, -rim, -rim-rel; app-69, app-70, app-base on spark after p16; vibe2 ~/tmp/skasm/rp.
+Scripts (/root/tmp/skasm): cl.py TAKE (each click's new constraints), ch.py (chain lines level or plumb with the chain's points), mid.py (lines from middles), two.py (t1 against t2), dj.py TAKE OURS FROM TO, xl.py, xh.py, tg.py, vs.py, stp.py, dimbox.py. A replay's scenario AND its live/ file must be on the host first.
 
 ### 0. State and order (lead 21:41: box and tangent fixes, then the solver change ALONE, then live2's new pairs; ordinary slot tickets, no SLOT_FIRST)
 1. **On main:** the stack (to 52a8dd4eab), effdd1f2 (Line chain), b71984447a, 76450ebb94 (dragged ends and level lines), c348edaf69 (a filleted corner takes no MIDPOINT on its own arc), 561083edc8 (the box fix).
