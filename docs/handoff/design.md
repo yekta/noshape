@@ -1,4 +1,4 @@
-# design: current state (2026-12-24 15:09 UTC)
+# design: current state (2026-12-24 15:21 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-corners, the next stack), design-handoff
@@ -43,6 +43,22 @@ What follows:
 2. c27corners with only those: rebase design-corners on the landed fix, guard, refs, land (a rebase that brings look changes: compare again).
 3. Pictures are look's now (lead, 14:21; app on vibe2 of main 6c79cf9bee): ds-rows first, then ds-docs and the rest; look copies the best to
    /root/lead-scratch/design/show-gap-*.png and removes that app afterwards. No app build of ours; design-v2 was stopped.
+
+## Written after `2cf9de085e` (15:15 to 15:25), top commit of `agent/design-corners` / `parked/design-corners`: NOT compiled yet, guard 2 passed
+
+- Commit `bbea1cc20e`. The run `ckn` (`cx.sh ymini ckn 'cargo check …'`, log ckn.log) waited in ymini's slot since 15:18 with these files in it. Fix what it says, then
+  clippy and the crates' tests (`ym1.sh`) before landing. This commit is NOT in the compare c27corners (that one is `2cf9de085e`): so land `2cf9de085e`
+  alone when its compare is clean, or compare the newer one first.
+- GD&T rows: `tolerance_frame` (no frame where fields are filled) and `tolerance_slot` (each value a filled box, the keyboard's with its line).
+- `page_swatch(cell, hex)`: colour swatches of the drawing's colour, note colour, line style, hatch, properties, and of Graphics preferences: the true colour
+  in dark (they went through the hex table), small corners, only the chosen one's outline. BOM and configuration cells: corners and line.
+- Compare's read-only checkbox (`check_read`), the "+" that keeps a custom colour (`page_button`), default tolerances' icon buttons (`page_toggle`).
+- No dead space: `.joined()` on about 45 more groups (dialog buttons, filters, lists, tiles) in every studio; what `dead.py <crate>` still lists are form
+  rows with a label between, or already joined. In Classic too: only hit areas change, nothing drawn.
+- Check in pictures: a tolerance dialog with two rows, the note colour popup in dark, the hatch dialog, Graphics preferences.
+- Next: pictures (look's app), Preferences' use of `list_item`/`page_*` (tell look), survey pictures, then DESIGN.md's step 5.
+- look's red 3D view (its handoff, point 2): I sent it a hint (every `[view3d]` value read 12 bytes off, so a stale object: one build with a fresh target dir).
+  If a clean build is red too it is ours to fix (crates/theme).
 
 ## design-corners now: `2cf9de085e` (`parked/design-corners`), 15 commits on the Classic fix, guard 2 passed, tests green
 
