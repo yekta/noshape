@@ -33,8 +33,8 @@ The lead's order of 08:33: 1 the two red T2 tests, 2 the parked empty pages, 3 c
      `/root/lead-scratch/design/show-{light,dark}-*.png`, tell the lead. Seen so far only in light with an old build and a closed bore: clean, but see 5.
    - `show/*/lk-tiles`: a sketch with every kind of constraint tile. `tools/*`: 14 scenes of 3D tools (triad, section, measure, exploded view, mates, draft, curvature, isolate) to look for fixed colours.
    - Unit `look-w0`: `lk-show` with design's older binary; only a preview, skip it once u1 is there.
-5. **A small fillet's edge line looks dashed at 1x** (the housing's rim in lk-show, in the old build on spark's software renderer). Unit `look-pf1` -> `pf1.finished`, pictures in `shots/pf1/`: the same
-   part on a Mac's GPU, classic and light, 1x and 2x. Dashed in both looks and only on spark: leave it. Else see `EDGE_DEPTH_BIAS` / `in_front_of_faces` in render.
+5. **A small fillet's edge line, dashed at 1x in spark's pictures:** whole on a Mac's GPU, Classic and light, 1x (`shots/pf1/`; 2x not looked at). It is spark's software renderer: nothing to fix.
+   For the user's set take 2x from spark, or check that rim before showing it.
 6. **Preferences (`crates/preferences-ui`) is mine** (agreed with design), nothing written yet. The page still has Classic's shape in the new look: nav, headings with a black rule, browser
    checkboxes, tabs, key chips, legend, lists, save buttons, "No tools added". Plan: a `page.rs` in `crates/ui` in the pattern of `start.rs` / `empty.rs` (`if !floating() { return as it was }`), from tokens that exist
    (`start.nav`, `modal.check-*`, `button()`), then use it in `preferences_window.rs`, `prefs_general.rs` and the others. It needs design-ui, so it is stacked on 2.
