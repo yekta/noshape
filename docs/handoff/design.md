@@ -1,20 +1,20 @@
-# design: current state (2026-12-24 18:20 UTC)
+# design: current state (2026-12-24 18:46 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-screens; agent/design-corners below it), design-handoff
 (agent/classic-land), design-theme (detached, only for this file). Scratch: /root/design-scratch. Data to keep on spark goes to ~/keep/design.
 
-## FIRST NOW (18:20)
+## FIRST NOW (18:46)
 
-1. **Classic fix `2d00834e0d`** (was `ae5faece97`; worktree design-handoff): in the land queue since 17:55:32, checked there, not on main at 18:15; needed before
-   22:30. qa's compare is clean (lead: 125 pictures the same, only the known Restore text). Read `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh --status` once
-   around 18:55. Failed: rebase, `cv/table.py <tree>`, guard2/runnx.sh, units ck3d (`ck2.sh`) and land (`ck3wait.sh`) again; send qa the new sha.
-2. **design-corners `bb705e69b8`**: clippy and the 11 crates' tests green on ymini (18:16), pushed as parked/design-corners (look-screens can follow). Its compare in
-   Classic runs on spark (unit crncmp, crncmp.out). Compare clean and the Classic fix on main: `git rebase origin/main` (drops what landed), rename3.sh, table.py,
-   guard, clippy, land.
-3. **design-screens** (parked/design-screens) = corners + look's 5 commits of parked/look-screens (copied for their `pane_*`; look lands them) + my 7. If look's
-   change or land first, rebase mine onto that. Unit scr2 on ymini (queued behind others: clippy, theme and ui tests; scr2.out, scr2.log) checks the newest commit:
-   `push.sh ymini` brought its waiting tree the files. Not compiled yet: my last three commits. It needs its own compare before it lands, after corners and look's.
+1. **The Classic fix is on main** (`f77ced11a5`, 18:37; qa's compare clean, qa has the sha of the queue). The sha list for the 05:00 release is due to the lead at
+   22:30: `f77ced11a5`, and the corners if they are on main by then.
+2. **design-corners `f0722702b6`** (worktree design-handoff, parked/design-corners): rebased on main at 18:45, three commits, no conflicts, guard and Classic's table fine. Its
+   tests were green before the rebase (`bb705e69b8`). Only its compare in Classic stands before the land: unit crncmp (of `bb705e69b8`, the same changes) waits for
+   its app's build on spark (first in the build queue at 18:45), then takes a slot ticket behind about 12 others. Clean: run land.sh from design-handoff at once
+   (its own clippy, then the queue); look waits for it. `unit crncmp` is not to be started twice.
+3. **design-screens** (parked/design-screens) = the rebased corners + look's 6 commits of parked/look-screens (branch agent/design-look5; look lands them) + my 7,
+   rebased at 18:46 without conflicts. Unit scr2 (ymini, next in its queue: clippy, theme and ui tests; scr2.out, scr2.log) and unit scrapp2 (spark, the survey's app)
+   check exactly this commit: their waiting trees were brought the files. It needs its own compare before it lands, after corners and look's.
    - split buttons `pane_split`, `pane_half`; switches `pane_flip`; `drag_pill`; badges; main buttons that can't work yet `os::dimmed`; every ✕ one strength.
    - drawings: pick fields `pane_picks` and their entries `pane_pick`, ✓/✕, the table corners `page_tile`, Header/Title toggles `page_toggle`, inspection rows.
    - 18:20: `noshape_ui::faded(own)` (can't be used: one strength), `muted(own)` (stands back), `whole(own)` (only Classic fades it) in 110 places of drawings, assembly,
