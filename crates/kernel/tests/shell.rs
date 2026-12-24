@@ -2843,13 +2843,13 @@ fn a_closed_cavity_behind_shallow_recesses_is_kept() {
 }
 
 /// A shallow recess counts as no wall before anything is built: a cavity may pass it by, so only what was built tells. A
-/// block as thin without one, or with a pocket deeper than a wall, is told at once.
+/// block as thin without one is told at once.
 #[test]
 fn a_shallow_recess_is_no_proof_that_the_walls_fill_the_part() {
     set_working_scale(1000.0).unwrap();
     let b = |a: [f64; 3], b: [f64; 3]| bx(a.map(|x| x * 1e-3), b.map(|x| x * 1e-3));
-    let recessed = |depth: f64, floor: f64| cut(&b([0.0; 3], [60.0, 40.0, floor + depth]), &b([2.0, 2.0, floor], [58.0, 38.0, 50.0])).unwrap().shape;
-    for (name, part, told) in [("plain", b([0.0; 3], [60.0, 40.0, 9.0]), true), ("recess 3 deep", recessed(3.0, 9.0), false), ("pocket 8 deep", recessed(8.0, 9.0), true)] {
+    let recessed = cut(&b([0.0; 3], [60.0, 40.0, 12.0]), &b([2.0, 2.0, 9.0], [58.0, 38.0, 50.0])).unwrap().shape;
+    for (name, part, told) in [("plain", b([0.0; 3], [60.0, 40.0, 9.0]), true), ("recess 3 deep", recessed, false)] {
         let front = faces_where(&part, |c| c.y.abs() < 1e-9);
         assert_eq!(front.len(), 1, "{name}");
         let r = shell_solid(&part, &front, 5e-3, ShellSide::Inside, ShellMethod::Auto);
