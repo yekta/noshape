@@ -443,6 +443,80 @@ fn a_dragged_part_takes_the_other_selected_parts_along(cx: &mut TestAppContext) 
     assert!(near(a, DVec2::ZERO) && near(b, DVec2::ZERO), "a fixed part dragged alone moves nothing: {a:?}, {b:?}");
 }
 
+/// Live hm1224-asm-emptydrag2: with a free part selected, by a face or its row, a drag from empty canvas moves it, plain
+/// or with Shift, in one undo step (s14, s26), also with the fixed part selected too (s95); Escape while held changes
+/// nothing (s47). Ctrl draws a box instead (s38). A fixed part alone selected (s79): no box, nothing moves.
+#[gpui::test]
+fn a_drag_from_empty_canvas_moves_the_selected_free_part(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let path = document(cx, "empty-drag", |ctx| {
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 2" }));
+        call(ctx, "assembly_set_state", json!({ "instances": ["Part 1 <1>"], "fixed": true }));
+        call(ctx, "assembly_set_state", json!({ "instances": ["Part 2 <1>"], "fixed": false }));
+    });
+    let (window, view) = open_from_top(cx, &path, 2);
+    let centre = |cx: &mut TestAppContext, name: &str| {
+        let (lo, hi) = screen_box(cx, &view, name);
+        (lo + hi) * 0.5
+    };
+    let id = |cx: &mut TestAppContext, name: &str| cx.update(|cx| view.read(cx).assembly(cx).unwrap().instances.iter().find(|i| i.name == name).unwrap().id);
+    let (fixed, free) = (id(cx, "Part 1 <1>"), id(cx, "Part 2 <1>"));
+    let on_free = centre(cx, "Part 2 <1>");
+    move_to(cx, window, &view, on_free);
+    wait_until(cx, window, &view, |v, _| v.hover.is_some());
+    let w = at_window(cx, &view, on_free);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(w, Modifiers::default());
+    wait_until(cx, window, &view, |v, _| !v.ui.entity_sel.is_empty());
+    settle(cx, window, &view);
+    let (empty, by) = (DVec2::new(30.0, 30.0), DVec2::new(60.0, 40.0));
+    let (shift, ctrl) = (Modifiers { shift: true, ..Default::default() }, Modifiers { control: true, ..Default::default() });
+    let cases = [
+        ("its face", None, Modifiers::default(), false, by),
+        ("its face, Shift", None, shift, false, by),
+        ("its face, Escape", None, Modifiers::default(), true, by),
+        ("its face, Ctrl", None, ctrl, false, DVec2::ZERO),
+        ("its row", Some(vec![free]), Modifiers::default(), false, by),
+        ("both", Some(vec![fixed, free]), Modifiers::default(), false, by),
+        ("the fixed one", Some(vec![fixed]), Modifiers::default(), false, DVec2::ZERO),
+        ("the fixed one, Shift", Some(vec![fixed]), shift, false, DVec2::ZERO),
+    ];
+    for (what, select, keys, escape, moved) in cases {
+        if let Some(ids) = select {
+            cx.update(|cx| view.update(cx, |v, _| {
+                v.selected = ids;
+                v.ui.entity_sel.clear();
+            }));
+        }
+        let state = |cx: &mut TestAppContext| cx.update(|cx| {
+            let v = view.read(cx);
+            (v.selected.clone(), v.ui.entity_sel.len(), v.doc.read(cx).session.undo_len())
+        });
+        let before = (centre(cx, "Part 1 <1>"), centre(cx, "Part 2 <1>"), state(cx));
+        drag_with(cx, window, &view, empty, empty + by, keys, |cx| {
+            if escape {
+                gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+                frames(cx, window, &view);
+            }
+            let boxed = cx.update(|cx| view.read(cx).viewport.read(cx).box_drag());
+            assert_eq!(boxed, keys.control, "{what}: a box while held");
+        });
+        wait_until(cx, window, &view, |v, _| v.drag.is_none());
+        settle(cx, window, &view);
+        let after = (centre(cx, "Part 1 <1>"), centre(cx, "Part 2 <1>"), state(cx));
+        assert!((after.0 - before.0).length() < 0.5, "{what}: the fixed part stays");
+        assert!((after.1 - before.1 - moved).length() < 0.5, "{what}: the free part by {:?}, not {moved:?}", after.1 - before.1);
+        assert_eq!((&after.2.0, after.2.1), (&before.2.0, before.2.1), "{what}: the selection stays");
+        let steps = usize::from(moved != DVec2::ZERO);
+        assert_eq!(after.2.2, before.2.2 + steps, "{what}: undo steps");
+        if steps == 1 {
+            cx.update(|cx| view.read(cx).doc.clone().update(cx, |d, cx| d.undo(cx)));
+            settle(cx, window, &view);
+            assert!((centre(cx, "Part 2 <1>") - before.1).length() < 0.5, "{what}: one undo puts it back");
+        }
+    }
+}
+
 /// Live behaviours "feel (3D): assembly" (qa FEEL-ASM-DRAG-LIT, feel/3d-asm/free-during-drag.png): a free part dragged by
 /// its face shows no hover look for the whole drag; after the release the face under the pointer lights again.
 #[gpui::test]
