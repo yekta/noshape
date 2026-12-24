@@ -1,10 +1,43 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-24 00:26 UTC. Read docs/DECISIONS.md
+Updated 2026-12-24 01:18 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 
-## Now (12-24 00:26 UTC; this part wins over what is below)
+## Now (12-24 01:18 UTC; this part wins over everything below)
+
+**Order (lead):** the tangent, then the solver change ALONE, then the rest; all for the 17:00 release. No SLOT_FIRST on spark, one Mac per run.
+
+**On main since:** 45a23067b8, the image library's rename (BRAND-IN-UI-TEXT: close it in TICKETS ~5675, delete the branch agent/skasm-brand).
+
+**five.txt on spark (app-sol; still running at 01:18: `ssh -n spark 'grep "^app-sol" ~/tmp/skasm/five.txt.log | grep -v ": match" | cut -c1-190'`):**
+- **Tangent:** tanr t1 matches; tanh t1 197 of 198 (only a state after the recording's last step, not ours); hook t1/t2 pass the tangent's steps and stop at the known s240; tanv s164 is the known leftover. Still to read: tanh t2, tanr t2.
+  Ready: agent/skasm-two (49e2db2dce, 3 files) is checked out in skasm-par, rebased and touched. If the t2 takes agree and the midpoint takes below aren't its doing: unit skasm-land with /root/tmp/skasm/land.sh.
+- **To settle first:** ev1215-sketch-line2-midpoint-wake-2px-150ms / -300ms / -600ms and -3px-300ms s27: live HORIZONTAL, ours MIDPOINT (29 of 38). Not known whether main has it: main's app replays the four on vibe2 (unit skasm-rpd,
+  rpd.log). If main matches, a commit in app-sol did it: look at 1731c79b9e (an arc's middle rested on) first, that is a guess.
+- **Solver change (2bd012a9d6): its own takes do NOT match yet.** distpar s56, arcscorner s196, arcs s236. Not ready to land.
+  - **distpar:** the other line turns, but its ends land wrong. Live's rule, from s56, s61 and s73 (two takes alike, all 12 points within 0.0001 mm of the formula): the first line's free end stays; the line through it and the
+    dragged end (or, when they are on different lines, at the dimension's distance) gives the direction; every other end moves from where the DRAG began straight along the new normal onto its line, so that line gets shorter.
+    With the held end H, the dragged end D and rise = the lines' offset between them: along = sqrt(|D-H|^2 - rise^2), direction = (D-H) turned by (along, -rise).
+    In code: `place_lines_apart` in crates/sketch/src/shapes.rs, called from `Sketch::drag` (solver.rs) before the polygon's side; only for two lines held by nothing but that distance; test `a_line_a_distance_from_another_turns_with_it`
+    (solver_basic.rs) has live's points. Commit e594148b97, scene 654, sketch 71 + 266 green; not replayed. It lands squashed with 2bd012a9d6.
+    "First" is taken as drawn first; live2 is asked whether it is the one picked first (REQUESTS LINES-APART-ORDER).
+  - **arcscorner / arcs s236 (the D shape):** live's constraintRefs are the same constraints as ours, yet live shows all black and moves nothing. By our count the arc's end is still free along its circle. It sits at the top of the circle
+    on a level line, where the line can't move to first order; that this is why live calls it defined is my reading, not measured. No rule written.
+- Known: polygon-dims-undo-redo s26 and hover-over-b s74 still differ although 907b72e43a and 7d1f9674b3 were meant for them and are in app-sol: NOT ready, look again.
+
+**agent/skasm-par2 (skasm-nx), new commits:** c65120da13 (an arc's end stays) and 50371fab35 (a rim under the pointer as Line starts gives no TANGENT until left or rested on elsewhere; ev1213-sketch-drag-line-end-1p5-outside-circle-rim s17,
+f6e9873125 only covered a jump). Both: scene 654, sketch 71 + 266 green, their tests fail without the fix; neither is in app-sol, so both need a build and replays (also the siblings -2-, -2p5-outside, -line-45deg-1mm/-2mm-no-hover).
+
+**Perpendicular: HELD.** live2: the limit lies between 6.78 and 7.0 px at every length (80 and 600 px in two takes, 150 and 300 px one so far), so 6.75 in 2781273fa7 is a little low. The rim's tangent still holds at 7.30 px: it needs its own
+constant; a finer take (6.6 to 9.2 px) is queued. Run the snap matrix again with the final values.
+
+**vibe2 (main's app):** lista and listb of my old tickets, folder ~/tmp/skasm/rp. Not done: close the tickets whose takes match. Misses read: sketch-hover-over-d s77 is 0.0001 mm, its real one is s101 (Fix with a plane selected too does nothing in
+live); us201-tangent-circle and us201-extend-to-used need a retake (all three in REQUESTS 00:47); tr185-dim-line s61: after a Transform drag, a click on an empty spot and OK the line has moved in live, not in ours (not looked into). Known: ea167 s30, om190 s32, tr171. More, not read: sketch-offset-open-chain s12 and
+sketch-offset-circle-inward s9 (selection count), used22-upstream-follow s54, text23-off-face s27. Not mine: tx466-font-width, dr463-balloon-second-pick, dr454-hole-table-types, asm-insert-spline-part-ok. rpc.log: the rim take again on main's app.
+
+**Running by themselves** (logs /root/tmp/skasm): skasm-five, then skasm-p7 on spark (~/tmp/skasm/p7.txt.log: perpendicular, level circle, bracket, undermid); skasm-rpc and -rpd on vibe2 (waiting, queue 5; lista and listb are done). live2 still owes POINT-TOOL-LINGER and DIM-EXTENSION-LINE-DRAG.
+Scripts: stp.py and d1.py LIVE OURS FROM TO (live beside ours, step by step), fixscan.py, rimrest.py, neg.sh (a test fails without its fix).
 
 ### 0. State and order (lead 21:41: box and tangent fixes, then the solver change ALONE, then live2's new pairs; ordinary slot tickets, no SLOT_FIRST)
 1. **On main:** the stack (to 52a8dd4eab), effdd1f2 (Line chain), b71984447a, 76450ebb94 (dragged ends and level lines), c348edaf69 (a filleted corner takes no MIDPOINT on its own arc), 561083edc8 (the box fix).
@@ -31,18 +64,6 @@ first; history is in docs/handoff/archive/skasm.md (read it only when a line her
    shifts the outline by 2 mm); tilted s95; POINT-TOOL-JUMP-SNAP (P3). The take's own gaps: sk28-offset-loop-drag s22 (the click never arrived), offset-pick-hexagon s127 (both retakes match).
 8. Sessions are split with psui (relay 16:40): psui zoom, on-edges, hook; I flange, tilted, states. Scripts in /root/tmp/skasm: grow.py TAKE FROM TO (live's sketch as it grows), gd.py and tri.py (live beside ours; first copy the
    replay's json from spark ~/tmp/skasm/bis/APP to /root/tmp/skasm/o).
-11. **12-24 00:26, wins over 10:**
-   - agent/skasm-par2 now ends: 0ece7b6966 (fixup of the perpendicular 43166b0f2a: the matrix row wake/circle/tangent-line had "not at 6 px" without a live source; asked the lead whether the client's 15 px constant
-     is enough, and live2 for the number, RIM-TANGENT-REACH), 23f9bc086c (trim keeps one Coincident fewer), 800bf139de (Split drops the selection). All tests of sketch and scene green, the snap matrix green.
-   - **The perpendicular commit is HELD** (live2 12-24: 6.75 px, not 7.5; 6.74 yes, 7.0 no on 80 px, one take each so far): the newest fixup sets PERPENDICULAR_REACH_PX 6.75, also in spark's waiting source. Land only when
-     live2's 300 and 600 px, second takes and RIM-TANGENT-REACH are in the relay and agree.
-   - The image library's rename (agent/skasm-brand in skasm-par) is QUEUED to land.
-   - hm1223-feel-bracket (vibe2, main's app): 38 of 176, nearly all from four causes: the two trims, Split, and s217 (a corner drag: live keeps the arc's end on the side's piece and grows the arc). s217's rule is c65120da13
-     (`on_a_line` in solver.rs drag_weights; sketch 71 + 266, scene 654 green, with the 6.75 px too): NOT in spark's app-sol, so it needs a build and the drag takes of its own, after the solver change. s222 (a drag from a dimension's
-     extension line commits nothing in live) is asked of live2 (DIM-EXTENSION-LINE-DRAG).
-   - spark's waiting app-sol has everything committed, not s217. lista/listb replay on vibe2 (units skasm-rpa, skasm-rpb). So far (00:28) 9 of 11 match; to read: sketch-hover-over-d s77 on,
-     ev1213-sketch-drag-line-end-1p5-outside-circle-rim s17 (live no constraint, ours one).
-   - Script: /root/tmp/skasm/cdiff.py TAKE lists the steps where live's and our constraints, tool, selection or dimensions part.
 9. Untracked in skasm-nx, not to commit: live's recordings, zz-tilted-origin, tests/ui-parity/zz-solver-base.txt.
 10. **New at 23:53:**
    - The level circle is committed (8d03875870, sketch 71 + 265 green). All crate tests of HEAD run on ymini (perp.log); app-core and assembly-ui are green (brand.log).
