@@ -7,6 +7,13 @@ Lead 15:1x: rail edge (shapes, times, land), then the tight corner, then FILL-G0
 builds on spark or ymini, nothing heavy on vibe. A finding of qa on the release comes before everything.
 
 ## In flight (three worktrees)
+0. NEW 15:55, before anything of 1 or 2 lands: with the final, guarded code the private dock's tab C is slow again (vibe2, busy, v0.4.111 -> ours):
+   Rib Round 1 197-256 -> 1,507-1,712 ms, Rib Round Dizi 256-312 -> 2,073-2,485 ms; tab A 234-336 -> 417-492 and 272-469 -> 548-664 ms.
+   The first form, without the guards, had tab C at 290-340 / 403-448 ms. So a guard (chains_end_square or every_face_stays, features.cpp) most
+   likely turns the fast route away on tab C: find which one, and let that case through safely (core-scratch/dk/vb-1224.log; vibe2 only). Then
+   parity, shapes and times again. Core-dockspeed and core-tight5 contain the same guards.
+   Tight corner (spark, 15:35): the three cases without propagation end in "Failed to fillet selections." (before: Ok, 14 faces): not landable
+   as it is; the corner needs its own piece (a ball of the corner's radius rolled inside the two rounds). GCC 13 of core-dockspeed: build 0.
 1. DOCK-RIB-ROUND-SPEED alone: core-dockland (parked/core-dockland, one WIP commit on 7cca160432, merges cleanly with main). No bool gate.
    Green: GCC 13; parity equal to main; shapes 0 of 3118 features differ (195 documents); feature times half 0/2 (98 documents, 0 slower but
    c2-lora-enclosure-ribs' Ribs once, scatter); all kernel, model-core and model tests (run on core-gaparc, whose C++ is the same).
