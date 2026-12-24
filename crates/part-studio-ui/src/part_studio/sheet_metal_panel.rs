@@ -434,6 +434,7 @@ impl PartStudioView {
                     .pr(px(20.))
                     .cursor_pointer()
                     .when(i % 2 == 1, |d| d.bg(gpui_kit::rgba(0xffffff59)))
+                    .map(noshape_ui::list_item)
                     .hover(|d| d.bg(gpui_kit::rgb(0xdef1fb)))
                     .child(div().truncate().text_size(px(13.33)).text_color(pal.text).child(label.clone()))
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {

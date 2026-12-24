@@ -360,6 +360,7 @@ impl FsSearchPane {
                         .cursor_pointer()
                         .text_size(px(14.))
                         .text_color(pal.text)
+                        .map(noshape_ui::list_item)
                         .hover(|d| d.bg(rgb(0xdef1fb)))
                         .child(div().w(px(80.)).flex_none().pr(px(16.)).flex().justify_end().text_color(pal.text_muted).child(line.to_string()))
                         .child(parts)

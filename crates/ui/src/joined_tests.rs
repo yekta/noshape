@@ -1,10 +1,11 @@
 //! No dead space between neighbours (docs/DESIGN.md "Components"): the pointer walks over each group pixel by pixel, in
-//! every theme, and exactly one item is under it everywhere; a click there takes that item.
+//! every theme, and exactly one item is under it everywhere; a click there takes that item. What the items draw stays
+//! `item-gap` apart all the same ("Hover shapes never touch").
 
 use crate::*;
 use gpui::TestAppContext;
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, App, Bounds, Context, Modifiers, Render, SharedString, Stateful, VisualTestContext, Window, WindowBounds, WindowOptions, div, point, px, size};
+use gpui_kit::{AnyElement, App, Background, Bounds, Context, Modifiers, Pixels, Render, SharedString, Stateful, VisualTestContext, Window, WindowBounds, WindowOptions, div, point, px, size};
 use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::rc::Rc;
@@ -79,6 +80,9 @@ fn walk_in(theme: &str, cx: &mut TestAppContext, down: bool, edge: f32, group: R
     cx.run_until_parked();
     let area = cx.debug_bounds("group").expect("the group is drawn");
     let (from, to) = if down { (area.top(), area.bottom()) } else { (area.left(), area.right()) };
+    let idle = cx.filled_shapes();
+    let mut shapes: [Option<(Pixels, Pixels)>; 3] = [None; 3];
+    let mut cells: [Option<(Pixels, Pixels)>; 3] = [None; 3];
     let (near, far) = if down { (area.left(), area.right()) } else { (area.top(), area.bottom()) };
     for (line, beside) in [("middle", near + (far - near) / 2.), ("first side", near + px(edge + 0.5)), ("last side", far - px(edge + 0.5))] {
         let mut at = from + px(edge + 0.5);
@@ -88,6 +92,11 @@ fn walk_in(theme: &str, cx: &mut TestAppContext, down: bool, edge: f32, group: R
             let p = if down { point(beside, at) } else { point(at, beside) };
             cx.simulate_mouse_move(p, None, Modifiers::default());
             let hovered: Vec<usize> = log.hovered.borrow().iter().copied().collect();
+            if let ("middle", [i]) = (line, hovered[..]) {
+                cells[i] = Some((cells[i].map_or(at, |c| c.0), at));
+                let new = cx.filled_shapes().into_iter().filter(|s| !idle.contains(s));
+                shapes[i] = shapes[i].or(new.map(|(b, _)| along(b, down)).reduce(|a, b| (a.0.min(b.0), a.1.max(b.1))));
+            }
             log.clicked.borrow_mut().clear();
             cx.simulate_click(p, Modifiers::default());
             let clicked = log.clicked.borrow().clone();
@@ -104,6 +113,28 @@ fn walk_in(theme: &str, cx: &mut TestAppContext, down: bool, edge: f32, group: R
             wrong.push(format!("{theme}, {line}: the items in order were {seen:?}"));
         }
     }
+    let gap = px(t().size.item_gap);
+    if gap <= px(0.) {
+        return;
+    }
+    // An item that looks the same under the pointer is judged by the fill it always has.
+    let drawn: Vec<_> = (0..3).map(|i| shapes[i].or_else(|| standing(&idle, cells[i]?, down))).collect();
+    for i in 0..2 {
+        match (drawn[i], drawn[i + 1]) {
+            (Some(a), Some(b)) if b.0 - a.1 >= gap - px(0.01) => {}
+            (a, b) => wrong.push(format!("{theme}: the shapes of {} and {} are {a:?} and {b:?}", NAMES[i], NAMES[i + 1])),
+        }
+    }
+}
+
+fn along(b: Bounds<Pixels>, down: bool) -> (Pixels, Pixels) {
+    if down { (b.top(), b.bottom()) } else { (b.left(), b.right()) }
+}
+
+/// The longest fill within the stretch an item answers for.
+fn standing(fills: &[(Bounds<Pixels>, Background)], cell: (Pixels, Pixels), down: bool) -> Option<(Pixels, Pixels)> {
+    let inside = fills.iter().map(|(b, _)| along(*b, down)).filter(|s| s.0 >= cell.0 - px(1.) && s.1 <= cell.1 + px(1.));
+    inside.max_by(|a, b| (a.1 - a.0).total_cmp(&(b.1 - b.0)))
 }
 
 fn sign() -> AnyElement {
@@ -126,6 +157,19 @@ fn list_rows(cx: &mut TestAppContext) {
 }
 
 /// The Features list: its rows reach the sides of the panel around them.
+#[gpui::test]
+fn rows_made_by_hand(cx: &mut TestAppContext) {
+    walk(cx, true, 0., |log| {
+        let hover = paint(t().state.hover);
+        div().flex().flex_col().joined().w(px(200.)).children((0..3).map(|i| list_item(log.cell(i).h(px(28.))).hover(move |d| d.bg(hover)))).into_any_element()
+    });
+}
+
+#[gpui::test]
+fn sidebar_places(cx: &mut TestAppContext) {
+    walk(cx, true, 12., |log| div().flex().flex_col().joined().w(px(200.)).children((0..3).map(|i| start_nav(log.cell(i), i == 1, false))).into_any_element());
+}
+
 #[gpui::test]
 fn panel_rows(cx: &mut TestAppContext) {
     walk(cx, true, 1., |log| list_panel().w(px(200.)).h_auto().child(div().flex().flex_col().joined().children((0..3).map(|i| log.watch(i, row(NAMES[i], i, State::Idle))))).into_any_element());

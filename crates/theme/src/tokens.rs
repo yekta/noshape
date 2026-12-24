@@ -556,6 +556,8 @@ tokens! {
     RowLook {
         hover: Color,
         radius: f32,
+        /// From a hand-made list's edge to its lines' fills.
+        side: f32,
         /// Under a row that belongs with the selected one.
         related_line: Color,
         /// The row whose dialog is open.
@@ -934,6 +936,8 @@ tokens! {
         icon_tool: f32,
         border: f32,
         focus_ring: f32,
+        /// Between the hover, pressed and selected shapes of neighbours; only drawn, their hit areas meet.
+        item_gap: f32,
     }
 }
 

@@ -5525,6 +5525,7 @@ impl LabelPick {
                         .cursor_pointer()
                         .text_size(px(14.))
                         .text_color(pal.text)
+                        .map(noshape_ui::list_item)
                         .hover(|d| d.bg(rgb(0xeaeaea)))
                         .child(os::page_icon(os::GLYPH_LABEL, 16., pal.text, cx))
                         .child(l.clone())

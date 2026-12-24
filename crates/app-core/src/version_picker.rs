@@ -60,6 +60,7 @@ pub fn version_picker(name: &str, rows: &[String], picked: usize, on_back: impl 
                 .text_size(px(13.))
                 .text_color(pal.text)
                 .when(k == picked, |d| d.bg(rgb(0xb2ddf6)))
+                .map(noshape_ui::list_item)
                 .when(k != picked, |d| d.hover(|d| d.bg(rgb(0xf0f0f0))))
                 .child(crate::assets::icon(icon, 16., cx))
                 .child(crate::ui::user_text(label.clone()))

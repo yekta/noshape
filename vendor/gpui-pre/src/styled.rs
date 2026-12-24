@@ -33,6 +33,13 @@ pub trait Styled: Sized {
     gpui_macros::border_style_methods!();
     gpui_macros::box_shadow_style_methods!();
 
+    /// NOSHAPE PATCH (agent design): draws the fill, border and shadow `x` further in on the left and right and `y` above
+    /// and below; layout and hit area stay whole.
+    fn shape_inset(mut self, x: Pixels, y: Pixels) -> Self {
+        self.style().shape_inset = Some(crate::size(x, y));
+        self
+    }
+
     /// Sets the display type of the element to `block`.
     /// [Docs](https://tailwindcss.com/docs/display)
     fn block(mut self) -> Self {

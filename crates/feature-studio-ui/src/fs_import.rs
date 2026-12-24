@@ -329,6 +329,7 @@ impl Render for ImportPanel {
                         .flex_none()
                         .gap(px(4.))
                         .cursor_pointer()
+                        .map(noshape_ui::list_item)
                         .hover(|r| r.bg(pal.row_hover))
                         .child(div().w(px(70.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(match d.thumbnail.clone() {
                             Some(img) => gpui_kit::img(img).w(px(64.)).h(px(36.)).object_fit(ObjectFit::Contain).into_any_element(),
@@ -402,6 +403,7 @@ impl Render for ImportPanel {
                         .text_size(px(13.33))
                         .text_color(pal.text)
                         .when(on, |r| r.bg(pal.accent_soft))
+                        .map(|d| noshape_ui::apart_down(d, 0.))
                         .when(!on, |r| r.hover(|r| r.bg(pal.row_hover)))
                         .child(div().size(px(9.)).rounded_full().when(ix.is_none(), |d| d.border_2().border_color(blue)).when(ix.is_some(), |d| d.bg(blue)))
                         .child(div().when(ix.is_none(), |d| d.italic().text_color(rgb(0x888888))).child(label))
@@ -455,6 +457,7 @@ impl Render for ImportPanel {
                     .flex_none()
                     .mb(px(1.))
                     .cursor_pointer()
+                    .map(noshape_ui::list_item)
                     .hover(|r| r.bg(pal.row_hover))
                     .tooltip(crate::ui::user_tooltip(name.clone()))
                     .child(div().w(px(70.)).h(px(40.)).mx(px(2.)).flex_none().flex().items_center().justify_center().child(match self.thumbs.get(&tab_id) {

@@ -2003,6 +2003,7 @@ impl AssemblyView {
             .pr_1()
             .joined()
             .gap_1p5()
+            .map(|d| noshape_ui::apart_down(d, 0.))
             .rounded_sm()
             .text_sm()
             .text_color(if hidden { pal.text_faint } else { pal.text })
@@ -4163,6 +4164,7 @@ impl AssemblyView {
                         .text_size(px(13.33))
                         .text_color(pal.text)
                         .cursor_pointer()
+                        .map(noshape_ui::list_item)
                         .hover(|d| d.bg(pal.row_hover))
                         .child(chip(ix))
                         .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.set_anim_dof(ix, window, cx))),

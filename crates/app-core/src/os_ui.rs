@@ -405,7 +405,7 @@ pub fn query_row(id: impl Into<ElementId>, text: impl Into<SharedString>) -> Sta
 /// Hover/selected styling of a plain clickable row.
 pub fn row_states(d: Stateful<Div>, selected: bool) -> Stateful<Div> {
     let pal = p();
-    d.when(selected, |d| d.bg(pal.accent_soft)).when(!selected, |d| d.hover(|d| d.bg(pal.row_hover)))
+    d.map(noshape_ui::list_item).when(selected, |d| d.bg(pal.accent_soft)).when(!selected, |d| d.hover(|d| d.bg(pal.row_hover)))
 }
 
 

@@ -10,11 +10,12 @@ pub struct Page {
     pub draw: fn() -> Vec<Div>,
 }
 
-pub const PAGES: [Page; 4] = [
+pub const PAGES: [Page; 5] = [
     Page { name: "Buttons", height: 880., draw: buttons },
     Page { name: "Fields", height: 900., draw: fields },
     Page { name: "Lists", height: 760., draw: lists },
     Page { name: "Panels", height: 860., draw: panels },
+    Page { name: "Neighbours", height: 1500., draw: neighbours },
 ];
 
 const STATES: [(&str, State); 5] = [("Idle", State::Idle), ("Hover", State::Hover), ("Pressed", State::Pressed), ("On", State::On), ("Disabled", State::Disabled)];
@@ -163,6 +164,51 @@ fn panels() -> Vec<Div> {
     ]);
     let left = div().flex().flex_col().gap(px(t().space.md)).flex_1().child(panel().p(px(t().space.sm)).child(feature_list())).child(dimension()).children(messages());
     vec![bar, div().h_flex().items_start().gap(px(t().space.md)).child(left).child(extrude.flex_1())]
+}
+
+const TRIO: [&str; 3] = ["Hovered", "Selected", "Idle"];
+
+/// Three of a kind, the first as under the pointer (`hover` where the component leaves that to the mouse), the second taken.
+fn trio(cell: impl Fn(usize, Stateful<Div>) -> Stateful<Div>, hover: Option<Hsla>) -> Vec<Stateful<Div>> {
+    let fill = |i: usize| hover.filter(|_| i == 0);
+    (0..3).map(|i| cell(i, div().id(("trio", i))).when_some(fill(i), |d, fill| d.bg(fill))).collect()
+}
+
+/// Hover shapes never touch: 2 px stay between a hovered item and a selected one, though their hit areas meet.
+fn neighbours() -> Vec<Div> {
+    const LOOKS: [State; 3] = [State::Hover, State::On, State::Idle];
+    let hover = Some(paint(t().state.hover));
+    let icon = || sample_icon(ink());
+    let list = || div().v_flex().joined().w(px(220.));
+    let rows = list().children((0..3).map(|i| row(TRIO[i], 0, LOOKS[i]).child(TRIO[i])));
+    let made = list().children(trio(|i, d| list_item(d.h(px(28.)).px(px(12.)).flex().items_center().child(TRIO[i])).when(i == 1, |d| d.bg(paint(t().state.selected))), hover));
+    let menu = menu().w(px(220.)).children((0..3).map(|i| menu_item(TRIO[i], None, TRIO[i], "", false, LOOKS[i])));
+    let options = dropdown_list().w(px(220.)).children(trio(|i, d| dropdown_row(d, i == 1).child(TRIO[i]), hover));
+    let places = div().v_flex().joined().w(px(220.)).children(trio(|i, d| start_nav(d, i == 1, false).px(px(12.)).child(TRIO[i]), hover));
+    let tools = line_of((0..3).map(|i| tool_button(TRIO[i], icon(), None, LOOKS[i]).into_any_element()));
+    let tabs = form_tabs(trio(|i, d| form_tab(d, i == 1, TRIO[i]), hover)).w(px(300.));
+    let choices = segmented("near", TRIO.map(SharedString::from), 1, |_, _, _| ());
+    let chips = picks_box("near-chips", Picking::Active, trio(|i, d| pick_chip(d, false, false, false).pr(px(8.)).child(TRIO[i]), hover).into_iter().map(|d| d.into_any_element()).collect());
+    let documents = tab_bar().w(px(420.)).children(trio(|i, d| document_tab(d.w(px(120.)).flex().items_center().justify_center(), i == 1).child(TRIO[i]), hover));
+    let cards = div().flex().gap(px(12.)).children((0..3).map(|i| start_tile(div().id(("card", i)).w(px(120.)).h(px(72.)).p(px(10.)), true, i == 1, i == 0).child(TRIO[i])));
+    let buttons = div().flex().gap(px(24.)).h(px(130.)).child(rail().ml_0().flex_none().children(trio(|_, d| rail_cell(d).child(icon()), hover))).child(strip(div().v_flex()).children(trio(|i, d| strip_cell(d, true, i == 1).child(icon()), hover)));
+    vec![
+        part("List rows", [rows.into_any_element()]),
+        part("Rows of a list made by hand", [made.into_any_element()]),
+        part("Menu", [menu.into_any_element()]),
+        part("Dropdown", [options.into_any_element()]),
+        part("Sidebar of the Documents page", [places.into_any_element()]),
+        part("Toolbar", [tools]),
+        part("Rail and right strip", [buttons.into_any_element()]),
+        part("Tabs of a dialog, choices, picks", [tabs.into_any_element(), choices.into_any_element(), chips.into_any_element()]),
+        part("Document tabs", [documents.into_any_element()]),
+        part("Cards", [cards.into_any_element()]),
+    ]
+}
+
+/// Tools as they stand in the toolbar.
+fn line_of(tools: impl IntoIterator<Item = AnyElement>) -> AnyElement {
+    toolbar_card().children(tools).into_any_element()
 }
 
 fn dimension() -> Div {

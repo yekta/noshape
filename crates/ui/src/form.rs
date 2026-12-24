@@ -1,4 +1,4 @@
-use crate::{Button, Glyph, field, floating, glyph, layers, line, medium, paint, shadow, t};
+use crate::{Button, Glyph, apart_both, apart_down, field, floating, glyph, layers, line, medium, paint, shadow, t};
 use gpui_kit::component::button::{ButtonCustomVariant, ButtonVariants as _};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{AnyElement, BoxShadow, Div, ElementId, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Point, Stateful, StatefulInteractiveElement as _, Styled, div, point, px};
@@ -172,7 +172,9 @@ pub fn form_tab(tab: Stateful<Div>, taken: bool, name: impl IntoElement) -> Stat
         }
         TabStyle::Segmented => {
             let hover = paint(t.state.hover);
-            tab.px(px(t.space.xs))
+            // They may take several lines, so they stay apart both ways.
+            apart_both(tab)
+                .px(px(t.space.xs))
                 .h(px(t.size.control - 2. * t.space.xxs))
                 .rounded(px(t.radius.control - t.space.xxs))
                 .text_color(paint(if taken { t.text.primary } else { t.text.secondary }))
@@ -389,7 +391,8 @@ pub fn dropdown_list() -> Div {
 /// One row of a [`dropdown_list`]; `at` is where the keyboard or pointer is.
 pub fn dropdown_row(row: Stateful<Div>, at: bool) -> Stateful<Div> {
     let t = t();
-    row.flex()
+    apart_down(row, 0.)
+        .flex()
         .flex_none()
         .items_center()
         .h(px(t.list.row))

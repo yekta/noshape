@@ -380,6 +380,7 @@ impl VarCompletion {
                 .when(i == 0, |d| d.rounded_t(px(MENU_RADIUS - 1.)))
                 .when(i == last, |d| d.rounded_b(px(MENU_RADIUS - 1.)))
                 .when(Some(i) == highlighted, |d| d.bg(active))
+                .map(|d| noshape_ui::apart_down(d, 0.))
                 .when(Some(i) != highlighted, |d| d.hover(|d| d.bg(pal.row_hover)))
                 .cursor_pointer()
                 .text_size(px(14.))

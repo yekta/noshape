@@ -1031,6 +1031,15 @@ impl VisualTestContext {
         self.update(|window, _| window.rendered_frame.debug_bounds.get(selector).copied())
     }
 
+    /// NOSHAPE PATCH (agent design): every filled rectangle of the last frame that isn't fully clear, in window pixels.
+    pub fn filled_shapes(&mut self) -> Vec<(Bounds<Pixels>, crate::Background)> {
+        self.update(|window, _| {
+            let scale = window.scale_factor();
+            let quads = window.rendered_frame.scene.quads.iter().filter(|q| !q.background.is_transparent());
+            quads.map(|q| (q.bounds.map(|v| crate::px(v.0 / scale)), q.background)).collect()
+        })
+    }
+
     /// Draw an element to the window. Useful for simulating events or actions
     pub fn draw<E>(
         &mut self,

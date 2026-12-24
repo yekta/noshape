@@ -1109,7 +1109,7 @@ pub fn os_checkbox_focused(id: impl Into<ElementId>, label: impl IntoElement, on
 /// A list row's height: rows are 26 px apart, a selected or hovered one filled 24 px high (live2 hm1221-userflow4 s16;
 /// 577 of its earlier shots, and 1727 fills of the assembly's: root, instance, nested, mate and folder rows).
 pub fn list_band<E: Styled>(row: E) -> E {
-    row.h(px(row_h() - 2.)).my(px(1.))
+    row.h(px(row_h() - 2.)).my(px(1.)).rounded(px(noshape_ui::t().row.radius))
 }
 
 /// The line under a related row, also a selected one.
@@ -1138,7 +1138,6 @@ pub fn tree_row(id: impl Into<ElementId>, selected: bool) -> Stateful<Div> {
         .gap(px(3.))
         .text_size(px(ROW_TEXT))
         .text_color(row_ink(selected))
-        .rounded(px(noshape_ui::t().row.radius))
         .when(selected, |d| d.bg(pal.accent_soft))
         .when(!selected, |d| d.hover(|d| d.bg(pal.row_hover)))
 }

@@ -78,6 +78,32 @@ pub fn bold() -> FontWeight {
     FontWeight(t().font.weight.bold)
 }
 
+/// One of several items above each other (docs/DESIGN.md "Hover shapes never touch"): its fills stay `item-gap` away from
+/// the next one's, of which `gap` is there already. Only drawn: place and hit area stay whole.
+pub fn apart_down<E: Styled>(item: E, gap: f32) -> E {
+    item.shape_inset(px(0.), apart(gap))
+}
+
+/// One of several items beside each other, as [`apart_down`].
+pub fn apart_across<E: Styled>(item: E, gap: f32) -> E {
+    item.shape_inset(apart(gap), px(0.))
+}
+
+/// One of a grid of items that meet on every side.
+pub fn apart_both<E: Styled>(item: E) -> E {
+    item.shape_inset(apart(0.), apart(0.))
+}
+
+/// A line of a list made by hand, whose lines meet: rounded fills, `item-gap` apart and a little inside the list.
+pub fn list_item<E: Styled>(row: E) -> E {
+    row.shape_inset(px(t().row.side), apart(0.)).rounded(px(t().row.radius))
+}
+
+/// How far inside an item each side of its fill is drawn, `gap` being the room already there.
+pub fn apart(gap: f32) -> Pixels {
+    px(((t().size.item_gap - gap) / 2.).max(0.))
+}
+
 /// A flex row with its children centred.
 pub(crate) fn line(gap: f32) -> Div {
     div().flex().items_center().gap(px(gap))

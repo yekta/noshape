@@ -291,6 +291,10 @@ pub struct Style {
     /// Box shadow of the element
     pub box_shadow: Vec<BoxShadow>,
 
+    /// NOSHAPE PATCH (agent design): how far inside the element's bounds its fill, border and shadow are drawn, left and
+    /// right (`width`), above and below (`height`). Layout and hit area stay whole.
+    pub shape_inset: Size<Pixels>,
+
     /// The text style of this element
     #[refineable]
     pub text: TextStyleRefinement,
@@ -708,6 +712,14 @@ impl Style {
             window.paint_quad(crate::outline(bounds, crate::red(), BorderStyle::default()));
         }
 
+        // NOSHAPE PATCH (agent design): the drawn shape may be smaller than the element.
+        let bounds = Bounds {
+            origin: bounds.origin + point(self.shape_inset.width, self.shape_inset.height),
+            size: size(
+                (bounds.size.width - self.shape_inset.width * 2.).max(Pixels::ZERO),
+                (bounds.size.height - self.shape_inset.height * 2.).max(Pixels::ZERO),
+            ),
+        };
         let rem_size = window.rem_size();
         let corner_radii = self
             .corner_radii
@@ -812,6 +824,7 @@ impl Default for Style {
             border_style: BorderStyle::default(),
             corner_radii: Corners::default(),
             box_shadow: Default::default(),
+            shape_inset: Size::default(),
             text: TextStyleRefinement::default(),
             mouse_cursor: None,
             opacity: None,

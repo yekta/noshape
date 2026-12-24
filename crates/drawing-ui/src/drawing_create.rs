@@ -293,6 +293,7 @@ impl CreateDrawingDialog {
                         .text_size(px(14.))
                         .cursor_pointer()
                         .when(sel, |d| d.bg(gpui_kit::rgb(0xb2ddf6)).font_weight(FontWeight::SEMIBOLD))
+                        .map(noshape_ui::list_item)
                         .when(!sel, |d| d.hover(|d| d.bg(pal.row_hover)))
                         .child(div().w(px(209.)).truncate().child(t.name.clone()))
                         .child(div().w(px(200.)).truncate().child(t.document.clone()))
@@ -324,6 +325,7 @@ impl CreateDrawingDialog {
                     .cursor_pointer()
                     // Live (drawing/01): the chosen row is `#b2ddf6` and bold.
                     .when(sel, |d| d.bg(gpui_kit::rgb(0xb2ddf6)).font_weight(FontWeight::SEMIBOLD))
+                    .map(noshape_ui::list_item)
                     .when(!sel, |d| d.hover(|d| d.bg(pal.row_hover)))
                     .child(div().w(px(209.)).truncate().child(r.file))
                     .child(div().w(px(200.)).truncate().child(r.document))
@@ -356,6 +358,7 @@ impl CreateDrawingDialog {
                                 .cursor_pointer()
                                 .text_size(px(14.67))
                                 .when(on, |d| d.border_l_4().border_color(pal.accent).font_weight(FontWeight::SEMIBOLD).text_color(pal.accent))
+                                .map(noshape_ui::list_item)
                                 .when(!on, |d| d.pl(px(10.)).text_color(pal.text).hover(|d| d.bg(pal.row_hover)))
                                 .child(crate::assets::icon(&crate::assets::icon_path(icon), 20., cx))
                                 .child(*label)

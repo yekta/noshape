@@ -5542,6 +5542,7 @@ impl PartStudioView {
                 .h(px(26.))
                 .bg(with_alpha(gpui_kit::rgb(0x000000), 0.02))
                 .cursor_pointer()
+                .map(noshape_ui::list_item)
                 .hover(|d| d.bg(pal.row_hover))
                 // Live (part-studio/685): the feature list's full-colour icons (15 px ink, .8)
                 // and its under-defined badge (12 px, 8 px in from the icon's top-left).
@@ -5629,6 +5630,7 @@ impl PartStudioView {
                     .id(SharedString::from(format!("pdep-{fid}")))
                     .h(px(26.))
                     .bg(with_alpha(gpui_kit::rgb(0x000000), 0.02))
+                    .map(noshape_ui::list_item)
                     .hover(|d| d.bg(pal.row_hover))
                     // Live (part-studio/685): the feature list's full-colour icons (15 px ink, .8).
                 .child(div().w(px(25.)).flex().justify_center().opacity(0.8).child(crate::assets::icon(&feature_icon(&ty), crate::ui::LIST_ICON, cx)))

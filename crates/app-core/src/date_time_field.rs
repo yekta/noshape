@@ -258,6 +258,7 @@ impl DateTimeField {
                         .cursor_pointer()
                         .when(!inside, |d| d.text_color(pal.text_muted))
                         .when(chosen == Some(date), |d| d.bg(pal.accent).text_color(gpui_kit::rgb(0xffffff)))
+                        .map(noshape_ui::apart_both)
                         .hover(|d| d.bg(pal.row_hover))
                         .child(date.day().to_string())
                         .on_click(cx.listener(move |t, _: &ClickEvent, _, cx| t.pick_day(date, cx))),
