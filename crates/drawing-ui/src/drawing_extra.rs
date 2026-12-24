@@ -1054,6 +1054,7 @@ impl DrawingEditor {
             .bg(rgb(0xfafafa))
             .border_r_1()
             .border_color(noshape_ui::rule(rgb(0xd1d1d1)))
+            .map(noshape_ui::side_body)
             .text_size(px(13.))
             .child(
                 h_flex()
