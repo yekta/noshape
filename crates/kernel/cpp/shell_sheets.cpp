@@ -3095,43 +3095,118 @@ struct Cloud
   {
     size_t operator()(const std::array<int, 3>& c) const { return ((size_t)c[0] * 73856093u) ^ ((size_t)c[1] * 19349663u) ^ ((size_t)c[2] * 83492791u); }
   };
-  double                                                         size;
-  std::unordered_map<std::array<int, 3>, std::vector<int>, Mix>  cubes;
-  std::vector<gp_Pnt>                                            at;
+  double                                                                            size;
+  std::unordered_map<std::array<int, 3>, std::vector<std::pair<gp_XYZ, int>>, Mix> cubes; // (the points beside their numbers: read in a row)
+  std::vector<gp_Pnt>                                                               at;
 
   std::array<int, 3> cube(const gp_Pnt& p) const { return {(int)std::floor(p.X() / size), (int)std::floor(p.Y() / size), (int)std::floor(p.Z() / size)}; }
-  void               add(const gp_Pnt& p) { cubes[cube(p)].push_back((int)at.size()), at.push_back(p); }
-  // Each point within a cube's size of p, until one is taken.
-  bool any(const gp_Pnt& p, const std::function<bool(int)>& take) const
+  void               add(const gp_Pnt& p) { cubes[cube(p)].emplace_back(p.XYZ(), (int)at.size()), at.push_back(p); }
+  // The cube beside p's (0..26, p's own first), unless all of it is a cube's size away.
+  std::optional<std::array<int, 3>> beside(const gp_Pnt& p, int i) const
   {
-    const auto c = cube(p);
+    i                          = (i + 13) % 27;
+    const std::array<int, 3> c = cube(p), d = {i % 3 - 1, i / 3 % 3 - 1, i / 9 - 1};
+    double                   off = 0;
+    for (int k = 0; k < 3; ++k)
+      if (const double in = p.Coord(k + 1) - c[(size_t)k] * size; d[(size_t)k] != 0)
+        off += d[(size_t)k] < 0 ? in * in : (size - in) * (size - in);
+    if (off >= size * size)
+      return std::nullopt;
+    return std::array<int, 3>{c[0] + d[0], c[1] + d[1], c[2] + d[2]};
+  }
+  // Whether a point lies within a cube's size of p.
+  bool any(const gp_Pnt& p) const
+  {
     for (int i = 0; i < 27; ++i)
-      if (const auto in = cubes.find({c[0] + i % 3 - 1, c[1] + i / 3 % 3 - 1, c[2] + i / 9 - 1}); in != cubes.end())
-        for (const int k : in->second)
-          if (at[(size_t)k].SquareDistance(p) < size * size && take(k))
-            return true;
+      if (const auto c = beside(p, i))
+        if (const auto in = cubes.find(*c); in != cubes.end())
+          for (const auto& x : in->second)
+            if ((x.first - p.XYZ()).SquareModulus() < size * size)
+              return true;
     return false;
   }
   // Takes the points within a cube's size of p out of the cubes, into `out`.
   void move_near(const gp_Pnt& p, std::vector<int>& out)
   {
-    const auto c = cube(p);
     for (int i = 0; i < 27; ++i)
-      if (const auto in = cubes.find({c[0] + i % 3 - 1, c[1] + i / 3 % 3 - 1, c[2] + i / 9 - 1}); in != cubes.end())
-        for (size_t j = 0; j < in->second.size();)
-        {
-          const int k = in->second[j];
-          if (at[(size_t)k].SquareDistance(p) >= size * size)
+      if (const auto c = beside(p, i))
+        if (const auto in = cubes.find(*c); in != cubes.end())
+          for (size_t j = 0; j < in->second.size();)
           {
-            ++j;
-            continue;
+            if ((in->second[j].first - p.XYZ()).SquareModulus() >= size * size)
+            {
+              ++j;
+              continue;
+            }
+            out.push_back(in->second[j].second);
+            in->second[j] = in->second.back();
+            in->second.pop_back();
           }
-          out.push_back(k);
-          in->second[j] = in->second.back();
-          in->second.pop_back();
-        }
   }
 };
+
+// The middles of a face's nu x nv cells that lie in it. (Only by its edges is each one asked for: between them a row's
+// neighbours are in it or not alike, a tenth of the time.)
+std::vector<gp_Pnt2d> net_in(const TopoDS_Face& f, int nu, int nv)
+{
+  double u0, u1, v0, v1;
+  BRepTools::UVBounds(f, u0, u1, v0, v1);
+  const double      du = (u1 - u0) / nu, dv = (v1 - v0) / nv;
+  std::vector<char> by_edge((size_t)(nu * nv), 0);
+  const auto        mark = [&](const gp_Pnt2d& q) {
+    const int i = (int)std::floor((q.X() - u0) / du), j = (int)std::floor((q.Y() - v0) / dv);
+    for (int y = std::max(0, j - 1); y <= std::min(nv - 1, j + 1); ++y)
+      for (int x = std::max(0, i - 1); x <= std::min(nu - 1, i + 1); ++x)
+        by_edge[(size_t)(y * nu + x)] = 1;
+  };
+  bool all = false;
+  for (TopExp_Explorer x(f, TopAbs_EDGE); x.More() && !all; x.Next())
+  {
+    double                          a, b;
+    const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(TopoDS::Edge(x.Current()), f, a, b);
+    if (c.IsNull())
+    {
+      all = true;
+      break;
+    }
+    // (Steps under a cell, halved where the curve goes quicker.)
+    std::vector<std::pair<double, gp_Pnt2d>> ahead;
+    double                                   w = a;
+    gp_Pnt2d                                 q = c->Value(a);
+    mark(q);
+    for (int k = 16; k > 0; --k)
+      ahead.emplace_back(a + (b - a) * k / 16, c->Value(a + (b - a) * k / 16));
+    while (!ahead.empty())
+    {
+      const auto [w1, q1] = ahead.back();
+      if ((std::abs(q1.X() - q.X()) > du || std::abs(q1.Y() - q.Y()) > dv) && w1 - w > 1e-9 * (b - a))
+      {
+        ahead.emplace_back(0.5 * (w + w1), c->Value(0.5 * (w + w1)));
+        continue;
+      }
+      ahead.pop_back(), w = w1, q = q1;
+      mark(q);
+    }
+  }
+  BRepTopAdaptor_FClass2d in(f, 1e-9);
+  std::vector<gp_Pnt2d>   out;
+  for (int j = 0; j < nv; ++j)
+  {
+    int was = -1; // (the last one's away from the edges)
+    for (int i = 0; i < nu; ++i)
+    {
+      const gp_Pnt2d q(u0 + du * (i + 0.5), v0 + dv * (j + 0.5));
+      const bool     asked = all || by_edge[(size_t)(j * nu + i)];
+      if (asked || was < 0)
+        was = in.Perform(q) != TopAbs_OUT;
+      if (was)
+        out.push_back(q);
+      if (asked)
+        was = -1;
+    }
+  }
+  return out;
+}
 
 // Marks the kept faces whose offset bounds nothing of the hollow that opens at the removed faces: it lies nearer than the
 // wall to some kept face, or in a hollow sealed off from them, which stays solid. (On points a tenth of the wall apart.)
@@ -3160,18 +3235,14 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
         return;
       const TopoDS_Face&        f = of[(size_t)k];
       const BRepAdaptor_Surface on(f);
-      BRepTopAdaptor_FClass2d   in(f, 1e-9);
-      double                    u0, u1, v0, v1;
       gp_Pnt                    p;
       gp_Vec                    a, b;
-      BRepTools::UVBounds(f, u0, u1, v0, v1);
-      for (int i = 0; i < nu * nv; ++i)
-        if (const gp_Pnt2d q(u0 + (u1 - u0) * (i % nu + 0.5) / nu, v0 + (v1 - v0) * (i / nu + 0.5) / nv); in.Perform(q) != TopAbs_OUT)
-        {
-          on.D1(q.X(), q.Y(), p, a, b);
-          if (const gp_Vec n = a.Crossed(b); n.Magnitude() > 1e-20)
-            out[(size_t)k].emplace_back(p, n.Normalized() * (f.Orientation() == TopAbs_REVERSED ? 1 : -1));
-        }
+      for (const gp_Pnt2d& q : net_in(f, nu, nv))
+      {
+        on.D1(q.X(), q.Y(), p, a, b);
+        if (const gp_Vec n = a.Crossed(b); n.Magnitude() > 1e-20)
+          out[(size_t)k].emplace_back(p, n.Normalized() * (f.Orientation() == TopAbs_REVERSED ? 1 : -1));
+      }
     });
     return out;
   };
@@ -3191,7 +3262,7 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
       open.add(x.first);
   OSD_Parallel::For(0, (int)kept.size(), [&](int k) {
     std::vector<gp_Pnt>& o = off[(size_t)k];
-    o.erase(std::remove_if(o.begin(), o.end(), [&](const gp_Pnt& p) { return faces.any(p, [](int) { return true; }); }), o.end());
+    o.erase(std::remove_if(o.begin(), o.end(), [&](const gp_Pnt& p) { return faces.any(p); }), o.end());
   });
   std::vector<size_t> of;
   for (size_t k = 0; k < kept.size(); ++k)
@@ -3233,7 +3304,7 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
         continue;
       const gp_Pnt p = c.Value(first + (last - first) * w);
       for (int m = 0; m <= 8; ++m)
-        if (const gp_Pnt r = p.Translated((na * (8 - m) + nb * m).Normalized() * t); !faces.any(r, [](int) { return true; }))
+        if (const gp_Pnt r = p.Translated((na * (8 - m) + nb * m).Normalized() * t); !faces.any(r))
           sides.add(r), of.push_back(kept.size());
     }
   }
@@ -3241,7 +3312,7 @@ void mark_dead(std::vector<Kept>& kept, const std::vector<TopoDS_Shape>& removed
   // (A point reached leaves its cube: none is asked about twice; done once every face is reached.)
   std::vector<char> starts(of.size(), 0);
   std::vector<int>  next;
-  OSD_Parallel::For(0, (int)of.size(), [&](int i) { starts[(size_t)i] = open.any(sides.at[(size_t)i], [](int) { return true; }); });
+  OSD_Parallel::For(0, (int)of.size(), [&](int i) { starts[(size_t)i] = open.any(sides.at[(size_t)i]); });
   for (size_t i = 0; i < of.size(); ++i)
     if (starts[i])
       next.push_back((int)i);
@@ -4063,7 +4134,7 @@ bool hollowed(const TopoDS_Shape& solid, const TopoDS_Shape& cavity, const std::
 
 // `less`: without the sheets that bound no cavity; `settled`: trying without them is no use (some fold and all were made) or not yet its turn.
 static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t, TopoDS_Shape& result, occ::handle<BRepTools_History>& history,
-                      std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>>& faces, std::string& why, bool folding, bool less, bool& settled)
+                      std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>>& faces, std::string& why, bool folding, bool less, bool& settled, bool& waits)
 {
   const bool dbg  = std::getenv("NOSHAPE_SHELL_DEBUG") != nullptr;
   auto       last = std::chrono::steady_clock::now();
@@ -4251,7 +4322,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     return K.folds || ((K.closed[0] || K.closed[1] || K.opened >= 0) && BRepAdaptor_Surface(K.face, false).GetType() > GeomAbs_Torus);
   });
   if (folding && plain)
-    return settled = true, why = "no face's offset folds, none is a free-form tube", false;
+    return settled = waits = true, why = "no face's offset folds, none is a free-form tube", false;
   for (Kept& K : faces_kept)
     if (!K.dead)
       end_at_corners(K, run, [&](const TopoDS_Edge& e) {
@@ -5165,13 +5236,15 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
 }
 
 bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t, TopoDS_Shape& result,
-                     occ::handle<BRepTools_History>& history, std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>>& faces, std::string& why, bool folding)
+                     occ::handle<BRepTools_History>& history, std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>>& faces, std::string& why, bool folding, bool& waits)
 {
   // (A sheet that can't be made may be one the cavity never comes to. All of them first: a sheet run on past its face can
   // bound the cavity where the face's own offset doesn't. Where nothing folds the ordinary ways, a tenth of a second
   // quicker, come first; after them the second try is made even with all the sheets there.)
   bool settled = false;
-  return by_sheets(solid, removed, t, result, history, faces, why, folding, false, settled) || (!settled && by_sheets(solid, removed, t, result, history, faces, why, folding, true, settled));
+  waits        = false;
+  return by_sheets(solid, removed, t, result, history, faces, why, folding, false, settled, waits) ||
+         (!settled && by_sheets(solid, removed, t, result, history, faces, why, folding, true, settled, waits));
 }
 
 std::vector<double> sheet_distances(const TopoDS_Face& face, const std::vector<gp_Pnt>& points, bool threads)
