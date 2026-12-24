@@ -6079,11 +6079,17 @@ fn a_dragged_view_takes_its_aligned_family_as_live() {
     let mut sheet = Sheet::default();
     let projected = |id: u64, direction: [f64; 2], position: [f64; 2]| DrawingView { id: ViewId(id), kind: ViewKind::Projected { parent: ViewId(1), direction: Some(direction) }, position, ..Default::default() };
     sheet.views = vec![base_view(1, TabId(1), ViewOrientation::Front, [80.0, 80.0]), projected(2, [0.0, 1.0], [80.0, 160.0]), projected(3, [1.0, 0.0], [200.0, 80.0]), projected(4, [1.0, 1.0], [200.0, 160.0])];
-    let moved = |sheet: &Sheet, id: u64, d: [f64; 2]| {
-        let mut m = super::dragged_view_positions(sheet, ViewId(id), d);
+    let moved_all = |sheet: &Sheet, ids: &[u64], d: [f64; 2]| {
+        let mut m = super::dragged_view_positions(sheet, &ids.iter().map(|i| ViewId(*i)).collect::<Vec<_>>(), d);
         m.sort_by_key(|(v, _)| v.0);
         m.into_iter().map(|(v, p)| (v.0, [(p[0] * 1e6).round() / 1e6, (p[1] * 1e6).round() / 1e6])).collect::<Vec<_>>()
     };
+    let moved = |sheet: &Sheet, id: u64, d: [f64; 2]| moved_all(sheet, &[id], d);
+    // The isometric dragged with Front selected too: both by the whole drag, Top following in x and Right in y (live2
+    // hm1224-drw-viewdrag s59-62).
+    assert_eq!(moved_all(&sheet, &[4, 1], [-15.0, -13.0]), vec![(1, [65.0, 67.0]), (2, [65.0, 160.0]), (3, [200.0, 67.0]), (4, [185.0, 147.0])]);
+    // Front and Right together: Right by the whole drag, not only by what it would follow.
+    assert_eq!(moved_all(&sheet, &[1, 3], [10.0, -20.0]), vec![(1, [90.0, 60.0]), (2, [90.0, 160.0]), (3, [210.0, 60.0])]);
     // Front dragged (+40, -20): Top follows by +40 in x only, Right by -20 in y only, the isometric stays.
     assert_eq!(moved(&sheet, 1, [40.0, -20.0]), vec![(1, [120.0, 60.0]), (2, [120.0, 160.0]), (3, [200.0, 60.0])]);
     // Right dragged 40 down (and 10 along): Front goes down with it, Top and the isometric stay.

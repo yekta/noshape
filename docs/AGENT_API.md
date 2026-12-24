@@ -5625,6 +5625,7 @@ Examples:
 | `sheet` | integer or string |  | Sheet: number (1 = first) or name ("Sheet1"). Default: the sheet the drawing shows. |
 | `view` | integer | required | View id (drawing_get). |
 | `by` | array of number | required | The drag, sheet mm [dx, dy]. |
+| `with` | array of integer |  | Other views selected with it (ids): they move by the same drag. |
 
 #### drawing_view_linestyle
 

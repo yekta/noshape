@@ -7581,6 +7581,11 @@ fn drawing_view_move_takes_the_aligned_views_along() {
     // Right dragged 40 down (and 10 along): Front goes down with it, Top stays.
     let r = call(&mut ctx, "drawing_view_move", json!({ "drawing": tab, "view": right, "by": [10, -40] }));
     assert!(near(at(&r, &right), [270.0, 90.0]) && near(at(&r, &front), [140.0, 90.0]) && near(at(&r, &top), [140.0, 260.0]), "{}", r["views"]);
+    // Front dragged with Right selected too: both by the whole drag, Top following in x (live2 hm1224-drw-viewdrag).
+    let r = call(&mut ctx, "drawing_view_move", json!({ "drawing": tab, "view": front, "with": [right], "by": [-20, 10] }));
+    assert!(near(at(&r, &front), [120.0, 100.0]) && near(at(&r, &right), [250.0, 100.0]) && near(at(&r, &top), [120.0, 260.0]), "{}", r["views"]);
+    let e = try_call(&mut ctx, "drawing_view_move", json!({ "drawing": tab, "view": front, "with": [999], "by": [5, 0] })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("with"), "{}", e.to_json());
     let e = try_call(&mut ctx, "drawing_view_move", json!({ "drawing": tab, "view": front, "by": [0, 0] })).unwrap_err();
     assert_eq!(e.param.as_deref(), Some("by"), "{}", e.to_json());
     let e = try_call(&mut ctx, "drawing_view_move", json!({ "drawing": tab, "view": 999, "by": [5, 0] })).unwrap_err();

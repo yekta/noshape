@@ -290,13 +290,18 @@ fn across(m: [f64; 2], axis: [f64; 2]) -> [f64; 2] {
 /// Where the views of a sheet go when view `id` is dragged by `d` (sheet mm), as live (live2 feel/drawing.json
 /// followUp F4): a view aligned with its parent follows the parent's move only across its axis (Front dragged: Top
 /// follows in x, Right in y), and a view dragged across its axis takes its parent along (Right dragged down moves Front
-/// down, Top staying). Returns each moved view with its new position.
-pub fn dragged_view_positions(sheet: &Sheet, id: ViewId, d: [f64; 2]) -> Vec<(ViewId, [f64; 2])> {
-    fn go(sheet: &Sheet, v: ViewId, m: [f64; 2], from: Option<ViewId>, moved: &mut Vec<(ViewId, [f64; 2])>) {
+/// down, Top staying). Several views dragged together each move by `d`, the others following them (live2
+/// hm1224-drw-viewdrag s59-62). Returns each moved view with its new position.
+pub fn dragged_view_positions(sheet: &Sheet, dragged: &[ViewId], d: [f64; 2]) -> Vec<(ViewId, [f64; 2])> {
+    type Moved = Vec<(ViewId, [f64; 2])>;
+    fn go(sheet: &Sheet, v: ViewId, m: [f64; 2], from: Option<ViewId>, moved: &mut Moved) {
         if m[0].hypot(m[1]) < 1e-12 || sheet.view(v).is_none() || moved.iter().any(|(x, _)| *x == v) {
             return;
         }
         moved.push((v, m));
+        take_along(sheet, v, m, from, moved);
+    }
+    fn take_along(sheet: &Sheet, v: ViewId, m: [f64; 2], from: Option<ViewId>, moved: &mut Moved) {
         for c in sheet.views.iter().map(|x| x.id).filter(|c| sheet.parent_of(*c) == Some(v) && Some(*c) != from && !c.is_ghost()) {
             match follow(sheet, c) {
                 Follow::Across(axis) => go(sheet, c, across(m, axis), Some(v), moved),
@@ -308,16 +313,21 @@ pub fn dragged_view_positions(sheet: &Sheet, id: ViewId, d: [f64; 2]) -> Vec<(Vi
             go(sheet, p, across(m, axis), Some(v), moved);
         }
     }
-    let mut moved = Vec::new();
-    go(sheet, id, d, None, &mut moved);
+    if d[0].hypot(d[1]) < 1e-12 {
+        return Vec::new();
+    }
+    let mut moved: Moved = dragged.iter().filter(|v| sheet.view(**v).is_some()).map(|v| (*v, d)).collect();
+    for v in dragged {
+        take_along(sheet, *v, d, None, &mut moved);
+    }
     moved.into_iter().filter_map(|(v, m)| sheet.view(v).map(|x| (v, [x.position[0] + m[0], x.position[1] + m[1]]))).collect()
 }
 
-/// Drag view `id` by `d` (sheet mm): the views as [`dragged_view_positions`], with the notes and callouts grouped with a
+/// Drag the views `dragged` by `d` (sheet mm): the views as [`dragged_view_positions`], with the notes and callouts grouped with a
 /// moved view or attached to its geometry (help A20).
-pub fn drag_view(sheet: &mut Sheet, id: ViewId, d: [f64; 2]) {
+pub fn drag_views(sheet: &mut Sheet, dragged: &[ViewId], d: [f64; 2]) {
     let mut moved: Vec<(ViewId, [f64; 2])> = Vec::new();
-    for (v, p) in dragged_view_positions(sheet, id, d) {
+    for (v, p) in dragged_view_positions(sheet, dragged, d) {
         if let Some(x) = sheet.view_mut(v) {
             moved.push((v, [p[0] - x.position[0], p[1] - x.position[1]]));
             x.position = p;

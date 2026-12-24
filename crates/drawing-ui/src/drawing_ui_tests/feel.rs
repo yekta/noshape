@@ -1989,7 +1989,7 @@ fn a_dragged_view_moves_alone_until_release_and_esc_puts_it_back(cx: &mut TestAp
         let (base, child) = s
             .views
             .iter()
-            .find_map(|v| noshape_model::drawing::dragged_view_positions(s, v.id, [30.0, 30.0]).into_iter().find(|(x, _)| *x != v.id).map(|(x, _)| (v.id, x)))
+            .find_map(|v| noshape_model::drawing::dragged_view_positions(s, &[v.id], [30.0, 30.0]).into_iter().find(|(x, _)| *x != v.id).map(|(x, _)| (v.id, x)))
             .expect("a view with an aligned one");
         let pl = e.built.as_ref().and_then(|b| b.placements.iter().find(|p| p.id == base).copied()).expect("its parent placed");
         (base, child, [(pl.min[0] + pl.max[0]) / 2.0, (pl.min[1] + pl.max[1]) / 2.0])
@@ -2042,6 +2042,31 @@ fn a_dragged_view_moves_alone_until_release_and_esc_puts_it_back(cx: &mut TestAp
     let rel = cx.update(|cx| { let e = editor.read(cx); (format!("{:?}", std::mem::discriminant(&e.drag)), e.preview.is_some(), e.view_drag_cancelled, e.drawing.sheets[e.sheet].view(base).map(|v| v.position)) });
     assert_eq!((pos(cx, base), pos(cx, child)), (b0, c0), "the release puts it back: before {before:?} after {after:?} release {rel:?}");
     assert_eq!(shown(cx, base), None, "no preview left");
+    // Two views selected and one of them dragged, or only the other one selected: both move with the pointer while the
+    // button is held, by the same amount, and the selection stays (live2 hm1224-drw-viewdrag s59-62, -viewdrag2 s51-54);
+    // the undo puts them back unselected.
+    let by = |a: Option<[f64; 2]>, from: [f64; 2]| a.map(|a| [((a[0] - from[0]) * 1e6).round(), ((a[1] - from[1]) * 1e6).round()]);
+    for selected in [vec![Sel::View(child), Sel::View(base)], vec![Sel::View(child)]] {
+        cx.update(|cx| editor.update(cx, |e, _| e.selection = selected.clone()));
+        cx.executor().advance_clock(std::time::Duration::from_millis(600));
+        let mut v = VisualTestContext::from_window(window, cx);
+        v.simulate_mouse_move(p, None, Modifiers::default());
+        v.simulate_mouse_down(p, MouseButton::Left, Modifiers::default());
+        v.simulate_mouse_move(q, Some(MouseButton::Left), Modifiers::default());
+        draw(cx, window);
+        let held = by(shown(cx, base), b0);
+        assert!(held.is_some_and(|m| m[0] != 0.0 && m[1] != 0.0), "{held:?}");
+        assert_eq!(by(shown(cx, child), c0), held, "the other selected view moves too");
+        let mut v = VisualTestContext::from_window(window, cx);
+        v.simulate_mouse_up(q, MouseButton::Left, Modifiers::default());
+        draw(cx, window);
+        assert_eq!((by(Some(pos(cx, base)), b0), by(Some(pos(cx, child)), c0)), (held, held));
+        assert_eq!(cx.update(|cx| editor.read(cx).selection.clone()), selected, "the selection stays");
+        cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
+        draw(cx, window);
+        assert_eq!((pos(cx, base), pos(cx, child)), (b0, c0), "one undo puts both back");
+        assert!(cx.update(|cx| editor.read(cx).selection.is_empty()), "unselected by the undo");
+    }
 }
 
 /// Live drawing-feel-1118 (F): Esc while a box is dragged does nothing and the release still selects; a box over empty
@@ -4342,7 +4367,7 @@ fn a_dragged_views_dimensions_are_orange_with_it(cx: &mut TestAppContext) {
                 let (id, view) = e.current_sheet().annotations.iter().find_map(|a| a.kind.view().filter(|_| a.kind.is_dimension()).map(|v| (a.id, v))).expect("a view's dimension");
                 e.selection = vec![Sel::View(view)];
                 e.hover = None;
-                e.drag = Drag::MoveViews { start: [0.0, 0.0], view, fresh: false };
+                e.drag = Drag::MoveViews { start: [0.0, 0.0], views: vec![view], fresh: false };
                 e.preview = Some(e.drawing.clone());
                 e.view_drag_cancelled = cancelled;
                 let picks = e.picks_of(Sel::Annotation(id));

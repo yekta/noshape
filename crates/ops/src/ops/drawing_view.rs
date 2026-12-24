@@ -7,7 +7,8 @@
 
 use noshape_model::prelude::*;
 use super::drawing::{ORIENTATIONS, commit, drawing_field, point, reply, sheet_field};
-use super::drawing_tools::{Target, edge_at, edit_view, pt_arg, target, view_arg};
+use super::drawing_more::id_list;
+use super::drawing_tools::{Target, edge_at, edit_view, no_view, pt_arg, target, view_arg};
 use super::{doc_field, s};
 use crate::drawing::{self as dr, SheetModel};
 use crate::error::OpError;
@@ -119,7 +120,7 @@ pub fn ops() -> Vec<Op> {
             verb: "view_move",
             summary: "Drag a view on its sheet",
             description: "Drag `view` by `by` (sheet mm, [dx, dy]), as a drag in the sheet: the views aligned with it follow, each only across its alignment axis (Front dragged: Top follows in x, Right in y), a view dragged across its axis takes its parent along (Right dragged down moves Front down), an isometric or detail view follows its parent whole, and one with \"Suppress alignment with parent\" stays; the notes and callouts attached to a moved view go along. One edit (\"Move view\"). Replies with the sheet (`views` with their positions).",
-            fields: with(common(), vec![req("by", point(), "The drag, sheet mm [dx, dy].")]),
+            fields: with(common(), vec![req("by", point(), "The drag, sheet mm [dx, dy]."), opt("with", json!({ "type": "array", "items": { "type": "integer" } }), "Other views selected with it (ids): they move by the same drag.")]),
             mutates: true,
             destructive: false,
             run: view_move,
@@ -753,12 +754,20 @@ fn view_move(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let od = od(ctx, a)?;
     let t = target(od, a)?;
     let id = view_arg(&t, a, "view")?;
+    let mut views = vec![id];
+    for v in id_list(a, "with")? {
+        let v = ViewId(v);
+        t.d.sheets[t.sheet].view(v).ok_or_else(|| OpError::param("with", &no_view(&t.d.sheets[t.sheet], v.0)))?;
+        if !views.contains(&v) {
+            views.push(v);
+        }
+    }
     let by = pt_arg(a, "by")?;
     if !(by[0].is_finite() && by[1].is_finite()) || by[0].hypot(by[1]) < 1e-9 {
         return Err(OpError::param("by", "a drag other than [0, 0]"));
     }
     let mut d = t.d.clone();
-    noshape_model::drawing::drag_view(&mut d.sheets[t.sheet], id, by);
+    noshape_model::drawing::drag_views(&mut d.sheets[t.sheet], &views, by);
     commit(od, t.tab, t.sheet, d, "Move view")?;
     Ok(reply(od, t.tab, t.sheet, false)?.into())
 }

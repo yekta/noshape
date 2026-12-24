@@ -1752,20 +1752,17 @@ impl DrawingEditor {
                 self.drag = Drag::Pan { last_px: lp };
                 self.redraw(cx);
             }
-            // Only the dragged view moves while the button is held (with what moves with it); the views aligned with it
+            // Only the dragged views move while the button is held (with what moves with them); the views aligned with them
             // follow on release (live drawing-feel-1118 drag2: Top stays while Front is dragged, then jumps).
             Drag::MoveViews { .. } if self.view_drag_cancelled => {}
-            Drag::MoveViews { start, view, .. } => {
+            Drag::MoveViews { start, views, .. } => {
                 let mut dr = self.drawing.clone();
-                if let Some(s) = dr.sheets.get_mut(self.sheet)
-                    && let Some((_, p)) = noshape_model::drawing::dragged_view_positions(s, view, sub(self.cursor, start)).into_iter().find(|(v, _)| *v == view)
-                    && let Some(old) = s.view(view).map(|v| v.position)
-                {
-                    let m = sub(p, old);
-                    if let Some(x) = s.view_mut(view) {
-                        x.position = p;
+                if let Some(s) = dr.sheets.get_mut(self.sheet) {
+                    let m = sub(self.cursor, start);
+                    for x in s.views.iter_mut().filter(|x| views.contains(&x.id)) {
+                        x.position = [x.position[0] + m[0], x.position[1] + m[1]];
                     }
-                    for a in s.annotations.iter_mut().filter(|a| a.moves_with_view() == Some(view)) {
+                    for a in s.annotations.iter_mut().filter(|a| a.moves_with_view().is_some_and(|v| views.contains(&v))) {
                         a.position = [a.position[0] + m[0], a.position[1] + m[1]];
                     }
                 }
@@ -2187,11 +2184,11 @@ impl DrawingEditor {
                 self.selection.clear();
                 self.redraw(cx);
             }
-            Drag::MoveViews { start, view, fresh } => {
+            Drag::MoveViews { start, views, fresh } => {
                 if self.preview.take().is_some() {
                     let mut dr = self.drawing.clone();
                     if let Some(s) = dr.sheets.get_mut(self.sheet) {
-                        noshape_model::drawing::drag_view(s, view, sub(self.cursor, start));
+                        noshape_model::drawing::drag_views(s, &views, sub(self.cursor, start));
                     }
                     self.commit("Move view", dr, cx);
                 }
@@ -2499,6 +2496,18 @@ impl DrawingEditor {
         }
     }
 
+    /// The drag of the view pressed and every other selected one. With views selected the selection stays as it is, the
+    /// pressed view in it or not; else the pressed one is selected while held (live hm1224-drw-viewdrag2 s1-54).
+    fn view_drag(&mut self, view: ViewId, start: [f64; 2]) -> Drag {
+        let selected = |s: &Sel| if let Sel::View(v) = s { Some(*v) } else { None };
+        let fresh = !self.selection.iter().any(|s| selected(s).is_some());
+        if fresh {
+            self.selection = vec![Sel::View(view)];
+        }
+        let views = std::iter::once(view).chain(self.selection.iter().filter_map(selected).filter(|v| *v != view)).collect();
+        Drag::MoveViews { start, views, fresh }
+    }
+
     /// The drag a press at `start` begins; `handles`: a selected note's grips and leaders' handles can take it.
     fn start_drag(&mut self, pick: Option<u32>, start: [f64; 2], handles: bool) -> Drag {
         if handles && let Some(d) = self.leader_bend_drag(start).or_else(|| self.leader_node_drag(start)).or_else(|| self.leader_end_drag(start)) {
@@ -2535,22 +2544,20 @@ impl DrawingEditor {
         if matches!(self.tool, Tool::Select)
             && let Some(view) = self.pk().hole_press_view(start)
         {
-            let fresh = !self.selection.contains(&Sel::View(view));
-            if fresh {
-                self.selection = vec![Sel::View(view)];
-            }
-            return Drag::MoveViews { start, view, fresh };
+            return self.view_drag(view, start);
         }
         // Nothing there: a box select (qa DRAWING-BOX-SELECT).
-        let Some(sel) = self.sel_at(pick, start) else { return Drag::SelectBox { start } };
+        let Some(sel) = self.select_target(pick, start) else { return Drag::SelectBox { start } };
+        // (Live: a view moves by its edges too; the views aligned with it follow: `dragged_view_positions`.)
+        if let Sel::View(view) = sel {
+            return self.view_drag(view, start);
+        }
         let fresh = !self.selection.contains(&sel);
         if fresh {
             self.selection = vec![sel];
         }
         let sheet = &self.drawing.sheets[self.sheet];
         match sel {
-            // (Live: a view moves by its edges too; the views aligned with it follow: `dragged_view_positions`.)
-            Sel::View(id) | Sel::Edge(id, _) => Drag::MoveViews { start, view: id, fresh },
             Sel::Annotation(aid) => match self.built.as_ref().and_then(|b| b.resolved.annotations.iter().find(|a| a.id == aid).cloned()) {
                 Some(a) if !matches!(a.kind, AnnotationKind::Centermark { .. } | AnnotationKind::Centerline { .. }) => Drag::MoveAnnotation { start, fresh: fresh && a.kind.is_dimension(), orig: a },
                 _ => Drag::None,
@@ -2570,7 +2577,7 @@ impl DrawingEditor {
             },
             Sel::ViewLabel(v) => self.label_drag(v, start),
             // Dragging the indicator's line (off its dots) does nothing (live u-914).
-            Sel::Table(_) | Sel::Break(..) | Sel::Hatch(_) | Sel::AutoCentermark(..) | Sel::AuxIndicator(_) | Sel::CutLine(_) | Sel::HoleAxis(_) | Sel::FormatLine(_) => Drag::None,
+            Sel::Table(_) | Sel::Break(..) | Sel::Hatch(_) | Sel::AutoCentermark(..) | Sel::AuxIndicator(_) | Sel::CutLine(_) | Sel::HoleAxis(_) | Sel::FormatLine(_) | Sel::View(_) | Sel::Edge(..) => Drag::None,
         }
     }
 

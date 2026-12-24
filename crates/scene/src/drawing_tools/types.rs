@@ -259,8 +259,9 @@ pub enum Drag {
     Pan { last_px: [f64; 2] },
     /// Drag zoom about `anchor` (mouse-control presets with a zoom drag).
     Zoom { anchor: [f64; 2], last_px: [f64; 2] },
+    /// `views`: the one pressed and, when it was selected, the others selected with it (live2 hm1224-drw-viewdrag s59).
     /// `fresh`: the press selected the view (it wasn't before): released, nothing stays selected (live2 drw-view-drag-undo).
-    MoveViews { start: [f64; 2], view: ViewId, fresh: bool },
+    MoveViews { start: [f64; 2], views: Vec<ViewId>, fresh: bool },
     /// `fresh`: a dimension the press selected (it wasn't before): released, it isn't selected (live feel coverage
     /// 11-20 D2: tan hover with grips while the pointer is on it, black away).
     MoveAnnotation { start: [f64; 2], orig: Annotation, fresh: bool },

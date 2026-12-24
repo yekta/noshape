@@ -1015,6 +1015,7 @@ impl DrawingEditor {
     fn reload(&mut self, cx: &mut Context<Self>) {
         self.update_info(cx);
         let sources_at = self.drawing.sources_at.clone();
+        let places: Vec<_> = self.drawing.sheets.get(self.sheet).iter().flat_map(|s| s.views.iter().map(|v| (v.id, v.position))).collect();
         if let Some(TabContent::Drawing(d)) = self.doc.read(cx).session.doc.tab(self.tab).map(|t| &t.content) {
             // Undoing a sheet's views keeps its scale shown (live; qa5 D14).
             let shown: Vec<u32> = self.drawing.sheets.iter().filter(|s| s.scale_shown || !s.views.is_empty()).map(|s| s.uid).collect();
@@ -1052,7 +1053,9 @@ impl DrawingEditor {
         self.closed_views.retain(|(i, v)| *i != self.sheet && self.drawing.sheets.get(*i).is_some_and(|s| s.view(*v).is_some()));
         let sheet = &self.drawing.sheets[self.sheet];
         self.selection.retain(|s| match s {
-            Sel::View(v) | Sel::Edge(v, _) => sheet.view(*v).is_some(),
+            // A view an undo or redo moves is no longer selected (live hm1224-drw-viewdrag s64, -viewdrag2 s22-57).
+            Sel::View(v) => sheet.view(*v).is_some_and(|x| places.iter().all(|(id, at)| id != v || *at == x.position)),
+            Sel::Edge(v, _) => sheet.view(*v).is_some(),
             Sel::Annotation(a) => sheet.annotations.iter().any(|x| x.id == *a),
             Sel::Table(t) | Sel::HoleAxis(t) => sheet.table(*t).is_some(),
             Sel::Break(v, i) => sheet.view(*v).is_some_and(|v| *i < v.breaks.len()),
@@ -1795,7 +1798,7 @@ impl DrawingEditor {
                 }
             }
             // A dragged view goes orange, with its dimensions and notes (live drw-drag-feel-1122 V, feel/cov-1120).
-            if let Some(view) = self.dragged_view() {
+            for &view in self.dragged_views() {
                 let label = |p: &u32| matches!(b.picks.get(*p as usize), Some(PickTarget::ViewLabel(_)));
                 for p in self.picks_of(Sel::View(view)).into_iter().filter(|p| !label(p)) {
                     scene.add_flag(p, state::SELECTED);
@@ -1879,11 +1882,11 @@ impl DrawingEditor {
         scene
     }
 
-    /// The view a drag is moving (the preview shown, not cancelled with Esc).
-    pub(crate) fn dragged_view(&self) -> Option<ViewId> {
-        match self.drag {
-            Drag::MoveViews { view, .. } if self.preview.is_some() && !self.view_drag_cancelled => Some(view),
-            _ => None,
+    /// The views a drag is moving (the preview shown, not cancelled with Esc).
+    pub(crate) fn dragged_views(&self) -> &[ViewId] {
+        match &self.drag {
+            Drag::MoveViews { views, .. } if self.preview.is_some() && !self.view_drag_cancelled => views,
+            _ => &[],
         }
     }
 
@@ -2163,9 +2166,9 @@ impl DrawingEditor {
         // A hovered cutting line frames its section view light blue (live2 drw-tools-1119 sl.png).
         let colour = if select && self.hovered_cut_line().is_some() { sheet_marks().related.hex() } else { sheet_marks().hover.hex() };
         // A dragged view: the selected look's frame (live drw-drag-feel-1122 V).
-        let dragged = self.dragged_view();
-        let hovered = hovered.filter(|v| dragged != Some(*v));
-        let mut frames: Vec<(ViewId, u32)> = hovered.map(|v| (v, colour)).into_iter().chain(dragged.map(|v| (v, sheet_marks().selected.hex()))).collect();
+        let dragged = self.dragged_views();
+        let hovered = hovered.filter(|v| !dragged.contains(v));
+        let mut frames: Vec<(ViewId, u32)> = hovered.map(|v| (v, colour)).into_iter().chain(dragged.iter().map(|v| (*v, sheet_marks().selected.hex()))).collect();
         for s in self.selection.iter().chain(lit.map(Sel::View).iter()) {
             if let Sel::View(v) = s
                 && Some(*v) != hovered

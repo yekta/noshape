@@ -314,7 +314,7 @@ fn paste_table(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
 
 // ------------------------------------------------------------ copy / paste
 
-fn id_list(a: &Args, name: &str) -> Result<Vec<u64>, OpError> {
+pub(super) fn id_list(a: &Args, name: &str) -> Result<Vec<u64>, OpError> {
     match a.opt_array(name)? {
         None => Ok(Vec::new()),
         Some(l) => l.iter().enumerate().map(|(i, v)| v.as_u64().ok_or_else(|| OpError::param(&format!("{name}[{i}]"), "an id"))).collect(),
