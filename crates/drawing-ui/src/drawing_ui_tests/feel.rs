@@ -1521,7 +1521,7 @@ fn a_toolbar_tools_help_shows_after_3_s_under_the_toolbar(cx: &mut TestAppContex
     draw(cx, window);
     // (The editor fills the test window.)
     let b = shown(cx).expect("shown by 3.2 s");
-    assert_eq!((b.left(), b.top(), b.size.width), (px(0.), px(crate::ui::toolbar_h() + 1.), px(400.)), "{b:?}");
+    assert_eq!((b.left(), b.top(), b.size.width), (px(0.), px(crate::ui::TOOLBAR_H + 1.), px(400.)), "{b:?}");
     let h = crate::drawing_help::help("Projected view (p)").expect("Projected view's help");
     assert_eq!(h.steps.len(), 3, "live's three steps");
     assert_eq!(crate::ui_script::shown_tooltip(), Some(format!("Projected view (p) / Projected view (p) {} {}", h.intro, h.steps.join(" "))));

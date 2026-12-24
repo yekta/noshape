@@ -248,8 +248,8 @@ pub(super) fn build(cube: &ViewCube, c: &SolidColors, rotation: DQuat, dpr: f32,
         // Fades out as its face turns edge-on, where it can't be read.
         let shown = (((inv * CubeCell(*n).dir()).z - 0.05) / 0.2).clamp(0.0, 1.0) as f32;
         if shown > 0.0 {
-            let polys: Vec<Vec<DVec2>> = contours.iter().map(|p| p.iter().map(|q| at((inv * *q).truncate()) * f64::from(dpr)).collect()).collect();
-            out.fill_exact(&polys, [c.label[0], c.label[1], c.label[2], c.label[3] * shown]);
+            let polys: Vec<Vec<DVec2>> = contours.iter().map(|p| p.iter().map(|q| at((inv * *q).truncate())).collect()).collect();
+            out.fill(&polys, [c.label[0], c.label[1], c.label[2], c.label[3] * shown], dpr);
         }
     }
 

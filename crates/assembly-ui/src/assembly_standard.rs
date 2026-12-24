@@ -567,7 +567,7 @@ impl AssemblyView {
             // Live skb/800: both fields editable (white), ⟲ resets the
             // Description, the note, then [Save] [Cancel].
             let field = |st: &Entity<InputState>| {
-                gpui_kit::base::input::input_frame(div().w(px(161.)).h(px(26.)).flex_none().bg(gpui_kit::rgb(0xffffff)).border_b_1().border_color(gpui_kit::rgb(0xcccccc)).map(noshape_ui::input_box).child(crate::os_ui::input_h(Input::new(st).appearance(false).text_size(px(12.)), 25.))).into_any_element()
+                gpui_kit::base::input::input_frame(div().w(px(161.)).h(px(26.)).flex_none().bg(gpui_kit::rgb(0xffffff)).border_b_1().border_color(gpui_kit::rgb(0xcccccc)).child(crate::os_ui::input_h(Input::new(st).appearance(false).text_size(px(12.)), 25.))).into_any_element()
             };
             let reset = small_button("std-description-reset").child(crate::assets::icon(&icon_path("reset-default"), 18., cx)).tooltip(crate::ui::tooltip("Reset to default")).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                 let d = this.std_spec().description();
@@ -583,7 +583,6 @@ impl AssemblyView {
                 .child(
                     h_flex()
                         .justify_center()
-                        .joined()
                         .gap(px(4.))
                         .py(px(6.))
                         .child(btn("std-props-save", "Save").on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_props_done(true, cx))))
@@ -735,16 +734,21 @@ impl AssemblyView {
             this.ui.std.props_edit = None;
             cx.notify();
         };
-        let head = noshape_ui::form_header()
-            .child(div().flex_1().child("Edit standard content"))
-            .child(div().id("std-edit-ok").map(|d| noshape_ui::accept_box(d, false, false)).cursor_pointer().child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_update(cx))))
-            .child(div().id("std-edit-close").map(|d| noshape_ui::cancel_box(d, true)).cursor_pointer().child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| close(this, cx))));
+        let head = h_flex()
+            .h(px(29.))
+            .pl(px(6.))
+            .bg(gpui_kit::rgb(0xffffff))
+            .border_b_1()
+            .border_color(gpui_kit::rgb(0xd7d7d7))
+            .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Edit standard content"))
+            .child(div().id("std-edit-ok").size(px(28.)).flex().items_center().justify_center().bg(pal.accept).cursor_pointer().child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_update(cx))))
+            .child(div().id("std-edit-close").size(px(28.)).flex().items_center().justify_center().cursor_pointer().hover(|d| d.bg(pal.panel_hover)).child(crate::assets::icon("dialog-cancel", 24., cx)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| close(this, cx))));
         v_flex()
             .id("std-edit-panel")
             .occlude()
             .w(px(300.))
             .bg(pal.dialog_bg)
-            .map(noshape_ui::form_edge)
+            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
             .text_color(pal.text)
             .child(head)
             .child(self.render_standard_content(true, cx))

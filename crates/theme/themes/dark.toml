@@ -56,8 +56,7 @@ link = "blue.200"
 
 [icon]
 primary = "grey.100"
-secondary = "#5e5e61"
-secondary-line = "#808086"
+secondary = "grey.500"
 accent = "blue.400"
 
 [border]
@@ -103,35 +102,6 @@ control = [{ y = 1, blur = 2, color = "black / 30%" }]
 panel = [{ y = 1, blur = 2, color = "black / 20%" }, { y = 4, blur = 16, color = "black / 20%" }]
 popup = [{ y = 1, blur = 3, color = "black / 35%" }, { y = 8, blur = 24, color = "black / 40%" }]
 dialog = [{ y = 2, blur = 6, color = "black / 35%" }, { y = 16, blur = 48, color = "black / 50%" }]
-
-[segment]
-thumb = "grey.700"
-
-[shell.tab]
-on-shadow = [{ y = 1, blur = 2, color = "black / 20%" }, { y = 4, blur = 16, color = "black / 20%" }]
-
-[list]
-shadow = [{ y = 1, blur = 3, color = "black / 35%" }, { y = 8, blur = 24, color = "black / 40%" }]
-
-[form]
-shadow = [{ y = 1, blur = 3, color = "black / 35%" }, { y = 8, blur = 24, color = "black / 40%" }]
-
-[form.action]
-cancel-hover = "grey.700"
-cancel-pressed = "grey.600"
-
-[notice]
-shadow = [{ y = 1, blur = 3, color = "black / 35%" }, { y = 8, blur = 24, color = "black / 40%" }]
-prompt-shadow = [{ y = 1, blur = 3, color = "black / 35%" }, { y = 8, blur = 24, color = "black / 40%" }]
-
-[dimension]
-shadow = [{ y = 1, blur = 3, color = "black / 35%" }, { y = 8, blur = 24, color = "black / 40%" }]
-
-[progress]
-pill-shadow = [{ y = 1, blur = 3, color = "black / 35%" }, { y = 8, blur = 24, color = "black / 40%" }]
-
-[tooltip]
-shadow = [{ y = 1, blur = 2, color = "black / 40%" }, { y = 4, blur = 12, color = "black / 40%" }]
 
 [view3d]
 sheet-surround = "grey.850"

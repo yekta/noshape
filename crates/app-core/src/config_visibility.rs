@@ -338,7 +338,6 @@ impl VisibilityDialog {
             .border_1()
             .border_color(gpui_kit::rgb(if invalid { ERROR } else { BORDER }))
             .when(open, |d| d.border_2().border_color(gpui_kit::rgb(FOCUS)).pl(px(9.)))
-            .map(noshape_ui::input_box)
             .text_size(px(14.))
             .text_color(if invalid { gpui_kit::rgb(ERROR) } else { pal.text })
             .when(!enabled, |d| d.opacity(0.5).cursor_not_allowed())
@@ -1048,7 +1047,7 @@ impl Render for VisibilityDialog {
             .h(px(54.))
             .px(px(10.))
             .border_b_1()
-            .border_color(os::modal_rule())
+            .border_color(gpui_kit::rgb(os::MODAL_DIVIDER))
             .child(
                 h_flex()
                     .w(relative(0.75))
@@ -1127,7 +1126,7 @@ impl Render for VisibilityDialog {
             .px(px(12.))
             .gap(px(4.))
             .border_t_1()
-            .border_color(os::modal_rule())
+            .border_color(gpui_kit::rgb(os::MODAL_DIVIDER))
             .child(icon_btn("vis-help", "help", "Help", true, cx).mx(px(8.)).on_click(|_, _, cx| crate::help::open("Configurations", cx)))
             .child(icon_btn("vis-undo", "undo", "Undo", can_undo, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(prev) = this.undo.pop() {

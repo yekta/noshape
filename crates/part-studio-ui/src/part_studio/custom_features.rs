@@ -182,7 +182,7 @@ impl PartStudioView {
         Some(
             crate::ui::tool_button("tb-linked-custom-features", "linked-custom-features", false, cx)
                 .w(px(crate::ui::TOOL_CELL + crate::ui::TOOL_CARET_W))
-                .child(crate::ui::menu_arrow("tool-caret", 10., crate::theme::p().text))
+                .child(crate::ui::glyph("tool-caret", 10., crate::theme::p().text))
                 .child(canvas(move |b, _, _| b2.set(b), |_, _, _, _| {}).absolute().size_full())
                 .tooltip("Linked custom features in this Part Studio")
                 .map(|d| crate::ui_script::mark(d, || "button:Linked custom features in this Part Studio".into()))
@@ -220,7 +220,7 @@ impl PartStudioView {
         let main = match &face {
             Some(f) => {
                 let id = f.type_id.clone();
-                let btn = crate::ui::split_tool_button_with("tb-add-custom", crate::ui::initials_icon(&f.name).size(px(crate::ui::bar_icon())), false, cx).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.start_feature(&id, window, cx)));
+                let btn = crate::ui::split_tool_button_with("tb-add-custom", crate::ui::initials_icon(&f.name), false, cx).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.start_feature(&id, window, cx)));
                 let (name, id) = (f.name.clone(), f.type_id.clone());
                 let view = cx.entity();
                 let btn = btn.os_context_menu(move |m, _, cx| my_feature_menu(m, view.clone(), id.clone(), cx));

@@ -368,10 +368,59 @@ pub fn contains(shelf: &Shelf, key: &str) -> bool {
     path(&shelf.dir, key).exists() && shelf.doc.as_deref().is_none_or(|d| doc_row(d, key).is_some())
 }
 
+/// The spinner in a `size` px box (the overlay's 41 px; a list row's smaller).
+pub fn spinner(size: f32) -> impl IntoElement {
+    spinner_ring(size, 13.5 * size / 41.)
+}
+
+/// One turn of the spinner.
+pub const SPINNER_TURN: Duration = Duration::from_millis(1100);
+
+/// The spinner's arcs at `t` (0 to 1) into a turn, drawn in order: (from, to radians clockwise from 3 o'clock, colour):
+/// the whole grey ring, then the blue quarter turning with it.
+pub fn spinner_arcs(t: f32) -> [(f32, f32, Rgba); 2] {
+    let tau = std::f32::consts::TAU;
+    let start = t * tau - tau / 4.;
+    [(0., tau, rgb(0xd7d7d7)), (start, start + tau / 4., rgb(0x1651b0))]
+}
+
+/// Onshape's spinner (live2 11-18, computed CSS): a 30 px circle, its 3 px ring rgb(215,215,215) with a quarter in
+/// rgb(22,81,176), turning once in 1.1 s; `r` the ring's middle radius in a `size` px box.
+pub fn spinner_ring(size: f32, r: f32) -> impl IntoElement {
+    let scale = r / 13.5;
+    div().size(px(size)).flex_none().with_animation(SharedString::from(format!("pending-spinner-{size}")), Animation::new(SPINNER_TURN).repeat(), move |d, t| {
+        d.child(
+            canvas(
+                |_, _, _| {},
+                move |bounds, _, window, _| {
+                    let c = bounds.center();
+                    let ring = |from: f32, to: f32, color: Rgba, window: &mut Window| {
+                        let steps = 48;
+                        let mut pb = PathBuilder::stroke(px((3. * scale).max(1.5)));
+                        for i in 0..=steps {
+                            let a = from + (to - from) * i as f32 / steps as f32;
+                            let p = point(c.x + px(r * a.cos()), c.y + px(r * a.sin()));
+                            if i == 0 { pb.move_to(p) } else { pb.line_to(p) }
+                        }
+                        if let Ok(path) = pb.build() {
+                            window.paint_path(path, color);
+                        }
+                    };
+                    for (from, to, color) in spinner_arcs(t) {
+                        ring(from, to, color, window);
+                    }
+                },
+            )
+            .size_full(),
+        )
+    })
+}
+
 /// Onshape's document-load state over a studio's graphics (live behaviours "speed: psui open a document",
 /// hose-run2-spinner-stages.png; live2 feedback.json progress.documentLoad): the large spinner (a ~100 px ring) in the
 /// middle over a translucent white, one message line under it ("Loading studio data…", "Loading graphics…").
 pub fn loading_overlay(message: &'static str) -> AnyElement {
+    let pal = crate::theme::p();
     div()
         .id("loading-overlay")
         .occlude()
@@ -379,12 +428,13 @@ pub fn loading_overlay(message: &'static str) -> AnyElement {
         .top_0()
         .left_0()
         .size_full()
-        .bg(noshape_ui::paint(noshape_ui::t().progress.veil))
+        .bg(gpui_kit::rgba(0xffffffb3))
         .flex()
         .flex_col()
         .items_center()
         .justify_center()
-        .child(noshape_ui::loading(message))
+        .child(spinner(136.))
+        .child(div().mt(px(-6.)).text_size(px(13.)).text_color(pal.text_muted).child(message))
         .into_any_element()
 }
 
@@ -397,11 +447,11 @@ pub fn regenerating_row() -> AnyElement {
     let pal = crate::theme::p();
     gpui_kit::component::h_flex()
         .id("regenerating-row")
-        .h(px(crate::ui::row_h()))
+        .h(px(crate::ui::ROW_H))
         .flex_none()
         .gap(px(6.))
         .pl(px(9.))
-        .child(noshape_ui::spinner(noshape_ui::t().progress.small))
+        .child(spinner(18.))
         .child(div().text_size(px(crate::ui::ROW_TEXT)).text_color(pal.text_muted).child("Regenerating…"))
         .into_any_element()
 }
@@ -431,9 +481,7 @@ fn evict(dir: &Path, cap: u64) {
 
 #[cfg(test)]
 mod tests {
-    use super::{Shelf, build_id_of, evict, key_for, load, path, store, variant};
-
-    use noshape_ui::{SPINNER_TURN, spinner_arcs};
+    use super::{SPINNER_TURN, Shelf, build_id_of, evict, key_for, load, path, spinner_arcs, store, variant};
 
     /// Live2 spinner 11-18 (computed CSS): a grey rgb(215,215,215) ring under a blue rgb(22,81,176) quarter that turns
     /// once in 1.1 s, starting at 12 o'clock.
@@ -441,12 +489,11 @@ mod tests {
     fn the_spinner_is_a_grey_ring_with_a_blue_quarter_turning_in_1_1_s() {
         let tau = std::f32::consts::TAU;
         assert_eq!(SPINNER_TURN, std::time::Duration::from_millis(1100));
-        let look = &noshape_ui::t().progress;
-        let [ring, quarter] = spinner_arcs(look, 0.);
-        assert_eq!((ring.0, ring.1, ring.2), (0., tau, gpui_kit::rgb(0xd7d7d7).into()), "the whole ring, grey");
-        assert_eq!(quarter.2, gpui_kit::rgb(0x1651b0).into(), "the quarter, blue");
+        let [ring, quarter] = spinner_arcs(0.);
+        assert_eq!((ring.0, ring.1, ring.2), (0., tau, gpui_kit::rgb(0xd7d7d7)), "the whole ring, grey");
+        assert_eq!(quarter.2, gpui_kit::rgb(0x1651b0), "the quarter, blue");
         assert!((quarter.0 + tau / 4.).abs() < 1e-6 && (quarter.1 - quarter.0 - tau / 4.).abs() < 1e-6, "a quarter from 12 o'clock: {quarter:?}");
-        let [_, half] = spinner_arcs(look, 0.5);
+        let [_, half] = spinner_arcs(0.5);
         assert!((half.0 - quarter.0 - tau / 2.).abs() < 1e-5, "half a turn on at t = 0.5: {half:?}");
     }
 

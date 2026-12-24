@@ -91,7 +91,7 @@ pub(super) struct FrontHost {
 impl gpui_kit::Render for FrontHost {
     fn render(&mut self, _: &mut gpui_kit::Window, _: &mut gpui_kit::Context<Self>) -> impl gpui_kit::IntoElement {
         use gpui_kit::{ParentElement as _, Styled as _};
-        gpui_kit::div().relative().size_full().child(self.view.clone()).child(gpui_kit::div().absolute().top(px(crate::ui::toolbar_h())).left_0().right_0().bottom_0().child(self.front.clone()))
+        gpui_kit::div().relative().size_full().child(self.view.clone()).child(gpui_kit::div().absolute().top(px(crate::ui::TOOLBAR_H)).left_0().right_0().bottom_0().child(self.front.clone()))
     }
 }
 
@@ -1312,7 +1312,7 @@ fn the_measure_panel_hangs_from_a_fixed_top(cx: &mut TestAppContext) {
     let window_w = cx.update_window(window, |_, w, _| f32::from(w.viewport_size().width)).unwrap();
     let b = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("measure-panel").expect("the Measure panel");
     let (top, right) = (f32::from(b.top()), window_w - f32::from(b.right()));
-    assert!((top - (crate::ui::toolbar_h() + super::MEASURE_TOP)).abs() < 0.5 && (right - super::MEASURE_RIGHT).abs() < 0.5, "top {top}, {right} from the right");
+    assert!((top - (crate::ui::TOOLBAR_H + super::MEASURE_TOP)).abs() < 0.5 && (right - super::MEASURE_RIGHT).abs() < 0.5, "top {top}, {right} from the right");
 }
 
 /// Live asm-replicate-pick-mated-pin (ASM-REPLICATE-MATED-PIN-ROW): the mated pin picked fills Instances and Mate to be

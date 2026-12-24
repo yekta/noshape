@@ -1,13 +1,13 @@
 use crate::{Glyph, State, bold, glyph, line, paint, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{relative, AnyElement, Div, ElementId, InteractiveElement as _, ParentElement as _, SharedString, Stateful, Styled as _, div, px};
+use gpui_kit::{AnyElement, Div, ElementId, InteractiveElement as _, ParentElement as _, SharedString, Stateful, Styled as _, div, px};
 
 /// A line of a list or tree, `depth` levels in. The caller adds the icon, the name and what stands at the end.
 pub fn row(id: impl Into<ElementId>, depth: usize, state: State) -> Stateful<Div> {
     let t = t();
-    let hover = paint(t.row.hover);
+    let hover = paint(t.state.hover);
     let fill = match state {
-        State::Hover => Some(t.row.hover),
+        State::Hover => Some(t.state.hover),
         State::Pressed => Some(t.state.pressed),
         State::On => Some(t.state.selected),
         State::Idle | State::Disabled => None,
@@ -18,7 +18,7 @@ pub fn row(id: impl Into<ElementId>, depth: usize, state: State) -> Stateful<Div
         .h(px(t.size.row))
         .pl(px(t.space.sm + depth as f32 * t.space.lg))
         .pr(px(t.space.sm))
-        .rounded(px(t.row.radius))
+        .rounded(px(t.radius.control))
         .text_size(px(t.font.size.body))
         .text_color(paint(match state {
             State::On => t.text.selected,
@@ -29,17 +29,11 @@ pub fn row(id: impl Into<ElementId>, depth: usize, state: State) -> Stateful<Div
         .when(state == State::Idle, |d| d.hover(move |d| d.bg(hover)))
 }
 
-/// The line under a row that belongs with the selected one, over the row's last pixel: a border would move its text.
-pub fn related_line() -> Div {
-    div().absolute().left_0().right_0().bottom_0().h(px(t().size.border)).bg(paint(t().row.related_line))
-}
-
 /// The title of a part of a panel: Features 12. `open` gives it an arrow to fold the part with.
 pub fn section_header(id: impl Into<ElementId>, title: impl Into<SharedString>, number: Option<usize>, open: Option<bool>, tools: Vec<AnyElement>) -> Stateful<Div> {
     let t = t();
     let arrow = open.map(|open| glyph(if open { Glyph::ChevronDown } else { Glyph::ChevronRight }, t.size.icon_small, paint(t.text.secondary)));
     line(t.space.sm)
-        .joined()
         .id(id)
         .w_full()
         .h(px(t.size.control))
@@ -59,30 +53,7 @@ pub fn count(number: usize) -> Div {
     div().text_color(paint(t().text.faint)).child(number.to_string())
 }
 
-/// The small mark on a sketch's icon while it isn't fully defined: a quiet disc with a minus at the icon's lower right
-/// corner, set off from the drawing by a line of the panel's colour.
-pub fn open_mark() -> Div {
-    let t = t();
-    let ring = px(t.size.border);
-    div().size(px(t.space.sm) + ring * 2.).rounded_full().bg(paint(t.surface.panel)).flex().items_center().justify_center().child(
-        div().size(px(t.space.sm)).rounded_full().bg(paint(t.text.faint)).flex().items_center().justify_center()
-            .child(div().w(px(t.space.xs)).h(ring).bg(paint(t.surface.panel))),
-    )
-}
-
 /// A hairline between two parts.
 pub fn divider() -> Div {
     div().flex_none().w_full().h(px(t().size.border)).bg(paint(t().border.subtle))
-}
-
-/// The bar in the feature list that rolls the part back.
-pub fn rollback_line(fill: impl Into<gpui_kit::Hsla>) -> Div {
-    let look = &t().rollback;
-    let fill = fill.into();
-    let line = div().w_full().h(px(look.height)).rounded(px(look.radius)).bg(fill);
-    if look.grip_width == 0. {
-        return line;
-    }
-    let grip = div().absolute().left(relative(0.5)).ml(px(-look.grip_width / 2.)).top(px((look.height - look.grip_height) / 2.)).w(px(look.grip_width)).h(px(look.grip_height)).rounded(px(look.grip_height / 2.)).bg(fill);
-    line.relative().child(grip)
 }

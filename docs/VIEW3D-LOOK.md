@@ -71,8 +71,8 @@ corner takes nothing. The selected plane's fill (`with_highlights`) uses the sam
 draws. The view cube's face labels take the same font.
 
 **6. Hover, selected, hovered while selected.** Same state bits and passes, colours from the uniform block. Hovered while
-selected looks like selected, as in live (an edge outside a sketch adds its midpoint mark). In the new look a lit line or
-point covers what is under it and has a smooth edge (`Look::solid_marks`). No cost.
+selected looks like selected today; the new look has a brighter amber for it (`Look::both`, whole on an edge, 30 % on a
+face). No cost.
 
 **Labels on parts** (a hole's callout): the theme's ink with a thin rim of the opposite tone, readable on a part and beside it.
 

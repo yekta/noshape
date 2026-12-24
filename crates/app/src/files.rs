@@ -86,8 +86,8 @@ impl Render for DocLoading {
         let shown = self.since.elapsed() >= noshape_app_core::display_cache::LOADING_DELAY;
         gpui_kit::component::v_flex()
             .size_full()
-            .bg(noshape_ui::paint(noshape_ui::t().progress.page))
-            .child(TitleBar::new().h(px(crate::ui::navbar_h())))
+            .bg(rgb(0xffffff))
+            .child(TitleBar::new().h(px(crate::ui::NAVBAR_H)))
             .child(div().flex_1().relative().when(shown, |d| d.child(noshape_app_core::display_cache::loading_overlay(self.step))))
     }
 }

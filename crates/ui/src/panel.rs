@@ -1,6 +1,6 @@
 use crate::{Glyph, Kind, State, bold, glyph, icon_button, line, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{Div, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, SharedString, Styled as _, div, px};
+use gpui_kit::{App, Div, ElementId, IntoElement, ParentElement as _, SharedString, Styled as _, div, px};
 use noshape_theme::PanelStyle;
 
 /// A panel over the 3D view, or beside it when the theme docks its panels.
@@ -20,21 +20,21 @@ pub fn panel() -> Div {
 /// The bar of tools over the 3D view.
 pub fn toolbar() -> Div {
     let t = t();
-    panel().flex_row().items_center().joined().gap(px(t.space.xxs)).h(px(t.size.toolbar)).px(px(t.space.sm))
+    panel().flex_row().items_center().gap(px(t.space.xxs)).h(px(t.size.toolbar)).px(px(t.space.sm))
 }
 
 pub fn toolbar_separator() -> Div {
     let t = t();
-    div().flex_none().w(px(t.tool.line_width)).h(px(t.tool.line_height)).mx(px(t.tool.line_margin)).bg(paint(t.border.subtle))
+    div().flex_none().w(px(t.size.border)).h(px(t.size.icon)).mx(px(t.space.sm)).bg(paint(t.border.subtle))
 }
 
 /// A button of the rail that opens a panel; `news` puts a dot on it (an error in the panel).
-pub fn rail_button(id: impl Into<ElementId>, icon: impl IntoElement, news: bool, state: State) -> Div {
+pub fn rail_button(id: impl Into<ElementId>, icon: impl IntoElement, news: bool, state: State, cx: &App) -> Div {
     let t = t();
     let dot = t.space.sm - t.size.border;
     div()
         .relative()
-        .child(icon_button(id, icon, Kind::Ghost, state))
+        .child(icon_button(id, icon, Kind::Ghost, state, cx))
         .children(news.then(|| div().absolute().top(px(t.space.xxs)).right(px(t.space.xxs)).size(px(dot)).rounded_full().bg(paint(t.danger.fill))))
 }
 
@@ -45,10 +45,10 @@ pub fn dialog(header: impl IntoElement) -> Div {
 }
 
 /// The icon and name of a feature, with ✓ and ✕; `ready` is false while OK can't be pressed.
-pub fn dialog_header(id: &str, icon: impl IntoElement, name: impl Into<SharedString>, ready: bool) -> Div {
+pub fn dialog_header(id: &str, icon: impl IntoElement, name: impl Into<SharedString>, ready: bool, cx: &App) -> Div {
     let t = t();
     let part = |part: &str| ElementId::Name(format!("{id}-{part}").into());
-    let ok = icon_button(part("ok"), glyph(Glyph::Check, t.size.icon_small, paint(t.action.text)), Kind::Primary, if ready { State::Idle } else { State::Disabled });
-    let cancel = icon_button(part("cancel"), glyph(Glyph::Close, t.size.icon_small, paint(t.text.primary)), Kind::Secondary, State::Idle);
+    let ok = icon_button(part("ok"), glyph(Glyph::Check, t.size.icon_small, paint(t.action.text)), Kind::Primary, if ready { State::Idle } else { State::Disabled }, cx);
+    let cancel = icon_button(part("cancel"), glyph(Glyph::Close, t.size.icon_small, paint(t.text.primary)), Kind::Secondary, State::Idle, cx);
     line(t.space.sm).w_full().pb(px(t.space.xs)).child(icon).child(div().flex_1().min_w_0().truncate().text_size(px(t.font.size.title)).font_weight(bold()).child(name.into())).child(ok).child(cancel)
 }

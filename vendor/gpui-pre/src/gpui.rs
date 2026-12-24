@@ -29,7 +29,6 @@ mod global;
 mod input;
 mod inspector;
 mod interactive;
-mod joined;
 mod key_dispatch;
 mod keymap;
 mod path_builder;

@@ -20,15 +20,16 @@ use noshape_model::display::{PlaneDisplay, StudioDisplay};
 use noshape_model::reference::Reference;
 use noshape_render::camera_geometry::{CameraGeometry, View};
 use noshape_render::renderer::Uploader;
-use noshape_render::{Drawable, Instance, LineData, LineSegment, PointData, PointSprite};
+use noshape_render::{Drawable, Instance, LineData, LineSegment};
 use std::sync::Arc;
 
 /// Ring radius at the stroke's centre and its width (live: ≈ 26 px across,
 /// 2 px of (142,176,213) with anti-aliasing).
 const RING_R_PX: f64 = 12.0;
 const RING_W: f32 = 2.0;
-/// The rim round the new look's dot, px.
-const DOT_RIM: f32 = 1.75;
+const RING: [u8; 4] = [142, 176, 213, 255];
+/// Hovered or dragged: live (51,112,179).
+const RING_HOVER: [u8; 4] = [51, 112, 179, 255];
 /// How far past the ring the pointer still takes it, px on screen (live:
 /// a ≈ 35 × 22 px zone around the ≈ 26 × 13 px ring in iso).
 const RING_HIT_PAD_PX: f64 = 5.5;
@@ -59,17 +60,9 @@ pub(super) struct PlaneRings {
 
 impl CameraGeometry for PlaneRings {
     fn build(&self, view: &View, up: &Uploader) -> Vec<Instance> {
-        let look = &crate::theme::view().plane;
-        let (rest, lit, rim) = (look.handle.rgb8(), look.handle_hover.rgb8(), look.handle_rim.rgb8());
-        let (mut lines, mut dots) = (LineData::default(), PointData::default());
+        let mut lines = LineData::default();
         for (corners, x, y, dark) in &self.rings {
             for (i, &c) in corners.iter().enumerate() {
-                let color = if *dark == Some(i) { lit } else { rest };
-                if look.handle_size > 0.0 {
-                    let dot = |color, size| PointSprite { position: c.as_vec3().into(), color, pick_id: 0, size, style: LineSegment::ON_TOP, _pad: 0 };
-                    dots.points.extend([dot(rim, look.handle_size + 2.0 * DOT_RIM), dot(color, look.handle_size)]);
-                    continue;
-                }
                 let Some(wpp) = view.world_per_px(c) else { continue };
                 let r = RING_R_PX * wpp;
                 let pts: Vec<[f32; 3]> = (0..=48)
@@ -79,11 +72,8 @@ impl CameraGeometry for PlaneRings {
                         [p.x as f32, p.y as f32, p.z as f32]
                     })
                     .collect();
-                lines.push_polyline(&pts, color, 0, RING_W, LineSegment::ON_TOP);
+                lines.push_polyline(&pts, if *dark == Some(i) { RING_HOVER } else { RING }, 0, RING_W, LineSegment::ON_TOP);
             }
-        }
-        if !dots.points.is_empty() {
-            return vec![Instance::new(Drawable::Points(up.upload_points(&dots))).per_primitive_color().unpickable().ignore_clip().layer(30)];
         }
         if lines.segments.is_empty() {
             return Vec::new();

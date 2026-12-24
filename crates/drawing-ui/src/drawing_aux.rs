@@ -143,16 +143,20 @@ impl DrawingEditor {
                 .left(px(self.dialog_left()))
                 .w(px(240.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::drawing_card)
+                .shadow(crate::drawing_chrome::dialog_shadow())
                 .text_color(pal.text)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
-                        .child(noshape_ui::drawing_title("Auxiliary view"))
-                        .child(div().id("auxe-ok").map(|d| noshape_ui::drawing_accept(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_aux_edit(cx))))
-                        .child(div().id("auxe-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    h_flex()
+                        .h(px(28.))
+                        .pl(px(11.))
+                        .border_b_1()
+                        .border_color(gpui_kit::rgb(0xd3d7d9))
+                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Auxiliary view"))
+                        .child(div().id("auxe-ok").w(px(28.)).h(px(27.)).flex().items_center().justify_center().bg(gpui_kit::rgb(0x009500)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_aux_edit(cx))))
+                        .child(div().id("auxe-cancel").w(px(28.)).h(px(27.)).flex().items_center().justify_center().cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.aux_edit = None;
                             cx.notify();
                         }))),
@@ -160,7 +164,7 @@ impl DrawingEditor {
                 .child(
                     v_flex()
                         .p(px(3.))
-                        .child(gpui_kit::base::input::input_frame(div().mt(px(1.)).border_b_1().border_color(pal.accent).map(noshape_ui::input_box).child(Input::new(&d.label).appearance(false).small().text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).pl(px(3.)))))
+                        .child(gpui_kit::base::input::input_frame(div().mt(px(1.)).border_b_1().border_color(pal.accent).child(Input::new(&d.label).appearance(false).small().text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).pl(px(3.)))))
                         .child(h_flex().mt(px(3.)).child(tab("auxe-normal", "Normal", 0, cx)).child(tab("auxe-inline", "In line", 1, cx)).child(tab("auxe-axis", "Axis", 2, cx)))
                         .child(
                             h_flex()
@@ -283,18 +287,27 @@ impl DrawingEditor {
                 .left(px(self.dialog_left()))
                 .w(px(240.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::drawing_card)
+                .shadow(crate::drawing_chrome::dialog_shadow())
                 .text_color(pal.text)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
-                        .child(noshape_ui::drawing_title("Auxiliary view"))
+                    h_flex()
+                        .h(px(28.))
+                        .pl(px(11.))
+                        .border_b_1()
+                        .border_color(gpui_kit::rgb(0xd3d7d9))
+                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Auxiliary view"))
                         .child(
                             div()
                                 .id("aux-cancel")
-                                .map(noshape_ui::drawing_cancel).cursor_pointer()
+                                .w(px(28.))
+                                .h(px(27.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .cursor_pointer()
                                 .child(crate::drawing_chrome::cancel_x(cx))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.cancel(cx))),
                         ),
@@ -302,7 +315,7 @@ impl DrawingEditor {
                 .child(
                     v_flex()
                         .p(px(3.))
-                        .child(gpui_kit::base::input::input_frame(div().mt(px(1.)).border_b_1().border_color(pal.accent).map(noshape_ui::input_box).child(Input::new(&d.label).appearance(false).small().text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).pl(px(3.)))))
+                        .child(gpui_kit::base::input::input_frame(div().mt(px(1.)).border_b_1().border_color(pal.accent).child(Input::new(&d.label).appearance(false).small().text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).pl(px(3.)))))
                         .child(h_flex().mt(px(3.)).child(tab("aux-normal", "Normal", 0, cx)).child(tab("aux-inline", "In line", 1, cx)).child(tab("aux-axis", "Axis", 2, cx)))
                         .child(
                             h_flex()

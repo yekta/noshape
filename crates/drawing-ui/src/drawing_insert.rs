@@ -420,14 +420,16 @@ impl DrawingEditor {
                 .left(px(self.dialog_left()))
                 .w(px(247.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::drawing_card)
+                .shadow(crate::drawing_chrome::dialog_shadow())
                 .text_color(pal.text)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_bar(28., 6.)
-                        .child(noshape_ui::drawing_title("Insert view"))
+                    h_flex()
+                        .h(px(28.))
+                        .pl(px(6.))
+                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Insert view"))
                         .child(Button::new("div-close").ghost().child(crate::drawing_chrome::cancel_x(cx)).w(px(28.)).h(px(28.)).p_0().on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.insert.chooser = None;
                             this.cancel(cx);

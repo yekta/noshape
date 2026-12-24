@@ -2187,7 +2187,6 @@ impl FeatureStudioView {
             h_flex()
                 .flex_none()
                 .relative()
-                .joined()
                 .gap(px(2.))
                 .child(
                     crate::ui::tool_group(
@@ -2346,7 +2345,7 @@ impl Render for FeatureStudioView {
             crate::cached_slice::Slice::observing(&t, &self.doc, cx);
             t
         });
-        let toolbar = toolbar.clone().cached(noshape_ui::toolbar_slot(StyleRefinement::default()));
+        let toolbar = toolbar.clone().cached(StyleRefinement::default().w_full().h(px(crate::ui::TOOLBAR_H)).flex_none());
         let below = |cell: &Rc<std::cell::Cell<Bounds<Pixels>>>| {
             let b = cell.get();
             point(b.left(), b.bottom() + px(2.))

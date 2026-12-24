@@ -261,26 +261,41 @@ impl DrawingEditor {
                 .left(px(self.dialog_left()))
                 .w(px(229.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::drawing_card)
+                .shadow(crate::drawing_chrome::dialog_shadow())
                 .text_color(pal.text)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
-                        .child(noshape_ui::drawing_title("Aligned section view"))
+                    h_flex()
+                        .h(px(28.))
+                        .pl(px(11.))
+                        .border_b_1()
+                        .border_color(gpui_kit::rgb(0xd3d7d9))
+                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Aligned section view"))
                         // ✓ once the three points are picked.
                         .child(
                             div()
                                 .id("da-ok")
-                                .map(|d| noshape_ui::drawing_accept(d, picked < 3))
+                                .w(px(28.))
+                                .h(px(27.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .bg(gpui_kit::rgb(0x009500))
+                                .when(picked < 3, |e| e.bg(gpui_kit::rgb(crate::drawing_chrome::OK_DISABLED)))
                                 .when(picked == 3, |e| e.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.aligned_ok(cx))))
                                 .child(crate::drawing_chrome::ok_check(18.)),
                         )
                         .child(
                             div()
                                 .id("da-cancel")
-                                .map(noshape_ui::drawing_cancel).cursor_pointer()
+                                .w(px(28.))
+                                .h(px(27.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .cursor_pointer()
                                 .child(crate::drawing_chrome::cancel_x(cx))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     this.aligned_dlg = None;
@@ -291,9 +306,8 @@ impl DrawingEditor {
                 .child(
                     v_flex()
                         .p(px(3.))
-                        .joined()
                         .gap(px(6.))
-                        .child(div().mt(px(1.)).mb(px(1.)).h(px(25.)).flex().items_end().border_b_1().border_color(gpui_kit::rgb(0xdddddd)).map(noshape_ui::input_box).child(Input::new(&d.label).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).small()))
+                        .child(div().mt(px(1.)).mb(px(1.)).h(px(25.)).flex().items_end().border_b_1().border_color(gpui_kit::rgb(0xdddddd)).child(Input::new(&d.label).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).small()))
                         .child(query("da-center", "Center", 0, cx))
                         .child(
                             h_flex()

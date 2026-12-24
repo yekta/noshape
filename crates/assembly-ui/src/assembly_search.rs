@@ -208,7 +208,7 @@ impl AssemblyView {
                 .w(px(600.))
                 .occlude()
                 .bg(rgb(0xf5f5f5))
-                .map(noshape_ui::form_edge)
+                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
                 .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, window, cx| this.close_tool_search(window, cx)))
                 .capture_key_down(cx.listener(move |this, ev: &KeyDownEvent, window, cx| {
                     match ev.keystroke.key.as_str() {
@@ -233,7 +233,7 @@ impl AssemblyView {
                 .when(self.ui.tool_query.trim().is_empty(), |d| d.child(div().h(px(42.)).flex().items_center().justify_center().text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(pal.text).child("Start typing to search tools")))
                 .children(suggestions)
                 .when(!self.ui.tool_query.trim().is_empty() && n == 0, |d| {
-                    d.child(noshape_ui::empty_line(div().h(px(42.)).flex().items_center().justify_center().text_size(px(14.)).text_color(pal.text)).child("No items match your search"))
+                    d.child(div().h(px(42.)).flex().items_center().justify_center().text_size(px(14.)).text_color(pal.text).child("No items match your search"))
                 })
                 .when(!self.ui.tool_query.trim().is_empty() && n > 0, |d| {
                     d.child(

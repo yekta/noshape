@@ -1149,7 +1149,24 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
             // Isolate takes the names away (qa5 KB3). A FeatureScript feature's
             // planes have none (live 11-02, "Leave planes").
             if !opts.faint_planes && !matches!(pl.reference, Reference::ConstructionPlane { .. }) {
-                scene.instances.extend(plane_name(up, pl, look.text));
+                let text = theme::linear(look.text);
+                let contours = plane_name_contours(&pl.name);
+                // In pixels from the corner, in the plane: the renderer sizes it for each frame's camera.
+                let to_px = |q: glam::DVec2| glam::DVec3::new(PLANE_NAME_INSET_PX + q.x * PLANE_NAME_ASC_PX, q.y * PLANE_NAME_ASC_PX - PLANE_NAME_BASELINE_PX, 0.0);
+                if let Some(m) = noshape_render::overlay::fill_mesh(&contours, to_px, glam::DVec3::Z) {
+                    // Live shrinks the name's text box (the ink, 2 px padding, a 24 px line) only to fit the plane's
+                    // half width and half height.
+                    let ink_w = contours.iter().flatten().fold(0.0_f64, |a, q| a.max(q.x)) * PLANE_NAME_ASC_PX;
+                    let max = (pl.half_width / (ink_w + 4.0)).min(pl.half_height / 28.0) as f32;
+                    // Inside a rounded corner.
+                    let inset = 2.0 * pl.half_width.min(pl.half_height) * f64::from(look.corner) * 0.35;
+                    let corner = (pl.corner(-1.0, 1.0) + (f.x - f.y) * inset).as_vec3();
+                    let frame = glam::Mat4::from_cols(f.x.as_vec3().extend(0.0), f.y.as_vec3().extend(0.0), f.normal.as_vec3().extend(0.0), corner.extend(1.0));
+                    // Just under 1: drawn with the see-through meshes, so it
+                    // writes no depth and ambient occlusion leaves it alone
+                    // (it darkened the name 8 %); parts in front still hide it.
+                    scene.instances.push(Instance::new(Drawable::Mesh(up.upload_mesh(&m))).with_transform(frame).pixel_sized(max).with_color([text[0], text[1], text[2], 0.998]).unlit().unpickable().ignore_clip().over_transparent().layer(5));
+                }
             }
         }
     }
@@ -1452,27 +1469,6 @@ const PLANE_NAME_ASC_PX: f64 = 18.4;
 const PLANE_NAME_INSET_PX: f64 = 2.0;
 const PLANE_NAME_BASELINE_PX: f64 = 17.0;
 
-/// A plane's name in its plane, at its upper left corner.
-fn plane_name(up: &Uploader, pl: &PlaneDisplay, ink: noshape_theme::Color) -> Option<Instance> {
-    let f = &pl.frame;
-    let text = theme::linear(ink);
-    let contours = plane_name_contours(&pl.name);
-    // In pixels from the corner, in the plane: the renderer sizes it for each frame's camera.
-    let to_px = |q: glam::DVec2| glam::DVec3::new(PLANE_NAME_INSET_PX + q.x * PLANE_NAME_ASC_PX, q.y * PLANE_NAME_ASC_PX - PLANE_NAME_BASELINE_PX, 0.0);
-    let m = noshape_render::overlay::fill_mesh(&contours, to_px, glam::DVec3::Z)?;
-    // Live shrinks the name's text box (the ink, 2 px padding, a 24 px line) only to fit the plane's half width and
-    // half height.
-    let ink_w = contours.iter().flatten().fold(0.0_f64, |a, q| a.max(q.x)) * PLANE_NAME_ASC_PX;
-    let max = (pl.half_width / (ink_w + 4.0)).min(pl.half_height / 28.0) as f32;
-    // Inside a rounded corner.
-    let inset = 2.0 * pl.half_width.min(pl.half_height) * f64::from(theme::view().plane.corner) * 0.35;
-    let corner = (pl.corner(-1.0, 1.0) + (f.x - f.y) * inset).as_vec3();
-    let frame = glam::Mat4::from_cols(f.x.as_vec3().extend(0.0), f.y.as_vec3().extend(0.0), f.normal.as_vec3().extend(0.0), corner.extend(1.0));
-    // Just under 1: drawn with the see-through meshes, so it writes no depth and ambient occlusion leaves it alone (it
-    // darkened the name by 8 per cent); parts in front still hide it.
-    Some(Instance::new(Drawable::Mesh(up.upload_mesh(&m))).with_transform(frame).pixel_sized(max).with_color([text[0], text[1], text[2], 0.998]).unlit().unpickable().ignore_clip().over_transparent().layer(5))
-}
-
 /// A plane's border, its corners rounded by `share` of its shorter side.
 fn plane_ring(pl: &PlaneDisplay, share: f64) -> Vec<[f32; 3]> {
     const STEPS: usize = 8;
@@ -1498,17 +1494,13 @@ fn ring_mesh(ring: &[[f32; 3]], normal: [f32; 3], pick_id: u32) -> MeshData {
     MeshData { positions: ring.to_vec(), normals: vec![normal; ring.len()], pick_ids: vec![pick_id; ring.len()], indices: (1..n - 1).flat_map(|i| [0, i, i + 1]).collect() }
 }
 
-type Contours = Arc<Vec<Vec<glam::DVec2>>>;
-
 /// A plane name's glyph outlines (ascender 1), laid out once per name.
-fn plane_name_contours(name: &str) -> Contours {
+fn plane_name_contours(name: &str) -> Arc<Vec<Vec<glam::DVec2>>> {
     thread_local! {
-        /// Classic's and the new look's.
-        static CACHE: std::cell::RefCell<[HashMap<String, Contours>; 2]> = Default::default();
+        static CACHE: std::cell::RefCell<HashMap<String, Arc<Vec<Vec<glam::DVec2>>>>> = Default::default();
     }
     CACHE.with(|c| {
         let mut c = c.borrow_mut();
-        let c = &mut c[usize::from(crate::view_look::new_look())];
         if let Some(t) = c.get(name) {
             return t.clone();
         }
@@ -1516,7 +1508,7 @@ fn plane_name_contours(name: &str) -> Contours {
         if c.len() > 512 {
             c.clear();
         }
-        let t = Arc::new(crate::view_look::label(name).polylines(6));
+        let t = Arc::new(noshape_sketch::text::layout_text(name, noshape_sketch::text::DEFAULT_FONT, false, false).polylines(6));
         c.insert(name.to_string(), t.clone());
         t
     })
@@ -1713,7 +1705,6 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
     // (mesh, colour, flat after the see-through meshes, a picked region's tint)
     // (mesh, colour, picked, tint, pick through)
     let mut overlay_regions: Vec<(MeshData, [f32; 4], bool, bool, bool)> = Vec::new();
-    let mut lit_names: Vec<Instance> = Vec::new();
     let mut overlay_lines = LineData::default();
     let mut hidden_hover = LineData::default();
     let sel_color = theme::linear(theme::view().highlight.selected);
@@ -1771,12 +1762,10 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
                     m.distance(p + (q - p) * t) < tol
                 })
             };
-            // Classic: a part's edge along it shows through.
-            let outline_style = if crate::view_look::solid_marks() { LineSegment::SMOOTH | LineSegment::LIFTED } else { 0 };
             for &(a, b) in outline.iter().filter(|&&(a, b)| !on_picked(a, b)) {
                 // Live (dialogs/extrude-02, 03): 3 rows of colour on a 30°
                 // edge (~2.6 px), hovered or picked.
-                overlay_lines.segments.push(LineSegment { a: flat(a), b: flat(b), color: lin_to_u8(c), pick_id: 0, width: 3.0, style: outline_style, dash_from: 0.0 });
+                overlay_lines.segments.push(LineSegment { a: flat(a), b: flat(b), color: lin_to_u8(c), pick_id: 0, width: 3.0, style: 0, dash_from: 0.0 });
             }
             // Live part-studio/2028: a picked region shows its corners as
             // small grey dots.
@@ -1814,16 +1803,11 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
                 let fill = theme::linear(if dialog { theme::view().plane.picked } else { theme::view().plane.selected });
                 overlay_regions.push((ring_mesh(&ring, n, 0), fill, true, false, true));
             }
-            // The fill would hide the name.
-            if flag == state::SELECTED && !dialog && crate::view_look::new_look() && !matches!(pl.reference, Reference::ConstructionPlane { .. }) {
-                lit_names.extend(plane_name(up, pl, theme::view().plane.selected_text));
-            }
             let border = if flag == state::HOVER { hov_color } else if flag == state::ERROR { err_color } else { sel_color };
-            let border_style = LineSegment::ON_TOP | if crate::view_look::solid_marks() { LineSegment::SMOOTH } else { 0 };
             for i in 0..ring.len() {
                 // Over the parts in front of it, hovered or selected (live box-drag-plane-border-1123; at rest the
                 // plain border and the selected fill stay hidden by them).
-                overlay_lines.segments.push(LineSegment { a: ring[i], b: ring[(i + 1) % ring.len()], color: lin_to_u8(border), pick_id: 0, width: 3.0, style: border_style, dash_from: 0.0 });
+                overlay_lines.segments.push(LineSegment { a: ring[i], b: ring[(i + 1) % ring.len()], color: lin_to_u8(border), pick_id: 0, width: 3.0, style: LineSegment::ON_TOP, dash_from: 0.0 });
             }
         }
         for &id in built.picks.ids_for(r) {
@@ -2104,10 +2088,9 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
         let inst = if through { inst.pick_through() } else { inst };
         // A picked region tints the preview built on it from above (live
         // part-studio/230): flat, after the see-through meshes.
-        let inst = if tint && !crate::view_look::solid_marks() { inst.region_tint() } else { inst };
+        let inst = if tint { inst.region_tint() } else { inst };
         scene.instances.push(if picked { inst.unlit().over_transparent() } else { inst });
     }
-    scene.instances.extend(lit_names.into_iter().map(|name| name.layer(HIGHLIGHT_FILL_LAYER + 1)));
     if !overlay_lines.segments.is_empty() {
         scene.instances.push(Instance::new(Drawable::Lines(up.upload_lines(&overlay_lines))).per_primitive_color().unpickable().ignore_clip().layer(HIGHLIGHT_LINES_LAYER));
     }
@@ -2211,8 +2194,7 @@ pub fn query_region(display: &StudioDisplay, r: &Reference, up: &Uploader) -> Op
 /// assembly alike: an 11 px disc of the colour, see-through (the edges meeting there show through it) inside an opaque
 /// rim.
 pub fn vertex_disc(position: [f32; 3], rgb: [u8; 4]) -> [PointSprite; 2] {
-    let core = if crate::view_look::solid_marks() { 255 } else { 184 };
-    [(core, 0), (190, PointSprite::RING)].map(|(alpha, style)| PointSprite { position, color: [rgb[0], rgb[1], rgb[2], alpha], pick_id: 0, size: 11.0, style: LineSegment::ON_TOP | style, _pad: 0 })
+    [(184, 0), (190, PointSprite::RING)].map(|(alpha, style)| PointSprite { position, color: [rgb[0], rgb[1], rgb[2], alpha], pick_id: 0, size: 11.0, style: LineSegment::ON_TOP | style, _pad: 0 })
 }
 
 /// Create selection's result faces (live part-studio/387): see-through

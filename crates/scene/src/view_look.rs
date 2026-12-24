@@ -3,7 +3,7 @@
 use crate::GraphicsPrefs;
 use crate::palette::{linear, view};
 use noshape_render::{CapLook, Light, LineSegment, Look};
-use noshape_theme::{Color, Mark, Tile};
+use noshape_theme::{Color, Tile};
 use std::sync::LazyLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -14,11 +14,6 @@ pub fn new_look() -> bool {
 
 pub fn set_new_look(on: bool) {
     NEW.store(on, Ordering::Relaxed);
-}
-
-/// A label drawn in the 3D view (a plane's name, a dimension's value), laid out in the look's font.
-pub fn label(text: &str) -> noshape_sketch::text::TextLayout {
-    if new_look() { noshape_sketch::text::layout_label(text) } else { noshape_sketch::text::layout_text(text, noshape_sketch::text::DEFAULT_FONT, false, false) }
 }
 
 static NEW: LazyLock<AtomicBool> = LazyLock::new(|| AtomicBool::new(matches!(std::env::var("NOSHAPE_THEME").as_deref(), Ok("light" | "dark"))));
@@ -87,17 +82,13 @@ pub fn current(g: &GraphicsPrefs) -> Look {
     Look { soft_light: look.soft_light * g.soft_light, ground_shadow: look.ground_shadow * g.ground_shadow, ..look }
 }
 
-/// A lit line or point covers what is under it.
-pub fn solid_marks() -> bool {
-    view().highlight.mark == Mark::Solid
-}
-
 pub fn look() -> Look {
-    let view = view();
+    let (view, both) = (view(), linear(view().highlight.both));
     let (light, section) = (&view.light, &view.section);
     Look {
         edge_ink: view.edge.ink,
-        solid_marks: solid_marks(),
+        both: [both[0], both[1], both[2]],
+        both_share: [view.highlight.both_edge, view.highlight.both_face],
         cap: CapLook { edge: section.edge, ink: section.ink, hatch: section.hatch, tint: section.tint },
         light: Light { sky: light.sky, ground: light.ground, key: light.key, wrap: light.wrap, fill: light.fill, rim: light.rim },
         soft_light: light.soft,

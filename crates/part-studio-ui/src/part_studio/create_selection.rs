@@ -460,18 +460,24 @@ impl PartStudioView {
                 .top(cs.pos.y)
                 .w(px(220.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
                 .text_color(pal.text)
                 .child(
                     // Header: title and a red ✕, no ✓ (live).
-                    noshape_ui::form_header()
+                    h_flex()
+                        .h(px(29.))
+                        .flex_none()
+                        .bg(pal.panel)
+                        .border_b_1()
+                        .border_color(pal.border)
                         .child(
                             div()
                                 .id("cs-title")
                                 .flex_1()
                                 .min_w_0()
-                                
-                                
+                                .pl(px(6.))
+                                .text_size(px(13.))
+                                .font_weight(FontWeight::MEDIUM)
                                 .child("Create selection")
                                 // Onshape's panel-dialog header: grab.
                                 .cursor(CursorStyle::OpenHand)
@@ -483,9 +489,13 @@ impl PartStudioView {
                         .child(
                             div()
                                 .id("cs-close")
-                                .map(|d| noshape_ui::cancel_box(d, true))
+                                .size(px(28.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
                                 .cursor_pointer()
-                                .cursor(gpui_kit::CursorStyle::Arrow).child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)))
+                                .hover(|d| d.bg(pal.panel_hover))
+                                .cursor(gpui_kit::CursorStyle::Arrow).child(crate::assets::icon("dialog-cancel", 24., cx))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_create_selection(cx))),
                         ),
                 )

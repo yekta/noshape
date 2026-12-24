@@ -129,21 +129,28 @@ impl ReferencePanel {
         let close = act.clone();
         v_flex()
             .w(px(330.))
-            .h(noshape_ui::form_height(404.))
+            .h(px(433.))
             .bg(pal.dialog_bg)
-            .map(noshape_ui::form_edge)
+            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
             .child(
-                noshape_ui::form_header()
-                    .child(div().flex_1().child("Reference manager"))
+                h_flex()
+                    .h(px(29.))
+                    .bg(rgb(0xffffff))
+                    .border_b_1()
+                    .border_color(rgb(0xd7d7d7))
+                    .child(div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Reference manager"))
                     .child(
                         div()
                             .id("rm-close")
                             .debug_selector(|| "rm-close".into())
-                            .map(|d| noshape_ui::cancel_box(d, false))
+                            .size(px(28.))
+                            .flex()
+                            .items_center()
+                            .justify_center()
                             .opacity(0.5)
                             .cursor_pointer()
                             // Bootstrap `btn-close` (live 111: an 11 px ✕).
-                            .child(noshape_ui::cancel_sign(glyph(GLYPH_CLOSE, 20., rgb(0x000000))))
+                            .child(glyph(GLYPH_CLOSE, 20., rgb(0x000000)))
                             .on_click(move |_, w, cx| {
                                 crate::ui_script::note_list(None);
                                 close(ReferenceAct::Close, w, cx);

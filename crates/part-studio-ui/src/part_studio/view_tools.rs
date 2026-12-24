@@ -244,7 +244,7 @@ impl PartStudioView {
                 .w(px(600.))
                 .occlude()
                 .bg(gpui_kit::rgb(0xf5f5f5))
-                .map(noshape_ui::form_edge)
+                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
                 .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, window, cx| this.close_palette(window, cx)))
                 .capture_key_down(cx.listener(move |this, ev: &KeyDownEvent, window, cx| {
                     let n = this.palette_items(cx).len();
@@ -276,7 +276,7 @@ impl PartStudioView {
                 })
                 .children(suggestions.filter(|_| !self.palette_query.trim().is_empty()))
                 .when(!self.palette_query.trim().is_empty() && nothing, |d| {
-                    d.child(noshape_ui::empty_line(div().h(px(42.)).flex().items_center().justify_center().text_size(px(14.)).text_color(pal.text)).child("No items match your search"))
+                    d.child(div().h(px(42.)).flex().items_center().justify_center().text_size(px(14.)).text_color(pal.text).child("No items match your search"))
                 })
                 .when(!nothing, |d| d.child(
                     h_flex()

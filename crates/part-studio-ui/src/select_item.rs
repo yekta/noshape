@@ -1102,7 +1102,6 @@ impl SelectItemPanel {
                 .rounded(px(3.))
                 .border_1()
                 .border_color(gpui_kit::rgb(0xcccccc))
-                .map(noshape_ui::input_box)
                 .child(crate::ui::input_with_placeholder(&search, "Search by name, folder, or configuration", cx).appearance(false).cleanable(true).text_size(px(12.)).h(px(28.)).pl(px(5.))),
         );
         let user = title(Kind::Frames);
@@ -1281,7 +1280,6 @@ impl SelectItemPanel {
                 .rounded(px(3.))
                 .border_1()
                 .border_color(gpui_kit::rgb(0xcccccc))
-                .map(noshape_ui::input_box)
                 .child(crate::ui::input_with_placeholder(&search, "Search by name, folder, or configuration", cx).appearance(false).cleanable(true).text_size(px(12.)).h(px(28.)).pl(px(5.))),
         );
         let mut libraries = Vec::new();
@@ -1494,7 +1492,6 @@ impl SelectItemPanel {
                 .rounded(px(3.))
                 .border_1()
                 .border_color(gpui_kit::rgb(0xaaaaaa))
-                .map(noshape_ui::input_box)
                 .child(crate::ui::input_with_placeholder(&search, LIBRARY_SEARCH, cx).appearance(false).cleanable(true).text_size(px(12.)).h(px(28.)).pl(px(5.))),
         );
         let mut col = v_flex().flex_1().min_h_0().gap(px(2.)).child(search_box).child(row("Library", library));
@@ -1689,7 +1686,6 @@ impl SelectItemPanel {
                 .rounded(px(3.))
                 .border_1()
                 .border_color(gpui_kit::rgb(0xcccccc))
-                .map(noshape_ui::input_box)
                 .child(crate::ui::input_with_placeholder(&search, "Search by name, folder, or configuration", cx).appearance(false).cleanable(true).text_size(px(12.)).h(px(28.)).pl(px(5.))),
         );
         let rows = hits.iter().map(|h| LibraryRow { name: h.name.clone(), root: h.root.clone(), crumbs: h.crumbs.clone(), thumb: self.thumbs.get(&h.key).cloned(), icon: "form" }).collect();
@@ -1974,7 +1970,7 @@ impl SelectItemPanel {
                     h_flex()
                         .h(px(26.))
                         .child(label(name.clone()))
-                        .child(gpui_kit::base::input::input_frame(div().flex_1().border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)).map(noshape_ui::input_box).child(Input::new(&field).appearance(false).text_size(px(13.33)).h(px(25.)).when(right, |i| i.text_align(TextAlign::Right)))))
+                        .child(gpui_kit::base::input::input_frame(div().flex_1().border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)).child(Input::new(&field).appearance(false).text_size(px(13.33)).h(px(25.)).when(right, |i| i.text_align(TextAlign::Right)))))
                         .into_any_element()
                 }
             };
@@ -2050,7 +2046,6 @@ impl SelectItemPanel {
             .flex_none()
             .p(px(2.))
             .pl(px(if other { 2. } else { 6. }))
-            .joined()
             .gap(px(6.))
             .border_t_1()
             .border_color(gpui_kit::rgb(0xeeeeee))
@@ -2217,7 +2212,6 @@ impl SelectItemPanel {
                         .rounded_l(px(3.))
                         .border_1()
                         .border_color(gpui_kit::rgb(0xcccccc))
-                        .map(noshape_ui::input_box)
                         .child(crate::ui::input_with_placeholder(&url, placeholder, cx).appearance(false).cleanable(true).text_size(px(12.)).h(px(28.)).pl(px(6.))),
                 )
                 .child(
@@ -2279,7 +2273,6 @@ impl SelectItemPanel {
                 .h(px(40.))
                 .flex_none()
                 .p(px(2.))
-                .joined()
                 .gap(px(3.))
                 .border_t_1()
                 .border_color(gpui_kit::rgb(0xeeeeee))
@@ -2324,7 +2317,7 @@ impl SelectItemPanel {
             }
         }
         if docs.is_empty() && self.docs.as_ref().is_some_and(|d| !d.is_empty()) {
-            list = list.child(noshape_ui::empty_line(div().pl(px(10.)).h(px(28.)).flex().items_center().text_size(px(12.)).font_weight(FontWeight::SEMIBOLD)).child("No documents found"));
+            list = list.child(div().pl(px(10.)).h(px(28.)).flex().items_center().text_size(px(12.)).font_weight(FontWeight::SEMIBOLD).child("No documents found"));
         }
         for (i, d) in docs.into_iter().enumerate() {
             let (version, has) = self.doc_info.get(&d.path).cloned().unwrap_or_default();
@@ -2610,7 +2603,6 @@ impl Render for SelectItemPanel {
                             .rounded(px(3.))
                             .border_1()
                             .border_color(gpui_kit::rgb(0xcccccc))
-                            .map(noshape_ui::input_box)
                             .child(crate::ui::input_with_placeholder(&search, search_placeholder, cx).appearance(false).cleanable(true).text_size(px(12.)).h(px(28.)).pl(px(5.))),
                     ),
                 );
@@ -2736,21 +2728,30 @@ impl Render for SelectItemPanel {
             })
             .occlude()
             .w(px(300.))
-            .h(noshape_ui::form_height(if features { 552. } else { 530. }))
+            .h(px(if features { 581. } else { 559. }))
             .bg(pal.dialog_bg)
-            .map(noshape_ui::form_edge)
+            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
             .text_color(pal.text)
             .child(
-                    noshape_ui::form_header()
-                        .child(div().flex_1().line_height(px(28.)).child(title))
+                    h_flex()
+                        .h(px(29.))
+                        .flex_none()
+                        .bg(gpui_kit::rgb(0xffffff))
+                        .border_b_1()
+                        .border_color(gpui_kit::rgb(0xd7d7d7))
+                        .child(div().flex_1().pl(px(6.)).text_size(px(13.)).line_height(px(28.)).font_weight(FontWeight::MEDIUM).child(title))
                         .when_some(ok, |d, enabled| {
                             d.child(
                                 div()
                                     .id("sel-ok")
-                                    .map(|d| noshape_ui::accept_box(d, false, false))
+                                    .size(px(28.))
+                                    .flex()
+                                    .items_center()
+                                    .justify_center()
+                                    .bg(gpui_kit::rgb(0x009400))
                                     .when(!enabled, |d| d.opacity(0.4))
                                     .when(enabled, |d| d.cursor_pointer().on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(SelectItemEvent::Confirm))))
-                                    .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into())),
+                                    .child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into())),
                             )
                         })
                         .child(
@@ -2758,12 +2759,15 @@ impl Render for SelectItemPanel {
                                 .id("sel-close")
                                 .map(|d| crate::ui_script::mark(d, || "button:Close".into()))
                                 .debug_selector(|| "sel-close".into())
-                                .map(|d| noshape_ui::cancel_box(d, false))
+                                .size(px(28.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
                                 .opacity(0.5)
                                 .cursor_pointer()
                                 // Live (403): Bootstrap's btn-close, an 11 px black
                                 // cross at half opacity.
-                                .child(noshape_ui::cancel_sign(crate::assets::icon("panel-close", 20., cx)))
+                                .child(crate::assets::icon("panel-close", 20., cx))
                                 .on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(SelectItemEvent::Close))),
                         ),
             )

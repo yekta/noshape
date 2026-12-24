@@ -138,7 +138,6 @@ fn select(id: &'static str, value: &str, open: bool, width: f32, options: Vec<St
                 .border_1()
                 .rounded(px(4.))
                 .border_color(rgb(0xcccccc))
-                .map(noshape_ui::input_box)
                 .cursor_pointer()
                 .child(div().flex_1().text_size(px(14.)).text_color(pal.text).child(value.to_string()))
                 .child(crate::ui::glyph("ui-caret-down", 10., pal.text))

@@ -786,7 +786,7 @@ impl DrawingEditor {
             let value_combo = h_flex()
                 .h(px(30.))
                 .ml(px(10.))
-                .child(div().w(px(85.)).h(px(30.)).border_1().border_color(gpui_kit::rgb(0xdddddd)).rounded_l(px(4.)).bg(crate::theme::light().panel).flex().items_center().px(px(6.)).text_color(gpui_kit::rgb(0x555555)).map(noshape_ui::input_box).child(Input::new(&d.value).appearance(false).xsmall().text_size(px(14.)).text_center()))
+                .child(div().w(px(85.)).h(px(30.)).border_1().border_color(gpui_kit::rgb(0xdddddd)).rounded_l(px(4.)).bg(crate::theme::light().panel).flex().items_center().px(px(6.)).text_color(gpui_kit::rgb(0x555555)).child(Input::new(&d.value).appearance(false).xsmall().text_size(px(14.)).text_center()))
                 .child(crate::ui_script::mark(div().id("dp-prec-tip"), { let t = format!("Precision: {prec_label}"); move || format!("button:{t}") }).tooltip(crate::ui::tooltip(format!("Precision: {prec_label}"))).child(pbutton("dp-prec", div().into_any_element(), 20., prec_items.clone(), true)));
             let tol_icon = v_flex()
                 .items_center()
@@ -878,7 +878,7 @@ impl DrawingEditor {
         let radial = matches!(d.cur.kind, AnnotationKind::RadialDimension { .. });
         // A hole callout's Override box, after the fit toggles (live2 drw-hcallout-fit 26).
         let mut hole_override: Option<AnyElement> = None;
-        let mut toggles = h_flex().joined().gap(px(if hole { 4. } else { 2. })).child(crate::ui_script::wrap(div().id("dp-sym-tip").tooltip(crate::ui::tooltip("Insert symbol")).child(symbols).into_any_element(), || "button:Symbols".into()));
+        let mut toggles = h_flex().gap(px(if hole { 4. } else { 2. })).child(crate::ui_script::wrap(div().id("dp-sym-tip").tooltip(crate::ui::tooltip("Insert symbol")).child(symbols).into_any_element(), || "button:Symbols".into()));
         if hole {
             // Live (behaviours "Hole callout palette (single)"): symbol · inspection · dual dimension · Override (no
             // Parentheses).
@@ -1082,7 +1082,7 @@ impl DrawingEditor {
                 .rounded(px(6.))
                 .border_1()
                 .border_color(gpui_kit::rgb(0xbbbbbb))
-                .map(noshape_ui::drawing_card)
+                .shadow(crate::drawing_chrome::dialog_shadow())
                 .text_color(ink)
                 .capture_any_mouse_down(cx.listener(|this, _, _, cx| {
                     if let Some(p) = this.palette.as_mut().filter(|p| !p.touched) {

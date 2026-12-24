@@ -340,7 +340,6 @@ impl DrawingEditor {
             .pl(px(6.))
             .pr(px(2.))
             .pt(px(6.))
-            .joined()
             .gap(px(5.))
             .child(div().flex_1().min_w_0().child(Input::new(search).small().h(px(30.)).text_size(px(13.33)).focus_bordered(false).when(self.chooser.search_focused, |i| i.border_color(gpui_kit::rgb(0x3e94ff)))))
             .child(
@@ -776,7 +775,6 @@ impl DrawingEditor {
         h_flex()
             .px(px(6.))
             .py(px(4.))
-            .joined()
             .gap(px(4.))
             .child(nav("dr-ch-other-home", "home", "Go to document filters").on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 this.chooser.other_doc = None;
@@ -989,11 +987,13 @@ impl DrawingEditor {
             .w(px(247.))
             .flex_none()
             .bg(pal.dialog_bg)
-            .map(noshape_ui::drawing_card)
+            .shadow(crate::drawing_chrome::dialog_shadow())
             .text_color(pal.text)
             .child(
-                noshape_ui::drawing_bar(28., 6.)
-                    .child(noshape_ui::drawing_title("Insert view"))
+                h_flex()
+                    .h(px(28.))
+                    .pl(px(6.))
+                    .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Insert view"))
                     .child(div().id("die-close").w(px(28.)).h(px(28.)).flex().items_center().justify_center().cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.insert.chooser = None;
                         this.insert.panel = false;
@@ -1351,13 +1351,16 @@ impl DrawingEditor {
             .max_h(px(582.))
             .flex_none()
             .bg(pal.dialog_bg)
-            .map(noshape_ui::drawing_card)
+            .shadow(crate::drawing_chrome::dialog_shadow())
             .text_color(pal.text)
             // Live ct-2-add / iv-2: a 30 px title row and 30 px tabs.
             .child(
-                noshape_ui::drawing_bar(30., 4.)
-                    .border_b_1().border_color(noshape_ui::paint(noshape_ui::t().drawing_dialog.line))
-                    .child(noshape_ui::drawing_title(self.chooser_title()))
+                h_flex()
+                    .h(px(30.))
+                    .pl(px(4.))
+                    .border_b_1()
+                    .border_color(gpui_kit::rgb(0xd3d7d9))
+                    .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child(self.chooser_title()))
                     .child(div().id("dr-chooser-close").debug_selector(|| "dr-chooser-close".into()).relative().top(px(1.)).left(px(-1.)).w(px(28.)).h(px(27.)).flex().items_center().justify_center().cursor_pointer().child(crate::ui::glyph("panel-close", 24., gpui_kit::rgb(0x999999))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         (this.chooser.composite, this.chooser.bom) = (false, false);
                         this.close_studio_chooser();
@@ -1456,7 +1459,6 @@ impl DrawingEditor {
             let header = h_flex()
                 .px(px(6.))
                 .py(px(4.))
-                .joined()
                 .gap(px(4.))
                 .child(v_flex().flex_1().min_w_0().child(div().truncate().text_size(px(14.)).line_height(px(18.)).font_weight(FontWeight::SEMIBOLD).child(crate::ui::user_text(doc_name))).child(h_flex().h(px(12.)).gap(px(4.)).text_size(px(13.)).text_color(gpui_kit::rgb(0x999999)).child(crate::assets::icon("branch", 12., cx)).child(place)))
                 // The drawing holds the keyboard under the modal: Esc gives it back to the drawing, not the search box (live

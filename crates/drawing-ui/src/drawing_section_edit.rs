@@ -379,15 +379,17 @@ impl DrawingEditor {
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_bar(28., 10.)
-                        .child(noshape_ui::drawing_title("Section view"))
-                        .child(div().id("se-ok").map(|d| noshape_ui::drawing_accept(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(16.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_section_edit(true, cx))))
-                        .child(div().id("se-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_section_edit(false, cx)))),
+                    h_flex()
+                        .h(px(28.))
+                        .pl(px(10.))
+                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Section view"))
+                        .child(div().id("se-ok").w(px(28.)).h(px(27.)).flex().items_center().justify_center().bg(pal.accept).cursor_pointer().child(crate::drawing_chrome::ok_check(16.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_section_edit(true, cx))))
+                        .child(div().id("se-close").w(px(28.)).h(px(27.)).flex().items_center().justify_center().cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_section_edit(false, cx)))),
                 )
                 // Rows placed as live's (drw-section-exclude-from-cut / -edit-depth-direction clicks: the input at y 121, the flip
                 // row 153, Exclude from cut 234).
                 // As the creating dialog's: an underline, 2 px while focused (live drawing/20, workflows-1123 08 s7).
-                .child(div().px(px(10.)).pt(px(8.)).child(gpui_kit::base::input::input_frame(div().h(px(25.)).flex().items_end().map(|d0| if label_focused { d0.border_b_2() } else { d0.border_b_1() }).border_color(pal.accent).map(noshape_ui::input_box).child(Input::new(&label).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).small()))))
+                .child(div().px(px(10.)).pt(px(8.)).child(gpui_kit::base::input::input_frame(div().h(px(25.)).flex().items_end().map(|d0| if label_focused { d0.border_b_2() } else { d0.border_b_1() }).border_color(pal.accent).child(Input::new(&label).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).small()))))
                 // The tool button (live 499–504, as in the creating dialog): the cutting line's points are being picked,
                 // so it shows active; Opposite direction at the row's right end, its arrow turned by each click (live2
                 // drw-section-edit-depth-direction, live section-probe-1121).
@@ -488,7 +490,6 @@ impl DrawingEditor {
                         h_flex()
                             .px(px(8.))
                             .pt(px(4.))
-                            .joined()
                             .gap(px(6.))
                             .child(div().capture_any_mouse_down(cx.listener(Self::checkbox_down)).child(crate::drawing_chrome::DrCheckbox::new("se-offset").label("Offset").checked(offset.is_some()).on_click(cx.listener(|this, _: &bool, w, cx| this.toggle_edit_offset(None, w, cx)))))
                             .when_some(offset.clone(), |r, st| {

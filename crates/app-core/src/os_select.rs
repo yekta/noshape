@@ -28,6 +28,11 @@ fn img_element(img: std::sync::Arc<RenderImage>) -> impl IntoElement {
     gpui_kit::img(img).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain)
 }
 
+/// Row height, list padding and text inset (live).
+const ROW_H: f32 = 26.;
+const LIST_PAD_TOP: f32 = 5.;
+const LIST_PAD_BOTTOM: f32 = 4.;
+const TEXT_INSET: f32 = 12.;
 /// Height of the closed select with its 1 px underline (live: 26 px in a
 /// 28 px row); the open search input keeps it, its 2 px underline inside (live:
 /// the Configurations box's select stays [74,112,161,26] open, nothing around
@@ -309,17 +314,41 @@ impl OsSelect {
                 }));
         }
         let shown = label.to_string();
-        noshape_ui::dropdown_box(crate::ui_script::mark_first(el, || format!("dropdown:{shown}")), self.height, focused, false, self.hover_underline)
+        crate::ui_script::mark_first(el, || format!("dropdown:{shown}"))
+            .w_full()
+            .h(px(self.height))
+            // Live (dialogs/chamfer-01): the value and caret sit 1 px below
+            // the field's centre, the caret 5 px from the end.
+            .pt(px(2.))
+            .pl(px(6.))
+            .pr(px(4.))
+            .border_b_1()
+            .border_color(pal.border)
+            .group(self.id.clone())
             .cursor_pointer()
-            .child(div().flex_1().min_w_0().text_size(px(noshape_ui::t().font.size.body)).text_color(if missing.is_some() { pal.error } else { pal.text }).when(missing.is_some(), |d| d.italic()).truncate().map(|d| if self.translated { d.child(crate::ui::user_text(label)) } else { d.child(label) }))
+            .child(div().flex_1().min_w_0().text_size(px(14.)).text_color(if missing.is_some() { pal.error } else { pal.text }).when(missing.is_some(), |d| d.italic()).truncate().map(|d| if self.translated { d.child(crate::ui::user_text(label)) } else { d.child(label) }))
             // Live: the 8x4 bootstrap caret, 6 px from the end.
-            .child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text))
+            .child(crate::ui::glyph("drawing-tool-caret", 12., pal.text))
+            // Focused (live/feel/mirror 37, after a pick): a 1 px `#1651b0` line over the grey underline, no glow. Hovered:
+            // the same line and no fill (live CSS `os-select-toggle:hover`: border-bottom `--os-parameter-underline--active`).
+            .relative()
+            .child(
+                div()
+                    .absolute()
+                    .left_0()
+                    .right_0()
+                    .bottom_0()
+                    .h(px(1.))
+                    .when(focused, |d| d.bg(gpui_kit::rgb(0x1651b0)))
+                    .when(!focused && self.hover_underline, |d| d.group_hover(self.id.clone(), |s| s.bg(gpui_kit::rgb(0x1651b0)))),
+            )
             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.open(window, cx)))
             .into_any_element()
     }
 
     fn render_list(&self, cx: &mut Context<Self>) -> AnyElement {
-        let look = &noshape_ui::t().list;
+        let pal = p();
+        let accent = gpui_kit::rgb(0x1651b0);
         let m = self.matches();
         // Typed text matching nothing: no list, the text kept (live ap467-feature-then-fillet s26).
         if m.is_empty() {
@@ -344,10 +373,19 @@ impl OsSelect {
                 None if self.translated => crate::ui::user_text(label).into_any_element(),
                 None => label.into_any_element(),
             };
-            noshape_ui::dropdown_row(div().id(row), on)
+            div()
+                .id(row)
                 .map(|d| crate::ui_script::mark(d, || format!("list_row:{name}")))
-                .when(pictured, |d| d.h(px(40.)).pl(px(4.)).gap(px(8.)).child(div().w(px(70.)).h(px(40.)).flex_none().children(picture.map(img_element))))
-                .text_size(px(noshape_ui::t().font.size.body))
+                .h(px(if pictured { 40. } else { ROW_H }))
+                // Rows keep their height: a long list scrolls (live 7½ rows).
+                .flex_none()
+                .flex()
+                .items_center()
+                .pl(px(if pictured { 4. } else { TEXT_INSET }))
+                .when(pictured, |d| d.gap(px(8.)).child(div().w(px(70.)).h(px(40.)).flex_none().children(picture.map(img_element))))
+                .text_size(px(14.))
+                .when(on, |d| d.bg(accent).text_color(gpui_kit::rgb_static(0xffffff)))
+                .when(!on, |d| d.text_color(gpui_kit::rgb(0x666666)))
                 .child(text)
                 .on_hover(cx.listener(move |this, h: &bool, _, cx| {
                     if *h && this.highlight != row {
@@ -365,10 +403,13 @@ impl OsSelect {
         let bar_w = gpui_kit::component::menu::NATIVE_SCROLLBAR_WIDTH;
         deferred(
             anchored().snap_to_window_with_margin(px(4.)).child(
-                noshape_ui::dropdown_list()
+                div()
                     .id("os-select-list")
                     .occlude()
                     .w(width)
+                    .bg(gpui_kit::rgb(0xffffff))
+                    .border_1()
+                    .border_color(pal.border)
                     .font_family(cx.theme().font_family.clone())
                     .relative()
                     .child(
@@ -379,14 +420,12 @@ impl OsSelect {
                             .overflow_y_scroll()
                             .track_scroll(&self.scroll)
                             .when(overflow, |d| d.pr(px(bar_w)))
-                            // The insets are rows without width, room the first and
-                            // the last item answer for: padding on a scroll container
+                            // The insets are rows: padding on a scroll container
                             // counts as overflow, and a 3-item list showed a
                             // scrollbar (qa4 F31, icons2).
-                            .joined()
-                            .child(div().w_0().h(px(look.top)).flex_none())
+                            .child(div().h(px(LIST_PAD_TOP)).flex_none())
                             .children(rows)
-                            .child(div().w_0().h(px(look.bottom)).flex_none()),
+                            .child(div().h(px(LIST_PAD_BOTTOM)).flex_none()),
                     )
                     .when(overflow, |d| d.child(gpui_kit::component::menu::native_scrollbar(&self.scroll, cx)))
                     .on_drag_move(cx.listener(|this, e: &DragMoveEvent<gpui_kit::component::menu::NativeThumbDrag>, window, cx| {
@@ -430,8 +469,14 @@ impl Render for OsSelect {
                 .child(
                     // Live: the text 4 px in, its baseline 6 px above the underline;
                     // the 9 px × centered 11 px from the right edge.
-                    noshape_ui::dropdown_box(div().id("os-select-search"), self.height, true, true, false)
-                        .child(noshape_ui::dropdown_search(Input::new(st).appearance(false).text_size(px(noshape_ui::t().font.size.body))))
+                    h_flex()
+                        .w_full()
+                        .h(px(self.height))
+                        .items_end()
+                        .border_b_2()
+                        .border_color(accent)
+                        // 5 px down from the content's bottom: the text where a 1 px taller field put it 4 px down.
+                        .child(div().flex_1().min_w_0().ml(px(-6.)).relative().top(px(5.)).child(Input::new(st).appearance(false).text_size(px(14.))))
                         .when(!self.query.is_empty(), |d| {
                             d.child(
                                 div()

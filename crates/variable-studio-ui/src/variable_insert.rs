@@ -242,7 +242,7 @@ fn studio_rows(ctx: &Rows, src: &noshape_model::Document, external: Option<vars:
                                 }
                             }))
                             // Live vs-926: Set to last viewed / Reset to default.
-                            .child(div().id(SharedString::from(format!("ivs-cfg-more-{id}"))).map(|d| crate::ui_script::mark(d, || more_mark)).w(px(20.)).h_full().flex().items_center().justify_center().border_l_1().border_color(rgb(0xaaaaaa)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)).on_click({
+                            .child(div().id(SharedString::from(format!("ivs-cfg-more-{id}"))).map(|d| crate::ui_script::mark(d, || more_mark)).w(px(20.)).h_full().flex().items_center().justify_center().border_l_1().border_color(rgb(0xaaaaaa)).child(crate::ui::glyph("drawing-tool-caret", 12., pal.text)).on_click({
                                 let (st, key, cfg, doc) = (st.clone(), key.clone(), cfg.clone(), doc.clone());
                                 move |e: &ClickEvent, window, cx| {
                                     cx.stop_propagation();
@@ -886,7 +886,6 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                 .border_1()
                 .border_color(rgb(0xaaaaaa))
                 .bg(crate::theme::p().panel)
-                .map(noshape_ui::input_box)
                 .child(gpui_kit::component::input::Input::new(&search).appearance(false).text_size(px(13.33)).pl(px(5.))),
         );
         let url_row = div().flex_none().py(px(6.)).px(px(6.)).map(|d| crate::ui_script::mark(d, || "field:Search or paste URL".into())).child(
@@ -896,7 +895,6 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                 .border_1()
                 .border_color(rgb(0xaaaaaa))
                 .bg(crate::theme::p().panel)
-                .map(noshape_ui::input_box)
                 .child(gpui_kit::component::input::Input::new(&url).appearance(false).text_size(px(13.33)).pl(px(5.)))
                 .child(div().px(px(6.)).child(os::glyph(os::GLYPH_SEARCH, 14., crate::theme::p().text_muted))),
         );
@@ -922,7 +920,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
             .rounded(px(0.))
             .border_0()
             .bg(gpui_kit::rgba(0xfffffff2))
-            .map(noshape_ui::form_edge)
+            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
             .on_cancel(move |_, _, cx| {
                 end_preview(&doc_e, cx);
                 if let Some(b) = before_e.clone() {

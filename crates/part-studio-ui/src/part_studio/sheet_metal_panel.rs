@@ -461,12 +461,17 @@ impl PartStudioView {
             .occlude()
             .w(px(super::behaviors::SELECT_OTHER_SIZE.0))
             .bg(pal.dialog_bg)
-            .map(noshape_ui::form_edge)
+            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
             .text_color(pal.text)
             .child(
-                noshape_ui::form_header()
-                    .child(div().flex_1().pl(px(3.)).child("Select other"))
-                    .child(div().id("sm-so-close").map(|d| noshape_ui::cancel_box(d, false)).child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(close)),
+                h_flex()
+                    .h(px(29.))
+                    .flex_none()
+                    .bg(gpui_kit::rgb(0xffffff))
+                    .border_b_1()
+                    .border_color(pal.border)
+                    .child(div().flex_1().pl(px(9.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Select other"))
+                    .child(div().id("sm-so-close").size(px(28.)).flex().items_center().justify_center().child(crate::assets::icon("dialog-cancel", 24., cx)).on_click(close)),
             )
             .child(div().h(px(92.)).flex_none().border_1().border_color(pal.border).rounded(px(2.)).child(v_flex().id("sm-so-rows").size_full().overflow_y_scroll().children(rows)))
             .child(h_flex().h(px(28.)).flex_none().items_start().justify_end().pt(px(10.)).pr(px(4.)).child(crate::ui::glyph("help-dot", 14., crate::theme::help_dot(0xa0a0a0))));

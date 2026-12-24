@@ -80,6 +80,7 @@ pub fn panel<V: 'static>(state: &PrintPanel, view: &Entity<V>, on: fn(&mut V, Ac
             .hover(|d| d.bg(pal.panel_hover))
             .child(label)
     };
+    let shadow = vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }];
     // (Esc: the studio's Cancel closes the panel first.)
     v_flex()
         .id("print-setup")
@@ -88,7 +89,7 @@ pub fn panel<V: 'static>(state: &PrintPanel, view: &Entity<V>, on: fn(&mut V, Ac
         .w(px(220.))
         .h(px(132.))
         .bg(with_alpha(gpui_kit::rgb(0xffffff), 0.95))
-        .map(noshape_ui::form_edge)
+        .shadow(shadow)
         .text_color(pal.text)
         .child(
             h_flex()

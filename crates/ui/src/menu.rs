@@ -1,7 +1,6 @@
-use crate::{State, floating, line, paint, shadow, t};
+use crate::{State, bold, line, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{AnyElement, BoxShadow, Div, ElementId, InteractiveElement, IntoElement, ParentElement as _, SharedString, Stateful, StyleRefinement, Styled, div, point, px};
-use noshape_theme::KeyStyle;
+use gpui_kit::{AnyElement, Div, ElementId, InteractiveElement as _, ParentElement as _, SharedString, Stateful, Styled as _, div, px};
 
 /// The box a menu's items stand in.
 pub fn menu() -> Div {
@@ -9,7 +8,6 @@ pub fn menu() -> Div {
     div()
         .flex()
         .flex_col()
-        .joined()
         .p(px(t.space.xs))
         .rounded(px(t.radius.popup))
         .bg(paint(t.surface.raised))
@@ -18,47 +16,6 @@ pub fn menu() -> Div {
         .shadow(shadow(|s| &s.popup))
         .text_size(px(t.font.size.body))
         .text_color(paint(t.text.primary))
-}
-
-/// The box of a menu that lays its rows out itself.
-pub fn menu_frame<E: Styled + InteractiveElement>(frame: E) -> E {
-    let t = t();
-    frame.joined().p(px(t.menu.inset)).rounded(px(t.radius.popup)).bg(paint(t.surface.raised)).border_color(paint(t.border.subtle)).shadow(shadow(|s| &s.popup))
-}
-
-pub fn menu_row_corner<E: Styled>(row: E) -> E {
-    row.rounded(px(t().menu.corner))
-}
-
-/// The line between a menu's groups; `margin` is the room a docked menu leaves above and below it.
-pub fn menu_line(margin: f32) -> Div {
-    match floating() {
-        true => menu_separator(),
-        false => div().h(px(t().size.border)).w_full().my(px(margin)).bg(paint(t().menu.separator)),
-    }
-}
-
-/// The height a [`menu_line`] takes.
-pub fn menu_line_height(margin: f32) -> f32 {
-    t().size.border + 2. * if floating() { t().space.xs } else { margin }
-}
-
-/// A field that opens a list, outside the feature dialog. `flat` is one on a line.
-pub fn select_box(field: Stateful<Div>, flat: bool) -> Stateful<Div> {
-    let s = &t().select;
-    let field = field.relative().w_full().flex().items_center().cursor_pointer().text_size(px(s.text));
-    let (field, fill) = match flat {
-        false => (field.h(px(s.height)).pl(px(s.left)).pr(px(s.right)).rounded(px(s.radius)).border(px(t().size.border)).border_color(paint(s.line)).text_color(paint(t().text.primary)), s.fill),
-        true => (field.h(px(s.flat.height)).px(px(s.flat.side)).rounded(px(s.flat.radius)).border_b(px(t().size.border)).border_color(paint(s.flat.line)).text_color(paint(s.flat.text)), s.flat.fill),
-    };
-    let hover = paint(s.hover.over(fill));
-    field.bg(paint(fill)).when(s.hover.a > 0., |d| d.hover(move |d| d.bg(hover)))
-}
-
-/// The keyboard's ring around a [`select_box`].
-pub fn select_focus(style: StyleRefinement) -> StyleRefinement {
-    let s = &t().select;
-    style.border_color(paint(s.focus)).shadow(vec![BoxShadow { color: paint(s.focus_ring), offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(1.), inset: false }])
 }
 
 /// One command of a menu, with its icon and keys. `danger` marks one that deletes.
@@ -84,49 +41,39 @@ pub fn menu_separator() -> Div {
     div().flex_none().h(px(t.size.border)).mx(px(t.space.sm)).my(px(t.space.xs)).bg(paint(t.border.subtle))
 }
 
-/// What a row of the toolbar's menus holds: the tool's icon, its name and its keys.
-pub fn tool_menu_row(icon: impl IntoElement, name: impl Into<SharedString>, keys: Option<&str>) -> Div {
-    let t = t();
-    line(t.space.xs)
-        .relative()
-        .w_full()
-        .py(px(t.space.xs + t.space.xxs))
-        // (The library's menu item adds the last pixel.)
-        .pl(px(t.space.xs + t.size.border))
-        .child(div().flex().flex_none().child(icon))
-        .child(div().flex_1().mr(px(t.space.xs)).text_size(px(t.font.size.body)).text_color(paint(t.text.primary)).child(name.into()))
-        .children(keys.map(shortcut))
-}
-
 /// A command's keys: `shift-f`, `ctrl+m`.
 pub fn shortcut(keys: &str) -> Div {
     let t = t();
-    let outlined = t.keys.style == KeyStyle::Outlined;
-    let keys = keys.split(['-', '+']).filter(|k| !k.is_empty()).map(|key| {
+    line(t.space.xxs).flex_none().children(keys.split(['-', '+']).filter(|k| !k.is_empty()).map(|key| {
         let name = match key {
-            k if outlined => k.to_lowercase(),
+            "shift" => "⇧".into(),
             k if k.chars().count() == 1 => k.to_uppercase(),
             k => k[..1].to_uppercase() + &k[1..],
         };
-        let key = div()
+        div()
             .flex()
             .items_center()
             .justify_center()
-            .h(px(t.keys.height))
-            .min_w(px(t.keys.min_width))
+            .h(px(t.size.icon))
+            .min_w(px(t.size.icon))
+            .px(px(t.space.xs))
             .rounded(px(t.radius.small))
-            .text_size(px(t.font.size.caption));
-        let key = match t.keys.style {
-            KeyStyle::Outlined => key.px(px(t.space.xxs)).border(px(t.size.border)).border_color(paint(t.border.control)).text_color(paint(t.text.primary)),
-            KeyStyle::Filled => key.px(px(t.space.xs)).bg(paint(t.state.pressed)).text_color(paint(t.text.secondary)),
-        };
-        key.child(name)
-    });
-    line(if outlined { 0. } else { t.space.xxs }).flex_none().h(px(t.keys.line)).items_end().children(keys)
+            .bg(paint(t.state.pressed))
+            .text_size(px(t.font.size.caption))
+            .text_color(paint(t.text.secondary))
+            .child(name)
+    }))
 }
 
-/// The fill of a key drawn by its caller, in themes that fill keys.
-pub fn key_fill<E: Styled>(key: E) -> E {
+/// A tooltip's box: the name, its keys and, once the pointer has rested, what it does.
+pub fn tooltip(name: impl Into<SharedString>, keys: &str, description: Option<SharedString>) -> Div {
     let t = t();
-    key.rounded(px(t.radius.small)).bg(paint(t.state.pressed))
+    menu()
+        .gap(px(t.space.xs))
+        .px(px(t.space.sm))
+        .bg(paint(t.surface.tooltip))
+        .max_w(px(t.size.control * 9.))
+        .text_size(px(t.font.size.label))
+        .child(line(t.space.sm).child(div().when(description.is_some(), |d| d.font_weight(bold())).child(name.into())).when(!keys.is_empty(), |d| d.child(shortcut(keys))))
+        .children(description.map(|text| div().text_color(paint(t.text.secondary)).child(text)))
 }

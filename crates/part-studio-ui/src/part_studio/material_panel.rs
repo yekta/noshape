@@ -493,7 +493,6 @@ impl PartStudioView {
                     .pl(px(3.))
                     .pr(px(4.))
                     .py(px(3.))
-                    .joined()
                     .gap(px(1.))
                     .child(
                         crate::ui_script::mark(div().id("matlib-select"), || "dropdown:Library".into())
@@ -504,7 +503,6 @@ impl PartStudioView {
                             .items_center()
                             .border_1()
                             .border_color(gpui_kit::rgb(0xd7d7d7))
-                            .map(noshape_ui::input_box)
                             .text_size(px(13.33))
                             .child(div().flex_1().truncate().child(libraries.get(library).cloned().unwrap_or_default()))
                             // Live (assign-material-01): a native select's 8 x 6 #777 arrow.
@@ -578,7 +576,6 @@ impl PartStudioView {
                         cx.stop_propagation();
                         cx.notify();
                     }))
-                    .map(noshape_ui::input_box)
                     .child(div().flex_1().child(Input::new(&search).text_size(px(14.)).appearance(false)))
                     .when(!query.is_empty(), |d| {
                         d.child(
@@ -601,13 +598,12 @@ impl PartStudioView {
                         .pr(px(10.))
                         .border_1()
                         .border_color(gpui_kit::rgb(0xd7d7d7))
-                        .map(noshape_ui::input_box)
                         .cursor_pointer()
                         // Live's select box is also "Select box activate" (mp410-material s5: a click opens the list, the
                         // search keeps the keyboard).
                         .child(crate::ui_script::mark(div().flex_1().truncate().text_size(px(13.33)).text_color(gpui_kit::rgb(0x333333)), || "button:Select box activate".into()).child(picked.as_ref().map(|e| e.name.clone()).unwrap_or_else(|| "- None -".into())))
                         // Live (assign-material-01): Onshape's 8 x 4 select caret, as in os_select.
-                        .child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text))
+                        .child(crate::ui::glyph("drawing-tool-caret", 12., pal.text))
                         // Closed, the search stays in the tree, unseen, keeping the keyboard after a pick (live
                         // material-library-pick-abs-cancel: a field, its text empty); typing opens the list.
                         // Esc there cancels the dialog unapplied (live2 parts-list-1118 f4).
@@ -710,29 +706,41 @@ impl PartStudioView {
                 .left(px(40.))
                 .bottom_0()
                 .w(px(280.))
-                .h(noshape_ui::form_height(339.))
+                .h(px(368.))
                 .pb(px(12.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
                 .text_color(pal.text)
                 .child(
-                    noshape_ui::form_header()
-                        .child(crate::ui::panel_title("ps-material", div().flex_1().child("Material")))
+                    h_flex()
+                        .h(px(29.))
+                        .bg(pal.panel)
+                        .border_b_1()
+                        .border_color(pal.border)
+                        .child(crate::ui::panel_title("ps-material", div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Material")))
                         .child(
                             div()
                                 .id("mat-ok")
                                 .debug_selector(|| "mat-ok".into())
-                                .map(|d| noshape_ui::accept_box(d, !can_apply, false))
+                                .size(px(28.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .bg(pal.accept).when(!can_apply, crate::ui::disabled_accept)
                                 .when(can_apply, |d| d.cursor_pointer())
-                                .cursor(gpui_kit::CursorStyle::Arrow).child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into()))
+                                .cursor(gpui_kit::CursorStyle::Arrow).child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into()))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_material(cx))),
                         )
                         .child(
                             crate::ui_script::mark(div().id("mat-cancel"), || "button:cancel".into())
-                                .map(|d| noshape_ui::cancel_box(d, true))
+                                .size(px(28.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
                                 .cursor_pointer()
+                                .hover(|d| d.bg(pal.panel_hover))
                                 // Live (dom/dialog-assign-material): ✓ and ✗ are 24 px sprites, as in feature dialogs.
-                                .cursor(gpui_kit::CursorStyle::Arrow).child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)))
+                                .cursor(gpui_kit::CursorStyle::Arrow).child(crate::assets::icon("dialog-cancel", 24., cx))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     this.ui.material_panel = None;
                                     cx.notify();

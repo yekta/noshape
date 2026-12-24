@@ -690,7 +690,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                 None => {
                     let docs: Vec<_> = st.docs.iter().flatten().filter(|d| !d.broken && !d.trashed && d.path != here && d.name.to_lowercase().contains(&q)).cloned().collect();
                     if st.docs.as_ref().is_some_and(|d| d.is_empty()) {
-                        list = list.child(noshape_ui::empty_line(div().p(px(12.)).text_size(px(13.)).text_color(pal.text_muted)).child("Loading documents…"));
+                        list = list.child(div().p(px(12.)).text_size(px(13.)).text_color(pal.text_muted).child("Loading documents…"));
                     }
                     for (i, d) in docs.into_iter().enumerate() {
                         let (open, search) = (state.clone(), search.clone());
@@ -736,10 +736,10 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                 .collect()
         };
         if files.is_empty() && !other {
-            list = list.child(noshape_ui::empty_line(div().p(px(12.)).text_size(px(13.)).text_color(pal.text_muted)).child("No files available."));
+            list = list.child(div().p(px(12.)).text_size(px(13.)).text_color(pal.text_muted).child("No files available."));
         }
         if files.is_empty() && other && st.opened.is_some() {
-            list = list.child(noshape_ui::empty_line(div().p(px(12.)).text_size(px(13.)).text_color(pal.text_muted)).child("No files of this type in this document."));
+            list = list.child(div().p(px(12.)).text_size(px(13.)).text_color(pal.text_muted).child("No files of this type in this document."));
         }
         let mut texts: Vec<String> = vec![title.into(), "Current document".into(), "Other documents".into()];
         let names: Vec<String> = files.iter().map(|(_, n, _)| n.clone()).collect();

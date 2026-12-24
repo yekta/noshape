@@ -139,25 +139,38 @@ impl AssemblyView {
             .occlude()
             .w(px(220.))
             .bg(pal.dialog_bg)
-            .map(noshape_ui::form_edge)
+            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
             .text_color(pal.text)
             .child(
-                noshape_ui::form_header()
-                    .child(div().flex_1().child("Reflection analysis"))
+                h_flex()
+                    .h(px(29.))
+                    .pl(px(6.))
+                    .bg(rgb(0xffffff))
+                    .border_b_1()
+                    .border_color(rgb(0xd7d7d7))
+                    .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Reflection analysis"))
                     .child(
                         div()
                             .id("arefl-ok")
-                            .map(|d| noshape_ui::accept_box(d, false, false))
+                            .size(px(28.))
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .bg(pal.accept)
                             .cursor_pointer()
-                            .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into()))
+                            .child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into()))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_reflection(true, cx))),
                     )
                     .child(
                         div()
                             .id("arefl-cancel")
-                            .map(|d| noshape_ui::cancel_box(d, true))
+                            .size(px(28.))
+                            .flex()
+                            .items_center()
+                            .justify_center()
                             .cursor_pointer()
-                            .cursor(gpui_kit::CursorStyle::Arrow).child(crate::ui_script::wrap(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)).into_any_element(), || "button:cancel".into()))
+                            .hover(|d| d.bg(pal.panel_hover))
+                            .cursor(gpui_kit::CursorStyle::Arrow).child(crate::ui_script::wrap(crate::assets::icon("dialog-cancel", 24., cx).into_any_element(), || "button:cancel".into()))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_reflection(false, cx))),
                     ),
             )
@@ -262,7 +275,7 @@ impl AssemblyView {
                 .child(h_flex().flex_1().border_b_1().border_color(rgb(0xd7d7d7)).child(div().flex_1().text_color(pal.text).child(value)).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., pal.text)))
         };
         let button = |id: &'static str, label: &'static str| div().id(id).px(px(12.)).py(px(4.)).border_1().border_color(rgb(0xbdbdbd)).rounded(px(2.)).text_size(px(13.)).cursor_pointer().hover(|d| d.bg(pal.panel_hover)).child(label);
-        let mut body = v_flex().flex_1().p(px(6.)).gap(px(6.)).child(gpui_kit::base::input::input_frame(div().border_1().border_color(rgb(0xbdbdbd)).rounded(px(2.)).map(noshape_ui::input_box).child(Input::new(&search).appearance(false).small())));
+        let mut body = v_flex().flex_1().p(px(6.)).gap(px(6.)).child(gpui_kit::base::input::input_frame(div().border_1().border_color(rgb(0xbdbdbd)).rounded(px(2.)).child(Input::new(&search).appearance(false).small())));
         match tab {
             2 => {
                 let view = cx.entity();
@@ -300,7 +313,7 @@ impl AssemblyView {
             0 => {
                 let images: Vec<EnvImageRef> = self.document_images(cx).into_iter().filter(|i| query.is_empty() || i.name().to_lowercase().contains(&query)).collect();
                 if images.is_empty() {
-                    body = body.child(noshape_ui::empty_line(div().py_2().text_size(px(12.)).text_color(pal.text_muted)).child("No images in this document"));
+                    body = body.child(div().py_2().text_size(px(12.)).text_color(pal.text_muted).child("No images in this document"));
                 }
                 for (i, image) in images.into_iter().enumerate() {
                     body = body.child(
@@ -319,7 +332,7 @@ impl AssemblyView {
                 }
             }
             _ => {
-                body = body.child(noshape_ui::empty_line(div().py_2().text_size(px(12.)).text_color(pal.text_muted)).child("No images in other documents"));
+                body = body.child(div().py_2().text_size(px(12.)).text_color(pal.text_muted).child("No images in other documents"));
             }
         }
         Some(
@@ -329,7 +342,7 @@ impl AssemblyView {
                 .w(px(300.))
                 .h(px(558.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
                 .child(
                     h_flex()
                         .h(px(29.))

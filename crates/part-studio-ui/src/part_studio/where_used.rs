@@ -135,7 +135,6 @@ impl PartStudioView {
                         .gap(px(4.))
                         .border_1()
                         .border_color(pal.border)
-                        .map(noshape_ui::input_box)
                         .text_size(px(12.))
                         .cursor_pointer()
                         .child(version.clone())
@@ -158,14 +157,13 @@ impl PartStudioView {
                 ),
         );
         if loading {
-            body = body.child(noshape_ui::empty_line(div().text_size(px(12.)).text_color(pal.text_muted)).child("Searching…"));
+            body = body.child(div().text_size(px(12.)).text_color(pal.text_muted).child("Searching…"));
         } else if !used_anywhere {
             // Live: the part used nowhere.
             body = body.child(div().text_size(px(12.)).text_color(pal.text_muted).child(format!("{part} is not used in any versions.")));
         } else {
             body = body.child(
                 h_flex()
-                    .joined()
                     .gap(px(6.))
                     .child(div().text_size(px(12.)).font_weight(FontWeight::MEDIUM).child("Results:"))
                     .child(div().id("wu-refresh").cursor_pointer().child(crate::ui::glyph("refresh", 14., pal.text_muted)).tooltip(crate::ui::tooltip("Refresh")).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.refresh_where_used(cx))))
@@ -213,7 +211,6 @@ impl PartStudioView {
                         .id(SharedString::from(format!("wu-row-{i}")))
                         .h(px(28.))
                         .px(px(4.))
-                        .joined()
                         .gap(px(6.))
                         .text_size(px(12.))
                         .when(selected == Some(i), |d| d.bg(pal.accent_soft))
@@ -255,17 +252,24 @@ impl PartStudioView {
                 .bottom_0()
                 .w(px(380.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
                 .text_color(pal.text)
                 .child(
-                    noshape_ui::form_header()
-                        .child(div().flex_1().pl(px(2.)).child("Where used"))
+                    h_flex()
+                        .h(px(29.))
+                        .bg(pal.panel)
+                        .border_b_1()
+                        .border_color(pal.border)
+                        .child(div().flex_1().pl(px(8.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Where used"))
                         .child(
                             div()
                                 .id("wu-close")
-                                .map(|d| noshape_ui::cancel_box(d, false))
+                                .size(px(28.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
                                 .cursor_pointer()
-                                .child(noshape_ui::cancel_sign(crate::ui::glyph("close", 12., pal.text_muted)))
+                                .child(crate::ui::glyph("close", 12., pal.text_muted))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     this.ui.where_used = None;
                                     cx.notify();

@@ -223,14 +223,14 @@ impl DrawingEditor {
             h_flex()
                 .gap(px(2.))
                 .child(div().text_size(px(12.)).text_color(gpui_kit::rgb(0x777777)).child(label))
-                .child(div().w(px(w)).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).map(noshape_ui::input_box).child(Input::new(input).appearance(false).xsmall().text_size(px(13.33)).text_color(gpui_kit::rgb(0x000000))))
+                .child(div().w(px(w)).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).child(Input::new(input).appearance(false).xsmall().text_size(px(13.33)).text_color(gpui_kit::rgb(0x000000))))
         };
         body = body
             .child(div().mt(px(6.)).h(px(20.)).w_full().bg(gpui_kit::rgb(join(color))).border_1().border_color(gpui_kit::rgb(0xcccccc)))
             .child(h_flex().mt(px(4.)).gap(px(8.)).child(field("#", &d.hex, 56.)).child(field("R", &d.rgb[0], 28.)).child(field("G", &d.rgb[1], 28.)).child(field("B", &d.rgb[2], 28.)));
         // Custom colors: ⊞ saves the current colour with the drawing.
         let customs = self.drawing.props.custom_colors.clone();
-        let mut custom_row = h_flex().joined().gap(px(2.)).mt(px(4.));
+        let mut custom_row = h_flex().gap(px(2.)).mt(px(4.));
         for (i, c) in customs.into_iter().enumerate() {
             custom_row = custom_row.child(swatch(SharedString::from(format!("nc-custom-{i}")), c, cx));
         }
@@ -273,19 +273,27 @@ impl DrawingEditor {
                 }))
                 .w(px(220.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::drawing_card)
+                .shadow(crate::drawing_chrome::dialog_shadow())
                 .text_color(gpui_kit::rgb(0x333333))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_bar(28., 7.)
-                        .border_b_1().border_color(noshape_ui::paint(noshape_ui::t().drawing_dialog.line))
-                        .child(noshape_ui::drawing_title("Note color"))
+                    h_flex()
+                        .h(px(28.))
+                        .pl(px(7.))
+                        .border_b_1()
+                        .border_color(gpui_kit::rgb(0xd3d7d9))
+                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Note color"))
                         .child(
                             div()
                                 .id("nc-ok")
-                                .map(|d| noshape_ui::drawing_accept(d, !changed))
+                                .w(px(28.))
+                                .h(px(27.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .bg(if changed { pal.accept } else { gpui_kit::rgb(crate::drawing_chrome::OK_DISABLED) })
                                 .when(changed, |e| e.cursor_pointer())
                                 .child(crate::drawing_chrome::ok_check(18.))
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -294,7 +302,7 @@ impl DrawingEditor {
                                     }
                                 })),
                         )
-                        .child(div().id("nc-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_note_color(false, cx)))),
+                        .child(div().id("nc-cancel").w(px(28.)).h(px(27.)).flex().items_center().justify_center().cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_note_color(false, cx)))),
                 )
                 .child(h_flex().border_b_1().border_color(gpui_kit::rgb(0xeeeeee)).child(tab("nc-tab-pal", "Palette", !mixer, false, cx)).child(tab("nc-tab-mix", "Mixer", mixer, true, cx)))
                 .child(body)

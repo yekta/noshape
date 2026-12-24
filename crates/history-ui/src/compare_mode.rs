@@ -345,7 +345,7 @@ pub fn base_label(doc: &Entity<DocModel>, cx: &App) -> Option<String> {
 fn render_not_comparable(reason: String) -> AnyElement {
     v_flex()
         .size_full()
-        .pt(px(crate::ui::toolbar_h()))
+        .pt(px(crate::ui::TOOLBAR_H))
         .items_center()
         .justify_center()
         .gap(px(14.))
@@ -757,7 +757,6 @@ fn config_section(doc: &Entity<DocModel>, a: &noshape_model::partstudio::PartStu
                 h_flex()
                     .id(SharedString::from(format!("cmp-cfg-{base}-{}", input.id)))
                     .h(px(28.))
-                    .joined()
                     .gap(px(6.))
                     .text_size(px(12.))
                     .child(div().flex_none().text_color(pal.text_muted).child(crate::ui::user_text(input.name.clone())))
@@ -1202,7 +1201,7 @@ fn render_code(s: &CompareSession, tab: TabId, a: &noshape_model::custom::Featur
     };
     v_flex()
         .size_full()
-        .pt(px(crate::ui::toolbar_h()))
+        .pt(px(crate::ui::TOOLBAR_H))
         .bg(rgb(0xffffff))
         .child(
             h_flex()

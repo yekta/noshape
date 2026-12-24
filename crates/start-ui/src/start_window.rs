@@ -2068,7 +2068,6 @@ impl StartView {
                 .border_1()
                 .border_color(rgb(0xaaaaaa))
                 .bg(rgb(0xffffff))
-                .map(noshape_ui::input_box)
                 .child(Input::new(search).appearance(false).h(px(28.)).text_size(px(14.)).pl(px(9.))),
         );
         if labels.labels.is_empty() {
@@ -2095,7 +2094,8 @@ impl StartView {
                 .h(px(31.))
                 .gap(px(6.))
                 .pl(px(20.))
-                .map(noshape_ui::start_panel_section)
+                .border_t_1()
+                .border_color(rgb(0xcccccc))
                 .cursor_pointer()
                 .child(os::label_add_glyph(20., pal.text))
                 .child(div().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child("Create new label"))
@@ -2109,15 +2109,18 @@ impl StartView {
     fn render_labels_nav(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         let open = self.labels_open;
-        let mut col = v_flex().joined().child(
+        let mut col = v_flex().child(
             h_flex()
                 .id("nav-labels")
-                .map(|d| noshape_ui::start_nav(d, false, false))
-                // (The arrow stands left of the icon, which is level with the other places'.)
-                .pl(px((noshape_ui::t().start.nav.inset - 13.).max(0.)))
+                .relative()
+                .h(px(32.))
+                .pl(px(6.))
                 .pr(px(8.))
-                .joined()
-                .gap(px(if noshape_ui::floating() { 2. } else { 4. }))
+                .gap(px(4.))
+                .cursor_pointer()
+                .text_size(px(14.67))
+                .text_color(pal.text)
+                .hover(|d| d.bg(rgb(0xf5f5f5)))
                 .child(os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 10., pal.text))
                 .child(os::glyph(os::GLYPH_LABEL, 20., pal.text))
                 .child(div().flex_1().child("Labels"))
@@ -2142,13 +2145,19 @@ impl StartView {
                 let source = Source::Label(l.clone());
                 let mark_name = format!("nav:{l}");
                 let active = self.source == source;
-                let color = noshape_ui::start_nav_ink(active);
+                let color = if active { pal.accent } else { pal.text };
                 col = col.child(
                     h_flex()
                         .id(("nav-label", k))
-                        .map(|d| noshape_ui::start_nav(d, active, true))
+                        .relative()
+                        .h(px(30.))
                         .pl(px(40.))
                         .gap(px(7.))
+                        .cursor_pointer()
+                        .text_size(px(14.))
+                        .text_color(color)
+                        .when(active, |d| d.font_weight(FontWeight::SEMIBOLD).child(div().absolute().left_0().top_0().bottom_0().w(px(4.)).bg(pal.accent)))
+                        .when(!active, |d| d.hover(|d| d.bg(rgb(0xf5f5f5))))
                         .child(os::glyph(os::GLYPH_LABEL, 16., color))
                         .child(div().truncate().child(crate::ui::user_text(l)))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.set_source(source.clone(), cx)))
@@ -2191,6 +2200,7 @@ impl StartView {
     /// Onshape's right strip (live, documents/24): a 40 px column of 20 px
     /// icons; the open panel's icon has a 4 px blue bar.
     fn render_strip(&self, cx: &mut Context<Self>) -> AnyElement {
+        let pal = p();
         let btn = |id: &'static str, icon: &'static str, tip: &'static str, panel: DocPanel, cx: &mut Context<Self>| {
             let on = self.panel == Some(panel);
             crate::ui::rail_button(id, icon, on, false, cx).map(|d| crate::ui_script::mark(d, move || format!("button:{tip}"))).tooltip(crate::ui::tooltip(tip)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.toggle_panel(panel, cx)))
@@ -2202,7 +2212,7 @@ impl StartView {
             .pt(px(36.))
             .gap(px(9.))
             .border_l_1()
-            .border_color(crate::theme::rgba(noshape_ui::t().start.side_line))
+            .border_color(pal.border)
             .child(btn("doc-strip-details", "info", "Details", DocPanel::Details, cx))
             // Live documents/24 vs 26: the document panels show only while a document is
             // selected (113: details, (share), properties, versions, notes).
@@ -2399,7 +2409,7 @@ impl StartView {
                 .mt(px(11.))
                 .gap(px(4.))
                 .child(os::glyph(os::GLYPH_DOCUMENT, 20., pal.text))
-                .child(noshape_ui::start_panel_name(div()).truncate().child(crate::ui::user_text(name)))
+                .child(div().truncate().text_size(px(17.33)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(crate::ui::user_text(name)))
         };
         // Live documents/24: a section is 53 px with one value (label and value
         // 20 px apart, values 25 px apart), `#ccc` rule above.
@@ -2407,9 +2417,10 @@ impl StartView {
             v_flex()
                 .pt(px(4.))
                 .pb(px(7.))
-                .map(noshape_ui::start_panel_section)
-                .child(noshape_ui::start_panel_heading(div()).child(label))
-                .children(lines.into_iter().enumerate().map(|(i, l)| div().when(i > 0, |d| d.pt(px(4.))).map(noshape_ui::start_panel_value).child(l)))
+                .border_t_1()
+                .border_color(rgb(0xcccccc))
+                .child(div().line_height(px(21.)).text_size(px(14.67)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(label))
+                .children(lines.into_iter().enumerate().map(|(i, l)| div().when(i > 0, |d| d.pt(px(4.))).line_height(px(20.)).text_size(px(13.33)).font_weight(FontWeight::LIGHT).text_color(pal.text).child(l)))
         };
         let body: AnyElement = match (&entry, &details) {
             (Some(_), Some(d)) if panel == DocPanel::Notes => {
@@ -2417,7 +2428,7 @@ impl StartView {
                 if d.notes.trim().is_empty() {
                     v_flex()
                         .child(name_row(d.name.clone()))
-                        .child(v_flex().items_center().pt(px(noshape_ui::empty_top(43.))).gap(px(noshape_ui::empty_gap(20.))).child(crate::ui::empty_art("notes-empty", svg().path(crate::assets::icon_path("notes-empty")).size(px(140.)).text_color(if gpui_kit::hex_theme_active() { crate::theme::p().illustration } else { gpui_kit::rgb(0xebebeb) }))).child(noshape_ui::empty_text(div().text_size(px(14.67)).text_color(rgb(0x666666))).child("No notes available")))
+                        .child(v_flex().items_center().pt(px(43.)).gap(px(20.)).child(svg().path(crate::assets::icon_path("notes-empty")).size(px(140.)).text_color(if gpui_kit::hex_theme_active() { crate::theme::p().illustration } else { gpui_kit::rgb(0xebebeb) })).child(div().text_size(px(14.67)).text_color(rgb(0x666666)).child("No notes available")))
                         .into_any_element()
                 } else {
                     v_flex()
@@ -2464,7 +2475,7 @@ impl StartView {
                         .mt(px(13.))
                         .gap(px(4.))
                         .child(os::glyph(os::GLYPH_DOCUMENT, 20., pal.text))
-                        .child(noshape_ui::start_panel_name(div()).truncate().child(crate::ui::user_text(d.name.clone()))),
+                        .child(div().truncate().text_size(px(17.33)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(crate::ui::user_text(d.name.clone()))),
                 )
                 .child(
                     div()
@@ -2482,14 +2493,18 @@ impl StartView {
                 .child(
                     v_flex()
                         .py(px(6.))
-                        .map(noshape_ui::start_panel_section)
+                        .border_t_1()
+                        .border_color(rgb(0xcccccc))
                         // Live documents/24: the ⌄ / › collapses the section.
                         .child(
                             h_flex()
                                 .id("details-labels-toggle")
                                 .gap(px(6.))
                                 .cursor_pointer()
-                                .map(noshape_ui::start_panel_heading)
+                                .line_height(px(21.))
+                                .text_size(px(14.67))
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .text_color(pal.text)
                                 .child(os::glyph(if self.details_labels_open { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., pal.text))
                                 .child("Document labels")
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -2522,7 +2537,6 @@ impl StartView {
                                 .border_1()
                                 .border_color(rgb(0xaaaaaa))
                                 .rounded_l(px(4.))
-                                .map(noshape_ui::input_box)
                                 .child(div().flex_1().child(Input::new(&self.history_search).appearance(false).cleanable(true).text_size(px(14.)).h(px(28.)).px(px(6.))))
                                 // ▾: the filter panel (live documents/117).
                                 .child(
@@ -2562,7 +2576,6 @@ impl StartView {
                     h_flex()
                         .px(px(12.))
                         .pt(px(6.))
-                        .joined()
                         .gap(px(6.))
                         .child(toggle("vh-merges", "hide-merges", self.history_hide_merges, if self.history_hide_merges { "Hide merges" } else { "Show merges" }, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.history_hide_merges = !this.history_hide_merges;
@@ -2735,7 +2748,7 @@ impl StartView {
                             .h(px(32.))
                             .gap(px(4.))
                             .child(os::glyph(self.selected.as_deref().map_or(os::GLYPH_FOLDER, |f| self.folder_glyph(f)), 20., pal.text))
-                            .child(noshape_ui::start_panel_name(div()).truncate().child(crate::ui::user_text(name))),
+                            .child(div().truncate().text_size(px(17.33)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(crate::ui::user_text(name))),
                     )
                     .child(div().h(px(8.)))
                     .child(section("Owner", vec!["me".into()]))
@@ -2747,10 +2760,10 @@ impl StartView {
             // text one line (14.67 px `#666`) 24 px below it.
             _ => v_flex()
                 .items_center()
-                .pt(px(noshape_ui::empty_top(35.)))
-                .gap(px(noshape_ui::empty_gap(24.)))
-                .child(crate::ui::empty_art("documents-empty", svg().path(crate::assets::icon_path("documents-empty")).w(px(200.)).h(px(95.)).text_color(crate::theme::p().illustration)))
-                .child(noshape_ui::empty_text(div().text_center().text_size(px(14.67)).text_color(rgb(0x666666))).child("Select a document or folder to view its details"))
+                .pt(px(35.))
+                .gap(px(24.))
+                .child(svg().path(crate::assets::icon_path("documents-empty")).w(px(200.)).h(px(95.)).text_color(crate::theme::p().illustration))
+                .child(div().text_center().text_size(px(14.67)).text_color(rgb(0x666666)).child("Select a document or folder to view its details"))
                 .into_any_element(),
         };
         let footer = if panel == DocPanel::Properties && entry.is_some() { self.render_props_footer(cx) } else { None };
@@ -2764,11 +2777,15 @@ impl StartView {
             .w(px(340.))
             .h_full()
             .flex_none()
-            .map(noshape_ui::start_panel)
+            .border_l_1()
+            .border_color(pal.border)
             .child(
                 h_flex()
+                    .h(px(32.))
+                    .flex_none()
                     .px(px(10.))
-                    .map(noshape_ui::start_panel_title)
+                    .border_b_1()
+                    .border_color(rgb(0xd0dbe5))
                     .child(div().flex_1().text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(title))
                     .child(
                         div()
@@ -2845,7 +2862,6 @@ impl StartView {
                 .h(px(64.))
                 .flex_none()
                 .px(px(20.))
-                .joined()
                 .gap(px(3.))
                 .justify_end()
                 .child(div().id("props-undo-w").when(!changed_any, |d| d.opacity(0.25)).map(|d| crate::ui_script::mark(d, || "button:Properties › Undo".into())).child(crate::ui::icon_button("props-undo", "undo", 30., false, cx)).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.props_undo(false, window, cx))))
@@ -3018,10 +3034,10 @@ impl StartView {
     fn render_title_bar(&self, search_focused: bool, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         TitleBar::new()
-            .h(px(crate::ui::navbar_h()))
-            .bg(crate::theme::rgba(noshape_ui::t().start.bar))
+            .h(px(crate::ui::NAVBAR_H))
+            .bg(pal.panel_inactive)
             .border_b_1()
-            .border_color(crate::theme::rgba(noshape_ui::t().start.bar_line))
+            .border_color(pal.border)
             .child(
                 h_flex()
                     .w_full()
@@ -3037,13 +3053,13 @@ impl StartView {
                             .debug_selector(|| "start-logo".into())
                             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.close_page(window, cx)))
                             .child(crate::assets::icon("noshape-logo", 22., cx))
-                            .child(noshape_ui::brand().child("Noshape")),
+                            .child(div().text_size(px(21.)).font_weight(FontWeight::LIGHT).text_color(pal.text_muted).child("Noshape")),
                     )
                     .child(
                         div().flex_1().flex().justify_center().child(
                             h_flex()
-                                .w(px(noshape_ui::t().start.search.width))
-                                .h(px(noshape_ui::t().start.search.height))
+                                .w(px(390.))
+                                .h(px(28.))
                                 // A Versions and history page's top bar has no search (live 2435).
                                 .when(self.page.is_some(), |d| d.invisible())
                                 .child({
@@ -3053,7 +3069,11 @@ impl StartView {
                                         .relative()
                                         .flex_1()
                                         .h_full()
-                                        .map(|d| noshape_ui::start_search(d, search_focused))
+                                        .bg(pal.panel)
+                                        // Focused: a 2 px rgb(62,148,255) border (live2 doc-feel-1119 L06).
+                                        .map(|d| if search_focused { d.border_2().border_color(rgb(0x3e94ff)) } else { d.border_1().border_color(pal.border_strong) })
+                                        .rounded_l(px(2.))
+                                        // The whole box left of the ▾ takes clicks (input_frame).
                                         .child(gpui_kit::base::input::input_frame(div().flex_1().h_full().flex().items_center().map(|d| crate::ui_script::mark(d, || "field:Search".into())).child(Input::new(&self.search).text_size(px(14.)).appearance(false).small().h(px(26.)).cleanable(true).clear_blurs().pl(px(12.)))))
                                         .child(
                                             div()
@@ -3081,8 +3101,12 @@ impl StartView {
                                         .flex()
                                         .items_center()
                                         .justify_center()
+                                        .border_1()
+                                        .border_l_0()
+                                        .border_color(pal.border_strong)
+                                        .rounded_r(px(2.))
                                         .cursor_pointer()
-                                        .map(noshape_ui::start_search_go)
+                                        .hover(|d| d.bg(pal.border))
                                         .child(os::glyph(os::GLYPH_SEARCH, 17., pal.text))
                                         .on_click({
                                             let search = self.search.clone();
@@ -3116,22 +3140,31 @@ impl StartView {
     /// A left-nav row: 32 px, 18 px glyph, 14 px label; the current one is
     /// blue and semibold with a 4 px blue bar at the left edge.
     fn nav_item(&self, id: &'static str, glyph: &'static [u8], label: &'static str, source: Source, cx: &mut Context<Self>) -> Stateful<Div> {
+        let pal = p();
         let active = match (&self.source, &source) {
             (Source::Folder(_), Source::All) => true,
             (a, b) => a == b,
         };
-        let color = noshape_ui::start_nav_ink(active);
-        let nav = &noshape_ui::t().start.nav;
-        noshape_ui::start_nav(div().id(id), active, false)
+        let color = if active { pal.accent } else { pal.text };
+        h_flex()
+            .id(id)
+            .relative()
             .map(|d| crate::ui_script::mark(d, || format!("nav:{label}")))
-            .pl(px(nav.inset))
-            .gap(px(nav.gap))
+            .h(px(32.))
+            .pl(px(19.))
+            .gap(px(6.))
+            .cursor_pointer()
+            .text_size(px(14.67))
+            .text_color(color)
+            .when(active, |d| d.font_weight(FontWeight::SEMIBOLD).child(div().absolute().left_0().top_0().bottom_0().w(px(4.)).bg(pal.accent)))
+            .when(!active, |d| d.hover(|d| d.bg(rgb(0xf5f5f5))))
             .child(os::glyph(glyph, 20., color))
             .child(label)
             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.set_source(source.clone(), cx)))
     }
 
     fn render_sidebar(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let pal = p();
         let view = cx.entity();
         let labels_nav = self.render_labels_nav(cx);
         // Live (dk-913b, request 1669): Create's :focus look, #769fcc with a
@@ -3143,12 +3176,22 @@ impl StartView {
             .id("create")
             .map(|d| crate::ui_script::mark(d, || "button:Create".into()))
             .track_focus(&self.create_focus)
-            .map(|d| noshape_ui::start_create(d, lit))
+            .w(px(150.))
+            .h(px(34.))
+            .flex()
+            .items_center()
+            .justify_center()
+            .rounded(px(3.))
+            .cursor_pointer()
+            .text_color(gpui_kit::rgb_static(0xffffff))
+            .bg(gpui_kit::rgb_static(if lit { 0x769fcc } else { 0x1651b0 }))
+            .hover(|d| d.bg(gpui_kit::rgb_static(0x769fcc)))
+            .when(lit, |d| d.shadow(vec![BoxShadow { color: gpui_kit::rgb_static(0x3e94ff).into(), offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(2.), inset: false }]))
             .on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, window, cx| {
                 this.create_press = true;
                 window.focus(&this.create_focus, cx);
             }))
-            .child(h_flex().gap(px(6.)).text_size(px(14.)).child("Create").child(os::glyph(os::GLYPH_CARET, 8., crate::theme::rgba(noshape_ui::t().start.create.text))))
+            .child(h_flex().gap(px(6.)).text_size(px(14.)).child("Create").child(os::glyph(os::GLYPH_CARET, 8., gpui_kit::rgb_static(0xffffff))))
             .os_dropdown_menu("create-dd", false, move |menu, _, _| {
                 // Onshape (live documents/41): Document…, Folder… | Import
                 // files…, Import from ▸ (cloud drives, not offered locally),
@@ -3167,10 +3210,12 @@ impl StartView {
             .w(px(220.))
             .h_full()
             .flex_none()
-            .map(noshape_ui::start_side)
+            .bg(pal.panel)
+            .border_r_1()
+            .border_color(pal.border)
             .child(div().pt(px(8.)).flex().justify_center().child(create))
             .child(
-                v_flex().joined()
+                v_flex()
                     .pt(px(15.))
                     .child(self.nav_item("nav-owned", os::GLYPH_OWNED, "Owned by me", Source::All, cx))
                     .child(self.nav_item("nav-recent", os::GLYPH_RECENT, "Recently opened", Source::Recent, cx))
@@ -3301,7 +3346,9 @@ impl StartView {
                 .flex_none()
                 .pl(px(20.))
                 .gap(px(5.))
-                .map(noshape_ui::start_title)
+                .text_size(px(16.))
+                .font_weight(FontWeight::MEDIUM)
+                .text_color(pal.text)
                 .child("Search results in")
                 .child(div().font_weight(FontWeight::SEMIBOLD).text_color(pal.accent).child(place))
                 .into_any_element();
@@ -3312,7 +3359,9 @@ impl StartView {
             .flex_none()
             .pl(px(20.))
             .gap(px(6.))
-            .map(noshape_ui::start_title)
+            .text_size(px(16.))
+            .font_weight(FontWeight::MEDIUM)
+            .text_color(pal.text)
             .child(os::glyph(glyph, 18., pal.text))
             .child(
                 // Live dom/documents-folder-row: parent crumbs 16 px / 400
@@ -3330,7 +3379,7 @@ impl StartView {
                     .child(root)
                     .when(in_folder, |d| {
                         d.font_weight(FontWeight::NORMAL)
-                            .text_color(crate::theme::rgba(noshape_ui::t().start.quiet))
+                            .text_color(rgb(0x666666))
                             .cursor_pointer()
                             .hover(|d| d.text_color(pal.accent))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.set_source(Source::All, cx)))
@@ -3345,7 +3394,7 @@ impl StartView {
                     crate::ui_script::mark(d, move || format!("crumb:{name}"))
                 }).child(folder_label(&c)).tooltip(crate::ui::user_tooltip(folder_label(&c))).when(i < last, |d| {
                     d.font_weight(FontWeight::NORMAL)
-                        .text_color(crate::theme::rgba(noshape_ui::t().start.quiet))
+                        .text_color(rgb(0x666666))
                         .cursor_pointer()
                         .hover(|d| d.text_color(pal.accent))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.set_source(Source::Folder(target.clone()), cx)))
@@ -3449,7 +3498,15 @@ impl StartView {
                     .h(px(48.))
                     .px(px(8.))
                     .gap(px(8.))
-                    .map(|d| noshape_ui::start_tile(d, true, selected, hovered))
+                    .rounded(px(4.))
+                    .border_1()
+                    .cursor_pointer()
+                    .when(selected, |d| d.bg(pal.accent_soft).border_color(pal.accent_soft))
+                    .when(!selected && !hovered, |d| d.bg(rgb(0xf5f5f5)).border_color(rgb(0xeeeeee)))
+                    // Hovered: white with a soft shadow (live docs-page-gaps-1122).
+                    .when(hovered, |d| d.bg(rgb(0xffffff)).border_color(rgb(0xeeeeee)).shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(1.)), blur_radius: px(4.), spread_radius: px(0.), inset: false }]))
+                    .text_size(px(14.))
+                    .text_color(pal.text)
                     .child(os::glyph(self.folder_glyph(&f), 20., pal.text))
                     .child(self.inline_rename_field(&f, cx).unwrap_or_else(|| div().flex_1().min_w_0().child(label).into_any_element()))
                     // Its Send to trash in a white pill at the right end (live's Share is cloud-only).
@@ -3578,7 +3635,7 @@ impl StartView {
                             )
                         })
                         // Live 90: a 2 px `#d0dbe5` rule.
-                        .child(noshape_ui::start_split_line())
+                        .child(div().absolute().left_0().right_0().top(px(4.)).h(px(2.)).bg(pal.tooltip))
                         .child(
                             div().absolute().left_0().right_0().top_0().flex().justify_center().child(
                                 div()
@@ -3628,11 +3685,13 @@ impl StartView {
                 .gap(px(6.))
                 .cursor_pointer()
                 .hover(|d| d.bg(rgb(0xf5f5f5)))
-                .map(noshape_ui::start_head_cell)
+                .text_size(px(14.))
+                .font_weight(FontWeight::SEMIBOLD)
+                .text_color(pal.text)
                 .child(label)
                 .when(active, |d| d.child(os::glyph(os::GLYPH_CARET, 9., pal.text_muted).when(!desc, |i| i.rotate(gpui_kit::percentage(0.5)))))
                 .child(div().flex_1())
-                .child(noshape_ui::start_head_divider())
+                .child(div().w(px(2.)).h(px(22.)).flex_none().bg(pal.border))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.folder_sort = next;
                     this.save_prefs();
@@ -3642,7 +3701,8 @@ impl StartView {
         let name_next = if sort == FolderSort::NameAsc { FolderSort::NameDesc } else { FolderSort::NameAsc };
         let header = h_flex()
             .h(px(32.))
-            .map(noshape_ui::start_head)
+            .border_b_1()
+            .border_color(pal.border_strong)
             .child(head("fh-name", "Name", 350., matches!(sort, FolderSort::NameAsc | FolderSort::NameDesc), sort == FolderSort::NameDesc, name_next, cx))
             .child(head("fh-mod", "Modified", 200., sort == FolderSort::Modified, true, FolderSort::Modified, cx))
             .child(head("fh-modby", "Modified by", 200., false, false, sort, cx));
@@ -3660,7 +3720,13 @@ impl StartView {
                 h_flex()
                     .id(("folder-row", i))
                     .h(px(42.))
-                    .map(|r| noshape_ui::start_row(r, selected))
+                    .cursor_pointer()
+                    .text_size(px(14.))
+                    .text_color(pal.text)
+                    .border_b_1()
+                    .border_color(rgb(0xececec))
+                    .when(selected, |r| r.bg(pal.accent_soft))
+                    .when(!selected, |r| r.hover(|r| r.bg(pal.row_hover)))
                     .child(h_flex().w(px(350.)).flex_none().pl(px(16.)).gap(px(10.)).child(os::glyph(self.folder_glyph(f), 20., pal.text)).child(div().min_w_0().truncate().child(crate::ui::user_text(name))))
                     .child(div().w(px(200.)).flex_none().pl(px(16.)).child(lib::format_onshape_time(modified)))
                     .child(div().w(px(200.)).flex_none().pl(px(16.)).child("me"))
@@ -3723,8 +3789,14 @@ impl StartView {
                     .mt(px(6.))
                     .px(px(6.))
                     .gap(px(8.))
-                    .map(|d| noshape_ui::start_tile(d, false, selected, false))
-                    .child(noshape_ui::start_picture(div()).w(px(82.)).h(px(54.)).flex_none().flex().items_center().justify_center().child(self.thumbnail(&d, 76., 48., false)))
+                    .rounded(px(4.))
+                    .border_1()
+                    .cursor_pointer()
+                    .when(selected, |t| t.bg(pal.accent_soft).border_color(pal.accent_soft))
+                    .when(!selected, |t| t.bg(rgb(0xffffff)).border_color(rgb(0xeeeeee)).hover(|t| t.bg(pal.row_hover)))
+                    .text_size(px(14.))
+                    .text_color(pal.text)
+                    .child(div().w(px(82.)).h(px(54.)).flex_none().rounded(px(4.)).bg(rgb(0xf5f5f5)).flex().items_center().justify_center().child(self.thumbnail(&d, 76., 48., false)))
                     .child(div().flex_1().min_w_0().truncate().child(crate::ui::user_text(d.name.clone())))
                     // A card opens its document on one click (live docs-recent-card-open).
                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
@@ -3750,7 +3822,9 @@ impl StartView {
                         .pl(px(23.))
                         .gap(px(7.))
                         .cursor_pointer()
-                        .map(noshape_ui::start_caption)
+                        .text_size(px(14.))
+                        .font_weight(FontWeight::MEDIUM)
+                        .text_color(pal.text)
                         .child(os::glyph(if open { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., pal.text))
                         .child(os::glyph(os::GLYPH_RECENT, 20., pal.text))
                         .child(div().ml(px(1.)).child("Last opened by me"))
@@ -3772,7 +3846,7 @@ impl StartView {
         let sort = self.folder_sort;
         h_flex()
             .flex_none()
-            .joined().gap(px(4.))
+            .gap(px(4.))
             .when(self.view == ViewMode::Grid, |d| {
                 d.child(
                     div()
@@ -3780,7 +3854,12 @@ impl StartView {
                         .map(|d| crate::ui_script::mark(d, || "button:Folders sort".into()))
                         .w(px(28.))
                         .h(px(28.))
-                        .map(|d| noshape_ui::start_switch(d, false))
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .rounded(px(3.))
+                        .cursor_pointer()
+                        .hover(|d| d.bg(rgb(0xeaeaea)))
                         .child(os::glyph(os::GLYPH_SORT, 20., p().text))
                         .os_dropdown_menu("folder-sort-dd", false, move |m, _, _| {
                             let item = |label: &'static str, k: FolderSort| {
@@ -3796,7 +3875,7 @@ impl StartView {
                             m.active_checked().item(item("Name: A → Z", FolderSort::NameAsc)).item(item("Name: Z → A", FolderSort::NameDesc)).item(item("Last modified", FolderSort::Modified))
                         }),
                 )
-                .child(noshape_ui::start_switch_line())
+                .child(div().w(px(1.)).h(px(22.)).mx(px(4.)).bg(rgb(0xd7d7d7)))
             })
             .child(
                 view_toggle("view-grid", os::GLYPH_GRID_VIEW, "Grid", self.view == ViewMode::Grid)
@@ -3975,19 +4054,19 @@ impl StartView {
     /// A table header cell: 14 px semibold, with the 2 px column divider at
     /// its right edge; sortable columns show ▲/▼; hovered, a ⋮ menu at its right end (live2 doc-feel-1119 L03).
     fn list_header_cell(&self, id: &'static str, label: &'static str, key: Option<SortKey>, col: Option<Col>, cx: &mut Context<Self>) -> Stateful<Div> {
+        let pal = p();
         // The sorted column shows its arrows, the default order's too (live2 doc-feel-1119 L03: ▼ beside Modified).
         let active = key == Some(self.sort) && !self.sort_cleared;
         let menu = col.is_some() || label == "Name";
         let hovered = (key.is_some() || menu) && self.hover_header == Some(id);
         // The ▲▼ pair (live2 doc-feel-1119 L03): the sorted direction #333 over #d7d7d7, a hovered column's both #999.
-        let table = &noshape_ui::t().start.table;
         let pair = (active || (hovered && key.is_some())).then(|| {
             let (up, down) = match (active, self.descending) {
-                (true, true) => (table.sort_other, table.sort),
-                (true, false) => (table.sort, table.sort_other),
-                _ => (table.sort_idle, table.sort_idle),
+                (true, true) => (rgb(0xd7d7d7), rgb(0x333333)),
+                (true, false) => (rgb(0x333333), rgb(0xd7d7d7)),
+                _ => (rgb(0x999999), rgb(0x999999)),
             };
-            v_flex().gap(px(-4.)).child(os::glyph(os::GLYPH_CARET_UP, 10., crate::theme::rgba(up))).child(os::glyph(os::GLYPH_CARET, 10., crate::theme::rgba(down)))
+            v_flex().gap(px(-4.)).child(os::glyph(os::GLYPH_CARET_UP, 10., up)).child(os::glyph(os::GLYPH_CARET, 10., down))
         });
         let dots = (hovered && menu).then(|| {
             div()
@@ -4009,14 +4088,16 @@ impl StartView {
             .h_full()
             .pl(px(16.))
             .gap(px(6.))
-            .map(noshape_ui::start_head_cell)
+            .text_size(px(14.))
+            .font_weight(FontWeight::SEMIBOLD)
+            .text_color(pal.text)
             .child(label)
             .children(pair)
             .child(div().flex_1())
             .children(dots)
-            .child(noshape_ui::start_head_divider())
+            .child(div().w(px(2.)).h(px(22.)).flex_none().bg(pal.border))
             .when(key.is_some() || menu, |d| {
-                d.hover(|d| d.bg(crate::theme::rgba(noshape_ui::t().start.table.head_hover))).on_hover(cx.listener(move |this, on: &bool, _, cx| {
+                d.hover(|d| d.bg(rgb(0xeeeeee))).on_hover(cx.listener(move |this, on: &bool, _, cx| {
                     let now = if *on { Some(id) } else { this.hover_header.filter(|h| *h != id) };
                     if now != this.hover_header {
                         this.hover_header = now;
@@ -4231,14 +4312,19 @@ impl StartView {
                         })
                         .into_any_element()
                 };
-                let (left, right) = (pins.block(true, pins.left.iter().map(col_cell).collect(), crate::theme::rgba(noshape_ui::start_cell_fill(false)), Some(crate::theme::rgba(noshape_ui::start_cell_hover()))), pins.block(false, pins.right.iter().map(col_cell).collect(), crate::theme::rgba(noshape_ui::start_cell_fill(false)), Some(crate::theme::rgba(noshape_ui::start_cell_hover()))));
+                let (left, right) = (pins.block(true, pins.left.iter().map(col_cell).collect(), pal.app_bg, Some(pal.row_hover)), pins.block(false, pins.right.iter().map(col_cell).collect(), pal.app_bg, Some(pal.row_hover)));
                 h_flex()
                     .id(SharedString::from(format!("hit-{ix}")))
                     .group(PIN_ROW)
                     .relative()
                     .h(px(42.))
                     .flex_none()
-                    .map(|r| noshape_ui::start_row(r, false))
+                    .cursor_pointer()
+                    .text_size(px(14.))
+                    .text_color(pal.text)
+                    .border_b_1()
+                    .border_color(rgb(0xececec))
+                    .hover(|r| r.bg(pal.row_hover))
                     .child(Pins::room(pins.left_w))
                     .child(
                         h_flex()
@@ -4297,7 +4383,8 @@ impl StartView {
             .relative()
             .h(px(32.))
             .flex_none()
-            .map(noshape_ui::start_head)
+            .border_b_1()
+            .border_color(pal.border_strong)
             .child(Pins::room(pins.left_w))
             .child(self.list_header_cell("h-name", "Name", sorts.then_some(SortKey::Name), None, cx).w(px(self.col_width("Name"))).flex_none().debug_selector(|| "doc-head-name".into()));
         for c in &pins.center {
@@ -4309,8 +4396,8 @@ impl StartView {
         let (left, right): (Vec<AnyElement>, Vec<AnyElement>) = (pins.left.iter().map(|c| head_cell(c, cx)).collect(), pins.right.iter().map(|c| head_cell(c, cx)).collect());
         header = header
             .child(Pins::room(pins.right_w))
-            .children(pins.block(true, left, crate::theme::rgba(noshape_ui::start_cell_fill(false)), None).map(|b| b.debug_selector(|| "doc-head-pinned-left".into())))
-            .children(pins.block(false, right, crate::theme::rgba(noshape_ui::start_cell_fill(false)), None).map(|b| b.debug_selector(|| "doc-head-pinned-right".into())));
+            .children(pins.block(true, left, pal.app_bg, None).map(|b| b.debug_selector(|| "doc-head-pinned-left".into())))
+            .children(pins.block(false, right, pal.app_bg, None).map(|b| b.debug_selector(|| "doc-head-pinned-right".into())));
         // Onshape writes the signed-in user as "me".
         let me = self.me.clone();
         let who = move |name: &str| if name.is_empty() || me.iter().any(|m| m == name) { "me".to_string() } else { name.to_string() };
@@ -4354,8 +4441,8 @@ impl StartView {
                         })
                         .into_any_element()
                 };
-                let bg = crate::theme::rgba(noshape_ui::start_cell_fill(selected));
-                let hover = (!selected).then(|| crate::theme::rgba(noshape_ui::start_cell_hover()));
+                let bg = if selected { pal.accent_soft } else { pal.app_bg };
+                let hover = (!selected).then_some(pal.row_hover);
                 let (left, right) = (pins.block(true, pins.left.iter().map(col_cell).collect(), bg, hover), pins.block(false, pins.right.iter().map(col_cell).collect(), bg, hover));
                 h_flex()
                     // A row is its document (a row that slides up under the pointer is another one: its tooltip shows).
@@ -4376,7 +4463,13 @@ impl StartView {
                     })
                     .h(px(DOC_ROW_H))
                     .flex_none()
-                    .map(|r| noshape_ui::start_row(r, selected))
+                    .cursor_pointer()
+                    .text_size(px(14.))
+                    .text_color(pal.text)
+                    .border_b_1()
+                    .border_color(rgb(0xececec))
+                    .when(selected, |r| r.bg(pal.accent_soft))
+                    .when(!selected, |r| r.hover(|r| r.bg(pal.row_hover)))
                     // Dragged: faded in place (live docs-f2-onto-document-row).
                     .when(self.dragging.contains(&d.path), |r| r.opacity(DRAGGED_ROW_OPACITY))
                     .when(d.trashed, |r| r.tooltip(crate::ui::tooltip("This document is in the trash and cannot be opened.")))
@@ -4436,7 +4529,6 @@ impl StartView {
                                 .right(px(pins.right_w + pins.max - pins.scrolled))
                                 .bg(bg)
                                 .when_some(hover, |b, h| b.group_hover(PIN_ROW, move |s| s.bg(h)))
-                                .joined()
                                 .gap(px(8.))
                                 .pl(px(8.))
                                 .pr(px(13.))
@@ -4550,23 +4642,10 @@ impl StartView {
             .into_any_element()
     }
 
-    /// The sign of the place an empty list is.
-    fn empty_place(&self, searching: bool) -> &'static str {
-        if searching {
-            return "search";
-        }
-        match self.source {
-            Source::Recent => "recent",
-            Source::Created | Source::All => "document",
-            Source::Folder(_) => "folder",
-            Source::Label(_) => "tag",
-            Source::Trash => "delete",
-        }
-    }
-
     /// Empty list: the large gray noshape mark and one line of `#666` text,
     /// as Onshape's "No documents owned by you."
     fn render_empty(&self, cx: &mut Context<Self>) -> AnyElement {
+        let pal = p();
         let searching = !self.query.trim().is_empty();
         let text: AnyElement = if !self.loaded {
             "Loading documents…".into_any_element()
@@ -4604,16 +4683,17 @@ impl StartView {
             }
         };
         let _ = cx;
-        let look = &noshape_ui::t().empty;
-        let ink = noshape_ui::paint(look.art_ink);
-        // Live documents/90–92: centred in the list area, both ways; the art 166 x 150, 20 px over the text (live 90:
-        // the glyph's drawing fills ~95 % x 87 % of its box).
-        let art = match look.art {
-            noshape_ui::EmptyArt::Mark => os::glyph(os::GLYPH_EMPTY, look.art_size, ink).into_any_element(),
-            noshape_ui::EmptyArt::Place if !self.loaded => return noshape_ui::loading("Loading documents…").flex_1().w_full().into_any_element(),
-            noshape_ui::EmptyArt::Place => crate::ui::glyph(self.empty_place(searching || self.adv_query.is_some()), look.art_size, ink).into_any_element(),
-        };
-        noshape_ui::empty_page(art, text)
+        // Live documents/90–92: centred in the list area, both ways.
+        v_flex()
+            .flex_1()
+            .w_full()
+            .items_center()
+            .justify_center()
+            // The art 166 x 150 in `#eeeeee`, 20 px over the text (live 90: the
+            // glyph's drawing fills ~95 % x 87 % of its box).
+            .gap(px(12.))
+            .child(os::glyph(os::GLYPH_EMPTY, 167., rgb(0xeeeeee)))
+            .child(div().max_w(px(520.)).text_center().text_size(px(14.)).text_color(pal.text).child(text))
             .into_any_element()
     }
 
@@ -4661,7 +4741,6 @@ impl StartView {
                     .flex_1()
                     .min_w_0()
                     .h_full()
-                    .map(noshape_ui::start_page)
                     .child(header)
                     .child({
                         let probe = self.list_h.clone();
@@ -4708,7 +4787,7 @@ impl Render for StartView {
         };
         v_flex()
             .size_full()
-            .bg(crate::theme::rgba(noshape_ui::t().start.side))
+            .bg(pal.app_bg)
             .text_color(pal.text)
             .key_context(CONTEXT)
             .track_focus(&self.focus)
@@ -4775,7 +4854,7 @@ impl Render for StartView {
             // The bell's panel under the top bar's right end (as in a document's window).
             .children(self.notifications_open.then(|| {
                 let view = cx.entity();
-                div().absolute().top(px(crate::ui::navbar_h())).right(px(40.)).child(crate::notifications::panel(
+                div().absolute().top(px(crate::ui::NAVBAR_H)).right(px(40.)).child(crate::notifications::panel(
                     move |_, cx| {
                         view.update(cx, |this, cx| {
                             this.notifications_open = false;
@@ -5040,7 +5119,13 @@ fn view_toggle(id: &'static str, glyph: &'static [u8], tip: &'static str, select
         .map(|d| crate::ui_script::mark(d, move || format!("button:{tip}")))
         .w(px(28.))
         .h(px(26.))
-        .map(|d| noshape_ui::start_switch(d, selected))
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded(px(3.))
+        .cursor_pointer()
+        .when(selected, |d| d.bg(pal.panel_active))
+        .when(!selected, |d| d.hover(|d| d.bg(pal.panel_hover)))
         .child(os::glyph(glyph, 18., pal.text))
         .tooltip(crate::ui::tooltip(tip))
 }
@@ -5377,7 +5462,7 @@ impl Location {
                     .px(px(8.))
                     .gap(px(12.))
                     .border_b_1()
-                    .border_color(os::modal_rule())
+                    .border_color(rgb(os::MODAL_DIVIDER))
                     .child(div().id("loc-home").map(|d| crate::ui_script::mark(d, || "button:Home".into())).cursor_pointer().child(os::glyph(os::GLYPH_HOME, 20., pal.text)).on_click(go(self.root.clone())))
                     .child(
                         div()
@@ -5516,7 +5601,7 @@ impl LabelPick {
         if focused && !none {
             let mut list = v_flex().absolute().top(px(36.)).left_0().right_0().py(px(4.)).rounded(px(3.)).border_1().border_color(rgb(0xcccccc)).bg(rgb(0xffffff)).shadow_md();
             if matches.is_empty() {
-                list = list.child(noshape_ui::empty_line(div().h(px(27.)).px(px(10.)).flex().items_center().text_size(px(14.)).text_color(pal.text_muted)).child("No matching labels"));
+                list = list.child(div().h(px(27.)).px(px(10.)).flex().items_center().text_size(px(14.)).text_color(pal.text_muted).child("No matching labels"));
             }
             for (k, l) in matches.into_iter().enumerate() {
                 let (c, st) = (self.chosen.clone(), search.clone());
@@ -5626,7 +5711,6 @@ fn prompt_name(prompt: NamePrompt, window: &mut Window, cx: &mut App, then: impl
                                 .rounded(px(3.))
                                 .bg(rgb(0xffffff))
                                 .map(|d| if focused { d.border_2().border_color(rgb(0x3e94ff)).pl(px(9.)).pr(px(14.)) } else { d.border_1().border_color(rgb(0xaaaaaa)).pl(px(10.)).pr(px(15.)) })
-                                .map(noshape_ui::input_box)
                                 .child(Input::new(&state).appearance(false).text_size(px(14.)).px(px(0.))),
                         )
                     })

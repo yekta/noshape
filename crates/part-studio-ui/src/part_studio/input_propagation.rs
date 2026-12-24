@@ -383,7 +383,7 @@ impl Render for PropagationDialog {
                     .child(div().flex_1())
                     .child(div().id("prop-close").cursor_pointer().opacity(0.5).child(crate::ui::glyph("close", 14., gpui_kit::rgb(0x000000))).on_click(|_, window, cx| window.close_dialog(cx))),
             )
-            .child(div().h(px(1.)).bg(os::modal_rule()))
+            .child(div().h(px(1.)).bg(gpui_kit::rgb(os::MODAL_DIVIDER)))
             .child(div().pt(px(10.)).pb(px(18.)).map(|d| {
                 if self.rows.is_empty() {
                     d.child(
@@ -410,7 +410,7 @@ impl PropagationDialog {
             .px(px(12.))
             .gap(px(12.))
             .border_t_1()
-            .border_color(os::modal_rule())
+            .border_color(gpui_kit::rgb(os::MODAL_DIVIDER))
             .child(crate::assets::icon("help", 20., cx))
             .child(div().flex_1())
             .when(!self.rows.is_empty(), |d| d.child(div().text_size(px(14.)).text_color(pal.text).child(format!("{n} new input{} to propagate", if n == 1 { "" } else { "s" }))))

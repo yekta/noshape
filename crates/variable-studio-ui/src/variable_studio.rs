@@ -1610,7 +1610,6 @@ impl VariableStudioView {
                     .child(
                         h_flex()
                             .id("vs-collapse")
-                            .joined()
                             .gap(px(3.))
                             .cursor_pointer()
                             // The fold glyph (the title beside it is its name's field).
@@ -1635,7 +1634,6 @@ impl VariableStudioView {
                                             cx.notify();
                                         }
                                     }))
-                                    .map(noshape_ui::input_box)
                                     .child(Input::new(st).h(px(26.)).appearance(false).text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).pl(px(3.))).into_any_element(),
                                 // The title is its name's field: a click edits it (live vs-table-title-rename, vs-ps-inserted-drag).
                                 None => div()

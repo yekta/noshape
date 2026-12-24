@@ -265,12 +265,20 @@ impl AssemblyView {
             },
             _ => text,
         };
-        let side = noshape_ui::measure_side;
         let tab = |id: &'static str, label: &'static str, on_faces: bool, cx: &mut Context<Self>| {
             let on = faces == on_faces;
             div()
                 .id(id)
-                .map(|d| noshape_ui::measure_tab(d, on, label))
+                .flex_1()
+                .h(px(26.))
+                .flex()
+                .items_center()
+                .justify_center()
+                .text_size(px(12.))
+                .cursor_pointer()
+                .when(on, |d| d.text_color(pal.emphasis).font_weight(FontWeight::MEDIUM).border_b_2().border_color(pal.accent))
+                .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(pal.border))
+                .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(m) = &mut this.ui.mass {
                         m.faces = on_faces;
@@ -282,27 +290,27 @@ impl AssemblyView {
         let field = |label: &str, items: Vec<String>, active: bool, invalid: bool| {
             let empty = items.is_empty();
             // Live dom dialog-mass-properties: 5 px above each query field.
-            noshape_ui::measure_picks(active)
+            v_flex()
+                .mx(px(3.))
                 .mt(px(5.))
-                .mb(px(0.))
-                .child(noshape_ui::measure_picks_name(empty).h_auto().when(empty, |d| d.pt(px(6.)).pb(px(5.)).line_height(px(13.33))).child(label.to_string()))
-                .children(items.into_iter().map(|t| noshape_ui::measure_pick(div(), 0).pr(px(6.)).when(invalid, |d| d.text_color(pal.text_invalid)).child(div().flex_1().truncate().child(t)).child(div().px(px(5.)).text_size(px(16.67)).text_color(rgb(0x666666)).child("×"))))
+                .rounded(px(2.))
+                .border_1()
+                .border_color(if active { pal.accent } else { pal.border })
+                .when(active, |d| d.bg(rgb(0xdef1fb)))
+                .child(div().px(px(6.)).when(empty, |d| d.pt(px(6.)).pb(px(5.)).line_height(px(13.33)).text_size(px(12.))).when(!empty, |d| d.pt(px(2.)).text_size(px(10.))).text_color(rgb(0x555555)).child(label.to_string()))
+                .children(items.into_iter().map(|t| h_flex().h(px(24.)).px(px(6.)).text_size(px(13.33)).text_color(if invalid { pal.text_invalid } else { rgb(0x555555) }).child(div().flex_1().truncate().child(t)).child(div().px(px(5.)).text_size(px(16.67)).text_color(rgb(0x666666)).child("×"))))
         };
-        let value = |v: String| noshape_ui::measure_result(div().flex_1().mr(side(5.))).text_color(pal.text).child(v);
-        let value_row = |label: &'static str, v: String| h_flex().h(noshape_ui::measure_tall(28.)).child(noshape_ui::measure_name(div()).pl(side(5.)).pr(px(5.)).child(label)).child(value(v));
+        let value = |v: String| div().flex_1().mr(px(5.)).h(px(24.)).flex().items_center().justify_end().border_b_1().border_color(pal.border).text_size(px(13.33)).text_color(pal.text).child(v);
+        let value_row = |label: &'static str, v: String| h_flex().h(px(28.)).child(div().px(px(5.)).text_size(px(12.)).text_color(pal.text_muted).child(label)).child(value(v));
         // Override: a greyed box (live 737–738), white for the assembly's Mass (739).
         // Greyed ones only show the tooltip "Override" (live 728).
         let override_check = |id: &'static str, enabled: bool| {
-            if noshape_ui::switches() {
-                let state = if enabled { noshape_ui::State::Idle } else { noshape_ui::State::Disabled };
-                return noshape_ui::toggle_inline(noshape_ui::toggle(id, "Override", false, false, state)).when(!enabled, |d| d.tooltip(crate::ui::tooltip("Override")));
-            }
             h_flex()
                 .id(id)
-                .h(noshape_ui::measure_tall(27.))
+                .h(px(27.))
                 .pl(px(4.))
                 .gap(px(4.))
-                .text_size(noshape_ui::measure_text())
+                .text_size(px(13.33))
                 .text_color(pal.text_muted)
                 .when(!enabled, |d| d.tooltip(crate::ui::tooltip("Override")))
                 .child(div().size(px(12.)).rounded(px(3.)).when(enabled, |d| d.bg(rgb(0xffffff)).border_1().border_color(rgb(0x888888))).when(!enabled, |d| d.bg(rgb(0x999999))))
@@ -317,7 +325,7 @@ impl AssemblyView {
             json!({ "label": "Mate connector for reference frame", "kind": "query", "items": reference_names, "active": connector_active, "state": "ok" }),
             json!({ "label": "Show calculation variance", "kind": "boolean", "checked": variance_on, "state": "ok" }),
         ];
-        let mut body = v_flex().w_full().child(noshape_ui::measure_tabs([tab("amass-tab-part", "Part", false, cx), tab("amass-tab-face", "Face", true, cx)]));
+        let mut body = v_flex().w_full().child(h_flex().w_full().child(tab("amass-tab-part", "Part", false, cx)).child(tab("amass-tab-face", "Face", true, cx)));
         body = body
             .child(field(if faces { "Faces to measure" } else { "Instances to measure" }, names, !connector_active, missing).id("amass-measure").on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(m) = &mut this.ui.mass {
@@ -331,7 +339,7 @@ impl AssemblyView {
                 }
                 cx.notify();
             })))
-            .child(noshape_ui::measure_toggle(div()).mt(px(8.)).child(crate::ui::os_checkbox("amass-variance", "Show calculation variance", variance_on).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+            .child(div().mt(px(8.)).child(crate::ui::os_checkbox("amass-variance", "Show calculation variance", variance_on).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(m) = &mut this.ui.mass {
                     m.variance = !m.variance;
                 }
@@ -355,12 +363,12 @@ impl AssemblyView {
             body = body
                 .child(value_row("Surface area", with_unit_opt(section.as_ref().map(|s| in_units(s.area, area_dim)), format!("{len_sym}²"))))
                 .child(value_row("Perimeter", with_unit_opt(section.as_ref().map(|s| in_units(s.perimeter, noshape_units::Dim::LENGTH)), len_sym.to_string())))
-                .child(h_flex().h(noshape_ui::measure_tall(29.)).child(noshape_ui::measure_name(div()).pl(side(5.)).child(format!("Area moment of inertia ({len_sym}⁴)"))));
+                .child(h_flex().h(px(29.)).child(div().pl(px(5.)).text_size(px(12.)).text_color(pal.text_muted).child(format!("Area moment of inertia ({len_sym}⁴)"))));
             let m = section.as_ref().map(|s| s.moments);
             for (r, names) in [["Lxx", "Lxy"], ["Lyx", "Lyy"]].iter().enumerate() {
-                let mut row = h_flex().h(noshape_ui::measure_tall(28.)).px(side(5.)).gap(px(8.));
+                let mut row = h_flex().h(px(28.)).px(px(5.)).gap(px(8.));
                 for (k, n) in names.iter().enumerate() {
-                    row = row.child(h_flex().flex_1().gap(px(4.)).child(noshape_ui::measure_name(div()).w(px(24.)).child(*n)).child(noshape_ui::measure_result(div().flex_1()).h(px(22.)).text_color(pal.text).child(v(m.map(|m| m[r][k] / f4)))));
+                    row = row.child(h_flex().flex_1().gap(px(4.)).child(div().w(px(24.)).text_size(px(12.)).text_color(pal.text_muted).child(*n)).child(div().flex_1().h(px(22.)).flex().items_center().justify_end().border_b_1().border_color(pal.border).text_size(px(13.33)).text_color(pal.text).child(v(m.map(|m| m[r][k] / f4)))));
                 }
                 body = body.child(row);
             }
@@ -373,9 +381,9 @@ impl AssemblyView {
             ]);
             state_fields.extend([("Lxx", 0, 0), ("Lxy", 0, 1), ("Lyx", 1, 0), ("Lyy", 1, 1)].map(|(l, r, k)| n(l, v(m.map(|m| m[r][k] / f4)))));
             state_fields.extend([toggle(format!("Polar moment of inertia ({len_sym}⁴)")), n("Lzz", v(section.as_ref().map(|s| s.polar / f4)))]);
-            body = body.child(h_flex().h(noshape_ui::measure_tall(29.)).child(noshape_ui::measure_name(div()).pl(side(5.)).child(format!("Polar moment of inertia ({len_sym}⁴)")))).child(
-                h_flex().h(noshape_ui::measure_tall(28.)).px(side(5.)).gap(px(8.)).child(
-                    h_flex().w(px(200.)).gap(px(4.)).child(noshape_ui::measure_name(div()).w(px(24.)).child("Lzz")).child(noshape_ui::measure_result(div().flex_1()).h(px(22.)).text_color(pal.text).child(v(section.as_ref().map(|s| s.polar / f4)))),
+            body = body.child(h_flex().h(px(29.)).child(div().pl(px(5.)).text_size(px(12.)).text_color(pal.text_muted).child(format!("Polar moment of inertia ({len_sym}⁴)")))).child(
+                h_flex().h(px(28.)).px(px(5.)).gap(px(8.)).child(
+                    h_flex().w(px(200.)).gap(px(4.)).child(div().w(px(24.)).text_size(px(12.)).text_color(pal.text_muted).child("Lzz")).child(div().flex_1().h(px(22.)).flex().items_center().justify_end().border_b_1().border_color(pal.border).text_size(px(13.33)).text_color(pal.text).child(v(section.as_ref().map(|s| s.polar / f4)))),
                 ),
             );
         } else {
@@ -421,17 +429,17 @@ impl AssemblyView {
                         override_check("amass-override", false).into_any_element()
                     };
                     let shown: AnyElement = if overriding {
-                        gpui_kit::base::input::input_frame(noshape_ui::measure_result(div().flex_1().mr(side(5.))).block().child(crate::os_ui::input_h(Input::new(&override_input).appearance(false).text_size(noshape_ui::measure_text()).px(px(3.)).text_right(), 23.)).into_any_element()).into_any_element()
+                        gpui_kit::base::input::input_frame(div().flex_1().mr(px(5.)).h(px(24.)).border_b_1().border_color(pal.border).child(crate::os_ui::input_h(Input::new(&override_input).appearance(false).text_size(px(13.33)).px(px(3.)).text_right(), 23.)).into_any_element()).into_any_element()
                     } else {
                         value(mass_text).into_any_element()
                     };
-                    h_flex().h(noshape_ui::measure_tall(29.)).child(noshape_ui::measure_name(div()).pl(side(5.)).child("Mass")).child(check).child(shown)
+                    h_flex().h(px(29.)).child(div().pl(px(5.)).text_size(px(12.)).text_color(pal.text_muted).child("Mass")).child(check).child(shown)
                 })
                 .child(value_row("Volume", volume_text))
                 .child(value_row("Surface area", area_text))
-                .child(h_flex().h(noshape_ui::measure_tall(30.)).child(noshape_ui::measure_name(div()).pl(side(5.)).child("Center of mass")).child(override_check("amass-com-override", false)))
-                .children([("X", 0xcd0000u32, "↘", 0), ("Y", 0x009400, "↗", 1), ("Z", 0x0000d0, "↑", 2)].into_iter().map(|(l, col, g, k)| h_flex().h(noshape_ui::measure_tall(31.)).child(axis(l, col, g)).child(value(with_pm(com_texts[k].clone(), var.as_ref().map(|b| b.center_of_mass[k] / units.si_factor(length)))))))
-                .child(h_flex().h(noshape_ui::measure_tall(29.)).child(noshape_ui::measure_name(div()).pl(side(5.)).child(format!("Mass moments of inertia ({mass_sym} {len_sym}²)"))).child(override_check("amass-moi-override", false)));
+                .child(h_flex().h(px(30.)).child(div().pl(px(5.)).text_size(px(12.)).text_color(pal.text_muted).child("Center of mass")).child(override_check("amass-com-override", false)))
+                .children([("X", 0xcd0000u32, "↘", 0), ("Y", 0x009400, "↗", 1), ("Z", 0x0000d0, "↑", 2)].into_iter().map(|(l, col, g, k)| h_flex().h(px(31.)).child(axis(l, col, g)).child(value(with_pm(com_texts[k].clone(), var.as_ref().map(|b| b.center_of_mass[k] / units.si_factor(length)))))))
+                .child(h_flex().h(px(29.)).child(div().pl(px(5.)).text_size(px(12.)).text_color(pal.text_muted).child(format!("Mass moments of inertia ({mass_sym} {len_sym}²)"))).child(override_check("amass-moi-override", false)));
             let f = units.si_factor(length).powi(2);
             // With a reference connector: about its origin, in its axes (help).
             let i = props
@@ -445,14 +453,14 @@ impl AssemblyView {
             let grid = [[i.x_axis.x, i.y_axis.x, i.z_axis.x], [i.x_axis.y, i.y_axis.y, i.z_axis.y], [i.x_axis.z, i.y_axis.z, i.z_axis.z]];
             let labels = [["Lxx", "Lxy", "Lxz"], ["Lyx", "Lyy", "Lyz"], ["Lzx", "Lzy", "Lzz"]];
             for (r, row_names) in labels.iter().enumerate() {
-                let mut row = h_flex().h(noshape_ui::measure_tall(28.)).px(side(5.)).gap(px(8.));
+                let mut row = h_flex().h(px(28.)).px(px(5.)).gap(px(8.));
                 for (k, n) in row_names.iter().enumerate() {
                     let text = match ib(r, k).filter(|_| have) {
                         Some(b) => format!("{} {}", iv(grid[r][k]), crate::quantity_field::plus_minus(b)),
                         None => iv(grid[r][k]),
                     };
                     state_fields.push(json!({ "label": n, "kind": "number", "text": text, "focused": false, "state": "ok" }));
-                    row = row.child(h_flex().flex_1().gap(px(4.)).child(noshape_ui::measure_name(div()).w(px(24.)).child(*n)).child(noshape_ui::measure_result(div().flex_1()).h(px(22.)).text_color(pal.text).child(text)));
+                    row = row.child(h_flex().flex_1().gap(px(4.)).child(div().w(px(24.)).text_size(px(12.)).text_color(pal.text_muted).child(*n)).child(div().flex_1().h(px(22.)).flex().items_center().justify_end().border_b_1().border_color(pal.border).text_size(px(13.33)).text_color(pal.text).child(text)));
                 }
                 body = body.child(row);
             }
@@ -470,25 +478,39 @@ impl AssemblyView {
                 .child(crate::ui::panel_probe("asm-mass"))
                 .w(px(440.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
                 .text_color(pal.text)
                 .child(
-                    noshape_ui::form_header()
-                        .child(crate::ui::panel_title("asm-mass", div().flex_1().when(not_coplanar, |d| d.text_color(pal.text_invalid)).child("Mass and section properties")).when(not_coplanar, |d| d.tooltip(crate::ui::tooltip("Face selections are not coplanar"))))
+                    h_flex()
+                        .h(px(29.))
+                        .pl(px(6.))
+                        .bg(rgb(0xffffff))
+                        .border_b_1()
+                        .border_color(rgb(0xd7d7d7))
+                        .child(crate::ui::panel_title("asm-mass", div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).when(not_coplanar, |d| d.text_color(pal.text_invalid)).child("Mass and section properties")).when(not_coplanar, |d| d.tooltip(crate::ui::tooltip("Face selections are not coplanar"))))
                         // Live: the ✓ is pale (op .2) until the Mass override is in play.
                         .child(
                             div()
                                 .id("amass-ok")
-                                .map(|d| noshape_ui::accept_box(d, !can_accept, false))
+                                .size(px(28.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .bg(pal.accept)
+                                .when(!can_accept, |d| d.opacity(0.2))
                                 .when(can_accept, |d| d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.accept_mass(cx))))
-                                .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into())),
+                                .child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into())),
                         )
                         .child(
                             div()
                                 .id("amass-close")
-                                .map(|d| noshape_ui::cancel_box(d, true))
+                                .size(px(28.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
                                 .cursor_pointer()
-                                .cursor(gpui_kit::CursorStyle::Arrow).child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)))
+                                .hover(|d| d.bg(pal.panel_hover))
+                                .cursor(gpui_kit::CursorStyle::Arrow).child(crate::assets::icon("dialog-cancel", 24., cx))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     this.ui.mass = None;
                                     cx.notify();
@@ -615,25 +637,38 @@ impl AssemblyView {
                 .occlude()
                 .w(px(220.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
                 .text_color(pal.text)
                 .child(
-                    noshape_ui::form_header()
-                        .child(div().flex_1().child("Zebra stripes"))
+                    h_flex()
+                        .h(px(29.))
+                        .pl(px(6.))
+                        .bg(rgb(0xffffff))
+                        .border_b_1()
+                        .border_color(rgb(0xd7d7d7))
+                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Zebra stripes"))
                         .child(
                             div()
                                 .id("azebra-ok")
-                                .map(|d| noshape_ui::accept_box(d, false, false))
+                                .size(px(28.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .bg(pal.accept)
                                 .cursor_pointer()
-                                .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into()))
+                                .child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into()))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_zebra(true, cx))),
                         )
                         .child(
                             div()
                                 .id("azebra-cancel")
-                                .map(|d| noshape_ui::cancel_box(d, true))
+                                .size(px(28.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
                                 .cursor_pointer()
-                                .cursor(gpui_kit::CursorStyle::Arrow).child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)))
+                                .hover(|d| d.bg(pal.panel_hover))
+                                .cursor(gpui_kit::CursorStyle::Arrow).child(crate::assets::icon("dialog-cancel", 24., cx))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_zebra(false, cx))),
                         ),
                 )

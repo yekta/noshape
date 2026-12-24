@@ -7,7 +7,6 @@
 use crate::drawing_view::*;
 use crate::os_ui::OsDropdownExt as _;
 use crate::theme::p;
-use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
@@ -283,24 +282,32 @@ impl DrawingEditor {
                 .w(px(260.))
                 .pb(px(8.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::drawing_card)
+                .shadow(crate::drawing_chrome::dialog_shadow())
                 .text_color(ink)
                 .text_size(px(12.))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_bar(28., 11.)
-                        .child(noshape_ui::drawing_title("Change configuration"))
+                    h_flex()
+                        .h(px(28.))
+                        .pl(px(11.))
+                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Change configuration"))
                         .child(
                             div()
                                 .id("change-config-ok")
                                 .debug_selector(|| "change-config-ok".into())
-                                .map(|d| noshape_ui::drawing_accept(d, false)).cursor_pointer()
+                                .w(px(28.))
+                                .h(px(27.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .cursor_pointer()
+                                .bg(pal.accept)
                                 .child(crate::drawing_chrome::ok_check(16.))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_change_config(true, cx))),
                         )
-                        .child(div().id("change-config-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_change_config(false, cx)))),
+                        .child(div().id("change-config-close").w(px(28.)).h(px(27.)).flex().items_center().justify_center().cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_change_config(false, cx)))),
                 )
                 .child(div().px(px(10.)).pt(px(6.)).text_size(px(13.)).child(document))
                 .child(h_flex().px(px(10.)).gap(px(4.)).text_size(px(11.)).text_color(grey).child(crate::ui::glyph("branch", 12., grey)).child(branch))

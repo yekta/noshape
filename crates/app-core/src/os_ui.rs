@@ -8,7 +8,7 @@ use crate::theme::p;
 
 /// A click callback shared between menu rows (`os_menu::OsMenuItem::Item`).
 pub type ClickHandler = std::rc::Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
-use gpui_kit::component::button::Button;
+use gpui_kit::component::button::{Button, ButtonCustomVariant, ButtonVariants as _};
 use gpui_kit::component::dialog::{Dialog, DialogClose};
 use gpui_kit::component::{Icon, h_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -16,10 +16,12 @@ use gpui_kit::*;
 use std::cell::Cell;
 use std::rc::Rc;
 
-/// A dialog's lines, over and under its body.
-pub fn modal_rule() -> gpui_kit::Hsla {
-    noshape_ui::paint(noshape_ui::t().modal.rule)
-}
+/// Modal outline and header/footer dividers (Bootstrap's `#dee2e6`, as
+/// Onshape's modals render).
+pub const MODAL_DIVIDER: u32 = 0xdee2e6;
+/// Gray "Cancel" button fill and hover (`--os-button-fill-cancel*`).
+const CANCEL_FILL: u32 = 0xd7d7d7;
+const CANCEL_HOVER: u32 = 0xeeeeee;
 
 // Documents-page glyphs on Onshape's 20-unit grid, drawn as masks.
 pub const GLYPH_OWNED: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><circle cx="10" cy="10" r="8.3" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="6.8" r="2.6"/><path d="M3.7 14.7c1.1-2.4 3.5-3.9 6.3-3.9s5.2 1.5 6.3 3.9a7.9 7.9 0 0 1-12.6 0z"/></svg>"#;
@@ -93,41 +95,80 @@ pub fn label_add_glyph(size: f32, color: impl Into<Hsla>) -> Div {
         .child(div().absolute().top_0().left_0().child(glyph(GLYPH_LABEL_ADD_PLUS, size, rgb(0x1651b0))))
 }
 
-/// A button with a label, recorded as one of a modal's buttons.
-fn modal_button(id: impl Into<ElementId>, label: SharedString, kind: noshape_ui::Kind) -> Button {
-    crate::ui_script::note_button(&label);
-    page_button(id, label, kind)
-}
-
-fn page_button(id: impl Into<ElementId>, label: SharedString, kind: noshape_ui::Kind) -> Button {
-    let name = label.clone();
-    crate::ui_script::mark(noshape_ui::button(id, label, kind, noshape_ui::State::Idle), || format!("button:{name}"))
-}
-
-/// The button that does what the dialog is for.
+/// Onshape's primary button: `#1651b0`, hover `#769fcc`, 34 px, radius 3,
+/// 14 px white text.
 pub fn primary_button(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Button {
-    modal_button(id, label.into(), noshape_ui::Kind::Primary)
+    let label: SharedString = label.into();
+    let name = label.clone();
+    crate::ui_script::note_button(&name);
+    crate::ui_script::mark(Button::new(id).primary().child(div().text_size(px(14.)).child(label)).h(px(34.)).px(px(11.)).rounded(px(3.)), || format!("button:{name}"))
 }
 
-/// A button that deletes ("Delete forever").
-pub fn danger_button(id: impl Into<ElementId>, label: impl Into<SharedString>, _: &App) -> Button {
-    modal_button(id, label.into(), noshape_ui::Kind::Danger)
+/// Onshape's danger button (Bootstrap `btn-danger`, live documents/70
+/// "Delete forever"): `#bd3039`, white 14 px text.
+pub fn danger_button(id: impl Into<ElementId>, label: impl Into<SharedString>, cx: &App) -> Button {
+    let label: SharedString = label.into();
+    let name = label.clone();
+    let button = Button::new(id)
+        .custom(ButtonCustomVariant::new(cx).color(rgb(0xbd3039).into()).foreground(rgb(0xffffff).into()).hover(rgb(0xd27177).into()).active(rgb(0xa3272f).into()).shadow(false))
+        .bg(rgb(0xbd3039))
+        .child(div().text_size(px(14.)).text_color(gpui_kit::rgb_static(0xffffff)).child(label))
+        .h(px(34.))
+        .px(px(11.))
+        .rounded(px(3.));
+    crate::ui_script::note_button(&name);
+    crate::ui_script::mark(button, || format!("button:{name}"))
 }
 
-/// A modal's Cancel.
-pub fn cancel_button(id: impl Into<ElementId>, label: impl Into<SharedString>, _: &App) -> Button {
-    modal_button(id, label.into(), noshape_ui::Kind::Cancel)
+/// Onshape's gray modal "Cancel" button: `#d7d7d7`, hover `#eeeeee`,
+/// `#333` text. It stays light in the dark theme (live dark/dk-9bb Export
+/// Drawing, dk-999 Properties: `btn-secondary` rgb(215,215,215)).
+pub fn cancel_button(id: impl Into<ElementId>, label: impl Into<SharedString>, cx: &App) -> Button {
+    let (fill, hover, text) = (gpui_kit::rgb_static(CANCEL_FILL), gpui_kit::rgb_static(CANCEL_HOVER), gpui_kit::rgb_static(0x333333));
+    let label: SharedString = label.into();
+    let name = label.clone();
+    let button = Button::new(id)
+        .custom(ButtonCustomVariant::new(cx).color(fill.into()).foreground(text.into()).hover(hover.into()).active(fill.into()).shadow(false))
+        .bg(fill)
+        .child(div().text_size(px(14.)).text_color(text).child(label))
+        .h(px(34.))
+        .px(px(11.))
+        .rounded(px(3.));
+    crate::ui_script::note_button(&name);
+    crate::ui_script::mark(button, || format!("button:{name}"))
 }
 
-/// A button beside the main one.
-pub fn secondary_button(id: impl Into<ElementId>, label: impl Into<SharedString>, _: &App) -> Button {
-    modal_button(id, label.into(), noshape_ui::Kind::Secondary)
+/// Onshape's secondary button: white with a 1 px `#aaaaaa` outline, hover
+/// `#eaeaea`.
+pub fn secondary_button(id: impl Into<ElementId>, label: impl Into<SharedString>, cx: &App) -> Button {
+    let label: SharedString = label.into();
+    crate::ui_script::note_button(&label);
+    page_secondary_button(id, label, cx)
 }
 
 /// [`secondary_button`] on a page, never one of a modal's buttons (a page drawn after the modal in a frame, the
 /// Trash's "Empty trash…").
-pub fn page_secondary_button(id: impl Into<ElementId>, label: impl Into<SharedString>, _: &App) -> Button {
-    page_button(id, label.into(), noshape_ui::Kind::Secondary)
+pub fn page_secondary_button(id: impl Into<ElementId>, label: impl Into<SharedString>, cx: &App) -> Button {
+    let pal = p();
+    let label: SharedString = label.into();
+    let name = label.clone();
+    let button = Button::new(id)
+        .custom(
+            ButtonCustomVariant::new(cx)
+                .color(pal.panel.into())
+                .foreground(pal.text.into())
+                .hover(pal.panel_hover.into())
+                .active(pal.panel_active.into())
+                .shadow(false),
+        )
+        .bg(pal.panel)
+        .border_1()
+        .border_color(pal.border_strong)
+        .child(div().text_size(px(14.)).child(label))
+        .h(px(34.))
+        .px(px(11.))
+        .rounded(px(3.));
+    crate::ui_script::mark(button, || format!("button:{name}"))
 }
 
 /// Restyle a kit dialog as an Onshape modal: white, square-ish corners,
@@ -151,21 +192,56 @@ pub fn modal_doc_page(dialog: Dialog, title: impl Into<SharedString>, width: f32
     modal_with(dialog, title, width, true, false)
 }
 
-fn modal_with(dialog: Dialog, title: impl Into<SharedString>, width: f32, page: bool, help: bool) -> Dialog {
+fn modal_with(dialog: Dialog, title: impl Into<SharedString>, width: f32, dark: bool, help: bool) -> Dialog {
+    let pal = p();
     let title: SharedString = title.into();
     crate::ui_script::note_modal(&title);
-    noshape_ui::modal(dialog.w(noshape_ui::modal_width(width)).margin_top(px(26.)).close_button(false).p_0().gap_0()).title(
-        noshape_ui::modal_header()
-            .child(noshape_ui::modal_title(page).child(title))
-            .child(div().flex_1())
-            .when(help, |d| d.child(div().flex_none().mr(px(5.)).child(crate::ui::glyph("help-dot", 16., crate::theme::help_dot(0x888888)))))
-            .child(div().flex_none().child(DialogClose::new().child(
-                noshape_ui::modal_close(div().id("modal-close").map(|d| crate::ui_script::mark(d, || "button:close".into()))).child(Icon::empty().data(GLYPH_MODAL_CLOSE).size(px(16.))),
-            ))),
-    )
+    dialog
+        .w(px(width))
+        .margin_top(px(26.))
+        .close_button(false)
+        .p_0()
+        .gap_0()
+        .rounded(px(4.))
+        // Dark: the frame is a faint #3c3c3c (live dk-999), the rules #495057.
+        .border_color(if noshape_scene::palette::is_dark() { gpui_kit::rgb_static(0x3c3c3c) } else { rgb(MODAL_DIVIDER) })
+        .title(
+            h_flex()
+                .w(px(width - 2.))
+                .h(px(47.))
+                .pl(px(10.))
+                .pr(px(12.))
+                .border_b_1()
+                .border_color(rgb(MODAL_DIVIDER))
+                // Live (document/80, drawing/90, document/23): 18 px `#666`, regular.
+                .child(div().text_size(px(18.)).when(dark, |d| d.text_color(rgb(0x333333)).font_weight(FontWeight::MEDIUM)).when(!dark, |d| d.text_color(pal.text_muted).font_weight(FontWeight::NORMAL)).whitespace_nowrap().child(title))
+                .child(div().flex_1())
+                .when(help, |d| d.child(div().flex_none().mr(px(5.)).child(crate::ui::glyph("help-dot", 16., crate::theme::help_dot(0x888888)))))
+                .child(div().flex_none().child(DialogClose::new().child(
+                    div()
+                        .id("modal-close")
+                        .map(|d| crate::ui_script::mark(d, || "button:close".into()))
+                        .size(px(22.))
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .cursor_pointer()
+                        .text_color(pal.text_faint)
+                        .hover(|d| d.text_color(pal.text_muted))
+                        .child(Icon::empty().data(GLYPH_MODAL_CLOSE).size(px(16.))),
+                ))),
+        )
 }
 
-pub use noshape_ui::{modal as modal_frame, modal_body, modal_footer};
+/// Modal body: 10 px padding, 14 px text.
+pub fn modal_body() -> Div {
+    gpui_kit::component::v_flex().px(px(10.)).pt(px(8.)).pb(px(10.)).gap(px(6.)).text_size(px(14.)).text_color(p().text)
+}
+
+/// Modal footer: right-aligned buttons, 8 px apart, below a divider.
+pub fn modal_footer() -> Div {
+    h_flex().w_full().justify_end().gap(px(8.)).px(px(14.)).py(px(13.)).border_t_1().border_color(rgb(MODAL_DIVIDER))
+}
 
 /// A footer button that confirms the dialog (runs its `on_ok`).
 pub fn modal_ok(button: impl IntoElement) -> Div {
@@ -179,9 +255,9 @@ pub fn modal_cancel(button: impl IntoElement) -> Div {
     crate::ui_script::mark(div().flex_none().debug_selector(|| "modal-cancel".into()).child(DialogClose::new().child(button)), || "button:modal-cancel".into())
 }
 
-/// The name over a field ("Document name").
+/// A bold 14 px field label ("Document name").
 pub fn field_label(text: impl Into<SharedString>) -> Div {
-    noshape_ui::modal_name().pt(px(4.)).child(text.into())
+    div().pt(px(4.)).text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).text_color(p().text).child(text.into())
 }
 
 /// An info box ("No additional folders"): `#def1fb`, outline `#b2ddf6`,
@@ -191,7 +267,7 @@ pub fn info_box(text: impl Into<SharedString>) -> Div {
     let text: SharedString = text.into();
     let said = text.to_string();
     // Live's recorder reads every alert as the page's `message`.
-    crate::ui_script::mark_message(div().px(px(14.)).py(px(15.)).rounded(px(noshape_ui::t().modal.note_radius)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(px(14.)).text_color(pal.info_text).child(text), || said)
+    crate::ui_script::mark_message(div().px(px(14.)).py(px(15.)).rounded(px(3.)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(px(14.)).text_color(pal.info_text).child(text), || said)
 }
 
 /// [`info_box`] whose text ends in a bold, underlined link right after its last word (live upload-only-1118: "…to process
@@ -204,10 +280,12 @@ pub fn info_box_link(id: impl Into<ElementId>, text: &str, link: &str, on_click:
     let styled = StyledText::new(full.clone()).with_highlights([(at.clone(), style)]);
     let said = full.clone();
     let text = InteractiveText::new(id, styled).on_click(vec![at], move |_, window, cx| on_click(window, cx));
-    crate::ui_script::mark_message(div().px(px(14.)).py(px(15.)).rounded(px(noshape_ui::t().modal.note_radius)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(px(14.)).text_color(pal.info_text).child(text), || said)
+    crate::ui_script::mark_message(div().px(px(14.)).py(px(15.)).rounded(px(3.)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(px(14.)).text_color(pal.info_text).child(text), || said)
 }
 
-/// A dialog's checkbox, or switch. Add `.on_click`.
+/// Onshape's dialog checkbox row: 27 px, a 12 px box (1 px `#888`, radius
+/// 3; checked `#1651b0` with a white check) and a 13.33 px `#666` label
+/// (`#333` on hover). Add `.on_click`.
 pub fn checkbox(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool) -> Stateful<Div> {
     let label: SharedString = label.into();
     crate::ui_script::mark(checkbox_with(id, label.clone().into_any_element(), on), || format!("checkbox:{label}"))
@@ -262,20 +340,52 @@ pub fn user_checkbox(id: impl Into<ElementId>, label: impl Into<SharedString>, o
 }
 
 fn checkbox_with(id: impl Into<ElementId>, label: AnyElement, on: bool) -> Stateful<Div> {
+    let pal = p();
     let id: ElementId = id.into();
     let selector = id.clone();
-    noshape_ui::toggle(id, label, on, false, noshape_ui::State::Idle)
+    h_flex()
         .debug_selector(move || selector.to_string())
+        .id(id)
         // A click gives it the keyboard, as a browser's checkbox (live ver-branch-no-open); in a dialog Enter and Esc
         // stay the dialog's (its key context is above).
         .focusable()
-        .min_h(px(noshape_ui::t().size.row.max(27.)))
+        .h(px(27.))
+        .pl(px(4.))
+        .gap(px(4.))
+        .cursor_pointer()
+        .text_size(px(13.33))
+        .text_color(pal.text_muted)
+        .hover(|d| d.text_color(pal.text))
+        .child(
+            div()
+                .size(px(12.))
+                .flex_none()
+                .flex()
+                .items_center()
+                .justify_center()
+                .rounded(px(3.))
+                .border_1()
+                .border_color(if on { pal.accent } else { rgb(0x888888) })
+                .bg(if on { pal.accent } else { rgb(0xffffff) })
+                .when(on, |d| d.child(Icon::new(gpui_kit::component::IconName::Check).size(px(10.)).text_color(gpui_kit::rgb_static(0xffffff)))),
+        )
+        .child(label)
 }
 
 /// Chrome's native checkbox box (13 px, `#0075ff` when checked): the Preferences pages' checkboxes and the drawing
 /// dialogs' native ones (moved from `PreferencesView::checkbox_box`).
 pub fn checkbox_box(on: bool) -> Div {
-    noshape_ui::check_box(on, || Icon::new(gpui_kit::component::IconName::Check).size(px(11.)).text_color(gpui_kit::rgb_static(0xffffff)).into_any_element())
+    div()
+        .size(px(13.))
+        .flex_none()
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded(px(2.))
+        .border_1()
+        .border_color(if on { rgb(0x0075ff) } else { rgb(0x767676) })
+        .bg(if on { rgb(0x0075ff) } else { rgb(0xffffff) })
+        .when(on, |d| d.child(Icon::new(gpui_kit::component::IconName::Check).size(px(11.)).text_color(gpui_kit::rgb_static(0xffffff))))
 }
 
 /// A dialog row with a 12 px `#666` label at the left and a value field
@@ -294,7 +404,7 @@ pub fn param_row(label: impl Into<SharedString>, field: impl IntoElement) -> Div
         .pr(px(3.))
         .gap(px(6.))
         .child(div().flex_none().text_size(px(12.)).text_color(pal.text_muted).child(label.into()))
-        .child(noshape_ui::param_value(div().flex_1().min_w_0()).child(field))
+        .child(div().flex_1().min_w_0().h(px(26.)).border_b_1().border_color(pal.border).hover(|d| d.border_color(pal.accent)).child(field))
 }
 
 /// [`param_row`] for a field that draws its own underline (a
@@ -329,10 +439,18 @@ pub fn query_box_error(el: Stateful<Div>) -> Stateful<Div> {
 /// [`query_box`] whose label's tooltip is `tip` instead of the label (live:
 /// a field in error shows the error, "Select one or more instances.").
 pub fn query_box_tip(id: impl Into<ElementId>, label: impl Into<SharedString>, tip: Option<SharedString>, active: bool, rows: Vec<AnyElement>) -> Stateful<Div> {
+    let pal = p();
     let empty = rows.is_empty();
     let label: SharedString = label.into();
     let tip = tip.unwrap_or_else(|| label.clone());
-    noshape_ui::pick_list(gpui_kit::component::v_flex().id(id).min_h(px(26.)), active)
+    gpui_kit::component::v_flex()
+        .id(id)
+        .min_h(px(26.))
+        .rounded(px(2.))
+        .border_1()
+        .border_color(if active { pal.accent } else { pal.border })
+        .bg(if active { pal.query_active } else { pal.panel })
+        .cursor_pointer()
         .child(
             div()
                 .id("query-label")
@@ -341,7 +459,7 @@ pub fn query_box_tip(id: impl Into<ElementId>, label: impl Into<SharedString>, t
                 // 13.33 px line, 26 px with the border.
                 .when(empty, |d| d.pt(px(6.)).pb(px(5.)).line_height(px(13.33)).text_size(px(12.)))
                 .when(!empty, |d| d.pt(px(2.)).text_size(px(10.)))
-                .text_color(crate::theme::rgba(noshape_ui::t().modal.picks_text))
+                .text_color(rgb(0x555555))
                 // Live: the label's tooltip is the label ("Mate connectors", "Instances").
                 .tooltip(crate::ui::tooltip(tip))
                 .child(label),
@@ -353,7 +471,7 @@ pub fn query_box_tip(id: impl Into<ElementId>, label: impl Into<SharedString>, t
 /// Its text names entities (instances, mates, "Face of Extrude 1"): user
 /// text, never translated.
 pub fn query_row(id: impl Into<ElementId>, text: impl Into<SharedString>) -> Stateful<Div> {
-    h_flex().id(id).h(px(24.)).pl(px(6.)).pr(px(4.)).gap(px(4.)).text_size(px(13.33)).text_color(crate::theme::rgba(noshape_ui::t().modal.picks_text)).child(div().flex_1().min_w_0().truncate().child(crate::ui::entity_text(text)))
+    h_flex().id(id).h(px(24.)).pl(px(6.)).pr(px(4.)).gap(px(4.)).text_size(px(13.33)).text_color(rgb(0x555555)).child(div().flex_1().min_w_0().truncate().child(crate::ui::entity_text(text)))
 }
 
 /// Hover/selected styling of a plain clickable row.
@@ -426,13 +544,19 @@ pub fn high_quality_bar(on_disable: impl Fn(&ClickEvent, &mut Window, &mut App) 
 /// success `#ddf6cc` / `#a2db7d` / `#333` (× `#028502`). Position it
 /// yourself (Onshape: top center, 8–9 px down). Icons: toast-*.svg.
 pub fn message_bubble(id: impl Into<ElementId>, kind: impl Into<BubbleKind>, message: impl IntoElement, on_close: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static, cx: &App) -> Stateful<Div> {
+    use crate::ui::AlertKind;
     let kind = kind.into();
-    let look = &noshape_ui::t().notice;
-    let (icon, tone) = match kind {
-        BubbleKind::Info => ("toast-info", &look.info),
-        BubbleKind::Warning => ("toast-warning", &look.warning),
-        BubbleKind::Error => ("toast-error", &look.danger),
-        BubbleKind::Success => ("toast-success", &look.success),
+    let (fill, outline, text) = match kind {
+        BubbleKind::Info => crate::ui::alert_colors(AlertKind::Info),
+        BubbleKind::Warning => crate::ui::alert_colors(AlertKind::Warning),
+        BubbleKind::Error => crate::ui::alert_colors(AlertKind::Error),
+        BubbleKind::Success => (rgb(0xddf6cc), rgb(0xa2db7d), rgb(0x333333)),
+    };
+    let (icon, close) = match kind {
+        BubbleKind::Info => ("toast-info", 0x467bb6),
+        BubbleKind::Warning => ("toast-warning", 0x987107),
+        BubbleKind::Error => ("toast-error", 0xbd3039),
+        BubbleKind::Success => ("toast-success", 0x028502),
     };
     h_flex()
         .id(id)
@@ -444,8 +568,12 @@ pub fn message_bubble(id: impl Into<ElementId>, kind: impl Into<BubbleKind>, mes
         .pr(px(37.))
         .py(px(4.))
         .gap(px(10.))
+        .rounded(px(5.25))
+        .bg(fill)
+        .border_1()
+        .border_color(outline)
         .text_size(px(14.))
-        .map(|d| noshape_ui::notice(d, tone))
+        .text_color(text)
         .child(crate::assets::icon(icon, 18., cx))
         .child(div().min_w_0().child(message))
         .child(
@@ -461,7 +589,7 @@ pub fn message_bubble(id: impl Into<ElementId>, kind: impl Into<BubbleKind>, mes
                 .cursor_pointer()
                 .text_size(px(21.))
                 .font_weight(FontWeight::BOLD)
-                .text_color(noshape_ui::paint(tone.close))
+                .text_color(rgb(close))
                 .child("×")
                 .on_click(on_close),
         )
@@ -477,8 +605,13 @@ pub fn prompt_bubble(id: impl Into<ElementId>, message: impl IntoElement, cx: &A
         .pl(px(16.))
         .pr(px(19.))
         .gap(px(6.))
+        .rounded(px(4.))
+        .bg(rgb(0xdef1fb))
+        .border_1()
+        .border_color(rgb(0xb2ddf6))
+        .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(2.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
         .text_size(px(14.))
-        .map(noshape_ui::notice_prompt)
+        .text_color(rgb(0x094174))
         .child(crate::assets::icon("toast-info", 16., cx))
         .child(div().whitespace_nowrap().child(message))
 }
@@ -565,6 +698,7 @@ struct FieldOpts {
 }
 
 fn select_field_inner(id: impl Into<ElementId>, options: Vec<String>, disabled: Vec<usize>, current: usize, opts: FieldOpts, user_from: usize, on_select: impl Fn(usize, &mut Window, &mut App) + 'static) -> Stateful<Div> {
+    let pal = p();
     let bounds: Rc<Cell<Bounds<Pixels>>> = Default::default();
     let on_select = Rc::new(on_select);
     let label = options.get(current).cloned().unwrap_or_default();
@@ -604,7 +738,12 @@ fn select_field_inner(id: impl Into<ElementId>, options: Vec<String>, disabled: 
         .when(opts.focus.is_none(), |d| d.focusable())
         .when_some(opts.focus, |d, f| {
             d.track_focus(&f)
-                .focus(noshape_ui::select_focus)
+                // Chrome's focus ring on a focused `<select>` (2 px #3e94ff).
+                // Dark: the ring outside the border is #90cef1 (live dk-pref-select-focused).
+                .focus(|s| {
+                    let outer = if noshape_scene::palette::is_dark() { 0x90cef1 } else { 0x3e94ff };
+                    s.border_color(gpui_kit::rgb_static(0x3e94ff)).shadow(vec![BoxShadow { color: gpui_kit::rgb_static(outer).into(), offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(1.), inset: false }])
+                })
                 .on_key_down(move |ev: &KeyDownEvent, window, cx| {
                     if matches!(ev.keystroke.key.as_str(), "space" | "enter" | "down") {
                         cx.stop_propagation();
@@ -612,10 +751,18 @@ fn select_field_inner(id: impl Into<ElementId>, options: Vec<String>, disabled: 
                     }
                 })
         })
-        .map(|d| noshape_ui::select_box(d, opts.flat))
+        .relative()
+        .w_full()
+        .flex()
+        .items_center()
+        .when(!opts.flat, |d| d.h(px(34.)).pl(px(11.)).pr(px(10.)).rounded(px(5.25)).border_1().border_color(rgb(0xaaaaaa)).text_color(pal.text))
+        .when(opts.flat, |d| d.h(px(26.)).pl(px(6.)).pr(px(6.)).border_b_1().border_color(rgb(0xd7d7d7)).text_color(rgb(0x000000)))
+        .bg(rgb(0xffffff))
+        .cursor_pointer()
+        .text_size(px(14.))
         .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
         .child(div().flex_1().truncate().map(|d| if current >= user_from { d.child(crate::ui::user_text(label)) } else { d.child(label) }))
-        .child(glyph(GLYPH_CARET, 8., crate::theme::rgba(noshape_ui::t().select.arrow))) // live assembly/181-182: `#777` (also in dark, prefs/dk-904)
+        .child(glyph(GLYPH_CARET, 8., gpui_kit::rgb_static(0x777777))) // live assembly/181-182: `#777` (also in dark, prefs/dk-904)
         // A click whose press closed an open list (another select's) only closes it: Chrome swallows it (live2
         // fields-exp377-face-dxf-3 s11, Options clicked with Format's list open).
         .on_click(move |e, window, cx| {

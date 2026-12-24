@@ -37,8 +37,6 @@ mod quit_tests;
 #[cfg(test)]
 mod start_links_tests;
 #[cfg(test)]
-mod state_tests;
-#[cfg(test)]
 mod tooltip_rehover_tests;
 #[cfg(test)]
 mod notification_job_tests;
@@ -121,7 +119,6 @@ fn load_fonts(cx: &mut App) {
 fn apply_theme(cx: &mut App) {
     load_fonts(cx);
     Theme::change(ThemeMode::Light, None, cx);
-    crate::theme::states_at_once(cx);
     // Onshape (live dom/caret-inputs.json): `input::placeholder { font-style:
     // italic; font-weight: 300 }` in `rgb(102, 102, 102)`.
     // Preferences › Language and Theming, as saved.

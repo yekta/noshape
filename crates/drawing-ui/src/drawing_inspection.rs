@@ -450,7 +450,7 @@ impl DrawingEditor {
             }
             // Text height · Border shape · Border size, each underlined with its caret (live: 74 / 166 / 166 px).
             let cell = |w: f32, child: AnyElement| div().w(px(w)).h(px(24.)).flex().items_center().border_b_1().border_color(gpui_kit::rgb(0xdddddd)).child(child);
-            let mut opts = h_flex().joined().px(px(1.)).gap(px(3.)).h(px(28.));
+            let mut opts = h_flex().px(px(1.)).gap(px(3.)).h(px(28.));
             if let Some(h) = height.as_ref() {
                 let field = h_flex().w(px(72.)).pl(px(1.)).pr(px(4.)).child(div().flex_1().child(Input::new(h).appearance(false).text_size(px(13.33)).text_color(gpui_kit::rgb(0x333333)).xsmall())).child(crate::ui::glyph("ui-select-caret", 8., gpui_kit::rgb(0x555555)));
                 opts = opts.child(cell(74., crate::ui_script::wrap(field.into_any_element(), || "dropdown:Text height".into())));
@@ -502,19 +502,28 @@ impl DrawingEditor {
                 .left(px(self.dialog_left()))
                 .w(px(420.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::drawing_card)
+                .shadow(crate::drawing_chrome::dialog_shadow())
                 .text_color(pal.text)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
-                        .child(noshape_ui::drawing_title(if reorder.is_some() { "Reorder inspection items" } else { "Inspection item" }))
+                    h_flex()
+                        .h(px(28.))
+                        .pl(px(11.))
+                        .border_b_1()
+                        .border_color(gpui_kit::rgb(0xd3d7d9))
+                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child(if reorder.is_some() { "Reorder inspection items" } else { "Inspection item" }))
                         // ✓ pale until an item is placed, then ✕ (live drw-inspection-item 6 / 7).
                         .child(
                             div()
                                 .id("insp-ok")
-                                .map(|d| noshape_ui::drawing_accept(d, !ready))
+                                .w(px(28.))
+                                .h(px(27.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .bg(gpui_kit::rgb(if ready { 0x009500 } else { crate::drawing_chrome::OK_DISABLED }))
                                 .cursor_pointer()
                                 .child(crate::drawing_chrome::ok_check(18.))
                                 .when(ready, |d| d.on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_inspection(cx)))),
@@ -522,7 +531,12 @@ impl DrawingEditor {
                         .child(
                             div()
                                 .id("insp-cancel")
-                                .map(noshape_ui::drawing_cancel).cursor_pointer()
+                                .w(px(28.))
+                                .h(px(27.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .cursor_pointer()
                                 .child(crate::drawing_chrome::cancel_x(cx))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     this.cancel_inspection(cx);

@@ -268,7 +268,7 @@ impl GraphicsPrefsDialog {
                             .pr(px(4.))
                             .gap(px(6.))
                             .child(div().flex_1().text_size(px(13.33)).text_color(pal.text_muted).child(n.label))
-                            .child(gpui_kit::base::input::input_frame(div().w(px(95.)).border_b_1().border_color(pal.border).hover(|d| d.border_color(pal.accent)).map(noshape_ui::input_box).child(Input::new(&st).small().appearance(false).text_size(px(14.)).text_align(TextAlign::Right))))
+                            .child(gpui_kit::base::input::input_frame(div().w(px(95.)).border_b_1().border_color(pal.border).hover(|d| d.border_color(pal.accent)).child(Input::new(&st).small().appearance(false).text_size(px(14.)).text_align(TextAlign::Right))))
                             .child(Self::info(n.hint)),
                     )
                     .when(n.slider, |d| d.child(self.slider(n, cx)))
@@ -349,7 +349,7 @@ impl GraphicsPrefsDialog {
                 .rounded(px(4.))
                 .child(div().text_size(px(12.)).text_color(pal.text_muted).child(c.label))
                 .child(div().flex().flex_wrap().gap(px(4.)).children(swatches))
-                .children(self.hex.as_ref().map(|(st, _)| h_flex().gap(px(6.)).child(div().text_size(px(12.)).text_color(pal.text_muted).child("Hex")).child(gpui_kit::base::input::input_frame(div().flex_1().border_b_1().border_color(pal.border).map(noshape_ui::input_box).child(Input::new(st).small().appearance(false))))))
+                .children(self.hex.as_ref().map(|(st, _)| h_flex().gap(px(6.)).child(div().text_size(px(12.)).text_color(pal.text_muted).child("Hex")).child(gpui_kit::base::input::input_frame(div().flex_1().border_b_1().border_color(pal.border).child(Input::new(st).small().appearance(false))))))
                 .into_any_element(),
         )
     }
@@ -423,7 +423,7 @@ impl Render for GraphicsPrefsDialog {
             .w(px(330.))
             .max_h(px(720.))
             .bg(pal.dialog_bg)
-            .map(noshape_ui::form_edge)
+            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
             .text_color(pal.text)
             .on_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| match e.keystroke.key.as_str() {
                 "escape" => this.cancel(cx),
@@ -431,22 +431,36 @@ impl Render for GraphicsPrefsDialog {
                 _ => {}
             }))
             .child(
-                noshape_ui::form_header()
-                    .child(div().flex_1().child("Graphics preferences"))
+                h_flex()
+                    .h(px(29.))
+                    .flex_none()
+                    .pl(px(6.))
+                    .bg(pal.panel)
+                    .border_b_1()
+                    .border_color(pal.border)
+                    .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Graphics preferences"))
                     .child(
                         div()
                             .id("gp-ok")
-                            .map(|d| noshape_ui::accept_box(d, !changed, false))
+                            .size(px(28.))
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .bg(pal.accept).when(!changed, crate::ui::disabled_accept)
                             .cursor_pointer()
-                            .cursor(gpui_kit::CursorStyle::Arrow).child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into()))
+                            .cursor(gpui_kit::CursorStyle::Arrow).child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into()))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.accept(cx))),
                     )
                     .child(
                         div()
                             .id("gp-cancel")
-                            .map(|d| noshape_ui::cancel_box(d, true))
+                            .size(px(28.))
+                            .flex()
+                            .items_center()
+                            .justify_center()
                             .cursor_pointer()
-                            .cursor(gpui_kit::CursorStyle::Arrow).child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)))
+                            .hover(|d| d.bg(pal.panel_hover))
+                            .cursor(gpui_kit::CursorStyle::Arrow).child(crate::assets::icon("dialog-cancel", 24., cx))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.cancel(cx))),
                     ),
             )

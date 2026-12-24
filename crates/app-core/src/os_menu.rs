@@ -18,12 +18,11 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 /// Row height and text size (live).
-fn menu_row_h() -> f32 {
-    noshape_ui::t().menu.row
-}
+const ROW_H: f32 = 22.;
 /// Chrome's native `<select>` list shows at most 20 rows, then scrolls (live tx199-font-pick "picked": 20 of 32
 /// fonts, Open Sans the last one shown).
 const NATIVE_ROWS: usize = 20;
+const TEXT: f32 = 12.;
 /// Text inset from the menu's left edge, and the icon's.
 const TEXT_X: f32 = 36.;
 const ICON_X: f32 = 11.;
@@ -464,15 +463,14 @@ impl OsMenu {
     /// Icon-less list style (13 px text, 17 px inset), as on the documents page.
     /// A right-click menu's height (22 px rows, 1 px separators, its 1 px border), for placing it before it is drawn.
     pub fn context_height(&self) -> Pixels {
-        let row = if self.framed() { noshape_ui::t().menu.row } else { self.row_height.unwrap_or(menu_row_h()) };
-        let sep = noshape_ui::menu_line_height(self.sep_margin);
+        let (row, sep) = (self.row_height.unwrap_or(ROW_H), 1. + 2. * self.sep_margin);
         px(self.pad() + self.items.iter().map(|i| if matches!(i, OsMenuItem::Separator) { sep } else { row }).sum::<f32>())
     }
 
     /// The row `y` below the menu's top edge (in its 1 px border) shows hovered, as a pointer resting there when it
     /// opens (live: a menu opened above the pointer has it on its last row).
     pub fn hover_at(&mut self, y: Pixels) {
-        let (row, sep) = (self.row_height.unwrap_or(menu_row_h()), 1. + 2. * self.sep_margin);
+        let (row, sep) = (self.row_height.unwrap_or(ROW_H), 1. + 2. * self.sep_margin);
         let mut top = self.pad() / 2.;
         for (ix, i) in self.items.iter().enumerate() {
             let h = if matches!(i, OsMenuItem::Separator) { sep } else { row };
@@ -486,18 +484,13 @@ impl OsMenu {
 
     /// Its rows' and separators' height inside the 1 px border (as [`OsMenu::hover_at`] lays them out).
     pub fn content_height(&self) -> f32 {
-        let (row, sep) = (self.row_height.unwrap_or(menu_row_h()), 1. + 2. * self.sep_margin);
+        let (row, sep) = (self.row_height.unwrap_or(ROW_H), 1. + 2. * self.sep_margin);
         self.pad() + self.items.iter().map(|i| if matches!(i, OsMenuItem::Separator) { sep } else { row }).sum::<f32>()
     }
 
     /// Its border above and below the rows, and the documents page's 1 px padding.
     fn pad(&self) -> f32 {
-        if self.framed() { 2. + 2. * noshape_ui::t().menu.inset } else if self.documents { 4. } else { 2. }
-    }
-
-    /// Drawn as the theme's own popup, not as the system's list or a field's options.
-    fn framed(&self) -> bool {
-        noshape_ui::floating()
+        if self.documents { 4. } else { 2. }
     }
 
     pub fn list_no_icons(mut self) -> Self {
@@ -733,7 +726,7 @@ impl Render for OsMenu {
         // In dropdowns a ✓ takes the icon place too (documents Folders sort menu).
         let any_check = self.items.iter().any(|i| matches!(i, OsMenuItem::Item { checked: true, .. }));
         let snippets = self.snippets;
-        let documents = self.documents && !self.framed();
+        let documents = self.documents;
         let max_height = self.max_height;
         let sep_margin = self.sep_margin;
         let (row_h, icon_x, icon_sz, text_x, text_sz): (f32, f32, f32, f32, f32) = if snippets {
@@ -743,24 +736,19 @@ impl Render for OsMenu {
         } else if native {
             (27., 6., 18., 10., 14.)
         } else if self.camera {
-            (menu_row_h(), 6., ICON, 27., 12.)
+            (ROW_H, 6., ICON, 27., 12.)
         } else if self.select.is_some() {
             // Selects with icons (assembly mate type) put the text after the icon.
             (26., 6., 18., if any_icon { 30. } else { 10. }, 14.)
         } else if self.toolbar {
             (26., 4., 18., 30., 13.33)
         } else if self.plain {
-            (menu_row_h(), ICON_X, ICON, 17., 13.)
+            (ROW_H, ICON_X, ICON, 17., 13.)
         } else {
             // Live: text 36 px in when an item has an icon, else 17 px.
-            (menu_row_h(), ICON_X, ICON, if any_icon || any_check { TEXT_X } else { 17. }, noshape_ui::t().menu.text)
+            (ROW_H, ICON_X, ICON, if any_icon || any_check { TEXT_X } else { 17. }, TEXT)
         };
-        let framed = self.framed();
-        let looks = &noshape_ui::t().menu;
-        let (row_h, text_sz) = if framed { (looks.row, looks.text) } else { (self.row_height.unwrap_or(row_h), text_sz) };
-        // The new look gives fields' and buttons' lists one inset, with or without icons.
-        let own_inset = framed && (dropdown || native || select.is_some() || self.toolbar);
-        let (icon_x, text_x) = if own_inset { (8., if any_icon || (any_check && select.is_none()) { 36. } else { 10. }) } else { (icon_x, text_x) };
+        let row_h = self.row_height.unwrap_or(row_h);
         // A long native list opens scrolled just far enough to show its checked row, at the bottom (Chrome; live
         // tx199-font-pick "picked": Allerta Stencil to Open Sans, so the Text box under it is Bebas Neue's row).
         let native_rows = if native { self.items.len() } else { 0 };
@@ -771,13 +759,14 @@ impl Render for OsMenu {
         {
             native_scroll.set_offset(point(px(0.), px(-((at + 1 - NATIVE_ROWS) as f32 * row_h))));
         }
-        let (text_x, text_sz) = if own_inset { (text_x, text_sz) } else { (self.text_inset.unwrap_or(text_x), self.text_px.filter(|_| !framed).unwrap_or(text_sz)) };
+        let text_x = self.text_inset.unwrap_or(text_x);
+        let text_sz = self.text_px.unwrap_or(text_sz);
         let plain_menu = !dropdown && !snippets && select.is_none() && !self.toolbar;
         let camera = self.camera;
         let truncate = self.truncate;
         let active_checked = self.active_checked;
         let window_w = window.viewport_size().width;
-        let hover_bg = crate::theme::rgba(looks.hover);
+        let hover_bg = gpui_kit::rgb(0xdef1fb);
         let bounds = self.bounds.clone();
         let menu_bounds = bounds.get();
         // Top of each row inside the menu (1 px border; context menus have
@@ -787,7 +776,7 @@ impl Render for OsMenu {
             .iter()
             .scan(if plain_menu && !documents { 1.0f32 } else { 2.0 }, |y, i| {
                 let top = *y;
-                *y += if matches!(i, OsMenuItem::Separator) { noshape_ui::menu_line_height(if dropdown { 7. } else { sep_margin }) } else { row_h };
+                *y += if matches!(i, OsMenuItem::Separator) { if dropdown { 15. } else { 1. } } else { row_h };
                 Some(top)
             })
             .collect();
@@ -821,7 +810,7 @@ impl Render for OsMenu {
                     match label.split_once('\t') {
                         Some((text, badge)) => h_flex()
                             .child(text.to_string())
-                            .child(div().ml(px(15.)).px(px(6.)).h(px(20.)).flex().items_center().rounded(px(3.)).bg(crate::theme::rgba(looks.badge)).text_color(gpui_kit::rgb_static(0xffffff)).text_size(px(12.)).child(badge.to_string()))
+                            .child(div().ml(px(15.)).px(px(6.)).h(px(20.)).flex().items_center().rounded(px(3.)).bg(gpui_kit::rgb(0x1651b0)).text_color(gpui_kit::rgb_static(0xffffff)).text_size(px(12.)).child(badge.to_string()))
                             .into_any_element(),
                         None if truncate => div().min_w_0().truncate().child(label.clone()).into_any_element(),
                         None => label.clone().into_any_element(),
@@ -844,7 +833,6 @@ impl Render for OsMenu {
                         .when(wraps, |d| d.min_h(px(row_h)).py(px(2.)).line_height(px(18.)))
                         .when(!wraps, |d| d.h(px(row_h)).whitespace_nowrap())
                         .w_full()
-                        .when(framed, noshape_ui::menu_row_corner)
                         .pl(px(text_x))
                         .pr(px(if plain_menu { 10. } else { 12. }))
                         .text_size(px(text_sz))
@@ -882,19 +870,19 @@ impl Render for OsMenu {
                 };
                 match item {
                     // Bootstrap dropdown dividers have 7 px margins.
-                    OsMenuItem::Separator => noshape_ui::menu_line(if sep_margin > 0. { sep_margin } else if dropdown { 7. } else { 0. }).into_any_element(),
+                    OsMenuItem::Separator => div().h(px(1.)).w_full().when(dropdown, |d| d.my(px(7.))).when(sep_margin > 0., |d| d.my(px(sep_margin))).bg(gpui_kit::rgb(0xdddddd)).into_any_element(),
                     OsMenuItem::Item { label, icon, checked, disabled, keys, user, note, badge, .. } => self
                         .tips
                         .get(&ix)
                         .cloned()
                         .map_or_else(|| row(ix), |(text, extra)| crate::ui::with_side_tooltip_expanded(row(ix), text, extra))
-                        .text_color(if *disabled { pal.text_faint } else if documents { gpui_kit::rgb(if hovered { 0x333333 } else { 0x666666 }) } else if snippets { pal.text } else if dropdown || camera { crate::theme::rgba(looks.dropdown_text) } else if select.is_some() && !native { crate::theme::rgba(looks.select_text) } else { pal.text })
+                        .text_color(if *disabled { pal.text_faint } else if documents { gpui_kit::rgb(if hovered { 0x333333 } else { 0x666666 }) } else if snippets { pal.text } else if dropdown || camera { gpui_kit::rgb(0x555555) } else if select.is_some() && !native { gpui_kit::rgb(0x666666) } else { pal.text })
                         .when(hovered && !*disabled && select.is_none(), |d| d.bg(hover_bg))
-                        .when(active_checked && *checked, |d| d.bg(crate::theme::rgba(looks.checked)))
+                        .when(active_checked && *checked, |d| d.bg(gpui_kit::rgb(0xb2ddf6)))
                         // Chrome's native list: #1967d2 / white; in dark #99c8ff / black (live dk-pref-select-open).
-                        .when(select.is_some() && (hovered || (no_hover && *checked)), |d| {
-                            let on = if native { &looks.native } else { &looks.select };
-                            d.bg(crate::theme::rgba(on.fill)).text_color(crate::theme::rgba(on.text))
+                        .when(select.is_some() && (hovered || (no_hover && *checked)), |d| match (native, noshape_scene::palette::is_dark()) {
+                            (true, true) => d.bg(gpui_kit::rgb_static(0x99c8ff)).text_color(gpui_kit::rgb_static(0x000000)),
+                            _ => d.bg(gpui_kit::rgb(if native { 0x1967d2 } else { 0x1651b0 })).text_color(gpui_kit::rgb_static(0xffffff)),
                         })
                         .when_some(icon_el(icon, cx), |d, i| d.child(div().absolute().left(px(icon_x)).top(px((row_h - icon_sz) * 0.5)).size(px(icon_sz)).child(i)))
                         .when(*checked && icon.is_none() && select.is_none(), |d| {
@@ -903,10 +891,10 @@ impl Render for OsMenu {
                         // Live: a label around a name ("Create Drawing of „…“…")
                         // stays on one line, cut with "…"; fixed labels wrap.
                         .child(div().when(wraps || truncate, |d| d.flex_1().min_w_0()).when(wraps && (*user || crate::i18n::names_an_entity(label)), |d| d.truncate()).child(label_el(label, *user)))
-                        .when_some(note.clone(), |d, n| d.child(div().ml(px(6.)).italic().text_color(crate::theme::rgba(looks.note)).child(crate::ui::user_text(n))))
+                        .when_some(note.clone(), |d, n| d.child(div().ml(px(6.)).italic().text_color(gpui_kit::rgb(0x999999)).child(crate::ui::user_text(n))))
                         .when_some(badge.clone(), |d, (b, c)| d.child(div().ml(px(4.)).px(px(3.)).h(px(16.)).flex().items_center().rounded(px(2.)).bg(gpui_kit::rgb(c)).text_size(px(11.)).text_color(gpui_kit::rgb_static(0xffffff)).child(b)))
                         .when(!keys.is_empty(), |d| {
-                            let chip = |k: &SharedString| div().px(px(3.)).h(px(18.)).flex().items_center().rounded(px(2.)).border_1().border_color(crate::theme::rgba(looks.key_line)).text_size(px(12.)).text_color(pal.text).child(k.clone());
+                            let chip = |k: &SharedString| div().px(px(3.)).h(px(18.)).flex().items_center().rounded(px(2.)).border_1().border_color(gpui_kit::rgb(0x333333)).text_size(px(12.)).text_color(pal.text).child(k.clone());
                             d.child(div().flex_1().min_w(px(16.))).child(h_flex().gap(px(2.)).children(keys.iter().map(chip)))
                         })
                         .when(!*disabled, |d| {
@@ -929,7 +917,7 @@ impl Render for OsMenu {
                         // The small ▸ at the right (live: a 5 px `#666` triangle 9 px
                         // from the border).
                         .pr(px(6.))
-                        .child(div().ml(px(16.)).child(crate::ui::glyph("ui-caret-right", 10., crate::theme::rgba(looks.arrow))))
+                        .child(div().ml(px(16.)).child(crate::ui::glyph("ui-caret-right", 10., gpui_kit::rgb(0x666666))))
                         .when(hovered && !*disabled, |d| {
                             // Opens beside the row: its top-left at the menu's right edge,
                             // level with the row (window coordinates from the last paint).
@@ -1023,7 +1011,7 @@ impl Render for OsMenu {
             // Static: dark mode keeps the light outline (live dk-924: #ccc).
             .border_color(gpui_kit::rgb_static(if dropdown || camera || documents { 0xd7d7d7 } else { 0xcccccc }))
             .rounded(px(if dropdown || documents { 5.25 } else { 4. }))
-            .when(dropdown, |d| d.py(px(4.)).min_w(px(looks.dropdown_width)))
+            .when(dropdown, |d| d.py(px(4.)).min_w(px(253.)).text_color(gpui_kit::rgb(0x555555)))
             .when_some(self.min_width, |d, w| d.min_w(px(w)))
             // At least the field's width, wider for a longer option (Chrome's
             // lists; live ui-sm4-5f: "Butt joint - Direction 1" past its cell).
@@ -1032,7 +1020,6 @@ impl Render for OsMenu {
             .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
             .when(documents, |d| d.shadow(Vec::new()).py(px(1.)))
             .when(native, |d| d.shadow(Vec::new()).py(px(1.)).border_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0x858585 } else { 0x767676 })))
-            .when(framed, noshape_ui::menu_frame)
             .text_color(pal.text)
             // Live (fs-compact-snippet-menu): the compact toolbar's snippet list is a 675 px box that scrolls.
             .map(|d| match (snippets, max_height) {

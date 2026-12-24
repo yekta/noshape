@@ -318,7 +318,6 @@ impl AddItemsDialog {
         h_flex()
             .px(px(6.))
             .py(px(4.))
-            .joined()
             .gap(px(4.))
             .border_b_1()
             .border_color(gpui_kit::rgb(0xdddddd))
@@ -502,7 +501,7 @@ impl AddItemsDialog {
                 .pt(px(6.))
                 .px(px(6.))
                 .child(div().w(px(32.)).h(px(30.)).flex_none().flex().items_center().justify_center().child(crate::ui::glyph("filter", 20., if searching { blue } else { gpui_kit::rgb(0x666666) })))
-                .child(gpui_kit::base::input::input_frame(div().ml(px(6.)).flex_1().h(px(30.)).rounded_l(px(3.)).border_1().border_color(gpui_kit::rgb(0xcccccc)).map(noshape_ui::input_box).child(Input::new(&self.browse.url).appearance(false).cleanable(true).small())))
+                .child(gpui_kit::base::input::input_frame(div().ml(px(6.)).flex_1().h(px(30.)).rounded_l(px(3.)).border_1().border_color(gpui_kit::rgb(0xcccccc)).child(Input::new(&self.browse.url).appearance(false).cleanable(true).small())))
                 .child(
                     div()
                         .id("add-other-search")
@@ -581,7 +580,7 @@ impl AddItemsDialog {
             _ => docs.sort_by_key(|d| std::cmp::Reverse(d.modified)),
         }
         if docs.is_empty() && self.browse.docs.as_ref().is_some_and(|d| !d.is_empty()) {
-            col = col.child(noshape_ui::empty_line(div().pl(px(10.)).h(px(28.)).flex().items_center().text_size(px(12.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text)).child("No documents found"));
+            col = col.child(div().pl(px(10.)).h(px(28.)).flex().items_center().text_size(px(12.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("No documents found"));
         }
         for (i, d) in docs.into_iter().enumerate() {
             let path = d.path.clone();

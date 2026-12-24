@@ -313,7 +313,7 @@ impl AddItemsDialog {
                             st
                         }
                     };
-                    gpui_kit::base::input::input_frame(div().w(px(140.)).border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)).map(noshape_ui::input_box).child(Input::new(&st).appearance(false).xsmall()).into_any_element()).into_any_element()
+                    gpui_kit::base::input::input_frame(div().w(px(140.)).border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)).child(Input::new(&st).appearance(false).xsmall()).into_any_element()).into_any_element()
                 }
             };
             col = col.child(h_flex().gap_2().child(div().w(px(110.)).text_size(px(12.)).text_color(pal.text_muted).truncate().child(crate::ui::user_text(input.name.clone()))).child(control));
@@ -679,7 +679,7 @@ impl Render for AddItemsDialog {
                 None => {
                     left = left
                         .child(kind_tabs)
-                        .child(div().p(px(6.)).child(gpui_kit::base::input::input_frame(div().border_1().rounded(px(3.)).border_color(gpui_kit::rgb(0xcccccc)).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).small()))))
+                        .child(div().p(px(6.)).child(gpui_kit::base::input::input_frame(div().border_1().rounded(px(3.)).border_color(gpui_kit::rgb(0xcccccc)).child(Input::new(&self.search).appearance(false).small()))))
                         .children(self.render_changes(cx))
                         .children(none_available)
                         .child(div().id("add-tree").flex_1().overflow_y_scroll().child(tree));
@@ -1971,10 +1971,9 @@ impl Render for ReleaseDialog {
                     .flex_none()
                     .h_full()
                     .px(px(6.))
-                    .joined()
                     .gap(px(4.))
                     .font_weight(FontWeight::NORMAL)
-                    .child(gpui_kit::base::input::input_frame(div().flex_1().h(px(28.)).flex().items_center().border_1().rounded(px(3.)).border_color(gpui_kit::rgb(0xcccccc)).map(|d| crate::ui_script::mark(d, || "field:Search items".into())).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).small())))
+                    .child(gpui_kit::base::input::input_frame(div().flex_1().h(px(28.)).flex().items_center().border_1().rounded(px(3.)).border_color(gpui_kit::rgb(0xcccccc)).map(|d| crate::ui_script::mark(d, || "field:Search items".into())).child(Input::new(&self.search).appearance(false).small())))
                     // Live (release.json 2_filter): "Toggle filters", only with more than one item type listed.
                     .when(present_kinds.len() > 1, |d| {
                         d.child(small("rel-filter", "filter", "Toggle filters", cx).when(self.filter_open || !self.kinds.is_empty(), |d| d.bg(gpui_kit::rgb(0xeaeaea))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -2203,7 +2202,6 @@ impl Render for ReleaseDialog {
                     .border_1()
                     .rounded(px(3.))
                     .border_color(if bad { red } else { gpui_kit::rgb(0xcccccc) })
-                    .map(noshape_ui::input_box)
                     .child(Input::new(st).appearance(false).small().disabled(read_only || locked || self.mode == Mode::Obsolete))
                     .when(marked, |d| d.child(crate::ui::glyph("ui-corner-mark", 9., gpui_kit::rgb(0xf5b400)).absolute().top_0().left_0()))
             };
@@ -2341,7 +2339,6 @@ impl Render for ReleaseDialog {
                     h_flex()
                         .flex_1()
                         .px(px(10.))
-                        .joined()
                         .gap(px(6.))
                         // Live rel-1121b: a released package's review has no Edit properties.
                         .when(!(self.mode == Mode::Review && self.candidate.is_none()), |d| {
@@ -2507,7 +2504,7 @@ impl Render for ReleaseDialog {
                     .when(self.mode != Mode::Review, |d| d.child(
                         h_flex()
                             .gap(px(4.))
-                            .child(gpui_kit::base::input::input_frame(div().flex_1().h(px(30.)).flex().items_center().border_1().rounded(px(3.)).border_color(gpui_kit::rgb(0xcccccc)).map(|d| { let l = name_label.clone(); crate::ui_script::mark(d, move || format!("field:{l}")) }).map(noshape_ui::input_box).child(Input::new(&self.name).appearance(false).small().disabled(read_only))))
+                            .child(gpui_kit::base::input::input_frame(div().flex_1().h(px(30.)).flex().items_center().border_1().rounded(px(3.)).border_color(gpui_kit::rgb(0xcccccc)).map(|d| { let l = name_label.clone(); crate::ui_script::mark(d, move || format!("field:{l}")) }).child(Input::new(&self.name).appearance(false).small().disabled(read_only))))
                             // Numbering schemes › Release names: "Generate next
                             // release name" (not for obsoletions).
                             .when(self.seq_names && self.mode == Mode::Release, |d| {
@@ -2899,7 +2896,7 @@ impl Render for ReleaseDialog {
                 None => d
                     .when(!self.comments_view, |d| d.child(v_flex().border_t_1().border_b_1().border_color(gpui_kit::rgb(GRID)).child(header).children(filter_row).child(list)).child(form))
                     .when(self.comments_view, |d| d.child(div().border_t_1().border_color(gpui_kit::rgb(GRID)).child(self.render_comments(cx))))
-                    .child(h_flex().h(px(56.)).px(px(12.)).gap(px(8.)).border_t_1().border_color(os::modal_rule()).child(left).child(div().flex_1().child(footer))),
+                    .child(h_flex().h(px(56.)).px(px(12.)).gap(px(8.)).border_t_1().border_color(gpui_kit::rgb(os::MODAL_DIVIDER)).child(left).child(div().flex_1().child(footer))),
             })
     }
 }
@@ -3011,7 +3008,7 @@ fn confirm_delete_draft(doc: Entity<DocModel>, name: String, window: &mut Window
 /// The release dialogs' modal: no title bar (the dialog draws its own
 /// title row, Help image savedraftbutton-relcandidatedialog).
 fn release_modal(dialog: gpui_kit::component::dialog::Dialog) -> gpui_kit::component::dialog::Dialog {
-    os::modal_frame(dialog.w(px(RC_SIZE.with(|c| c.get()).0)).margin_top(px(26.)).close_button(false).p_0().gap_0())
+    dialog.w(px(RC_SIZE.with(|c| c.get()).0)).margin_top(px(26.)).close_button(false).p_0().gap_0().rounded(px(4.)).border_color(gpui_kit::rgb(os::MODAL_DIVIDER))
 }
 
 /// The Release candidate dialog's width and its item list's height (live release.json 1_resize: the dialog resizes
@@ -3251,7 +3248,7 @@ pub fn open_revision_history(doc: Entity<DocModel>, part_number: String, window:
         let revisions = log.revisions(&part_number);
         // (Live Pro retakes 11-19, asm-menu-release: an item never released.)
         if revisions.is_empty() {
-            rows = rows.child(noshape_ui::empty_line(div().debug_selector(|| "rh-none".into()).text_size(px(14.)).text_color(pal.text)).child("No revision history found."));
+            rows = rows.child(div().debug_selector(|| "rh-none".into()).text_size(px(14.)).text_color(pal.text).child("No revision history found."));
         }
         for (k, e) in revisions.iter().rev().enumerate() {
             let pkg = log.packages[e.release].clone();

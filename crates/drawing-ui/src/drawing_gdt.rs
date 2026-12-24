@@ -351,7 +351,7 @@ impl DrawingEditor {
         // Label columns as live: Prefix 87, Type 67, Tolerance 239, Datums 245, Suffix.
         let label_row = h_flex().h(px(20.)).mt(px(3.)).text_size(px(14.)).child(div().w(px(87.)).child("Prefix")).child(div().w(px(67.)).child("Type")).child(div().w(px(239.)).child("Tolerance")).child(div().w(px(245.)).child("Datums")).child(div().child("Suffix"));
         let sep = || div().w(px(1.)).h(px(34.)).mx(px(8.)).flex_none().bg(gpui_kit::rgb(0xdddddd));
-        let mut frame_rows = v_flex().joined().mt(px(6.)).gap(px(6.));
+        let mut frame_rows = v_flex().mt(px(6.)).gap(px(6.));
         for (ri, (symbol, inputs)) in rows.iter().enumerate() {
             // Type: the 14 types; rows after the first start with Composite.
             let ed2 = ed.clone();
@@ -529,17 +529,21 @@ impl DrawingEditor {
                 .left(px(self.dialog_left()))
                 .w(px(726.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::drawing_card)
+                .shadow(crate::drawing_chrome::dialog_shadow())
                 .text_color(ink)
                 .text_size(px(12.))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
-                        .child(noshape_ui::drawing_title("Geometric tolerance"))
-                        .child(div().id("gdt-ok").map(|d| noshape_ui::drawing_accept(d, !can_accept)).when(can_accept, |d| d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_gdt_dlg(true, cx)))).child(crate::drawing_chrome::ok_check(18.)))
-                        .child(div().id("gdt-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_gdt_dlg(false, cx)))),
+                    h_flex()
+                        .h(px(28.))
+                        .pl(px(11.))
+                        .border_b_1()
+                        .border_color(gpui_kit::rgb(0xd3d7d9))
+                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Geometric tolerance"))
+                        .child(div().id("gdt-ok").w(px(28.)).h(px(27.)).flex().items_center().justify_center().bg(gpui_kit::rgb(0x009500)).when(!can_accept, |d| d.bg(gpui_kit::rgb(crate::drawing_chrome::OK_DISABLED))).when(can_accept, |d| d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_gdt_dlg(true, cx)))).child(crate::drawing_chrome::ok_check(18.)))
+                        .child(div().id("gdt-cancel").w(px(28.)).h(px(27.)).flex().items_center().justify_center().cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_gdt_dlg(false, cx)))),
                 )
                 .child(
                     v_flex()
@@ -552,7 +556,6 @@ impl DrawingEditor {
                         .mt(px(11.))
                         .pl(px(1.))
                         .pb(px(10.))
-                        .joined()
                         .gap(px(6.))
                         .border_b_1()
                         .border_color(gpui_kit::rgb(0xdddddd))

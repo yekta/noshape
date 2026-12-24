@@ -420,21 +420,30 @@ impl DrawingEditor {
                 .left(px(self.dialog_left()))
                 .w(px(200.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::drawing_card)
+                .shadow(crate::drawing_chrome::dialog_shadow())
                 .text_color(pal.text)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
-                        .child(noshape_ui::drawing_title("Section view"))
+                    h_flex()
+                        .h(px(28.))
+                        .pl(px(11.))
+                        .border_b_1()
+                        .border_color(gpui_kit::rgb(0xd3d7d9))
+                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Section view"))
                         // ✓ is enabled once the section view can be placed.
                         // ✓ waits for Up to entity's entity too (live drw-section-view-section-depth).
-                        .child(div().id("ok-box").map(|d| noshape_ui::drawing_accept(d, !line_done || awaiting_entity)).child(crate::drawing_chrome::ok_check(18.)))
+                        .child(div().w(px(28.)).h(px(27.)).flex().items_center().justify_center().bg(gpui_kit::rgb(0x009500)).when(!line_done || awaiting_entity, |d| d.bg(gpui_kit::rgb(crate::drawing_chrome::OK_DISABLED))).child(crate::drawing_chrome::ok_check(18.)))
                         .child(
                             div()
                                 .id("ds-cancel")
-                                .map(noshape_ui::drawing_cancel).cursor_pointer()
+                                .w(px(28.))
+                                .h(px(27.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .cursor_pointer()
                                 .child(crate::drawing_chrome::cancel_x(cx))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.cancel(cx))),
                         ),
@@ -450,7 +459,7 @@ impl DrawingEditor {
                                 cx.stop_propagation();
                                 this.cancel(cx);
                             }
-                        })).flex().items_end().map(|d0| if d.label_focused { d0.border_b_2() } else { d0.border_b_1() }).border_color(pal.accent).map(noshape_ui::input_box).child(Input::new(&d.label).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).small())))
+                        })).flex().items_end().map(|d0| if d.label_focused { d0.border_b_2() } else { d0.border_b_1() }).border_color(pal.accent).child(Input::new(&d.label).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).small())))
                         .child(
                             h_flex()
                                 .mt(px(5.))
@@ -514,7 +523,6 @@ impl DrawingEditor {
                                 h_flex()
                                     .h(px(30.))
                                     .px(px(4.))
-                                    .joined()
                                     .gap(px(6.))
                                     .child(crate::drawing_chrome::DrCheckbox::new("ds-cut-angle").label("Cut angle").checked(angle_on).on_click(cx.listener(|this, v: &bool, window, cx| {
                                         if let Some(d) = &mut this.section_dlg {
@@ -639,7 +647,6 @@ impl DrawingEditor {
                                 h_flex()
                                     .h(px(30.))
                                     .px(px(4.))
-                                    .joined()
                                     .gap(px(6.))
                                     .child(crate::drawing_chrome::DrCheckbox::new("ds-offset").label("Offset").checked(d.offset.is_some()).on_click(cx.listener(|this, v: &bool, w, cx| this.toggle_section_offset(*v, w, cx))))
                                     .when_some(d.offset.as_ref().map(|x| x.0.clone()), |e, st| {

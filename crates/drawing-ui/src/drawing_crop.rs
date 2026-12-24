@@ -216,7 +216,7 @@ impl DrawingEditor {
         let d = self.crop_dlg.as_ref()?;
         let pal = p();
         let (shape, pending) = (d.shape, d.pending.is_some());
-        let mut tools = h_flex().joined().pl(px(4.)).pt(px(3.)).pb(px(3.)).gap(px(2.));
+        let mut tools = h_flex().pl(px(4.)).pt(px(3.)).pb(px(3.)).gap(px(2.));
         for (i, (tip, icon)) in SHAPES.iter().enumerate() {
             // As the Detail view dialog: 30 px buttons, the pressed one
             // `#cfdbe5` with a 1 px `#9aa5af` border.
@@ -337,23 +337,32 @@ impl DrawingEditor {
                 .left(px(self.dialog_left()))
                 .w(px(200.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::drawing_card)
+                .shadow(crate::drawing_chrome::dialog_shadow())
                 .text_color(pal.text)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
-                        .child(noshape_ui::drawing_title("Crop view"))
+                    h_flex()
+                        .h(px(28.))
+                        .pl(px(11.))
+                        .border_b_1()
+                        .border_color(gpui_kit::rgb(0xd3d7d9))
+                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Crop view"))
                         .child(
                             div()
                                 .id("crop-ok")
-                                .map(|d| noshape_ui::drawing_accept(d, !pending))
+                                .w(px(28.))
+                                .h(px(27.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .bg(if pending { pal.accept } else { gpui_kit::rgb(crate::drawing_chrome::OK_DISABLED) })
                                 .cursor_pointer()
                                 .child(crate::drawing_chrome::ok_check(18.))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.accept_crop(cx))),
                         )
-                        .child(div().id("crop-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.cancel(cx)))),
+                        .child(div().id("crop-cancel").w(px(28.)).h(px(27.)).flex().items_center().justify_center().cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.cancel(cx)))),
                 )
                 .child(tools)
                 .child(field)

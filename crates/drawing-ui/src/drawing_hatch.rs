@@ -538,7 +538,6 @@ impl DrawingEditor {
                 .border_b_1()
                 .border_color(gpui_kit::rgb(RULE))
                 .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
-                .map(noshape_ui::input_box)
                 .child(div().flex_1().child(Input::new(input).text_size(px(13.33)).text_color(gpui_kit::rgb(0x333333)).appearance(false).xsmall()))
                 .child(crate::ui_script::wrap(div().capture_any_mouse_down(move |_, _, cx| pressed.set(crate::os_ui::dropdown_open(id, cx))).child(Button::new(id).ghost().xsmall().dropdown_caret(true).on_click(move |_, window, cx| {
                     if was_open.take() {
@@ -657,18 +656,26 @@ impl DrawingEditor {
                 .w(px(268.))
                 .pb(px(9.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::drawing_card)
+                .shadow(crate::drawing_chrome::dialog_shadow())
                 .text_color(ink)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_bar(30., 11.)
-                        .child(noshape_ui::drawing_title(if section_mode || editing { "Edit hatch" } else { "Hatch region" }))
+                    h_flex()
+                        .h(px(30.))
+                        .pl(px(11.))
+                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child(if section_mode || editing { "Edit hatch" } else { "Hatch region" }))
                         .child(
                             div()
                                 .id("hd-ok")
-                                .map(|d| noshape_ui::drawing_accept(d, ok_disabled))
+                                .w(px(28.))
+                                .h(px(27.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .bg(gpui_kit::rgb(0x009500))
+                                .when(ok_disabled, |e| e.bg(gpui_kit::rgb(crate::drawing_chrome::OK_DISABLED)))
                                 .cursor_pointer()
                                 .child(crate::drawing_chrome::ok_check(18.))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.accept_hatch(cx))),
@@ -676,7 +683,12 @@ impl DrawingEditor {
                         .child(
                             div()
                                 .id("hd-cancel")
-                                .map(noshape_ui::drawing_cancel).cursor_pointer()
+                                .w(px(28.))
+                                .h(px(27.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .cursor_pointer()
                                 .child(crate::drawing_chrome::cancel_x(cx))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     this.cancel_hatch(cx);

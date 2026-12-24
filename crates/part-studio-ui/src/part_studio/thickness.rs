@@ -393,13 +393,22 @@ impl PartStudioView {
     pub(super) fn render_thickness_progress(&self) -> Option<AnyElement> {
         let msg = self.ui.thickness.as_ref()?.progress?;
         let pal = p();
-        let turning = if noshape_ui::floating() {
-            noshape_ui::spinner(noshape_ui::t().progress.small).into_any_element()
-        } else {
-            Icon::new(IconName::Loader).with_size(px(14.)).text_color(pal.accent).into_any_element()
-        };
-        let note = h_flex().absolute().left(px(8.)).bottom(px(8.)).gap_2().px(px(8.)).py(px(4.)).bg(pal.dialog_bg).rounded(px(2.)).text_size(px(12.)).text_color(pal.text);
-        Some(noshape_ui::progress_note(note).child(turning).child(msg).into_any_element())
+        Some(
+            h_flex()
+                .absolute()
+                .left(px(8.))
+                .bottom(px(8.))
+                .gap_2()
+                .px(px(8.))
+                .py(px(4.))
+                .bg(pal.dialog_bg)
+                .rounded(px(2.))
+                .text_size(px(12.))
+                .text_color(pal.text)
+                .child(Icon::new(IconName::Loader).with_size(px(14.)).text_color(pal.accent))
+                .child(msg)
+                .into_any_element(),
+        )
     }
 
     /// The color bar at the top of the graphics area (Thickness analysis,
@@ -542,7 +551,6 @@ impl PartStudioView {
                 return div().w(px(70.)).child(st.clone()).into_any_element();
             }
             h_flex()
-                .joined()
                 .gap_1()
                 .child(
                     div()

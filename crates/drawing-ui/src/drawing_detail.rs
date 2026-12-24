@@ -422,7 +422,7 @@ impl DrawingEditor {
             }
             m
         }).map(|d| crate::ui_script::mark(d, move || format!("dropdown:{shown}")));
-        let mut tools = h_flex().joined().pl(px(4.)).pt(px(3.)).pb(px(3.)).gap(px(2.));
+        let mut tools = h_flex().pl(px(4.)).pt(px(3.)).pb(px(3.)).gap(px(2.));
         for (i, (tip, icon)) in SHAPES.iter().enumerate() {
             // Live dom drawing-detail-dialog: 30 px buttons, radius 2; the active
             // one `#cfdbe5` with a 1 px `#9aa5af` border.
@@ -543,21 +543,30 @@ impl DrawingEditor {
                 .w(px(200.))
                 .pb(px(3.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::drawing_card)
+                .shadow(crate::drawing_chrome::dialog_shadow())
                 .text_color(pal.text)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
-                        .child(noshape_ui::drawing_title("Detail view"))
+                    h_flex()
+                        .h(px(28.))
+                        .pl(px(11.))
+                        .border_b_1()
+                        .border_color(gpui_kit::rgb(0xd3d7d9))
+                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Detail view"))
                         // ✓ (live asbv-5: green rgb(0,149,0)) applies Edit detail; none while creating (live drw-detail-view
                         // 1–3: the click on the sheet places).
-                        .when(editing, |h| h.child(div().id("det-ok").map(|d| noshape_ui::drawing_accept(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_detail_edit(true, cx)))))
+                        .when(editing, |h| h.child(div().id("det-ok").w(px(28.)).h(px(27.)).flex().items_center().justify_center().cursor_pointer().bg(gpui_kit::rgb(0x009500)).child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_detail_edit(true, cx)))))
                         .child(
                             div()
                                 .id("det-cancel")
-                                .map(noshape_ui::drawing_cancel).cursor_pointer()
+                                .w(px(28.))
+                                .h(px(27.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .cursor_pointer()
                                 .child(crate::drawing_chrome::cancel_x(cx))
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| if editing { this.close_detail_edit(false, cx) } else { this.cancel(cx) })),
                         ),

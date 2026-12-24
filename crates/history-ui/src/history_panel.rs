@@ -1110,7 +1110,7 @@ fn version_dialog_title_w(lead: &str, name: &str, width: f32) -> AnyElement {
         .pr(px(12.))
         .gap(px(6.))
         .border_b_1()
-        .border_color(os::modal_rule())
+        .border_color(rgb(os::MODAL_DIVIDER))
         .child(div().text_size(px(18.)).font_weight(FontWeight::NORMAL).text_color(pal.text_muted).child(lead.to_string()))
         .child(div().text_size(px(18.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(crate::ui::user_text(name.to_string())))
         .child(div().flex_1())
@@ -1129,7 +1129,7 @@ fn version_dialog_title_in(doc_name: &str, workspace: &str) -> AnyElement {
         .pr(px(12.))
         .gap(px(6.))
         .border_b_1()
-        .border_color(os::modal_rule())
+        .border_color(rgb(os::MODAL_DIVIDER))
         .child(div().text_size(px(18.)).font_weight(FontWeight::NORMAL).text_color(pal.text_muted).child("Create version in"))
         .child(div().text_size(px(18.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(crate::ui::user_text(doc_name.to_string())))
         .child(div().text_size(px(16.)).font_weight(FontWeight::NORMAL).text_color(pal.text_muted).child(crate::ui::user_text(workspace.to_string())))
@@ -2231,7 +2231,7 @@ impl Render for HistoryPanel {
                     .flex_none()
                     .pl(px(5.))
                     .pr(px(6.))
-                    .joined().gap(px(4.))
+                    .gap(px(4.))
                     .child(div().flex_1().text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(pal.text).child("Versions and history"))
                     // Live order (document/22): release, create version, compare, ×.
                     // Release management: a candidate with the active tab's objects
@@ -2345,7 +2345,6 @@ impl Render for HistoryPanel {
                                                     .border_1()
                                                     .border_color(rgb(0xaaaaaa))
                                                     .rounded_l(px(4.))
-                                                    .map(noshape_ui::input_box)
                                                     .child(div().flex_1().map(|d| crate::ui_script::mark(d, || "field:Search history".into())).child(Input::new(&self.search).appearance(false).text_size(px(14.)).pl(px(12.))))
                                                     .child(
                                                         div()
@@ -2379,7 +2378,6 @@ impl Render for HistoryPanel {
                                         h_flex()
                                             .px(px(12.))
                                             .pt(px(6.))
-                                            .joined()
                                             .gap(px(6.))
                                             .flex_none()
                                             .child(filter_toggle("hist-merges", "hide-merges", self.hide_merges, cx).map(|d| crate::ui_script::mark(d, || merges_tip.into())).tooltip(crate::ui::tooltip(merges_tip.trim_start_matches("button:"))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

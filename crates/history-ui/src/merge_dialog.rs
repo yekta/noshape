@@ -262,7 +262,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
             .pr(px(12.))
             .gap(px(6.))
             .border_b_1()
-            .border_color(os::modal_rule())
+            .border_color(rgb(os::MODAL_DIVIDER))
             // Live: 400 14px `#333`, the chips 500 18px.
             .text_size(px(14.))
             .text_color(pal.text)

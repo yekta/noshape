@@ -3290,11 +3290,23 @@ impl AssemblyView {
     /// Onshape's split toggle at the viewport's left edge (as the Part
     /// Studio's): collapses or restores the Instances list.
     fn render_list_toggle(&self, cx: &mut Context<Self>) -> AnyElement {
+        let pal = p();
         let collapsed = self.ui.list_collapsed;
         div()
             .id("asm-list-toggle")
             .occlude()
-            .map(|d| noshape_ui::list_toggle(d, !collapsed, || crate::assets::icon("treelist", 20., cx).into_any_element()))
+            .w(px(33.))
+            .h(px(34.))
+            .ml(px(-1.))
+            .flex()
+            .items_center()
+            .justify_center()
+            .bg(pal.panel)
+            .border_1()
+            .border_color(pal.border_strong)
+            .cursor_pointer()
+            .hover(|d| d.bg(pal.panel_hover))
+            .child(crate::assets::icon("treelist", 20., cx))
             .tooltip(crate::ui::tooltip(if collapsed { "Show the Instances list" } else { "Collapse the Instances list" }))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 this.ui.list_collapsed = !this.ui.list_collapsed;
@@ -3323,7 +3335,7 @@ impl AssemblyView {
         // "12.5 mm" -> the number (monospace, underlined) and its unit.
         let value = |text: String| {
             let (num, unit) = text.split_once(' ').map(|(n, u)| (n.to_string(), u.to_string())).unwrap_or((text, String::new()));
-            h_flex().gap(px(2.)).child(noshape_ui::measure_number(num, false).text_color(pal.text)).child(div().child(unit))
+            h_flex().gap(px(2.)).child(crate::ui::measure_value(num).text_color(pal.text)).child(div().child(unit))
         };
         let length = noshape_units::Dim::LENGTH;
         let mut row = h_flex().gap(px(12.)).pr(px(6.)).text_size(px(13.)).text_color(pal.text_muted).whitespace_nowrap();
@@ -3349,13 +3361,20 @@ impl AssemblyView {
     /// Part Studio's): Measure, Analysis tools and Mass properties, three
     /// 30x30 buttons 5 px apart on white at 75%.
     fn render_evaluation_tools(&self, cx: &mut Context<Self>) -> AnyElement {
+        let pal = p();
         let btn = |id: &'static str, icon: &'static str, on: bool, cx: &App| crate::ui::icon_button(id, icon, 30., on, cx);
         // Their tooltips above them, as the Part Studio's (the parity suite clicks them by it: "button:Mass properties").
         let tip = |id: &'static str, b: Button, text: &'static str| crate::ui::with_tip(div().id(id).child(b), text, crate::ui::TipSide::Above);
         h_flex()
             .id("asm-eval-tools")
             .occlude()
-            .map(noshape_ui::corner_tools)
+            .absolute()
+            .bottom_0()
+            .right_0()
+            .h(px(30.))
+            .px(px(5.))
+            .gap(px(5.))
+            .bg(crate::theme::with_alpha(pal.panel, 0.75))
             .children(self.selection_readout(cx))
             .child(tip("asm-eval-measure-tip", btn("asm-eval-measure", "measure", self.ui.measure.is_some(), cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_measure(cx))), "Show measure details ([)"))
             // Live: Show analysis tools opens the tool list; Display mass and
@@ -4907,14 +4926,30 @@ impl AssemblyView {
     /// Onshape's right panel rail (§3.6): 33 x 34 white buttons with `#aaa`
     /// outlines, flush with the right edge and vertically centered.
     fn render_panel_rail(&mut self, cx: &mut Context<Self>) -> AnyElement {
+        let pal = p();
         let exploded = self.explode.is_some();
         let any_open = self.panel.is_some() || exploded;
         let btn = |id: &'static str, icon: &'static str, tip: &'static str, on: bool, cx: &mut Context<Self>| {
             div()
                 .id(id)
                 .debug_selector(move || id.into())
-                // As the Part Studio's strip (live assembly/181-*, dk-942).
-                .map(|d| noshape_ui::strip_cell(d, any_open, on))
+                .relative()
+                .w(px(33.))
+                .h(px(34.))
+                .mt(px(-1.))
+                .flex()
+                .items_center()
+                .justify_center()
+                // As the Part Studio's strip (live assembly/181-*, dk-942):
+                // with a panel open the others turn #eaeaea (dark #1c1c1c)
+                // and the open one keeps the panel colour, joining it.
+                .bg(if any_open && !on { pal.strip_inactive } else { pal.panel })
+                .hover(|d| d.bg(pal.panel_hover))
+                .cursor_pointer()
+                .border_1()
+                // Live keeps the #aaa outline in dark (dk-929).
+                .border_color(gpui_kit::rgb_static(0xaaaaaa))
+                .when(on, |d| d.border_r_0())
                 .child(crate::assets::icon(icon, 20., cx))
                 .tooltip(crate::ui::tooltip(tip))
                 .map(|d| crate::ui_script::mark(d, || format!("button:{tip}")))
@@ -4926,22 +4961,7 @@ impl AssemblyView {
         // Docked pane open: the strip sits at the pane's left edge (live 181,
         // part-studio/77).
         let docked = self.pane_docked();
-        let right = if docked { 712. } else { 0. };
-        let strip = div()
-            .flex()
-            .flex_col()
-            // Its clicks and hover never reach the model, as the Part Studio's.
-            .occlude()
-            .map(noshape_ui::strip)
-            // Live strip (assembly/181-*): BOM Table, Configuration panel,
-            // Exploded views, Named positions, (Simulation: excluded),
-            // Variable table. Interference is in the top row's menu
-            // (Check interference…), Animate in the mate row's.
-            .child(btn("rail-bom", "bom", "BOM Table", self.panel == Some(SidePanel::Bom), cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| toggle(this, SidePanel::Bom, cx))))
-            .child(btn("rail-config", "configuration", "Configuration panel", self.panel == Some(SidePanel::Configurations), cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| toggle(this, SidePanel::Configurations, cx))))
-            .child(btn("rail-explode", "explode", "Exploded views", exploded || self.panel == Some(SidePanel::Explode), cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_explode_panel(cx))))
-            .child(btn("rail-named", "named-position", "Named positions", self.panel == Some(SidePanel::Positions), cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| toggle(this, SidePanel::Positions, cx))))
-            .child(btn("rail-variables", "variable-table", "Variable table", self.panel == Some(SidePanel::Variables), cx).mt(px(16.)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| toggle(this, SidePanel::Variables, cx))));
+        let right = if docked { 711. } else { -1. };
         div()
             // A new id when the strip moves: gpui keeps an element's tooltip
             // while it is painted, so the button that docked the pane would
@@ -4952,12 +4972,21 @@ impl AssemblyView {
             .bottom_0()
             .right(px(right))
             .flex()
-            .items_center()
+            .flex_col()
+            .justify_center()
             // Centred as live's six buttons (Simulation, excluded, is the
             // 5th), with live's 17 px gap above Variable table: centres
             // y 428 461 494 527 577 at 1080 (zz-rail-probe3).
-            .pb(px(34.))
-            .child(strip)
+            .pb(px(33.))
+            // Live strip (assembly/181-*): BOM Table, Configuration panel,
+            // Exploded views, Named positions, (Simulation: excluded),
+            // Variable table. Interference is in the top row's menu
+            // (Check interference…), Animate in the mate row's.
+            .child(btn("rail-bom", "bom", "BOM Table", self.panel == Some(SidePanel::Bom), cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| toggle(this, SidePanel::Bom, cx))))
+            .child(btn("rail-config", "configuration", "Configuration panel", self.panel == Some(SidePanel::Configurations), cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| toggle(this, SidePanel::Configurations, cx))))
+            .child(btn("rail-explode", "explode", "Exploded views", exploded || self.panel == Some(SidePanel::Explode), cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_explode_panel(cx))))
+            .child(btn("rail-named", "named-position", "Named positions", self.panel == Some(SidePanel::Positions), cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| toggle(this, SidePanel::Positions, cx))))
+            .child(btn("rail-variables", "variable-table", "Variable table", self.panel == Some(SidePanel::Variables), cx).mt(px(16.)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| toggle(this, SidePanel::Variables, cx))))
             .into_any_element()
     }
 
@@ -5065,7 +5094,6 @@ impl AssemblyView {
             // Live assembly/10: part icon x 66, name x 86.
             .pl(px(7. + depth as f32 * 22.))
             .pr(px(3.))
-            .joined()
             .gap(px(3.))
             .text_size(px(crate::ui::ROW_TEXT))
             .text_color(color)
@@ -5438,7 +5466,6 @@ impl AssemblyView {
             .map(crate::ui::list_band)
             .pl(px(5.))
             .pr(px(3.))
-            .joined()
             .gap(px(3.))
             .text_size(px(crate::ui::ROW_TEXT))
             .text_color(color)
@@ -5795,7 +5822,7 @@ impl AssemblyView {
                 rows.push(self.instance_row(result.node(&[inst.id]), Some(inst), vec![inst.id], usize::from(tree), cx));
             }
             if tree && hits.len() < p.generated.len() {
-                rows.push(h_flex().h(px(crate::ui::row_h())).flex_none().pl(px(28. + 22.)).text_size(px(crate::ui::ROW_TEXT)).text_color(crate::theme::p().text).child("...").into_any_element());
+                rows.push(h_flex().h(px(crate::ui::ROW_H)).flex_none().pl(px(28. + 22.)).text_size(px(crate::ui::ROW_TEXT)).text_color(crate::theme::p().text).child("...").into_any_element());
             }
             return true;
         }
@@ -6226,7 +6253,7 @@ impl AssemblyView {
         }
         if tree && (hidden || mate_hidden) {
             // The "…" (live: text at x 28 of the list), past the rows shown.
-            rows.push(h_flex().h(px(crate::ui::row_h())).flex_none().pl(px(28.)).text_size(px(crate::ui::ROW_TEXT)).text_color(pal.text).child("...").into_any_element());
+            rows.push(h_flex().h(px(crate::ui::ROW_H)).flex_none().pl(px(28.)).text_size(px(crate::ui::ROW_TEXT)).text_color(pal.text).child("...").into_any_element());
         }
         rows
     }
@@ -6294,7 +6321,7 @@ impl AssemblyView {
             .w(px(280.))
             .max_h(px(560.))
             .bg(pal.dialog_bg)
-            .map(noshape_ui::form_edge)
+            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
             .text_color(pal.text)
             .when_some(drag, |d, key| d.child(crate::ui::panel_probe(key)))
             .child(
@@ -6389,7 +6416,7 @@ impl AssemblyView {
             .border_1()
             .border_color(border)
             .rounded(px(3.))
-            .map(noshape_ui::form_edge)
+            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             // It follows the pointer from the press (gpui starts a drag only past its threshold).
             .on_drag_move(cx.listener(|this, e: &DragMoveEvent<HudDrag>, _, cx| {
@@ -6426,7 +6453,7 @@ impl AssemblyView {
                 h_flex()
                     .h(px(35.))
                     .px(px(5.))
-                    .joined().gap(px(3.))
+                    .gap(px(3.))
                     .child(type_select)
                     .child(div().flex_1())
                     // Live mate-hud.txt: the same icon as the dialog's flip.
@@ -6633,7 +6660,7 @@ impl AssemblyView {
             .w(px(300.))
             .max_h_full()
             .bg(pal.dialog_bg)
-            .map(noshape_ui::form_edge)
+            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
             .text_color(pal.text)
             .child(crate::cached_slice::Slice::sized(&s.insert_top, row(), cx))
             .children(if source0 { self.insert_search_box(cx) } else { None })
@@ -6710,7 +6737,6 @@ impl AssemblyView {
                     h_flex()
                         .h(px(40.))
                         .px(px(6.))
-                        .joined()
                         .gap(px(6.))
                         .border_b_1()
                         .border_color(group_line)
@@ -6778,7 +6804,6 @@ impl AssemblyView {
                             .pt(px(6.))
                             .px(px(6.))
                             .pb(px(6.))
-                            .joined()
                             .gap(px(6.))
                             .border_b_1()
                             .border_color(pal.border)
@@ -6806,7 +6831,6 @@ impl AssemblyView {
                         .pt(px(6.))
                         .px(px(6.))
                         .pb(px(6.))
-                        .joined()
                         .gap(px(6.))
                         .border_b_1()
                         .border_color(pal.border)
@@ -6889,15 +6913,24 @@ impl AssemblyView {
         // 840–841): the same panel, 559 px, titled so, with only ✕ and no
         // Inserted / Undo footer.
         if self.picking_replacement() {
-            return noshape_ui::form_header()
-                        .child(div().flex_1().truncate().child("Select replacement component"))
+            return h_flex()
+                        .h(px(29.))
+                        .flex_none()
+                        .pl(px(6.))
+                        .bg(crate::theme::p().panel)
+                        .border_b_1()
+                        .border_color(gpui_kit::rgb(0xd7d7d7))
+                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).truncate().child("Select replacement component"))
                         .child(
                             div()
                                 .id("rep-picker-close")
-                                .map(|d| noshape_ui::cancel_box(d, false))
+                                .size(px(28.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
                                 .opacity(0.5)
                                 .cursor_pointer()
-                                .child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 20., pal.text)))
+                                .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 20., pal.text))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     if let Some(s) = &mut this.replace_panel {
                                         s.picking = false;
@@ -6909,17 +6942,29 @@ impl AssemblyView {
         }
         let inserted = self.inserted_count(cx);
         // Header: title, green check (dim until something is inserted), red X.
-                noshape_ui::form_header()
-                    .child(div().flex_1().truncate().child("Insert parts and assemblies"))
+                h_flex()
+                    .h(px(29.))
+                    .flex_none()
+                    .pl(px(6.))
+                    .bg(crate::theme::p().panel)
+                    .border_b_1()
+                    .border_color(gpui_kit::rgb(0xd7d7d7))
+                    .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).truncate().child("Insert parts and assemblies"))
                     .child(
                         div()
                             .id("insert-ok")
-                            .map(|d| noshape_ui::accept_box(d, inserted == 0, false))
+                            .size(px(28.))
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .bg(gpui_kit::rgb(0x009400))
+                            // Live dom/dialog-assembly-insert: the ok-button sprite, disabled until something is inserted.
+                            .when(inserted == 0, crate::ui::disabled_accept)
                             .cursor_pointer()
-                            .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into()))
+                            .child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into()))
                             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.close_insert(window, cx))),
                     )
-                    .child(noshape_ui::form_cancel("insert-close", || crate::assets::icon("dialog-cancel", 24., cx).into_any_element()).cursor(gpui_kit::CursorStyle::Arrow).map(|b| crate::ui_script::mark(b, || "button:cancel".into())).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.cancel_insert(window, cx))))
+                    .child(Button::new("insert-close").ghost().cursor(gpui_kit::CursorStyle::Arrow).child(crate::ui_script::wrap(crate::assets::icon("dialog-cancel", 24., cx).into_any_element(), || "button:cancel".into())).w(px(28.)).h(px(28.)).p_0().rounded(px(0.)).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.cancel_insert(window, cx))))
                     .into_any_element()
     }
 
@@ -7022,16 +7067,21 @@ impl AssemblyView {
             .id("relation-dialog")
             .w(px(220.))
             .bg(pal.dialog_bg)
-            .map(noshape_ui::form_edge)
+            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
             .text_color(pal.text)
             .child(
-                noshape_ui::form_header()
+                h_flex()
+                    .h(px(29.))
+                    .bg(pal.panel)
+                    .border_b_1()
+                    .border_color(pal.border)
                     .child(
                         div()
                             .id("rel-title")
                             .flex_1()
-                            
-                            
+                            .pl(px(6.))
+                            .text_size(px(13.))
+                            .font_weight(FontWeight::MEDIUM)
                             .text_color(if valid { pal.text } else { pal.text_invalid })
                             .truncate()
                             .map(|d| match title_tip {
@@ -7043,17 +7093,25 @@ impl AssemblyView {
                     .child(
                         div()
                             .id("rel-ok")
-                            .map(|d| noshape_ui::accept_box(d, !ok_on, true))
-                            .when(ok_on, |d| d.cursor_pointer())
-                            .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into()))
+                            .size(px(28.))
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .bg(pal.accept).when(!ok_on, crate::ui::disabled_accept)
+                            .when(ok_on, |d| d.hover(|d| d.bg(gpui_kit::rgb(0x74ce3a))).cursor_pointer())
+                            .child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into()))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.accept_relation(cx))),
                     )
                     .child(
                         div()
                             .id("rel-cancel")
-                            .map(|d| noshape_ui::cancel_box(d, true))
+                            .size(px(28.))
+                            .flex()
+                            .items_center()
+                            .justify_center()
                             .cursor_pointer()
-                            .child(crate::ui_script::wrap(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)).into_any_element(), || "button:cancel".into()))
+                            .hover(|d| d.bg(pal.panel_hover))
+                            .child(crate::ui_script::wrap(crate::assets::icon("dialog-cancel", 24., cx).into_any_element(), || "button:cancel".into()))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.relation = None;
                                 this.ui.checkbox_focus = None;
@@ -7143,10 +7201,10 @@ impl AssemblyView {
                         d.child(
                             v_flex()
                                 .items_center()
-                                .pt(px(noshape_ui::empty_top(120.)))
-                                .gap(px(noshape_ui::empty_gap(10.)))
-                                .child(crate::ui::empty_icon("variable-table", div().opacity(0.15).child(crate::assets::icon("variable-table", 180., cx))))
-                                .child(noshape_ui::empty_text(div().max_w(px(400.)).text_size(px(13.33)).text_color(pal.text_muted).text_center()).child("Add variables to drive features in the Assembly.")),
+                                .pt(px(120.))
+                                .gap(px(10.))
+                                .child(div().opacity(0.15).child(crate::assets::icon("variable-table", 180., cx)))
+                                .child(div().max_w(px(400.)).text_size(px(13.33)).text_color(pal.text_muted).text_center().child("Add variables to drive features in the Assembly.")),
                         )
                     }),
             )
@@ -7430,7 +7488,7 @@ impl AssemblyView {
                     .left_0()
                     .right_0()
                     // Centered on the window (live), not the graphics area.
-                    .pr(px(crate::ui::rail_w() + if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) }))
+                    .pr(px(crate::ui::RAIL_W + if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) }))
                     .flex()
                     .justify_center()
                     .child(toasts)
@@ -7447,7 +7505,7 @@ impl AssemblyView {
                     .top(px(9.))
                     .left_0()
                     .right_0()
-                    .pr(px(crate::ui::rail_w() + if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) }))
+                    .pr(px(crate::ui::RAIL_W + if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) }))
                     .flex()
                     .justify_center()
                     .child(crate::os_ui::message_bubble_with_link(
@@ -7490,7 +7548,7 @@ impl AssemblyView {
                     .top(px(9.))
                     .left_0()
                     .right_0()
-                    .pr(px(crate::ui::rail_w() + if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) }))
+                    .pr(px(crate::ui::RAIL_W + if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) }))
                     .flex()
                     .justify_center()
                     .child(col)
@@ -7915,7 +7973,7 @@ impl AssemblyView {
     /// blink there renders it and not this view, which the workspace draws
     /// as a cached view (gpui renders a notifying view's ancestors again).
     pub fn front_host(&mut self, cx: &mut Context<Self>) -> (AnyView, f32) {
-        (self.slices(cx).front.into(), crate::ui::toolbar_h())
+        (self.slices(cx).front.into(), crate::ui::TOOLBAR_H)
     }
 
     /// The front layer (`front_host`), laid out as this view's area under
@@ -8373,9 +8431,9 @@ impl Render for AssemblyView {
             // Customizing: drawn every frame (a dragged tool leaves the bar
             // while the drag runs, and nothing notifies the cached slice).
             .child(if self.ui.tb_custom.is_some() {
-                noshape_ui::toolbar_slot(div()).child(slices.toolbar.clone()).into_any_element()
+                div().w_full().h(px(crate::ui::TOOLBAR_H)).flex_none().child(slices.toolbar.clone()).into_any_element()
             } else {
-                slices.toolbar.clone().cached(noshape_ui::toolbar_slot(StyleRefinement::default())).into_any_element()
+                slices.toolbar.clone().cached(StyleRefinement::default().w_full().h(px(crate::ui::TOOLBAR_H)).flex_none()).into_any_element()
             })
             .child(
                 h_flex()
@@ -8390,8 +8448,11 @@ impl Render for AssemblyView {
                     .when(!self.ui.list_collapsed, |d| {
                         d.child(
                             div().w(px(crate::ui::left_panel_w(self.tab))).h_full().flex_none().child(
-                                noshape_ui::list_panel()
-                                    .when(!noshape_ui::floating(), |d| d.border_t_0().border_b_0())
+                                v_flex()
+                                    .size_full()
+                                    .bg(pal.panel)
+                                    .border_r_1()
+                                    .border_color(pal.border)
                                     .children(list_head)
                                     .child(slices.rows.clone().cached(StyleRefinement::default().w_full().flex_1().min_h_0())),
                             ),

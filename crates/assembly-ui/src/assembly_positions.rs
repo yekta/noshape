@@ -707,7 +707,7 @@ impl AssemblyView {
                 .left_0()
                 .right_0()
                 // Centered on the window (live), not the graphics area.
-                .pr(px(crate::ui::rail_w() + if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) }))
+                .pr(px(crate::ui::RAIL_W + if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) }))
                 .flex()
                 .justify_center()
                 .child(crate::os_ui::message_bubble("np-toast", if self.ui.np_toast_info { crate::os_ui::BubbleKind::Info } else { crate::os_ui::BubbleKind::Success }, text, move |_, _, cx| {
@@ -802,24 +802,36 @@ impl AssemblyView {
             v_flex()
                 .w(px(220.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
                 .child(
-                    noshape_ui::form_header()
-                        .child(div().flex_1().truncate().child("Driving mate selector"))
+                    h_flex()
+                        .h(px(29.))
+                        .bg(rgb(0xffffff))
+                        .border_b_1()
+                        .border_color(rgb(0xd7d7d7))
+                        .child(div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).truncate().child("Driving mate selector"))
                         .child(
                             div()
                                 .id("npd-ok")
-                                .map(|d| noshape_ui::accept_box(d, false, false))
+                                .size(px(28.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .bg(pal.accept)
                                 .cursor_pointer()
-                                .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into()))
+                                .child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into()))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.accept_np_driver(cx))),
                         )
                         .child(
                             div()
                                 .id("npd-cancel")
-                                .map(|d| noshape_ui::cancel_box(d, true))
+                                .size(px(28.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
                                 .cursor_pointer()
-                                .cursor(gpui_kit::CursorStyle::Arrow).child(crate::ui_script::wrap(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)).into_any_element(), || "button:cancel".into()))
+                                .hover(|d| d.bg(pal.panel_hover))
+                                .cursor(gpui_kit::CursorStyle::Arrow).child(crate::ui_script::wrap(crate::assets::icon("dialog-cancel", 24., cx).into_any_element(), || "button:cancel".into()))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_np_driver(cx))),
                         ),
                 )

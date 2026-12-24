@@ -552,21 +552,6 @@ pub fn layout_text(text: &str, font: &str, bold: bool, italic: bool) -> TextLayo
     layout_face(text, data, wght, false, false)
 }
 
-/// The new look's label font (the app's own), and how much larger it is laid out so its capitals are as tall as
-/// [`DEFAULT_FONT`]'s.
-static LABEL_FACE: &[u8] = include_bytes!("../../app/assets/fonts/DMSans-Medium.ttf");
-const LABEL_SCALE: f64 = 1.077;
-
-/// [`layout_text`] of a label in the 3D view (a plane's name, the view cube) in the app's own font; [`DEFAULT_FONT`]
-/// where that lacks one of its characters.
-pub fn layout_label(text: &str) -> TextLayout {
-    let has_all = ttf_parser::Face::parse(LABEL_FACE, 0).is_ok_and(|f| text.chars().all(|c| c == '\n' || f.glyph_index(c).is_some()));
-    if !has_all {
-        return layout_text(text, DEFAULT_FONT, false, false);
-    }
-    layout_face(text, LABEL_FACE, None, false, false).scaled(LABEL_SCALE)
-}
-
 /// A sketch text box's height per font size: Onshape's `ascent`, 0.72 of the font size whatever the font (live 1922:
 /// cf-fix-pcb's 9.1444 mm box holds a 12.70 mm Open Sans, its E 9.067 mm tall).
 pub const ASCENT_PER_EM: f64 = 0.72;
@@ -918,20 +903,6 @@ mod tests {
         assert_eq!(two.lines, 2);
         let ys: Vec<f64> = two.polylines(4).iter().flatten().map(|p| p.y).collect();
         assert!(ys.iter().cloned().fold(f64::INFINITY, f64::min) < -0.5, "second line below the first");
-    }
-}
-
-#[cfg(test)]
-mod label_tests {
-    use super::*;
-
-    #[test]
-    fn a_label_has_its_own_font_with_capitals_as_tall_as_before() {
-        let top = |l: &TextLayout| l.polylines(4).iter().flatten().map(|p| p.y).fold(f64::MIN, f64::max);
-        let old = |t: &str| layout_text(t, DEFAULT_FONT, false, false);
-        assert_ne!(layout_label("Front").width, old("Front").width);
-        assert!((top(&layout_label("H")) - top(&old("H"))).abs() < 0.002);
-        assert_eq!(layout_label("Плоскость 1").width, old("Плоскость 1").width, "a name the font can't write keeps the old one");
     }
 }
 

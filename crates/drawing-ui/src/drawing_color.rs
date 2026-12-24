@@ -199,7 +199,7 @@ impl DrawingEditor {
             );
         // Custom colors, "+" saves the current one.
         let customs = self.drawing.props.custom_colors.clone();
-        let mut custom_row = h_flex().joined().gap(px(2.)).child(div().text_size(px(12.)).mr(px(4.)).child("Custom colors"));
+        let mut custom_row = h_flex().gap(px(2.)).child(div().text_size(px(12.)).mr(px(4.)).child("Custom colors"));
         for (i, c) in customs.into_iter().enumerate() {
             custom_row = custom_row.child(swatch(SharedString::from(format!("cd-custom-{i}")), c, 18., cx));
         }
@@ -236,7 +236,6 @@ impl DrawingEditor {
                         .child(body)
                         .child(
                             h_flex()
-                                .joined()
                                 .gap(px(6.))
                                 .p(px(10.))
                                 .justify_end()

@@ -700,11 +700,6 @@ pub(crate) const MEASURE_TOP: f32 = 279.;
 pub(crate) const MEASURE_RIGHT: f32 = 13.;
 
 impl AssemblyView {
-    /// Whether the instance list stands at the left of the graphics area.
-    pub fn list_open(&self) -> bool {
-        !self.ui.list_collapsed
-    }
-
     // ------------------------------------------------------------ targets
 
     /// Top-level instance under the cursor (graphics or instance list).
@@ -1945,30 +1940,43 @@ impl AssemblyView {
                 .occlude()
                 .w(px(220.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
                 .text_color(pal.text)
                 .child(
-                    noshape_ui::form_header()
-                        .child(div().flex_1().child("Folder name"))
+                    h_flex()
+                        .h(px(29.))
+                        .pl(px(6.))
+                        .bg(rgb(0xffffff))
+                        .border_b_1()
+                        .border_color(rgb(0xd7d7d7))
+                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Folder name"))
                         .child(
                             div()
                                 .id("folder-name-ok")
-                                .map(|d| noshape_ui::accept_box(d, false, false))
+                                .size(px(28.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .bg(pal.accept)
                                 .cursor_pointer()
-                                .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into()))
+                                .child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into()))
                                 .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.close_folder_name(true, window, cx))),
                         )
                         .child(
                             div()
                                 .id("folder-name-cancel")
-                                .map(|d| noshape_ui::cancel_box(d, true))
+                                .size(px(28.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
                                 .cursor_pointer()
-                                .cursor(gpui_kit::CursorStyle::Arrow).child(crate::ui_script::wrap(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)).into_any_element(), || "button:cancel".into()))
+                                .hover(|d| d.bg(pal.panel_hover))
+                                .cursor(gpui_kit::CursorStyle::Arrow).child(crate::ui_script::wrap(crate::assets::icon("dialog-cancel", 24., cx).into_any_element(), || "button:cancel".into()))
                                 .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.close_folder_name(false, window, cx))),
                         ),
                 )
                 // Live: a 214 px white field with a 1 px `#1651b0` border, 3 px in.
-                .child(gpui_kit::base::input::input_frame(div().m(px(3.)).h(px(30.)).px(px(4.)).flex().items_center().border_1().border_color(rgb(0x1651b0)).bg(rgb(0xffffff)).map(noshape_ui::input_box).child(Input::new(&d.input).appearance(false).text_size(px(13.33)).text_color(rgb(0x000000)).pl(px(2.)))))
+                .child(gpui_kit::base::input::input_frame(div().m(px(3.)).h(px(30.)).px(px(4.)).flex().items_center().border_1().border_color(rgb(0x1651b0)).bg(rgb(0xffffff)).child(Input::new(&d.input).appearance(false).text_size(px(13.33)).text_color(rgb(0x000000)).pl(px(2.)))))
                 .into_any_element(),
         )
     }
@@ -2001,7 +2009,6 @@ impl AssemblyView {
             .h(px(24.))
             .pl(px(6.))
             .pr_1()
-            .joined()
             .gap_1p5()
             .rounded_sm()
             .text_sm()
@@ -3578,43 +3585,78 @@ impl AssemblyView {
         let current = self.ui.filter.clone();
         // Onshape filter row (live assembly/10): funnel, a 30 px "Filter by name"
         // box (1 px #aaa, radius 3, italic gray placeholder), then the ≡ list button.
-        // Live assembly/752: the funnel turns blue while the filter has text.
-        let funnel = Button::new("asm-filter-cmds").ghost().child(crate::assets::icon(if current.is_empty() { "filter" } else { "filter-active" }, 20., cx)).w(px(22.)).mr(px(-2.)).h(px(26.)).p_0().tooltip("Filter assembly contents").os_dropdown_menu("asm-filter-cmds-dd", false, move |mut menu, _, _| {
-            for c in FilterCommand::ALL {
-                let v = view.clone();
-                let current = current.clone();
-                menu = menu.item(crate::os_menu::OsMenuItem::new(format!("{}  {}", c.label(), c.token())).checked(current.commands.contains(&c)).on_click(move |_, window, cx| {
-                    v.update(cx, |this, cx| {
-                        let text = this.ui.filter_input.as_ref().map(|s| s.read(cx).value().to_string()).unwrap_or_default();
-                        let mut words: Vec<String> = text.split_whitespace().map(|w| w.to_string()).collect();
-                        if let Some(i) = words.iter().position(|w| w.eq_ignore_ascii_case(c.token())) {
-                            words.remove(i);
-                        } else {
-                            words.insert(0, c.token().to_string());
-                        }
-                        this.set_list_filter(&words.join(" "), window, cx);
-                    })
-                }));
-            }
-            menu
-        });
-        let typed = crate::ui_script::mark(div().flex_1().child(crate::ui::input_with_placeholder(&st, "Filter by name", cx).appearance(false).text_size(px(13.33)).pl(px(5.))), || "field:Filter by name".into());
-        let field = noshape_ui::search_input(div())
-            .id("asm-filter-box")
-            // Live (dom/assembly-lists): the box has the funnel's tooltip.
-            .tooltip(crate::ui::tooltip("Filter assembly contents"))
-            .child(typed)
-            .when(self.ui.filter_focused && self.ui.filter.is_empty(), |d| d.child(div().absolute().top(px(31.)).left_0().child(deferred(anchored().child(filter_help())).with_priority(2))));
-        // Live assembly/750–753: a toggle (no menu) beside the box.
-        let flat = noshape_ui::search_toggle(div().id("asm-filter-flat"), self.ui.filter_flat, crate::assets::icon("instance-list-view", 20., cx))
-            .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new("Show search results as list").build(w, cx))
-            .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                this.ui.filter_flat = !this.ui.filter_flat;
-                cx.notify();
-            }));
-        // The whole box takes clicks and shows the I-beam.
-        let field = gpui_kit::base::input::input_frame(field);
-        noshape_ui::search_line(div()).child(noshape_ui::search_box(div()).child(funnel).child(field)).child(flat).into_any_element()
+        h_flex()
+            .h(px(30.))
+            .mt(px(7.))
+            .flex_none()
+            .pl(px(5.))
+            .pr(px(8.))
+            .gap(px(12.))
+            .child(
+                // Live assembly/752: the funnel turns blue while the filter has text.
+                Button::new("asm-filter-cmds").ghost().child(crate::assets::icon(if current.is_empty() { "filter" } else { "filter-active" }, 20., cx)).w(px(22.)).h(px(26.)).p_0().tooltip("Filter assembly contents").os_dropdown_menu("asm-filter-cmds-dd", false, move |mut menu, _, _| {
+                    for c in FilterCommand::ALL {
+                        let v = view.clone();
+                        let current = current.clone();
+                        menu = menu.item(crate::os_menu::OsMenuItem::new(format!("{}  {}", c.label(), c.token())).checked(current.commands.contains(&c)).on_click(move |_, window, cx| {
+                            v.update(cx, |this, cx| {
+                                let text = this.ui.filter_input.as_ref().map(|s| s.read(cx).value().to_string()).unwrap_or_default();
+                                let mut words: Vec<String> = text.split_whitespace().map(|w| w.to_string()).collect();
+                                if let Some(i) = words.iter().position(|w| w.eq_ignore_ascii_case(c.token())) {
+                                    words.remove(i);
+                                } else {
+                                    words.insert(0, c.token().to_string());
+                                }
+                                this.set_list_filter(&words.join(" "), window, cx);
+                            })
+                        }));
+                    }
+                    menu
+                }),
+            )
+            .child(
+                div()
+                    .id("asm-filter-box")
+                    .w(px(122.))
+                    .flex_none()
+                    .relative()
+                    .h(px(30.))
+                    .px(px(1.))
+                    .flex()
+                    .items_center()
+                    .border_1()
+                    .border_color(gpui_kit::rgb(0xaaaaaa))
+                    .rounded(px(3.))
+                    // Live (dom/assembly-lists): the box has the funnel's tooltip.
+                    .tooltip(crate::ui::tooltip("Filter assembly contents"))
+                    .child(crate::ui_script::mark(div().flex_1().child(crate::ui::input_with_placeholder(&st, "Filter by name", cx).appearance(false).text_size(px(13.33)).pl(px(5.))), || "field:Filter by name".into()))
+                    .when(self.ui.filter_focused && self.ui.filter.is_empty(), |d| d.child(div().absolute().top(px(31.)).left_0().child(deferred(anchored().child(filter_help())).with_priority(2)))),
+            )
+            .child(div().flex_1())
+            .child({
+                // Live assembly/750–753: a 30 px toggle (no menu); hover #eaeaea,
+                // on `os-active`: #eaeaea pressed in under a #b6b6b6 top edge.
+                let flat = self.ui.filter_flat;
+                div()
+                    .id("asm-filter-flat")
+                    .size(px(30.))
+                    .flex_none()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .rounded(px(2.))
+                    .cursor_pointer()
+                    .hover(|d| d.bg(gpui_kit::rgb(0xeaeaea)))
+                    .relative()
+                    .when(flat, |d| d.bg(gpui_kit::rgb(0xeaeaea)).border_l_1().border_r_1().border_color(gpui_kit::rgb(0xe4e4e4)).child(div().absolute().top_0().left_0().right_0().h(px(1.)).bg(gpui_kit::rgb(0xb6b6b6))))
+                    .child(crate::assets::icon("instance-list-view", 20., cx))
+                    .tooltip(|w, cx| gpui_kit::component::tooltip::Tooltip::new("Show search results as list").build(w, cx))
+                    .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        this.ui.filter_flat = !this.ui.filter_flat;
+                        cx.notify();
+                    }))
+            })
+            .into_any_element()
     }
 
     /// Does an instance row pass the list filter?
@@ -3705,7 +3747,7 @@ impl AssemblyView {
                 .top(px((at.y as f32 - 30.).max(0.)))
                 .px(px(4.5))
                 .bg(hsla(0., 0., 1., 0.95))
-                .map(noshape_ui::form_edge)
+                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
                 .child(rows)
                 .into_any_element(),
         )
@@ -4179,7 +4221,7 @@ impl AssemblyView {
             .small()
             .w(px(110.))
             .px(px(0.))
-            .child(h_flex().w_full().pl(px(6.)).pr(px(6.)).child(div().flex_1().text_size(px(14.)).text_color(pal.text).child(pb_label)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., gpui_kit::rgb(0x333333))))
+            .child(h_flex().w_full().pl(px(6.)).pr(px(6.)).child(div().flex_1().text_size(px(14.)).text_color(pal.text).child(pb_label)).child(crate::ui::glyph("drawing-tool-caret", 12., gpui_kit::rgb(0x333333))))
             .os_dropdown_menu("anim-playback-dd", true, move |mut menu, _, _| {
                 for (label, v) in [("Single", Playback::Single), ("Reciprocate", Playback::Reciprocate), ("Loop", Playback::Loop)] {
                     let view = view.clone();
@@ -4234,7 +4276,6 @@ impl AssemblyView {
                 h_flex()
                     .h(px(30.))
                     .ml(px(-3.))
-                    .joined()
                     .gap(px(3.))
                     .child(icon_btn("anim-play", "anim-play", "Play", playing).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if !this.anim.as_ref().is_some_and(|a| a.playing) {
@@ -4365,7 +4406,6 @@ impl AssemblyView {
         if let Some(st) = self.ui.ds_name.clone() {
             body = body.child(
                 h_flex()
-                    .joined()
                     .gap(px(4.))
                     // Live asm-display-states-open-escape: Esc in the name box closes the panel, nothing focused.
                     .capture_key_down(cx.listener(|this, e: &KeyDownEvent, window, cx| {
@@ -4392,7 +4432,7 @@ impl AssemblyView {
             );
         }
         if states.is_empty() {
-            body = body.child(noshape_ui::empty_line(div().px_1().text_size(px(13.33)).text_color(pal.text)).child("No display states created"));
+            body = body.child(div().px_1().text_size(px(13.33)).text_color(pal.text).child("No display states created"));
         } else {
             // Sorted by name; the select's indices map back to the states'.
             let mut order: Vec<usize> = (0..states.len()).collect();
@@ -4427,7 +4467,6 @@ impl AssemblyView {
             };
             body = body.child(
                 h_flex()
-                    .joined()
                     .gap(px(2.))
                     .child(field)
                     .child(icon_button("ds-update", "refresh", "Update this display state", differs, cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -4625,16 +4664,21 @@ impl AssemblyView {
             .id("group-dialog")
             .w(px(220.))
             .bg(pal.dialog_bg)
-            .map(noshape_ui::form_edge)
+            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
             .text_color(pal.text)
             .child(
-                noshape_ui::form_header()
+                h_flex()
+                    .h(px(29.))
+                    .bg(crate::theme::p().panel)
+                    .border_b_1()
+                    .border_color(gpui_kit::rgb(0xd7d7d7))
                     .child(
                         div()
                             .id("grp-title")
                             .flex_1()
-                            
-                            
+                            .pl(px(6.))
+                            .text_size(px(13.))
+                            .font_weight(FontWeight::MEDIUM)
                             .text_color(if error.is_some() { pal.text_invalid } else { pal.text })
                             .truncate()
                             .when_some(error.map(|e| format!("{title} did not regenerate properly: {e}")), |d, t| d.tooltip(crate::ui::tooltip(t)))
@@ -4644,9 +4688,14 @@ impl AssemblyView {
                         // Live: the ✓ at opacity 0.2 while nothing is selected.
                         div()
                             .id("grp-ok")
-                            .map(|d| noshape_ui::accept_box(d, !ok, true))
-                            .when(ok, |d| d.cursor_pointer())
-                            .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into()))
+                            .size(px(28.))
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .bg(pal.accept)
+                            .when(!ok, |d| d.opacity(0.2))
+                            .when(ok, |d| d.hover(|d| d.bg(gpui_kit::rgb(0x74ce3a))).cursor_pointer())
+                            .child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into()))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 if ok {
                                     this.accept_group(cx);
@@ -4656,9 +4705,13 @@ impl AssemblyView {
                     .child(
                         div()
                             .id("grp-close")
-                            .map(|d| noshape_ui::cancel_box(d, true))
+                            .size(px(28.))
+                            .flex()
+                            .items_center()
+                            .justify_center()
                             .cursor_pointer()
-                            .child(crate::ui_script::wrap(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)).into_any_element(), || "button:cancel".into()))
+                            .hover(|d| d.bg(pal.panel_hover))
+                            .child(crate::ui_script::wrap(crate::assets::icon("dialog-cancel", 24., cx).into_any_element(), || "button:cancel".into()))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.ui.group = None;
                                 this.ui.group_patterns.clear();
@@ -4814,12 +4867,17 @@ impl AssemblyView {
                 .top(px(top))
                 .w(px(w))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
                 .text_color(pal.text)
                 .child(
-                    noshape_ui::form_header()
-                        .child(div().flex_1().pl(px(3.)).child("Select other"))
-                        .child(div().id("so-close").map(|d| noshape_ui::cancel_box(d, false)).child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(close)),
+                    h_flex()
+                        .h(px(29.))
+                        .flex_none()
+                        .bg(gpui_kit::rgb(0xffffff))
+                        .border_b_1()
+                        .border_color(pal.border)
+                        .child(div().flex_1().pl(px(9.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Select other"))
+                        .child(div().id("so-close").size(px(28.)).flex().items_center().justify_center().child(crate::assets::icon("dialog-cancel", 24., cx)).on_click(close)),
                 )
                 .child(div().id("so-list").h(px(list_h)).flex_none().border_1().border_color(pal.border).rounded(px(2.)).hover(|d| d.border_color(gpui_kit::rgb(0x1651b0))).child(v_flex().id("so-rows").size_full().overflow_y_scroll().children(rows)))
                 // Live: the help row, its "?" 14 px, 4 px from the right.
@@ -5101,7 +5159,7 @@ impl AssemblyView {
         let units = self.units(cx);
         let (bx, by, bz) = (b.rotation * DVec3::X, b.rotation * DVec3::Y, b.rotation * DVec3::Z);
         let on = onshape_mate_values(&a, &b);
-        let width = |text: &str| noshape_scene::view_look::label(text).width * asc;
+        let width = |text: &str| noshape_sketch::text::layout_text(text, noshape_sketch::text::DEFAULT_FONT, false, false).width * asc;
         // Text axes turned so it never reads mirrored or upside down.
         let readable = |center: DVec3, mut x: DVec3, mut y: DVec3| {
             if let (Some(c), Some(px_), Some(py_)) = (vp.project(center), vp.project(center + x * wpp * 40.0), vp.project(center + y * wpp * 40.0)) {
@@ -5184,7 +5242,7 @@ impl AssemblyView {
         let mut polys: Vec<Vec<Point<Pixels>>> = Vec::new();
         let mut hits: Vec<(MateId, usize, DVec2, DVec2)> = Vec::new();
         for d in &dims {
-            let layout = noshape_scene::view_look::label(&d.text);
+            let layout = noshape_sketch::text::layout_text(&d.text, noshape_sketch::text::DEFAULT_FONT, false, false);
             let base = d.center - d.x * (layout.width * d.asc * 0.5) - d.y * (d.asc * 0.5);
             let (mut lo, mut hi) = (DVec2::splat(f64::INFINITY), DVec2::splat(f64::NEG_INFINITY));
             for contour in layout.polylines(6) {

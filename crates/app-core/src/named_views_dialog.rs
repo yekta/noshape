@@ -89,6 +89,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
     // Live display-modes-1125: the "+" is disabled (#999) while the name is empty or only spaces, #333 once typed;
     // part-studio/75: a #ddd border until then, #aaa after.
     let (add_color, add_border) = if empty_name { (gpui_kit::rgb(0x999999), gpui_kit::rgb(0xdddddd)) } else { (gpui_kit::rgb(0x333333), gpui_kit::rgb(0xaaaaaa)) };
+    let shadow = vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }];
     let esc = view.clone();
     v_flex()
         .id("named-views")
@@ -97,18 +98,24 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
         .child(crate::ui::panel_probe(key))
         .w(px(265.))
         .bg(with_alpha(gpui_kit::rgb(0xffffff), 0.95))
-        .map(noshape_ui::form_edge)
+        .shadow(shadow)
         .text_color(pal.text)
         .child(
-            noshape_ui::form_header()
-                .child(crate::ui::panel_title(key, div().flex_1().child("Named views")))
+            h_flex()
+                .h(px(29.))
+                .border_b_1()
+                .border_color(gpui_kit::rgb(0xd7d7d7))
+                .child(crate::ui::panel_title(key, div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Named views")))
                 .child(
                     div()
                         .id("nv-close")
-                        .map(|d| noshape_ui::cancel_box(d, false))
+                        .size(px(28.))
+                        .flex()
+                        .items_center()
+                        .justify_center()
                         .cursor_pointer()
                         .opacity(0.5)
-                        .child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 23., gpui_kit::rgb(0x333333))))
+                        .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 23., gpui_kit::rgb(0x333333)))
                         .on_click(act(Action::Close)),
                 ),
         )
@@ -130,13 +137,12 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
                         .border_b_1()
                         .border_color(pal.accent)
                         .map(|d| crate::ui_script::mark(d, || "field:New view name".into()))
-                        .map(noshape_ui::input_box)
                         .child(crate::ui::input_with_placeholder(input, "New view name", cx).appearance(false).small().text_size(px(13.33)).pl(px(3.)))
                         .child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(pal.accent)),
                 )
                 .child(square("nv-add", crate::ui::glyph("add-button", 20., add_color).into_any_element(), add_border).tooltip(crate::ui::tooltip("Add view")).on_click(act(Action::Add))),
         )
-        .when(props.views.is_empty(), |d| d.child(noshape_ui::empty_line(div().px(px(5.)).h(px(26.)).flex().items_center().text_size(px(12.))).child("No views created")))
+        .when(props.views.is_empty(), |d| d.child(div().px(px(5.)).h(px(26.)).flex().items_center().text_size(px(12.)).child("No views created")))
         .when(!props.views.is_empty(), |d| {
             d.child(
                 h_flex()

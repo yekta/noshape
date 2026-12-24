@@ -113,7 +113,7 @@ fn feature_dialog_pos_path() -> std::path::PathBuf {
 
 /// Where feature dialogs open (its top left in the graphics area).
 pub(crate) fn feature_dialog_pos() -> Point<Pixels> {
-    FEATURE_DIALOG_POS.with(|c| c.get()).map_or_else(noshape_ui::form_place, |(x, y)| point(px(x), px(y)))
+    FEATURE_DIALOG_POS.with(|c| c.get()).map_or(point(px(0.), px(3.)), |(x, y)| point(px(x), px(y)))
 }
 
 /// A feature dialog moved to `p` (kept for every tab; [`save_feature_dialog_pos`] stores it).
@@ -2837,10 +2837,12 @@ impl PartStudioView {
             v_flex()
                 .id("dyn-suppression")
                 .occlude()
-                .map(|d| noshape_ui::form_placed(d, 0., 3.))
+                .absolute()
+                .top(px(3.))
+                .left_0()
                 .w(px(220.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
                 .text_color(pal.text)
                 // The list open: Esc closes only the list (before the input's own Escape).
                 .capture_action(cx.listener(|this, _: &gpui_kit::component::input::Escape, _, cx| {
@@ -2856,22 +2858,34 @@ impl PartStudioView {
                     }
                 }))
                 .child(
-                    noshape_ui::form_header()
-                        .child(div().flex_1().truncate().child("Dynamic suppression"))
+                    h_flex()
+                        .h(px(29.))
+                        .bg(gpui_kit::rgb(0xffffff))
+                        .border_b_1()
+                        .border_color(gpui_kit::rgb(0xd7d7d7))
+                        .child(div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).truncate().child("Dynamic suppression"))
                         .child(
                             div()
                                 .id("dyn-ok")
-                                .map(|d| noshape_ui::accept_box(d, false, false))
+                                .size(px(28.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .bg(pal.accept)
                                 .cursor_pointer()
-                                .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into()))
+                                .child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into()))
                                 .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.accept_dynamic_suppression(window, cx))),
                         )
                         .child(
                             div()
                                 .id("dyn-x")
-                                .map(|d| noshape_ui::cancel_box(d, true))
+                                .size(px(28.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
                                 .cursor_pointer()
-                                .child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)))
+                                .hover(|d| d.bg(pal.panel_hover))
+                                .child(crate::assets::icon("dialog-cancel", 24., cx))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.cancel_dynamic_suppression(cx))),
                         ),
                 )
@@ -3071,26 +3085,35 @@ impl PartStudioView {
                     .into_any_element()
             })
             .collect();
+        let shadow = vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }];
         v_flex()
             .id("regen-times")
             .occlude()
-            .map(|d| noshape_ui::form_placed(d, -1., 3.))
+            .absolute()
+            .top(px(3.))
+            .left(px(-1.))
             .w(px(351.))
             .bg(gpui_kit::rgb(0xffffff))
             .border_l_1()
             .border_color(gpui_kit::rgb(0xc3c3c3))
-            .map(noshape_ui::form_edge)
+            .shadow(shadow)
             .text_color(pal.text)
             .child(
-                noshape_ui::form_header()
-                    .child(div().flex_1().pl(px(1.)).text_size(px(14.)).child("Regeneration times"))
+                h_flex()
+                    .h(px(29.))
+                    .border_b_1()
+                    .border_color(gpui_kit::rgb(0xd7d7d7))
+                    .child(div().flex_1().pl(px(7.)).text_size(px(14.)).child("Regeneration times"))
                     .child(
                         div()
                             .id("rt-close")
-                            .map(|d| noshape_ui::cancel_box(d, false))
+                            .size(px(28.))
+                            .flex()
+                            .items_center()
+                            .justify_center()
                             .cursor_pointer()
                             .opacity(0.5)
-                            .child(noshape_ui::cancel_sign(crate::ui::glyph("close", 16., gpui_kit::rgb(0x000000))))
+                            .child(crate::ui::glyph("close", 16., gpui_kit::rgb(0x000000)))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.ui.show_regen_times = false;
                                 cx.notify();
@@ -4450,12 +4473,17 @@ impl PartStudioView {
                 .top(px(top))
                 .w(px(SELECT_OTHER_SIZE.0))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
                 .text_color(pal.text)
                 .child(
-                    noshape_ui::form_header()
-                        .child(div().flex_1().pl(px(3.)).child("Select other"))
-                        .child(div().id("so-close").map(|d| noshape_ui::cancel_box(d, false)).child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(close)),
+                    h_flex()
+                        .h(px(29.))
+                        .flex_none()
+                        .bg(gpui_kit::rgb(0xffffff))
+                        .border_b_1()
+                        .border_color(pal.border)
+                        .child(div().flex_1().pl(px(9.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Select other"))
+                        .child(div().id("so-close").size(px(28.)).flex().items_center().justify_center().child(crate::assets::icon("dialog-cancel", 24., cx)).on_click(close)),
                 )
                 .child(
                     div()
@@ -4803,8 +4831,7 @@ impl PartStudioView {
         let up = self.gpu.uploader();
         let points_at = |points: Vec<noshape_render::PointSprite>, layer: i32| Instance::new(Drawable::Points(up.upload_points(&PointData { points }))).per_primitive_color().unpickable().ignore_clip().layer(layer);
         // (Drawn after the sketches' lit points: on top, its depth hid a hovered sketch point's own lit disc.)
-        // (A solid band would cut the ring in two: the ring lies whole on it.)
-        let Some(band) = self.midpoint_band_piece(cx).filter(|_| !noshape_scene::view_look::solid_marks()) else { return vec![points_at(points, 22).over_lines()] };
+        let Some(band) = self.midpoint_band_piece(cx) else { return vec![points_at(points, 22).over_lines()] };
         // Live (hover-matrix-1121 edge-hovered, mid-hovered): the lit edge's band runs over the dark ring, which shows
         // only beside it; a fill sits over the band.
         let (under, over): (Vec<_>, Vec<_>) = points.into_iter().partition(|p| p.color[..3] == [0, 0, 0] && p.style & noshape_render::PointSprite::RING != 0);
@@ -5244,7 +5271,7 @@ impl PartStudioView {
                 .border_1()
                 .border_color(rgb(0xcccccc))
                 .bg(hsla(0., 0., 1., 0.95))
-                .map(noshape_ui::form_edge)
+                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
                 .child(rows)
                 .into_any_element(),
         )
@@ -5556,7 +5583,7 @@ impl PartStudioView {
                         div()
                             .relative()
                             .child(div().opacity(0.8).child(crate::assets::icon(&feature_icon(&ty), crate::ui::LIST_ICON, cx)))
-                            .when(underdefined.contains(&fid), |d| d.child(crate::ui::underdefined_mark(gpui_kit::point(px(8.), px(8.)), cx))),
+                            .when(underdefined.contains(&fid), |d| d.child(div().absolute().left(px(8.)).top(px(8.)).child(crate::assets::icon("list-underdefined-overlay", 12., cx)))),
                     ),
                 )
                 .child(div().px(px(6.)).text_size(px(12.)).text_color(pal.text).child(n))
@@ -5594,10 +5621,12 @@ impl PartStudioView {
             v_flex()
                 .id("dependencies")
                 .occlude()
-                .map(|d| noshape_ui::form_placed(d, 0., 0.))
+                .absolute()
+                .top(px(0.))
+                .left(px(0.))
                 .w(px(300.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
                 .child(
                     h_flex()
                         .h(px(29.))
@@ -5651,10 +5680,12 @@ impl PartStudioView {
             v_flex()
                 .id("plane-dependencies")
                 .occlude()
-                .map(|d| noshape_ui::form_placed(d, 0., 0.))
+                .absolute()
+                .top(px(0.))
+                .left(px(0.))
                 .w(px(300.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
                 .child(
                     h_flex()
                         .h(px(29.))

@@ -256,7 +256,6 @@ impl PartStudioView {
                         .border_b_1()
                         .border_color(if err.is_some() { gpui_kit::rgb(0xbd3039) } else { gpui_kit::rgb(0xd7d7d7) })
                         .when(err.is_some(), |d| d.bg(gpui_kit::rgb(0xf9ebec)))
-                        .map(noshape_ui::input_box)
                         .child(Input::new(st).small().appearance(false).text_size(px(13.33))),
                 ))
                 // An empty message: the error look without a tooltip.
@@ -300,7 +299,7 @@ impl PartStudioView {
                 .right(px(0.))
                 .w(px(220.))
                 .bg(gpui_kit::rgb(0xffffff))
-                .shadow_md().when(noshape_ui::floating(), noshape_ui::form_edge)
+                .shadow_md()
                 .text_color(pal.text)
                 // Enter commits; Esc leaves the dialog open (live).
                 // Esc closes it, also from its fields (live ui-parity config-variable-edit-definition).
@@ -324,10 +323,13 @@ impl PartStudioView {
                     _ => {}
                 }))
                 .child(
-                    noshape_ui::form_header()
-                        .child(div().flex_1().when(!ok, |d| d.text_color(gpui_kit::rgb(0xaa252d))).child(title))
-                        .child(div().id("vi-ok").map(|d| crate::ui_script::mark(d, || "button:ok".into())).map(|d| noshape_ui::accept_box(d, !ok, false)).cursor_pointer().child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., gpui_kit::rgb_static(0xffffff)))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.commit_variable_input(cx))))
-                        .child(div().id("vi-cancel").map(|d| crate::ui_script::mark(d, || "button:cancel".into())).map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., gpui_kit::rgb(0xd52b1e)))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    h_flex()
+                        .h(px(29.))
+                        .border_b_1()
+                        .border_color(gpui_kit::rgb(0xd7d7d7))
+                        .child(div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).when(!ok, |d| d.text_color(gpui_kit::rgb(0xaa252d))).child(title))
+                        .child(div().id("vi-ok").map(|d| crate::ui_script::mark(d, || "button:ok".into())).size(px(28.)).flex().items_center().justify_center().bg(pal.accept).when(!ok, crate::ui::disabled_accept).cursor_pointer().child(crate::ui::glyph("check", 16., gpui_kit::rgb_static(0xffffff))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.commit_variable_input(cx))))
+                        .child(div().id("vi-cancel").map(|d| crate::ui_script::mark(d, || "button:cancel".into())).size(px(28.)).flex().items_center().justify_center().cursor_pointer().child(crate::ui::glyph("close", 14., gpui_kit::rgb(0xd52b1e))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.var_input = None;
                             cx.notify();
                         }))),

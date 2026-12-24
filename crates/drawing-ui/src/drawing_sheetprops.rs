@@ -256,7 +256,7 @@ impl DrawingEditor {
             }
             menu
         });
-        let scale_field = h_flex().border_b_1().border_color(pal.accent).map(noshape_ui::input_box).child(div().flex_1().child(Input::new(&st.scale).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).small())).child(scale_menu).into_any_element();
+        let scale_field = h_flex().border_b_1().border_color(pal.accent).child(div().flex_1().child(Input::new(&st.scale).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).small())).child(scale_menu).into_any_element();
         // Format: "Custom" (DWTs come from the picker button); a picked DWT
         // lists {the DWT, Custom} and Custom detaches it (live z2, 2084).
         let noop: Act = std::rc::Rc::new(|_: &mut DrawingEditor, _: &mut Window, _: &mut Context<DrawingEditor>| {});
@@ -349,7 +349,7 @@ impl DrawingEditor {
                 .collect();
             let start_label = if format.start == ZoneStart::TopLeft { "Start from top left" } else { "Start from bottom right" };
             let icon = |name: &str, cx: &App| div().flex_none().child(crate::assets::icon(name, 24., cx));
-            let len_field = |input: &Entity<InputState>| div().flex_1().min_w_0().border_b_1().border_color(gpui_kit::rgb(0xdddddd)).map(noshape_ui::input_box).child(Input::new(input).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).small()).into_any_element();
+            let len_field = |input: &Entity<InputState>| div().flex_1().min_w_0().border_b_1().border_color(gpui_kit::rgb(0xdddddd)).child(Input::new(input).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).small()).into_any_element();
             let border = format.border;
             let mut rows = vec![row("", h_flex().gap(px(4.)).child(icon("sheet-width", cx)).child(len_field(&st.width)).child(icon("sheet-height", cx)).child(len_field(&st.height)).into_any_element(), None).into_any_element()];
             // Zones only with the border (live2 drw-sheet-properties-custom-zones s9: Include border off hides them).
@@ -453,18 +453,27 @@ impl DrawingEditor {
                 .left(px(self.dialog_left()))
                 .w(px(299.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::drawing_card)
+                .shadow(crate::drawing_chrome::dialog_shadow())
                 .text_color(pal.text)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
-                        .child(noshape_ui::drawing_title("Sheet properties"))
+                    h_flex()
+                        .h(px(28.))
+                        .pl(px(11.))
+                        .border_b_1()
+                        .border_color(gpui_kit::rgb(0xd3d7d9))
+                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Sheet properties"))
                         .child(
                             div()
                                 .id("sp-ok")
-                                .map(|d| noshape_ui::drawing_accept(d, false))
+                                .w(px(28.))
+                                .h(px(27.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .bg(gpui_kit::rgb(0x009500))
                                 .cursor_pointer()
                                 .child(crate::drawing_chrome::ok_check(18.))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.accept_sheet_props(cx))),
@@ -472,7 +481,12 @@ impl DrawingEditor {
                         .child(
                             div()
                                 .id("sp-cancel")
-                                .map(noshape_ui::drawing_cancel).cursor_pointer()
+                                .w(px(28.))
+                                .h(px(27.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .cursor_pointer()
                                 .child(crate::drawing_chrome::cancel_x(cx))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     this.sheet_props = None;

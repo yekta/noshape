@@ -215,7 +215,7 @@ impl AssemblyView {
                 .left_0()
                 .right_0()
                 // Centered on the window (live), not the graphics area.
-                .pr(px(crate::ui::rail_w() + if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) }))
+                .pr(px(crate::ui::RAIL_W + if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) }))
                 .flex()
                 .justify_center()
                 .child(crate::os_ui::message_bubble("cfg-toast", if self.ui.cfg_toast_ok { crate::os_ui::BubbleKind::Success } else { crate::os_ui::BubbleKind::Info }, text, move |_, _, cx| {
@@ -319,7 +319,7 @@ impl AssemblyView {
             .border_color(border)
             .cursor_pointer()
             .hover(|d| d.bg(pal.panel_hover))
-            .child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text))
+            .child(crate::ui::glyph("drawing-tool-caret", 12., pal.text))
             .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(view.clone(), e.position(), Anchor::TopLeft, window, cx));
         let link = |id: &'static str, t: &'static str| {
             div()
@@ -335,18 +335,16 @@ impl AssemblyView {
             .items_center()
             .pt(px(8.))
             .child(h_flex().rounded(px(5.25)).border_1().border_color(border).bg(crate::theme::p().panel).child(main).child(caret))
-            .child(div().mt(px(noshape_ui::empty_top(105.))).child(crate::ui::empty_art("config-illustration", crate::assets::icon("config-illustration", 160., cx))))
+            .child(div().mt(px(105.)).child(crate::assets::icon("config-illustration", 160., cx)))
             .child(
-                noshape_ui::empty_text(
-                    v_flex()
-                        .mt(px(noshape_ui::empty_gap(18.)))
-                        .items_center()
-                        // Live dom assembly-panel-configuration: 14 px #666 on 21 px
-                        // lines in a 400 px box (its line breaks).
-                        .text_size(px(14.))
-                        .line_height(px(21.))
-                        .text_color(rgb(0x666666)),
-                )
+                v_flex()
+                    .mt(px(18.))
+                    .items_center()
+                    // Live dom assembly-panel-configuration: 14 px #666 on 21 px
+                    // lines in a 400 px box (its line breaks).
+                    .text_size(px(14.))
+                    .line_height(px(21.))
+                    .text_color(rgb(0x666666))
                     .child("Add configurations to create multiple variants of an assembly")
                     .child("using instance configurations, patterns, mates, mate connectors,")
                     .child(h_flex().child("or suppression states.\u{a0}").child(link("acfg-help-1", "Learn more about assembly")))
@@ -506,7 +504,6 @@ impl AssemblyView {
             .h(px(35.))
             .flex_none()
             .px(px(6.))
-            .joined()
             .gap(px(4.))
             .bg(rgb(0xeaeaea))
             .border_t_1()
@@ -1068,7 +1065,6 @@ impl AssemblyView {
                             .rounded(px(2.))
                             .flex()
                             .items_center()
-                            .map(noshape_ui::input_box)
                             .child(crate::ui::input_with_placeholder(f, "Filter inputs", cx).appearance(false).small().text_size(px(13.)).pl(px(6.))),
                     ))
                     .into_any_element(),
@@ -1149,7 +1145,7 @@ impl AssemblyView {
             }
             // Live2 config.json: a kind toggle (or the filter) leaving no input shows "No results found".
             if shown == 0 {
-                col = col.child(noshape_ui::empty_line(div().px(px(10.)).py(px(12.)).text_size(px(14.)).text_color(pal.text_muted)).child("No results found"));
+                col = col.child(div().px(px(10.)).py(px(12.)).text_size(px(14.)).text_color(pal.text_muted).child("No results found"));
             }
             col.into_any_element()
         };

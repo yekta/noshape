@@ -1547,8 +1547,7 @@ impl PartStudioView {
             (((size.x as f32) - 441.).max(0.), ((size.y as f32) - 202.).max(0.))
         } else {
             // Live 10-27 (PANEL-BLEED): on the feature dialog's corner, 3 px under the graphics' top (page 246, 79).
-            let at = noshape_ui::form_place();
-            (f32::from(at.x), f32::from(at.y))
+            (0., 3.)
         };
         let dialog = v_flex()
             .id("analysis-tool")
@@ -1559,10 +1558,15 @@ impl PartStudioView {
             .left(px(left))
             .w(px(220.))
             .bg(pal.dialog_bg)
-            .map(noshape_ui::form_edge)
+            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
             .child(
-                noshape_ui::form_header()
-                    .child(div().flex_1().text_color(pal.text).child(kind.title()))
+                h_flex()
+                    .h(px(29.))
+                    .pl(px(6.))
+                    .bg(pal.panel)
+                    .border_b_1()
+                    .border_color(pal.border)
+                    .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(kind.title()))
                     // Zebra stripes has ✓ (keep them on) and ✗ (turn them off).
                     .when(kind.is_view_mode(), |d| {
                         d.child(
@@ -1583,10 +1587,14 @@ impl PartStudioView {
                     .child(
                         div()
                             .id("at-close")
-                            .map(|d| noshape_ui::cancel_box(d, true))
+                            .size(px(28.))
+                            .flex()
+                            .items_center()
+                            .justify_center()
                             .cursor_pointer()
+                            .hover(|d| d.bg(pal.panel_hover))
                             // Live (Dihedral, 10-27): the dialog's grey ✕, #333 at 0.5.
-                            .when(kind == ToolKind::Dihedral, |d| d.opacity(0.5).child(noshape_ui::cancel_sign(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333)))))
+                            .when(kind == ToolKind::Dihedral, |d| d.opacity(0.5).child(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333))))
                             .when(kind != ToolKind::Dihedral, |d| d.child(crate::assets::icon("dialog-cancel", 24., cx)))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.close_analysis_tool(cx);

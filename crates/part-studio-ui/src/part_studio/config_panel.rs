@@ -669,7 +669,6 @@ impl PartStudioView {
             .h(px(35.))
             .pl(px(5.))
             .pr(px(6.))
-            .joined()
             .gap(px(4.))
             .bg(crate::theme::p().table_header)
             .border_1()
@@ -1234,17 +1233,15 @@ impl PartStudioView {
                         // in the help link (as the other panels').
                         v_flex()
                             .items_center()
-                            .pt(px(noshape_ui::empty_top(100.)))
-                            .child(crate::ui::empty_icon("variable-table", div().opacity(0.15).child(crate::assets::icon("variable-table", 171., cx))))
+                            .pt(px(100.))
+                            .child(div().opacity(0.15).child(crate::assets::icon("variable-table", 171., cx)))
                             .child(
-                                noshape_ui::empty_text(
-                                    v_flex()
-                                        .mt(px(noshape_ui::empty_gap(-1.)))
-                                        .items_center()
-                                        .text_size(px(13.33))
-                                        .line_height(px(20.8))
-                                        .text_color(pal.text_muted),
-                                )
+                                v_flex()
+                                    .mt(px(-1.))
+                                    .items_center()
+                                    .text_size(px(13.33))
+                                    .line_height(px(20.8))
+                                    .text_color(pal.text_muted)
                                     .child("Add variables to drive sketch and feature parameters in the Part")
                                     .child(
                                         h_flex().child("Studio.\u{a0}").child(
@@ -1347,7 +1344,7 @@ impl PartStudioView {
             .border_color(border)
             .cursor_pointer()
             .hover(|d| d.bg(pal.panel_hover))
-            .child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text))
+            .child(crate::ui::glyph("drawing-tool-caret", 12., pal.text))
             // Live (part-studio/181): List, Checkbox, Configuration variable, in
             // a dropdown under the split button, left-aligned and as wide as it,
             // 4 px below; 28.5 px rows, 20 px icons, text 48 px in.
@@ -1389,7 +1386,7 @@ impl PartStudioView {
             )
             // Live (part-studio/77, measured at 1×): the illustration's ink
             // 252–401, the text lines' tops 428, 449, 469, 490 (20.8 px lines).
-            .child(div().mt(px(noshape_ui::empty_top(106.))).child(crate::ui::empty_art("config-illustration", crate::assets::icon("config-illustration", 154., cx))))
+            .child(div().mt(px(106.)).child(crate::assets::icon("config-illustration", 154., cx)))
             .child({
                 // Onshape's text in its own four lines (the panel is as wide as
                 // live), the help link continuing the third line (bold,
@@ -1404,14 +1401,12 @@ impl PartStudioView {
                         .child(t)
                         .on_click(|_, _, cx| noshape_app_core::help::open("Configurations", cx))
                 };
-                noshape_ui::empty_text(
-                    v_flex()
-                        .mt(px(noshape_ui::empty_gap(16.)))
-                        .items_center()
-                        .text_size(px(13.33))
-                        .line_height(px(20.8))
-                        .text_color(pal.text_muted),
-                )
+                v_flex()
+                    .mt(px(16.))
+                    .items_center()
+                    .text_size(px(13.33))
+                    .line_height(px(20.8))
+                    .text_color(pal.text_muted)
                     .child("Add configurations to drive different design variants of a Part")
                     .child("Studio using sketch dimensions of parts and surfaces, feature")
                     .child(h_flex().child("parameters, or suppression states.\u{a0}").child(link("cfg-help-1", "Learn more about Part")))
@@ -1529,7 +1524,6 @@ impl PartStudioView {
                         .rounded(px(2.))
                         .flex()
                         .items_center()
-                        .map(noshape_ui::input_box)
                         .child(crate::ui::input_with_placeholder(&filter, "Filter inputs", cx).appearance(false).small().text_size(px(13.33)).pl(px(6.)))
                         .child(canvas({
                             let a = self.ui.cfg_filter_anchor.clone();
@@ -1603,7 +1597,7 @@ impl PartStudioView {
         }
         // Live2 config.json: a kind toggle (or the filter) leaving no input shows "No results found".
         if shown == 0 {
-            col = col.child(noshape_ui::empty_line(div().px(px(10.)).py(px(12.)).text_size(px(14.)).text_color(pal.text_muted)).child("No results found"));
+            col = col.child(div().px(px(10.)).py(px(12.)).text_size(px(14.)).text_color(pal.text_muted).child("No results found"));
         }
         if !cx.has_active_drag() {
             self.ui.cfg_drop = None;
@@ -1670,7 +1664,6 @@ impl PartStudioView {
             .h(px(35.))
             .flex_none()
             .px(px(6.))
-            .joined()
             .gap(px(4.))
             .bg(crate::theme::p().table_header)
             .border_t_1()
@@ -2476,7 +2469,6 @@ impl PartStudioView {
                 .id("cp-part")
                 .flex()
                 .items_center()
-                .joined()
                 .gap(px(2.))
                 .cursor_pointer()
                 .text_color(gpui_kit::rgb(0x6b7b8c))
@@ -2515,7 +2507,6 @@ impl PartStudioView {
                 .border_1()
                 .border_color(gpui_kit::rgb(0xbbbbbb))
                 .rounded(px(3.))
-                .map(noshape_ui::input_box)
                 .cursor_pointer()
                 .text_size(px(13.33))
                 .text_color(pal.text)
@@ -3019,7 +3010,6 @@ impl PartStudioView {
                                     .border_b_1()
                                     .border_color(if bad { gpui_kit::rgb(0xbd3039) } else { gpui_kit::rgb(0xd7d7d7) })
                                     .when(bad, |d| d.bg(gpui_kit::rgb(0xf9ebec)))
-                                    .map(noshape_ui::input_box)
                                     .child(Input::new(st).small().appearance(false).text_size(px(14.)).when(right, |i| i.text_align(TextAlign::Right))),
                             ))
                             .into_any_element()
@@ -3151,7 +3141,7 @@ impl PartStudioView {
         let (illustration, size, gap) = art;
         let pal = p();
         // Live (part-studio/77): 20.8 px lines (21, 21, 21, 20, 21 at 1×).
-        let mut text = noshape_ui::empty_text(v_flex().mt(px(noshape_ui::empty_gap(gap))).items_center().text_size(px(13.33)).line_height(px(20.8)).text_color(pal.text_muted));
+        let mut text = v_flex().mt(px(gap)).items_center().text_size(px(13.33)).line_height(px(20.8)).text_color(pal.text_muted);
         for (i, l) in lines.iter().enumerate() {
             if i + 1 == lines.len() {
                 text = text.child(
@@ -3162,7 +3152,7 @@ impl PartStudioView {
             }
         }
         text = text.child(div().id("panel-help-2").font_weight(FontWeight::BOLD).text_color(gpui_kit::rgb(0x094174)).underline().cursor_pointer().child(link.1).on_click(move |_, _, cx| noshape_app_core::help::open(help, cx)));
-        v_flex().items_center().child(crate::ui::empty_art(illustration, crate::assets::icon(illustration, size, cx))).child(text)
+        v_flex().items_center().child(crate::assets::icon(illustration, size, cx)).child(text)
     }
 
     /// Custom tables (live part-studio/77): "Add custom tables" and the
@@ -3177,7 +3167,7 @@ impl PartStudioView {
             .pt(px(4.))
             .child(self.add_custom_tables_button(cx))
             // Live (part-studio/77): the illustration's ink from y 252.
-            .child(div().mt(px(noshape_ui::empty_top(98.))).child(self.panel_empty_state(
+            .child(div().mt(px(98.)).child(self.panel_empty_state(
                 ("custom-tables-illustration", 160., 15.),
                 &[
                     "Custom tables allow you to view information from the current",
@@ -3274,7 +3264,7 @@ impl PartStudioView {
             )
             .child(div().mt(px(9.)).child(self.render_inspection_tools(cx)))
             // Live (part-studio/77): the illustration's ink 304–453 (170 × 149).
-            .child(div().mt(px(noshape_ui::empty_top(93.))).child(self.panel_empty_state(
+            .child(div().mt(px(93.)).child(self.panel_empty_state(
                 ("inspection-illustration", 172., 9.),
                 &[
                     "Add tolerances to sketch dimensions and feature parameters, or",
@@ -3694,14 +3684,34 @@ impl PartStudioView {
     pub(super) fn render_panel_toggles(&mut self, cx: &mut Context<Self>) -> AnyElement {
         // Onshape's right panel rail (§3.6): a strip of 32 px white buttons
         // flush with the right edge, vertically centered on the viewport.
+        let pal = p();
         let active = self.right_panel;
         let btn = |id: &'static str, icon: &'static str, tip: &'static str, panel: RightPanel, cx: &mut Context<Self>| {
             let on = active == Some(panel);
             div()
                 .id(id)
-                // Live (00, 183): white while no panel is open; with one open the others are grey and the open one joins
-                // its panel.
-                .map(|d| noshape_ui::strip_cell(d, active.is_some(), on))
+                .relative()
+                .w(px(33.))
+                .h(px(34.))
+                .mt(px(-1.))
+                .flex()
+                .items_center()
+                .justify_center()
+                // Live (00, 183): white while no panel is open; with one
+                // open the others turn `#eaeaea` and the open one stays white
+                // and joins the panel (no right border).
+                // Dark (live dk-920, dk-929, dk-930): #333 with no panel; with
+                // one open the others #1c1c1c and the open one #333, joining
+                // its panel; the #aaa outline stays.
+                .bg(match (active.is_none(), on) {
+                    (true, _) | (false, true) => pal.panel,
+                    (false, false) => pal.strip_inactive,
+                })
+                .hover(|d| d.bg(pal.panel_hover))
+                .cursor_pointer()
+                .border_1()
+                .border_color(gpui_kit::rgb_static(0xaaaaaa))
+                .when(on, |d| d.border_r_0())
                 .child(crate::assets::icon(icon, 20., cx))
                 .tip(tip, crate::ui::TipSide::Left)
                 .on_click(cx.listener(move |this, _: &ClickEvent, w, cx| this.toggle_panel(panel, w, cx)))
@@ -3711,7 +3721,8 @@ impl PartStudioView {
             // them): its clicks and hover never reach the model (live,
             // STRIP-CLICK-THROUGH).
             .occlude()
-            .map(noshape_ui::strip)
+            .pt(px(1.))
+            .mr(px(-1.))
             // Live order (part-studio/77): Appearance, Configuration, Custom
             // tables, Inspection table, (Sheet metal table and flat view),
             // Variable table. An empty Part Studio
@@ -3735,7 +3746,18 @@ impl PartStudioView {
                 d.child(
                     div()
                         .id("panel-repair")
-                        .map(|d| noshape_ui::strip_cell(d, true, true))
+                        .w(px(33.))
+                        .h(px(34.))
+                        .mt(px(-1.))
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .bg(pal.panel)
+                        .hover(|d| d.bg(pal.panel_hover))
+                        .cursor_pointer()
+                        .border_1()
+                        .border_r_0()
+                        .border_color(pal.border_strong)
                         .child(crate::assets::icon("repair", 20., cx))
                         .map(|d| crate::ui_script::mark(d, || "button:Repair panel".into()))
                         .tip("Repair panel", crate::ui::TipSide::Left)

@@ -354,7 +354,6 @@ impl VariableStudioView {
             .h(px(35.))
             .flex_none()
             .px(px(6.))
-            .joined()
             .gap(px(4.))
             .bg(rgb(0xeaeaea))
             .border_b_1()
@@ -616,16 +615,14 @@ impl VariableStudioView {
         };
         let empty_art = v_flex()
             .items_center()
-            .child(div().mt(px(noshape_ui::empty_top(90.))).child(crate::ui::empty_art("config-illustration", crate::assets::icon("config-illustration", 160., cx))))
+            .child(div().mt(px(90.)).child(crate::assets::icon("config-illustration", 160., cx)))
             .child(
-                noshape_ui::empty_text(
-                    v_flex()
-                        .mt(px(noshape_ui::empty_gap(18.)))
-                        .items_center()
-                        .text_size(px(14.))
-                        .line_height(px(21.))
-                        .text_color(rgb(0x666666)),
-                )
+                v_flex()
+                    .mt(px(18.))
+                    .items_center()
+                    .text_size(px(14.))
+                    .line_height(px(21.))
+                    .text_color(rgb(0x666666))
                     .child("Add configurations to create different variants of the values")
                     .child(h_flex().child("produced by this Variable Studio.\u{a0}").child(link("vcfg-help-1", "Learn more about Variable")))
                     .child(link("vcfg-help-2", "Studio configurations.")),
@@ -678,7 +675,7 @@ impl VariableStudioView {
                 .border_color(border)
                 .cursor_pointer()
                 .hover(|d| d.bg(pal.panel_hover))
-                .child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text))
+                .child(crate::ui::glyph("drawing-tool-caret", 12., pal.text))
                 .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(v.clone(), e.position(), Anchor::TopLeft, window, cx));
             v_flex()
                 .items_center()
@@ -712,7 +709,6 @@ impl VariableStudioView {
                 .h(px(36.))
                 .flex_none()
                 .px(px(6.))
-                .joined()
                 .gap(px(4.))
                 .child(crate::ui::glyph("filter", 16., pal.text))
                 .child(div().flex_1().map(|d| crate::ui_script::mark(d, || "field:Filter inputs".into())).child(crate::os_ui::input_h(Input::new(&filter).text_size(px(13.)), 26.)))
@@ -918,7 +914,7 @@ impl VariableStudioView {
                 .h(px(28.))
                 .px(px(5.))
                 .child(div().w(px(64.)).flex_none().text_size(px(12.)).text_color(rgb(0x666666)).child(label))
-                .child(gpui_kit::base::input::input_frame(div().flex_1().min_w_0().border_b_1().border_color(rgb(0xd7d7d7)).map(noshape_ui::input_box).child(Input::new(st).appearance(false).text_size(px(13.33)))))
+                .child(gpui_kit::base::input::input_frame(div().flex_1().min_w_0().border_b_1().border_color(rgb(0xd7d7d7)).child(Input::new(st).appearance(false).text_size(px(13.33)))))
         };
         let mut body = v_flex().child(row("vci-name", "Name", &d.name));
         if d.variable {
@@ -974,7 +970,7 @@ impl VariableStudioView {
                 .right(px(10.))
                 .w(px(220.))
                 .bg(crate::theme::p().panel)
-                .shadow_md().when(noshape_ui::floating(), noshape_ui::form_edge)
+                .shadow_md()
                 .text_color(pal.text)
                 .on_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| {
                     if e.keystroke.key == "enter" {
@@ -983,15 +979,18 @@ impl VariableStudioView {
                     }
                 }))
                 .child(
-                    noshape_ui::form_header()
+                    h_flex()
+                        .h(px(29.))
+                        .border_b_1()
+                        .border_color(rgb(0xd7d7d7))
                         // Red until it has a name (live vs-913).
-                        .child(div().flex_1().when(!ok, |d| d.text_color(rgb(0xaa252d))).child(title))
-                        .child(div().id("vci-ok").map(|d| crate::ui_script::mark(d, || "button:ok".into())).map(|d| noshape_ui::accept_box(d, !ok, false)).cursor_pointer().child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., gpui_kit::white()))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                        .child(div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).when(!ok, |d| d.text_color(rgb(0xaa252d))).child(title))
+                        .child(div().id("vci-ok").map(|d| crate::ui_script::mark(d, || "button:ok".into())).size(px(28.)).flex().items_center().justify_center().bg(pal.accept).when(!ok, crate::ui::disabled_accept).cursor_pointer().child(crate::ui::glyph("check", 16., gpui_kit::white())).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                             // Closed, the keyboard goes back to the page (live vs-cfg-checkbox-dialog: focus none).
                             window.focus(&this.focus, cx);
                             this.commit_input_dialog(cx)
                         })))
-                        .child(div().id("vci-cancel").map(|d| crate::ui_script::mark(d, || "button:cancel".into())).map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., rgb(0xd52b1e)))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                        .child(div().id("vci-cancel").map(|d| crate::ui_script::mark(d, || "button:cancel".into())).size(px(28.)).flex().items_center().justify_center().cursor_pointer().child(crate::ui::glyph("close", 14., rgb(0xd52b1e))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                             this.cfg_dialog = None;
                             window.focus(&this.focus, cx);
                             cx.notify();
@@ -1028,7 +1027,7 @@ impl VariableStudioView {
                         .id(SharedString::from(format!("vcfg-box-{iid}")))
                         .h(px(27.))
                         .child(label(input.name.clone()))
-                        .child(h_flex().flex_1().h(px(24.)).border_b_1().border_color(rgb(0xcccccc)).cursor_pointer().text_size(px(13.33)).text_color(pal.text).child(div().flex_1().truncate().child(shown)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
+                        .child(h_flex().flex_1().h(px(24.)).border_b_1().border_color(rgb(0xcccccc)).cursor_pointer().text_size(px(13.33)).text_color(pal.text).child(div().flex_1().truncate().child(shown)).child(crate::ui::glyph("drawing-tool-caret", 12., pal.text)))
                         .on_click(move |e: &ClickEvent, window, cx| {
                             let (opts, v, iid, chosen) = (opts.clone(), v.clone(), iid.clone(), chosen.clone());
                             let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, _, _| {
@@ -1077,7 +1076,7 @@ impl VariableStudioView {
             .border_color(rgb(0xaaaaaa))
             .cursor_pointer()
             .child(div().px(px(4.)).child(crate::assets::icon("configuration", 18., cx)))
-            .child(div().w(px(18.)).h_full().flex().items_center().justify_center().border_l_1().border_color(rgb(0xaaaaaa)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
+            .child(div().w(px(18.)).h_full().flex().items_center().justify_center().border_l_1().border_color(rgb(0xaaaaaa)).child(crate::ui::glyph("drawing-tool-caret", 12., pal.text)))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 this.config_open = !this.config_open;
                 cx.notify();
@@ -1217,7 +1216,7 @@ impl Render for IdsDialog {
                     .child(div().text_size(px(20.)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x1651b0)).child(title))
                     .child(div().text_size(px(14.)).text_color(pal.text).child(info)),
             )
-            .child(div().h(px(1.)).bg(crate::os_ui::modal_rule()))
+            .child(div().h(px(1.)).bg(rgb(crate::os_ui::MODAL_DIVIDER)))
             .child(v_flex().p(px(16.)).gap(px(12.)).child(table("Input ID", "Name", id_rows)).when(multiple, |d| d.child(table("Row IDs", "Row name", option_rows))))
             .child(
                 v_flex()
@@ -1225,7 +1224,7 @@ impl Render for IdsDialog {
                     .py(px(12.))
                     .gap(px(8.))
                     .border_t_1()
-                    .border_color(crate::os_ui::modal_rule())
+                    .border_color(rgb(crate::os_ui::MODAL_DIVIDER))
                     .children(dup_box)
                     .children(warning)
                     .child(

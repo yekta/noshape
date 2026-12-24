@@ -39,9 +39,11 @@ pub(super) struct Spinner;
 impl Render for Spinner {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         // A 50 × 50 box, white at 75 %, radius 10, padding 10, round the 30 px spinner (live2 11-18, computed CSS).
-        noshape_ui::view_spinner()
+        div().size(px(50.)).p(px(10.)).rounded(px(10.)).bg(rgba(0xffffffbf)).child(spinner_ring(30., 13.5))
     }
 }
+
+use crate::display_cache::spinner_ring;
 
 impl PartStudioView {
     /// A regeneration started: pending from now (or still pending from an

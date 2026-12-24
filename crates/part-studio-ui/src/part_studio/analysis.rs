@@ -158,11 +158,6 @@ pub fn vertex_curvature(positions: &[[f32; 3]], normals: &[[f32; 3]], indices: &
 }
 
 impl PartStudioView {
-    /// Whether the feature list stands at the left of the graphics area.
-    pub fn list_open(&self) -> bool {
-        !self.ui.list_collapsed
-    }
-
     /// Shift+C / Shift+D / Analysis menu: toggle an analysis map.
     pub(super) fn toggle_analysis(&mut self, a: Analysis, window: &mut Window, cx: &mut Context<Self>) {
         let same = std::mem::discriminant(&a) == self.ui.analysis.as_ref().map(std::mem::discriminant).unwrap_or(std::mem::discriminant(&Analysis::Curvature)) && self.ui.analysis.is_some();

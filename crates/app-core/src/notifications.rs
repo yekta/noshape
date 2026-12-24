@@ -185,7 +185,6 @@ pub fn bell_button(open: bool, toggle: impl Fn(&mut Window, &mut App) + 'static,
 /// marks it read).
 pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> AnyElement {
     let pal = p();
-    let look = &noshape_ui::t().progress;
     let blue = gpui_kit::rgb(0x1651b0);
     let (items, only_unread) = cx.try_global::<Notifications>().map_or((Vec::new(), false), |n| (n.items.clone(), n.only_unread));
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
@@ -218,11 +217,11 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                 // A job's steps: done ✓ green, running "…" grey, failed ✕ red; the link row last (live).
                 .when(n.open && !n.steps.is_empty(), |d| {
                     // A long step (a failure's reason) wraps.
-                    let step_row = |glyph: &'static str, color: noshape_theme::Color, text: String| h_flex().items_start().pl(px(28.)).gap(px(6.)).text_size(px(13.)).text_color(pal.text).child(div().w(px(10.)).flex_none().text_color(noshape_ui::paint(color)).font_weight(FontWeight::BOLD).child(glyph)).child(div().flex_1().min_w_0().child(crate::ui::user_text(text)));
+                    let step_row = |glyph: &'static str, color: Rgba, text: String| h_flex().items_start().pl(px(28.)).gap(px(6.)).text_size(px(13.)).text_color(pal.text).child(div().w(px(10.)).flex_none().text_color(color).font_weight(FontWeight::BOLD).child(glyph)).child(div().flex_1().min_w_0().child(crate::ui::user_text(text)));
                     d.children(n.steps.iter().map(|s| match s.state {
-                        StepState::Done => step_row("✓", look.done, s.text.clone()),
-                        StepState::Running => step_row("…", look.waiting, s.text.clone()).text_color(pal.text_muted),
-                        StepState::Failed => step_row("✕", look.failed, s.text.clone()),
+                        StepState::Done => step_row("✓", gpui_kit::rgb(0x2e8b3a), s.text.clone()),
+                        StepState::Running => step_row("…", gpui_kit::rgb(0x999999), s.text.clone()).text_color(pal.text_muted),
+                        StepState::Failed => step_row("✕", gpui_kit::rgb(0xd9534f), s.text.clone()),
                     }))
                     .when_some(n.link.clone(), |d, text| {
                         let action = link_action(cx, id);
@@ -231,7 +230,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                                 .pl(px(28.))
                                 .gap(px(6.))
                                 .text_size(px(13.))
-                                .child(div().w(px(10.)).flex_none().text_color(noshape_ui::paint(look.done)).font_weight(FontWeight::BOLD).child("✓"))
+                                .child(div().w(px(10.)).flex_none().text_color(gpui_kit::rgb(0x2e8b3a)).font_weight(FontWeight::BOLD).child("✓"))
                                 .child(
                                     div()
                                         .id(SharedString::from(format!("notification-link-{id}")))
@@ -253,7 +252,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                 // An import's steps (" · " apart) are rows with a green ✓ (live).
                 .when(n.open && n.steps.is_empty() && n.body.contains(" · "), |d| {
                     d.children(n.body.split(" · ").map(|step| {
-                        h_flex().pl(px(28.)).gap(px(6.)).text_size(px(13.)).text_color(pal.text).child(div().text_color(noshape_ui::paint(look.done)).font_weight(FontWeight::BOLD).child("✓")).child(crate::ui::user_text(step.to_string()))
+                        h_flex().pl(px(28.)).gap(px(6.)).text_size(px(13.)).text_color(pal.text).child(div().text_color(gpui_kit::rgb(0x2e8b3a)).font_weight(FontWeight::BOLD).child("✓")).child(crate::ui::user_text(step.to_string()))
                     }))
                 })
                 .when(n.open && n.steps.is_empty() && !n.body.contains(" · "), |d| d.child(div().pl(px(28.)).text_size(px(13.)).text_color(pal.text).child(crate::ui::user_text(n.body.clone()))))

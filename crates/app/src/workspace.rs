@@ -1025,8 +1025,8 @@ impl Workspace {
         let branch_name = doc.session.shown_workspace_name();
         let protected = doc.session.is_protected();
         TitleBar::new()
-            .h(px(crate::ui::navbar_h()))
-            .bg(noshape_ui::paint(noshape_ui::t().shell.navbar_fill))
+            .h(px(crate::ui::NAVBAR_H))
+            .bg(pal.panel_inactive)
             .border_b_0()
             .child(
                 h_flex()
@@ -1034,7 +1034,6 @@ impl Workspace {
                     .w_full()
                     .h_full()
                     .pr_2()
-                    .joined()
                     .gap(px(4.))
                     .on_hover(cx.listener(|this, h: &bool, _, cx| {
                         this.navbar_hovered = *h;
@@ -1074,7 +1073,7 @@ impl Workspace {
                             .on_click(|_, _, cx| crate::files::show_start_window(cx))
                             .child(crate::assets::icon("noshape-logo", 24., cx))
                             // The wordmark: #4a4a4a, white in dark mode (live dk-921).
-                            .child(noshape_ui::brand().font_weight(FontWeight::NORMAL).text_color(crate::theme::themed(0x4a4a4a, 0xffffff)).child("Noshape")),
+                            .child(div().text_size(px(21.)).font_weight(FontWeight::NORMAL).text_color(crate::theme::themed(0x4a4a4a, 0xffffff)).child("Noshape")),
                     )
                     .child(self.render_doc_menu(cx))
                     .child(match self.renaming_doc.as_ref() {
@@ -1099,7 +1098,7 @@ impl Workspace {
                                     cx.notify();
                                 }
                             }))
-                            .child(gpui_kit::component::input::Input::new(st).h(px(30.)).map(noshape_ui::document_name).px(px(3.)).text_color(pal.text))
+                            .child(gpui_kit::component::input::Input::new(st).h(px(30.)).text_size(px(22.)).font_weight(FontWeight::BOLD).px(px(3.)).text_color(pal.text))
                             .map(|d| noshape_app_core::ui_script::mark(d, || "navbar:name".into()))
                             .into_any_element(),
                         None => div()
@@ -1107,7 +1106,8 @@ impl Workspace {
                             .flex_none()
                             .pr(px(4.))
                             .py(px(2.))
-                            .map(noshape_ui::document_name)
+                            .text_size(px(22.))
+                            .font_weight(FontWeight::BOLD)
                             .text_color(pal.text)
                             .truncate()
                             .cursor_text()
@@ -1135,7 +1135,7 @@ impl Workspace {
                         // Version and workspace names are the user's; a history entry keeps the workspace's. Its
                         // tooltip is the name; a click does nothing (live ws-1118 h1 / h2).
                         let shown = viewing_version.clone().or(change_version.clone()).unwrap_or(branch_name);
-                        div().id("navbar-workspace").map(noshape_ui::workspace_name).cursor_text().map(|d| noshape_app_core::ui_script::mark(d, || "navbar:workspace".into())).tooltip(crate::ui::user_tooltip(shown.clone())).child(crate::ui::user_text(shown))
+                        div().id("navbar-workspace").flex_none().mt(px(6.)).text_size(px(16.)).text_color(pal.text_faint).cursor_text().map(|d| noshape_app_core::ui_script::mark(d, || "navbar:workspace".into())).tooltip(crate::ui::user_tooltip(shown.clone())).child(crate::ui::user_text(shown))
                     })
                     .child(div().flex_1())
                     .children(self.render_notices_button(cx))
@@ -1178,7 +1178,7 @@ impl Workspace {
             .map(|d| noshape_app_core::ui_script::mark(d, || "button:Help".into()))
             // Live (part-studio/00): a filled dark "?" disc and a solid caret.
             .child(h_flex().gap(px(6.)).child(crate::assets::icon("help", 20., cx)).child(crate::ui::glyph("ui-caret-down", 9., pal.text)))
-            .h(px(crate::ui::navbar_h()))
+            .h(px(crate::ui::NAVBAR_H))
             .px(px(6.))
             .rounded(px(0.))
             .os_dropdown_menu("help-menu-dd", false, |menu, _, _| crate::help_menu::items(menu))
@@ -1206,7 +1206,7 @@ impl Workspace {
             .tooltip("Document menu")
             .map(|d| noshape_app_core::ui_script::mark(d, || "button:Document menu".into()))
             .w(px(32.))
-            .h(px(crate::ui::navbar_h()))
+            .h(px(crate::ui::NAVBAR_H))
             .p_0()
             .rounded(px(0.))
             .on_click(move |e, window, cx| {
@@ -1289,7 +1289,7 @@ impl Workspace {
                         .separator()
                         .item(I::new("Close document").on_click(close_document))
                 });
-                crate::os_menu::open_anchored(point(x - px(16.), px(crate::ui::navbar_h())), Anchor::TopLeft, menu, window, cx);
+                crate::os_menu::open_anchored(point(x - px(16.), px(crate::ui::NAVBAR_H)), Anchor::TopLeft, menu, window, cx);
             })
             .into_any_element()
     }
@@ -1680,7 +1680,7 @@ impl Workspace {
         let cell = |id: &'static str, cx: &App| {
             Button::new(id)
                 .custom(gpui_kit::component::button::ButtonCustomVariant::new(cx).color(gpui_kit::transparent_white()).hover(gpui_kit::rgb(0xbababa).into()).active(gpui_kit::rgb(0xbababa).into()).shadow(false))
-                .h(px(crate::ui::tab_bar_h()))
+                .h(px(crate::ui::TAB_BAR_H))
                 .p_0()
                 .rounded(px(0.))
         };
@@ -1689,9 +1689,11 @@ impl Workspace {
         // Open (live document/30): a blue icon and the rail's blue bar on the left.
         let tm_open = self.tab_manager.is_some();
         let tab_list = cell("tab-list", cx)
-            .w(px(crate::ui::rail_w()))
+            .w(px(crate::ui::RAIL_W))
             .relative()
-            .when(!noshape_ui::floating(), |c| c.bg(pal.rail).border_r_1().border_color(pal.border))
+            .bg(pal.rail)
+            .border_r_1()
+            .border_color(pal.border)
             .when(tm_open, |c| c.child(div().absolute().left_0().top_0().bottom_0().w(px(4.)).bg(pal.accent)).child(crate::ui::glyph("tab-search", 20., pal.accent)))
             .when(!tm_open, |c| c.child(crate::assets::icon("tab-search", 20., cx)))
             .tooltip("Tab manager (alt/⌥+t)")
@@ -1733,7 +1735,7 @@ impl Workspace {
             // Live 2414: Escape leaves it open (a click elsewhere closes it).
             crate::os_menu::mark_page_dropdown(&menu, cx);
             let h = window.viewport_size().height;
-            crate::os_menu::open_anchored(point(px(crate::ui::rail_w()), h - px(crate::ui::tab_bar_h())), Anchor::BottomLeft, menu, window, cx);
+            crate::os_menu::open_anchored(point(px(crate::ui::RAIL_W), h - px(crate::ui::TAB_BAR_H)), Anchor::BottomLeft, menu, window, cx);
         });
         if let Some(ix) = items.iter().position(|(id, _, _)| self.active == Some(*id)).filter(|_| self.reveal_active_tab) {
             self.tab_scroll.scroll_to_item(ix);
@@ -1756,7 +1758,6 @@ impl Workspace {
             .h_full()
             .items_start()
             .pl(px(5.))
-            .joined()
             .gap(px(2.))
             .overflow_x_scroll()
             .track_scroll(&self.tab_scroll)
@@ -1831,7 +1832,7 @@ impl Workspace {
                         m
                     });
                     let h = window.viewport_size().height;
-                    crate::os_menu::open_anchored(point(bounds.get().left(), h - px(crate::ui::tab_bar_h())), Anchor::BottomLeft, menu, window, cx);
+                    crate::os_menu::open_anchored(point(bounds.get().left(), h - px(crate::ui::TAB_BAR_H)), Anchor::BottomLeft, menu, window, cx);
                 }));
             }
             row.child(self.folder_crumb(folder, name, grey, cx)).into_any_element()
@@ -1905,13 +1906,17 @@ impl Workspace {
                     .flex_shrink_0()
                     .min_w(px(60.))
                     .max_w(px(200.))
+                    .h(px(if active { 28. } else { 27. }))
                     .pl(px(10.))
                     .pr(px(10.))
                     .gap(px(3.))
+                    .rounded_b(px(5.))
+                    .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.12), offset: point(px(0.), px(1.)), blur_radius: px(2.), spread_radius: px(0.), inset: false }])
+                    .text_size(px(14.))
                     // Live: inactive tabs pointer, the active tab default.
                     .when(!active, |d| d.cursor_pointer())
-                    .map(|d| noshape_ui::document_tab(d, active))
-                    .when(compare_off && !active, |d| d.bg(gpui_kit::rgb(0xe1e1e1)))
+                    .bg(if active { pal.panel } else if compare_off { gpui_kit::rgb(0xe1e1e1) } else { pal.tab_inactive })
+                    .text_color(if active { pal.text } else { pal.text_muted })
                     // Live tabbar: the blue out-of-date icon left of the tab's
                     // (a linked document's newer version, or a drawing pinned to an
                     // older version of this one).
@@ -1945,6 +1950,7 @@ impl Workspace {
                         None => div().min_w_0().truncate().when(compare_off, |d| d.opacity(0.5)).child(crate::ui::user_text(self.tab_label(id, name, cx))).into_any_element(),
                     })
                     .children(compare_dot.map(|dot| div().flex_none().ml(px(3.)).when(compare_off, |d| d.opacity(0.55)).child(dot)))
+                    .when(active, |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(pal.accent)))
                     .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                     // The ui-parity driver's `{"doc_tab": name}`.
                     .map(|d| noshape_app_core::ui_script::mark(d, || format!("doc_tab:{}", tab_name.clone())))
@@ -2188,7 +2194,7 @@ impl Workspace {
         .size(px(1.));
         // Full width: inside the cached slice nothing stretches the row, and
         // the strip must overflow (and scroll) within the window.
-        (tab_list.into_any_element(), noshape_ui::tab_bar().child(add).children(crumbs_el).child(strip).children(arrows).child(watch).children(ghost).into_any_element())
+        (tab_list.into_any_element(), h_flex().relative().w_full().min_w_0().h(px(crate::ui::TAB_BAR_H)).flex_none().bg(pal.tab_bar).child(add).children(crumbs_el).child(strip).children(arrows).child(watch).children(ghost).into_any_element())
     }
 
     /// Live (behaviours "Document tab bar scroll buttons"): ‹ › at the right
@@ -2205,7 +2211,7 @@ impl Workspace {
                 .id(if left { "tab-scroll-left" } else { "tab-scroll-right" })
                 .map(|d| noshape_app_core::ui_script::mark(d, move || if left { "button:Scroll left".into() } else { "button:Scroll right".into() }))
                 .w(px(24.))
-                .h(px(crate::ui::tab_bar_h()))
+                .h(px(crate::ui::TAB_BAR_H))
                 .flex_none()
                 .flex()
                 .items_center()
@@ -2253,27 +2259,9 @@ impl Workspace {
         cx.notify();
     }
 
-    /// Whether a panel stands between the rail and the tab's view.
-    fn left_panel_open(&self) -> bool {
-        self.tab_manager.is_some() || self.history.is_some() || self.release_drafts.is_some() || self.doc_panel.is_some()
-    }
-
-    /// Whether the toolbar may run over the rail: the tab has one, and nothing stands between them.
-    fn toolbar_over_rail(&self) -> bool {
-        let view = self.active.and_then(|a| self.views.get(&a));
-        !self.left_panel_open() && matches!(view, Some(TabView::PartStudio(_) | TabView::Assembly(_) | TabView::Drawing(_) | TabView::FeatureStudio(_)))
-    }
-
-    /// Whether a list or panel stands right beside the rail.
-    fn rail_joined(&self, cx: &App) -> bool {
-        self.left_panel_open() || match self.active.and_then(|a| self.views.get(&a)) {
-            Some(TabView::PartStudio(v)) => v.read(cx).list_open(),
-            Some(TabView::Assembly(v)) => v.read(cx).list_open(),
-            _ => false,
-        }
-    }
-
+    /// Onshape's left document-panel rail (§3.3): 40 px `#fafafa`.
     fn render_rail(&mut self, tab_list: AnyElement, cx: &mut Context<Self>) -> AnyElement {
+        let pal = p();
         let history_open = self.history.is_some();
         let notes_open = matches!(self.doc_panel, Some((DocPanel::Notes(_), _)));
         let perf_open = matches!(self.doc_panel, Some((DocPanel::Performance(_), _)));
@@ -2282,8 +2270,20 @@ impl Workspace {
         // At a version there is no Create version… (live psui/q2485: 6 icons become 5).
         let at_version = self.doc.read(cx).session.viewing_version().is_some();
         let perf_error = crate::doc_panels::PerfSnapshot { adapter: self.gpu.adapter_name(), ..Default::default() }.software_renderer();
-        // (Each button pads 1 px at the left: centred as if the rail's right border weren't there, live part-studio/181.)
-        let buttons = noshape_ui::rail()
+        // Live (part-studio/181): the icons' ink starts at x 10, y 49 (20 px
+        // icons): 2 px under the rail's top border, and centred in the 40 px
+        // as if the 1 px right border weren't there (each button pads 1 px at
+        // the left; its active bar stays at the edge).
+        let buttons = v_flex()
+            .w(px(crate::ui::RAIL_W))
+            .flex_1()
+            .min_h_0()
+            .pt(px(2.))
+            .gap(px(4.))
+            .bg(pal.rail)
+            .border_r_1()
+            .border_t_1()
+            .border_color(pal.border)
             .child(
                 crate::ui::rail_button("rail-history", "history", history_open, true, cx).pl(px(1.))
                     .tip("Versions and history", TipSide::Right)
@@ -2328,7 +2328,7 @@ impl Workspace {
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_release_drafts(cx))),
             );
         // The Tab manager cell ends the rail, beside the tab bar.
-        v_flex().w(px(crate::ui::rail_w())).h_full().flex_none().child(buttons).child(tab_list).into_any_element()
+        v_flex().w(px(crate::ui::RAIL_W)).h_full().flex_none().child(buttons).child(tab_list).into_any_element()
     }
 }
 
@@ -2539,10 +2539,9 @@ impl Render for Workspace {
         // The navbar, rail and tab bar are cached: a keystroke or a caret blink
         // in a tab re-renders the workspace but reuses them.
         let ws = self.ws_slices(cx);
-        let title = ws.title.cached(StyleRefinement::default().w_full().h(px(crate::ui::navbar_h())).flex_none());
-        noshape_ui::set_toolbar_over_rail(self.toolbar_over_rail());
-        let rail = ws.rail.cached(StyleRefinement::default().w(px(crate::ui::rail_w())).h_full().flex_none());
-        let tabs = ws.tabs.cached(StyleRefinement::default().w_full().h(px(crate::ui::tab_bar_h())).flex_none());
+        let title = ws.title.cached(StyleRefinement::default().w_full().h(px(crate::ui::NAVBAR_H)).flex_none());
+        let rail = ws.rail.cached(StyleRefinement::default().w(px(crate::ui::RAIL_W)).h_full().flex_none());
+        let tabs = ws.tabs.cached(StyleRefinement::default().w_full().h(px(crate::ui::TAB_BAR_H)).flex_none());
         if let Some((DocPanel::Performance(panel), _)) = &self.doc_panel {
             let snap = self.perf_snapshot(cx);
             panel.update(cx, |p, cx| p.set_snapshot(snap, cx));
@@ -2679,7 +2678,7 @@ impl Render for Workspace {
                 h_flex()
                     .flex_1()
                     .min_h_0()
-                    .child(noshape_ui::rail_column(self.rail_joined(cx)).child(rail))
+                    .child(rail)
                     // One left panel at a time: the Tab manager or Versions and history.
                     .children(match &self.tab_manager {
                         Some((tm, _)) => Some(tm.clone().into_any_element()),
@@ -2703,17 +2702,17 @@ impl Render for Workspace {
                                 // Compare mode: the toolbar row becomes white with the
                                 // centred "Comparing Main and V3" bar (live 953).
                                 .children(crate::compare_mode::render_bar(&self.doc, cx).map(|bar| {
-                                    div().absolute().top_0().left_0().right_0().h(px(crate::ui::toolbar_h())).bg(crate::theme::p().panel).occlude().flex().justify_center().child(bar)
+                                    div().absolute().top_0().left_0().right_0().h(px(crate::ui::TOOLBAR_H)).bg(crate::theme::p().panel).occlude().flex().justify_center().child(bar)
                                 }))
                                 // A protected workspace (workspace_protection.rs): its banner
                                 // at the top centre (not over the compare bar).
                                 .children(crate::workspace_protection::render_banner(&self.doc, matches!(self.active.and_then(|a| self.views.get(&a)), Some(TabView::PartStudio(_))), cx).filter(|_| crate::compare_mode::rows(&self.doc, cx).is_none()).map(|banner| {
-                                    div().absolute().top_0().left_0().right_0().h(px(crate::ui::toolbar_h())).bg(crate::theme::p().panel).occlude().flex().justify_center().child(banner)
+                                    div().absolute().top_0().left_0().right_0().h(px(crate::ui::TOOLBAR_H)).bg(crate::theme::p().panel).occlude().flex().justify_center().child(banner)
                                 }))
                                 .children(self.render_toast(cx))
                                 // Onshape: at the feature dialog's place (below the toolbar, right of the list).
-                                .children(self.units_panel.as_ref().map(|(p, _)| div().absolute().top(px(39.)).left(px(self.active.map_or(crate::ui::left_panel_min_w(), crate::ui::left_panel_w))).child(p.clone())))
-                                .children(self.reference_manager.as_ref().map(|(p, _)| div().absolute().top(px(39.)).left(px(self.active.map_or(crate::ui::left_panel_min_w(), crate::ui::left_panel_w))).child(p.clone()))),
+                                .children(self.units_panel.as_ref().map(|(p, _)| div().absolute().top(px(39.)).left(px(self.active.map_or(crate::ui::LEFT_PANEL_W, crate::ui::left_panel_w))).child(p.clone())))
+                                .children(self.reference_manager.as_ref().map(|(p, _)| div().absolute().top(px(39.)).left(px(self.active.map_or(crate::ui::LEFT_PANEL_W, crate::ui::left_panel_w))).child(p.clone()))),
                         )
                         .child(
                             div()
@@ -2737,7 +2736,7 @@ impl Render for Workspace {
             // The bell's panel under the navbar's right end.
             .children(self.notifications_open.then(|| {
                 let ws = cx.entity();
-                div().absolute().top(px(crate::ui::navbar_h())).right(px(40.)).child(crate::notifications::panel(
+                div().absolute().top(px(crate::ui::NAVBAR_H)).right(px(40.)).child(crate::notifications::panel(
                     move |_, cx| {
                         ws.update(cx, |w, cx| {
                             w.notifications_open = false;
@@ -2874,7 +2873,7 @@ impl Workspace {
                         cx.notify();
                     }
                 }))
-                .child(div().absolute().left_0().right_0().bottom(px(crate::ui::tab_bar_h() + 11.)).flex().justify_center().child(card))
+                .child(div().absolute().left_0().right_0().bottom(px(crate::ui::TAB_BAR_H + 11.)).flex().justify_center().child(card))
                 .into_any_element(),
         )
     }
@@ -3199,13 +3198,7 @@ impl Workspace {
     /// right-click: Rename, Unpack, Move to document… (live qa5 TABS3).
     fn folder_tab(&self, id: TabId, name: String, cx: &mut Context<Self>) -> Stateful<Div> {
         let pal = p();
-        h_flex()
-            .id(SharedString::from(format!("folder-{id}")))
-            .relative()
-            .flex_none()
-            .gap(px(3.))
-            .cursor_pointer()
-            .map(|d| noshape_ui::document_tab(d, false))
+        tab_chip(SharedString::from(format!("folder-{id}")), false)
             .debug_selector(move || format!("doc-tab-{id}"))
             .map(|d| noshape_app_core::ui_script::mark(d, || format!("doc_tab:{name}")))
             .min_w(px(60.))
@@ -3681,6 +3674,23 @@ fn start_tab_drag(ws: WeakEntity<Workspace>) -> impl Fn(&TabDrag, Point<Pixels>,
     }
 }
 
+/// A tab-bar cell hanging from the bar's top edge (Onshape §3.5).
+fn tab_chip(id: impl Into<ElementId>, active: bool) -> Stateful<Div> {
+    let pal = p();
+    h_flex()
+        .id(id)
+        .relative()
+        .flex_none()
+        .h(px(if active { 28. } else { 27. }))
+        .gap(px(3.))
+        .rounded_b(px(5.))
+        .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.12), offset: point(px(0.), px(1.)), blur_radius: px(2.), spread_radius: px(0.), inset: false }])
+        .text_size(px(14.))
+        .cursor_pointer()
+        .bg(if active { pal.panel } else { pal.tab_inactive })
+        .text_color(if active { pal.text } else { pal.text_muted })
+}
+
 /// A tab-bar breadcrumb (live `.os-tab-bar-breadcrumb`): 27 high in
 /// `bg`, a 2 px shadow down-left, an 8 px point on the right (CSS border
 /// triangle). After the first (`prev`: the crumb before it) its 17 px flag
@@ -3813,7 +3823,7 @@ trait TabContextMenuExt: InteractiveElement + Sized {
                 let h = window.viewport_size().height;
                 let b = tab.get();
                 let x = if b.size.width > px(0.) { b.left() } else { e.position.x };
-                crate::os_menu::open_anchored(point(x, h - px(crate::ui::tab_bar_h())), Anchor::BottomLeft, menu, window, cx);
+                crate::os_menu::open_anchored(point(x, h - px(crate::ui::TAB_BAR_H)), Anchor::BottomLeft, menu, window, cx);
             }
         })
     }

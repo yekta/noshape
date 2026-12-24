@@ -1,56 +1,30 @@
 //! Noshape's components (docs/DESIGN.md). They take every colour, size, radius and shadow from the theme's tokens, and
 //! their behaviour (focus, keys, delays, hit sizes) from the callers and the wrapped library. The gallery shows them all.
 
-mod appearance;
 mod button;
-mod dimension;
-mod drawing;
-mod empty;
 mod field;
-mod form;
 mod icon;
-#[cfg(test)]
-mod joined_tests;
-mod measure;
 mod menu;
-mod modal;
 mod panel;
-mod progress;
 mod row;
-mod section;
 mod segmented;
-mod shell;
-mod start;
 mod toggle;
-mod tooltip;
 
-pub use appearance::*;
-pub use button::{Button, Kind, State, button, icon_button, sketch_split_tool_button, split_tool_button, tool_button, tool_caret, tool_group};
-pub use dimension::*;
-pub use drawing::*;
-pub use empty::*;
+pub use button::{Button, Kind, State, button, icon_button, tool_button, tool_caret, tool_group};
 pub use field::{chip, dropdown_field, field, field_text, labelled, selection_field};
-pub use form::*;
 pub use icon::{Glyph, glyph};
-pub use measure::*;
-pub use menu::{key_fill, menu, menu_frame, menu_item, menu_line, menu_line_height, menu_row_corner, menu_separator, select_box, select_focus, shortcut, tool_menu_row};
-pub use modal::*;
+pub use menu::{menu, menu_item, menu_separator, shortcut, tooltip};
 pub use panel::{dialog, dialog_header, panel, rail_button, toolbar, toolbar_separator};
-pub use progress::*;
-pub use row::{count, divider, open_mark, related_line, rollback_line, row, section_header};
-pub use section::*;
+pub use row::{count, divider, row, section_header};
 pub use segmented::segmented;
-pub use shell::*;
-pub use start::*;
-pub use toggle::{switches, toggle, toggle_inline, toggle_room};
-pub use tooltip::{tip, tip_body, tip_line, tip_name, tooltip};
+pub use toggle::toggle;
 
 use gpui_kit::{BoxShadow, Div, FontWeight, Hsla, Pixels, Styled as _, div, point, px};
 use noshape_theme::{Color, Shadow, ShadowLayer, Theme};
 
-/// The theme in effect; its light sibling inside `gpui_kit::with_light_colors`.
+/// The theme in effect.
 pub fn t() -> &'static Theme {
-    if gpui_kit::hex_theme_active() { noshape_theme::current() } else { noshape_theme::light_part() }
+    noshape_theme::current()
 }
 
 /// A theme colour as GPUI paints it.
@@ -60,11 +34,7 @@ pub fn paint(c: Color) -> Hsla {
 
 /// A shadow of the theme, e.g. `shadow(|s| &s.popup)`.
 pub fn shadow(which: impl Fn(&Shadow) -> &Vec<ShadowLayer>) -> Vec<BoxShadow> {
-    layers(which(&t().shadow))
-}
-
-pub(crate) fn layers(shadow: &[ShadowLayer]) -> Vec<BoxShadow> {
-    shadow
+    which(&t().shadow)
         .iter()
         .map(|l| BoxShadow { color: paint(l.color), offset: point(px(l.x), px(l.y)), blur_radius: px(l.blur), spread_radius: px(l.spread), inset: false })
         .collect()

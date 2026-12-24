@@ -1305,7 +1305,6 @@ impl Render for MateDialog {
                             .border_color(pal.border)
                             // Live E11: min above max turns both pink (#f9ebec, 2 px #bd3039).
                             .when(pink, |d| d.bg(gpui_kit::rgb(0xf9ebec)).border_b_2().border_color(gpui_kit::rgb(0xbd3039)))
-                            .map(noshape_ui::input_box)
                             .child(crate::os_ui::input_h(Input::new(st).appearance(false).text_size(px(13.33)).px(px(3.)).text_right(), 25.)),
                     )), move || target)
             };
@@ -1364,21 +1363,26 @@ impl Render for MateDialog {
             // Onshape feature dialog frame (§3.9): white at 95%, no border or
             // radius, shadow 0 5 10 rgba(0,0,0,.2).
             .bg(pal.dialog_bg)
-            .map(noshape_ui::form_edge)
+            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
             .text_color(pal.text)
             .on_action(cx.listener(|_, _: &crate::actions::Accept, _, cx| cx.emit(MateDialogEvent::Accept)))
             .on_action(cx.listener(|_, _: &crate::actions::Cancel, _, cx| cx.emit(MateDialogEvent::Cancel)))
             .on_action(cx.listener(|this, _: &crate::actions::FlipPrimaryAxis, _, cx| this.flip(cx)))
             .on_action(cx.listener(|_, _: &crate::actions::AcceptAndRepeat, _, cx| cx.emit(MateDialogEvent::AcceptAndNew)))
             .child(
-                noshape_ui::form_header()
+                h_flex()
+                    .h(px(29.))
+                    .bg(pal.panel)
+                    .border_b_1()
+                    .border_color(pal.border)
                     .child(
                         div()
                             .id("mate-title")
                             .debug_selector(|| "mate-title".into())
                             .flex_1()
-                            
-                            
+                            .pl(px(6.))
+                            .text_size(px(13.))
+                            .font_weight(FontWeight::MEDIUM)
                             .text_color(if regen_error.is_some() { pal.text_invalid } else { pal.text })
                             .truncate()
                             .child(crate::ui::user_text(self.name.clone()))
@@ -1390,17 +1394,26 @@ impl Render for MateDialog {
                     .when(self.configuring.is_none(), |d| d.child(
                         div()
                             .id("mate-ok")
-                            .map(|d| noshape_ui::accept_box(d, pale, !invalid))
+                            .size(px(28.))
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .bg(pal.accept).when(pale, crate::ui::disabled_accept)
+                            .when(!invalid && !pale, |d| d.hover(|d| d.bg(gpui_kit::rgb(0x74ce3a))))
                             .cursor_pointer()
-                            .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into()))
+                            .child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into()))
                             .on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(MateDialogEvent::Accept))),
                     ))
                     .child(
                         div()
                             .id("mate-cancel")
-                            .map(|d| noshape_ui::cancel_box(d, true))
+                            .size(px(28.))
+                            .flex()
+                            .items_center()
+                            .justify_center()
                             .cursor_pointer()
-                            .cursor(gpui_kit::CursorStyle::Arrow).child(crate::ui_script::wrap(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)).into_any_element(), || "button:cancel".into()))
+                            .hover(|d| d.bg(pal.panel_hover))
+                            .cursor(gpui_kit::CursorStyle::Arrow).child(crate::ui_script::wrap(crate::assets::icon("dialog-cancel", 24., cx).into_any_element(), || "button:cancel".into()))
                             .on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(MateDialogEvent::Cancel))),
                     ),
             )
@@ -1452,7 +1465,6 @@ impl Render for MateDialog {
                         h_flex()
                             .h(px(match t { MateType::Width => 22., MateType::Tangent => 26., _ => 30. }))
                             .px(px(3.))
-                            .joined()
                             .gap(px(4.))
                             .when(t != MateType::Width, |d| {
                                 d.child(crate::ui_script::mark(

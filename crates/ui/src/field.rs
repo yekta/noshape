@@ -41,11 +41,10 @@ pub fn selection_field(id: impl Into<ElementId>, prompt: impl Into<SharedString>
     let t = t();
     let empty = chips.is_empty();
     field(active, error)
-        .joined()
         .id(id)
         .when(!empty, |d| d.px(inside(t.space.xs)).py(inside(t.space.xs)))
         .when(empty, |d| d.child(field_text(prompt, true)))
-        .child(div().flex().flex_wrap().joined().gap(px(t.space.xs)).min_w_0().children(chips))
+        .child(div().flex().flex_wrap().gap(px(t.space.xs)).min_w_0().children(chips))
         .when(empty, |d| d.cursor_pointer())
 }
 

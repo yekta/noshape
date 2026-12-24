@@ -1799,11 +1799,6 @@ fn uncovered_runs(a: DVec2, b: DVec2, covers: &[Vec<DVec2>], reach: f64, step: f
     out
 }
 
-/// The dimension lines of a tool still at work: Classic's own ink, in the new look the ink of its texts, which shows on dark.
-fn tool_ink(classic: [u8; 4]) -> [u8; 4] {
-    if crate::view_look::new_look() { crate::palette::view().sketch_tool.ink.rgb8() } else { classic }
-}
-
 /// A hollow square manipulator (live sketch/136), `side` px, centred on `q`.
 fn push_hollow_square(wide: &mut Vec<(Vec<DVec2>, [u8; 4], f32)>, q: DVec2, px: f64, side: f64) {
     let h = px * side * 0.5;
@@ -11076,7 +11071,7 @@ impl SketchEditor {
             }
             if let Some(pa) = self.fillet_label_foot(&data.sketch) {
                 let px = self.world_per_px;
-                wide.push((vec![pa + DVec2::new(-4.0 * px, 6.0 * px), pa + DVec2::new(-4.0 * px, 0.0), pa], tool_ink([0x33, 0x33, 0x33, 255]), 1.5));
+                wide.push((vec![pa + DVec2::new(-4.0 * px, 6.0 * px), pa + DVec2::new(-4.0 * px, 0.0), pa], [0x33, 0x33, 0x33, 255], 1.5));
             }
         }
         // Polygon side spinner (live sketch/91): filled black ◀ / ▶ and the
@@ -11277,7 +11272,7 @@ impl SketchEditor {
                             let qs = self.snap_to_pixel(q);
                             push_hollow_square(&mut wide, qs, px, PATTERN_SQUARE_PX);
                             push_hollow_arrow(&mut wide, qs + dir * px * PATTERN_SQUARE_PX * 0.5, dir, px, PATTERN_ARROW_STEM_PX);
-                            let ink = tool_ink([0x33, 0x33, 0x33, 255]);
+                            let ink = [0x33, 0x33, 0x33, 255];
                             let mut segs = Vec::new();
                             // Live sketch-gaps2 / 3: a 1 px leader from the instance's centre to the label's
                             // near side, no arrowhead.
@@ -11319,7 +11314,7 @@ impl SketchEditor {
                             if !self.circular_step().1 {
                                 let ra = rr / CIRCULAR_HANDLE_AT * (1.0 + CIRCULAR_LABEL_BEYOND);
                                 let end = a0 + self.circular_angle;
-                                let ink = tool_ink([0x00, 0x00, 0x00, 0xff]);
+                                let ink = [0x00, 0x00, 0x00, 0xff];
                                 let mut segs = Vec::new();
                                 for a in [a0, end] {
                                     let u = DVec2::from_angle(a);

@@ -187,7 +187,7 @@ pub fn forget_if(id: WindowId, cx: &mut App) -> bool {
 pub fn account_title_bar(cx: &App) -> AnyElement {
     let pal = p();
     TitleBar::new()
-        .h(px(crate::ui::navbar_h()))
+        .h(px(crate::ui::NAVBAR_H))
         .bg(pal.panel_inactive)
         .border_b_1()
         .border_color(pal.border)

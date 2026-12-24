@@ -806,14 +806,6 @@ pub trait InteractiveElement: Sized {
     /// Retrieve the interactivity state associated with this element
     fn interactivity(&mut self) -> &mut Interactivity;
 
-    /// NOSHAPE PATCH (agent design): no dead space between this container's children. What reacts to the pointer
-    /// in them reaches to the middle of the gaps, and to the container's edge; what they draw stays as it is
-    /// (`joined.rs`).
-    fn joined(mut self) -> Self {
-        self.interactivity().joined = true;
-        self
-    }
-
     /// Assign this element to a group of elements that can be styled together
     fn group(mut self, group: impl Into<SharedString>) -> Self {
         self.interactivity().group = Some(group.into());
@@ -2088,7 +2080,6 @@ impl Element for Div {
             scroll_handle.scroll_to_active_item();
         }
 
-        let joined = self.interactivity.joined;
         self.interactivity.prepaint(
             global_id,
             inspector_id,
@@ -2104,25 +2095,16 @@ impl Element for Div {
 
                 window.with_image_cache(image_cache, |window| {
                     window.with_element_offset(scroll_offset, |window| {
-                        let cells = if joined {
-                            window.joined_cells(bounds, &request_layout.child_layout_ids, style)
-                        } else {
-                            SmallVec::new()
-                        };
                         if let Some(order_fn) = &self.prepaint_order_fn {
                             let order = order_fn(window, cx);
                             for idx in order {
                                 if let Some(child) = self.children.get_mut(idx) {
-                                    window.with_hit_cell(cells.get(idx).copied(), |window| {
-                                        child.prepaint(window, cx)
-                                    });
+                                    child.prepaint(window, cx);
                                 }
                             }
                         } else {
-                            for (idx, child) in self.children.iter_mut().enumerate() {
-                                window.with_hit_cell(cells.get(idx).copied(), |window| {
-                                    child.prepaint(window, cx)
-                                });
+                            for child in &mut self.children {
+                                child.prepaint(window, cx);
                             }
                         }
                     });
@@ -2277,10 +2259,6 @@ pub struct Interactivity {
     pub(crate) tooltip_stays_on_click: bool,
     pub(crate) window_control: Option<WindowControlArea>,
     pub(crate) hitbox_behavior: HitboxBehavior,
-    /// NOSHAPE PATCH: see [`InteractiveElement::joined`].
-    pub(crate) joined: bool,
-    /// NOSHAPE PATCH: where the element is drawn; its hitbox may start before it.
-    pub(crate) drawn_at: Point<Pixels>,
     pub(crate) tab_index: Option<isize>,
     pub(crate) tab_group: bool,
     pub(crate) tab_stop: bool,
@@ -2405,7 +2383,6 @@ impl Interactivity {
         f: impl FnOnce(&Style, Point<Pixels>, Option<Hitbox>, &mut Window, &mut App) -> R,
     ) -> R {
         self.content_size = content_size;
-        self.drawn_at = bounds.origin;
 
         #[cfg(any(feature = "inspector", debug_assertions))]
         window.with_inspector_state(
@@ -2479,18 +2456,11 @@ impl Interactivity {
                     }
                 }
 
-                // NOSHAPE PATCH: a hit area larger than the element isn't clipped by the element's own mask.
-                let hit_area = window.hit_area(bounds);
-                let reaching = (hit_area != bounds && self.should_insert_hitbox(&style, window, cx))
-                    .then(|| window.insert_hitbox(hit_area, self.hitbox_behavior));
-
                 window.with_text_style(style.text_style().cloned(), |window| {
                     window.with_content_mask(
                         style.overflow_mask(bounds, window.rem_size()),
                         |window| {
-                            let hitbox = if reaching.is_some() {
-                                reaching
-                            } else if self.should_insert_hitbox(&style, window, cx) {
+                            let hitbox = if self.should_insert_hitbox(&style, window, cx) {
                                 Some(window.insert_hitbox(bounds, self.hitbox_behavior))
                             } else {
                                 None
@@ -3079,7 +3049,7 @@ impl Interactivity {
 
                 window.on_mouse_event({
                     let pending_mouse_down = pending_mouse_down.clone();
-                    let drawn_at = self.drawn_at;
+                    let hitbox = hitbox.clone();
                     move |event: &MouseMoveEvent, phase, window, cx| {
                         if phase == DispatchPhase::Capture {
                             return;
@@ -3093,7 +3063,7 @@ impl Interactivity {
                             && mouse_down.button == MouseButton::Left
                         {
                             *clicked_state.borrow_mut() = ElementClickedState::default();
-                            let cursor_offset = event.position - drawn_at;
+                            let cursor_offset = event.position - hitbox.origin;
                             let drag = (listener.render)(
                                 listener.value.as_ref(),
                                 cursor_offset,

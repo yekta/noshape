@@ -9,7 +9,7 @@ pub fn segmented(id: impl Into<SharedString>, options: impl IntoIterator<Item = 
     let id: SharedString = id.into();
     let on_take = Rc::new(on_take);
     let gap = t.space.xxs;
-    line(gap).joined().w_full().h(px(t.size.control)).min_h(px(t.size.control)).p(px(gap)).rounded(px(t.radius.control)).bg(paint(t.segment.track)).children(options.into_iter().enumerate().map(move |(i, name)| {
+    line(gap).w_full().h(px(t.size.control)).min_h(px(t.size.control)).p(px(gap)).rounded(px(t.radius.control)).bg(paint(t.surface.app)).children(options.into_iter().enumerate().map(move |(i, name)| {
         let on_take = on_take.clone();
         let hover = paint(t.state.hover);
         div()
@@ -26,7 +26,7 @@ pub fn segmented(id: impl Into<SharedString>, options: impl IntoIterator<Item = 
             .font_weight(medium())
             .cursor_pointer()
             .text_color(paint(if i == taken { t.text.primary } else { t.text.secondary }))
-            .when(i == taken, |d| d.bg(paint(t.segment.thumb)).shadow(shadow(|s| &s.control)))
+            .when(i == taken, |d| d.bg(paint(t.surface.panel)).shadow(shadow(|s| &s.control)))
             .when(i != taken, |d| d.hover(move |d| d.bg(hover)))
             .on_click(move |_: &ClickEvent, window, cx| on_take(i, window, cx))
             .child(div().truncate().child(name))

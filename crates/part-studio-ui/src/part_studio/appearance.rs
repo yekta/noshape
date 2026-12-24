@@ -4,7 +4,7 @@
 //! Face and feature colors reach the renderer as per-vertex colors.
 
 use super::PartStudioView;
-use crate::theme::p;
+use crate::theme::{p, with_alpha};
 use noshape_scene::view_look::part_color;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::{h_flex, v_flex};
@@ -790,14 +790,26 @@ impl PartStudioView {
         let alpha = 1.0 - e.transparency;
         let (mixer, mix) = (e.mixer, e.mix);
         let color = |c: [u8; 3], a: f32| gpui_kit::Rgba { r: c[0] as f32 / 255.0, g: c[1] as f32 / 255.0, b: c[2] as f32 / 255.0, a };
-        // Live: an 18 px white swatch with a 16 px colour; the current one has a glow and a white ✓. The colour is what
-        // the part gets, in dark themes too.
+        // Live: an 18 px white swatch with a 16 px colour; the current one
+        // has a 2 px `#1651b0` glow and a white ✓.
         let swatch = |hex: u32, cx: &mut Context<Self>| {
             let c = [(hex >> 16) as u8, (hex >> 8) as u8, hex as u8];
             let on = c == rgb;
-            let check = on.then(|| crate::ui::glyph("check", 12., gpui_kit::rgb_static(0xffffff)));
-            noshape_ui::appearance_swatch(div().id(SharedString::from(format!("ap-sw-{hex:06x}"))), crate::theme::rgb_const(hex), check)
+            div()
+                .id(SharedString::from(format!("ap-sw-{hex:06x}")))
+                .size(px(18.))
+                .p(px(1.))
+                .bg(gpui_kit::rgb(0xffffff))
                 .cursor_pointer()
+                .child(
+                    div()
+                        .size(px(16.))
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .bg(rgb_u32(hex))
+                        .when(on, |d| d.shadow(vec![BoxShadow { color: gpui_kit::rgb(0x1651b0).into(), offset: point(px(0.), px(0.)), blur_radius: px(1.), spread_radius: px(0.), inset: false }]).child(crate::ui::glyph("check", 12., gpui_kit::rgb_static(0xffffff)))),
+                )
                 .on_click(cx.listener(move |this, _: &ClickEvent, w, cx| this.set_edit_color(c, w, cx)))
                 .into_any_element()
         };
@@ -809,7 +821,19 @@ impl PartStudioView {
             col
         };
         let tab = |id: &'static str, label: &'static str, on: bool, to_mixer: bool, w: f32, cx: &mut Context<Self>| {
-            noshape_ui::appearance_tab(crate::ui_script::mark(div().id(id), move || format!("tab:{label}")).debug_selector(move || id.into()), on, w, label)
+            crate::ui_script::mark(div().id(id), move || format!("tab:{label}"))
+                .debug_selector(move || id.into())
+                .w(px(w))
+                .h(px(26.))
+                .relative()
+                .flex()
+                .items_center()
+                .justify_center()
+                .text_size(px(12.))
+                .cursor_pointer()
+                .when(on, |d| d.text_color(gpui_kit::rgb(0x1651b0)).font_weight(FontWeight::MEDIUM).child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(gpui_kit::rgb(0x1651b0))))
+                .when(!on, |d| d.text_color(pal.text))
+                .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(e) = &mut this.ui.appearance_edit {
                         e.mixer = to_mixer;
@@ -824,7 +848,7 @@ impl PartStudioView {
                 .w(px(218.))
                 .p(px(5.))
                 .rounded(px(5.))
-                .bg(noshape_ui::appearance_frame())
+                .bg(gpui_kit::rgb(0xffffff))
                 .child(crate::color_mixer::mixer(&mix, |v: &mut Self| v.ui.appearance_edit.as_mut().map(|e| &mut e.mix), |v: &mut Self, c, w, cx| v.set_edit_color(c, w, cx), cx))
                 .into_any_element()
         } else {
@@ -842,14 +866,16 @@ impl PartStudioView {
                 .pr(px(4.))
                 .items_start()
                 // Live: the label box is 12 px (its 5 px padding overlaps the text).
-                .child(noshape_ui::appearance_label(div().w(px(12.)).flex_none().pt(px(6.)).pl(px(2.)).h(px(21.))).child(label))
+                .child(div().w(px(12.)).flex_none().pt(px(6.)).pl(px(2.)).h(px(21.)).text_size(px(12.)).line_height(px(16.)).text_color(gpui_kit::rgb(0x666666)).child(label))
                 .child(
                     // The input itself is the field (live's runner clicks its middle: appearance-face-row-remove).
                     div()
                         .map(|d| crate::ui_script::mark(d, move || format!("field:{label}")))
                         .w(px(w))
-                        .map(|d| noshape_ui::appearance_field(d, focused))
-                        .child(noshape_ui::appearance_input(Input::new(input).appearance(false))),
+                        .h(px(27.))
+                        .border_b_1()
+                        .border_color(if focused { gpui_kit::rgb(0x1651b0) } else { gpui_kit::rgb(0xd7d7d7) })
+                        .child(Input::new(input).appearance(false).h(px(26.)).text_size(px(13.)).text_color(gpui_kit::rgb(0x000000)).pl(px(3.)).pr(px(2.))),
                 )
         };
         let (hex, ch, a_in) = (e.hex.clone(), e.channels.clone(), e.alpha.clone());
@@ -869,9 +895,19 @@ impl PartStudioView {
             .cursor_pointer()
             .tooltip(crate::ui::tooltip("Change part transparency"))
             .child(canvas(move |b, _, _| t1.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
-            .child(noshape_ui::appearance_track(div().absolute().left_0().right_0().top(px(9.))))
+            .child(div().absolute().left_0().right_0().top(px(9.)).h(px(2.)).bg(gpui_kit::rgb(0x777777)))
             .child(
-                noshape_ui::appearance_knob(div().absolute().top(px(5.)).left(relative(alpha)).ml(px(-6.))),
+                div()
+                    .absolute()
+                    .top(px(5.))
+                    .left(relative(alpha))
+                    .ml(px(-6.))
+                    .size(px(11.))
+                    .rounded_full()
+                    .bg(gpui_kit::rgb(0xffffff))
+                    .border_1()
+                    .border_color(gpui_kit::rgb(0x888888))
+                    .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.6), offset: point(px(0.), px(0.)), blur_radius: px(3.), spread_radius: px(0.), inset: false }]),
             )
             .on_mouse_down(MouseButton::Left, cx.listener(move |this, ev: &MouseDownEvent, w, cx| {
                 if let Some(e) = &mut this.ui.appearance_edit {
@@ -904,7 +940,10 @@ impl PartStudioView {
         .h(px(26.))
         .w(px(97.))
         .pl(px(6.))
-        .map(noshape_ui::appearance_choice)
+        .rounded(px(0.))
+        .border_0()
+        .border_b_1()
+        .border_color(gpui_kit::rgb(0xd7d7d7))
         .text_size(px(14.))
         // Live's runner names it by its label (app44-appearance s17).
         .map(|d| crate::ui_script::mark(d, || "dropdown:Tessellation quality".into()));
@@ -940,14 +979,19 @@ impl PartStudioView {
                     (false, false) => d.left(px(-5.)).bottom(px(2.)),
                 })
                 .w(px(220.))
-                .h(noshape_ui::form_height(if faces.is_some() { 372. } else { 371. }))
-                .bg(noshape_ui::appearance_ground())
-                .map(noshape_ui::form_edge)
+                .h(px(if faces.is_some() { 401. } else { 400. }))
+                .bg(with_alpha(gpui_kit::rgb(0xffffff), 0.95))
+                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
                 .text_color(pal.text)
                 .child(
-                    noshape_ui::form_header()
-                        .child(crate::ui::panel_title("ps-appearance", div().flex_1().child(title)))
-                        .child(div().id("ap-ok").map(|d| noshape_ui::accept_box(d, !changed, false)).cursor(CursorStyle::Arrow).child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into())).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    h_flex()
+                        .h(px(29.))
+                        .flex_none()
+                        .bg(gpui_kit::rgb(0xffffff))
+                        .border_b_1()
+                        .border_color(gpui_kit::rgb(0xd7d7d7))
+                        .child(crate::ui::panel_title("ps-appearance", div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).child(title)))
+                        .child(div().id("ap-ok").size(px(28.)).flex().items_center().justify_center().bg(pal.accept).when(!changed, crate::ui::disabled_accept).cursor(CursorStyle::Arrow).child(crate::ui_script::wrap(crate::assets::icon("dialog-ok", 24., cx).into_any_element(), || "button:ok".into())).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if changed {
                                 this.accept_appearance(cx);
                             }
@@ -955,9 +999,12 @@ impl PartStudioView {
                         .child(
                             div()
                                 .id("ap-cancel")
-                                .map(|d| noshape_ui::cancel_box(d, false))
+                                .size(px(28.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
                                 .cursor(CursorStyle::Arrow)
-                                .child(crate::ui_script::wrap(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)).into_any_element(), || "button:cancel".into()))
+                                .child(crate::ui_script::wrap(crate::assets::icon("dialog-cancel", 24., cx).into_any_element(), || "button:cancel".into()))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.cancel_appearance(cx))),
                         ),
                 )
@@ -979,10 +1026,10 @@ impl PartStudioView {
                                     h_flex()
                                         .h(px(18.))
                                         .text_size(px(13.33))
-                                        .text_color(noshape_ui::appearance_pick().0)
+                                        .text_color(gpui_kit::rgb(0x555555))
                                         .child(div().flex_1().min_w_0().truncate().child(crate::ui::user_text(text)))
                                         .when_some(r, |d, r| {
-                                            d.child(div().id(("ap-chip-x", i)).px(px(3.)).text_color(noshape_ui::appearance_pick().1).child("×").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                                            d.child(div().id(("ap-chip-x", i)).px(px(3.)).text_color(gpui_kit::rgb(0x777777)).child("×").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                                 cx.stop_propagation();
                                                 if let Some(EditTarget::Faces(f, _)) = this.ui.appearance_edit.as_mut().map(|e| &mut e.target) {
                                                     f.retain(|x| *x != r);
@@ -1008,20 +1055,20 @@ impl PartStudioView {
                         ),
                     )
                 })
-                .child(noshape_ui::appearance_tabs([tab("ap-tab-palette", "Palette", !mixer, false, 115., cx), tab("ap-tab-mixer", "Mixer", mixer, true, 105., cx)]))
+                .child(h_flex().h(px(26.)).flex_none().border_b_1().border_color(gpui_kit::rgb(0xeeeeee)).child(tab("ap-tab-palette", "Palette", !mixer, false, 115., cx)).child(tab("ap-tab-mixer", "Mixer", mixer, true, 105., cx)))
                 .child(body)
                 .child(
                     h_flex()
                         .h(px(27.))
                         .flex_none()
-                        .child(div().ml(px(6.)).w(px(66.)).h(px(22.)).rounded(noshape_ui::appearance_corner()).bg(noshape_ui::appearance_frame()).child(div().size_full().rounded(noshape_ui::appearance_corner()).bg(color(rgb, alpha))))
+                        .child(div().ml(px(6.)).w(px(66.)).h(px(22.)).bg(gpui_kit::rgb(0xffffff)).child(div().size_full().bg(color(rgb, alpha))))
                         .child(slider)
                         .child(div().flex_1())
                         .child(field("A", &a_in, 30., f_a)),
                 )
                 .child(h_flex().h(px(27.)).flex_none().child(field("#", &hex, 60., f_hex)).child(field("R", &ch[0], 30., f_ch[0])).child(field("G", &ch[1], 30., f_ch[1])).child(field("B", &ch[2], 30., f_ch[2])))
-                .child(noshape_ui::appearance_label(div().h(px(26.)).flex_none().pt(px(5.)).px(px(5.))).child("Custom colors"))
-                .child(h_flex().h(px(26.)).flex_none().pl(px(6.)).child(noshape_ui::appearance_add().child("+")))
+                .child(div().h(px(26.)).flex_none().pt(px(5.)).px(px(5.)).text_size(px(12.)).line_height(px(16.)).text_color(gpui_kit::rgb(0x666666)).child("Custom colors"))
+                .child(h_flex().h(px(26.)).flex_none().pl(px(6.)).child(div().size(px(19.)).flex().items_center().justify_center().border_1().border_color(gpui_kit::rgb(0x999999)).text_size(px(14.)).text_color(gpui_kit::rgb(0x999999)).child("+")))
                 .when(is_part, |d| {
                     d.child(h_flex().h(px(32.)).flex_none().px(px(5.)).justify_between().child(div().text_size(px(12.)).child("Tessellation quality")).child(tess_select))
                         .child(div().h(px(19.)).flex_none().px(px(5.)).pt(px(3.)).text_size(px(12.)).line_height(px(13.2)).child(tess_note))
@@ -1354,8 +1401,8 @@ impl PartStudioView {
                 .flex_1()
                 .items_center()
                 .justify_center()
-                .child(crate::ui::empty_art(icon, svg().path(crate::assets::icon_path(icon)).w(px(200.)).h(px(170.)).flex_none().text_color(pal.illustration)))
-                .child(noshape_ui::empty_text(div().mt(px(noshape_ui::empty_gap(20.))).text_size(px(14.67)).line_height(px(22.)).text_color(pal.text_muted)).child(text))
+                .child(svg().path(crate::assets::icon_path(icon)).w(px(200.)).h(px(170.)).flex_none().text_color(pal.illustration))
+                .child(div().mt(px(20.)).text_size(px(14.67)).line_height(px(22.)).text_color(pal.text_muted).child(text))
         });
         v_flex()
             .when(empty.is_some(), |d| d.flex_1())

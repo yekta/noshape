@@ -55,21 +55,10 @@ fn installed() -> &'static Installed {
     unsafe { INSTALLED.load(Ordering::Acquire).as_ref() }.unwrap_or_else(|| &CLASSIC_LIGHT)
 }
 
-fn install(theme: &'static Theme, light: &'static Theme, look: &'static Installed) {
+fn install(theme: &'static Theme, look: &'static Installed) {
     noshape_theme::set_current(theme);
-    noshape_theme::set_light_part(light);
     INSTALLED.store(std::ptr::from_ref(look).cast_mut(), Ordering::Release);
     gpui_kit::set_hex_theme((!look.hex.is_empty()).then_some(&look.hex[..]), theme.mode == noshape_theme::Mode::Dark);
-}
-
-/// Hover, pressed, selected, focused and disabled show at once: the component library's own springs and fades between
-/// two states (a checkbox's tick, a switch's thumb, a tab's mark, a field's border) take no time.
-pub fn states_at_once(cx: &mut gpui_kit::App) {
-    let motion = &mut gpui_kit::component::Theme::global_mut(cx).motion;
-    motion.duration_fast = std::time::Duration::ZERO;
-    for spring in [&mut motion.spring_control, &mut motion.spring_move] {
-        *spring = gpui_kit::base::Spring::new(std::time::Duration::ZERO);
-    }
 }
 
 /// The light palette, whatever the theme: what stays light in dark mode
@@ -90,10 +79,10 @@ pub fn p() -> &'static Palette {
 /// (the patched gpui's `rgb()` / `rgba()` hook).
 pub fn set_dark(on: bool) {
     match (new_look().is_some(), on) {
-        (true, true) => install(shipped("dark"), shipped("light"), &DARK),
-        (true, false) => install(shipped("light"), shipped("light"), &LIGHT),
-        (false, true) => install(shipped("classic-dark"), shipped("classic-light"), &CLASSIC_DARK),
-        (false, false) => install(shipped("classic-light"), shipped("classic-light"), &CLASSIC_LIGHT),
+        (true, true) => install(shipped("dark"), &DARK),
+        (true, false) => install(shipped("light"), &LIGHT),
+        (false, true) => install(shipped("classic-dark"), &CLASSIC_DARK),
+        (false, false) => install(shipped("classic-light"), &CLASSIC_LIGHT),
     }
 }
 
