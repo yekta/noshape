@@ -361,7 +361,8 @@ enum DragState {
     Geometry { handle: DragHandle, at: Option<DVec2> },
     /// Pressed on a dimension label: moves it when dragged, selects it on release.
     /// (`dragging`: past the drag start, so the label follows the pointer wherever it goes after.)
-    Label { constraint: ConstraintId, start: DVec2, moved: bool, dragging: bool },
+    /// `by_line`: pressed on its lines, away from the value.
+    Label { constraint: ConstraintId, start: DVec2, moved: bool, dragging: bool, by_line: bool },
     /// Pressed on a constraint glyph: moves it when dragged, selects it on release.
     Glyph { constraint: ConstraintId, entity: EntityId, start: DVec2, orig: DVec2, moved: bool, additive: bool },
     /// Dragging an on-canvas pattern / transform manipulator.
@@ -1374,6 +1375,8 @@ pub struct SketchEditor {
     center_arc_last: Option<DVec2>,
     /// Label/glyph pressed in the GPUI overlay (consumed by the next tool_down).
     pub pressed_label: Option<(ConstraintId, bool, bool)>,
+    /// [`Self::pressed_label`] was pressed on the dimension's lines, not on its value.
+    pub pressed_label_by_line: bool,
     pub pressed_glyph: Option<(ConstraintId, EntityId, bool)>,
     /// The pressed glyph tile's centre on the sketch plane, where the view draws it.
     pub pressed_glyph_at: Option<DVec2>,
@@ -2415,6 +2418,7 @@ impl SketchEditor {
             center_arc_sweep: 0.0,
             center_arc_last: None,
             pressed_label: None,
+            pressed_label_by_line: false,
             pressed_glyph: None,
             pressed_glyph_at: None,
             pressed_region: None,
@@ -4785,9 +4789,10 @@ impl SketchEditor {
             self.pressed_glyph_at = None;
         }
         // Overlay labels and glyphs take the press first, whatever the tool.
+        let by_line = std::mem::take(&mut self.pressed_label_by_line);
         if let Some((cid, _, select)) = self.pressed_label.take() {
             // `moved: true` up front suppresses the selection toggle (double-click edit).
-            self.drag = Some(DragState::Label { constraint: cid, start: p, moved: !select, dragging: false });
+            self.drag = Some(DragState::Label { constraint: cid, start: p, moved: !select, dragging: false, by_line });
             return EditOutcome::none();
         }
         // Transform's handles win over a constraint tile under them (live tf203-rect-move: the square at (19, 19) over the
@@ -7790,11 +7795,19 @@ impl SketchEditor {
         match self.drag.clone() {
             // A geometry drag's step was solved above; a press not yet dragged past the start, or a repeated pointer.
             Some(DragState::Pending { .. } | DragState::Geometry { .. }) => EditOutcome::none(),
-            Some(DragState::Label { constraint, start, dragging, .. }) => {
+            Some(DragState::Label { constraint, start, dragging, by_line, .. }) => {
                 if !dragging && self.below_drag_start(p - start) {
                     return EditOutcome::none();
                 }
-                self.drag = Some(DragState::Label { constraint, start, moved: true, dragging: true });
+                // Only its value moves a dimension: from its lines the drag box-selects (live2 DIM-EXTENSION-LINE-DRAG,
+                // hm1223-feel-states s130).
+                if by_line {
+                    self.drag = Some(DragState::Box { start });
+                    self.box_end = Some(p);
+                    self.box_remove = false;
+                    return EditOutcome::redraw();
+                }
+                self.drag = Some(DragState::Label { constraint, start, moved: true, dragging: true, by_line });
                 data.dimension_labels.insert(constraint.0, [p.x, p.y]);
                 EditOutcome::changed()
             }
@@ -28686,6 +28699,27 @@ mod tests {
         }
         assert!(ed.delete_selection(&mut d));
         assert!(d.sketch.entity(line).is_none() && d.sketch.constraint(h).is_none() && d.sketch.constraint(dim).is_none());
+    }
+
+    /// Live2 hm1223-feel-states s130 and DIM-EXTENSION-LINE-DRAG (two takes): a drag from a dimension's line moves no label
+    /// and selects what its box holds, a click there selects the dimension.
+    #[test]
+    fn a_drag_from_a_dimensions_line_box_selects() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let line = d.sketch.add_line(v(0.0, 0.0), v(0.03, 0.0));
+        let circle = d.sketch.add_circle(v(0.015, 0.015), 0.003);
+        let cid = d.sketch.add_constraint(ConstraintKind::Length { curve: line, value: 0.03 }).unwrap();
+        let (value, at) = ([0.015, 0.02], v(0.005, 0.02));
+        d.dimension_labels.insert(cid.0, value);
+        for (to, constraints, entities) in [(at, vec![cid], vec![]), (v(0.022, 0.008), vec![], vec![circle])] {
+            (ed.pressed_label, ed.pressed_label_by_line) = (Some((cid, false, true)), true);
+            ed.tool_down(&mut d, at, None, false, false);
+            ed.tool_drag(&mut d, to);
+            ed.tool_up(&mut d, to);
+            assert_eq!((&ed.selected_constraints, &ed.selection), (&constraints, &entities), "released at {to}");
+            assert_eq!(d.dimension_labels.get(&cid.0), Some(&value), "the value stays");
+            ed.selected_constraints.clear();
+        }
     }
 
     #[test]
