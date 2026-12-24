@@ -123,6 +123,7 @@ fn page_name(data: &'static [u8]) -> &'static str {
         GLYPH_FS_IMPORT => "page-import",
         GLYPH_BRUSH => "page-format",
         GLYPH_PULSE => "page-profile",
+        GLYPH_REMOVE_CIRCLE => "page-remove",
         _ => "",
     };
     if crate::assets::has_flat_icon(name) { name } else { "" }

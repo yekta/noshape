@@ -70,6 +70,11 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
     });
     let empty_name = input.read(cx).value().trim().is_empty();
     let picked = props.picked.is_some();
+    let floating = noshape_ui::floating();
+    let faded = noshape_ui::t().opacity.disabled;
+    let remove_ink = Hsla::from(gpui_kit::rgb(0x333333));
+    let remove = crate::os_ui::page_icon(crate::os_ui::GLYPH_REMOVE_CIRCLE, 20., if picked { remove_ink } else { remove_ink.opacity(0.4) }, cx);
+    let remove = if picked || !floating { remove } else { div().opacity(faded).child(remove).into_any_element() };
     let square = |id: &'static str, icon: AnyElement, border: Rgba| {
         div()
             .id(id)
@@ -81,7 +86,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
             .bg(gpui_kit::rgb(0xffffff))
             .border_1()
             .border_color(border)
-            .rounded(px(3.5))
+            .rounded(px(if floating { noshape_ui::t().radius.control } else { 3.5 }))
             .cursor_pointer()
             .hover(|d| d.bg(pal.panel_hover))
             .child(icon)
@@ -147,7 +152,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
                     // Live psb/nv-911 / nv-915: a solid #333 ⊗ in an #aaa border once a
                     // view is picked, 40 % in a #ddd border before.
                     .child(
-                        square("nv-remove", crate::os_ui::glyph(crate::os_ui::GLYPH_REMOVE_CIRCLE, 20., if picked { Hsla::from(gpui_kit::rgb(0x333333)) } else { Hsla::from(gpui_kit::rgb(0x333333)).opacity(0.4) }).into_any_element(), if picked { gpui_kit::rgb(0xaaaaaa) } else { gpui_kit::rgb(0xdddddd) })
+                        square("nv-remove", remove, if picked { gpui_kit::rgb(0xaaaaaa) } else { gpui_kit::rgb(0xdddddd) })
                             .tooltip(crate::ui::tooltip("Remove view"))
                             .on_click(act(Action::Remove)),
                     ),
