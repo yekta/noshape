@@ -1,45 +1,38 @@
-# look: handoff (2026-12-24, 04:25 UTC)
+# look: handoff (2026-12-24, 07:17 UTC)
 
 Owns the icons, the 3D view's look and the view cube (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt`
 and `prompt-look.txt`). Everything shows only with `NOSHAPE_THEME=light|dark`; Classic is unchanged.
 
 **On main:** the click fix, the 3D icons, thin lines, the 3D look from the theme files, the lead's picture notes (`10cafa07`), the performance
-fixes (`11a078b208`, `bf7aee12ae`), DM Sans in the 3D view and the dimension and pattern label boxes (`0ecae8e6eb`, `0c654e038e`; the boxes
-have not been looked at in the app yet, light and dark), a selected plane's name (`251c113279`), the lead's six points on the state sheets
+fixes (`11a078b208`, `bf7aee12ae`), DM Sans in the 3D view and the dimension and pattern label boxes (`0ecae8e6eb`, `0c654e038e`), a selected plane's name (`251c113279`), the lead's six points on the state sheets
 (`9d2e92d182`, `2488170aca`: `Look::solid_marks`, regions one amber, filled plane handles). Point 4: live shows no difference for a selected face,
 vertex or plane under the pointer (behaviours.md, "Hover / select look matrix"; an edge adds its midpoint mark), so our brighter amber is gone.
 
 ## In flight (systemd units on vibe; each writes `/root/look-scratch/<name>.finished`; `wake.sh <name>...` waits for the first)
 
-1. **New state sheets, run `s3`** on vibe2 (unit `look-s3`, in the slot's line; app `9d2e92d182` in `~/tmp/look/noshape-lit`, `s3.ready` there): every scene
-   again with edge, sketch line, constraint tile (`lk-tile`, new: shots 3 to 7 are line hovered, tile hovered, click, line hovered, tile hovered; not tried yet)
-   and cube corner, bracket and callout. Pictures come to `win/s3/states/<theme>/<scene>`. Then `draw/states.py s3 s3 states3` (add the tile row),
-   look at crops, full sheets to `/root/lead-scratch/design/look-states-{light,dark}.png` (still the old ones there), paths to the lead: they go to the user.
-   Plane handles and the region's amber have been seen in no picture yet: look at those first. The app lacks `2488170aca`.
-2. **Empty pages and loading states**, worktree look-empty, branch `agent/look-empty`, three commits on design's `d973508424`, last `699332d051`. Clippy, all unit
-   tests of the ten crates and the style guard pass; the gallery page has been looked at, light and dark (`/root/lead-scratch/design/look-empty-gallery.png`).
-   - Unit `look-ge1`: the app built on spark (behind the nightly deep tests, up to 09:00 UTC; from the tree before `699332d051`), then `look-ge1-pics`: 13 scenes
-     with empty pages, light and dark, to `win/ge1/empty/<theme>/<scene>`. Look at them.
-   - Classic is the same by calculation only: compare it in the app before landing.
-   - Not done: preferences' "No tools added" (that crate has no noshape-ui); the panels' "Learn more" links keep their mapped colour.
-   - design sends its new hash when it rebases (its land 2 was queued again at 04:20): `git rebase --onto <new> d973508424`. It lands after design-ui.
-   - The gallery's pictures on a Mac: `gal.sh <name>` with line 515 of `vendor/gpui-pre-wgpu/src/wgpu_context.rs` patched to include `METAL`, as `g4.sh` does
-     for its run; never commit that.
-3. **GitHub performance.** The branch run 51463304602: both macOS jobs green (38 and 39 min, big models included), the ones that had wedged. Linux and Windows never
-   reached the benchmark (the build from source was killed, and over 90 min); normal runs download the release. The branch and the Macs' folders are deleted.
-   Unit `look-gh-main` writes `gh-main.finished` with the first run on main after the 05:00 UTC release: read it. Red: the next cause.
+1. **Two small fixes**, worktree look-handoff, not landed: `c19e4d52d8` (a region picked outside its sketch as clear an amber as in it) and `8297225895`
+   (a lit edge's midpoint ring lies whole on the solid band). Unit `look-s4`: theme, scene and part-studio-ui's hover tests on ymini (`t4.finished`), and
+   the app on spark behind bool's suite (never ahead of bool's gate), then every scene, light and dark, to `win/s4/states/<theme>/<scene>` (`s4.finished`). Green: land both.
+2. **The final state sheets**, from s4: `python3 -W ignore draw/states3.py s4 s4 states4`, look at crops (constraint tile row, regions, midpoint ring), full sheets to
+   `/root/lead-scratch/design/look-states-{light,dark}.png` (the ones there are the old look), paths into this file and to the lead, who reviews
+   them before the user sees them. Point 4's answer: live shows no difference for a selected face, point or plane under the pointer; an edge and a
+   shown sketch line only add the midpoint mark; ours does the same.
+   The same run takes `lk-prefs` (shortcut and toolbar rows of Preferences), `lk-dim`, `lk-lpat`, `lk-spat` (label boxes): look at them too.
+3. **Empty pages, spinner, loading states and the icons' tones from the theme**, worktree look-empty, branch `agent/look-empty`, pushed as `parked/look-empty` (without the last
+   commit, the icon tones, until unit `look-i1` is green), five commits on design's `d973508424`. Empty pages: tests, style guard, pictures and the Classic compare are done.
+   It waits for design's new hash (the lead, 24 Dec 07:3x: don't rebase onto a guess; the lead itself is stopped by the user), then `git rebase --onto <new> d973508424`, check, land.
+   Not done: preferences' "No tools added" (that crate has no noshape-ui); the panels' "Learn more" links keep their mapped colour.
+   The gallery's pictures on a Mac: `gal.sh <name>` with line 515 of `vendor/gpui-pre-wgpu/src/wgpu_context.rs` patched to include `METAL`, as `g4.sh` does; never commit that.
+4. **GitHub performance.** Both macOS jobs are green (branch run 51463304602). Linux and Windows never reached the benchmark there. Unit `look-gh-main` writes
+   `gh-main.finished` with the first run on main after the 05:00 UTC release: read it. Red: the next cause.
 
 Known, left as it is: the contact shadow darkens lit lines too (in Classic as well).
 
-## Waiting on others
-
-- **design's land 2.** After it: the constraint tiles again (new sheet), the two preference rows, and the state sheets once more if its colours
-  change them. Keep main's `[view3d]` values where its theme files conflict.
-- **design's `[icon]` table** has `secondary-line` with my two values; when it is on main, `icon_roles.rs` reads it and its own table goes.
+To clean up when item 2 is done: `noshape-green`, `noshape-lit`, `s3.ready` in vibe2 `~/tmp/look/`; `bin/{gbase,ge3,s4}` and their `.ready` files on spark.
 
 ## The look's values
 
-- Icon tones: `primary`, `secondary` (blocks), `secondary-line` (strokes up to 2.75 units, small dots and arrow heads): `#a6a6ab` light, `#808086` dark.
+- Icon tones: `primary`, `secondary` (blocks), `secondary-line` (strokes up to 2.75 units, small dots and arrow heads); the values are in the theme files' `[icon]`.
 - Plane names in light stay `#5f6d88`: the lightest tone the theme's 4.5:1 test allows (`themes_can_be_read`).
 - Light theme's part light: fill 0.22, key 0.44, sky 0.56, wrap 0.3.
 - **States switch at once** (docs/DESIGN.md "Components"): read in the code of the cube and the 3D view, no fades found; not measured in the running app.
@@ -51,7 +44,7 @@ Known, left as it is: the contact shadow darkens lit lines too (in Classic as we
 
 ## Worktrees
 
-- `look-handoff` (all landed; the pictures test runs from it), `look-empty` (item 2) and `look-notes` (this file, detached; for pictures check out `agent/look-pics`). Commit this file by name, never `-a`: `f81dbc1b89` put
+- `look-handoff` (item 1; the pictures test runs from it), `look-empty` (item 3) and `look-notes` (this file, detached; for pictures check out `agent/look-pics`). Commit this file by name, never `-a`: `f81dbc1b89` put
   design's handoff back to an older version that way.
 - `agent/look-window` stays in git for its pictures-only commits (the shadow, the `NOSHAPE_PICTURES` switch); never to land.
 - `agent/look-revert` (`1211020d21`) takes back the first 21 commits; only for a failure that can't be fixed.
