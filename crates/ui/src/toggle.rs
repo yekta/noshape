@@ -50,6 +50,11 @@ pub fn toggle_room<E: Styled>(around: E) -> E {
     }
 }
 
+/// A switch a screen draws itself: themes whose settings are switches use theirs.
+pub fn page_switch(own: Div, on: bool) -> Div {
+    if switches() { switch(on, false, State::Idle) } else { own }
+}
+
 /// The keyboard's ring around a mark, over its outline.
 fn ring(corner: f32) -> Div {
     let t = t();

@@ -405,6 +405,7 @@ pub fn render_bar(doc: &Entity<DocModel>, cx: &App) -> Option<AnyElement> {
             .border_t_0()
             .border_color(rgb(0xcccccc))
             .rounded_b(px(6.))
+            .map(noshape_ui::page_banner)
             .child(word("Comparing".into(), 0x333333))
             .child(link("compare-go-base", s.base_label.clone(), s.base_side))
             .child(word("and".into(), 0x333333))
@@ -477,8 +478,8 @@ pub fn render_slider(doc: &Entity<DocModel>, cx: &App) -> Option<AnyElement> {
                     .w(px(TRACK))
                     .h(px(14.))
                     .cursor_pointer()
-                    .child(div().absolute().top(px(6.)).left_0().w(px(TRACK)).h(px(2.)).bg(rgb(0x777777)))
-                    .child(div().absolute().top(px(1.)).left(px(at - 6.)).size(px(12.)).rounded_full().bg(rgb(0xffffff)).border_1().border_color(rgb(0x888888)))
+                    .child(noshape_ui::page_track(div().absolute().top(px(6.)).left_0().w(px(TRACK)).h(px(2.)).bg(rgb(0x777777)), at / TRACK, 7.))
+                    .child(noshape_ui::page_knob(div().absolute().top(px(1.)).left(px(at)).ml(px(-6.)).size(px(12.)).rounded_full().bg(rgb(0xffffff)).border_1().border_color(rgb(0x888888)), 7.))
                     .child(
                         canvas(|_, _, _| {}, move |bounds, _, window, _| {
                             let set = set2.clone();

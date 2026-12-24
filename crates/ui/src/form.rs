@@ -1,7 +1,7 @@
 use crate::{Button, Glyph, apart_both, apart_down, field, floating, glyph, layers, line, medium, paint, shadow, t};
 use gpui_kit::component::button::{ButtonCustomVariant, ButtonVariants as _};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{AnyElement, BoxShadow, Div, ElementId, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Point, Stateful, StatefulInteractiveElement as _, Styled, div, point, px};
+use gpui_kit::{AnyElement, BoxShadow, Div, ElementId, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Point, Stateful, StatefulInteractiveElement as _, Styled, div, point, px, relative};
 use noshape_theme::{Color, FieldLabel, FieldStyle, MarkStyle, TabStyle};
 
 /// A feature dialog's frame.
@@ -542,6 +542,36 @@ pub fn slider(at: f32, width: f32, still: bool) -> [Div; 3] {
         track().w(px(at * width)).bg(paint(if still { look.track_off } else { look.track_on })),
         knob,
     ]
+}
+
+/// The line of a screen's own slider, filled up to `at` (0 to 1); its middle is `middle` below the slider's top.
+pub fn page_track(track: Div, at: f32, middle: f32) -> Div {
+    if !floating() {
+        return track;
+    }
+    let look = &t().form.foot;
+    let round = px(look.track_radius);
+    track
+        .top(px(middle - look.track_height / 2.))
+        .h(px(look.track_height))
+        .rounded(round)
+        .bg(paint(look.track))
+        .child(div().h_full().w(relative(at)).rounded(round).bg(paint(look.track_on)))
+}
+
+/// The knob of a screen's own slider, whose left edge is where the slider stands.
+pub fn page_knob(knob: Div, middle: f32) -> Div {
+    if !floating() {
+        return knob;
+    }
+    let look = &t().form.foot;
+    knob.top(px(middle - look.knob_size / 2.))
+        .ml(px(-look.knob_size / 2.))
+        .size(px(look.knob_size))
+        .bg(paint(look.knob))
+        .border(px(t().size.border))
+        .border_color(paint(look.rim))
+        .shadow(layers(&look.knob_shadow))
 }
 
 /// The height a [`slider`] takes.

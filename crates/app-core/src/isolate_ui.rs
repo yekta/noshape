@@ -226,9 +226,9 @@ fn slider<V: 'static>(spec: Slider, drag: SliderDrag<V>, set: SetT<V>, cx: &mut 
                 .child(div().absolute().top_0().bottom_0().left_0().w(relative(0.1)).bg(rgb(0x777777)))
                 .child(div().absolute().top_0().bottom_0().left(relative(0.1)).right_0().bg(linear_gradient(90., linear_color_stop(rgb(0x3e94ff), 0.), linear_color_stop(rgb(0xffffff), 1.))))
                 .child(div().absolute().top_0().left_0().size_full().rounded(px(6.)).border_2().border_color(rgb(0x777777))),
-            Track::Line => div().absolute().left_0().right_0().top(px(6.)).h(px(2.)).bg(rgb(0x777777)),
+            Track::Line => noshape_ui::page_track(div().absolute().left_0().right_0().top(px(6.)).h(px(2.)).bg(rgb(0x777777)), t, 7.5),
         })
-        .child(
+        .child(noshape_ui::page_knob(
             div()
                 .absolute()
                 .top(px(2.))
@@ -240,7 +240,8 @@ fn slider<V: 'static>(spec: Slider, drag: SliderDrag<V>, set: SetT<V>, cx: &mut 
                 .border_1()
                 .border_color(rgb(0x888888))
                 .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.6), offset: point(px(0.), px(0.)), blur_radius: px(3.), spread_radius: px(0.), inset: false }]),
-        )
+            7.5,
+        ))
         .child(canvas(move |b, _, _| t1.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
         .on_mouse_down(MouseButton::Left, cx.listener(move |this, e: &MouseDownEvent, window, cx| {
             *drag(this) = Some(id);

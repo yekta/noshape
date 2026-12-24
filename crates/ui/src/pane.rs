@@ -89,6 +89,15 @@ pub fn page_card<E: Styled>(frame: E) -> E {
     frame.rounded(px(t.radius.popup)).border(px(t.size.border)).border_color(paint(t.border.subtle)).shadow(shadow(|s| &s.popup))
 }
 
+/// A bar that hangs from the top of the graphics area and says what is on show.
+pub fn page_banner<E: Styled>(bar: E) -> E {
+    if !floating() {
+        return bar;
+    }
+    let t = t();
+    page_card(bar).border_t_0().rounded_t(px(0.)).bg(paint(t.surface.panel)).text_color(paint(t.text.primary))
+}
+
 /// A small dialog over the graphics area.
 pub fn page_dialog<E: Styled>(frame: E) -> E {
     if floating() { form_edge(frame) } else { frame }
