@@ -2762,14 +2762,25 @@ pub fn shell_part(part: &k::Shape, removed: &[k::Shape], t: f64, side: k::ShellS
 /// as a cavity bounded by the walls' offsets is (live cli-fillet2-segv's Shell 2: a 19.9 mm wall in a 20 mm plate
 /// fails; ours shaved 0.1 mm slivers touching the kept faces off it). Only checked where little went (under 1% of the
 /// part): one Boolean, at the working scale (qa's cli-suppress-segv Shell 2: in metres OCCT's builder failed after
-/// 0.5 s and the Shell passed on that alone; scaled, 0.3 s, its 0.0016 mm³ slivers).
+/// 0.5 s and the Shell passed on that alone; scaled, 0.3 s, its 0.0016 mm³ slivers). A cavity in the cut as it first
+/// comes is one, however wrong the rest of it: made right, it took seven more cuts to the same answer
+/// (c2-config-parts-links, 1 mm: 2.0 s for 0.9, SHELL-LINKS-SPEED-0112).
 fn removes_a_cavity(part: &k::Shape, removed: &[k::Shape], result: &k::Shape, t: f64) -> bool {
     let scaled = k::BooleanOptions { scaled: true, ..Default::default() };
-    let gone = k::boolean(k::BooleanOp::Cut, std::slice::from_ref(part), std::slice::from_ref(result), &scaled);
-    let Ok(gone) = gone.or_else(|_| k::cut(part, result)) else { return true };
+    let (parts, results) = (std::slice::from_ref(part), std::slice::from_ref(result));
     let kept: Vec<k::Shape> = part.faces().into_iter().filter(|f| !removed.iter().any(|r| r.is_same(f))).collect();
     let kept = k::Shape::compound(&kept);
-    gone.shape.solids().iter().any(|s| k::distance(s, &kept).map_or(true, |d| d.distance > t * 0.99))
+    let cavity = |gone: &k::Shape| gone.solids().iter().any(|s| k::distance(s, &kept).map_or(true, |d| d.distance > t * 0.99));
+    if let Ok(gone) = k::boolean(k::BooleanOp::Cut, parts, results, &k::BooleanOptions { unjudged: true, ..scaled }) {
+        if cavity(&gone.shape) {
+            return true;
+        }
+        if k::right_cut(parts, results, &gone) {
+            return false;
+        }
+    }
+    let Ok(gone) = k::boolean(k::BooleanOp::Cut, parts, results, &scaled).or_else(|_| k::cut(part, result)) else { return true };
+    cavity(&gone.shape)
 }
 
 /// Whether a shell result is the whole shelled part, not what is left of a
