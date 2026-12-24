@@ -1112,7 +1112,7 @@ fn trim_lights_a_lone_line_a_free_point_and_a_spline_not_a_dropped_fit_point(cx:
 
 /// Under Trim the selection Trim kept drops once the pointer lights a piece, also on a single move along the selected
 /// line (live sk550-trim-wide-hover-selected s38, hs442-presel-trim s38); a selected lone line lights whole, shows no
-/// hover and stays selected (live sk547-trim-hover-selected s37).
+/// hover and stays selected (live sk547-trim-hover-selected s37), as does a construction line (cq173-trim-construction s46).
 #[gpui::test]
 fn trim_drops_the_selection_when_a_piece_lights(cx: &mut TestAppContext) {
     let (window, view) = three_lines(cx, "st-trim-drop-sel", [(300., 500.), (450., 450.), (650., 650.)]);
@@ -1137,4 +1137,6 @@ fn trim_drops_the_selection_when_a_piece_lights(cx: &mut TestAppContext) {
     assert_eq!(selected_after(cx, lines[0], (320., 300.), &[(200., 150.), (330., 300.)]), [1, 0], "an empty spot keeps it, the piece drops it");
     assert_eq!(selected_after(cx, lines[2], (650., 260.), &[(650., 340.), (200., 150.), (650., 330.)]), [1, 1, 1], "the lone selected line keeps it");
     assert_eq!(selected_after(cx, lines[2], (650., 260.), &[(330., 300.)]), [0], "another line's piece drops it");
+    cx.update(|cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, d| d.sketch.set_construction(lines[0], true).unwrap())));
+    assert_eq!(selected_after(cx, lines[0], (320., 300.), &[(480., 300.)]), [1], "a selected construction line keeps it");
 }

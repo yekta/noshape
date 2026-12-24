@@ -2466,9 +2466,9 @@ impl PartStudioView {
                 // Trim keeps the selection it started with until the pointer lights a piece; a selected curve that
                 // lights whole shows no hover and keeps it, so does a glyph over a curve (live hs442-presel-trim s38;
                 // sk550-trim-wide-hover-selected s38, one move along the selected line; sk547-trim-hover-selected s37,
-                // the lone selected line; sk550-trim-hover-selected).
+                // the lone selected line; sk550-trim-hover-selected; a selected construction curve, cq173-trim-construction s46).
                 let kept = self.sketch.as_ref().filter(|ed| ed.tool == Tool::Trim).map(|ed| ed.selection.clone()).unwrap_or_default();
-                let lit = |e: noshape_sketch::EntityId| !(kept.contains(&e) && self.sketch_data(cx).is_some_and(|d| d.sketch.meets_nothing(e)));
+                let lit = |e: noshape_sketch::EntityId| !(kept.contains(&e) && self.sketch_data(cx).is_some_and(|d| d.sketch.meets_nothing(e) || d.sketch.entity(e).is_some_and(|x| x.construction)));
                 let trim_lit = !kept.is_empty() && self.glyph_under(*position).0.is_none() && self.trim_pick_at(p, cx).is_some_and(lit);
                 if let Some(out) = self.with_sketch(cx, |ed, data| {
                     if trim_lit {
