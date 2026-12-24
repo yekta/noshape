@@ -1,4 +1,4 @@
-# look: handoff (2026-12-24, 22:45 UTC)
+# look: handoff (2026-12-24, 23:15 UTC)
 
 Owns the icons, the 3D view's look and the view cube (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt`
 and `prompt-look.txt`). Everything shows only with `NOSHAPE_THEME=light|dark`; Classic is unchanged.
@@ -10,7 +10,10 @@ theme's colours, the test that hovered and selected show at once, arrows and che
 at a time, through its slot; if it stops answering, start nothing again and tell the lead at once. ymini's tickets stay as they are; ymini2 stays quiet for qa. At most 40 lines of output per command; contact sheets or one crop, never each full picture; end
 the turn at 180k with this file landed; never wait for the lead.
 
-## NOW: look-screens (worktree `look-screens`, branch `agent/look-screens` = `parked/look-screens`, `261816ac46`, 14 commits on main `6df9afda98`)
+## NOW: look-screens (worktree `look-screens`, branch `agent/look-screens` = `parked/look-screens`, `8226090b3c`, 16 commits on main of 23:05)
+
+**Land it once the Classic compare is clean and the lead has named the 05:00 candidate (about 00:30, lead 23:05).** On top of it `agent/look-tabs` (worktree look-tabs, `a205ef9f7a`, never compiled): the PDF tab, selected code, Release's help
+mark, the export rules' completions. After look-screens has landed: check that branch out in the look-screens worktree (keeps the target), clippy and tests of app-core, feature-studio-ui, release-ui, preferences-ui, pictures, land.
 
 Isolate, tool search, analysis panels, Feature Studio, history, releases (design has drawings, assemblies and the shared parts). Up to `9b96c3fcf9` clippy and the tests of its crates are green (ymini); the last two commits are in ck10. **It stays parked until the
 Classic compare is clean, then it lands, for the release after 25 Dec 05:00.** design lands after it (`parked/design-screens` sits on `e14dcebf09`): tell design when it's in, and before then if `side_body`, `list_panel` or `toolbar_slot` change.
@@ -21,9 +24,9 @@ Classic compare is clean, then it lands, for the release after 25 Dec 05:00.** d
 | Tool search | done; seen |
 | Analysis panels (curvature, draft, thickness, zebra, deviation, interference, connection, mass, measure) | done; the angle labels' ink in dark mended after s0, not seen again |
 | Section panel | design's, done |
-| Feature Studio | done, seen in u1; real code with a notice comes with u2 |
+| Feature Studio | done, seen in u1; code with a notice comes with u3 |
 | History, compare, merge, protection | the panel as a card is clean in u1; Compare's bar now stands on the toolbar's card (`toolbar_notice`, `notice_row` in shell.rs; version and protection bars too), its units no longer cut off: judge in u2 |
-| Releases, drafts, Company settings (numbering schemes) | numbering schemes opens; mended after u1, judge in u2: Approvers' help icon (was an empty box), workflow diagrams in the theme's colours (were white in dark), Preferences' headings, one left edge |
+| Releases, drafts, Company settings (numbering schemes) | numbering schemes opens; mended after u1: clean in u2 but the workflow popup (u3): Approvers' help icon (was an empty box), workflow diagrams in the theme's colours (were white in dark), Preferences' headings, one left edge |
 | Empty, error, loading | done; the empty history is clean and copied (`show-history-empty-{light,dark}.png`) |
 | Printing: 3D view | light colours in every new theme (on main) |
 | Printing: drawing | takes no colour from the theme; test `a_drawing_prints_the_same_in_every_theme`, parts' colours equal in light and dark (theme test) |
@@ -36,22 +39,22 @@ Classic compare is clean, then it lands, for the release after 25 Dec 05:00.** d
 
 **Runs, all detached (`systemctl is-active look-<unit>`), results in `/root/look-scratch/`. Start none twice:**
 
-| Unit | Host | What | Log, result |
+| Unit | Host | What | Result |
 |---|---|---|---|
-| ck8, ck9, mut (finished) | ymini | clippy and tests of all its crates at `9b96c3fcf9`: exit 0. The settings test fails without the crash's fix and passes with it | ck8.log, ck9.log, mut.finished |
-| ck10 | ymini | clippy and tests of ui, release-ui, history-ui, app-core, feature-studio-ui, noshape at `261816ac46` | ck10.log, ck10.finished |
-| sp (`sp.sh s2 u2`) | spark | the app of `261816ac46` is built there (exit 0, 22:4x); shoots 12 windows in its slot (at most 20 min): `s-rel-rc-dialog s-rel-view-workflow s-rel-settings s-fs-code-notice s-ver-compare-no-differences s-ver-history-open`, light and dark. No retries | b-s2.log, u2.finished (`NO APP` when the build failed), win/u2/u2 |
+| ck8, ck9, ck10 (finished) | ymini | clippy and tests of all its crates up to `261816ac46`: exit 0 | ck*.log |
+| ck11 | ymini | clippy and tests of ui, release-ui, part-studio-ui, assembly-ui at `480dffeac2` (the same patch before the rebase) | ck11.finished |
+| sp | spark | u3: workflow popup, Feature Studio with code and a notice, history; sketch and assembly toolbars at 1600 (light). The app is built, its slot ticket waits behind skasm's | u3.finished |
+| v111 | spark | the app of v0.4.111 for the compare (`~/tmp/look/bin/v111`) | b-v111.finished |
+| chain (`chain.sh`) | spark | after both: s2 built from look-screens as checked out, then one ticket each: u4 (analysis draft and measure labels, Feature Studio search and snippets), ka and kb (the Classic compare, 212 windows; 12 took a minute there) | u4, ka, kb.finished |
 
-My ticket u2 is out of vibe2's queue. vibe2 still has the app of about 22:16 (`~/tmp/look/bin/s2`) and v0.4.111 (`v111`), for the Classic compare. `/root/look-scratch/v3/jobs-u2.txt` has spark's paths, `jobs-k*.txt` vibe2's.
+vibe2 isn't needed any more: the compare runs on spark. Pictures already good in `/root/lead-scratch/design/`: `show-history-empty`, `show-release`, `show-compare`, `show-numbering`, `show-release-settings`, each `-light` and `-dark`.
 
-ops' spawn guard (its allowed file is now `ui-test-support/src/lib.rs`) has not run; the land queue runs it.
+**Then:** 1. judge u3 and u4 (`sheet.py u3 light out.png <scene without s->[:NN]`), save `show-workflow`, `show-feature-studio`, `show-history`, tell the lead. 2. `ccmp.py ka`, `ccmp.py kb`: a difference can come from another agent's work since v0.4.111,
+look before mending. 3. Land (`land1.sh look-screens lscreens` detached), tell design (it lands after; the assembly toolbar's fit sums and `style_guard.txt`'s lower counts are its business) and the lead. 4. Remove `~/tmp/look` and
+`~/agents/look-*` on vibe2 and spark, the copy on ymini, the tag `look-s1`, the worktrees.
 
-**Then:**
-1. Judge with `sheet.py u2 light out.png <scene without s->[:NN]` (the dialog is step 2 of rel-rc-dialog, numbering schemes and releases are steps 3 and 4 of rel-settings, Compare is step 3), mend, copy the best full windows to
-   `/root/lead-scratch/design/show-<screen>-{light,dark}.png` (history's too, now with the card) and send the lead the names, with `show-history-empty`. Company settings is a window of its own, 1280 x 900 at the top left: crop to it.
-2. **Classic compare on vibe2**, only after qa's verdict on the 05:00 release (not queued yet): `v3/jobs-k1.txt` to `jobs-k6.txt` (212 windows: 53 scenes, both Classic themes, `v111` as clu1 and `s2` as clu2), one ticket each: `v7.sh k1` ... `v7.sh k6` in detached
-   units one after the other, then `ccmp.py k1` ... `k6`. A difference can also come from another agent's work since v0.4.111: look before mending. Check first that `s2` there is from the commit to land, else build (`vb2.sh s2`).
-3. Rebase, `land1.sh look-screens <name>` detached, tell design and the lead the sha. Then remove `~/tmp/look` and `~/agents/look-screens` on vibe2, the copy on ymini, on spark `~/tmp/look` and `~/agents/look-*`, the tag `look-s1`, the worktree.
+- Toolbars: `toolbar_room` and `toolbar_set_gap` (shell.rs) give the fit the new look's own widths; test `the_toolbar_never_cuts_a_tool_off` (1100 to 2000 px, with linked custom features too).
+- **The style guard binary knows its worktree from when it was compiled**: `CARGO_MANIFEST_DIR=$PWD rustc --edition 2024 --test tests/style_guard.rs -o /root/look-scratch/guard/g` in that worktree's crates/app first. On `8226090b3c` it passes.
 
 **GitHub performance:** green on all systems after the 17:00 release of 24 Dec.
 
