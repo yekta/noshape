@@ -629,7 +629,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
                 .border_color(noshape_ui::rule(rgb(0xdee2e6)))
                 .text_size(px(13.))
                 .cursor_pointer()
-                .map(|d| noshape_ui::page_line(d, on, true, [rgb(BASE_ROW), pal.panel_hover]))
+                .map(|d| noshape_ui::pane_line(d, on, true, [rgb(BASE_ROW), pal.panel_hover]))
                 .child(name(in_base, Some(158.)))
                 .child(
                     div()

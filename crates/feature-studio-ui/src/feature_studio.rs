@@ -1938,8 +1938,7 @@ impl FeatureStudioView {
                     .px(px(8.))
                     .gap(px(8.))
                     .cursor_pointer()
-                    .map(noshape_ui::list_item)
-                    .hover(|d| d.bg(rgb(0xdef1fb)))
+                    .map(|d| noshape_ui::pane_line(d, false, true, [rgb(0xdef1fb); 2]))
                     .child(os::page_icon(os::GLYPH_FUNCTION, 16., pal.text, cx))
                     .child(div().flex_1().min_w_0().truncate().text_size(px(14.)).text_color(pal.text).child(s.label()))
                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {

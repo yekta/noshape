@@ -646,7 +646,7 @@ impl HistoryPanel {
                     .text_color(pal.text)
                     .cursor_pointer()
                     .when(f == current, |d| d.font_weight(noshape_ui::bold()))
-                    .map(|d| noshape_ui::page_line(d, f == current, true, [crate::theme::themed(0xb2ddf6, 0x092046), crate::theme::themed(0xdef1fb, 0x666666)]))
+                    .map(|d| noshape_ui::pane_line(d, f == current, true, [crate::theme::themed(0xb2ddf6, 0x092046), crate::theme::themed(0xdef1fb, 0x666666)]))
                     .child(label)
                     .on_click(cx.listener(move |t, _: &ClickEvent, _, cx| {
                         cx.stop_propagation();
@@ -1875,7 +1875,7 @@ impl Render for HistoryPanel {
                     .text_color(pal.text_muted)
                     .when(!noshape_ui::floating(), |d| d.bg(crate::theme::themed(0xf5f5f5, 0x333333)))
                     // Live: #b2ddf6, dark #092046 (dk-9a0), not the list's #134e96.
-                    .map(|d| noshape_ui::page_line(d, selected, compare_side.is_none() && self.node_hover.as_deref() != Some(r.key.as_str()), [crate::theme::themed(0xb2ddf6, 0x092046), crate::theme::themed(0xdef1fb, 0x666666)]))
+                    .map(|d| noshape_ui::pane_line(d, selected, compare_side.is_none() && self.node_hover.as_deref() != Some(r.key.as_str()), [crate::theme::themed(0xb2ddf6, 0x092046), crate::theme::themed(0xdef1fb, 0x666666)]))
                     .when_some(compare_side, |d, (base, _)| {
                         let (fill, bar) = if base { (crate::compare_mode::BASE_ROW, crate::compare_mode::BASE_BLUE) } else { (crate::compare_mode::TARGET_ROW, crate::compare_mode::TARGET_RED) };
                         d.bg(rgb(fill)).border_l(px(3.)).border_color(rgb(bar))
@@ -1928,7 +1928,7 @@ impl Render for HistoryPanel {
                     .line_height(px(21.))
                     .text_color(pal.text_muted)
                     // Live: #b2ddf6, dark #092046 (dk-9a0), not the list's #134e96.
-                    .map(|d| noshape_ui::page_line(d, selected, compare_side.is_none() && self.node_hover.as_deref() != Some(r.key.as_str()), [crate::theme::themed(0xb2ddf6, 0x092046), crate::theme::themed(0xdef1fb, 0x666666)]))
+                    .map(|d| noshape_ui::pane_line(d, selected, compare_side.is_none() && self.node_hover.as_deref() != Some(r.key.as_str()), [crate::theme::themed(0xb2ddf6, 0x092046), crate::theme::themed(0xdef1fb, 0x666666)]))
                     .when_some(compare_side, |d, (base, _)| {
                         let (fill, bar) = if base { (crate::compare_mode::BASE_ROW, crate::compare_mode::BASE_BLUE) } else { (crate::compare_mode::TARGET_ROW, crate::compare_mode::TARGET_RED) };
                         d.bg(rgb(fill)).border_l(px(3.)).border_color(rgb(bar))

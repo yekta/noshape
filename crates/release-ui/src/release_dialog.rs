@@ -567,7 +567,7 @@ impl Render for AddItemsDialog {
                                     .pl(px(34.))
                                     .gap(px(4.))
                                     .cursor_pointer()
-                                    .map(|d| noshape_ui::page_line(d, on, true, [blue, pal.row_hover]))
+                                    .map(|d| noshape_ui::pane_line(d, on, true, [blue, pal.row_hover]))
                                     .child(picture(&it, 70., "part", cx))
                                     .child(div().text_size(px(14.)).text_color(pal.text).child(crate::ui::user_text(it.name.clone())))
                                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.toggle(it.clone(), cx))),
@@ -587,7 +587,7 @@ impl Render for AddItemsDialog {
                             .pl(px(34.))
                             .gap(px(4.))
                             .cursor_pointer()
-                            .map(|d| noshape_ui::page_line(d, on, true, [blue, pal.row_hover]))
+                            .map(|d| noshape_ui::pane_line(d, on, true, [blue, pal.row_hover]))
                             .child(picture(&it, 70., icon, cx))
                             .child(div().text_size(px(14.)).text_color(pal.text).child(crate::ui::user_text(it.name.clone())))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.toggle(it.clone(), cx))),
@@ -610,7 +610,7 @@ impl Render for AddItemsDialog {
                 .h(px(42.))
                 .pr(px(12.))
                 .gap(px(4.))
-                .map(|d| noshape_ui::page_line(d, true, false, [blue, blue]))
+                .map(|d| noshape_ui::pane_line(d, true, false, [blue, blue]))
                 .child(picture(it, 70., icon, cx))
                 .child(div().flex_1().text_size(px(14.)).text_color(pal.text).child(crate::ui::user_text(it.name.clone())))
                 .child(div().id(SharedString::from(format!("add-x-{k}"))).cursor_pointer().child(Icon::new(IconName::Close).with_size(px(18.)).text_color(gpui_kit::rgb(0xbd3039))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.toggle(it2.clone(), cx))))
@@ -3205,7 +3205,7 @@ impl Render for ReleaseDraftsPanel {
                 .py(px(8.))
                 .gap(px(16.))
                 .cursor_pointer()
-                .map(|d| noshape_ui::page_line(d, selected, true, [gpui_kit::rgb(0xbfe1f5), pal.row_hover]))
+                .map(|d| noshape_ui::pane_line(d, selected, true, [gpui_kit::rgb(0xbfe1f5), pal.row_hover]))
                 .child(crate::assets::icon(icon, 40., cx))
                 .child(
                     v_flex()
