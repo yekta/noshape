@@ -14492,8 +14492,9 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
         HHist        tr_hist;
         // (Not again where the fuse was two at a time already: the same slabs, the same union.)
         const bool   tree = one && fuse_tree_scaled(all, bop_parallel(), tr_out, tr_hist);
-        // (Two at a time can drop slabs too, a sleeve one wall thick whose two faces' slabs are the same: fused back.)
-        if (tree)
+        // (Two at a time can drop slabs too, a sleeve one wall thick whose two faces' slabs are the same: fused back. Not
+        // beside a free-form face's slab: a loft's came back with its rim twice, and the retry from outside builds it.)
+        if (tree && !t_slab_free_form)
           if (const std::vector<size_t> gone = dropped_slabs(tr_out); !gone.empty())
           {
             ShapeList    a1, a2;
