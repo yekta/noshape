@@ -1,4 +1,4 @@
-# design: current state (2026-12-24 15:21 UTC)
+# design: current state (2026-12-24 16:23 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-corners, the next stack), design-handoff
@@ -7,10 +7,7 @@ Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the pl
 
 ## FIRST: CLASSIC-LOOK-1224, on main (lead, 13:08: no hurry, for the 05:00 release; v0.4.112 ships without today's look)
 
-- Written: worktree design-handoff, branch `agent/classic-values`, `41c4f18e8c`, pushed to `parked/classic-values`. Guard 2 passed, refs broken 0.
-  NOT compiled yet: `/root/design-scratch/cv/ym2.sh` waits in ymini2's slot since 13:16 (theme and ui tests, clippy of six crates, tests of
-  app-core, part-studio-ui, release-ui, gallery; log `cvcheck.log`). Then: qa's 27 takes in Classic on spark (`/root/qa-scratch/bin/classic27.sh`,
-  read its head; before EVERY land from now on), then `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh`.
+- Written and tested: branch `agent/classic-values`, `f8602829c2` (worktree design-handoff). Only the compare is left, see NOW.
 - The rule in code: `crates/theme/src/classic.txt` (role, light, dark) against every colour of both Classic themes
   (`tests::classic_draws_v0_4_111s_colours`); a new role needs a row, by `/root/design-scratch/cv/table.py <tree>`, which also says what differs from
   c41700a5's own theme files. `cv/pairs.py <tree>`: roles whose light/dark pair v0.4.111's source never drew; look at each new one before writing
@@ -24,40 +21,38 @@ Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the pl
 - design-corners comes behind it and touches the same files: rebase, run `table.py` and look at each new row before committing the table, and keep
   its new `check_*`, `tip_*` and `page_*` helpers from bringing the differences back.
 
-## Runs under way (12-24 15:09): systemd units, they survive a session's end
+## NOW (16:23): what runs, and what to do when each ends
 
-`systemctl is-active design-<unit>`; logs in /root/design-scratch.
-- Classic fix `f8602829c2`: ALL its tests green (theme 11, ui 23 at 14:56 on ymini2; the other crates and clippy before). Only the compare is left.
-- design-corners `2cf9de085e`: green on ymini at 14:54 (clippy, 11 crates' tests, the host's files checked against the commit). Only the compare is left.
+Units (`systemctl is-active design-<n>`), logs in /root/design-scratch. None restarts itself; start none twice.
 
 | Unit | Host | What | Log |
 |---|---|---|---|
-| c27own | spark | app of `f8602829c2` in ~/agents/design-handoff, then qa's Classic takes with it; waits behind qa's v0.4.112 checks. Start qa's repaired `classic27.sh f8602829c2` only if this one fails | c27app.log, c27.log; /root/qa-scratch/suites/oldlook/f8602829-classic.txt |
-| c27corners | spark | qa's `classic27.sh 2cf9de085e` (since 14:55) | c27corners.log; /root/qa-scratch/suites/oldlook/2cf9de08-classic.txt |
+| c27corners | spark, put first by the lead | qa's `classic27.sh 2cf9de085e` | c27corners.log; /root/qa-scratch/suites/oldlook/2cf9de08-classic.txt |
+| c27own | spark, queued | the same for `f8602829c2`, only needed if the first shows more than expected | c27.log; .../f8602829-classic.txt |
+| ym1 | ymini | clippy and 11 crates' tests of `53fd331a89` (compiled; no failure seen up to 16:22) | ym1.out, cxcheck.log |
+| ck2 | ymini, starts after ym1 | clippy of everything, theme and ui tests of design-ui's tree as it is then (`6fbf55cfd4`) | ck2.out, ck2.log |
+| survey | spark, queued | 43 scenes, light and dark, whole window, with the app of `2cf9de085e` (`survey2-all.sh`) | survey2.log; pictures come to svl/ and svd/ |
 
-What follows:
-1. c27own with only its three expected differences (doc-help-menu-system-check, fs-profile-total-badge, sketch-tool-insert-image;
-   perhaps drw-* greens one step off): land from noshape-wt/design-handoff (`agent/classic-values`, `f8602829c2`):
-   `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` in the background. A new Classic colour role on main fails the table's test:
-   `cv/table.py <tree>` writes the row; check its value against v0.4.111 first.
-2. c27corners with only those: rebase design-corners on the landed fix, guard, refs, land (a rebase that brings look changes: compare again).
-3. Pictures are look's now (lead, 14:21; app on vibe2 of main 6c79cf9bee): ds-rows first, then ds-docs and the rest; look copies the best to
-   /root/lead-scratch/design/show-gap-*.png and removes that app afterwards. No app build of ours; design-v2 was stopped.
-
-## Written after `2cf9de085e` (15:15 to 15:25), top commit of `agent/design-corners` / `parked/design-corners`: NOT compiled yet, guard 2 passed
-
-- Commit `bbea1cc20e`. The run `ckn` (`cx.sh ymini ckn 'cargo check …'`, log ckn.log) waited in ymini's slot since 15:18 with these files in it. Fix what it says, then
-  clippy and the crates' tests (`ym1.sh`) before landing. This commit is NOT in the compare c27corners (that one is `2cf9de085e`): so land `2cf9de085e`
-  alone when its compare is clean, or compare the newer one first.
-- GD&T rows: `tolerance_frame` (no frame where fields are filled) and `tolerance_slot` (each value a filled box, the keyboard's with its line).
-- `page_swatch(cell, hex)`: colour swatches of the drawing's colour, note colour, line style, hatch, properties, and of Graphics preferences: the true colour
-  in dark (they went through the hex table), small corners, only the chosen one's outline. BOM and configuration cells: corners and line.
-- Compare's read-only checkbox (`check_read`), the "+" that keeps a custom colour (`page_button`), default tolerances' icon buttons (`page_toggle`).
-- No dead space: `.joined()` on about 45 more groups (dialog buttons, filters, lists, tiles) in every studio; what `dead.py <crate>` still lists are form
-  rows with a label between, or already joined. In Classic too: only hit areas change, nothing drawn.
-- Check in pictures: a tolerance dialog with two rows, the note colour popup in dark, the hatch dialog, Graphics preferences.
-- Next: pictures (look's app), Preferences' use of `list_item`/`page_*` (tell look), survey pictures, then DESIGN.md's step 5.
-- look's red 3D view was a stale object of its build (look, confirmed): nothing to fix in crates/theme.
+1. **Classic on main before 22:30** (lead, 16:15): c27corners with only the expected differences (doc-help-menu-system-check, fs-profile-total-badge,
+   sketch-tool-insert-image; perhaps drw-* greens one step off): land `2cf9de085e`, which contains the fix `f8602829c2`: check it out on a branch of its
+   own (worktree design-handoff is free for that), rebase, guard, refs, `touch -c`, `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` in the background; then
+   withdraw c27own (`systemctl stop design-c27own`, and end its slot wait on spark by its own pid, looked up in ps by `oldlook-f8602829-classic`).
+   More differences: c27own tells which commit it is. A new Classic colour role on main fails the table's test: `cv/table.py <tree>` writes the row.
+2. The three commits above `2cf9de085e` (branch agent/design-corners, `parked/design-corners`, HEAD `6fbf55cfd4`) need: ck2 clean, `ym1.sh` once more, their own
+   compare (`classic27.sh <HEAD>`), then land.
+   - `53fd331a89`: tolerance rows, `page_swatch`, small boxes, `.joined()` on 45 groups (only hit areas change in Classic). `rgb_hex` was `hex`.
+   - `d2c4eef12d`: preview slider in dark (`[form.foot]` in dark.toml), related rows in a faint blue without a line, measured values with room
+     (`corner_values`, `corner_values_alone`), Print setup's buttons. Never compiled.
+   - `6fbf55cfd4`: `page_primary`, `page_danger`, `page_second`, `page_option`, `primary_at_rest`, `page_accept_box`, `page_cancel_box`, `on_accent`; the kit's
+     main button takes `[action]` (app/src/main.rs; Classic's values are the same #1651b0). Used in the release, properties, reference, import, numbering
+     and toolbar dialogs, version bar, Feature Studio's Commit, update card. Ticks are `check_ink`, now `text.on-accent` (dark on the light blue of
+     dark). Test: `a_screens_own_buttons_take_the_look`. Guard 2 passed; never compiled.
+3. Pictures looked at so far, all by look, whole window, in /root/lead-scratch/design/: show-part, show-rows, show-extrude, show-menu, show-prefs, show-prefs-dialog,
+   show-prefs-keys, each -light and -dark. Good, but older than the fixes of point 2. When the survey ends: look at each picture, fix, copy the good ones as
+   show-<screen>-light/dark.png and tell the lead the names.
+4. Tell look: preferences-ui's own ticks (mouse_prefs 86, units_prefs 323, preferences_window 593) take `noshape_ui::check_ink`, its blue main buttons
+   (`rgb_static(0x1651b0)` in drawing, mouse, units and material prefs) `page_primary`; a new Classic role needs a row in classic.txt.
+5. spark: ~/tmp/design/app is a hard link to qa's main2cf9de08; ~/tmp/design/tree is a copy of the scripts. Delete both by name when the survey is done.
 
 ## design-corners now: `2cf9de085e` (`parked/design-corners`), 15 commits on the Classic fix, guard 2 passed, tests green
 
