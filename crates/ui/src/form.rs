@@ -34,6 +34,11 @@ pub fn narrow_header() -> Div {
     if floating() { header.mx(px(-t().form.pad)) } else { header }
 }
 
+/// The height of a [`narrow_form`]'s row that holds a dropdown.
+pub fn select_height(own: f32) -> Pixels {
+    px(if floating() { t().size.control } else { own })
+}
+
 /// A [`narrow_form`]'s header that has its own height and text: themes with one header for all dialogs give it theirs.
 pub fn own_header(header: Div) -> Div {
     if !floating() {

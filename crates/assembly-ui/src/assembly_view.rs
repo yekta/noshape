@@ -7048,7 +7048,7 @@ impl AssemblyView {
             .map(|e| format!("{name} did not regenerate properly: {e}"));
         let items = RELATION_KINDS.iter().map(|k| (SharedString::from(noshape_ops::assembly::relation_name(*k)), SharedString::from(noshape_ops::assembly::relation_name(*k)))).collect();
         self.relation_select.update(cx, |sel, _| sel.set_items(items, noshape_ops::assembly::relation_name(kind)));
-        let select = div().w(noshape_ui::row_width(194.)).h(px(28.)).child(self.relation_select.clone());
+        let select = div().w(noshape_ui::row_width(194.)).h(noshape_ui::select_height(28.)).child(self.relation_select.clone());
         let rows: Vec<AnyElement> = [r.a, r.b]
             .into_iter()
             .enumerate()

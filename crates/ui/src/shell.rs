@@ -201,6 +201,27 @@ pub fn strip(strip: Div) -> Div {
     strip.mr(px(t.shell.side)).p(px(t.space.xs)).gap(px(t.space.xxs)).rounded(px(t.radius.panel)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
 }
 
+/// A studio's own [`strip`], of `cells` buttons centred on the work area, `right` from its edge.
+pub fn edge_strip(strip: Div, cells: usize, right: f32) -> Div {
+    if !floating() {
+        return strip;
+    }
+    let t = t();
+    let (pad, gap, n) = (t.space.xs, t.space.xxs, cells as f32);
+    let height = n * t.size.control + (n - 1.) * gap + 2. * pad;
+    strip.joined().mt(px(-height / 2.)).right(px(right + t.shell.side)).p(px(pad)).gap(px(gap)).rounded(px(t.radius.panel)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
+}
+
+/// A button of an [`edge_strip`] that has its own size, line and hover.
+pub fn edge_cell<E: Styled>(cell: E, on: bool) -> E {
+    if !floating() {
+        return cell;
+    }
+    let t = t();
+    let fill = if on { paint(t.shell.rail_on) } else { gpui_kit::transparent_black() };
+    cell.size(px(t.size.control)).mt_0().border_0().rounded(px(t.radius.control)).bg(fill)
+}
+
 /// A button of the [`strip`]: `any` of its panels is open, `on` this one's.
 pub fn strip_cell(cell: Stateful<Div>, any: bool, on: bool) -> Stateful<Div> {
     let t = t();
