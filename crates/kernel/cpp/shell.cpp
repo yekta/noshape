@@ -1070,8 +1070,24 @@ bool walls_fill_part(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
   return false;
 }
 
+// Whether the surface `t` along `s`'s normal still has an area at `q`: a cylinder's own axis, and a torus's circle, have none.
+bool still_wide(const BRepAdaptor_Surface& s, const gp_Pnt2d& q, double t)
+{
+  gp_Pnt p;
+  gp_Vec du, dv, duu, dvv, duv;
+  s.D2(q.X(), q.Y(), p, du, dv, duu, dvv, duv);
+  const gp_Vec out  = du.Crossed(dv);
+  const double size = out.Magnitude();
+  const gp_Vec n    = out / size;
+  // (How the unit normal turns along u and along v.)
+  const auto turns = [&](const gp_Vec& of_out) { return (of_out - n * of_out.Dot(n)) / size; };
+  const gp_Vec along_u = du + turns(duu.Crossed(dv) + du.Crossed(duv)) * t;
+  const gp_Vec along_v = dv + turns(duv.Crossed(dv) + du.Crossed(dvv)) * t;
+  return along_u.Crossed(along_v).Magnitude() > 1e-4 * size;
+}
+
 // Whether a point `t` under a kept face is no nearer to another one, nor past a removed one: walls so thick leave something,
-// if only where they touch.
+// if only where they touch along a sheet.
 bool walls_leave_a_point(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t)
 {
   ShapeIMap       rm;
@@ -1127,7 +1143,7 @@ bool walls_leave_a_point(const TopoDS_Shape& solid, const std::vector<TopoDS_Sha
         continue;
       const gp_Dir way(f.Orientation() == TopAbs_REVERSED ? out : -out);
       const gp_Pnt at = p.Translated(gp_Vec(way) * t);
-      if (samples.at(at.XYZ(), least).first >= 0)
+      if (samples.at(at.XYZ(), least).first >= 0 || !still_wide(s, q, f.Orientation() == TopAbs_REVERSED ? t : -t))
         continue;
       if (++looked > 1000)
         return false;
@@ -1150,8 +1166,8 @@ bool walls_leave_a_point(const TopoDS_Shape& solid, const std::vector<TopoDS_Sha
 }
 
 // Whether an inward shell's walls touch all over what they'd leave: live keeps the part as it is, and fails when they are
-// any thicker (a 3 mm plate opened at its front, 1.5 mm and 1.51: shell-walls-fill-1224); a cube at half its width, where they
-// meet in a line only, fails too (live 1765).
+// any thicker (a 3 mm plate opened at its front, 1.5 mm and 1.51: shell-walls-fill-1224); a cube or a cylinder at half its
+// width, where they meet in a line only, fails too (shell-walls-touch-1224).
 bool walls_just_touch(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t)
 {
   return walls_leave_a_point(solid, removed, t) && !walls_leave_a_point(solid, removed, 1.001 * t);

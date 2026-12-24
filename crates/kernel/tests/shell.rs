@@ -2712,14 +2712,25 @@ fn a_shell_that_opens_nothing_is_an_error() {
         assert!(!ways.contains("slabs"), "{name}: seen only after {ways}");
         assert!(!shell_opens_somewhere(part, open, part, 2.0 * mm).unwrap(), "{name}: the part itself");
     }
-    // (Walls that just touch: the part as it was; any thicker, an error. Live shell-walls-fill-1224.)
+    let (cube, square, oblong, rod) = (b([0.0; 3], [40.0; 3]), b([0.0; 3], [40.0, 40.0, 60.0]), b([0.0; 3], [40.0, 30.0, 60.0]), c(0.0, 20.0, 60.0));
+    let top = |s: &Shape, h: f64| faces_where(s, |c| (c.z - h * mm).abs() < 1e-9);
+    let (cube_top, square_top, oblong_top, rod_top) = (top(&cube, 40.0), top(&square, 60.0), top(&oblong, 60.0), top(&rod, 60.0));
+    // (Walls that just touch along a sheet: the part as it was; along a line, or any thicker, an error. Live
+    // shell-walls-fill-1224 and shell-walls-touch-1224.)
     for (name, part, open, t, ok) in [
         ("plate", &plate, &front, 1.5, true), ("plate", &plate, &front, 1.51, false), ("plate", &plate, &front, 4.0, false),
         ("cup", &cup, &rim, 1.125, true), ("cup", &cup, &rim, 1.14, false),
+        ("box 40 x 30", &oblong, &oblong_top, 15.0, true), ("box 40 x 30", &oblong, &oblong_top, 15.01, false),
+        ("cube", &cube, &cube_top, 20.0, false), ("box 40 x 40", &square, &square_top, 20.0, false), ("cylinder", &rod, &rod_top, 20.0, false),
     ] {
         let r = shell_solid(part, open, t * mm, ShellSide::Inside, ShellMethod::Auto);
         let got = r.as_ref().map(|r| (r.shape.faces().len(), (vol(&r.shape) - vol(part)).abs() * 1e9 < 1e-3)).ok();
         assert_eq!(got, ok.then_some((part.faces().len(), true)), "{name} {t} mm by {}", last_shell_ways());
+    }
+    for (name, part, open, hollow) in [("cube", &cube, &cube_top, 0.008), ("box 40 x 40", &square, &square_top, 0.016), ("cylinder", &rod, &rod_top, 0.01257)] {
+        let r = shell_solid(part, open, 19.99 * mm, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+        let got = (vol(part) - vol(&r)) * 1e9;
+        assert!((got - hollow).abs() < 1e-3, "{name} 19.99 mm: {got} by {}", last_shell_ways());
     }
     // (Thicker than two walls by a little: a hollow as narrow.)
     for gap in [0.02, 0.5] {
