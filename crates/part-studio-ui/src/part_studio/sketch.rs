@@ -6238,7 +6238,7 @@ impl PartStudioView {
             let marker_w = marker.as_ref().map_or(0.0, |(t, _)| t.width * asc + 4.0 * wpp);
             let (hw, hh) = (0.5 * (marker_w + rest.width * asc) + 4.0 * wpp, 13.5 * wpp);
             if configured {
-                out.push(fill(vec![rect(anchor, hw, hh), rect(anchor, hw - wpp, hh - wpp).into_iter().rev().collect()], rgb(0xffc20e)));
+                out.push(fill(vec![rect(anchor, hw, hh), rect(anchor, hw - wpp, hh - wpp).into_iter().rev().collect()], configured_line()));
             }
             if let Some(bg) = bg {
                 out.push(fill(vec![rect(anchor, hw - if configured { wpp } else { 0.0 }, hh - if configured { wpp } else { 0.0 })], bg));
@@ -6298,7 +6298,7 @@ impl PartStudioView {
                 pad_x: 4.0,
                 radius: 4.0,
                 background: bg.map(Into::into),
-                border: configured.then(|| rgb(0xffc20e).into()),
+                border: configured.then(|| configured_line().into()),
                 // Centred on the value as laid out (live hm1217-dim-look: on the dimension line's middle).
                 offset: [0.0, if in_plane { -9.5 } else { -13.5 }],
             };
@@ -6986,7 +6986,7 @@ impl PartStudioView {
                     .rounded(px(4.))
                     .when_some(bg, |d, bg| d.bg(bg))
                     // Configured dimensions have a gold outline (Onshape).
-                    .when(is_configured, |d| d.border_1().border_color(rgb(0xffc20e)))
+                    .when(is_configured, |d| d.border_1().border_color(configured_line()))
                     .text_size(px(16.))
                     .text_color(fg)
                     .whitespace_nowrap()
@@ -9264,6 +9264,11 @@ fn pattern_label_box(y: f32, h: f32, picked: bool) -> Div {
     let text = if picked { rgb(chosen.1) } else { rgba(view().sketch.defined) };
     let label = div().absolute().top(px(y - h * 0.5)).h(px(h)).px(px(PATTERN_LABEL_PAD)).flex().items_center().bg(fill).text_size(px(16.)).text_color(text);
     if picked { label } else { label.hover(|s| s.bg(rgb(hover.0)).text_color(rgb(hover.1))) }
+}
+
+/// The outline of a dimension that has configurations.
+fn configured_line() -> Rgba {
+    gpui_kit::rgb_static(noshape_ui::t().dimension.configured.hex())
 }
 
 /// In the new look a value's box is a constraint tile's.

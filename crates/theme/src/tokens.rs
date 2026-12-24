@@ -477,6 +477,8 @@ tokens! {
         rest: Color,
         /// Around the field of a shape being drawn.
         drawing: Color,
+        /// Round a dimension that has configurations.
+        configured: Color,
         /// The button for tolerance and precision.
         tool: f32,
         tool_opacity: f32,

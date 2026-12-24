@@ -67,6 +67,7 @@ pub fn shortfalls(t: &Theme) -> Vec<Shortfall> {
         ("view3d.dimension.driven", v.dimension.driven),
         ("view3d.dimension.hover", v.dimension.hover),
         ("view3d.dimension.selected", v.dimension.selected),
+        ("dimension.configured", t.dimension.configured),
     ] {
         check(name, line, "view3d.background", bg, GRAPHIC);
     }
