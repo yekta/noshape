@@ -31,7 +31,9 @@ pub fn row(id: impl Into<ElementId>, depth: usize, state: State) -> Stateful<Div
 
 /// The line under a row that belongs with the selected one, over the row's last pixel: a border would move its text.
 pub fn related_line() -> Div {
-    div().absolute().left_0().right_0().bottom_0().h(px(t().size.border)).bg(paint(t().row.related_line))
+    // Inside the row's round corners.
+    let side = px(t().row.radius);
+    div().absolute().left(side).right(side).bottom_0().h(px(t().size.border)).bg(paint(t().row.related_line))
 }
 
 /// The title of a part of a panel: Features 12. `open` gives it an arrow to fold the part with.
