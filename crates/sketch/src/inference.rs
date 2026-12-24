@@ -827,13 +827,17 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     let to_c = center - a;
                     let dist = to_c.length();
                     // The one with the circle on the line's right, whatever the pointer (live2 LINE-TANGENT-WHICH-SIDE: from
-                    // (5,5) at clicks 7°-45° the 43° tangent, mirrored the -11° one). (Ending at the touching point is the
+                    // (5,5) at clicks 7°-45° the 43° tangent, mirrored the -11° one); leading away from the circle that is the
+                    // other tangent, backwards (live2 hm1224-rimtangent-edge s60-s96). (Ending at the touching point is the
                     // snap above, on either side.) A line already past the circle and close by it keeps its own side (live
                     // ev1213-sketch-hovered-circle-then-near-tangent-line s18).
                     if dist > radius * (1.0 + 1e-9) {
                         let (base, off) = (to_c.y.atan2(to_c.x), (radius / dist).asin());
                         let own = if matches!(sk.curve(w), Some(Curve2::Circle { .. })) { passes_by(center, radius) } else { None };
-                        let u = own.unwrap_or_else(|| DVec2::from_angle(base + off));
+                        let u = own.unwrap_or_else(|| {
+                            let (ahead, away) = (DVec2::from_angle(base + off), -DVec2::from_angle(base - off));
+                            if away.dot(d) > ahead.dot(d) { away } else { ahead }
+                        });
                         if d.dot(u) > 0.0 && [base + off, base - off].iter().any(|&t| along(DVec2::from_angle(t))) {
                             push(&mut out, InferenceKind::Tangent, a + u * d.dot(u), Some(w), Some(a), vec![AutoConstraint::TangentTo(w)], 2);
                             // Ending level with a woken point takes both, as a chain's tangent does (live
@@ -1489,6 +1493,24 @@ mod tests {
         assert!(tangent(along(-6.0)).is_some(), "either side of it");
         assert!(tangent(along(10.0)).is_none(), "10 px: only on the circle");
         assert!(infer(&sk, along(10.0), &ctx).iter().any(|i| i.kind == InferenceKind::OnCurve));
+    }
+
+    /// Live2 hm1224-rimtangent-edge s60, s84, s96 (t1 = t2; mm): a line leading away from a hovered circle is tangent
+    /// to it backwards, the circle on its right, its end beside the pointer.
+    #[test]
+    fn a_line_leading_away_from_a_hovered_circle_is_tangent_to_it_backwards() {
+        let mut sk = Sketch::new();
+        let c = sk.add_circle(v(60.0296, 5.3696), 20.1017);
+        for (start, pointer, end) in [
+            (v(34.4206, 10.0508), v(-7.4349, 81.0951), v(-5.6607, 82.0822)),
+            (v(68.5659, 29.8771), v(145.6682, 60.1673), v(146.3707, 58.2401)),
+            (v(83.1603, 17.4857), v(114.2766, 6.7465), v(113.4678, 4.8124)),
+        ] {
+            let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(start), snap_radius: 7.5 / 3.63154, woken: vec![c], screen: Some(crate::geom::ScreenMetric(glam::DMat2::from_diagonal(v(1.0, -1.0)))), ..Default::default() };
+            let got = infer(&sk, pointer, &ctx).into_iter().next().expect("lit");
+            assert_eq!((got.kind, got.constraints.clone()), (InferenceKind::Tangent, vec![AutoConstraint::TangentTo(c)]), "{end}");
+            assert!((got.position - end).length() < 2e-3, "{} for {end}", got.position);
+        }
     }
 
     /// Live sn200-tangent-end s24: a line from (0, 10.6) ending 0.5 mm right of a circle's bottom tangent point (about 2
