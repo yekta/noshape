@@ -1,40 +1,33 @@
-# design: current state (2026-12-24 20:07 UTC)
+# design: current state (2026-12-24 20:30 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-screens; agent/design-corners below it), design-handoff
 (agent/classic-land), design-theme (detached, only for this file). Scratch: /root/design-scratch. Data to keep on spark goes to ~/keep/design.
 
-## FIRST NOW (20:07)
+## FIRST NOW (20:30)
 
-1. **Release list for 05:00, to the lead by 22:30**: `f77ced11a5` (the Classic fix, on main 18:37; qa knows the sha), plus the corners' sha on main if they landed.
-2. **design-corners** (worktree design-handoff): queued as `e4c5c06a` at 19:47, being checked since 19:50. Read `land.sh --status` once; landed: tell the lead and look (look
-   waits for it) the sha. Its compare in Classic (of `bb705e69b8`, the same changes; qa-scratch/suites/oldlook/bb705e69-classic.txt): 62 takes, 352 pictures the same, 7 REAL,
-   29 PARTLY; nothing to mend.
-   - REAL doc-help-menu-system-check 04 (light, dark): the system check's values. v0.4.112 differs from itself at the same places (measured, dark).
-   - REAL fs-profile-total-badge 14 and 16 (light, dark): the profile's measured times. v0.4.112 differs from itself in the same rows (measured: light 14 and 16, dark 16).
-   - REAL ver-restore-keep-cards.dark 08: 480 px. Three spots at x 564 differ in v0.4.112 too; the fourth (y 630, x 1530 to 1576) is where only ours differed in the pair I
-     measured; I took it for the picture tool's Restore text that qa found in the same picture of ae5faece97, from its place and not from a crop.
-   - PARTLY = the replays of a take vary, and at least one of ours is the same as one of v0.4.112's: ver-restore-keep-cards (11 pictures), drw-callout-rectangle-tight-fit.dark (6),
-     ver-repair-close-zoom.light (6), ver-vrow-publish-fs-dialog.dark (4), fs-profile-total-badge.light (2). Not looked at one by one.
-3. **design-screens `ea77bb2661`** (worktree design-ui, parked/design-screens) = the corners as `f0722702b6` (rebase onto main once they are there) + look's 6 commits of
-   parked/look-screens (look lands them) + my 9. `298b2588ac` (one before): clippy clean, 11 crates' tests pass. The newest is NOT compiled yet: unit design-scr5 (ymini, clippy
-   and tests; scr5.out, scr5.log). Needs its own compare in Classic before it lands, drawings in dark above all.
-   - newest: the whole drawing editor was light in dark mode, as live's. In the new look only the paper is (docs/DESIGN.md): `light_editor`, `on_paper` (what is written on the
-     sheet), `panel_ground()` in drawing_view.rs. Look at every drawing dialog in dark: colours that were never seen there.
-4. **Pictures for the user** (drawing sheet, drawing table, assembly with its mates; light and dark): the first run (20:00, app `f8381ca77b`) worked, but its window was 1918 wide
-   (cut at the right), the table lay on a view, the arm was sunk in the plate, and dark drawings had a white toolbar. None was sent. Unit design-pics3 (app-pics3.sh, pics3.log)
-   builds `ea77bb2661` on spark and takes list l3 again: `a-show-*`, `b-show-*`, and `c-show-assembly-1..3` = three ways to seat the arm, take the best. Pictures in svl/ and svd/;
-   `sheet.py <out> <w> <cols> <file[:x,y,w,h]>…` lays them out. Copy the good ones to /root/lead-scratch/design/show-<screen>-{light,dark}.png, names to the lead at once.
-   Where the first run lies (19:57 to 20:00, 27 scenes, light and dark): here /root/design-scratch/svl/ and svd/ `<scene>.png`, on spark ~/tmp/design/sv-light and sv-dark (with
-   each scene's log). pics3 writes over the a-show and b-show ones; the drw-* and asm-* ones stay.
-   What waits where: spark: design-pics3 (build, then a slot ticket), design-pics2 (slot ticket); ymini: design-scr5; vibe2: the corners in the land queue. None is to be started
-   twice; a waiter ends after 2 h at most, its unit runs on.
-5. **Seen in the 19 drawing and assembly pictures** (all at once, small; crops not read yet), to mend: the tool help card's grey-blue head band (Weld symbol, Table, Geometric tolerance);
-   Styles panel's notice is cyan while the others are blue (`page_notice`); "Exploded views" title still blue and centred (`page_title`); the brown "Editing Explode 1" banner over
-   the toolbar; the outlined search field of Insert parts (others are filled); the callout dialog's crowded bottom row; the "1 dangling annotation(s)" chip.
+1. **Release list for 05:00, to the lead by 22:30**: `f77ced11a5` (the Classic fix; qa knows it) and the corners, on main as `6740c250a8`, `4940bcc201`, `603b78c6ae` (20:22). Their
+   compare in Classic was read: nothing to mend. look has already rebased onto them.
+2. **design-screens `f8c5748702`** (worktree design-ui, parked/design-screens) = main `479a8b793f` + look's 6 commits (look lands them) + my 11. NOT compiled since `298b2588ac`:
+   three commits wait for clippy and tests: dark drawings, `c0ea435b8b` (the lead's four points of 20:22), `f8c5748702` (leftovers of item 5).
+   Units: design-vapp (vibe2, app build from nothing, tree of `c0ea435b8b`; vapp.log, vapp.out), design-scr5 (ymini, clippy and 11 crates' tests; its host tree has
+   `f8c5748702`, pushed with push.sh; scr5.out). Mend what they say, then look at the pictures, then its own compare in Classic (drawings above all), rebase, land. Next release.
+   - The four points: `narrow_form`, `narrow_header`, `inset`, `row_width` (crates/ui/src/form.rs) give the assembly's 220 px dialogs (mate, relation, group, pattern, mirror,
+     replace, explode step, folder name, reflection, named positions) the Extrude dialog's side room; they are 244 wide in the new look. `edge_handle` = the Sheets handle; the
+     Sheet1 chip was rounded in `298b2588ac`. `noshape_ui::error_mark` through `crate::ui::error_mark(out, cx)`: small red disc at the icon's corner, as the sketches' grey one.
+     Drawing toolbar: the 19:57 window was 1918 wide on a 1600 screen, so the picture was cut, not the bar. Live folds at fixed widths and so do we (Full from 1707, Medium from
+     1373); `toolbar_sides()` counts the card's margins in the new look, by arithmetic (its full row ends about 20 px later than live's threshold allows). Check at 1600.
+3. **Pictures for the user** (drawing sheet, drawing table, assembly with its mates; light and dark): spark is out (bool's gate until ~23:00; my units and ticket there are
+   ended). Unit design-vpics (vpics.sh, vpics.log): one ticket on vibe2, 7th in the queue at 20:28, under 20 min, list l4 = b-show-mate, c-show-assembly-1..3 (three ways to seat the
+   arm, take the best), a-show-drawing-table, a-show-drawing-sheet, b-show-drawing-table. If the app isn't there within 5 min of its turn it says NO APP: then start the unit again.
+   It brings the pictures into svl/ (light) and svd/ (dark), over the 19:57 ones. Lay out with `sheet.py <out> <w> <cols> <file[:x,y,w,h]>...`; copy the good ones to
+   /root/lead-scratch/design/show-<screen>-{light,dark}.png, names to the lead at once. The app there: vibe2 ~/tmp/design/app.
+4. On vibe2 ~/tmp/design (app, tree, sv, sv-light, sv-dark) and on spark ~/tmp/design/app and tree: delete by name when all pictures are done. The other 25 scenes (list l2) have
+   no pictures and nothing is queued for them.
+5. **Seen in the 19 drawing and assembly pictures of 19:57** (svl/, svd/ drw-*, asm-*). Mended in `f8c5748702`, not seen yet: tool help card's head, Styles hint, "Exploded views"
+   title, "Editing Explode 1" banner. Open: the outlined search field of Insert parts, the callout dialog's crowded bottom row, the "1 dangling annotation(s)" chip.
    Then the list from before: number fields, merge cards' gap, table heads, split buttons, Insert group, explode's active row, menu row widths, B/I in drawing properties, tolerance
-   dialog with two rows, note colours in dark, hatch dialog, drag pills, print setup, hole table's corners, the folder path. Unit design-pics2 (list l2, the other 25 scenes; pics2.log).
-   When all is done delete `~/tmp/design/app` and `~/tmp/design/tree` on spark by name.
+   dialog with two rows, note colours in dark, hatch dialog, drag pills, print setup, hole table's corners, the folder path.
 6. Left by hand: `hand.py <tree> <crate…>`, `fade.py`, `fills.py`, `unmapped.py` (typed colours without a theme entry). Open: the chooser's split button (drawing_chooser.rs:410:
    `pane_split`, name half `pane_half` only in the new look, the arrow is a Button), its filter buttons (1315: Classic's top line and side lines), standard content's own
    scrollbar with arrows (assembly_standard.rs:655), `[view3d.dimension] callout`, two notes in feature_dialog.rs (4944, 5743). For look: compare_mode.rs:614 draws black names.
