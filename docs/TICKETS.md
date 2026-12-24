@@ -4,8 +4,8 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
-## qa 12-24 19:40: 77 behaviour takes on ae5faece97 (main 7d98bf7cf3 and design's Classic branch), spark: 38 match
-(Not compared with v0.4.112. Every difference step by step: qa-scratch suites/main1224, bin/takewhy.py. Not here: takes whose fix waits in skasm's queued stack 898085767f; qa replays them once it is on main.)
+## qa 12-24 19:26: 77 behaviour takes on ae5faece97 (main 7d98bf7cf3 and design's Classic branch), spark: 38 match
+(Not compared with v0.4.112. Every difference step by step: qa-scratch suites/main1224, bin/takewhy.py. Not here: hm1220-ptcircz and hm1224-ses-slotplate (skasm's queued stack 898085767f has a fix) and hm1224-perplevel (7b09cbedd2, only on skasm's branch); qa replays them once it is on main.)
 - [ ] P2 **TAKE-DRW-LEADER-SELECT (psui)** (side: ours; 3cc30f3923 was in the build): hm1224-drw-leaderdrag2, both takes, s40: while an unselected note's leader end is held live has 1 selected, ours 0; after the release (s54) live 0, ours 1; a click on the empty sheet (s68) live 0, ours 1.
 - [ ] P2 **TAKE-DRW-DIM-FIRST-EDGE (psui)** (side: ours by the state, look at the reader first): hm1224-drw-box, both takes, s4: with Dimension on, the click on Front's first edge leaves 1 selected in live, 0 in ours; after the second edge (s15) live 0, ours 1.
 - [ ] P3 **TAKE-DRW-HELD-POSITION (psui)** (side: the test, most likely): hm1224-drw-viewdrag, -viewdrag2, -box s49, -leaderdrag2 s62: only while a view or note is held: live's model keeps the old position (81), our state gives the held one (99.1). These takes can't match before the reader or the comparison leaves it out.
