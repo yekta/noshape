@@ -13,7 +13,7 @@ use noshape_scene::{GraphicsPrefs, palette, png, view_look};
 const FILES: [&str; 3] = ["live-30-features", "big-plate", "nist-mtc-crada-assembly"];
 
 #[test]
-#[ignore = "T2: pictures"]
+#[ignore = "review aid: writes pictures to NOSHAPE_TEST_OUT, run by hand"]
 fn pictures() {
     let out = std::env::var("NOSHAPE_TEST_OUT").expect("NOSHAPE_TEST_OUT: the folder to write to");
     std::fs::create_dir_all(&out).unwrap();

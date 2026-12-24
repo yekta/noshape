@@ -28,7 +28,7 @@ fn percentile(sorted: &[f32], p: f64) -> f32 {
 }
 
 #[test]
-#[ignore = "T2: perf"]
+#[ignore = "bench: prints the frame times, run by hand with NOSHAPE_PERF=1 on a machine with a GPU"]
 fn nist_assembly_turning() {
     assert!(perf::enabled(), "run with NOSHAPE_PERF=1");
     let file = concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/perf/nist-mtc-crada-assembly.noshape");
