@@ -1214,6 +1214,111 @@ bool simple_faces(const TopoDS_Shape& solid)
   return true;
 }
 
+gp_Dir normal_at(const TopoDS_Face& f, const gp_Pnt& p);
+
+// Whether a dent less than `t` deep may lie in the kept faces: a cavity may pass it by, its walls thinner there
+// (cli-chamfer-hang-pre's Shell 3, recesses 3 mm deep at 5 mm). Kept faces joined over edges that aren't convex, one of them
+// hollow; as deep as their edges reach under each face around them. True where it can't tell.
+bool may_have_a_shallow_dent(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t)
+{
+  ShapeIMap rm, faces;
+  for (const TopoDS_Shape& f : removed)
+    rm.Add(f);
+  TopExp::MapShapes(solid, TopAbs_FACE, faces);
+  std::vector<int>  root(faces.Extent() + 1);
+  std::vector<bool> hollow(faces.Extent() + 1, false);
+  std::iota(root.begin(), root.end(), 0);
+  const auto of = [&](int i) {
+    while (root[i] != i)
+      i = root[i] = root[root[i]];
+    return i;
+  };
+  struct Lip
+  {
+    int    face, beside;
+    gp_Pnt p;
+    gp_Dir n; // (of the face beside)
+  };
+  std::vector<Lip>                 lips;
+  std::vector<std::vector<gp_Pnt>> at(faces.Extent() + 1);
+  TopTools_IndexedDataMapOfShapeListOfShape around;
+  TopExp::MapShapesAndAncestors(solid, TopAbs_EDGE, TopAbs_FACE, around);
+  for (int i = 1; i <= faces.Extent(); ++i)
+  {
+    const TopoDS_Face& f = TopoDS::Face(faces(i));
+    if (rm.Contains(f))
+      continue;
+    const BRepAdaptor_Surface s(f);
+    if (s.GetType() != GeomAbs_Plane)
+    {
+      double u0, u1, v0, v1;
+      BRepTools::UVBounds(f, u0, u1, v0, v1);
+      const double out = f.Orientation() == TopAbs_REVERSED ? -1 : 1;
+      for (int k = 0; k < 9; ++k)
+      {
+        BRepLProp_SLProps lp(s, u0 + (u1 - u0) * (k % 3 + 1) / 4, v0 + (v1 - v0) * (k / 3 + 1) / 4, 2, 1e-9);
+        if (!lp.IsCurvatureDefined())
+          return true;
+        if (std::max(out * lp.MaxCurvature(), out * lp.MinCurvature()) * t > 1e-6)
+          hollow[i] = true;
+      }
+    }
+    for (TopExp_Explorer x(f, TopAbs_EDGE); x.More(); x.Next())
+    {
+      const TopoDS_Edge& e = TopoDS::Edge(x.Current());
+      if (BRep_Tool::Degenerated(e))
+        continue;
+      int other = 0;
+      for (const TopoDS_Shape& g : around.FindFromKey(e))
+        if (!g.IsSame(f))
+          other = faces.FindIndex(g);
+      if (other == 0)
+        continue; // (its own seam)
+      const BRepAdaptor_Curve c(e);
+      const TopoDS_Face&      beside = TopoDS::Face(faces(other));
+      bool                    convex = true;
+      std::vector<Lip>        here;
+      for (int k = 0; k <= 8; ++k)
+      {
+        gp_Pnt p;
+        gp_Vec d;
+        c.D1(c.FirstParameter() + (c.LastParameter() - c.FirstParameter()) * k / 8, p, d);
+        at[i].push_back(p);
+        if (k % 2 == 0 || d.Magnitude() < 1e-12)
+          continue;
+        const gp_Dir n    = normal_at(beside, p);
+        const double turn = gp_Vec(normal_at(f, p)).Crossed(e.Orientation() == TopAbs_REVERSED ? -d : d).Normalized().Dot(gp_Vec(n));
+        convex            = convex && turn < -1e-3;
+        hollow[i]         = hollow[i] || turn > 1e-3;
+        here.push_back({i, other, p, n});
+      }
+      if (convex)
+        lips.insert(lips.end(), here.begin(), here.end());
+      else if (!rm.Contains(beside))
+        root[of(i)] = of(other);
+    }
+  }
+  std::vector<bool>                     dent(root.size(), false), rimmed(root.size(), false);
+  std::map<std::pair<int, int>, double> deep;
+  for (size_t i = 1; i < root.size(); ++i)
+    if (hollow[i])
+      dent[of((int)i)] = true;
+  for (const Lip& l : lips)
+    if (const int g = of(l.face); dent[g] && g != of(l.beside))
+    {
+      double& most = deep[{g, l.beside}];
+      for (size_t i = 1; i < root.size(); ++i)
+        if (of((int)i) == g)
+          for (const gp_Pnt& q : at[i])
+            most = std::max(most, gp_Vec(q, l.p).Dot(gp_Vec(l.n)));
+      rimmed[g] = true;
+    }
+  for (size_t i = 1; i < root.size(); ++i)
+    if (of((int)i) == (int)i && dent[i] && !rimmed[i])
+      return true;
+  return std::any_of(deep.begin(), deep.end(), [&](const auto& d) { return d.second < 1.001 * t; });
+}
+
 // How far apart two parallel surfaces are: planes, or cylinders, cones, spheres and tori round the same axis.
 std::optional<double> parallel_gap(const BRepAdaptor_Surface& a, const BRepAdaptor_Surface& b, double within)
 {
@@ -16302,9 +16407,9 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
       if (!shallow[i])
         deep.push_back(removed[i]);
   }
-  // (Certain only on a simple part; on others half a wall: the finished body decides. A quick look here, a long one before
+  // (Certain only on a simple part without shallow dents; on others half a wall, as ever: the finished body decides. A quick look here, a long one before
   // the slabs, by steps: 500,000 take about 20 ms, motor-mount-jack 5.5 million.)
-  const bool simple       = !outward && !deep.empty() && simple_faces(base);
+  const bool simple       = !outward && !deep.empty() && simple_faces(base) && !may_have_a_shallow_dent(base, deep, thickness);
   const auto nothing_left = [&](size_t steps) {
     if (outward || deep.empty())
       return false;
@@ -16370,8 +16475,8 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
       tolerances.put_back();
     }
     // (Nothing hollowed: the part back whole, or less a sliver elsewhere, motor-mount-jack at 2 mm, its walls thinner than two of the Shell's.
-    // Never where 1% of it went: cli-chamfer-hang-pre's Shell 3 is closed in live too, its walls thinner behind shallow recesses.)
-    if (ok && !outward && !removed.empty() && !opens_somewhere(base, removed_set, b.result, thickness) && volume_of(b.result) > 0.99 * volume_of(base) &&
+    // Never where 0.1% of it went: cli-chamfer-hang-pre's Shell 3 is closed in live too, its walls thinner behind shallow recesses.)
+    if (ok && !outward && !removed.empty() && !opens_somewhere(base, removed_set, b.result, thickness) && volume_of(b.result) > 0.999 * volume_of(base) &&
         !hollow_a_wall_deep(base, removed_set, b.result, thickness))
     {
       if (dbg)

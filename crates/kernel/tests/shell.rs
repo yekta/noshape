@@ -2842,6 +2842,21 @@ fn a_closed_cavity_behind_shallow_recesses_is_kept() {
     assert!((vol(&r.shape) * 1e9 - 106127.199).abs() < 0.01, "{} mm³ by {}", vol(&r.shape) * 1e9, last_shell_path());
 }
 
+/// A shallow recess counts as no wall before anything is built: a cavity may pass it by, so only what was built tells. A
+/// block as thin without one, or with a pocket deeper than a wall, is told at once.
+#[test]
+fn a_shallow_recess_is_no_proof_that_the_walls_fill_the_part() {
+    set_working_scale(1000.0).unwrap();
+    let b = |a: [f64; 3], b: [f64; 3]| bx(a.map(|x| x * 1e-3), b.map(|x| x * 1e-3));
+    let recessed = |depth: f64, floor: f64| cut(&b([0.0; 3], [60.0, 40.0, floor + depth]), &b([2.0, 2.0, floor], [58.0, 38.0, 50.0])).unwrap().shape;
+    for (name, part, told) in [("plain", b([0.0; 3], [60.0, 40.0, 9.0]), true), ("recess 3 deep", recessed(3.0, 9.0), false), ("pocket 8 deep", recessed(8.0, 9.0), true)] {
+        let front = faces_where(&part, |c| c.y.abs() < 1e-9);
+        assert_eq!(front.len(), 1, "{name}");
+        let r = shell_solid(&part, &front, 5e-3, ShellSide::Inside, ShellMethod::Auto);
+        assert_eq!(r.as_ref().is_err_and(|e| e.to_string().contains("the walls fill the part")), told, "{name}: {:?}", r.map(|r| vol(&r.shape) * 1e9));
+    }
+}
+
 /// A block with a sleeve on it, its hole ending on the block or going through: the sleeve stays solid where it is one
 /// wall thick as where it is thicker (live's volumes: live/bool/sleeve-shell-1223).
 #[test]
