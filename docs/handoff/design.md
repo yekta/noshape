@@ -1,13 +1,56 @@
-# design: current state (2026-12-24 16:44 UTC)
+# design: current state (2026-12-24 16:53 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-corners, the next stack), design-handoff
-(agent/classic-values), design-theme (detached, only for this file). Scratch: /root/design-scratch. spark's ~/agents was deleted by mistake at 08:32
+(agent/classic-land), design-theme (detached, only for this file). Scratch: /root/design-scratch. spark's ~/agents was deleted by mistake at 08:32
 (first builds are full); ~/tmp/design is still there; data to keep goes to ~/keep/design.
 
-## FIRST: CLASSIC-LOOK-1224, on main (lead, 13:08: no hurry, for the 05:00 release; v0.4.112 ships without today's look)
+## FIRST NOW (16:53): Classic on its way to main, before 22:30 for the 05:00 release
 
-- Written and tested: branch `agent/classic-values`, `f8602829c2` (worktree design-handoff). Only the compare is left, see NOW.
+`3d4fb912db` (branch agent/classic-land, `parked/classic-land`, worktree design-handoff): `2cf9de085e` (the Classic fix with corners) rebased onto main
+`1ffeb6e596`, 20 commits; guard 2 passed, refs without a broken name. **Its clippy and tests were still running at 16:53, and it is not landed yet.**
+
+The 48 pictures of `2cf9de085e`, all explained (qa's list by place: /root/qa-scratch/suites/oldlook/2cf9de08-where.txt):
+- 34 of the 48 are drawing takes: #009400 drawn as #009500. Mended, one token each.
+- `doc-tab-manager-type-filter` and part of `ver-filter-types`: the icon buttons outside the toolbar had 5 px corners, ours 3. Mended: `page_icon_button`,
+  `[tool] page-radius`; pressed they take the fill of a running tool, as before.
+- `ver-restore-keep-cards.dark` 08.png: the disabled Restore's text is paler in ours. By the code not a difference a user sees: the picture tool turns dark
+  on (`ui_script.rs` apply_view) after the app filled the kit's theme, so v0.4.111 drew the light theme's #666 there, and the app itself #ccc as ours.
+  Read in the code, not tried in a real dark app. It stays in every compare of this take.
+- `ver-filter-types`: the rest is the clock (…32 AM / …33 AM). Help's system check, the profile's total and Insert image: expected.
+
+| Unit | Host | What | Log |
+|---|---|---|---|
+| ck3 | ymini | clippy of everything, theme and ui tests of `3d4fb912db` | ck3.out, ck3.log |
+| land1 | here | `landgreen.sh`: waits for ck3; green: land.sh once, else writes NOT LANDED and why | land1.out |
+| c28app | spark | builds the app of `3d4fb912db` into design-handoff's target there (waits for other builds) | c28app.log |
+| c27own | spark, queued | was the compare of `f8602829c2`; I made its ticket serve the new commit: its list is now 8 takes (fix9.list), its app is that same target file | /root/qa-scratch/suites/oldlook/**f8602829-classic.txt (the name is wrong: it holds `3d4fb912db`)** |
+| survey | spark, queued | 43 scenes, light and dark, app of `2cf9de085e` | survey2.log; pictures to svl/ and svd/ |
+
+1. Read land1.out. NOT LANDED: mend what it names, then ck2.sh (it writes ck3) and land.sh again. land.sh queued is not landed: see `land.sh --status` once.
+2. c27own: it only counts if c28app ended with BUILT before the compare began (compare the app file's time on spark with host.log's). Otherwise run the 8 takes
+   again with the new app. Expected left over: `ver-filter-types` (clock) and `ver-restore-keep-cards.dark` 08. The app is newer than v0.4.111 by all of
+   main, so another agent's change can show too.
+3. The three commits above it are rebased: branch agent/design-corners (worktree design-ui), HEAD `bf8d669225`, `parked/design-corners`. The 11 crates'
+   tests were green on ymini before the rebase (`6fbf55cfd4`, 16:46, 0 problems); after it only guard 2 ran. To do: clippy and tests, their own compare
+   (`classic27.sh <HEAD>` as a unit), then land.
+   - `53fd331a89`: tolerance rows, `page_swatch`, small boxes, `.joined()` on 45 groups (only hit areas change in Classic). `rgb_hex` was `hex`.
+   - `d2c4eef12d`: preview slider in dark (`[form.foot]` in dark.toml), related rows in a faint blue without a line, measured values with room
+     (`corner_values`, `corner_values_alone`), Print setup's buttons.
+   - `6fbf55cfd4`: `page_primary`, `page_danger`, `page_second`, `page_option`, `primary_at_rest`, `page_accept_box`, `page_cancel_box`, `on_accent`; the kit's
+     main button takes `[action]` (app/src/main.rs; Classic's values are the same #1651b0). Used in the release, properties, reference, import, numbering
+     and toolbar dialogs, version bar, Feature Studio's Commit, update card. Ticks are `check_ink`, now `text.on-accent` (dark on the light blue of
+     dark). Test: `a_screens_own_buttons_take_the_look`. Guard 2 passed.
+4. Pictures looked at so far, look's, in /root/lead-scratch/design/: show-extrude in light and dark; show-part, show-menu and show-prefs-dialog only in light;
+   show-rows and show-prefs only in dark. Not looked at: the other themes of those, and show-prefs-keys. All are older than the fixes of point 3. When the survey ends: look at each picture, fix, copy the good ones as
+   show-<screen>-light/dark.png and tell the lead the names.
+5. Tell look: preferences-ui's own ticks (mouse_prefs 86, units_prefs 323, preferences_window 593) take `noshape_ui::check_ink`, its blue main buttons
+   (`rgb_static(0x1651b0)` in drawing, mouse, units and material prefs) `page_primary`; a new Classic role needs a row in classic.txt.
+6. spark: ~/tmp/design/app is a hard link to qa's main2cf9de08; ~/tmp/design/tree is a copy of the scripts. Delete both by name when the survey is done.
+
+## FIRST: CLASSIC-LOOK-1224, on main (the rule and what was wrong)
+
+- Branch `agent/classic-land` (worktree design-handoff, `parked/classic-land`), on its way to main, see FIRST NOW.
 - The rule in code: `crates/theme/src/classic.txt` (role, light, dark) against every colour of both Classic themes
   (`tests::classic_draws_v0_4_111s_colours`); a new role needs a row, by `/root/design-scratch/cv/table.py <tree>`, which also says what differs from
   c41700a5's own theme files. `cv/pairs.py <tree>`: roles whose light/dark pair v0.4.111's source never drew; look at each new one before writing
@@ -16,58 +59,12 @@ Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the pl
   feature dialog (`[form] error`, #bd3039 in dark); release dialog's frame (`[modal] form-line`); swatches (mapped in Classic dark, true colours in
   the new look); an icon button that is on (hover as the others'); the Repair button of the right strip (`strip_close`); a dialog's checkbox
   (`modal_toggle`) and an opening tooltip's title (`tip_title`), both 1 px.
-- Left on purpose: the drawing dialogs' green ✓. v0.4.111 drew #009500 in 21 files and #009400 in 14; one value is one step off (invisible) in one group.
+- The drawing dialogs' green ✓: #009500 is `drawing_accept`, #009400 `drawing_apply` (tables, sheets, line style, datum, crop).
 - Not differences: clock times, free memory, the temp folder's name, the profile's ms, "Noshape images" (renamed on purpose).
 - design-corners comes behind it and touches the same files: rebase, run `table.py` and look at each new row before committing the table, and keep
   its new `check_*`, `tip_*` and `page_*` helpers from bringing the differences back.
 
-## FIRST (16:44): the Classic compare of `2cf9de085e` is through: 48 REAL, 6 PARTLY, 332 the same, 1 take not measured
-
-Result: /root/qa-scratch/suites/oldlook/2cf9de08-classic.txt (and c27corners.log). Pictures on spark: `~/agents/qa-parity/oldlook-2cf9de08-classic/out/{a,b}/<take>/<nn>.png`
-(a = v0.4.111, b = ours; a2, b2 … later replays). `spark:~/tmp/design/meas.py` (here cv/meas.py) prints where and by how much each differs. Look at crops only, never at full pictures.
-- All `drw-*` REAL ones (5 takes, light and dark): measured, the green check button's box, one step of one colour (max 1): #009500 / #009400, invisible, expected.
-- `doc-help-menu-system-check`, `fs-profile-total-badge`, `sketch-tool-insert-image`: the three expected takes. The first in dark is the take NOT MEASURED.
-- NOT expected, open: `doc-tab-manager-type-filter` 04.png, light and dark: 36 px inside (288,208)-(318,238), max 13 light / 31 dark. My guess is the corners of a 30 px
-  button; not looked at, nor whether `f8602829c2` or a commit above it brings it.
-- Open: `ver-filter-types` 06.png, light and dark: 277 px inside (452,258)-(580,472), strong; `ver-restore-keep-cards.dark` 08.png: 285 px inside
-  (1530,630)-(1577,640), max 21, its other five are PARTLY. Clock times are my guess for both; not looked at.
-- `cv/c3.py` on spark writes crops of these three takes to `~/tmp/design/c3.png` (v0.4.111 left, ours right, 4x), copied to /root/design-scratch/cv/c3.png: look at that first.
-Then: fix the tab manager's filter if it is ours, and land as in point 1 below, before 22:30. c27own is still queued and would tell which commit it is.
-
-## NOW (16:23): what runs, and what to do when each ends
-
-Units (`systemctl is-active design-<n>`), logs in /root/design-scratch. None restarts itself; start none twice.
-
-| Unit | Host | What | Log |
-|---|---|---|---|
-| c27corners | spark | ENDED, see FIRST: qa's `classic27.sh 2cf9de085e` | c27corners.log; /root/qa-scratch/suites/oldlook/2cf9de08-classic.txt |
-| c27own | spark, queued | the same for `f8602829c2`, only needed if the first shows more than expected | c27.log; .../f8602829-classic.txt |
-| ym1 | ymini | clippy and 11 crates' tests of `6fbf55cfd4`, started 16:34. The same run on `53fd331a89` ended green at 16:28 | ym1.out, cxcheck.log |
-| ck2 | ymini | ENDED 16:34, green: clippy, theme and ui tests of `6fbf55cfd4` | ck2.out, ck2.log |
-| survey | spark, queued | 43 scenes, light and dark, whole window, with the app of `2cf9de085e` (`survey2-all.sh`) | survey2.log; pictures come to svl/ and svd/ |
-
-1. **Classic on main before 22:30** (lead, 16:15): c27corners with only the expected differences (doc-help-menu-system-check, fs-profile-total-badge,
-   sketch-tool-insert-image; perhaps drw-* greens one step off): land `2cf9de085e`, which contains the fix `f8602829c2`: check it out on a branch of its
-   own (worktree design-handoff is free for that), rebase, guard, refs, `touch -c`, `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` in the background; then
-   withdraw c27own (`systemctl stop design-c27own`, and end its slot wait on spark by its own pid, looked up in ps by `oldlook-f8602829-classic`).
-   More differences: c27own tells which commit it is. A new Classic colour role on main fails the table's test: `cv/table.py <tree>` writes the row.
-2. The three commits above `2cf9de085e` (branch agent/design-corners, `parked/design-corners`, HEAD `6fbf55cfd4`) need: ym1 green, their own
-   compare (`classic27.sh <HEAD>`), then land.
-   - `53fd331a89`: tolerance rows, `page_swatch`, small boxes, `.joined()` on 45 groups (only hit areas change in Classic). `rgb_hex` was `hex`.
-   - `d2c4eef12d`: preview slider in dark (`[form.foot]` in dark.toml), related rows in a faint blue without a line, measured values with room
-     (`corner_values`, `corner_values_alone`), Print setup's buttons.
-   - `6fbf55cfd4`: `page_primary`, `page_danger`, `page_second`, `page_option`, `primary_at_rest`, `page_accept_box`, `page_cancel_box`, `on_accent`; the kit's
-     main button takes `[action]` (app/src/main.rs; Classic's values are the same #1651b0). Used in the release, properties, reference, import, numbering
-     and toolbar dialogs, version bar, Feature Studio's Commit, update card. Ticks are `check_ink`, now `text.on-accent` (dark on the light blue of
-     dark). Test: `a_screens_own_buttons_take_the_look`. Guard 2 passed.
-3. Pictures looked at so far, look's, in /root/lead-scratch/design/: show-extrude in light and dark; show-part, show-menu and show-prefs-dialog only in light;
-   show-rows and show-prefs only in dark. Not looked at: the other themes of those, and show-prefs-keys. All are older than the fixes of point 2. When the survey ends: look at each picture, fix, copy the good ones as
-   show-<screen>-light/dark.png and tell the lead the names.
-4. Tell look: preferences-ui's own ticks (mouse_prefs 86, units_prefs 323, preferences_window 593) take `noshape_ui::check_ink`, its blue main buttons
-   (`rgb_static(0x1651b0)` in drawing, mouse, units and material prefs) `page_primary`; a new Classic role needs a row in classic.txt.
-5. spark: ~/tmp/design/app is a hard link to qa's main2cf9de08; ~/tmp/design/tree is a copy of the scripts. Delete both by name when the survey is done.
-
-## design-corners now: `2cf9de085e` (`parked/design-corners`), 15 commits on the Classic fix, guard 2 passed, tests green
+## What the corners commits hold (landing with the Classic fix)
 
 - 14:26: `QuantityInput` is a filled box in the new look (it was underlined in every assembly dialog: `hover_line(now, own)`, `fields_underlined()`),
   its box 1 px inside its 26 px row; mate dialog (small tools round, axis dropdown filled, picked rows as `list_item` in `os::query_row`), the merge
