@@ -1809,11 +1809,12 @@ impl PartStudioView {
         // one #a2b9df; the seed's a 4 px white dot.
         if let Some(pts) = self.toggle_points(cx).filter(|p| !p.is_empty()) {
             use noshape_render::{LineSegment, PointSprite};
+            let seed = if noshape_scene::view_look::new_look() { crate::theme::view().origin.rgb8() } else { [255; 4] };
             let sprites = pts
                 .iter()
                 .map(|t| {
                     let (color, size, style) = if t.seed {
-                        ([255, 255, 255, 255], 4.0, LineSegment::ON_TOP)
+                        (seed, 4.0, LineSegment::ON_TOP)
                     } else if self.ui.toggle_hover == Some(t.index) {
                         (ring(true, false, [0x13, 0x4e, 0x96, 255]), TOGGLE_POINT_PX, LineSegment::ON_TOP | PointSprite::HOLLOW | PointSprite::THICK)
                     } else if t.selected {

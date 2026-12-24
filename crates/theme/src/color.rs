@@ -28,6 +28,11 @@ impl Color {
         [self.r, self.g, self.b, 255]
     }
 
+    /// The same with its own alpha.
+    pub fn rgba8(self) -> [u8; 4] {
+        [self.r, self.g, self.b, (self.a * 255.0).round() as u8]
+    }
+
     /// `#rgb`, `#rrggbb` or `#rrggbbaa`.
     pub fn parse(text: &str) -> Option<Color> {
         let digits = text.strip_prefix('#')?;

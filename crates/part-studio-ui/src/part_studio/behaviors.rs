@@ -4621,7 +4621,9 @@ impl PartStudioView {
             }
         }
         if !mesh.indices.is_empty() {
-            let (tint, alpha) = if shell { (crate::theme::lin(0xbcb36e), 0.47) } else { (crate::theme::lin(0x998f52), 0.5) };
+            let (tint, alpha) = if noshape_scene::view_look::new_look() {
+                (crate::theme::linear(crate::theme::view().highlight.selected_fill), 0.5)
+            } else if shell { (crate::theme::lin(0xbcb36e), 0.47) } else { (crate::theme::lin(0x998f52), 0.5) };
             let mut i = Instance::new(Drawable::Mesh(self.gpu.uploader().upload_mesh(&mesh))).with_color([tint[0], tint[1], tint[2], alpha]).unlit().unpickable().ignore_clip().on_top().layer(crate::scene_builder::HIGHLIGHT_FILL_LAYER);
             if post {
                 i.compare = noshape_render::scene::compare::POST;

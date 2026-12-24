@@ -1190,8 +1190,8 @@ tokens! {
 tokens! { Stroke { outline: Color, middle: Color } }
 
 tokens! {
-    /// A mate's sign: its coloured part, that of an inactive mate, and the square behind a selected one.
-    MateSign { fill: Color, inactive: Color, selected: Color, hover_on_selected: Color }
+    /// A mate's sign: its coloured part, that of an inactive mate, and the square behind a hovered or selected one.
+    MateSign { fill: Color, inactive: Color, hover: Color, selected: Color, hover_on_selected: Color }
 }
 
 tokens! {

@@ -2741,8 +2741,9 @@ impl InferenceMarks {
 pub fn owner_secondary(display: &StudioDisplay, body: &noshape_model::BodyId, up: &Uploader) -> Option<Instance> {
     let b = display.body(body).filter(|b| !b.hidden)?;
     let mut lines = LineData::default();
+    let [r, g, blue, _] = theme::view().highlight.chip.rgb8();
     for pl in &b.mesh.edges {
-        lines.push_polyline(pl, [0xf2, 0xff, 0x80, 219], 0, 3.0, LineSegment::LIFTED);
+        lines.push_polyline(pl, [r, g, blue, 219], 0, 3.0, LineSegment::LIFTED);
     }
     (!lines.segments.is_empty()).then(|| Instance::new(Drawable::Lines(up.upload_lines(&lines))).per_primitive_color().unpickable().layer(12))
 }

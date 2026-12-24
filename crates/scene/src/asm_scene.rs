@@ -347,7 +347,7 @@ pub fn build(result: &AssemblyResult, opts: &AsmSceneOptions, cache: &mut AsmGpu
         // Isolate's knob at the far left: the others aren't drawn (live asm/isolate-1122 ps-01-off-0).
         let gone = dimmed && !ghost && color[3] <= 0.0;
         let front = opts.front_internal && opts.isolate.is_some() && !dimmed && !sketch;
-        let edge_color = if sketch { theme::lin(0x999999) } else if previewed { theme::lin(0xf7c171) } else { view_look::edge(color) };
+        let edge_color = if sketch { theme::linear(theme::view().sketch.inactive) } else if previewed { view_look::hovered_line(theme::lin(0xf7c171)) } else { view_look::edge(color) };
         let mut finest_cached = None;
         for (li, mesh) in levels.iter().enumerate() {
             let is_finest = li + 1 == levels.len();
@@ -861,7 +861,7 @@ pub fn ghost_hidden(scene: &mut Scene, result: &AssemblyResult, top: noshape_mod
         for e in &o.mesh.edges {
             for w in e.windows(2) {
                 let [a, b] = [w[0], w[1]].map(|p| t.transform_point3(glam::Vec3::from(p)).into());
-                lines.segments.push(LineSegment { a, b, color: view_look::hovered(theme::rgb8(0xffc04c)), pick_id: 0, width: 1.5, style: 0, dash_from: 0.0 });
+                lines.segments.push(LineSegment { a, b, color: view_look::lit(theme::rgb8(0xffc04c)), pick_id: 0, width: 1.5, style: 0, dash_from: 0.0 });
             }
         }
     }
@@ -940,8 +940,12 @@ fn axis_colors() -> [[u8; 4]; 3] {
 const MANIP_HOVER: ([u8; 4], [u8; 4]) = ([0x52, 0x78, 0xa8, 255], [0x90, 0xac, 0xd6, 255]);
 /// Hovered manipulator handles (Onshape UI_HIGHLIGHT_COLOR).
 const HANDLE_HL: [u8; 4] = [0xff, 0xc2, 0x0e, 255];
-/// Dark points and lines on the white viewport.
+/// The ink of a mate's sign.
 const DARK: [u8; 4] = [0x33, 0x33, 0x33, 255];
+/// Points and lines that stand on the background.
+fn ink() -> [u8; 4] {
+    if view_look::new_look() { theme::view().origin.rgb8() } else { DARK }
+}
 
 /// Mate coordinate systems at screen size: each (frame, axis length in px, strong). Live's client draws a mate's axes
 /// MATE_COORDINATE_SYSTEM_AXIS_LINE_LENGTH_PX 50 long whatever the zoom (mates.json after_second_pick).
@@ -959,7 +963,7 @@ impl ScreenTriads {
         for (f, len, strong) in &self.items {
             let Some(px) = view.world_per_px(f.origin) else { continue };
             push_triad(&mut lines, f, len * px, if *strong { 2.5 } else { 1.5 }, 0, false);
-            pts.points.push(PointSprite { position: f.origin.as_vec3().into(), color: DARK, pick_id: 0, size: if *strong { 7.0 } else { 5.0 }, style: LineSegment::ON_TOP, _pad: 0 });
+            pts.points.push(PointSprite { position: f.origin.as_vec3().into(), color: ink(), pick_id: 0, size: if *strong { 7.0 } else { 5.0 }, style: LineSegment::ON_TOP, _pad: 0 });
         }
         (lines, pts)
     }
@@ -1098,7 +1102,7 @@ impl MateGlyphs {
                 let square = match hl {
                     MateGlyphLit::Selected => theme::view().mate.selected.rgb8(),
                     MateGlyphLit::SelectedHovered => theme::view().mate.hover_on_selected.rgb8(),
-                    _ => [255, 255, 255, 115],
+                    _ => theme::view().mate.hover.rgba8(),
                 };
                 pen.fill(q, square);
             }
@@ -1421,13 +1425,13 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
         }
     }
     for d in &h.dots {
-        pts.points.push(PointSprite { position: d.as_vec3().into(), color: DARK, pick_id: 0, size: 6.0, style: LineSegment::ON_TOP, _pad: 0 });
+        pts.points.push(PointSprite { position: d.as_vec3().into(), color: ink(), pick_id: 0, size: 6.0, style: LineSegment::ON_TOP, _pad: 0 });
     }
     let mut lines = LineData::default();
     for t in &h.triads {
         let w = if t.strong { 2.5 } else { 1.5 };
         push_triad(&mut lines, &t.frame, t.size, w, 0, false);
-        pts.points.push(PointSprite { position: t.frame.origin.as_vec3().into(), color: DARK, pick_id: 0, size: if t.strong { 7.0 } else { 5.0 }, style: LineSegment::ON_TOP, _pad: 0 });
+        pts.points.push(PointSprite { position: t.frame.origin.as_vec3().into(), color: ink(), pick_id: 0, size: if t.strong { 7.0 } else { 5.0 }, style: LineSegment::ON_TOP, _pad: 0 });
     }
     for (a, b, strong) in &h.mate_lines {
         lines.segments.push(LineSegment { a: a.as_vec3().into(), b: b.as_vec3().into(), color: theme::view().highlight.selected.rgb8(), pick_id: 0, width: if *strong { 2.0 } else { 1.2 }, style: LineSegment::ON_TOP, dash_from: 0.0 });
@@ -1503,11 +1507,11 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
     for (lo, hi) in &h.boxes {
         let c = |k: usize| DVec3::new(if k & 1 == 0 { lo.x } else { hi.x }, if k & 2 == 0 { lo.y } else { hi.y }, if k & 4 == 0 { lo.z } else { hi.z });
         for (a, b) in [(0, 1), (2, 3), (4, 5), (6, 7), (0, 2), (1, 3), (4, 6), (5, 7), (0, 4), (1, 5), (2, 6), (3, 7)] {
-            lines.segments.push(LineSegment { a: c(a).as_vec3().into(), b: c(b).as_vec3().into(), color: [242, 255, 128, 255], pick_id: 0, width: 6.0, style: LineSegment::ON_TOP, dash_from: 0.0 });
+            lines.segments.push(LineSegment { a: c(a).as_vec3().into(), b: c(b).as_vec3().into(), color: theme::view().highlight.chip.rgb8(), pick_id: 0, width: 6.0, style: LineSegment::ON_TOP, dash_from: 0.0 });
         }
     }
     for (a, b) in &h.trails {
-        lines.segments.push(LineSegment { a: a.as_vec3().into(), b: b.as_vec3().into(), color: DARK, pick_id: 0, width: 1.5, style: LineSegment::EXPLODE_LINE | LineSegment::ON_TOP, dash_from: 0.0 });
+        lines.segments.push(LineSegment { a: a.as_vec3().into(), b: b.as_vec3().into(), color: ink(), pick_id: 0, width: 1.5, style: LineSegment::EXPLODE_LINE | LineSegment::ON_TOP, dash_from: 0.0 });
     }
     if !lines.segments.is_empty() {
         scene.instances.push(Instance::new(Drawable::Lines(up.upload_lines(&lines))).per_primitive_color().unpickable().ignore_clip().layer(20));
@@ -1528,7 +1532,7 @@ pub fn with_highlights(built: &AsmBuilt, result: &AssemblyResult, h: &Highlights
         }
         if h.origin_triad {
             push_triad(&mut ol, &Frame::default(), size, 1.5, id, hl);
-            op.points.push(PointSprite { position: [0.0; 3], color: if hl { view_look::lit(HANDLE_HL) } else { DARK }, pick_id: id, size: 9.0, style: LineSegment::ON_TOP, _pad: 0 });
+            op.points.push(PointSprite { position: [0.0; 3], color: if hl { view_look::lit(HANDLE_HL) } else { ink() }, pick_id: id, size: 9.0, style: LineSegment::ON_TOP, _pad: 0 });
         } else {
             // Live keys-1118: the assembly's origin is the Part Studio's 11 px ring with a centre dot (point style 4).
             let color = match lit {

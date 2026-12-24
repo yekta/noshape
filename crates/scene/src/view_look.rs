@@ -64,6 +64,11 @@ pub fn hovered(classic: [u8; 4]) -> [u8; 4] {
     if new_look() { view().highlight.hover.rgb8() } else { classic }
 }
 
+/// [`hovered`] for a whole instance's edges.
+pub fn hovered_line(classic: [f32; 4]) -> [f32; 4] {
+    if new_look() { linear(view().highlight.hover) } else { classic }
+}
+
 /// The [`LineSegment`] style of a datum plane's border.
 pub fn plane_border() -> u32 {
     if view().plane.corner > 0.0 { LineSegment::SMOOTH | LineSegment::FLUSH } else { 0 }
