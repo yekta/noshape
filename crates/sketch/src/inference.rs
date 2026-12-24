@@ -757,7 +757,8 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
             let in_v = in_v.map_or(to_v, |(w, _)| (w.x + r / SNAP_RADIUS_PX).abs()) <= reach_v;
             let near_axis = |horizontal: bool| if horizontal { in_h(d, reach_h) && to_h < to_v } else { in_v && to_v <= to_h };
             // A horizontal / vertical line ending on another curve takes both (live feel/sketch.json, interaction-feel.md
-            // "Two at once"): where the line through the start meets a curve within a point's reach of the pointer.
+            // "Two at once"): where the line through the start meets a curve within a point's reach of the pointer (not 8.2 px
+            // off: live2 hm1218-vperp2 s429, two takes).
             let axis_hits = |horizontal: bool| -> Vec<(EntityId, DVec2)> {
                 let span = (sk.bbox().size().max_element() + d.length()).max(1e-3) * 4.0;
                 let along = if horizontal { DVec2::X } else { DVec2::Y } * span;
@@ -766,7 +767,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     .filter(|e| e.kind() != EntityKind::Point && !excluded(sk, ctx, e.id))
                     .filter_map(|e| Some((e.id, sk.curve(e.id)?)))
                     .flat_map(|(id, c)| crate::intersect::intersect(&axis, &c, 1e-12).into_iter().map(move |x| (id, x.point)))
-                    .filter(|(_, p)| seen(*p - cursor) <= r_point && (*p - a).length() > 1e-12)
+                    .filter(|(_, p)| in_point(*p - cursor, r_point) && (*p - a).length() > 1e-12)
                     .collect()
             };
             if near_axis(true) {
@@ -1529,6 +1530,26 @@ mod tests {
             let got = infer(&sk, pointer, &ctx).into_iter().next().expect("lit");
             assert_eq!((got.kind, got.constraints.clone()), (InferenceKind::Tangent, vec![AutoConstraint::TangentTo(c)]), "{end}");
             assert!((got.position - end).length() < 2e-3, "{} for {end}", got.position);
+        }
+    }
+
+    /// Live2 hm1218-vperp2 s429 (t1 = t2, mm): an upright line ending 8.2 px short of an edge stays free of it; at 7 px it
+    /// ends on it.
+    #[test]
+    fn an_upright_line_ends_on_an_edge_within_a_points_reach_only() {
+        const PX: f64 = 0.27363;
+        for (px, on_edge) in [(8.18, false), (7.0, true)] {
+            let mut sk = Sketch::new();
+            let edge = sk.add_line(v(0.0, 0.0), v(60.0, 0.0));
+            let ctx = InferenceContext {
+                tool: SketchTool::Line,
+                anchor: Some(v(20.0, 40.0)),
+                snap_radius: 7.5 * PX,
+                screen: Some(crate::geom::ScreenMetric(glam::DMat2::from_diagonal(v(1.0, -1.0)))),
+                ..Default::default()
+            };
+            let got = infer(&sk, v(20.0, px * PX), &ctx);
+            assert_eq!(got[0].constraints.contains(&AutoConstraint::OnCurve(edge)), on_edge, "{px} px: {:?}", got[0]);
         }
     }
 
