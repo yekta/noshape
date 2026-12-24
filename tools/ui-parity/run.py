@@ -2341,6 +2341,21 @@ def assembly_read_as_part_studio(a, b):
     return b
 
 
+def mates_read_from_the_tree(a, b):
+    """Live's recorder of 11-29 read no mates where its list shows them ("Fastened 1" after a bolt inserted on a selected
+    hole, sc17-edge-preselect-insert-ok s10, sc17-face-preselect-insert-ok): ours' are compared with live's list rows."""
+    if not (isinstance(a, dict) and isinstance(b, dict)):
+        return b
+    x, y = a.get("assembly"), b.get("assembly")
+    if not (isinstance(x, dict) and isinstance(y, dict)) or x.get("mates") != [] or not y.get("mates"):
+        return b
+    rows = [r.get("name") for r in ((a.get("features") or {}).get("rows") or []) if isinstance(r, dict)]
+    at = next((i for i, n in enumerate(rows) if str(n).startswith("Mate features (")), None)
+    if at is not None and rows[at + 1:at + 1 + len(y["mates"])] == [m.get("name") for m in y["mates"]] and rows[at] == f"Mate features ({len(y['mates'])})":
+        y["mates"] = []
+    return b
+
+
 def variable_template_owner(a, b):
     """Live's reader names a rolled-back Variable feature by its name's template, never filled in (live2 hm1218-vars-e
     s81-89: "###name = #value"); ours by the feature's name."""
@@ -2715,6 +2730,7 @@ def compare(live, ours, whole_document=True):
         b = undo_after_new_subassembly(a, b, step, since_move)
         b = empty_feature_list(a, b)
         b = assembly_read_as_part_studio(a, b)
+        b = mates_read_from_the_tree(a, b)
         b = old_reader_measure_panel(a, b)
         b = variable_template_owner(a, b)
         b = old_reader_insert_view(a, b)

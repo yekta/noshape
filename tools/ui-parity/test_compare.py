@@ -219,6 +219,15 @@ assert b["variables"] == live_vars, b
 b = run.assembly_read_as_part_studio({"assembly": {}, "variables": live_vars}, {"assembly": {"instances": []}, "variables": None})
 assert b["variables"] is None, b
 
+# Mates live's recorder missed (sc17-edge-preselect-insert-ok s10): ours' are live's list rows, name by name; one more or
+# another name stays a difference.
+def with_mates(rows, mates):
+    return {"features": {"rows": [{"name": r} for r in rows]}, "assembly": {"mates": mates}}
+seen = ["Items (1)", "Mate features (1)", "Fastened 1"]
+for rows, names, left in [(seen, ["Fastened 1"], 0), (seen, ["Revolute 1"], 1), (seen, ["Fastened 1", "Fastened 2"], 2), (["Mate features (0)"], ["Fastened 1"], 1)]:
+    b = run.mates_read_from_the_tree(with_mates(rows, []), with_mates(rows, [{"name": n} for n in names]))
+    assert len(b["assembly"]["mates"]) == left, (rows, names, b)
+
 # A readout within one in its last shown digit reads as live's, "mm2" being ours' "mm²" (text23-delete s22).
 a = {"measure": {"readout": [{"name": "Area", "value": "46.430", "units": "mm2"}]}}
 b = {"measure": {"readout": [{"name": "Area", "value": "46.429", "units": "mm²"}]}}
