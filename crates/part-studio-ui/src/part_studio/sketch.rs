@@ -9265,13 +9265,27 @@ const PATTERN_LABEL_PAD: f32 = 6.;
 /// (213, 163, 100) once a click picked it (live 11-04 pattern manipulators, sketch-feel-1125).
 fn pattern_label_box(y: f32, h: f32, picked: bool) -> Div {
     use crate::theme::{pick, rgba, view};
-    let fill = if picked { rgb(0xd5a364) } else { gpui_kit::rgb_static(pick(0xf5f8fa, 0x3d3d3d)) };
-    let text = if picked { rgb(0x000000) } else { rgba(view().sketch.defined) };
+    let tile = |selected| {
+        let look = view_look::tile(false, false, selected, !selected);
+        (look.fill, look.ink)
+    };
+    let (hover, chosen) = if view_look::new_look() { (tile(false), tile(true)) } else { ((0xd5bd9e, 0x000000), (0xd5a364, 0x000000)) };
+    let rest = view_look::label_rim().unwrap_or(pick(0xf5f8fa, 0x3d3d3d));
+    let fill = gpui_kit::rgb_static(if picked { chosen.0 } else { rest });
+    let text = if picked { rgb(chosen.1) } else { rgba(view().sketch.defined) };
     let label = div().absolute().top(px(y - h * 0.5)).h(px(h)).px(px(PATTERN_LABEL_PAD)).flex().items_center().bg(fill).text_size(px(16.)).text_color(text);
-    if picked { label } else { label.hover(|s| s.bg(rgb(0xd5bd9e)).text_color(rgb(0x000000))) }
+    if picked { label } else { label.hover(|s| s.bg(rgb(hover.0)).text_color(rgb(hover.1))) }
 }
 
+/// In the new look a value's box is a constraint tile's.
 fn dimension_label_colors(ed: &SketchEditor, cid: noshape_sketch::ConstraintId, driving: bool) -> (Option<Rgba>, Rgba) {
+    if view_look::new_look() {
+        let (conflict, selected, hovered) = (ed.conflicting.contains(&cid), ed.selected_constraints.contains(&cid), ed.hover_constraint == Some(cid));
+        if conflict || selected || hovered {
+            let look = view_look::tile(conflict, false, selected, hovered);
+            return (Some(rgb(look.fill)), rgb(look.ink));
+        }
+    }
     if ed.selected_constraints.contains(&cid) {
         (Some(rgb(0xd5a364)), rgb(0x000000))
     } else if ed.hover_constraint == Some(cid) {
