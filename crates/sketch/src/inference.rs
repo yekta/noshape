@@ -965,12 +965,6 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                                     push(&mut out, InferenceKind::AlignHorizontal, q, Some(hp), Some(hpos), vec![AutoConstraint::TangentTo(e.id), AutoConstraint::HorizontalWith(hp)], 1);
                                 }
                             }
-                            if !tangent && k.is_circular() {
-                                let perp = dir.perp();
-                                if along(perp) {
-                                    push(&mut out, InferenceKind::Perpendicular, proj_on(perp), Some(e.id), Some(a), vec![], 6);
-                                }
-                            }
                         }
                         _ => {}
                     }
@@ -1438,6 +1432,21 @@ mod tests {
         let t = r.iter().find(|x| x.kind == InferenceKind::Tangent).expect("tangent hint");
         assert_eq!(t.constraints, vec![AutoConstraint::TangentTo(a)]);
         assert!((t.position - v(-2.0, 1.0)).length() < 1e-9);
+    }
+
+    /// Live sn187-arc-end s27: a line from a slanted arc's end, its other end 7 px beside the arc's radius, ends at the
+    /// pointer (no recording has a line snapped along the radius).
+    #[test]
+    fn a_line_off_an_arcs_end_takes_nothing_along_its_radius() {
+        let screen = Some(crate::geom::ScreenMetric(glam::DMat2::from_diagonal(v(1.0, -1.0))));
+        let mut sk = Sketch::new();
+        let at = |d: f64| DVec2::from_angle(d.to_radians()) * 40.0;
+        let arc = sk.add_arc(v(0.0, 0.0), at(27.1), at(152.9));
+        let (end, _) = sk.endpoints(arc).unwrap();
+        let start = sk.point(end).unwrap();
+        let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(start), anchor_point: Some(end), snap_radius: 7.5, screen, ..Default::default() };
+        let out = start.normalize();
+        assert!(infer(&sk, start + out * 66.0 + out.perp() * 7.0, &ctx).is_empty());
     }
 
     /// Live2 hm1223-tanh, -tanv, -tanr and hm1223-feel-hookP (s46, s111, s138): a line from an arc's end, its tangent 2 degrees off the
