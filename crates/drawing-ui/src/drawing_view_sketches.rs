@@ -65,14 +65,9 @@ impl DrawingEditor {
         let header_btn = |id: &'static str, accept: bool, cx: &mut Context<Self>| {
             div()
                 .id(id)
-                .w(px(28.))
-                .h(px(27.))
-                .flex()
-                .items_center()
-                .justify_center()
+                .map(|d| if accept { noshape_ui::drawing_accept(d, false) } else { noshape_ui::drawing_cancel(d) })
                 .cursor_pointer()
-                .when(accept, |e| e.bg(gpui_kit::rgb(0x009500)).child(crate::drawing_chrome::ok_check(18.)))
-                .when(!accept, |e| e.child(crate::drawing_chrome::cancel_x(cx)))
+                .child(if accept { crate::drawing_chrome::ok_check(18.) } else { crate::drawing_chrome::cancel_x(cx) })
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.close_view_sketches(accept, cx)))
         };
         Some(

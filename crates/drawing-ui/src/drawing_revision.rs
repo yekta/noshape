@@ -377,6 +377,7 @@ impl DrawingEditor {
                 .border_1()
                 .border_color(if on { pal.accent } else { gpui_kit::rgb(0xb0b0b0) })
                 .when(on, |e| e.bg(gpui_kit::rgb(0xe3f0fb)))
+                .map(|d| noshape_ui::page_toggle(d, on))
                 .child(div().absolute().size(px(6.)).bg(if on { pal.accent } else { gpui_kit::rgb(0x808080) }).when(top, |e| e.top(px(2.))).when(!top, |e| e.bottom(px(2.))).when(left, |e| e.left(px(2.))).when(!left, |e| e.right(px(2.))))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(d) = &mut this.revision_dlg {
@@ -391,14 +392,9 @@ impl DrawingEditor {
         let header_btn = |id: &'static str, accept: bool, cx: &mut Context<Self>| {
             div()
                 .id(id)
-                .w(px(28.))
-                .h(px(27.))
-                .flex()
-                .items_center()
-                .justify_center()
+                .map(|d| if accept { noshape_ui::drawing_accept(d, false) } else { noshape_ui::drawing_cancel(d) })
                 .cursor_pointer()
-                .when(accept, |e| e.bg(gpui_kit::rgb(0x009500)).child(crate::drawing_chrome::ok_check(18.)))
-                .when(!accept, |e| e.child(crate::drawing_chrome::cancel_x(cx)))
+                .child(if accept { crate::drawing_chrome::ok_check(18.) } else { crate::drawing_chrome::cancel_x(cx) })
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.close_revision_dlg(accept, cx)))
         };
         Some(

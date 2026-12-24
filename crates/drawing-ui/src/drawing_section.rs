@@ -627,7 +627,7 @@ impl DrawingEditor {
                                     .text_size(px(12.))
                                     .border_1()
                                     .border_color(if on { pal.accent } else { gpui_kit::rgb(0xd3d7d9) })
-                                    .when(on, |d| d.bg(gpui_kit::rgb(0xe8f1fb)))
+                                    .when(on, |d| d.bg(gpui_kit::rgb(0xe8f1fb))).map(|d| noshape_ui::pane_picks(d, on))
                                     .cursor_pointer()
                                     .child(label)
                                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -702,7 +702,7 @@ impl DrawingEditor {
                                     .text_size(px(12.))
                                     .border_1()
                                     .border_color(if on { pal.accent } else { gpui_kit::rgb(0xd3d7d9) })
-                                    .when(on, |d| d.bg(gpui_kit::rgb(0xe8f1fb)))
+                                    .when(on, |d| d.bg(gpui_kit::rgb(0xe8f1fb))).map(|d| noshape_ui::pane_picks(d, on))
                                     .cursor_pointer()
                                     .child(if n == 0 { "Select parts".to_string() } else { format!("{n} part{}", if n == 1 { "" } else { "s" }) })
                                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

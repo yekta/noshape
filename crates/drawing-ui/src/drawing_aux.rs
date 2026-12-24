@@ -177,7 +177,7 @@ impl DrawingEditor {
                                         .text_size(px(12.))
                                         .border_1()
                                         .border_color(if picked { gpui_kit::rgb(0xd3d7d9) } else { pal.accent })
-                                        .when(!picked, |d| d.bg(gpui_kit::rgb(0xe8f1fb)))
+                                        .when(!picked, |d| d.bg(gpui_kit::rgb(0xe8f1fb))).map(|d| noshape_ui::pane_picks(d, !picked))
                                         .child(field_text),
                                 )
                                 .child(
@@ -321,7 +321,7 @@ impl DrawingEditor {
                                         .text_size(px(12.))
                                         .border_1()
                                         .border_color(if picked { gpui_kit::rgb(0xd3d7d9) } else { pal.accent })
-                                        .when(!picked, |d| d.bg(gpui_kit::rgb(0xe8f1fb)))
+                                        .when(!picked, |d| d.bg(gpui_kit::rgb(0xe8f1fb))).map(|d| noshape_ui::pane_picks(d, !picked))
                                         .child(field_text),
                                 )
                                 .child(
