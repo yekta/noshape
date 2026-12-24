@@ -169,6 +169,36 @@ fn a_dragged_dimension_is_plain_and_hovered_again_on_release(cx: &mut TestAppCon
     assert!(!boxed, "the pointer away: plain");
 }
 
+/// Live hm1224-drw-leaderdrag2 (s61-64): a note dragged by its text is orange while held, text and leader, with no box
+/// behind the text; released, it is as after a click on it (s66 and s73 pixel-identical).
+#[gpui::test]
+fn a_dragged_note_is_orange_with_its_leader(cx: &mut TestAppContext) {
+    SUGGESTED.set(true);
+    SETUP.set(Some(note_led_to_a_corner));
+    let (window, editor) = drawing(cx, "feel-drag-note-look");
+    real_sheet(cx, window, &editor);
+    let (note, text) = cx.update(|cx| {
+        let e = editor.read(cx);
+        let a = e.current_sheet().annotations.iter().find(|a| matches!(a.kind, noshape_model::drawing::AnnotationKind::Note { .. })).expect("the note");
+        let (b, picks) = (e.built.clone().expect("built"), e.picks_of(Sel::Annotation(a.id)));
+        let q = noshape_model::drawing::font::text_box(b.geometry.texts.iter().find(|t| picks.contains(&t.pick)).expect("its text"));
+        (Sel::Annotation(a.id), [q.iter().map(|p| p[0]).sum::<f64>() / 4.0, q.iter().map(|p| p[1]).sum::<f64>() / 4.0])
+    });
+    let during = std::rc::Rc::new(std::cell::RefCell::new(None));
+    let (d, ed) = (during.clone(), editor.clone());
+    drag_sheet(cx, window, &editor, text, [text[0] + 12.0, text[1] + 6.0], move |cx| {
+        *d.borrow_mut() = Some(cx.update(|cx| {
+            let e = ed.read(cx);
+            let scene = e.build_scene();
+            let picks = e.picks_of(note);
+            let orange = picks.iter().filter(|p| scene.states.get(**p as usize).is_some_and(|f| f & state::SELECTED != 0)).count();
+            (e.dragging_annotation_id().map(Sel::Annotation), orange == picks.len() && orange > 0, scene.instances.iter().any(|i| i.layer == -4))
+        }));
+    });
+    assert_eq!(during.borrow_mut().take(), Some((Some(note), true, false)), "held: the note orange, no box");
+    assert_eq!(cx.update(|cx| editor.read(cx).selection.clone()), vec![note], "released: as after a click on it");
+}
+
 /// Live dx q2489 (drw-note-move-to-title-block step 8): a note's Move to ▸ Title block clicked with the menu row over a
 /// view: the menu closes, the note stays selected and the view under the pointer shows its hover look at once.
 #[gpui::test]

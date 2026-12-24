@@ -4623,6 +4623,48 @@ fn a_leader_dragged_by_its_line_moves_nothing_and_is_selected(cx: &mut TestAppCo
     assert_eq!(note(cx), before);
 }
 
+/// Live hm1224-drw-leaderdrag2 (s39-44): the end of a leader whose note isn't selected follows the pointer, the leader
+/// orange and its note's text plain; the release leaves the end there and nothing selected.
+#[gpui::test]
+fn the_end_of_an_unselected_notes_leader_is_dragged(cx: &mut TestAppContext) {
+    SUGGESTED.set(true);
+    SETUP.set(Some(note_led_to_a_corner));
+    let (window, editor) = drawing(cx, "feel-leader-end-unselected");
+    real_sheet(cx, window, &editor);
+    let note = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).current_sheet().annotations.iter().find(|a| matches!(a.kind, noshape_model::drawing::AnnotationKind::Note { .. })).cloned().expect("the note"));
+    let path = |cx: &mut TestAppContext, a: &noshape_model::drawing::Annotation| cx.update(|cx| editor.read(cx).leader_paths_of(a).into_iter().next().expect("its leader").1.points);
+    let before = note(cx);
+    let points = path(cx, &before);
+    let (end, knee) = (points[points.len() - 1], points[points.len() - 2]);
+    // As live: just short of the tip, on the leader.
+    let press = [end[0] + (knee[0] - end[0]) * 0.02, end[1] + (knee[1] - end[1]) * 0.02];
+    assert_eq!(lit_at(cx, window, &editor, press), Some(Sel::Annotation(before.id)), "the leader hovered");
+    let p = at_window(cx, &editor, press);
+    let to = p + Point::new(px(-30.), px(30.));
+    let mut v = VisualTestContext::from_window(window, cx);
+    v.simulate_mouse_move(p, None, Modifiers::default());
+    v.simulate_mouse_down(p, MouseButton::Left, Modifiers::default());
+    v.simulate_mouse_move(p + Point::new(px(-15.), px(15.)), Some(MouseButton::Left), Modifiers::default());
+    v.simulate_mouse_move(to, Some(MouseButton::Left), Modifiers::default());
+    draw(cx, window);
+    let (held, boxes, orange) = cx.update(|cx| {
+        let e = editor.read(cx);
+        let scene = e.build_scene();
+        let of = |layer: i32| scene.instances.iter().filter(|i| i.layer == layer).count();
+        (matches!(e.drag, noshape_scene::drawing_tools::Drag::LeaderEnd { .. }) && e.selection.is_empty(), of(-4), e.held_leader())
+    });
+    assert!(held, "the press on the leader's end drags it, nothing selected");
+    assert_eq!((boxes, orange), (0, Some(before.id)), "the leader orange, no box behind the note's text");
+    let mut v = VisualTestContext::from_window(window, cx);
+    v.simulate_mouse_up(to, MouseButton::Left, Modifiers::default());
+    draw(cx, window);
+    let after = note(cx);
+    let (tip, at) = (path(cx, &after).last().copied().expect("its end"), cx.update(|cx| editor.read(cx).cursor));
+    assert!((tip[0] - at[0]).hypot(tip[1] - at[1]) < 1e-6 && (tip[0] - end[0]).hypot(tip[1] - end[1]) > 1.0, "the end is where it was dropped: {tip:?}, pointer {at:?}, was {end:?}");
+    assert_eq!(after.position, before.position, "the note's text stays");
+    assert_eq!(cx.update(|cx| editor.read(cx).selection.clone()), Vec::new(), "nothing selected");
+}
+
 /// Live drw-drag-feel-1122 N and L: a hovered note with a leader keeps its text plain (no tan box); its leader's end
 /// dragged over another view edge lights that edge orange (no view frame, the old edge not lit blue), and released on
 /// the empty sheet leaves the note selected.

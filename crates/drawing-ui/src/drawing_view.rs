@@ -1783,7 +1783,7 @@ impl DrawingEditor {
             // A table's ink stays black: its look is a grey fill and a tan frame (push_table_looks).
             // A dimension just placed with the Dimension tool on is drawn bold, not orange (bold_placed; live2 drw-tools-1119).
             let placing = matches!(self.tool, Tool::Dimension { .. });
-            // An annotation being dragged is drawn plain black (live2 drw-tools-1119 dt).
+            // A dimension being dragged is drawn plain black (live2 drw-tools-1119 dt).
             let dragged = self.dragging_annotation_id();
             // A selected dimension or note keeps its text black on an orange box, its lines orange with its grips (live
             // dsel3, drw-styles-radial s10, drwm-3 n2): drawn by push_annotation_look, not tinted.
@@ -1807,6 +1807,14 @@ impl DrawingEditor {
                     for p in self.picks_of(Sel::Annotation(a.id)) {
                         scene.add_flag(p, state::SELECTED);
                     }
+                }
+            }
+            // A dragged note goes orange, its text and its leader (live hm1224-drw-leaderdrag2 s63); a dimension stays black.
+            if let Drag::MoveAnnotation { orig, .. } = &self.drag
+                && matches!(orig.kind, AnnotationKind::Note { .. })
+            {
+                for p in self.picks_of(Sel::Annotation(orig.id)) {
+                    scene.add_flag(p, state::SELECTED);
                 }
             }
             // Edit detail…: the detail's circle stays orange in its parent view until another shape is started (live2
@@ -1857,6 +1865,9 @@ impl DrawingEditor {
             for d in dims.iter().filter(|d| hovered_dim != Some(**d) && palette_dim != Some(**d)) {
                 self.push_annotation_look(&mut scene, b, &self.picks_of(*d), sheet_marks().selected.hex());
             }
+            if let Some(id) = self.held_leader() {
+                self.push_annotation_look(&mut scene, b, &self.picks_of(Sel::Annotation(id)), sheet_marks().selected.hex());
+            }
             if let Some(d) = palette_dim.filter(|d| self.tool_picks_edges() || hover.and_then(|h| self.sel_of_pick(h)) != Some(*d)) {
                 let colour = if self.palette.as_ref().is_some_and(|p| p.touched) { sheet_marks().selected.hex() } else { sheet_marks().hover.hex() };
                 self.push_annotation_look(&mut scene, b, &self.picks_of(d), colour);
@@ -1896,6 +1907,13 @@ impl DrawingEditor {
             Drag::MoveAnnotation { orig, .. } => Some(orig.id),
             _ => None,
         }
+    }
+
+    /// The unselected note whose leader is held by its end, bend or node: that leader is orange (live
+    /// hm1224-drw-leaderdrag2 s41, s52).
+    pub(crate) fn held_leader(&self) -> Option<u64> {
+        let (Drag::LeaderEnd { id, .. } | Drag::LeaderBend { id, .. } | Drag::LeaderNode { id, .. }) = &self.drag else { return None };
+        (!self.selection.contains(&Sel::Annotation(*id))).then_some(*id)
     }
 
     /// The drawing's render style: the gray area round the sheet and Onshape's drawing highlight colours.
@@ -2351,10 +2369,11 @@ impl DrawingEditor {
             }
             m.indices.extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
         };
-        // A hovered note with a leader keeps its text plain: only the leader lights (live drw-drag-feel-1122 N).
+        // A hovered or held note with a leader keeps its text plain: only the leader lights (live drw-drag-feel-1122 N).
         let sheet = self.current_sheet();
         let led = |s: Sel| matches!(s, Sel::Annotation(id) if sheet.annotations.iter().any(|a| a.id == id && matches!(&a.kind, AnnotationKind::Note { style, .. } if !style.leaders.is_empty())));
-        let plain_text = colour == sheet_marks().hover.hex() && picks.first().and_then(|p| self.sel_of_pick(*p)).is_some_and(led);
+        let held = self.held_leader().map(Sel::Annotation);
+        let plain_text = picks.first().and_then(|p| self.sel_of_pick(*p)).is_some_and(|s| led(s) && (colour == sheet_marks().hover.hex() || held == Some(s)));
         for t in g.texts.iter().filter(|t| !plain_text && picks.contains(&t.pick)) {
             quad(&mut boxes, hover_box(t), -0.5);
         }

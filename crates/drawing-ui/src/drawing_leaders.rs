@@ -159,11 +159,15 @@ impl DrawingEditor {
         self.set_preview(Some(dr), cx);
     }
 
-    /// A drag starting on a selected note's or callout's leader anchor (its
-    /// circle grip, live (1)).
+    /// A drag starting on a note's or callout's leader anchor: its circle grip once selected (live (1)), the leader's
+    /// own end before that (live hm1224-drw-leaderdrag2 s39).
     pub fn leader_end_drag(&self, start: [f64; 2]) -> Option<Drag> {
         let tol = self.tol_mm(noshape_scene::drawing_tools::GRIPSIZE_PX);
-        self.current_sheet().annotations.iter().filter(|a| self.selection.contains(&Sel::Annotation(a.id))).find_map(|a| {
+        let under = match self.leader_hit(start) {
+            Some(LeaderHit::Stroke { id, .. }) => Some(id),
+            _ => None,
+        };
+        self.current_sheet().annotations.iter().filter(|a| self.selection.contains(&Sel::Annotation(a.id)) || under == Some(a.id)).find_map(|a| {
             let (leader, _) = self.leader_paths_of(a).into_iter().find(|(_, p)| p.points.last().is_some_and(|q| (q[0] - start[0]).hypot(q[1] - start[1]) < tol))?;
             Some(Drag::LeaderEnd { id: a.id, leader, orig: a.clone() })
         })
