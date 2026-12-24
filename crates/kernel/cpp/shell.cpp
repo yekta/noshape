@@ -16045,6 +16045,53 @@ bool opens_somewhere(const TopoDS_Shape& solid, const ShapeIMap& removed, const 
   return false;
 }
 
+// Whether `q`, half a wall outside a kept face's point `p`, is past a removed face where `p` is short of it: a kept face that
+// rolls over to the opening (a fillet round it) has its wall cut there. Past its plane, however wide the fillet; past
+// another surface, where it is a wall `t` away at most or shares an edge with the kept face `f`. (A kept face in the
+// removed one's plane isn't short of it.)
+bool past_the_opening(const TopoDS_Face& f, const ShapeIMap& removed, const gp_Pnt& p, const gp_Pnt& q, double t)
+{
+  ShapeIMap edges;
+  TopExp::MapShapes(f, TopAbs_EDGE, edges);
+  for (int i = 1; i <= removed.Extent(); ++i)
+  {
+    const TopoDS_Face&  o = TopoDS::Face(removed(i));
+    BRepAdaptor_Surface s(o, false);
+    gp_Pnt              x;
+    gp_Dir              n;
+    if (s.GetType() == GeomAbs_Plane)
+    {
+      const gp_Pln pl = s.Plane();
+      x               = pl.Location();
+      n               = pl.Position().Direct() ? pl.Axis().Direction() : pl.Axis().Direction().Reversed();
+    }
+    else
+    {
+      BRepExtrema_DistShapeShape near_it(BRepBuilderAPI_MakeVertex(q).Vertex(), o);
+      if (!near_it.IsDone() || near_it.NbSolution() < 1)
+        continue;
+      bool beside = near_it.Value() <= t;
+      for (TopExp_Explorer e(o, TopAbs_EDGE); e.More() && !beside; e.Next())
+        beside = edges.Contains(e.Current());
+      if (!beside)
+        continue;
+      x = near_it.PointOnShape2(1);
+      const gp_Pnt2d uv = ShapeAnalysis_Surface(BRep_Tool::Surface(o)).ValueOfUV(x, 1e-7);
+      gp_Pnt         at;
+      gp_Vec         du, dv;
+      s.D1(uv.X(), uv.Y(), at, du, dv);
+      if (du.Crossed(dv).Magnitude() < 1e-20)
+        continue;
+      n = gp_Dir(du.Crossed(dv));
+    }
+    if (o.Orientation() == TopAbs_REVERSED)
+      n.Reverse();
+    if (gp_Vec(x, q).Dot(n) > 1e-7 && gp_Vec(x, p).Dot(n) < -1e-7)
+      return true;
+  }
+  return false;
+}
+
 // Whether the result has material under every kept face, half a wall deep (a point the part has too thin a wall for is in
 // it or not by the part itself). Where the result still has the kept face, whole or that part of it, facing the same way,
 // it bounds material there: only the other points are looked at, a solid's classifier being slow. A point it finds outside
@@ -16138,10 +16185,10 @@ bool keeps_its_wall(const TopoDS_Shape& solid, const ShapeIMap& removed, const T
           continue;
         if (!through_result)
           through_result.emplace().Load(result, 1e-7);
-        if (outside_by_rays(*through_result, p))
-          missing = true;
-        else
+        if (!outside_by_rays(*through_result, p))
           ++inside_after_all;
+        else if (!(sign > 0 && past_the_opening(f, removed, p.Translated(-wall), p, t)))
+          missing = true;
       }
     }
   });
@@ -16347,8 +16394,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     const auto t1 = std::chrono::steady_clock::now();
     if (const int widened = ok ? 0 : tolerances.put_back(); dbg && widened > 0)
       std::fprintf(stderr, "shell: %s widened %d of the part's tolerances: put back\n", what, widened);
-    // (Outwards not asked: a fillet round the opening rightly has no wall past it, and a right body was refused.)
-    if (ok && !outward && !keeps_its_wall(base, removed_set, b.result, thickness, sign))
+    if (ok && !keeps_its_wall(base, removed_set, b.result, thickness, sign))
     {
       if (dbg)
         std::fprintf(stderr, "shell: %s left a kept face without its wall\n", what);

@@ -2691,6 +2691,30 @@ fn a_shells_wall_check_refuses_only_a_missing_wall() {
     assert!(keeps(&part, &bottom, &fuse(&without, &sleeve).unwrap().shape), "the sleeve is there");
 }
 
+/// Outwards too, but a fillet that rolls over to the opening has no wall past it, however wide: the right body passes (a
+/// workshop's was refused), one with a hole in its wall doesn't.
+#[test]
+fn an_outward_shells_wall_check_knows_the_opening() {
+    set_working_scale(1000.0).unwrap();
+    let mm = 1e-3;
+    let block = bx([-20.0 * mm, -20.0 * mm, 0.0], [20.0 * mm, 20.0 * mm, 30.0 * mm]);
+    for r in [0.5, 2.0, 12.0] {
+        let rim = edges_where(&block, |i| i.start.z > 29.9 * mm && i.end.z > 29.9 * mm);
+        assert_eq!(rim.len(), 4);
+        let part = fillet(&block, &rim, r * mm).unwrap().shape;
+        let top = faces_where(&part, |c| (c.z - 30.0 * mm).abs() < 1e-9);
+        assert_eq!(top.len(), 1);
+        for t in [1.0, 3.0] {
+            let keeps = |result: &Shape| shell_keeps_its_wall(&part, &top, result, t * mm, ShellSide::Outside).unwrap();
+            let shelled = shell_solid(&part, &top, t * mm, ShellSide::Outside, ShellMethod::Auto).unwrap().shape;
+            assert!(shelled.is_valid() && keeps(&shelled), "fillet {r}, wall {t}: right");
+            let holed = cut(&shelled, &bx([-30.0 * mm, -9.0 * mm, 4.0 * mm], [-15.0 * mm, 9.0 * mm, 14.0 * mm])).unwrap().shape;
+            assert!(!keeps(&holed), "fillet {r}, wall {t}: a hole in a side");
+            assert!(!keeps(&part), "fillet {r}, wall {t}: the part itself");
+        }
+    }
+}
+
 /// A plate and a cup thinner than two of the Shell's walls, opened at a face the walls meet behind: an error, not the part
 /// back (motor-mount-jack at 2 mm came back less a sliver). The check behind it sees the narrowest opening, on a plane and
 /// on a cylinder.
