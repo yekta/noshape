@@ -153,7 +153,7 @@ Recordings in /root/qa-scratch/suites/sample-1222/out1 (ours) and wt1 (live's, a
 - [ ] P1 **SK-CONSTRAINT-WHICH-MOVES (skasm)** (skasm 12-23, f912800332: both ev1214 takes match and sk546 passes s34; left: sk546 s45, a radius 6.93 live / 4.09 ours) (ours): the right constraint, but the other entity gives way.
   sk546-drag-equal-circles-rim s34: Equal, r 6 clicked first, then r 4: live makes both 4.09, ours both 6.04. ev1214-sketch-one-line-selected-toolbar-midpoint s38: line 1 (0,0)-(20.1,3.17) selected, Midpoint, then line 2's start (0,10.05): live
   shrinks line 1 to a point at the Origin and line 2 becomes (0,0)-(20.1,6.06); ours has line 1 (0,0)-(0,3.21), line 2 (0,1.6)-(20.1,16.11). ev1214-sketch-three-lines-selected-toolbar-coincident s39: live turns lines 2 and 3 onto line 1's heading (9 deg), ours turns all three to 43.6 deg.
-- [ ] P2 **SK-INFER-SAMPLE-1222 (skasm)** (skasm 12-23, f912800332: sk547 matches; sn152 has its fix on the rim branch, not landed; both preach-36 takes still 26/36; ev1213 not replayed) (ours, five takes; check them against the lit rule about to land): a line's end or start wakes another inference than in live.
+- [x] (all five match, skasm 12-24, replays on spark; the preach-36 takes differed only by a tooltip of the site's own links, which run.py now skips) P2 **SK-INFER-SAMPLE-1222 (skasm)** (skasm 12-23, f912800332: sk547 matches; sn152 has its fix on the rim branch, not landed; both preach-36 takes still 26/36; ev1213 not replayed) (ours, five takes; check them against the lit rule about to land): a line's end or start wakes another inference than in live.
   hm1220-zreach-w1280-preach-36--t2 and -w1440-preach-36--t1 s23: live PERPENDICULAR to line 1, ours VERTICAL. sk547-line-rubber-hover-mid s14: line (5,5)-(25,5) on the block's face: live PERPENDICULAR, ours HORIZONTAL. sn152-near-horizontal s20: ours adds VERTICAL
   between the two lines' ends. ev1213-sketch-second-line-3deg-off-parallel s16: live PARALLEL (end moved to (30.81,26.99)), ours nothing.
 - [x] (matches, skasm 12-23, spark replay of the batch landed as f912800332: 1 of 1 takes) P2 **SK-CIRCLE-TANGENT-TO-EXTENSION (skasm)** (ours): sketch-mirror-box-select s15: circle centre (20.1,20.24), r 3.03: its rim lies on the extension of the line (4.96,0)-(14.87,10.33) (3.07 mm off its centre): live adds TANGENT, ours nothing.
@@ -820,7 +820,7 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   - Fix 3a0c9d743d (bool, LANDED 12-16 04:00 with shellfix): the fuzzy 0.5 um retry runs for splits only (3.4 -> 0.73 s on
     vibe2). For qa to verify on the next green.
   - [x] verified (qa 12-16 12:3x, green fe24d1e9, featall.py 7 runs alternating on vibex9, compat/vbool2.txt): cli-fillet-segv › Fillet 4 (Error in all) 0.4.89 2105 / 0.4.101 4186 / fe24d1e9 1411 ms: faster than v0.4.89. Closed.
-- [ ] P2 **EV1214-SKETCH-DRIFT-L2EE (skasm)** (qa 12-15 13:1x, live2 (ee) 97581a69e4, green 296ec557a, uipv-l2ee on vibe2: 6/10,
+- [x] (all four match, skasm 12-23) P2 **EV1214-SKETCH-DRIFT-L2EE (skasm)** (qa 12-15 13:1x, live2 (ee) 97581a69e4, green 296ec557a, uipv-l2ee on vibe2: 6/10,
   478/672 states). 4 sketch scenarios differ from live:
   - [x] (matches, skasm 12-23) ev1214-probe-below-profile-hover s25: sketch.geometry[1].points[0][0] live 15.1451 / ours 35.3842.
     - partly fixed (qa 12-15 17:5x, green 7627f6fbf with 0166d1a52d, uipv-skasm4223 on vibex9 2/3, 89/162): s25 matches now; first difference s47 .sketch.constraints[11] live "TANGENT" / ours "PERPENDICULAR" (73 states, 49/122).
