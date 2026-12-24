@@ -1070,10 +1070,10 @@ impl Render for VisibilityDialog {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .opacity(0.5)
+                    .opacity(0.5).map(noshape_ui::page_cancel_box)
                     .cursor_pointer()
-                    .hover(|d| d.opacity(0.75))
-                    .child(crate::ui::glyph("close", 14., gpui_kit::rgb(0x000000)))
+                    .when(!noshape_ui::floating(), |d| d.hover(|d| d.opacity(0.75)))
+                    .child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., gpui_kit::rgb(0x000000))))
                     .on_click(|_, window, cx| window.close_dialog(cx)),
             );
         // Left: the always-visible row, then one section per other input.

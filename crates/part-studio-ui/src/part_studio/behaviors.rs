@@ -3117,7 +3117,7 @@ impl PartStudioView {
                             .id("rt-close")
                             .map(|d| noshape_ui::cancel_box(d, false))
                             .cursor_pointer()
-                            .opacity(0.5)
+                            .when(!noshape_ui::floating(), |d| d.opacity(0.5))
                             .child(noshape_ui::cancel_sign(crate::ui::glyph("close", 16., gpui_kit::rgb(0x000000))))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.ui.show_regen_times = false;

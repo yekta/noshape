@@ -141,7 +141,7 @@ impl ReferencePanel {
                             .id("rm-close")
                             .debug_selector(|| "rm-close".into())
                             .map(|d| noshape_ui::cancel_box(d, false))
-                            .opacity(0.5)
+                            .when(!noshape_ui::floating(), |d| d.opacity(0.5))
                             .cursor_pointer()
                             // Bootstrap `btn-close` (live 111: an 11 px ✕).
                             .child(noshape_ui::cancel_sign(glyph(GLYPH_CLOSE, 20., rgb(0x000000))))

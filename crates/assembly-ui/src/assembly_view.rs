@@ -7012,7 +7012,7 @@ impl AssemblyView {
                             div()
                                 .id("rep-picker-close")
                                 .map(|d| noshape_ui::cancel_box(d, false))
-                                .opacity(0.5)
+                                .when(!noshape_ui::floating(), |d| d.opacity(0.5))
                                 .cursor_pointer()
                                 .child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 20., pal.text)))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

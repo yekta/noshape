@@ -2778,7 +2778,7 @@ impl Render for SelectItemPanel {
                                 .map(|d| crate::ui_script::mark(d, || "button:Close".into()))
                                 .debug_selector(|| "sel-close".into())
                                 .map(|d| noshape_ui::cancel_box(d, false))
-                                .opacity(0.5)
+                                .when(!noshape_ui::floating(), |d| d.opacity(0.5))
                                 .cursor_pointer()
                                 // Live (403): Bootstrap's btn-close, an 11 px black
                                 // cross at half opacity.
