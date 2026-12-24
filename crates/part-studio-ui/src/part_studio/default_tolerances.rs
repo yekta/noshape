@@ -150,7 +150,7 @@ impl PartStudioView {
                 .cursor_pointer()
                 .text_size(px(13.33))
                 .text_color(rgb(0x999999))
-                .hover(|d| d.border_color(pal.accent))
+                .hover(|d| d.border_color(noshape_ui::hover_line(rgb(0xcccccc), pal.accent)))
                 .map(noshape_ui::page_button)
                 .child(crate::assets::icon("insp-default-tol", 18., cx))
                 .child("Select default tolerances…"),
@@ -447,7 +447,7 @@ impl PartStudioView {
                         .h(px(30.))
                         .pl(px(6.))
                         .border_b_1()
-                        .border_color(rgb(0xd7d7d7))
+                        .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
                         .child(div().flex_1().text_size(px(13.33)).font_weight(FontWeight::SEMIBOLD).child("Select default tolerances"))
                         .child(div().id("dtol-close").w(px(28.)).h_full().flex().items_center().justify_center().cursor_pointer().child(crate::ui::glyph("close", 12., rgb(0x666666))).on_click(close)),
                 )

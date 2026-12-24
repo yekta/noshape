@@ -105,7 +105,7 @@ pub fn template_list(t: &RevisionTemplate, on_saved: OnSaved, cx: &App) -> AnyEl
         .min_h(px(34.))
         .px(px(20.))
         .border_b_1()
-        .border_color(rgb(0xdddddd))
+        .border_color(noshape_ui::rule(rgb(0xdddddd)))
         .text_size(px(14.))
         .font_weight(noshape_ui::bold())
         .text_color(pal.text)

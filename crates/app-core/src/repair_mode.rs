@@ -110,7 +110,7 @@ pub fn render_panel(doc: &Entity<DocModel>, graphics: Option<AnyElement>, cx: &A
             .relative()
             .bg(rgb(0xffffff))
             .border_l_1()
-            .border_color(rgb(0xd7d7d7))
+            .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
             .child(
                 div()
                     .h(px(28.))

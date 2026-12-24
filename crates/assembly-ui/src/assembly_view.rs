@@ -6330,7 +6330,7 @@ impl AssemblyView {
                     // Live `ns-dialog-header`: white, 1 px `#d7d7d7` under it.
                     .bg(crate::theme::p().panel)
                     .border_b_1()
-                    .border_color(gpui_kit::rgb(0xd7d7d7))
+                    .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))
                     .child(match drag {
                         Some(key) => crate::ui::panel_title(key, title).into_any_element(),
                         None => title.into_any_element(),
@@ -6902,7 +6902,7 @@ impl AssemblyView {
                     .gap(px(3.))
                     .bg(gpui_kit::rgb(0xeeeeee))
                     .border_t_1()
-                    .border_color(gpui_kit::rgb(0xd7d7d7))
+                    .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))
                     .text_size(px(12.))
                     .text_color(gpui_kit::rgb(0x666666))
                     // Live 1667: a hint only (Ctrl+Z / the toolbar's Undo

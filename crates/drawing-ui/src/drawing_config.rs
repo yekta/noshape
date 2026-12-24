@@ -305,7 +305,7 @@ impl DrawingEditor {
                 )
                 .child(div().px(px(10.)).pt(px(6.)).text_size(px(13.)).child(document))
                 .child(h_flex().px(px(10.)).gap(px(4.)).text_size(px(11.)).text_color(grey).child(crate::ui::glyph("branch", 12., grey)).child(branch))
-                .child(h_flex().h(px(36.)).mt(px(6.)).px(px(10.)).border_t_1().border_color(gpui_kit::rgb(0xe5e5e5)).child(div().flex_1().text_color(grey).child(studio)).child(pair))
+                .child(h_flex().h(px(36.)).mt(px(6.)).px(px(10.)).border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xe5e5e5))).child(div().flex_1().text_color(grey).child(studio)).child(pair))
                 .children(rows)
                 .child(
                     v_flex()

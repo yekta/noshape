@@ -814,7 +814,8 @@ impl AssemblyView {
                 .cursor_pointer()
                 .border_b_1()
                 .border_color(gpui_kit::transparent_white())
-                .hover(|d| d.bg(pal.panel_hover).border_color(pal.accent))
+                .rounded(noshape_ui::corner(0.))
+                .hover(|d| d.bg(pal.panel_hover).border_color(noshape_ui::hover_line(gpui_kit::transparent_white(), pal.accent)))
                 .when(on, |d| d.bg(pal.panel_active))
                 .tooltip(crate::ui::tooltip(tip))
                 .child(crate::assets::icon(icon, 20., cx))
@@ -2809,7 +2810,7 @@ impl AssemblyView {
         let grid = noshape_ui::rule(rgb(0xaaaaaa));
         const WIDTHS: [f32; 6] = STRATEGY_WIDTHS;
         // Live 65: a 34 px header and 35 px rows, the lines included.
-        let header = h_flex().h(px(34.)).bg(rgb(0xeaeaea)).border_b_1().border_color(grid).children(
+        let header = h_flex().h(px(34.)).bg(noshape_ui::head_fill(rgb(0xeaeaea))).border_b_1().border_color(grid).children(
             ["Instance", "Source", "Symmetry", "Mirror action", "Mirror reference", "Placement type"]
                 .iter()
                 .enumerate()
@@ -3141,7 +3142,7 @@ impl AssemblyView {
                 v_flex()
                     .flex_1()
                     .items_center()
-                    .child(h_flex().mt(px(2.)).w_full().h(px(34.)).justify_center().bg(rgb(0xeaeaea)).border_l_1().border_b_1().border_color(noshape_ui::rule(rgb(0xaaaaaa))).child(add_button("ex-add-top", cx)))
+                    .child(h_flex().mt(px(2.)).w_full().h(px(34.)).justify_center().bg(noshape_ui::head_fill(rgb(0xeaeaea))).border_l_1().border_b_1().border_color(noshape_ui::rule(rgb(0xaaaaaa))).child(add_button("ex-add-top", cx)))
                     // Live assembly/800: the illustration is 148x149 px of ink at 1489,243.
                     .child(div().mt(px(noshape_ui::empty_top(92.))).child(crate::ui::empty_art("exploded-views-empty", crate::assets::icon("exploded-views-empty", 170., cx))))
                     .child(

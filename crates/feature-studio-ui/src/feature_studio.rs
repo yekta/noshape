@@ -1123,7 +1123,7 @@ impl FeatureStudioView {
                 .child(div().flex_1())
                 .child(self.render_nav(cx))
                 .border_b_1()
-                .border_color(rgb(0xd7d7d7))
+                .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
                 .into_any_element();
         }
         let branch = {
@@ -1168,7 +1168,7 @@ impl FeatureStudioView {
                     .child(back),
             )
             .border_b_1()
-            .border_color(rgb(0xd7d7d7))
+            .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
             .into_any_element()
     }
 
@@ -2325,7 +2325,7 @@ impl FeatureStudioView {
             )
             .child(div().w(px(18.)))
             .child(self.render_nav(cx));
-        toolbar.border_b_1().border_color(rgb(0xd7d7d7)).into_any_element()
+        toolbar.border_b_1().border_color(noshape_ui::rule(rgb(0xd7d7d7))).into_any_element()
     }
 }
 

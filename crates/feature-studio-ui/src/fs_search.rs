@@ -517,7 +517,7 @@ impl Render for FsSearchPane {
             .flex_none()
             .bg(rgb(0xffffff))
             .border_t_1()
-            .border_color(rgb(0xd7d7d7))
+            .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
             .child(row1)
             .children(row2)
             .children(summary)

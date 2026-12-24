@@ -234,9 +234,9 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                                 d.child(v_flex().absolute().top(px(27.)).left_0().w(px(203.)).map(noshape_ui::section_plane_list).child(opt(0, "Top")).child(opt(1, "Front")).child(opt(2, "Right")))
                             }),
                     )
-                    .child(button("sec-pop-flip", "Flip plane", Action::PopupFlip).border_1().border_color(frame).hover(|d| d.bg(pal.panel_hover)).child(crate::assets::icon("flip-direction", 20., cx)))
+                    .child(button("sec-pop-flip", "Flip plane", Action::PopupFlip).border_1().border_color(frame).hover(|d| d.bg(pal.panel_hover)).map(noshape_ui::page_button).child(crate::assets::icon("flip-direction", 20., cx)))
                     .child(button("sec-pop-ok", "Commit current plane", Action::PopupCommit).bg(inks.accept).child(crate::assets::icon("dialog-ok", 20., cx)))
-                    .child(button("sec-pop-cancel", "Cancel", Action::PopupCancel).border_1().border_color(frame).hover(|d| d.bg(pal.panel_hover)).child(crate::assets::icon("dialog-cancel", 20., cx))),
+                    .child(button("sec-pop-cancel", "Cancel", Action::PopupCancel).border_1().border_color(frame).hover(|d| d.bg(pal.panel_hover)).map(noshape_ui::page_button).child(crate::assets::icon("dialog-cancel", 20., cx))),
             )
     });
     v_flex()

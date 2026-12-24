@@ -119,6 +119,23 @@ pub fn rule(own: impl Into<Hsla>) -> Hsla {
     if floating() { paint(t().border.subtle) } else { own.into() }
 }
 
+/// The line a button or field a screen outlines itself gets under the pointer. Where fields are filled only a line that
+/// means something (`now`: the keyboard's, an error's) shows, and stays.
+pub fn hover_line(now: impl Into<Hsla>, own: impl Into<Hsla>) -> Hsla {
+    let now = now.into();
+    if !floating() { own.into() } else if now.s > 0.25 { now } else { gpui_kit::transparent_black() }
+}
+
+/// Whether a field is a line under its value, rather than a filled box.
+pub fn fields_underlined() -> bool {
+    t().field.style == noshape_theme::FieldStyle::Underlined
+}
+
+/// The fill behind a table's column names, typed into the screen: the lines around them are enough where fields are filled.
+pub fn head_fill(own: impl Into<Hsla>) -> Hsla {
+    if floating() { gpui_kit::transparent_black() } else { own.into() }
+}
+
 /// The fill of a chosen row whose colour is typed into the screen.
 pub fn chosen(own: impl Into<Hsla>) -> Hsla {
     if floating() { paint(t().state.selected) } else { own.into() }

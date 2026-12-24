@@ -227,7 +227,7 @@ impl DrawingEditor {
                 .child(div().w(px(w)).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).map(noshape_ui::input_box).child(Input::new(input).appearance(false).xsmall().text_size(px(13.33)).text_color(gpui_kit::rgb(0x000000))))
         };
         body = body
-            .child(div().mt(px(6.)).h(px(20.)).w_full().bg(gpui_kit::rgb(join(color))).border_1().border_color(gpui_kit::rgb(0xcccccc)))
+            .child(div().mt(px(6.)).h(px(20.)).w_full().bg(gpui_kit::rgb(join(color))).rounded(noshape_ui::corner(0.)).border_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xcccccc))))
             .child(h_flex().mt(px(4.)).gap(px(8.)).child(field("#", &d.hex, 56.)).child(field("R", &d.rgb[0], 28.)).child(field("G", &d.rgb[1], 28.)).child(field("B", &d.rgb[2], 28.)));
         // Custom colors: ⊞ saves the current colour with the drawing.
         let customs = self.drawing.props.custom_colors.clone();

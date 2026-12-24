@@ -89,6 +89,20 @@ pub fn page_card<E: Styled>(frame: E) -> E {
     frame.rounded(px(t.radius.popup)).border(px(t.size.border)).border_color(paint(t.border.subtle)).shadow(shadow(|s| &s.popup))
 }
 
+/// A list or table a dialog frames itself.
+pub fn page_frame<E: Styled>(frame: E) -> E {
+    if !floating() {
+        return frame;
+    }
+    let t = t();
+    frame.rounded(px(t.radius.control)).border(px(t.size.border)).border_color(paint(t.border.subtle))
+}
+
+/// The row of a few [`page_tile`]s, which stand apart instead of in one frame.
+pub fn page_tiles(row: Div) -> Div {
+    if floating() { row.border(px(0.)).gap(px(t().space.sm)) } else { row }
+}
+
 /// A bar that hangs from the top of the graphics area and says what is on show.
 pub fn page_banner<E: Styled>(bar: E) -> E {
     if !floating() {

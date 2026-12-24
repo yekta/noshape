@@ -1246,7 +1246,7 @@ impl PartStudioView {
                     .text_size(px(12.))
                     .cursor_pointer()
                     .when(on, |d| d.text_color(pal.accent).font_weight(FontWeight::MEDIUM).border_b_1().border_color(pal.accent))
-                    .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)))
+                    .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))))
                     .child(label)
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if let Some(t) = &mut this.ui.analysis_tool
@@ -1274,7 +1274,7 @@ impl PartStudioView {
                         .h(px(26.))
                         .text_size(px(12.))
                         .child(div().w(px(28.)).text_color(pal.text_muted).child(label))
-                        .child(h_flex().flex_1().h(px(22.)).justify_end().border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)).text_size(px(13.33)).text_color(pal.text).child(v)),
+                        .child(h_flex().flex_1().h(px(22.)).justify_end().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))).text_size(px(13.33)).text_color(pal.text).child(v)),
                 );
             }
             if o.surface {
@@ -1493,7 +1493,7 @@ impl PartStudioView {
                         .h(px(26.))
                         .text_size(px(12.))
                         .child(div().w(px(29.)).flex_none().text_color(muted).child(label))
-                        .child(div().flex_1().h(px(24.)).border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)).flex().items_center().justify_end().pr(px(3.)).text_size(px(13.33)).text_color(muted).child(value))
+                        .child(div().flex_1().h(px(24.)).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))).flex().items_center().justify_end().pr(px(3.)).text_size(px(13.33)).text_color(muted).child(value))
                 };
                 if let Some((sel, _)) = &t.units {
                     sel.update(cx, |s, _| s.set_items(vec![("RADIAN".into(), "Radians".into()), ("DEGREE".into(), "Degrees".into())], if o.radians { "RADIAN" } else { "DEGREE" }));

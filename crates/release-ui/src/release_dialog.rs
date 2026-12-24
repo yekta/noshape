@@ -669,7 +669,7 @@ impl Render for AddItemsDialog {
                 }))
         };
         let kind_tabs = h_flex().border_b_1().border_color(gpui_kit::rgb(0xdddddd)).map(noshape_ui::page_tabs).children(ADD_KINDS.iter().enumerate().map(|(i, (l, _))| tab_button(i, l, cx)).collect::<Vec<_>>());
-        let mut left = v_flex().w(px(400.)).h_full().border_r_1().border_color(gpui_kit::rgb(0xdddddd));
+        let mut left = v_flex().w(px(400.)).h_full().border_r_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd)));
         // Release management › "Allow adding items from other documents"; off, the document's title row comes first
         // (live rel-1121b rl-b-add).
         if !self.obsolete && release_settings().allow_other_documents {
@@ -699,7 +699,7 @@ impl Render for AddItemsDialog {
                     .h(px(510.))
                     .border_t_1()
                     .border_b_1()
-                    .border_color(gpui_kit::rgb(0xdddddd))
+                    .border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd)))
                     .child(left)
                     .child(v_flex().id("add-picked").flex_1().h_full().overflow_y_scroll().children(picked)),
             )
@@ -1315,6 +1315,7 @@ impl ReleaseDialog {
                         .size(px(size))
                         .border_1()
                         .border_color(gpui_kit::rgb(0xd0dbe5))
+                        .map(noshape_ui::page_frame)
                         .bg(gpui_kit::rgb(0xffffff))
                         .flex()
                         .items_center()
@@ -1629,7 +1630,7 @@ impl ReleaseDialog {
             v_flex()
                 .py(px(6.))
                 .border_b_1()
-                .border_color(gpui_kit::rgb(GRID))
+                .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
                 .child(h_flex().gap_2().text_size(px(13.)).child(div().font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(c.author.clone())).child(div().text_color(pal.text_muted).child(crate::start_library::format_onshape_time(c.created))))
                 .child(div().text_size(px(14.)).text_color(pal.text).child(c.text.clone()))
         });
@@ -1924,7 +1925,7 @@ impl Render for ReleaseDialog {
         let red = gpui_kit::rgb(0xbd3039);
         let pending_elsewhere = log.pending_part_numbers(self.name.read(cx).value().trim());
         // A header cell: grid line on its left.
-        let head = |w: f32| div().w(px(w)).flex_none().h_full().flex().items_center().px(px(10.)).border_l_1().border_color(gpui_kit::rgb(GRID));
+        let head = |w: f32| div().w(px(w)).flex_none().h_full().flex().items_center().px(px(10.)).border_l_1().border_color(noshape_ui::rule(gpui_kit::rgb(GRID)));
         // Bordered 30 px icon buttons (row and header actions).
         let boxed = |id: SharedString, icon: &'static str, tip: &'static str, cx: &mut Context<Self>| {
             div()
@@ -1968,7 +1969,7 @@ impl Render for ReleaseDialog {
             .h(px(40.))
             .flex_none()
             .border_b_1()
-            .border_color(gpui_kit::rgb(GRID))
+            .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
             .text_size(px(14.))
             .font_weight(FontWeight::SEMIBOLD)
             .text_color(pal.text)
@@ -2042,7 +2043,7 @@ impl Render for ReleaseDialog {
                         .when(missing, |d| d.on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.generate_missing_part_numbers(window, cx)))),
                 )
             }))
-            .child(div().flex_1().h_full().border_l_1().border_color(gpui_kit::rgb(GRID)));
+            .child(div().flex_1().h_full().border_l_1().border_color(noshape_ui::rule(gpui_kit::rgb(GRID))));
         // Bundle release-dialog.html (.link-container): the error-filter label
         // "1 item needs attention" / "N items need attention", the filter
         // button (shown while there are errors or it is on) and the ⋯ menu.
@@ -2146,7 +2147,7 @@ impl Render for ReleaseDialog {
                 .py(px(4.))
                 .gap_1()
                 .border_b_1()
-                .border_color(gpui_kit::rgb(GRID))
+                .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
                 // One toggle per item type listed, in the list's order; Clear greyed until one is on.
                 .children(present_kinds.iter().map(|k| {
                     let icon = match k {
@@ -2339,7 +2340,7 @@ impl Render for ReleaseDialog {
                             .items_center()
                             .justify_center()
                             .border_l_1()
-                            .border_color(gpui_kit::rgb(0xcccccc))
+                            .border_color(noshape_ui::rule(gpui_kit::rgb(0xcccccc)))
                             .child(crate::assets::icon("part-number", 18., cx))
                             .tooltip(crate::ui::tooltip("Generate next part number"))
                             .when(!empty, |d| d.opacity(0.4))
@@ -2896,7 +2897,7 @@ impl Render for ReleaseDialog {
                 Some((name, props)) => d.child(
                     v_flex()
                         .border_t_1()
-                        .border_color(gpui_kit::rgb(GRID))
+                        .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
                         .child(
                             h_flex()
                                 .h(px(40.))
@@ -2911,8 +2912,8 @@ impl Render for ReleaseDialog {
                         .child(props),
                 ),
                 None => d
-                    .when(!self.comments_view, |d| d.child(v_flex().border_t_1().border_b_1().border_color(gpui_kit::rgb(GRID)).child(header).children(filter_row).child(list)).child(form))
-                    .when(self.comments_view, |d| d.child(div().border_t_1().border_color(gpui_kit::rgb(GRID)).child(self.render_comments(cx))))
+                    .when(!self.comments_view, |d| d.child(v_flex().border_t_1().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(GRID))).child(header).children(filter_row).child(list)).child(form))
+                    .when(self.comments_view, |d| d.child(div().border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(GRID))).child(self.render_comments(cx))))
                     .child(h_flex().h(px(56.)).px(px(12.)).gap(px(8.)).border_t_1().border_color(os::modal_rule()).child(left).child(div().flex_1().child(footer))),
             })
     }
@@ -3233,7 +3234,7 @@ impl Render for ReleaseDraftsPanel {
             )
             .child(v_flex().id("drafts-list").flex_1().overflow_y_scroll().children(rows))
             // Live (release.json): the panel's footer hint.
-            .child(div().flex_none().px(px(8.)).py(px(6.)).border_t_1().border_color(gpui_kit::rgb(0xdddddd)).text_size(px(12.)).text_color(pal.text_muted).child("Double click to open a draft"))
+            .child(div().flex_none().px(px(8.)).py(px(6.)).border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd))).text_size(px(12.)).text_color(pal.text_muted).child("Double click to open a draft"))
     }
 }
 

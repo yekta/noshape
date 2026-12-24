@@ -434,7 +434,7 @@ impl Render for WorkspaceUnits {
                     .h(px(29.))
                     .bg(rgb(0xffffff))
                     .border_b_1()
-                    .border_color(rgb(0xd7d7d7))
+                    .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
                     .child(div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child("Workspace units"))
                     .child(
                         div()

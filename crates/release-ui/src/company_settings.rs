@@ -171,7 +171,7 @@ impl CompanySettingsView {
             .flex_none()
             .pt(px(14.))
             .border_r_1()
-            .border_color(rgb(NAV_EDGE))
+            .border_color(noshape_ui::rule(rgb(NAV_EDGE)))
             .children(rows)
             .into_any_element()
     }

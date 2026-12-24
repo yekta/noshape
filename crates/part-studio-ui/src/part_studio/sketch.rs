@@ -4834,7 +4834,7 @@ impl PartStudioView {
                 .rounded(px(0.))
                 .border_0()
                 .border_b_1()
-                .border_color(gpui_kit::rgb(0xd7d7d7))
+                .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))
                 .pl(px(6.)),
             ),
         ).child(div().w(px(29.)).flex_none());
@@ -5074,7 +5074,7 @@ impl PartStudioView {
                 .justify_between()
                 .cursor_pointer()
                 .border_b_1()
-                .border_color(gpui_kit::rgb(0xd7d7d7))
+                .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))
                 .child(div().text_size(px(13.33)).font_weight(FontWeight::SEMIBOLD).child("Filters"))
                 .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., gpui_kit::rgb(0x333333)))
                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.cm_update(cx, |c| c.collapsed = !c.collapsed))),

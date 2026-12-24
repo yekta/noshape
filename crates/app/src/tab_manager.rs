@@ -713,7 +713,7 @@ impl Render for TabManager {
                     .pl(px(5.))
                     .border_t_1()
                     .border_b_1()
-                    .border_color(rgb(0xd7d7d7))
+                    .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
                     .child(div().flex_1().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Tabs"))
                     // Live dom/panel-tab-manager-header: 30x30 search / Sort tabs / Filter tabs
                     // 6 px apart, then the bare 20 px List view / Detail view pair (inactive at

@@ -334,7 +334,7 @@ impl ItemProperties {
             .pl(px(12. + indent))
             .pr(px(8.))
             .border_b_1()
-            .border_color(rgb(0xdddddd))
+            .border_color(noshape_ui::rule(rgb(0xdddddd)))
             .when(selected, |d| d.bg(noshape_ui::chosen(rgb(0xb2ddf6))))
             .when(!selected, |d| d.hover(|d| d.bg(rgb(0xe5f3fb))))
             .child(div().id("chev").w(px(12.)).h_full().flex_none().flex().items_center().when_some(chevron, |d, (open, toggle)| {
@@ -456,7 +456,7 @@ impl Render for ItemProperties {
                     .w_full()
                     .h(px(body_h))
                     .items_start()
-                    .child(div().w(px(300.)).h_full().flex_none().bg(rgb(0xf5f5f5)).border_r_1().border_color(rgb(0xcccccc)).child(tree))
+                    .child(div().w(px(300.)).h_full().flex_none().bg(rgb(0xf5f5f5)).border_r_1().border_color(noshape_ui::rule(rgb(0xcccccc))).child(tree))
                     .child(
                         v_flex()
                             .flex_1()
@@ -469,7 +469,7 @@ impl Render for ItemProperties {
                                     .flex_none()
                                     .px(px(15.))
                                     .border_b_1()
-                                    .border_color(rgb(0xcccccc))
+                                    .border_color(noshape_ui::rule(rgb(0xcccccc)))
                                     .child(div().pl(px(4.)).text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x333333)).truncate().child(heading)),
                             )
                             .child(div().id("item-form").flex_1().overflow_y_scroll().p(px(15.)).child(form)),
@@ -480,7 +480,7 @@ impl Render for ItemProperties {
                     .h(px(62.))
                     .px(px(10.))
                     .border_t_1()
-                    .border_color(rgb(0xdee2e6))
+                    .border_color(noshape_ui::rule(rgb(0xdee2e6)))
                     .child(
                         h_flex()
                             .gap(px(9.))

@@ -626,7 +626,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
                 .flex_none()
                 .px(px(6.))
                 .border_b_1()
-                .border_color(rgb(0xdee2e6))
+                .border_color(noshape_ui::rule(rgb(0xdee2e6)))
                 .text_size(px(13.))
                 .cursor_pointer()
                 .when(on, |d| d.bg(rgb(BASE_ROW)))
@@ -688,7 +688,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
             .flex_none()
             .bg(rgb(0xffffff))
             .border_r_1()
-            .border_color(rgb(0xd7d7d7))
+            .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
             .child(
                 h_flex()
                     .h(px(48.))
@@ -697,7 +697,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
                     .pt(px(4.))
                     .px(px(10.))
                     .border_b_1()
-                    .border_color(rgb(0xcccccc))
+                    .border_color(noshape_ui::rule(rgb(0xcccccc)))
                     .child(side(s.base_label.clone(), BASE_BLUE, units_label(&s.base)))
                     .child(side(s.target_label.clone(), TARGET_RED, units_label(&s.target))),
             )
@@ -714,7 +714,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
                     .gap(px(4.))
                     .border_t_1()
                     .border_b_1()
-                    .border_color(rgb(0xcccccc))
+                    .border_color(noshape_ui::rule(rgb(0xcccccc)))
                     .cursor_pointer()
                     .text_size(px(13.33))
                     .text_color(pal.text)
@@ -791,7 +791,7 @@ fn config_section(doc: &Entity<DocModel>, a: &noshape_model::partstudio::PartStu
             .px(px(10.))
             .pb(px(6.))
             .border_b_1()
-            .border_color(rgb(0xcccccc))
+            .border_color(noshape_ui::rule(rgb(0xcccccc)))
             .child(div().pt(px(6.)).pb(px(2.)).text_size(px(13.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("Configurations"))
             .child(h_flex().items_start().gap(px(7.)).child(column(a, &s.base_config, true)).child(column(b, &s.target_config, false)))
             .into_any_element(),
@@ -830,6 +830,7 @@ fn dialog_column(f: &FeatureCompare, base: bool, cx: &App) -> AnyElement {
             .rounded(px(noshape_ui::t().radius.small))
             .text_size(px(13.))
             .text_color(rgb(0x393939))
+            .map(noshape_ui::input_box)
             .child(div().min_w_0().truncate().child(text));
         match w {
             Some(w) => d.w(px(w)),
@@ -904,7 +905,7 @@ fn dialog_column(f: &FeatureCompare, base: bool, cx: &App) -> AnyElement {
         .w(px(197.))
         .flex_none()
         .gap(px(3.))
-        .child(div().h(px(35.)).px(px(6.)).flex().items_center().border_b_1().border_color(rgb(0xd7d7d7)).text_size(px(15.)).text_color(pal.text).child(crate::ui::user_text(name)))
+        .child(div().h(px(35.)).px(px(6.)).flex().items_center().border_b_1().border_color(noshape_ui::rule(rgb(0xd7d7d7))).text_size(px(15.)).text_color(pal.text).child(crate::ui::user_text(name)))
         .children(rows)
         .into_any_element()
 }

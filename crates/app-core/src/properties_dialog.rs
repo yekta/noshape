@@ -1340,7 +1340,7 @@ impl Render for MetaForm {
                 .when(beside_list, |d| d.flex().items_center())
                 .px(px(15.))
                 .border_b_1()
-                .border_color(rgb(0xcccccc))
+                .border_color(noshape_ui::rule(rgb(0xcccccc)))
                 .child(div().pl(px(4.)).text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x333333)).truncate().child(title.clone()))
         };
         let (header, form_header) = (header_row(false), header_row(true));
@@ -1372,7 +1372,7 @@ impl Render for MetaForm {
                             .pl(px(12.))
                             .pr(px(8.))
                             .border_b_1()
-                            .border_color(rgb(0xdddddd))
+                            .border_color(noshape_ui::rule(rgb(0xdddddd)))
                             .bg(noshape_ui::chosen(rgb(0xb2ddf6)))
                             .child(div().w(px(12.)).flex_none().child(crate::os_ui::glyph(crate::os_ui::GLYPH_COLLAPSED, 12., rgb(0x333333))))
                             .child(div().w(px(70.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(picture))
@@ -1387,7 +1387,7 @@ impl Render for MetaForm {
                         h_flex()
                             .w_full()
                             .items_start()
-                            .child(div().w(px(300.)).h(px(props_size().1 - 163.5)).flex_none().bg(rgb(0xf5f5f5)).border_r_1().border_color(rgb(0xcccccc)).child(row))
+                            .child(div().w(px(300.)).h(px(props_size().1 - 163.5)).flex_none().bg(rgb(0xf5f5f5)).border_r_1().border_color(noshape_ui::rule(rgb(0xcccccc))).child(row))
                             .child(div().flex_1().min_w_0().child(scroll))
                             .into_any_element()
                     }
@@ -1398,7 +1398,7 @@ impl Render for MetaForm {
                     .h(px(62.))
                     .px(px(10.))
                     .border_t_1()
-                    .border_color(rgb(0xdee2e6))
+                    .border_color(noshape_ui::rule(rgb(0xdee2e6)))
                     .child(
                         h_flex()
                             .gap(px(9.))
@@ -1461,7 +1461,7 @@ fn parts_list(m: &Multi, dirty: bool, form: impl IntoElement, cx: &mut Context<M
             .pl(px(24.))
             .pr(px(8.))
             .border_b_1()
-            .border_color(rgb(0xdddddd))
+            .border_color(noshape_ui::rule(rgb(0xdddddd)))
             .cursor_pointer()
             .when(on, |d| d.bg(noshape_ui::chosen(rgb(0xb2ddf6))))
             .when(!on, |d| d.hover(|d| d.bg(rgb(0xdef1fb))))
@@ -1481,7 +1481,7 @@ fn parts_list(m: &Multi, dirty: bool, form: impl IntoElement, cx: &mut Context<M
     h_flex()
         .w_full()
         .items_start()
-        .child(div().id("meta-parts").w(px(300.)).h(h).flex_none().overflow_y_scroll().bg(rgb(0xf5f5f5)).border_r_1().border_color(rgb(0xcccccc)).children(rows))
+        .child(div().id("meta-parts").w(px(300.)).h(h).flex_none().overflow_y_scroll().bg(rgb(0xf5f5f5)).border_r_1().border_color(noshape_ui::rule(rgb(0xcccccc))).children(rows))
         .child(div().flex_1().min_w_0().child(form))
         .into_any_element()
 }
@@ -1493,7 +1493,7 @@ pub fn modal_header(title: &'static str, width: f32) -> Div {
         .h(px(57.))
         .px(px(10.))
         .border_b_1()
-        .border_color(rgb(0xdee2e6))
+        .border_color(noshape_ui::rule(rgb(0xdee2e6)))
         .child(div().text_size(px(24.)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x333333)).child(title))
 }
 
@@ -1773,7 +1773,7 @@ pub fn open_instance_properties(instance: String, designator: String, on_save: i
                     v_flex()
                         .py(px(10.))
                         .gap(px(11.))
-                        .child(div().px(px(16.)).pb(px(8.)).border_b_1().border_color(rgb(0xcccccc)).text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x333333)).child(instance.clone()))
+                        .child(div().px(px(16.)).pb(px(8.)).border_b_1().border_color(noshape_ui::rule(rgb(0xcccccc))).text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x333333)).child(instance.clone()))
                         .child(
                             v_flex()
                                 .px(px(16.))
@@ -1789,7 +1789,7 @@ pub fn open_instance_properties(instance: String, designator: String, on_save: i
                         .gap(px(8.))
                         .justify_end()
                         .border_t_1()
-                        .border_color(rgb(0xdee2e6))
+                        .border_color(noshape_ui::rule(rgb(0xdee2e6)))
                         .child(footer_button("ip-save", "Save", true, dirty).on_click(move |_, window, cx| {
                             if dirty {
                                 let v = st2.read(cx).value().trim().to_string();

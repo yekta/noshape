@@ -697,7 +697,7 @@ impl DrawingEditor {
                         v_flex()
                             .pl(px(10.))
                             .child(label_row)
-                            .child(crate::ui_script::mark(div().mt(px(4.)).mb(px(5.)).border_b_1().border_color(gpui_kit::rgb(0xcccccc)), move || format!("dropdown:{}", mode_name)).child(mode_btn))
+                            .child(crate::ui_script::mark(div().mt(px(4.)).mb(px(5.)).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xcccccc))), move || format!("dropdown:{}", mode_name)).child(mode_btn))
                             .child(
                                 field_box(("dt-origin", k), "Origin", opts.origin.map(|_| "Point".to_string()), picking)
                                     .relative()
@@ -810,7 +810,7 @@ impl DrawingEditor {
                                                     .debug_selector(move || format!("dt-count-{k}"))
                                                     .flex_1()
                                                     .border_b_1()
-                                                    .border_color(gpui_kit::rgb(0xcccccc))
+                                                    .border_color(noshape_ui::rule(gpui_kit::rgb(0xcccccc)))
                                                     .px(px(4.))
                                                     .map(noshape_ui::input_box)
                                                     .child(Input::new(&r.count).text_size(px(13.33)).text_color(gpui_kit::rgb(if has_origin { 0x555555 } else { 0xaaaaaa })).appearance(false).xsmall().disabled(!has_origin)),

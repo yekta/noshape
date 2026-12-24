@@ -322,7 +322,7 @@ impl AddItemsDialog {
             .joined()
             .gap(px(4.))
             .border_b_1()
-            .border_color(gpui_kit::rgb(0xdddddd))
+            .border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd)))
             .when(other, |d| {
                 d.child(
                     div()

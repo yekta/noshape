@@ -179,7 +179,7 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
         let tabs = h_flex()
             .h(px(32.))
             .border_b_1()
-            .border_color(rgb(0xcccccc))
+            .border_color(noshape_ui::rule(rgb(0xcccccc)))
             .text_size(px(14.))
             .children(["Assigned", "Measured", "From import"].into_iter().map(|t| {
                 let on = t == "From import";

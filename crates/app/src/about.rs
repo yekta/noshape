@@ -97,7 +97,7 @@ pub fn open(window: &mut Window, cx: &mut App) {
                     .h(px(52.))
                     .justify_center()
                     .border_t_1()
-                    .border_color(rgb(0xdee2e6))
+                    .border_color(noshape_ui::rule(rgb(0xdee2e6)))
                     .text_size(px(14.))
                     .text_color(rgb(0x666666))
                     .debug_selector(|| "about-version".into())

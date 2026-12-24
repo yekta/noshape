@@ -1016,7 +1016,7 @@ impl StartView {
         if skipped > 0 {
             list.push(spacer(skipped));
         }
-        let rows = v_flex().mt(px(6.)).border_1().border_color(rgb(0xcccccc)).rounded(noshape_ui::corner(0.)).children(list);
+        let rows = v_flex().mt(px(6.)).border_1().border_color(rgb(0xcccccc)).rounded(noshape_ui::corner(0.)).map(noshape_ui::page_frame).children(list);
         let button = |id: &'static str| h_flex().id(id).debug_selector(move || id.into()).h(px(32.)).px(px(10.)).gap(px(6.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(rgb(0xaaaaaa)).bg(rgb(0xffffff)).map(noshape_ui::page_button).cursor_pointer().text_size(px(14.)).text_color(pal.text).map(move |d| crate::ui_script::mark(d, move || format!("button:{}", if id == "sel-trash" { "Trash" } else { "Deselect all" })));
         let (v1, v2) = (view.clone(), view.clone());
         let docs: Vec<PathBuf> = items.iter().filter(|i| !i.2).map(|i| i.0.clone()).collect();
@@ -1050,7 +1050,7 @@ impl StartView {
             .h(px(36.))
             .px(px(10.))
             .gap(px(8.))
-            .when(i > 0, |d| d.border_t_1().border_color(rgb(0xcccccc)))
+            .when(i > 0, |d| d.border_t_1().border_color(noshape_ui::rule(rgb(0xcccccc))))
             .text_size(px(14.))
             .text_color(pal.text)
             .child(os::page_icon(if *folder { os::GLYPH_FOLDER } else { os::GLYPH_DOCUMENT }, 18., pal.text, cx))
@@ -1608,7 +1608,7 @@ impl StartView {
     /// documents/70): 1 px `#ccc`, one row per item with its icon.
     fn selection_box(items: &[(PathBuf, String, bool)], cx: &App) -> Div {
         let pal = p();
-        div().mt(px(14.)).ml(px(10.)).py(px(6.)).px(px(22.)).border_1().border_color(rgb(0xcccccc)).rounded(noshape_ui::corner(0.)).children(items.iter().map(|(_, name, folder)| {
+        div().mt(px(14.)).ml(px(10.)).py(px(6.)).px(px(22.)).border_1().border_color(rgb(0xcccccc)).rounded(noshape_ui::corner(0.)).map(noshape_ui::page_frame).children(items.iter().map(|(_, name, folder)| {
             h_flex()
                 .gap(px(8.))
                 .text_size(px(14.))
@@ -5380,6 +5380,7 @@ impl Location {
             .border_1()
             .border_color(pal.border_strong)
             .rounded(px(noshape_ui::t().radius.popup))
+            .map(noshape_ui::page_frame)
             .child(
                 h_flex()
                     .h(px(40.))

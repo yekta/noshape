@@ -587,7 +587,7 @@ impl DrawingEditor {
                     .pr(px(9.))
                     .gap(px(5.))
                     .border_t_1()
-                    .border_color(gpui_kit::rgb(0xdcdcdc))
+                    .border_color(noshape_ui::rule(gpui_kit::rgb(0xdcdcdc)))
                     .bg(gpui_kit::rgb(0xf9f9f9))
                     .child(div().id(id).size(px(28.)).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.control)).bg(crate::theme::light().panel).cursor_pointer().child(crate::assets::icon("refresh", 20., cx)).on_click(revert))
                     .child(div().flex_1().text_size(px(13.33)).text_color(gpui_kit::rgb(0x666666)).child("Revert to drawing properties"))
