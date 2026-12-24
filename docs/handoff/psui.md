@@ -37,7 +37,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-24 10:50 UTC)
+## NOW (12-24 11:20 UTC)
 
 **Rules in force.** Own look (docs/DESIGN.md): no work whose only aim is Onshape's look; which state shows when stays mine (P0 / P1). design and look ask before editing a part-studio-ui file I have open. Full tests of every touched crate before queuing. End the turn at 180k: check the context with agent_status on my own thread (my own guess was 100k too low at 23:2x). Report only lands and blockers, at most 40 lines per command. SLOT_FIRST only for live2's sketch sessions, up to 15 min, until 12-24 05:00.
 
@@ -45,9 +45,12 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 **Queued to land** (for the 17:00 release, candidate 12:30): 09e9ce6b from psui-uf3: the Delete note for a sketch region, the Origin test, the TILE-DRAG-MIDDLE tick. Don't edit psui-uf3 until it is reported.
 
-**Waiting in vibe2's slot** (queued again 10:33: the cleanup of ~/tmp had deleted the replay script; it is now ~/keep/psui/v2runs3.sh, copy in /root/psui-scratch): app ~/tmp/psui/v2app2 (main 58f500e8bd + 10 px + both fixes).
-- uf5, 18 takes into ~/tmp/psui/v2uf5 (ends with v2uf5.done).
-- uf6, 16 takes into v2uf6: autosize2, autosize3, extdrag, fixplane, perpside-a, -b, rimtangent-edge, two takes each; un414-inch-type-units and fields-helix-end-point-profiles-3. If those last two match: tick UNITS-PRESSURE-SEED and, with dlg3's matches, DIALOG-FIELDS-1223 (un414-mass-kg s14 and rel-props s13 are the recorder's).
+**Replays run on spark now** (lead 11:04: never on vibe2 by day; 3 apps at a time). Scripts in spark ~/keep/psui (copies in /root/psui-scratch): sbuild.sh builds psui-spark's tree into ~/tmp/psui/sapp, with its source in ~/tmp/psui/ssrc (sapp.ready says READY or BUILD-FAILED); sq.sh and sq789.sh then queue the tickets; sruns.sh `<list> <s a take> <display> [timeout]` writes one line a take to ~/tmp/psui/s-<list>/ and s-<list>.done.
+- The app holds main 6596d7ea6f, the Delete note and a TEMPORARY pick dump (NOSHAPE_PICK_DUMP=1 prints the ids round the pointer; last commit of psui-fast, never land it).
+- s-probe: flange-probe-e and -d with the dump (the .stderr file, lines PICK-DUMP): which id covers the missing piece of the edge.
+- uf5, 18 takes: userflow6, edgemid, edgemid2, edgemidp, edgecoin, centreother, axisreach, tileblue, sc17 edge and face, gsel.
+- uf6, 16 takes: autosize2, autosize3, extdrag, fixplane, perpside-a, -b, rimtangent-edge; un414-inch-type-units and fields-helix-end-point-profiles-3. If those last two match: tick UNITS-PRESSURE-SEED and, with dlg3's matches, DIALOG-FIELDS-1223 (un414-mass-kg s14 and rel-props s13 are the recorder's).
+- uf7: live2's six drag takes (first takes: change nothing before the second ones). uf8 (58) and uf9 (32): hover, selection and drag takes of 12-19 to 12-23 for which no matching replay is on record.
 
 **2. uf4's misses, each read:**
 - sc17-edge- and -face-preselect-insert-ok: Undo is the app's (fixed above). The mates count is the RECORDING's: live's list shows "Fastened 1", its reader gives no mates.
@@ -60,9 +63,9 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - **Flange (FLANGE-EDIT-HISTORY-ERROR psui, P2), dumps of d and e read:** all four probe points lie on ONE round edge (r 10 at z 8), so a second click on it rightly deselects it. What is wrong: parts of that circle can't be picked, the same on two runs. e: (-5, 8.66) gives the face, (0, 10) and (10, 0) the edge. d: (0, 10) and (-5, 8.66) the edge, (10, 0) nothing, (-7.07, -7.07) the face. Points under 0.5 px off, reach 6 px. f (reorder and suppress only) is right, so it needs the sketch edit (dimension 60 to 70). Cause not known. The sweep test (a_round_edge_is_taken_all_round_after_its_sketch_is_edited: 72 points round the hole's top edge with Chamfer open, before and after the outer circle is dragged from 30 to 35 mm) PASSES on both Macs and on vibe2's software renderer, so a dragged circle without the pattern doesn't show the fault. The test is commit 9b727378ba (branch psui-flange; also on psui-fast in psui-spark; not landed). Next: make it as the probe is: the 60 dimension typed to 70, the circular pattern of the hole instead of four circles, the app's 0.275 mm per px. If it still passes, replay probe e with the ids in the pick picture dumped round (-5, 8.66, 8): the pick keeps any drawn edge pixel within 6 px, so where no edge is found its pixels are missing, hidden in depth by the face or covered by a line whose id Chamfer refuses. Probe files: /root/psui-scratch/probe; outputs uf4raw/173 and 174.
 - **dlg3, 32 of 37:** sc17-insert-glide-edge s8: second take asked for in REQUESTS.md. un414-inch and -radian: units changed in steps the take doesn't replay, not ours.
 
-**4. Next, in order:** uf5, then uf6, each miss as app, runner or recording; the flange test as the probe is; live2's other new takes from the relay (rare-drag and the asm-*drag ones only with two takes); open tickets, P1 first.
+**4. Next, in order:** the flange dump and its fix; uf5 to uf9 as they finish, each miss as app, runner or recording; live2's drag takes once they have two; open tickets, P1 first.
 
-**5. Disk:** on vibe2 ~/tmp/psui/v2src (1.9 GB), v2app2, v2uf4 and v2uf5 go once uf5 is read. ~/agents on vibe2 and spark was deleted by mistake at 08:32 (lead): a missing file after that isn't the code. Lasting data goes in ~/keep/psui on the host.
+**5. Disk:** spark ~/tmp/psui/sapp, ssrc and s-* go once read (vibe2 is clean). Lasting data goes in ~/keep/psui on the host.
 
 **Open with others:** live2: sc17-insert-glide-edge take 2, Tab after a greyed field in assembly and drawing dialogs. skasm: feel-hook s46, sketch-hover-dimension-states s10, sketch-hover-over-b s74.
 
