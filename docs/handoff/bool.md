@@ -2,43 +2,48 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / boolean.cpp's unify), the Shell builder
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
-docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-24 14:48 UTC.
+docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-24 15:16 UTC.
 
-## RESUME HERE (12-24 14:48 UTC): THE RELEASE v0.4.112 WAITS FOR 1
+## RESUME HERE (12-24 15:16 UTC): TONIGHT'S STACK, SHA TO THE LEAD BY 22:30 (2, 2b, 3)
 0. RULE (DECISIONS f9aa846dca): before a Boolean, fillet or volume land: tools/parity/feature_times.py over every document, v0.4.111's released CLI against the change's release build, on one quiet Mac
    (ymini2 bool-keep/s2t: R110, R111, MAIN = before shell2c, SH2D = shell2c, STK = main's stack, LATE, ONE, FIX; shp/all = 195 documents, with cli-suppress-stall, cli-suppress-segv, cli-delete-crash and cli-draft-segv
    in it for good: their Shells caught shell2c's slowdown; `tools/turns.py <rounds> <dirs,comma> <doc> <feature>` times one feature in turns); private documents on vibe2 only. ("c2/" = /root/bool-scratch/c2.)
    Every Shell change (lead, qa): on vibe2 `~/bin/slot bash ~/keep/qa/picks/shellpicks.sh <cli>` (MMS=1 or 2 for one size a ticket); a pick near the 30 s of CPU again alone with onepick.py.
-1. THE RELEASE. CI 51606225592 runs on 9dae17cfa8 (release/v0.4.112 = bda0c48643 + d66d4432b1, mine, branch bool-rel112c in worktree bool-races). Green list by 15:10 = the release still makes 17:00.
-   a) DONE, THE FIX d66d4432b1: loftmir-loft at 2 mm inwards came out with two strips of its rim TWICE (winding number 2; 37 faces, 2812.155 mm3; v0.4.111's 28 faces, 2807.669 are right). Cause: cf0df0bac0's step in by_slabs
-      "slabs dropped two at a time, fused back" patched a broken union, so by_slabs_retried's second attempt (from outside the faces), which builds v0.4.111's body, never ran. Now not where t_slab_free_form
-      (set while the slabs are built, before the fuse; each attempt() clears it: the same flag the second attempt asks). The wall check only looks for MISSING wall, it can't see a double one.
-   b) RED, FIRST (lead 14:45, /root/lead-scratch/relay/bool-jack-1224.md): motor-mount-jack 2 mm inwards, faces (0,+-11.7571,25), (11.7571,0,25), (0,0,-3), (0,0,-1.5): Ok on the Mac only, all five the same body, 18 faces,
-      12,494.346564 mm3: the part (a cup, wall 2.25 mm, so 2 mm walls fill it) minus a WRONG sliver of 0.8 mm3 near (-10,-7,15..39). v0.4.111 and vibe2: an error, which is what the release needs back. (I had called these
-      right to the lead's list by their volume only: qa is right, the sliver isn't.) FIND: which way builds it, whether d66d4432b1 changes it, and whether it is new since cf0df0bac0 or since shell2c (S2 a26cdd56e2 and after).
-      Unit bool-jack, c2/jack.out: runs by itself after (c): NOSHAPE_SHELL_DEBUG on two of the faces with the fixed CLI (whole log ymini2 bool-keep/relc/ov/jack.err, inputs in ov/dump), then motor-mount-jack 1 mm (0,0,113.494) ten times
-      (qa's run Ok, 63 faces, 11,191.163467; mine on ymini an error twice, once alone: a race or the time limit?). MAIN / SH2D on ymini2 bool-keep/s2t answer "since when" (docs in relc/docs).
-      Lead's ideas: a removed face may not survive with the wall behind it solid (a point of it, half a wall into the part, further than a wall from its rim, must be outside the result); or for the release: a result that still
-      has the whole removed face is refused. Mind DECISIONS / RUST-SHELL-2AFC: walls that fill a thin part whole leave the part as it was, and v0.4.111 builds that: a check must not refuse those (corpus, picks).
-   c) RUNNING BY THEMSELVES: units bool-swz-ymini2 and bool-swz-vibe2 (c2/swz-<host>.log: "CLI 0" = the CLI is in ymini2 bool-keep/relc and vibe2 ~/tmp/bool/relc, "KBIN 0" = the kernel tests' binary, then the 88 Shell tests with
-      the sleeve); at 14:46 both compiled the last crate. Then units bool-go2 / bool-gov run the lead's list on that CLI: c2/go-ymini2.out, c2/go-vibe2.out ("LIST1" ends it), meshes in relc/ov/l1 on the host. EXPECTED: loftmir 2 mm
-      (8,10,20) 28 faces 2807.669; (-8,10,20) right or an error; britatap Ok 30 faces 59,044.167 (on vibe2 it needs NOSHAPE_BLEND_BUDGET=300); crash957's two faces an error in 5-6 s; the new Oks as before.
-      Send the lead the list as soon as it is there.
-   d) TOOLS in c2/h111: rows.py <docs> <out> <name=cli> < rows (doc mm x y z outward): each Shell and its part as fine STL; overlap.py <stl>... : winding number a hair inside and outside the faces, "OVERLAPS" or "right"; walls.py: random
-      points against the distance to the kept faces. numpy only here, not on the hosts. AFTER THE RELEASE: the overlap test goes into shellpicks.sh for every new or changed body (qa repeats the 1,643 picks on the new sha and sends each).
-      Right by overlap.py: c2-sm-tablet-stand (2), draft-pool-hang-2133 / -b184, loftmir 1 mm. The lead's list of differing picks: /root/lead-scratch/relay/shell-diffs-67168fa1.txt.
-   e) CLOSED: case 2756e521fec08ecc: a document saved by v0.4.111 and regenerated by the candidate keeps the id and place of all 43 faces and 96 edges, 25 sketches and 10 fillets Ok (c2/h111/same.py, fil.py).
-2. ON MAIN: the release's commits are in (ff8f1a3b86). d66d4432b1 goes to main with 3 (or sooner if the lead says). bool-t2tests (worktree bool-hand, two T2 tests) is queued: /root/bool-scratch/land-t2.out.
+1. THE RELEASE v0.4.112 = 9dae17cfa8 (bda0c48643 + my d66d4432b1), WITHOUT the refusal; its CI is 51610371931 and qa runs the 1,643 picks on it. My part is done: 211 cases green (127 build, the same as main's of 12-23 13:02; only
+   13655d43da6b7386 differs from that main, the sleeve's known gain), 88 Shell tests pass on ymini2 and vibe2, loftmir 2 mm (8,10,20) 28 faces 2807.669, (-8,10,20) an error, no overlap; motor-mount-jack 2 mm: all five an error.
+2. TONIGHT, PART ONE: THE REFUSAL (ruling DECISIONS 21867a91ae: an inward Shell that opens nothing is an error, as in live). Local branch bool-refusal 243cc56b38 (worktree bool-races, checked out) = parked/bool-refusal, on d66d4432b1.
+   a) What it does (shell.cpp, in timed() after keeps_its_wall): opens_somewhere (a grid of 81 points per removed face and both sides of the result's edges on it, by rays; a planar face that is gone needs no rays) or hollow_a_wall_deep
+      (a closed hollow whose faces are a wall away from every kept face: live makes one under a sleeve opened at its rim, a_sleeve_on_a_block_stays_solid_as_live) or that way failed. Tests: a_shell_that_opens_nothing_is_an_error,
+      a_shells_opening_check_sees_a_thin_ring. Compiles with g++-13 / -15; NO TEST HAS RUN YET.
+   b) RUNNING BY THEMSELVES on 243cc56b38 (logs in c2/): bool-op-ym2 = the CLI on ymini2 (op-ymini2-cli.log, "CLI 0" -> bool-keep/relc/cli; its last crates are slow, 14 min so far), then bool-op-ym2t = the 88 + 2 Shell tests and clippy
+      (op-ym2-t.out, op-ym2-c.out), bool-j5 = motor-mount-jack's five faces with a 300 s limit and the reasons (j5.out), bool-top = on ymini 15 documents' shapes before / with the refusal, what the check costs, suppress-stall 3 and 7
+      (timeop.out). Those builds take what is checked out in bool-races when they START: don't switch it before op-ym2-c.out is there. Units outlive a compaction, watchers don't: re-arm, never restart.
+   c) TO DO: the 211 cases with it: build its kbin on vibe2 (`bash c2/op.sh vibe2 tests`, ordinary slot; op1.sh's slot bypass was for the release only), then vibe2 `bin/slot bash tmp/bool/relc/run211.sh <dir in relc with a kbin>`
+      (4 parts, 94 s; the old results are in relc/d66, inputs and results private) and shccmp.py against c2/cases-d66.txt.
+   d) EXPECTED, by c2/fill on the inputs: these Oks become errors (all give the part back whole, at most 0.07 mm3 off, but the last): 01431a15 2bc94df4 054060d1 4985fa81 1c3f954f 4f7f7e3c 9aeab740 3a8674c8 a0c44ecb b436eee8 ac11fa04
+      b79e508b c4686951 f29228b7 6d00aede df69bc43 (-309.8 mm3). Live: a 40 mm cube fails inwards from 20 mm, builds at 19.9 (1765); 16 mm on a 30 mm block fails: "Could not shell part with selections."
+   e) THE LEAD'S CONDITIONS: (1) the list by name before the gate: every Ok -> error in the 211, the public and the private documents (vibe2), with the volume each took away before; one that really hollowed something stays Ok. (2) Every
+      document with such a Shell in the middle of its list: the features after it come out exactly as before. (3) live2's takes first (REQUESTS "SHELL-WALLS-FILL-PART", asked 15:05: a 3 mm plate at 1.5, 2, 4 mm and a cup): plate and cup
+      must agree; if live builds one, tell the lead. (4) The quick check below: at most 0.5 s, then the Shell goes on as before; never the only reason for a refusal, only the finished body decides, except where it is certain on a simple part.
+      (5) Tell the lead motor-mount-jack's times afterwards (its five errors took 66 to 98 s with five at once; own ticket or P2 SHELL-LOFT-NEAR-CPU-LIMIT).
+   f) THE QUICK CHECK (c2/fill: fill.inc = the code, mk.sh builds filld, FD=1 prints its work; inputs /root/tmp/bool/cases, cases.l, PRIVATE): a wider walls_fill_part: cubes over the part halved until each is outside or within a wall of a
+      kept face's point; a point inside farther than a wall from all ends it. Inside / outside by the winding number of the sampled faces, far points grouped. It finds 37 of the 211 filled; median 17 ms before the grouping. TOO SLOW still: motor-mount-jack's
+      dump (fill/jack/shell-0) FILLED but in 3.9 s, 4c339571 1.2 s, 503dc174 1.1 s, ea8e7f40 0.5 s (busy machine). NEXT: a cube known to be inside hands that to its eight halves (they ask again now), then bound the work under 0.5 s.
+      What counts as "a simple part": my proposal is only planes, cylinders, cones, spheres and tori; not told to the lead, and motor-mount-jack's faces may be extrusions, which that would leave out.
+2b. ON MAIN: the release's commits are in (ff8f1a3b86). d66d4432b1 goes to main with 3 (or sooner if the lead says). bool-t2tests (worktree bool-hand, two T2 tests) is queued: /root/bool-scratch/land-t2.out.
    parked/bool-opening 8045910531 (WIP, never ran) = the wider wall rule for tonight: the wall check skips a point past the opening's PLANE where the kept face's own point is short of it, and replaces the skip for outward Shells. It needs a test
    at the app's working scale of 1000 (at 1000 OCCT's fuse of c2/rel/t/shell-0.brep comes back empty, at 1 it builds), the finished britatap body (c2/rel/shell-8.brep) and qa's outward picks on the Mac.
+   TOOLS in c2/h111: rows.py <docs> <out> <name=cli> < rows (doc mm x y z outward): each Shell and its part as fine STL; overlap.py <stl>...: covered twice or right; walls.py. numpy only here. The overlap test goes into qa's
+   shellpicks.sh for every new or changed body.
    RB.SH (after the release): NOSHAPE_RB_ONLY=1 must hold for every later step too (exit 255); without the flag another host first, here last, said in the first line.
-3. TONIGHT'S GATE on spark (sha to the lead by 22:30, start 23:00, FIRST=1): worktree bool-sleeve, branch bool-tonight a6a249259f (earlier state = parked/bool-tonight) on main ff8f1a3b86: the count over all threads with a test that it is the
+3. TONIGHT'S GATE on spark (sha to the lead by 22:30, start 23:00, FIRST=1), with 2's refusal on top: worktree bool-sleeve, branch bool-tonight a6a249259f (earlier state = parked/bool-tonight) on main ff8f1a3b86: the count over all threads with a test that it is the
    same at any load, the quicker points, the ways counted, the second sheet try's rule, mark_dead's mitres on threads (three WIP commits: squash), patch 0043 (OCCT's projection loop asks the time limit and a step of 0 ends it: compiles and
    applies, NOT run on crash957 with an old candidate on a Mac: only if that is shown), patch 0042 and its test, core's a9ea39e380, d66d4432b1. Compiles with g++-13 / -15, no tests run yet. STILL TO ADD: the wider wall rule with its test, the
    overlap check (winding by signed ray crossings) if cheap, so a doubled wall goes on to the next way.
    SLOW SHELLS, the lead's quiet Mac, v0.4.111 / candidate ms: stall 3 (error) 98/379, stall 7 161/344, delete-crash 1 (error) 417/552, delete-crash 2 223/353. BAR: not both 20 % and 0.1 s slower. First look with bool-tonight on a busy ymini
    (c2/p1d.out): the stall Shells' sheets 0-13 ms; mark_dead 75 ms (delete-crash 1), 117 ms (delete-crash 2), 147 ms (segv), 115 ms (draft-segv): "inside" 25-52 ms and "cubes" 9-38 ms are its largest parts. Then the cups, the
    six Shells and the 211 cases three times each, on a busy machine too; crate tests; 195 documents (shapes.py, feature_times.py); shellpicks with the overlap test. A ScopedWork on the slabs is no way out (OCCT's pairs on one thread).
+   Also (lead 15:14) c2-config-parts-sprockets, 1 mm OUTWARDS, face (18.2917, -12.2221, 0): v0.4.111's error after 55 s, the candidate still ran at 120 s beside four others: alone in both once a Mac is quiet; not a hold.
    Also loftmir-loft on a QUIET Mac, v0.4.111 / new: inwards (9.4355 1.3091 9.231, 1 mm) 3.6 / 4.7 s, outwards (-8.7473 18.6937 9.2251, an error in both) 2.1 / 3.1 s beside other runs.
 4. SHELL-HEM-HANG (P1): OCCT patch 0042 = parked/bool-hem42 5c3288a797 (local branch bool-hem42, no worktree). 211 cases 0 differ; the hem test passes with it and fails at its 60 s without. Its gate was stopped at 11:01 for the
    candidate; it may run on spark between 15:00 and 3's (ordinary ticket): `W=<worktree> OCCT_NEW=/home/noshape/keep/bool/hem42/occt42 bash /root/bool-scratch/gate-spark.sh <full sha> hem42` as a unit. The proof: the patch
