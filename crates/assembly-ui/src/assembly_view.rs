@@ -4972,7 +4972,7 @@ impl AssemblyView {
     fn instance_row(&self, node: Option<&InstanceNode>, inst: Option<&Instance>, path: Vec<InstanceId>, depth: usize, cx: &mut Context<Self>) -> AnyElement {
         let name = inst.map(|i| i.name.clone()).or_else(|| node.map(|n| n.name.clone())).unwrap_or_default();
         let row = self.instance_row_inner(node, inst, path, depth, cx);
-        crate::ui_script::wrap(row, || format!("instance:{name}"))
+        crate::ui_script::wrap_row(row, || format!("instance:{name}"))
     }
 
     fn instance_row_inner(&self, node: Option<&InstanceNode>, inst: Option<&Instance>, path: Vec<InstanceId>, depth: usize, cx: &mut Context<Self>) -> AnyElement {
@@ -5753,7 +5753,7 @@ impl AssemblyView {
     /// A mate's list row, a ui-parity target (`mate:<name>`).
     fn mate_list_row(&self, m: &Mate, result: &AssemblyResult, cx: &mut Context<Self>) -> Option<AnyElement> {
         let name = m.name.clone();
-        self.mate_list_row_inner(m, result, cx).map(|row| crate::ui_script::wrap(row, || format!("mate:{name}")))
+        self.mate_list_row_inner(m, result, cx).map(|row| crate::ui_script::wrap_row(row, || format!("mate:{name}")))
     }
 
     fn mate_list_row_inner(&self, m: &Mate, result: &AssemblyResult, cx: &mut Context<Self>) -> Option<AnyElement> {
@@ -5913,7 +5913,7 @@ impl AssemblyView {
         if !filtering || tree {
             rows.push(Rc::new(|this: &mut Self, cx: &mut Context<Self>| {
                 let row = this.assembly_row(cx);
-                crate::ui_script::wrap(row, || format!("instance:{}", this.doc.read(cx).session.doc.tab(this.tab).map(|t| t.name.as_str()).unwrap_or_default()))
+                crate::ui_script::wrap_row(row, || format!("instance:{}", this.doc.read(cx).session.doc.tab(this.tab).map(|t| t.name.as_str()).unwrap_or_default()))
             }));
         }
         if !filtering {
@@ -6076,7 +6076,7 @@ impl AssemblyView {
                 continue;
             }
             let row = self.connector_row(c, msg, cx);
-            items.push((c.id, crate::ui_script::wrap(row, || format!("mate:{}", c.name))));
+            items.push((c.id, crate::ui_script::wrap_row(row, || format!("mate:{}", c.name))));
         }
         for m in &asm.mates {
             // Live (qa5 asm-056): a pattern's mates are listed under its row.
@@ -6096,7 +6096,7 @@ impl AssemblyView {
             }
             let icon = icon_path(relation_icon(r.relation_type));
             let row = self.feature_row(FeatureRow { id: r.id, open: false, icon, name: r.name.clone(), ok, inactive, suppressed: r.suppressed, message: st.and_then(|s| s.message.clone()), has_limits: false, hidden: None, tooltip: None, flyout: None, implicit: vec![] }, cx);
-            items.push((r.id, crate::ui_script::wrap(row, || format!("mate:{}", r.name))));
+            items.push((r.id, crate::ui_script::wrap_row(row, || format!("mate:{}", r.name))));
         }
         // Live (behaviours "qa (2026-10-28, P3) assembly E2 follow-up"; GROUP-ROW-ERROR):
         // a group over mated members is red with the mates' error.
@@ -6120,8 +6120,8 @@ impl AssemblyView {
             let row = self.feature_row(FeatureRow { id: g.id, open: editing, icon: icon_path("group"), name: g.name.clone(), ok: !err, inactive: g.suppressed, suppressed: g.suppressed, message: err.then(|| SAME_GROUP.to_string()), has_limits: false, hidden: Some(hidden), tooltip, flyout: None, implicit: vec![] }, cx);
             let row = if editing { div().font_weight(FontWeight::BOLD).child(row).into_any_element() } else { row };
             // Live's runner finds a group's row as an instance list row too (asm418-group-row-menu s14).
-            let row = crate::ui_script::wrap(row, || format!("mate:{}", g.name));
-            items.push((g.id, crate::ui_script::wrap(row, || format!("instance:{}", g.name))));
+            let row = crate::ui_script::wrap_row(row, || format!("mate:{}", g.name));
+            items.push((g.id, crate::ui_script::wrap_row(row, || format!("instance:{}", g.name))));
         }
         items.sort_by_key(|(id, _)| id.0);
         let (mut mate_ids, mut mate_rows): (Vec<MateId>, Vec<AnyElement>) = items.into_iter().unzip();
@@ -6148,7 +6148,7 @@ impl AssemblyView {
             // Live errors-1123 mates: red with its "!" while its title is (bad limits while creating).
             let row = self.feature_row(FeatureRow { id, open: true, icon: mate_icon(mate_type), name, ok: complete && !red, inactive: false, suppressed: false, message, has_limits: false, hidden: None, tooltip: None, flyout: None, implicit: vec![] }, cx);
             // (Hoverable as the list's other mates: live mistake-asm-spline-mate-same-part s7 hovers it in error.)
-            mate_rows.push(crate::ui_script::wrap(row, move || target));
+            mate_rows.push(crate::ui_script::wrap_row(row, move || target));
             mate_ids.push(id);
         }
         // Live (asm-mate-connector-on-face): a new mate connector's row ("Mate connector 1", selected, red until its
@@ -6212,7 +6212,7 @@ impl AssemblyView {
                         cx.notify();
                     }))
                     .into_any_element();
-            rows.push(crate::ui_script::wrap(folder, || "instance:Mate features".into()));
+            rows.push(crate::ui_script::wrap_row(folder, || "instance:Mate features".into()));
         }
         if filtering && !tree {
             rows.extend(mate_rows);

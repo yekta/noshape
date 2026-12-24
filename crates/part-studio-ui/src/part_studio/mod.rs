@@ -5379,7 +5379,7 @@ impl PartStudioView {
             let row = if cx.has_active_drag() || bar_over { row } else { crate::ui::with_list_row_tooltip(row, name.clone()) };
             let r4 = r.clone();
             // The parity suite clicks a default row by its name ({"feature": "Top"}).
-            dg_rows.push(crate::ui_script::wrap(
+            dg_rows.push(crate::ui_script::wrap_row(
                 // Live (part-studio/16): the hover band spans the list (x 40
                 // to 239); the indent is inside the row.
                 row
@@ -5596,8 +5596,8 @@ impl PartStudioView {
                 ListItem::Ellipsis => ellipsis(),
                 ListItem::Folder(x, fd) => {
                     // The parity suite clicks a folder by its name, or as its state lists it with its count ("New folder (2)").
-                    let row = crate::ui_script::wrap(test_named(self.render_folder_row(&fd, slot, cx), || format!("folder:{}", fd.name)), || format!("feature:{}", fd.name));
-                    let row = crate::ui_script::wrap(row, || format!("feature:{} ({})", fd.name, self.studio(cx).map_or(0, |s| s.folder_count(fd.id))));
+                    let row = crate::ui_script::wrap_row(test_named(self.render_folder_row(&fd, slot, cx), || format!("folder:{}", fd.name)), || format!("feature:{}", fd.name));
+                    let row = crate::ui_script::wrap_row(row, || format!("feature:{} ({})", fd.name, self.studio(cx).map_or(0, |s| s.folder_count(fd.id))));
                     indent(x, last, row)
                 }
                 ListItem::Feature(x, id) => indent(x, last, self.feature_row_cached(id, slot, cx)),
@@ -5679,7 +5679,7 @@ impl PartStudioView {
                         continue;
                     }
                     gap = false;
-                    rows.push(crate::ui_script::wrap(test_named(self.part_row_cached(b, cx), || format!("part:{}", b.name)), || format!("part:{}", b.name)));
+                    rows.push(crate::ui_script::wrap_row(test_named(self.part_row_cached(b, cx), || format!("part:{}", b.name)), || format!("part:{}", b.name)));
                 }
                 (title, key, rows, bodies.iter().map(|b| b.id.clone()).collect())
             })
@@ -6023,11 +6023,11 @@ impl PartStudioView {
         }
         // The parity suite clicks a row by its name or by what it shows ("#w = 2 mm", "uF uip Feature 1").
         let (shown, listed) = (self.shown_feature_name(&f, cx), self.script_feature_name(&f, cx));
-        let row = crate::ui_script::wrap(crate::ui_script::wrap(row, || format!("feature:{}", f.name)), || format!("feature:{shown}"));
+        let row = crate::ui_script::wrap_row(crate::ui_script::wrap_row(row, || format!("feature:{}", f.name)), || format!("feature:{shown}"));
         if listed == shown {
             return row;
         }
-        crate::ui_script::wrap(row, || format!("feature:{listed}"))
+        crate::ui_script::wrap_row(row, || format!("feature:{listed}"))
     }
 
     /// A row of the parts list: click selects (or feeds a dialog's part
@@ -7369,7 +7369,7 @@ impl PartStudioView {
         })
         .into_any_element();
         // The parity suite hovers it by its name (mistake-extrude-open-sketch s17: the failing Extrude 1's row).
-        crate::ui_script::wrap(row, move || format!("feature:{listed}"))
+        crate::ui_script::wrap_row(row, move || format!("feature:{listed}"))
     }
 
     fn render_rollback_bar(&self, index: usize, window: &Window, cx: &mut Context<Self>) -> AnyElement {

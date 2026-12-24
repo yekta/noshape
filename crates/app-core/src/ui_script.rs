@@ -130,6 +130,15 @@ pub fn wrap(el: AnyElement, name: impl FnOnce() -> String) -> AnyElement {
     mark(div().relative().child(el), name).into_any_element()
 }
 
+/// [`wrap`] for a list's row: its box keeps the row's margins (a plain one lets them out, and the rows of a list stood
+/// closer in a scenario than in the app).
+pub fn wrap_row(el: AnyElement, name: impl FnOnce() -> String) -> AnyElement {
+    if !active() {
+        return el;
+    }
+    mark(div().relative().flex().flex_col().child(el), name).into_any_element()
+}
+
 fn open_list_slot() -> &'static Mutex<Option<serde_json::Value>> {
     static L: OnceLock<Mutex<Option<serde_json::Value>>> = OnceLock::new();
     L.get_or_init(Default::default)
