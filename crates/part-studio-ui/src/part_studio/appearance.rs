@@ -790,13 +790,12 @@ impl PartStudioView {
         let alpha = 1.0 - e.transparency;
         let (mixer, mix) = (e.mixer, e.mix);
         let color = |c: [u8; 3], a: f32| gpui_kit::Rgba { r: c[0] as f32 / 255.0, g: c[1] as f32 / 255.0, b: c[2] as f32 / 255.0, a };
-        // Live: an 18 px white swatch with a 16 px colour; the current one has a glow and a white ✓. The colour is what
-        // the part gets, in dark themes too.
+        // Live: an 18 px white swatch with a 16 px colour; the current one has a glow and a white ✓.
         let swatch = |hex: u32, cx: &mut Context<Self>| {
             let c = [(hex >> 16) as u8, (hex >> 8) as u8, hex as u8];
             let on = c == rgb;
             let check = on.then(|| crate::ui::glyph("check", 12., gpui_kit::rgb_static(0xffffff)));
-            noshape_ui::appearance_swatch(div().id(SharedString::from(format!("ap-sw-{hex:06x}"))), crate::theme::rgb_const(hex), check)
+            noshape_ui::appearance_swatch(div().id(SharedString::from(format!("ap-sw-{hex:06x}"))), hex, check)
                 .cursor_pointer()
                 .on_click(cx.listener(move |this, _: &ClickEvent, w, cx| this.set_edit_color(c, w, cx)))
                 .into_any_element()

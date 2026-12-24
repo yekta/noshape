@@ -146,7 +146,7 @@ fn load(file: &str, source: &str, find: &dyn Fn(&str) -> Option<String>, chain: 
 /// a theme by name.
 pub fn parse(file: &str, source: &str, find: &dyn Fn(&str) -> Option<String>) -> Result<Theme, ThemeError> {
     let entries = load(file, source, find, &mut vec![file.to_string()])?;
-    let mut r = Reader { file: file.into(), entries, used: BTreeSet::new(), problems: Vec::new() };
+    let mut r = Reader::new(file, entries);
     let theme = Theme::read(&mut r, "");
     r.check_palette();
     r.check_unknown();
@@ -166,6 +166,19 @@ pub(crate) struct Reader {
     entries: Entries,
     used: BTreeSet<String>,
     problems: Vec<Problem>,
+    /// Every colour read, by its key (`tests::classic_draws_v0_4_111s_colours`).
+    #[cfg(test)]
+    colors: BTreeMap<String, Color>,
+}
+
+/// Every colour of a shipped theme by its dotted key, `bridge-hex` with its old colours too.
+#[cfg(test)]
+pub(crate) fn colors(name: &str) -> BTreeMap<String, Color> {
+    let find = crate::shipped_source;
+    let entries = load(name, &find(name).unwrap(), &find, &mut vec![name.to_string()]).unwrap();
+    let mut r = Reader::new(name, entries);
+    Theme::read(&mut r, "").unwrap();
+    r.colors
 }
 
 /// Why a value can't be read.
@@ -192,6 +205,17 @@ impl From<&str> for Fault {
 const MAX_REFERENCES: usize = 16;
 
 impl Reader {
+    fn new(file: &str, entries: Entries) -> Reader {
+        Reader {
+            file: file.into(),
+            entries,
+            used: BTreeSet::new(),
+            problems: Vec::new(),
+            #[cfg(test)]
+            colors: BTreeMap::new(),
+        }
+    }
+
     fn note(&mut self, key: &str, message: String) {
         let (file, line) = self.entries.get(key).map_or((self.file.clone(), 0), |e| (e.file.to_string(), e.line));
         self.problems.push(Problem { file, line, key: key.into(), message });
@@ -339,7 +363,10 @@ impl Token for Color {
     fn read(r: &mut Reader, key: &str) -> Option<Color> {
         let value = r.take(key)?;
         let result = r.color(&value, 0);
-        r.noted(key, result)
+        let color = r.noted(key, result)?;
+        #[cfg(test)]
+        r.colors.insert(key.to_string(), color);
+        Some(color)
     }
 }
 
