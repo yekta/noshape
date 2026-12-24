@@ -654,7 +654,7 @@ impl DrawingEditor {
                                 )
                                 .into_any_element(),
                         ))
-                        .child(h_flex().pl(px(83.)).pt(px(3.)).pb(px(4.)).child(div().h(px(22.)).px(px(3.)).flex().items_center().rounded(px(2.)).bg(gpui_kit::rgb(0x9ccef0)).text_size(px(12.)).text_color(gpui_kit::rgb(0x333333)).child("In progress")))
+                        .child(h_flex().pl(px(83.)).pt(px(3.)).pb(px(4.)).child(div().h(px(22.)).px(px(3.)).flex().items_center().rounded(px(2.)).bg(gpui_kit::rgb(0x9ccef0)).text_size(px(12.)).text_color(gpui_kit::rgb(0x333333)).map(noshape_ui::page_badge).child("In progress")))
                 })
                 .when_some(config_line, |v, text| v.child(row("Configurations", div().text_size(px(12.)).text_color(ink).child(text).into_any_element())))
                 // A cut list: Insert opens Select a composite part (live2 2278).

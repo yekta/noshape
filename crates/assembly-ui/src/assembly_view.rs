@@ -5674,6 +5674,7 @@ impl AssemblyView {
                     .pl(px(32.))
                     .gap_1p5()
                     .rounded_sm()
+                    .when(noshape_ui::floating(), noshape_ui::list_item)
                     .text_xs()
                     .text_color(pal.text_muted)
                     .hover(|d| d.bg(pal.panel_hover))
@@ -7505,7 +7506,7 @@ impl AssemblyView {
             out.push(el);
         }
         if self.explode.is_some() && !self.explode_edit {
-            out.push(div().absolute().bottom_3().right_3().px_2().py_1().rounded_md().bg(with_alpha(pal.accent, 0.25)).text_xs().child("Exploded view").into_any_element());
+            out.push(div().absolute().bottom_3().right_3().px_2().py_1().rounded_md().bg(with_alpha(pal.accent, 0.25)).text_xs().map(noshape_ui::page_card).child("Exploded view").into_any_element());
         }
         // The next waiting notice once the slot is empty (live dx/toast-stack-1125).
         self.toasts.pump(&mut self.message);

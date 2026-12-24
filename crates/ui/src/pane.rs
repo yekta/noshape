@@ -148,6 +148,25 @@ pub fn pane_line(line: Stateful<Div>, on: bool, free: bool, own: [impl Into<Hsla
     crate::list_item(line).when(on, |d| d.bg(chosen)).when(free && !on, |d| d.hover(move |d| d.bg(hover)))
 }
 
+/// A split button a screen draws itself, around its two [`pane_half`]s.
+pub fn pane_split<E: Styled>(frame: E) -> E {
+    let frame = pane_button(frame);
+    if floating() { frame.rounded(px(t().radius.control)) } else { frame }
+}
+
+/// The name (`first`) or the arrow of a [`pane_split`], `own` under the pointer in Classic: its fill ends round where the
+/// button does.
+pub fn pane_half(half: Stateful<Div>, first: bool, own: impl Into<Hsla>) -> Stateful<Div> {
+    if !floating() {
+        let own = own.into();
+        return half.hover(move |d| d.bg(own));
+    }
+    let t = t();
+    let (hover, end) = (paint(t.button.secondary_hover.over(t.button.secondary)), px(t.radius.control - t.size.border));
+    let half = if first { half.rounded_l(end) } else { half.rounded_r(end) };
+    half.hover(move |d| d.bg(hover))
+}
+
 /// The button beside [`page_primary`].
 pub fn page_second(button: Stateful<Div>) -> Stateful<Div> {
     if !floating() {

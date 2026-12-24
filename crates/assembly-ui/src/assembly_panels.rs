@@ -4156,7 +4156,7 @@ pub struct ExplodeStepDrag {
 impl Render for ExplodeStepDrag {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
-        div().px_2().py_1().rounded_md().bg(pal.panel_raised).border_1().border_color(pal.accent).text_sm().text_color(pal.text).child(crate::ui::user_text(self.label.clone()))
+        div().px_2().py_1().rounded_md().bg(pal.panel_raised).border_1().border_color(pal.accent).text_sm().text_color(pal.text).map(noshape_ui::drag_pill).child(crate::ui::user_text(self.label.clone()))
     }
 }
 
@@ -4978,7 +4978,8 @@ impl AssemblyView {
                 .items_center()
                 .justify_center()
                 .cursor_pointer()
-                .hover(|d| d.bg(pal.panel_hover))
+                .when(!noshape_ui::floating(), |d| d.hover(|d| d.bg(pal.panel_hover)))
+                .map(|d| noshape_ui::pane_flip(d, flipped))
                 .tooltip(crate::ui::tooltip("Opposite direction"))
                 .child(crate::assets::icon(if flipped { "flip-direction" } else { "flip-direction-opposite" }, 19., cx))
                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
