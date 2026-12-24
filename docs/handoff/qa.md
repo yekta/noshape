@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-24 16:42)
+# QA handoff (agent qa; current state only, updated 2026-12-24 16:52)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,16 +7,20 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-24 16:42 UTC)
+## RESUME HERE (12-24 16:52 UTC)
 **v0.4.112 is tagged (16:41) on 9dae17cfa8310dffa931bb6aa8d1f563504c1853**, CI green on three systems, qa's GO complete. Release build: run 51626943507, published about 19:30. Paths under /root/qa-scratch.
 - **Owed to the lead:** install and in-app update (0.4.111 -> 0.4.112) result PER SYSTEM with evidence. Unit qa-rel0112 follows the run by itself -> compat/rel-0.4.112-install.log, compat/rel-0.4.112-evidence/ (job logs, screenshots), alert "qa cut release smoke"; then it makes the release's baseline on vibe2 (~/qa-rel/0.4.112, rel-0.4.112-status.jsonl, okerr).
-- **Still running on 9dae17cfa8, red = message at once even after the tag:** MACDIFF (Mac half done, Linux half in vibe2's slot; compat/mac/<sha>.txt, green "MACDIFF 0"), public and private shapes (compat/9dae17cf-shapes-final.txt, 0 lost, the 12 known). vibe2 is slow: the land queue's tests.
+- **Still open on 9dae17cfa8: MACDIFF** (red = message at once). Its Linux half is next in vibe2's slot, behind skasm's replay (started 16:43, at most 88 min); then unit qa-mac-9dae17cf compares by itself -> compat/mac/<sha>.txt, alert, green "MACDIFF 0".
+- **Shapes green (16:43):** 82 differ, 0 lost, no Ok -> Error: 70 = dock and AppleWatchDock, tabs A and C, from Rib Dip R 1 on (12 of them Error -> Ok, the grooves' rounds, 10997edb35); 12 = the seven c2-surf studios already seen on 15408ccc (Boundary surface 1 and singularities' Loft 3 with what follows), closer to live.
+- **Classic, design's 2cf9de085e, sorted and sent (16:48):** suites/oldlook/2cf9de08-sorted.txt; three visible places left (ticket CLASSIC-LOOK-1224). bin/where.py <dir with a, b> <list> prints box and colours of every difference; classic27.sh takes base112 once it is built, base111 until then.
 - **Read, green:** 1,688 Mac Shell picks, bodies, times, features, private documents (only dock's and AppleWatchDock's grooves). Four takes: tickets EDGEMID-S178 (psui), FIXPLANE-S45 (fixed on main).
 - **05:00 release (the lead sends the sha lists by 22:30: the new look's code with today's look unchanged, psui's six drag and box fixes, skasm's sketch and mate fixes, bool's Shell work: a Shell that opens nothing becomes an error).** Baseline = v0.4.112:
   - Shell picks: macpicks/old-0.4.112.jsonl (here and ymini2 qa-shells/); last113.sh <sha> runs all parts, latepicks.sh repeats the picks out of time by itself, a body check with missing picks ends NOT MEASURED. motor-mount-jack 1 mm (0, 0, 113.494) is a closed hollow and right.
   - Old look: app spark ~/keep/qa/apps/base112 (unit qa-base112, waits for spark's build turn); oldlook.sh, reopenspark.sh and cand1225.sh use it (BASE= takes another).
   - Fillet picks: unit qa-base0112 -> spark ~/keep/qa/picks/old-0.4.112-spark.json.
-  - cand1225.sh <sha> <CI run> starts the rest; it reads the last release from GitHub, so only after 0.4.112 is published. c2-config-parts-links' speed (P1, bool) is exempt for 0.4.112 only.
+  - Shapes: shapes/0.4.112-h and ymini2 qa-cut/w/0.4.112 (252 public documents; the private five are walked with the release's CLI on vibe2).
+  - **Start everything with `bash bin/start113.sh <sha> <CI run>`** (each check once: cand1225.sh LAST=1 + last113.sh). `start113.sh check` says what is missing; at 16:50 four: the release published with its CLI on vibe2 and its 195 documents' states (qa-rel0112 does both), base112's app, the fillet picks. Run it again after the smoke and at 22:15. Never start cand1225.sh and last113.sh by hand together.
+  - Still to choose from the lead's sha lists: the drag, box, sketch and mate takes to replay. c2-config-parts-links' speed (P1, bool) is exempt for 0.4.112 only.
 - **Mac slots (lead 16:14): normal tickets, no yhold.sh.** If it is ever used, the hold ends with its last Mac run (maccand.sh does that now).
 - **After the smoke:** qa-compat-loop again (`systemd-run -q --unit qa-compat-loop -p WorkingDirectory=/root/qa-scratch -E HOME=/root -E PATH=$PATH /usr/bin/bash bin/compat-loop3.sh`) and my cleanup.
 - Waiter: `bash /root/qa-scratch/bin/wait5.sh` (run_in_background, timeout 7200000; re-arm after each fire).
