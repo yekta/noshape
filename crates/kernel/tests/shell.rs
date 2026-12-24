@@ -2488,6 +2488,10 @@ fn fold_case(name: &str, removed: usize, t: f64) -> noshape_kernel::Result<(f64,
     let all = s.faces();
     let r = shell_solid(&s, &all[removed..=removed], t * 1e-3, ShellSide::Inside, ShellMethod::Auto)?;
     assert_eq!(last_shell_path(), "sheets", "{name} at {t} mm");
+    // (Counted, not timed: behind the slabs the cup with a hose took 27 s and more, over a Shell's 30 on a busy machine.)
+    let (ways, work) = (last_shell_ways(), last_sheet_work());
+    eprintln!("{name} at {t} mm: {ways}, {work} steps");
+    assert!(!ways.contains("slabs") && work < 4_000_000, "{name} at {t} mm: {ways}, {work} steps");
     assert!(r.shape.is_valid(), "{name} at {t} mm");
     // (Each face kept on the outside still has its record, each new one's a kept face made it.)
     let made: usize = (0..all.len()).map(|i| r.history.generated(0, ShapeType::Face, i as u32).len()).sum();
@@ -2504,6 +2508,24 @@ fn a_shell_thicker_than_its_fillets_drops_what_folds() {
         assert!((v - live).abs() < 1e-4 * live, "{t} mm: {v} for live's {live}");
         assert_eq!(n, faces, "{t} mm");
     }
+}
+
+/// The sheets' steps are counted on every thread: as many on a busy machine as on an idle one, so that no load can bring a
+/// Shell nearer to its limit.
+#[test]
+fn a_shells_steps_are_the_same_at_any_load() {
+    let steps = || fold_case("fold-box", 4, 2.5).map(|_| last_sheet_work()).unwrap();
+    let idle = steps();
+    let done = std::sync::atomic::AtomicBool::new(false);
+    let busy: Vec<u64> = std::thread::scope(|s| {
+        for _ in 0..2 * std::thread::available_parallelism().map_or(4, |n| n.get()) {
+            s.spawn(|| while !done.load(std::sync::atomic::Ordering::Relaxed) { std::hint::spin_loop() });
+        }
+        let busy = std::panic::catch_unwind(|| (0..3).map(|_| steps()).collect());
+        done.store(true, std::sync::atomic::Ordering::Relaxed);
+        busy.unwrap_or_else(|e| std::panic::resume_unwind(e))
+    });
+    assert!(idle > 0 && busy.iter().all(|&n| n == idle), "{idle} steps idle, {busy:?} busy");
 }
 
 /// USER-FLOW-3's lower half with its fillet and without: a cup with a hose bent tighter than the wall. Live's volumes of

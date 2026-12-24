@@ -852,6 +852,9 @@ pub(crate) mod ffi {
         fn last_slab_work() -> u64;
         /// Whether `result` has a wall under every face of `solid` but the removed ones (a Shell's own check).
         fn shell_keeps_its_wall(solid: &OcShape, removed: &OcShapeList, result: &OcShape, thickness: f64, outward: bool) -> Result<bool>;
+        /// The ways this thread's last op_shell_solid tried, in order, and the steps its offset sheets took.
+        fn last_shell_ways() -> String;
+        fn last_sheet_work() -> u64;
         fn op_unify_whole(s: &OcShape) -> Result<OpOut>;
         fn op_unify_precise(s: &OcShape) -> Result<OpOut>;
         /// NOSHAPE_KERNEL_PROFILE: prints the calls since the last mark under `label` and starts again (an empty
