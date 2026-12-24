@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-24 10:20 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-24 10:50 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -37,17 +37,17 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-24 10:20 UTC)
+## NOW (2026-12-24 10:50 UTC)
 
 **Rules in force.** Own look (docs/DESIGN.md): no work whose only aim is Onshape's look; which state shows when stays mine (P0 / P1). design and look ask before editing a part-studio-ui file I have open. Full tests of every touched crate before queuing. End the turn at 180k: check the context with agent_status on my own thread (my own guess was 100k too low at 23:2x). Report only lands and blockers, at most 40 lines per command. SLOT_FIRST only for live2's sketch sessions, up to 15 min, until 12-24 05:00.
 
-**1. Landed today:** ff634f3855 Dimension, Coincident and Midpoint take a part edge's middle up to 10 px, the edge from 11 px.
+**1. Landed today:** ff634f3855 (Dimension, Coincident and Midpoint take a part edge's middle up to 10 px, the edge from 11 px); 2602161b57 (a fastener inserted on a selected hole counts as inserted: Undo on, the cross takes it away).
 
-**Queued to land** (for the 17:00 release, candidate 12:30):
-- **def03b4c (sent from psui-handoff):** a fastener inserted on a selected hole counts as inserted: Undo on at once, the cross takes it away. assembly-ui in full: 306 passed.
-- **psui-uf3 (psui-tix), sent 10:17, log land-tix.log:** Delete with only a sketch region selected says nothing could be deleted (433e3ad1d0); a test for an edge's middle over the Origin; the TILE-DRAG-MIDDLE tick. scene + part-studio-ui in full: green but for that new test's own mistake, fixed and passed after (run48).
+**Queued to land** (for the 17:00 release, candidate 12:30): 09e9ce6b from psui-uf3: the Delete note for a sketch region, the Origin test, the TILE-DRAG-MIDDLE tick. Don't edit psui-uf3 until it is reported.
 
-**Running (vibe2 ~/tmp/psui):** v2app2 is built (09:58: main 58f500e8bd + 10 px + the first two psui-tix commits). uf5.wait: 18 takes into v2uf5 (waiting in the slot). uf6chain.sh follows it: 16 takes into v2uf6 (autosize2, autosize3, extdrag, fixplane, perpside-a, -b, rimtangent-edge, two takes each; un414-inch-type-units and fields-helix-end-point-profiles-3). uf6 all right: tick UNITS-PRESSURE-SEED and, with dlg3's matches, DIALOG-FIELDS-1223 (un414-mass-kg s14 and rel-props s13 are the recorder's).
+**Waiting in vibe2's slot** (queued again 10:33: the cleanup of ~/tmp had deleted the replay script; it is now ~/keep/psui/v2runs3.sh, copy in /root/psui-scratch): app ~/tmp/psui/v2app2 (main 58f500e8bd + 10 px + both fixes).
+- uf5, 18 takes into ~/tmp/psui/v2uf5 (ends with v2uf5.done).
+- uf6, 16 takes into v2uf6: autosize2, autosize3, extdrag, fixplane, perpside-a, -b, rimtangent-edge, two takes each; un414-inch-type-units and fields-helix-end-point-profiles-3. If those last two match: tick UNITS-PRESSURE-SEED and, with dlg3's matches, DIALOG-FIELDS-1223 (un414-mass-kg s14 and rel-props s13 are the recorder's).
 
 **2. uf4's misses, each read:**
 - sc17-edge- and -face-preselect-insert-ok: Undo is the app's (fixed above). The mates count is the RECORDING's: live's list shows "Fastened 1", its reader gives no mates.
@@ -57,10 +57,10 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - userflow6: no result yet, in uf5.
 
 **3. Open faults:**
-- **Flange (FLANGE-EDIT-HISTORY-ERROR psui, P2), dumps of d and e read:** all four probe points lie on ONE round edge (r 10 at z 8), so a second click on it rightly deselects it. What is wrong: parts of that circle can't be picked, the same on two runs. e: (-5, 8.66) gives the face, (0, 10) and (10, 0) the edge. d: (0, 10) and (-5, 8.66) the edge, (10, 0) nothing, (-7.07, -7.07) the face. Points under 0.5 px off, reach 6 px. f (reorder and suppress only) is right, so it needs the sketch edit (dimension 60 to 70). Cause not known. The sweep test (a_round_edge_is_taken_all_round_after_its_sketch_is_edited: 72 points round the hole's top edge with Chamfer open, before and after the outer circle is dragged from 30 to 35 mm) PASSES on the Mac's GPU; the replays ran on Linux's software renderer, so run49.sh runs it on vibe2 now (worktree psui-spark, branch psui-fast; also kept in branch psui-flange, commit 9b727378ba; not landed). Read so far: the pick keeps any drawn edge pixel within 6 px, so where the edge isn't found its pixels are missing from the pick picture: either hidden in depth by the face or covered by another line whose id Chamfer refuses. If it passes on Linux as well: put the circular pattern and the typed dimension (60 to 70) in the test, as the probe has them. Probe files: /root/psui-scratch/probe; outputs uf4raw/173 and 174.
+- **Flange (FLANGE-EDIT-HISTORY-ERROR psui, P2), dumps of d and e read:** all four probe points lie on ONE round edge (r 10 at z 8), so a second click on it rightly deselects it. What is wrong: parts of that circle can't be picked, the same on two runs. e: (-5, 8.66) gives the face, (0, 10) and (10, 0) the edge. d: (0, 10) and (-5, 8.66) the edge, (10, 0) nothing, (-7.07, -7.07) the face. Points under 0.5 px off, reach 6 px. f (reorder and suppress only) is right, so it needs the sketch edit (dimension 60 to 70). Cause not known. The sweep test (a_round_edge_is_taken_all_round_after_its_sketch_is_edited: 72 points round the hole's top edge with Chamfer open, before and after the outer circle is dragged from 30 to 35 mm) PASSES on both Macs and on vibe2's software renderer, so a dragged circle without the pattern doesn't show the fault. The test is commit 9b727378ba (branch psui-flange; also on psui-fast in psui-spark; not landed). Next: make it as the probe is: the 60 dimension typed to 70, the circular pattern of the hole instead of four circles, the app's 0.275 mm per px. If it still passes, replay probe e with the ids in the pick picture dumped round (-5, 8.66, 8): the pick keeps any drawn edge pixel within 6 px, so where no edge is found its pixels are missing, hidden in depth by the face or covered by a line whose id Chamfer refuses. Probe files: /root/psui-scratch/probe; outputs uf4raw/173 and 174.
 - **dlg3, 32 of 37:** sc17-insert-glide-edge s8: second take asked for in REQUESTS.md. un414-inch and -radian: units changed in steps the take doesn't replay, not ours.
 
-**4. Next, in order:** run49.log (flange on Linux) and its fix; uf5, then uf6, each miss as app, runner or recording; live2's other new takes from the relay (rare-drag and the asm-*drag ones only with two takes); open tickets, P1 first.
+**4. Next, in order:** uf5, then uf6, each miss as app, runner or recording; the flange test as the probe is; live2's other new takes from the relay (rare-drag and the asm-*drag ones only with two takes); open tickets, P1 first.
 
 **5. Disk:** on vibe2 ~/tmp/psui/v2src (1.9 GB), v2app2, v2uf4 and v2uf5 go once uf5 is read. ~/agents on vibe2 and spark was deleted by mistake at 08:32 (lead): a missing file after that isn't the code. Lasting data goes in ~/keep/psui on the host.
 
