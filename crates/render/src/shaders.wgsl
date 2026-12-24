@@ -23,9 +23,7 @@ struct Look {
     fill: f32,
     ground_z: f32,           // the ground shadow's map
     ground_reach: f32,
-    both_face: f32,          // how much of `both` a selected face or edge under the pointer shows
-    both: vec3<f32>,
-    both_edge: f32,
+    solid_marks: f32,        // 1: a lit line or point covers what is under it, its edge smooth
     cap_edge: f32,           // a cut face's outline: this share of the part's colour, this much ink
     cap_ink: f32,
     cap_hatch: f32,
@@ -464,7 +462,6 @@ fn mesh_shade(i: MeshOut, front: bool, st: u32) -> vec4<f32> {
             let body = (st & BODY) != 0u;
             c = mix(sel * select(0.97, 1.0, body), shade(i.world, i.normal, front, sel), select(0.45, 0.6, body));
             if ((st & (BODY | PICKED)) == 0u) { c = srgb_to_linear(linear_to_srgb(c) * face_selected_dim(i.normal, front)); }
-            if ((st & HOVER) != 0u) { c = mix(c, g.look.both, g.look.both_face); }
         } else if ((inst.params.y & 16u) != 0u) {
             c = shade_preview(i.normal, front, c);
         } else {
@@ -1247,8 +1244,7 @@ fn line_vertex(index: u32, l: LineIn, state_mask: u32, state_add: u32) -> LineOu
     // Hovering a selected part edge or face keeps the selection's look (live); a mate dialog's pick has its own
     // (highlight_stroke).
     let keep_selected = (own_edge || face_band) && (st & (SELECTED | PICKED)) == SELECTED;
-    let selected = mix(g.select.rgb, g.look.both, select(0.0, g.look.both_edge, (st & HOVER) != 0u));
-    o.color = vec4(select(highlight_stroke(base, st), selected, keep_selected), alpha);
+    o.color = vec4(select(highlight_stroke(base, st), g.select.rgb, keep_selected), alpha);
     if ((st & (BODY | HOVER | OUTLINE | SELECTED)) == (BODY | HOVER | OUTLINE)) { o.color = vec4(g.look.body_hover_edge, alpha); }
     o.pick = pick;
     // Patterns run on from the polyline's earlier segments (`dash_from`, at this segment's scale on screen).
@@ -1312,6 +1308,7 @@ fn fs_line(i: LineOut) -> @location(0) vec4<f32> {
         let dpr = max(g.viewport.z, 1.0);
         let a = abs(i.across);
         let half = 2.5 * dpr;
+        if (g.look.solid_marks > 0.0) { return vec4(linear_to_srgb(i.color.rgb), i.color.a * clamp(half + 0.5 - a, 0.0, 1.0)); }
         // Live hm1219 ellipse ptr-line, dimdraw lin-line-hovered: a pixel is the band's when its centre is inside it,
         // so a line on a pixel boundary lights 4 px (rim, 2 core, rim), one through pixel centres 5; no fringe.
         if (a >= half) { discard; }
@@ -1491,7 +1488,9 @@ fn fs_point(i: PointOut) -> @location(0) vec4<f32> {
     // points, white inside 0.45 of the radius).
     if ((i.style & 8u) != 0u) {
         let inner = select(select(0.55, 0.45, (i.style & 32u) != 0u), 0.42, (i.style & 4096u) != 0u);
-        if ((i.style & 128u) != 0u && (state_of(i.pick) & (HOVER | SELECTED)) != 0u) {
+        if (g.look.solid_marks > 0.0 && (state_of(i.pick) & (HOVER | SELECTED)) != 0u) {
+            rgb = i.color.rgb;
+        } else if ((i.style & 128u) != 0u && (state_of(i.pick) & (HOVER | SELECTED)) != 0u) {
             // A sketch's hollow point lit: the state colour's 11 px disc, the point's ring and white middle at rest
             // showing through it at 30 %, blended in sRGB (live hover-matrix-1121 ps/sketch-point-*, sk/point-*:
             // centre #ffd8ac hovered, #ffc458 selected).
@@ -1508,7 +1507,7 @@ fn fs_point(i: PointOut) -> @location(0) vec4<f32> {
     if ((i.style & 64u) != 0u) {
         if ((state_of(i.pick) & (HOVER | SELECTED)) == 0u) {
             rgb = mix(rgb, vec3<f32>(1.0), clamp(0.7 * i.rpx - d + 0.5, 0.0, 1.0));
-        } else {
+        } else if (g.look.solid_marks <= 0.0) {
             // (Blended in sRGB, as the browser does: live's hovered centre (255,204,145) is 90 % of #ffc686 over white.)
             let rest = (9.0 + g.viewport.w) * g.viewport.z * 0.5;
             let under = mix(i.base, vec3<f32>(1.0), clamp(0.7 * rest - d + 0.5, 0.0, 1.0));
@@ -1519,7 +1518,7 @@ fn fs_point(i: PointOut) -> @location(0) vec4<f32> {
     // Style bit 128 (a sketch's point, not a hollow one or a handle tip), lit: its colour shows through the disc's
     // middle, where the point lies at rest, 30 % (a centre, bit 256: 10 %), blended in sRGB (live 2221: hovered
     // #b38b9b over a blue point, #b38b5e over a black one; selected #b37745).
-    if ((i.style & 128u) != 0u && (i.style & (8u | 64u)) == 0u && (state_of(i.pick) & (HOVER | SELECTED)) != 0u) {
+    if ((i.style & 128u) != 0u && (i.style & (8u | 64u)) == 0u && g.look.solid_marks <= 0.0 && (state_of(i.pick) & (HOVER | SELECTED)) != 0u) {
         let rest = (i.rpx * 2.0 / g.viewport.z - 1.0) / 1.5 * g.viewport.z * 0.5;
         let k = select(0.3, 0.1, (i.style & 256u) != 0u) * clamp(rest - d + 0.5, 0.0, 1.0);
         rgb = srgb_to_linear(mix(linear_to_srgb(rgb), linear_to_srgb(i.base), k));

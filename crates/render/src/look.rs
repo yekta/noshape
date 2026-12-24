@@ -25,9 +25,8 @@ pub struct Look {
     pub body_hover_edge: Rgb,
     /// A hovered selection row's entity.
     pub query: Rgb,
-    /// A selected edge or face under the pointer, and how much of it shows on an edge and on a face (Classic: none).
-    pub both: Rgb,
-    pub both_share: [f32; 2],
+    /// A lit line or point covers what is under it, with a smooth edge (Classic: its own colour shows through).
+    pub solid_marks: bool,
     /// The part edges' width in logical px ([`crate::scene::PART_EDGE_WIDTH`]).
     pub edge_width: f32,
     /// An unlit part edge's opacity ([`crate::scene::PART_EDGE_INK`]).
@@ -78,8 +77,7 @@ impl Default for Look {
             body_outline: [1.0, 0.527, 0.073],
             body_hover_edge: [1.0, 0.5457, 0.1384],
             query: [0.888, 1.0, 0.216],
-            both: [0.0; 3],
-            both_share: [0.0; 2],
+            solid_marks: false,
             edge_width: crate::scene::PART_EDGE_WIDTH,
             edge_ink: crate::scene::PART_EDGE_INK,
             region_tint: [0.2, 0.3],
@@ -118,9 +116,7 @@ pub(crate) struct LookUniform {
     /// The ground shadow's map: the ground's height and how high over it a shadow reaches.
     pub ground_z: f32,
     pub ground_reach: f32,
-    both_face: f32,
-    both: Rgb,
-    both_edge: f32,
+    solid_marks: f32,
     cap: CapLook,
 }
 
@@ -149,9 +145,7 @@ impl From<&Look> for LookUniform {
             fill: light.fill,
             ground_z: 0.0,
             ground_reach: 1.0,
-            both_face: l.both_share[1],
-            both: l.both,
-            both_edge: l.both_share[0],
+            solid_marks: f32::from(u8::from(l.solid_marks)),
             cap: l.cap,
         }
     }

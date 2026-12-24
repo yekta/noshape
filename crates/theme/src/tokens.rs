@@ -76,6 +76,10 @@ choices! {
     /// Panels against the window's edges, or floating over the canvas.
     PanelStyle { Docked = "docked", Floating = "floating" }
 }
+choices! {
+    /// A lit line or point: its own colour showing through the middle, or covered, with a smooth edge.
+    Mark { SeeThrough = "see-through", Solid = "solid" }
+}
 choices! { BooleanStyle { Checkbox = "checkbox", Switch = "switch" } }
 choices! {
     /// A field's label beside it, or above it.
@@ -296,11 +300,8 @@ tokens! {
         selected: Color,
         /// The entity of a dialog's hovered chip.
         chip: Color,
-        /// A selected edge or face under the pointer; transparent: it looks selected.
-        both: Color,
-        /// How much of `both` shows on an edge and on a face.
-        both_edge: f32,
-        both_face: f32,
+        /// How it lies over a line or a point.
+        mark: Mark,
     }
 }
 
@@ -351,6 +352,12 @@ tokens! {
         corner: f32,
         /// The border's width in px.
         width: f32,
+        /// What resizes a selected plane, at its corners: at rest, under the pointer, and the rim round it.
+        handle: Color,
+        handle_hover: Color,
+        handle_rim: Color,
+        /// Its width in px without the rim; 0: Classic's open ring.
+        handle_size: f32,
     }
 }
 

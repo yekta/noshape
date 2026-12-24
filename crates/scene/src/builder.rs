@@ -2101,7 +2101,7 @@ pub fn with_highlights(built: &BuiltScene, display: &StudioDisplay, selection: &
         let inst = if through { inst.pick_through() } else { inst };
         // A picked region tints the preview built on it from above (live
         // part-studio/230): flat, after the see-through meshes.
-        let inst = if tint { inst.region_tint() } else { inst };
+        let inst = if tint && !crate::view_look::solid_marks() { inst.region_tint() } else { inst };
         scene.instances.push(if picked { inst.unlit().over_transparent() } else { inst });
     }
     scene.instances.extend(lit_names.into_iter().map(|name| name.layer(HIGHLIGHT_FILL_LAYER + 1)));
@@ -2208,7 +2208,8 @@ pub fn query_region(display: &StudioDisplay, r: &Reference, up: &Uploader) -> Op
 /// assembly alike: an 11 px disc of the colour, see-through (the edges meeting there show through it) inside an opaque
 /// rim.
 pub fn vertex_disc(position: [f32; 3], rgb: [u8; 4]) -> [PointSprite; 2] {
-    [(184, 0), (190, PointSprite::RING)].map(|(alpha, style)| PointSprite { position, color: [rgb[0], rgb[1], rgb[2], alpha], pick_id: 0, size: 11.0, style: LineSegment::ON_TOP | style, _pad: 0 })
+    let core = if crate::view_look::solid_marks() { 255 } else { 184 };
+    [(core, 0), (190, PointSprite::RING)].map(|(alpha, style)| PointSprite { position, color: [rgb[0], rgb[1], rgb[2], alpha], pick_id: 0, size: 11.0, style: LineSegment::ON_TOP | style, _pad: 0 })
 }
 
 /// Create selection's result faces (live part-studio/387): see-through

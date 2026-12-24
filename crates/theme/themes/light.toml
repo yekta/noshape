@@ -190,9 +190,7 @@ unshaded-face = "#f3f3f4"
 hover = "#ffc685"
 selected = "#ffa90a"
 chip = "#f2ff80"
-both = "#ffcb5c"
-both-edge = 1
-both-face = 0.3
+mark = "solid"
 
 [view3d.edge]
 shaded = "#3a3c40"
@@ -229,11 +227,15 @@ selected-text = "#4a3200"
 picked = "#fad082 / 40%"
 corner = 0.015
 width = 1.25
+handle = "accent.fill"
+handle-hover = "accent.text"
+handle-rim = "#ffffff"
+handle-size = 8
 
 [view3d.region]
 fill = "#9aa5af / 26.5%"
 selected = "#f9bd3f / 60%"
-picked = "#cd9d3c / 34%"
+picked = "view3d.region.selected"
 
 [view3d.sketch]
 defined = "grey.900"

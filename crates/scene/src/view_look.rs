@@ -3,7 +3,7 @@
 use crate::GraphicsPrefs;
 use crate::palette::{linear, view};
 use noshape_render::{CapLook, Light, LineSegment, Look};
-use noshape_theme::{Color, Tile};
+use noshape_theme::{Color, Mark, Tile};
 use std::sync::LazyLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -87,13 +87,17 @@ pub fn current(g: &GraphicsPrefs) -> Look {
     Look { soft_light: look.soft_light * g.soft_light, ground_shadow: look.ground_shadow * g.ground_shadow, ..look }
 }
 
+/// A lit line or point covers what is under it.
+pub fn solid_marks() -> bool {
+    view().highlight.mark == Mark::Solid
+}
+
 pub fn look() -> Look {
-    let (view, both) = (view(), linear(view().highlight.both));
+    let view = view();
     let (light, section) = (&view.light, &view.section);
     Look {
         edge_ink: view.edge.ink,
-        both: [both[0], both[1], both[2]],
-        both_share: [view.highlight.both_edge, view.highlight.both_face],
+        solid_marks: solid_marks(),
         cap: CapLook { edge: section.edge, ink: section.ink, hatch: section.hatch, tint: section.tint },
         light: Light { sky: light.sky, ground: light.ground, key: light.key, wrap: light.wrap, fill: light.fill, rim: light.rim },
         soft_light: light.soft,
