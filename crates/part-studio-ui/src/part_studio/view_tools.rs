@@ -147,7 +147,7 @@ impl PartStudioView {
                 PaletteItem::Construction => ("construction".into(), "Construction".to_string(), Some("Q"), crate::tool_text::sketch_description("Construction").unwrap_or_default().to_string()),
             }
         };
-        let chip = |t: &str| div().px(px(3.)).h(px(18.)).flex().items_center().border_1().border_color(gpui_kit::rgb(0xaaaaaa)).rounded(px(noshape_ui::t().radius.small)).bg(gpui_kit::rgb(0xf5f5f5)).text_size(px(11.)).text_color(pal.text).child(t.to_string());
+        let chip = |t: &str| div().px(px(3.)).h(px(18.)).flex().items_center().border_1().border_color(gpui_kit::rgb(0xaaaaaa)).rounded(px(noshape_ui::t().radius.small)).bg(gpui_kit::rgb(0xf5f5f5)).map(noshape_ui::key_chip).text_size(px(11.)).text_color(pal.text).child(t.to_string());
         let rows: Vec<AnyElement> = items
             .iter()
             .enumerate()
@@ -270,6 +270,7 @@ impl PartStudioView {
                                 .rounded(px(2.))
                                 .border_1()
                                 .border_color(pal.focus)
+                                .map(noshape_ui::input_box)
                                 .child(crate::ui::input_with_placeholder(&st, "Search tools", cx).appearance(false).cleanable(true).text_size(px(14.)).pl(px(5.))),
                         ),
                 )

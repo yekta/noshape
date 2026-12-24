@@ -200,7 +200,7 @@ fn button(id: &'static str, label: &'static str, primary: bool) -> Stateful<Div>
         .text_size(px(14.))
         .cursor_pointer()
         .when(primary, |d| d.bg(rgb(0x1651b0)).text_color(rgb(0xffffff)))
-        .when(!primary, |d| d.border_1().border_color(rgb(0xcccccc)).text_color(rgb(0x333333)))
+        .when(!primary, |d| d.border_1().border_color(rgb(0xcccccc)).map(noshape_ui::page_button).text_color(rgb(0x333333)))
         .child(label)
 }
 
@@ -223,7 +223,7 @@ impl Render for CustomPropsView {
                     .px(px(8.))
                     .gap(px(8.))
                     .border_b_1()
-                    .border_color(rgb(0xeeeeee))
+                    .border_color(noshape_ui::rule(rgb(0xeeeeee)))
                     .hover(|d| d.bg(rgb(0xf3f8fc)))
                     .child(cell(q.name.clone(), 200.))
                     .child(cell(q.kind.label().into(), 90.))

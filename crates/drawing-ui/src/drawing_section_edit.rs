@@ -342,7 +342,7 @@ impl DrawingEditor {
         let ed = cx.entity();
         // (Marked by their tooltips: live's runner aims at them by pixel, ours by name: `ours_on`.)
         let square = |id: &'static str, on: bool, tip: &'static str| {
-            div().id(id).map(move |d| crate::ui_script::mark(d, move || format!("button:{tip}"))).size(px(26.)).flex().items_center().justify_center().border_1().border_color(gpui_kit::rgb(0xd3d7d9)).when(on, |d| d.bg(gpui_kit::rgb(0xcfdbe5))).cursor_pointer().tooltip(crate::ui::tooltip(tip))
+            div().id(id).map(move |d| crate::ui_script::mark(d, move || format!("button:{tip}"))).size(px(26.)).flex().items_center().justify_center().border_1().border_color(gpui_kit::rgb(0xd3d7d9)).map(noshape_ui::page_button).when(on, |d| d.bg(gpui_kit::rgb(0xcfdbe5))).cursor_pointer().tooltip(crate::ui::tooltip(tip))
         };
         Some(
             v_flex()
@@ -408,6 +408,7 @@ impl DrawingEditor {
                                 .border_1()
                                 .border_color(gpui_kit::rgb(0x9aa5af))
                                 .bg(gpui_kit::rgb(0xcfdbe5))
+                                .map(noshape_ui::page_button)
                                 .tooltip(crate::ui::tooltip("Edit cutting line"))
                                 .child(crate::assets::icon("section-cut-line", 20., cx)),
                         )
@@ -437,6 +438,7 @@ impl DrawingEditor {
                                 .border_1()
                                 .border_color(gpui_kit::rgb(0xcccccc))
                                 .rounded(noshape_ui::corner(4.))
+                                .map(noshape_ui::input_box)
                                 .dropdown_caret(true)
                                 .tooltip("End type")
                                 .child(div().flex_1().text_size(px(12.)).child(if up_to { "Up to entity" } else { "Blind" }))

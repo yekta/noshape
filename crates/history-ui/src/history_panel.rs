@@ -383,7 +383,7 @@ impl HistoryPanel {
                 .pl(px(8.))
                 .pr(px(6.))
                 .border_b_1()
-                .border_color(rgb(0xeaeaea))
+                .border_color(noshape_ui::rule(rgb(0xeaeaea)))
                 .cursor_pointer()
                 .text_size(px(14.))
                 .text_color(pal.text)
@@ -458,7 +458,7 @@ impl HistoryPanel {
             ]);
             serde_json::json!({ "title": "Search history", "kind": "other", "tabs": [], "fields": fields, "error": null })
         });
-        let date = |f: &Entity<crate::date_time_field::DateTimeField>, tip: &'static str| div().map(|d| crate::ui_script::mark(d, || format!("field:{tip}"))).w(px(148.)).h(px(34.)).pl(px(4.)).border_b_1().border_color(rgb(0xeaeaea)).flex().items_center().id(tip).tooltip(crate::ui::tooltip(tip)).child(f.clone());
+        let date = |f: &Entity<crate::date_time_field::DateTimeField>, tip: &'static str| div().map(|d| crate::ui_script::mark(d, || format!("field:{tip}"))).w(px(148.)).h(px(34.)).pl(px(4.)).border_b_1().border_color(noshape_ui::rule(rgb(0xeaeaea))).flex().items_center().id(tip).tooltip(crate::ui::tooltip(tip)).child(f.clone());
         // Live: Search is off while a date is partly typed (an invalid date-time input).
         let dates_ok = !self.date_from.read(cx).is_partial() && !self.date_to.read(cx).is_partial();
         v_flex()
@@ -1159,7 +1159,7 @@ fn publish_row(on: Rc<std::cell::Cell<bool>>, cx: &App) -> AnyElement {
         .p(px(10.))
         .gap(px(8.))
         .border_t_1()
-        .border_color(rgb(0xeaeaea))
+        .border_color(noshape_ui::rule(rgb(0xeaeaea)))
         .cursor_pointer()
         .child(os::checkbox("publish-fs-box", "", checked))
         .child(div().text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(pal.text).child("Publish custom features and tables"))
@@ -1310,6 +1310,7 @@ fn stale_drawings_warning(doc: &Entity<DocModel>, stale: &Rc<std::cell::RefCell<
             .border_1()
             .border_color(rgb(0xfcda7f))
             .bg(rgb(0xfff8e6))
+            .map(noshape_ui::page_notice)
             .text_size(px(14.))
             .child(button)
             .child(div().child("These drawings should be updated before creating a version:"))
@@ -2294,7 +2295,7 @@ impl Render for HistoryPanel {
                         .items_end()
                         .pb(px(5.))
                         .border_b_1()
-                        .border_color(rgb(0xd0dbe5))
+                        .border_color(noshape_ui::rule(rgb(0xd0dbe5)))
                         .text_size(px(14.))
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(pal.text)
@@ -2375,7 +2376,7 @@ impl Render for HistoryPanel {
                                                     )
                                                     .when(self.filter_open, |d| d.child(deferred(div().absolute().top(px(29.)).right(px(-1.)).child(self.render_filter_panel(cx))).with_priority(2))),
                                             )
-                                            .child(div().size(px(30.)).flex().items_center().justify_center().border_1().border_l_0().border_color(rgb(0xaaaaaa)).rounded_r(noshape_ui::corner(4.)).child(crate::assets::icon("search", 20., cx)))
+                                            .child(div().size(px(30.)).flex().items_center().justify_center().border_1().border_l_0().border_color(rgb(0xaaaaaa)).rounded_r(noshape_ui::corner(4.)).map(noshape_ui::page_button).child(crate::assets::icon("search", 20., cx)))
                                             // Live hist-filter-1122: the box narrows from 330 to 276 px for the 43 x 28
                                             // button, 13 px right of the magnifier.
                                             .when(branch_button, |d| d.pr(px(8.)).child(self.render_branch_button(cx)))

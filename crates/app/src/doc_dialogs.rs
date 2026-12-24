@@ -798,7 +798,7 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
         os::modal(dialog, "Move to document", 460.)
             .child(
                 os::modal_body()
-                    .child(h_flex().border_b_1().border_color(rgb(0xeeeeee)).map(noshape_ui::page_tabs).child(tab("mtd-new", "New document", !other, false)).child(tab("mtd-other", "Other documents", other, true)))
+                    .child(h_flex().border_b_1().border_color(noshape_ui::rule(rgb(0xeeeeee))).map(noshape_ui::page_tabs).child(tab("mtd-new", "New document", !other, false)).child(tab("mtd-other", "Other documents", other, true)))
                     .when(!other, |d| d.child(os::field_label("Document name")).child(os::input_h(os::modal_input(Some("Document name"), &name_st, cx), 32.).text_size(px(14.))))
                     .when(other, |d| d.child(v_flex().id("mtd-rows").max_h(px(300.)).overflow_y_scroll().children(rows)))
                     .child(moved)

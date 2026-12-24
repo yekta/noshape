@@ -292,7 +292,7 @@ impl CreateDrawingDialog {
                         .px(px(10.))
                         .text_size(px(14.))
                         .cursor_pointer()
-                        .when(sel, |d| d.bg(gpui_kit::rgb(0xb2ddf6)).font_weight(FontWeight::SEMIBOLD))
+                        .when(sel, |d| d.bg(noshape_ui::chosen(gpui_kit::rgb(0xb2ddf6))).font_weight(FontWeight::SEMIBOLD))
                         .map(noshape_ui::list_item)
                         .when(!sel, |d| d.hover(|d| d.bg(pal.row_hover)))
                         .child(div().w(px(209.)).truncate().child(t.name.clone()))
@@ -324,7 +324,7 @@ impl CreateDrawingDialog {
                     .text_size(px(14.))
                     .cursor_pointer()
                     // Live (drawing/01): the chosen row is `#b2ddf6` and bold.
-                    .when(sel, |d| d.bg(gpui_kit::rgb(0xb2ddf6)).font_weight(FontWeight::SEMIBOLD))
+                    .when(sel, |d| d.bg(noshape_ui::chosen(gpui_kit::rgb(0xb2ddf6))).font_weight(FontWeight::SEMIBOLD))
                     .map(noshape_ui::list_item)
                     .when(!sel, |d| d.hover(|d| d.bg(pal.row_hover)))
                     .child(div().w(px(209.)).truncate().child(r.file))
@@ -346,7 +346,7 @@ impl CreateDrawingDialog {
                 // Template sources (Onshape's document filters); only
                 // Onshape's own templates exist locally.
                 {
-                    let mut col = v_flex().w(px(196.)).h_full().pr_2().border_r_1().border_color(gpui_kit::rgb(0xd0dbe5));
+                    let mut col = v_flex().w(px(196.)).h_full().pr_2().border_r_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd0dbe5)));
                     for (i, (label, icon)) in SOURCES.iter().enumerate() {
                         let on = i == self.source_filter;
                         col = col.child(

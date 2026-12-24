@@ -453,6 +453,7 @@ impl DrawingEditor {
             .border_1()
             .border_color(gpui_kit::rgb(0x5da7dd))
             .bg(gpui_kit::rgb(0xd9eef9))
+            .map(noshape_ui::input_box)
             // With profiles listed, its caption keeps the tooltip (live2 drw-hatch-panel-tips s9).
             .child(div().id("hd-profiles-cap").text_size(px(10.)).text_color(gpui_kit::rgb(0x5c6670)).when(!section_mode && !d.profiles.is_empty(), |c| c.tooltip(crate::ui::tooltip("Select or create closed profile for hatch region"))).child(if section_mode { "Hatches" } else { "Closed profiles" }))
             .children(rows);

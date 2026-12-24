@@ -44,7 +44,7 @@ pub use panel::{dialog, dialog_header, panel, rail_button, toolbar, toolbar_sepa
 pub use progress::*;
 pub use row::{count, divider, open_mark, related_line, rollback_line, row, section_header};
 pub use section::*;
-pub use pane::{page_button, page_card, page_dialog, page_menu, page_modal, page_tab, page_tabs, page_toggle};
+pub use pane::{key_chip, page_button, page_card, page_dialog, page_menu, page_modal, page_notice, page_tab, page_tabs, page_toggle};
 pub use segmented::{segment, segment_track, segmented};
 pub use shell::*;
 pub use start::*;
@@ -112,6 +112,21 @@ pub fn list_item<E: Styled>(row: E) -> E {
 /// How far inside an item each side of its fill is drawn, `gap` being the room already there.
 pub fn apart(gap: f32) -> Pixels {
     px(((t().size.item_gap - gap) / 2.).max(0.))
+}
+
+/// A line between a screen's parts or a table's cells whose colour is typed into the screen.
+pub fn rule(own: impl Into<Hsla>) -> Hsla {
+    if floating() { paint(t().border.subtle) } else { own.into() }
+}
+
+/// The fill of a chosen row whose colour is typed into the screen.
+pub fn chosen(own: impl Into<Hsla>) -> Hsla {
+    if floating() { paint(t().state.selected) } else { own.into() }
+}
+
+/// Black text or a black line typed into a screen.
+pub fn ink(own: impl Into<Hsla>) -> Hsla {
+    if floating() { paint(t().text.primary) } else { own.into() }
 }
 
 /// The corner of a control that measures `own` where the theme doesn't ask for rounder ones.

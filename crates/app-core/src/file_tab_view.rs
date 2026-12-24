@@ -547,6 +547,7 @@ impl Render for FileTabView {
                     .rounded(noshape_ui::corner(5.))
                     .border_1()
                     .border_color(gpui_kit::rgb(0xd3d7d9))
+                    .map(noshape_ui::page_card)
                     .text_color(pal.text)
                     .child(crate::assets::icon(file_icon(&f), 100., cx))
                     .child(div().pt(px(16.)).text_size(px(20.)).font_weight(FontWeight::SEMIBOLD).text_center().child(crate::ui::user_text(f.file_name.clone())))
@@ -670,7 +671,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                     }
                 })
         };
-        let tabs = h_flex().flex_none().border_b_1().border_color(gpui_kit::rgb(0xeeeeee)).child(tab("pick-tab-current", "Current document", !other, false)).child(tab("pick-tab-other", "Other documents", other, true));
+        let tabs = h_flex().flex_none().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee))).child(tab("pick-tab-current", "Current document", !other, false)).child(tab("pick-tab-other", "Other documents", other, true));
         let mut list = v_flex().id("pick-file-list").flex_1().min_h_0().overflow_y_scroll();
         let row = |id: SharedString| h_flex().id(id).h(px(32.)).px(px(8.)).gap(px(8.)).text_size(px(13.)).cursor_pointer().map(noshape_ui::list_item).hover(|d| d.bg(gpui_kit::rgb(0xdef1fb)));
         let files: Vec<(TabId, String, FileTab)> = if other {
@@ -832,7 +833,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                             .px(px(6.))
                             .gap(px(6.))
                             .border_t_1()
-                            .border_color(gpui_kit::rgb(0xeaeaea))
+                            .border_color(noshape_ui::rule(gpui_kit::rgb(0xeaeaea)))
                             .text_size(px(13.))
                             .text_color(pal.text)
                             .cursor_pointer()

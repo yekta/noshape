@@ -74,6 +74,7 @@ pub fn panel<V: 'static>(state: &PrintPanel, view: &Entity<V>, on: fn(&mut V, Ac
             .border_1()
             .border_color(gpui_kit::rgb(0xaaaaaa))
             .bg(gpui_kit::rgb(0xffffff))
+            .map(noshape_ui::input_box)
             .text_size(px(11.))
             .text_color(pal.text)
             .cursor_pointer()

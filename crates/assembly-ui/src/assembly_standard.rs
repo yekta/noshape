@@ -580,7 +580,7 @@ impl AssemblyView {
             body = body
                 .child(row("Part number", 27., field(number)))
                 .child(row("Description", 27., h_flex().child(field(description)).child(reset).into_any_element()))
-                .child(div().mx(px(7.)).mt(px(6.)).py(px(6.)).flex().justify_center().bg(gpui_kit::rgb(0xd9edf7)).border_1().border_color(gpui_kit::rgb(0xbce8f1)).rounded(px(noshape_ui::t().radius.control)).text_size(px(12.)).text_color(gpui_kit::rgb(0x1651b0)).child("Property changes apply company/user wide."))
+                .child(div().mx(px(7.)).mt(px(6.)).py(px(6.)).flex().justify_center().bg(gpui_kit::rgb(0xd9edf7)).border_1().border_color(gpui_kit::rgb(0xbce8f1)).rounded(px(noshape_ui::t().radius.control)).map(noshape_ui::page_notice).text_size(px(12.)).text_color(gpui_kit::rgb(0x1651b0)).child("Property changes apply company/user wide."))
                 .child(
                     h_flex()
                         .justify_center()
@@ -700,7 +700,7 @@ impl AssemblyView {
     fn std_insert_buttons(&self, cx: &mut Context<Self>) -> AnyElement {
         // The replacement picker has no selection to stack on.
         let stack_on = self.std_stack_enabled() && !self.picking_replacement();
-        let cell = |id: &'static str, w: f32| div().id(id).w(px(w)).h(px(34.)).flex().items_center().justify_center().bg(gpui_kit::rgb(0xffffff)).border_1().border_color(gpui_kit::rgb(0xaaaaaa));
+        let cell = |id: &'static str, w: f32| div().id(id).w(px(w)).h(px(34.)).flex().items_center().justify_center().bg(gpui_kit::rgb(0xffffff)).border_1().border_color(gpui_kit::rgb(0xaaaaaa)).map(noshape_ui::input_box);
         let insert = cell("std-insert", 59.)
             .map(|d| crate::ui_script::mark(d, || "button:Insert".into()))
             .rounded_l(noshape_ui::corner(5.25))

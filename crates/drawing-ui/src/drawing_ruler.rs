@@ -263,7 +263,7 @@ impl DrawingEditor {
                     .justify_center()
                     .bg(gpui_kit::rgb(0xffffff))
                     .border_1()
-                    .border_color(gpui_kit::rgb(0x000000))
+                    .border_color(noshape_ui::ink(gpui_kit::rgb(0x000000)))
                     .text_size(px(12.))
                     .font_weight(FontWeight::BOLD)
                     .cursor_pointer()

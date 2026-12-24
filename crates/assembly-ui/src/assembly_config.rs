@@ -291,7 +291,7 @@ impl AssemblyView {
 
     fn render_asm_config_empty(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
-        let border = rgb(0xaaaaaa);
+        let border = noshape_ui::rule(rgb(0xaaaaaa));
         let view = cx.entity();
         let main = div()
             .id("acfg-configure")
@@ -334,7 +334,7 @@ impl AssemblyView {
         v_flex()
             .items_center()
             .pt(px(8.))
-            .child(h_flex().rounded(noshape_ui::corner(5.25)).border_1().border_color(border).bg(crate::theme::p().panel).child(main).child(caret))
+            .child(h_flex().rounded(noshape_ui::corner(5.25)).border_1().border_color(border).bg(crate::theme::p().panel).map(noshape_ui::page_button).child(main).child(caret))
             .child(div().mt(px(noshape_ui::empty_top(105.))).child(crate::ui::empty_art("config-illustration", crate::assets::icon("config-illustration", 160., cx))))
             .child(
                 noshape_ui::empty_text(
@@ -483,7 +483,7 @@ impl AssemblyView {
 
     fn render_asm_config_input(&mut self, cfg: &acfg::AsmConfiguration, input: &ConfigInput, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
-        let grid = rgb(0xaaaaaa);
+        let grid = noshape_ui::rule(rgb(0xaaaaaa));
         let iid = input.id.clone();
         let folded = self.ui.cfg_folded.contains(&iid);
         let current = cfg.value_of(&self.ui.config_values, &iid).unwrap_or_default();
@@ -540,6 +540,7 @@ impl AssemblyView {
                         .border_1()
                         .border_color(grid)
                         .rounded(noshape_ui::corner(3.5))
+                        .map(noshape_ui::page_button)
                         .cursor_pointer()
                         .when(picking, |d| d.opacity(0.5))
                         .hover(|d| d.bg(pal.panel_hover))
@@ -961,7 +962,7 @@ impl AssemblyView {
 
     fn render_add_asm_config_input(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
-        let border = rgb(0xaaaaaa);
+        let border = noshape_ui::rule(rgb(0xaaaaaa));
         let view = cx.entity();
         let main = div()
             .id("acfg-add-input")
@@ -989,7 +990,7 @@ impl AssemblyView {
             .hover(|d| d.bg(pal.panel_hover))
             .child(crate::ui::glyph("ui-caret-up", 10., pal.text))
             .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(view.clone(), e.position(), Anchor::BottomLeft, window, cx));
-        h_flex().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).child(main).child(caret).into_any_element()
+        h_flex().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).map(noshape_ui::page_button).child(main).child(caret).into_any_element()
     }
 
     /// The docked 712 px Configuration panel.
@@ -1179,7 +1180,7 @@ impl AssemblyView {
     /// "Configured assembly properties": per configuration, the assembly's
     /// name in it.
     fn render_cfg_properties(&self, cfg: &acfg::AsmConfiguration, cx: &App) -> AnyElement {
-        let grid = rgb(0xaaaaaa);
+        let grid = noshape_ui::rule(rgb(0xaaaaaa));
         let name = self.doc.read(cx).session.doc.tab(self.tab).map(|t| t.name.clone()).unwrap_or_default();
         let cell = |w: f32| div().w(px(w)).h(px(34.)).flex_none().px(px(3.)).flex().items_center().border_r_1().border_b_1().border_color(grid).text_size(px(14.));
         let mut col = v_flex().pt(px(6.)).child(h_flex().border_l_1().border_t_1().border_color(grid).child(cell(180.).bg(rgb(0xeaeaea)).justify_center().font_weight(FontWeight::BOLD).child("Configuration")).child(cell(180.).bg(rgb(0xeaeaea)).justify_center().font_weight(FontWeight::BOLD).child("Name")));
@@ -1200,12 +1201,13 @@ impl AssemblyView {
         if cfg.inputs.is_empty() {
             return None;
         }
-        let border = rgb(0xaaaaaa);
+        let border = noshape_ui::rule(rgb(0xaaaaaa));
         let view = cx.entity();
         let split = h_flex()
             .rounded(px(noshape_ui::t().radius.control))
             .border_1()
             .border_color(border)
+            .map(noshape_ui::page_button)
             .child(
                 div()
                     .id("acfgbox-panel")

@@ -87,6 +87,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
             .border_1()
             .border_color(border)
             .rounded(noshape_ui::corner(3.5))
+            .map(noshape_ui::page_button)
             .cursor_pointer()
             .hover(|d| d.bg(pal.panel_hover))
             .child(icon)
@@ -171,6 +172,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
                     .border_1()
                     .border_color(gpui_kit::rgb(0xdd979b))
                     .rounded(noshape_ui::corner(5.25))
+                    .map(noshape_ui::page_notice)
                     .text_size(px(12.))
                     .text_color(gpui_kit::rgb(0xaa252d))
                     .child(NAME_IN_USE),

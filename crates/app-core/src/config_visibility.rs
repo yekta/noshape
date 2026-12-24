@@ -435,6 +435,7 @@ impl VisibilityDialog {
             .border_1()
             .border_color(gpui_kit::rgb(BORDER))
             .bg(gpui_kit::rgb(0xffffff))
+            .map(noshape_ui::page_button)
             .text_size(px(13.))
             .text_color(pal.text)
             .when(!enabled, |d| d.opacity(0.5).cursor_not_allowed())

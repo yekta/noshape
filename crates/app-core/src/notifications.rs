@@ -203,7 +203,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                 .py(px(8.))
                 .gap(px(4.))
                 .border_b_1()
-                .border_color(gpui_kit::rgb(0xeeeeee))
+                .border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee)))
                 .cursor_pointer()
                 .hover(|d| d.bg(pal.row_hover))
                 .child(

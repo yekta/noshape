@@ -230,6 +230,7 @@ impl DrawingEditor {
             .border_1()
             .border_color(gpui_kit::rgb(0x5da7dd))
             .bg(gpui_kit::rgb(0xd9eef9))
+            .map(noshape_ui::input_box)
             .map(|e| {
                 if profile {
                     e.py(px(3.)).child(div().text_size(px(10.)).text_color(gpui_kit::rgb(0x5c6670)).child("Edit closed profile")).child(

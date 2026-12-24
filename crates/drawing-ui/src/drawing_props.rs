@@ -1171,6 +1171,7 @@ impl DrawingEditor {
                     .justify_center()
                     .border_1()
                     .border_color(gpui_kit::rgb(0xd3d7d9))
+                    .map(noshape_ui::page_button)
                     .when(rev, |d| d.bg(gpui_kit::rgb(0xd4e8f8)))
                     .when(!can_rotate, |d| d.opacity(0.5))
                     .child(crate::assets::icon("rotation-reverse", 20., cx))

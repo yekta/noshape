@@ -289,6 +289,7 @@ impl DrawingEditor {
                 .border_1()
                 .border_color(gpui_kit::rgb(if focused == Some(i) { 0x1b5faa } else { 0xdddddd }))
                 .rounded(noshape_ui::corner(4.))
+                .map(noshape_ui::input_box)
                 .text_size(px(13.33))
                 .on_mouse_down(
                     MouseButton::Left,
@@ -611,6 +612,7 @@ impl DrawingEditor {
                         .bg(gpui_kit::rgb(0xfff3c4))
                         .border_1()
                         .border_color(gpui_kit::rgb(0xe8c547))
+                        .map(noshape_ui::page_notice)
                         .text_size(px(12.))
                         .child("Select BOM instances")
                         .child(Button::new("stack-bom-done").label("Done").small().on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

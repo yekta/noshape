@@ -171,7 +171,7 @@ impl Render for MaterialLibraryView {
             }
         }));
         let th = |w: Option<f32>| {
-            let d = h_flex().h(px(38.)).px(px(10.)).border_r_1().border_color(rgb(0xaaaaaa)).text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text);
+            let d = h_flex().h(px(38.)).px(px(10.)).border_r_1().border_color(noshape_ui::rule(rgb(0xaaaaaa))).text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text);
             match w {
                 Some(w) => d.w(px(w)).flex_none(),
                 None => d.flex_1(),
@@ -180,7 +180,7 @@ impl Render for MaterialLibraryView {
         let sort = self.sort;
         let header = h_flex()
             .border_t_1()
-            .border_color(rgb(0xaaaaaa))
+            .border_color(noshape_ui::rule(rgb(0xaaaaaa)))
             .bg(rgb(0xffffff))
             .child(th(Some(64.)).child("#"))
             .child(th(Some(130.)).child("Category"))

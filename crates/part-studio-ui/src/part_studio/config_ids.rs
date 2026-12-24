@@ -108,7 +108,7 @@ impl FsIdsDialog {
 impl Render for FsIdsDialog {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
-        let grid = gpui_kit::rgb(0xaaaaaa);
+        let grid = noshape_ui::rule(gpui_kit::rgb(0xaaaaaa));
         let multiple = !self.options.is_empty();
         let new_id = self.new_id(cx);
         let renames = self.renames(cx);
@@ -157,7 +157,7 @@ impl Render for FsIdsDialog {
         } else {
             None
         };
-        let warning = warning_text.map(|text| h_flex().gap(px(12.)).px(px(16.)).py(px(14.)).rounded(noshape_ui::corner(4.)).bg(pal.warn_fill).border_1().border_color(pal.warn_outline).text_size(px(13.)).text_color(pal.text).child(crate::assets::icon("warning", 24., cx)).child(div().flex_1().min_w_0().child(text)));
+        let warning = warning_text.map(|text| h_flex().gap(px(12.)).px(px(16.)).py(px(14.)).rounded(noshape_ui::corner(4.)).bg(pal.warn_fill).border_1().border_color(pal.warn_outline).map(noshape_ui::page_notice).text_size(px(13.)).text_color(pal.text).child(crate::assets::icon("warning", 24., cx)).child(div().flex_1().min_w_0().child(text)));
         let on_confirm = self.on_confirm.clone();
         // The parity suite's modal: each row's name and id as inputs, the buttons and the headings (live
         // config-input-menu-edit-ids).

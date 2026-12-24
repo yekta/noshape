@@ -407,7 +407,7 @@ impl DrawingEditor {
     pub(crate) fn config_button_pair(&self, last_id: String, menu_id: String, set: impl Fn(&mut Self, bool, &mut Window, &mut Context<Self>) + Clone + 'static, cx: &mut Context<Self>) -> AnyElement {
         use crate::os_ui::OsDropdownExt as _;
         use gpui_kit::component::button::{Button, ButtonVariants as _};
-        let line = gpui_kit::rgb(0xaaaaaa);
+        let line = noshape_ui::rule(gpui_kit::rgb(0xaaaaaa));
         let ed = cx.entity();
         let (s1, s2) = (set.clone(), set);
         let menu_sel = menu_id.clone();
@@ -418,6 +418,7 @@ impl DrawingEditor {
             .rounded(px(noshape_ui::t().radius.control))
             .border_1()
             .border_color(line)
+            .map(noshape_ui::page_button)
             .child(
                 div()
                     .id(SharedString::from(last_id.clone()))
@@ -868,7 +869,7 @@ impl DrawingEditor {
                     .gap(px(6.))
                     .cursor_pointer()
                     .text_size(px(13.33))
-                    .when(i == d.version, |d| d.bg(gpui_kit::rgb(0xb2ddf6)))
+                    .when(i == d.version, |d| d.bg(noshape_ui::chosen(gpui_kit::rgb(0xb2ddf6))))
                     .map(noshape_ui::list_item)
                     .hover(|d| d.bg(pal.row_hover))
                     .child(crate::assets::icon("version", 14., cx))
@@ -916,7 +917,7 @@ impl DrawingEditor {
                 .px(px(6.))
                 .gap(px(4.))
                 .border_b_1()
-                .border_color(gpui_kit::rgb(0xeeeeee))
+                .border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee)))
                 .child(div().id("dr-ch-cat-back").cursor_pointer().child(crate::ui::glyph("ui-chevron-left", 14., pal.text)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     this.chooser.other_cat = None;
                     this.chooser.other_query = None;
@@ -1384,7 +1385,7 @@ impl DrawingEditor {
         // The Part Studios | Assemblies sub-tabs (both document tabs).
         let sub_tabs = h_flex()
             .border_b_1()
-            .border_color(gpui_kit::rgb(0xeeeeee))
+            .border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee)))
             // (Select a BOM: assemblies only.)
             .when(!self.chooser.bom, |h| {
                 h.child(tab_btn("dr-ch-ps", "Part Studios", tab == 0).debug_selector(|| "dr-ch-ps".into()).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -1408,7 +1409,7 @@ impl DrawingEditor {
                 .px(px(6.))
                 .gap(px(6.))
                 .border_t_1()
-                .border_color(gpui_kit::rgb(0xeeeeee))
+                .border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee)))
                 .cursor_pointer()
                 .text_size(px(13.33))
                 .hover(|d| d.bg(pal.row_hover))
@@ -1492,7 +1493,7 @@ impl DrawingEditor {
                             .gap(px(6.))
                             .cursor_pointer()
                             .text_size(px(13.33))
-                            .when(on, |d| d.bg(gpui_kit::rgb(0xb2ddf6)))
+                            .when(on, |d| d.bg(noshape_ui::chosen(gpui_kit::rgb(0xb2ddf6))))
                             .map(noshape_ui::list_item)
                             .hover(|d| d.bg(pal.row_hover))
                             .child(crate::assets::icon(if pin.is_none() { "branch" } else { "version" }, 14., cx))
@@ -1599,6 +1600,7 @@ fn chooser_square(id: &'static str, icon: &'static str, tip: &'static str, on: b
         .rounded(px(noshape_ui::t().radius.control))
         .border_1()
         .border_color(gpui_kit::rgb(0xdddddd))
+        .map(noshape_ui::page_button)
         .cursor_pointer()
         .when(on, |d| d.bg(gpui_kit::rgb(0xcfdbe5)))
         .child(crate::assets::icon(icon, 20., cx))

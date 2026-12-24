@@ -21,7 +21,7 @@ pub fn version_picker(name: &str, rows: &[String], picked: usize, on_back: impl 
         .gap(px(6.))
         .px(px(4.))
         .border_b_1()
-        .border_color(rgb(0xeaeaea))
+        .border_color(noshape_ui::rule(rgb(0xeaeaea)))
         .child(
             div()
                 .id("rm-picker-back")
@@ -59,7 +59,7 @@ pub fn version_picker(name: &str, rows: &[String], picked: usize, on_back: impl 
                 .cursor_pointer()
                 .text_size(px(13.))
                 .text_color(pal.text)
-                .when(k == picked, |d| d.bg(rgb(0xb2ddf6)))
+                .when(k == picked, |d| d.bg(noshape_ui::chosen(rgb(0xb2ddf6))))
                 .map(noshape_ui::list_item)
                 .when(k != picked, |d| d.hover(|d| d.bg(rgb(0xf0f0f0))))
                 .child(crate::assets::icon(icon, 16., cx))

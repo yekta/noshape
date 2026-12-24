@@ -318,7 +318,7 @@ impl FsSearchPane {
                     .flex_none()
                     .cursor_pointer()
                     .border_t_1()
-                    .border_color(rgb(0xeeeeee))
+                    .border_color(noshape_ui::rule(rgb(0xeeeeee)))
                     .child(os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 14., pal.text))
                     .child(crate::assets::icon("feature-studio", 18., cx))
                     .child(div().text_size(px(14.)).text_color(pal.text).child(crate::ui::user_text(g.name.clone())))

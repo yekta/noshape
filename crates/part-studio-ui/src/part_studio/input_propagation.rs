@@ -322,7 +322,7 @@ const NO_MATCH: &str = "No input in the current tab matches any references.";
 impl Render for PropagationDialog {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
-        let grid = gpui_kit::rgb(0xaaaaaa);
+        let grid = noshape_ui::rule(gpui_kit::rgb(0xaaaaaa));
         let cell = |w: f32| h_flex().w(px(w)).h(px(36.)).px(px(4.)).border_r_1().border_b_1().border_color(grid).text_size(px(14.)).text_color(pal.text);
         let everything: std::rc::Rc<dyn Fn(usize, usize) -> bool> = std::rc::Rc::new(|_, _| true);
         let mut head = h_flex().bg(gpui_kit::rgb(0xeaeaea)).child(

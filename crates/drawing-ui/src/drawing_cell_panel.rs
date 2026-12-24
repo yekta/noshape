@@ -133,6 +133,7 @@ impl DrawingEditor {
                 .rounded(px(noshape_ui::t().radius.small))
                 .border_1()
                 .border_color(if on { Hsla::from(gpui_kit::rgb(0x9aa5af)) } else { gpui_kit::transparent_black() })
+                .map(noshape_ui::page_button)
                 .when(on, |d| d.bg(gpui_kit::rgb(0xcfdbe5)))
                 .opacity(if enabled { 0.95 } else { 0.3 })
                 .when(enabled && !on, |d| d.cursor_pointer().hover(|d| d.bg(pal.row_hover)))
@@ -337,7 +338,7 @@ impl DrawingEditor {
             }) };
 
         // Row 2: font and text.
-        let field = |w: f32| div().w(px(w)).h(px(24.)).bg(crate::theme::light().panel).border_1().border_color(gpui_kit::rgb(0xd3d7d9)).rounded(px(noshape_ui::t().radius.small));
+        let field = |w: f32| div().w(px(w)).h(px(24.)).bg(crate::theme::light().panel).border_1().border_color(gpui_kit::rgb(0xd3d7d9)).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box);
         let family = first.font.clone().unwrap_or_else(|| DRAWING_DEFAULT_FONT.to_string());
         let fonts: Vec<(String, bool, FormatEdit)> = FONT_FAMILIES
             .iter()

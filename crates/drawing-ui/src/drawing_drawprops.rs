@@ -1921,7 +1921,7 @@ impl DrawingEditor {
                 _ => None,
             })
             .collect();
-        let dwt = Button::new("dp-dwt").ghost().small().w(px(26.)).h(px(26.)).p_0().border_1().border_color(gpui_kit::rgb(0xd3d7d9)).rounded(px(0.)).child(crate::assets::icon(&crate::assets::icon_path("dwt-template"), 20., cx)).os_dropdown_menu("dp-dwt-dd", true, move |mut m, _, _| {
+        let dwt = Button::new("dp-dwt").ghost().small().w(px(26.)).h(px(26.)).p_0().border_1().border_color(gpui_kit::rgb(0xd3d7d9)).rounded(px(0.)).map(noshape_ui::page_button).child(crate::assets::icon(&crate::assets::icon_path("dwt-template"), 20., cx)).os_dropdown_menu("dp-dwt-dd", true, move |mut m, _, _| {
             for (name, data) in &tabs {
                 let (e, name, data) = (ed.clone(), name.clone(), data.clone());
                 m = m.item(crate::os_menu::OsMenuItem::new(name.clone()).on_click(move |_, _, cx| {
@@ -1964,7 +1964,7 @@ impl DrawingEditor {
                     .child(match &template {
                         Some(name) => h_flex()
                             .flex_1()
-                            .child(div().ml(px(8.)).w(px(301.)).h(px(27.)).px(px(8.)).flex().items_center().rounded(noshape_ui::corner(4.)).bg(gpui_kit::rgb(0xeeeeee)).border_1().border_color(gpui_kit::rgb(0xcccccc)).text_size(px(14.)).text_color(gpui_kit::rgb(0x555555)).child(div().truncate().child(name.clone())))
+                            .child(div().ml(px(8.)).w(px(301.)).h(px(27.)).px(px(8.)).flex().items_center().rounded(noshape_ui::corner(4.)).bg(gpui_kit::rgb(0xeeeeee)).border_1().border_color(gpui_kit::rgb(0xcccccc)).map(noshape_ui::input_box).text_size(px(14.)).text_color(gpui_kit::rgb(0x555555)).child(div().truncate().child(name.clone())))
                             .into_any_element(),
                         None => div().flex_1().h(px(26.)).pl(px(14.)).flex().items_center().border_b_1().border_color(gpui_kit::rgb(0xdddddd)).text_size(px(13.33)).italic().text_color(gpui_kit::rgb(0x666666)).child("Update properties from a template...").into_any_element(),
                     })
@@ -2003,6 +2003,7 @@ impl DrawingEditor {
                 .border_1()
                 .border_color(gpui_kit::rgb(if on { 0xb9c6d1 } else { 0xd7d7d7 }))
                 .bg(gpui_kit::rgb(if on { 0xcfdbe5 } else { 0xf5f5f5 }))
+                .map(noshape_ui::page_button)
                 .cursor_pointer()
                 .tooltip(crate::ui::tooltip(tip))
                 // Live (asb/u-930): the part + reference art on a 48 px canvas.

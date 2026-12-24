@@ -293,6 +293,7 @@ impl DrawingEditor {
                 .border_1()
                 .border_color(gpui_kit::rgb(0xbce8f1))
                 .bg(gpui_kit::rgb(0xd9edf7))
+                .map(noshape_ui::page_notice)
                 .text_color(gpui_kit::rgb(0x31708f))
                 .line_height(px(20.))
                 .child(div().text_size(px(14.)).font_weight(FontWeight::BOLD).child("Select a dimension or annotation or hatch region to change its style"))

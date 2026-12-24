@@ -785,6 +785,7 @@ pub fn gray_box(text: String, caret: bool) -> Div {
         .border_1()
         .border_color(rgb(0xcccccc))
         .bg(rgb(0xeeeeee))
+        .map(noshape_ui::input_box)
         .text_size(px(14.))
         .text_color(rgb(0x333333))
         .child(div().flex_1().truncate().child(text))
@@ -1372,7 +1373,7 @@ impl Render for MetaForm {
                             .pr(px(8.))
                             .border_b_1()
                             .border_color(rgb(0xdddddd))
-                            .bg(rgb(0xb2ddf6))
+                            .bg(noshape_ui::chosen(rgb(0xb2ddf6)))
                             .child(div().w(px(12.)).flex_none().child(crate::os_ui::glyph(crate::os_ui::GLYPH_COLLAPSED, 12., rgb(0x333333))))
                             .child(div().w(px(70.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(picture))
                             .child(
@@ -1462,7 +1463,7 @@ fn parts_list(m: &Multi, dirty: bool, form: impl IntoElement, cx: &mut Context<M
             .border_b_1()
             .border_color(rgb(0xdddddd))
             .cursor_pointer()
-            .when(on, |d| d.bg(rgb(0xb2ddf6)))
+            .when(on, |d| d.bg(noshape_ui::chosen(rgb(0xb2ddf6))))
             .when(!on, |d| d.hover(|d| d.bg(rgb(0xdef1fb))))
             .child(div().w(px(70.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(picture))
             .child(

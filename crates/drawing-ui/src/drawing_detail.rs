@@ -580,6 +580,7 @@ impl DrawingEditor {
                         .border_1()
                         .border_color(gpui_kit::rgb(0x1b5faa))
                         .rounded(px(noshape_ui::t().radius.small))
+                        .map(noshape_ui::page_notice)
                         .text_size(px(12.))
                         .text_color(gpui_kit::rgb(0x616b73))
                         .when(!chip, |f| f.h(px(26.)).flex().items_center().child(field_text))

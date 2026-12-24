@@ -481,7 +481,7 @@ impl AssemblyView {
         let pal = p();
         let Some(asm) = self.assembly(cx).cloned() else { return div().into_any_element() };
         self.ui.np_count = asm.named_positions.len();
-        let border = rgb(0xaaaaaa);
+        let border = noshape_ui::rule(rgb(0xaaaaaa));
         let head_bg = rgb(0xeaeaea);
         let cell = |w: f32| div().w(px(w)).h(px(34.)).flex_none().flex().items_center().px(px(6.)).border_r_1().border_b_1().border_color(border).text_size(px(14.));
         let drivers = asm.position_drivers.clone();

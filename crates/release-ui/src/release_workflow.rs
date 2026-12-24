@@ -409,7 +409,7 @@ impl super::ReleaseDialog {
                     .bg(hsla(0., 0., 1., 0.3))
                     .text_size(px(14.))
                     .font_family("Arial")
-                    .text_color(gpui_kit::rgb(0x000000))
+                    .text_color(noshape_ui::ink(gpui_kit::rgb(0x000000)))
                     .cursor_pointer()
                     .hover(move |d| d.bg(close_hover).font_weight(FontWeight::BOLD))
                     .child("✕")

@@ -338,6 +338,7 @@ impl Render for ReleasePrefsView {
                         .border_1()
                         .border_color(rgb(0xcccccc))
                         .bg(rgb(0xeeeeee))
+                        .map(noshape_ui::input_box)
                         .text_size(px(14.))
                         .text_color(pal.text_muted)
                         .map(|d| match preview {
@@ -390,7 +391,7 @@ impl Render for ReleasePrefsView {
                             .pt(px(10.))
                             .gap(px(6.))
                             .child(div().text_size(px(13.)).text_color(pal.text).child("Revision scheme id:"))
-                            .child(div().px(px(10.)).py(px(6.)).rounded(noshape_ui::corner(4.)).bg(rgb(0xeeeeee)).border_1().border_color(rgb(0xcccccc)).text_size(px(13.)).text_color(pal.text_muted).child(scheme_id))
+                            .child(div().px(px(10.)).py(px(6.)).rounded(noshape_ui::corner(4.)).bg(rgb(0xeeeeee)).border_1().border_color(rgb(0xcccccc)).map(noshape_ui::input_box).text_size(px(13.)).text_color(pal.text_muted).child(scheme_id))
                             .child(os::primary_button("rm-scheme-copy", "Copy to clipboard").on_click(move |_, _, cx| cx.write_to_clipboard(ClipboardItem::new_string(id_copy.clone())))),
                     )
                 })
