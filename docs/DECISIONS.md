@@ -726,3 +726,8 @@ one at a time within the limits (10 cores, 24 GB), through the queue. The Boolea
 Before each cut, from the time the lead says so until qa's verdict, vibe2 runs only the land queue, main's watcher, qa's release checks and the
 Boolean gate for the candidate. Everything else (builds, tests, sketch-take players, pictures) runs on the Macs and, if small, on spark. In
 force now for v0.4.113.
+
+## 2026-12-24 22:55, a slower refusal on c2-extension-spring doesn't hold v0.4.113 (lead)
+Two 1 mm Shells on this one part end in the same error as in v0.4.112, but take 8.1 s and 2.7 s instead of 0.1 s (qa, timed alone, five times).
+No Shell that worked is touched, so bool's stack ships as it was checked. The fix is bool's first job for the next release, before the links
+Shell. This covers these two picks only: another part whose Shell takes 0.1 s and 20 % longer is reported to the lead before the cut.
