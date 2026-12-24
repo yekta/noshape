@@ -17541,6 +17541,13 @@ fn a_new_sketchs_region_reads_as_a_face_of_the_sketch(cx: &mut TestAppContext) {
     draw(cx, window);
     let items = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["selection"]["items"].clone()).unwrap();
     assert_eq!((items[0]["kind"].as_str(), items[0]["owner"].as_str().map(|o| o.starts_with("Sketch"))), (Some("FACE"), Some(true)), "{items}");
+    // Delete can't take a region: it stays selected and a note says so, until an undo (live2 hm1216-gsel s230 to s239).
+    let note = |cx: &mut TestAppContext| cx.update(|cx| (view.read(cx).message.clone().map(|(_, m)| m), view.read(cx).sketch.as_ref().unwrap().selected_regions.len()));
+    let lines = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.entities().count());
+    keys(cx, window, &["delete"]);
+    assert_eq!(note(cx), (Some(crate::sketch_mode::NOTHING_DELETED.to_string()), 1));
+    assert_eq!(cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.entities().count()), lines);
+    draw(cx, window);
     view.update(cx, |v, cx| {
         let line = v.sketch_data(cx).unwrap().sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Line).unwrap().id;
         let ed = v.sketch.as_mut().unwrap();
@@ -17551,6 +17558,8 @@ fn a_new_sketchs_region_reads_as_a_face_of_the_sketch(cx: &mut TestAppContext) {
     draw(cx, window);
     let items = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["selection"]["items"].clone()).unwrap();
     assert_eq!((items[0]["kind"].as_str(), items[0]["owner"].is_null()), (Some("SKETCH_ENTITY"), true), "{items}");
+    keys(cx, window, &["secondary-z"]);
+    assert_eq!(note(cx).0, None);
 }
 
 /// Live2 hm1217-keysel, -keysel-d: with a sketch region selected, l c g r a t m d clear it at once; q keeps it, and so

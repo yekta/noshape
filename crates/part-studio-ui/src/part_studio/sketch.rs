@@ -561,7 +561,7 @@ impl PartStudioView {
             (self.opts.editing_sketch, self.opts.sketch_plane, self.opts.sketch_normal, self.opts.sketch_dragging) = (None, None, None, false);
             // Live: "Sketch could not be solved." and "A constraint must involve something from the sketch." go when
             // the sketch closes.
-            if self.message.as_ref().is_some_and(|(_, m)| m == crate::sketch_mode::SKETCH_NOT_SOLVED || m == crate::sketch_mode::CONSTRAINT_NEEDS_SKETCH) {
+            if self.message.as_ref().is_some_and(|(_, m)| [crate::sketch_mode::SKETCH_NOT_SOLVED, crate::sketch_mode::CONSTRAINT_NEEDS_SKETCH, crate::sketch_mode::NOTHING_DELETED].contains(&m.as_str())) {
                 self.message = None;
             }
             self.ui.not_solved_closed_at = None;
@@ -3573,6 +3573,9 @@ impl PartStudioView {
         if self.with_sketch(cx, |ed, data| noshape_ops::sketch_use::delete_selection(ed, data, gone)) == Some(true) {
             self.hold_hover_after_key(lit, cx);
             self.regen_sync(window, cx);
+        } else if self.sketch.as_ref().is_some_and(|ed| !ed.selected_regions.is_empty() && ed.selection.is_empty() && ed.selected_constraints.is_empty()) {
+            self.message = Some((FeatureStatus::Warning, crate::sketch_mode::NOTHING_DELETED.into()));
+            cx.notify();
         }
     }
 

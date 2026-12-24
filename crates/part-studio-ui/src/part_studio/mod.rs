@@ -3120,6 +3120,9 @@ impl PartStudioView {
         }
         let restored = self.sketch_data(cx);
         let lit = self.sketch.as_ref().and_then(|ed| ed.hover);
+        if self.message.as_ref().is_some_and(|(_, m)| m == crate::sketch_mode::NOTHING_DELETED) {
+            self.message = None;
+        }
         if let Some(ed) = &mut self.sketch {
             use crate::sketch_mode::Tool;
             // What is still there stays selected (live sk28-offset-loop-typed s41/s44: 3 selected, 2, then 1).

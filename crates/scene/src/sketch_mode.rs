@@ -1981,6 +1981,8 @@ enum SplitOn {
 /// Split on a closed curve, after its first point (live sketch-split-circle).
 pub const SPLIT_SECOND_POINT: &str = "Select a second point to split closed curve.";
 /// Enter in a constraint tool (live sc149-chamfer-inch).
+/// Delete with only regions selected (live2 hm1216-gsel s230, hm1223-tileblue s148): it stays until an undo.
+pub const NOTHING_DELETED: &str = "None of the selected entities could be deleted.";
 pub const CONSTRAINT_NEEDS_SKETCH: &str = "A constraint must involve something from the sketch.";
 /// Slot on a closed curve (live sketch-slot-on-circle).
 pub const SLOT_REFUSED: &str = "A slot could not be created for the selected curve.";
