@@ -22,6 +22,7 @@ pub fn toolbar_card() -> Div {
 thread_local! {
     static OVER_RAIL: Cell<bool> = const { Cell::new(false) };
     static PANEL_OPEN: Cell<bool> = const { Cell::new(false) };
+    static PANEL_WIDTH: Cell<f32> = const { Cell::new(0.) };
 }
 
 /// Whether a [`side_panel`] is open, which the studio then stands beside instead of the [`rail`].
@@ -40,6 +41,7 @@ pub fn side_panel(panel: impl IntoElement, width: f32) -> Div {
     if !floating() {
         return div().w(px(width)).h_full().flex_none().border_r(border).border_color(paint(t.border.subtle)).child(panel);
     }
+    PANEL_WIDTH.with(|c| c.set(width));
     let card = side_body(div()).w(px(width)).h_full().overflow_hidden().border_l(border).border_color(paint(t.border.subtle)).shadow(shadow(|s| &s.panel));
     div().h_full().flex_none().mr(px(t.shell.side)).pb(px(t.shell.tabs)).child(card.child(panel))
 }
@@ -97,6 +99,22 @@ pub fn toolbar_slot<E: Styled>(slot: E) -> E {
         t.shell.side
     };
     slot.mr(px(t.shell.side)).ml(px(left))
+}
+
+/// The room for the tools on a [`toolbar_card`], "Search tools…" included, in a window `window` wide.
+pub fn toolbar_room(window: f32) -> f32 {
+    let t = t();
+    if !floating() {
+        return window - t.shell.rail;
+    }
+    let left = if side_panel_open() { t.shell.rail + PANEL_WIDTH.with(Cell::get) } else if toolbar_over_rail() { 0. } else { t.shell.rail };
+    window - left - 2. * t.shell.side - 2. * t.space.sm
+}
+
+/// What a set of tools takes beside the tools: the line before it and the room around that.
+pub fn toolbar_set_gap() -> f32 {
+    let tool = &t().tool;
+    if floating() { tool.line_width + 2. * tool.line_margin + t().size.item_gap } else { 4. }
 }
 
 /// A bar that says what is on show in the middle of a toolbar: on the [`toolbar_card`] itself.

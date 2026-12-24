@@ -153,3 +153,28 @@ fn hovered_and_selected_show_at_once(cx: &mut TestAppContext) {
     assert_ne!(selected, hovered, "a selected row is filled in its own colour");
     assert_eq!(selected, row_quads(cx, &m, row), "the first frame of a selected row is the last");
 }
+
+/// The new look's lines between tools are wider than Onshape's: the tool sets must collapse before the last is cut off
+/// (it was the custom features' button at 1600).
+#[gpui::test]
+fn the_toolbar_never_cuts_a_tool_off(cx: &mut TestAppContext) {
+    if !in_theme("the_toolbar_never_cuts_a_tool_off") {
+        return;
+    }
+    let (window, _view) = part_studio(cx, "new-look-toolbar");
+    // The bar of buttons at the window's left, which this window lacks.
+    let rail = px(noshape_ui::t().shell.rail);
+    let mut cut = Vec::new();
+    for width in (1100..=2000).step_by(60) {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(gpui_kit::size(px(width as f32), px(1000.)));
+        draw(cx, window);
+        let mut shown = gpui_kit::VisualTestContext::from_window(window, cx);
+        let (tools, room) = (shown.debug_bounds("tb-tools").expect("the tools"), shown.debug_bounds("tb-tools-room").expect("their room"));
+        let search = shown.debug_bounds("tb-search").expect("Search tools…");
+        let end = px(width as f32 - noshape_ui::t().shell.side - noshape_ui::t().space.sm);
+        if tools.right() > room.right() || search.right() + rail > end {
+            cut.push(format!("{width}: tools to {:?} of {:?}, the search to {:?} of {end:?}", tools.right(), room.right(), search.right()));
+        }
+    }
+    assert!(cut.is_empty(), "{cut:#?}");
+}

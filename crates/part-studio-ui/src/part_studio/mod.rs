@@ -4677,25 +4677,26 @@ impl PartStudioView {
     /// column. Returns the index in `order` from which sets collapse.
     fn toolbar_collapse_from(order: &[usize], removed: &[String], custom: usize, add_split: bool, search_hidden: bool, viewport_w: f32) -> usize {
         let is_removed = |id: &str| removed.iter().any(|r| r == id);
+        let gap = noshape_ui::toolbar_set_gap();
         let widths: Vec<(f32, f32)> = order
             .iter()
             .map(|&gi| {
                 if gi == ADD_CUSTOM_SET {
                     // ⊞ is a split tool once custom features are added to it.
-                    let w = if is_removed(ADD_CUSTOM[0]) { 0. } else if add_split { 38. + crate::ui::TOOL_CARET_W } else { 38. } + if custom > 0 { 56. } else { 0. };
+                    let w = if is_removed(ADD_CUSTOM[0]) { 0. } else if add_split { gap + 34. + crate::ui::TOOL_CARET_W } else { gap + 34. } + if custom > 0 { gap + 52. } else { 0. };
                     return (w, w);
                 }
                 let items: Vec<Vec<&str>> = TOOLBAR[gi].iter().map(|it| it.iter().copied().filter(|id| !is_removed(id)).collect::<Vec<_>>()).filter(|v| !v.is_empty()).collect();
                 if items.is_empty() {
                     return (0., 0.);
                 }
-                let expanded = 4. + items.iter().map(|it| if it[0] == "sketch" { 85. } else if it.len() > 1 { 52. } else { 34. }).sum::<f32>();
+                let expanded = gap + items.iter().map(|it| if it[0] == "sketch" { 85. } else if it.len() > 1 { 52. } else { 34. }).sum::<f32>();
                 let tools: usize = items.iter().map(Vec::len).sum();
-                (expanded, 4. + if tools > 1 { 52. } else { 34. })
+                (expanded, gap + if tools > 1 { 52. } else { 34. })
             })
             .collect();
         let fixed = 70. + if search_hidden { 0. } else { 173. } + 7.;
-        let room = viewport_w - 40.;
+        let room = noshape_ui::toolbar_room(viewport_w);
         (0..=widths.len())
             .rev()
             .find(|&k| fixed + widths[..k].iter().map(|w| w.0).sum::<f32>() + widths[k..].iter().map(|w| w.1).sum::<f32>() <= room)
@@ -4729,7 +4730,7 @@ impl PartStudioView {
         // the right edge).
         // Tool sets collapse from the right as the window narrows
         // (`toolbar_collapse_from`); the bar clips them when narrower still.
-        let mut bar = h_flex().h_full().flex_none().relative().joined().gap(px(2.)).child(self.toolbar_undo_redo(cx)).child(crate::ui::tool_separator());
+        let mut bar = h_flex().debug_selector(|| "tb-tools".into()).h_full().flex_none().relative().joined().gap(px(2.)).child(self.toolbar_undo_redo(cx)).child(crate::ui::tool_separator());
         let customizing = self.ui.tb_custom.is_some();
         let hidden = self.ui.toolbar.hide_search;
         // Customize toolbar… edits a draft: the toolbar shows it.
@@ -4842,10 +4843,11 @@ impl PartStudioView {
                         })
                     }))
             })
-            .child(h_flex().h_full().flex_initial().min_w_0().overflow_hidden().child(bar))
+            .child(h_flex().debug_selector(|| "tb-tools-room".into()).h_full().flex_initial().min_w_0().overflow_hidden().child(bar))
             .when(!hidden, |d| {
                 d.child(
                     crate::ui::search_tools_toggle("tb-search", self.palette.is_some())
+                        .debug_selector(|| "tb-search".into())
                         .flex_none()
                         .relative()
                         .ml(px(10.))
