@@ -3050,8 +3050,11 @@ def compare(live, ours, whole_document=True):
             for f in ((side.get("dialog") or {}).get("fields") or []) if isinstance(side.get("dialog"), dict) else []:
                 if isinstance(f, dict) and f.get("label") == "Keyboard shortcutsCustomize keyboard shortcuts":
                     f["label"] = "Search shortcuts"
-        # A paid plan's upsell tooltip (docs-account-my-account: "Try Onshape Professional"): ours has no plans.
-        if isinstance(a.get("tooltip"), str) and "Onshape Professional" in a["tooltip"] and b.get("tooltip") is None:
+        # A paid plan's upsell tooltip (docs-account-my-account: "Try Onshape Professional") and those of the site's own links
+        # (hm1220-zreach-w1280-preach-36 rests on one as it starts): ours has neither.
+        if isinstance(a.get("tooltip"), str) and b.get("tooltip") is None and (
+            "Onshape Professional" in a["tooltip"] or a["tooltip"] in ("Go to Learning Center", "Go to Explore Onshape")
+        ):
             b["tooltip"] = a["tooltip"]
         # A user's name (live's account's, ours the system's): Drawn by (doc-tab-properties-drawing).
         for side in (a, b):
