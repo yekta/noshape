@@ -234,6 +234,7 @@ with each other, not with the rows before.
 | 2026-12-20 | v0.4.104 on vibe2 (v0.4.103 alternating: 67.5 -> 64.6 s, 0 docs > 1.25x slower); live: 84 of 84 fresh-copy | 1.3–5.9 | **45** | 64.6 s | 5.85 s | 5.82 s | 6.01 s | 9.09 s | 0.68 s |
 | 2026-12-21 | v0.4.105 on vibe2 (v0.4.104 alternating: 71.6 -> 69.7 s, 1 docs > 1.25x slower); live: 84 of 84 fresh-copy | 4.0–62.8 | **34** | 69.7 s | 6.15 s | 6.14 s | 6.53 s | 9.36 s | 0.77 s |
 | 2026-12-22 | v0.4.107 on vibe2 (v0.4.106 alternating: 73.2 -> 73.7 s, 0 docs > 1.25x slower); live: 84 of 84 fresh-copy | 28.0–68.8 | **33** | 73.7 s | 6.73 s | 7.23 s | 7.38 s | 10.82 s | 1.20 s |
+| 2026-12-24 | v0.4.111 on vibe2 (v0.4.110 alternating: 68.9 -> 67.9 s, 1 docs > 1.25x slower); live: 84 of 84 fresh-copy | 1.8–9.7 | **43** | 67.9 s | 5.91 s | 6.41 s | 6.41 s | 9.36 s | 0.74 s |
 
 2026-11-13, vibe7 load 0.1–1.9, nothing else running; v0.4.46 (e06b09c83) and main's head (91a90caf) built there, run back to back.
 
