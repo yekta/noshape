@@ -11,10 +11,17 @@
 namespace noshape {
 // `solid` hollowed inward by `t` without `removed`: every kept face's offset, run on past the face, splits space; the
 // cells outside the wall are the cavity, cut out of the solid. `faces` gets each cavity face with the face it is the
-// offset of; `why` the reason it can't be built (false). `folding`: only where a kept face's
-// offset folds or a kept face is a free-form tube; `waits`: none does, so not tried.
+// offset of; `why` the reason it can't be built (false). Folding: only where a kept face's offset folds or a kept face is
+// a free-form tube, all the sheets and then, if the one that failed may bound no cavity, without those that don't. Late,
+// after the other ways: what `left` says is still to try.
+enum class SheetTry { Folding, Late };
+struct SheetTries
+{
+  bool              all = true, fewer = true; // (all of them; without those that bound no cavity)
+  std::vector<char> dead;                     // (which kept faces' bound none, once looked for)
+};
 bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t, TopoDS_Shape& result,
-                     occ::handle<BRepTools_History>& history, std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>>& faces, std::string& why, bool folding, bool& waits);
+                     occ::handle<BRepTools_History>& history, std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>>& faces, std::string& why, SheetTry which, SheetTries& left);
 
 // How far the points are from a face as a Shell's check of its wall measures it, on all threads or this one (tests).
 std::vector<double> sheet_distances(const TopoDS_Face& face, const std::vector<gp_Pnt>& points, bool threads);
