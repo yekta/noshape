@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-24 08:42 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-24 09:17 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -37,20 +37,20 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (2026-12-24 08:42 UTC)
+## NOW (2026-12-24 09:17 UTC)
 
 **Rules in force.** Own look (docs/DESIGN.md): no work whose only aim is Onshape's look; which state shows when stays mine (P0 / P1). design and look ask before editing a part-studio-ui file I have open. Full tests of every touched crate before queuing. End the turn at 180k: check the context with agent_status on my own thread (my own guess was 100k too low at 23:2x). Report only lands and blockers, at most 40 lines per command. SLOT_FIRST only for live2's sketch sessions, up to 15 min, until 12-24 05:00.
 
-**1. In work, nothing queued to land yet** (what lands by about 12:00 goes into the 17:00 release, candidate 12:30):
-- **psui-spark (psui-fast), 8df308c25b:** Dimension, Coincident and Midpoint take a part edge's middle up to 10 px, the edge from 11 px (live2: two takes of each tool). Full part-studio-ui run waiting on ymini: run43.sh, log run43.log. Green: land-anim.sh (unit psui-land-anim).
-- **psui-uf3 (psui-tix), three commits:** c23056143a a fastener inserted on a selected hole counts as inserted (Undo on at once; before, the cross left the bolt and its mate in the assembly: a fault in main, whether v0.4.111 has it isn't checked); 9f8cedfc3c Delete with only a sketch region selected says "None of the selected entities could be deleted." until an undo (live: 5 takes); then a test only, a_part_edges_midpoint_over_the_origin_is_taken_before_the_origin. Runs: run44.sh assembly-ui on ymini2, run45.sh scene + part-studio-ui on ymini2 (synced BEFORE the test was written), run46.sh the midpoint tests on ymini (with it). Logs run44 to run46.log. If the Origin test fails, land the first two and fix it after. Green: land-tix.sh (unit psui-land-tix).
+**1. Queued to land, and in test** (what lands by about 12:00 goes into the 17:00 release, candidate 12:30):
+- **QUEUED 09:04 as 3fca4957 (psui-spark, 8df308c25b):** Dimension, Coincident and Midpoint take a part edge's middle up to 10 px, the edge from 11 px (live2: two takes of each tool). part-studio-ui in full on ymini: 1413 passed, 0 failed. Don't edit that worktree until the lead reports the land.
+- **psui-uf3 (psui-tix), three commits:** c23056143a a fastener inserted on a selected hole counts as inserted (Undo on at once; before, the cross left the bolt and its mate in the assembly: a fault in main, whether v0.4.111 has it isn't checked); 9f8cedfc3c Delete with only a sketch region selected says "None of the selected entities could be deleted." until an undo (live: 5 takes); then a test only, a_part_edges_midpoint_over_the_origin_is_taken_before_the_origin. The midpoint tests, the Origin one among them, pass on ymini (run46). STILL RUNNING or waiting on ymini2, their waits wake me: run44.sh assembly-ui in full, run45.sh scene + part-studio-ui in full (synced before the Origin test was written). Both green: land all three with land-tix.sh (unit psui-land-tix, log land-tix.log).
 - **vibe2, queued in its slot (~/tmp/psui/uf5.wait):** v2build3.sh builds v2app2 from 10 px + the first two psui-uf3 commits (a full build, the old target was deleted 08:32), then v2runs3.sh uf5 replays 18 takes into ~/tmp/psui/v2uf5: userflow6 (3000 s limit), edgemid, edgemid2, hm1224-edgemidp, -edgecoin, -centreother, -axisreach, tileblue, the two sc17, hm1216-gsel.
 
 **2. uf4's misses, each read:**
 - sc17-edge- and -face-preselect-insert-ok: Undo is the app's (fixed above). The mates count is the RECORDING's: live's list shows "Fastened 1", its reader gives no mates.
 - tileblue s148: the app's, fixed above.
 - on-edges t2 s3 (title state) and edgemid2 t1's Midpoint tooltip (with or without its description): the other take of each has it as ours, so timing.
-- edgemid s163 to s169 and s298 on: clicks at exactly 10 px, so the 10 px commit should settle them. s208 to s283 (middle over the Origin): cd8d323c may cover it, the new test and uf5 say. edgemid2 s98 on: probably cd8d323c, uf5 says.
+- edgemid s163 to s169 and s298 on: clicks at exactly 10 px, so the 10 px commit should settle them. s208 to s283 (middle over the Origin): the new test passes on main's click code, so cd8d323c fixed it; uf5 should confirm. edgemid2 s98 on: probably cd8d323c, uf5 says.
 - userflow6: no result yet, in uf5.
 
 **3. Open faults:**
