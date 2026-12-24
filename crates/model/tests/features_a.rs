@@ -5594,3 +5594,66 @@ fn a_picked_flat_side_runs_out_on_corners_of_other_sizes() {
         assert!(shape.faces().len() == 12 && rounds == 2 && (v - volume).abs() < 0.1, "{side:?} {radius}: {} faces, {rounds} rounds, {v} mm3", shape.faces().len());
     }
 }
+
+/// The round corner between two picked sides is rounded too without tangent propagation, from edges as from faces; the
+/// half circles between a boss's two straight edges aren't (live fillet-gap-arc-1224).
+#[test]
+fn a_corner_left_out_between_two_picked_sides_is_rounded() {
+    let block = || {
+        let mut t = T::new();
+        t.block(0.0, 0.0, 0.06, 0.034, "14 mm");
+        for (x, y, r) in [(0.0, 0.0, "5 mm"), (0.06, 0.0, "4 mm"), (0.06, 0.034, "8 mm"), (0.0, 0.034, "6 mm")] {
+            let b = t.regen().context.bodies[0].clone();
+            t.add("fillet", &[("entities", q(vec![edge_near(&b, DVec3::new(x, y, 0.007))])), ("radius", e(r))]);
+        }
+        t
+    };
+    let sides = [DVec3::NEG_Y, DVec3::X, DVec3::Y];
+    // Each blend face's area, once above and once below, mm² (live's own volumes are 6 ppm off where rounds run out).
+    let cases: [(usize, &str, usize, f64, &[f64]); 2] = [
+        (2, "3 mm", 16, 27814.513, &[252.8019, 120.0082, 21.5394]),
+        (3, "3 mm", 20, 27593.777328, &[252.8019, 103.6726, 230.6494, 21.5394, 51.1482]),
+    ];
+    let blend = |shape: &noshape_kernel::Shape, area: f64| shape.faces().iter().filter(|f| (f.area().unwrap() * 1e6 - area).abs() < 1e-3).count();
+    for (n, radius, faces, volume, areas) in cases {
+        let mut t = block();
+        let b0 = t.ok().context.bodies[0].clone();
+        let picks = sides[..n].iter().map(|d| face_with_normal(&b0, *d)).collect();
+        t.add("fillet", &[("entities", q(picks)), ("radius", e(radius)), ("tangentPropagation", b(false))]);
+        let r = t.ok();
+        let shape = &r.context.bodies[0].shape;
+        let v = shape.volume().unwrap() * 1e9;
+        assert!(shape.faces().len() == faces && (v - volume).abs() < 0.2, "{n} faces {radius}: {} faces, {v} mm3", shape.faces().len());
+        for &a in areas {
+            assert_eq!(blend(shape, a), 2, "{n} faces {radius}: {a} mm2");
+        }
+    }
+    let mut t = block();
+    let b0 = t.ok().context.bodies[0].clone();
+    let picks = [DVec3::new(0.0305, 0.0, 0.014), DVec3::new(0.06, 0.015, 0.014)].map(|at| edge_near(&b0, at));
+    t.add("fillet", &[("entities", q(picks.to_vec())), ("radius", e("3 mm")), ("tangentPropagation", b(false))]);
+    let r = t.ok();
+    let shape = &r.context.bodies[0].shape;
+    let v = shape.volume().unwrap() * 1e9;
+    assert!(shape.faces().len() == 13 && (v - 27975.408199).abs() < 0.1, "two edges: {} faces, {v} mm3", shape.faces().len());
+    let mut t = T::new();
+    t.block(0.0, 0.0, 0.06, 0.034, "14 mm");
+    let mut sk = noshape_sketch::Sketch::new();
+    let p = [(20.0, 13.0), (40.0, 13.0), (40.0, 21.0), (20.0, 21.0)].map(|(x, y)| sk.add_point(DVec2::new(x, y) * 1e-3));
+    let c = [20.0, 40.0].map(|x| sk.add_point(DVec2::new(x, 17.0) * 1e-3));
+    sk.add_line_between(p[0], p[1]).unwrap();
+    sk.add_line_between(p[2], p[3]).unwrap();
+    sk.add_arc_between(c[1], p[1], p[2]).unwrap();
+    sk.add_arc_between(c[0], p[3], p[0]).unwrap();
+    let pl = t.add("cPlane", &[("entities", q(vec![Reference::Plane(DatumPlane::Top)])), ("cplaneType", en("OFFSET")), ("offset", e("14 mm"))]);
+    let s = t.sketch(Reference::FeaturePlane(pl), sk);
+    let region = t.regions(s).remove(0);
+    t.extrude(region, "10 mm", "ADD");
+    let b0 = t.ok().context.bodies[0].clone();
+    let picks = [13.0, 21.0].map(|y| edge_near(&b0, DVec3::new(0.03, y * 1e-3, 0.024)));
+    t.add("fillet", &[("entities", q(picks.to_vec())), ("radius", e("1.5 mm")), ("tangentPropagation", b(false))]);
+    let r = t.ok();
+    let shape = &r.context.bodies[0].shape;
+    let v = shape.volume().unwrap() * 1e9;
+    assert!(shape.faces().len() == 13 && (v - 30640.598287).abs() < 0.1, "a boss's two edges: {} faces, {v} mm3", shape.faces().len());
+}

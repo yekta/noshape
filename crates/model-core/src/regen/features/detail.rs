@@ -243,6 +243,28 @@ fn curved_edge_left_open(shape: &k::Shape, edges: &[usize], any_convexity: bool)
     })
 }
 
+/// The round corners left out between two picked straight edges: live rounds them too without tangent propagation, from
+/// edges as from faces (fillet-gap-arc-1224). A half circle between two parallel edges stays out: their rounds run out
+/// past it without meeting. So does, for now, a corner tighter than the round (FILLET-TIGHT-CORNER).
+fn corners_between(shape: &k::Shape, edges: &[usize], r: f64) -> Vec<usize> {
+    let Some(links) = TangentLinks::new(shape) else { return vec![] };
+    let info = |e: usize| links.edges.get(e).and_then(|x| x.edge_info().ok());
+    let picked_line = |e: usize| edges.contains(&e) && info(e).is_some_and(|i| matches!(i.curve, k::Curve::Line { .. }));
+    let corner = |e: usize| {
+        let Some(i) = info(e) else { return false };
+        let k::Curve::Circle { center, radius, .. } = i.curve else { return false };
+        // The round lies over the planar face: on the arc's inner side it needs the room of its own radius.
+        let inside = i.start + (center - i.start) * 1e-3;
+        let tight = radius < r * (1.0 - 1e-9)
+            && links.edge_faces[e].iter().filter_map(|&f| links.faces.get(f as usize)).any(|f| {
+                matches!(f.face_surface(), Ok(k::Surface::Plane(_))) && f.contains_point(inside, radius * 1e-6).unwrap_or(false)
+            });
+        (i.last_param - i.first_param).abs() < std::f64::consts::PI - 1e-6 && !tight
+    };
+    let left_out = (0..links.edges.len()).filter(|e| !edges.contains(e) && corner(*e));
+    left_out.filter(|&e| links.neighbours(e).into_iter().filter(|&n| picked_line(n)).count() == 2).collect()
+}
+
 pub(super) fn blend_role(n: &Name) -> Role {
     Role::Blend(n.clone())
 }
@@ -1076,10 +1098,12 @@ fn fillet_in(ev: &mut EvalCtx, mut split: Option<&mut bool>) -> FResult<()> {
             }
         }
         let picked = edges.clone();
+        let biggest = special.as_ref().map_or(radius, |s| s.r1.max(s.r2));
         let mut chain = match (propagate, faces_only) {
             (true, false) => tangent_chain(&body.shape, &edges, cut_slivers),
             (true, true) => picked_faces_chain(&body.shape, &edges, cut_slivers),
-            (false, _) => edges.clone(),
+            (false, _) if width || special.as_ref().is_some_and(|s| s.partial.is_some()) => edges.clone(),
+            (false, _) => [edges.clone(), corners_between(&body.shape, &edges, biggest)].concat(),
         };
         chain.extend(edges.iter().filter(|&&e| !chain.contains(&e)).copied().collect::<Vec<_>>());
         chain.sort_unstable();
@@ -1094,7 +1118,6 @@ fn fillet_in(ev: &mut EvalCtx, mut split: Option<&mut bool>) -> FResult<()> {
         if stops && curved_edge_left_open(&body.shape, &chain, true) {
             return err("Adjoining edge not filleted.");
         }
-        let biggest = special.as_ref().map_or(radius, |s| s.r1.max(s.r2));
         if round_too_large_on_face(&body.shape, &chain, biggest) {
             return err("Radius of fillet on face too large.");
         }
