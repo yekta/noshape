@@ -663,7 +663,7 @@ impl VariableStudioView {
                 .items_center()
                 .gap(px(noshape_ui::icon_gap(6.)))
                 .cursor_pointer()
-                .hover(|d| d.bg(pal.panel_hover))
+                .map(|d| noshape_ui::pane_half(d, true, pal.panel_hover))
                 .child(crate::assets::icon("cfg-filter-list", 20., cx))
                 .child(div().text_size(px(14.)).text_color(pal.text).child("Configure Variable Studio"))
                 .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.add_input("List", window, cx)));
@@ -679,13 +679,13 @@ impl VariableStudioView {
                 .border_l_1()
                 .border_color(border)
                 .cursor_pointer()
-                .hover(|d| d.bg(pal.panel_hover))
+                .map(|d| noshape_ui::pane_half(d, false, pal.panel_hover))
                 .child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text))
                 .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(v.clone(), e.position(), Anchor::TopLeft, window, cx));
             v_flex()
                 .items_center()
                 .pt(px(8.))
-                .child(h_flex().rounded(px(5.25)).border_1().border_color(border).bg(crate::theme::p().panel).map(noshape_ui::pane_button).child(main).child(caret))
+                .child(h_flex().rounded(px(5.25)).border_1().border_color(border).bg(crate::theme::p().panel).map(noshape_ui::pane_split).child(main).child(caret))
                 .child(empty_art)
                 .into_any_element()
         } else {
@@ -784,7 +784,7 @@ impl VariableStudioView {
                 .items_center()
                 .gap(px(noshape_ui::icon_gap(6.)))
                 .cursor_pointer()
-                .hover(|d| d.bg(pal.panel_hover))
+                .map(|d| noshape_ui::pane_half(d, true, pal.panel_hover))
                 .child(crate::assets::icon("cfg-filter-list", 20., cx))
                 .child(div().text_size(px(14.)).text_color(pal.text).child("Add configuration input"))
                 .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.add_input("List", window, cx)));
@@ -800,10 +800,10 @@ impl VariableStudioView {
                 .border_l_1()
                 .border_color(border)
                 .cursor_pointer()
-                .hover(|d| d.bg(pal.panel_hover))
+                .map(|d| noshape_ui::pane_half(d, false, pal.panel_hover))
                 .child(crate::ui::glyph("ui-caret-up", 10., pal.text))
                 .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(v.clone(), e.position(), Anchor::BottomLeft, window, cx));
-            h_flex().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).map(noshape_ui::pane_button).child(main).child(caret)
+            h_flex().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).map(noshape_ui::pane_split).child(main).child(caret)
         });
         let footer = h_flex()
             .h(px(40.))

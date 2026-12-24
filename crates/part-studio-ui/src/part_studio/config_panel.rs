@@ -1332,7 +1332,7 @@ impl PartStudioView {
             .items_center()
             .gap(px(noshape_ui::icon_gap(6.)))
             .cursor_pointer()
-            .hover(|d| d.bg(pal.panel_hover))
+            .map(|d| noshape_ui::pane_half(d, true, pal.panel_hover))
             .child(crate::assets::icon("cfg-filter-list", 20., cx))
             .child(div().text_size(px(14.)).text_color(pal.text).child("Configure Part Studio"))
             // (By its tooltip, as live's runner finds it.)
@@ -1349,7 +1349,7 @@ impl PartStudioView {
             .border_l_1()
             .border_color(border)
             .cursor_pointer()
-            .hover(|d| d.bg(pal.panel_hover))
+            .map(|d| noshape_ui::pane_half(d, false, pal.panel_hover))
             .child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text))
             // Live (part-studio/181): List, Checkbox, Configuration variable, in
             // a dropdown under the split button, left-aligned and as wide as it,
@@ -1386,7 +1386,7 @@ impl PartStudioView {
                     .border_1()
                     .border_color(border)
                     .bg(pal.panel)
-                    .map(noshape_ui::pane_button)
+                    .map(noshape_ui::pane_split)
                     .child(main)
                     .child(caret)
                     .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full()),
@@ -2909,7 +2909,7 @@ impl PartStudioView {
             .rounded(px(noshape_ui::t().radius.control))
             .border_1()
             .border_color(border)
-            .map(noshape_ui::pane_button)
+            .map(noshape_ui::pane_split)
             .child(
                 // Live (dom/panel-configuration-left-box): 35 x 28 and 20 x 28
                 // halves in a 1 px `#aaa` box, white even while the panel is open.
@@ -2921,7 +2921,7 @@ impl PartStudioView {
                     .items_center()
                     .justify_center()
                     .cursor_pointer()
-                    .hover(|d| d.bg(pal.panel_hover))
+                    .map(|d| noshape_ui::pane_half(d, true, pal.panel_hover))
                     // Live (dom/panel-configuration-left-box): "Modify
                     // visibility conditions", the dialog for every input.
                     .child(crate::assets::icon("configuration-visibiliity", 20., cx))
@@ -2939,7 +2939,7 @@ impl PartStudioView {
                     .border_l_1()
                     .border_color(border)
                     .cursor_pointer()
-                    .hover(|d| d.bg(pal.panel_hover))
+                    .map(|d| noshape_ui::pane_half(d, false, pal.panel_hover))
                     .child(crate::ui::glyph("ui-dropdown-arrow", 10., gpui_kit::rgb(0x666666)))
                     .on_click(move |e: &ClickEvent, window, cx| {
                         let v = view.clone();
@@ -3509,7 +3509,7 @@ impl PartStudioView {
             .items_center()
             .gap(px(noshape_ui::icon_gap(6.)))
             .cursor_pointer()
-            .hover(|d| d.bg(pal.panel_hover))
+            .map(|d| noshape_ui::pane_half(d, true, pal.panel_hover))
             .child(crate::assets::icon("cfg-filter-list", 20., cx))
             .child(div().text_size(px(14.)).text_color(pal.text).child("Add configuration input"))
             // Live (dom panel-configurations-full): the button's tooltip.
@@ -3527,7 +3527,7 @@ impl PartStudioView {
             .border_l_1()
             .border_color(border)
             .cursor_pointer()
-            .hover(|d| d.bg(pal.panel_hover))
+            .map(|d| noshape_ui::pane_half(d, false, pal.panel_hover))
             .child(crate::ui::glyph("ui-caret-up", 10., pal.text))
             .on_click(move |e: &ClickEvent, window, cx| {
                 let v = view.clone();
@@ -3555,7 +3555,7 @@ impl PartStudioView {
                 // Upward and leftward from the ▾ at the panel's right edge (to the right it ran off the window).
                 crate::os_menu::open_anchored(e.position(), Anchor::BottomRight, menu, window, cx);
             });
-        h_flex().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).map(noshape_ui::pane_button).child(main).child(caret).into_any_element()
+        h_flex().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).map(noshape_ui::pane_split).child(main).child(caret).into_any_element()
     }
 
     /// The parameters of `feature` that are configured, and whether the

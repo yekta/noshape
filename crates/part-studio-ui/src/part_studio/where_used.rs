@@ -225,7 +225,7 @@ impl PartStudioView {
                         .child(crate::assets::icon(icon, 16., cx))
                         .child(div().flex_1().truncate().child(u.element.clone()))
                         .child(div().text_color(pal.text_muted).child(u.version.clone()))
-                        .child(div().px(px(6.)).rounded(px(8.)).bg(gpui_kit::rgb(0xe8e8e8)).text_size(px(11.)).child("In progress"))
+                        .child(div().px(px(6.)).rounded(px(8.)).bg(gpui_kit::rgb(0xe8e8e8)).text_size(px(11.)).map(noshape_ui::page_badge).child("In progress"))
                         .tooltip(crate::ui::tooltip(tip))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if let Some(w) = &mut this.ui.where_used {

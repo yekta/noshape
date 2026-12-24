@@ -516,6 +516,7 @@ pub fn high_quality_bar(on_disable: impl Fn(&ClickEvent, &mut Window, &mut App) 
         .bg(rgb(0x90cef1))
         .text_size(px(13.))
         .text_color(rgb(0x333333))
+        .map(noshape_ui::page_banner)
         .child(div().flex_1().relative().top(px(-1.)).child("Viewing in high quality. Performance can decrease."))
         .child(
             div()

@@ -217,6 +217,24 @@ fn a_screens_own_buttons_take_the_look() {
 }
 
 /// What follows the pointer keeps the screen's own colour in Classic, and is filled and shaped as the look's own in the others.
+/// A split button's halves: untouched in Classic, their outer ends round in the new look, the ends that meet square.
+#[test]
+fn split_buttons_end_round() {
+    let half = |first| pane_half(div().id("half"), first, gpui_kit::rgb(0xeaeaea));
+    themes(|_| {
+        let corners = |first| half(first).style().corner_radii.clone();
+        assert!([true, false].iter().all(|&first| corners(first).top_left.is_none() && corners(first).top_right.is_none()));
+    });
+    for theme in ["light", "dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            let (mut name, mut arrow) = (half(true), half(false));
+            let (name, arrow) = (&name.style().corner_radii, &arrow.style().corner_radii);
+            assert!(name.top_left.is_some() && name.bottom_left.is_some() && name.top_right.is_none());
+            assert!(arrow.top_right.is_some() && arrow.bottom_right.is_some() && arrow.top_left.is_none());
+        });
+    }
+}
+
 #[test]
 fn what_is_dragged_takes_the_look() {
     let drawn = || div().bg(gpui_kit::rgb_static(0x1651b0));

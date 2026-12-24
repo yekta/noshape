@@ -301,7 +301,7 @@ impl AssemblyView {
             .items_center()
             .gap(px(noshape_ui::icon_gap(6.)))
             .cursor_pointer()
-            .hover(|d| d.bg(pal.panel_hover))
+            .map(|d| noshape_ui::pane_half(d, true, pal.panel_hover))
             .child(crate::assets::icon("cfg-filter-list", 20., cx))
             .child(div().text_size(px(14.)).text_color(pal.text).child("Configure Assembly"))
             // Live (dom/assembly-panel-configuration).
@@ -318,7 +318,7 @@ impl AssemblyView {
             .border_l_1()
             .border_color(border)
             .cursor_pointer()
-            .hover(|d| d.bg(pal.panel_hover))
+            .map(|d| noshape_ui::pane_half(d, false, pal.panel_hover))
             .child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text))
             .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(view.clone(), e.position(), Anchor::TopLeft, window, cx));
         let link = |id: &'static str, t: &'static str| {
@@ -334,7 +334,7 @@ impl AssemblyView {
         v_flex()
             .items_center()
             .pt(px(8.))
-            .child(h_flex().rounded(noshape_ui::corner(5.25)).border_1().border_color(border).bg(crate::theme::p().panel).map(noshape_ui::pane_button).child(main).child(caret))
+            .child(h_flex().rounded(noshape_ui::corner(5.25)).border_1().border_color(border).bg(crate::theme::p().panel).map(noshape_ui::pane_split).child(main).child(caret))
             .child(div().mt(px(noshape_ui::empty_top(105.))).child(crate::ui::empty_art("config-illustration", crate::assets::icon("config-illustration", 160., cx))))
             .child(
                 noshape_ui::empty_text(
@@ -973,7 +973,7 @@ impl AssemblyView {
             .items_center()
             .gap(px(noshape_ui::icon_gap(6.)))
             .cursor_pointer()
-            .hover(|d| d.bg(pal.panel_hover))
+            .map(|d| noshape_ui::pane_half(d, true, pal.panel_hover))
             .child(crate::assets::icon("cfg-filter-list", 20., cx))
             .child(div().text_size(px(14.)).text_color(pal.text).child("Add configuration input"))
             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.add_asm_config_input("List", window, cx)))
@@ -988,10 +988,10 @@ impl AssemblyView {
             .border_l_1()
             .border_color(border)
             .cursor_pointer()
-            .hover(|d| d.bg(pal.panel_hover))
+            .map(|d| noshape_ui::pane_half(d, false, pal.panel_hover))
             .child(crate::ui::glyph("ui-caret-up", 10., pal.text))
             .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(view.clone(), e.position(), Anchor::BottomLeft, window, cx));
-        h_flex().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).map(noshape_ui::pane_button).child(main).child(caret).into_any_element()
+        h_flex().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).map(noshape_ui::pane_split).child(main).child(caret).into_any_element()
     }
 
     /// The docked 712 px Configuration panel.
@@ -1209,7 +1209,7 @@ impl AssemblyView {
             .rounded(px(noshape_ui::t().radius.control))
             .border_1()
             .border_color(border)
-            .map(noshape_ui::pane_button)
+            .map(noshape_ui::pane_split)
             .child(
                 div()
                     .id("acfgbox-panel")
@@ -1219,7 +1219,7 @@ impl AssemblyView {
                     .items_center()
                     .justify_center()
                     .cursor_pointer()
-                    .hover(|d| d.bg(pal.panel_hover))
+                    .map(|d| noshape_ui::pane_half(d, true, pal.panel_hover))
                     .child(crate::assets::icon("configuration-visibiliity", 20., cx))
                     .tooltip(crate::ui::tooltip("Modify visibility conditions"))
                     // Live: the Configuration visibility conditions dialog for
@@ -1237,7 +1237,7 @@ impl AssemblyView {
                     .border_l_1()
                     .border_color(border)
                     .cursor_pointer()
-                    .hover(|d| d.bg(pal.panel_hover))
+                    .map(|d| noshape_ui::pane_half(d, false, pal.panel_hover))
                     .child(crate::ui::glyph("ui-dropdown-arrow", 10., gpui_kit::rgb(0x666666)))
                     .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(view.clone(), e.position(), Anchor::TopLeft, window, cx)),
             );

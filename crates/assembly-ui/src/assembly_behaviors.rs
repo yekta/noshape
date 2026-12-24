@@ -4207,8 +4207,8 @@ impl AssemblyView {
                 .items_center()
                 .justify_center()
                 .cursor_pointer()
-                .hover(|d| d.bg(pal.panel_hover))
-                .when(on, |d| d.bg(pal.panel_active))
+                .when(!noshape_ui::floating(), |d| d.hover(|d| d.bg(pal.panel_hover)).when(on, |d| d.bg(pal.panel_active)))
+                .map(|d| noshape_ui::pane_flip(d, on))
                 .tooltip(crate::ui::tooltip(tip))
                 .child(crate::ui::glyph(icon, 20., pal.text))
         };
@@ -4899,7 +4899,7 @@ impl AssemblyView {
                 .border_1()
                 .border_color(rgb(0xaaaaaa))
                 .bg(rgb(0xffffff))
-                .map(noshape_ui::input_box)
+                .map(noshape_ui::pane_split)
                 .on_hover(cx.listener(move |this, on: &bool, _, cx| {
                     let v = on.then_some(studio);
                     if this.ui.insert_cfg_btn_hover != v {
@@ -4918,7 +4918,7 @@ impl AssemblyView {
                         .border_r_1()
                         .border_color(noshape_ui::rule(rgb(0xaaaaaa)))
                         .cursor_pointer()
-                        .hover(|d| d.bg(rgb(0xeaeaea)))
+                        .map(|d| noshape_ui::pane_half(d, true, rgb(0xeaeaea)))
                         .tooltip(crate::ui::tooltip("Set to last viewed configuration"))
                         .child(crate::assets::icon(&icon_path("configuration"), 20., cx))
                         .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
@@ -4937,7 +4937,7 @@ impl AssemblyView {
                         .items_center()
                         .justify_center()
                         .cursor_pointer()
-                        .hover(|d| d.bg(rgb(0xeaeaea)))
+                        .map(|d| noshape_ui::pane_half(d, false, rgb(0xeaeaea)))
                         .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., rgb(0x000000)))
                         .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                         .on_click(move |_: &ClickEvent, window, cx| {
