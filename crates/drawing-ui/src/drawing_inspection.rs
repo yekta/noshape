@@ -327,6 +327,7 @@ impl DrawingEditor {
                 .border_b_1()
                 .when(on, |e| e.border_b_2().border_color(pal.accent).text_color(pal.emphasis).font_weight(FontWeight::MEDIUM))
                 .when(!on, |e| e.border_color(gpui_kit::rgb(0xdddddd)).text_color(pal.text))
+                .map(|d| noshape_ui::page_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(d) = &mut this.inspection {
@@ -431,7 +432,7 @@ impl DrawingEditor {
                 text.push(v);
             }
         } else {
-            body = body.child(h_flex().child(tab("insp-manual", "Manual", !automatic, false, cx)).child(tab("insp-auto", "Automatic", automatic, true, cx)));
+            body = body.child(h_flex().map(noshape_ui::page_tabs).child(tab("insp-manual", "Manual", !automatic, false, cx)).child(tab("insp-auto", "Automatic", automatic, true, cx)));
             text.extend(["Manual".into(), "Automatic".into()]);
             // Number in both modes (live behaviours D6: Automatic adds Scope and Preview), and when editing an item:
             // its value in a small grey box sized to it (live drw-inspection-item 6).

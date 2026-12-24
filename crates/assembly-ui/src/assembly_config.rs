@@ -1024,6 +1024,7 @@ impl AssemblyView {
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(if on { rgb(0x1651b0) } else { rgb(0x333333) })
                 .when(on, |d| d.border_b_2().border_color(rgb(0x1651b0)))
+                .map(|d| noshape_ui::page_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.ui.cfg_props_tab = id == "acfg-tab-props";
@@ -1044,7 +1045,7 @@ impl AssemblyView {
                 .child("Configurations")
                 .into_any_element()
         } else {
-            h_flex().child(tab("acfg-tab-configs", "Configurations", !self.ui.cfg_props_tab, cx)).child(tab("acfg-tab-props", "Configured assembly properties", self.ui.cfg_props_tab, cx)).into_any_element()
+            h_flex().map(noshape_ui::page_tabs).child(tab("acfg-tab-configs", "Configurations", !self.ui.cfg_props_tab, cx)).child(tab("acfg-tab-props", "Configured assembly properties", self.ui.cfg_props_tab, cx)).into_any_element()
         };
         let body: AnyElement = if empty {
             self.render_asm_config_empty(cx)

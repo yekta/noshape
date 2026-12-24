@@ -153,6 +153,7 @@ impl DrawingEditor {
                 .border_b_1()
                 .when(on, |d| d.border_b_2().border_color(pal.accent).text_color(pal.emphasis).font_weight(FontWeight::MEDIUM))
                 .when(!on, |d| d.border_color(gpui_kit::rgb(0xdddddd)).text_color(pal.text))
+                .map(|d| noshape_ui::page_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.set_break_vertical(v, cx)))
         };
@@ -211,7 +212,7 @@ impl DrawingEditor {
                 .child(
                     v_flex()
                         .p(px(3.))
-                        .when(tabs, |d| d.child(h_flex().child(tab("brk-v", "Vertical", vertical, true, cx)).child(tab("brk-h", "Horizontal", !vertical, false, cx))))
+                        .when(tabs, |d| d.child(h_flex().map(noshape_ui::page_tabs).child(tab("brk-v", "Vertical", vertical, true, cx)).child(tab("brk-h", "Horizontal", !vertical, false, cx))))
                         .child(row("Break line", styles.into_any_element()))
                         .child(row("Gap distance", div().w(px(130.)).child(Input::new(&d.gap_input).small().text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).pl(px(2.))).into_any_element()))
                         .child(div().px(px(6.)).py(px(4.)).text_size(px(12.)).text_color(pal.text_muted).child("Click in the view to place the two break lines")),

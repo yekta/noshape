@@ -5490,13 +5490,14 @@ impl AssemblyView {
                     .cursor_pointer()
                     .text_color(if on { pal.accent } else { pal.text })
                     .when(on, |d| d.font_weight(FontWeight::MEDIUM).border_b_2().border_color(pal.accent))
+                    .map(|d| noshape_ui::page_tab(d, on))
                     .child(label)
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         this.ui.insert_tab = ix;
                         cx.notify();
                     }))
             };
-            col = col.child(h_flex().h(px(32.)).border_b_1().border_color(rgb(0xeeeeee)).child(dtab("ins-other-ps", "Part Studios", 0, cx)).child(dtab("ins-other-asm", "Assemblies", 1, cx)));
+            col = col.child(h_flex().h(px(32.)).border_b_1().border_color(rgb(0xeeeeee)).map(noshape_ui::page_tabs).child(dtab("ins-other-ps", "Part Studios", 0, cx)).child(dtab("ins-other-asm", "Assemblies", 1, cx)));
             if let Some(b) = self.insert_search_box(cx) {
                 col = col.child(b);
             }
@@ -5518,6 +5519,7 @@ impl AssemblyView {
                         .rounded(px(noshape_ui::t().radius.control))
                         .cursor_pointer()
                         .when(on, |d| d.bg(rgb(0xeaeaea)).shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.25), offset: point(px(0.), px(1.)), blur_radius: px(1.), spread_radius: px(0.), inset: true }]))
+                        .map(|d| noshape_ui::page_toggle(d, on))
                         .when(!on, |d| d.hover(|d| d.bg(pal.panel_hover)))
                         .child(crate::assets::icon(&icon_path(icon), 20., cx))
                         .tooltip(crate::ui::tooltip(tip))

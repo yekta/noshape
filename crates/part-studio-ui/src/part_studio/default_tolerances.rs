@@ -325,6 +325,7 @@ impl PartStudioView {
                 .line_height(px(22.))
                 .text_color(if tab == i { pal.accent } else { pal.text })
                 .when(tab == i, |d| d.border_b_2().border_color(pal.accent))
+                .map(|d| noshape_ui::page_tab(d, tab == i))
                 .child(l1)
                 .child(l2)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -444,7 +445,7 @@ impl PartStudioView {
                         .child(div().flex_1().text_size(px(13.33)).font_weight(FontWeight::SEMIBOLD).child("Select default tolerances"))
                         .child(div().id("dtol-close").w(px(28.)).h_full().flex().items_center().justify_center().cursor_pointer().child(crate::ui::glyph("close", 12., rgb(0x666666))).on_click(close)),
                 )
-                .child(h_flex().px(px(4.)).child(tab_button(0, "Current", "document", cx)).child(tab_button(1, "Other", "documents", cx)).child(tab_button(2, "Default", "tolerances", cx)))
+                .child(h_flex().px(px(4.)).map(noshape_ui::page_tabs).child(tab_button(0, "Current", "document", cx)).child(tab_button(1, "Other", "documents", cx)).child(tab_button(2, "Default", "tolerances", cx)))
                 .child(body)
                 .child(
                     h_flex().h(px(48.)).justify_center().child(crate::os_ui::secondary_button("dtol-select", "Select", cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

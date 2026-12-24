@@ -6695,6 +6695,7 @@ impl AssemblyView {
                 .cursor_pointer()
                 .text_color(if on { pal.accent } else { pal.text })
                 .when(on, |d| d.font_weight(FontWeight::MEDIUM).border_b_2().border_color(pal.accent))
+                .map(|d| noshape_ui::page_tab(d, on))
                 // 100 px tabs wrap their label on two lines (Onshape).
                 .child(div().w_full().whitespace_normal().child(label))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -6708,7 +6709,7 @@ impl AssemblyView {
                 .h(px(54.))
                 .border_b_1()
                 .border_color(group_line)
-                .child(dtab("ins-src-cur", "Current document", source == 0, 100., 54., cx, |u| u.insert_source = 0))
+                .map(noshape_ui::page_tabs).child(dtab("ins-src-cur", "Current document", source == 0, 100., 54., cx, |u| u.insert_source = 0))
                 .child(dtab("ins-src-other", "Other documents", source == 1, 100., 54., cx, |u| u.insert_source = 1))
                 .child(dtab("ins-src-std", "Standard content", source == 2, 100., 54., cx, |u| u.insert_source = 2)),
         );
@@ -6788,6 +6789,7 @@ impl AssemblyView {
                         .rounded(px(noshape_ui::t().radius.control))
                         .cursor_pointer()
                         .when(on, |d| d.bg(gpui_kit::rgb(0xeaeaea)).shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.25), offset: point(px(0.), px(1.)), blur_radius: px(1.), spread_radius: px(0.), inset: true }]))
+                        .map(|d| noshape_ui::page_toggle(d, on))
                         .when(!on, |d| d.hover(|d| d.bg(pal.panel_hover)))
                         .child(crate::assets::icon(&icon_path(icon), 20., cx))
                         .tooltip(move |w, cx| gpui_kit::component::tooltip::Tooltip::new(tip).build(w, cx))

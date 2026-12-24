@@ -225,6 +225,7 @@ impl PartStudioView {
                 .text_size(px(12.))
                 .when(on, |d| d.font_weight(FontWeight::MEDIUM).text_color(blue).border_b_2().border_color(blue))
                 .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)))
+                .map(|d| noshape_ui::page_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                     let units = this.doc.read(cx).session.doc.settings.units;
@@ -265,6 +266,7 @@ impl PartStudioView {
         let text = KINDS[d.kind].1 == VariableKind::Text;
         let mut kinds = h_flex();
         if d.editing.is_none() && checkbox.is_none() {
+            kinds = noshape_ui::page_tabs(kinds);
             for (i, (label, _)) in KINDS.iter().enumerate() {
                 kinds = kinds.child(tab(i, label, d.kind == i, cx));
             }

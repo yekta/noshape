@@ -153,6 +153,7 @@ impl DrawingEditor {
                 .text_size(px(12.))
                 .cursor_pointer()
                 .when(on, |d| d.border_b_2().border_color(pal.accent).text_color(pal.emphasis))
+                .map(|d| noshape_ui::page_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(d) = &mut this.color_dlg {
@@ -232,7 +233,7 @@ impl DrawingEditor {
                         .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.25), offset: point(px(0.), px(6.)), blur_radius: px(18.), spread_radius: px(0.), inset: false }])
                         .text_color(pal.text)
                         .child(h_flex().h(px(36.)).px(px(10.)).border_b_1().border_color(pal.border).child(div().flex_1().text_size(px(15.)).child("Color")))
-                        .child(h_flex().px(px(6.)).border_b_1().border_color(gpui_kit::rgb(0xeeeeee)).child(tab("cd-tab-pal", "Palette", !mixer, false, cx)).child(tab("cd-tab-mix", "Mixer", mixer, true, cx)))
+                        .child(h_flex().px(px(6.)).border_b_1().border_color(gpui_kit::rgb(0xeeeeee)).map(noshape_ui::page_tabs).child(tab("cd-tab-pal", "Palette", !mixer, false, cx)).child(tab("cd-tab-mix", "Mixer", mixer, true, cx)))
                         .child(body)
                         .child(
                             h_flex()

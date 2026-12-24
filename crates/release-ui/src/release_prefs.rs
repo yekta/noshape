@@ -277,6 +277,7 @@ impl Render for ReleasePrefsView {
                 .cursor_pointer()
                 .when(active, |d| d.font_weight(FontWeight::SEMIBOLD).text_color(pal.emphasis).border_b_2().border_color(pal.accent))
                 .when(!active, |d| d.text_color(pal.text_muted))
+                .map(|d| noshape_ui::page_tab(d, active))
                 .child(t)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.workflow_tab = i;
@@ -302,7 +303,7 @@ impl Render for ReleasePrefsView {
                     .pt(px(8.))
                     .child(toggle("rm-managed", "Enable managed workflows", e.managed_workflows, |s| s.managed_workflows = !s.managed_workflows, cx))
                     .when(e.managed_workflows, |d| {
-                        d.child(h_flex().pt(px(10.)).pl(px(175.)).gap(px(90.)).child(tab(0, "Release workflow", cx)).child(tab(1, "Obsoletion workflow", cx))).child(workflow)
+                        d.child(h_flex().pt(px(10.)).pl(px(175.)).gap(px(90.)).map(noshape_ui::page_tabs).child(tab(0, "Release workflow", cx)).child(tab(1, "Obsoletion workflow", cx))).child(workflow)
                     }),
             );
 

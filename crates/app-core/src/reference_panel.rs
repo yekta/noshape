@@ -91,6 +91,7 @@ impl ReferencePanel {
                 .text_size(px(12.))
                 .cursor_pointer()
                 .map(|d| if tab == ix { d.font_weight(FontWeight::MEDIUM).text_color(rgb(0x1651b0)).border_b_2().border_color(rgb(0x1651b0)) } else { d.text_color(rgb(0x333333)) })
+                .map(|d| noshape_ui::page_tab(d, tab == ix))
                 .child(label)
                 .on_click(on(ReferenceAct::Tab(ix)))
         };
@@ -155,6 +156,7 @@ impl ReferencePanel {
                     .bg(rgb(0xffffff))
                     .border_b_1()
                     .border_color(rgb(0xeeeeee))
+                    .map(noshape_ui::page_tabs)
                     .child(tab_button("rm-tab-latest", "Update to latest", 0))
                     .child(tab_button("rm-tab-selective", "Selective update", 1)),
             )

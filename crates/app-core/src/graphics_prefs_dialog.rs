@@ -408,6 +408,7 @@ impl Render for GraphicsPrefsDialog {
                 .cursor_pointer()
                 .when(on, |d| d.text_color(pal.emphasis).font_weight(FontWeight::MEDIUM).border_b_2().border_color(pal.accent))
                 .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(pal.border))
+                .map(|d| noshape_ui::page_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.sketch_tab = sketch;
@@ -450,7 +451,7 @@ impl Render for GraphicsPrefsDialog {
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.cancel(cx))),
                     ),
             )
-            .child(h_flex().w_full().mb(px(4.)).child(tab("gp-tab-general", "General", false, cx)).child(tab("gp-tab-sketch", "Sketch", true, cx)))
+            .child(h_flex().w_full().mb(px(4.)).map(noshape_ui::page_tabs).child(tab("gp-tab-general", "General", false, cx)).child(tab("gp-tab-sketch", "Sketch", true, cx)))
             .child(div().id("gp-body").flex_1().overflow_y_scroll().child(body))
             .child(
                 h_flex()

@@ -457,7 +457,7 @@ impl DrawingEditor {
             .child(div().id("hd-profiles-cap").text_size(px(10.)).text_color(gpui_kit::rgb(0x5c6670)).when(!section_mode && !d.profiles.is_empty(), |c| c.tooltip(crate::ui::tooltip("Select or create closed profile for hatch region"))).child(if section_mode { "Hatches" } else { "Closed profiles" }))
             .children(rows);
         // Tabs ANSI | ISO | General.
-        let tabs = h_flex().mx(px(9.)).my(px(3.)).border_b_1().border_color(gpui_kit::rgb(0xe0e0e0)).children(GROUPS.iter().enumerate().map(|(g, (name, _))| {
+        let tabs = h_flex().mx(px(9.)).my(px(3.)).border_b_1().border_color(gpui_kit::rgb(0xe0e0e0)).map(noshape_ui::page_tabs).children(GROUPS.iter().enumerate().map(|(g, (name, _))| {
             let on = g == standard;
             let tip = format!("{name} patterns");
             div()
@@ -473,6 +473,7 @@ impl DrawingEditor {
                 .text_size(px(13.))
                 .cursor_pointer()
                 .when(on, |e| e.text_color(gpui_kit::rgb(0x1651b0)).font_weight(FontWeight::SEMIBOLD).border_b_2().border_color(gpui_kit::rgb(0x1651b0)))
+                .map(|d| noshape_ui::page_tab(d, on))
                 .child(*name)
                 .tooltip(crate::ui::tooltip(tip))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
