@@ -1,4 +1,4 @@
-# live2 handoff (12-23 23:15 UTC): RESUME HERE
+# live2 handoff (12-24 00:45 UTC): RESUME HERE
 
 live2 captures live Onshape for the other agents (UI takes, REST probes) and answers their questions. Everything older: docs/handoff/archive/live2.md.
 Scratch = /root/live2-scratch/l24 (`l24` below); recorder = /root/live2-scratch/uip/run.mjs + patch.js + selpx.py.
@@ -35,18 +35,22 @@ Scratch = /root/live2-scratch/l24 (`l24` below); recorder = /root/live2-scratch/
 Order: 1) long natural sketch sessions, synthetic, 40 to 80 steps, two takes each (hook profile, flange, an existing sketch from a tilted view); 2) combined states (hover on a selected edge while a dimension is placed, box select over constraints, construction lines over model edges, zooming in mid-command); 3) the sample's doubtful recordings. Land each take as a scenario at once, a line to skasm and psui in the relay, what looks new into behaviours.md. Report when 1 and 2 are on main or a sign-in rule stops me; end the turn at 180k.
 - Seeds come from l24/c427 (sess.py = the class, a.py hook, b.py flange, c.py tilted, states, zoom, on-edges) and c428 (dhp, dbox, scan2, chain, edgemid). Read a take with `python3 c427/say.py <take>`, failed steps `c422/fails.py`, compare two takes `c420/cmp12.py <name>`, land with `python3 c428/put.py <take>--tN…` + commit + land.sh in the live2-cov worktree.
 - Points 1, 2 and 3 of the order are recorded and answered; every pair up to arcscorner and clickafter is on main, their dumps are deleted.
-- L2 at 23:15: hm1223-autosize t1 (psui's fastener sizes), then EMPTY.
-- L4 at 23:15: hm1223-feel-bracket t1, then its t2, then EMPTY. Both are fresh takes: the first t1 missed Split at s131 (after Extend by key x the toolbar group isn't found as "Trim"; the seed now aims at Extend > Split; not confirmed yet that the group shows Extend, the new t1 tells).
-- Recorded, second takes still to read and land: levcirc-e, -f, -g t2 (rc 0). Compare with `c420/cmp12.py hm1223-levcirc-e` (f, g), then `c428/put.py` for all six; a line to skasm that they are two takes now. The answer itself is posted (23:00).
-- levcirc-a, -c, -d are recorded but the level constraint never formed in them: not landed, no need to.
-- On main: sk31-time-drags (ccaddeda71), filface t1 (fc2b39887c), levcirc-b (5aec13bf6c), undermid (b98c713f64). skasm is not yet told that sk31-time-drags is on main.
-- Open, to read when recorded:
-  1. autosize t1 (psui 21:13; seed c430/fast.py): Size after each Auto-size click (rims 8.4, 10, 10.2, 10.5, 11, the wall, washer, nut, dowel). Queue t2 if t1 is good. Add the start hole-sizes-apart (only in L2's document, c430/mkholes.js) to tests/ui-parity/starts.json with the takes; correct the wall note in behaviours.md (about line 50696); tell psui. psui's a3a0c96ce9 (sc17-auto-size-hole's click aims at the top face) touches the same question.
-  2. feel-bracket t1 / t2 (seed c430/bracket.py): failed steps, compare, land both, a line to skasm and psui; what is new goes into behaviours.md.
-- Then check the relay and live/REQUESTS.md (read up to line 11941) before saying "queue empty".
+- **L2 at 00:45:** hm1223-perpreach2-80 t2, then -600, -150, -300 t2, then EMPTY.
+- **L4 at 00:45:** hm1224-rimtangent-300 t1, then t2 of hm1224-pointlinger, -centreother, -rimtangent-120, -rimtangent-300, then sc17-insert-glide-edge-ok t3 (main's 17-step seed), then EMPTY.
+- **PERPENDICULAR's reach (skasm, lead 23:4x):** one limit in pointer pixels beside the foot, at every length, not degrees. First takes hm1223-perpreach2-80 / -150 / -300 / -600: yes / no at 6.74 / 7.0, 6.78 / 7.01, 6.46 / 7.46, 6.49 / 7.12 (the older hm1223-perpreach-80 and -150 t1 agree). skasm has 6.75 px in its code, not queued, and waits for the second takes. The 6.78 yes is 0.03 px over 6.75: look at that line again in -150 t2. Read with `python3 c430/pc.py <take>` (d = px beside the foot from the sent pixels `at`; PERPE = taken). Then land the eight takes (perpreach2 only; perpreach-* had neighbours lit, don't land).
+- **Still to read** (seeds c430/dec24.py):
+  1. RIM-TANGENT-REACH (skasm 23:59): hm1224-rimtangent-120 t1 recorded, -300 t1 and both t2 queued: ends 3, 5, 6.5, 7, 7.5, 8, 10 px beside the tangent; from how many px on is TANGENT gone? Take the px from `at`. skasm's code shares the perpendicular's number until this answer.
+  2. POINT-TOOL-LINGER (skasm 23:51): hm1224-pointlinger t1 recorded: which rest (0, 60, 120, 200, 400, 800 ms, 4 px right of A; last case back exactly on A) gives HORIZONTAL to the point just placed? Take the real rests from `mt`.
+  3. CENTRELINE-OTHER-SKETCH (psui 23:53): hm1224-centreother t1 recorded: does the value double with the label across Sketch 1's construction line? Shots solid-across, solid-near, constr-across, constr-near.
+  4. INSERT-GLIDE-EDGE (psui 23:53): t2 ran my older 16-step seed; there the instance is selected right at the Insert click, so the late insert in the first take looks like timing. t3 confirms. psui isn't told yet.
+- When two takes agree: `c428/put.py NAME--tN`, commit, land.sh, one relay line, new rules into behaviours.md.
+- On main since 23:15: feel-bracket t1 / t2 and levcirc-e / -f / -g (264a7a7cae), autosize2 and autosize3 with the start hole-sizes-apart (711c4d711b). psui and skasm know.
+- Answered: Auto-size (bolt = largest thread thinner than the hole, pin = largest not thicker, nut = smallest thread at least the diameter, washer = smallest BORE wider; behaviours.md). hm1223-autosize t1 / t2 aren't landed: the dialog had remembered its last component.
+- Answered for core: a fillet on a flat side with propagation off, second part, two takes alike (core/fillet-flat-off-1223/index.md).
+- Then check the relay and live/REQUESTS.md (read up to line 11945) before saying "queue empty".
 - Answered since 22:19, nothing left to do: core's spline fills SA20 / SB35 / SC40 (22:35: the exact swept sheet, d3x1, u = the profile edge's own parameter; core/fill-uv-1d-1223/index.md); REVOLVE-POLE-VERTEX (the smooth tip has a vertex, the rim has none; core/revolve-pole-vertex-1223/index.md); the 24 old tabs are deleted; DIM-UNDER-LABEL (two takes: no tool: the label wins inside its box, its last pixel goes either way; Dimension on: the line or point under it); DRAG-KEEPS-LEVEL-CIRCLE (23:00).
 - undercentre isn't landed on purpose (edge pixels only); its two recordings are in live/label-1223.
-- Dumps to delete by exact list: filface t1 and t2, undermid t1 and t2, levcirc-b now (on main); levcirc-a, -c to -g after e, f, g have landed.
+- Dumps to delete by exact list: c430/del2.list (levcirc-a, -c, -d; 114 files), and shots of levcirc-e / -f / -g, feel-bracket, autosize, autosize2, autosize3 (all done or on main).
 - constraintRefs is in the recorder (one [name, [ids]] per constraint).
 - Lesson: after undo live still snaps to the undone geometry: fresh geometry for every case, never the same spot.
 - Settled: DISTANCE-HOLDS-PARALLEL, DEFINED-DRAG-BOX (a) to (c), the Horizontal tile's right-click box from above (10 x 10 px). The first click after a selection box sometimes does nothing (hm1223-boxclick): no rule, nothing to build, skasm told.
