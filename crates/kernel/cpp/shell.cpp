@@ -1215,7 +1215,8 @@ std::optional<double> parallel_gap(const BRepAdaptor_Surface& a, const BRepAdapt
   }
 }
 
-// Whether two faces are as far apart as two walls, or a kept and a removed one as one: walls touch along a sheet nowhere else.
+// Whether two faces are as far apart as two walls, or a kept and a removed one as one (walls touch along a sheet nowhere
+// else), and no two just a little farther: a slit would be left there.
 bool faces_as_far_as_walls(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t)
 {
   ShapeIMap rm;
@@ -1224,6 +1225,7 @@ bool faces_as_far_as_walls(const TopoDS_Shape& solid, const std::vector<TopoDS_S
   std::vector<std::pair<BRepAdaptor_Surface, bool>> faces;
   for (TopExp_Explorer x(solid, TopAbs_FACE); x.More(); x.Next())
     faces.push_back({BRepAdaptor_Surface(TopoDS::Face(x.Current()), false), rm.Contains(x.Current())});
+  bool any = false;
   for (size_t i = 0; i < faces.size(); ++i)
     for (size_t j = 0; j < i; ++j)
     {
@@ -1231,19 +1233,25 @@ bool faces_as_far_as_walls(const TopoDS_Shape& solid, const std::vector<TopoDS_S
       const auto& [b, b_gone] = faces[j];
       if (a_gone && b_gone)
         continue;
-      if (const auto gap = parallel_gap(a, b, 1e-5 * t); gap && std::abs(*gap - (a_gone || b_gone ? t : 2 * t)) < 2e-5 * t)
-        return true;
+      const auto gap = parallel_gap(a, b, 1e-5 * t);
+      if (!gap)
+        continue;
+      const double walls = *gap / (a_gone || b_gone ? t : 2 * t);
+      if (walls >= 1 + 2e-5 && walls <= 1.25)
+        return false;
+      any = any || std::abs(walls - 1) < 2e-5;
     }
-  return false;
+  return any;
 }
 
 // Whether an inward shell's walls touch all over what they'd leave: live keeps the part as it is, and fails when they are
 // any thicker (a 3 mm plate opened at its front, 1.5 mm and 1.51: shell-walls-fill-1224); a cube or a cylinder at half its
-// width, where they meet in a line only, fails too (shell-walls-touch-1224). (Only where it's certain that thicker ones
-// leave nothing: the part goes back as it is.)
-bool walls_just_touch(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t)
+// width, where they meet in a line only, fails too (shell-walls-touch-1224). (Only where it's certain that ones a
+// quarter thicker leave nothing: the part goes back as it is.)
+bool walls_just_touch(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t, bool prove = true)
 {
-  return faces_as_far_as_walls(solid, removed, t) && simple_faces(solid) && walls_fill_part(solid, removed, 1.001 * t, 7000000) && walls_leave_a_point(solid, removed, t);
+  return faces_as_far_as_walls(solid, removed, t) && simple_faces(solid) && !walls_leave_a_point(solid, removed, 1.001 * t) && walls_leave_a_point(solid, removed, t) &&
+         (!prove || walls_fill_part(solid, removed, 1.25 * t, 7000000));
 }
 
 bool blind_hole_floor_too_thin(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t)
@@ -16235,7 +16243,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     if (std::all_of(shallow.begin(), shallow.end(), [](bool b) { return b; }))
     {
       // (As thick as the part is deep: live keeps it as it is, a 3 mm plate opened at its top at 3 mm.)
-      if (method == 0 && walls_just_touch(base, removed, thickness))
+      if (method == 0 && walls_just_touch(base, removed, thickness, false))
         return the_part();
       fail_op("shell failed (Parasolid has no cavity to open behind the removed faces: live 1794)");
     }
