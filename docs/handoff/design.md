@@ -5,6 +5,18 @@ Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the pl
 (agent/design-next, landing), design-theme (detached, only for this file). Scratch: /root/design-scratch. spark's ~/agents was deleted by mistake at 08:32
 (first builds are full); ~/tmp/design is still there; data to keep goes to ~/keep/design.
 
+## Now (12-24 12:49)
+
+- `agent/design-corners` (worktree design-ui, `parked/design-corners`, `ad68501152`, eight commits, on main of 12:48). New since the
+  parts below: `page_tile`, `page_title`, `page_accept`/`accept_ink`, `check_frame`/`check_ink`/`check_read`,
+  `tip_edge`/`tip_top`/`tip_under`; used by the checkboxes, picture tiles, mate toolbar and flyout, tool search, BOM.
+- Its clippy and crate tests: `/root/design-scratch/ym1.sh` on ymini, in the slot's queue since 12:48 (log `cxcheck.log`; the old ymini2
+  run is stopped). The run before it stopped at one missing import, since fixed; no crate test has run yet. Guard: 2 passed; refs: broken 0
+  (`refs-ui.py`, on the tree without the last three commits).
+- Green: rebase, `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh`, tell look the sha before 14:30 (its shared picture app).
+- Check `git status` after every rebase before a push: a conflict pushed half a stack at 12:47 (repaired).
+- 14:45: pictures as below. Then the next screens: mate dialog's rows, Variable and Feature Studio, history, release; frames left: `boxes2.py`.
+
 ## What runs when (12-24, lead's plan)
 
 1. **Until 14:45**: code only, no builds. Next screens: see "Next in code" below. Commit on design-corners (worktree design-ui, HEAD 72f888dd59, all pushed to
