@@ -41,7 +41,7 @@ pub use start::*;
 pub use toggle::{switches, toggle, toggle_inline, toggle_room};
 pub use tooltip::{tip, tip_body, tip_line, tip_name, tooltip};
 
-use gpui_kit::{BoxShadow, Div, FontWeight, Hsla, Pixels, Styled as _, div, point, px};
+use gpui_kit::{BoxShadow, Div, FontWeight, Hsla, Pixels, Styled, div, point, px};
 use noshape_theme::{Color, Shadow, ShadowLayer, Theme};
 
 /// The theme in effect; its light sibling inside `gpui_kit::with_light_colors`.

@@ -134,7 +134,7 @@ fn along(b: Bounds<Pixels>, down: bool) -> (Pixels, Pixels) {
 /// The longest fill within the stretch an item answers for.
 fn standing(fills: &[(Bounds<Pixels>, Background)], cell: (Pixels, Pixels), down: bool) -> Option<(Pixels, Pixels)> {
     let inside = fills.iter().map(|(b, _)| along(*b, down)).filter(|s| s.0 >= cell.0 - px(1.) && s.1 <= cell.1 + px(1.));
-    inside.max_by(|a, b| (a.1 - a.0).total_cmp(&(b.1 - b.0)))
+    inside.max_by(|a, b| (a.1 - a.0).cmp(&(b.1 - b.0)))
 }
 
 fn sign() -> AnyElement {
