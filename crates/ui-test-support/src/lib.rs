@@ -10,6 +10,23 @@
 
 pub mod bench;
 
+/// Runs `test` of the test module `module` in a process of its own for the new light theme and for the dark one (the look
+/// is the process's, `NOSHAPE_THEME`), and gives what each printed. None inside such a run, whose theme it sets.
+pub fn run_in_each_theme(module: &str, test: &str, set_dark: fn(bool)) -> Option<[String; 2]> {
+    const THEME: &str = "NOSHAPE_THEME";
+    if let Ok(theme) = std::env::var(THEME) {
+        set_dark(theme == "dark");
+        return None;
+    }
+    let name = format!("{}::{test}", module.split_once("::").map_or(module, |m| m.1));
+    Some(["light", "dark"].map(|theme| {
+        let run = std::process::Command::new(std::env::current_exe().unwrap()).args([&name, "--exact", "--nocapture"]).env(THEME, theme).output().unwrap();
+        let said = String::from_utf8_lossy(&run.stdout).into_owned();
+        assert!(run.status.success() && said.contains("1 passed"), "{theme}: {said}{}", String::from_utf8_lossy(&run.stderr));
+        said
+    }))
+}
+
 #[used]
 #[cfg_attr(any(target_os = "linux", target_os = "android", target_os = "freebsd"), unsafe(link_section = ".init_array"))]
 #[cfg_attr(target_vendor = "apple", unsafe(link_section = "__DATA,__mod_init_func"))]

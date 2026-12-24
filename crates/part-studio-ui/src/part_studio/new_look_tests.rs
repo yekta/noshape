@@ -5,21 +5,9 @@ use super::hover_matrix::{Matrix, matrix_studio};
 use super::*;
 use noshape_theme::Color;
 
-const THEME: &str = "NOSHAPE_THEME";
-
 /// Whether this is a theme's own run; else it starts `test` in one for each new theme.
 fn in_theme(test: &str) -> bool {
-    if let Ok(theme) = std::env::var(THEME) {
-        crate::theme::set_dark(theme == "dark");
-        return true;
-    }
-    let name = format!("{}::{test}", module_path!().split_once("::").unwrap().1);
-    for theme in ["light", "dark"] {
-        let run = std::process::Command::new(std::env::current_exe().unwrap()).args([&name, "--exact", "--nocapture"]).env(THEME, theme).output().unwrap();
-        let said = String::from_utf8_lossy(&run.stdout);
-        assert!(run.status.success() && said.contains("1 passed"), "{theme}: {said}{}", String::from_utf8_lossy(&run.stderr));
-    }
-    false
+    noshape_ui_test_support::run_in_each_theme(module_path!(), test, crate::theme::set_dark).is_none()
 }
 
 /// The strongest contrast with white within 4 px of `at` on the page Print makes of the view.
