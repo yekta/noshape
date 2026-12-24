@@ -2628,7 +2628,7 @@ impl PartStudioView {
                         }
                         self.open_dim_edit(cid, window, cx);
                     } else if let Some(ed) = &mut self.sketch {
-                        (ed.pressed_label, ed.pressed_label_by_line) = (Some((cid, additive, true)), true);
+                        ed.pressed_label = Some((cid, additive, true));
                     }
                 }
                 let tool = self.sketch.as_ref().map(|s| s.tool);
