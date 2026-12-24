@@ -2699,3 +2699,33 @@ fn a_cup_with_a_bent_hose_has_lives_faces() {
         assert_eq!(n, live, "{name} at {t} mm");
     }
 }
+
+/// A moved part with a free-form corner and through holes, shelled over and over: Shell's threads made a moved
+/// cylinder's surface at the same time (since v0.4.90), a crash about once in 25 of these. In a process of its own.
+#[test]
+#[ignore = "T2: 200 Shells to meet a race, ~10 s"]
+fn a_moved_parts_shell_is_free_of_races() {
+    const NAME: &str = "shell::a_moved_parts_shell_is_free_of_races";
+    if std::env::var_os("NOSHAPE_TEST_SHELL_RACE").is_none() {
+        let status = std::process::Command::new(std::env::current_exe().unwrap()).args([NAME, "--exact", "--ignored", "--nocapture"]).env("NOSHAPE_TEST_SHELL_RACE", "1").status().unwrap();
+        assert!(status.success(), "{status}");
+        return;
+    }
+    let mut part = mixed_corner();
+    for i in 0..15 {
+        part = cut(&part, &cyl_z(7.0 + 6.0 * (i % 5) as f64, 6.0 + 5.0 * (i / 5) as f64, -1.0, 0.9, 20.0)).unwrap().shape;
+    }
+    let turn = Transform::Rotate { origin: DVec3::new(3.0, 1.0, 2.0), axis: DVec3::new(0.2, 0.3, 1.0), angle: 0.7 };
+    // (Not copied: the faces keep the move as their location.)
+    let part = transform(&part, &turn, false).unwrap().shape;
+    let up = turn.matrix().transform_vector3(DVec3::Z);
+    let height = |f: &Shape| f.centroid().unwrap().dot(up);
+    let far = part.faces().iter().map(height).fold(f64::MIN, f64::max);
+    let top: Vec<Shape> = part.faces().into_iter().filter(|f| height(f) > far - 1e-6).collect();
+    assert_eq!(top.len(), 1);
+    let first = vol(&shell_solid(&part, &top, 1.0, ShellSide::Inside, ShellMethod::Quadrics).unwrap().shape);
+    for _ in 1..200 {
+        let v = vol(&shell_solid(&part, &top, 1.0, ShellSide::Inside, ShellMethod::Quadrics).unwrap().shape);
+        assert!(close(v, first), "{v} after {first}");
+    }
+}
