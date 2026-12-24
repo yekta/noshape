@@ -1,26 +1,30 @@
-# design: current state (2026-12-24 23:14 UTC)
+# design: current state (2026-12-24 23:24 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-screens; agent/design-corners below it), design-handoff
 (agent/classic-land), design-theme (detached, only for this file). Scratch: /root/design-scratch. Data to keep on spark goes to ~/keep/design.
 
-## FIRST NOW (23:14)
+## FIRST NOW (23:24)
 
 0. **Hosts**: vibe2 is the release's until qa's verdict on the 05:00 one: nothing of mine there. spark: one job at a time through its queue; if it stops answering, start nothing
    there and tell the lead at once. ymini as before.
 1. **Release list for 05:00**: unchanged: `f77ced11a5`, `6740c250a8`, `4940bcc201`, `603b78c6ae`.
-2. **design-screens `348af0df09`** (worktree design-ui, parked/design-screens) = look's `a1931728e5` + my 20. look has rewritten its branch since (`8226090b3c`) and lands first.
+2. **design-screens `a965897bd6`** (worktree design-ui, parked/design-screens) = look's `a1931728e5` + my 23. The 3 newest (23:21 to 23:23) are not on any host, not compiled, only
+   their syntax checked (`syn.sh`) and the guard passed on the first; `table.py` needs no run (no theme file touched). They hold: `padded(frame, width, own)` / `padded_header` (dialogs whose rows keep `own` px at the sides),
+   `inner_header`, `header_name` (form.rs), `tabs_of`, `pane_choice`, `choices`, `letter_size`, `centred_title`, `pane_card_tool` (pane.rs), `grip` (dimension.rs), used in Named views, both Reference
+   managers, Where used, Datum, Material, the image and file choosers, default tolerances, hatch, line style, configuration, section edit, datum, hide edges, custom table, Create Drawing,
+   Create selection, shortcut map, Sheets panel, mate toolbar. **After the pictures of `348af0df09` are drawn**: rsync to spark and `push.sh ymini`, clippy again, then pictures of these. look has rewritten its branch since (`8226090b3c`) and lands first.
    Lead (23:05): Classic compare on spark, then land after the lead names the 05:00 candidate, about 00:30. Order: look on main, `rebase --onto origin/main a1931728e5`,
-   table.py, guard, clippy, theme + ui + UI crates' tests, compare, land.sh. **Nothing of the 5 newest commits has been compiled yet** (tests of 22:35 were on `24f13440b2`).
-   The 5 newest: `tabs-fill` see-through (the tab bar painted over the shadow under the left panels: the lead's white edge at x 60, y 940); `narrow_popup`, `list_form`,
+   table.py, guard, clippy, theme + ui + UI crates' tests, compare, land.sh. The app of `348af0df09` built on spark at 23:22; its clippy and tests have not run (tests of 22:35 were on `24f13440b2`).
+   Its 5 newest: `tabs-fill` see-through (the tab bar painted over the shadow under the left panels: the lead's white edge at x 60, y 940); `narrow_popup`, `list_form`,
    `list_header`, `list_close`, `framed_inset`, `beside_form`, `side_room`, `row_gap`, `form_left` (form.rs), `tabs_at` (pane.rs), `seam` (lib.rs), `corner_tool` (shell.rs) for:
    Variable, Create variable, Rename, Select other, Dependencies, Constraint manager, Profile inspector, Variable Studio's input, callout's last row, chooser's filters and
    configuration button, the Insert dialog; assembly dialogs open 10 px beside the list (`form_placed`), drawing dialogs 10 px beside the left bar; the light surround of a sheet is
    surface.app as in dark; the line above a sheet is gone; a drawing's Measure button stands on a card.
 3. **Running (nothing to start again)**:
-   - ymini: `allcheck.sh` (clippy of all look and UI crates), waits behind look, bool and skasm; has the final tree. Result: /root/design-scratch/allcheck.log, `probs.py` on it.
-   - spark: unit design-show5 (`sparkshow5.sh`, sparkshow.log): app from the final tree, then list l5s (11 scenes, light and dark, one app at a time) into svl/ and svd/. At 23:12
-     it waited for psui's test run. "NO BUILD" = read scrapp.log. A compile error shows there first: mend, `push.sh ymini`, rsync to spark:agents/design-ui/src, run once more.
+   - ymini: `allcheck.sh` (clippy of all look and UI crates), waits behind look, bool and skasm; has the tree of `348af0df09`. Result: /root/design-scratch/allcheck.log, `probs.py` on it.
+   - spark: unit design-show5 (`sparkshow5.sh`, sparkshow.log): app from the final tree, then list l5s (11 scenes, light and dark, one app at a time) into svl/ and svd/. The app
+     is built (23:22, ~/tmp/design/app); the pictures wait for spark's slot ("queue 3" at 23:23). Don't rsync or build there before they are drawn.
 4. **Then the pictures for the user**: of 23:07 the drawing sheet, drawing table and mate dialog looked right but for three things, mended since: Measure without a card, a thin line
    above the sheet in dark, the mate dialog against the list. Look at crops of the new ones, copy to /root/lead-scratch/design/show-drawing-sheet-, show-drawing-table-,
    show-mate-{light,dark}.png and tell the lead the names. Look also at asm-insert, drw-callout, drw-chooser-sort, drw-insert-view, config-variable, select-other, dependencies,
