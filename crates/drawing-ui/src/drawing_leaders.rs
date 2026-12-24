@@ -121,6 +121,21 @@ impl DrawingEditor {
         Some(Drag::LeaderBend { id, leader, start, orig })
     }
 
+    /// A drag starting on a leader's line, off its note's text, moves nothing.
+    pub fn leader_line_drag(&self, start: [f64; 2]) -> Option<Drag> {
+        let Some(LeaderHit::Stroke { id, leader, .. }) = self.leader_hit(start) else { return None };
+        let picks = self.picks_of(Sel::Annotation(id));
+        let texts = self.built.iter().flat_map(|b| &b.geometry.texts).filter(|t| picks.contains(&t.pick));
+        let on_text = texts.map(noshape_model::drawing::font::text_box).any(|q| noshape_model::drawing::views::point_in_polygon(start, &q));
+        (!on_text).then_some(Drag::LeaderLine { id, leader })
+    }
+
+    pub fn select_leader(&mut self, id: u64, leader: usize, cx: &mut Context<Self>) {
+        self.selection = vec![Sel::Annotation(id)];
+        self.leader_sel = Some((id, leader));
+        self.redraw(cx);
+    }
+
     /// A drag starting on a leader's node: the node follows the pointer
     /// (help A5).
     pub fn leader_node_drag(&self, start: [f64; 2]) -> Option<Drag> {

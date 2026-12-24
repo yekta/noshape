@@ -4571,6 +4571,58 @@ fn view_properties_orientation_name_and_rotation_as_live(cx: &mut TestAppContext
     assert_eq!(cx.update(|cx| editor.read(cx).current_sheet().view(base).map(|v| v.rotation)), rot);
 }
 
+/// NOTE A beside the view corner nearest the sheet's lower left, its leader on the corner.
+fn note_led_to_a_corner(ctx: &mut Ctx, dw: &str) {
+    let g = call(ctx, "drawing_get", json!({ "drawing": dw }));
+    let num = |v: &Value| v.as_f64().unwrap_or(0.0);
+    let mut corner = [f64::MAX, f64::MAX];
+    for v in g["views"].as_array().cloned().unwrap_or_default() {
+        for e in v["edges"].as_array().cloned().unwrap_or_default().iter().filter(|e| e["type"] == "line") {
+            for k in ["a", "b"] {
+                let p = [num(&e[k][0]), num(&e[k][1])];
+                if p[0] + p[1] < corner[0] + corner[1] {
+                    corner = p;
+                }
+            }
+        }
+    }
+    let at = [(corner[0] - 40.0).max(25.0), (corner[1] - 40.0).max(25.0)];
+    call(ctx, "drawing_note", json!({ "drawing": dw, "text": "NOTE A", "position": at, "leader": corner }));
+}
+
+/// Live hm1224-drw-leaderdrag (s41-44): a note's leader held by its middle moves nothing and nothing is lit; the release
+/// selects the leader. The note's text moves the note.
+#[gpui::test]
+fn a_leader_dragged_by_its_line_moves_nothing_and_is_selected(cx: &mut TestAppContext) {
+    SUGGESTED.set(true);
+    SETUP.set(Some(note_led_to_a_corner));
+    let (window, editor) = drawing(cx, "feel-leader-line-drag");
+    real_sheet(cx, window, &editor);
+    let note = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).current_sheet().annotations.iter().find(|a| matches!(a.kind, noshape_model::drawing::AnnotationKind::Note { .. })).cloned()).expect("the note");
+    let before = note(cx);
+    let (leader, middle) = cx.update(|cx| {
+        let (leader, path) = editor.read(cx).leader_paths_of(&before).into_iter().next().expect("its leader");
+        let n = path.points.len();
+        (leader, [(path.points[n - 2][0] + path.points[n - 1][0]) * 0.5, (path.points[n - 2][1] + path.points[n - 1][1]) * 0.5])
+    });
+    assert_eq!(lit_at(cx, window, &editor, middle), Some(Sel::Annotation(before.id)), "the leader hovered");
+    let p = at_window(cx, &editor, middle);
+    let mut v = VisualTestContext::from_window(window, cx);
+    v.simulate_mouse_move(p, None, Modifiers::default());
+    v.simulate_mouse_down(p, MouseButton::Left, Modifiers::default());
+    v.simulate_mouse_move(p + Point::new(px(20.), px(20.)), Some(MouseButton::Left), Modifiers::default());
+    v.simulate_mouse_move(p + Point::new(px(40.), px(40.)), Some(MouseButton::Left), Modifiers::default());
+    draw(cx, window);
+    let held = cx.update(|cx| { let e = editor.read(cx); (e.preview.is_some(), e.hover, e.selection.clone()) });
+    assert_eq!(held, (false, None, Vec::new()), "nothing moves, nothing lit");
+    let mut v = VisualTestContext::from_window(window, cx);
+    v.simulate_mouse_up(p + Point::new(px(40.), px(40.)), MouseButton::Left, Modifiers::default());
+    draw(cx, window);
+    let after = cx.update(|cx| { let e = editor.read(cx); (e.selection.clone(), e.leader_sel) });
+    assert_eq!(after, (vec![Sel::Annotation(before.id)], Some((before.id, leader))), "the release selects the leader");
+    assert_eq!(note(cx), before);
+}
+
 /// Live drw-drag-feel-1122 N and L: a hovered note with a leader keeps its text plain (no tan box); its leader's end
 /// dragged over another view edge lights that edge orange (no view frame, the old edge not lit blue), and released on
 /// the empty sheet leaves the note selected.
@@ -4578,23 +4630,7 @@ fn view_properties_orientation_name_and_rotation_as_live(cx: &mut TestAppContext
 fn a_dragged_leader_end_lights_the_edge_it_lands_on(cx: &mut TestAppContext) {
     use noshape_model::drawing::build::PickTarget;
     SUGGESTED.set(true);
-    SETUP.set(Some(|ctx, dw| {
-        let g = call(ctx, "drawing_get", json!({ "drawing": dw }));
-        let num = |v: &Value| v.as_f64().unwrap_or(0.0);
-        let mut corner = [f64::MAX, f64::MAX];
-        for v in g["views"].as_array().cloned().unwrap_or_default() {
-            for e in v["edges"].as_array().cloned().unwrap_or_default().iter().filter(|e| e["type"] == "line") {
-                for k in ["a", "b"] {
-                    let p = [num(&e[k][0]), num(&e[k][1])];
-                    if p[0] + p[1] < corner[0] + corner[1] {
-                        corner = p;
-                    }
-                }
-            }
-        }
-        let at = [(corner[0] - 40.0).max(25.0), (corner[1] - 40.0).max(25.0)];
-        call(ctx, "drawing_note", json!({ "drawing": dw, "text": "NOTE A", "position": at, "leader": corner }));
-    }));
+    SETUP.set(Some(note_led_to_a_corner));
     let (window, editor) = drawing(cx, "feel-leader-end-drag");
     real_sheet(cx, window, &editor);
     let (id, text, end, target) = cx.update(|cx| {

@@ -1777,6 +1777,12 @@ impl DrawingEditor {
                 let drag = self.drag.clone();
                 self.extra_drag_move(&drag, cx);
             }
+            // Nothing is lit while a leader is held by its line (live hm1224-drw-leaderdrag s41-44).
+            Drag::LeaderLine { .. } => {
+                if self.hover.take().is_some() {
+                    self.redraw(cx);
+                }
+            }
             Drag::LeaderBend { .. } => {
                 let drag = self.drag.clone();
                 self.leader_bend_move(&drag, cx);
@@ -2180,6 +2186,7 @@ impl DrawingEditor {
                     self.tool_click(window, cx);
                 }
             }
+            Drag::LeaderLine { id, leader } => self.select_leader(id, leader, cx),
             Drag::Pending { button: Button::Right, pick, .. } => self.open_context_menu(pick, e.position, window, cx),
             Drag::MoveViews { .. } if std::mem::take(&mut self.view_drag_cancelled) => {
                 self.set_preview(None, cx);
@@ -2427,9 +2434,7 @@ impl DrawingEditor {
         if let Some(crate::drawing_leaders::LeaderHit::Stroke { id, leader, .. } | crate::drawing_leaders::LeaderHit::Node { id, leader, .. }) = self.leader_hit(self.cursor)
             && !m.shift
         {
-            self.selection = vec![Sel::Annotation(id)];
-            self.leader_sel = Some((id, leader));
-            self.redraw(cx);
+            self.select_leader(id, leader, cx);
             return;
         }
         let sel = self.select_target(pick, self.cursor);
@@ -2515,7 +2520,7 @@ impl DrawingEditor {
         if handles && let Some(d) = self.leader_bend_drag(start).or_else(|| self.leader_node_drag(start)).or_else(|| self.leader_end_drag(start)) {
             return d;
         }
-        if handles && let Some(d) = self.note_grip_drag(start) {
+        if handles && let Some(d) = self.note_grip_drag(start).or_else(|| self.leader_line_drag(start)) {
             return d;
         }
         if let Some(d) = self.extra_start_drag(pick, start) {

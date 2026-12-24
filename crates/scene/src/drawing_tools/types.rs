@@ -321,6 +321,8 @@ pub enum Drag {
     NoteGrip { id: u64, grip: u8, start: [f64; 2], orig: Annotation },
     /// A note leader's bend: the landing's length (live "Move by grip").
     LeaderBend { id: u64, leader: usize, start: [f64; 2], orig: Annotation },
+    /// A leader pressed on its line: nothing moves, the release selects it.
+    LeaderLine { id: u64, leader: usize },
     /// A leader's node dragged (help A5).
     LeaderNode { id: u64, leader: usize, node: usize, orig: Annotation },
     /// A note's or callout's leader anchor grip: detach / re-attach.
