@@ -500,10 +500,27 @@ def tab_drops_as_live(steps, live):
     return out if out != steps else None
 
 
+def assembly_points_as_live(steps, live):
+    """A drag between sketch points in an assembly (live2's boxes beside the parts, hm1224-asm-box3): there is no sketch to
+    place them in, so ours drags between live's pixels (`dragPx`). None when nothing changes."""
+    try:
+        d = json.loads(Path(live).read_text())
+    except (OSError, ValueError, TypeError):
+        return None
+    out = json.loads(json.dumps(steps))
+    for s, l in zip(out, d.get("steps") or []):
+        ends = [s.get("from"), s.get("to")] if s.get("do") == "drag" else []
+        px = l.get("dragPx") or []
+        if len(px) < 2 or not (l.get("state") or {}).get("assembly") or not all(isinstance(e, dict) and "sketch_point" in e for e in ends):
+            continue
+        s["from"], s["to"] = ({"px": p[:2]} for p in px[:2])
+    return out if out != steps else None
+
+
 def steps_as_live(steps, live):
     """A scenario's steps as its take (`live`, a file) recorded them, each rewrite over the last. None when none changes."""
     out = None
-    for rewrite in (select_other_rows_as_live, popup_buttons_as_live, hover_rests_as_live, tab_drops_as_live):
+    for rewrite in (select_other_rows_as_live, popup_buttons_as_live, hover_rests_as_live, tab_drops_as_live, assembly_points_as_live):
         out = rewrite(out or steps, live) or out
     return out
 
