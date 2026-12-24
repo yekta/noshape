@@ -2714,11 +2714,13 @@ fn a_shell_that_opens_nothing_is_an_error() {
     }
     let (cube, square, oblong, rod) = (b([0.0; 3], [40.0; 3]), b([0.0; 3], [40.0, 40.0, 60.0]), b([0.0; 3], [40.0, 30.0, 60.0]), c(0.0, 20.0, 60.0));
     let top = |s: &Shape, h: f64| faces_where(s, |c| (c.z - h * mm).abs() < 1e-9);
+    let plate_top = top(&plate, 3.0);
     let (cube_top, square_top, oblong_top, rod_top) = (top(&cube, 40.0), top(&square, 60.0), top(&oblong, 60.0), top(&rod, 60.0));
     // (Walls that just touch along a sheet: the part as it was; along a line, or any thicker, an error. Live
     // shell-walls-fill-1224 and shell-walls-touch-1224.)
     for (name, part, open, t, ok) in [
         ("plate", &plate, &front, 1.5, true), ("plate", &plate, &front, 1.51, false), ("plate", &plate, &front, 4.0, false),
+        ("plate from its top", &plate, &plate_top, 3.0, true), ("plate from its top", &plate, &plate_top, 4.0, false),
         ("cup", &cup, &rim, 1.125, true), ("cup", &cup, &rim, 1.14, false),
         ("box 40 x 30", &oblong, &oblong_top, 15.0, true), ("box 40 x 30", &oblong, &oblong_top, 15.01, false),
         ("cube", &cube, &cube_top, 20.0, false), ("box 40 x 40", &square, &square_top, 20.0, false), ("cylinder", &rod, &rod_top, 20.0, false),

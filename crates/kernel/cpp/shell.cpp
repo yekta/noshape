@@ -1165,14 +1165,6 @@ bool walls_leave_a_point(const TopoDS_Shape& solid, const std::vector<TopoDS_Sha
   return false;
 }
 
-// Whether an inward shell's walls touch all over what they'd leave: live keeps the part as it is, and fails when they are
-// any thicker (a 3 mm plate opened at its front, 1.5 mm and 1.51: shell-walls-fill-1224); a cube or a cylinder at half its
-// width, where they meet in a line only, fails too (shell-walls-touch-1224).
-bool walls_just_touch(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t)
-{
-  return walls_leave_a_point(solid, removed, t) && !walls_leave_a_point(solid, removed, 1.001 * t);
-}
-
 // Whether all its faces are planes, cylinders, cones, spheres, tori, or lines and conics extruded or turned.
 bool simple_faces(const TopoDS_Shape& solid)
 {
@@ -1184,6 +1176,74 @@ bool simple_faces(const TopoDS_Shape& solid)
       return false;
   }
   return true;
+}
+
+// How far apart two parallel surfaces are: planes, or cylinders, cones, spheres and tori round the same axis.
+std::optional<double> parallel_gap(const BRepAdaptor_Surface& a, const BRepAdaptor_Surface& b, double within)
+{
+  if (a.GetType() != b.GetType())
+    return {};
+  const auto same_axis = [&](const gp_Ax1& x, const gp_Ax1& y) {
+    return x.Direction().XYZ().Crossed(y.Direction().XYZ()).Modulus() < 1e-7 && gp_Lin(x).Distance(y.Location()) < within;
+  };
+  switch (a.GetType())
+  {
+    case GeomAbs_Plane:
+      if (a.Plane().Axis().Direction().XYZ().Crossed(b.Plane().Axis().Direction().XYZ()).Modulus() > 1e-7)
+        return {};
+      return a.Plane().Distance(b.Plane().Location());
+    case GeomAbs_Cylinder:
+      if (!same_axis(a.Cylinder().Axis(), b.Cylinder().Axis()))
+        return {};
+      return std::abs(a.Cylinder().Radius() - b.Cylinder().Radius());
+    case GeomAbs_Cone: {
+      const gp_Cone p = a.Cone(), q = b.Cone();
+      if (!same_axis(p.Axis(), q.Axis()) || std::abs(std::abs(p.SemiAngle()) - std::abs(q.SemiAngle())) > 1e-7)
+        return {};
+      return p.Apex().Distance(q.Apex()) * std::sin(std::abs(p.SemiAngle()));
+    }
+    case GeomAbs_Sphere:
+      if (a.Sphere().Location().Distance(b.Sphere().Location()) > within)
+        return {};
+      return std::abs(a.Sphere().Radius() - b.Sphere().Radius());
+    case GeomAbs_Torus:
+      if (!same_axis(a.Torus().Axis(), b.Torus().Axis()) || a.Torus().Location().Distance(b.Torus().Location()) > within ||
+          std::abs(a.Torus().MajorRadius() - b.Torus().MajorRadius()) > within)
+        return {};
+      return std::abs(a.Torus().MinorRadius() - b.Torus().MinorRadius());
+    default: return {};
+  }
+}
+
+// Whether two faces are as far apart as two walls, or a kept and a removed one as one: walls touch along a sheet nowhere else.
+bool faces_as_far_as_walls(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t)
+{
+  ShapeIMap rm;
+  for (const TopoDS_Shape& f : removed)
+    rm.Add(f);
+  std::vector<std::pair<BRepAdaptor_Surface, bool>> faces;
+  for (TopExp_Explorer x(solid, TopAbs_FACE); x.More(); x.Next())
+    faces.push_back({BRepAdaptor_Surface(TopoDS::Face(x.Current()), false), rm.Contains(x.Current())});
+  for (size_t i = 0; i < faces.size(); ++i)
+    for (size_t j = 0; j < i; ++j)
+    {
+      const auto& [a, a_gone] = faces[i];
+      const auto& [b, b_gone] = faces[j];
+      if (a_gone && b_gone)
+        continue;
+      if (const auto gap = parallel_gap(a, b, 1e-5 * t); gap && std::abs(*gap - (a_gone || b_gone ? t : 2 * t)) < 2e-5 * t)
+        return true;
+    }
+  return false;
+}
+
+// Whether an inward shell's walls touch all over what they'd leave: live keeps the part as it is, and fails when they are
+// any thicker (a 3 mm plate opened at its front, 1.5 mm and 1.51: shell-walls-fill-1224); a cube or a cylinder at half its
+// width, where they meet in a line only, fails too (shell-walls-touch-1224). (Only where it's certain that thicker ones
+// leave nothing: the part goes back as it is.)
+bool walls_just_touch(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t)
+{
+  return faces_as_far_as_walls(solid, removed, t) && simple_faces(solid) && walls_fill_part(solid, removed, 1.001 * t, 7000000) && walls_leave_a_point(solid, removed, t);
 }
 
 bool blind_hole_floor_too_thin(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t)
@@ -16162,6 +16222,10 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
       if (shells > 1)
         fail_op("shell failed (Parasolid can't shell a solid with a void: live 1757)");
     }
+  const auto the_part = [&] {
+    t_shell_ways = t_shell_path = "touch";
+    return make_result({solid.shape}, solid.shape, nullptr);
+  };
   // (The faces with a wall's depth behind them: the walls fill the part when they leave nothing behind those, the
   // shallow ones taken as walls (shell corpus 50484ee4, 25 mm on a 20 mm plate: no cavity, not the part unchanged).)
   std::vector<TopoDS_Shape> deep;
@@ -16169,7 +16233,12 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   {
     const std::vector<bool> shallow = shallow_openings(base, removed, thickness);
     if (std::all_of(shallow.begin(), shallow.end(), [](bool b) { return b; }))
+    {
+      // (As thick as the part is deep: live keeps it as it is, a 3 mm plate opened at its top at 3 mm.)
+      if (method == 0 && walls_just_touch(base, removed, thickness))
+        return the_part();
       fail_op("shell failed (Parasolid has no cavity to open behind the removed faces: live 1794)");
+    }
     for (size_t i = 0; i < removed.size(); ++i)
       if (!shallow[i])
         deep.push_back(removed[i]);
@@ -16189,7 +16258,9 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     return false;
   };
   nothing_left(500000);
-  if (!outward && blind_hole_floor_too_thin(base, removed, thickness) && !walls_just_touch(base, deep, thickness))
+  if (method == 0 && !outward && !deep.empty() && walls_just_touch(base, deep, thickness))
+    return the_part();
+  if (!outward && blind_hole_floor_too_thin(base, removed, thickness))
     fail_op("shell failed (Parasolid can't offset a blind hole's bottom past the cavity floor: live 'core (2026-10-27 b)')");
   const double gap = outward ? std::numeric_limits<double>::infinity() : offsets_touch_gap(base, removed, thickness);
   // Walls that touch or nearly touch (within ten times OCCT's offset tolerance) merge
@@ -16213,15 +16284,6 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   t_shell_path = "";
   t_shell_ways.clear();
   t_last_sheet_work = 0;
-  const auto as_it_was = [&] {
-    if (method != 0 || outward || deep.empty() || !walls_just_touch(base, deep, thickness))
-      return false;
-    t_shell_ways += " touch";
-    t_shell_path = "touch";
-    b            = Built();
-    b.result     = base;
-    return true;
-  };
   // method: 0 = automatic, 1 = offset only, 2 = slabs only, 3 = planes only, 4 = quadrics only, 5 = sheets only (tests).
   Tolerances tolerances;
   tolerances.note(base);
@@ -16249,8 +16311,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
       tolerances.put_back();
     }
     // (Nothing hollowed: the part back whole, or less a sliver elsewhere, motor-mount-jack at 2 mm, its walls thinner than two of the Shell's.)
-    if (ok && !outward && !removed.empty() && !opens_somewhere(base, removed_set, b.result, thickness) && !hollow_a_wall_deep(base, removed_set, b.result, thickness) &&
-        !walls_just_touch(base, deep, thickness))
+    if (ok && !outward && !removed.empty() && !opens_somewhere(base, removed_set, b.result, thickness) && !hollow_a_wall_deep(base, removed_set, b.result, thickness))
     {
       if (dbg)
         std::fprintf(stderr, "shell: %s opened none of the removed faces and hollowed nothing\n", what);
@@ -16313,7 +16374,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                          compare_with_slabs(base, removed, thickness, sign, b);
                        return ok;
                      })) ||
-                    (simple && nothing_left(7000000)) || (simple && as_it_was()) ||
+                    (simple && nothing_left(7000000)) ||
                     ((method == 0 || method == 2) && timed("slabs", [&] {
                        t_slab_lines = t_slab_straight = no_wall = false;
                        from_unjoined = !joined.IsNull();
@@ -16326,13 +16387,12 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                        from_unjoined = !joined.IsNull();
                        return by_slabs_retried(from_unjoined ? unjoined : base, from_unjoined ? removed_unjoined : removed, thickness, sign, b);
                      })) ||
-                    ((method == 0 || method == 5) && (sheets_left.all || sheets_left.fewer) && timed("sheets", [&] { return by_sheets(SheetTry::Late); })) ||
-                    (!simple && as_it_was());
+                    ((method == 0 || method == 5) && (sheets_left.all || sheets_left.fewer) && timed("sheets", [&] { return by_sheets(SheetTry::Late); }));
   t_slab_lines = false;
   if (!done)
     fail_op("shell failed");
   // (Not the offset sheets': they decide each cell of the cavity themselves.)
-  if (gap <= 1e-8 && !from_sheets && !b.result.IsSame(base))
+  if (gap <= 1e-8 && !from_sheets)
     fill_touch_pockets(from_unjoined ? unjoined : base, b);
   if (!joined.IsNull() && !from_unjoined)
   {
