@@ -1722,7 +1722,7 @@ impl ReleaseDialog {
                         cx.notify();
                     }))
                 });
-            deferred(anchored().child(v_flex().mt(px(32.)).w(px(380.)).bg(pal.panel).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(noshape_ui::corner(3.)).shadow_md().child(row))).with_priority(2)
+            deferred(anchored().child(v_flex().mt(px(32.)).w(px(380.)).bg(pal.panel).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(noshape_ui::corner(3.)).shadow_md().map(noshape_ui::page_menu).child(row))).with_priority(2)
         });
         v_flex()
             .gap(px(4.))
@@ -2073,6 +2073,7 @@ impl Render for ReleaseDialog {
                         .border_color(gpui_kit::rgb(0xcccccc))
                         .rounded(px(noshape_ui::t().radius.popup))
                         .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.18), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }])
+                        .map(noshape_ui::page_menu)
                         .child(
                             div()
                                 .id("rel-audit-log")
@@ -2082,6 +2083,7 @@ impl Render for ReleaseDialog {
                                 .text_color(pal.text)
                                 .whitespace_nowrap()
                                 .cursor_pointer()
+                                .map(noshape_ui::list_item)
                                 .hover(|d| d.bg(gpui_kit::rgb(0xe9ecef)))
                                 .child("View audit log")
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -2099,6 +2101,7 @@ impl Render for ReleaseDialog {
                                 .text_color(pal.text)
                                 .whitespace_nowrap()
                                 .cursor_pointer()
+                                .map(noshape_ui::list_item)
                                 .hover(|d| d.bg(gpui_kit::rgb(0xe9ecef)))
                                 .child("View workflow")
                                 .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
@@ -2651,6 +2654,7 @@ impl Render for ReleaseDialog {
                                     .border_color(gpui_kit::rgb(0xcccccc))
                                     .rounded(px(noshape_ui::t().radius.popup))
                                     .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+                                    .map(noshape_ui::page_menu)
                                     .child(item("rel-draft-save", "Save draft").on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                                         if this.save_draft(cx) {
                                             close(window, cx);

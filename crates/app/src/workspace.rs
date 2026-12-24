@@ -2858,6 +2858,7 @@ impl Workspace {
             .border_color(crate::theme::themed(0xcccccc, 0x666666))
             .rounded(px(6.))
             .shadow(vec![shade(0., 10., 28.), shade(5., 10., 10.), shade(20., 0., 20.)])
+            .map(noshape_ui::page_card)
             .child(div().h(px(122.)).flex().items_center().child(end(sel > 0, true, cx)))
             .child(h_flex().items_start().children(items))
             .child(div().h(px(122.)).flex().items_center().child(end(sel + 1 < list.len(), false, cx)));

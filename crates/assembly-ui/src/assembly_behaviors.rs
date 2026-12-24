@@ -6522,6 +6522,7 @@ fn filter_help() -> AnyElement {
         .border_color(gpui_kit::rgb(0xd7d7d7))
         .rounded(px(noshape_ui::t().radius.control))
         .shadow_md()
+        .map(noshape_ui::page_card)
         .text_size(px(12.))
         .text_color(pal.text)
         .child("Search with filters or a partial name.")

@@ -597,6 +597,7 @@ impl Render for AdvancedSearch {
             .border_color(rgb(0xd7d7d7))
             .rounded(px(noshape_ui::t().radius.popup))
             .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }])
+            .map(noshape_ui::page_card)
             .pt(px(8.))
             .text_color(pal.text)
             .child(v_flex().mx(px(6.)).child(row("Type", type_field)).child(row("Name", input(&self.name))).child(row("Description", input(&self.description))))

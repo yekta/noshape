@@ -2307,6 +2307,7 @@ impl StartView {
             .border_color(rgb(0xd7d7d7))
             .rounded(px(noshape_ui::t().radius.popup))
             .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }])
+            .map(noshape_ui::page_card)
             .px(px(5.))
             .text_color(pal.text)
             .on_mouse_down_out(cx.listener(|t, _: &MouseDownEvent, _, cx| {
@@ -4082,7 +4083,7 @@ impl StartView {
                 .when(checked, |d| d.child(crate::ui::glyph("check", 11., gpui_kit::rgb_static(0xffffff))))
                 .when(partial && !checked, |d| d.child(div().w(px(8.)).h(px(2.)).bg(rgb(0xffffff))))
         };
-        let mut panel = v_flex().w(px(194.)).py(px(4.)).bg(pal.panel).border_1().border_color(rgb(0xeeeeee)).shadow_md().child(
+        let mut panel = v_flex().w(px(194.)).py(px(4.)).bg(pal.panel).border_1().border_color(rgb(0xeeeeee)).shadow_md().map(noshape_ui::page_menu).child(
             h_flex()
                 .h(px(40.))
                 .px(px(8.))
@@ -5523,7 +5524,7 @@ impl LabelPick {
         let matches: Vec<String> = self.all.iter().filter(|l| !chosen.contains(l) && (query.is_empty() || l.to_lowercase().contains(&query))).cloned().collect();
         let mut col = v_flex().relative().child(field);
         if focused && !none {
-            let mut list = v_flex().absolute().top(px(36.)).left_0().right_0().py(px(4.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(rgb(0xcccccc)).bg(rgb(0xffffff)).shadow_md();
+            let mut list = v_flex().absolute().top(px(36.)).left_0().right_0().py(px(4.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(rgb(0xcccccc)).bg(rgb(0xffffff)).shadow_md().map(noshape_ui::page_menu);
             if matches.is_empty() {
                 list = list.child(noshape_ui::empty_line(div().h(px(27.)).px(px(10.)).flex().items_center().text_size(px(14.)).text_color(pal.text_muted)).child("No matching labels"));
             }
@@ -5696,6 +5697,7 @@ impl Render for ThumbPopover {
             .border_color(border)
             .rounded(px(noshape_ui::t().radius.popup))
             .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(2.)), blur_radius: px(6.), spread_radius: px(0.), inset: false }])
+            .map(noshape_ui::page_card)
             .map(|d| match &self.img {
                 Some(img) => d.child(gpui_kit::img(img.clone()).size_full().object_fit(ObjectFit::Contain)),
                 None => d.child(icon(os::GLYPH_DOCUMENT).size(px(40.)).text_color(p().text_faint)),

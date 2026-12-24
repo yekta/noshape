@@ -44,7 +44,7 @@ pub use panel::{dialog, dialog_header, panel, rail_button, toolbar, toolbar_sepa
 pub use progress::*;
 pub use row::{count, divider, open_mark, related_line, rollback_line, row, section_header};
 pub use section::*;
-pub use pane::{page_button, page_tab, page_tabs, page_toggle};
+pub use pane::{page_button, page_card, page_dialog, page_menu, page_modal, page_tab, page_tabs, page_toggle};
 pub use segmented::{segment, segment_track, segmented};
 pub use shell::*;
 pub use start::*;

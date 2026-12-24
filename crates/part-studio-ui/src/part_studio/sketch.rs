@@ -5928,7 +5928,7 @@ impl PartStudioView {
                 m
             });
         let row = |label: &'static str, st: &Entity<InputState>| h_flex().gap_1().child(div().w(px(46.)).text_xs().text_color(pal.text_muted).child(label)).child(div().w(px(90.)).child(Input::new(st).xsmall()));
-        let mut col = v_flex().occlude().p_1p5().gap_1().w(px(170.)).rounded_md().bg(pal.panel_raised).border_1().border_color(pal.border_strong).shadow_md();
+        let mut col = v_flex().occlude().p_1p5().gap_1().w(px(170.)).rounded_md().bg(pal.panel_raised).border_1().border_color(pal.border_strong).shadow_md().map(noshape_ui::page_card);
         col = col.child(h_flex().gap_1().child(div().text_xs().text_color(pal.text_muted).child("Tolerance")).child(kinds));
         match cur {
             T::Symmetrical => col = col.child(row("±", &up)),
@@ -6085,7 +6085,7 @@ impl PartStudioView {
                 .justify_start()
                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.dim_menu_action(cid, &action, window, cx)))
         };
-        let mut menu = v_flex().absolute().left(px(x)).top(px(y)).occlude().w(px(170.)).p_1().gap_0p5().rounded_md().bg(pal.panel_raised).border_1().border_color(pal.border_strong).shadow_lg();
+        let mut menu = v_flex().absolute().left(px(x)).top(px(y)).occlude().w(px(170.)).p_1().gap_0p5().rounded_md().bg(pal.panel_raised).border_1().border_color(pal.border_strong).shadow_lg().map(noshape_ui::page_menu);
         // Onshape: dimensions toggle driving/driven; constraints only
         // delete. Configure dimension leads (live request 1703); a
         // configured dimension has only Unconfigure dimension.
@@ -7088,6 +7088,7 @@ impl PartStudioView {
                         .rounded(px(noshape_ui::t().radius.popup))
                         .bg(pal.panel)
                         .shadow_md()
+                        .map(noshape_ui::page_card)
                         .occlude()
                         .child(gpui_kit::base::input::input_frame(crate::quantity_field::invalid_field(div().id("bez-deg-field").w(px(44.)).child(Input::new(st).xsmall()), invalid)))
                         .child(
@@ -7999,6 +8000,7 @@ impl PartStudioView {
                     .border_1()
                     .border_color(pal.border_strong)
                     .shadow_lg()
+                    .map(noshape_ui::page_menu)
                     .child(Button::new("sk-pattern-edit").label("Edit pattern").ghost().xsmall().w_full().justify_start().on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if let Some(ui) = this.ui_mut() {
                             ui.pattern_menu = None;

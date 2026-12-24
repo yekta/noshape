@@ -1,6 +1,6 @@
 //! Pieces of a studio's side panes that a screen lays out itself: laid over its own look, they leave Classic as it is.
 
-use crate::{apart_across, medium, paint, shadow, t};
+use crate::{apart_across, floating, form_edge, medium, menu_frame, modal, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{Div, InteractiveElement, Stateful, Styled, px, relative};
 use noshape_theme::{FieldStyle, TabStyle};
@@ -63,4 +63,28 @@ pub fn page_button<E: Styled>(mut button: E) -> E {
     let plain = style.background.as_ref().and_then(|fill| fill.color().and_then(|fill| fill.as_solid())).is_none_or(|fill| fill.s < 0.25);
     let button = if plain { button.bg(paint(t.button.secondary)) } else { button };
     button.border_color(line.unwrap_or_else(gpui_kit::transparent_black))
+}
+
+/// A menu or list of choices with a screen's own box: its lines are [`crate::list_item`]s.
+pub fn page_menu<E: Styled + InteractiveElement>(frame: E) -> E {
+    if floating() { menu_frame(frame).px_0().border(px(t().size.border)) } else { frame }
+}
+
+/// A box over a screen that isn't a list: a calendar, a filter panel, a preview.
+pub fn page_card<E: Styled>(frame: E) -> E {
+    if !floating() {
+        return frame;
+    }
+    let t = t();
+    frame.rounded(px(t.radius.popup)).border(px(t.size.border)).border_color(paint(t.border.subtle)).shadow(shadow(|s| &s.popup))
+}
+
+/// A small dialog over the graphics area.
+pub fn page_dialog<E: Styled>(frame: E) -> E {
+    if floating() { form_edge(frame) } else { frame }
+}
+
+/// A dialog in the middle of the window.
+pub fn page_modal<E: Styled>(frame: E) -> E {
+    if floating() { modal(frame).shadow(shadow(|s| &s.dialog)) } else { frame }
 }

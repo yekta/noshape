@@ -315,7 +315,7 @@ impl Render for ImportPanel {
                 t.ensure_documents(cx);
                 cx.notify();
             })));
-        let mut body = v_flex().w(px(300.)).h(px(530.)).bg(pal.panel).border_1().border_color(rgb(0xd7d7d7)).shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }]).child(header).child(sources);
+        let mut body = v_flex().w(px(300.)).h(px(530.)).bg(pal.panel).border_1().border_color(rgb(0xd7d7d7)).shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }]).map(noshape_ui::page_card).child(header).child(sources);
 
         // Other documents without a document chosen: the document list.
         if self.other && self.other_doc.is_none() {

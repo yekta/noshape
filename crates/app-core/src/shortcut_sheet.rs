@@ -198,6 +198,7 @@ impl Render for ShortcutSheet {
                     .h((vp.height - px(154.)).max(px(300.)))
                     .bg(gpui_kit::rgb(0xffffff))
                     .shadow_lg()
+                    .map(noshape_ui::page_modal)
                     // Clicks inside the sheet (search box, tabs) keep it open.
                     .on_click(|_, _, cx| cx.stop_propagation())
                     .child(

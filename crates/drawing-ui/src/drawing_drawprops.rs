@@ -714,6 +714,7 @@ impl DrawingEditor {
                             .border_1()
                             .border_color(gpui_kit::rgb(0xcccccc))
                             .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.18), offset: point(px(0.), px(3.)), blur_radius: px(6.), spread_radius: px(0.), inset: false }])
+                            .map(noshape_ui::page_menu)
                             .occlude()
                             .on_mouse_down_out(move |_, _, cx| {
                                 close.update(cx, |this, cx| {
@@ -965,6 +966,7 @@ impl DrawingEditor {
                         .border_1()
                         .border_color(gpui_kit::rgb(0xcccccc))
                         .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.18), offset: point(px(0.), px(3.)), blur_radius: px(6.), spread_radius: px(0.), inset: false }])
+                        .map(noshape_ui::page_menu)
                         .occlude()
                         .on_mouse_down_out(move |_, _, cx| {
                             close.update(cx, |this, cx| {
@@ -981,6 +983,7 @@ impl DrawingEditor {
                                 .items_center()
                                 .justify_center()
                                 .cursor_pointer()
+                                .map(noshape_ui::list_item)
                                 .hover(|d| d.bg(gpui_kit::rgba(0x90cef1b3)))
                                 .child(arrowhead_glyph(t))
                                 .on_click(move |_, _, cx| {

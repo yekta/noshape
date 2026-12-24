@@ -583,6 +583,7 @@ impl PartStudioView {
                                 .border_1()
                                 .border_color(gpui_kit::rgb(0x767676))
                                 .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(2.)), blur_radius: px(4.), spread_radius: px(0.), inset: false }])
+                                .map(noshape_ui::page_menu)
                                 .children(rows)
                                 .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| {
                                     if let Some(cs) = &mut this.ui.create_selection {

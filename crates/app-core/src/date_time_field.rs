@@ -276,6 +276,7 @@ impl DateTimeField {
             .border_color(gpui_kit::rgb(0xaaaaaa))
             .rounded(px(noshape_ui::t().radius.popup))
             .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(4.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+            .map(noshape_ui::page_card)
             .text_size(px(12.))
             .text_color(pal.text)
             .on_mouse_down_out(cx.listener(|t, _: &MouseDownEvent, _, cx| {

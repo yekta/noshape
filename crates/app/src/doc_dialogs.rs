@@ -427,6 +427,7 @@ impl Render for WorkspaceUnits {
             .w(px(338.))
             .bg(gpui_kit::rgba(0xfffffff2))
             .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+            .map(noshape_ui::page_modal)
             .child(
                 h_flex()
                     .h(px(29.))

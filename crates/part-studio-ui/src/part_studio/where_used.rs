@@ -98,7 +98,7 @@ impl PartStudioView {
         let used_anywhere = w.uses.as_ref().is_some_and(|u| !u.is_empty());
         let me = self.doc.read(cx).session.path.clone();
         let menu_list = |id: &'static str, items: Vec<String>, current: usize, pick: fn(&mut PartStudioView, usize), cx: &mut Context<Self>| {
-            v_flex().id(id).absolute().top(px(26.)).left_0().min_w(px(160.)).py(px(4.)).bg(gpui_kit::rgb(0xffffff)).border_1().border_color(pal.border).shadow_md().children(items.into_iter().enumerate().map(|(i, t)| {
+            v_flex().id(id).absolute().top(px(26.)).left_0().min_w(px(160.)).py(px(4.)).bg(gpui_kit::rgb(0xffffff)).border_1().border_color(pal.border).shadow_md().map(noshape_ui::page_menu).children(items.into_iter().enumerate().map(|(i, t)| {
                 div()
                     .id(SharedString::from(format!("{id}-{i}")))
                     .px(px(10.))
