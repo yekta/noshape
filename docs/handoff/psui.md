@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-24 13:20 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-24 14:07 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -37,24 +37,25 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-24 13:20 UTC)
+## NOW (12-24 14:07 UTC)
 
 **Rules in force.** Own look (docs/DESIGN.md): no work whose only aim is Onshape's look; which state shows when stays mine (P0 / P1). design and look ask before editing a part-studio-ui file I have open. Full tests of every touched crate before queuing. End the turn at 180k: check the context with agent_status on my own thread (my own guess was 100k too low at 23:2x). Report only lands and blockers, at most 40 lines per command. SLOT_FIRST only for live2's sketch sessions, up to 15 min, until 12-24 05:00.
 
-**Read first on waking (13:20).**
-- `/root/psui-scratch/box-land.log` (unit psui-box; psui-handoff worktree, branch psui-box, commit e959b3cdb2 "a box dragged in a drawing lights nothing"): drawing-ui's tests on ymini, then land.sh by itself. Ends BOX-END. Don't touch psui-handoff before that.
-- `/root/psui-scratch/ym4.log` (unit psui-ym4; psui-uf3 worktree, branch psui-tix): drawing, scene, drawing-ui, assembly-ui, ops on ymini, in the slot queue at 13:18; ends YM4-END; per crate ymini ~/noshape-host/psui-keep/ym4-<crate>.log. Its source there is the branch's head (five commits). Copy ym4-AGENT_API.md over docs/AGENT_API.md if it differs.
-- spark: sbuild.sh waits for skasm's run to end (`~/tmp/psui/sapp.ready` says READY or BUILD-FAILED), then sq30.sh starts tickets of at most 30 min one after another: the flange probes (s-probe), uf5, uf6, uf7, uf9, uf8. Results `~/tmp/psui/s-<list>/*.txt`, times in `times`, end `sq.end`. **At 15:00 `touch ~/tmp/psui/sq.stop`** (the release's checks); after its old-look run remove it and start sq30.sh again: it goes on where it stopped. Commit under test: main df28ba6654 with the flange sweep test and the TEMP pick dump (branch psui-fast).
+**Read first on waking (14:07).**
+- Both Macs are held for the release's timing and qa until about 15:15: start nothing there. The lead: test on vibe2 with rb.sh, cargo -j 4, no slot.
+- `/root/psui-scratch/v2t.log` (unit psui-v2t; psui-uf3 worktree, branch psui-cross e73d65cca9 = the six commits below on main 90105be665): drawing, scene, drawing-ui, assembly-ui, ops, app-core on vibe2; ends V2T-END. Per crate vibe2 ~/keep/psui/v2t-<crate>.log. The ymini runs before it (ym4, ym5) gave no results: a compile error in a test (fixed), then stopped by the lead.
+- **Land when green:** psui-handoff worktree, branch **psui-land** 903a0f6ea9 (commits 1, 2, 3 and 5 on main ded3017133, the conflict with the box fix resolved): `git fetch; git rebase origin/main`, touch -c, land.sh. docs/AGENT_API.md is in it; compare with vibe2 ~/keep/psui/v2t-AGENT_API.md.
+- Landed: cffd656fda (a drawing's box lights nothing). Queued 14:0x from psui-spark: 7fddbcc9 (Tab after the page's last button comes to the dialog's first field; part-studio-ui 1416 passed). Result in vibe2 ~/land/results/psui-spark.log; its branch is psui-dlg.
+- spark: sbuild.sh waits for skasm's and qa's runs (`~/tmp/psui/sapp.ready` says READY or BUILD-FAILED), then sq30.sh starts tickets of at most 30 min: the flange probes (s-probe), uf5, uf6, uf7, uf9, uf8. Results `~/tmp/psui/s-<list>/*.txt`, times in `times`, end `sq.end`. The local timer psui-sqstop touches `~/tmp/psui/sq.stop` at 15:00 by itself (the release's checks); after the release's old-look run remove it and start sq30.sh again: it goes on where it was.
 
-**Branch psui-tix (psui-uf3), on main 71d588c681:**
-1. ae323027c5 drawing views dragged together. Settled by two takes (hm1224-drw-viewdrag). New in it from hm1224-drw-viewdrag2 t1 (t2 was running): with only ANOTHER view selected, a view dragged by its edge takes that one along and the selection stays; the undo unselects the views it moves. LAND when green (check viewdrag2 t2 first if it is there).
-2. 41fa1a3831 assembly parts dragged together. Settled (hm1224-asm-multidrag2 two takes alike, -3 and -4 t1 agree): a FIXED part dragged now moves the selected free ones too. LAND when green.
-3. 9ca855fb69 an instance row dropped on another's middle goes below. Settled (hm1224-asm-treedrag two takes). LAND when green.
-4. 66f44ec219 a note's leader dragged by its line moves nothing, the release selects it. WAITS for hm1224-drw-leaderdrag t2 and -leaderdrag2 (also say what 0.98 and 0.02 do: ours takes the end only when the note is selected).
-5. 6f38c9420d Escape takes a dragged box off in a drawing. WAITS for hm1224-drw-box t2. (It sits above commit e959b3cdb2's box change: conflicts are likely in the same lines.)
-Land 1 to 3 without 4 and 5: `git checkout -B psui-land origin/main` in psui-handoff once BOX-END, cherry-pick the three, land.sh.
-**Branch psui-dlg (local, on 71d588c681), 4f65de9f98:** Tab after a pick with a dialog open: Mass button, nothing, then the dialog's first field (was: never the dialog). Not compiled. Needs part-studio-ui's full tests on ymini, then land. ev1214-hole-tab-walk-after-point-pick has five more Tabs in the browser's own controls: a known difference (DECISIONS 12-14); tell skasm in the relay.
-**Crossing box in an assembly:** not changed. Two older records (sel-gestures-1122, qa's fu-asm-crossing-mid) have the touched part outlined #FFC20E, hm1224-asm-box t1 doesn't: hm1224-asm-box2 (s46; Escape s139) decides. If nothing lights: remove `box_preview` / BoxTouched (app-core viewport.rs), `ui.box_touched` (assembly_view.rs, assembly_behaviors.rs), and turn round the middle of `a_box_takes_whole_instances_as_live`.
+**The six commits (branch psui-cross in psui-uf3):**
+1. 9952f113c2 drawing views dragged together. Settled (hm1224-drw-viewdrag, -viewdrag2, two takes each).
+2. e3d6f4a499 assembly parts dragged together. Settled (hm1224-asm-multidrag2, -4, two takes each).
+3. 85f8376a36 an instance row dropped on another's middle goes below. Settled (hm1224-asm-treedrag).
+4. cc84d6cb0a a note's leader dragged by its line moves nothing, the release selects it. WAITS for hm1224-drw-leaderdrag2 (recording next).
+5. 9b1cff4d70 Escape takes a dragged box off in a drawing. Settled 14:05 (hm1224-drw-box, two takes, pixels alike).
+6. e73d65cca9 a crossing box dragged in an assembly lights nothing (removes BoxTouched, box_preview, crossing_tops). WAITS for hm1224-asm-box2; drop it if the touched part is outlined there.
+**Crossing box in an assembly:** two older records (sel-gestures-1122, qa's fu-asm-crossing-mid) have the touched part outlined #FFC20E, hm1224-asm-box t1 does not: hm1224-asm-box2 (s46; Escape s139) decides over commit 6.
 **Read a take:** drwr.py `<recording> [from] [to]` (drawings), asmrp.py `<rt/sc/x.json> <rt/out/x.json>` (assembly positions, selection, undo), shotpair.py (pixels between two steps), undosel.py (selection after undo).
 
 **1. Landed today:** ff634f3855 (Dimension, Coincident and Midpoint take a part edge's middle up to 10 px, the edge from 11 px); 2602161b57 (a fastener inserted on a selected hole counts as inserted: Undo on, the cross takes it away).
@@ -76,12 +77,12 @@ Land 1 to 3 without 4 and 5: `git checkout -B psui-land origin/main` in psui-han
 **3. Open faults:**
 - **Flange (FLANGE-EDIT-HISTORY-ERROR psui, P2), dumps of d and e read:** all four probe points lie on ONE round edge (r 10 at z 8), so a second click on it rightly deselects it. What is wrong: parts of that circle can't be picked, the same on two runs. e: (-5, 8.66) gives the face, (0, 10) and (10, 0) the edge. d: (0, 10) and (-5, 8.66) the edge, (10, 0) nothing, (-7.07, -7.07) the face. Points under 0.5 px off, reach 6 px. f (reorder and suppress only) is right, so it needs the sketch edit (dimension 60 to 70). Cause not known. The sweep test (a_round_edge_is_taken_all_round_after_its_sketch_is_edited: 72 points round the hole's top edge with Chamfer open, before and after the outer circle is dragged from 30 to 35 mm) PASSES on both Macs and on vibe2's software renderer, so a dragged circle without the pattern doesn't show the fault. The test is commit 9b727378ba (branch psui-flange; also on psui-fast in psui-spark; not landed). Next: make it as the probe is: the 60 dimension typed to 70, the circular pattern of the hole instead of four circles, the app's 0.275 mm per px. If it still passes, replay probe e with the ids in the pick picture dumped round (-5, 8.66, 8): the pick keeps any drawn edge pixel within 6 px, so where no edge is found its pixels are missing, hidden in depth by the face or covered by a line whose id Chamfer refuses. Probe files: /root/psui-scratch/probe; outputs uf4raw/173 and 174.
   Read 12:14 from the probes' steps (/root/psui-scratch/flp): it misses only while Chamfer has NOTHING picked: then only (0, 10) gives the edge, in both; once an edge is picked every point does. So the plain edge isn't in the pick picture there (the picked one is), before any preview: e misses on its first hover. Suspected, not shown: the face pushed back too little behind a line on it with the camera left by the sketch edit (the test sets its own camera, which may be why it passes). The dump decides; else let the test keep the app's camera.
-- **dlg3, 32 of 37:** sc17-insert-glide-edge s8: second take asked for in REQUESTS.md. un414-inch and -radian: units changed in steps the take doesn't replay, not ours.
+- **dlg3, 32 of 37:** sc17-insert-glide-edge s8: ours is right (two takes, relay 01:15; do not match main's empty s9 and s10). un414-inch and -radian: units changed in steps the take doesn't replay, not ours.
 
 **4. Next, in order:** the flange dump and its fix; uf5 to uf9 as they finish, each miss as app, runner or recording; live2's drag takes once they have two; open tickets, P1 first.
 
 **5. Disk:** spark ~/tmp/psui/sapp, ssrc and s-* go once read (vibe2 is clean). Lasting data goes in ~/keep/psui on the host.
 
-**Open with others:** live2: sc17-insert-glide-edge take 2, Tab after a greyed field in assembly and drawing dialogs. skasm: feel-hook s46, sketch-hover-dimension-states s10, sketch-hover-over-b s74.
+**Open with others:** live2: Tab after a greyed field in assembly and drawing dialogs. skasm: feel-hook s46, sketch-hover-dimension-states s10, sketch-hover-over-b s74.
 
 **Scripts (/root/psui-scratch):** alldiff.py `<take> <ours dir> [s]` every differing step; lo.py `<take> <from> <to> [ours dir] [keys]` live beside ours; boxes.py sketch boxes in all takes; run33.sh psui-spark in full; run36.sh the app crate; v2refresh.sh merged source to vibe2; vibe2 ~/tmp/psui/v2runs3.sh `<list> <s a take> <display> [timeout]`. Local copies of the outputs: f3 (feel3), d3 (dlg3).
