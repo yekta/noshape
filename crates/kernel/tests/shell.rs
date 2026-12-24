@@ -2778,7 +2778,7 @@ fn a_shell_opened_at_a_narrow_chamfer_is_hollow_and_closed() {
     set_working_scale(1000.0).unwrap();
     let mm = 1e-3;
     let block = bx([-20.0 * mm, -20.0 * mm, 0.0], [20.0 * mm, 20.0 * mm, 20.0 * mm]);
-    let bored = cut(&block, &cyl_z(0.0, 0.0, -1.0 * mm, 3.0 * mm, 22.0 * mm)).unwrap().shape;
+    let bored = cut(&block, &cyl_z(0.0, 0.0, -mm, 3.0 * mm, 22.0 * mm)).unwrap().shape;
     let sink = make_cone(&Plane::from_normal(DVec3::new(0.0, 0.0, 19.3 * mm), DVec3::Z), 3.0 * mm, 3.7 * mm, 0.7 * mm, std::f64::consts::TAU).unwrap();
     let part = cut(&bored, &sink).unwrap().shape;
     let cone: Vec<Shape> = part.faces().into_iter().filter(|f| matches!(f.face_surface(), Ok(Surface::Cone { .. }))).collect();
