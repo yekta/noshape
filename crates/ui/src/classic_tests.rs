@@ -120,3 +120,21 @@ fn an_opening_tooltips_title_stands_in_the_middle_of_its_band(cx: &mut TestAppCo
         assert!((title.size.height - px(12. * 1.618)).abs() < px(0.6) && (title.top() - band.top() - px(3.3)).abs() < px(0.5), "{title:?} dark: {dark}");
     });
 }
+
+/// The history's, tab manager's and documents page's icon buttons: rounder than a toolbar's, filled alike on and pressed.
+#[gpui::test]
+fn a_pages_icon_button_keeps_its_corners_and_fills(cx: &mut TestAppContext) {
+    themes(|dark| assert_eq!(page_icon_button("kind", div(), true, 30.).style().corner_radii.top_left, Some(px(5.).into()), "dark: {dark}"));
+    in_classic(cx, || page_icon_button("kind", div(), true, 30.).into_any_element(), |cx, dark| {
+        assert_eq!(fills(cx, false), [hex(if dark { 0x555555 } else { 0xeaeaea })], "dark: {dark}");
+        assert_eq!(fills(cx, true), [hex(if dark { 0x666666 } else { 0xeaeaea })], "dark: {dark}");
+    });
+}
+
+/// Two greens, a step apart, as the drawings' dialogs had them.
+#[gpui::test]
+fn a_drawing_dialogs_tick_box_keeps_its_green(cx: &mut TestAppContext) {
+    in_classic(cx, || drawing_accept(div().id("ok"), false).into_any_element(), |cx, dark| assert_eq!(fills(cx, false), [hex(0x009500)], "dark: {dark}"));
+    in_classic(cx, || drawing_apply(div().id("ok"), false).into_any_element(), |cx, dark| assert_eq!(fills(cx, false), [hex(0x009400)], "dark: {dark}"));
+    in_classic(cx, || drawing_apply(div().id("ok"), true).into_any_element(), |cx, dark| assert_eq!(fills(cx, false), [hex(0xcae8ca)], "dark: {dark}"));
+}

@@ -181,7 +181,7 @@ impl DrawingEditor {
                 .child(
                     noshape_ui::drawing_bar(28., 10.)
                         .child(noshape_ui::drawing_title("Adjust linestyle"))
-                        .child(div().id("ls-ok").map(|d| noshape_ui::drawing_accept(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(16.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_linestyle(true, cx))))
+                        .child(div().id("ls-ok").map(|d| noshape_ui::drawing_apply(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(16.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_linestyle(true, cx))))
                         .child(div().id("ls-close").w(px(28.)).h(px(27.)).flex().items_center().justify_center().cursor_pointer().child(crate::ui::glyph("close", 14., pal.cancel)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_linestyle(false, cx)))),
                 )
                 // Live drawing-adjust-linestyle: the tooltip over the label and the field (live2's hover 5 px above the

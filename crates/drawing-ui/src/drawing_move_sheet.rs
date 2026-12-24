@@ -333,7 +333,7 @@ impl DrawingEditor {
     pub(crate) fn dialog_header(title: &'static str, ok_on: bool, ok: impl Fn(&mut Self, &mut Context<Self>) + 'static, cancel: impl Fn(&mut Self, &mut Context<Self>) + 'static, ids: (&'static str, &'static str), cx: &mut Context<Self>) -> AnyElement {
         noshape_ui::drawing_header()
             .child(noshape_ui::drawing_title(title))
-            .child(div().id(ids.0).map(|d| noshape_ui::drawing_accept(d, !ok_on)).child(crate::drawing_chrome::ok_check(18.)).when(ok_on, |e| e.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, _, cx| ok(this, cx)))))
+            .child(div().id(ids.0).map(|d| noshape_ui::drawing_apply(d, !ok_on)).child(crate::drawing_chrome::ok_check(18.)).when(ok_on, |e| e.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, _, cx| ok(this, cx)))))
             .child(div().id(ids.1).map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| cancel(this, cx))))
             .into_any_element()
     }

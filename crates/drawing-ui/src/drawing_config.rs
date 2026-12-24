@@ -297,7 +297,7 @@ impl DrawingEditor {
                             div()
                                 .id("change-config-ok")
                                 .debug_selector(|| "change-config-ok".into())
-                                .map(|d| noshape_ui::drawing_accept(d, false)).cursor_pointer()
+                                .map(|d| noshape_ui::drawing_apply(d, false)).cursor_pointer()
                                 .child(crate::drawing_chrome::ok_check(16.))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_change_config(true, cx))),
                         )

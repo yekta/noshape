@@ -168,7 +168,7 @@ impl DrawingEditor {
                 .child(
                     noshape_ui::drawing_header()
                         .child(noshape_ui::drawing_title("Table"))
-                        .child(div().id("tt-ok").map(|d| noshape_ui::drawing_accept(d, !placed)).when(placed, |e| e.cursor_pointer()).child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+                        .child(div().id("tt-ok").map(|d| noshape_ui::drawing_apply(d, !placed)).when(placed, |e| e.cursor_pointer()).child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                             // ✓ stays disabled until the table is placed (live 530).
                             if placed {
                                 this.close_table_tool(true, window, cx)

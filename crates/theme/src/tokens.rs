@@ -454,7 +454,7 @@ tokens! {
 tokens! { SectionPlane { fill: Color, frame: Color, radius: f32, dot: Color, line: Color, ink: Color, accept: Color } }
 tokens! {
     /// The drawing's floating dialogs.
-    DrawingDialog { shadow: Vec<ShadowLayer>, line: Color, accept: Color, accept_off: Color, text: f32, picks: DrawingPicks }
+    DrawingDialog { shadow: Vec<ShadowLayer>, line: Color, accept: Color, apply: Color, accept_off: Color, text: f32, picks: DrawingPicks }
 }
 tokens! {
     /// The field of what is picked, in a drawing's dialog. `rule` stands under the setting after it.
@@ -551,6 +551,8 @@ tokens! {
         /// The same for a sketch tool with an arrow.
         sketch_on_hover: Color,
         pressed: ToolPressed,
+        /// Corners of an icon button outside the toolbar.
+        page_radius: f32,
         /// Of a tool with its name: between icon and name, and at the sides.
         label_gap: f32,
         label_left: f32,

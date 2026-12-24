@@ -608,7 +608,7 @@ impl DrawingEditor {
         };
         let title = noshape_ui::drawing_bar(28., 11.)
             .child(noshape_ui::drawing_title(if editing { "Custom table properties" } else { "Custom table" }))
-            .when(editing, |h| h.child(div().id("ct-ok").map(|d| noshape_ui::drawing_accept(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(16.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_custom_dlg(true, cx)))))
+            .when(editing, |h| h.child(div().id("ct-ok").map(|d| noshape_ui::drawing_apply(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(16.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_custom_dlg(true, cx)))))
             .child(close("ct-close", cx));
         let mut dlg = v_flex()
             .id("dr-custom-dlg")

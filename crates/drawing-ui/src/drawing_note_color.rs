@@ -286,7 +286,7 @@ impl DrawingEditor {
                         .child(
                             div()
                                 .id("nc-ok")
-                                .map(|d| noshape_ui::drawing_accept(d, !changed))
+                                .map(|d| noshape_ui::drawing_apply(d, !changed))
                                 .when(changed, |e| e.cursor_pointer())
                                 .child(crate::drawing_chrome::ok_check(18.))
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {

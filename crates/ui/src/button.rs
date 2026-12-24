@@ -59,7 +59,10 @@ fn base(id: impl Into<ElementId>, kind: Kind, state: State) -> Button {
 
 /// `on_hover` is the fill of a running tool under the pointer.
 fn base_with(id: impl Into<ElementId>, kind: Kind, state: State, on_hover: Color) -> Button {
-    let fills = fills(kind);
+    filled(id, kind, state, on_hover, fills(kind))
+}
+
+fn filled(id: impl Into<ElementId>, kind: Kind, state: State, on_hover: Color, fills: Fills) -> Button {
     let fill = match state {
         State::Idle | State::Disabled => fills.idle,
         State::Hover => fills.hover,
@@ -106,6 +109,13 @@ pub fn quiet_button(button: Button) -> Button {
 pub fn icon_button(id: impl Into<ElementId>, icon: impl IntoElement, kind: Kind, state: State) -> Button {
     let side = px(t().size.control);
     base(id, kind, state).size(side).child(icon_of(icon, if kind == Kind::Primary { State::Idle } else { state }))
+}
+
+/// A square icon button of a page or a pane, `size` wide: pressed, it is filled as while `on`.
+pub fn page_icon_button(id: impl Into<ElementId>, icon: impl IntoElement, on: bool, size: f32) -> Button {
+    let t = t();
+    let fills = Fills { pressed: t.tool.on, ..fills(Kind::Ghost) };
+    filled(id, Kind::Ghost, if on { State::On } else { State::Idle }, t.state.hover, fills).size(px(size)).rounded(px(t.tool.page_radius)).child(icon)
 }
 
 /// A toolbar button's look: no fill at rest, a running tool filled.

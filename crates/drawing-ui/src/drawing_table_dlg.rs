@@ -628,7 +628,7 @@ impl DrawingEditor {
                             (true, true) => "BOM table properties",
                             (false, true) => "Cut list table properties",
                         }))
-                        .when(editing, |h| h.child(div().id("table-dlg-ok").map(|d| noshape_ui::drawing_accept(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(16.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_table_dlg(true, cx)))))
+                        .when(editing, |h| h.child(div().id("table-dlg-ok").map(|d| noshape_ui::drawing_apply(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(16.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_table_dlg(true, cx)))))
                         .child(div().id("table-dlg-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_table_dlg(false, cx)))),
                 )
                 // Properties: the Reference link to the source tab (help TB18);

@@ -486,7 +486,7 @@ impl DrawingEditor {
                         .child(
                             div()
                                 .id("hole-table-ok")
-                                .map(|d| noshape_ui::drawing_accept(d, false))
+                                .map(|d| noshape_ui::drawing_apply(d, false))
                                 .when(!origin, |d| d.opacity(0.3))
                                 .child(crate::drawing_chrome::ok_check(16.))
                                 .when(editing.is_some(), |d| d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_hole_table_props(true, cx))))

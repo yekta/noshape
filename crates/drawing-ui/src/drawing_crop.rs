@@ -344,7 +344,7 @@ impl DrawingEditor {
                         .child(
                             div()
                                 .id("crop-ok")
-                                .map(|d| noshape_ui::drawing_accept(d, !pending))
+                                .map(|d| noshape_ui::drawing_apply(d, !pending))
                                 .cursor_pointer()
                                 .child(crate::drawing_chrome::ok_check(18.))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.accept_crop(cx))),
