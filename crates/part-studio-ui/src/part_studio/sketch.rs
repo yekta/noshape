@@ -3390,13 +3390,19 @@ impl PartStudioView {
             let vp = self.viewport.read(cx);
             self.display.planes.iter().find(|q| q.reference == *r).is_none_or(|q| plane_outline_px(q, at, vp) > reach)
         };
-        // A plane seen edge on is never the second pick (qa EV1212-DIMENSION-SECOND-CLICK-PICKS-PLANE,
-        // ev1212-sketch-line-dimension-then-escape s17: normal to the sketch, a click on the plane's trace places).
+        // A plane seen edge on is no second pick (qa EV1212-DIMENSION-SECOND-CLICK-PICKS-PLANE,
+        // ev1212-sketch-line-dimension-then-escape s17: normal to the sketch, a click on the plane's trace places), but with
+        // a line square to it picked it is (live2 hm1224-ses-editlate s97, two takes).
+        let square = || {
+            let (Some(d), Some(ed), Some(f)) = (self.sketch_data(cx), self.sketch.as_ref(), self.reference_plane(r)) else { return false };
+            matches!(picks[..], [e] if matches!(d.sketch.curve(e), Some(noshape_sketch::Curve2::Line { a, b })
+                if (ed.frame.to_world(b) - ed.frame.to_world(a)).cross(f.normal).length() <= 1e-9 * (b - a).length()))
+        };
         let edge_on = || {
             let vp = self.viewport.read(cx);
             self.display.planes.iter().find(|q| q.reference == *r).is_some_and(|q| plane_seen_edge_on(q, vp))
         };
-        round_pick || self.is_own_sketch_plane(r, cx) || self.plane_holds_lines(r, &picks, cx) || edge_on() || off_outline()
+        round_pick || self.is_own_sketch_plane(r, cx) || self.plane_holds_lines(r, &picks, cx) || (edge_on() && !square()) || off_outline()
     }
 
     /// The plane the Dimension tool lights in place of `under`, what the pointer is on (`Some(None)`: nothing); `None`:
