@@ -57,8 +57,7 @@ What follows:
   rows with a label between, or already joined. In Classic too: only hit areas change, nothing drawn.
 - Check in pictures: a tolerance dialog with two rows, the note colour popup in dark, the hatch dialog, Graphics preferences.
 - Next: pictures (look's app), Preferences' use of `list_item`/`page_*` (tell look), survey pictures, then DESIGN.md's step 5.
-- look's red 3D view (its handoff, point 2): I sent it a hint (every `[view3d]` value read 12 bytes off, so a stale object: one build with a fresh target dir).
-  If a clean build is red too it is ours to fix (crates/theme).
+- look's red 3D view was a stale object of its build (look, confirmed): nothing to fix in crates/theme.
 
 ## design-corners now: `2cf9de085e` (`parked/design-corners`), 15 commits on the Classic fix, guard 2 passed, tests green
 
