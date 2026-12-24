@@ -7,7 +7,7 @@ Lead 15:1x: rail edge (shapes, times, land), then the tight corner, then FILL-G0
 builds on spark or ymini, nothing heavy on vibe. A finding of qa on the release comes before everything.
 
 ## Runs going on by themselves (local background tasks: after a restart check them with ps here and on the host)
-- vibe2: core-scratch/dk/same.sh, /tmp/core-same.log: the private dock's shapes after every feature, check on against check off (shapes.py diff).
+- Nothing of mine runs on vibe2.
 - ymini: core-tight5 .t1y.sh, /tmp/core-ti.log (one tool per chain, commit "one tool per chain"); an older state waits on spark (/tmp/core-tis.log).
 - ymini2: core-gaparc .chk.sh GP, /tmp/core-chk.log, then .pick.sh GP 0/2 and 1/2, /tmp/core-pick0.log, /tmp/core-pick1.log. Its local task may be
   stopped at its two-hour limit: count what the logs hold.
@@ -24,9 +24,17 @@ builds on spark or ymini, nothing heavy on vibe. A finding of qa on the release 
    picked (245.5 of 489.3 mm of rim), one with both: so each about 0.4 mm wide, as wide as the radius.
    Without the check one kernel test of 762 fails: blend::overlapping_rounds_of_a_narrow_rib_are_their_common (r 0.72 on both edges of a 1.2 mm rib:
    the rounds overlap). The faces it misses in all kernel tests: 40 x 4 mm, both long edges, r 2.5; that rib; 40 x 20 mm, one edge, r 50 (twice). So
-   every one there is narrower than its rounds' reach. Idea: let a lost flat face through where the setbacks of its picked edges (r tan(half the
-   turn)) add up to no more than its width, drop it otherwise. OPEN: tab C's second ring has both sides picked; whether its two setbacks fit in 0.4 mm
-   depends on the edges' angles, NOT MEASURED. First read /tmp/core-same.log: only if the shapes are the same may tab C's case go through at all.
+   every one there is narrower than its rounds' reach.
+   SAME SHAPES (16:43, vibe2, /tmp/core-same.log, core-scratch/dk/same.sh): the private dock with the check against without it: 0 of 416 features
+   differ, 584 bodies. So on tab C the check throws away a right round.
+   HOW TO NARROW IT (not written yet): in every_face_stays let a lost face through only if it is flat and the setbacks of its picked edges fit in its
+   width; drop the result otherwise (rounds that overlap, one round wider than the face). Setback of an edge: r tan(half the angle between its two
+   faces' normals). Across the face, setbacks of opposite picked sides add up; tolerance about 1e-6 of r, as r = width must pass.
+   STILL TO MEASURE FIRST, NOT DONE: tab C's second ring, both sides picked: its real width (area over half the rim gives only about 0.4 mm), the angle
+   at each picked edge, whether each is convex or concave. If its setbacks add up to more than the width, this rule drops tab C again and needs
+   another form (a convex and a concave round on one face, for example). Print them in core-dockland's diagnosis on vibe2 (.why.sh).
+   Then: narrow rib test green, all kernel and model tests, GCC 13, parity, shapes and feature times (ymini2), tabs A and C against v0.4.111 on vibe2
+   (Rib Round Dizi too: it was not in the timing above).
    core-dockland's features.cpp holds the UNCOMMITTED diagnosis (prints and NOSHAPE_T_* switches; copy: core-scratch/dk/why-diag.patch): never commit
    it, `git checkout crates/kernel/cpp/features.cpp` first. Core-dockspeed and core-tight5 contain the same check.
 1. DOCK-RIB-ROUND-SPEED alone: core-dockland (parked/core-dockland, one WIP commit on 7cca160432, merges cleanly with main). No bool gate.
