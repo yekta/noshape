@@ -14074,7 +14074,17 @@ pub fn solve_after_constraint(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityI
     };
     let before = sk.clone();
     // Live (live2 11-17 part 2b): the first-picked entity stays, the second-picked moves (placed as live places it).
-    place_second_line(sk, c, ids);
+    // Equal on more than two lines: each takes the length of the one that keeps its own (live
+    // ev1214-sketch-three-lines-selected-toolbar-equal: the shortest).
+    match ids {
+        [first, rest @ ..] if c == ConstraintTool::Equal && rest.len() > 1 && ids.iter().all(|e| sk.kind(*e) == Some(EntityKind::Line)) => {
+            let kept = rest.iter().fold(*first, |kept, e| if equal_mover(sk, kept, *e) == kept { *e } else { kept });
+            for e in ids.iter().filter(|e| **e != kept) {
+                place_second_line(sk, c, &[kept, *e], ids);
+            }
+        }
+        _ => place_second_line(sk, c, ids, ids),
+    }
     place_coincident_lines(sk, c, ids);
     level_lines(sk, c, ids);
     level_points(sk, c, ids);
@@ -14735,7 +14745,7 @@ fn what_moves(sk: &Sketch, c: ConstraintTool, ids: &[EntityId]) -> Vec<EntityId>
 /// 11-17 part 2b, L2 picked second): Parallel turns it about its midpoint, Perpendicular about where the two lines
 /// cross, Coincident lays it on the first's line (turned about its midpoint, then across), lengths kept; Equal changes
 /// the bigger line, keeping its start and direction.
-fn place_second_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
+fn place_second_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId], picked: &[EntityId]) {
     let [first, second] = ids else { return };
     // A used or fixed line stays; Equal changes the bigger line, from its start (`equal_mover`).
     let pinned = |x: EntityId| sk.entity(x).is_some_and(|e| e.external) || sk.constraints().any(|k| k.kind == ConstraintKind::Fix { entity: x });
@@ -14770,7 +14780,9 @@ fn place_second_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
             let on = k.kind.entities();
             // (Equal stretches it along itself: what only sets its direction keeps, live cg573-stack s79.)
             let direction = matches!(k.kind, ConstraintKind::Parallel { a, b } | ConstraintKind::Perpendicular { a, b } if a == *second || b == *second);
-            on.iter().any(|x| of.contains(x)) && !on.contains(first) && !(equal && (on.as_slice() == [*second] || direction))
+            // (Its Equal with another of the picked lines is this one's own.)
+            let own = matches!(k.kind, ConstraintKind::Equal { a, b } if picked.contains(&a) && picked.contains(&b));
+            on.iter().any(|x| of.contains(x)) && !on.contains(first) && !(equal && (on.as_slice() == [*second] || direction || own))
         })
     };
     let shared = sk.entities().any(|x| x.id != *second && x.point_refs().iter().any(|p| *p == s || *p == e));
@@ -14780,7 +14792,9 @@ fn place_second_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
         _ => None,
     };
     let pivot_end = held_end.filter(|_| c == ConstraintTool::Parallel && !shared && !holds(&[*second]));
-    if pivot_end.is_none() && (shared || holds(&[*second, s, e])) {
+    // (Equal leaves the start where it is, held or not: live ev1214-sketch-three-lines-selected-toolbar-equal.)
+    let start_only = equal && !shared && !holds(&[*second, e]);
+    if pivot_end.is_none() && !start_only && (shared || holds(&[*second, s, e])) {
         return;
     }
     let (d1, d) = ((b1 - a1).normalize_or_zero(), b - a);
@@ -14848,16 +14862,23 @@ fn level_lines(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
             ConstraintKind::Coincident { a, b } => [(a, b), (b, a)].iter().any(|&(p, q)| [s, e].contains(&p) && sk.entity(q).is_some_and(|x| x.external)),
             _ => false,
         };
-        let held = sk.constraints().any(|k| !own(&k.kind) && !on_fixed(&k.kind) && k.kind.entities().iter().any(|x| [l, s, e].contains(x)))
-            || sk.entities().any(|x| x.id != l && x.point_refs().iter().any(|p| *p == s || *p == e));
+        let held = |of: EntityId| sk.constraints().any(|k| !own(&k.kind) && !on_fixed(&k.kind) && k.kind.entities().contains(&of));
+        let shared = sk.entities().any(|x| x.id != l && x.point_refs().iter().any(|p| *p == s || *p == e));
         let d = b - a;
-        if held || d.length() < 1e-12 {
+        if shared || held(l) || d.length() < 1e-12 {
             continue;
         }
-        let half = if want.dot(d) >= 0.0 { want } else { -want } * d.length() * 0.5;
-        let mid = (a + b) * 0.5;
-        let _ = sk.set_point(s, mid - half);
-        let _ = sk.set_point(e, mid + half);
+        // (One end held by something else: the line turns about it, live ev1214-sketch-three-lines-selected-toolbar-
+        // horizontal, starts plumb with the Origin.)
+        let pivot = match (held(s), held(e)) {
+            (false, false) => (a + b) * 0.5,
+            (true, false) => a,
+            (false, true) => b,
+            (true, true) => continue,
+        };
+        let along = if want.dot(d) >= 0.0 { want } else { -want };
+        let _ = sk.set_point(s, pivot - along * a.distance(pivot));
+        let _ = sk.set_point(e, pivot + along * b.distance(pivot));
     }
 }
 
@@ -30522,6 +30543,33 @@ mod tests {
             let on = |e: EntityId| inf.as_ref().is_some_and(|i| i.constraints.contains(&AutoConstraint::OnCurve(e)));
             let end = inf.as_ref().is_some_and(|i| i.kind == InferenceKind::Endpoint);
             assert_eq!((on(h), on(u), end), (both, both, !both), "{below} px below: {inf:?}");
+        }
+    }
+
+    /// Live ev1214-sketch-three-lines-selected-toolbar-equal, -horizontal: three lines, their starts on or plumb with the
+    /// Origin. Equal: all as long as the shortest, starts and directions kept. Horizontal: each turns about its start, its
+    /// length kept.
+    #[test]
+    fn three_lines_made_equal_or_horizontal_keep_their_starts() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let drawn = [(mm(0.0, 0.0), mm(20.1017, 3.1667)), (mm(0.0, 10.0508), mm(20.1017, 16.1089)), (mm(0.0, 22.1669), mm(18.1741, 30.1525))];
+        let equal = [mm(19.6093, 3.0891), mm(19.0068, 15.7789), mm(18.1741, 30.1525)];
+        let level = [mm(20.2256, 0.0), mm(20.9947, 10.0508), mm(19.8511, 22.1669)];
+        for (tool, ends) in [(ConstraintTool::Equal, equal), (ConstraintTool::Horizontal, level)] {
+            let (mut ed, mut d) = editor(Tool::Select);
+            let origin = origin_point(&mut d.sketch);
+            let lines = drawn.map(|(a, b)| d.sketch.add_line(a, b));
+            for (i, l) in lines.iter().enumerate() {
+                let start = d.sketch.endpoints(*l).unwrap().0;
+                let kind = if i == 0 { ConstraintKind::Coincident { a: start, b: origin } } else { ConstraintKind::Vertical { a: start, b: Some(origin) } };
+                d.sketch.add_constraint(kind).unwrap();
+            }
+            ed.selection = lines.to_vec();
+            ed.constraint_command(&mut d, tool);
+            for ((l, to), (from, _)) in lines.iter().zip(ends).zip(drawn) {
+                let (a, b) = line_of(&d.sketch, *l).unwrap();
+                assert!(a.distance(from) < 1e-7 && b.distance(to) < 2e-7, "{tool:?}: {a} {b}, live {from} {to}");
+            }
         }
     }
 
