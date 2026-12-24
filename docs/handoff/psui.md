@@ -44,11 +44,11 @@ docs/DECISIONS.md (read first; it wins over anything here).
 **1. Queued on vibe2, not on main yet at 23:5x:** bfac2fe4a0 (psui-spark, 4 commits): Midpoint on a part's arc edge, Midpoint's third point, Auto-size, the replay runner's --all. On main: tick UIP-ALL-NEEDS-RECORDING (evidence: test_app_stop.py fails without it).
 
 **2. Committed, NOT queued (both for the 17:00 release, not the 05:00 cut):**
-- **psui-uf3, three commits, top 74317d1ab4.** run40.sh ymini2 (started 23:5x, scene and part-studio-ui in full, run40.log) tests all three; green: land-tix.sh. run35 (the tile test alone) still waits in the same queue and now runs on this source too.
+- **psui-uf3, three commits, top 74317d1ab4.** run40.sh ymini2 (started 23:5x, scene and part-studio-ui in full, run40.log) tests all three; green: land-tix.sh. run35 (the tile test alone) passed.
   - 4b998ed449: box select leaves hidden copies of model geometry, a tile's reach from the drawn pixel, Redo and a moved tile, the wrong "has been canceled" notice.
   - 9838ffd976: a dimension from a point to a part's straight edge, label across the edge, read DOUBLE (18.036, live 9.018: hm1223-edgemid s315): the edge's hidden copy counted as a construction line. In v0.4.111 too, so no P0 for the cut.
   - 74317d1ab4: Dimension, Coincident and Midpoint take a part edge's middle up to 10 px along it (live: 10 yes, 11 no, arc and line; ours 9).
-- **psui-spark, af4bc500a6** on top of the queued four: a fastener inserted on a preselected hole leaves nothing selected. run39.sh ymini (assembly-ui, part-studio-ui in full, run39.log) waits in the slot; green: land psui-spark.
+- **psui-spark, af4bc500a6** on top of the queued four: a fastener inserted on a preselected hole leaves nothing selected. Now 62f1a5f86d: run39 (run39.log) failed only its new test, whose starting expectation was wrong (an edge clicked also selects its instance); corrected, app code unchanged. run41 (assembly-ui in full, ymini, run41.log) reruns it; run39's part-studio-ui half was still going at 00:05. Both green: land psui-spark. run39 also shows one compiler warning in part-studio-ui's lib test: remove it before landing.
 
 **3. Open faults found in the replays (app v2app2, built 22:45, without section 2):**
 - **edgemid t1 / t2 (long3, read; host load 80, both takes alike):** besides the two fixes above, s208 to s283: on the straight edge whose middle lies on the Origin, live measures the edge's own middle (selection EDGE of Part 1, 12.248), ours an in-plane sketch point (two SKETCH_ENTITY, 11.181). The dimension's value is the same, only the readout and selection differ. On the arc's middle ours is right. Cause not found; the sketch Origin winning is unlikely (its reach is 5.5 px, this happens at 9 px too). Look at sketch_measure_key's `linked` and external_entity's reuse. /root/psui-scratch/em.py `<take> <ours dir> 0.27536` prints live beside ours per pixel distance; outputs in l3.
@@ -58,7 +58,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 **4. Next, in order:** run40 -> land psui-uf3; run39 -> land psui-spark; the flange's stale hover; a new app with section 2 on vibe2, replay tilefast, tileblue, on-edges, userflow6, edgemid, edgemid2 and sc17 preselect, then tick TILE-DRAG-MIDDLE and check which tickets dlg3's 32 matches cover (UNITS-PRESSURE-SEED, DIALOG-FIELDS-1223, PICKS-1223); edgemid's readout, edgemid2 s98; live2's hm1223-autosize (records now) and its sketch sessions; open tickets, P1 first (EV1212-TOP-DROP-ROW-TOOLTIP P3 needs a second live take).
 
-**5. vibe2's disk (84% at 23:48):** ~/tmp/psui has v2app2 (1.1 GB), v2src (1.9 GB), v2feel3, v2dlg3, v2long3, v2prb3, all read. v2src is reused by the next app build; delete all by exact name after its replays.
+**5. vibe2's disk (86% at 23:55):** my app copy and read outputs are deleted; only ~/tmp/psui/v2src (1.9 GB) is left, for the next app build. Local copies of the outputs: l3, p3.
 
 **Open with others:** live2: hm1223-autosize (fastener sizes, records now), sc17-insert-glide-edge take 2, a dimension across another sketch's construction line, Tab after a greyed field in assembly and drawing dialogs. skasm: feel-hook s46, sketch-hover-dimension-states s10, sketch-hover-over-b s74; feel-zoom t2 s137 is fixed on main per skasm. Replays: psui zoom, on-edges, hook; skasm flange, tilted, states.
 
