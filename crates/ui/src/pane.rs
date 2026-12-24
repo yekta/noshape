@@ -130,7 +130,7 @@ pub fn pane_form<E: Styled>(body: E) -> E {
 }
 
 /// A selection field a panel draws itself, `active` while it takes the next pick.
-pub fn pane_picks(field: Stateful<Div>, active: bool) -> Stateful<Div> {
+pub fn pane_picks<E: Styled>(field: E, active: bool) -> E {
     if floating() { group_box(field, active, active, false) } else { field }
 }
 
