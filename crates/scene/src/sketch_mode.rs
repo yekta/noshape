@@ -328,7 +328,9 @@ impl DragStep {
     /// points), so each step solves from the drag's start (a jump too far for one solve goes there in steps,
     /// `Sketch::drag`); in a big component from the last step (`Sketch::begin_drag`).
     pub fn solve(&self, sk: &mut Sketch) -> SolvedStep {
-        if self.begins && self.with.is_empty() && held_in_place(sk, self.handle, self.to.distance(self.from)) {
+        // (An arc or circle that can't move keeps what is selected with it in place too: live2 hm1223-arcsdrag s197.)
+        let alone = self.with.is_empty() || matches!(self.handle, DragHandle::Entity { id, .. } if is_rim(sk, id));
+        if self.begins && alone && held_in_place(sk, self.handle, self.to.distance(self.from)) {
             return SolvedStep { origin: None, held: true };
         }
         let origin = self.solve_from_origin(sk);
@@ -19696,6 +19698,47 @@ mod tests {
         assert!(near(ed.xf_offset / px, v(50., 0.)), "the X arrow moves along X only: {}", ed.xf_offset / px);
         ed.drag_handle(&d.sketch.clone(), PatternHandle::Center, mm(5., 5.));
         assert!(near(ed.xf_offset / px, v(50., 0.)) && near((ed.pattern_center + ed.xf_offset) / 1e-3, v(5., 5.)), "the ring moves the triad only");
+    }
+
+    /// Live2 hm1223-arcsdrag s197 (both takes): a D shape's arc, its centre and radius held, pressed at its middle with the
+    /// top side still selected: nothing moves and the side stays selected.
+    #[test]
+    fn a_drag_from_an_arc_that_cant_move_leaves_the_selected_side_with_it() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Select);
+        let sk = &mut d.sketch;
+        let axis = sk.add_line(mm(0.0, -10.0), mm(0.0, 50.0));
+        let p = [mm(10.0, 0.0), mm(30.0, 0.0), mm(30.0, 20.0), mm(10.0, 20.0)].map(|q| sk.add_point(q));
+        let [bottom, top, left] = [(0, 1), (2, 3), (3, 0)].map(|(a, b)| sk.add_line_between(p[a], p[b]).unwrap());
+        let arc = sk.add_arc(mm(30.0, 10.0), mm(30.0, 0.0), mm(30.0, 20.0));
+        let a = sk.entity(arc).unwrap().point_refs();
+        for k in [
+            ConstraintKind::Fix { entity: axis },
+            ConstraintKind::Horizontal { a: bottom, b: None },
+            ConstraintKind::Fix { entity: p[0] },
+            ConstraintKind::Horizontal { a: top, b: None },
+            ConstraintKind::Coincident { a: a[1], b: p[1] },
+            ConstraintKind::Coincident { a: a[2], b: p[2] },
+            ConstraintKind::Tangent { a: arc, b: bottom },
+            ConstraintKind::Radius { curve: arc, value: 10e-3 },
+            ConstraintKind::Distance { a: axis, b: left, value: 10e-3, mode: DistanceMode::Minimum },
+            ConstraintKind::Distance { a: p[0], b: p[1], value: 20e-3, mode: DistanceMode::Minimum },
+        ] {
+            sk.add_constraint(k).unwrap();
+        }
+        assert!(sk.solve().is_solved());
+        ed.selection = vec![top];
+        let at = |k: f64| mm(40.0, 10.0) + mm(3.0, 2.0) * k;
+        ed.pointer_move(&mut d, at(0.0), false, false);
+        ed.hover = Some(arc);
+        ed.tool_down(&mut d, at(0.0), Some(arc), false, false);
+        for k in 1..=20 {
+            ed.tool_drag(&mut d, at(k as f64 / 20.0));
+        }
+        ed.tool_up(&mut d, at(1.0));
+        let end = d.sketch.point(p[2]).unwrap();
+        assert!(end.distance(mm(30.0, 20.0)) < 1e-9, "the arc's end is at {} mm", end * 1e3);
+        assert_eq!(ed.selection, vec![top]);
     }
 
     /// Live ss-sketch-drag-fully-defined s82 and ev1214-session-sketch-over-constrained s117: a line that can't move,
