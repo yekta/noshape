@@ -1,9 +1,9 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-24 21:35 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
+Updated 2026-12-24 21:47 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
 when a line here points there).
 
-## Now (12-24 21:35 UTC)
+## Now (12-24 21:47 UTC)
 
 **The lead's order (21:08):** 1) the line-waking stack: the player over all 3,002 takes, five of the 23 in the app (short
 ticket on vibe2), tests; land after the lead has named the 05:00 candidate (around midnight). 2) qa's three sketch tickets.
@@ -37,9 +37,9 @@ the landed ones there.
 - Open beside 3a81cc1958: Parallel on three lines (live keeps the third, one take only: not fitted).
 
 **2. Running (units on this server, logs in /root/tmp/skasm):**
-- **skasm-p5** (script p5.sh; summary **/root/tmp/skasm/p5.log**, test output **/root/tmp/skasm/p5t.log**): since 21:28 it waits for
+- **skasm-p5** (script p5.sh; summary **/root/tmp/skasm/p5.log**, test output **/root/tmp/skasm/p5t.log**): it got the slot and was compiling at 21:46. It had waited for
   vibe2's one build slot ("cargo: waiting for one of 1 build slots" is p5t.log's last line; held by look-screens since 21:27).
-  The slot has no order: whoever polls first gets it. Then: full tests of app-core, sketch, scene, part-studio-ui
+  The slot has no order: whoever polls first gets it. It runs: full tests of app-core, sketch, scene, part-studio-ui
   (TESTS n, 0 is green), the player's binary (BUILD), all takes, `played / NEW / WORSE / END`; results all5.res.
   The new player goes on after a sketch's ok and cancel, so a take that "worsens" may only have gone further than before.
 - **skasm-p6** (p6.sh; p6.log, p6b.log, p6t.log): waits for p5's BUILD line, then builds the app (vibe2 ~/tmp/skasm/app-73), runs
