@@ -3,10 +3,10 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{AnyElement, Div, FontWeight, InteractiveElement as _, ParentElement as _, Pixels, Stateful, Styled, div, px};
 use noshape_theme::FieldStyle;
 
-/// A dialog in the middle of the window: its corners and outline, and its own surface over the panels.
+/// A dialog in the middle of the window: its corners, outline and surface (the fields on it are `surface.control`).
 pub fn modal<E: Styled>(dialog: E) -> E {
     let look = &t().modal;
-    let dialog = if floating() { dialog.bg(paint(t().surface.raised)) } else { dialog };
+    let dialog = if floating() { dialog.bg(paint(t().surface.panel)) } else { dialog };
     dialog.rounded(px(look.radius)).border_color(paint(look.line))
 }
 
