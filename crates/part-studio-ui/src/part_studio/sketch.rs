@@ -7700,7 +7700,7 @@ impl PartStudioView {
                                 ),
                         )
                 } else if rho_box {
-                    let edge = gpui_kit::rgb_static(0xcccccc);
+                    let (edge, white) = (gpui_kit::rgb_static(0xcccccc), rgb(0xffffff));
                     let commit = st.clone();
                     div()
                         .id("sketch-otf-box")
@@ -7709,12 +7709,12 @@ impl PartStudioView {
                         .top(px(y - 13.0))
                         .w(px(159.))
                         .occlude()
-                        .child(div().h(px(13.)).flex().items_center().justify_center().bg(rgb(0xffffff)).border_1().border_color(edge).text_size(px(9.33)).text_color(p().text).child("◻◻◻"))
+                        .child(div().h(px(13.)).flex().items_center().justify_center().bg(white).border_1().border_color(edge).text_size(px(9.33)).text_color(p().text).child("◻◻◻"))
                         .child(
                             h_flex()
                                 .h(px(34.))
                                 .items_start()
-                                .bg(rgb(0xffffff))
+                                .bg(white)
                                 .border_1()
                                 .border_t_0()
                                 .border_color(edge)
@@ -7752,7 +7752,7 @@ impl PartStudioView {
                                         .items_center()
                                         .justify_center()
                                         .rounded(noshape_ui::corner(4.))
-                                        .bg(rgb(0xffffff))
+                                        .bg(white)
                                         .border_1()
                                         .border_color(edge)
                                         .cursor_pointer()
