@@ -3123,7 +3123,7 @@ impl SketchEditor {
                     }
                 }
             }
-            // (A crossing within a tenth of a pixel of the midpoint or quadrant is that point: an ellipse's quadrant
+            // (A crossing less than 0.4 px from the midpoint or quadrant is that point: an ellipse's quadrant
             // under its centre stays a Quadrant; the new line's vertical across a woken midpoint's level ends on that
             // midpoint, sk547-line-rubber-hover-mid s28. A line's midpoint half a pixel off the Origin's vertical stays a
             // Midpoint, live sketch-line-on-line-mid-i: see the Origin below.)
@@ -3160,7 +3160,7 @@ impl SketchEditor {
             }
             if on_mid {
                 let at = best.as_ref().map(|b| b.position);
-                crossings.retain(|x| aligned(x) && x.constraints.len() >= 2 && !to_origin(x) && at.is_none_or(|p| x.position.distance(p) > self.world_per_px * 0.1));
+                crossings.retain(|x| aligned(x) && x.constraints.len() >= 2 && !to_origin(x) && at.is_none_or(|p| x.position.distance(p) > self.world_per_px * 0.4));
             }
             // A line end's vertical or level along that line is the line: a crossing with it is on the line (live2
             // hm1217-midorg-b s38: level with a point, ON the vertical line, not VERTICAL with its woken end).
@@ -30494,6 +30494,29 @@ mod tests {
             let end = inf.as_ref().is_some_and(|i| i.kind == InferenceKind::Endpoint);
             assert_eq!((on(h), on(u), end), (both, both, !both), "{below} px below: {inf:?}");
         }
+    }
+
+    /// Live2 hm1224-ses-slotplate s180, -slotplate2 (t1 = t2): a line up from the lower edge's midpoint, past other lines'
+    /// midpoints a quarter of a pixel beside it, ends on the upper edge's MIDPOINT, not plumb with one of those.
+    #[test]
+    fn a_midpoint_beats_the_vertical_of_a_passed_midpoint_a_quarter_pixel_off_as_live2_slotplate() {
+        let px = 0.275365e-3;
+        let (mut ed, mut d) = editor(Tool::Line);
+        ed.world_per_px = px;
+        ed.screen_map = Some((DVec2::ZERO, v(px, 0.0), v(0.0, -px)));
+        for (y, shift) in [(-55e-3, 0.0), (55e-3, 0.0), (-9.964e-3, 0.0721e-3), (25.0074e-3, 0.0721e-3)] {
+            d.sketch.add_line(v(shift - 40e-3, y), v(shift + 40e-3, y));
+        }
+        let (from, to) = (v(0.0, -55e-3), v(0.0, 55e-3));
+        ed.pointer_move(&mut d, from, false, false);
+        click(&mut ed, &mut d, from);
+        for k in 1..=40 {
+            ed.pointer_move(&mut d, from.lerp(to, f64::from(k) / 40.0), false, false);
+        }
+        click(&mut ed, &mut d, to);
+        let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
+        assert_eq!(kinds.iter().filter(|k| matches!(k, ConstraintKind::Midpoint { .. })).count(), 2, "{kinds:?}");
+        assert_eq!(kinds.len(), 2, "{kinds:?}");
     }
 
     /// Live2 hm1217-midorg-a, -b (2 takes each) and sk1216-inf-mid-origin-zout s111: a Line's start jumped onto a line's
