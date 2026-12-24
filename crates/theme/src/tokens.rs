@@ -1319,6 +1319,10 @@ tokens! {
         arrow: Color,
         preview: Color,
         path: Color,
+        /// The dashes and squares that show what a point lines up with.
+        inference: Color,
+        /// What belongs to the constraint or value under the pointer.
+        related: Color,
         box_fill: Color,
         box_edge: Color,
         box_text: Color,

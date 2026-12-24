@@ -1818,6 +1818,15 @@ fn tool_ink(classic: [u8; 4]) -> [u8; 4] {
     if crate::view_look::new_look() { crate::palette::view().sketch_tool.ink.rgb8() } else { classic }
 }
 
+/// A sketch tool's mark: in the new look the theme's colour, as strong as Classic's.
+fn tool_mark(classic: [u8; 4], own: noshape_theme::Color) -> [u8; 4] {
+    if !crate::view_look::new_look() {
+        return classic;
+    }
+    let [r, g, b, _] = own.rgb8();
+    [r, g, b, classic[3]]
+}
+
 /// A hollow square manipulator (live sketch/136), `side` px, centred on `q`.
 fn push_hollow_square(wide: &mut Vec<(Vec<DVec2>, [u8; 4], f32)>, q: DVec2, px: f64, side: f64) {
     let h = px * side * 0.5;
@@ -10707,7 +10716,7 @@ impl SketchEditor {
         };
         let preview_color = preview_color();
         let ink = crate::palette::rgb8(crate::palette::view().sketch_tool.ink.hex());
-        let guide_color = INFERENCE_COLOR;
+        let guide_color = tool_mark(INFERENCE_COLOR, crate::palette::view().sketch_tool.inference);
         let on_top = LineSegment::ON_TOP;
         // Manipulators drawn wider than `poly`'s 2 px, added after it (in order).
         let mut wide: Vec<(Vec<DVec2>, [u8; 4], f32)> = Vec::new();
@@ -11233,7 +11242,7 @@ impl SketchEditor {
             let color = crate::palette::view().highlight.chip.rgb8();
             let pts = data.sketch.tessellate(id, self.world_per_px * 0.25);
             wide.push((pts.clone(), color, 5.0));
-            wide.push((pts, EXTEND_LINE_CORE, 2.0));
+            wide.push((pts, tool_mark(EXTEND_LINE_CORE, crate::palette::view().sketch.under_defined), 2.0));
             if let Some(b) = self.extend_end.and_then(|e| data.sketch.point(e)) {
                 points.points.push(PointSprite { position: w(b), color, pick_id: 0, size: 11.0, style: on_top, _pad: 0 });
             }
@@ -11345,8 +11354,9 @@ impl SketchEditor {
                                 let n = (((to - from).abs() / TAU * 96.0).ceil() as usize).clamp(4, 96);
                                 (0..=n).map(|i| c + DVec2::from_angle(from + (to - from) * i as f64 / n as f64) * r).collect()
                             };
-                            wide.push((arc(rr, a0, a1), CIRCULAR_HANDLE_COLOR, 4.0));
-                            push_hollow_arrow_in(&mut wide, base, t, px, CIRCULAR_ARROW_STEM_PX, CIRCULAR_HANDLE_COLOR, [0xff, 0xff, 0xff, 0xff]);
+                            let (outline, middle) = handle(Handle::Idle, (CIRCULAR_HANDLE_COLOR, [0xff, 0xff, 0xff, 0xff]));
+                            wide.push((arc(rr, a0, a1), outline, 4.0));
+                            push_hollow_arrow_in(&mut wide, base, t, px, CIRCULAR_ARROW_STEM_PX, outline, middle);
                             if !self.circular_step().1 {
                                 let ra = rr / CIRCULAR_HANDLE_AT * (1.0 + CIRCULAR_LABEL_BEYOND);
                                 let end = a0 + self.circular_angle;
@@ -11354,7 +11364,7 @@ impl SketchEditor {
                                 let mut segs = Vec::new();
                                 for a in [a0, end] {
                                     let u = DVec2::from_angle(a);
-                                    wide.push((vec![c, c + u * rr], CIRCULAR_RAY_COLOR, 2.0));
+                                    wide.push((vec![c, c + u * rr], tool_mark(CIRCULAR_RAY_COLOR, crate::palette::view().sketch_tool.path), 2.0));
                                     segs.push([c + u * rr, c + u * (ra + px * 6.0)]);
                                 }
                                 let pts = arc(ra, a0, end);
@@ -11443,7 +11453,7 @@ impl SketchEditor {
             let picks = self.tool_picks();
             related.retain(|e| !hover_roles.iter().any(|(h, _)| h == e) || picks.contains(e) || self.mirror_axis == Some(*e));
             for (e, master) in hover_roles.iter().filter(|(e, master)| *master || !dim_lit.contains(e)) {
-                let color = if *master { [0xf2, 0xff, 0x80, 255] } else { crate::palette::view().highlight.hover.rgb8() };
+                let color = if *master { tool_mark([0xf2, 0xff, 0x80, 255], crate::palette::view().sketch_tool.related) } else { crate::palette::view().highlight.hover.rgb8() };
                 if is_point(&data.sketch, *e) {
                     if let Some(p) = data.sketch.point(*e) {
                         points.points.push(PointSprite { position: w(p), color, pick_id: 0, size: 9.0, style: on_top, _pad: 0 });
@@ -11457,11 +11467,11 @@ impl SketchEditor {
         for e in &related {
             if is_point(&data.sketch, *e) {
                 if let Some(p) = data.sketch.point(*e) {
-                    points.points.push(PointSprite { position: w(p), color: [0xf2, 0xff, 0x80, 200], pick_id: 0, size: 11.0, style: on_top, _pad: 0 });
+                    points.points.push(PointSprite { position: w(p), color: tool_mark([0xf2, 0xff, 0x80, 200], crate::palette::view().sketch_tool.related), pick_id: 0, size: 11.0, style: on_top, _pad: 0 });
                 }
             } else {
                 let pts3: Vec<[f32; 3]> = data.sketch.tessellate(*e, self.world_per_px * 0.5).iter().map(|p| w(*p)).collect();
-                lines.push_polyline(&pts3, [0xf2, 0xff, 0x80, 150], 0, 5.0, on_top);
+                lines.push_polyline(&pts3, tool_mark([0xf2, 0xff, 0x80, 150], crate::palette::view().sketch_tool.related), 0, 5.0, on_top);
             }
         }
         // A hovered pattern glyph (live sketch/2222): every instance's curves
@@ -11492,7 +11502,7 @@ impl SketchEditor {
                 }
                 if !is_point(&data.sketch, e) {
                     let pts3: Vec<[f32; 3]> = data.sketch.tessellate(e, self.world_per_px * 0.5).iter().map(|p| w(*p)).collect();
-                    lines.push_polyline(&pts3, [0xf2, 0xff, 0x80, 255], 0, 3.0, on_top);
+                    lines.push_polyline(&pts3, tool_mark([0xf2, 0xff, 0x80, 255], crate::palette::view().sketch_tool.related), 0, 3.0, on_top);
                 }
             }
         }
@@ -11547,7 +11557,7 @@ impl SketchEditor {
             let guides = if aligned.is_empty() { inf.reference.filter(|_| !(self.tool == Tool::Line && is_direction(inf.kind))).into_iter().collect() } else { aligned };
             for r in guides.into_iter().filter(|r| inferred_dash.is_none_or(|(a, _)| a.distance(*r) > self.world_per_px * 0.5)) {
                 // Live (part-studio/1032): a 1 px yellow dash, 4 px on / 4 off, as on a rubber band.
-                lines.push_polyline(&[w(r), w(inf.position)], INFERRED_DASH_COLOR, 0, 1.0, on_top | LineSegment::INFERRED);
+                lines.push_polyline(&[w(r), w(inf.position)], tool_mark(INFERRED_DASH_COLOR, crate::palette::view().sketch_tool.inference), 0, 1.0, on_top | LineSegment::INFERRED);
             }
         }
         // A point inference marks its point; a direction inference of the
@@ -11560,7 +11570,7 @@ impl SketchEditor {
         let mut snap_square = |q: DVec2| {
             let half = SNAP_SQUARE_HALF_PX * self.world_per_px;
             let pts3: Vec<[f32; 3]> = [(-1., -1.), (1., -1.), (1., 1.), (-1., 1.), (-1., -1.)].iter().map(|(x, y)| w(q + DVec2::new(*x, *y) * half)).collect();
-            lines.push_polyline(&pts3, SNAP_SQUARE_COLOR, 0, 1.0, on_top);
+            lines.push_polyline(&pts3, tool_mark(SNAP_SQUARE_COLOR, crate::palette::view().sketch_tool.inference), 0, 1.0, on_top);
         };
         let point_like = |k: InferenceKind| matches!(k, InferenceKind::Endpoint | InferenceKind::Center | InferenceKind::Midpoint | InferenceKind::Quadrant);
         // (Tangent arc: none before its start is picked, the end's disc shows alone: live2 hm1221-userflow4 s36.)
@@ -11596,17 +11606,13 @@ impl SketchEditor {
             points.points.push(PointSprite { position: w(q), color: crate::palette::view().highlight.hover.rgb8(), pick_id: 0, size: 9.0, style: on_top, _pad: 0 });
         }
         // Profile inspector issues: red markers, the focused one larger with its curves.
-        let issue_red = [0xbd, 0x30, 0x39, 255];
+        let issue_red = tool_mark([0xbd, 0x30, 0x39, 255], crate::palette::view().sketch.conflict);
         for q in &self.issue_markers {
             points.points.push(PointSprite { position: w(*q), color: issue_red, pick_id: 0, size: 9.0, style: on_top, _pad: 0 });
         }
         if let Some((q, ents)) = &self.issue_highlight {
-            let (band, dot) = if crate::view_look::new_look() {
-                let lit = &crate::palette::view().highlight;
-                (lit.selected.rgb8(), lit.selected.rgb8())
-            } else {
-                ([0xf2, 0xff, 0x80, 200], [0xf2, 0xe0, 0x30, 255])
-            };
+            let lit = crate::palette::view().highlight.selected;
+            let (band, dot) = (tool_mark([0xf2, 0xff, 0x80, 200], lit), tool_mark([0xf2, 0xe0, 0x30, 255], lit));
             for e in ents {
                 let pts3: Vec<[f32; 3]> = data.sketch.tessellate(*e, self.world_per_px * 0.5).iter().map(|p| w(*p)).collect();
                 lines.push_polyline(&pts3, band, 0, 5.0, on_top);
@@ -11671,7 +11677,7 @@ impl SketchEditor {
             lines.push_polyline(&pts3, color, 0, width, style);
         }
         if let Some((a, c)) = inferred_dash {
-            let color = if self.tool == Tool::Line { INFERRED_DASH_COLOR } else { DIRECTION_DASH_COLOR };
+            let color = tool_mark(if self.tool == Tool::Line { INFERRED_DASH_COLOR } else { DIRECTION_DASH_COLOR }, crate::palette::view().sketch_tool.inference);
             lines.push_polyline(&[w(a), w(c)], color, 0, 1.0, on_top | LineSegment::INFERRED);
         }
         // Dash-dot laid out along the whole curve here: the line shader's

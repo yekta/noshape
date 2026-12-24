@@ -85,6 +85,12 @@ What one drags (arrows, rings, the move triad, a section's handles) goes through
 colours back, the new look reads `[view3d.handle]` (idle, quiet, hovered, dragged). Mate signs read `[view3d.mate]`, and what is
 hovered, picked or drawn on a drawing's sheet `[view3d.sheet]`: plain values, since the paper is white in the dark theme too.
 
+What else is drawn over the view: `[view3d.select-box]` (the dragged box: its line, and the pixel beside it),
+`[view3d.sketch] frame` and `name` (the open sketch), `[view3d.sketch-tool] inference` (what a point lines up with) and
+`related` (what a constraint belongs to), `[view3d.dimension] hover` and `selected`, `[view3d.edge] hidden` and
+`hidden-unshaded`. The theme's test holds lines and marks to 3:1 on the background (a drawing's on white) and the names and
+the cube's labels to 4.5:1. The amber of what is hovered and picked is the exception: it lies on a part, wider than the line.
+
 ## Speed
 
 The limit: at most 1 ms of GPU time more per frame on a Mac for the NIST assembly, turning. Measured with
