@@ -617,6 +617,12 @@ pub fn with_section_work<T>(steps: u64, f: impl FnOnce() -> T) -> T {
 /// past it the kernel's steps stop as if cancelled. Also whether it was spent: the same answer on a fast or a busy
 /// machine, unlike a deadline (docs/TESTS.md "Budgets"). NOSHAPE_WORK_TRACE=1 prints the steps under `what`.
 pub fn with_work<T>(what: &str, steps: u64, f: impl FnOnce() -> T) -> (T, bool) {
+    let (r, used) = with_work_counted(what, steps, f);
+    (r, used > steps)
+}
+
+/// [`with_work`], returning the steps taken.
+pub fn with_work_counted<T>(what: &str, steps: u64, f: impl FnOnce() -> T) -> (T, u64) {
     struct End<'a>(&'a std::cell::Cell<u64>);
     impl Drop for End<'_> {
         fn drop(&mut self) {
@@ -633,7 +639,7 @@ pub fn with_work<T>(what: &str, steps: u64, f: impl FnOnce() -> T) -> (T, bool) 
     if std::env::var_os("NOSHAPE_WORK_TRACE").is_some() {
         eprintln!("work: {what} {used} steps{}", if used > steps { " (spent)" } else { "" });
     }
-    (r, used > steps)
+    (r, used)
 }
 
 /// The steps of work the last [`section`] under [`with_section_work`] took on this thread.

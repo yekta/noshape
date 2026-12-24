@@ -76,39 +76,76 @@ fn edges_at(shape: &k::Shape, points: &[DVec3], tol: f64) -> FResult<Option<Vec<
     Ok(Some(found))
 }
 
+/// The mixed corners [`concave_first`] takes: all three edges picked, or two; of those, only where every concave edge ends
+/// square on a plane, the corner an exact torus.
+#[derive(Clone, Copy, PartialEq)]
+enum MixedCorners {
+    Picked,
+    ThirdUnpicked,
+    ThirdUnpickedSquare,
+}
+
+impl MixedCorners {
+    /// The steps of work a try may take, several times what the largest one that came out took (40k at square corners,
+    /// 6.5k at others): the last of them stands in for an error, which mustn't take seconds longer.
+    fn work(self) -> u64 {
+        match self {
+            MixedCorners::Picked => u64::MAX,
+            MixedCorners::ThirdUnpickedSquare => 240_000,
+            MixedCorners::ThirdUnpicked => 60_000,
+        }
+    }
+}
+
 /// A round's edges with a mixed corner (three picked edges at a vertex, convex and concave) as live's: the concave ones
 /// rounded first, then the convex ones with the edges they run on into tangentially round the concave rounds, so each
 /// such corner is one face of their chain 3.5 back from the vertex (c2-genesis-trunk-hanger's "3.7": six corner faces of
 /// 40.115 mm², live conic-fillet-corners-1201), not caps where the tools crossed. False (the body as it was) where
-/// there's no such corner or either pass fails.
-/// `beside_unpicked`: at corners whose third edge isn't picked, the convex rounds roll round the concave ones and off the
-/// part along that edge's side (live fillet-face-chain-duct-1224's face; an L-bracket's inner face).
-fn concave_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &super::blend_section::BlendSpec, beside_unpicked: bool) -> FResult<bool> {
+/// either pass fails, None where there's no such corner.
+/// At corners whose third edge isn't picked, the convex rounds roll round the concave ones and off the part along that
+/// edge's side (live fillet-face-chain-duct-1224's face; an L-bracket's inner face).
+fn concave_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &super::blend_section::BlendSpec, corners: MixedCorners) -> FResult<Option<bool>> {
+    super::blend_section::with_tools_work(corners.work(), || concave_rounds_first(ev, bi, edges, spec, corners))
+}
+
+fn concave_rounds_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &super::blend_section::BlendSpec, corners: MixedCorners) -> FResult<Option<bool>> {
     let before = ev.ctx.bodies[bi].clone();
     let shape = &before.shape;
-    let Some(links) = TangentLinks::new(shape) else { return Ok(false) };
+    let Some(links) = TangentLinks::new(shape) else { return Ok(None) };
     let convexity: BTreeMap<usize, i32> = edges.iter().map(|&e| (e, links.convexity(e))).collect();
-    let mixed = links.vertex_edges.iter().any(|ve| {
-        let picked: Vec<i32> = ve.iter().filter_map(|e| convexity.get(&(*e as usize)).copied()).collect();
-        ve.len() == 3 && picked.len() == if beside_unpicked { 2 } else { 3 } && picked.contains(&1) && picked.contains(&-1)
-    });
+    let beside_unpicked = corners != MixedCorners::Picked;
+    let mixed: Vec<&Vec<u32>> = links
+        .vertex_edges
+        .iter()
+        .filter(|ve| {
+            let picked: Vec<i32> = ve.iter().filter_map(|e| convexity.get(&(*e as usize)).copied()).collect();
+            ve.len() == 3 && picked.len() == if beside_unpicked { 2 } else { 3 } && picked.contains(&1) && picked.contains(&-1)
+        })
+        .collect();
+    let square = |ve: &[u32]| {
+        let Some(&c) = ve.iter().find(|e| convexity.get(&(**e as usize)) == Some(&-1)) else { return false };
+        let Ok(k::Curve::Line { direction, .. }) = links.edges[c as usize].edge_info().map(|i| i.curve) else { return false };
+        let mut others = ve.iter().filter(|e| **e != c).map(|&e| &links.edge_faces[e as usize]);
+        let (Some(a), Some(b)) = (others.next(), others.next()) else { return false };
+        a.iter().filter(|f| b.contains(f)).any(|&f| matches!(links.faces[f as usize].face_surface(), Ok(k::Surface::Plane(p)) if p.normal.normalize().cross(direction.normalize()).length() < 1e-6))
+    };
     let (concave, convex): (Vec<usize>, Vec<usize>) = edges.iter().partition(|&&e| convexity[&e] < 0);
-    if !mixed || convex.iter().any(|e| convexity[e] == 0) {
-        return Ok(false);
+    if mixed.is_empty() || (corners == MixedCorners::ThirdUnpickedSquare && !mixed.iter().all(|ve| square(ve))) || convex.iter().any(|e| convexity[e] == 0) {
+        return Ok(None);
     }
     // (Each convex edge found again by its middle: the concave rounds only cut them back at their ends.)
     let middles: Vec<DVec3> = convex.iter().filter_map(|&e| links.edges[e].edge_info().ok().and_then(|i| links.edges[e].point_at(0.5 * (i.first_param + i.last_param)).ok())).collect();
     if middles.len() != convex.len() {
-        return Ok(false);
+        return Ok(None);
     }
     let bodies = ev.ctx.bodies.len();
-    let restore = |ev: &mut EvalCtx| -> FResult<bool> {
+    let restore = |ev: &mut EvalCtx| -> FResult<Option<bool>> {
         // (A pass that split the part put its pieces after it.)
         while ev.ctx.bodies.len() > bodies {
             ev.ctx.bodies.remove(bi + 1);
         }
         ev.ctx.bodies[bi] = before.clone();
-        Ok(false)
+        Ok(Some(false))
     };
     if super::blend_section::section_blend(ev, bi, &concave, spec).is_err() || ev.ctx.bodies.len() != bodies {
         return restore(ev);
@@ -123,7 +160,7 @@ fn concave_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &super::ble
         if super::blend_section::section_blend(ev, bi, &chain, &spec).is_err() || ev.ctx.bodies.len() != bodies {
             return restore(ev);
         }
-        return Ok(true);
+        return Ok(Some(true));
     }
     // (Only on the new rounds' own ends, each next to a pick; each run on its own, its ends rolling off the part.)
     let middle = |e: usize| now_edges[e].edge_info().ok().and_then(|i| now_edges[e].point_at(0.5 * (i.first_param + i.last_param)).ok());
@@ -146,7 +183,7 @@ fn concave_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &super::ble
             return restore(ev);
         }
     }
-    Ok(true)
+    Ok(Some(true))
 }
 
 /// Edges meeting at a shared vertex with parallel tangents (within ~1 degree), of one convexity: a chain stops where a
@@ -272,6 +309,41 @@ fn curved_edge_left_open(shape: &k::Shape, edges: &[usize], any_convexity: bool)
         let straight = links.edges.get(e).and_then(|x| x.edge_info().ok()).is_some_and(|i| matches!(i.curve, k::Curve::Line { .. }));
         !straight && links.neighbours(e).iter().any(|&o| !edges.contains(&o) && links.share_a_face(e, o))
     })
+}
+
+/// Which way chains without tangent propagation end at a concave arc of a flat face (a bracket's side beside its inner
+/// round): an arc picked without its neighbours rolls off the part at both ends, a line picked without the arc would run
+/// on into the part, an error in live (fillet-l-corner-1224).
+#[derive(PartialEq)]
+enum AtConcaveArc {
+    RollsOff,
+    RunsIn,
+}
+
+fn at_concave_arc(shape: &k::Shape, edges: &[usize]) -> Option<AtConcaveArc> {
+    let links = TangentLinks::new(shape)?;
+    let info = |e: usize| links.edges.get(e).and_then(|x| x.edge_info().ok());
+    // (Concave: the face lies outside the arc's circle.)
+    let concave = |e: usize, o: usize| {
+        let Some(i) = info(e) else { return false };
+        let k::Curve::Circle { center, .. } = i.curve else { return false };
+        let Ok(p) = links.edges[e].point_at(0.5 * (i.first_param + i.last_param)) else { return false };
+        let out = p + (p - center) * 1e-3;
+        let shared = links.edge_faces[e].iter().filter(|f| links.edge_faces[o].contains(f)).map(|&f| &links.faces[f as usize]);
+        shared.into_iter().any(|f| f.is_planar() && f.contains_point(out, 1e-9).unwrap_or(false))
+    };
+    let line = |e: usize| info(e).is_some_and(|i| matches!(i.curve, k::Curve::Line { .. }));
+    let mut found = None;
+    for &e in edges.iter().filter(|&&e| links.convexity(e) > 0) {
+        for o in links.neighbours(e).into_iter().filter(|o| !edges.contains(o) && links.share_a_face(e, *o)) {
+            let end = if concave(e, o) { AtConcaveArc::RollsOff } else if line(e) && links.convexity(o) > 0 && concave(o, e) { AtConcaveArc::RunsIn } else { return None };
+            if found.as_ref().is_some_and(|f| *f != end) {
+                return None;
+            }
+            found = Some(end);
+        }
+    }
+    found
 }
 
 /// The round corners left out between two picked straight edges: live rounds them too without tangent propagation, from
@@ -1185,6 +1257,16 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             return err("Edges must form single chain per part.");
         }
         let unpropagated = |r: f64| super::blend_section::BlendSpec { section: super::blend_section::Section::Circular, r1: r, r2: r, width: None, partial: None, run_on: true, cliff: false, sides: None, overflow: false, reference: None, over_rounds: false };
+        let arc_end = if stops && !width && special.is_none() { at_concave_arc(&body.shape, &chain) } else { None };
+        match arc_end {
+            Some(AtConcaveArc::RollsOff) => {
+                let spec = super::blend_section::BlendSpec { over_rounds: true, ..unpropagated(radius) };
+                super::blend_section::section_blend(ev, bi, &chain, &spec)?;
+                continue;
+            }
+            Some(AtConcaveArc::RunsIn) => return err("Failed to fillet selections."),
+            None => {}
+        }
         if stops && curved_edge_left_open(&body.shape, &chain, true) {
             return err("Adjoining edge not filleted.");
         }
@@ -1198,7 +1280,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             if let Some(p) = &spec.partial {
                 super::blend_section::check_partial(&body.shape, &edges, p)?;
             }
-            if spec.partial.is_none() && propagate && !faces_only && concave_first(ev, bi, &edges, &spec, false)? {
+            if spec.partial.is_none() && propagate && !faces_only && concave_first(ev, bi, &edges, &spec, MixedCorners::Picked)? == Some(true) {
                 continue;
             }
             super::blend_section::section_blend(ev, bi, &edges, &spec)?;
@@ -1344,6 +1426,12 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         if !width && super::blend_section::concave_run_blend(ev, bi, &edges, radius).unwrap_or(false) {
             continue;
         }
+        // Concave and convex picks meeting at a square corner whose third edge isn't picked: live's torus, where OCCT leaves
+        // a B-spline patch (fillet-l-corner-1224).
+        let square_corners = if width || edges.len() < 2 { None } else { concave_first(ev, bi, &edges, &unpropagated(radius), MixedCorners::ThirdUnpickedSquare).unwrap_or(None) };
+        if square_corners == Some(true) {
+            continue;
+        }
         // A V corner OCCT never rounds: rolling balls first, as after its failed try (c2-impeller-loft's Fillet 29: that
         // try 0.5 of its 1.06 s).
         if v_corner {
@@ -1435,7 +1523,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             // wall raised past the plate (asm-scissor-lift's Studio 9cbb0e Fillet 18).
             Err(_) if !width && super::cusp_blend::cusp_wall_round(ev, bi, &edges, radius).unwrap_or(false) => continue,
             // Concave and convex picks meeting at a corner whose third edge isn't picked.
-            Err(_) if !width && concave_first(ev, bi, &edges, &unpropagated(radius), true).unwrap_or(false) => continue,
+            Err(_) if !width && square_corners.is_none() && concave_first(ev, bi, &edges, &unpropagated(radius), MixedCorners::ThirdUnpicked).is_ok_and(|r| r == Some(true)) => continue,
             Err(_) if cut_slivers && propagate && !faces_only && tangent_chain(&body.shape, &picked, false) != edges => {
                 work.push((bi, picked, false));
                 continue;

@@ -1713,10 +1713,30 @@ const TOOLS_WORK: u64 = u64::MAX / 2;
 /// `f`, a Boolean of a round's tools, given up past [`TOOLS_WORK`]: lofted tools along a thread's or a loft's wall touch it
 /// all the way, and OCCT's cut took minutes to come out bad (c2-config-parts-screws, c2-loft-paths-guides).
 fn tools_boolean<T>(f: impl FnOnce() -> FResult<T>) -> FResult<T> {
-    match k::with_work("fillet.tools", TOOLS_WORK, f) {
-        (_, true) => Err(fail("the rounds' Booleans took too much work")),
-        (r, false) => r,
+    let left = TOOLS_LEFT.get();
+    let (r, used) = k::with_work_counted("fillet.tools", left.min(TOOLS_WORK), f);
+    TOOLS_LEFT.set(left.saturating_sub(used));
+    if used > left.min(TOOLS_WORK) { Err(fail("the rounds' Booleans took too much work")) } else { r }
+}
+
+thread_local! {
+    static TOOLS_LEFT: std::cell::Cell<u64> = const { std::cell::Cell::new(u64::MAX) };
+}
+
+/// `f`, a try at rounds, its tools' Booleans given `steps` of work between them.
+pub(super) fn with_tools_work<T>(steps: u64, f: impl FnOnce() -> T) -> T {
+    struct Restore(u64);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            TOOLS_LEFT.set(self.0);
+        }
     }
+    let _restore = Restore(TOOLS_LEFT.replace(steps));
+    let r = f();
+    if std::env::var_os("NOSHAPE_WORK_TRACE").is_some() {
+        eprintln!("work: fillet.try {} of {steps} steps", steps.saturating_sub(TOOLS_LEFT.get()));
+    }
+    r
 }
 
 fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball: bool, made: Option<BallTools>, at_middle: bool) -> FResult<()> {

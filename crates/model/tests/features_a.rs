@@ -5720,15 +5720,41 @@ fn a_lips_round_stops_where_its_edge_goes_on_in_line_with_another_face() {
     }
 }
 
-/// An L-bracket's inner edge and the edges beside it on one leg: the concave round first, then the ball rolls round it
-/// and off the part along the other leg's side, a torus the leg's wall cuts (live's rule at such a corner,
-/// fillet-face-chain-duct-1224). The volume from the same geometry integrated by hand.
+/// The corner of an L-bracket's inner edge and the edges beside it on one leg, all of live's fillet-l-corner-1224: the
+/// concave round first, then the ball rolls round it and off the part along the other leg's side, a torus the leg's wall
+/// cuts. An arc of the inner round picked alone rolls off at both ends; the leg's edge alone would run into the other leg.
+/// (Volumes integrated by hand: live's readout is up to 0.1 mm³ off where the far edge is rounded too, its STEP isn't.)
 #[test]
-fn a_brackets_inner_corner_is_rounded_with_the_edges_of_one_leg() {
-    for propagation in [false, true] {
+fn a_brackets_inner_corner_is_rounded_as_in_live() {
+    let square = [(0.0, 0.0), (60.0, 0.0), (60.0, 20.0), (20.0, 20.0), (20.0, 50.0), (0.0, 50.0)];
+    let open = [(-60.0, 0.0), (60.0, 0.0), (60.0, 20.0), (20.0, 20.0), (0.7164, 42.9813), (-60.0, 42.9813)];
+    let sharp = [(0.0, 0.0), (60.0, 0.0), (60.0, 20.0), (20.0, 20.0), (35.0, 45.9808), (0.0, 45.9808)];
+    let (inner, side, other, far) = (DVec3::new(0.0, 0.02, 0.02), DVec3::new(0.02, 0.04, 0.02), DVec3::new(-0.02, 0.04, 0.02), DVec3::new(0.0, 0.06, 0.02));
+    let on_arc = 0.022 - 0.002 * 0.5f64.sqrt();
+    let arc = DVec3::new(0.02, on_arc, on_arc);
+    let (face, both) = (vec![inner, side, other, far], vec![inner, side, other]);
+    // (Profile, inner edge rounded first, picks, radius in mm, propagation off and on: faces, tori and change in mm³.)
+    type Live = Option<(usize, usize, f64)>;
+    let same = |faces: usize, tori: usize, change: f64| [Some((faces, tori, change)); 2];
+    let cases: Vec<([(f64, f64); 6], bool, Vec<DVec3>, u32, [Live; 2])> = vec![
+        (square, false, face.clone(), 2, same(14, 2, -72.7147)),
+        (square, false, vec![inner, side], 2, same(11, 1, -2.7881)),
+        (square, false, both.clone(), 2, same(13, 2, -39.9124)),
+        (square, false, vec![side], 2, same(9, 0, -34.3363)),
+        (square, false, face.clone(), 5, same(14, 2, -492.3624)),
+        (square, true, vec![side], 2, [None, Some((12, 1, -59.9540))]),
+        (square, true, vec![side, arc], 2, [Some((11, 1, -37.1244)), Some((12, 1, -59.9540))]),
+        (square, true, vec![arc], 2, [Some((10, 1, -5.7107)), Some((12, 1, -59.9540))]),
+        (open, false, face.clone(), 2, same(14, 2, -101.1549)),
+        (open, false, both.clone(), 2, same(13, 2, -68.3526)),
+        (sharp, false, face, 2, same(14, 2, 2.8394)),
+        (sharp, false, both, 2, same(13, 2, 35.6418)),
+    ];
+    let mut wrong = Vec::new();
+    for (i, (profile, rounded, picks, radius, live)) in cases.into_iter().enumerate() {
         let mut t = T::new();
         let mut sk = noshape_sketch::Sketch::new();
-        let at = [(0.0, 0.0), (0.06, 0.0), (0.06, 0.02), (0.02, 0.02), (0.02, 0.05), (0.0, 0.05)].map(|p| DVec2::new(p.0, p.1));
+        let at = profile.map(|p| DVec2::new(p.0, p.1) * 1e-3);
         for i in 0..at.len() {
             sk.add_line(at[i], at[(i + 1) % at.len()]);
         }
@@ -5736,16 +5762,32 @@ fn a_brackets_inner_corner_is_rounded_with_the_edges_of_one_leg() {
         let region = t.regions(id)[0].clone();
         let x = t.extrude(region, "40 mm", "NEW");
         t.set(x, "symmetric", b(true));
+        if rounded {
+            let edge = edge_near(&t.ok().context.bodies[0], inner);
+            t.add("fillet", &[("entities", q(vec![edge])), ("radius", e("2 mm"))]);
+        }
         let body = t.ok().context.bodies[0].clone();
         let volume = |b: &Body| b.shape.volume().unwrap() * 1e9;
-        let picks = [DVec3::new(0.0, 0.02, 0.02), DVec3::new(0.02, 0.04, 0.02), DVec3::new(-0.02, 0.04, 0.02)].map(|p| edge_near(&body, p)).to_vec();
-        t.add("fillet", &[("entities", q(picks)), ("radius", e("2 mm")), ("tangentPropagation", b(propagation))]);
-        let r = t.ok();
-        let round = &r.context.bodies[0];
-        let tori = round.shape.faces().iter().filter(|f| matches!(f.face_surface(), Ok(noshape_kernel::Surface::Torus { .. }))).count();
-        let more = volume(round) - volume(&body);
-        assert!(tori == 2 && (more + 39.9124).abs() < 1e-3, "propagation {propagation}: {tori} tori, {more} mm3");
+        let edges: Vec<_> = picks.iter().map(|p| edge_near(&body, *p)).collect();
+        let round = t.add("fillet", &[("entities", q(edges)), ("radius", e(&format!("{radius} mm"))), ("tangentPropagation", b(false))]);
+        for (propagation, live) in [false, true].into_iter().zip(live) {
+            t.set(round, "tangentPropagation", b(propagation));
+            let r = t.regen();
+            let ours = (r.display.features.last().unwrap().status != FeatureStatus::Error).then(|| {
+                let b = &r.context.bodies[0];
+                let tori = b.shape.faces().iter().filter(|f| matches!(f.face_surface(), Ok(noshape_kernel::Surface::Torus { .. }))).count();
+                (b.shape.faces().len(), tori, volume(b) - volume(&body))
+            });
+            let alike = match (ours, live) {
+                (Some(a), Some(b)) => (a.0, a.1) == (b.0, b.1) && (a.2 - b.2).abs() < 1e-3,
+                (a, b) => a.is_none() && b.is_none(),
+            };
+            if !alike {
+                wrong.push(format!("case {i}, propagation {propagation}: {ours:?}, live {live:?}"));
+            }
+        }
     }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
 /// One edge of a groove's rim where it crosses a chamfered hole, picked alone: as live (rail-edge-fillet-1224), its round
