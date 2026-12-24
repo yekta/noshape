@@ -176,7 +176,8 @@ impl Render for NumberingPrefsView {
                 .border_1()
                 .rounded_t(noshape_ui::corner(4.))
                 .when(active, |d| d.border_color(rgb(0xdee2e6)).bg(rgb(0xffffff)))
-                .when(!active, |d| d.border_color(rgba(0)).cursor_pointer().hover(|d| d.border_color(rgb(0xe9ecef))))
+                .when(!active, |d| d.border_color(rgba(0)).cursor_pointer())
+                .when(!active && !noshape_ui::floating(), |d| d.hover(|d| d.border_color(rgb(0xe9ecef))))
                 .map(|d| noshape_ui::pane_tab(d, active))
                 .child(*t)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {

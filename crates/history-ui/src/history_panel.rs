@@ -374,6 +374,8 @@ impl HistoryPanel {
         let pal = p();
         let doc = self.doc.read(cx).session.doc.clone();
         let edit = self.filter_edit.clone();
+        // (The new look's letters are wider: a date and its time need more room.)
+        let field_w = if noshape_ui::floating() { 190. } else { 148. };
         let label = |t: &'static str| div().w(px(100.)).flex_none().pt(px(12.)).pl(px(4.)).text_size(px(11.)).text_color(rgb(0x666666)).child(t);
         // Select lists hang under their field (bounds recorded on paint).
         let (tab_anchor, by_anchor): (BoundsCell, BoundsCell) = Default::default();
@@ -388,7 +390,7 @@ impl HistoryPanel {
                 .map(|d| crate::ui_script::mark(d, || format!("field:{name}")))
                 .relative()
                 .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
-                .w(px(148.))
+                .w(px(field_w))
                 .h(px(34.))
                 .pl(px(8.))
                 .pr(px(6.))
@@ -411,7 +413,7 @@ impl HistoryPanel {
             .on_click(move |_: &ClickEvent, window, cx| {
             let (view, tabs) = (view.clone(), tabs.clone());
             let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, _, _| {
-                m = m.select_list(148.);
+                m = m.select_list(field_w);
                 let v = view.clone();
                 m = m.item(crate::os_menu::OsMenuItem::new("Any").on_click(move |_, _, cx| v.update(cx, |t, cx| {
                     t.filter_edit.tab = None;
@@ -433,7 +435,7 @@ impl HistoryPanel {
         let by_select = select("hist-f-by", "Modified by", edit.by.label().into(), &by_anchor).on_click(move |_: &ClickEvent, window, cx| {
             let view = view.clone();
             let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, _, _| {
-                m = m.select_list(148.);
+                m = m.select_list(field_w);
                 for by in ModifiedBy::ALL {
                     let v = view.clone();
                     m = m.item(crate::os_menu::OsMenuItem::new(by.label()).on_click(move |_, _, cx| v.update(cx, |t, cx| {
@@ -445,7 +447,7 @@ impl HistoryPanel {
             });
             crate::os_menu::open(under(&ba), menu, window, cx);
         });
-        let mut types = h_flex().joined().w(px(148.)).flex_wrap().gap(px(6.)).pl(px(3.)).pt(px(4.));
+        let mut types = h_flex().joined().w(px(field_w)).flex_wrap().gap(px(6.)).pl(px(3.)).pt(px(4.));
         for (kind, icon, tip) in FILTER_KINDS {
             let on = edit.kinds.contains(&kind);
             types = types.child(crate::ui::icon_button(SharedString::from(format!("hist-f-kind-{kind}")), icon, 30., on, cx).tooltip(tip).map(|d| crate::ui_script::mark(d, || format!("button:Tab types:{tip}"))).on_click(cx.listener(move |t, _: &ClickEvent, _, cx| {
@@ -469,13 +471,13 @@ impl HistoryPanel {
             ]);
             serde_json::json!({ "title": "Search history", "kind": "other", "tabs": [], "fields": fields, "error": null })
         });
-        let date = |f: &Entity<crate::date_time_field::DateTimeField>, tip: &'static str| div().map(|d| crate::ui_script::mark(d, || format!("field:{tip}"))).w(px(148.)).h(px(34.)).pl(px(4.)).border_b_1().border_color(rgb(0xeaeaea)).map(noshape_ui::input_box).flex().items_center().id(tip).tooltip(crate::ui::tooltip(tip)).child(f.clone());
+        let date = |f: &Entity<crate::date_time_field::DateTimeField>, tip: &'static str| div().map(|d| crate::ui_script::mark(d, || format!("field:{tip}"))).w(px(field_w)).h(px(34.)).pl(px(4.)).border_b_1().border_color(rgb(0xeaeaea)).map(noshape_ui::input_box).flex().items_center().id(tip).tooltip(crate::ui::tooltip(tip)).child(f.clone());
         // Live: Search is off while a date is partly typed (an invalid date-time input).
         let dates_ok = !self.date_from.read(cx).is_partial() && !self.date_to.read(cx).is_partial();
         v_flex()
             .id("hist-filter-panel")
             .occlude()
-            .w(px(260.))
+            .w(px(112. + field_w))
             .bg(pal.panel)
             .border_1()
             .border_color(rgb(0xd7d7d7))
@@ -483,6 +485,7 @@ impl HistoryPanel {
             .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }])
             .map(noshape_ui::page_card)
             .px(px(5.))
+            .when(noshape_ui::floating(), |d| d.py(px(noshape_ui::t().space.sm)))
             .text_color(pal.text)
             .on_mouse_down_out(cx.listener(|t, _: &MouseDownEvent, _, cx| {
                 if !crate::os_menu::is_open(cx) {
@@ -498,7 +501,7 @@ impl HistoryPanel {
                     .items_start()
                     .child(label("Tab types"))
                     .child(
-                        v_flex().w(px(148.)).child(types).child(
+                        v_flex().w(px(field_w)).child(types).child(
                             h_flex().justify_end().pt(px(3.)).child(
                                 div()
                                     .id("hist-f-clear")
@@ -1355,7 +1358,7 @@ fn version_dialog_body(name: &Entity<InputState>, desc: &Entity<TextareaState>, 
         .when(bad, |d| {
             d.child(div().mt(px(-6.)).text_size(px(14.)).text_color(pal.error).child("Name is required and cannot exceed 256 characters.").map(|d| crate::ui_script::mark_message(d, || "Name is required and cannot exceed 256 characters.".into())))
         })
-        .child(v_flex().gap(px(2.)).child(h_flex().gap(px(8.)).child(label("Description:")).child(div().text_size(px(14.)).child("(Maximum of 10000 characters)"))).child(Textarea::new(desc).h(px(96.)).text_size(px(14.))))
+        .child(v_flex().gap(px(2.)).child(h_flex().gap(px(8.)).child(label("Description:")).child(div().text_size(px(14.)).child("(Maximum of 10000 characters)"))).child(noshape_ui::page_input(Textarea::new(desc).h(px(96.)).text_size(px(14.)), false)))
         .when_some(open, |d, open| {
             d.child(
                 os::modal_checkbox("open-ws", "Open new workspace", open.get()).on_click(move |_, window, _| {
@@ -1878,7 +1881,7 @@ impl Render for HistoryPanel {
                     .map(|d| noshape_ui::pane_line(d, selected, compare_side.is_none() && self.node_hover.as_deref() != Some(r.key.as_str()), [crate::theme::themed(0xb2ddf6, 0x092046), crate::theme::themed(0xdef1fb, 0x666666)]))
                     .when_some(compare_side, |d, (base, _)| {
                         let (fill, bar) = if base { (crate::compare_mode::BASE_ROW, crate::compare_mode::BASE_BLUE) } else { (crate::compare_mode::TARGET_ROW, crate::compare_mode::TARGET_RED) };
-                        d.bg(rgb(fill)).border_l(px(3.)).border_color(rgb(bar))
+                        d.bg(rgb(fill)).when(!noshape_ui::floating(), |d| d.border_l(px(3.)).border_color(rgb(bar)))
                     })
                     .when(picked, |d| d.bg(rgb(crate::compare_mode::BASE_ROW)))
                     // Live history-feel-1117 g-03: change rows are grey, the name only, its author and time in the
@@ -1931,7 +1934,7 @@ impl Render for HistoryPanel {
                     .map(|d| noshape_ui::pane_line(d, selected, compare_side.is_none() && self.node_hover.as_deref() != Some(r.key.as_str()), [crate::theme::themed(0xb2ddf6, 0x092046), crate::theme::themed(0xdef1fb, 0x666666)]))
                     .when_some(compare_side, |d, (base, _)| {
                         let (fill, bar) = if base { (crate::compare_mode::BASE_ROW, crate::compare_mode::BASE_BLUE) } else { (crate::compare_mode::TARGET_ROW, crate::compare_mode::TARGET_RED) };
-                        d.bg(rgb(fill)).border_l(px(3.)).border_color(rgb(bar))
+                        d.bg(rgb(fill)).when(!noshape_ui::floating(), |d| d.border_l(px(3.)).border_color(rgb(bar)))
                     })
                     .when(picked, |d| d.bg(rgb(crate::compare_mode::BASE_ROW)))
                     // Beside the panel's right edge, not under the pointer (qa HISTFEEL-CHANGE-TOOLTIP); a version's after

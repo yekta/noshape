@@ -621,13 +621,13 @@ impl Render for AddItemsDialog {
                 .id(SharedString::from(format!("add-kind-{i}")))
                 .flex_1()
                 .py(px(6.))
-                .text_size(px(13.))
+                .text_size(px(if noshape_ui::floating() { noshape_ui::t().font.size.label } else { 13. }))
                 .text_center()
                 .cursor_pointer()
                 .when(on, |d| d.text_color(pal.emphasis).border_b_2().border_color(pal.accent))
                 .when(!on, |d| d.text_color(pal.text))
                 .map(|d| noshape_ui::pane_tab(d, on))
-                .child(label)
+                .child(div().when(noshape_ui::floating(), |d| d.w_full()).child(label))
                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                     this.kind = i;
                     this.search.update(cx, |s, cx| {
@@ -1655,7 +1655,7 @@ impl ReleaseDialog {
             )
             .child(div().text_size(px(16.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("Comments"))
             .child(v_flex().id("rel-comments").flex_1().overflow_y_scroll().children(rows))
-            .child(div().map(|d| crate::ui_script::mark(d, || "field:Comment".into())).child(Textarea::new(&self.comment_input)))
+            .child(div().map(|d| crate::ui_script::mark(d, || "field:Comment".into())).child(noshape_ui::page_input(Textarea::new(&self.comment_input), false)))
             .child(h_flex().justify_end().child(os::primary_button("rel-comment-add", "Comment").on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.add_comment(window, cx)))))
             .into_any_element()
     }
@@ -2538,7 +2538,7 @@ impl Render for ReleaseDialog {
                             }),
                     ))
                     .child(div().when(self.mode != Mode::Review, |d| d.pt(px(6.))).child(label(notes_label.clone(), notes_required && self.mode != Mode::Review, notes_required && notes_empty && self.mode == Mode::Release)))
-                    .child(div().map(|d| { let l = notes_label.clone(); crate::ui_script::mark(d, move || format!("field:{l}")) }).child(Textarea::new(&self.notes).disabled(read_only)))
+                    .child(div().map(|d| { let l = notes_label.clone(); crate::ui_script::mark(d, move || format!("field:{l}")) }).child(noshape_ui::page_input(Textarea::new(&self.notes).disabled(read_only), false)))
                     // A review's Comment (required while Pending) and its "(comment history)".
                     .when(self.mode == Mode::Review, |d| {
                         let required = self.candidate == Some(noshape_model::release::CandidateState::Pending);
@@ -2556,7 +2556,7 @@ impl Render for ReleaseDialog {
                                     cx.notify();
                                 }))),
                         )
-                        .child(div().map(|d| crate::ui_script::mark(d, || "field:Comment".into())).child(Textarea::new(&self.comment_input)))
+                        .child(div().map(|d| crate::ui_script::mark(d, || "field:Comment".into())).child(noshape_ui::page_input(Textarea::new(&self.comment_input), false)))
                     })
                     // An obsoletion and its review (View obsoletion: the admin can change it, live2 10_helpRows (7)).
                     .when(self.mode == Mode::Obsolete || self.package.as_ref().is_some_and(|p| p.kind == PackageKind::Obsoletion && self.mode == Mode::Review), |d| {
@@ -3395,7 +3395,9 @@ pub fn open_revision_history(doc: Entity<DocModel>, part_number: String, window:
                     .child(buttons),
             );
         }
-        os::modal(dialog, "Revision history", 640.)
+        let dialog = os::modal(dialog, "Revision history", 640.);
+        let dialog = if noshape_ui::floating() { dialog.p(px(noshape_ui::t().modal.pad)) } else { dialog };
+        dialog
             .title(v_flex().gap(px(14.)).child(div().text_size(px(24.)).font_weight(FontWeight::MEDIUM).child("Revision history")).child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(part_number.clone())))
             .child(rows)
             .footer(os::modal_footer().child(os::modal_cancel(os::cancel_button("rh-close", "Close", cx))))
