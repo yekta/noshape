@@ -11724,14 +11724,11 @@ export const alphaProbe = defineFeature(function(context is Context, id is Id, d
     cx.update(|cx| view.update(cx, |v, cx| v.toggle_my_feature(&alpha, None, cx)));
 }
 
-/// Help "Custom features": a custom feature in the Feature list that isn't on the user's toolbar (removed, or a
-/// shared document's) is offered by "Linked custom features in this Part Studio" ▾; on the toolbar, it isn't.
-#[gpui::test]
-fn linked_custom_features_offer_a_used_feature_not_on_the_toolbar(cx: &mut TestAppContext) {
-    let (window, view) = part_studio(cx, "custom-linked");
+/// A feature of another document (made in `dir`) used in this Part Studio but not on the toolbar; its type.
+fn insert_linked_probe(cx: &mut TestAppContext, view: &Entity<PartStudioView>, dir: &str) -> String {
     noshape_model::custom::set_external_tab_loader(noshape_ops::derived::external_tab);
     // Another document with the feature, at its V1.
-    let dir = noshape_ui_test_support::test_dir("noshape-ui-custom-linked-src");
+    let dir = noshape_ui_test_support::test_dir(dir);
     std::fs::create_dir_all(&dir).unwrap();
     let src_path = dir.join("probes.noshape");
     let _ = std::fs::remove_file(&src_path);
@@ -11758,6 +11755,15 @@ fn linked_custom_features_offer_a_used_feature_not_on_the_toolbar(cx: &mut TestA
             });
         })
     });
+    type_id
+}
+
+/// Help "Custom features": a custom feature in the Feature list that isn't on the user's toolbar (removed, or a
+/// shared document's) is offered by "Linked custom features in this Part Studio" ▾; on the toolbar, it isn't.
+#[gpui::test]
+fn linked_custom_features_offer_a_used_feature_not_on_the_toolbar(cx: &mut TestAppContext) {
+    let (window, view) = part_studio(cx, "custom-linked");
+    let type_id = insert_linked_probe(cx, &view, "noshape-ui-custom-linked-src");
     draw(cx, window);
     let linked = cx.update(|cx| view.update(cx, |v, cx| v.linked_custom_tools(cx).is_some()));
     assert!(linked, "offered while not on the toolbar");
