@@ -214,6 +214,11 @@ rust::Vec<double> shell_wall_distances(const OcShape& face, rust::Slice<const do
 // The steps of work this thread's last slab route took (by_slabs_retried).
 thread_local uint64_t t_last_slab_work = 0;
 uint64_t              last_slab_work() { return t_last_slab_work; }
+// The ways op_shell_solid tried, in order, and the steps its offset sheets took.
+thread_local std::string t_shell_ways;
+rust::String             last_shell_ways() { return rust::String(t_shell_ways); }
+thread_local uint64_t    t_last_sheet_work = 0;
+uint64_t                 last_sheet_work() { return t_last_sheet_work; }
 
 namespace {
 
@@ -15704,6 +15709,8 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   const bool offset_ok = gap > 1e-5 && !collapses && !low_strip(base, removed_set, thickness);
   Built      b;
   t_shell_path = "";
+  t_shell_ways.clear();
+  t_last_sheet_work = 0;
   // method: 0 = automatic, 1 = offset only, 2 = slabs only, 3 = planes only, 4 = quadrics only, 5 = sheets only (tests).
   Tolerances tolerances;
   tolerances.note(base);
@@ -15714,6 +15721,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     // (Also when it starts: a path the budget stops never reports its end.)
     if (dbg)
       std::fprintf(stderr, "shell: %s ...\n", what);
+    t_shell_ways += t_shell_ways.empty() ? what : std::string(" ") + what;
     const auto t0 = std::chrono::steady_clock::now();
     bool       ok = run();
     const auto t1 = std::chrono::steady_clock::now();
@@ -15748,6 +15756,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     const ScopedWork work(SHEET_WORK, true);
     const OwnTime    own(300);
     const bool       ok = !outward && !removed.empty() && shell_by_sheets(base, removed, thickness, b.result, b.history, from, why, folding, sheets_wait);
+    t_last_sheet_work += work.w.used;
     if (dbg)
       std::fprintf(stderr, "sheets: work %llu steps%s, %.1f s\n", (unsigned long long)work.w.used, work.w.hit ? " (spent)" : "", own.took());
     if (!ok || work.w.hit)
