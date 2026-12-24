@@ -2816,6 +2816,37 @@ fn the_dimension_tool_picks_a_rim_or_a_line_to_6_px_above_and_5_below(cx: &mut T
     }
 }
 
+/// Live2 hm1223-polyscan s113, s121, s129 (both takes): right of a polygon's side, its construction circle 1.7 px inside
+/// it, the Dimension tool takes the circle to 3 px, past the circle's reach the side, 4 and 5 px off.
+#[gpui::test]
+fn the_dimension_tool_takes_a_polygons_side_where_its_circle_is_out_of_reach(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "dim-polygon-side", Tool::Select);
+    cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+        vp.camera.set_view(noshape_render::StandardView::Top);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    click(cx, window, &view, (200., 200.));
+    let kinds = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let (o, ex, ey) = v.sketch.as_ref().unwrap().screen_map.unwrap();
+            let on = |x: f64, y: f64| o + ex * x + ey * y;
+            // (The side through pixel 600's pixel point, 41.6 px long, the pointer 11 px above its middle.)
+            let (centre, side) = (on(564.5, 410.5), [on(600.5, 389.7), on(600.5, 431.3)]);
+            v.with_sketch(cx, |_, d| {
+                let circle = d.sketch.add_circle(centre, (on(600.5, 410.5) - centre).length());
+                d.sketch.set_construction(circle, true).unwrap();
+                d.sketch.add_line(side[0], side[1]);
+            });
+            v.sketch.as_mut().unwrap().tool = Tool::Dimension;
+            let d = v.sketch_data(cx).unwrap().sketch.clone();
+            [603.0, 604.0, 605.0].map(|x| v.sketch_reach_pick(on(x + 0.5, 399.5), cx).and_then(|e| d.kind(e)))
+        })
+    });
+    use noshape_sketch::EntityKind::{Circle, Line};
+    assert_eq!(kinds, [Some(Circle), Some(Line), Some(Line)], "3, 4 and 5 px right of the side");
+}
+
 /// Live2 hm1217-flow s121-s123 (2 takes alike, 3.627 px/mm): the Dimension tool picks circle 1, then the click 8.1 px
 /// inside circle 2's rim at 48° places circle 1's diameter (value box open); the square that reaches a 45° line 8 px
 /// off doesn't reach a rim there.

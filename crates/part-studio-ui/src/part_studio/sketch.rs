@@ -1238,7 +1238,7 @@ impl PartStudioView {
         // The Dimension tool lights and picks a curve in a square of half side 5.76 px round the point 1 px right of
         // the pointer's pixel and a quarter pixel below it, by what a click there draws (its pixel point, half a pixel
         // right and up): a level line or a rim to 6 px above and 5 below, a 45° line to 8 and 7 (live2 hm1217-dimreach
-        // a, b, c1; a distance missed 22). A line in a 10.5 x 12.2 px box (hm1217-dimslope2: all 160 probes at 0-45°).
+        // a, b, c1; a distance missed 22). A line in a 10.4 x 12 px box (hm1217-dimslope2, hm1223-polyscan).
         let from_pixel = |p: DVec2, by: DVec2| match ed.screen_map {
             Some((o, ex, ey)) => {
                 let c = ed.pick_pixel_centre(p, Some(self.viewport.read(cx).pointer_position())) + by;
@@ -1376,7 +1376,14 @@ impl PartStudioView {
         {
             return Some(cut);
         }
-        self.in_sketch_reach(e, p, cx).then_some(e)
+        if self.in_sketch_reach(e, p, cx) {
+            return Some(e);
+        }
+        // The polygon's side, its construction circle beside it out of the Dimension tool's reach (live2 hm1223-polyscan s121).
+        let circle = data.sketch.entity(e).is_some_and(|x| x.construction && x.kind() == noshape_sketch::EntityKind::Circle);
+        let off = |x: noshape_sketch::EntityId| screen.map_or_else(|| data.sketch.distance_to(x, p), |m| data.sketch.screen_distance_to(x, p, &m)).unwrap_or(f64::MAX);
+        let lines = data.sketch.entities().filter(|x| ed.tool == Tool::Dimension && circle && x.kind() == noshape_sketch::EntityKind::Line).map(|x| x.id);
+        lines.filter(|x| self.in_sketch_reach(*x, p, cx)).min_by(|x, y| off(*x).total_cmp(&off(*y)))
     }
 
     /// The curve Split takes with the pointer at `p` ([`SketchEditor::split_pick`]).

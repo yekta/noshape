@@ -5844,12 +5844,12 @@ impl SketchEditor {
         (at + 1e-6).floor() + 0.5
     }
 
-    /// Whether the Dimension tool's pick box round the pointer's pixel meets the segment `a`-`b` (sketch plane): 10.5 px
-    /// wide and 12.2 tall, its centre half a pixel right of the pixel's and a fifth above it (live2 hm1217-dimslope2: all
-    /// 320 probe clicks at 0-45°; a 5° line taken 7.3 px below the pointer, 5.7 above it not).
+    /// Whether the Dimension tool's pick box round the pointer's pixel meets the segment `a`-`b` (sketch plane): 10.4 px
+    /// wide and 12 tall, its centre 0.15 px right of the pixel's and 0.07 above it (live2 hm1217-dimslope2 and -dimreach: all
+    /// 368 probe clicks at 0-45°; hm1223-polyscan s129: an upright line 5 px left of the pointer).
     pub fn dim_box_meets_segment(&self, a: DVec2, b: DVec2, p: DVec2, pointer: Option<DVec2>) -> bool {
-        const HALF: DVec2 = DVec2::new(5.24, 6.09);
-        let c = self.pick_pixel_centre(p, pointer) + DVec2::new(0.5, -0.19);
+        const HALF: DVec2 = DVec2::new(5.2, 6.02);
+        let c = self.pick_pixel_centre(p, pointer) + DVec2::new(0.15, -0.07);
         let (a, b) = (self.plane_to_screen(a) - c, self.plane_to_screen(b) - c);
         let d = b - a;
         let (mut t0, mut t1) = (0.0f64, 1.0f64);
