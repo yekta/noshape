@@ -1,20 +1,21 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-24 06:13 UTC. Read docs/DECISIONS.md
+Updated 2026-12-24 07:11 UTC. Read docs/DECISIONS.md
 first; history is in docs/handoff/archive/skasm.md (read it only when a line here points there).
 
 
-## Now (12-24 06:13 UTC; this part wins over everything below)
+## Now (12-24 07:11 UTC; this part wins over everything below)
 
 **Order (lead):** the tangent, then the solver change ALONE, then the rest; all for the 17:00 release. No SLOT_FIRST on spark, one Mac per run.
 
 **ON MAIN: d32d41a1c7** (06:00): a tangent, a perpendicular and a rim's tangent through the start reach 7.5 px from the middle of the pointer's pixel.
-**IN TESTS: the Trim fix alone** (ceb52b4ddf on main; branch agent/skasm-trim, worktree skasm-par): unit skasm-trim runs sketch, scene and sketch UI, queues it by itself when all pass (/root/tmp/skasm/trim.done says which). Don't touch skasm-par until then.
-**IN REPLAY: 25044a4e24** (skasm-nx, unit skasm-b10, spark ~/tmp/skasm/p10.txt.log): arcsdrag s197. The app already leaves an arc whose centre and radius can't change, but not when something else is selected too (the top side, from s194); now also then. Tests green (scene 656, sketch UI 1344). Lands on its own when arcsdrag matches.
+Also on main: f089595c42 (Trim ends on the side's midpoint point), 8ff5890d31 (**the solver change**, 07:10, alone).
+**IN TESTS, then queued by itself: the rest, 12 commits** (branch agent/skasm-rest, a44ecddd59, worktree skasm-par): unit skasm-rest runs sketch, scene and all of part-studio-ui, then land.sh; /root/tmp/skasm/rest.done and land.log say how it ended. Don't touch skasm-par until then.
+It holds items 3 to 7 below and the arcsdrag s197 fix (an arc that can't move stays when something else is selected too; arcsdrag t1, t2 match all 106 states). A red suite: take that one commit out, land the others.
+After it lands: worktree skasm-nx and branch agent/skasm-par2 hold nothing more; remove them and their copies on ymini, ymini2 and spark.
 
 **Replays of the whole stack (app-69 = skasm-nx 33ff517c69, spark ~/tmp/skasm/p7.txt.log and p8.txt.log): 83 of 104 match.** Next landings, by cherry-pick in skasm-par, in this order:
-1. **ceb52b4ddf** (Trim ends on the side's midpoint point): in tests, see above.
-2. **2bd012a9d6 + e594148b97 squashed** (the solver change), ALONE: distpar t1, t2 match; nothing blocks it (arcsdrag s197 was the app's selection rule, not the solver).
+1., 2. on main.
 3. **8d03875870** (level circle): levcirc-b, -e, -f, -g all match, both takes.
 4. **907b72e43a + 6659325e41** (Dimension on a polygon's side): ev1211-polygon-dims matches, polyscan past s89; new s121: Dimension on, click at (1195,454) picks 1 in live, 0 in ours.
 5. **7d1f9674b3 + 9a85f7a39b** (length beside a conflict): sketch-hover-over-b matches.
