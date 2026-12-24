@@ -968,6 +968,8 @@ pub struct SketchEditor {
     clicks: Vec<Click>,
     /// End point of the previous line (chaining).
     chain_end: Option<EntityId>,
+    /// The previous line's start when that line continued a chain: the next one, square to it, may end plumb with it.
+    chain_plumb: Option<EntityId>,
     /// The last line segment's start and end points, kept by Escape and by the tool staying on, dropped by the Line
     /// toolbar button: the next stroke drawn the same way with both points at their pixel x gets one point VERTICAL
     /// (live2 2c8f8ecd87, 1ccf3e4d40 ev1213-sketch-second-line-*; reversed, 1 px off, the start or the end alone, a
@@ -2248,6 +2250,7 @@ impl SketchEditor {
             last_tool: None,
             clicks: Vec::new(),
             chain_end: None,
+            chain_plumb: None,
             line_ends: None,
             last_line_end: None,
             cursor: None,
@@ -3101,6 +3104,25 @@ impl SketchEditor {
                     }
                 }
             }
+            // (No point of a chain aligns with an earlier one, but its line square to the one before ends plumb with that
+            // line's far end, from the chain's third line on: live2 hm1224-perplevel, ev1213-sketch-chain-slanted-then-perpendicular-exact; not square, none:
+            // ev1213-sketch-chain-fourth-point-at-second-x-no-right-angles. Never level with it, nor
+            // the second line plumb with the first's start, hm1224-perppoint.)
+            if self.tool == Tool::Line && self.chain_end.is_some()
+                && let (Some(from), Some(far)) = (self.clicks.first().map(|c| c.pos), self.chain_plumb)
+                && let Some(q) = sk.point(far)
+            {
+                let before = |c: &AutoConstraint| matches!(c, AutoConstraint::PerpendicularTo(e) if sk.endpoints(*e).is_some_and(|(s, e)| s == far || e == far));
+                for l in zones.iter().filter(|l| l.kind == InferenceKind::Perpendicular && l.constraints.iter().any(before)) {
+                    if let Some(mut both) = self.direction_onto(l, q, DVec2::Y)
+                        && self.screen_metric().is_none_or(|m| m.box_len(both.position - p) < self.world_per_px * INFERENCE_PX)
+                        && both.position.distance(from) > self.world_per_px * INFERENCE_PX
+                    {
+                        both.constraints.insert(0, AutoConstraint::VerticalWith(far));
+                        crossings.push(both);
+                    }
+                }
+            }
             // (A crossing within a tenth of a pixel of the midpoint or quadrant is that point: an ellipse's quadrant
             // under its centre stays a Quadrant; the new line's vertical across a woken midpoint's level ends on that
             // midpoint, sk547-line-rubber-hover-mid s28. A line's midpoint half a pixel off the Origin's vertical stays a
@@ -3169,7 +3191,14 @@ impl SketchEditor {
             let at_origin = |i: &Inference| to_origin(i) || i.constraints.iter().filter_map(auto_target).any(|e| sk.point(e).is_some_and(|q| q.length() < 1e-12));
             let two_aligned = crossings.iter().any(|i| i.kind == InferenceKind::AlignBoth && !at_origin(i) && self.screen_len(i.position - p) <= INFERENCE_PX * 0.5);
             let aligned_on_curve = |i: &Inference| aligned(i) && i.constraints.iter().any(|c| matches!(c, AutoConstraint::OnCurve(_)));
-            let rank = |i: &Inference| (two_aligned && aligned_on_curve(i), outranked && tangent(i), below_tangent && perpendicular(i) && !tangent_line(i));
+            // (Square to a line, plumb with a point or the Origin goes before level with one, nearer or not: live2
+            // hm1224-perplevel, -perppoint, up to 3 px either way.)
+            let plumb = |i: &Inference| perpendicular(i) && i.constraints.iter().any(|c| matches!(c, AutoConstraint::VerticalWith(_)));
+            let level = |i: &Inference| perpendicular(i) && i.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalWith(_)));
+            let plumb_too = crossings.iter().any(plumb);
+            let rank = |i: &Inference| {
+                (two_aligned && aligned_on_curve(i), outranked && tangent(i), below_tangent && perpendicular(i) && !tangent_line(i), plumb_too && level(i) && !plumb(i))
+            };
             if let Some(mut x) = crossings.into_iter().min_by(|a, b| rank(a).cmp(&rank(b)).then(a.distance.total_cmp(&b.distance))) {
                 if aligned(&x) && x.constraints.len() >= 2 {
                     x.priority = x.priority.min(1);
@@ -6414,6 +6443,7 @@ impl SketchEditor {
                         // Back to lines, continuing from the arc end (Onshape).
                         self.tangent_mode = false;
                         self.left_chain_end = false;
+                        self.chain_plumb = None;
                         self.chain_end = Some(end);
                         self.clicks = vec![Click { pos: sk.point(end).unwrap_or(click.pos), inference: None }];
                         self.finish_create(data, &ids.curves);
@@ -6513,6 +6543,7 @@ impl SketchEditor {
                     self.chain_end = None;
                 } else {
                     self.clicks = vec![click];
+                    self.chain_plumb = self.chain_end.and_then(|_| data.sketch.endpoints(line)).map(|(s, _)| s);
                     self.chain_end = Some(b);
                     self.left_chain_end = false;
                 }
@@ -18833,6 +18864,60 @@ mod tests {
         click(&mut ed, &mut d, b);
         let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
         assert!(kinds.iter().any(|k| matches!(k, ConstraintKind::Horizontal { b: Some(_), .. })), "{kinds:?} {inference}");
+    }
+
+    /// Live2 hm1224-perplevel (t1 = t2), ev1213-sketch-chain-slanted-then-perpendicular-exact s11 (Top): the third line of
+    /// a slanted chain, its end within 3 px of plumb with the second point and of the Origin's level: PERPENDICULAR and
+    /// VERTICAL with the point each time, never level with the Origin.
+    #[test]
+    fn a_square_chain_line_ends_plumb_with_a_point_before_level_with_the_origin_as_live2_perplevel() {
+        let wpp = 1e-3 / 3.63154;
+        let at = |x: f64, y: f64| v((x + 0.5 - 1082.5) * wpp, (519.5 - y) * wpp);
+        for (x, y) in (1152..=1158).map(|x| (x, 519)).chain((516..=522).map(|y| (1155, y))) {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            for (px, py) in [(1119, 483), (1155, 446), (1191, 483), (x, y)] {
+                let q = at(px.into(), py.into());
+                let from = ed.cursor.unwrap_or(q);
+                for k in 1..=8 {
+                    ed.pointer_move(&mut d, from.lerp(q, f64::from(k) / 8.0), false, false);
+                }
+                click(&mut ed, &mut d, q);
+            }
+            let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
+            let square = kinds.iter().filter(|k| matches!(k, ConstraintKind::Perpendicular { .. })).count();
+            let (plumb, level) = (kinds.iter().any(|k| matches!(k, ConstraintKind::Vertical { .. })), kinds.iter().any(|k| matches!(k, ConstraintKind::Horizontal { .. })));
+            assert_eq!((square, plumb, level), (2, true, false), "{x} {y}: {kinds:?}");
+        }
+    }
+
+    /// Live2 hm1224-perppoint (t1 = t2; Top): the same chain away from the Origin's level ends square and plumb with the
+    /// point two back; turned a quarter, over the Origin and level with that point, square and plumb with the Origin.
+    #[test]
+    fn a_square_chain_line_ends_plumb_with_a_point_or_the_origin_before_level_as_live2_perppoint() {
+        let wpp = 1e-3 / 3.63154;
+        let at = |x: f64, y: f64| v((x + 0.5 - 1082.5) * wpp, (519.5 - y) * wpp);
+        let upright = [(1119.0, 428.0), (1155.0, 392.0), (1191.0, 428.0), (1155.0, 465.0)];
+        let turned = [(1119.0, 483.0), (1155.0, 446.0), (1119.0, 410.0), (1083.0, 446.0)];
+        for (chain, dx, dy) in [upright, turned].into_iter().flat_map(|c| [(0.0, 0.0), (2.0, 0.0), (-2.0, 0.0), (0.0, 2.0), (0.0, -2.0)].map(|(x, y)| (c, x, y))) {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            for (i, (x, y)) in chain.into_iter().enumerate() {
+                let q = if i == 3 { at(x + dx, y + dy) } else { at(x, y) };
+                let from = ed.cursor.unwrap_or(q);
+                for k in 1..=8 {
+                    ed.pointer_move(&mut d, from.lerp(q, f64::from(k) / 8.0), false, false);
+                }
+                click(&mut ed, &mut d, q);
+            }
+            let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
+            let square = kinds.iter().filter(|k| matches!(k, ConstraintKind::Perpendicular { .. })).count();
+            let (plumb, level) = (kinds.iter().any(|k| matches!(k, ConstraintKind::Vertical { .. })), kinds.iter().any(|k| matches!(k, ConstraintKind::Horizontal { .. })));
+            assert_eq!((square, plumb, level), (2, true, false), "{chain:?} {dx} {dy}: {kinds:?}");
+            assert_eq!(kinds.iter().filter(|k| matches!(k, ConstraintKind::Vertical { .. })).count(), 1, "the second line only square: {kinds:?}");
+        }
     }
 
     /// Live2 ev1214-sketch-one-line-selected-toolbar-* (rpcons) and ev1214-sketch-dimension-placement-distance-r1 (Top,
