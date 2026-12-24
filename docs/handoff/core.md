@@ -6,37 +6,18 @@ leave vibe2's ~/recovered-agents-1224 to qa. core-scratch/rmwt.sh takes <host> <
 Lead 15:1x: rail edge (shapes, times, land), then the tight corner, then FILL-G0-LAYOUT; ymini2 only after 16:30 (a P0 of the release has it);
 builds on spark or ymini, nothing heavy on vibe. A finding of qa on the release comes before everything.
 
-## Runs going on by themselves (local background tasks: after a restart check them with ps here and on the host)
-- Nothing of mine runs on vibe2.
-- ymini: core-tight5 .t1y.sh, /tmp/core-ti.log (one tool per chain, commit "one tool per chain"); an older state waits on spark (/tmp/core-tis.log).
-- ymini2: core-gaparc .chk.sh GP, /tmp/core-chk.log, then .pick.sh GP 0/2 and 1/2, /tmp/core-pick0.log, /tmp/core-pick1.log. Its local task may be
-  stopped at its two-hour limit: count what the logs hold.
-- .ft2.sh (feature times of the guarded dock build) was stopped at its limit with nothing measured; not started again, the check changes.
+## Runs going on by themselves (12-24 16:56; local background tasks: after a restart check them with ps here and on the host)
+- ymini2: core-dockland .ten3.sh (builds DK new, parity, shapes against DB), then .ft3.sh rel and .ft3.sh main (feature times): /tmp/core-ten3.log
+- vibe2: core-dockland .vb.sh (private dock's times against v0.4.111), then .g13.sh: /tmp/core-vb3.log
+- spark: core-dockland .m4.sh (model-core, model tests): /tmp/core-m4.log
+- ymini: core-tight5 .m4.sh (kernel, model-core, model tests of the whole stack): /tmp/core-m4t.log
 
 ## In flight (three worktrees)
-0. FOUND 16:22, before anything of 1 or 2 lands: the check that turns the fast way away on the private dock's tab C is every_face_stays. The kernel
-   profile of the guarded release CLI (vibe2): blend.exact_first 181 ms for Rib Round 1 and 191 ms for Rib Round Dizi, so chains_end_square passes and
-   the round is built, then dropped because a face of the part is gone. After it OCCT's retries take 897 / 1,383 ms, and in the end the same tools
-   build the round anyway (blend.slivers.by_tools, 149 / 256 ms), which has no such check. Whether the two results are the same is NOT CHECKED.
-   The check came for the kernel test chamfer_then_fillets_shell_like_onshape (shell.rs), where OCCT's later retries are right and the tools are not.
-   PROVEN 16:38 (vibe2, the same build, in turns, 3 each): Rib Round 1 on tab C 1,330-1,889 ms with the check, 358-381 without it; the
-   end check (chains_end_square) changes nothing there. The faces it misses on tab C (r 0.4 mm): two flat rings of 97.71 mm2, one with one long side
-   picked (245.5 of 489.3 mm of rim), one with both: so each about 0.4 mm wide, as wide as the radius.
-   Without the check one kernel test of 762 fails: blend::overlapping_rounds_of_a_narrow_rib_are_their_common (r 0.72 on both edges of a 1.2 mm rib:
-   the rounds overlap). The faces it misses in all kernel tests: 40 x 4 mm, both long edges, r 2.5; that rib; 40 x 20 mm, one edge, r 50 (twice). So
-   every one there is narrower than its rounds' reach.
-   SAME SHAPES (16:43, vibe2, /tmp/core-same.log, core-scratch/dk/same.sh): the private dock with the check against without it: 0 of 416 features
-   differ, 584 bodies. So on tab C the check throws away a right round.
-   HOW TO NARROW IT (not written yet): in every_face_stays let a lost face through only if it is flat and the setbacks of its picked edges fit in its
-   width; drop the result otherwise (rounds that overlap, one round wider than the face). Setback of an edge: r tan(half the angle between its two
-   faces' normals). Across the face, setbacks of opposite picked sides add up; tolerance about 1e-6 of r, as r = width must pass.
-   STILL TO MEASURE FIRST, NOT DONE: tab C's second ring, both sides picked: its real width (area over half the rim gives only about 0.4 mm), the angle
-   at each picked edge, whether each is convex or concave. If its setbacks add up to more than the width, this rule drops tab C again and needs
-   another form (a convex and a concave round on one face, for example). Print them in core-dockland's diagnosis on vibe2 (.why.sh).
-   Then: narrow rib test green, all kernel and model tests, GCC 13, parity, shapes and feature times (ymini2), tabs A and C against v0.4.111 on vibe2
-   (Rib Round Dizi too: it was not in the timing above).
-   core-dockland's features.cpp holds the UNCOMMITTED diagnosis (prints and NOSHAPE_T_* switches; copy: core-scratch/dk/why-diag.patch): never commit
-   it, `git checkout crates/kernel/cpp/features.cpp` first. Core-dockspeed and core-tight5 contain the same check.
+0. THE DOCK'S CHECK IS NARROWED (parked/core-dockland d0e1f680d5; kernel tests 762 passed, the narrow rib too). Measured on tab C's fillet inputs (core-scratch/dk/w/ring.cpp
+   on dk/priv): both lost rings are 0.4000 mm wide, one side's round takes 0.4000, the other side takes 0 (not picked, or picked but already smooth, 0 deg): they fit to 1e-7 mm. So
+   lost_faces_fit (features.cpp; was every_face_stays) lets a lost face through only if rounds_fit: flat, and straight across from each picked edge both sides' setbacks fit in its width
+   (+ 1e-5 r); wider or crossing rounds still go to OCCT's retries. All green by 22:00 -> squash, ticket [x], rebase, land, sha to the lead for the 05:00 release; otherwise the next one.
+   The same change is in core-gaparc and core-tight5.
 1. DOCK-RIB-ROUND-SPEED alone: core-dockland (parked/core-dockland, one WIP commit on 7cca160432, merges cleanly with main). No bool gate.
    Green: GCC 13; parity equal to main; shapes 0 of 3118 features differ (195 documents); feature times half 0/2 (98 documents, 0 slower but
    c2-lora-enclosure-ribs' Ribs once, scatter); all kernel, model-core and model tests (run on core-gaparc, whose C++ is the same).
@@ -56,15 +37,12 @@ builds on spark or ymini, nothing heavy on vibe. A finding of qa on the release 
    c. FILLET-REFUSAL-MINUTES (P2): the tools' Boolean ran in OCCT without a limit. blend_section.rs TOOLS_WORK is still u64::MAX / 2: choose it well
       above the largest accepted "work: fillet.tools" of .chk.sh, time core-scratch/ref/v2.sh's two cases and ref/syn.py's thread (live: Error after
       0.5 s at 1 mm, Ok at 0.02 mm with 8 faces). It may land after a and b.
-3. core-tight5 (parked/core-tight5, on core-dockspeed): FILLET-TIGHT-CORNER without propagation. R8.5 is as live (13 faces, 26827.315); R4.5 and R6
-   failed because the top and the bottom rim are two chains, now one tool per chain (not tested yet). OCCT itself builds the tight
-   corner when the whole rim is rounded (that is why propagation matches live); it only can't end the rounds where they run out. So the new
-   blend_section/tight.rs (tight_corners_blend, called in detail.rs before section_blend) rounds a plain block with the same edges, made 2 r longer, and
-   cuts what the round took from it out of the part. The test a_round_wider_than_its_corners_runs_round_them prints "TT" lines and `continue`s
-   instead of failing (live without propagation: 16, 16, 13 faces; 27407.000, 26833.852, 26827.322 mm3): take both out once it matches.
-The draft fix is parked/core-t2red = a9ea39e380: the lead puts that commit into bool's gate; don't rebase or push to it (worktree and copies gone).
+3. core-tight5 (parked/core-tight5, on core-dockspeed): FILLET-TIGHT-CORNER, all six cases as live (26, 26, 18 and 16, 16, 13 faces, areas to 1e-4 mm2). Live's volume for R4.5 without
+   propagation is 0.22 mm3 below its own STEP's solid (vol3.cpp: 27407.2 both): the test allows 1e-5. Prints are out. STILL: shapes, parity, feature times of the stack, fil1 picks, GCC 13; then
+   land after the dock and the rail.
 
 ## Next
+0. (FILL-G0-LAYOUT: mirroring the cases explains nothing (uv/j9.py); the 10 mm arches carry a quartic part as large as the misfit. Asked live2 for flat ones, FILL-UV-FLAT; then uv/j8.py again.)
 1. FILL-G0-LAYOUT (P2; core-scratch/fill/NOTES-1221.md, end): live's plane isn't the rim's least-squares plane (D60 0.327 -> 0.111 mm with another
    one), and the shift isn't a quadratic form of the heights. FILL-UV-STEP is in: the drift is smooth in the height, but at 5 and
    20 mm the axes are the mirror image of those at 2.5, 10, 15: mirror the cases into one frame, then try the quadratic form again (uv/j8.py).
