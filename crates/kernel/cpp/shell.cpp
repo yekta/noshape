@@ -2408,6 +2408,9 @@ thread_local int  t_simple_slabs   = 0;
 // by_slabs_retried's plain attempt: whether a free-form face had a simple slab, and the slabs' fuse was done.
 thread_local bool t_slab_free_form = false;
 thread_local bool t_slab_fused     = false;
+// Whether slab() makes the straight edges OCCT leaves as B-splines lines (the slabs' second try), and whether one had any.
+thread_local bool t_slab_lines    = false;
+thread_local bool t_slab_straight = false;
 
 bool free_form(const TopoDS_Face& f)
 {
@@ -2437,9 +2440,10 @@ TopoDS_Face offset_out(const TopoDS_Face& f, const gp_Pnt& p, const gp_Dir& n, d
 
 // The straight edges OCCT's simple offset leaves as B-splines (degree 1, two poles) made the lines they are, their parameters
 // kept: along the seam of a sleeve one wall thick its two faces' slabs have two such, one longer, which no Boolean told to
-// overlap, and the slabs' union lost one.
-void straight_edges_as_lines(const TopoDS_Shape& s)
+// overlap, and the slabs' union lost one. Not `change`: only whether there are any.
+bool straight_edges_as_lines(const TopoDS_Shape& s, bool change)
 {
+  bool      any = false;
   ShapeIMap edges;
   TopExp::MapShapes(s, TopAbs_EDGE, edges);
   for (int i = 1; i <= edges.Extent(); ++i)
@@ -2455,11 +2459,15 @@ void straight_edges_as_lines(const TopoDS_Shape& s)
     const double length = along.Magnitude(), range = k->LastParameter() - k->FirstParameter();
     if (length < 1e-9 || std::abs(length - range) > 1e-9 * range)
       continue;
+    any = true;
+    if (!change)
+      break;
     const gp_Dir       dir(along);
     const BRep_Builder builder;
     builder.UpdateEdge(e, occ::handle<Geom_Curve>(new Geom_Line(k->Pole(1).Translated(gp_Vec(dir) * -k->FirstParameter()), dir)), loc, BRep_Tool::Tolerance(e));
     builder.Range(e, a, b, true);
   }
+  return any;
 }
 
 TopoDS_Shape slab(const TopoDS_Face& f, double d, const TopoDS_Shape& src, SourceMap& sources)
@@ -2588,7 +2596,7 @@ TopoDS_Shape slab(const TopoDS_Face& f, double d, const TopoDS_Shape& src, Sourc
   // Independent copy: booleans mishandle a tool sharing a face with the object.
   BRepBuilderAPI_Copy cp(r);
   r = cp.Shape();
-  straight_edges_as_lines(r);
+  t_slab_straight = straight_edges_as_lines(r, t_slab_lines) || t_slab_straight;
   for (TopExp_Explorer e(r, TopAbs_FACE); e.More(); e.Next())
     sources.Bind(e.Current(), Source{src, (uint8_t)REL_GENERATED});
   return r;
@@ -15702,6 +15710,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   tolerances.note(base);
   tolerances.note(unjoined);
   const bool dbg = std::getenv("NOSHAPE_SHELL_DEBUG") != nullptr;
+  bool       no_wall = false;
   auto       timed = [&](const char* what, auto&& run) {
     // (Also when it starts: a path the budget stops never reports its end.)
     if (dbg)
@@ -15717,6 +15726,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
       if (dbg)
         std::fprintf(stderr, "shell: %s left a kept face without its wall\n", what);
       ok = from_sheets = from_unjoined = false;
+      no_wall                          = true;
       b                                = Built();
       tolerances.put_back();
     }
@@ -15773,10 +15783,19 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                        return ok;
                      })) ||
                     ((method == 0 || method == 2) && timed("slabs", [&] {
+                       t_slab_lines = t_slab_straight = no_wall = false;
+                       from_unjoined = !joined.IsNull();
+                       return by_slabs_retried(from_unjoined ? unjoined : base, from_unjoined ? removed_unjoined : removed, thickness, sign, b);
+                     })) ||
+                    // (Their straight edges lines where a kept face was left without its wall: a sleeve one wall thick. Not where
+                    // the slabs' fuse failed: with lines OCCT's fuse of 176 slabs ran without end.)
+                    ((method == 0 || method == 2) && no_wall && t_slab_straight && timed("slabs", [&] {
+                       t_slab_lines = true;
                        from_unjoined = !joined.IsNull();
                        return by_slabs_retried(from_unjoined ? unjoined : base, from_unjoined ? removed_unjoined : removed, thickness, sign, b);
                      })) ||
                     ((method == 0 || method == 5) && sheets_wait && timed("sheets", [&] { return by_sheets(false); }));
+  t_slab_lines = false;
   if (!done)
     fail_op("shell failed");
   // (Not the offset sheets': they decide each cell of the cavity themselves.)
