@@ -12,6 +12,11 @@
 #include <BRep_CurveRepresentation.hxx>
 #include <BRep_TEdge.hxx>
 
+#include <GeomAPI_PointsToBSplineSurface.hxx>
+#include <GeomAdaptor_Curve.hxx>
+#include <GeomAdaptor_Surface.hxx>
+#include <NCollection_Array2.hxx>
+#include <ProjLib_ProjectedCurve.hxx>
 #include <Geom_BSplineCurve.hxx>
 #include <Geom_TrimmedCurve.hxx>
 #include <mutex>
@@ -3450,6 +3455,30 @@ void install_crash_guard()
 #endif
 
 namespace noshape {
+namespace {
+// OCCT's projection of a curve onto a face one floating point step wide: its walk over the face's width in tenths stood
+// still (SHELL-ENDLESS-ISO-CHECK, OCCT patch 0044).
+std::string curve_onto_a_sliver()
+{
+  NCollection_Array2<gp_Pnt> p(1, 6, 1, 6);
+  for (int i = 1; i <= 6; ++i)
+    for (int j = 1; j <= 6; ++j)
+      p(i, j) = gp_Pnt(0.01 * i, 0.01 * j, 0.004 * std::sin(i * 0.9) * std::cos(j * 0.7));
+  const occ::handle<Geom_BSplineSurface> s(GeomAPI_PointsToBSplineSurface(p).Surface());
+  const double                           v0 = 0.00623, v1 = std::nextafter(v0, 1.0);
+  const occ::handle<GeomAdaptor_Surface> on(new GeomAdaptor_Surface(s, 0.1, 0.9, v0, v1));
+  const occ::handle<GeomAdaptor_Curve>   c(new GeomAdaptor_Curve(s->VIso(v0), 0.2, 0.8));
+  const int reason = run_budgeted(1.0, [&] {
+    ProjLib_ProjectedCurve proj(on);
+    proj.Load(1e-7);
+    proj.Perform(c);
+  });
+  return reason == 0 ? "projected" : "projection took too long";
+}
+} // namespace
+} // namespace noshape
+
+namespace noshape {
 void crash_inside_kernel(uint8_t kind)
 {
 #ifdef _WIN32
@@ -3547,6 +3576,8 @@ void crash_inside_kernel(uint8_t kind)
     if (after.back() == 2.0)
       fail_op("allocation took too long");
   }
+  else if (kind == 22)
+    fail_op(curve_onto_a_sliver());
 #ifdef __linux__
   else if (kind == 5)
   {

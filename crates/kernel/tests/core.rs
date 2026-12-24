@@ -637,6 +637,14 @@ fn a_budget_stops_every_share_of_an_occt_thread_pool_loop() {
     }
 }
 
+/// SHELL-ENDLESS-ISO-CHECK: OCCT's projection of a curve onto a face one
+/// floating point step wide ends (OCCT patch 0044).
+#[test]
+fn a_curve_projects_onto_a_face_of_almost_no_width() {
+    let e = crash_inside_kernel(22).unwrap_err().to_string();
+    assert!(e.contains("projected"), "{e}");
+}
+
 /// SHELL-ENDLESS-ISO-CHECK: an endless loop on a pool's worker, whose launcher
 /// waits for it without using any CPU, ends with the budget too.
 #[cfg(target_os = "linux")]
