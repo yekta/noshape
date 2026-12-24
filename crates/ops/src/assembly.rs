@@ -250,7 +250,13 @@ pub fn default_reorient(result: &AssemblyResult, a: &noshape_model::assembly::Ma
 }
 
 /// [`default_reorient`] for the 1st connector's X and Y and the 2nd's X.
+/// Live has no rule for an X halfway between two: the rounding of the cosine and sine of a rounded corner's middle
+/// angle decides (225°: 0.7071067811865477 along x, …475 along y; 135°: …475 and …476), so the larger is x's when both
+/// have one sign, else y's (edge-pick-connectors-1129 e4, e5; asm-spline-revolute-pin-to-fillet-arc-ok).
 pub fn turn_for_axes(xa: glam::DVec3, ya: glam::DVec3, xb: glam::DVec3) -> u8 {
+    let product = xb.x * xb.y;
+    let nudge = if product.abs() < 1e-9 { 0.0 } else { 1e-8 * product.signum() };
+    let xb = glam::DVec3::new(xb.x * (1.0 + nudge), xb.y, xb.z);
     let (along, across) = (xa.dot(xb), ya.dot(xb));
     if along.hypot(across) < 1e-9 {
         return 3;
@@ -829,6 +835,8 @@ mod tests {
             ("e1", identity, fillet_edge, 0),
             ("e4, PLUS_X and MINUS_Y tied", identity, arc, 0),
             ("e5, PLUS_X and PLUS_Y tied", identity, other_arc, 1),
+            // Live asm-spline-revolute-pin-to-fillet-arc-ok: e5's tie as the pin sees it, on e4's arc.
+            ("a pin, then e4's arc, PLUS_X and PLUS_Y tied", pin, arc, 0),
         ];
         let got: Vec<_> = takes.iter().map(|(n, a, b, _)| (*n, turn_for_axes(v(a[0]), v(a[1]), v(b[0])))).collect();
         let want: Vec<_> = takes.iter().map(|(n, _, _, t)| (*n, *t)).collect();
