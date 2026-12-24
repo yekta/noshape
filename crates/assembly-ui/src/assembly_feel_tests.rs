@@ -460,6 +460,17 @@ fn a_dragged_part_shows_no_hover_until_released(cx: &mut TestAppContext) {
         let scene = view.read(cx).viewport.read(cx).scene();
         scene.hover_outline
     });
+    // Two steps, one undone: Undo and Redo both on.
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            for k in 3..5 {
+                v.edit("Rename", cx, |a| a.instances[1].name = format!("Part {k}"));
+            }
+        });
+        view.read(cx).doc.clone().update(cx, |d, cx| d.undo(cx));
+        assert_eq!(view.read(cx).history_state(cx), (true, true));
+    });
+    settle(cx, window, &view);
     move_to(cx, window, &view, from);
     assert!(lit(cx), "the face under the pointer lit before the press");
     let w = at_window(cx, &view, from);
@@ -471,7 +482,7 @@ fn a_dragged_part_shows_no_hover_until_released(cx: &mut TestAppContext) {
     }
     assert!(cx.update(|cx| view.read(cx).drag.as_ref().is_some_and(|d| d.started)), "dragging");
     assert!(!lit(cx), "nothing lit while the part is dragged");
-    assert!(!cx.update(|cx| view.read(cx).history_state(cx).0), "Undo greyed while dragging (live asm/drag-feel-1122)");
+    assert_eq!(cx.update(|cx| view.read(cx).history_state(cx)), (false, false), "greyed while dragging (live asm/drag-feel-1122, hm1224-asm-multidrag s53)");
     let w = at_window(cx, &view, from + DVec2::new(60.0, 0.0));
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_up(w, MouseButton::Left, Modifiers::default());
     settle(cx, window, &view);

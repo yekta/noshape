@@ -3194,8 +3194,13 @@ fn a_triad_drag_fades_the_other_handles_draws_its_dimension_and_esc_drops_the_bo
     let (window, view) = pattern_assembly(cx, "triad-drag");
     cx.update_window(window, |_, _, cx| {
         view.update(cx, |v, cx| {
+            v.edit("Rename", cx, |a| a.instances[1].name = "Part 9".into());
             v.selected = vec![instance(v, "Part 1 <1>", cx)];
-            v.drag = Some(triad_drag(v, ManipHandle::Axis(0), 0.004, cx));
+            // Undo greys out with an arrow's drag, not with the ball's (live hm1224-asm-triaddrag s24, s120).
+            for (handle, undo) in [(ManipHandle::Center, true), (ManipHandle::Axis(0), false)] {
+                v.drag = Some(triad_drag(v, handle, 0.004, cx));
+                assert_eq!(v.history_state(cx).0, undo, "{handle:?}");
+            }
             let mut h = Highlights { manipulator: v.manipulator(cx).map(|f| (f, v.manip_size(cx), Some(ManipHandle::Axis(0)))), ..Default::default() };
             v.triad_drag_marks(&mut h, cx);
             assert!(h.manip_dragging, "the other handles fade");
