@@ -1,36 +1,46 @@
 # core: state
 
-Rewritten 04:06 UTC, 12-24 (replaces the handoff of 01:55). KEEP ymini2's tmp/core-s4/q252, old252 (the 252 check documents), BA (main's build).
+Rewritten 10:33 UTC, 12-24 (replaces the handoff of 04:06).
+08:32:52: I emptied ~/agents on vibe2 and spark by mistake (rmwt.sh without a name). The lead runs the recovery; restore nothing yourself, and
+leave vibe2's ~/recovered-agents-1224 to qa. core-scratch/rmwt.sh now takes <host> <core-name>, one host a call, and refuses anything else.
+Kept data goes to ~/keep/core on the hosts (DECISIONS 43a118cdf8).
+
+## Landed today
+c61c010a56 (10:32) FILLET-FACE-PROPAGATION-DUCT (P0): a picked face's fillet runs on along tangent edges; where that fails, the face's own edges
+alone, as v0.4.111 (detail.rs `fillet`: FilletTry / FilletDid). Parity 0 lines, shapes 0 of 3118 (195 documents), 0 slower than main.
+   Retest of qa's 42 picks on 3ce99c93bb (release, ymini2 10:14): the five faces Ok at 0.5, 1 and 2 mm; 37 of 42 exactly as v0.4.111; the two
+   rail edges still Error at 1 mm; the other three round more than v0.4.111 did. model-core --lib 165 green, the new test fails on main's code.
+If qa's check of 253 documents and 55 pick lists finds a new Ok -> Error, that comes before everything else.
 
 ## In flight (two worktrees)
-1. core-t2red (parked/core-t2red, 26285b7346): the draft from a curved parting line (shell.cpp op_draft_parting_curve, fitted_cubic). A smooth
-   curve: the fewest equal spans (40-48) whose least-squares cubics keep within 1e-8 m; one of several pieces (kinks at its joints, as
-   c2-parting-line-draft-parting-line's): main's interpolation with knots removed within 1e-7. NO LONGER SLOWER: 0 of 4380 features differ,
-   0 slower, 0 status changes, parity the same as main's, GCC 13 clean, kernel and ops T2 green (ymini2 03:51).
-   ONE T2 CASE LEFT: features_c::parting_line_draft_on_curves_as_live case B (the saddle, falls to the interpolation) is 5.0006e-8 m off a
-   live sample, limit 5e-8. With the knots removed within 5e-8 instead of 1e-7 it passes (.dbg.sh). RUNNING on ymini2: .dbg2.sh, what 7e-8,
-   5e-8 and 3e-8 cost on that document -> /tmp/core-dbg2.log. If 5e-8 isn't slower than main: put it in (Precision::Confusion() in
-   fewer_knots), update .shell.new, run .all8.sh on ymini2 (T2, parity, shapes, times) and .g13.sh on vibe2, patches.py on q252 and old252,
-   then tell bool and the lead: ready for bool's gate (bool's stack doesn't wait for it).
-2. core-gaparc (branch core-gaparc, 1e5c1e1ba5): IN THE LAND QUEUE since 04:03: FILLET-GAP-ARC, a round corner left out between two picked
-   straight edges is rounded without propagation, as live (areas equal to 1e-3 mm2). Green: model-core lib, model all, parity, shapes and
-   times over 252 documents. After it lands: tell the lead, remove the branch and its copies on ymini2, vibe2 and spark.
-   The worktree now stands on branch core-tightcorner (a WIP probe, not for landing): FILLET-TIGHT-CORNER, a round wider than its corner.
-   live2's answer: live/core/fillet-tight-corner-1224/index.md: the sharp block's rounds first, then the corner's edge rounded with the
-   corner's OWN radius. With propagation on ours has it at R4.5 (26642.342, live 26642.343, kernel's fillet_over_smaller_blends); the probe
-   asks R6 on (live 26 faces, 25508.366) and R8.5 on two top edges (18 faces, 25544.960) -> /tmp/core-ga.log. With propagation off ours runs
-   both rounds out (14 faces, live 16): rare, P3; the way: take the corner's face off, the picked edges' section_blend, the corner again.
-   The ticket's text still says "asked live2": put the rule in.
+1. core-gaparc: free, warm on ymini2 and vibe2, next used for DOCK-RIB-ROUND-SPEED. Branch core-tightcorner (f47fab108d) is a WIP probe, not
+   for landing (copy core-scratch/tight-probe.rs).
+2. core-t2red (parked/core-t2red, 26285b7346): the draft from a curved parting line (shell.cpp op_draft_parting_curve, fitted_cubic). A smooth
+   curve: 40-48 equal spans, least squares within 1e-8 m; a kinked one: main's interpolation, knots removed within 1e-7. Not slower, 0 shapes
+   differ. ONE T2 CASE LEFT: features_c::parting_line_draft_on_curves_as_live case B (the saddle), 5.0006e-8 m off, limit 5e-8. Knots
+   removed within 5e-8 fix it but cost the kinked document (c2-parting-line-draft-parting-line, ms, Draft 1 / Draft 2 / Split 3: main
+   98/87/83; 1e-7 100/88/83; 7e-8 173/135/217; 5e-8 328/248/218). So: 5e-8 only for curves that are smooth but noisy (the 64-span fit within
+   ~1e-6 m: the saddle 2.4e-7, the kinked one 2e-5). Then .shell.new, .all8.sh on ymini2, .g13.sh on vibe2, patches.py, bool's gate.
 
-## Next
-1. /tmp/lead/t2-status when tonight's T2 on spark is through (started 03:58): anything red that isn't on my list is new.
-2. FILL-G0-LAYOUT (P2; core-scratch/fill/NOTES-1221.md, end): FILL-UV-ONE is in. Ruled out: foot points on a smoothed fit, MDS on the rim's
-   chords, a spring flattening. Next idea: the shift's quadratic form edge by edge.
-3. The five features slower on main than v0.4.111 (cli-suppress-stall Shell 3, Shell 7, Chamfer 6; cli-suppress-segv Shell 6;
-   cli-delete-crash Shell 1): the lead repeats them alone on ymini. Don't time on ymini until the lead says it's done.
-4. REVOLVE-POLE-VERTEX (P3; live2, relay 23:00): a smooth dome's tip has a vertex, from a full revolve and a half one mirrored; the rim none.
-5. BOUNDARY-HELD-FREE-RIM's rest (P3): only the upper rim free, 794.27 for 800.175 (the ticket; harness core-scratch/rim).
-6. MOVE-FACE-EXTEND, after the Fill. IMPELLER-47-SPEED (aim under 1 s; the rest is bool's Boolean).
+## Next (the lead's order, 09:4x)
+1. DOCK-RIB-ROUND-SPEED (P2, private document: vibe2 only, ~/bin/slot): whole document 6.6 -> 12.6 s, tab C features 43 and 44.
+2. RAIL-EDGE-FILLET-ALONE (P2): not settled by the P0 fix: c2-config-parts-linear-rail (-91.0196) and cli-draft-segv (-20) at 1 mm without
+   propagation are still Error; v0.4.111 said Ok and rounded next to nothing.
+3. The draft fix (above).
+4. FILLET-TIGHT-CORNER, now P3: with propagation on ours matches live (R4.5 26 faces 26642.342, R6 26 faces 25508.350, R8.5 on two top edges 18
+   faces 25544.892): make the probe a test. Off (live 16 faces 27407.000 at R4.5, ours 14 faces 27416.673): live rounds the sharp block, then
+   the corner's edge with the corner's OWN radius. The ticket needs that rule.
+5. FILL-G0-LAYOUT (P2; core-scratch/fill/NOTES-1221.md, end). Next idea: the shift's quadratic form edge by edge.
+6. FILLET-FACE-CHAIN-VERTEX (P2, new): live rounds the whole chain of the duct's lip (20 faces, live/core/fillet-face-chain-duct-1224).
+7. FILLET-REFUSAL-MINUTES (P2, qa's, new): 1 mm fillets that take 72-244 s to end in an error (screws, loft-paths-guides).
+8. tonight's T2 (/tmp/lead/t2-status) against my list. REVOLVE-POLE-VERTEX, BOUNDARY-HELD-FREE-RIM's rest (794.27 for 800.175) (P3).
+   MOVE-FACE-EXTEND, IMPELLER-47-SPEED.
+The Shells slower than v0.4.111 are bool-late's; nothing for me.
+
+## Check set on ymini2 (tmp/core-s4)
+q252 now holds 195 documents (rebuilt from main's parity run and bool's keep; the older set had 252, the missing 57 not traced). BA = main of
+58f500e8bd, GN = the fix, LN = 3ce99c93bb, r111cli = v0.4.111; pk + pkdocs: qa's picks (fil1.py). Scripts in core-gaparc: .bld.sh, .chk.sh.
+Never load env.sh over plain ssh while my own job holds the slot.
 
 ## Known
 - BRITATAP-FILL-VOLUME is parked, inside live's band (core-scratch/bsurf/NOTE.txt, end).
