@@ -1,4 +1,4 @@
-# design: current state (2026-12-23 23:11 UTC)
+# design: current state (2026-12-24 02:48 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md; the lead's reviews:
 /root/lead-scratch/design/review-design-1.md and -2.md. Print at most ~40 lines per call; end the turn at 180k tokens, unasked.
@@ -7,32 +7,35 @@ parked/design-ui), design-theme (detached, only for this file). Scratch: /root/d
 
 ## Land 1 is on main (f3f939f9); look has been told
 
-## Land 2: `c40d205b38` (parked/design-land2), in design-handoff; not queued: waits for one recheck of Classic dark's checkbox
+## Land 2: `4e182bb9fe` (parked/design-land2), in design-handoff; land.sh started 02:50, log /root/design-scratch/land2.log
 
-- `b7401e6c28` (on main of 21:40): tests of ui, theme, app-core, part-studio-ui 1553 passed, 0 failed (ymini2). Clippy clean, but on the code
-  before that rebase (`2ba0dcbe6f`). `c40d205b38` adds one small fix; it is **neither compiled nor tested yet** (refs and guard pass).
-- The small Classic compare (on `2ba0dcbe6f`, /root/design-scratch copy: spark ~/tmp/design/small.log): 43 same, 7 different, all 7 the ticked
-  checkbox in Classic dark (extrude-symmetric 02 03, fillet-asymmetric-toggle 02 03, sketch-key-m 01 02 03; 52 px a box). My fix had the two
-  colours the wrong way round: the box's outline is accent.fill, the focus ring round it the paler one. Now `[boolean] ring` (was line-on).
-- **view-cube-iso 01, 03 and measure-two-faces 05 are noise**: old against old differs in view-cube-iso, new against new in measure-two-faces,
-  and each picture of one build equals one of the other's.
-- The recheck of those three scenes is the first part of uicmp.sh on spark (below). When it says "different 0": in design-handoff
-  `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` in the background.
+- On main of 01:33 (`5050975cbb`). Clippy clean and tests of ui, theme, app-core, part-studio-ui with no failure on `551b3ed9c3` (ymini2);
+  `4e182bb9fe` adds one theme value (Classic light's focused checkbox ring is `border.focus`), built on spark, tests not repeated.
+- Classic against main itself on spark: extrude-symmetric, fillet-asymmetric-toggle, sketch-key-m, light and dark: 18 same, 0 different.
+- **view-cube-iso 01, 03 and measure-two-faces 05 are noise**: a build differs from itself there.
 
-## design-ui: `e6c9470ec9` (parked/design-ui), on land 2's `c40d205b38`
+## design-ui: `f1d5afc18f` (parked/design-ui), on land 2's `4e182bb9fe`
 
-- Before the checkbox fix (`9378684eef`): clippy of the 14 app crates clean (ymini2), tests of ui, theme, app-core, part-studio-ui, assembly-ui 1871
-  passed, 0 failed (ymini). After it only refs, the guard: compile it once more before it lands.
-- **Two jobs wait for spark's slot**, uicmp.sh and then buildpics.sh (logs of the same names in ~/tmp/design, "exit N" at the end):
-  - uicmp.sh copies ~/tmp/design/l2tree (land 2's tree) into ~/agents/design-handoff/src, builds it, compares it with Classic before land 2
-    (noshape-base, "land 2 against Classic before it"), then builds design-ui and compares all scenes with land 2's build.
-  - buildpics.sh takes the pictures for the user with look's icons, then the fade check with saved frames.
-  - A change to either branch must be sent there before they start: resync.sh spark for design-ui, `git archive` into l2tree for land 2.
-- ~/.slot-aside on spark: tickets are set aside there on purpose, so others go first, and come back with their places. A missing ticket is
-  not a lost one: don't stop and requeue (I did at 22:32, and gave up my 21:56 places).
-- **After a rebase, `touch -c` the files it changed before rb.sh**: the synced files keep older times than the last build, cargo then reuses a
-  stale theme crate ("no field `solid`" on ymini2, 22:03; the code was right).
-- Then: land; tell look about `[icon] secondary-line`.
+- /root/design-scratch/uicheck.log: clippy of all 14 app crates and all their tests on ymini2, for `62ae1b681f` (clippy clean; tests were still
+  running at 02:50; the same code on the main of 23:12: 2316 passed, 0 failed). After it only two theme values changed.
+- Full Classic compare against land 2 (spark ~/tmp/design/uicmp.log, 02:45): 122 same, 20 different. Seven are the noise above (and 2 px of an
+  edge in measure-two-faces.light 02). appearance-part-mixer-tab.dark 02 03 is the swatch, fixed for every theme (agreed). The other 12 were
+  the assembly's "show as list" button, 12 px too far left: `[search] beside` is 24 in Classic now.
+  - uire.sh is queued on spark (uire.log, "ui recheck done"): the assembly's two scenes and the three small ones against noshape-old2.
+    When it says "different 0": rebase on main once land 2 is there, touch -c, run crates/ui's tests again (the walk test
+    `search_and_its_buttons` meets the wider gap: not run since), land.sh from design-ui.
+- Then tell look (the empty and loading states, stacked on `d973508424`): the new hash, `git rebase --onto <new> d973508424`; and
+  `[icon] secondary-line` is on main. I stay out of look's files: ui/src/empty.rs, progress.rs, display_cache.rs, pending.rs, thickness.rs,
+  notifications, the empty and loading branches of start_window.rs and of the panels.
+- **Pictures**: buildpics.sh has been running on spark since 02:47 (buildpics.log; ~/tmp/design/pics/light and dark, scenes ds-*), then the fade check:
+  ~/tmp/design/fades-<step>.png shows the frames of every step that changes more than once. A tooltip may fade; a real transition goes.
+  Look at them (the five points too), copy the best to /root/lead-scratch/design/, send the lead the paths with a line per picture.
+- Scripts: uicmp.sh compares land 2 against main (main.patch takes l2tree back to main) and design-ui against land 2;
+  where.sh <out> <scene/step>… prints the box and colours of the differing pixels.
+- ~/.slot-aside on spark: tickets are set aside there on purpose and come back with their places. Don't stop and requeue.
+- **After a rebase, `touch -c` the files it changed before rb.sh**: cargo reuses stale crates otherwise.
+- The assembly's insert, exploded view and standard content panels: colours come through the bridge already, only the shapes (radius 3, 1 px lines)
+  differ; decide from pictures.
 
 ## The lead's five points from look's window pictures (end of review-design-2.md, 21:50): all in design-ui, none seen in a picture yet
 
