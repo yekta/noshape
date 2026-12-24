@@ -335,7 +335,7 @@ impl ItemProperties {
             .pr(px(8.))
             .border_b_1()
             .border_color(noshape_ui::rule(rgb(0xdddddd)))
-            .map(|d| noshape_ui::page_line(d, selected, true, [rgb(0xb2ddf6), rgb(0xe5f3fb)]))
+            .map(|d| noshape_ui::pane_line(d, selected, true, [rgb(0xb2ddf6), rgb(0xe5f3fb)]))
             .child(div().id("chev").w(px(12.)).h_full().flex_none().flex().items_center().when_some(chevron, |d, (open, toggle)| {
                 d.cursor_pointer()
                     .map(|d| crate::ui_script::mark(d, || "button:Expand".into()))

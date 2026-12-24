@@ -142,6 +142,7 @@ impl CompanySettingsView {
             .gap(px(8.))
             .bg(rgb(BAR_BG))
             .text_size(px(18.))
+            .map(|d| if noshape_ui::floating() { noshape_ui::page_bar(d.bg(transparent_black())) } else { d })
             .child(div().text_color(pal.text_muted).child("Company settings"))
             .child(crate::ui::glyph("ui-chevron-right", 12., pal.text_muted))
             .child(div().font_weight(FontWeight::MEDIUM).text_color(pal.text).child(self.section.label()))
@@ -152,6 +153,13 @@ impl CompanySettingsView {
         let pal = p();
         let rows = Section::ALL.into_iter().map(|s| {
             let active = s == self.section;
+            if noshape_ui::floating() {
+                return noshape_ui::start_nav(div().id(SharedString::from(format!("company-nav-{}", s.label()))), active, false)
+                    .px(px(noshape_ui::t().start.nav.inset))
+                    .child(s.label())
+                    .map(|d| crate::ui_script::mark(d, move || format!("nav:{}", s.label())))
+                    .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.go_to(s, cx)));
+            }
             h_flex()
                 .id(SharedString::from(format!("company-nav-{}", s.label())))
                 .map(|d| crate::ui_script::mark(d, move || format!("nav:{}", s.label())))
@@ -172,6 +180,7 @@ impl CompanySettingsView {
             .pt(px(14.))
             .border_r_1()
             .border_color(noshape_ui::rule(rgb(NAV_EDGE)))
+            .map(noshape_ui::page_side)
             .children(rows)
             .into_any_element()
     }
@@ -190,13 +199,14 @@ impl Render for CompanySettingsView {
         v_flex()
             .size_full()
             .bg(rgb(0xffffff))
+            .map(noshape_ui::page_ground)
             .text_color(pal.text)
             .track_focus(&self.focus)
             .on_action(cx.listener(|_, _: &CloseWindow, window, _| window.remove_window()))
             .child(crate::preferences_window::account_title_bar(cx))
             .child(self.render_bar())
             .child(
-                h_flex().flex_1().min_h_0().items_start().child(self.render_nav(cx)).child(
+                h_flex().flex_1().min_h_0().items_start().map(noshape_ui::page_room).child(self.render_nav(cx)).child(
                     div()
                         .id("company-content")
                         .flex_1()
@@ -209,6 +219,7 @@ impl Render for CompanySettingsView {
                         .pl(px(15.))
                         .pr(px(30.))
                         .pb(px(40.))
+                        .map(noshape_ui::page_sheet)
                         .child(page),
                 ),
             )

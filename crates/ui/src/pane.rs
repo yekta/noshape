@@ -118,7 +118,7 @@ pub fn page_option(option: Stateful<Div>, on: bool, fill: impl Into<Hsla>, text:
 
 /// A line of a list a screen draws itself, chosen (`on`) or under the pointer (`free` while nothing else fills it), in
 /// `own`'s two fills in Classic. Rounded fills need no line between them.
-pub fn page_line(line: Stateful<Div>, on: bool, free: bool, own: [impl Into<Hsla>; 2]) -> Stateful<Div> {
+pub fn pane_line(line: Stateful<Div>, on: bool, free: bool, own: [impl Into<Hsla>; 2]) -> Stateful<Div> {
     let own = own.map(Into::into);
     let [chosen, hover] = if floating() { [t().state.selected, t().row.hover].map(paint) } else { own };
     let line = if floating() { line.border_color(gpui_kit::transparent_black()) } else { line };

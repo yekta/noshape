@@ -404,9 +404,7 @@ impl Render for ImportPanel {
                         .cursor_pointer()
                         .text_size(px(13.33))
                         .text_color(pal.text)
-                        .when(on, |r| r.bg(pal.accent_soft))
-                        .map(|d| noshape_ui::apart_down(d, 0.))
-                        .when(!on, |r| r.hover(|r| r.bg(pal.row_hover)))
+                        .map(|r| noshape_ui::pane_line(r, on, true, [pal.accent_soft, pal.row_hover]))
                         .child(div().size(px(9.)).rounded_full().when(ix.is_none(), |d| d.border_2().border_color(blue)).when(ix.is_some(), |d| d.bg(blue)))
                         .child(div().when(ix.is_none(), |d| d.italic().text_color(rgb(0x888888))).child(label))
                         .on_click(cx.listener(move |t, _: &ClickEvent, _, cx| {

@@ -454,7 +454,7 @@ impl AddItemsDialog {
                 .id("add-graph-main")
                 .h(px(36.))
                 .when(this_doc, |d| d.cursor_pointer())
-                .map(|d| noshape_ui::page_line(d, this_doc && on_main, this_doc, [gpui_kit::rgb(0xb2ddf6), pal.panel_hover]))
+                .map(|d| noshape_ui::pane_line(d, this_doc && on_main, this_doc, [gpui_kit::rgb(0xb2ddf6), pal.panel_hover]))
                 .child(node(true, s.versions.is_empty()))
                 .child(div().flex_1().text_size(px(13.33)).italic().text_color(gpui_kit::rgb(0x999999)).child("Main"))
                 .when(this_doc, |d| {
@@ -474,7 +474,7 @@ impl AddItemsDialog {
                     .id(SharedString::from(format!("add-graph-v-{i}")))
                     .h(px(36.))
                     .cursor_pointer()
-                    .map(|r| noshape_ui::page_line(r, on, true, [gpui_kit::rgb(0xb2ddf6), pal.panel_hover]))
+                    .map(|r| noshape_ui::pane_line(r, on, true, [gpui_kit::rgb(0xb2ddf6), pal.panel_hover]))
                     .child(node(false, i + 1 == n))
                     .child(div().flex_1().text_size(px(13.33)).text_color(pal.text).child(crate::ui::user_text(v.label.clone())))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -535,8 +535,7 @@ impl AddItemsDialog {
                         .cursor_pointer()
                         .text_size(px(14.67))
                         .text_color(pal.text)
-                        .map(noshape_ui::list_item)
-                        .hover(|d| d.bg(pal.panel_hover))
+                        .map(|d| noshape_ui::pane_line(d, false, true, [pal.panel_hover; 2]))
                         .child(crate::assets::icon(icon, 20., cx))
                         .child(label.to_string())
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -597,8 +596,7 @@ impl AddItemsDialog {
                     .h(px(51.))
                     .pl(px(2.))
                     .cursor_pointer()
-                    .map(noshape_ui::list_item)
-                    .hover(|d| d.bg(pal.panel_hover))
+                    .map(|d| noshape_ui::pane_line(d, false, true, [pal.panel_hover; 2]))
                     .tooltip(crate::ui::user_tooltip(d.name.clone()))
                     .child(div().w(px(74.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(thumb))
                     .child(div().flex_1().min_w_0().truncate().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(crate::ui::user_text(d.name.clone())))
