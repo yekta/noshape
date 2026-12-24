@@ -92,7 +92,7 @@ fn walk_in(theme: &str, cx: &mut TestAppContext, down: bool, edge: f32, group: R
             let p = if down { point(beside, at) } else { point(at, beside) };
             cx.simulate_mouse_move(p, None, Modifiers::default());
             let hovered: Vec<usize> = log.hovered.borrow().iter().copied().collect();
-            if let ("middle", [i]) = (line, hovered[..]) {
+            if let ("middle", &[i]) = (line, &hovered[..]) {
                 cells[i] = Some((cells[i].map_or(at, |c| c.0), at));
                 let new = cx.filled_shapes().into_iter().filter(|s| !idle.contains(s));
                 shapes[i] = shapes[i].or(new.map(|(b, _)| along(b, down)).reduce(|a, b| (a.0.min(b.0), a.1.max(b.1))));

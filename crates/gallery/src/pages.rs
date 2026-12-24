@@ -1,4 +1,5 @@
 use gpui_kit::component::StyledExt as _;
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use noshape_ui::*;
 
