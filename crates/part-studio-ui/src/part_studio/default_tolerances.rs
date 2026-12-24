@@ -344,7 +344,7 @@ impl PartStudioView {
             let probe = bounds.clone();
             h_flex()
                 .h(px(32.))
-                .px(px(10.))
+                .px(px(noshape_ui::side_room(10.)))
                 .joined()
                 .gap(px(8.))
                 .text_size(px(11.))
@@ -402,7 +402,7 @@ impl PartStudioView {
         });
         let mut body = v_flex().flex_1().child(
             div()
-                .mx(px(6.))
+                .mx(px(noshape_ui::side_room(6.)))
                 .mt(px(8.))
                 .h(px(30.))
                 .px(px(6.))
@@ -451,10 +451,11 @@ impl PartStudioView {
                         .pl(px(6.))
                         .border_b_1()
                         .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
-                        .child(div().flex_1().text_size(px(13.33)).font_weight(FontWeight::SEMIBOLD).child("Select default tolerances"))
-                        .child(div().id("dtol-close").w(px(28.)).h_full().flex().items_center().justify_center().cursor_pointer().child(crate::ui::glyph("close", 12., rgb(0x666666))).on_click(close)),
+                        .map(noshape_ui::list_header)
+                        .child(noshape_ui::header_name(div(), 0., 13.33, FontWeight::SEMIBOLD).child("Select default tolerances"))
+                        .child(div().id("dtol-close").w(px(28.)).h_full().flex().items_center().justify_center().map(noshape_ui::page_cancel_box).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 12., rgb(0x666666)))).on_click(close)),
                 )
-                .child(h_flex().px(px(4.)).map(noshape_ui::page_tabs).child(tab_button(0, "Current", "document", cx)).child(tab_button(1, "Other", "documents", cx)).child(tab_button(2, "Default", "tolerances", cx)))
+                .child(h_flex().px(px(4.)).map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(4.))).child(tab_button(0, "Current", "document", cx)).child(tab_button(1, "Other", "documents", cx)).child(tab_button(2, "Default", "tolerances", cx)))
                 .child(body)
                 .child(
                     h_flex().h(px(48.)).justify_center().child(crate::os_ui::secondary_button("dtol-select", "Select", cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

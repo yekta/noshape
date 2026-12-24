@@ -129,12 +129,12 @@ impl ReferencePanel {
         let update = if tab == 0 { "Update all" } else { "Update selected" };
         let close = act.clone();
         v_flex()
-            .w(px(330.))
+            .map(|d| noshape_ui::padded(d, 330., 3.))
             .h(noshape_ui::form_height(404.))
             .bg(pal.dialog_bg)
             .map(noshape_ui::form_edge)
             .child(
-                noshape_ui::form_header()
+                noshape_ui::padded_header(noshape_ui::form_header(), 3.)
                     .child(div().flex_1().child("Reference manager"))
                     .child(
                         div()
@@ -156,7 +156,7 @@ impl ReferencePanel {
                     .bg(rgb(0xffffff))
                     .border_b_1()
                     .border_color(noshape_ui::rule(rgb(0xeeeeee)))
-                    .map(noshape_ui::page_tabs)
+                    .map(|d| noshape_ui::tabs_at(d, 3.))
                     .child(tab_button("rm-tab-latest", "Update to latest", 0))
                     .child(tab_button("rm-tab-selective", "Selective update", 1)),
             )

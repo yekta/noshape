@@ -384,7 +384,7 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(330.))
+                .map(|d| noshape_ui::padded(d, 330., 3.))
                 .h(px(430.))
                 .bg(pal.dialog_bg)
                 .text_color(ink)
@@ -400,7 +400,9 @@ impl DrawingEditor {
                         .bg(gpui_kit::rgb(0xffffff))
                         .border_b_1()
                         .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))
-                        .child(div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Reference manager"))
+                        .map(noshape_ui::list_header)
+                        .map(|d| noshape_ui::padded_header(d, 3.))
+                        .child(noshape_ui::header_name(div(), 6., 13., FontWeight::MEDIUM).child("Reference manager"))
                         .child(
                             div()
                                 .id("rm-close")
@@ -408,8 +410,9 @@ impl DrawingEditor {
                                 .flex()
                                 .items_center()
                                 .justify_center()
+                                .map(noshape_ui::page_cancel_box)
                                 .cursor_pointer()
-                                .child(crate::ui::glyph("close", 12., pal.text_muted))
+                                .child(noshape_ui::cancel_sign(crate::ui::glyph("close", 12., pal.text_muted)))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     this.ref_manager = None;
                                     cx.notify();
@@ -421,7 +424,8 @@ impl DrawingEditor {
                         .bg(gpui_kit::rgb(0xffffff))
                         .border_b_1()
                         .border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee)))
-                        .map(noshape_ui::page_tabs).child(tab_button("rm-tab-latest", "Update to latest", 0).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .map(|d| noshape_ui::tabs_at(d, 3.))
+                        .child(tab_button("rm-tab-latest", "Update to latest", 0).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             if let Some(m) = &mut this.ref_manager {
                                 m.tab = 0;
                             }

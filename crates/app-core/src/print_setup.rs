@@ -94,7 +94,8 @@ pub fn panel<V: 'static>(state: &PrintPanel, view: &Entity<V>, on: fn(&mut V, Ac
         .child(
             h_flex()
                 .h(px(29.))
-                .child(div().flex_1().pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM).child("Print setup"))
+                .map(noshape_ui::list_header)
+                .child(noshape_ui::header_name(div(), 6., 13., FontWeight::MEDIUM).child("Print setup"))
                 .child(
                     div()
                         .id("print-close")

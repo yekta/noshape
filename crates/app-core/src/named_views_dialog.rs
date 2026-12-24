@@ -101,12 +101,12 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
         .occlude()
         .on_action(move |_: &gpui_kit::component::input::Escape, w, cx| esc.update(cx, |this, cx| on(this, Action::Close, w, cx)))
         .child(crate::ui::panel_probe(key))
-        .w(px(265.))
+        .map(|d| noshape_ui::padded(d, 265., 5.))
         .bg(with_alpha(gpui_kit::rgb(0xffffff), 0.95))
         .map(noshape_ui::form_edge)
         .text_color(pal.text)
         .child(
-            noshape_ui::form_header()
+            noshape_ui::padded_header(noshape_ui::form_header(), 5.)
                 .child(crate::ui::panel_title(key, div().flex_1().child("Named views")))
                 .child(
                     div()

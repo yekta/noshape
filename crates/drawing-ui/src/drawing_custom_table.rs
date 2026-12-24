@@ -607,7 +607,7 @@ impl DrawingEditor {
         let close = |id: &'static str, cx: &mut Context<Self>| {
             div().id(id).map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_custom_dlg(false, cx)))
         };
-        let title = noshape_ui::drawing_bar(28., 11.)
+        let title = noshape_ui::padded_header(noshape_ui::drawing_bar(28., 11.), 8.)
             .child(noshape_ui::drawing_title(if editing { "Custom table properties" } else { "Custom table" }))
             .when(editing, |h| h.child(div().id("ct-ok").map(|d| noshape_ui::drawing_apply(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(16.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_custom_dlg(true, cx)))))
             .child(close("ct-close", cx));
@@ -617,7 +617,7 @@ impl DrawingEditor {
             .absolute()
             .top(px(DIALOG_TOP))
             .left(px(self.dialog_left()))
-            .w(px(if editing { 300. } else { 210. }))
+            .map(|d| noshape_ui::padded(d, if editing { 300. } else { 210. }, 8.))
             .pb(px(6.))
             .bg(pal.dialog_bg)
             .map(noshape_ui::drawing_card)
@@ -753,7 +753,7 @@ impl DrawingEditor {
             .id("dr-custom-picker")
             .absolute()
             .top(px(DIALOG_TOP))
-            .left(px(self.dialog_left() + 216.))
+            .left(px(self.dialog_left() + 200. + 2. * noshape_ui::side_room(8.)))
             .w(px(300.))
             .bg(pal.dialog_bg)
             .map(noshape_ui::drawing_card)
@@ -767,7 +767,8 @@ impl DrawingEditor {
                     .pl(px(8.))
                     .border_b_1()
                     .border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd)))
-                    .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).child(title))
+                    .map(noshape_ui::list_header)
+                    .child(noshape_ui::header_name(div(), 0., 13., FontWeight::MEDIUM).child(title))
                     .child(div().id("ct-pick-close").w(px(28.)).h(px(28.)).flex().items_center().justify_center().opacity(0.5).map(noshape_ui::page_cancel_box).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., ink))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(d) = &mut this.custom_tables.dlg {
                             d.picker = None;

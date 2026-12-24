@@ -759,7 +759,8 @@ impl PartStudioView {
                         .pl(px(6.))
                         .border_b_1()
                         .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
-                        .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x333333)).child("Hide/show context instances"))
+                        .map(noshape_ui::list_header)
+                        .child(noshape_ui::header_name(div(), 0., 13., FontWeight::MEDIUM).text_color(rgb(0x333333)).child("Hide/show context instances"))
                         .child(div().id("hs-close").size(px(28.)).flex().items_center().justify_center().opacity(0.5).map(noshape_ui::page_cancel_box).cursor_pointer().child(noshape_ui::cancel_sign(crate::assets::icon("panel-close", 20., cx))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             if let Some(c) = &mut this.ui.in_context {
                                 c.hide_show_open = false;

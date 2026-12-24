@@ -281,7 +281,7 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(260.))
+                .map(|d| noshape_ui::padded(d, 260., 10.))
                 .pb(px(8.))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
@@ -291,7 +291,7 @@ impl DrawingEditor {
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_bar(28., 11.)
+                    noshape_ui::padded_header(noshape_ui::drawing_bar(28., 11.), 10.)
                         .child(noshape_ui::drawing_title("Change configuration"))
                         .child(
                             div()

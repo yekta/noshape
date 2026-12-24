@@ -458,7 +458,7 @@ impl DrawingEditor {
             .child(div().id("hd-profiles-cap").text_size(px(10.)).text_color(gpui_kit::rgb(0x5c6670)).when(!section_mode && !d.profiles.is_empty(), |c| c.tooltip(crate::ui::tooltip("Select or create closed profile for hatch region"))).child(if section_mode { "Hatches" } else { "Closed profiles" }))
             .children(rows);
         // Tabs ANSI | ISO | General.
-        let tabs = h_flex().mx(px(9.)).my(px(3.)).border_b_1().border_color(gpui_kit::rgb(0xe0e0e0)).map(noshape_ui::page_tabs).children(GROUPS.iter().enumerate().map(|(g, (name, _))| {
+        let tabs = h_flex().mx(px(9.)).my(px(3.)).border_b_1().border_color(gpui_kit::rgb(0xe0e0e0)).map(|d| noshape_ui::tabs_at(d, 9.)).children(GROUPS.iter().enumerate().map(|(g, (name, _))| {
             let on = g == standard;
             let tip = format!("{name} patterns");
             div()
@@ -660,7 +660,7 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(268.))
+                .map(|d| noshape_ui::padded(d, 268., 9.))
                 .pb(px(9.))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
@@ -669,7 +669,7 @@ impl DrawingEditor {
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_bar(30., 11.)
+                    noshape_ui::padded_header(noshape_ui::drawing_bar(30., 11.), 9.)
                         .child(noshape_ui::drawing_title(if section_mode || editing { "Edit hatch" } else { "Hatch region" }))
                         .child(
                             div()
