@@ -131,6 +131,11 @@ pub fn start_tile(tile: Stateful<Div>, folder: bool, on: bool, hovered: bool) ->
     }
 }
 
+/// What a folder's tile offers at its right end under the pointer.
+pub fn start_tile_tools(tools: Div) -> Div {
+    if crate::floating() { tools.rounded(px(t().radius.control)).bg(paint(t().surface.panel)) } else { tools }
+}
+
 /// The group a document's tile is, for [`start_picture`].
 pub const START_TILE: &str = "start-tile";
 

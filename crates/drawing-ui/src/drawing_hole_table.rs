@@ -539,7 +539,7 @@ impl DrawingEditor {
         let (ink, muted, faint, line, blue_bg) = (gpui_kit::rgb(0x333333), gpui_kit::rgb(0x555555), gpui_kit::rgb(0xaaaaaa), gpui_kit::rgb(0xd3d7d9), gpui_kit::rgb(0xdbf1fa));
         let tip = "Select views of a common singular part";
         let Some(name) = view_name else {
-            return div().id("hole-table-views").tooltip(crate::ui::tooltip(tip)).mx(px(4.)).my(px(2.)).px(px(8.)).h(px(26.)).flex().items_center().border_1().border_color(pal.accent).bg(blue_bg).text_size(px(13.)).text_color(muted).child("Views").into_any_element();
+            return div().id("hole-table-views").tooltip(crate::ui::tooltip(tip)).mx(px(4.)).my(px(2.)).px(px(8.)).h(px(26.)).flex().items_center().border_1().border_color(pal.accent).bg(blue_bg).map(|d| noshape_ui::pane_picks(d, true)).text_size(px(13.)).text_color(muted).child("Views").into_any_element();
         };
         let show = d.show_location;
         let busy = d.picking || d.x_picking || d.y_picking || d.adding_view;
@@ -558,6 +558,7 @@ impl DrawingEditor {
                 .border_1()
                 .border_color(if active { pal.accent } else { line })
                 .when(active, |e| e.bg(blue_bg))
+                .map(|d| noshape_ui::pane_picks(d, active))
                 .cursor_pointer()
                 .when_some(caption, |e, c| e.child(div().pt(px(2.)).text_size(px(11.)).text_color(muted).child(c)))
                 .child(h_flex().justify_between().text_size(px(13.)).text_color(if filled { ink } else { muted }).child(text).when(filled && caption.is_some(), |e| e.child(div().text_color(faint).child("×"))))
@@ -601,6 +602,7 @@ impl DrawingEditor {
             .border_1()
             .border_color(pal.accent)
             .when(editing || d.adding_view, |e| e.bg(blue_bg))
+            .map(|e| noshape_ui::pane_picks(e, editing || d.adding_view))
             .child(div().px(px(8.)).pt(px(4.)).text_size(px(11.)).text_color(muted).child("Views"))
             .child(view_row);
         if !editing {

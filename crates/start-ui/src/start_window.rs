@@ -3467,7 +3467,7 @@ impl StartView {
                     .when(hovered && trashable, |d| {
                         let (f, name) = (f.clone(), name.clone());
                         d.child(
-                            h_flex().flex_none().h(px(28.)).px(px(6.)).rounded(px(14.)).bg(rgb(0xffffff)).child(
+                            h_flex().flex_none().h(px(28.)).px(px(6.)).rounded(px(14.)).bg(rgb(0xffffff)).map(noshape_ui::start_tile_tools).child(
                                 div()
                                     .id("folder-trash")
                                     .debug_selector(|| "folder-trash".into())

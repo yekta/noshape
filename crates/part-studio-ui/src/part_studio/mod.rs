@@ -6239,6 +6239,7 @@ impl PartStudioView {
                     .border_1()
                     .border_color(gpui_kit::rgb(0x1651b0))
                     .bg(gpui_kit::rgb(0xffffff))
+                    .map(noshape_ui::rename_box)
                     // A press anywhere else blurs the input, which commits (live2 parts-list-1118: "Bar", then a click away).
                     .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, window, cx| {
                         if this.ui.part_renaming.is_some() {
@@ -6274,7 +6275,7 @@ impl PartStudioView {
             .when(show_props, |d| {
                 let props = self.studio(cx).and_then(|s| s.part_properties.get(&b.id)).cloned().unwrap_or_default();
                 let pill = |text: String, bg: u32, h: f32| {
-                    div().ml(px(4.)).h(px(h)).pl(px(4.)).pr(px(if bg == 0xeeeeee { 3. } else { 4. })).min_w_0().flex_shrink(1.).flex().items_center().rounded(px(3.)).bg(gpui_kit::rgb(bg)).text_color(gpui_kit::rgb(0x333333)).child(div().truncate().child(crate::ui::user_text(text)))
+                    div().ml(px(4.)).h(px(h)).pl(px(4.)).pr(px(if bg == 0xeeeeee { 3. } else { 4. })).min_w_0().flex_shrink(1.).flex().items_center().rounded(px(3.)).bg(gpui_kit::rgb(bg)).text_color(gpui_kit::rgb(0x333333)).map(noshape_ui::tag).child(div().truncate().child(crate::ui::user_text(text)))
                 };
                 d.when_some(props.part_number.filter(|t| !t.is_empty()), |d, t| d.child(pill(t, 0xd7d7d7, 20.)))
                     .child(pill(props.meta.state.clone().filter(|t| !t.is_empty()).unwrap_or_else(|| "In progress".into()), 0xeeeeee, 20.).debug_selector({
@@ -7776,6 +7777,7 @@ impl PartStudioView {
                     .border_1()
                     .border_color(gpui_kit::rgb(0x1651b0))
                     .bg(gpui_kit::rgb(0xffffff))
+                    .map(noshape_ui::rename_box)
                     .flex()
                     .items_center()
                     .map(|d| {

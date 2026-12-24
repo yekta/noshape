@@ -287,7 +287,7 @@ pub fn panel<V: 'static>(
                 .px(px(10.))
                 .pb(px(11.))
                 .child(div().h(px(21.)).text_center().text_size(px(14.)).line_height(px(21.)).child("Drop items here to remove them from the toolbar"))
-                .child(div().h(px(99.)).border_1().border_dashed().border_color(gpui_kit::rgb(0xbd3039)))
+                .child(div().h(px(99.)).border_1().border_dashed().border_color(gpui_kit::rgb(0xbd3039)).map(noshape_ui::drop_zone))
                 .into_any_element(),
         );
     }
@@ -344,6 +344,7 @@ pub fn panel<V: 'static>(
                 .px(px(3.))
                 .bg(gpui_kit::rgb(0xffffff))
                 .shadow(shadow(0., 1.))
+                .map(noshape_ui::pane_head)
                 .child(div().flex_1().p(px(5.)).text_size(px(14.)).font_weight(noshape_ui::bold()).line_height(px(21.)).child("Tools"))
                 .child(div().w(px(198.)).mt(px(1.)).mr(px(3.)).child(Input::new(&c.search).small().h(px(30.)).text_size(px(14.)).pl(px(5.)))),
         )
@@ -355,6 +356,7 @@ pub fn panel<V: 'static>(
                 .px(px(3.))
                 .bg(gpui_kit::rgb(0xffffff))
                 .shadow(shadow(0., 1.))
+                .map(noshape_ui::page_foot)
                 .child(div().pl(px(7.)).child(crate::os_ui::checkbox("tb-show-all", "Show items already in toolbar", show_all).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(c) = field(this) {
                         c.show_all = !c.show_all;

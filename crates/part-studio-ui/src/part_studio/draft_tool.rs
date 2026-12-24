@@ -171,6 +171,7 @@ impl PartStudioView {
                 .border_color(gpui_kit::rgb(0xbdbdbd))
                 .text_size(px(12.))
                 .text_color(pal.text)
+                .map(noshape_ui::pointer_note)
                 .child(format!("{}°", noshape_units::to_fixed(angle, 2)))
                 .into_any_element(),
         )

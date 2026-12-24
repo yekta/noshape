@@ -229,6 +229,7 @@ impl AssemblyView {
             .bg(rgb(0xeeeeee))
             .text_size(px(13.3))
             .text_color(rgb(0x333333))
+            .map(noshape_ui::tag)
             .overflow_hidden()
             .text_ellipsis()
             .whitespace_nowrap()
