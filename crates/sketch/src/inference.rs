@@ -633,6 +633,9 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                 starts_on(w) && [la, lb, (la + lb) * 0.5].iter().all(|&p| (p - a).length() > on)
             };
             let square_near = |horizontal: bool| {
+                if ctx.tool == SketchTool::Spline {
+                    return None;
+                }
                 sk.entities().map(|e| e.id).find(|&w| {
                     let Some(Curve2::Line { a: la, b: lb }) = sk.curve(w) else { return false };
                     let t = (lb - la).normalize_or_zero();
@@ -791,6 +794,12 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                 if let Some((_, hp, hpos)) = best_h {
                     push(&mut out, InferenceKind::AlignHorizontal, DVec2::new(a.x, hpos.y), Some(hp), Some(hpos), vec![c, AutoConstraint::HorizontalWith(hp)], 1);
                 }
+            }
+            // A spline's point is level or upright with the one before it and takes no line's or curve's direction (live2
+            // SPLINE-CHORD-DIRECTION: beside an arc, a circle and a slanted line; none in 171 splines drawn in live).
+            if ctx.tool == SketchTool::Spline {
+                out.sort_by(|x, y| x.priority.cmp(&y.priority).then(x.distance.total_cmp(&y.distance)));
+                return out;
             }
             // The tangent of a circle the line passes close by (live2 fb48cd75 ev1213-sketch-near-tangent-line-without-hover:
             // a 45 deg line 0.3 mm, 1 px, outside tangency, no hover: TANGENT, its end moved): the touch point between the

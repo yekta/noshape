@@ -31658,6 +31658,30 @@ mod tests {
         assert_eq!(level, 1, "one HORIZONTAL between the first two points: {:?}", d.sketch.constraints().map(|c| c.kind.clone()).collect::<Vec<_>>());
     }
 
+    /// Live ev1214-sketch-chamfer-tool-hover-arc-spline-circle s24 (three points beside an arc, TANGENT to nothing) and
+    /// live2 SPLINE-CHORD-DIRECTION: a spline drawn along an arc's tangent or square to a line keeps its clicks (ours
+    /// made it tangent and moved both).
+    #[test]
+    fn a_spline_takes_no_direction_from_what_is_beside_it() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Spline);
+        ed.world_per_px = LIVE_WPP;
+        let arc = d.sketch.add_arc(mm(10.1885, 5.0943), mm(15.1451, 5.0943), mm(5.2319, 5.0943));
+        let line = d.sketch.add_line(mm(-30.0, 0.0), mm(-30.0, 30.0));
+        let shapes = |sk: &Sketch| format!("{:?} {:?}", sk.curve(arc), sk.curve(line));
+        let (before, own) = (shapes(&d.sketch), d.sketch.constraints().count());
+        for clicks in [[mm(20.1017, 5.0943), mm(28.0872, 12.2538), mm(36.0728, 5.0943)], [mm(-26.0, 14.0), mm(-10.0, 14.2), mm(-5.0, 22.0)]] {
+            for p in clicks {
+                ed.pointer_move(&mut d, p, false, false);
+                click(&mut ed, &mut d, p);
+            }
+            ed.escape_commit(&mut d).expect("Esc commits the spline");
+        }
+        let directed = d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Tangent { .. } | ConstraintKind::Perpendicular { .. } | ConstraintKind::Parallel { .. }));
+        assert!(!directed, "{:?}", d.sketch.constraints().skip(own).map(|c| c.kind.clone()).collect::<Vec<_>>());
+        assert_eq!(shapes(&d.sketch), before, "neither moved");
+    }
+
     /// Live sketch-hover-spline-states s5-s10: (0, 0), (10, 8), (20, 8), (30, 0): the two interior points stay as
     /// clicked, no HORIZONTAL between them (ours levelled them and added one).
     #[test]
