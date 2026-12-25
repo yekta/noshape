@@ -5072,7 +5072,7 @@ impl PartStudioView {
                     mid.is_some_and(|(m, s)| if curve {
                         in_midpoint_window(s, p, SKETCH_MIDPOINT_WINDOW_PX) && !(self.sketch.is_none() && self.sketch_midpoint_hidden(e, m, s, cx))
                     } else if sketch_tool.is_some_and(takes_edge_midpoints) {
-                        in_midpoint_window(s, p, TOOL_MIDPOINT_WINDOW_PX)
+                        at_tool_midpoint(s, p)
                     } else {
                         at_edge_midpoint(s, p)
                     })
@@ -6358,9 +6358,8 @@ pub(super) fn iso_look(t: f32) -> IsoLook {
 const EDGE_MIDPOINT_WINDOW_PX: f64 = 8.75;
 /// The same around a sketch line just left with a click ([`super::PartStudioView`]'s click).
 pub(super) const MIDPOINT_WINDOW_PX: f64 = 9.0;
-/// The same with a sketch tool that takes a part edge's midpoint (live2 hm1223-edgemid, hm1224-edgemidp, -edgecoin: clicks at
-/// 1073 and 1072 px beside a midpoint at 1082.5: 9.5 px the midpoint, 10.5 px the edge).
-pub(super) const TOOL_MIDPOINT_WINDOW_PX: f64 = 10.0;
+/// The same with a sketch tool that takes a part edge's midpoint ([`at_tool_midpoint`]).
+const TOOL_MIDPOINT_WINDOW_PX: f64 = 9.0;
 /// A shown sketch curve's midpoint takes only the pick square (live pick-matrix-1203 pk-ps-line-z0 / pk-ps-arc-z0: the
 /// curve with its midpoint (-6.8, 8.1) and (4.0, -6.0) px off).
 pub(super) const SKETCH_MIDPOINT_WINDOW_PX: f64 = 5.0;
@@ -6382,6 +6381,13 @@ pub(super) fn in_midpoint_window(mid: DVec2, pointer: DVec2, half: f64) -> bool 
 /// Whether the pointer at whole pixel `pointer` is on a part edge's midpoint drawn at `mid`.
 pub(super) fn at_edge_midpoint(mid: DVec2, pointer: DVec2) -> bool {
     in_midpoint_window(mid, pointer + DVec2::new(0.5, 0.0), EDGE_MIDPOINT_WINDOW_PX)
+}
+
+/// [`at_edge_midpoint`] with a sketch tool that takes the midpoint. Live reaches further to the left and up than to the right
+/// and down (live2 hm1224-edgemid2, hm1224-edgemidp, two takes each: beside 1082.5 the pixels 1073 to 1090 at most, beside
+/// 519 the rows 510 to 527).
+pub(super) fn at_tool_midpoint(mid: DVec2, pointer: DVec2) -> bool {
+    in_midpoint_window(mid, pointer + DVec2::splat(0.75), TOOL_MIDPOINT_WINDOW_PX)
 }
 
 /// One hover update near an edge midpoint: (the midpoint is the target, an edge stays armed). `armed`: an edge's
@@ -6411,7 +6417,7 @@ pub(super) fn field_takes_points(f: QueryFilter) -> bool {
 
 #[cfg(test)]
 mod midpoint_target_tests {
-    use super::{SKETCH_MIDPOINT_WINDOW_PX, at_edge_midpoint, in_midpoint_window, midpoint_hover_step};
+    use super::{SKETCH_MIDPOINT_WINDOW_PX, at_edge_midpoint, at_tool_midpoint, in_midpoint_window, midpoint_hover_step};
     use glam::DVec2;
 
     #[test]
@@ -6429,6 +6435,16 @@ mod midpoint_target_tests {
         assert!(at_edge_midpoint(m, DVec2::new(1137.0, 200.0)) && !at_edge_midpoint(m, DVec2::new(1138.0, 200.0)));
         assert!(in_midpoint_window(m, m + DVec2::new(5.0, -5.0), SKETCH_MIDPOINT_WINDOW_PX));
         assert!(!in_midpoint_window(m, m + DVec2::new(4.0, -6.0), SKETCH_MIDPOINT_WINDOW_PX));
+    }
+
+    /// Live2 hm1224-edgemid2 (two takes): Dimension and Coincident on a level edge with its middle at x 1082.5 and an upright
+    /// one with its middle at y 519.
+    #[test]
+    fn a_sketch_tool_reaches_a_middle_further_from_the_left_and_above() {
+        let level = |x: f64| at_tool_midpoint(DVec2::new(1082.5, 300.0), DVec2::new(x, 300.0));
+        let upright = |y: f64| at_tool_midpoint(DVec2::new(300.0, 519.0), DVec2::new(300.0, y));
+        assert_eq!([1072.0, 1073.0, 1076.0, 1091.0, 1093.0].map(level), [false, true, true, false, false]);
+        assert_eq!([508.0, 509.0, 510.0, 527.0, 528.0, 530.0].map(upright), [false, false, true, true, false, false]);
     }
 
     #[test]

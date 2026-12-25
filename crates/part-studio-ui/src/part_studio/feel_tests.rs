@@ -2794,9 +2794,9 @@ fn a_part_edges_midpoint_over_the_origin_is_taken_before_the_origin(cx: &mut Tes
     use crate::sketch_mode::{ConstraintTool, Tool};
     let px = cx.update(|cx| view.read(cx).viewport.read(cx).camera.world_per_pixel(view.read(cx).viewport.read(cx).size().y));
     let mut wrong = Vec::new();
-    // Off the middle first (the edge's unseen copy is there from then on), then 0 to 9 px from it.
+    // Off the middle first (the edge's unseen copy is there from then on), then up to 9 px left and 8 px right of it.
     for tool in [Tool::Dimension, Tool::Constraint(ConstraintTool::Coincident), Tool::Constraint(ConstraintTool::Midpoint)] {
-        for (x, middle) in [(0.0, true), (0.010, false), (0.0, true), (3.0 * px, true), (5.0 * px, true), (9.0 * px, true)] {
+        for (x, middle) in [(0.0, true), (0.010, false), (0.0, true), (3.0 * px, true), (5.0 * px, true), (8.0 * px, true), (9.0 * px, false), (-9.0 * px, true), (-11.0 * px, false)] {
             cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(tool, w, cx))).unwrap();
             draw(cx, window);
             let p = at(cx, x, 0.0);
@@ -3061,7 +3061,7 @@ fn coincident_takes_a_part_edges_middle_after_undone_picks_of_the_edge(cx: &mut 
 }
 
 /// Live hm1223-userflow6 s189, live2 hm1223-edgemid: in a sketch the Dimension, Coincident and Midpoint tools on a part
-/// edge, straight or an arc, take its midpoint as a point up to 10 px from it, the edge itself elsewhere.
+/// edge, straight or an arc, take its midpoint as a point up to 8 px from it (9.5 px to the left or up), the edge itself elsewhere.
 #[gpui::test]
 fn sketch_tools_take_a_part_edges_midpoint_as_a_point(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
@@ -3099,7 +3099,7 @@ fn sketch_tools_take_a_part_edges_midpoint_as_a_point(cx: &mut TestAppContext) {
     let per_px = cx.update(|cx| view.read(cx).viewport.read(cx).camera.world_per_pixel(view.read(cx).viewport.read(cx).size().y));
     let (line_near, line_far) = (line_mid + DVec2::X * 6.0 * per_px, DVec2::new(0.036, 0.0));
     // The middle's reach along the edge (live2 hm1223-edgemid, hm1224-edgemidp).
-    let (line_last, line_past) = (line_mid + DVec2::X * 9.5 * per_px, line_mid + DVec2::X * 10.5 * per_px);
+    let (line_last, line_past) = (line_mid + DVec2::X * 8.0 * per_px, line_mid + DVec2::X * 10.5 * per_px);
     let tools = [Tool::Dimension, Tool::Constraint(ConstraintTool::Coincident), Tool::Constraint(ConstraintTool::Midpoint)];
     // The edge first: picked once, it leaves its middle to the next tool (live2 hm1223-edgemid s392: 6 px from it).
     let edge_first = tools.map(|t| [(t, line_far, None), (t, line_near, Some(line_mid))]);
@@ -3260,10 +3260,11 @@ fn midpoint_over_the_origin(cx: &mut TestAppContext, name: &str, shapes: serde_j
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
-/// Live hm1223-edgemid s162/s178 (two takes) and hm1224-edgemidp: with Dimension a click 9.5 px along a part edge from its
-/// middle takes the middle, 10.5 px takes the edge, on a straight edge and on an arc.
+/// Live hm1223-edgemid s162/s178, hm1224-edgemidp and hm1224-edgemid2 (two takes each): with Dimension a click along a part
+/// edge takes its middle up to 9.5 px to the left or up of it and 8 px to the right or down, the edge from 10 and 8.5 px on, on
+/// a straight edge and on an arc.
 #[gpui::test]
-fn the_dimension_tool_takes_an_edges_middle_up_to_10_px_along_it(cx: &mut TestAppContext) {
+fn the_dimension_tool_takes_an_edges_middle_from_close_by(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
     RENDERING.set(true);
     let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
@@ -3312,7 +3313,7 @@ fn the_dimension_tool_takes_an_edges_middle_up_to_10_px_along_it(cx: &mut TestAp
     for (name, along) in edges {
         let middle = along(0.0);
         let mid = at(cx, middle.x, middle.y);
-        for px in [0.0, 6.0, 9.5, 9.9, 10.1, 10.5, 14.0, -9.5, -9.9, -10.1, -10.5] {
+        for px in [0.0, 6.0, 8.0, 8.5, 9.0, 9.5, 10.5, 14.0, -6.0, -8.0, -8.5, -9.0, -9.5, -10.0, -10.5] {
             // The place on the edge that far from the middle, across or down, whichever is more.
             let (mut near, mut far) = (0.0, 0.95_f64.copysign(px));
             for _ in 0..40 {
@@ -3331,7 +3332,9 @@ fn the_dimension_tool_takes_an_edges_middle_up_to_10_px_along_it(cx: &mut TestAp
                 let picks = v.sketch.as_ref().unwrap().tool_picks();
                 (picks.len(), picks.last().is_some_and(|e| d.sketch.point(*e).is_some_and(|q| q.distance(middle) < 1e-5)))
             });
-            if picks != 2 || took != (px.abs() < 10.0) {
+            let off = p - mid;
+            let near = off.min_element() > -9.75 && off.max_element() < 8.25;
+            if picks != 2 || took != near {
                 wrong.push((name, px, picks, took));
             }
             click(cx, own + DVec2::new(60.0, -40.0));

@@ -4395,7 +4395,7 @@ impl PartStudioView {
         }
         let edge = self.model_edge_at(position, cx)?;
         let middle = self.vp().read(cx).project(self.edge_midpoint(&edge)?)?;
-        super::behaviors::in_midpoint_window(middle, position, super::behaviors::TOOL_MIDPOINT_WINDOW_PX).then(|| Reference::Implicit { on: Box::new(edge), inference: Inference::Midpoint })
+        super::behaviors::at_tool_midpoint(middle, position).then(|| Reference::Implicit { on: Box::new(edge), inference: Inference::Midpoint })
     }
 
     fn model_edge_at(&self, position: DVec2, cx: &App) -> Option<Reference> {
