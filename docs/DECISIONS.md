@@ -753,3 +753,7 @@ Seven replay and picture jobs wait on spark, the oldest for two hours, because w
 
 ## 2026-12-25 03:48, the dialog checkbox's label does not hold v0.4.113 (lead)
 Classic: a dialog checkbox's label no longer darkens under the pointer and has 4 px more room on its right (look, 380 pictures against v0.4.111; from d1251f14d2 and c2ec03b057). Nothing works differently; it ships. The fix (5cb2a399c2) lands with look-screens for the release after.
+
+## 2026-12-25 04:02, correction to 01:57: Classic's Restore label did not change (lead)
+design played it with dark mode saved in the preferences, as users have it: v0.4.112 and main match pixel for pixel. The scenarios' "theme": "dark" switched only our colours, not the UI kit's, so qa's picture was a half dark app. Nothing is put back.
+Dark comparisons save dark mode in the preferences from now on (the player's fix comes with design-screens).
