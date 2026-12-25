@@ -3588,18 +3588,7 @@ impl StartView {
                         .child(noshape_ui::start_split_line())
                         .child(
                             div().absolute().left_0().right_0().top_0().flex().justify_center().child(
-                                div()
-                                    .id("folders-toggle")
-                                    .w(px(26.))
-                                    .h(px(16.))
-                                    .rounded(px(8.))
-                                    .bg(pal.panel)
-                                    .shadow_sm()
-                                    .flex()
-                                    .items_center()
-                                    .justify_center()
-                                    .cursor_pointer()
-                                    .child(os::glyph(os::GLYPH_CHEVRON_DOWN, 12., pal.text).when(expanded, |i| i.rotate(gpui_kit::percentage(0.5))))
+                                noshape_ui::start_split_button(div().id("folders-toggle"), os::glyph(os::GLYPH_CHEVRON_DOWN, 12., pal.text).when(expanded, |i| i.rotate(gpui_kit::percentage(0.5))))
                                     .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                                     .on_click(toggle),
                             ),
@@ -3731,7 +3720,7 @@ impl StartView {
                     .px(px(6.))
                     .gap(px(8.))
                     .map(|d| noshape_ui::start_tile(d, false, selected, false))
-                    .child(noshape_ui::start_picture(div()).w(px(82.)).h(px(54.)).flex_none().flex().items_center().justify_center().child(self.thumbnail(&d, 76., 48., false, cx)))
+                    .child(noshape_ui::start_picture(div(), noshape_ui::START_TILE, selected).w(px(82.)).h(px(54.)).flex_none().flex().items_center().justify_center().child(self.thumbnail(&d, 76., 48., noshape_ui::START_TILE, selected, cx)))
                     .child(div().flex_1().min_w_0().truncate().child(crate::ui::user_text(d.name.clone())))
                     // A card opens its document on one click (live docs-recent-card-open).
                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
@@ -3816,7 +3805,8 @@ impl StartView {
             .into_any_element()
     }
 
-    fn thumbnail(&self, d: &DocEntry, w: f32, h: f32, big: bool, cx: &App) -> AnyElement {
+    /// `group`: the row's or the tile's it lies on, `on` that it's picked.
+    fn thumbnail(&self, d: &DocEntry, w: f32, h: f32, group: &'static str, on: bool, cx: &App) -> AnyElement {
         let pal = p();
         // Onshape document thumbnails: the model on white; documents
         // without one show the gray document glyph.
@@ -3831,11 +3821,11 @@ impl StartView {
             }
             Some(img) => base.child(gpui_kit::img(img.clone()).size_full()).into_any_element(),
             None => {
-                let size = if big { 40. } else { 22. };
+                let size = 22.;
                 base.flex()
                     .items_center()
                     .justify_center()
-                    .when(noshape_ui::floating(), noshape_ui::start_picture)
+                    .when(noshape_ui::floating(), |d| noshape_ui::start_picture(d, group, on))
                     .child(match d.broken {
                         true => Icon::new(IconName::TriangleAlert).size(px(size)).text_color(pal.warning).into_any_element(),
                         false => os::page_icon(os::GLYPH_DOCUMENT, size, pal.text_faint, cx),
@@ -3846,7 +3836,7 @@ impl StartView {
     }
 
     /// A list row's thumbnail, its popover over it while hovered (see [`ThumbPopover`]).
-    fn row_thumbnail(&self, d: &DocEntry, cx: &App) -> AnyElement {
+    fn row_thumbnail(&self, d: &DocEntry, on: bool, cx: &App) -> AnyElement {
         let anchor: Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
         let (a2, img) = (anchor.clone(), d.thumbnail.clone());
         div()
@@ -3854,7 +3844,7 @@ impl StartView {
             .debug_selector(|| format!("doc-thumb:{}", d.name))
             .relative()
             .flex_none()
-            .child(self.thumbnail(d, 64.0, 36.0, false, cx))
+            .child(self.thumbnail(d, 64.0, 36.0, PIN_ROW, on, cx))
             .child(canvas(move |b, _, _| a2.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
             .tooltip(move |_, cx| {
                 let (img, anchor) = (img.clone(), anchor.get());
@@ -4265,7 +4255,7 @@ impl StartView {
                             .pl(px(16.))
                             .pr(px(15.))
                             .gap(px(8.))
-                            .child(self.thumbnail(d, 64.0, 36.0, false, cx))
+                            .child(self.thumbnail(d, 64.0, 36.0, PIN_ROW, false, cx))
                             .child(div().flex_none().child(crate::assets::icon(icon, 16., cx)))
                             .child(name)
                             .child(h_flex().flex_none().gap(px(1.)).text_size(px(11.)).text_color(pal.text).child(os::page_icon(os::GLYPH_WORKSPACE, 14., pal.text, cx)).child(crate::ui::user_text(h.at.clone())))
@@ -4406,7 +4396,7 @@ impl StartView {
                             .pl(px(16.))
                             .pr(px(15.))
                             .gap(px(14.))
-                            .child(self.row_thumbnail(d, cx))
+                            .child(self.row_thumbnail(d, selected, cx))
                             .child(self.inline_rename_field(&d.path, cx).unwrap_or_else(|| {
                                 // A plain click on the name opens the document (live2 11-13); Ctrl / Shift select as on the row.
                                 let d5 = d.clone();

@@ -1,6 +1,6 @@
 use crate::{apart_down, layers, paint, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{BoxShadow, Div, FontWeight, InteractiveElement as _, ParentElement as _, Stateful, Styled, div, point, px};
+use gpui_kit::{BoxShadow, Div, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _, Stateful, Styled, div, point, px};
 use noshape_theme::{Color, StartLook};
 
 fn s() -> &'static StartLook {
@@ -122,7 +122,7 @@ pub fn start_caption<E: Styled>(caption: E) -> E {
 pub fn start_tile(tile: Stateful<Div>, folder: bool, on: bool, hovered: bool) -> Stateful<Div> {
     let (l, r) = (&s().tile, &s().table);
     let hover = paint(start_cell_hover());
-    let tile = tile.rounded(px(l.radius)).border(px(t().size.border)).cursor_pointer().text_size(px(r.text)).text_color(paint(t().bridge.text));
+    let tile = tile.group(START_TILE).rounded(px(l.radius)).border(px(t().size.border)).cursor_pointer().text_size(px(r.text)).text_color(paint(t().bridge.text));
     match (on, folder) {
         (true, _) => tile.bg(paint(r.on)).border_color(paint(r.on)),
         (_, false) => tile.bg(paint(l.fill)).border_color(paint(l.line)).hover(move |d| d.bg(hover)),
@@ -131,9 +131,17 @@ pub fn start_tile(tile: Stateful<Div>, folder: bool, on: bool, hovered: bool) ->
     }
 }
 
-/// Behind a document's picture on its tile.
-pub fn start_picture<E: Styled>(picture: E) -> E {
-    picture.rounded(px(s().tile.radius)).bg(paint(s().tile.picture))
+/// The group a document's tile is, for [`start_picture`].
+pub const START_TILE: &str = "start-tile";
+
+/// Behind a document's picture. In the new look it gives way to the colour of the hovered or picked tile or row it lies
+/// on: `group` is that one's, `on` that it's picked.
+pub fn start_picture(picture: Div, group: &'static str, on: bool) -> Div {
+    let floating = crate::floating();
+    picture
+        .rounded(px(s().tile.radius))
+        .when(!(floating && on), |d| d.bg(paint(s().tile.picture)))
+        .when(floating, |d| d.group_hover(group, |d| d.bg(gpui_kit::transparent_black())))
 }
 
 /// The buttons that change how the folders show.
@@ -147,8 +155,32 @@ pub fn start_switch_line() -> Div {
     div().w(px(t().size.border)).h(px(22.)).mx(px(4.)).bg(paint(s().switch.line))
 }
 
+/// The line under the folders. In the new look it stops short of [`start_split_button`], which stands on its middle.
 pub fn start_split_line() -> Div {
-    div().absolute().left_0().right_0().top(px(4.)).h(px(s().split_line)).bg(paint(s().split))
+    let line = || div().h(px(s().split_line)).bg(paint(s().split));
+    let row = div().absolute().left_0().right_0();
+    if !crate::floating() {
+        return row.child(line()).top(px(4.));
+    }
+    let room = SPLIT_BUTTON.0 + 2. * (t().space.xs + t().space.xxs);
+    row.top_0().h(px(SPLIT_BUTTON.1)).flex().items_center().child(line().flex_1()).child(div().w(px(room)).flex_none()).child(line().flex_1())
+}
+
+/// The new look's button on the line: an odd height, so that the line meets its middle.
+const SPLIT_BUTTON: (f32, f32) = (26., 15.);
+const SPLIT_GROUP: &str = "start-split";
+
+/// Opens and closes the folders: `target` takes the click, `arrow` shows on it.
+pub fn start_split_button(target: Stateful<Div>, arrow: impl IntoElement) -> Stateful<Div> {
+    let target = target.w(px(26.)).h(px(16.)).flex().justify_center().cursor_pointer();
+    if !crate::floating() {
+        return target.items_center().rounded(px(8.)).bg(paint(t().bridge.panel)).shadow_sm().child(arrow);
+    }
+    let (w, h) = SPLIT_BUTTON;
+    let hover = paint(t().state.hover.over(t().surface.raised));
+    let button = div().w(px(w)).h(px(h)).flex().items_center().justify_center().rounded(px(h / 2.)).bg(paint(t().surface.raised));
+    let button = button.border(px(t().size.border)).border_color(paint(t().border.subtle)).group_hover(SPLIT_GROUP, move |d| d.bg(hover));
+    target.group(SPLIT_GROUP).child(button.child(arrow))
 }
 
 /// The panel beside the page, and the band with its title.
@@ -170,7 +202,7 @@ pub fn start_panel_margins() -> f32 {
 
 /// Holds a document's picture in the panel; `empty` where there is none.
 pub fn start_preview(room: Div, empty: bool) -> Div {
-    if crate::floating() && empty { start_picture(room).mb(px(t().space.md)) } else { room }
+    if crate::floating() && empty { start_picture(room, "", false).mb(px(t().space.md)) } else { room }
 }
 
 /// Around a list in the panel.
