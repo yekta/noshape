@@ -1,43 +1,54 @@
-# design: current state (2026-12-25 08:59 UTC)
+# design: current state (2026-12-25 09:05 UTC)
 
-## THE PICTURES: a new round is there, not looked at yet; no path sent, nothing copied
-`/root/design-scratch/s10l` (light) and `s10d` (dark): the 74 scenes of `l10s.txt`, all there, none broken, app of `118a4caadd`.
-Look through them group by group, light and dark, and send the lead a group's paths as soon as it is clean (names, screens and the five
-messages: /root/lead-scratch/design/to-show.md; copy to /root/lead-scratch/design/show-<screen>-<light|dark>.png). With the first group say that
-the three orders of 00:25 are done.
-1. Part Studio, Extrude (d-extrude: without the open list), Sketch. 2. Dialogs (d-appearance: the editor open). 3. Assembly. 4. Drawing.
-5. Variables, configurations.
-- How: `sheet.py c.png s10l 2 800 <four scenes>`, then only suspects with `lc.py z.png 2 s10l <scene:l,t,r,b>…`. Older scenes' window is
-  1600 px wide in a 1920 px picture. Check the context every ten calls (it reached 271k).
-- To see for the first time in this round (mended after the last one):
-  - all: Search tools' keycaps, dialog feet, "?" in line, one chevron in every choice (global `CaretIcon` in vendor select.rs, `menu_arrow`).
-  - drawings: Create Drawing (name, margins, "Owner" column), Insert view, Styles, tolerance's lower text, Callout's height, Datum,
-    Hatch, Broken-out section, Section view, the table dialogs, Stacked callouts' button.
-  - group 5: Variable Studio on a card with margins (`studio_sheet`, `page_toolbar`), its help button, configuration tables 12 px from the
-    card's edge (`pane_tables`), Variable input (`input_popup`), Insert Variable Studio's document row.
-  - rest: file viewers on `file_sheet` (not the PDF), the Customize card's bars (`popup_bar`).
-- **Three dialogs still to mend** (seen at 200 % in s8l; their scenes are not in l10s.txt, retake them afterwards):
-  - Edge condition (drawing_edge_condition.rs; d-edge): the two value boxes at the right are square with uneven fill, the left one is low.
-  - Reference manager (drawing_refs.rs; n-drw-ref-update-linked-document, n-asm-menu-update-linked-document): lines start 9 px in, not at the
-    12 px margin; the icon touches its text.
-  - Dependencies (face-rclick-show-dependencies): its arrow rows are grey bands from edge to edge between lines.
+## NOW: one build with these mends, then retake
+parked/design-screens = noshape-wt/design-ui, **`62a6b59e86`** (guard green, syntax clean; not compiled yet): on top of `118a4caadd` the number boxes'
+7 px side (`value_side`: sketch.rs, quantity_field.rs), the Appearance editor's colour rows, Bill of materials and Named positions at the panel's
+margin with the title at the left, the Exploded views' hint card, Create Drawing's Document column.
+App build of it on spark: unit `design-app` (`scrapp.out`, `scrapp.log`), started  UTC. It is only a compile check: the mends below come first,
+then ONE build and ONE retake.
+
+**The lead's points (two messages of this morning, after group 1 to 4's paths), to mend in that build; hold every group to them:**
+1. Feature list: icon 1 to 2 px from its label, a hidden sketch's badge touches the text: look's shared 6 px gap, also in the assembly tree and
+   the parts list. In the tree the gap counts from the warning mark ("Fastened 1"), not from the icon.
+2. A selected row ("Sketch 5") and its icon stand 1 px further right than the others: selecting must not move a row's contents.
+3. Search tools: text almost on the first key chip. Mended in look-narrow (4 px between chips, 8 px after the text): build on that commit.
+4. Hovering Extrude 2 (ds-part): the wall's lower edge is drawn across the boss in front of it. Check our recordings: if Onshape does it, keep it;
+   if not, the edge stays behind the boss; no recording: ask live2 through the relay file.
+5. Mate dialog: "Mate connectors" is 26 px high with smaller text, the same box is 34 px in Extrude and Hole: one height and one text size for ALL
+   selection boxes (`pick_list` in app-core's os_ui.rs `query_box_tip`, against `picks_box` in crates/ui/src/form.rs; assembly patterns too).
+6. Hole: the "Ø7 THRU" callout is upside down and over the part's edge. Recordings: if Onshape does it, keep it; if not, give it to psui as a bug
+   and choose a view where it reads.
+7. Insert: "Inserted: 0" stands closer to the line below than to the list above: the same space as the footer's text.
+
+Then retake: ds-part d-extrude ds-sketch-part ds-hole ds-fillet d-appearance n-named-views-add b-show-mate asm-insert-open-escape a-show-assembly
+asm-bom-panel asm-named-positions-panel asm-explode-add-view asm-circular-pattern-open-escape n-doc-plus-create-drawing, light and dark (`round10.sh`).
+**Send groups 1 to 3 together, once, when all are clean.** Then groups 4 and 5.
+
+## The pictures
+`/root/design-scratch/s10l` and `s10d` (74 scenes of `l10s.txt`, app of `118a4caadd`). `put.py <show>=<scene>…` copies a scene light and dark to
+/root/lead-scratch/design/show-<show>-{light,dark}.png (names: to-show.md); `crops.py <out> <cols> <scale> <l,t,r,b> <dir/scene>…` sets the same area of
+many side by side; `sheet.py c.png s10l 2 800 <four>`; suspects with `lc.py z.png 2 s10l <scene:l,t,r,b>…` (coordinates of the whole window).
+- Looked at, light and dark: groups 1, 2, 3 (sent; the lead holds them back for the points above).
+- Group 4: show-drawing-sheet and show-drawing-table clean, sent; the lead shows the table one. Create Drawing waits for the build. Still to look
+  at in dark: the other drawing dialogs (drw-*, n-drw-*).
+- Group 5: only one small contact picture seen (d-vs, n-config-panel-more-menu, config-variable-input-dialog-fields, n-config-list-rename-row):
+  nothing wrong at that size; not judged at 200 %, not sent.
+- Not judged: d-perf, d-mirror-strategy, ds-regen, n-doc-file-txt-viewer, n-hist25-branch-edit-merge, drw-view-replicate-annotations-dialog,
+  drw-chooser-sort, drw-insert-view-orientation-left. `s10.txt`: 97 lines on the ground to go through.
+- Three dialogs still to mend (scenes not in l10s.txt): Edge condition (drawing_edge_condition.rs, d-edge: the two value boxes at the right are square,
+  uneven fill, the left one low); Reference manager (drawing_refs.rs, n-drw-ref-update-linked-document, n-asm-menu-update-linked-document: lines start
+  9 px in instead of 12, the icon touches its text); Dependencies (face-rclick-show-dependencies: arrow rows are grey bands between lines).
+
+## Checks
+- `design-checks11` (ymini, `118a4caadd`): clippy 0 problems (09:00); tests of theme, ui, app-core, variable-studio, assembly / drawing / part-studio / app running. `checks11.out`.
+- `design-checks10` (ymini2, an older tree): no output since 08:18. Don't start either again.
+- After the mends: guard, clippy, all these tests again, for the new head.
+- To land: right after look-screens (`7c55fa4864`) is on main (it wasn't at 09:01): `rebase9.sh`, guard, `cv/table.py`, clippy, tests, Classic compare
+  `pcrun.sh pc1`–`pc4`, then land.sh through vibe2's queue. look-narrow lands after look-screens. Tell look when done with `~/tmp/look/bin/s3`.
 - Look's part (lead 08:16: not twice): the dropdowns' one height, 6 px between icon and label, key chips, split arrows. Its open tree also touches
   config_panel, assembly_config, variable_studio, variable_insert, app-core/src/ui.rs (where `key_row` collides, keep look's).
-- Not judged yet: d-perf, d-mirror-strategy, ds-regen (do they show their tables), n-doc-file-txt-viewer, n-hist25-branch-edit-merge,
-  drw-view-replicate-annotations-dialog, drw-chooser-sort, drw-insert-view-orientation-left.
 - Scenes that show nothing of their subject: face-menu-select-other, n-face-menu-select-create-selection, d-palette, n-asm-menu-release-workflows-on.
-- Lines on the ground: `s10.txt`, 97 lines (fewer scenes than s8.txt's 164), not gone through: fix what isn't a table's own line.
-
-## NOW
-- parked/design-screens = noshape-wt/design-ui, **`118a4caadd`**: guard green, the app builds on spark. Not on main.
-- Checks, units, don't start again: `design-checks11` (ymini, of `118a4caadd`: clippy of everything, then the tests of theme, ui, app-core, variable
-  studio, assembly, drawing, part studio and the app; checks11.out) and `design-checks10` (ymini2: clippy, drawing, variable studio; started
-  08:18 from an older tree, checks10.out). `design-checks9` was green (08:41), also from an older tree. A lost waiter:
-  `while systemctl is-active -q <unit>; do sleep 15; done; tail <out>`.
 - Tests of dialog heights in the new look may need form.foot.height 42 and `list_header`'s new gap.
-- Land right after look-screens (`7c55fa4864`): `rebase9.sh`, guard, cv/table.py, clippy, tests, Classic compare (`pcrun.sh pc1` to `pc4` as units
-  against look's `spark:~/tmp/look/bin/s3`: only read it, tell look when done), land.sh through vibe2. look-narrow lands after look-screens.
-- App and pictures again: `scrapp.sh` as unit design-app, then `round10.sh` as a pattern (one slot ticket, a list of its own).
 - Release list of 05:00, unchanged: `f77ced11a5`, `6740c250a8`, `4940bcc201`, `603b78c6ae`.
 
 ## STATE OF 23:52
