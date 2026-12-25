@@ -13,6 +13,22 @@
   (`scaleb.log`: Part Studio, assembly, drawing, gallery); then freeze `2c07481c40` and run both again.
 - Still typed: `drawing.rs` 22 and 26 (picks, setting rows): with design-screens, which changes that file.
 
+### Lead's order 19:07 UTC (after the ring is landed; icons are look's: don't touch the drawings)
+"(1) library popups onto our menu, wrappers concentric; (2) move the Part Studio's own parts (feature list, feature dialog, toolbar, tabs, right
+strip) onto the five sizes, small lands, each with a test; (3) drawing and assembly screens the same way." Ring pictures seen by the lead: "land it when
+the compare is clean". Four points from them, for the next lands:
+1. Toolbar's tool menu: our menu, md+ rounding, md items. In the scale's code (`Theme::menu`, main.rs `fill_kit_theme`), not yet seen in a picture.
+2. Create menu's outline icons: DONE in design-screens (`os::page_item` in start_window.rs), not compiled.
+3. "Its left edge stands 1 px inside Create's": measured, both start at x = 16 device px in light and dark. The menu's line is just very pale
+   (#ececee on #f3f3f4), so it reads as inset. Nothing moved; the lead is told.
+4. "Hover fill under the open Create menu": the pixels are the same without a menu (r-create-tab): it is the folder tile's resting fill
+   (`start.*.folder`, look's page) and the picked "Owned by me". The menu occludes. Told the lead; whether folders lose that fill is look's.
+### design-screens (noshape-wt/design-ui)
+- The scale is MERGED into it (merge commit `bf36ff5533`, nothing rewritten, look's agent/look-panels stays valid); all Part Studio work goes on there.
+  Not compiled since the merge: clippy and all tests first. Squash onto main when it lands. The guard passes, 572 rows.
+- That merge holds `2c07481c40`; a form's foot is now its button + 2 x space.sm (44).
+- Next: typed heights in the Part Studio, found with the guard's kind "height" (377 there), feature list first.
+
 ## NOW: one ring, one menu, one scale (the user, through the lead, 12-25). Rules in docs/DESIGN.md
 "Rounding is a scale", "One focus ring", "A menu stands 4 px from what opened it", "Items come in five sizes", "One thing is drawn by one
 component". Order (lead, 12-25 17:1x): A lands first, then B in small lands (crates/theme and crates/ui first), then my screens. Picture paths
