@@ -353,6 +353,40 @@ impl Sketch {
         Some(before)
     }
 
+    /// A point dragged to `to` that one Horizontal or Vertical ties to an end of a line held by nothing else: that end
+    /// slides along its own line, whose far end stays (live2 hm1225-levelpull, four slopes, both ties, a line's end or a
+    /// lone point pulled; live sk546-drag-horizontal-points s45). The geometry replaced.
+    pub(crate) fn place_tied_end(&mut self, handle: DragHandle, to: DVec2) -> Option<Replaced> {
+        let DragHandle::Point(p) = handle else { return None };
+        let ties: Vec<_> = self.constraints().filter(|c| c.kind.entities().contains(&p)).collect();
+        let [tie] = ties[..] else { return None };
+        let (tie, q, level) = match tie.kind {
+            ConstraintKind::Horizontal { a, b: Some(b) } => (tie.id, if a == p { b } else { a }, true),
+            ConstraintKind::Vertical { a, b: Some(b) } => (tie.id, if a == p { b } else { a }, false),
+            _ => return None,
+        };
+        let users = |id: EntityId| self.users_of_point(id);
+        let [line] = users(q)[..] else { return None };
+        if self.entity(line)?.external || self.kind(line) != Some(EntityKind::Line) || users(p).contains(&line) {
+            return None;
+        }
+        let (start, end) = self.endpoints(line)?;
+        let far = if start == q { end } else { start };
+        if users(far).len() != 1 || self.constraints().any(|c| c.id != tie && c.kind.entities().iter().any(|e| [line, q, far].contains(e))) {
+            return None;
+        }
+        let (at, from) = (self.point(q)?, self.point(far)?);
+        let run = at - from;
+        let (rise, wanted) = if level { (run.y, to.y - from.y) } else { (run.x, to.x - from.x) };
+        // (Along the tie's own direction it can't slide there; on the far end's level nothing would be left of it.)
+        if rise.abs() <= 1e-3 * run.length() || wanted.abs() < 1e-9 {
+            return None;
+        }
+        let before = vec![(q, self.entity(q)?.geometry.clone())];
+        self.set_point(q, from + run * (wanted / rise)).ok()?;
+        Some(before)
+    }
+
     fn free_polygon(&self, handle: DragHandle) -> Option<PolygonParts> {
         let centres: HashSet<EntityId> = self.constraints().filter_map(|c| match c.kind {
             ConstraintKind::CircularPatternLink { center, .. } => Some(center),

@@ -657,6 +657,33 @@ fn of_two_lines_a_distance_apart_the_end_farthest_from_the_dragged_one_stays() {
     }
 }
 
+/// Live2 hm1225-levelpull, live sk546-drag-horizontal-points s45: an end tied level (or plumb) to a pulled point slides
+/// along its own line, past the far end too, and the far end stays; the point pulled is a line's end or stands alone.
+#[test]
+fn an_end_tied_level_to_a_pulled_point_slides_along_its_own_line() {
+    let (tied, far) = (v(25.884, 8.123), v(38.361, 11.576));
+    for (upright, lone, y, x) in [(false, false, 10.051, 32.850), (false, false, 14.181, 47.775), (false, true, 10.051, 32.850), (true, false, 10.051, 32.850)] {
+        let turned = |p: DVec2| if upright { v(p.y, p.x) } else { p };
+        let mut sk = Sketch::new();
+        let p = if lone {
+            sk.add_point(turned(v(15.110, 8.123)))
+        } else {
+            let l = sk.add_line(turned(v(5.155, 5.066)), turned(v(15.110, 8.123)));
+            sk.endpoints(l).unwrap().1
+        };
+        let line = sk.add_line(turned(tied), turned(far));
+        let (q, f) = sk.endpoints(line).unwrap();
+        sk.add_constraint(if upright { ConstraintKind::Vertical { a: p, b: Some(q) } } else { ConstraintKind::Horizontal { a: p, b: Some(q) } }).unwrap();
+        assert!(sk.solve().is_solved());
+        let to = turned(v(15.110, y));
+        sk.begin_drag(&[(DragHandle::Point(p), sk.point(p).unwrap())]);
+        sk.drag(&[(DragHandle::Point(p), to)]);
+        for (id, want) in [(p, to), (q, turned(v(x, y))), (f, turned(far))] {
+            assert!(sk.point(id).unwrap().distance(want) < 2e-3, "upright {upright}, lone {lone}: {:?}, live {want:?}", sk.point(id));
+        }
+    }
+}
+
 /// A D shape, its left side held by nothing but its 10 mm from the upright axis (hm1218-arcs s236): that distance keeps
 /// the side parallel with the axis too, a drag of a corner doesn't take it off x 10.
 #[test]

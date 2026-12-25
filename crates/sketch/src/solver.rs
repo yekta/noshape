@@ -2608,7 +2608,7 @@ impl Sketch {
             self.put_back(before);
         }
         if let [(h, to)] = *handles
-            && let Some(before) = self.place_lines_apart(h, to)
+            && let Some(before) = self.place_lines_apart(h, to).or_else(|| self.place_tied_end(h, to))
         {
             let report = self.drag_from_here(handles);
             if report.drag_solved {
