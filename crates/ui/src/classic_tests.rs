@@ -275,6 +275,37 @@ fn what_is_dragged_takes_the_look() {
     }
 }
 
+/// A table's rows: striped in Classic, else a line above each but the first; its head has a line below only in Classic.
+#[test]
+fn a_tables_rows_keep_their_stripes_in_classic() {
+    let stripe = gpui_kit::rgb(0xfafafa);
+    let row = |first: bool| table_row(div().bg(stripe), first);
+    let top = |first: bool| row(first).style().border_widths.top;
+    themes(|_| {
+        assert_eq!(fill(&mut row(false)), Some(stripe.into()));
+        assert!(top(false).is_none() && table_top(div()).style().corner_radii.top_left.is_none());
+    });
+    for theme in ["light", "dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            assert_ne!(fill(&mut row(false)), Some(stripe.into()));
+            assert!(top(true).is_none() && top(false).is_some() && table_top(div()).style().corner_radii.top_left.is_some());
+        });
+    }
+}
+
+/// A field that is typed in has a coloured line: its fill stays where its box was white, a tint of its own stays too.
+#[test]
+fn a_field_typed_in_keeps_its_fill() {
+    let blue = gpui_kit::rgb(0x1651b0);
+    let field = |own: u32| input_box(div().border_color(blue).bg(gpui_kit::rgb(own)));
+    for theme in ["light", "dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            assert_eq!(fill(&mut field(0xffffff)), Some(paint(t().surface.control).into()));
+            assert_eq!(fill(&mut field(0xf9ebec)), Some(gpui_kit::rgb(0xf9ebec).into()));
+        });
+    }
+}
+
 /// What only stands around or beside a card: nothing in Classic, whose lists keep their 5 px at a row's end.
 #[test]
 fn what_makes_room_for_cards_does_nothing_in_classic() {
