@@ -10,6 +10,13 @@ Order: the fillet stack with the one-edge corner, full checks, land (the go is g
 FILL-G0-LAYOUT. If a saved document changes shape, name it and say which shape is right. A finding of qa on the release comes before everything.
 **parked/core-t2red = a9ea39e380 (the draft fix): bool's gate tests that exact commit; don't rebase it or push to it.** The dock landed (479a8b793f, on the 05:00 list).
 
+**00:15 UTC, 12-25, newer than what stands below:**
+- Lead: vibe2's land queue is held until about 03:00. Queue as usual, but fetch first and use land.sh from today's main (it skips clippy on vibe2); clippy on ymini2 or spark before that.
+- Stack head is now e55af3137b (a clippy warning in tight.rs fixed; the copy waiting on ymini2 has it, .stack.patch too). Spark, before that fix: features_a 70, model-core 166, model 871 passed, 0 failed; kernel running (/tmp/core-cc.log).
+  Clippy once more on the final head: no warning may be left ("clippy rc 0" alone doesn't say so).
+- Gentle Fill e413eebaac: ALL CHECKS CLEAN (parity, 34 patches 0 to look at, 0 of 3118 features differ, 0 slower than main). Left: read its times against v0.4.111 (/tmp/core-chain2.log), squash, rebase, clippy, land.sh.
+- Move face turned over: parked/core-turnedface amended (the face found by its plane), clippy and 19 move_face tests green. Left: shapes over all documents, live2's angles.
+
 ## 1. The stack: branch core-stack (parked/core-stack, checked out in core-gaparc), five commits on 479a8b793f + two WIP ones (fold both into the fifth)
 4f1416032f, 63290fbabc, acb7b083ed, b2603d6c4a, 6353c71e68, WIP 4114f58ffb (concave_first before OCCT only at square corners), WIP 93d38c9760 (head: work budget, MEASURING).
 1 HELIX-START-ANGLE. 2 RAIL-EDGE-FILLET-ALONE at 1 mm (its 0.1 mm: RAIL-EDGE-FILLET-SMALL, P3). 3 FILLET-TIGHT-CORNER. 4 FILLET-RUN-ON-OVERCUT + FILLET-L-CORNER.
