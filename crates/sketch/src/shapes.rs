@@ -267,10 +267,11 @@ impl Sketch {
         Some(PolygonParts { cp, points, lines, circles, middles, v0, v2, pinned })
     }
 
-    /// The polygon scaled by `k` about its centre, the centre put at `to`; the geometry replaced, to put back.
-    fn place_polygon(&mut self, p: &PolygonParts, to: DVec2, k: f64) -> Option<Replaced> {
+    /// The polygon turned and scaled about its centre by the complex number `k`, the centre put at `to`; the geometry
+    /// replaced, to put back.
+    fn place_polygon(&mut self, p: &PolygonParts, to: DVec2, k: DVec2) -> Option<Replaced> {
         let c = self.point(p.cp)?;
-        if !k.is_finite() || k < 1e-9 {
+        if !k.is_finite() || k.length() < 1e-9 {
             return None;
         }
         let mut before = Vec::new();
@@ -278,8 +279,8 @@ impl Sketch {
             let Some(e) = self.entity_mut_silent(id) else { continue };
             before.push((id, e.geometry.clone()));
             match &mut e.geometry {
-                Geometry::Point { pos } => *pos = to + (*pos - c) * k,
-                Geometry::Circle { radius, .. } => *radius *= k,
+                Geometry::Point { pos } => *pos = to + k.rotate(*pos - c),
+                Geometry::Circle { radius, .. } => *radius *= k.length(),
                 _ => {}
             }
         }
@@ -288,11 +289,20 @@ impl Sketch {
 
     /// A free polygon's centre `cp` dragged to `to`, as live places it (live2 pg164-centre-drag-1211, 9 takes and the
     /// 12-01 octagon): the centre at the pointer, the rotation kept, the circumradius the new centre's distance to the
-    /// old third vertex (the end of the first patterned side), whatever the path. The geometry replaced, to put back.
+    /// old third vertex (the end of the first patterned side), whatever the path. With nothing of its own level or plumb it
+    /// turns too, that vertex staying (live2 hm1225-poly-drag s25). The geometry replaced, to put back.
     pub fn place_polygon_about(&mut self, cp: EntityId, to: DVec2) -> Option<Replaced> {
         let p = self.polygon_parts(cp).filter(|p| !p.pinned)?;
         let (c, v0, v2) = (self.point(cp)?, self.point(p.v0)?, self.point(p.v2)?);
-        self.place_polygon(&p, to, (v2 - to).length() / (v0 - c).length())
+        let own = |e: &EntityId| p.points.contains(e) || p.lines.contains(e) || *e == cp;
+        let level = self.constraints().any(|k| matches!(k.kind, ConstraintKind::Horizontal { .. } | ConstraintKind::Vertical { .. }) && k.kind.entities().iter().any(own));
+        let k = if level {
+            DVec2::new((v2 - to).length() / (v0 - c).length(), 0.0)
+        } else {
+            let arm = v2 - c;
+            DVec2::new(arm.dot(v2 - to), arm.perp_dot(v2 - to)) / arm.length_squared()
+        };
+        self.place_polygon(&p, to, k)
     }
 
     /// Two lines held by nothing but the distance between them, an end of one dragged to `to`: of the other three ends the
@@ -343,6 +353,46 @@ impl Sketch {
         Some(before)
     }
 
+    /// A polygon held by nothing else, dragged to `to` (live2 hm1225-poly-drag, -drag2, two takes each). Inscribed (drawn
+    /// to a side's middle): a corner takes its size and turn along about the centre, the middle drawn to moves nothing.
+    /// Circumscribed (drawn to a corner): it moves whole, a corner to the pointer, a side straight out or in. The handle
+    /// and where the drag then holds it, and the geometry replaced.
+    pub fn place_free_polygon(&mut self, handle: DragHandle, to: DVec2) -> Option<((DragHandle, DVec2), Replaced)> {
+        let centres: HashSet<EntityId> = self.constraints().filter_map(|c| match c.kind {
+            ConstraintKind::CircularPatternLink { center, .. } => Some(center),
+            _ => None,
+        }).collect();
+        let p = centres.into_iter().filter_map(|cp| self.polygon_parts(cp)).find(|p| match handle {
+            DragHandle::Point(id) => p.points.contains(&id),
+            DragHandle::Entity { id, .. } => p.lines.contains(&id),
+        }).filter(|p| !p.pinned)?;
+        let c = self.point(p.cp)?;
+        let still = DVec2::X;
+        match handle {
+            DragHandle::Point(id) if p.middles.contains(&id) => {
+                let m = self.point(id)?;
+                Some(((handle, m), self.place_polygon(&p, c, still)?))
+            }
+            DragHandle::Point(id) => {
+                let v = self.point(id)?;
+                let before = if p.middles.is_empty() {
+                    self.place_polygon(&p, c + (to - v), still)?
+                } else {
+                    let arm = v - c;
+                    self.place_polygon(&p, c, DVec2::new(arm.dot(to - c), arm.perp_dot(to - c)) / arm.length_squared())?
+                };
+                Some(((handle, to), before))
+            }
+            DragHandle::Entity { id, grab } if p.middles.is_empty() => {
+                let (a, b) = self.endpoints(id).and_then(|(a, b)| Some((self.point(a)?, self.point(b)?)))?;
+                let out = (b - a).try_normalize()?.perp();
+                let step = out * (to - grab).dot(out);
+                Some(((DragHandle::Entity { id, grab: grab + step }, grab + step), self.place_polygon(&p, c + step, still)?))
+            }
+            DragHandle::Entity { .. } => None,
+        }
+    }
+
     /// A polygon pinned at its centre, dragged by a side (or the seed's middle point) to `to`: it grows about the
     /// centre, the side moving out by as much as the pointer did from the press (live pg164-ipoly-drag-side pressed
     /// 41.0294, released 50.1165: 40.2033 -> 49.2904; -drag-corner 10.1885 -> 15.1451). The handle and where the
@@ -378,7 +428,7 @@ impl Sketch {
             DragHandle::Point(m) => (DragHandle::Point(m), c + (foot - c) * k),
             DragHandle::Entity { grab, .. } => (DragHandle::Entity { id, grab: c + (grab - c) * k }, c + (grab - c) * k),
         };
-        Some((held, self.place_polygon(&p, c, k)?))
+        Some((held, self.place_polygon(&p, c, DVec2::new(k, 0.0))?))
     }
 
     /// A polygon's sides after its `seed`, `n` in all: the seed turned about centre point `cp` in equal steps, each

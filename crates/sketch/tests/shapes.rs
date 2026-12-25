@@ -241,3 +241,43 @@ fn a_held_polygons_side_dragged_out_moves_with_the_pointer() {
         assert!((radius * 1e3 - want).abs() < 1e-4, "point {point}: r {} want {want}", radius * 1e3);
     }
 }
+
+/// Live2 hm1225-poly-drag, -drag2 (two takes each): a free hexagon dragged. Drawn to a side's middle a corner takes size
+/// and turn along about the centre, and the middle moves nothing; drawn to a corner it moves whole, by a side straight out.
+#[test]
+fn a_free_polygon_dragged_by_a_corner_a_side_or_its_middle() {
+    let mm = |x: f64, y: f64| v(x, y) * 1e-3;
+    let c = (-114.8273, 40.0656);
+    let half = 20.1017 / 2.0 * 3f64.sqrt();
+    // Drawn to a corner, the handle's place, the pointer's (mm); the centre and one corner after.
+    let cases = [
+        (false, true, (-94.7256, 51.6713), (-89.769, 55.7614), c, (-115.8911, 69.6146)),
+        (false, true, (-94.7256, 40.0656), (-86.7256, 40.0656), c, (-94.7256, 51.6713)),
+        (false, true, c, (-108.7787, 46.1273), (-108.7787, 46.1273), (-114.8273, 40.0656 + 23.2114)),
+        (true, true, (-94.7256, 40.0656), (-89.7256, 44.0656), (-109.8273, 44.0656), (-89.7256, 44.0656)),
+        (true, false, (-116.8273, 40.0656 + half), (-115.8273, 45.0656 + half), (-114.8273, 45.0656), (-94.7256, 45.0656)),
+    ];
+    for (corner, point, grab, to, centre, after) in cases {
+        let mut sk = Sketch::new();
+        let p = sk.polygon(mm(c.0, c.1), mm(c.0 + 20.1017, c.1), 6, corner).unwrap();
+        let cp = *p.points.last().unwrap();
+        assert!(sk.solve().is_solved());
+        let at = mm(grab.0, grab.1);
+        let near = |sk: &Sketch, k: EntityKind, d: &dyn Fn(&Sketch, EntityId) -> f64| sk.entities().filter(|e| e.kind() == k).map(|e| e.id).min_by(|a, b| d(sk, *a).total_cmp(&d(sk, *b))).unwrap();
+        let handle = if point {
+            DragHandle::Point(near(&sk, EntityKind::Point, &|s, e| s.point(e).unwrap().distance(at)))
+        } else {
+            let mid = |s: &Sketch, e| s.endpoints(e).map(|(a, b)| (s.point(a).unwrap() + s.point(b).unwrap()) * 0.5).unwrap();
+            DragHandle::Entity { id: near(&sk, EntityKind::Line, &|s, e| mid(s, e).distance(at)), grab: at }
+        };
+        let h = [(handle, mm(to.0, to.1))];
+        sk.begin_drag(&h);
+        assert!(sk.drag(&h).drag_solved, "{grab:?}");
+        let got = sk.point(cp).unwrap();
+        assert!(got.distance(mm(centre.0, centre.1)) < 2e-7, "{grab:?}: centre {}", got * 1e3);
+        let to_after = |s: &Sketch, e| s.point(e).unwrap().distance(mm(after.0, after.1));
+        let v = near(&sk, EntityKind::Point, &to_after);
+        assert!(to_after(&sk, v) < 2e-7, "{grab:?}: nearest {}", sk.point(v).unwrap() * 1e3);
+        assert!(sk.solve().is_solved());
+    }
+}

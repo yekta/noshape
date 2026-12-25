@@ -2617,7 +2617,7 @@ impl Sketch {
             self.put_back(before);
         }
         if let [(h, to)] = *handles
-            && let Some((held, before)) = self.place_polygon_by_side(h, to)
+            && let Some((held, before)) = self.place_free_polygon(h, to).or_else(|| self.place_polygon_by_side(h, to))
         {
             let report = self.drag_from_here(&[held]);
             if report.drag_solved {
