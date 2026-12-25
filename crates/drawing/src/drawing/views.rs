@@ -3660,9 +3660,10 @@ fn view_plane(parent: &ViewFrame, depth: f64) -> Plane {
 }
 
 /// Solid covering the removed side of a (possibly jogged) cutting line:
-/// the polygon bounded by the line (extended past the model unless
-/// `partial`) and a far offset toward the viewer side, extruded through the
-/// model along the parent's view direction.
+/// the polygon bounded by the line (extended past the model) and a far
+/// offset toward the viewer side, extruded through the model along the
+/// parent's view direction. `partial`: everything beside the strip behind
+/// the line goes too (std sectionpart.fs, live hm1224-drw-sectline s46).
 fn removal_tool(parent: &ViewFrame, points: &[[f64; 2]], toward: [f64; 2], center: DVec3, big: f64, partial: bool) -> noshape_kernel::Result<Shape> {
     let v2 = |p: [f64; 2]| DVec2::new(p[0], p[1]);
     let mut pts: Vec<DVec2> = points.iter().map(|p| v2(*p)).collect();
@@ -3675,8 +3676,14 @@ fn removal_tool(parent: &ViewFrame, points: &[[f64; 2]], toward: [f64; 2], cente
     }
     let t = v2(toward) * big * 2.0;
     let mut poly = pts.clone();
-    poly.push(pts[n - 1] + t);
-    poly.push(pts[0] + t);
+    if partial {
+        let out0 = (pts[0] - pts[1]).normalize_or_zero() * big;
+        let out1 = (pts[n - 1] - pts[n - 2]).normalize_or_zero() * big;
+        poly.extend([pts[n - 1] - t, pts[n - 1] - t + out1, pts[n - 1] + t + out1, pts[0] + t + out0, pts[0] - t + out0, pts[0] - t]);
+    } else {
+        poly.push(pts[n - 1] + t);
+        poly.push(pts[0] + t);
+    }
     // Drop consecutive duplicates.
     poly.dedup_by(|a, b| a.distance(*b) < 1e-12);
     let segs: Vec<Segment2d> = (0..poly.len()).map(|i| Segment2d::Line { a: poly[i], b: poly[(i + 1) % poly.len()] }).collect();
@@ -3819,8 +3826,10 @@ fn section_geometry(id: ViewId, ctx: &Context, part: Option<&BodyId>, frame: &Vi
     // Plane of the first leg (keeps snaps on the remaining side).
     let along = parent.lift([cut.points[1][0] - cut.p0[0], cut.points[1][1] - cut.p0[1]]).normalize();
     let p0 = parent.lift(cut.p0) + parent.dir * center.dot(parent.dir);
+    let length = (cut.p1[0] - cut.p0[0]).hypot(cut.p1[1] - cut.p0[1]);
     let plane = Plane::new(p0, sight, along);
-    let full = cut.points.len() == 2 && !partial;
+    let straight = cut.points.len() == 2;
+    let full = straight && !partial;
     let tol = diag * 1e-7;
     if let Some(depth) = depth {
         // The faces left at the depth plane are not cut faces (no hatch).
@@ -3829,7 +3838,10 @@ fn section_geometry(id: ViewId, ctx: &Context, part: Option<&BodyId>, frame: &Vi
     // Cut solids always use the exact HLR: OCCT's polygonal HLR
     // (HLRBRep_PolyAlgo::InsertOnOutLine) segfaults on some cuts, e.g.
     // through a cylinder axis. A cut is computed once; dragging only moves it.
-    let mut g = project_bodies(id, &pbs, frame, true, &|_, p| !full || plane.signed_distance(p) >= -tol);
+    let mut g = project_bodies(id, &pbs, frame, true, &|_, p| {
+        let at = (p - p0).dot(along);
+        !straight || plane.signed_distance(p) >= -tol && (!partial || (-tol..=length + tol).contains(&at))
+    });
     g.cut_shapes = pbs.iter().map(|p| (p.body.id.clone(), p.shape.clone())).collect();
     if g.error.is_none() {
         g.error = error;

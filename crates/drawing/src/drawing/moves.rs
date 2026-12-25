@@ -252,9 +252,7 @@ impl ViewMoves for Drawing {
 enum Follow {
     /// Aligned with it along `axis` (unit, sheet): only the move across the axis.
     Across([f64; 2]),
-    /// The whole move (an isometric, a detail view).
-    Whole,
-    /// Not at all ("Suppress alignment with parent", a parent on another sheet).
+    /// Not at all (an isometric, a detail view, "Suppress alignment with parent", a parent on another sheet).
     Stays,
 }
 
@@ -268,8 +266,7 @@ fn follow(sheet: &Sheet, id: ViewId) -> Follow {
         // An isometric (a diagonal projection) stays where it is (live2 drw-tools-1119 vmv.png).
         ViewKind::Projected { .. } => match views::projected_direction(sheet, id) {
             Some(d) if d[0] == 0.0 || d[1] == 0.0 => Some(views::rotate2(d, turn)),
-            Some(_) => return Follow::Stays,
-            None => None,
+            _ => None,
         },
         ViewKind::Section { .. } | ViewKind::AlignedSection { .. } => views::section_cut(sheet, id).map(|c| views::rotate2(c.toward_view, turn)),
         ViewKind::Auxiliary { edge_dir, .. } => {
@@ -277,9 +274,10 @@ fn follow(sheet: &Sheet, id: ViewId) -> Follow {
             let l = n[0].hypot(n[1]);
             (l > 1e-12).then(|| [n[0] / l, n[1] / l])
         }
+        // A detail view stays where it is (live2 hm1225-drw-detail3 s113-118).
         _ => None,
     };
-    axis.map_or(Follow::Whole, Follow::Across)
+    axis.map_or(Follow::Stays, Follow::Across)
 }
 
 fn across(m: [f64; 2], axis: [f64; 2]) -> [f64; 2] {
@@ -305,7 +303,6 @@ pub fn dragged_view_positions(sheet: &Sheet, dragged: &[ViewId], d: [f64; 2]) ->
         for c in sheet.views.iter().map(|x| x.id).filter(|c| sheet.parent_of(*c) == Some(v) && Some(*c) != from && !c.is_ghost()) {
             match follow(sheet, c) {
                 Follow::Across(axis) => go(sheet, c, across(m, axis), Some(v), moved),
-                Follow::Whole => go(sheet, c, m, Some(v), moved),
                 Follow::Stays => {}
             }
         }

@@ -855,12 +855,20 @@ impl SheetPick<'_> {
     }
 
     /// A straight section view is partial when an end of its cutting line lies inside the part (a closed region of the
-    /// parent view's visible edges).
+    /// parent view's visible edges), or on an edge of it: a line along the part's side (live hm1224-drw-sectline s46).
     pub fn section_partial(&self, view: &noshape_model::drawing::DrawingView) -> Option<bool> {
+        /// mm, to each side of the line.
+        const BESIDE: f64 = 0.05;
         let ViewKind::Section { parent, line, .. } = &view.kind else { return None };
         let (a, b) = (line.first()?, line.last()?);
         let pl = self.placement(*parent)?;
-        let inside = |p: &[f64; 2]| self.view_region_at(*parent, pl.to_sheet(*p)).is_some();
+        let (sa, sb) = (pl.to_sheet(*a), pl.to_sheet(*b));
+        let l = (sb[0] - sa[0]).hypot(sb[1] - sa[1]).max(1e-9);
+        let side = [-(sb[1] - sa[1]) / l * BESIDE, (sb[0] - sa[0]) / l * BESIDE];
+        let inside = |p: &[f64; 2]| {
+            let s = pl.to_sheet(*p);
+            [0.0, 1.0, -1.0].iter().any(|k| self.view_region_at(*parent, [s[0] + side[0] * k, s[1] + side[1] * k]).is_some())
+        };
         Some(inside(a) || inside(b))
     }
 

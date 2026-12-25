@@ -239,6 +239,9 @@ pub struct BuiltSheet {
     /// Where a field picks instead of its whole cell (pick, rectangle): TITLE's lines.
     #[serde(default)]
     pub title_hits: Vec<(u32, [f64; 4])>,
+    /// The cutting lines' arrows (pick, line's end, tip): filled marks, picked along their middle.
+    #[serde(default)]
+    pub cut_arrows: Vec<(u32, [f64; 2], [f64; 2])>,
 }
 
 impl BuiltSheet {
@@ -354,6 +357,9 @@ impl BuiltSheet {
                 dmin = dmin.min(dist_to_segment(p, l.points[i], l.points[(i + 1) % n]));
             }
             consider(l.pick, dmin);
+        }
+        for (pick, end, tip) in &self.cut_arrows {
+            consider(*pick, dist_to_segment(p, *end, *tip));
         }
         // (A field with pick areas of its own, TITLE's lines, picks only there.)
         let own = |pick: &u32| self.title_hits.iter().any(|(p, _)| p == pick);
@@ -1923,6 +1929,7 @@ pub fn assemble_sheet(drawing: &Drawing, si: usize, views: &HashMap<ViewId, Arc<
         None => g.add_border_and_title_full(sheet, drawing.projection, &expand),
     }
     let title_rect = super::sheet::title_block_rect(sheet);
+    let mut cut_arrows = Vec::new();
     let tb_rect = title_rect.unwrap_or([0.0; 4]);
     let in_tb = |p: &[f64; 2]| p[0] >= tb_rect[0] - 0.01 && p[1] <= tb_rect[3] + 0.01 && p[0] <= tb_rect[2] + 0.01 && p[1] >= tb_rect[1] - 0.01;
     // Formats › Locked: the title block can't be picked.
@@ -2863,6 +2870,7 @@ pub fn assemble_sheet(drawing: &Drawing, si: usize, views: &HashMap<ViewId, Arc<
                         g.outlined_fills.push(g.fills.len());
                         g.fills.push(Fill2 { points: vec![[end[0] - w[0], end[1] - w[1]], [neck[0] - w[0], neck[1] - w[1]], [neck[0] + w[0], neck[1] + w[1]], [end[0] + w[0], end[1] + w[1]]] });
                         g.arrow_as(tip, sight, a, vtab.section_arrow.kind);
+                        cut_arrows.push((pick, end, tip));
                         let at = [tip[0] + sight[0] * 1.1 * h + off[0], tip[1] + sight[1] * 1.1 * h + off[1]];
                         g.texts.push(Text2 { pos: at, height: h, text: label.clone(), angle: 0.0, anchor: Anchor::Center, pick });
                     }
@@ -3341,7 +3349,7 @@ pub fn assemble_sheet(drawing: &Drawing, si: usize, views: &HashMap<ViewId, Arc<
     g.mesh_lines.dedup();
     g.shared_lines.sort_unstable();
     g.shared_lines.dedup();
-    BuiltSheet { geometry: g, picks: picks.table, placements, resolved, dangling, lost, tables: table_layouts, title_rect, title_cells, title_hits }
+    BuiltSheet { geometry: g, picks: picks.table, placements, resolved, dangling, lost, tables: table_layouts, title_rect, title_cells, cut_arrows, title_hits }
 }
 
 /// The foot of the perpendicular from `p` to the line through `a` and `b`.

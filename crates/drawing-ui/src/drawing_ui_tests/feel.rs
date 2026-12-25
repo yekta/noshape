@@ -3245,7 +3245,8 @@ fn a_cutting_line_hovered_frames_its_section_blue_and_its_body_does_not_drag(cx:
         let near = |t: &&noshape_model::drawing::sheet::Text2| b.picks.get(t.pick as usize) == Some(&PickTarget::SectionLine(section));
         b.geometry.texts.iter().filter(near).map(|t| t.pos).min_by(|p, q| (p[0] - e[0]).hypot(p[1] - e[1]).total_cmp(&(q[0] - e[0]).hypot(q[1] - e[1]))).expect("a letter")
     });
-    let shaft = [e[0] + (tip[0] - e[0]) * 0.6, e[1] + (tip[1] - e[1]) * 0.6];
+    // (On the shaft, clear of the end's grip and of the letter.)
+    let shaft = [e[0] + (tip[0] - e[0]) * 0.4, e[1] + (tip[1] - e[1]) * 0.4];
     drag_sheet(cx, window, &editor, shaft, [shaft[0] - 30.0 * px_mm, shaft[1] + 20.0 * px_mm], |_| {});
     assert_eq!((line(cx), cx.update(|cx| editor.read(cx).selection.clone())), (l.clone(), vec![Sel::CutLine(section)]), "the arrow dragged: the line stays, selected");
     let drawing_now = |cx: &mut TestAppContext| cx.update(|cx| format!("{:?}", editor.read(cx).current_sheet()));
@@ -5742,6 +5743,7 @@ fn reopened(cx: &mut TestAppContext, editor: &Entity<DrawingEditor>) -> (AnyWind
 /// line stays where it is dropped, also in the document opened again, and the views are computed once.
 #[gpui::test]
 fn a_cutting_line_tied_to_an_edge_is_computed_once_and_stays_where_it_is_dropped(cx: &mut TestAppContext) {
+    use noshape_model::drawing::build::PickTarget;
     use noshape_model::drawing::views::EdgeGeom;
     use noshape_model::drawing::ViewKind;
     SUGGESTED.set(true);
@@ -5769,6 +5771,36 @@ fn a_cutting_line_tied_to_an_edge_is_computed_once_and_stays_where_it_is_dropped
     let off = |a: &[[f64; 2]], b: &[[f64; 2]]| a.iter().zip(b).map(|(a, b)| (a[0] - b[0]).hypot(a[1] - b[1])).fold(0.0, f64::max);
     at_rest(cx, window, &editor, "placed");
     let px_mm = cx.update(|cx| editor.read(cx).tol_mm(1.0));
+    // An end pulled into the part: while held the section doesn't change, on release it shows only what the line still
+    // covers, in its place, the label under that (live hm1224-drw-sectline s43-48, two takes).
+    let shown = |cx: &mut TestAppContext| cx.update(|cx| {
+        let e = editor.read(cx);
+        let pl = e.placement(section).expect("placed");
+        let label = e.built.as_ref().expect("built").geometry.texts.iter().find(|t| e.built.as_ref().unwrap().picks.get(t.pick as usize) == Some(&PickTarget::ViewLabel(section))).expect("a label").pos;
+        (pl.min, pl.max, label)
+    });
+    let whole = shown(cx);
+    let l = line(cx, &editor);
+    let left = if l[0][0] < l[1][0] { 0 } else { 1 };
+    // (The section isn't level with its parent here: where the line ends in the part, from the parent's left.)
+    let parent = cx.update(|cx| {
+        let e = editor.read(cx);
+        let pl = e.placement(e.current_sheet().parent_of(section).expect("a parent")).expect("placed");
+        (pl.min, pl.max)
+    });
+    let cut_off = (parent.1[0] - parent.0[0]) * 0.3;
+    let to = [parent.0[0] + cut_off, l[left][1]];
+    let held = std::cell::RefCell::new(None);
+    drag_sheet(cx, window, &editor, l[left], to, |cx| *held.borrow_mut() = Some(shown(cx)));
+    at_rest(cx, window, &editor, "an end pulled in");
+    assert_eq!(held.borrow().map(|h| (h.0, h.1)), Some((whole.0, whole.1)), "held: the section as it was");
+    let strip = shown(cx);
+    assert!((strip.0[0] - whole.0[0] - cut_off).abs() < 2.0 * px_mm && (strip.1[0] - whole.1[0]).abs() < 1e-3, "{to:?}: {strip:?} of {whole:?}");
+    assert!((strip.2[0] - (strip.0[0] + strip.1[0]) / 2.0).abs() < 1e-6, "the label under it: {strip:?}");
+    cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
+    draw(cx, window);
+    at_rest(cx, window, &editor, "pulled in, undone");
+    assert_eq!(shown(cx), whole, "undone: the whole section");
     for end in [0, 1] {
         let l = line(cx, &editor);
         let (e, o) = (l[end], l[1 - end]);

@@ -1434,14 +1434,18 @@ fn partial_and_angular_sections() {
     let full = compute_view(&drawing, &drawing.sheets[0], ViewId(5), &sources, &cache, false);
     // (The section view shows the model's y axis upward.)
     assert!((seg_range(&full.section_segments, 1) - 0.06).abs() < 1e-3, "{}", seg_range(&full.section_segments, 1));
-    // Partial: a short cutting line inside the part cuts only 20 mm.
+    // Partial: a short cutting line inside the part shows only the 20 mm it covers, where they are (live asbv-88,
+    // hm1224-drw-sectline s46).
     drawing.sheets[0].set_section_points(ViewId(5), vec![[-0.025, -0.01], [-0.025, 0.01]]);
     drawing.sheets[0].view_mut(ViewId(5)).unwrap().partial = true;
     let part = compute_view(&drawing, &drawing.sheets[0], ViewId(5), &sources, &cache, false);
     assert!(part.error.is_none(), "{:?}", part.error);
     assert!((seg_range(&part.section_segments, 1) - 0.02).abs() < 1e-3, "{}", seg_range(&part.section_segments, 1));
-    // ...and the rest of the part is still shown.
-    assert!((part.max[1] - part.min[1] - 0.06).abs() < 1e-3);
+    assert!((part.max[1] - part.min[1] - 0.02).abs() < 1e-3, "{:?} {:?}", part.min, part.max);
+    assert_eq!(part.origin, full.origin, "the view stays level with its parent");
+    let out = |p: &[f64; 2]| p[1] < part.min[1] - 1e-6 || p[1] > part.max[1] + 1e-6;
+    let corners = |g: &views::ViewGeometry| g.snaps.iter().filter(|s| s.kind == views::SnapKind::Vertex && out(&s.p)).count();
+    assert!(corners(&full) > 0 && corners(&part) == 0, "no corner of the material cut away");
     // Angular: a cutting line at atan(0.75) through the center.
     drawing.sheets[0].view_mut(ViewId(5)).unwrap().partial = false;
     drawing.sheets[0].set_section_points(ViewId(5), vec![[-0.04, -0.03], [0.04, 0.03]]);
@@ -6103,6 +6107,39 @@ fn a_dragged_view_takes_its_aligned_family_as_live() {
     sheet.views[2].unaligned = true;
     assert_eq!(moved(&sheet, 3, [0.0, -40.0]), vec![(3, [200.0, 40.0])]);
     assert_eq!(moved(&sheet, 1, [0.0, -20.0]).iter().map(|x| x.0).collect::<Vec<_>>(), vec![1]);
+}
+
+/// Live hm1224-drw-sectline2 s52-59, -sectline s70-74 (two takes each): a section line's arrow is picked on its shaft, 20 px
+/// from the line's end.
+#[test]
+fn a_section_lines_arrows_are_picked_along_their_shafts() {
+    let (doc, mut drawing) = demo();
+    let line = vec![[-0.3, 0.0], [0.3, 0.0]];
+    drawing.sheets[0].views.push(DrawingView { id: ViewId(90), kind: ViewKind::Section { parent: ViewId(1), line, label: "A".into(), cuts: vec![] }, position: [150.0, 80.0], ..Default::default() });
+    let sources = regenerate_sources(&doc, &drawing);
+    let built = render_sheet(&drawing, 0, &sources, &ViewCache::new(), true).unwrap();
+    let pick = built.picks.iter().position(|t| *t == PickTarget::SectionLine(ViewId(90))).expect("the line's pick") as u32;
+    let cut = built.geometry.lines.iter().find(|l| l.pick == pick).expect("the line").points.clone();
+    let letters: Vec<_> = built.geometry.texts.iter().filter(|t| t.pick == pick).map(|t| t.pos).collect();
+    assert_eq!(letters.len(), 2);
+    let a = drawing.props.ann_arrow;
+    for (end, letter) in [(cut[0], letters[0]), (cut[cut.len() - 1], letters[1])] {
+        let l = (letter[0] - end[0]).hypot(letter[1] - end[1]);
+        let on = |t: f64| [end[0] + (letter[0] - end[0]) * t / l, end[1] + (letter[1] - end[1]) * t / l];
+        for t in [0.5, 1.0, 1.9] {
+            assert_eq!(built.hit(on(a * t), 0.4), Some(pick), "{t} arrows from the line's end");
+        }
+    }
+}
+
+#[test]
+fn a_detail_view_stays_when_its_parent_is_dragged_as_live() {
+    // live2 hm1225-drw-detail3 s113-118 (two takes): Front dragged by (40, 30) px, its detail stays; dragged itself, it moves alone.
+    let mut sheet = Sheet::default();
+    let detail = ViewKind::Detail { parent: ViewId(1), center: [0.0165, 0.0035], radius: 0.005, label: "A".into() };
+    sheet.views = vec![base_view(1, TabId(1), ViewOrientation::Front, [81.0, 81.0]), DrawingView { id: ViewId(2), kind: detail, position: [139.8, 121.2], ..Default::default() }];
+    assert_eq!(super::dragged_view_positions(&sheet, &[ViewId(1)], [10.0, -8.0]), vec![(ViewId(1), [91.0, 73.0])]);
+    assert_eq!(super::dragged_view_positions(&sheet, &[ViewId(2)], [10.0, 0.0]), vec![(ViewId(2), [149.8, 121.2])]);
 }
 
 /// A view that can't be computed is cached as a good one, under its inputs: asked again (every frame) it is the same
