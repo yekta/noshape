@@ -7769,13 +7769,18 @@ impl PartStudioView {
                         cx.stop_propagation();
                         this.open_sketch_context_menu(ev.position, Some(cid), window, cx);
                     }))
-                    .on_mouse_down(MouseButton::Left, cx.listener(move |this, ev: &MouseDownEvent, _, _| {
+                    .on_mouse_down(MouseButton::Left, cx.listener(move |this, ev: &MouseDownEvent, _, cx| {
                         // Drag to move the glyph, click to select its constraint (unless its margin gave the entity under it the hover).
                         let on_label = this.ui_ref().is_some_and(|u| u.label_hover.is_some());
-                        // A dimension being placed takes only the tile itself, not its margin (live2
-                        // ev1214-probe-dim-cutoff-showcons-t1: Show constraints on, placed 35 px off the line, 5 px under its tile).
-                        let placing = this.sketch.as_ref().is_some_and(|ed| ed.placing_dimension());
-                        let lit = (this.ui.glyph_tile == Some(cid) && !on_label) || (!placing && this.sketch.as_ref().is_some_and(|ed| ed.hover_constraint == Some(cid)));
+                        // A dimension being placed takes the tile and its margin where the press is, not one lit on the way (Show
+                        // constraints on: live sf468-fillet-then-dims, 31 px off the line and 1 px under its tile no dimension;
+                        // live2 ev1214-probe-dim-cutoff-showcons-t1, 35 px off and 5 px under it one).
+                        let off_margin = this.sketch.as_ref().is_some_and(|ed| ed.placing_dimension()) && {
+                            let o = this.viewport.read(cx).origin();
+                            let at = DVec2::new(f64::from(f32::from(ev.position.x - o.x)), f64::from(f32::from(ev.position.y - o.y)));
+                            this.glyph_margin_under(at, None) != Some(cid)
+                        };
+                        let lit = (this.ui.glyph_tile == Some(cid) && !on_label) || (!off_margin && this.sketch.as_ref().is_some_and(|ed| ed.hover_constraint == Some(cid)));
                         // In Use a used curve's own glyph leaves the press to Use (live2 hm1219-sktools3-use s70).
                         let use_ring = ring && this.sketch.as_ref().is_some_and(|ed| ed.tool == Tool::Use);
                         if this.ui.glyph_yielded == Some(cid) || !lit || use_ring {
