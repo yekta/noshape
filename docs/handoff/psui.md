@@ -56,6 +56,9 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - **Results 05:27:** midpoint: 48 focused tests and clippy green; the full tests run on ymini2 (/root/psui-scratch/mid2.out, MID2-DONE). Triad replays (app of 04:59, with 2cd91b8368): box3, triad2 t1/t2 and triad4 t1
   match; still open, all "live's box has the keyboard, ours none": triaddrag t1/t2 s20 (a click on the triad), triad3 t1/t2 s11, triad5 t1/t2 s13. In the app the keyboard goes after the refocus (or the click takes
   another way than the test's): find that first, don't land before. triad4 t2 s94 selection live 0, ours 1 (t1 matches). ctrlbox2 s23 is 1e-7 of a transform, not real: the runner should round it so the rest is compared.
+- **Full tests (05:32), both red, don't land:** part-studio-ui 1422 passed, 3 failed: hover_matrix mid_hovered, mid_hovered_other_selected, mid_selected_hovered (hover_matrix_tests.rs:564-575), since 8eb738c896:
+  see whether those cells reach the middle by a jump (then live's own path for them decides: the lit edge, or the test must come in by pixels) or whether the rule is wrong there. assembly-ui 314 passed, 1
+  failed: the_triads_box_keeps_the_keyboard_and_counts_on:2782, the click on the triad: the box stays, the keyboard leaves it. The same as triaddrag s20 in the app, so the test shows the fault.
 - **3. Drawing dimension drag** (branch psui-dimdrag, 2b190eea83, base d05a158454, in no worktree). 8 of 13 takes match. Differ: hm1224-drw-dimdrag2 t1/t2 (s4 selection, live 1, ours 0), ev1214-probe-drw-
   centerline-middle-drag (s7), hm1224-drw-box t1 (s4), hm1224-drw-viewdrag2 t1 (s2): play these five on capp (without the change); one that's there too doesn't count.
 - **Asked of live2** (relay file): does the part under a resting pointer light when the BOM is closed with its button, and does hovering a BOM row light its part (for design: send live's answer).
