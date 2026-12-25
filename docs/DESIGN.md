@@ -111,6 +111,11 @@ component never brings a number of its own, and none is left to the UI library's
 - Only content that wraps or is drawn to scale (notes, pictures, a drawing's own tables) has a free height.
 - The guard counts typed-in heights as it does radii, and a gallery test measures every item: a height that is no step fails.
 
+**One thing is drawn by one component** (user, 12-25). What appears in two places (the title bar with logo and name, a search field, a menu, a
+panel's header, a row) is one component of `crates/ui`, never laid out again by a screen: the same sizes, room, text and place in every window.
+The title bar: logo 22, 5 px, name; 40 px high (an `md` item and 4 px room above and below) in every window; the logo, the name, the
+search field, the buttons and the Mac's window buttons all stand on its middle line, and it starts at the same x in every window.
+
 **A shadow is never cut** (user, 12-25). It fades out fully on every side: nothing beside or below a card paints over it or clips it. The ground is
 painted once, behind all cards; the strips and rooms between them have no fill, and a scrolling area leaves its cards' shadows room.
 
