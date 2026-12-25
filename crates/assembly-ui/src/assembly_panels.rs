@@ -6157,6 +6157,7 @@ fn pattern_icon(icon: &'static str, error: bool, cx: &App) -> AnyElement {
     div()
         .flex_none()
         .relative()
+        .map(|d| noshape_ui::mark_room(d, 3.))
         .child(svg().path(icon_path(icon)).size_3p5().text_color(p().text_muted))
         .when(error, |d| d.child(crate::ui::error_mark(3., cx)))
         .into_any_element()

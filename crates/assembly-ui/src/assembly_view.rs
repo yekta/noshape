@@ -5032,7 +5032,7 @@ impl AssemblyView {
         // Docked pane open: the strip sits at the pane's left edge (live 181,
         // part-studio/77).
         let docked = self.pane_docked();
-        let right = if docked { 712. } else { 0. };
+        let right = if docked { 712. + noshape_ui::pane_margin() } else { 0. };
         let strip = div()
             .flex()
             .flex_col()
@@ -5568,6 +5568,7 @@ impl AssemblyView {
                 div()
                     .flex_none()
                     .relative()
+                    .map(|d| noshape_ui::mark_room(d, 3.))
                     .when(dim, |d| d.opacity(noshape_ui::muted(0.5)))
                     .child(crate::assets::icon(&icon, 14., cx))
                     .when(!ok && !inactive, |d| d.child(crate::ui::error_mark(3., cx))),
@@ -7224,6 +7225,7 @@ impl AssemblyView {
             .bg(pal.panel)
             .border_l_1()
             .border_color(pal.border)
+            .map(noshape_ui::pane_side)
             .child(
                 div().h(px(30.)).flex_none().pt(px(4.)).child(
                     div()
@@ -7471,16 +7473,16 @@ impl AssemblyView {
         if self.panel == Some(SidePanel::Variables) {
             out.push(self.render_variables_panel(cx));
         } else if self.panel == Some(SidePanel::Configurations) {
-            out.push(div().absolute().top_0().bottom_0().right_0().border_l_1().border_color(pal.border).child(self.render_asm_config_panel(cx)).into_any_element());
+            out.push(div().absolute().top_0().bottom_0().right_0().border_l_1().border_color(pal.border).map(noshape_ui::pane_side).child(self.render_asm_config_panel(cx)).into_any_element());
         } else if self.panel == Some(SidePanel::Bom) {
             // Docked 712 px pane, like the variable table (live 181).
-            out.push(div().absolute().top_0().bottom_0().right_0().border_l_1().border_color(pal.border).child(self.render_bom_panel(cx)).into_any_element());
+            out.push(div().absolute().top_0().bottom_0().right_0().border_l_1().border_color(pal.border).map(noshape_ui::pane_side).child(self.render_bom_panel(cx)).into_any_element());
         } else if self.panel == Some(SidePanel::Positions) {
             // Docked 712 px pane, like the variable table (live 150).
-            out.push(div().absolute().top_0().bottom_0().right_0().border_l_1().border_color(pal.border).child(self.render_np_pane(cx)).into_any_element());
+            out.push(div().absolute().top_0().bottom_0().right_0().border_l_1().border_color(pal.border).map(noshape_ui::pane_side).child(self.render_np_pane(cx)).into_any_element());
         } else if self.panel == Some(SidePanel::Explode) {
             // Docked 712 px pane (live 181-strip-exploded-views).
-            out.push(div().absolute().top_0().bottom_0().right_0().border_l_1().border_color(pal.border).child(self.render_explode_panel(cx)).into_any_element());
+            out.push(div().absolute().top_0().bottom_0().right_0().border_l_1().border_color(pal.border).map(noshape_ui::pane_side).child(self.render_explode_panel(cx)).into_any_element());
         }
         if let Some(el) = self.render_section_value(cx) {
             out.push(el);
@@ -8445,7 +8447,7 @@ impl Render for AssemblyView {
         // Width taken from the graphics area by a docked pane: its 712 px and
         // the 6 px splitter; the strip at its left edge is over the graphics
         // (live asm43-explode-step: 1673 px wide, 955 with Exploded views).
-        let dock_w = if self.pane_docked() { crate::ui::right_panel_w() + 6. } else { 0. };
+        let dock_w = if self.pane_docked() { crate::ui::right_panel_w() + 6. + noshape_ui::pane_margin() } else { 0. };
         self.ui.dock_w = dock_w;
         // What GPUI still draws that follows the camera (perf: otherwise
         // camera moves are only presented): mate values and their edit
@@ -8533,6 +8535,7 @@ impl Render for AssemblyView {
                                     .left_0()
                                     .right(px(dock_w))
                                     .child(self.viewport.clone())
+                                    .children(noshape_ui::view_shade())
                                     .when(!self.ui.list_collapsed, |d| d.child(crate::ui::left_splitter()))
                                     .child(self.render_evaluation_tools(cx)),
                             )

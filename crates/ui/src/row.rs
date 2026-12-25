@@ -1,6 +1,6 @@
-use crate::{Glyph, State, apart_down, bold, glyph, line, paint, t};
+use crate::{Glyph, State, apart_down, bold, floating, glyph, line, paint, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{relative, AnyElement, Div, ElementId, InteractiveElement as _, ParentElement as _, SharedString, Stateful, Styled as _, div, px};
+use gpui_kit::{relative, AnyElement, Div, ElementId, InteractiveElement as _, ParentElement as _, SharedString, Stateful, Styled, div, px};
 
 /// A line of a list or tree, `depth` levels in. The caller adds the icon, the name and what stands at the end.
 pub fn row(id: impl Into<ElementId>, depth: usize, state: State) -> Stateful<Div> {
@@ -74,6 +74,12 @@ pub fn error_mark() -> Div {
     let t = t();
     let (bar, sign) = (px(t.size.border), paint(t.surface.panel));
     corner_mark(t.danger.fill).flex_col().gap(bar).child(div().w(bar).h(px(t.space.xs - t.size.border)).bg(sign)).child(div().size(bar).bg(sign))
+}
+
+/// The box of a list icon that a mark stands out of by `out`: the name after it keeps its distance from the mark, and all
+/// names of the list one edge.
+pub fn mark_room<E: Styled>(icon: E, out: f32) -> E {
+    if floating() { icon.mr(px(out)) } else { icon }
 }
 
 fn corner_mark(fill: noshape_theme::Color) -> Div {

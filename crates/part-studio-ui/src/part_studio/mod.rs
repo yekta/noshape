@@ -5496,7 +5496,7 @@ impl PartStudioView {
             let related = self.default_geometry_related();
             rows.push(
                 crate::ui::tree_row("dg-folder", false)
-                    .mr(px(5.))
+                    .mr(px(noshape_ui::list_end()))
                     .when(related, |d| crate::ui::related_line(d.bg(pal.row_related)))
                     .child(crate::ui::caret(open))
                     .child("Default geometry")
@@ -6640,7 +6640,7 @@ impl PartStudioView {
         crate::ui::tree_row(SharedString::from(format!("dsk-{id}-{copy}")), selected)
             // Live 1582: the sketch icon at x 66, the name at 86.
             .pl(px(23.))
-            .mr(px(5.))
+            .mr(px(noshape_ui::list_end()))
             .pr(px(11.))
             .child(div().flex_none().child(crate::ui::tree_icon(&feature_icon("sketch"), sk.hidden, cx)))
             .child(div().flex_1().truncate().child(crate::ui::user_text(sk.name.clone())))
@@ -6997,7 +6997,7 @@ impl PartStudioView {
         let at_top = self.ui.rollback_folder_top.is_some_and(|(f, at)| f == id && self.studio(cx).is_some_and(|s| s.rollback_index() == at));
         let drag = self.folder_drag(id, cx);
         let row = crate::ui::tree_row(SharedString::from(format!("folder-{id}")), selected)
-            .mr(px(5.))
+            .mr(px(noshape_ui::list_end()))
             // Live `related-highlight`: #ECF0F4 with a 1 px #90CEF1 line under it.
             .when(fresh, |d| crate::ui::related_line(d.bg(p().row_related)))
             .child(
@@ -7360,7 +7360,7 @@ impl PartStudioView {
         let underdefined = self.edit.as_ref().is_some_and(|e| self.display.feature_state(e.dialog.read(cx).feature.id).is_some_and(|s| s.underdefined));
         let row = crate::ui::tree_row("editing-placeholder", true)
             .debug_selector(|| "feature:new".into())
-            .mr(px(5.))
+            .mr(px(noshape_ui::list_end()))
             .bg(pal.accent_soft)
             .when(self.edit.as_ref().is_some_and(|e| self.row_ctx.related.contains(&e.dialog.read(cx).feature.id)), crate::ui::related_line)
             .font_weight(crate::ui::edited_weight())
@@ -7660,7 +7660,7 @@ impl PartStudioView {
         // Live (part-studio/495): the icon's ink starts at x 46, the name at 67.
         let row = crate::ui::tree_row(SharedString::from(format!("feat-{}", f.id)), selected || editing)
             .pl(px(4.))
-            .mr(px(5.))
+            .mr(px(noshape_ui::list_end()))
             .pr(px(11.))
             .when(self.row_hover_filled(id, cx) && !(selected || editing), |d| d.bg(pal.row_hover))
             .group("feature-row")
@@ -9876,7 +9876,7 @@ impl Render for PartStudioView {
                                     // 200 px (5 px short of the panel border), the "Parts (N)" row
                                     // right under it; the drag target is 5 px around it.
                                     .child(
-                                        div().h(px(1.)).mr(px(5.)).flex_none().relative().bg(pal.border).child(
+                                        div().h(px(1.)).mr(px(noshape_ui::list_end())).flex_none().relative().bg(pal.border).child(
                                             div()
                                                 .id("parts-separator")
                                                 .absolute()
@@ -9947,6 +9947,7 @@ impl Render for PartStudioView {
                                 None => this.ui.rollback_held.set(false),
                             }))
                             .child(self.viewport.clone())
+                            .children(noshape_ui::view_shade())
                             // Under the dialogs and the list toggle, as live.
                             .when(!self.ui.list_collapsed, |d| d.child(crate::ui::left_splitter()))
                             .child(slices.underlay.clone().cached(StyleRefinement::default().absolute().top_0().left_0().size_full()))

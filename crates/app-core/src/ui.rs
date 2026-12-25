@@ -1538,8 +1538,8 @@ impl Render for RightSplitDrag {
 /// `panel` with its splitter: a 4 px hit zone at its left edge (`panel`
 /// must be positioned). `inset` is what the panel draws left of its content
 /// width (a gutter, a border).
-pub fn right_resizable<E: InteractiveElement + ParentElement>(panel: E, inset: f32) -> E {
-    panel
+pub fn right_resizable<E: InteractiveElement + ParentElement + Styled>(panel: E, inset: f32) -> E {
+    noshape_ui::pane_round(panel)
         .child(
             div()
                 .id("right-splitter")

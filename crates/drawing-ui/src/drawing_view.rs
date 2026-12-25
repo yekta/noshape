@@ -2796,6 +2796,7 @@ impl DrawingEditor {
                     None => el.top_0().left_0().size_full(),
                 }
             }))
+            .children(noshape_ui::view_shade())
             .child(self.sheets_toggle(0., cx))
             .children(sheet_chips)
             .child(status)

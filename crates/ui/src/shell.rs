@@ -309,6 +309,27 @@ pub fn list_panel() -> Div {
     if side_panel_open() { list.rounded_l(radius) } else { list.border_l(px(t.size.border)) }
 }
 
+/// What a row of the [`list_panel`] keeps free at its end; in a list with room of its own, nothing.
+pub fn list_end() -> f32 {
+    if floating() { 0. } else { 5. }
+}
+
+/// The shadows of the cards around the 3D view, laid over the view, which covers them: at its left the list or the
+/// [`rail`], over it the toolbar.
+pub fn view_shade() -> Option<Div> {
+    let t = t();
+    let reach = 4. * t.radius.panel;
+    let card = || div().absolute().rounded(px(t.radius.panel)).shadow(shadow(|s| &s.panel));
+    floating().then(|| {
+        div()
+            .absolute()
+            .inset_0()
+            .overflow_hidden()
+            .child(card().top_0().bottom_0().left(px(-reach)).w(px(reach)))
+            .child(card().left(px(-reach)).right(px(t.shell.side)).top(px(-t.shell.gap - reach)).h(px(reach)))
+    })
+}
+
 /// The document's tabs under the 3D view.
 pub fn tab_bar() -> Div {
     let t = t();

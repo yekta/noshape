@@ -300,6 +300,7 @@ impl PartStudioView {
                 .absolute()
                 .top(px(3.))
                 .right(px(0.))
+                .map(noshape_ui::beside_pane)
                 .bg(gpui_kit::rgb(0xffffff))
                 .shadow_md()
                 .map(|d| noshape_ui::narrow_popup(d, 220.))

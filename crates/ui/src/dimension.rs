@@ -1,6 +1,6 @@
 use crate::{accept_box, accept_sign, cancel_box, cancel_sign, floating, layers, line, paint, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{Div, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Stateful, Styled, div, px};
+use gpui_kit::{Div, InteractiveElement as _, IntoElement, ParentElement, Pixels, Stateful, Styled, div, px};
 
 /// The box a sketch dimension is typed into; `bare` is the field alone, as a new shape shows it.
 pub fn dimension_box<E: Styled>(frame: E, bare: bool) -> E {
