@@ -1614,6 +1614,15 @@ pub fn rolling_ball_blend(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64, 
     sections(ev, bi, edges, &spec, true, made, false)
 }
 
+/// [`rolling_ball_blend`], and again with concave edges' balls where one stopped it.
+pub fn rolling_ball_blend_any(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> FResult<()> {
+    CONCAVE_MISSED.set(false);
+    match rolling_ball_blend(ev, bi, edges, r, None) {
+        Err(_) if CONCAVE_MISSED.get() => with_concave_balls(|| rolling_ball_blend(ev, bi, edges, r, None)),
+        done => done,
+    }
+}
+
 /// A plane's picked run up a tube, over a transition along a B-spline wall, round its tip and back down to a second tube
 /// (c2-impeller-loft's Fillet Ansaugflansch zum Gehaeuse), its ball between the plane and each wall in turn from inside
 /// the corner: the run's rounds built onto the part in one go ([`k::concave_run`]), then the rolling balls of the edges
@@ -3840,6 +3849,8 @@ type Radii = [f64; 2];
 
 thread_local! {
     static CONCAVE_BALLS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// Set where a concave edge's ball was asked for without [`with_concave_balls`].
+    static CONCAVE_MISSED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 /// The planes a concave edge's free end runs into (a point on each, its outward normal): none where its faces meet a
@@ -4022,6 +4033,7 @@ fn ball_edge(c: &ChainEdge, faces: [usize; 2], ff: [&Shape; 2], scale: f64) -> F
     let convex = u[0].dot(m[1]) > 0.0;
     let first = (-m[0]).cross(tangent).dot(u[0]) > 0.0;
     if !convex && !CONCAVE_BALLS.with(|c| c.get()) {
+        CONCAVE_MISSED.set(true);
         return Err(fail("a concave edge's rolling ball"));
     }
     let m = if convex { m } else { [-m[0], -m[1]] };
@@ -5566,6 +5578,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         // the blade's tip edges runs on over the tip and side faces, as live's).
         let mut lead = 0;
         let mut left: Left = [None; 2];
+        let on_the_edge = (secs.clone(), starts.clone());
         for (end, out) in outs.into_iter().enumerate() {
             if closed || !rolls_on(end) {
                 continue;
@@ -5693,6 +5706,11 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                 secs.extend(more);
                 starts.extend(more_starts);
             }
+        }
+        // (On a cone carried on, only where the ball rolls round and off the part: elsewhere it only cost time to the same
+        // error, c2-config-parts-screws' head.)
+        if !left.contains(&Some(true)) && e.sup.iter().any(|s| matches!(s, Support::Cone { .. })) {
+            ((secs, starts), lead, left) = (on_the_edge, 0, [None; 2]);
         }
         // Past a mitred end: the ball rolled on over the supports carried past their edges, from the end's station to a
         // quarter radius past the three-face ball, in deep sections (its loft only met in the common with the other

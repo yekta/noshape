@@ -1457,10 +1457,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         // A V corner OCCT never rounds: rolling balls first, as after its failed try (c2-impeller-loft's Fillet 29: that
         // try 0.5 of its 1.06 s).
         if v_corner {
-            if super::blend_section::rolling_ball_blend(ev, bi, &edges, radius, None).is_ok() {
-                continue;
-            }
-            if super::blend_section::with_concave_balls(|| super::blend_section::rolling_ball_blend(ev, bi, &edges, radius, None)).is_ok() {
+            if super::blend_section::rolling_ball_blend_any(ev, bi, &edges, radius).is_ok() {
                 continue;
             }
         }
@@ -1537,10 +1534,9 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             // they meet there (asm-welding-config's Fillet 5: a plate's outline whose ends run under a tube's rim). (The
             // tools made beside OCCT's try were given up when it failed.) (Not again at a V corner, tried before OCCT:
             // c2-impeller-loft's Fillet Flansch zum Stroemungskanal, 100 ms twice.)
-            Err(_) if !width && !v_corner && super::blend_section::rolling_ball_blend(ev, bi, &edges, radius, None).is_ok() => continue,
             // A chain turning from convex to concave: the concave edges' balls too, their tools added (asm-scissor-lift's
             // Studio 9cbb0e Fillet 2).
-            Err(_) if !width && !v_corner && super::blend_section::with_concave_balls(|| super::blend_section::rolling_ball_blend(ev, bi, &edges, radius, None)).is_ok() => continue,
+            Err(_) if !width && !v_corner && super::blend_section::rolling_ball_blend_any(ev, bi, &edges, radius).is_ok() => continue,
             // A wall thinning to a zero-angle cusp between a convex and a concave pick: the concave rounds first, on the
             // wall raised past the plate (asm-scissor-lift's Studio 9cbb0e Fillet 18).
             Err(_) if !width && super::cusp_blend::cusp_wall_round(ev, bi, &edges, radius).unwrap_or(false) => continue,
