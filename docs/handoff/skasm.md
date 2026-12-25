@@ -5,10 +5,10 @@ when a line here points there).
 
 ## Now
 
-**The lead's orders in force (01:2x, 12-25):** the stack first. No new runs on either Mac until the lead says qa's release checks are
-done (my clippy ticket on ymini2 stays in line). Use spark, one job at a time, through its queue; if it stops answering, start
-nothing there and tell the lead. Queue the stack when its checks are green: fetch first, land.sh from today's main; the land queue
-is held until about 02:10, it waits there. While runs go, take the next sketch takes that differ.
+**The lead's orders in force (01:44, 12-25):** the stack first. On spark no slot job over 40 minutes, one at a time, behind the others.
+ymini2 is free again: clippy and crate tests may run there; never queue the same run twice. **ymini is not free (qa times there).** If
+spark stops answering, start nothing there and tell the lead. Queue the stack when its checks are green: fetch first, land.sh from
+today's main (the land queue is held until about 02:10, it waits there). While runs go, take the next sketch takes that differ.
 
 **1. The stack: agent/skasm-next = c0d750a46c, 19 commits on 69c7a51044, one fix each.** NOT landed; it merged cleanly with
 fb6ed5490a. docs/TICKETS.md still names older hashes: put the landed ones there. The worktree skasm-next is now on the branch
@@ -36,28 +36,30 @@ agent/skasm-ell (the next batch, see 3): `git checkout agent/skasm-next` before 
 
 **2. What runs where (scripts and logs in /root/tmp/skasm, units skasm-<name>):**
 - **Crate tests: green.** sketch, scene, part-studio-ui on ymini2 at 00:04, 2,451 passed, none failed (s5.log).
-- **s8 (ymini2, in line behind qa): clippy** --all-targets -D warnings on sketch, scene, part-studio-ui, noshape. s8.log: CLIPPY 0 is
-  green, then END. It checks agent/skasm-ell's tree, so the ellipse commit too. s9 (the ellipse tests) is stopped: run them on spark.
-- **s2 (spark): the app of c0d750a46c, then all takes.** s2.log: TAKES (after the 40 takes of p6.lst, app-74; while they run:
-  spark ~/tmp/skasm/p6.lst.log), APPTESTS (0 is green; s2t.log), the line "all7 played ... NEW ... WORSE" (all7.res), END. At 01:37
-  the app had played 21: 18 match, hm1218-vperp2 t1 and t2 whole (858 states). hm1224-perplevel t1 s34 is not the stack's: the
-  "canceled. Restore" message lives 30 s, the step lands on that limit, and live has it in some rounds only. perppoint s323: see 5.
-- **s11 (spark): clippy** on the stack's crates (the tree of agent/skasm-ell at that time). s11.log: CLIPPY 0 is green. It makes the
-  ymini2 ticket (s8) needless: if s11 is green first, stop s8.
-- **s13 (spark): the next batch's crate tests** (sketch, scene, part-studio-ui). s13.log: TESTS 0.
-- **s12 (spark, after s2): 100 short takes the player sees differ, in app-74** (p8.lst, results p8.res): what differs there too is real.
-- **s6 (spark, after s2): the baseline.** The same player on the code before the stack (agent/skasm-basep = 69c7a51044 and the
-  player's commit), over every take that differs in all7 or first7: base7.res. **Only a take that is worse there than here counts
-  against the stack**: compare all7.res/first7.res with base7.res by take, first differing step and field.
-- **s3 (spark, after s6): the debug build** for the crowded corner (dbg.py patches skasm-par and takes it back; s3.log, SNAPDBG lines).
-- s2, s6 and s3 use the worktree skasm-par, and s6 and s3 switch its branch: don't touch it until s3's END.
+- **s8 (ymini2): clippy** --all-targets -D warnings on sketch, scene, part-studio-ui, noshape. s8.log: CLIPPY 0 is green, then END. The
+  tree is agent/skasm-ell's (the stack and the next batch). The same run on spark (s11) is withdrawn.
+- **s15 (ymini2, its own ticket): crate tests of agent/skasm-ell** (sketch, scene, part-studio-ui), then the app's ui_script tests.
+  s15.log: TESTS 0, APPTESTS 0, END. In spark's place (s13 there is withdrawn, and s2's APPTESTS).
+- **s14 (spark) took over from s2, which is stopped.** p6.lst's first job (since 00:59) ends once the takes then playing are done; its
+  results are in p6.res. The takes not played yet follow as a new slot job, 40 minutes at most (none starts after 16), again and again
+  until each has a line. **No DONE counts: s14.log's "TAKES p6.lst N match of M played, K NOT PLAYED" is full only when K is 0.** Then all
+  takes with the player in jobs of 38 minutes: "PLAYED all7 N of 3022", "all7 played ... NEW ... WORSE" (all7.res), END.
+- **p6 so far (01:47):** 24 of 40 played, 18 match. hm1218-vperp2 t1 and t2 whole (858 states). perplevel t1 s34 is not the stack's (the
+  "canceled. Restore" message lives 30 s and the step lands on that limit). perppoint s323: see 6. Not read yet: ses-editlate t1 s97
+  (.measure's name), t2 s38 (.tooltip), ses-arcprofile t1 s102 (.tooltip "Construction (q)").
+- **s6 (spark, after s14): the baseline.** The same player on the code before the stack (agent/skasm-basep), over every take that differs in
+  all7 or first7: base7.res. **Only a take worse there than here counts against the stack**: compare by take, first step and field.
+- **s12 (spark, after s6): 100 short takes the player sees differ, in app-74** (p8.lst, p8.res): what differs there too is real.
+- **s3 (spark, after s12): the debug build** for the crowded corner (dbg.py patches skasm-par and takes it back; s3.log, SNAPDBG lines).
+- s14, s6, s12 and s3 use the worktree skasm-par, s6 and s3 switch its branch: don't touch it until s3's END. The jobs: rounds.inc
+  (takes, plays), bis2.sh and pl2.sh on spark: use these for every list from now on.
 - **The first 188 takes (first7.res): 172 match, 11 marked worse, none shown to be the stack's.** tc583, tc586, rim592-mirror, parx s161
   draw a second sketch over the first and take the first one's geometry: that needs the GPU's picks, which the player hasn't
   (NOSHAPE_TAKES_GRAPHICS would), so only the app counts there. sketch-trim-drag and sketch-undo-trim: replay each alone.
 - Scans over a player run (from anywhere): drags.py DIR and clicks.py DIR list every drag / click that starts equal and ends different, not
   only a take's first difference; cs.py DIR TAKE STEP.. shows the clicks with what lies near; mv.py DIR TAKE A B what moves.
 
-**What comes next:** read s2.log, s6.log, s8.log. If nothing is worse than the baseline and clippy is 0: check out agent/skasm-next,
+**What comes next:** read s14.log, s6.log, s8.log, s15.log. If nothing is worse than the baseline and clippy is 0: check out agent/skasm-next,
 rebase on origin/main, `git diff --stat origin/main...HEAD`, land.sh in a unit; then the tickets with the landed hashes. If a commit makes
 a take worse, take that one commit out or fix it.
 
@@ -67,7 +69,7 @@ a take worse, take that one commit out or fix it.
 - 4c57cc95b0 the take player opens each take with its own Show constraints (four cd458 / cd463 fillet drags differed by that alone).
 - 2690429a28 a side of a level slot drags the slot across itself only (hm1224-ses-slotplate2 s205).
 - 3070280dd5 a circle or arc sized through another curve moves by its rim (slotplate2 s215, s235).
-- Uncommitted in the worktree: the test an_angled_lines_end_stops_nearest_the_pointer (feel-hook s272, two takes: live stops at the
+- 3b12004b2b the test an_angled_lines_end_stops_nearest_the_pointer (feel-hook s272, two takes: live stops at the
   foot, 46.61 mm along; ours 48.75). If it passes, the cause is in the rest of that sketch, not in the angle.
 
 **4. qa's three tickets:**
