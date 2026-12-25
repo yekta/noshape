@@ -1644,6 +1644,15 @@ pub fn rolling_ball_blend_any(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f
     }
 }
 
+/// [`rolling_ball_blend_any`] of a chain stopped short of an edge it goes on into: its straight ends' balls roll straight
+/// on, off the part where that edge curves away (live: a lofted blade's foot, sharp round its front).
+pub fn rolling_ball_blend_past_ends(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> FResult<()> {
+    let was = PAST_ENDS.replace(true);
+    let out = rolling_ball_blend_any(ev, bi, edges, r);
+    PAST_ENDS.set(was);
+    out
+}
+
 /// A plane's picked run up a tube, over a transition along a B-spline wall, round its tip and back down to a second tube
 /// (c2-impeller-loft's Fillet Ansaugflansch zum Gehaeuse), its ball between the plane and each wall in turn from inside
 /// the corner: the run's rounds built onto the part in one go ([`k::concave_run`]), then the rolling balls of the edges
@@ -3936,6 +3945,8 @@ thread_local! {
     static CONCAVE_BALLS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     /// Set where a concave edge's ball was asked for without [`with_concave_balls`].
     static CONCAVE_MISSED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// See [`rolling_ball_blend_past_ends`].
+    static PAST_ENDS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 /// The planes a concave edge's free end runs into (a point on each, its outward normal): none where its faces meet a
@@ -4508,6 +4519,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             false => Ok(()),
         }
     };
+    let past_ends = PAST_ENDS.get();
     let near = |a: DVec3, b: DVec3| (a - b).length() < scale * 1e-9;
     let mut edges = chain
         .iter()
@@ -4990,7 +5002,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         let free = !e.convex && e.sup.iter().any(|s| matches!(s, Support::Nurbs { .. }));
         let deep = if mitres.iter().any(Option::is_some) || free { 0.05 * r } else { 0.0 };
         let outs = [-tangent_dir(c, true)?, tangent_dir(c, false)?];
-        let rolls_on = |end: usize| e.convex && ends[end].is_none() && corner_at(if end == 0 { c.start } else { c.end }).is_none() && !tangent_continues(shape, if end == 0 { c.start } else { c.end }, outs[end], c.index);
+        let rolls_on = |end: usize| e.convex && ends[end].is_none() && corner_at(if end == 0 { c.start } else { c.end }).is_none() && ((past_ends && e.straight) || !tangent_continues(shape, if end == 0 { c.start } else { c.end }, outs[end], c.index));
         let rolls_on_free = |q: DVec3| (near(q, c.start) && ends[0].is_none() && mitres[0].is_none()) || (near(q, c.end) && ends[1].is_none() && mitres[1].is_none());
         if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
             eprintln!("ball edge {}: convex {} straight {} {:?} -> {:?} junctions {} {} rolls on {} {}", c.index, e.convex, e.straight, c.start * 1e3, c.end * 1e3, ends[0].is_some(), ends[1].is_some(), rolls_on(0), rolls_on(1));

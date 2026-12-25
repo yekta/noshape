@@ -1307,10 +1307,12 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             (false, _) if width || special.as_ref().is_some_and(|s| s.partial.is_some()) => edges.clone(),
             (false, _) => [edges.clone(), corners_between(&body.shape, &edges)].concat(),
         };
+        let mut short_of_turned = false;
         if propagate && let Some(to_turned) = chain_to_turned(&body.shape, &edges, &chain, cut_slivers, faces_only) {
             did.past_turned = true;
             if !how.past_turned {
                 chain = to_turned;
+                short_of_turned = true;
             }
         }
         chain.extend(edges.iter().filter(|&&e| !chain.contains(&e)).copied().collect::<Vec<_>>());
@@ -1366,6 +1368,9 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
                 continue;
             }
             if !width && super::blend_section::tight_corners_blend(ev, bi, &chain, radius)? {
+                continue;
+            }
+            if short_of_turned && !width && super::blend_section::rolling_ball_blend_past_ends(ev, bi, &chain, radius).is_ok() {
                 continue;
             }
             super::blend_section::section_blend(ev, bi, &chain, &unpropagated(radius))?;
