@@ -634,7 +634,10 @@ impl PickRect {
         let y0 = self.y.clamp(0, height as i32);
         let x1 = (self.x as i64 + self.width as i64).clamp(0, width as i64) as i32;
         let y1 = (self.y as i64 + self.height as i64).clamp(0, height as i64) as i32;
-        (x0 as u32, y0 as u32, (x1 - x0).max(0) as u32, (y1 - y0).max(0) as u32)
+        if x1 <= x0 || y1 <= y0 {
+            return (x0 as u32, y0 as u32, 0, 0);
+        }
+        (x0 as u32, y0 as u32, (x1 - x0) as u32, (y1 - y0) as u32)
     }
 }
 
@@ -4991,6 +4994,16 @@ fn pixel_world(camera: &Camera, p: glam::DVec3, height_px: f64) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A pick box beside the view reads nothing: with its height kept, its rows were read past the end of the buffer.
+    #[test]
+    fn a_pick_box_beside_the_view_is_empty_both_ways() {
+        let at = |x, y| PickRect { x, y, width: 21, height: 21, ..Default::default() }.clip(800, 600);
+        assert_eq!(at(810, 100), (800, 100, 0, 0));
+        assert_eq!(at(-30, 100), (0, 100, 0, 0));
+        assert_eq!(at(100, 610), (100, 600, 0, 0));
+        assert_eq!(at(790, 590), (790, 590, 10, 10));
+    }
 
     /// Live2 hm1221-userflow3 s43: in the Top view Right (5) is a 2 px column over Top's fill (4); a click 1 px off it
     /// takes Right. Seen at a slant, or with the column out of the square, Top; a part's face (3) ranked higher keeps
