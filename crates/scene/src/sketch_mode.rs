@@ -903,7 +903,8 @@ pub enum PickList {
 }
 
 /// The next click does nothing: after a box or a glyph's drag begun as a long press ([`PressHold`]), wherever it lands
-/// (49 of 50 recorded; after any other it acts, 42 of 42), and after a geometry drag.
+/// (49 of 50 recorded; after any other it acts, 42 of 42). After a drag that moved geometry it acts: live
+/// drops a few, by no rule (live2 hm1225-draghold, -draghold2: 42 of 49 act).
 #[derive(Clone, Debug, PartialEq)]
 pub enum BoxClick {
     Any,
@@ -8612,9 +8613,10 @@ impl SketchEditor {
                 // A loose spline keeps its end derivatives through the drop too (live drag16-sk-spline-end s14: its end
                 // let go level with the Origin, HORIZONTAL added, the derivatives as drawn).
                 let spline_ends = data.sketch.loose_fit_spline_ends(handle);
-                // Any geometry drag swallows the next click, wherever it lands; the second acts (live2 hm1223-dragclick3,
-                // hm1222-dragclick2, t1 = t2: with something selected or nothing, 5 s later too, undone first too).
-                self.after_box = Some(BoxClick::Any);
+                // A drag that moved nothing swallows the next click (live2 hm1223-defbox s185, t1 = t2).
+                if drag_origin.as_ref().is_some_and(|o| o.entities().eq(data.sketch.entities())) {
+                    self.after_box = Some(BoxClick::Any);
+                }
                 // A point the drag couldn't move takes nothing from where the pointer let go (live drag16-sk-arc-center:
                 // a semicircle's centre held on its ends' midpoint, dragged off the axis: no HORIZONTAL added).
                 let stuck = |id: EntityId| drag_origin.as_ref().and_then(|o| o.point(id)).zip(data.sketch.point(id)).is_some_and(|(a, b)| a.distance(b) < self.world_per_px * 0.5);
@@ -28231,30 +28233,10 @@ mod tests {
         }
     }
 
-    /// Live2 hm1219-splhandle s125-s139, t1 = t2: the spline selected, its end handle dragged, an empty click keeps the
-    /// selection; the next one clears it.
+    /// Live2 hm1225-draghold (42 of 49 cells): the click after a geometry drag acts, on another entity or empty space,
+    /// with something selected or nothing.
     #[test]
-    fn the_empty_click_after_a_spline_handle_drag_keeps_the_selection() {
-        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
-        let (mut ed, mut d) = editor(Tool::Select);
-        let s = d.sketch.add_fit_spline_with_handles(&[mm(-10.0, 0.0), mm(5.0, 10.0), mm(20.0, 0.0)]).unwrap();
-        let (_, h1) = d.sketch.entity(s).unwrap().spline_handles().unwrap();
-        ed.selection.push(s);
-        let tip = d.sketch.point(h1).unwrap();
-        drag(&mut ed, &mut d, tip, tip + mm(-2.0, 2.0));
-        assert!((d.sketch.point(h1).unwrap() - tip).length() > 1e-3, "the handle moved");
-        let kept = ed.selection.clone();
-        assert!(kept.contains(&s));
-        click(&mut ed, &mut d, mm(-15.0, -25.0));
-        assert_eq!(ed.selection, kept, "the first empty click");
-        click(&mut ed, &mut d, mm(-15.0, -25.0));
-        assert!(ed.selection.is_empty(), "the second");
-    }
-
-    /// Live2 hm1223-dragclick3 (t1 = t2): the click after any geometry drag changes nothing, on another entity or empty
-    /// space, with something selected or nothing; the one after it acts.
-    #[test]
-    fn the_click_after_a_geometry_drag_changes_nothing() {
+    fn the_click_after_a_geometry_drag_acts() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
         for (selected, on_circle) in [(true, false), (true, true), (false, true)] {
             let (mut ed, mut d) = editor(Tool::Select);
@@ -28263,14 +28245,11 @@ mod tests {
             if selected {
                 ed.selection.push(line);
             }
-            let kept = ed.selection.clone();
             drag(&mut ed, &mut d, mm(10.0, 0.0), mm(10.0, 4.0));
             assert!((d.sketch.point(d.sketch.endpoints(line).unwrap().0).unwrap() - mm(-20.0, 0.0)).length() > 1e-3, "the line moved");
             let at = if on_circle { mm(5.0, 40.0) } else { mm(-40.0, -40.0) };
             click(&mut ed, &mut d, at);
-            assert_eq!(ed.selection, kept, "the first click, {selected} {on_circle}");
-            click(&mut ed, &mut d, at);
-            assert_eq!(ed.selection.contains(&circle), on_circle, "the second, {selected}");
+            assert_eq!(ed.selection.contains(&circle), on_circle, "{selected}");
             assert!(on_circle || ed.selection.is_empty());
         }
     }
