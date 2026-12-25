@@ -1,4 +1,4 @@
-# design: current state (2026-12-25 01:50 UTC)
+# design: current state (2026-12-25 01:58 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-screens; agent/design-corners below it), design-handoff
@@ -13,6 +13,16 @@ a. **No divider next to a card**: the panes at the right edge are cards (`pane_s
    `field_text` (form.rs; the callout's bottom row, the tolerance dialog's Upper / Lower text).
 b. **The check**: `tools/look/ground_lines.py <pictures>` (+ test_ground_lines.py, 3 pass). Run on app pictures by hand or by round7.sh, not by cargo or the land queue.
 c. **Error mark**: `mark_room` (row.rs), 3 px before the name in mate and pattern rows.
+
+## NEXT, after the picture round: CLASSIC-DARK-RESTORE-LABEL (P2, qa's finding, the lead's order; for the release after v0.4.113, nothing into the release branch without the lead)
+Classic, dark, "Restoring changes into": the greyed Restore button's label is 234 in fb6ed5490a, 213 in v0.4.112 (fill 241 in both; light unchanged). Picture: ver-restore-keep-cards, 08, x 1518-1588, y 617-651.
+- Read from the code and the arithmetic, not run: v0.4.112's `os::primary_button` was the kit's `.primary()`, whose disabled label is the kit theme's `muted_foreground` at 50 %. 213 is what #666666 gives there (the light
+  value), 234 what #cccccc gives. Now the label is the token `button.off-text` = `bridge.text-muted / 50%`, #cccccc in dark (token from `a5b45af777`; the button uses it since `d1251f14d2`), and `disabled = 0.4` lies on top.
+- Still open: why the old one had the light value in dark (guess: the modal stays light in Classic's dark and the kit's colour was read inside it, ours is read when the button is built, outside).
+  If so, buttons on dark ground may need #cccccc: look at the ground of each before changing the token for all of them.
+- Same code: Merge (merge_dialog.rs:559), Publish (history_panel.rs:1216), history_panel.rs:533, 1000, 1001, 1086, 1087, config_visibility.rs:1153, drawing_export.rs:150, the custom table's button (drawing_custom_table.rs:741)
+  and `button.secondary-off-text` (the same value). Measure each in dark against v0.4.112; then the fix with a test, classic.txt's rows with it.
+- New look: greyed labels readable in light and dark (`quiet_button`, `off_text`; Restore and Merge dim by 0.4 on top of it, unlike `os::dimmed`).
 
 ## NOW
 - **Running, don't start again**: unit `design-round7` (`/root/design-scratch/round7.sh`, output round7.out): clippy on ymini2 (its waiting tree has `7f0e61e68a`'s files), then the app on spark,
