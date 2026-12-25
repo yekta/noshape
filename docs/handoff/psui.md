@@ -30,29 +30,30 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-25 15:05)
+## NOW (12-25 15:25)
 
-**15:05 update (first):** order from the lead 14:05: 1) burst drags, 2) the no-turn drag, 3) the hole callout after live2's second take, 4) the spark waits (spark stays with qa until the release is settled, maybe past 16:30: let
-the jobs wait); then edge reach. All for the release after v0.4.114. At most 40 lines a command, end the turn at 180k, report only a land or a failure.
-- **On main since 14:00:** the box click (41c4cfd0d3), the Enter test (39f2f7df63), the letter (5e4ae7b747), the detail circle's centre (b3f5fcca6f), the line's end (30809ee818), burst drags (c026a5250c). Owed: matrix rows for the letter,
-  the line's end and the circle's centre (section feel-1225); hm1225-boxhold2/3 replayed; TAKES-1225-SELECT with q10's evidence.
-- **Landing: the no-turn drag** (psui-uf3, branch psui-flushdrag, five commits, unit psui-land, /root/psui-scratch/land-flush.log): fl9 and fl11 green (190 assembly, 318 assembly-ui, clippy; drag probes 7 of 14, as before the fix). Not QUEUED
-  there: run land.sh again. On main: tick TAKE-ASM-FLUSH-PARALLEL-DRAG and TAKE-DRW-HELD-POSITION, matrix row. It also carries 47 take seeds (last used fillet radius / chamfer distance; seedlast.py for new takes).
-- **Next to code: the cutting line pressed on its body and dragged** (live2 14:53, hm1225-drw-sectmid, two takes): nothing moves, nothing lit while held, no undo step; after the release the LINE ITSELF is selected (orange, its arrows, one
-  blue grip near its left end) and the SECTION view gets the blue frame, the parent view none; the same picture as after a plain click; a click on empty sheet clears it. Ours selects the parent view. Code: drawing_extra.rs
-  (`Drag::MoveSectionPoint` and the press beside it), test beside `a_cutting_line_hovered…` in feel.rs; correct the drw-tools-1119 row "A press-drag on the cut line's body". New branch from main in psui-undo.
-- **Hole callout** (psui-undo, branch psui-callout, b905626c95; HOLE-CALLOUT-BOTTOM-FACE): hc1 green (1,432 tests, clippy). live2's second takes of plane, turn and upright are the same as the first; top, bottom and back face still record,
-  their first takes fit our rule. Land when those agree (live2 writes only if one differs; ask in the relay if nothing says they are done): rebase on main first, psui-letter is there.
+**15:25 update (first):** order from the lead 15:16: 1) the cutting line's body, 2) the hole callout, 3) the parallel-mate drag (it is the no-turn drag below), 4) edge reach. spark stays with the release until about 17:00, my jobs there
+come back by themselves. All for the release after v0.4.114. At most 40 lines a command, end the turn at 180k, report only a land or a failure.
+- **Queued: the no-turn drag** af708b7b (from psui-uf3, branch psui-flushdrag; origin/queue/psui-uf3-af708b7b). Don't run land.sh from psui-uf3 before it is on main: that would fold it. On main: tick TAKE-ASM-FLUSH-PARALLEL-DRAG and
+  TAKE-DRW-HELD-POSITION, matrix row in feel-1225.
+- **Landing: the hole callout** (worktree psui-handoff, branch psui-callout, 8d181ef396 + 53b6ea9d34 with ticket and matrix row; unit psui-land, /root/psui-scratch/land-callout.log). live2's twelve takes agree in every pixel. Not QUEUED
+  there: run it again.
+- **The cutting line's body** (psui-undo, branch psui-cutbody, d38954c0a7, with the matrix rows for the line's body, end and letter and the circle's centre): `Drag::Held { select }` holds it, a selected line frames its section blue. Full
+  drawing-ui and scene tests were green but for that frame, coded since; again as cb2 on ymini2 (/root/psui-scratch/cb2.log). Green: rebase, land from psui-undo.
+- **The click after a slow box in a Part Studio** (psui-uf3, branch psui-psbox, 50c3f4fa2a; live2 15:20, hm1225-boxout-ps, two takes): the box began as a long press and took something: the next click does nothing. A box that takes nothing
+  swallows nothing. New test `a_part_studio_box_begun_as_a_long_press_takes_the_next_click`; pb1 on ymini (pb1.log). Green: matrix row, land once af708b7b is on main. In a sketch a slow box over nothing isn't measured.
+- **Asked of live2 (relay, 15:18):** is a note dragged by its text still orange after the release (TAKE-DRW-LEADER-SELECT s68)? Ours keeps it selected.
+- **TAKES-1225-TOOLTIP is live's timing, tick it:** 433 tool hovers in the takes: with the same 350 ms hover live's reader finds the description in 41 and only the name in 267, at waits from 2 to 15 s alike.
+- **asm-triad-* menus:** live's menu opens upwards with its last row under the pointer, lit, as for a face's menu; ours lights such a row by the same code (os_menu.rs), so look on spark at where ours opens the triad's menu (its height).
 - **Settled, no change:** triad4 t2 s94 (an outlier: every other take keeps the selection at the first empty click after a triad drag); drw-box s15 (live's pixels show the edge still orange, ticket ticked); assembly box then click
   (ours acts, as live); mate limits (live stops dead at them, Pin slot's 0 end too).
 - **Midpoint, own sketch point first, then a straight part edge within 10 px of its middle:** live two picks, ours MIDPOINT with the EDGE (edgemidp t1/t2 s73, edgemid2 t1/t2 s108; the point lands exactly on the edge's middle, so the
-  second pick is the edge, not its midpoint). Not reproduced in a test (branch psui-midtest, two tests pass: one jump or five moves, a rest, block and half disc). Reading the code gave no cause. Next, on spark: play edgemidp to s73 with
+  second pick is the edge, not its midpoint). Perhaps mended by skasm's 03665fb8f1 (the middle's window measured from the pointer's old place under Midpoint too) and 30145f538d: replay with those first. Not reproduced in a test (branch psui-midtest, two tests pass: one jump or five moves, a rest, block and half disc). Reading the code gave no cause. Next, on spark: play edgemidp to s73 with
   `hover`, `ui.hover_pick`, `ui.midpoint_armed` and the picked entity printed at the press. Also the tooltip "Midpoint (shift+m)" in ours only (edgemid2 t1 s68).
 - **On spark, waiting by themselves** (arm the waits again: `waitq.sh <x>.out <X>-DONE`): q9 (rest of 22 takes on napp; sectline t1/t2 again with 3 apps), q10 (69 takes on bapp), pd3 (625 left, 30 differing). Don't sync psui-undo there
   before q9 and q10 are through: they read its take scripts.
 - **Edge reach** (branch psui-flange3: 2919974658, a434cd672b): in the 18 takes where the old and new rule pick differently never worse, four better. After pd3: names in s-pd/diff not in diff18.txt go on capp and mapp with q5.sh. None that
   matches now may stop matching.
 - **Tickets that wait for a replay:** TAKE-ASM-TRIAD-FIELD, TAKE-ASM-BOX-CTRL, TAKE-DRW-LEADER-SELECT (s68 is the reader's gap), PICKS-1223, DIALOG-FIELDS-1223.
-- **Not looked at:** the seven asm-triad-* takes at step 2 (the menu's lit row: live 25/26, ours null).
 - **Then:** mate dialog hovers (3a6b8c4012) replayed on ours; hole table (775e6e8874); spark clean-up: ~/agents/psui-spark by that name, uf lists (`rm ~/tmp/psui/sq.stop`, sq90.sh with uf5 uf10 uf6 uf9 uf8), tileblue; qa's v0.4.112 takes
   (vibe2 ~/agents/qa-parity/takes-rel112); BSURF-ONE-U-ONE-V, UNITS-PRESSURE-SEED (live2), TAKES-1225-TOOLTIP. When done, delete my apps (sapp, tixapp, tix4app, papp, capp, dapp, eapp, tapp, tappx, mapp, napp, bapp) and s-* on spark by name.
