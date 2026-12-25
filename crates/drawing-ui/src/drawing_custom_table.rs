@@ -680,7 +680,7 @@ impl DrawingEditor {
         let pal = p();
         let ink = gpui_kit::rgb(0x333333);
         let title = if pk == Picker::Studio { "Select a Part Studio" } else { "Select a custom table" };
-        let mut body = v_flex().joined().p(px(6.)).gap(px(6.));
+        let mut body = v_flex().joined().p(px(noshape_ui::side_room(6.))).pt(px(6.)).gap(px(6.));
         match pk {
             // (The chooser draws it.)
             Picker::Studio => {}
@@ -766,7 +766,7 @@ impl DrawingEditor {
                     .h(px(30.))
                     .pl(px(8.))
                     .border_b_1()
-                    .border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd)))
+                    .border_color(noshape_ui::seam(gpui_kit::rgb(0xdddddd)))
                     .map(noshape_ui::list_header)
                     .child(noshape_ui::header_name(div(), 0., 13., FontWeight::MEDIUM).child(title))
                     .child(div().id("ct-pick-close").w(px(28.)).h(px(28.)).flex().items_center().justify_center().opacity(0.5).map(noshape_ui::page_cancel_box).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., ink))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
