@@ -435,12 +435,18 @@ fn plays_live_sketch_takes(cx: &mut TestAppContext) {
     let starts = read(dir.join("starts.json")).unwrap_or_default();
     RENDERING.set(std::env::var_os("NOSHAPE_TAKES_GRAPHICS").is_some());
     for name in std::fs::read_to_string(var("NOSHAPE_TAKES")).unwrap().lines().skip(i).step_by(n) {
-        let (Some(take), Some(live)) = (read(dir.join(format!("{name}.json"))), read(dir.join(format!("live/{name}.json")))) else { continue };
+        let (Some(take), Some(live)) = (read(dir.join(format!("{name}.json"))), read(dir.join(format!("live/{name}.json")))) else {
+            panic!("{name}: no scenario or no live recording in {}", dir.display());
+        };
         // (The take's own options, else the defaults: never those the take before saved.)
         let options = serde_json::from_value(take["config_files"]["sketch-options.json"].clone()).unwrap_or_default();
         crate::sketch_mode::save_sketch_options(options);
         let start = take["start"].as_str().filter(|s| *s != "empty");
-        let start = start.map(|s| starts[s].clone());
+        let start = start.map(|s| {
+            let mut start = starts[s].clone();
+            start["files_dir"] = serde_json::json!(dir.join("files"));
+            start
+        });
         let played = play(cx, start, &take, &live);
         std::fs::write(out.join(format!("{name}.json")), played.to_string()).unwrap();
     }
