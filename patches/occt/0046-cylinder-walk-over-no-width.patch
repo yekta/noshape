@@ -1,0 +1,17 @@
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntPatch/IntPatch_ImpImpIntersection.cxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntPatch/IntPatch_ImpImpIntersection.cxx
+@@ -6698,9 +6698,11 @@
+     std::min(RealToInt((aUSurf1l - aUSurf1f) / du) + 1, RealToInt(20.0 * theCyl1.Radius()));
+   const int    aNbPoints = std::min(std::max(aNbMinPoints, aNbPts), aNbMaxPoints);
+   const double aStepMin  = std::max(aTol2D, Precision::PConfusion()),
+-               aStepMax  = (aUSurf1l - aUSurf1f > M_PI / 100.0)
+-                             ? (aUSurf1l - aUSurf1f) / IntToReal(aNbPoints)
+-                             : aUSurf1l - aUSurf1f;
++               // Never less than the least step: over a face of no width a step of nothing would stand still for ever.
++               aStepMax  = std::max(aStepMin,
++                                   (aUSurf1l - aUSurf1f > M_PI / 100.0)
++                                     ? (aUSurf1l - aUSurf1f) / IntToReal(aNbPoints)
++                                     : aUSurf1l - aUSurf1f);
+ 
+   // The main idea of the algorithm is to change U1-parameter
+   //(U-parameter of theCyl1) from aU1f to aU1l with some step

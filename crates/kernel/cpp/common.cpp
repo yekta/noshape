@@ -12,6 +12,7 @@
 #include <BRep_CurveRepresentation.hxx>
 #include <BRep_TEdge.hxx>
 
+#include <Adaptor3d_TopolTool.hxx>
 #include <GeomAPI_PointsToBSplineSurface.hxx>
 #include <GeomAdaptor_Curve.hxx>
 #include <GeomAdaptor_Surface.hxx>
@@ -19,6 +20,7 @@
 #include <ProjLib_ProjectedCurve.hxx>
 #include <Geom_BSplineCurve.hxx>
 #include <Geom_TrimmedCurve.hxx>
+#include <IntPatch_Intersection.hxx>
 #include <mutex>
 #include <thread>
 #include <map>
@@ -3475,6 +3477,26 @@ std::string curve_onto_a_sliver()
   });
   return reason == 0 ? "projected" : "projection took too long";
 }
+
+// OCCT's section of two cylinders whose faces have no width where the cylinders meet: its walk took steps of nothing
+// (OCCT patch 0046).
+std::string cylinders_of_no_width()
+{
+  const double r = 6.5, q = 13.2, a = 0.336;
+  const gp_Ax3 up(gp_Pnt(0, 0, 0), gp_Dir(0, 0, 1), gp_Dir(1, 0, 0));
+  const gp_Ax3 along(gp_Pnt(0, q + r * std::cos(a), 0), gp_Dir(1, 0, 0), gp_Dir(0, 1, 0));
+  const occ::handle<Geom_CylindricalSurface> s1(new Geom_CylindricalSurface(up, r));
+  const occ::handle<Geom_CylindricalSurface> s2(new Geom_CylindricalSurface(along, q));
+  const double                               u = M_PI / 2 - a;
+  const occ::handle<GeomAdaptor_Surface>     f1(new GeomAdaptor_Surface(s1, u, u, -50, 50));
+  const occ::handle<GeomAdaptor_Surface>     f2(new GeomAdaptor_Surface(s2, 0, 0.1, -50, 50));
+  const int reason = run_budgeted(1.0, [&] {
+    const occ::handle<Adaptor3d_TopolTool> d1(new Adaptor3d_TopolTool(f1)), d2(new Adaptor3d_TopolTool(f2));
+    IntPatch_Intersection                  section;
+    section.Perform(f1, d1, f2, d2, 1e-4, 1e-4, true, true, true);
+  });
+  return reason == 0 ? "intersected" : "intersection took too long";
+}
 } // namespace
 } // namespace noshape
 
@@ -3578,6 +3600,8 @@ void crash_inside_kernel(uint8_t kind)
   }
   else if (kind == 22)
     fail_op(curve_onto_a_sliver());
+  else if (kind == 23)
+    fail_op(cylinders_of_no_width());
 #ifdef __linux__
   else if (kind == 5)
   {
