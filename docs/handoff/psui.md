@@ -39,12 +39,16 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## NOW (12-25 13:40)
 
-**13:40 update (first):** order from the lead 11:45: what returns from the runs, the click after a box, the letter, the parallel-mate drag, edge reach. One ticket of mine per Mac.
+**14:02 update (first):** order from the lead 11:45: what returns from the runs, the click after a box, the letter, the parallel-mate drag, edge reach. One ticket of mine per Mac.
 - **Box click QUEUED 13:29** (0c3b4b2d, psui-handoff; box4 all green). Once on main: matrix row, and TAKES-1225-SELECT with q10's evidence.
 - **psui-letter is landing** (6e23033961 letter, 1d57798f09 detail circle's centre, 2bad53511d the line's end; let2 and the full ops tests green): land-let.log, unit psui-land, from psui-undo. Not QUEUED there: run land.sh again.
   Open: the line's MIDDLE dragged reads an edge of Top (state, two takes), the parent view in drw-tools-1119 cm-3 (pixels), "nothing" in live2's note; ours selects the parent. Asked live2 at 12:56, change nothing before the answer.
 - **psui-callout** (branch on psui-letter, **4cb37d66bd**, not compiled): HOLE-CALLOUT-BOTTOM-FACE. live2 12:50, first take: the leader and shelf stay, the text's up turns to the viewer (`text_up` in
   hole_callout.rs with its test). Land it only after live2's second take, and check what live2 sees from behind (does it turn round in its plane too?). Test and clippy `-p noshape-part-studio-ui`.
+- **fl8 is back (14:02): do NOT land psui-flushdrag yet, 450611bad1 fails its own two tests.** Everything else is green (189 assembly, 317 assembly-ui, model, clippy; probes 14 answered, 7 match: compare with main).
+  1) `a_drag_a_move_can_follow_turns_nothing` (solver.rs:2932), Parallel, direction (-0.433, 0.75, -0.5): moved (-46.4, 184.4, -114.4) mm, live (46.96, 22.7, -6.62): the least move slides far along the line of sight.
+  2) `a_part_mated_flush_in_a_fixed_parts_face_is_dragged_from_there` still turns 0.0852 rad: the no-turn path isn't taken there. The branch's other 3 commits (aee21a8178 and two run.py) can land without it.
+- psui-letter QUEUED 13:5x as b3caa6e4. The background, before that run:
 - **psui-fl8** (fl8.log, takes the first Mac that box4 or let leaves): psui-uf3, branch psui-flushdrag + **450611bad1**. The cause of ctrlbox2 s23: live NEVER turns a part under a Parallel or Planar mate
   while a move alone reaches the pointer (ctrlbox2 t1/t2, drag16-asm-parallel/-planar, behaviours.md:50684, 51276); ours turned it 13 deg. (The older note "a Parallel mate lets the part turn" was wrong.) Solver:
   `moved_only` (shared with drag_free_group) and `drag_moves_only`, tried first in solve_dragged_only. fl8: ONE, TWO, PROBES (live's drag probes, compare "N match" with main's), TEST, MODEL, CLIPPY.
