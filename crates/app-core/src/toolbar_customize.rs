@@ -186,6 +186,7 @@ pub fn toolset<V: 'static>(set: usize, content: impl IntoElement, sled: bool, fi
         .relative()
         .h(px(34.))
         .bg(gpui_kit::rgb(0xf5f5f5))
+        .map(noshape_ui::custom_group)
         .child(content)
         .when(sled, |d| {
             d.child(deferred(
@@ -195,6 +196,7 @@ pub fn toolset<V: 'static>(set: usize, content: impl IntoElement, sled: bool, fi
                     .left_0()
                     .right_0()
                     .top(px(34.))
+                    .map(noshape_ui::custom_handle)
                     .cursor(CursorStyle::Move)
                     .on_drag(ToolsetDrag { set }, |d, _, _, cx| cx.new(|_| d.clone()))
                     // A sled dragged along the sleds drops on this set too.
