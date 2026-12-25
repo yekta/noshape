@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-25 04:51)
+# QA handoff (agent qa; current state only, updated 2026-12-25 06:12)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,14 +7,18 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-25 04:51 UTC)
+## RESUME HERE (12-25 06:12 UTC)
 **v0.4.113 is tagged (04:19) after my GO** (fb6ed5490a; release branch 9393a60cae). The installers are expected about 06:45. Paths under /root/qa-scratch. Anything worse than v0.4.112: the lead at once, even now.
 
 **The lead's order while the installers build (04:2x). On vibe2 stay at two apps: bool runs a gate there.**
 1. **Look 3: done 04:43**, light: 59 takes, 0 not measured, 300 pictures the same; the only real one (sh124-peek2) is "player corrected in 831d697edb". With that all 168 takes are compared in light, nothing real against v0.4.112 but the version number and profiler times. Clicks through planes 18 of 18. **Next is 2.**
-2. **Dark mode: runs since 04:48** (unit qa-dark113, bin/dark113.sh; vibe2 ~/keep/qa/dark113.sh, hostv3.py), two apps, 164 takes in six parts without design's 12 scenes (four of them are among the 168), both builds dark by preferences.json (checked: both really dark). Results vibe2 ~/agents/qa-parity/look-fb6ed549/dark/host1-6.log, one alert per part. Then close CLASSIC-LOOK-1224 (P1, twice in TICKETS).
+2. **Dark mode: done 06:02**, 164 takes, 0 not measured, nothing real: the 15 pictures that differ are in takes that differ in light too, for the same known reasons (version number, profiler times, specks, the player's row spacing before 831d697edb). CLASSIC-LOOK-1224 closed.
 3. **The 60 picks: done 04:51.** They are 43 different picks (17 counted twice); 42 Shells were already measured alone or in the Mac's Shell run, the Fillet on c2-config-parts-screws was played now. All 43 give the same status and bodies as v0.4.112; two that hit the limit there (sprockets) are refused in 18 s in both when alone. New for bool: c2-rib-wrap's refusals take 23-33 s (in SHELL-REFUSAL-OVER-A-MINUTE).
-4. **The 72 older takes**, two wide: `touch /root/qa-scratch/compat/again-go` when the dark run is through (unit qa-again113).
+4. **The 72 older takes: queued 06:10** in vibe2's slot, six tickets, two apps wide, behind the T2 nightly (it holds the slot since 05:32, up to 5 h). bin/againread.sh (unit qa-againread) scores them: suites/main1224/fb6ed549-again.txt, alert "qa cut older takes". A part ends after 1,620 s; play what it didn't reach again.
+
+**06:10:53: apt's daily upgrade restarted all units of this machine from their first line** (not a reboot). qa-rel0113 waits for the release run again, qa-nightly is armed for 02:00. qa-takes-fb6ed549 had queued finished takes again: stopped, its tickets taken out.
+
+**34 fillet picks for the next check** (core; not in v0.4.113): vibe2 ~/keep/core/picks/refused-34.md, Ok in v0.4.111 and refused on main since 776a1a9002. The exemption is the lead's to give; until then list them by name with core's reason.
 
 **When the installers are out:** install and in-app update from v0.4.112 on Linux, macOS and Windows (qa-rel0113 does it by itself); **tell the lead the result for each system**, the announcement waits for it.
 - Known and let through: six slower Shell refusals (DECISIONS 23:05), the dialog checkbox's label, the BOM outline that only comes back with the next mouse move (played in both apps). The "list at 26 px instead of 24" of the verdict was a false alarm: only the player drew 24 before 831d697edb (look 2 and 3 show it wherever a long feature or instance list is seen: ignore it).
@@ -28,7 +32,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 **Measured for the verdict**
 - The 49 newest takes: 22 match, 27 differ; 26 of those on v0.4.112 (suites/main1224/fb6ed549-on112.txt, -on112b.txt): 19 miss at the same step, 7 later in the candidate, 0 worse. skasm's 12 the same as v0.4.112. Tickets TAKES-1225-SELECT and -TOOLTIP (psui), -SKETCH (skasm).
 - 244 Shells alone: only the six are slower. Screws refusal five times: not slower. Knurls 7 of 7, reopen 12 of 12, 16 Boundary surfaces clean, shapes 257 documents alike, 4,288 features none slower.
-- Not measured yet: dark (runs), the 72 older takes, tonight's nightly speed run (stopped 04:46 for bool's gate; it had run at load 10-54 beside look 3, so no SCORE row for 12-25; the unit is armed for tomorrow 02:00).
+- Not measured yet: the 72 older takes, tonight's nightly speed run (stopped 04:46 for bool's gate; it had run at load 10-54 beside look 3, so no SCORE row for 12-25; the unit is armed for tomorrow 02:00).
 
 **Learned today**
 - **Dark compares:** a take's "theme": "dark" leaves the UI kit light. Take it out and set "config_files": {"preferences.json": {"darkMode": true}}, for both builds (design). hostv2.py still has to change, and vibe2 ~/keep/qa/look-0.4.112's *.dark pictures must be played again. After that close CLASSIC-LOOK-1224.
