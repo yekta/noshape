@@ -4442,7 +4442,9 @@ impl PartStudioView {
             let id = self.sketch_region_pick_at(q.filter(|_| ed.tool != Tool::Intersection && !mirror)?)?;
             self.built.as_ref()?.picks.get(id).map(|t| t.reference.clone())
         };
-        let plane = || noshape_model::interaction::planes_along_ray(&self.display, o, d, 0.0).into_iter().next().map(|h| h.reference);
+        // (The sketch's own plane lets the one behind it through, live sketch-hover-over-d s97: Front behind Top.)
+        let planes = || noshape_model::interaction::planes_along_ray(&self.display, o, d, 0.0).into_iter().map(|h| h.reference);
+        let plane = || planes().find(|r| !self.is_own_sketch_plane(r, cx));
         entity
             .map(own)
             .or_else(|| self.other_sketch_point_at(position, cx))
