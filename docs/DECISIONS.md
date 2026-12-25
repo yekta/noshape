@@ -772,3 +772,5 @@ Not exempt: c2-config-parts-standoffs, edge (0, 0, 0.125) with propagation. The 
 At 06:10 the daily apt upgrade of this machine restarted every systemd-run unit from its first line. /etc/needrestart/conf.d/noshape.conf now leaves units named lead-, land-relay-, bool-, qa-, psui-, skasm-, core-, design-, look- and live2- alone: name yours that way. A unit's script should still skip work whose result is already there.
 
 - 2026-12-25 07:25 OCCT patches 0043-0046 are installed since 07:25 on vibe2, the local machine, spark, ymini and ymini2 (old libraries kept as `.pre0043`); bool-endless may land. Main's tests pass with them. A like-for-like build of v0.4.113 or older takes its libraries from the `.pre0043` files.
+
+- 2026-12-25 08:38 A fillet that fails in both versions may take up to 0.3 s longer than in v0.4.113: that pays for the new routes which make 121 failing picks work (c2-extension-spring 0.06 to 0.31 s and crash957-after-del-sk4 0.03 to 0.25 s pass). Above that the speed rule holds: c2-config-parts-screws (0.50 to 1.17 s) needs a fix before the 17:00 cut.
