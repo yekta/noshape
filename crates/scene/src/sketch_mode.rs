@@ -2968,6 +2968,11 @@ impl SketchEditor {
         if self.no_point_snap {
             all.retain(|i| i.kind != InferenceKind::Endpoint);
         }
+        // The ellipse's radii end on a point or a line's end, never on a line or its middle (live2 hm1224-ellclick).
+        if self.tool == Tool::Ellipse && !self.clicks.is_empty() {
+            let line = |e: &EntityId| sk.kind(*e) == Some(EntityKind::Line);
+            all.retain(|i| !i.constraints.iter().any(|c| matches!(c, AutoConstraint::OnCurve(e) | AutoConstraint::MidpointOf(e) if line(e))));
+        }
         if let Some(i) = self.woken_edge_perpendicular(p, anchor).or_else(|| self.woken_sketch_line_parallel(p, anchor)) {
             all.push(i);
             all.sort_by(|x, y| x.priority.cmp(&y.priority).then(x.distance.total_cmp(&y.distance)));
@@ -7052,6 +7057,17 @@ impl SketchEditor {
                                 let _ = sk.add_constraint(k);
                             }
                         }
+                        for (click, major) in [(&c[1], true), (&c[2], false)] {
+                            let taken = click.inference.iter().flat_map(|i| &i.constraints).find_map(|a| match *a {
+                                AutoConstraint::CoincidentPoint(q) => Some(q),
+                                _ => None,
+                            });
+                            let Some(q) = taken else { continue };
+                            let on = if major { AutoConstraint::QuadrantOf(id, true) } else { AutoConstraint::OnCurve(id) };
+                            if let Some(k) = on.to_constraint(q, None) {
+                                let _ = sk.add_constraint(k);
+                            }
+                        }
                         self.finish_create(data, &[id]);
                         self.pointer_rests = true;
                         let w = self.world_per_px;
@@ -10760,9 +10776,9 @@ impl SketchEditor {
             Tool::EllipticalArc if anchors.len() == 2 => {
                 let major = anchors[1] - anchors[0];
                 let u = major.try_normalize().unwrap_or(DVec2::X);
-                let minor = (c - anchors[0]).dot(u.perp()).abs();
+                let minor = construction_ellipse(anchors[0], anchors[1], c).map_or(0.0, |e| e.2);
                 if valid(minor) {
-                    let end = anchors[0] + u.perp() * (c - anchors[0]).dot(u.perp());
+                    let end = anchors[0] + u.perp() * minor * (c - anchors[0]).dot(u.perp()).signum();
                     out.push((beside(anchors[0], end, None), dia(minor * 2.0)));
                 }
             }
@@ -12163,11 +12179,9 @@ fn arc3_opening(a: DVec2, b: DVec2) -> Option<(DVec2, Vec<DVec2>)> {
 
 fn construction_ellipse(c: DVec2, major_end: DVec2, minor_pt: DVec2) -> Option<(DVec2, DVec2, f64)> {
     let major = major_end - c;
-    let u = major.try_normalize()?;
-    let minor = u.perp().dot(minor_pt - c).abs();
-    // A point on the ellipse through `minor_pt` would need both axes; the
-    // click's distance across the axis sets the secondary radius.
-    (minor > 1e-12).then_some((c, major, minor))
+    let across = major.try_normalize()?.perp().dot(minor_pt - c).abs();
+    // Through the start; one clicked beyond the major axis' end leaves half the major radius (live2 hm1224-ellclick).
+    (across > 1e-12).then(|| (c, major, noshape_sketch::ellipse_minor_through(major, minor_pt - c).unwrap_or(major.length() / 2.0)))
 }
 
 /// Third point of an aligned square on the cursor's side of the first edge.
@@ -16705,6 +16719,59 @@ mod tests {
                 _ => false,
             }, "{made:?}, want {minor:?}: {:?}", ed.message);
             assert_eq!(ed.tool, Tool::Ellipse);
+        }
+    }
+
+    /// Live2 hm1224-ellclick: the ellipse's second and third clicks, 2 px off, take a line's end (QUADRANT, COINCIDENT with
+    /// the ellipse), not its middle or the line itself.
+    #[test]
+    fn an_ellipses_radii_take_a_lines_end_and_not_the_line() {
+        let wpp = 0.275365e-3;
+        for (third, along, taken) in [(false, 0.0, true), (false, 0.5, false), (false, 0.3, false), (true, 0.0, true), (true, 0.5, false), (true, 0.3, false)] {
+            let (mut ed, mut d) = editor(Tool::Ellipse);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            // The line climbs to the right, its start 60 px right of the centre (or 60 px above it).
+            let (a, dir) = if third { (v(10.0, 60.0), v(120.0, 36.0)) } else { (v(60.0, 80.0), v(90.0, 300.0)) };
+            d.sketch.add_line(a * wpp, (a + dir) * wpp);
+            let to = (a + dir * along + dir.perp().normalize() * 2.0) * wpp;
+            let clicks = if third { [DVec2::ZERO, v(120.0, -7.0 - 20.0) * wpp, to] } else { [DVec2::ZERO, to, v(-40.0, 65.0) * wpp] };
+            for p in clicks {
+                ed.pointer_move(&mut d, p, false, false);
+                click(&mut ed, &mut d, p);
+            }
+            let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
+            let on = |k: &ConstraintKind| match *k {
+                ConstraintKind::Quadrant { .. } => !third,
+                ConstraintKind::Coincident { a, b } => third && [a, b].iter().any(|e| d.sketch.kind(*e) == Some(EntityKind::Ellipse)),
+                _ => false,
+            };
+            assert_eq!(kinds.iter().any(on), taken, "third {third}, {along} along: {kinds:?}");
+            let Some((c, major, minor)) = d.sketch.entities().find_map(|e| match d.sketch.curve(e.id)? {
+                Curve2::Ellipse { center, major, minor, .. } => Some((center, major, minor)),
+                _ => None,
+            }) else { panic!("no ellipse: third {third}, {along} along: {:?}", ed.message) };
+            let end = if taken { a * wpp } else { to };
+            let off = if third { ((end - c).dot(major) / major.length_squared()).hypot((end - c).perp_dot(major) / major.length() / minor) - 1.0 } else { (c + major - end).length() / wpp };
+            assert!(off.abs() < 0.02, "third {third}, {along} along: off by {off}");
+        }
+    }
+
+    /// Live2 hm1224-ellclick: the elliptical arc goes through its start; one beyond the major axis' end leaves half the
+    /// major radius.
+    #[test]
+    fn an_elliptical_arc_goes_through_its_start() {
+        for (start, end, minor) in [(v(7.9856, 9.0871), v(-10.0, -4.0), 9.6383), (v(7.9856, 3.0290), v(-10.0, -4.0), 3.2128), (v(30.8409, 6.058), v(-10.0, -4.0), 11.9784)] {
+            let (mut ed, mut d) = editor(Tool::EllipticalArc);
+            for p in [DVec2::ZERO, v(23.9568, 0.0), start, end] {
+                ed.pointer_move(&mut d, p * 1e-3, false, false);
+                click(&mut ed, &mut d, p * 1e-3);
+            }
+            let made = d.sketch.entities().find_map(|e| match d.sketch.curve(e.id)? {
+                Curve2::EllipticalArc { minor, .. } => Some(minor * 1e3),
+                _ => None,
+            });
+            assert!(made.is_some_and(|m| (m - minor).abs() < 0.01), "{made:?}, want {minor}");
         }
     }
 
