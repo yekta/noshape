@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-25 06:12)
+# QA handoff (agent qa; current state only, updated 2026-12-25 06:14)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,7 +7,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-25 06:12 UTC)
+## RESUME HERE (12-25 06:14 UTC)
 **v0.4.113 is tagged (04:19) after my GO** (fb6ed5490a; release branch 9393a60cae). The installers are expected about 06:45. Paths under /root/qa-scratch. Anything worse than v0.4.112: the lead at once, even now.
 
 **The lead's order while the installers build (04:2x). On vibe2 stay at two apps: bool runs a gate there.**
@@ -18,7 +18,9 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 
 **06:10:53: apt's daily upgrade restarted all units of this machine from their first line** (not a reboot). qa-rel0113 waits for the release run again, qa-nightly is armed for 02:00. qa-takes-fb6ed549 had queued finished takes again: stopped, its tickets taken out.
 
-**34 fillet picks for the next check** (core; not in v0.4.113): vibe2 ~/keep/core/picks/refused-34.md, Ok in v0.4.111 and refused on main since 776a1a9002. The exemption is the lead's to give; until then list them by name with core's reason.
+**34 fillet picks** (vibe2 ~/keep/core/picks/refused-34.md, refused on main since 776a1a9002): 33 are exempt (DECISIONS 12-25), not named in the next check; a refused pick that isn't on the list is. The 34th, the standoffs' circle, stays open (core's P3).
+
+**The lead's order (06:1x):** 1. fresh install and in-app update from v0.4.112 on Linux, macOS, Windows: one line per system, before everything else. 2. The 72 older takes wait behind the T2 nightly; nothing beside it on vibe2 (load 47). 3. Then the checks for the 17:00 release on the current main, takes and pictures first; the lead names the candidate around 11:00.
 
 **When the installers are out:** install and in-app update from v0.4.112 on Linux, macOS and Windows (qa-rel0113 does it by itself); **tell the lead the result for each system**, the announcement waits for it.
 - Known and let through: six slower Shell refusals (DECISIONS 23:05), the dialog checkbox's label, the BOM outline that only comes back with the next mouse move (played in both apps). The "list at 26 px instead of 24" of the verdict was a false alarm: only the player drew 24 before 831d697edb (look 2 and 3 show it wherever a long feature or instance list is seen: ignore it).
