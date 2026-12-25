@@ -1,4 +1,4 @@
-# look: handoff (2026-12-25, 08:08 UTC)
+# look: handoff (2026-12-25, 09:02 UTC)
 
 Owns the icons, the 3D view's look and the view cube, and the new look of Documents, Preferences, company settings, history, releases, Feature Studio, shortcuts, help (docs/DESIGN.md; briefs in
 `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`). The new look shows only with `NOSHAPE_THEME=light|dark`; Classic is to stay v0.4.111's, pixel for pixel.
@@ -6,45 +6,60 @@ Owns the icons, the 3D view's look and the view cube, and the new look of Docume
 **Lead's orders that hold (25 Dec):**
 - Every page at 200 %, light and dark, all four edges and every line, before a picture goes out; rule "No divider next to a card" (docs/DESIGN.md). Pictures are whole windows. Look at crops, not at whole pictures.
 - In every narrow pane, at the smallest width, fields and buttons stay inside; send the paths after.
-- **08:06: the half-cut third icon in Feature Studio's left bar: hide an icon that doesn't fit whole, never draw half of one.**
+- An icon or word that doesn't fit whole is hidden, never drawn half.
+- Shared fixes go into the shared components (crates/ui, app-core's `ui.rs` and `os_ui.rs`), not into one screen. Design hears which commit has them; it was over 200k, so the lead passes on `/root/lead-scratch/design/note-look-to-design.txt`.
 - spark (the user's machine): replays, pictures and the builds they need, one job at a time in its queue, 5 apps, at most 40 min; if it stops answering, start nothing and tell the lead. Checks on ymini and ymini2, never the same twice. vibe2 only for the land queue.
 - `bin/s3` on spark (= `5cb2a399c2`): design's Classic compare reads it; leave it until design says it is done.
-- Never wait for the lead; end the turn at 180k.
+- Never wait for the lead; end the turn at 180k. Read crops of what is suspect, never whole pictures (this session reached 331k).
 
-## NOW 1: look-screens: queued, being checked (`7c55fa4864`, worktree `look-screens` = `parked/look-screens`; 43 commits)
+## NOW 1: look-screens: in the land queue (`7c55fa4864`, worktree `look-screens` = `parked/look-screens`; 43 commits)
 
-In the land queue since 07:33, checked in a batch of 3 since 07:53. A failure is the next task. design-screens (`a2e1596b7f`) stands on this commit and lands after it; design has my notes for its screens.
-- Clippy and tests green (theme, ui, app-core, history-ui on ymini2; feature-studio-ui, start-ui, noshape on ymini with look-narrow on top).
-- **kr (kb's three scenes, three plays per build): timing, no change of ours.** The section view is the same in all six plays; the two compare scenes differ between plays of v0.4.111 itself, and plays of both builds are equal at times (`krcmp.py`). The lead knows.
-- **kf (Classic against v0.4.111 with the latest fixes): 30 pictures, light and dark, no difference**, the split arrow included. ka2, ka3, ks, kb before it: only the arrow, which is mended; no picture was "NOT DARK".
+Queued 07:33; at 09:00 CHECKING in a batch of 1 since 08:58, not on main. It shared a batch with skasm's 24 sketch fixes, where one test failed; the lead puts that down to skasm. **If it comes back failed for that, queue it again unchanged**; any other failure is
+the next task. design-screens stands on this commit. Status: run `land.sh --status` in that worktree (it only shows its own).
 
-## NOW 2: look-narrow (worktree `look-next`, branch `agent/look-narrow` = `parked/look-narrow`, `590a8cd010`, on `7c55fa4864`; new look only)
+## NOW 2: look-narrow (worktree `look-next`, branch `agent/look-narrow` = `parked/look-narrow`, `cf36fd5209`, on `7c55fa4864`; new look only)
 
-Windows of 900 x 560: Feature Studio's toolbar (`ToolbarFit::icons_only`), its panes (at most half the window), the Import panel ends above the window's edge, the release dialog's list gives way so that its buttons show (`rc_list_h`), the left bar cuts (`rail()`),
-the Section view's fields without a line (design's finding). `590a8cd010`: Documents' menus and the shortcut sheet's legend; the first try didn't work (the title bar counts the search box at its fixed width; the sheet had a legend of its own, now `shortcut_sheet::legend` for both).
-Test `the_menus_stay_in_the_smallest_window`.
+| Commit | What |
+|---|---|
+| up to `590a8cd010` | windows of 900 x 560: toolbars, panes, dialogs, legend, Documents' menus |
+| `664578ff55` | the left bar shows whole icons only: `rail()` wraps, the second column lies out of sight and out of reach; test `a_low_rail_shows_whole_buttons_only` |
+| `fadb494453` | shared: `icon_gap` (6 px to the eye; `[tool] icon-room`), key chips 8 and 4 px apart, `split_arrow`, `split_box`, `os_ui::split_glyph`, `arrow_size`, `os_ui::select_arrow`, select height = `size.control` (32), `close_mark` (one cross); DESIGN.md says so; test `a_split_buttons_arrow_is_centred` |
+| `c156d8890a` | release settings (the lead's five points), workflow window without its inner line and with the normal cross |
+| `1bb70a68f4` | an arrow has no negative margin (it narrowed the whole button); "Search tools…" leaves out its keys in the smallest Feature Studio toolbar (`search_tools_box`); workflow page's corners |
+| `1420da72ea`, `cf36fd5209` | `GLYPH_CLOSE` is the same cross; `menu_arrow` without a negative margin |
 
-**Running (08:08); each writes `/root/look-scratch/<name>.finished`:**
+"Line 4 , Column 1" keeps its space: live writes it so (`behaviours.md:2128`).
 
-| Name | Where | Question | Good answer |
-|---|---|---|---|
-| ckl | ymini | start-ui, app-core, noshape at `590a8cd010` (feature-studio-ui, release-ui, theme, ui were green in ckn, before the rebase; theme without the Section view's line) | `clippy exit 0`, `tests exit 0` |
-| b16 (unit look-b17) | spark | app `s6` from `590a8cd010` | `BUILT` |
-| no (unit look-nn) | spark | 48 scenes: the 26 narrow ones in dark, `s-win-shortcuts` and `s-company` in light again, Section view light and dark (`u12`), Classic of the sheet, search pane, notices and Documents | `ccmp2.py no` empty; `small2.py <out> no dark 2 <scene/nn>…`. If b16 finishes after `no` starts, the legend and Documents are still the old ones: shoot those again |
-| u4, u5, kc, nv | spark (chain4) | analysis labels, snippets, diagrams, compare, PDF tab; more menus; the same in Classic; v0.4.111 narrow | at 200 %; `ccmp2.py kc` |
+**Checks:**
+- ckl (start-ui, app-core, noshape at `590a8cd010`): clippy 0, tests 0.
+- ckp (theme, ui, app-core, release-ui, preferences-ui, feature-studio-ui, variable-studio-ui at `c156d8890a`): clippy 0; one test failed, `the_toolbar_fits_the_smallest_window`, meant to be mended by `1bb70a68f4`.
+- **Running at 09:00, no result yet:** `ckv` (ymini: app-core, feature-studio-ui, release-ui at `1bb70a68f4`) and `ckt` (ymini2: part-studio-ui, assembly-ui, noshape; its files were copied at about `c156d8890a`). Results in `/root/look-scratch/<name>.finished`, `clippy exit 0` and `tests exit 0` are good.
+- **Not checked by anything yet:** `1420da72ea` and `cf36fd5209` (both in app-core), beyond the first one building on spark.
+- Style guard passed at `1bb70a68f4`'s code.
+- App `s6` on spark (`97aad04b0f785cb8`) was started from `1420da72ea`; `cf36fd5209` changes no size in use here.
+
+**Pictures of `no` (08:40, `/root/look-scratch/win/no/`), fetched, not judged:**
+- `u-min/dark`: the 26 narrow scenes; `u-min/light`: `s-win-shortcuts`, `s-company`. `u12`: Section view light and dark. Judge crops at 200 %: the left bar with the search pane open (`s-fs-search-pane/03`: whole icons only), legend, Documents' menus. The left bar in light at 900 x 560 has to be shot again (nn is older than the fix).
+- They may have been taken with the build before `1420da72ea` (build and run both ended 08:40).
+- Classic against v0.4.111: 42 pictures, 23 differ, all listed boxes at the very bottom (y 973 to 992). In the two I cropped it is the version number, "(0.4.111)" against "(0.0.0-dev)". In `s-company` the box starts at x 321, and what differs at its left end I haven't looked at.
 
 **Left before look-narrow is queued:**
-1. The left bar's icons (lead, 08:06): `rail()` in `crates/ui/src/shell.rs`, used in `crates/app/src/workspace.rs:2287`: leave out a button that doesn't fit whole, test at 900 x 560 with the search pane open (two whole icons, no third). Classic as it is.
-2. ckl green, then theme, ui and noshape once more with that change; build `s6` again (`b16.sh`), shoot `s-fs-search-pane` light and dark.
-3. `no` read: dark at 200 %, Classic without a difference.
-4. look-screens on main; `git fetch`, rebase, style guard (`guard/n` is look-next's, `guard/g` look-screens').
-5. `systemd-run --unit=look-land -E HOME=/root -E PATH="$PATH" bash /root/look-scratch/land1.sh look-next lnarrow`; the sha to design, the paths to the lead.
+1. ckv and ckt green; then app-core once more at the last commit.
+2. `no` judged as above; the left end of `s-company`'s Classic difference.
+3. look-screens on main; `git fetch`, rebase, style guard (`guard/n` is look-next's, `guard/g` look-screens').
+4. `systemd-run --unit=look-land -E HOME=/root -E PATH="$PATH" bash /root/look-scratch/land1.sh look-next lnarrow`; the sha to design, the narrow pictures' paths to the lead.
+
+**Still queued on spark (unit look-chain4):** u5 (menus of history, with `s6`), kc (Classic, v0.4.111 against `s6`), after nv (v0.4.111 narrow). Measure's faults (a row at the card's edge in the Part Studio, dropdowns without a fill) are design's, in the note.
 
 ## Pictures
 
-Clean at 200 %, light and dark, in `/root/lead-scratch/design/` (`show-<name>-light.png`, `-dark.png`): `show-shortcuts` and `show-docs` (approved), `show-custom-properties` (lead: fine in dark), `show-numbering`, `show-release-settings`, `show-feature-studio-search` (paths sent 07:28).
-Clean at 200 % in light only, 900 x 560, `/root/look-scratch/win/nn/u-min/light/`: `s-fs-search-pane/03` (but the half icon), `s-fs-notices-monitor-dropdown/02`, `s-fs-import-other-documents/03`, `s-rel-rc-edit-props/03`. The other narrow scenes are seen as an overview only. Dark: from `no`.
-Left: `show-feature-studio`, `show-history`, `show-compare` are older; new ones from u4 and u5. Save with `keep.py`; when job.sh's `windows` list is empty, measure the window's edges in the picture (company settings is a window of its own, 1280 x 900, over Documents).
+In `/root/lead-scratch/design/` (`show-<name>-light.png`, `-dark.png`), looked at as crops at 200 %, light and dark, paths sent:
+- approved or shown: `show-shortcuts`, `show-docs`, `show-custom-properties`, `show-numbering` (saved again 08:3x with the shared dropdown);
+- with the lead: `show-release-settings`, `show-feature-studio-search`, `show-feature-studio`, `show-workflow`. The search pane's cross got the shared drawing after its picture.
+- Older: `show-history`, `show-compare`. Newer shots are in `win/np/u12/{light,dark}/s-ver-version-menu/03` and `s-ver-compare-no-differences/04`: the crops I saw were clean but for history's thinner cross, mended in `1420da72ea`; shoot them again, then save with `keep.py`.
+- Light, 900 x 560, `win/nn/u-min/light/`: `s-fs-notices-monitor-dropdown/02`, `s-fs-import-other-documents/03`, `s-rel-rc-edit-props/03` clean; the others seen as an overview only.
+
+A run can play first in another's ticket: its name in `v3/first-<other run>` (copied to spark), then `np.sh <run>` fetches it.
 
 **Then:** when landed, remove `~/tmp/look` and `~/agents/look-*` on vibe2 and spark, the copies on ymini and ymini2, the tag `look-s1`, the worktrees look-next and look-screens. Compare job.sh with the player's dark: done, both stay (above).
 
