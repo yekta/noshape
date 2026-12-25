@@ -520,7 +520,7 @@ impl Render for LabsPrefsView {
         let check_row = |id: &'static str, checked: bool, label: SharedString| h_flex().id(id).map(|d| {
             let name = crate::ui_script::note_control(&label, "checkbox", serde_json::json!(checked));
             crate::ui_script::mark(d, || format!("checkbox:{name}"))
-        }).h(px(21.)).gap(noshape_ui::room(3.)).text_size(noshape_ui::text_step(13.33)).text_color(pal.text).map(noshape_ui::page_label).map(noshape_ui::page_check).cursor_pointer().child(PreferencesView::checkbox_box(checked)).child(label);
+        }).h(px(21.)).gap(noshape_ui::room(3.)).text_size(noshape_ui::text_step(13.33)).text_color(pal.text).map(noshape_ui::page_check).cursor_pointer().child(PreferencesView::checkbox_box(checked)).child(label);
         // (A guide section: noshape links to its offline guide, not Onshape's help.)
         let external = |id: &'static str, label: &'static str, help: &'static str, cx: &App| {
             div()
@@ -605,7 +605,6 @@ impl Render for UpdatesPrefsView {
                         .gap(noshape_ui::room(3.))
                         .text_size(noshape_ui::text_step(13.33))
                         .text_color(pal.text)
-                        .map(noshape_ui::page_label)
                         .cursor_pointer()
                         .map(noshape_ui::page_check)
                         .child(PreferencesView::checkbox_box(on))

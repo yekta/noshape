@@ -59,11 +59,20 @@ pub fn page_section_name<E: Styled>(name: E) -> E {
     name.text_size(px(t().start.title)).font_weight(FontWeight(t().start.title_weight)).text_color(paint(t().text.primary))
 }
 
+/// The height, side room and text of every button of the new look; Classic's buttons have their own.
+pub fn button_size<E: Styled>(button: E) -> E {
+    if !floating() {
+        return button;
+    }
+    let t = t();
+    button.h(px(t.button.height)).px(px(t.button.padding)).flex().items_center().rounded(px(t.radius.control)).text_size(px(t.font.size.body)).font_weight(FontWeight(t.button.weight))
+}
+
 /// The page's main button, e.g. "Save … settings".
 pub fn page_button(button: Stateful<Div>, enabled: bool) -> Stateful<Div> {
     let t = t();
     let hover = paint(t.action.hover);
-    let button = button.h(px(t.button.height)).px(px(t.button.padding)).flex().items_center().rounded(px(t.radius.control)).text_size(px(t.font.size.body)).font_weight(FontWeight(t.button.weight));
+    let button = button_size(button);
     if enabled {
         return button.cursor_pointer().bg(paint(t.action.fill)).text_color(paint(t.action.text)).hover(move |d| d.bg(hover));
     }
@@ -157,9 +166,9 @@ pub fn page_label<E: Styled>(name: E) -> E {
     if floating() { name.text_size(px(t().font.size.body)).text_color(paint(t().text.primary)) } else { name }
 }
 
-/// A check box's line: as far to its name as from a radio button.
+/// A check box's line, the same height, gap and text on every page. Comes after what the line has in Classic.
 pub fn page_check<E: Styled>(line: E) -> E {
-    if floating() { line.gap(px(t().space.sm)) } else { line }
+    if floating() { page_label(line).h_auto().min_h(px(t().size.control_small)).gap(px(t().space.sm)) } else { line }
 }
 
 /// A line that explains a setting.

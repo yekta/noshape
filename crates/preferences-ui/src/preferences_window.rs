@@ -595,7 +595,6 @@ impl PreferencesView {
             .cursor_pointer()
             .text_size(noshape_ui::text_step(13.33))
             .text_color(pal.text)
-            .map(noshape_ui::page_label)
             .map(noshape_ui::page_check)
             .child(Self::checkbox_box(on))
             .child(label)

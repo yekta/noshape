@@ -280,6 +280,7 @@ impl Render for TemplateEditor {
             .cursor_pointer()
             .text_size(noshape_ui::text_step(14.))
             .text_color(pal.text)
+            .map(noshape_ui::page_check)
             .child(crate::preferences_window::PreferencesView::checkbox_box(self.all_caps))
             .child("All uppercase in Drawings")
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

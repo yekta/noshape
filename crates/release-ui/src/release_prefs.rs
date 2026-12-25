@@ -245,6 +245,7 @@ fn check(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool, ena
         .text_size(noshape_ui::text_step(14.))
         .text_color(pal.text)
         .when(enabled, |d| d.cursor_pointer())
+        .map(noshape_ui::page_check)
         .map(|d| noshape_ui::off_label(d, !enabled, 0.5))
         .child(noshape_ui::off_mark(PreferencesView::checkbox_box(on), !enabled))
         .child(label.into())

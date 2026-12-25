@@ -2941,7 +2941,7 @@ fn release_button_colored(id: &'static str, text: &'static str, on: u32, off: u3
         .text_color(gpui_kit::rgb_static(0xffffff))
         .bg(gpui_kit::rgb(if enabled { on } else { off }))
         .when(enabled, |d| d.cursor_pointer())
-        .map(|d| main_look(d, on, enabled))
+        .map(|d| main_look(noshape_ui::button_size(d), on, enabled))
         .child(text)
         .map(|d| crate::ui_script::mark(d, move || format!("button:{text}")))
 }
