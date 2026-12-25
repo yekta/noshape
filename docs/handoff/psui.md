@@ -48,6 +48,13 @@ Lead 19:51: FLANGE-EDIT-HISTORY-ERROR first, then edge reach, the Midpoint repla
 - d762a7fa20: with Dimension, Coincident or Midpoint an edge's middle is taken to 9.5 px left of or above it, 8 px right of or below it (live2 16:15, hm1224-edgemid2, two takes). Tests: unit psui-mid, ymini2 after er2 (mid.log: TEST, CLIPPY, END).
 - Land it when green and 6c27764c is through (same worktree).
 
+**Next to code: PRESS-AFTER-JUMP (skasm 12-25 ~20:00, passed on for the lead).** In live a press right after a jump of the pointer takes what lies at the press, never what was lit before (live2 hm1225-nohover-a, -b). Sketches are done in skasm's b8 (branch agent/skasm-b8). Part Studio selection and Measure should be right by reading; nobody has run them. Three places still read what is lit; each needs the mend and a jump-and-press test:
+- crates/part-studio-ui/src/part_studio/mod.rs ~3444: a click takes the lit edge midpoint (`self.hover` = Implicit Midpoint) over its own pick.
+- crates/assembly-ui/src/assembly_view.rs ~4112: a press (part drag) takes `self.hover` first, then the pick buffer, then `raycast_reach`.
+- crates/assembly-ui/src/assembly_view.rs ~3983: a mate's click compares with the lit connector (`self.infer`).
+- Test pattern: `a_press_right_after_a_jump_takes_what_lies_there` (feel_tests.rs in b8): hover A, one move to B without a frame, press at B, the same as a hovered click on B. Include an edge exactly upright and one exactly level on screen (`model_edge_at` missed the upright ones).
+- The first one touches the same lines as edge reach and the edge middle's reach (psui-reach, psui-triad): build it on top of those.
+
 **5. spark:** r1.lst has 176 takes: the flange session, capp/mapp pairs (old and new reach), Midpoint, the balloon drags (hm1225-drw-balloondrag, new), 11 triad menus, triad drags, boxes, the rest. It waits (ticket 17:27) behind qa's v0.4.115 plays and older tickets.
 
 **Read and settled:** hm1223-edgemid2 s108 and edgemidp s73 have tests on main (ce4c324391), their plays are in r1; the thin strip (live's Part 2) matches (hm1218-thinreach-rb t1 in s-pd/ok); TAKE-ASM-TRIAD-FIELD's values and signs were mended on 12-24 and 12-25 (f16f930f11, 8cc1f951c8, ccb18bec37), only its replay is left; TAKE-DRW-HELD-POSITION is ticked.
