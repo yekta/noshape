@@ -1,4 +1,4 @@
-# look: handoff (2026-12-25, 01:09 UTC)
+# look: handoff (2026-12-25, 01:25 UTC)
 
 Owns the icons, the 3D view's look and the view cube (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt`
 and `prompt-look.txt`). Everything shows only with `NOSHAPE_THEME=light|dark`; Classic is unchanged.
@@ -6,15 +6,17 @@ and `prompt-look.txt`). Everything shows only with `NOSHAPE_THEME=light|dark`; C
 **On main:** the icons, the 3D look, the view cube, the performance fixes, Preferences, the lead's review points, and since 21:11 look-paper (`1671213497`, `6d6969a8ea`): a dark view prints and downloads in the light
 theme's colours, the test that hovered and selected show at once, arrows and checks in the icons' line. For the 05:00 release the lead has `/root/lead-scratch/design/look-shas-0500.txt` (38 commits, all on main).
 
+**Hold (lead, 01:20): until qa's release checks on the Macs are done, start nothing new on ymini or ymini2.** ck14, ck15 and ck16 were taken out before they started; nothing of mine waits or runs there.
+
 **Lead's orders that hold (25 Dec):**
 - **First: the Documents pictures.** The user waits for exactly those: `show-docs-{light,dark}.png` with real previews and one hovered card; tell the lead at once. SLOT_FIRST on spark is allowed for Documents rounds until they are good (01:05), nothing else;
   build inside that job (`u8j.sh`). Previews of a tall, a wide and a square part must be whole on rows, on cards and in Details. If a round isn't clean, only Documents in the next ones.
 - Every page of mine at 200 %, light and dark, before a picture goes out: rule "No divider next to a card" in docs/DESIGN.md. Pictures are whole windows: `keep.py` refuses others.
 - vibe2 only for the land queue until qa's verdict on the release. spark: one job at a time, in its queue; if it stops answering, start nothing and tell the lead. ymini2: qa's release checks go first. Never wait for the lead. End the turn at 180k.
 
-## NOW: look-screens (worktree `look-screens`, branch `agent/look-screens` = `parked/look-screens`, `e6128bc5bc`)
+## NOW: look-screens (worktree `look-screens`, branch `agent/look-screens` = `parked/look-screens`, `f5b925c3ac`; not on main)
 
-Land it once the Classic compare is clean and ck12, ck14, ck15 are green; no deadline. design rebases on it after: tell it then the split tool's hard right edge when picked (`split_tool`, button.rs), the line above Parts (8 px room left,
+Land it once the Classic compare is clean and ck14, ck15 and ck16 are green; no deadline. design rebases on it after: tell it then the split tool's hard right edge when picked (`split_tool`, button.rs), the line above Parts (8 px room left,
 13 right), the assembly toolbar's fit sums, the lower style_guard counts.
 
 Since 24 Dec 23:35: Documents, Preferences, company settings, shortcuts, help, system check on the window's ground with one card (`page_top`, `page_alone`); notices' lines to the card's edges; the current line's band; previews whole and without a
@@ -39,15 +41,23 @@ light rim (`decode_thumbnail`, `small_thumbnail`; gpui makes an image at least a
   A test that needs the new look starts itself per theme with `noshape_ui_test_support::run_in_each_theme`.
 - `python3 /root/look-scratch/unmapped.py [part of a path]` lists typed-in colours that no theme maps. What it still shows in assemblies and drawings is design's; black ones are shadows.
 
-**Runs, all detached (`systemctl is-active look-<unit>`), results in `/root/look-scratch/<name>.finished`. Start none twice:**
+**What runs: one job, on spark** (`systemctl is-active look-u8`; `ssh spark '~/bin/slot --status'` shows it as `bshoot.sh u8`, first in line behind skasm's `bis.sh`). `u8j.sh u8` builds the app as of `fe2d119421` inside its SLOT_FIRST ticket, then shoots.
+Read it: `/root/look-scratch/u8.finished` (compile errors or "BUILD FAILED" first, then what was shot; `CROPPED` = thrown away) and `/root/look-scratch/win/u8/`:
+- `docs-{light,dark,big-light,big-dark}-N.png` (1600x1000, big 1920x1080): 1 at rest, 2 a hovered card, 3 Motor plate picked (almost square), 4 picked and a card hovered, 5 Support column picked (tall), 6 Slide rail picked (wide). Never seen yet:
+  previews whole on rows, cards and in Details for all three shapes; no light rim in dark; the highlight on the ring no longer a hole. The rows picked are found by their y in `v3/host/docs.sh` (459, 543, 627): if another part is picked, mend those.
+- `u8/{light,dark}/s-win-shortcuts/03.png` the shortcuts dialog in its new look (tabs, search, close, scrollbar at the edge; never seen), `05.png` its page; `s-company/09.png` custom properties (the table's line 15 px from both ends), 03 release settings, 07 numbering.
+Good at 200 %, all edges: save `docs-{light,dark}-4.png` as `/root/lead-scratch/design/show-docs-{light,dark}.png` and tell the lead at once. Not good: mend, only Documents in the next round (`: > v3/jobs-u9.txt`, `u8j.sh u9` as a systemd unit).
 
-| Unit | Host | What |
-|---|---|---|
-| u8 | spark | `u8j.sh u8`: build, Documents (`win/u8/docs-*`: 1 rest, 2 hovered card, 3 Motor plate picked, 4 both, 5 tall part picked, 6 wide part picked), shortcuts, company |
-| ck12, ck14, ck15 | ymini2 | clippy and tests of its crates, one after the other; rsync later commits into the copy before a run starts |
+**Checks:** ck12 (render, scene, app-core, release-ui, history-ui, feature-studio-ui, preferences-ui, noshape at about `b7273f986f`): tests green, clippy found one error in library.rs, mended in `f5b925c3ac`; it kept clippy from the crates above app-core. Still to run on
+ymini2 once the Macs are free, one after the other: ck14 (`t1.sh now ck14 ymini2 noshape-part-studio-ui new_look`), ck15 (`r3.sh ck14 ck15 ymini2 look-screens noshape-ui noshape-theme noshape-start-ui`, with the new test `a_rows_preview_is_whole`),
+ck16 (`r3.sh ck15 ck16 ymini2 look-screens noshape-app-core noshape-release-ui noshape-history-ui noshape-feature-studio-ui noshape-preferences-ui noshape`).
+
+**Done and clean at 200 % (u7, light and dark):** Preferences, help, system check, Feature Studio's notices, company settings but for the custom properties line above. New in `/root/lead-scratch/design/`: `show-numbering-*`, `show-release-settings-*`. `show-docs-*` there is still the old one.
+
+**Classic compare: not run yet.** Its tickets (behind u4) were stopped at 01:07. `ka`, `kb` (Classic of look-screens against v0.4.111, 212 windows) and `kc` (164 menus and dialogs) use `~/tmp/look/bin/{s2,v111}` on spark; read with `ccmp.py ka` and so on.
 
 **Then:** 1. Documents to the lead. 2. The rest on spark with ordinary tickets, `kk.sh` one after the other: u4 (lead's four points, PDF tab, analysis labels, snippets, merge), ka and kb (Classic compare against v0.4.111), u5 (41 menus and dialogs), kc
-(the same in Classic); their units were stopped at 01:07 to free the queue. 3. `ccmp.py ka|kb|u4|kc`: a difference can come from another agent's work since v0.4.111. 4. Re-save `show-feature-studio`, `show-history`, `show-compare` with `keep.py`.
+(the same in Classic); 3. `ccmp.py ka|kb|u4|kc`: a difference can come from another agent's work since v0.4.111. 4. Re-save `show-feature-studio`, `show-history`, `show-compare` with `keep.py`.
 5. Rebase, style guard, land (`land1.sh look-screens lscreens` detached), tell design and the lead. 6. Remove `~/tmp/look` and `~/agents/look-*` on vibe2 and spark, the copies on ymini and ymini2, the tag `look-s1`, the worktrees look-next and look-screens.
 
 - Toolbars: `toolbar_room` and `toolbar_set_gap` (shell.rs) give the fit the new look's own widths; test `the_toolbar_never_cuts_a_tool_off` (1100 to 2000 px, with linked custom features too).
