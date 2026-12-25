@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-25 06:08 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-25 06:20 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -37,29 +37,32 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-25 06:08)
+## NOW (12-25 06:20)
 
-- **Orders (lead):** triad and midpoint land as two separate stacks, each as soon as its tests and replays are green; then the drawing dimension drag, then the next tickets. spark tickets of at most 40 min, 5 apps
-  wide. Report only a land or a failure; end the turn at 180k.
-- **1. Triad** (worktree psui-uf3, branch psui-ctrlbox: 9ca9dc9f66, 6d67234318, 4b24ef0c5c, 2cd91b8368, ab2bfd037b; the first three commits there have landed, they drop in the rebase). Found: a click on the triad comes
-  as ToolDown + ToolUp of a drag that never started, not as a Click, so the refocus belongs in ToolUp (ab2bfd037b). triad3 s11 and triad5 s13 were the test's: live's recorder aims from where the triad stood before the
-  first drag, `dpx` holds that drag's move; ours' scripts now have `ours_from` / `ours_on` (same commit). triad4 t2 s94: t1 matches, live differs between takes.
-  Queued on ymini: tri3-t.log (tests named triad), tri4.sh (full assembly-ui, clippy; tri4.out, TRI4-DONE), both in /root/psui-scratch; bool's p46/mac.sh held that Mac at 06:08.
-  Green: rebase, land as a unit, tick TAKE-ASM-TRIAD-FIELD and TAKE-ASM-BOX-CTRL, matrix rows (also for the landed Ctrl box and leader cases, only the leader's line has one).
-- **New fault, own ticket to write: a part with a Parallel mate doesn't move when dragged** (hm1224-asm-ctrlbox2 t1/t2 s23; I called it rounding before, wrong: live moves Part 2 by 47, 22.7, -6.6 mm, ours by nothing, nothing
-  selected, no message). Test `a_dragged_part_with_a_parallel_mate_goes_with_the_pointer` (in ab2bfd037b, first run in tri4). If it passes, the solver is fine and the press is at fault: the drag starts at (61, 1, 30) beside Mate connector 1's
-  glyph (connector or mate overlay under the press, or a selection box started before the hover came). If it fails and the fix takes long, take the test out of the triad stack and land that first.
-- **2. Midpoint rule and edge reach** (worktree psui-handoff, branch psui-flange3: 2919974658, a434cd672b, 0eac5cb5f8, 8eb738c896, and the matrix test on top). The three red hover_matrix cells jumped onto the middle; they
-  come onto it by `approach` now, as their comment says. Queued on ymini2: mid3-t.log (full part-studio-ui), then mid3-c.log (clippy part-studio-ui, app-core, render). If the reach's replays take long, land the midpoint apart from it.
-- **spark:** apps2.sh builds tapp (psui-uf3) and mapp (psui-handoff), waiting for the cargo queue (apps2.out, APPS2-DONE; <app>-build.log). The slot ticket of pd2.sh (second in line) plays q5.lst first (q5.sh: triad on tapp,
-  edgemid on mapp, four drawing takes on capp; s-q5/<app>/<take>.txt), then the pick comparison with the time left (pd2.out PD2-DONE; s-pd/ok, s-pd/diff; of the first 87 takes 15 pick differently somewhere: play those on
-  capp and mapp, none that matches now may stop). If the apps weren't built when the ticket ran: `~/tmp/psui/q5.sh ~/tmp/psui/q5.lst` again (skips what is done). edgemid-move and -face were copied there by hand
-  (a sync of psui-handoff removes them until it is rebased).
-- **3. Drawing dimension drag** (branch psui-dimdrag, 2b190eea83, worktree psui-spark). 8 of 13 takes match. The other five differ in what live's reader calls an EDGE under the pointer (a hover): if capp differs at the same steps
-  they don't count; then rebase, full drawing-ui, drawing, scene tests, land; matrix row.
-- **TAKES-1225-SELECT:** the click after a sketch selection box. The recordings disagree with each other and seem to go by how long the box was held (over about 2.45 s mostly keeps the selection, up to 1.8 s always clears), so
-  BoxClick in sketch_mode.rs (window keeps, crossing drops what it added) may only fit the recorder's slow boxes. Asked of live2 in the relay (12-25 06:07): boxes held 0.3 to 1.5 s. Change nothing before both takes.
-- **BOM panel:** answered (live lights nothing until the mouse moves), sent to design; design's change on main does that. Done.
-- **Then:** detail view drag (two takes now, behaviours.md), section view drag (two takes); second takes of section line ends and hole table; spark's uf lists (`rm ~/tmp/psui/sq.stop`, sq90.sh with uf5 uf10 uf6 uf9 uf8), tileblue;
-  qa's v0.4.112 takes (vibe2 ~/agents/qa-parity/takes-rel112, not looked at); BSURF-ONE-U-ONE-V, PICKS-1223, DIALOG-FIELDS-1223, TAKES-1225-TOOLTIP, TAKE-DRW-DIM-FIRST-EDGE s15, TAKE-DRW-LEADER-SELECT s68,
-  edgemid2 t2 s108, FLANGE-EDIT-HISTORY-ERROR (comes with the edge reach). When done with them, delete sapp, tixapp, tix4app, papp, capp, dapp, eapp, tapp, mapp and s-* on spark by name.
+- **Orders (lead):** triad and midpoint land as two separate stacks, each when its tests are green; then the drawing drags, then the next tickets. spark tickets of at most 40 min, 5 apps wide. Report only a land or a
+  failure; end the turn at 180k. The lead took psui-spark for landed: it isn't (drawing dimension drag, 2b190eea83 and the commit on top), so it stays until that lands.
+- Runs are system units on the Macs, NOSHAPE_RB_ONLY=1, by /root/psui-scratch/mac5.sh `<host> <worktree> <tag> <clippy crates> -- <test crates>`; `<tag>.out` ends MAC5-DONE.
+- **1. Triad** (worktree psui-uf3, branch psui-ctrlbox: 9ca9dc9f66, 6d67234318, 4b24ef0c5c, 2cd91b8368, ab2bfd037b; the first three commits there have landed, they drop in the rebase). Full assembly-ui tests green 06:17
+  (316 passed); clippy ran after (tri5.out). Clean: rebase on main, land as a unit, tick TAKE-ASM-TRIAD-FIELD and TAKE-ASM-BOX-CTRL, matrix rows (also for the landed Ctrl box and leader cases, only the leader's line has one).
+  Replays on tapp (s-q5/tapp on spark) still to come: a difference there is fixed after the land.
+- **2. Midpoint rule** (worktree psui-handoff, branch psui-flange3: 0eac5cb5f8, 8eb738c896, 451b30ce93). mid5 on ymini2: full part-studio-ui, then clippy of part-studio-ui, app-core, render. The same branch holds the edge
+  reach (2919974658, a434cd672b), which may land only after its replays (pd2 on spark: no take that matches now may stop): take those two out for the midpoint's land and test again if the midpoint's code leans on them.
+- **3. Drawing drags** (worktree psui-spark, branch psui-dimdrag): 2b190eea83 dimension drag; on top the cutting line's end sliding along its line and staying there (new `cut_ends` on the view, `cut_line_points` in build.rs),
+  its arrow dragged selects the line, a detail circle moves by its centre grip only when it's selected, its rim moves nothing. Two new tests, not compiled yet: dim6 on ymini after tri5 (model-data, drawing, scene, drawing-ui;
+  clippy with ops). Replays of detail3, sectline, sectline2, sectiondrag (t1, t2) are in spark's q5.lst on dapp, which has the dimension drag only: they show where ours still differs in how views move.
+  Still missing against live: a letter of the cutting line dragged moves alone (needs a place of its own per letter, and cut_line_looks takes the arrows' direction from the letters); the detail circle's centre
+  pressed while it isn't selected moves nothing; the cutting line pressed in its middle selects nothing in the new takes, the parent view in drw-tools-1119 (ours): settle by a second look before changing; ops' drag has no
+  way to move an end or a letter. A slanted straight line's end still moves freely (not measured).
+  The dimension drag's five differing takes concern what live's reader calls an EDGE under the pointer: if capp differs at the same steps they don't count.
+- **Fault, own ticket to write: a part with a Parallel mate doesn't move when dragged** (hm1224-asm-ctrlbox2 t1/t2 s23: live moves Part 2 by 47, 22.7, -6.6 mm, ours by nothing, nothing selected, no message). The test
+  `a_dragged_part_with_a_parallel_mate_goes_with_the_pointer` passes, so the solver is fine and the press is at fault: it starts at (61, 1, 30) beside Mate connector 1's glyph (connector or mate overlay under the press, or a
+  selection box started before the hover came).
+- **spark:** q5.lst (29 lines) is played first by the slot ticket pd-sp.sh, then the pick comparison (pd2.out PD2-DONE; s-pd/ok, s-pd/diff; of the first 87 takes 15 pick differently: play those on capp and mapp). tapp and mapp
+  come from apps2.sh (waiting for the cargo queue). If they weren't built when the ticket ran: `~/tmp/psui/q5.sh ~/tmp/psui/q5.lst` again (skips what is done). edgemid-move, -face and the eight drawing takes were copied
+  there by hand (a sync of that worktree removes them until it is rebased).
+- **TAKES-1225-SELECT:** the click after a sketch selection box. The recordings disagree and seem to go by how long the box was held (over about 2.45 s mostly keeps the selection, up to 1.8 s always clears). Asked of live2
+  in the relay (12-25 06:07): boxes held 0.3 to 1.5 s. Change nothing before both takes.
+- **BOM panel:** nothing left for me; design's change on main does what live does, design checks the hovered-row case.
+- **Then:** second take of the hole table; spark's uf lists (`rm ~/tmp/psui/sq.stop`, sq90.sh with uf5 uf10 uf6 uf9 uf8), tileblue; qa's v0.4.112 takes (vibe2 ~/agents/qa-parity/takes-rel112, not looked at);
+  BSURF-ONE-U-ONE-V, PICKS-1223, DIALOG-FIELDS-1223, TAKES-1225-TOOLTIP, TAKE-DRW-DIM-FIRST-EDGE s15, TAKE-DRW-LEADER-SELECT s68, edgemid2 t2 s108, FLANGE-EDIT-HISTORY-ERROR (comes with the edge reach). When done with
+  them, delete sapp, tixapp, tix4app, papp, capp, dapp, eapp, tapp, mapp and s-* on spark by name.
