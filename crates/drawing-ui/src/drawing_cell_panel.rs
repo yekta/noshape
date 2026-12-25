@@ -358,7 +358,7 @@ impl DrawingEditor {
             .text_color(gpui_kit::rgb(0x555555))
             .tooltip(crate::ui::tooltip("Font"))
             .child(div().flex_1().whitespace_nowrap().child(family.clone()))
-            .child(crate::ui::glyph("ui-caret-down", 9.6, gpui_kit::rgb(0x555555)));
+            .child(crate::ui::menu_arrow("ui-caret-down", 9.6, gpui_kit::rgb(0x555555)));
         let toggle = |id: &'static str, icon: &'static str, tip: &'static str, on: bool, f: fn(&mut CellFormat, bool), cx: &mut Context<Self>| {
             crate::ui_script::mark(icon_btn(id, icon, tip, on, true, cx), move || format!("toggle:{tip}")).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.edit_cell_formats(tip, std::rc::Rc::new(move |fm: &mut CellFormat| f(fm, !on)), cx)))
         };
@@ -373,7 +373,7 @@ impl DrawingEditor {
             .ml(px(-1.))
             .gap(px(1.))
             .child(font_box.os_dropdown_menu("cp-font-dd", true, fmt_menu(fonts)))
-            .child(crate::ui_script::mark(field(75.), || "field:Text height".into()).flex().items_center().pr(px(4.)).child(div().flex_1().child(Input::new(&height).appearance(false).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).xsmall())).child(crate::ui::glyph("ui-caret-down", 9.6, gpui_kit::rgb(0x555555))))
+            .child(crate::ui_script::mark(field(75.), || "field:Text height".into()).flex().items_center().pr(px(4.)).child(div().flex_1().child(Input::new(&height).appearance(false).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).xsmall())).child(crate::ui::menu_arrow("ui-caret-down", 9.6, gpui_kit::rgb(0x555555))))
             .child(toggle("cp-b", "note-bold", "Bold", bold, |f, v| f.bold = v, cx))
             .child(toggle("cp-i", "note-italic", "Italic", italic, |f, v| f.italic = v, cx))
             .child(toggle("cp-u", "note-underline", "Underline", underline, |f, v| f.underline = v, cx))

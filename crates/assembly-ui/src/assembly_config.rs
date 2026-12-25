@@ -1239,7 +1239,7 @@ impl AssemblyView {
                     .border_color(border)
                     .cursor_pointer()
                     .map(|d| noshape_ui::pane_half(d, false, pal.panel_hover))
-                    .child(crate::ui::glyph("ui-dropdown-arrow", 10., gpui_kit::rgb(0x666666)))
+                    .child(crate::ui::menu_arrow("ui-dropdown-arrow", 10., gpui_kit::rgb(0x666666)))
                     .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(view.clone(), e.position(), Anchor::TopLeft, window, cx)),
             );
         let mut col = v_flex()

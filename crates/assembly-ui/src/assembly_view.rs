@@ -6461,7 +6461,7 @@ impl AssemblyView {
             .border_color(gpui_kit::rgb(0xd7d7d7))
             .map(noshape_ui::input_box)
             .tooltip("Mate type")
-            .child(h_flex().w_full().child(div().flex_1().text_size(px(14.)).text_color(pal.text).child(t.name())).child(crate::ui::glyph("ui-caret-down", 8., pal.text)))
+            .child(h_flex().w_full().child(div().flex_1().text_size(px(14.)).text_color(pal.text).child(t.name())).child(crate::ui::menu_arrow("ui-caret-down", 8., pal.text)))
             .os_dropdown_menu("mate-hud-type-dd", true, move |mut menu, _, _| {
                 for mt in types {
                     let d = d1.clone();

@@ -509,6 +509,7 @@ impl DrawingEditor {
                 .border_b_1()
                 .border_color(noshape_ui::hover_line(if focus == (usize::MAX, which) { pal.accent } else { ink }, gpui_kit::rgb(0x999999)))
                 .map(noshape_ui::input_box)
+                .map(noshape_ui::field_middle)
                 .text_size(px(14.))
                 .on_mouse_down(
                     MouseButton::Left,

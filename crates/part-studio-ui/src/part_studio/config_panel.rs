@@ -2314,7 +2314,7 @@ impl PartStudioView {
                 .justify_between()
                 .cursor_pointer()
                 .child(div().truncate().child(label))
-                .child(crate::ui::glyph("ui-caret-down", 9., pal.text))
+                .child(crate::ui::menu_arrow("ui-caret-down", 9., pal.text))
                 .on_click(move |e: &ClickEvent, window, cx| {
                     let (v, kk, options) = (view.clone(), kk.clone(), options.clone());
                     let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, _, _| {
@@ -2491,7 +2491,7 @@ impl PartStudioView {
                 .cursor_pointer()
                 .text_color(gpui_kit::rgb(0x6b7b8c))
                 .child(part_name.clone())
-                .child(crate::ui::glyph("ui-caret-down", 8., gpui_kit::rgb(0x6b7b8c)))
+                .child(crate::ui::menu_arrow("ui-caret-down", 8., gpui_kit::rgb(0x6b7b8c)))
                 .on_click(move |e: &ClickEvent, window, cx| {
                     let (view, parts, with_table) = (view.clone(), parts.clone(), with_table.clone());
                     let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, _, _| {
@@ -2532,7 +2532,7 @@ impl PartStudioView {
                 .text_color(pal.text)
                 .tooltip(crate::ui::tooltip(format!("Configure a property of {part_name}")))
                 .child("Add property")
-                .child(crate::ui::glyph("ui-caret-down", 8., pal.text))
+                .child(crate::ui::menu_arrow("ui-caret-down", 8., pal.text))
                 .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                 .on_click(move |_: &ClickEvent, window, cx| {
                     let (view, part, name) = (view.clone(), part.clone(), name.clone());
@@ -2944,7 +2944,7 @@ impl PartStudioView {
                     .border_color(border)
                     .cursor_pointer()
                     .map(|d| noshape_ui::pane_half(d, false, pal.panel_hover))
-                    .child(crate::ui::glyph("ui-dropdown-arrow", 10., gpui_kit::rgb(0x666666)))
+                    .child(crate::ui::menu_arrow("ui-dropdown-arrow", 10., gpui_kit::rgb(0x666666)))
                     .on_click(move |e: &ClickEvent, window, cx| {
                         let v = view.clone();
                         let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, _, _| {
@@ -3356,7 +3356,7 @@ impl PartStudioView {
                     .gap(px(12.))
                     .text_size(px(13.33))
                     .child(div().text_color(pal.text).child("Model"))
-                    .child(h_flex().w(px(170.)).h(px(26.)).px(px(4.)).justify_between().border_b_1().border_color(grid).map(noshape_ui::input_box).child(div().text_color(pal.text).child(part)).child(crate::ui::glyph("ui-caret-down", 8., gpui_kit::rgb(0x666666))))
+                    .child(h_flex().w(px(170.)).h(px(26.)).px(px(4.)).justify_between().border_b_1().border_color(grid).map(noshape_ui::input_box).child(div().text_color(pal.text).child(part)).child(crate::ui::menu_arrow("ui-caret-down", 8., gpui_kit::rgb(0x666666))))
                     .child(self.render_insp_model_tools(part_id, cx))
                     .child(div().flex_1())
                     .child(div().id("insp-more").child(crate::assets::icon("more", 20., cx))),

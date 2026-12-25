@@ -255,7 +255,7 @@ impl DrawingEditor {
         // "(Sheet)" once the sheet has had a view (documents from before the
         // flag have views without it).
         let (sheet_scale, scale_shown) = (self.drawing_sheet().scale, self.drawing_sheet().scale_shown || !self.drawing_sheet().views.is_empty());
-        let label = |text: &'static str| div().w(px(105.)).flex_none().text_size(px(12.)).text_color(pal.text).child(text);
+        let label = |text: &'static str| div().w(px(105.)).mr(noshape_ui::name_gap()).flex_none().text_size(px(12.)).text_color(pal.text).child(text);
         // Items from `user_from` on are user content (parts, named views,
         // positions, display states): never translated.
         let select = |id: &'static str, current: String, items: Vec<(String, bool, Act)>, user_from: usize| {
@@ -419,7 +419,7 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(noshape_ui::roomy_width(247., 6.)))
+                .w(px(noshape_ui::roomy_width(247., 6.) + f32::from(noshape_ui::name_gap())))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
                 .text_color(pal.text)

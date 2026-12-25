@@ -344,7 +344,7 @@ impl VisibilityDialog {
             .when(!enabled, |d| d.opacity(noshape_ui::greyed(0.5)).cursor_not_allowed())
             .when(enabled, |d| d.cursor_pointer())
             .child(div().flex_1().min_w_0().truncate().child(label))
-            .child(crate::ui::glyph("ui-caret-down", 9., pal.text))
+            .child(crate::ui::menu_arrow("ui-caret-down", 9., pal.text))
             .when(enabled, |d| {
                 d.on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.menu = if this.menu == Some(menu) { None } else { Some(menu) };
@@ -915,7 +915,7 @@ impl VisibilityDialog {
                         .map(noshape_ui::input_box)
                         .when(!v.visible, |d| d.opacity(noshape_ui::muted(0.75)))
                         .child(div().truncate().child(crate::ui::user_text(name)))
-                        .child(crate::ui::glyph("ui-caret-down", 9., pal.text))
+                        .child(crate::ui::menu_arrow("ui-caret-down", 9., pal.text))
                         .when(shown, |d| {
                             d.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 this.menu = if this.menu == Some(Menu::Preview(k)) { None } else { Some(Menu::Preview(k)) };

@@ -121,7 +121,7 @@ impl Render for ToolDrag {
             .px(px(6.))
             .gap(px(2.))
             .child(svg().path(self.icon.clone()).size(px(20.)).text_color(gpui_kit::rgb(0x333333)))
-            .when(self.ids.len() > 1, |d| d.child(crate::ui::glyph("ui-caret-down", 8., gpui_kit::rgb(0x333333))))
+            .when(self.ids.len() > 1, |d| d.child(crate::ui::menu_arrow("ui-caret-down", 8., gpui_kit::rgb(0x333333))))
     }
 }
 

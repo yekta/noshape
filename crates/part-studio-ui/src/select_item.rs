@@ -857,7 +857,7 @@ impl SelectItemPanel {
                                     cx.notify();
                                 })),
                         )
-                        .child(div().w(px(20.)).h_full().flex().items_center().justify_center().child(crate::ui::glyph("ui-caret-down", 10., noshape_ui::ink(gpui_kit::rgb(0x000000))))),
+                        .child(div().w(px(20.)).h_full().flex().items_center().justify_center().child(crate::ui::menu_arrow("ui-caret-down", 10., noshape_ui::ink(gpui_kit::rgb(0x000000))))),
                 );
             }
             out.push(r.on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {

@@ -286,9 +286,9 @@ impl DrawingEditor {
             // #bce8f1 border, #d9edf7 fill, #31708f text; a bold 14 px heading
             // and a 13 px body on 20 px lines.
             let info = div()
-                .ml(px(4.))
+                .ml(px(noshape_ui::side_room(4.)))
                 .mt(px(4.))
-                .mr(px(7.))
+                .mr(px(noshape_ui::side_room(7.)))
                 .p(px(15.))
                 .rounded(noshape_ui::corner(4.))
                 .border_1()
@@ -583,12 +583,13 @@ impl DrawingEditor {
                 h_flex()
                     .flex_none()
                     .h(px(40.))
-                    .pl(px(4.))
-                    .pr(px(9.))
+                    .pl(px(noshape_ui::side_room(4.)))
+                    .pr(px(noshape_ui::side_room(9.)))
                     .gap(px(5.))
                     .border_t_1()
                     .border_color(noshape_ui::rule(gpui_kit::rgb(0xdcdcdc)))
                     .bg(gpui_kit::rgb(0xf9f9f9))
+                    .map(noshape_ui::page_foot)
                     .child(div().id(id).size(px(28.)).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.control)).bg(crate::drawing_view::panel_ground()).cursor_pointer().child(crate::assets::icon("refresh", 20., cx)).on_click(revert))
                     .child(div().flex_1().text_size(px(13.33)).text_color(gpui_kit::rgb(0x666666)).child("Revert to drawing properties"))
                     .child(div().size(px(14.)).child(crate::assets::icon("help-filled", 14., cx))),

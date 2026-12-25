@@ -402,6 +402,11 @@ pub fn field_frame() -> Option<(Hsla, Hsla)> {
     floating().then(|| (paint(t().surface.control), gpui_kit::transparent_black()))
 }
 
+/// The size of the arrow in a choice's field; `None`: the field's own arrow.
+pub fn choice_arrow() -> Option<Pixels> {
+    floating().then(|| px(t().space.sm + t().space.xxs))
+}
+
 /// The box of an input whose outline or underline `field` already has: themes with filled fields fill it instead, and
 /// outline it only while its line has a colour (the keyboard's, an error's). A tint of its own stays, white doesn't.
 pub fn input_box<E: Styled>(mut field: E) -> E {
@@ -448,6 +453,26 @@ pub fn line_field(field: Div) -> Div {
 /// The size of a field's text whose size is typed into the screen.
 pub fn typed_size(own: f32) -> gpui_kit::Pixels {
     px(if floating() { t().drawing_dialog.text } else { own })
+}
+
+/// [`typed_size`] in a dialog whose other settings are in the size of labels.
+pub fn typed_label(own: f32) -> Pixels {
+    px(if floating() { t().font.size.label } else { own })
+}
+
+/// The size of a page's name that Classic sets at `own` in a field too low for it.
+pub fn name_size(own: f32) -> Pixels {
+    px(if floating() { t().modal.title } else { own })
+}
+
+/// The room between a setting's name of a fixed width and its field.
+pub fn name_gap() -> Pixels {
+    px(if floating() { t().space.sm } else { 0. })
+}
+
+/// A field's box with its text in the middle; Classic's sits at its top.
+pub fn field_middle(field: Div) -> Div {
+    if floating() { field.flex().flex_col().justify_center() } else { field }
 }
 
 /// The box of a dropdown: the value and the arrow in a row. `height` is a line's in themes that underline it.

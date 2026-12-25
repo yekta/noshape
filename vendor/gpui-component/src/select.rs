@@ -1,6 +1,6 @@
 use gpui::{
     AnyElement, App, ClickEvent, Context, DismissEvent, Edges, ElementId, Entity, EventEmitter,
-    FocusHandle, Focusable, Hsla, InteractiveElement, IntoElement, Length, ParentElement, Render,
+    FocusHandle, Focusable, Hsla, InteractiveElement, IntoElement, Length, ParentElement, Pixels, Render,
     RenderOnce, SharedString, StatefulInteractiveElement, StyleRefinement, Styled, Window,
     deferred, div, prelude::FluentBuilder, px, rems,
 };
@@ -55,8 +55,17 @@ impl Caret {
     }
 }
 
+/// NOSHAPE PATCH: the path and size of the arrow of every dropdown, instead of the chevron of the trigger's size.
+#[derive(Clone, Default)]
+pub struct CaretIcon(pub Option<(SharedString, Pixels)>);
+
+impl gpui::Global for CaretIcon {}
+
 impl RenderOnce for Caret {
-    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        if let Some((path, side)) = cx.try_global::<CaretIcon>().and_then(|own| own.0.clone()) {
+            return Icon::empty().path(path).with_size(side).when_some(self.color, |this, color| this.text_color(color));
+        }
         Icon::new(IconName::ChevronDown)
             .with_size(match self.size {
                 Size::XSmall => Size::XSmall,

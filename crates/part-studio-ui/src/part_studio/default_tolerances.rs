@@ -210,7 +210,7 @@ impl PartStudioView {
             .when(!ticked.is_empty(), |d| {
                 d.child(div().min_w(px(16.)).h(px(16.)).px(px(4.)).rounded(px(8.)).bg(pal.accent).text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff))).text_size(px(11.)).flex().items_center().justify_center().child(ticked.len().to_string()))
             })
-            .child(crate::ui::glyph("ui-caret-down", 6., rgb(0x666666)))
+            .child(crate::ui::menu_arrow("ui-caret-down", 6., rgb(0x666666)))
             .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
             .when(!types_open, |d| d.tooltip(crate::ui::tooltip("Select dimension and annotation types to show")))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -364,7 +364,7 @@ impl PartStudioView {
                         .relative()
                         .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                         .child(value.clone())
-                        .child(crate::ui::glyph("ui-caret-down", 7., rgb(0x666666)))
+                        .child(crate::ui::menu_arrow("ui-caret-down", 7., rgb(0x666666)))
                         .on_click(move |_: &ClickEvent, window, cx| {
                             let (v, b) = (v.clone(), bounds.get());
                             let options = options.clone();

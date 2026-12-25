@@ -174,6 +174,7 @@ fn fill_kit_theme(cx: &mut App) {
     let active_cell = if dark { gpui_kit::rgba_static(0xffffff08) } else { gpui_kit::rgb(0xdcdcdc) };
     cx.set_global(gpui_kit::base::input::CodeGutterMetrics { min_digits: 1, number_inset: px(15.), right_margin: px(0.), fold_width: px(14.), text_gap: px(4.), active_background: Some(active_cell.into()), band_to_edge: noshape_ui::floating() });
     cx.set_global(gpui_kit::component::input::FrameColors(noshape_ui::field_frame()));
+    cx.set_global(gpui_kit::component::select::CaretIcon(noshape_ui::choice_arrow().map(|side| (crate::assets::icon_path("tool-caret"), side))));
     Theme::update(cx, |t| {
         t.font_family = theme::ui_font().into();
         t.font_size = px(14.);

@@ -398,7 +398,7 @@ fn config_box(ctx: &Rows, id: TabId, key: &(Option<std::path::PathBuf>, TabId), 
                             .map(noshape_ui::input_box)
                             .cursor_pointer()
                             .child(div().flex_1().text_size(px(14.)).child(label))
-                            .child(crate::ui::glyph("ui-caret-down", 10., pal.text)),
+                            .child(crate::ui::menu_arrow("ui-caret-down", 10., pal.text)),
                     )
                     .on_click(move |e: &ClickEvent, window, cx| {
                         let (st, k, iid, opts) = (st.clone(), k.clone(), iid.clone(), opts.clone());
