@@ -396,6 +396,8 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
 - [ ] P3 **BOOL-BENT-TUBE-CUT-DECLINED (bool)** bool-corpus 4a71ecd0ff04906b and 62565707d99fed2e: a quarter tube (r 2 / 4 mm, 2 m from the origin) less a bent
   sweep over its end. Ours declines ("a non-manifold result"), OCCT's cut takes nothing away (565.298182 and 376.802623 mm³, the uncut parts' volumes), which the check of
   a cut's result rightly refuses, so the feature ends in an error. The same in v0.4.112.
+  Cause (12-25): the tool is at fault in both. Its free-form sweep has an edge 5e-13 m long and with it a face of no width (5e-12 and 1e-9 mm²), between a side and the two faces
+  beside it; OCCT's check calls it valid. To do: find where the sweep gets that edge and leave it out there, or drop edges and faces of no size from a Boolean's inputs.
 - [ ] P3 **SHELL-REFUSAL-WORK-JUMPS (bool)** a Shell that ends in an error does up to 1.7 times the work from run to run: c2-config-parts-sprockets, 1 mm outwards, four faces, 21 runs
   on ymini2 (12-25): v0.4.113 1309 to 2096 billion instructions (mean 1702), main with OCCT 0043-0046 1310 to 2242 (1720), bool-endless 1294 to 2103 (1692); 17 to 181 s, by the cores
   it got. Find what its threads leave out or do twice.
