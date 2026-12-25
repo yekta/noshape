@@ -1701,6 +1701,36 @@ fn a_connector_rows_click_selects_it_as_a_feature(cx: &mut TestAppContext) {
     assert_eq!((sel["items"][0]["kind"].as_str(), sel["items"][0]["owner"].as_str()), (Some("FEATURE"), Some("Mate connector 1")), "{sel}");
 }
 
+/// Live hm1224-asm-ctrlbox2 s44-s51 (two takes alike): an empty click in the graphics area keeps a selected mate connector;
+/// Space clears it.
+#[gpui::test]
+fn an_empty_click_keeps_a_selected_mate_connector(cx: &mut TestAppContext) {
+    let path = two_parts_document(cx, "mc-empty-click", |ctx| {
+        let face = call(ctx, "assembly_entities", json!({ "tab": "Assembly 1", "instance": "Part 1 <1>", "kind": "faces", "normal": [0, 0, 1] }))["faces"][0]["id"].clone();
+        call(ctx, "assembly_mate_connector", json!({ "tab": "Assembly 1", "on": { "instance": "Part 1 <1>", "entity": face } }));
+    });
+    let (window, view) = open_assembly_with_front(cx, &path);
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let b = vcx.debug_bounds("amc-row Mate connector 1").expect("Mate connector 1's row");
+    vcx.simulate_click(b.center(), gpui_kit::Modifiers::none());
+    draw(cx, window);
+    let owners = |cx: &mut TestAppContext| -> Vec<Value> {
+        let sel = cx.update(|cx| view.read(cx).ui_state(cx)["selection"].clone());
+        sel["items"].as_array().unwrap().iter().map(|i| i["owner"].clone()).collect()
+    };
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.click_select(None, glam::DVec2::new(20.0, 20.0), false, w, cx))).unwrap();
+    draw(cx, window);
+    assert_eq!(owners(cx), vec![json!("Mate connector 1")], "after an empty click");
+    cx.update_window(window, |_, w, cx| {
+        w.focus(&view.read(cx).focus.clone(), cx);
+        w.dispatch_action(Box::new(crate::actions::ClearSelection), cx);
+    })
+    .unwrap();
+    draw(cx, window);
+    assert!(owners(cx).is_empty(), "after Space");
+}
+
 /// Live msa436-mate-connector-face s12: a mate connector's row selected, then a face clicked: both are selected, the
 /// connector first.
 #[gpui::test]

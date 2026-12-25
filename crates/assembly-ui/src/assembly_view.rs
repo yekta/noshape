@@ -4535,7 +4535,7 @@ impl AssemblyView {
     /// "Assembly selection model"): a double click clears the selection;
     /// clicks on faces, edges and vertices select them (additive), their
     /// instances' rows too; an empty click clears.
-    fn click_select(&mut self, target: Option<AsmPickTarget>, position: DVec2, additive: bool, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn click_select(&mut self, target: Option<AsmPickTarget>, position: DVec2, additive: bool, window: &mut Window, cx: &mut Context<Self>) {
         // A pattern's pick in the graphics area (Instances or Direction): the keyboard leaves the dialog (live
         // asm-linear-pattern-commit steps 3 and 5).
         if self.pattern.is_some() {
@@ -4565,7 +4565,12 @@ impl AssemblyView {
                 None if self.ui.mass.is_some() => {}
                 // Editing an exploded view, an empty click keeps the selection (live asm-hover-combined-1126 (7)).
                 None if self.explode_edit => {}
-                None if !additive => self.clear_selection(),
+                None if !additive => {
+                    // A selected mate connector stays (live hm1224-asm-ctrlbox2: clicked by its row; a mate goes).
+                    let connector = self.selected_connector();
+                    self.clear_selection();
+                    self.selected_mate = connector;
+                }
                 target => self.select_target(target, additive, false, cx),
             }
             self.triad_at_click(position, cx);
@@ -4597,8 +4602,7 @@ impl AssemblyView {
     /// stays); its instance's row is selected while it has selected entities.
     pub(super) fn select_entity(&mut self, t: AsmPickTarget) {
         // A mate connector's row stays selected beside it (live msa436-mate-connector-face s12: FEATURE, then FACE).
-        let connector_row = self.selected_mate.is_some_and(|id| self.result.connectors.iter().any(|c| c.id == id));
-        if !(connector_row && matches!(t.kind, PickKind::Face | PickKind::Edge | PickKind::Vertex)) {
+        if !(self.selected_connector().is_some() && matches!(t.kind, PickKind::Face | PickKind::Edge | PickKind::Vertex)) {
             self.selected_mate = None;
         }
         self.manip_value = None;
@@ -4631,6 +4635,11 @@ impl AssemblyView {
         self.ui.root_selected = false;
         self.selected_mate = None;
         self.ui.origin_selected = true;
+    }
+
+    /// The selected row's mate connector.
+    fn selected_connector(&self) -> Option<MateId> {
+        self.selected_mate.filter(|id| self.result.connectors.iter().any(|c| c.id == *id))
     }
 
     /// Clear the instance and entity selection.
