@@ -453,7 +453,7 @@ impl Render for FsNoticesPanel {
                     .gap(px(6.))
                     .border_b_1()
                     .border_color(noshape_ui::rule(rgb(0xeaeaea)))
-                    .child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child("FeatureScript notices"))
+                    .child(noshape_ui::modal_word(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text), false).child("FeatureScript notices"))
                     .child(div().id("fsn-filter").map(|d| crate::ui_script::mark(d, || "button:Filter FeatureScript notices".into())).size(px(30.)).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.control)).tooltip(crate::ui::tooltip("Filter FeatureScript notices")).cursor_pointer().child(crate::ui::glyph("filter", 20., pal.text)).on_click(cx.listener(|this, e: &ClickEvent, window, cx| this.open_filter_menu(e.position(), window, cx))))
                     .child(div().w(px(902.)).map(|d| crate::ui_script::mark(d, || "field:Filter notices".into())).child(noshape_ui::page_input(crate::os_ui::input_h(Input::new(&self.filter), 30.).text_size(px(14.)).pl(px(5.)), false)))
                     .child(div().flex_1())

@@ -1777,7 +1777,7 @@ pub fn open_instance_properties(instance: String, designator: String, on_save: i
                     v_flex()
                         .py(px(10.))
                         .gap(px(11.))
-                        .child(div().px(px(16.)).pb(px(8.)).border_b_1().border_color(noshape_ui::rule(rgb(0xcccccc))).text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x333333)).child(instance.clone()))
+                        .child(noshape_ui::modal_word(div().px(px(16.)).pb(px(8.)).border_b_1().border_color(noshape_ui::rule(rgb(0xcccccc))).text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x333333)), false).child(instance.clone()))
                         .child(
                             v_flex()
                                 .px(px(16.))
