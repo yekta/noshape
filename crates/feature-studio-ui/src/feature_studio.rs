@@ -1898,11 +1898,12 @@ impl FeatureStudioView {
             .h(px(30.))
             .gap(px(6.))
             .flex_none()
-            .when(!labs, |d| d.opacity(0.5))
+            .text_color(pal.text)
+            .map(|d| noshape_ui::off_label(d, !labs, 0.5))
             .when(labs, |d| d.cursor_pointer())
-            .child(switch)
-            .child(div().text_size(px(14.)).text_color(pal.text).child(crate::i18n::tr("Co-complete")))
-            .child(crate::assets::icon("labs-blue", 20., cx))
+            .child(noshape_ui::off_mark(switch, !labs))
+            .child(div().text_size(px(14.)).child(crate::i18n::tr("Co-complete")))
+            .child(noshape_ui::off_mark(div().flex_none().child(crate::assets::icon("labs-blue", 20., cx)), !labs))
             .when(labs, |d| {
                 d.on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     this.co_complete = !this.co_complete;

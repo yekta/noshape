@@ -378,6 +378,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
                 Strategy::Merge => true,
             });
             let differs = eff != r.t.default_for(st.overall);
+            // Greyed while a protected target refuses the merge (live wp-937).
             let refused = plan.protected_with_changes;
             let (state, blob, options) = (state.clone(), r.t.blob.clone(), r.t.options());
             let icons: Vec<&'static str> = options.iter().map(|o| strategy_icon(*o, r)).collect();
@@ -397,8 +398,6 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
                 // Live: no border, on the row's stripe (workflows-1123 18 s20); a tab whose strategy differs from
                 // the overall one gets a yellow corner (mg-908).
                 .rounded(px(noshape_ui::t().radius.control))
-                // Greyed while a protected target refuses the merge (live wp-937).
-                .when(plan.protected_with_changes, |d| d.opacity(0.5))
                 .when(differs, |d| {
                     d.child(
                         canvas(|_, _, _| {}, |b, _, window, _| {
@@ -419,6 +418,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
                 })
                 .text_size(px(13.))
                 .text_color(pal.text)
+                .map(|d| noshape_ui::off_label(d, refused, 0.5))
                 .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                 .child(crate::assets::icon(strategy_icon(eff, r), 24., cx))
                 .child(div().flex_1().truncate().child(strategy_label(eff, &plan)))
@@ -556,7 +556,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
             .title(title)
             .child(body)
             // (The buttons are built after the modal: its ui-parity reading lists them.)
-            .footer(os::modal_footer().when(!plan.restore, |d| d.child(help)).child(div().flex_1()).child(os::modal_ok(ok(plan.restore).when(!can_merge, |b| b.disabled(true).opacity(0.4)))).child(os::modal_cancel(os::cancel_button("merge-cancel", "Cancel", cx))))
+            .footer(os::modal_footer().when(!plan.restore, |d| d.child(help)).child(div().flex_1()).child(os::modal_ok(ok(plan.restore).map(|b| noshape_ui::off_button(b.disabled(!can_merge), !can_merge, 0.4)))).child(os::modal_cancel(os::cancel_button("merge-cancel", "Cancel", cx))))
             // Live history-gaps-1122: Enter does nothing in Restore (a click restores); Esc closes it.
             .enter_confirms(!plan.restore)
             .on_ok(move |_, _, cx| {

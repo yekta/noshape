@@ -3,7 +3,7 @@ pub use gpui_kit::component::button::Button;
 use gpui_kit::component::Disableable as _;
 use gpui_kit::component::button::{ButtonCustomVariant, ButtonVariants as _, pressed_inset_shadow};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{Div, ElementId, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _, SharedString, Styled as _, div, px};
+use gpui_kit::{Div, ElementId, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _, SharedString, Styled, div, px};
 use noshape_theme::{Color, ToolPressed};
 
 /// How much a button stands out.
@@ -103,6 +103,29 @@ pub fn quiet_button(button: Button) -> Button {
     let look = &t().button;
     let (fill, text) = (paint(look.off.over(t().surface.panel)), paint(look.off_text));
     button.custom(ButtonCustomVariant::solid(fill, text, fill, fill, (fill, text)))
+}
+
+/// A button that has nothing to do while `off`: greyed with a label that can be read, dimmed by `classic` there.
+pub fn off_button(button: Button, off: bool, classic: f32) -> Button {
+    match (off, crate::floating()) {
+        (false, _) => button,
+        (true, true) => quiet_button(button),
+        (true, false) => button.opacity(classic),
+    }
+}
+
+/// A line of text, or a button a screen draws itself, that has nothing to do while `off` (see [`off_button`]).
+pub fn off_label<E: Styled>(label: E, off: bool, classic: f32) -> E {
+    match (off, crate::floating()) {
+        (false, _) => label,
+        (true, true) => label.text_color(paint(t().button.off_text)),
+        (true, false) => label.opacity(classic),
+    }
+}
+
+/// The box, switch or icon in an [`off_label`], paler than its text; Classic dims the whole.
+pub fn off_mark<E: Styled>(mark: E, off: bool) -> E {
+    if off && crate::floating() { mark.opacity(t().opacity.disabled) } else { mark }
 }
 
 /// A square button with an icon: a dialog's ✓ and ✕, a panel header's tools.
