@@ -1,12 +1,12 @@
-# design: current state (2026-12-25 02:23 UTC)
+# design: current state (2026-12-25 02:51 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
-180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-screens; agent/design-corners below it), design-handoff
-(agent/classic-land), design-theme (detached, only for this file). Scratch: /root/design-scratch. Data to keep on spark goes to ~/keep/design.
+180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-screens; agent/design-corners below it),
+design-theme (detached, only for this file). Scratch: /root/design-scratch. Data to keep on spark goes to ~/keep/design.
 
 ## FIRST OF ALL: the lead's three orders (coded; tell the lead, with the pictures' paths, once they are seen)
 **Hosts (lead, after 01:40): ymini2 is open again, one ticket at a time; ymini not yet; spark for small jobs through its queue.**
-All in parked/design-screens, head `c6b57a541b` (guard and syntax pass, not compiled as a whole, no tests; Classic meant to be unchanged):
+All in parked/design-screens, head `fc23402946` (guard and syntax pass; not compiled since the rebase, no tests yet; Classic meant to be unchanged):
 a. **No divider next to a card**: the panes at the right edge are cards (`pane_side`, `pane_round`, `pane_margin`, `beside_pane`); `view_shade()` draws the cards' shadows over the 3D view and the
    canvas; `list_end`; `sheet_name`. New in `7f0e61e68a`: `corner_shade()` (the drawing's Measure button's shadow below the canvas; Part Studio and assembly never cut theirs), a drawing's canvas without
    its 1 px top line in the new look (dialogs level with the rail), `form.left` 10 -> 8 in light.toml (**theme file: run theme and ui tests before landing**), `line_box`, `line_field`,
@@ -20,22 +20,26 @@ c. **Error mark**: `mark_room` (row.rs), 3 px before the name in mate and patter
 - **The run that decides**: unit `design-prefdark` (prefdark.sh, output prefdark.out): v0.4.112 (`~/keep/qa/apps/base112`) against main479a8b79 (has the token) with darkMode saved, ver-restore-keep-cards and
   hist25-branch-edit-merge; pictures on spark in ~/tmp/design/pd/a and /b, and a line per step with the pixels that differ. 0 (or nothing at the button) = Classic never changed for a user: tell the lead and qa.
   If the button differs: fix the token as the ticket says.
-- Done in `df3c0d95e7`: `apply_view` calls `apply_kit_theme`; Restore and Merge use `os::held`, which pales the whole button only in Classic (new look was 1.65:1 light, 1.9:1 dark; now 4.6:1); the new look's greyed
-  secondary and cancel labels are `text.faint`, danger's is text at 70 %; test `greyed_labels_can_be_read` (4:1). **Theme files changed: run theme and ui tests.**
-- **At the rebase on look-screens**: look changed the same button (`ab43729672`: `noshape_ui::off_button`, `off_label`, `off_mark` in button.rs; Classic keeps 0.4). Take look's line in merge_dialog.rs and delete `os::held`;
-  keep the token changes and the test, and check look's greyed colours against them. look also took the cards' edge line (`page-line`) out of light.toml.
+- Done: `apply_view` calls `apply_kit_theme`; Restore and Merge use look's `off_button` (my `os::held` is gone, `os::dimmed` is built on it), Classic keeps 0.4. Greyed secondary and cancel labels are `text.faint`,
+  danger's is text at 70 %.
+- `fc23402946`: rows, fields and hand-drawn buttons with a label (29 places) faded to 40 % (about 2.6:1); now `noshape_ui::greyed(own)` (new token `opacity.label` 0.64), `off_main` for hand-drawn main buttons
+  (Properties' Apply, the strategy's Update). Icons without a label keep `faded`. Test `greyed_labels_can_be_read`: 4:1 for buttons and for text on a panel, a dialog and the window; calculated lowest 4.32 light, 5.1 dark.
+  **Theme files changed: run theme and ui tests.**
 - Dark compares: pxcmp.sh on spark now saves darkMode instead of `"theme": "dark"`, so old and new players agree. qa's compare still uses the scenario's theme: tell qa once this is on main.
 
 ## NOW
-- **Running, don't start again**: unit `design-round7` (output round7.out): clippy on ymini2 (its waiting tree has `c6b57a541b`'s files), then the app on spark and the pictures, light and dark, into s6l/ and s6d/,
-  ground_lines.py into s6.txt. "CLIPPY FAILED": `probs.py allcheck.log`, mend, commit, push, run the unit once more.
+- **design-screens is rebased on look-screens `b26e3558be`** (look had rewritten its branch; before it stood on `a1931728e5`, kept as local branch agent/design-screens-old): 31 commits. Once look-screens is on main:
+  `git rebase --onto origin/main b26e3558be` (or look's newer head), then table.py, guard, clippy, tests, Classic compare, land. rerere holds the conflicts solved so far.
+- **Running, don't start again**: (1) theme and ui tests, then clippy of everything, on ymini2 (mactest-ymini2.log, allcheck.log); its waiting copy has the rebased files. (2) unit `design-round7` on spark: its clippy was
+  of `c6b57a541b`, but its waiting copy now has the rebased files, so app and pictures are of `fc23402946`; pictures into s6l/ and s6d/, ground_lines.py into s6.txt. "NO BUILD": mend, push, run the unit once more.
+- Pushing files into a waiting copy: `pushlist.txt` = files between the old and new head plus those that differ from main, by rsync.
 - The scenes are now 67 (l6s.txt): the old 29 and 38 `n-<scene>`, cut off just before the dialog closes (mkn.py, mkn2.py; files in ~/tmp/design/sv). survey4.sh on spark plays five side by side (DECISIONS 02:15), both
   themes in its first ticket (pictures in ~/tmp/design/sv-light and sv-dark); the second call finds survey.done and ends. Its screen is 1920x1000: many scenes open that wide and the right edge was never seen before.
 - `S6=1 python3 crop.py <out> <l> <t> <r> <b> <name>...` in the scratch folder: 200 % crops, light and dark side by side. svl/ and svd/ are old: judge only from s6l/ and s6d/.
 - `c6b57a541b`, from reading the last dialogs: Named views' field without its blue line and as high as its button, Insert Variable Studio's tabs, Named positions' title, viewed text and table files (black on dark before) and the
   file card's ground. Read as well and fine: Create Drawing, shortcut sheet, input propagation, default tolerances, section picker.
 - Look for fields of unequal height or text size in one row and fix them with `line_box` / `line_field`. When all are good at 200 %: **the paths to the lead in one message** (their order), with the three orders done.
-- Then: tests of theme, ui and the UI crates in small parts; rebase on look-screens (not on main at 01:46), Classic compare (`pcrun.sh pc1`, `pc2`), land.
+- Then: tests of the UI crates in small parts, Classic compare (`pcrun.sh pc1` to `pc4`), land.
 
 ## STATE OF 23:52
 
@@ -43,23 +47,16 @@ c. **Error mark**: `mark_room` (row.rs), 3 px before the name in mate and patter
    (waiting builds and crate tests go before replays there: a long "running:" empty is normal); if it stops answering, start nothing there and tell the lead at once. My clippy and
    tests go to **ymini2** (qa's release checks first there), no longer ymini.
 1. **Release list for 05:00**: unchanged: `f77ced11a5`, `6740c250a8`, `4940bcc201`, `603b78c6ae`.
-2. **design-screens `d30b88b316`** (worktree design-ui, parked/design-screens) = look's `a1931728e5` + my 24. Land it once compare and tests are clean, no deadline. Order: look-screens on main,
-   `rebase --onto origin/main a1931728e5`, table.py, guard, clippy, tests of theme, ui and the UI crates, Classic compare, land.sh (design's queue host vibe2).
-   - Of `348af0df09`: clippy clean, its app is on spark (~/tmp/design/app), pictures wait. Tests last ran on `24f13440b2` (2259 passed).
-   - The 3 after it (`a965897bd6`): dialogs' side margins, Create Drawing, Material and more; clippy running (below).
-   - The newest (`d30b88b316`, 23:49): guard and syntax only, on no host, not compiled. The Appearances panel as a list without a grid (`swatch_row`, `swatch_cell`, `swatch_count`), `rename_box`
-     (part, feature and tab names), `tag` (state and part number beside a name), `cell_edit`, `pointer_note`, `drop_zone`, `preview_tile`, `start_tile_tools`, `start_split_knob`; hole
-     table's view box and Insert and go to assembly as `pane_picks`; the bars of Customize toolbar. No theme file touched. Pictures of all these are still to be taken.
-   - `/root/design-scratch/own.py [file]` lists the boxes with a typed-in frame, corner or shadow and no design function in their own chain: 60 before this commit, the rest
-     are the focus frames of table cells, sheet guides and Classic-only branches. So by corners and frames the screens are done; what is left shows only in pictures.
-5. **Classic compare**: `pcrun.sh pc1` (34 drawing scenes), then `pcrun.sh pc2` (33 assembly and Part Studio scenes): each one slot ticket on spark, 1500 s at most, light and dark,
-   my app (~/tmp/design/app) against look's (~/tmp/look/bin/s2; check with look that it is still the app of its last commit). Prints DIFF lines and a total. Not started.
+2. **design-screens**: see NOW. Tests last ran on `24f13440b2` (2259 passed). `own.py [file]` lists boxes with a typed-in frame, corner or shadow and no design function: only table cells' focus frames, sheet guides and
+   Classic-only branches are left.
+5. **Classic compare**: `pcrun.sh pc1` (34 drawing scenes), then `pcrun.sh pc2` (33 assembly and Part Studio scenes), `pc3` and `pc4` (44 scenes of the dialogs changed since): each one slot ticket on spark, 1500 s at most, light and dark,
+   my app (~/tmp/design/app) against look's (~/tmp/look/bin/s2 is of 12-24 20:56, too old since the rebase: it must be an app of `b26e3558be`, or of main once look-screens is on it). Prints DIFF lines and a total. Not started.
 6. Open from pictures: number fields, merge cards' gap, table heads, Insert group, explode's active row, menu row widths, B/I in drawing properties, tolerance dialog with two rows,
    note colours in dark, hatch dialog, drag pills, print setup, hole table's corners, the folder path; margins of the 265 to 440 px wide dialogs (Named views, Reference manager,
    Material, Where used, Mass properties: 5 px beside the rows, 12 in the header). Colours typed in on purpose or still open: `boxes2.py crates/<crate>`.
 7. By hand still: `[view3d.dimension] callout`, gallery live reload and picture test. For look: compare_mode.rs:614 draws black names in dark.
 8. look owns Isolate, command palette, section and analysis panels, feature-studio-ui, history-ui, release-ui, preferences-ui, page.rs: leave those files alone.
-9. When all is done, delete by name: spark ~/tmp/design (app, tree, noshape-*, l2tree, px*), vibe2 ~/tmp/design, worktree design-handoff.
+9. When all is done, delete by name: spark ~/tmp/design (app, tree, noshape-*, l2tree, px*), vibe2 ~/tmp/design.
 
 A background waiter ends after 2 h at most; the unit it waits for runs on: start the waiter again, not the unit.
 
