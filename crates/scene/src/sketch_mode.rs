@@ -1214,6 +1214,10 @@ pub struct SketchEditor {
     pub pattern_second_count: usize,
     /// A count arrow drag: the count and the arrow's position along its direction at the grab.
     pattern_grab: Option<(usize, f64)>,
+    /// A pattern copy or centre drag: from the pointer to the handle at the grab.
+    pattern_offset: DVec2,
+    /// The circular pattern's centre was dropped level with the Origin (`Some(true)`) or plumb with it.
+    pattern_center_level: Option<bool>,
     pub pattern_second_distance: f64,
     pub pattern_second_angle: f64,
     pub circular_count: usize,
@@ -2383,6 +2387,8 @@ impl SketchEditor {
             pattern_angle: 0.0,
             pattern_second_count: 1,
             pattern_grab: None,
+            pattern_offset: DVec2::ZERO,
+            pattern_center_level: None,
             pattern_second_distance: 0.02,
             pattern_second_angle: PI * 0.5,
             circular_count: 3,
@@ -2519,6 +2525,7 @@ impl SketchEditor {
             self.offset_centre_shown = false;
             self.pattern_picked = false;
             self.pattern_handle_dragged = false;
+            self.pattern_center_level = None;
             self.pattern_label_wpp = self.world_per_px;
             self.pointer_rests = self.tool.draws();
             self.start_point_pending = self.cursor.filter(|_| self.tool.draws());
@@ -4971,6 +4978,7 @@ impl SketchEditor {
                 PatternHandle::LinearSecondCount => Some((self.pattern_second_count, (p - c).dot(DVec2::from_angle(self.pattern_second_angle)))),
                 _ => None,
             });
+            self.pattern_offset = self.pattern_handles(&data.sketch).into_iter().find(|x| x.0 == h).map_or(DVec2::ZERO, |x| x.1 - p);
             self.xf_grab = matches!(h, PatternHandle::Move | PatternHandle::MoveX | PatternHandle::MoveY).then_some((p, self.xf_offset));
             let m = self.pattern_center + self.xf_offset;
             self.xf_turn_grab = (h == PatternHandle::Rotate && (p - m).length() > self.world_per_px * 3.0).then(|| (p - m).to_angle() - self.xf_angle);
@@ -8956,6 +8964,12 @@ impl SketchEditor {
                             }
                         }
                     }
+                    if let Some(level) = self.pattern_center_level.take().filter(|_| circular)
+                        && let Some(center) = pattern_centre_point(data, &created)
+                    {
+                        let (a, b) = (origin_point(&mut data.sketch), Some(center));
+                        let _ = data.sketch.add_constraint(if level { ConstraintKind::Horizontal { a, b } } else { ConstraintKind::Vertical { a, b } });
+                    }
                     self.finish_create(data, &created);
                     self.selection.clear();
                     EditOutcome::changed()
@@ -9557,13 +9571,36 @@ impl SketchEditor {
             .map(|x| x.0)
     }
 
+    /// Where a pattern's copy or centre dragged to `p` goes: as far as the pointer went, in the manipulators' steps
+    /// (live2 hm1219-patseed b, d, d2, d3: grabbed 0.3 mm off, 29.7, 30.4 and 39.8, -10.1).
+    fn pattern_drop(&self, p: DVec2) -> DVec2 {
+        let q = p + self.pattern_offset;
+        DVec2::new(in_drag_steps(q.x, self.world_per_px), in_drag_steps(q.y, self.world_per_px))
+    }
+
+    /// A circular pattern's centre dragged to `p`: on a point there, else level or plumb with the Origin within 7 px
+    /// (live2 hm1219-patseed d1: 5 px below it, 5.1, 0 with a HORIZONTAL; d2, 12 px below, not).
+    fn pattern_centre_drop(&self, sk: &Sketch, p: DVec2) -> (DVec2, Option<bool>) {
+        let q = p + self.pattern_offset;
+        let on = self.inference_free_snap(sk, q);
+        if on != q {
+            return (on, None);
+        }
+        let at = self.pattern_drop(p);
+        let (off, side) = (self.screen_len(DVec2::new(0.0, q.y)), self.screen_len(DVec2::new(q.x, 0.0)));
+        if off.min(side) > 7.0 {
+            return (at, None);
+        }
+        if off <= side { (DVec2::new(at.x, 0.0), Some(true)) } else { (DVec2::new(0.0, at.y), Some(false)) }
+    }
+
     /// Updates the pattern / transform parameters from a dragged manipulator.
     fn drag_handle(&mut self, sk: &Sketch, h: PatternHandle, p: DVec2) {
         let px = self.world_per_px;
         match h {
             PatternHandle::LinearStep => {
                 if let Some(c) = self.linear_anchor(sk) {
-                    let d = p - c;
+                    let d = self.pattern_drop(p) - c;
                     if d.length() > px * 3.0 {
                         self.pattern_angle = d.to_angle();
                         self.pattern_distance = d.length();
@@ -9580,7 +9617,7 @@ impl SketchEditor {
             }
             PatternHandle::LinearSecondStep => {
                 if let Some(c) = self.linear_anchor(sk) {
-                    let d = p - c;
+                    let d = self.pattern_drop(p) - c;
                     if d.length() > px * 3.0 {
                         self.pattern_second_angle = d.to_angle();
                         self.pattern_second_distance = d.length();
@@ -9596,8 +9633,11 @@ impl SketchEditor {
             }
             PatternHandle::Center => {
                 // The 2D manipulator's ring moves the triad only, the geometry stays (live editing-gaps3).
-                let shift = if self.tool == Tool::Transform { self.xf_offset } else { DVec2::ZERO };
-                self.pattern_center = self.inference_free_snap(sk, p) - shift;
+                if self.tool == Tool::CircularPattern {
+                    (self.pattern_center, self.pattern_center_level) = self.pattern_centre_drop(sk, p);
+                } else {
+                    self.pattern_center = self.inference_free_snap(sk, p) - self.xf_offset;
+                }
                 self.xf_center_pinned = true;
             }
             // Live (sketch-gaps5): the arrow sweeps the pattern's own way in 5° steps; back onto the seed it closes the
@@ -12409,13 +12449,16 @@ fn level_tied(sk: &Sketch, a: EntityId, b: EntityId, h: bool, skip: Option<Entit
 
 /// A circular pattern's centre: the point its links turn about, else where it was made.
 fn pattern_centre(data: &SketchData, p: &noshape_model::sketch_feature::SketchPattern) -> DVec2 {
-    data.sketch
-        .constraints()
-        .find_map(|c| match c.kind {
-            ConstraintKind::CircularPatternLink { inst, center, .. } if p.instances.iter().flatten().any(|e| *e == inst.0) => data.sketch.point(center),
-            _ => None,
-        })
-        .unwrap_or(DVec2::new(p.center[0], p.center[1]))
+    let copies: Vec<EntityId> = p.instances.iter().flatten().map(|e| EntityId(*e)).collect();
+    pattern_centre_point(data, &copies).and_then(|c| data.sketch.point(c)).unwrap_or(DVec2::new(p.center[0], p.center[1]))
+}
+
+/// The point the circular pattern that made `copies` turns about.
+fn pattern_centre_point(data: &SketchData, copies: &[EntityId]) -> Option<EntityId> {
+    data.sketch.constraints().find_map(|c| match c.kind {
+        ConstraintKind::CircularPatternLink { inst, center, .. } if copies.contains(&inst) => Some(center),
+        _ => None,
+    })
 }
 
 pub fn is_origin(sk: &Sketch, e: EntityId) -> bool {
@@ -19934,6 +19977,37 @@ mod tests {
             assert_eq!((d.sketch.entities().count(), ed.tool, ed.selection.clone()), (before, tool, vec![c]), "{tool:?}: first click");
             click(&mut ed, &mut d, v(0.06, -0.04));
             assert!(d.sketch.entities().count() > before, "{tool:?}: the second commits");
+        }
+    }
+
+    /// Live2 hm1219-patseed b, d, d1, d2: a copy or the centre goes as far as the pointer went from where it was grabbed,
+    /// in 0.1 mm steps; the centre dropped 5 px off the Origin's level goes on it with a HORIZONTAL, 12 px off it stays.
+    #[test]
+    fn a_patterns_dragged_copy_and_centre_go_in_steps_from_the_grab() {
+        let mm = |x: f64, y: f64| v(x / 1000.0, y / 1000.0);
+        let grab = mm(0.17, -0.09);
+        for (handle, to, want, level) in [
+            (PatternHandle::LinearStep, mm(29.8875, 30.2921), mm(29.7, 30.4), 0),
+            (PatternHandle::Center, mm(39.96, -10.16), mm(39.8, -10.1), 0),
+            (PatternHandle::Center, mm(20.0, -12.0 * 0.275365), mm(19.8, -3.2), 0),
+            (PatternHandle::Center, mm(5.27, -5.0 * 0.275365), mm(5.1, 0.0), 1),
+        ] {
+            let tool = if handle == PatternHandle::Center { Tool::CircularPattern } else { Tool::LinearPattern };
+            let (mut ed, mut d) = editor(tool);
+            ed.world_per_px = LIVE_WPP;
+            let at = if handle == PatternHandle::Center { mm(-30.0, 25.0) } else { mm(9.8018, 15.5159) };
+            let c = d.sketch.add_circle(at, 0.0032113);
+            ed.selection.push(c);
+            ed.pattern_center = DVec2::ZERO;
+            ed.pointer_move(&mut d, mm(60.0, 60.0), false, false);
+            let from = ed.pattern_handles(&d.sketch).into_iter().find(|(h, _)| *h == handle).map(|(_, q)| q).expect("handle");
+            drag(&mut ed, &mut d, from + grab, to);
+            for _ in 0..2 {
+                click(&mut ed, &mut d, mm(70.0, -60.0));
+            }
+            let near = |q: DVec2| d.sketch.entities().filter(|e| !e.reference_only).any(|e| d.sketch.point(e.id).is_some_and(|x| (x - q).length() < 1e-7));
+            assert!(near(want), "{handle:?} to {to}: {:?}", d.sketch.entities().filter_map(|e| d.sketch.point(e.id)).map(|q| q / 1e-3).collect::<Vec<_>>());
+            assert_eq!(d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Horizontal { b: Some(_), .. })).count(), level, "{handle:?} to {to}");
         }
     }
 
