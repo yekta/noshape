@@ -34,14 +34,11 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 **15:25 update (first):** order from the lead 15:16: 1) the cutting line's body, 2) the hole callout, 3) the parallel-mate drag (it is the no-turn drag below), 4) edge reach. spark stays with the release until about 17:00, my jobs there
 come back by themselves. All for the release after v0.4.114. At most 40 lines a command, end the turn at 180k, report only a land or a failure.
-- **Queued: the no-turn drag** af708b7b (from psui-uf3, branch psui-flushdrag; origin/queue/psui-uf3-af708b7b). Don't run land.sh from psui-uf3 before it is on main: that would fold it. On main: tick TAKE-ASM-FLUSH-PARALLEL-DRAG and
-  TAKE-DRW-HELD-POSITION, matrix row in feel-1225.
-- **Landing: the hole callout** (worktree psui-handoff, branch psui-callout, 8d181ef396 + 53b6ea9d34 with ticket and matrix row; unit psui-land, /root/psui-scratch/land-callout.log). live2's twelve takes agree in every pixel. Not QUEUED
-  there: run it again.
-- **The cutting line's body** (psui-undo, branch psui-cutbody, d38954c0a7, with the matrix rows for the line's body, end and letter and the circle's centre): `Drag::Held { select }` holds it, a selected line frames its section blue. Full
-  drawing-ui and scene tests were green but for that frame, coded since; again as cb2 on ymini2 (/root/psui-scratch/cb2.log). Green: rebase, land from psui-undo.
-- **The click after a slow box in a Part Studio** (psui-uf3, branch psui-psbox, 50c3f4fa2a; live2 15:20, hm1225-boxout-ps, two takes): the box began as a long press and took something: the next click does nothing. A box that takes nothing
-  swallows nothing. New test `a_part_studio_box_begun_as_a_long_press_takes_the_next_click`; pb1 on ymini (pb1.log). Green: matrix row, land once af708b7b is on main. In a sketch a slow box over nothing isn't measured.
+- **On main:** the no-turn drag (e88629fd2a, with 0a6c045fc6, c92048c76f and the 47 take seeds 9314bfae51).
+- **Queued, all green on the Macs, each with its matrix row:** the hole callout 53b6ea9d (from psui-handoff, ticket ticked there), the cutting line's body 34784138 (from psui-undo), the click after a slow box in a Part Studio (from
+  psui-uf3, branch psui-psbox, land-psbox.log; ticks FLUSH-PARALLEL-DRAG and HELD-POSITION). Don't run land.sh for code from one of these worktrees before its job is on main: that would fold it. In a sketch a slow box over nothing isn't
+  measured. A failed one is fixed first.
+- **Next: edge reach** (needs spark), then the Midpoint replay, the asm-triad menus and the tickets that wait for a replay.
 - **Asked of live2 (relay, 15:18):** is a note dragged by its text still orange after the release (TAKE-DRW-LEADER-SELECT s68)? Ours keeps it selected.
 - **TAKES-1225-TOOLTIP is live's timing, tick it:** 433 tool hovers in the takes: with the same 350 ms hover live's reader finds the description in 41 and only the name in 267, at waits from 2 to 15 s alike.
 - **asm-triad-* menus:** live's menu opens upwards with its last row under the pointer, lit, as for a face's menu; ours lights such a row by the same code (os_menu.rs), so look on spark at where ours opens the triad's menu (its height).
