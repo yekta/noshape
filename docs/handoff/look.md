@@ -1,10 +1,11 @@
-# look: handoff (2026-12-25, 19:44 UTC)
+# look: handoff (2026-12-25, 21:00 UTC)
 
 Owns the icons, the 3D view's look and the view cube, and the new look of Documents, Preferences, company settings, history, releases, Feature Studio, section view, Isolate, the analysis panels, tool search, shortcuts, help
 (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`). The new look shows only with `NOSHAPE_THEME=light|dark`; Classic is to stay v0.4.111's, pixel for pixel.
 
 **Lead's orders that hold (25 Dec):**
-- **Newest (~19:42): pictures only as crops of at most 800 x 600, never whole 200 % windows or whole sheets; at most 40 lines of output per command** (334k after 25 minutes).
+- **A stopped change is out only when the land queue's log says so** (`land.sh --status`), never because its content looks cancelled out (the lead, ~20:58).
+- ~19:42: pictures only as crops of at most 800 x 600, never whole 200 % windows or whole sheets; at most 40 lines of output per command (334k after 25 minutes).
 - 13:54: after the compaction read a picture only when a script has shown that it changed (`ccmp2.py`, `keep.py`); then crops of the changed place.
 - 13:24: one message with the paths once Compare, the narrow windows and look-panels are checked at 200 %, light and dark.
 - Every page at 200 %, light and dark, all four edges and every line, before a picture goes out; rule "No divider next to a card" (docs/DESIGN.md). Pictures are whole windows. Look at crops, not at whole pictures.
@@ -18,46 +19,36 @@ Owns the icons, the 3D view's look and the view cube, and the new look of Docume
 
 **Context:** `grep -n` first, at most 40 lines cut at 160 characters, `git diff --stat` instead of the diff; a picture only when a script has shown that it changed.
 
-## NOW 1: `70b862a7` FAILED in the land queue (19:13); mend, prove, land
+## NOW 1: in the land queue (vibe2)
 
-- Three commits, branch `agent/look-shadow` (worktree look-shadow): shadows never cut, with the mend for the empty 3D view and drawing; the one 40 px title
-  bar; Documents' icon rooms, tops and headers. The lead: this matters most to the user.
-- Failed: `new_look_tests::hovered_and_selected_show_at_once` ("an edge no longer selected", one colour seen). Read from the code, NOT reproduced: the test gave the
-  last frame 0.6 s, the land host draws in software. Fourth commit `cf629e9b24`: it waits until no frame is pending. **Before landing: that test 20 times in a row**
-  (the lead), then old test against new with frames slowed to 0.9 s, to prove the cause; **if the old one doesn't fail then, the cause is another: don't land, find it**
-  (the lead). Both in `/root/look-scratch/prove.sh`, unit `look-prove` on ymini -> `prove.finished` ("RESULT …" lines); `look-sg` before it only builds and runs once.
-  Holds: `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` in worktree look-shadow. Don't edit that worktree while `prove` waits or runs.
-- When landed: remove worktree look-shadow and `~/noshape-host/agents/look-shadow` on ymini. Mac window buttons not seen on a real Mac.
+- `4c226d73` (branch `agent/look-shadow`, queued 20:39): shadows never cut, the one 40 px title bar, Documents' icon rooms, tops and headers, and the mended test.
+  Proof on ymini: 20 of 20 on a clean build; with 0.9 s frames the old test fails 3 of 3 ("an edge no longer selected", as in the queue), the new one passes 3 of 3.
+  If it fails, look first whether a change under it did. When landed: remove worktree look-shadow, and on ymini `~/noshape-host/agents/look-shadow` and
+  `~/noshape-host/look-keep`.
+- `af278da0` (queued 21:00, nothing stacked on it): takes the fourteen feature icons off main again. `897913b945` landed them at 20:35 though the lead had stopped them:
+  I thought a commit and its revert would make the queue drop the job, and it didn't. When landed: compare `crates/app/assets/icons/flat`, `tools/icongen` and
+  docs/DESIGN.md on main with `897913b945~1`; the rules "The dark piece of a feature icon is the operation" and "One set, one hand" must still be there. The 05:00 release needs it.
 
-## NOW 2: things drawn twice, my screens ready for the five sizes (the lead, ~19:30: don't wait for design's scale)
+## NOW 2: look-panels (branch `agent/look-panels`, not queued to land; waits for design-screens/scale on main)
 
-"Finish the list of things drawn twice, and prepare your screens with today's theme tokens: Preferences, company settings, history, releases and Feature Studio."
-List with its state: `/root/lead-scratch/design/drawn-twice-look.md`. On branch `agent/look-panels` (worktree clean), seven new commits: a measured number's line,
-one history filter panel (app-core `history_filter_panel.rs`), `ui::fold_arrow`, page names and "nothing here" lines, `os_ui::search_field`, choice fields on
-`page_select`, three rooms as theme steps. The style guard passes. **Clippy waits on ymini2**: unit `look-hf2` -> `hf.finished` (app-core, history, start, ui,
-feature-studio-ui, noshape; **release-ui has to be checked too**, before landing). Its copy there was brought up to the newest commit by hand while it waited.
-Not seen in a picture yet; Classic must stay as v0.4.111 (one wanted difference: Documents' filter lists open under their field, as live, not at the pointer;
-tell the lead with the pictures).
+On design's `8b46724fd7`, with look-shadow's five commits (when rebasing after `4c226d73` has landed, drop them: `/root/look-scratch/res.py` and `res2.py` show how
+the conflicts were settled). In it: the panels, everything on `/root/lead-scratch/design/drawn-twice-look.md` (12 points; its state is at the top), and Preferences, company
+settings, history, releases and Feature Studio on today's tokens: `noshape_ui::room(own)`, `item_height(own)`, `text_step(own)` give the theme's nearest step in the new look and
+`own` in Classic, so design's five sizes only change those three. The code editor keeps its own sizes. The style guard also sees dead space written with `room(`.
+- Clippy clean and 2122 crate tests passed before the merge; clippy clean after it. The last two commits (Help, points 10 to 12): clippy runs as `hn` on ymini2, then
+  tests again (`t3.sh`).
+- Pictures on spark, both queued: `sk` (48 jobs, 200 %, light and dark; builds the merged tree without the last two commits as `bin/s9`), then `hc1` and `hc2` (Classic light and dark
+  against v0.4.111, `ccmp2.py`). **The lead wants the paths of Preferences, history and releases, light and dark, after a check in crops at 200 %.**
+- Look at in the crops: table heads against their rows (side rooms 8, 10, 11 become 8 or 12), popups with a fixed `top` (history_panel.rs, release_dialog.rs:2074, prefs_export_rules.rs:195)
+  under rows that are 32 now, not 28 to 36. They go onto design's `menu_gap`.
+- One wanted Classic difference: Documents' filter lists open under their field, as live, not at the pointer. Tell the lead with the pictures.
+- When landed: remove its worktree and the copies `~/agents/look-next` (spark) and `~/noshape-host/agents/look-panels` (ymini2).
 
-Left: search fields of Documents and history (button at the right), labels' lists, start_search.rs, fs_search.rs; select boxes of compare_mode, merge_dialog,
-numbering_prefs, doc_dialogs; text buttons with an arrow. The new look's own typed 10 px rooms (history_panel.rs 3, compare_mode.rs, start_window.rs 3) and 15
-(company_settings.rs) line up with rows beside them: change them together with design's scale, with crops.
+Waiters to start again after a compaction: `bash /root/look-scratch/wake.sh hn sk hc1 hc2` in the background (up to 2 h).
 
-Waiters to start again after a compaction: `bash /root/look-scratch/wake.sh prove hf sk` in the background (up to 2 h).
+## Icons: STOPPED (the lead, ~19:26: the user rejected both sets)
 
-## Icons: STOPPED (the lead, ~19:26: the user rejected the new set too)
-
-Land none: not the 14, not the 45, not the 11. The lead draws a new set with another model and brings it. All drawings stay on branch `agent/look-icons`
-(`9d842f136a`, `tools/icongen/features.py`). `07c689ec` (the 14) was still queued: it is taken back by a revert pushed with this handoff, so the queue finds it already on
-main and drops it. Check once that `crates/app/assets/icons/flat` on main is unchanged since `68d359fd58`.
-
-## NOW 3: look-panels (14 commits on design's `8b46724fd7`), not queued to land
-
-It lands after design-screens. Newest commit: a measured number stands on one line with its label (`crates/ui/src/measure.rs`), not compiled or tested yet but in run sk.
-Run si's pictures of its panels at 100 % are clean in light and dark. **Waits on spark:** `look-ks-sk` (`sk.finished`, 20 jobs, 200 %: analyses, section view, Isolate, tool search, Compare,
-Create version; builds the tree of look-notes = look-panels + look-shadow as `bin/s9`). Then check it at 200 %, save with `keep.py`, one message with the paths.
-Then rebase, tests of ui, part-studio-ui, assembly-ui, feature-studio-ui, variable-studio-ui, land. Afterwards remove its worktree and the copies `~/agents/look-next` (spark)
-and `~/noshape-host/agents/look-panels` (ymini2).
+Draw none, land none. The lead waits for the user's word on a new set (`/root/lead-scratch/icons6/sheet.png`). My drawings stay on branch `agent/look-icons` (`9d842f136a`) only until then; use none of them.
 
 ## My screens and their state
 
@@ -115,6 +106,7 @@ The style guard runs here in seconds: `cd crates/app; LOWER_STYLE_GUARD=1 CARGO_
 
 ## Worktrees
 
+- `/root/look-scratch/guard.sh <worktree>` builds and runs the style guard there.
 - look-shadow (`agent/look-shadow`), look-panels (`agent/look-panels`); look-notes only for this file: `git checkout --detach origin/main` there, commit it by name (never `-a`), land. Three is the limit.
 - `agent/look-window` stays in git for its pictures-only commits (the shadow, the `NOSHAPE_PICTURES` switch); never to land.
 - `agent/look-revert` (`1211020d21`) takes back the first 21 commits; only for a failure that can't be fixed.
