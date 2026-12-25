@@ -4433,22 +4433,38 @@ impl PartStudioView {
         let (o, d) = vp.ray(position);
         let q = ed.plane_point(o, d);
         let own = |e: noshape_sketch::EntityId| Reference::SketchEntity { sketch: ed.feature, entity: e.0 };
-        let entity = q.filter(|_| ed.tool != Tool::Intersection).and_then(|q| self.sketch_pick_at(q, cx));
+        // Mirror before its line looks past the sketch's points, circles and regions and the Origin, as its hover does (live
+        // sk28-mirror-circle-chain s24: on the Origin, the line through it).
+        let mirror = ed.tool == Tool::Mirror && !ed.has_mirror_axis();
+        let entity = q.filter(|_| ed.tool != Tool::Intersection).and_then(|q| if mirror { self.line_near(q, cx) } else { self.sketch_pick_at(q, cx) });
         let region = || {
-            let id = self.sketch_region_pick_at(q.filter(|_| ed.tool != Tool::Intersection)?)?;
+            let id = self.sketch_region_pick_at(q.filter(|_| ed.tool != Tool::Intersection && !mirror)?)?;
             self.built.as_ref()?.picks.get(id).map(|t| t.reference.clone())
         };
         let plane = || noshape_model::interaction::planes_along_ray(&self.display, o, d, 0.0).into_iter().next().map(|h| h.reference);
         entity
             .map(own)
             .or_else(|| self.other_sketch_point_at(position, cx))
-            .or_else(|| self.origin_at(position, cx))
+            .or_else(|| self.origin_at(position, cx).filter(|_| !mirror))
             .or_else(|| self.model_vertex_at(position, cx))
             .or_else(|| self.model_edge_at(position, cx))
             .or_else(|| self.other_sketch_curve_at(position, cx))
             .or_else(region)
             .or_else(|| self.model_face_at(position, cx))
             .or_else(plane)
+    }
+
+    /// The open sketch's line nearest `p` in reach, whatever else lies there.
+    fn line_near(&self, p: DVec2, cx: &App) -> Option<noshape_sketch::EntityId> {
+        let ed = self.sketch.as_ref()?;
+        let data = self.sketch_data(cx)?;
+        let sk = &data.sketch;
+        let off = |e| match ed.screen_metric() {
+            Some(m) => sk.screen_distance_to(e, p, &m),
+            None => sk.distance_to(e, p),
+        };
+        let lines = sk.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line).filter_map(|e| Some((e.id, off(e.id)?)));
+        lines.filter(|x| x.1 <= ed.world_per_px * crate::sketch_mode::CURVE_REACH_PX).min_by(|a, b| a.1.total_cmp(&b.1)).map(|x| x.0)
     }
 
     /// Whether nothing of a part lies in front of `at` on screen.

@@ -470,16 +470,19 @@ fn a_quick_click_beside_the_line_just_clicked_takes_its_own_line(cx: &mut TestAp
     assert_eq!(last["state"]["selection"]["count"], 2, "{last}");
 }
 
-/// A click inside a closed profile, the hover not back yet, selects the region under it: a rectangle's inside.
+/// A click before the hover is back takes what lies there: a rectangle's inside its region, and with Mirror on and no line
+/// picked yet, a click on the Origin the construction line through it.
 #[gpui::test]
-fn a_quick_click_inside_a_profile_takes_its_region(cx: &mut TestAppContext) {
+fn a_quick_click_takes_a_region_and_mirrors_line(cx: &mut TestAppContext) {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/ui-parity");
-    let read = |f: &str| -> Value {
-        let mut take: Value = serde_json::from_str(&std::fs::read_to_string(dir.join(f)).unwrap()).unwrap();
-        take["steps"].as_array_mut().unwrap().truncate(23);
-        take
-    };
-    let played = play(cx, None, &read("hm1217-keysel--t2.json"), &read("live/hm1217-keysel--t2.json"));
-    let last = played["steps"].as_array().and_then(|s| s.last()).unwrap();
-    assert_eq!((&last["step"], &last["state"]["selection"]["count"]), (&json!(23), &json!(1)), "{last}");
+    for (take, step) in [("hm1217-keysel--t2", 23), ("sk28-mirror-circle-chain", 24)] {
+        let read = |f: String| -> Value {
+            let mut take: Value = serde_json::from_str(&std::fs::read_to_string(dir.join(f)).unwrap()).unwrap();
+            take["steps"].as_array_mut().unwrap().truncate(step);
+            take
+        };
+        let played = play(cx, None, &read(format!("{take}.json")), &read(format!("live/{take}.json")));
+        let last = played["steps"].as_array().and_then(|s| s.last()).unwrap();
+        assert_eq!((&last["step"], &last["state"]["selection"]["count"]), (&json!(step), &json!(1)), "{take}: {last}");
+    }
 }
