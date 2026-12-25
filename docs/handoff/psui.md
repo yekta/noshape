@@ -30,7 +30,10 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-25 23:20)
+## NOW (12-25 23:33)
+
+psui-drw (50570b1eab, the drawing tickets) is QUEUED on vibe2 since 23:1x, not landed at 23:33. When it is on main: delete ymini ~/noshape-host/agents/psui-uf3 only after the balloon tests there, vibe2 ~/agents/psui-uf3, and the open duplicate of DRW-SECTION-CUT-TO-LINE in docs/TICKETS.md.
+qa's tooltip check (317 ms on 6220c584): its own clock, told and mended by qa; the app shows 432 ms or later after the pointer. ~/psui-scratch/tip/film.py films with the pointer.
 
 **For tonight's release notes** (one line per change; the last block only if psui-drw lands in time):
 - Tooltips: the first shows after 0.4 s of rest, the next at once, they go at once, and never two at a time.
@@ -44,11 +47,11 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 **Landing by itself:** psui-drw (qa's five drawing tickets, 50570b1eab, worktree psui-uf3): unit psui-land in land.sh's clippy, log /root/psui-scratch/land-drw.log ("QUEUED", "END rc"). On main: delete ymini ~/noshape-host/agents/psui-uf3 (30 GB) and vibe2 ~/agents/psui-uf3 by exact name, and the open duplicate of DRW-SECTION-CUT-TO-LINE in docs/TICKETS.md.
 
-**1. Ring's angle (assembly triad), being traced:** live reads 20 deg for ring-x pulled (30, 40) px (hm1224-asm-triad2 s44, -triaddrag s72, all takes); ours 17.044 and 15. By our own rule from the press (ring 94 px out) it is 18.74, so 20; 17.1 is the angle from the first move, 15.65 from the second (or the last moves missing). The code takes ring_v0 at ToolDown, so the cause isn't found. Test with prints `a_ring_counts_its_angle_from_the_press` (last commit "wip" on psui-reach, worktree psui-undo) waits on ymini2: unit psui-ring, log ring.log, lines "RING k …". It is the only difference left in both takes (all later ones follow from it), so its mend closes TAKE-ASM-TRIAD-FIELD. Take the prints and "wip" out before landing. If the test gives 20, look at the replay's way instead (ui_script.rs "drag", the triad's centre at the press).
+**1. Ring's angle: settled, no change.** The replay presses live's own pixel, 105.4 px from the centre our triad has; a live centre 1 to 4 px off the clicked pixel (2 px measured in triad5's shots) gives all of live's ring values (20, 25, 100, 55, 17.699, 15, 30) by our own rule. ringfit3.py. The wip test is dropped, TAKE-ASM-TRIAD-FIELD ticked.
 
-**2. Balloon's tip (hm1225-drw-balloondrag t2 s54, s68), a real fault:** live leaves the tip wherever it is let go (along the edge, inside the face, on another edge). Ours likely drops the move: `move_leader_end` (crates/scene/src/drawing_tools/annotation_edit.rs:373) returns false for a Balloon without a PointRef, so the tip stays at the old place, and the next press where live's tip is drags the whole Front view (s68). Not proven yet: write the test first (feel.rs, beside `the_end_of_an_unselected_notes_leader_is_dragged`), then let the anchor take a plain point of the view. The held-only selection differences there are the reader's.
+**2. Balloon's tip (hm1225-drw-balloondrag s54, s68): coded**, branch psui-balloon in worktree psui-uf3 (ba9dd28742, on psui-drw): the leader's end stays on an edge or inside a face, its part follows, the op's move_leader too; test `a_balloons_leader_end_stays_where_it_is_dropped`. Tests of drawing-ui, scene, ops and clippy wait on ymini (unit psui-balloon, balloon.log; lines "… rc N", first run of the test not seen yet). Green: land.sh as a unit from psui-uf3 (it folds with psui-drw if that is still pending); release note: "A callout's arrow can be dropped anywhere on a view: on an edge or inside a face."
 
-**3. Edge reach + FLANGE-EDIT-HISTORY-ERROR** (branch psui-reach in worktree psui-undo, rebased on main with the jump fix; d60d07fe6c without the wip): the flange take matches (158 states, but played on rapp, which is without edge reach). Old and new give the same result in all 12 pairs played; 9 of the 21 pairs are still to play, with the 39 differing picks of s-pd/diff. Then full tests of render, app-core, assembly-ui, part-studio-ui and clippy on ymini2, land.
+**3. Edge reach + FLANGE-EDIT-HISTORY-ERROR** (branch psui-reach in worktree psui-undo, rebased on main 23:3x, b06ec54c28): full tests of render, app-core, part-studio-ui, assembly-ui and clippy wait on ymini2 (unit psui-reach, reach.log). Before landing: the 9 of 21 pairs still to play (12 alike) and the 39 differing picks of s-pd/diff; no take that matches now may stop matching. Release after tonight's.
 
 **4. spark:** r1.sh waits in the slot queue (5th at 22:59; 49 of 194 takes have a result, some stopped by the limit). Local wait b9r42a3dp ends about 23:52: arm it again (`waitq.sh r1.out R1-DONE`). Results: `r1res.txt` in /root/psui-scratch (made 22:59), `getr.sh <take>` fetches our states into r1o/, `steps.py <take> [n]` lists every differing step.
 
