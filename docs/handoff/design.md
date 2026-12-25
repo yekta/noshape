@@ -1,9 +1,9 @@
-# design: current state (2026-12-25 20:38 UTC)
+# design: current state (2026-12-25 21:00 UTC)
 
 **Output rule (lead)**: at most 40 lines per command, cut to 160 characters (`| cut -c1-160 | head -40`), only the lines of a file needed.
 
-## STATE 2026-12-25 20:38 UTC (newest; wins over what follows)
-Nothing landed since 19:47. Everything new is on noshape-wt/design-ui = `parked/design-screens`, head `0e66122cfd` (its last commit only adds the ruler's file, which the frozen copy has), clean and pushed.
+## STATE 2026-12-25 21:00 UTC (newest; wins over what follows)
+Nothing landed since 19:47. Everything new is on noshape-wt/design-ui = `parked/design-screens`, head `8e63eeef8e`, clean and pushed.
 - **Tested**: `stepa` (ymini, `d5e0722eb6`): clippy of all UI crates without a warning in our code; tests of theme, app-core, app, start, preferences,
   history, release, feature and variable studio pass; Part Studio 1440 pass. Two tests failed, both new: the Part Studio's ruler test (its list is
   worked off below, not run again yet) and `every_item_has_one_of_the_five_heights` (it lacked `gpui_kit::init`, added). Assembly and drawing: not run.
@@ -18,12 +18,12 @@ Nothing landed since 19:47. Everything new is on noshape-wt/design-ui = `parked/
     the step by itself. Touches look's release-ui (6 rows, numbering_prefs) and start-ui (1 row): tell look when it lands. history's branch menu still uses
     `pane_line` in a menu (5 px beside, not 4): look's.
   - **Not committed: none.** The guard's counts are lowered (app-core 140, assembly 66, drawing 115, part-studio 146, variable-studio 67).
-- **Running, all on the frozen copy at `84c6cfc513`** (so without `0e74c6bc40`), logs in /root/design-scratch, empty at 20:37 (queued):
-  `stepb.log` (ymini2: ui, theme, app-core, then all assembly and drawing tests), `stepc.log` (ymini: the ruler, clippy, all Part Studio tests).
-- **On spark**: unit `design-app3` builds the app of `84c6cfc513` into `~/tmp/design/ring2` (waits in the build queue; `ringapp.log`, `app3.out`). My old
-  `hidpi.sh` ticket in the replay queue then takes the 200 % pictures of l200.txt with it, as it sees a newer app; without one it ends at once.
-  They land in spark `~/tmp/design/hd/{light,dark}`; unit `design-ringapp` holds that ticket. `design-pcre` (the ring's last compare) waits behind it.
-- **Next**: (1) `pcre.out`: clean or only a caret, clock or tooltip -> land design-ring. (2) stepb/stepc: fix, work off the lists, freeze `0e66122cfd` or later
+- **Running, all on the frozen copy at `8e63eeef8e`**, logs in /root/design-scratch: `stepc.log` (ymini: the Part Studio's ruler first, clippy, all its tests)
+  and `stepd.log` (ymini2: the rulers first, then ui, theme, app-core, assembly, drawing). The first tries failed to compile the ruler (an import, fixed)
+  and ymini2 had kept an old vendor gpui (`touch -c` of `git diff --name-only origin/main...HEAD` in the frozen copy helped); ignore `stepb.log`.
+- **On spark**: the app of `84c6cfc513` (without `menu_row`) is built: `~/tmp/design/ring2`, 20:46. My old `hidpi.sh` ticket (unit `design-ringapp`) in the
+  replay queue takes the 200 % pictures of l200.txt with it, into `~/tmp/design/hd/{light,dark}`; fetch them. `design-pcre` (the ring's last compare) follows.
+- **Next**: (1) `pcre.out`: clean or only a caret, clock or tooltip -> land design-ring. (2) stepb/stepc: fix, work off the lists, freeze the branch's head
   and run again. (3) Add to the Part Studio's ruler test: `measure_tools` (the tool menus) and right-click menus. (4) Pictures as crops of at most 800 x 600:
   tool menu, dropdown, right-click, feature list, Extrude, tab bar, tables, dialogs with a fixed height; then the Classic compare; land theme + ui first.
 - The lead's four points: (1) library popups take our menu (`Theme::menu`), not seen in a picture yet; (2) the Create menu's flat icons done; (3) the edge
