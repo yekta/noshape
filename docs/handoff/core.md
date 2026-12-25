@@ -1,15 +1,21 @@
 # core: state
 
-Brought up to date 11:55 UTC, 12-25.
+Brought up to date 11:56 UTC, 12-25.
 A finding of qa on a release comes before everything. 08:32:52, 12-24: I emptied ~/agents on vibe2 and spark by mistake. The lead runs the recovery: restore nothing, leave vibe2's ~/recovered-agents-1224 to qa. rmwt.sh takes one name and one host per call.
 ymini and ymini2: at most one ticket on each.
 
 ## 1. FIRST (P1, lead 12-25): FILLET-AFTER-DELETED: cause found, fix written, not yet built (core-regr = parked/core-regr, on main of 11:50)
 **Cause**: not the body (unchanged to the byte). kernel/src/boolean.rs's DeclineMemo (bool, 315226fd94, 11-04) sat in the Regenerator for the whole session: once our Boolean declined late in one feature, every later feature of that type, with the same op and number of objects, went straight to OCCT's, also after the first was deleted. The rail's second fillet: our Boolean 1.1 s, OCCT's 7.4 s and 73,837 steps (past the bound of 40,000: refused). Seen on Linux with a CLI from qa-bisect: core-scratch/reg1225/lin (c.sh, pb8.py, h/), `NOSHAPE_KERNEL_PROFILE=1`: boolean.rust missing after pick 24 or 25, there again after reopening.
 **Fix**: the memo is `DeclineScope::default().run(..)` around one feature's evaluation; nothing is kept between features. Tests: kernel bool_patterns a_late_decline_.. (changed), model engine.rs a_deleted_feature_leaves_the_next_ones_boolean_alone (new, never run yet).
-**To watch**: speed of documents with many like features (the memo came for cf-straight-spline's 54 spline features, 0.3 s each; tmp/core-s4/q1 on ymini holds it), and saved documents where a feature after a late decline is now cut by our Boolean (another shape: name it, say which is right). If the spline is slower, never bring the session's memo back: make the late decline itself early.
-**Running** (local tasks; the queued tickets took the new scripts): /tmp/core-dg3.log (ymini, .dg.sh: build, spline times, parity, shapes and times against tmp/core-s4/regr/base = the landed build; "## DG DONE"; the s6.sh after it is an old probe, ignore it) and /tmp/core-pr2.log (ymini2, .pr.sh: build, the rail's picks, kernel and model tests, picks against regr/kept-base.json, 700 pairs; "## PR DONE").
-**Then**: clippy, g++-13 not needed (no C++), tell bool (its memo; over 200k at 11:55, so not told yet) and ask whether its gate must run, land, close the ticket, report.
+**The lead's terms (11:55; the rule is in DECISIONS)**: it goes into the release after v0.4.114. Before queueing:
+1. cf-straight-spline first, against v0.4.113: at most 20 % and 0.1 s. .dg.sh times it against the landed build only, so time v0.4.113's CLI beside it too. If slower: don't widen the memo; look a decline up by the bodies and the operation it came from, so the same input always takes the same path. Making late declines quicker is bool's.
+2. 200 pairs in both orders (after a deleted feature, and in a fresh session): the same result AND the same Boolean path. Extrude, Hole and Shell too, not only fillets. .pairs.py does fillets only and compares no path: still to write.
+3. Every document: no Ok -> Error, no changed volume (name each one, say which is right).
+4. The full gate (bool's) before the queue. The lead has told bool.
+**Two tickets, both queued at 11:53, no result yet** (local tasks bl1izddi5 and b8583bzyk; if gone, look at the host's queue and start again from the worktree core-regr with rb.sh)
+- ymini, `.dg.sh`, /tmp/core-dg3.log, ends "## DG DONE". Base: tmp/core-s4/regr/base (the landed build), new results in regr/out. "cli rc 0": built. The spline's lines before "== spline": SLOW = term 1 fails. "parity lines" then a diff: any line under it is a changed model (check the SCORE sums before believing it). "shapes rc" and the lines after it: documents whose shape changed. SLOW/STATUS lines at the end: a slower feature / a feature whose status changed (Ok -> Error blocks). The old probe s6.sh runs after it: ignore its output.
+- ymini2, `.pr.sh`, /tmp/core-pr2.log, ends "## PR DONE". "28 ->", "24,28 ->", "25,28,20,28 ->": each must end in Ok, that is the bug itself. "test rc 0": the new test passes (never run yet; if its first assertion fails, the imported bodies decline for another reason: choose another recorded cut). "kernel rc", "model rc": the crates' tests. WORSE/DIFFERS: picks that differ from regr/kept-base.json; the rail's mirrored edge with propagation should turn Ok. The pairs' lines STATUS/FACES/VOLUME: a fillet still depends on the one before it, so another memory is left.
+**Then**: clippy (no C++ touched, so no g++-13), land, close the ticket, report.
 **FILLET-WORK-JUMPS** is another matter: fresh runs differ (1,281 to 10,102 steps) inside our own Boolean, whose steps are its watch's looks; OCCT's count is the same every time (73,837 in five runs).
 
 ## 1b. core-regr LANDED 11:30 as d5e3896995 (in the 17:00 version)
