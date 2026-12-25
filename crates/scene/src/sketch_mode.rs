@@ -15317,6 +15317,7 @@ mod tests {
         assert!(d.sketch.constraints().any(|k| k.kind == ConstraintKind::Coincident { a: end, b: c }), "rim");
         assert!((d.sketch.point(end).unwrap().distance(mm(25.0, 15.0)) - 5e-3).abs() < 1e-9);
         let (mut ed, mut d) = editor(Tool::Select);
+        ed.world_per_px = 0.275365e-3;
         d.sketch.add_circle(mm(20.1017, 15.0074), 4.9566e-3);
         let l = d.sketch.add_line(mm(36.0728, 28.2249), mm(30.0148, 22.0292));
         drag(&mut ed, &mut d, mm(30.0148, 22.0292), mm(26.7104, 15.2828));
@@ -30865,8 +30866,8 @@ mod tests {
         }
     }
 
-    /// Live infer-arc-circle-1125 (0.293 mm a px): a circle's radius point at a line's end that is also its tangent
-    /// point stores COINCIDENT to the end and no TANGENT (the point wins). Live dt157-center-arc: a centre-point arc's
+    /// Live infer-arc-circle-1125 (0.293 mm a px): a circle's radius point at a line's end, its centre 1 px beside plumb
+    /// over it, stores COINCIDENT to the end and no TANGENT. Live dt157-center-arc: a centre-point arc's
     /// start straight above a free centre and its end at 180 degrees snap plumb and level but store nothing.
     #[test]
     fn circle_snaps_store_and_a_free_centre_arcs_snaps_do_not() {
@@ -30875,7 +30876,7 @@ mod tests {
         ed.world_per_px = 0.293e-3;
         let l = d.sketch.add_line(mm(0.0, 0.0), mm(20.0, 0.0));
         let end = d.sketch.endpoints(l).unwrap().1;
-        click(&mut ed, &mut d, mm(20.0, 15.0));
+        click(&mut ed, &mut d, mm(20.29, 15.0));
         ed.pointer_move(&mut d, mm(20.3, 0.4), false, false);
         click(&mut ed, &mut d, mm(20.3, 0.4));
         let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
