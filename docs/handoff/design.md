@@ -1,18 +1,56 @@
-# design: current state (2026-12-25 16:38 UTC)
+# design: current state (2026-12-25 16:44 UTC)
 
-## NEXT ITEM, BEFORE EVERYTHING ELSE: rounding is a scale (the user, through the lead, 12-25 16:35)
-The rule is on main (`ec2c9b350f`, docs/DESIGN.md "Rounding is a scale"; read it first). The lead's words:
-1. crates/theme: `[radius]` becomes xs 4, sm 6, md 8, lg 12, xl 16, full; the "+" of a step is computed (item radius + room, line included), never typed.
-   All own numbers go (shell.tab 10, list.row-radius 6, menu.corner 6, row 8, tooltip 7, small/control/least/popup/panel). Classic pixel for pixel.
-2. The menu under a toolbar button (Fillet / Face blend) is the UI library's own popup with the 4 and 5 from crates/app/src/main.rs:179-180 and 1 px of
-   room: in the new look every library popup takes our menu's frame and rows (md items, 4 px room, md+ box). One menu look everywhere.
-3. Wrappers concentric in crates/ui: menus, dropdowns, lists, segmented, tab bar, rail, toolbar (32 px buttons in 46 px: choose bar height and room so the
-   corners run side by side), chip fields, cards with rows, dialog headers.
-4. Tests: wrapper = item + room, step matches height, typed-in radii refused by style_guard for the new look.
-5. Pictures at 200 %, light and dark: toolbar menu, dropdown, right-click menu, toolbar, feature list, Extrude, tab bar.
-look does the cut-off shadows and moves the screens it owns once this scale has landed.
-Steps by drawn height: xs up to 18 px, sm 19 to 27, md 28 to 39, lg 40 to 63, xl 64 and more. Nothing of it is started. Every new role needs its row
-in classic.txt (`cv/table.py <tree>`).
+**Output rule (lead)**: at most 40 lines per command, cut to 160 characters (`| cut -c1-160 | head -40`), only the lines of a file needed.
+
+## NOW: one scale, one ring, one menu (the user, through the lead, 12-25). Rules in docs/DESIGN.md
+"Rounding is a scale", "One focus ring", "A menu stands 4 px from what opened it", "Items come in five sizes", "One thing is drawn by one
+component". Order: **the ring, the menu's place and Create land first**, then the scale in small lands (crates/theme and crates/ui first, so
+look can move its screens), then my screens. Classic pixel for pixel. Report when points 1 to 3 of the scale are on main, five lines at most.
+look has the title bar (40 px), the cut shadows and its own screens: keep out of the fills and clipping in shell.rs.
+
+### A. Ring, menu's place, Create: branch `agent/design-ring` (noshape-wt/design-ring, from main `b5556615f0`, `4e64f58b91`), NOT COMPILED YET
+Written:
+- vendor/gpui-pre window.rs: `Window::focus_came_by_key()`, set in `focus()` (true when a key moved the focus; the pointer moving later doesn't
+  change it). vendor/gpui-component: styled.rs ring 2 px in the full colour and only then, input.rs a field's focus on its own line.
+- crates/ui/src/focus.rs: `focus_ring(item, &handle, classic)` (called last: reads the item's corners and lines, draws 2 px outside, corners
+  + 2; Classic keeps `.focus(classic)`), `ring_around`, `shadow_ring(color, width)`, `shadow_underline(color)`; lib.rs `menu_gap(own)` (4).
+  Used in toggle.rs, feature_dialog.rs (tab stops, Final), menus.rs (eval buttons), assembly_panels.rs (flips, help), workspace.rs (notices).
+- Create: `start_create(button, &focus, open, focused)`: pressed fill while open, ring by key only; width 203 -> 204 in light.toml (203 in the
+  220 px column stood on half a pixel: the menu's 1 px).
+- app-core os_menu.rs: `open_under(bounds, own, right, …)`, `open_over(bounds, own_y, right, …)`: 4 px, edges in line, flipped 4 px above.
+  os_dropdown_menu, os_dropup_menu, select fields and 11 callers use it; the native list's blue ring is gone in the new look.
+To do:
+- the dialogs' `t.focus_ring = floating()` and `t.ring` in crates/app/src/main.rs `fill_kit_theme`; `select_focus` (ui/menu.rs, used at
+  os_ui.rs select fields with `.focus(..)`) to `focus_ring`; Cargo.toml's NOSHAPE PATCH notes for the vendored lines.
+- menus that get a point, not their button: feature_studio.rs (history, commit, snippets, undo, import, monitor, tools), fs_search, fs_notices,
+  assembly_config and variable_config `kinds_menu`, assembly_bom (2), assembly_mass, assembly_view 7751 (camera), view_cube 145 (look's: tell it),
+  config_panel 2548, start_search `under`, start_window 3965, history_panel `under`, workspace.rs 1292, 1737, 1835, 3816, drawing_hatch 566,
+  drawing_view `open_tool_menu`. Idea: gpui notes the clicked element's drawn bounds (div.rs, where the click listeners run, less
+  `shape_inset`) as `window.click_bounds()`, and one `os_menu` helper places the menu by them; a split tool's menu starts at the group's
+  left edge (`-TOOL_CELL`), not the arrow's.
+- library menus (`dropdown_menu`): popover.rs's gap is `rem * 0.25` = 3.5 px: a global for 4 px and for flipping; `shift_x` to the group's
+  left edge also in assembly_toolbar 140, sketch.rs 8169 and 8322, custom_features 244 (mod.rs 5058 has it).
+- selected table cells: one component, a 2 px inner line in the cell's own rounding (`border_2` in blue in config_panel, sheet_metal_panel,
+  assembly_bom, assembly_positions, preferences_window, variable_studio, variable_config, start_window 4937 and 5643): second land.
+- style_guard: refuses a shadow with a spread and a typed-in `border_2` on new-look screens (count may only fall). Tests: ring = item + 2, no
+  ring after a click, menu 4 px below and above, Classic unchanged. Then compile, clippy, tests, Classic, land.
+- pictures: "Create open, light and dark, 200 %" and "Tab onto Create".
+
+### B. The scale: not started, only read. Plan
+1. crates/theme: steps xs, sm, md, lg, xl with height (20, 28, 32, 40, 48), rounding (4, 6, 8, 12, 16), side room, text and icon size; "+"
+   computed. In light.toml a component's key becomes a reference to a step or a sum (`"radius.md + menu.inset"`: parse.rs needs the sum), Classic's
+   files keep their numbers; a test refuses a typed number for a height or radius key in light/dark. Every own number goes: list.row 30, menu.row
+   28, size.row 30, control-small 26, rail-button 34, tab 36, start.create 34, nav label 30, title 40, form header 52, foot 36/26, tooltip 28,
+   dimension 28/36, keys 18, and the radii (shell.tab, list, menu, row, tooltip, small, control, least, popup, panel). Uses in crates: radius.small
+   96, control 253, popup 37, panel 18; size.control 25, control_small 10, row 9. More text steps are fine, more heights are not.
+2. Every popup of the UI library takes our menu: md rows, 4 px room, md+ box (its 4 and 5: crates/app/src/main.rs:179-180; rows in
+   vendor/gpui-component/src/menu/popup_menu.rs 1279 and 1536 to 1580). A global from the app, as `CodeGutterMetrics`.
+3. Wrappers concentric: menus, lists, segmented, tab bar, rail, toolbar (32 + 2 x 8 = 48, rounding 16), chip fields, cards.
+4. Tests: wrapper = item + room; every item in the gallery measures a step; style_guard refuses typed-in radii and item heights on new-look
+   screens (its count may only fall). Long menus scroll in a small window. Click areas never get smaller.
+5. Then my screens (Part Studio, dialogs, drawing, assembly). Pictures at 200 %, light and dark: toolbar with its menu open, dropdown,
+   right-click menu, feature list, Extrude, tab bar.
+Every new colour role needs its row in classic.txt (`cv/table.py <tree>`). parked/design-screens goes in with this: rebase it on these lands.
 
 ## design-screens: ready to land but for the Classic compare
 `parked/design-screens` = noshape-wt/design-ui, **`8b46724fd7`**, 54 commits, tree clean, on main as of 13:15 UTC (look-screens and look-narrow are on main).
@@ -55,58 +93,6 @@ in classic.txt (`cv/table.py <tree>`).
 
 A background waiter ends after 2 h at most; the unit it waits for runs on: start the waiter again, not the unit.
 
-## FIRST: CLASSIC-LOOK-1224, on main (the rule and what was wrong)
-
-- Branch `agent/classic-land` (worktree design-handoff, `parked/classic-land`), on its way to main, see FIRST NOW.
-- The rule in code: `crates/theme/src/classic.txt` (role, light, dark) against every colour of both Classic themes
-  (`tests::classic_draws_v0_4_111s_colours`); a new role needs a row, by `/root/design-scratch/cv/table.py <tree>`, which also says what differs from
-  c41700a5's own theme files. `cv/pairs.py <tree>`: roles whose light/dark pair v0.4.111's source never drew; look at each new one before writing
-  the table. The table can't see a screen that takes the wrong role: those places are in `crates/ui/src/classic_tests.rs`, and in qa's pictures.
-- Causes, each fixed: main button (was a fixed #1651b0 in dark) and its disabled fill (15 % see-through, not mixed with the panel); error outlines of the
-  feature dialog (`[form] error`, #bd3039 in dark); release dialog's frame (`[modal] form-line`); swatches (mapped in Classic dark, true colours in
-  the new look); an icon button that is on (hover as the others'); the Repair button of the right strip (`strip_close`); a dialog's checkbox
-  (`modal_toggle`) and an opening tooltip's title (`tip_title`), both 1 px.
-- The drawing dialogs' green ✓: #009500 is `drawing_accept`, #009400 `drawing_apply` (tables, sheets, line style, datum, crop).
-- Not differences: clock times, free memory, the temp folder's name, the profile's ms, "Noshape images" (renamed on purpose).
-- design-corners comes behind it and touches the same files: rebase, run `table.py` and look at each new row before committing the table, and keep
-  its new `check_*`, `tip_*` and `page_*` helpers from bringing the differences back.
-
-## What the corners commits hold (landing with the Classic fix)
-
-- 14:26: `QuantityInput` is a filled box in the new look (it was underlined in every assembly dialog: `hover_line(now, own)`, `fields_underlined()`),
-  its box 1 px inside its 26 px row; mate dialog (small tools round, axis dropdown filled, picked rows as `list_item` in `os::query_row`), the merge
-  dialog's three cards as `page_tiles`/`page_tile`, `page_frame` for lists and tables a dialog frames itself (start page's trash and move lists, material
-  table, Select other, interferences, visibility, inspection, shortcut legend), `head_fill(own)` under table column names, `rule()` on 117 more table and
-  pane lines (`lines.py [--fix] <crate>`), section dialog's popup buttons, compare's value boxes.
-- 13:25 to 14:13: `page_track`/`page_knob`, `page_banner`, `page_switch`, Insert's sort buttons, the release dialog's bands, Rho and Bézier boxes.
-- Check in pictures: number fields in assembly dialogs (height, focus ring, error), the merge cards' gap, table heads without a grey band, the banners over
-  the toolbar, Rho's grip row, isolate's legend track (unchanged).
-- **look has these screens now (17:15): Isolate, command palette, section and analysis panels, feature-studio-ui, history-ui, release-ui.** Drawings and the assembly
-  stay mine (lead). Don't edit look's files. look builds on parked/design-corners and follows its pushes; a shared piece look needs in crates/ui is mine to add.
-- design-screens (branch agent/design-screens, worktree design-ui, on top of design-corners, `9254be0013`; clippy, theme and ui tests passed 17:44; not seen in pictures): `drag_pill` (every ghost that follows the pointer),
-  `tab_ghost`, `page_flyout` (print setup), three old ✕ as `page_cancel_box`. Lands after design-corners, with its own compare. GD&T, swatches and key chips
-  were done already. `dead.py` counted groups that were joined; corrected, its 45 places are containers and wrappers: no dead gaps are left to do.
-- Next: `os::dimmed` for the dialogs' main buttons at opacity 0.4 (doc_dialogs 66 and 123, agent_setup 332, import_dialog 315, workspace_protection 134,
-  start_window 2860) once look's commit is on main; then the survey's pictures.
-
-## Added 12-24 12:20: two commits of design-corners
-
-On `parked/design-corners` (worktree design-ui), after the four commits named below:
-- `[bridge-hex]` in light.toml: 126 more typed-in colours (addhex.py; unmapped.py lists what is left). #000000 is left out on purpose: `rgba()` shadows go through
-  the table too. #d0dbe5 is now `border.subtle` (was `surface.tooltip`).
-- lib.rs: `rule(own)` lines and table grids, `chosen(own)` chosen rows, `ink(own)` black text. pane.rs: `page_notice`, `key_chip`, `page_head`, `page_foot`.
-  All give back what they got in Classic; `input_box`, `page_button`, `page_menu`, `page_card` laid over about 160 more frames in every studio.
-- `FontWeight::BOLD` is `noshape_ui::bold()` (202 places; Classic 700, new look 600). Assembly: explode rows, rollback line, standard content.
-- **Check when it compiles**: `let grid/border/line` are now `Hsla` (were `Rgba`); config_panel.rs `input_cell_filled`; unused `FontWeight` imports; `input_box` on `Button`s.
-- **Check in pictures**: split buttons without an inner line, the Insert group of standard content, table heads and pane feet without a grey band, explode's
-  active row (its blue left border follows the round corner), search buttons joined to a field, coloured notes without outline.
-- Scripts: `boxes2.py <crate>` frames without a shared look, `under.py` underlined fields without one, `lay.py` / `laybg.py` / `layb.py` lay a function over the
-  frame on a line (`<fn> <file> <line>…` on stdin), `chains.py side|box`.
-- Next in code: assembly's flyout, mate HUD, mate dialog, tool search, BOM's selected cells; then hand-drawn checkboxes (size 11 to 14), drawing's palette and
-  tolerance slots, the frames boxes2.py still lists.
-- ymini2 has one waiting run (clippy, then tests; `mac2.sh`, log cxcheck.log); push.sh brought it these files. The lead's names for the first pictures:
-  `/root/lead-scratch/design/show-gap-*.png` (feature list hovered next to selected, gallery sheet) and `show-docs-*.png` (Documents), light and dark, whole window.
-
 ## Lands
 
 - On main: land 1, land 2 (a41b4c7589), design-ui (`e232b38473`), **design-next (`c048b0d8e2`, 12:02): the five points and the hover shapes.** Its worktree
@@ -140,29 +126,6 @@ assembly runs were before the last small changes (document tabs hover, `segment`
   (neighbours.png of the gallery: shots/ has only the old one that is cut off; draw it again on spark or vibe2 with
   `rb.sh bash -c "cargo run -q -p noshape-gallery --features shots -- --shots target-shots"`). Look at them first; check that `list_item`'s 4 px margin doesn't crowd rows with little padding.
 - Also owed: Classic picture compare of three scenes against e232b38473 before the 17:00 cut (not done; design-next landed on tests and tokens only).
-
-## design-corners (branch agent/design-corners in noshape-wt/design-ui, parked/design-corners, `1a8dd59d0a`): the next stack
-
-Four commits on main `4ad31cc11d`. Compiled so far: clippy of the app, assembly-ui and gallery, before the last rebase; tests never ran. Guard passes.
-Next: read cxcheck.log (the queued run is this line):
-`cx.sh ymini2 cxcheck "cargo clippy --keep-going -p noshape -p noshape-assembly-ui -p noshape-gallery --all-targets && cargo test --no-fail-fast -p …"`
-(theme, ui, app-core, start-, assembly-, drawing-, variable-studio-, feature-studio-, history-, release-, part-studio-ui), refs, Classic compare, land.
-The newest commit: `page_menu`, `page_card`, `page_dialog`, `page_modal` in crates/ui/src/pane.rs, laid over 51 boxes that type their own shadow (boxes.py
-holds the list; Classic: no change). To look at in the pictures: square header fills at round corners, lists whose lines touch the edge. After it: the
-hand-drawn panes by `hand.py <crate>` (assembly: render_insert_other, render_standard_content, render_bom_panel, render_np_pane, render_explode_panel).
-The first three:
-1. ~430 typed corners: 2, 3 and 4 px are Classic's radius tokens small, control and popup, so they take the token; other corners of control-sized
-   things go through `noshape_ui::corner(own)`, at least `[radius] least` (Classic 0, light 8). Script corn.py; what it left typed (small swatches,
-   marks): corn-left.txt. preferences-ui is left out (look's).
-2. crates/ui/src/pane.rs, laid over a screen's own chain, nothing in Classic: `page_tabs` on the row and `page_tab(d, on)` on the tab (33 blue
-   underlined strips became the dialogs' pills), `page_toggle(d, on)` (4 filter toggles).
-3. `page_button` (66 grey outlined buttons are filled; an outline with a colour stays). Scripts tabs.py, pbtn.py; btns.py lists what is left (long).
-After it lands: the survey pictures (survey.sh, 43 scenes) to see what still looks old; then the hand-drawn panes, pane header lines, table cells.
-
-## Fades: settled
-
-On hover of a tool, the rail and the strip the fill is complete in the first changed frame. The later changes are the tooltip's shadow at the
-picture's edge (at most 5 levels). open-dialog is the row's pressed look, then the dialog. Nothing to remove.
 
 ## Pictures
 
