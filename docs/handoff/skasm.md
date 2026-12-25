@@ -1,49 +1,60 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-25 10:44 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
+Updated 2026-12-25 12:09 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
 when a line here points there).
 
 ## Now
 
-**The lead's orders in force (10:4x, 12-25):** release candidate by 12:00 at the latest; b3 only if it is queued by 11:15, else after it. Both Macs are open
-(ymini before ymini2, one ticket each). On spark no slot job over 40 minutes, 5 apps side by side; vibe2 only the land queue until qa's verdict.
+**The lead's orders in force (12:1x, 12-25):** queue b4 once its two runs are green, then the differing takes by cause, the cause with the most first. b3 and b4
+go into the release after v0.4.114 (17:00), no deadline. On spark no slot job over 40 minutes, 5 apps side by side. At most 40 lines per command, waits
+in the background with the turn ended, handoff at 180k (measured: 229k at 12:1x, so stop earlier).
 
-**0. FIRST: the undo regression on main (b21cc0c296, my batch).** A line's first click on the Origin or level with it (a hidden point), Escape, then Ctrl+Z:
-the first Ctrl+Z does nothing, because the hidden point going again counted as a step. The lead holds the 12:00 candidate for it.
-- Fix: agent/skasm-undo2 (skasm-next), f0743dec1d and b606675ce3 (tests: on the Origin, level with it, a model corner, empty space). **skasm-s45**: UI tests on
-  vibe2, then land.sh by itself. **skasm-s44** (ymini): UI tests and the player over all takes -> unp; compare the outputs with b3p's, then cmp1.py.
-- Fallback: agent/skasm-revert = 3a668abd04 (reverts b21cc0c296), **skasm-s46** tests it on vibe2 in skasm-next's tree after s45 and puts undo2 back. **Not on main
-  by 11:50: queue the revert.** When the fix is on main: tell the lead and qa (relay) the commit; qa replays both takes.
+**0. DONE: the undo regression.** On main 12:07: 6074498b53 (fix), 407fdeba74 (tests). It is in v0.4.114's candidate; qa replayed five undo-redo takes in the app, 5 of 5,
+238 of 238 states (both tile-over-*-line-tool takes, redo at s39 included). The revert isn't needed (branch deleted).
 
-**1. LANDED: the stack of 19 (07:57, d008838589) and the batch of 25 (10:27, 4d28c912f7 to 6af0befe74, the ellipse fix last).** qa and psui are told
-(relay, 10:40). To do: docs/TICKETS.md (landed hashes, ticks: CONSTRAINTS, ELLIPSE, SESSIONS).
-- The batch's player over all 3,049 takes (all9.res, ymini2, 09:48): 2,861 match (all7: 2,767 of 3,022); 105 better, 17 worse. 15 (ev1214-sketch-trim-*, sketch-dim-escape*, -dimension-escape, -other-unit, -drag-dimensioned-rectangle) were recorded with Show constraints
-  on: its icons took live's clicks. The old player leaked that setting between takes, the new one starts with it off. Played on spark: on 15 of 15 match, off
-  none. The two ev1211-tile-over-*-undo-redo ARE
-  the batch's fault (not Ctrl+Y, as this said before): see 0.
+**1. LANDED: the stack of 19 (07:57, d008838589) and the batch of 25 (10:27, 4d28c912f7 to 6af0befe74).** qa and psui are told. To do: docs/TICKETS.md
+(landed hashes, ticks: CONSTRAINTS, ELLIPSE, SESSIONS). The batch over all 3,049 takes (all9.res): 2,861 match, 188 differ.
 
-**2. b3: agent/skasm-b3 = 3e3f490e5c on 8b0bf7bcb5** (worktree skasm-par), four commits: Ctrl+Y in the player on a Mac; a second line's VERTICAL
-(sn187 s23); a circle's radius where two circles of another sketch touch (tc586 s31, s53: only the app shows it); `config_files` in 15 takes.
-- Tests and clippy green (ymini, 10:43). Player over all 3,049 takes (b3p): five outputs differ from all9, two better, none worse but sketch-trim-drag (wall
-  time). Its first precheck died because I deleted vibe2's skasm-par folder under it; **skasm-s47** runs it again once s45 has queued the undo fix. On main by
-  11:50: this release, otherwise the next.
+**2. b3 = 4319bf41, in the land queue since 11:50** (agent/skasm-b3, worktree skasm-par), four commits: Ctrl+Y in the player on a Mac; a second line's VERTICAL
+(sn187 s23); a circle's radius where two circles of another sketch touch (tc586 s31, s53: only the app shows it); `config_files` in 15 takes. Tests and clippy green;
+over all takes (b3p) two better, none worse but sketch-trim-drag (wall time). Once it's on main: tell the lead; worktree skasm-par and its host copies can go.
 
-**3. b4: agent/skasm-b4** (on main, three commits, tests never run yet; s42 on spark tests the first two when psui's job is through):
-- 9f91ef22bf a centre point arc's end takes no curve of another sketch (tc586 s77); 1b01ce2081 Horizontal/Vertical/Coincident between two bare lines' ends
-  takes the second line along (sk544, sk546); new: a Spline's (and Bezier's) point takes no tangent, parallel or square (rule of live2's SPLINE-CHORD-DIRECTION;
-  none in 171 live splines; ours moved an arc beside one: ev1214-sketch-chamfer/-fillet-tool-hover-arc-spline-circle s24). Then UI tests, clippy, player.
-- **s41 (spark, slot, s41.log, so-d9.res):** 159 differing takes with Show constraints on; a match: add `config_files`, only where the icon explains it.
-  It needs spark's ~/agents/skasm-par (45 GB): delete that when s41 has ended.
+**3. b4 = 28eea0ec14** (agent/skasm-b4, worktree skasm-next, on the undo fix and b3), four commits of its own, not queued:
+- 644e4e1e56 a centre point arc's end takes no curve of another sketch (tc586 s77); e63d6a8f71 Horizontal/Vertical/Coincident between two bare lines' ends takes the
+  second line along (sk544, sk546); f586384489 a Spline's (and Bezier's) point takes no tangent, parallel or square (ev1214-sketch-chamfer/-fillet-tool-hover-arc-
+  spline-circle s24); 28eea0ec14 a pattern's dragged copy or centre keeps the grab's offset and goes in 0.1 mm steps, the centre within 7 px of the Origin's
+  level goes on it with a HORIZONTAL (hm1219-patseed-b, -d, -d1, -d2, -d3; plumb with the Origin is by symmetry, no take shows it).
+- Solver and scene tests (vibe2, 12:06): all ok but the spline's new test, whose own mistake (it switched the tool off) is mended; the 28 spline tests ok since (12:08).
+- **skasm-s52 (ymini, last of six tickets at 12:0x; s52.log):** the whole UI suite, then the player over all 3,049 takes -> /root/tmp/skasm/b4p. Its tree has b4 without
+  the test's correction. Then: `cmpdir.py b3p b4p x.lst` (which outputs changed), cmp1.py on those only. Expected: patseed (14 takes), the two spline
+  takes and the two tile-over undo takes match; sk544/sk546 better; nothing worse. Still to run: clippy (land.sh's precheck does it).
+- Green: rebase on main (b3's commits and the undo fix drop out), check `git diff --stat origin/main...HEAD`, land.sh in a unit.
+- s41 is done (159 takes with Show constraints on): no further take is explained by icons, nothing to add. Two matches were b3's, two are Cmd+Shift+Z on a Mac.
 
-**4. Next, in this order:**
-- **DRAG-HOLD-CLICK (P1, asked live2 in the relay 10:42):** ours swallows the click after EVERY geometry drag (`self.after_box = Some(BoxClick::Any)`,
-  sketch_mode.rs ~8560). Live acts on it in all nine quick drags (hm1217-escsel-sk, -dragst-sk, -dragst-skj) and ignores it only after slow or tiny ones
-  (dragclick3, splhandle): most likely live2's box rule (ignored when the pointer is still within about 10 px in x and y half a second after the press). Don't
-  build before live2's cells. psui builds the box side and leaves the drag's line to me. The player compares only the sketch, so it never showed this.
+**4. Next, in this order (190 takes differ, minus b3's and b4's):**
+- **DRAG-HOLD-CLICK (P1), live2's first take (relay 12:05):** the click after a line's end was dragged ACTS in 16 of 17 cells (ours swallows it after EVERY geometry
+  drag: `self.after_box = Some(BoxClick::Any)`, sketch_mode.rs ~8560). The box rule doesn't carry over. Short pulls (15 to 43 px) held about 1.5 s swallowed
+  it in older takes; hm1225-draghold t2 and draghold2 test that. live2: leave the code until then.
+- **By cause, not judged yet (setups; first lasting difference), from all9 without b3's and b4's:**
+  - Offset, 6: sk28-offset-box-ui s25 (Enter doesn't commit in ours), ev1214-sketch-offset-circle-click-inside-jump-js s22 (no OFFSET), om190-offset-ellipse s32,
+    om204-offset-conic s35 (one dimension missing in ours), sketch-offset-too-large-inward s12, ev1214-probe-sketch-offset-how s59 (the tool). **Start here.**
+  - 3 point arc, 5: ar466-3pt-inference s49 (0.5 mm), ev1213-sketch-arc-ends-on-circle-rim s18 (ours + MIDPOINT), ev1213-sketch-arc-start-1p5-outside-circle-rim s18,
+    dt186-3pt-arc-collinear s18 and sp202-arc3-collinear s18 (0.02).
+  - The VERTICAL ours lacks, 3 setups: ev1214-probe-dim-cutoff-showcons-t1..t3 s24, ta1218-vert-f26 s19, te150g-p2 s21 (ours HORIZONTAL).
+  - Spline arm drags, 4 setups, 8 takes: hm1218-armdrag2-e3, -e5, -f3, -f5. Studied before, unexplained. New clue: in all four OUR start ends exactly level
+    with the end (11.9784 = 11.9784), live's doesn't, so something in ours holds them level; no constraint does.
+  - Constraint clicks: sp154-equal-arcs s45 (Equal's radius: live 14.0033), sp188-horizontal-ends s35 (the spline's end moves 0.28 mm in x in live), sp154c-tangent-arcs s40
+    (the click on the first arc, (17, -17.5) px from the Origin, selects nothing in ours, so no TANGENT; guess, not shown: a hidden icon takes it. A UI test in the
+    tilted test window picks the arc: it needs the view turned normal).
+  - Tool state: hm1217-keysel s177, pg205-ipoly-q-side2 s30, tf203-construction s40, ev1214-probe-construction-after-spline-click s101.
+  - Single: hm1224-ellclick s274 (6 mm), hm1224-dimfil s323, hm1223-feel-hook s240 (a dimension), hm1224-rimup s50 = ev1213-sketch-line-from-circle-rim-upward s17 (3 mm),
+    ea167-drag-top s30 (6 mm), hm1218-parx s161 (a PARALLEL missing), ev1212-sketch-dimension-dblclick-retyped-same s38, fl458-arrow-drag-in/-mid s33 (0.1),
+    ss-sketch-mid-constraint-dim-edits s139, ev1214-sketch-rect-r-after-corner s30, sketch-dim-overdefine s13, sketch-linear-pattern-typed-count s14.
+  - Only the app shows it: sp202-arc-centre-origin (the player can't pick the Origin; a UI test covers it), planes seen edge on as mirror line (sk28-mirror-circle-chain,
+    sketch-mirror-about-point-refused), pasting with the pointer outside the view (cp465*).
+  - feel-bracket s233: Ctrl+Z after a drag that moved nothing: live nothing, ours the step before; one setup, 7 others agree: listed, not fitted.
 - real.py RES DIR LIVEDIR (in /root/tmp/skasm) lists each open take's first difference that LASTS (order of entities, last digit and half-drawn shapes left out);
-  known.txt holds the names already judged. 94 takes left of 188, by cause: tool state (keysel s177, polydim s46), planes seen edge on as mirror line (the app
-  only: sk28-mirror-circle-chain, mirror-about-point-refused), pattern seeds (patseed-b, -d, -d1, -d2, -d3), spline drags (armdrag2-*), pasting with the pointer
-  outside the view (cp465*: the app). feel-bracket s233: Ctrl+Z after a drag that moved nothing: live nothing, ours the step before; one setup, 7 others agree.
+  known.txt holds the names already judged (parts of names, separated by spaces). geo.py RESDIR TAKE:STEP shows what differs there and the last clicks.
 - The player: `Control+z` in 5 takes and `Control+ArrowUp` in 18 isn't understood (take_player_tests.rs ~193 replaces mod+ and ctrl+ only): that explains
   sk550-trim-escape-undo s41, -wide-escape-undo s41, sk553-trim-drag-slow-zoom s46.
 - sk550-trim-b-top s37: live's click at (18, 7) does nothing with Show constraints on (an icon?), ours trims.
