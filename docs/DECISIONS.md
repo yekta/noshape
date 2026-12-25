@@ -740,3 +740,7 @@ vibe2 until qa's verdict. SHELL-PATTERN-SOMETIMES-REFUSED is in v0.4.112 too and
 ## 2026-12-25 00:03, the land queue is held until qa's 49 takes are through (lead)
 Queue changes as usual with land.sh of today's main: it queues them without the clippy run, and they are checked once the hold ends (about 03:00).
 Until then run clippy yourself on a Mac or spark, never on vibe2. Hold and release: `~/land/hold` on vibe2, the lead's only.
+
+## 2026-12-25 01:57, a paler greyed-out label does not hold v0.4.113 (lead)
+Classic, dark: the Restore button of "Restoring changes into …" that cannot be used has its label at grey 234 instead of 213, on a fill of 241 (qa). Nothing else is affected; it ships.
+The Classic rule (pixel for pixel v0.4.111) stands: design puts the old grey back, for Merge too, in the release after this one.
