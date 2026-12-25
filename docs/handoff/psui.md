@@ -64,6 +64,16 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Then: all green and the bench under 16 ms, rebase, autosquash, matrix rows not doubled, land.sh as a unit, five lines to the lead.
 - psui-daterow landed (e9c56afe). spark: rapp is built (RB-DONE), r1.lst waits in the queue.
 
+**Second, right after the tooltips; work on it while their test runs go (lead, 18:1x, verbatim):**
+
+> DRAWING-SECTION-EDGE-LOOP, P1 (qa 18:0x): a section line placed on a model edge, its end then dragged: the drawing recomputes its 5 views in an endless loop, about 30 times a second, and redraws all the time.
+> v0.4.113 has it; since your 0a03936549 (cutting line's end) the app is busy in more steps, maybe also after the undo. Take: hm1224-drw-sectline t2, cut after the fourth drag; qa is timing the first drag and its undo on both versions and has the logs.
+> Likely (my guess, check it): the evaluation writes the line's end back from the edge it is tied to, that counts as a change and starts the next evaluation.
+> Mend: an evaluation never changes the document by its own result; a value written back only when it differs beyond the tolerance.
+> Test: drag the end, then count evaluations over 2 s of no input: 0, also after the undo and after a click elsewhere; the same for detail circles, broken-out sections and dimensions tied to edges.
+
+Not started. It needs a worktree of its own: psui-uf3 is free (its branch landed); psui-undo stays on psui-tips until the tooltips are queued. Changes in crates/drawing: full ops tests before landing.
+
 **Then the list, as of 16:59:**
 
 Order from the lead (15:48): a failed land first; then the flange ticket, edge reach, the Midpoint replay with the triad menus, HELD-POSITION. spark is with the release until about 17:45. At most 40 lines a command, one ticket on each Mac, end the turn at 180k, report only a land or a failure.
