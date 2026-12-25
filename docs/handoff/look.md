@@ -22,7 +22,7 @@ list of every shared helper in crates/ui (21,000 alone), this file (14,000) and 
 
 Worktree look-next, its copies on both Macs and the three old tags are removed. **On spark `~/agents/look-next` stays: the picture ticket builds look-panels' source there** (same path, so only what changed compiles); remove it once look-panels has landed.
 
-## NOW 1: look-panels (`1bf20c02fb`, 11 commits on design's `765735adf4`), not queued to land
+## NOW 1: look-panels (`1bf20c02fb`, 10 commits on design's `765735adf4`), not queued to land
 
 New look only, Classic's branches kept. It lands after design-screens, which was not on main at 13:32: then rebase on main, land. In it:
 - Section view, Isolate, the analysis panels, Draft, Flatten in the Mate dialog's layout; system check's even rows; Preferences' header; the release dialog's button heights; merge and restore dialogs.
