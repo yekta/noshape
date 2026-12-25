@@ -328,6 +328,12 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   bool 12-22 09:2x: FIXED, in the gate, not landed (974a30ce4c). Both knurls are ours again: 5.0 and 9.7 s in the app (release CLI on spark, another machine than qa's). Causes: 1784650280
   and 497c3f4fc9. OCCT's result there was wrong too, not only slow: on 4 grooves of the Ø25 × 10 it cut nothing, on 10 grooves of the Ø25 × 25 it took 269 mm³ where they take 37.5.
   12-22 10:18 bool: fix ready but NOT landed: its gate finds c2-parting-line-draft-parting-line worse (Split 3: each part 36 edges for live's 34); all else passes. Both knurls on one host, without and with it: 25.6 -> 2.5 s, 92.9 -> 5.6 s.
+- [ ] P3 **BOOL-BENT-TUBE-CUT-DECLINED (bool)** bool-corpus 4a71ecd0ff04906b and 62565707d99fed2e: a quarter tube (r 2 / 4 mm, 2 m from the origin) less a bent
+  sweep over its end. Ours declines ("a non-manifold result"), OCCT's cut takes nothing away (565.298182 and 376.802623 mm³, the uncut parts' volumes), which the check of
+  a cut's result rightly refuses, so the feature ends in an error. The same in v0.4.112.
+- [ ] P3 **SHELL-REFUSAL-WORK-JUMPS (bool)** a Shell that ends in an error does up to 1.7 times the work from run to run: c2-config-parts-sprockets, 1 mm outwards, four faces, 21 runs
+  on ymini2 (12-25): v0.4.113 1309 to 2096 billion instructions (mean 1702), main with OCCT 0043-0046 1310 to 2242 (1720), bool-endless 1294 to 2103 (1692); 17 to 181 s, by the cores
+  it got. Find what its threads leave out or do twice.
 - [ ] P2 **T2-SPHERES-CURVED-CUT-DECLINED (bool)** OURS declines, OCCT's result is used. kernel `bool_patterns::spheres_cut_from_a_curved_part_as_its_points_say`: "a piece shorter than its
   vertices' distance". In the app the feature stays Ok but differs from live: cf-surface-pattern's Surface Pattern 3 129/386/259 faces/edges/vertices, live 131/387/258 (the same in
   qa's runs of 12-08, 12-10 and 12-22, so not new).
