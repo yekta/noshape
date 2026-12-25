@@ -1,4 +1,4 @@
-# look: handoff (2026-12-25, 23:43 UTC)
+# look: handoff (2026-12-25, 23:55 UTC)
 
 Owns the icons, the 3D view's look and the view cube, and the new look of Documents, Preferences, company settings, history, releases, Feature Studio, section view, Isolate, the analysis panels, tool search, shortcuts, help
 (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`). The new look shows only with `NOSHAPE_THEME=light|dark`; Classic is to stay v0.4.111's, pixel for pixel.
@@ -19,37 +19,51 @@ Owns the icons, the 3D view's look and the view cube, and the new look of Docume
 
 **Context:** `grep -n` first, at most 40 lines cut at 160 characters, `git diff --stat` instead of the diff; a picture only when a script has shown that it changed.
 
-## NOW 1: my screens, one commit on main: `9ee34acf53` (branch `agent/look-split`, worktree look-panels), not queued to land yet
-Preferences, company settings, history, releases, Feature Studio and tool search with shared parts and the theme's steps, without design's branch (the lead's order, ~21:45: land what doesn't wait
-for design, split it if a part stands alone). **The lead, 23:39: this comes first now, straight on.**
-- Clippy (`ls1`) and all tests of the 12 crates (`lt1`, 23:28) are green; it merges with main without a conflict.
-- App on spark: `~/tmp/look/bin/s11` = this commit and the two-tone change (NOW 2) together, so one Classic compare serves both. One ticket plays `fin` (20 jobs, 200 %, light and dark: Preferences,
-  export rules, company, history, release candidate, revision history, Feature Studio compare, tool search, Documents `ds-docs`, section view), then `hc1` and `hc2` (Classic against v0.4.111).
-  In spark's queue since 22:50, 9th at 23:40. One background script fetches all three and prints what differs.
-- Classic with the older app `s9` was clean in both halves (pictures in `win/hc1-s9`, `win/hc2-s9`): only a temporary folder's name (y 973 to 984, or 1061 to 1072), a clock's minute and a blinking text cursor differ.
-- **Then:** Classic clean -> `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` in look-panels. `fin` in crops at 200 % (cut shadows, dividers touching cards, uneven rounding), whole windows
-  saved with `keep.py`, and one message to the lead with the paths, light and dark, of Preferences, company settings, history, releases, Feature Studio and Documents. **These pictures come before the icons.**
-- Tell the lead with them: the one wanted Classic difference, Search history's filter lists open under their field, as live.
-- Look at what was mended and not yet seen: the room above Preferences' section names (`section_gap`, was 24 to 46 px), its library table's indent, the orange mark of a changed release field (`field_mark` follows the
-  round corner), the release table's cells under their names, Modified over its times, tool search's rows and key chips (`finder_row`, `finder_keys`).
-- When landed: remove worktree look-next (made only to build for spark), then the copies `~/agents/look-next` on spark and vibe2 and `~/noshape-host/agents/look-panels` on ymini2 once nothing needs them.
-## NOW 2: the icons: drawing is STOPPED
-**The lead, 23:39, in its words:** "Stop drawing icons for now (your 58 and the assembly's 26): the user rejected the rounding again, and the rule itself is wrong. One radius everywhere turns narrow
-corners into blobs (the shell's top left tip). I'm working out the new rule with a second model and send it to you with finished examples. The 15 queued icons may land as they are, nothing to undo."
-- **The 15** (with Fillet, Chamfer, Draft as they were): queued 23:20 as `59edc5c7`, alone.
-- **The 58:** second version by the old rule (one radius 1.1 / 2.1), passed by an independent reviewer after three rounds; not landed. `/root/keep/lead/icons58/` (`sheet.png`, `final/*.svg`, `scripts/`);
-  made in `/root/look-scratch/g58` (`g1.py` ... `r8.py`, each on the one before; `run.sh r8` draws and checks with corners.py and `chk.py`; `rev.sh` makes the reviewer's pictures). What each picture shows
-  can stay when the rule for the corners changes; the radii sit in `op`, `cl`, `rp` and `R`.
-- **Assembly:** 23 drawn the same way (`h1.py` ... `h5.py`, `outa/`), reviewer: NO GO, not mended (rack and pinion, cylindrical, group, screw, gears, replace part, insert against create in context).
-- **Third tone:** "yes, merge secondary-line into secondary, redraw none; the scrollbar's hover, the empty pages' art and the release links get a token of their own with today's value. Its own small land,
-  with the Classic compare." Branch `agent/look-twotone` does it (token `icon.quiet`), checked out in look-notes on main of 23:26. Clippy clean (`2t-c`), tests `2t-t` run on ymini2. Lands when they and Classic (`hc1`, `hc2`) are green.
+## NOW 1: my screens, one commit: `11133b93ed` (branch `agent/look-split`, worktree look-panels), rebased 23:44 on design's focus ring
+Preferences, company settings, history, releases, Feature Studio and tool search with shared parts and the theme's steps. The lead, ~23:43: "look-panels landed when its tests are green, then Preferences,
+company settings, history, releases, Feature Studio, Documents, light and dark. Check your pictures at 200 % before sending them (rounding concentric and from the scale, no cut shadows, even gaps, no divider touching a card)."
+- All tests of the 12 crates were green on the older base; since the rebase only the style guard ran. `land.sh` runs since 23:44 (log `/root/look-scratch/land-split.log`): its clippy waits for spark's job
+  (ends ~00:11), then it queues by itself; the queue runs the full tests. "QUEUED" missing in the log = look at the error there.
+- It lands before the new Classic compare. The last one (older app `s9`) was clean; a difference found now is mended on main.
+- `b13.sh` builds this commit and the two-tone change on spark and puts it in the place of `~/tmp/look/bin/s11` unless the ticket has started (then `bin/s13`); result `b13.finished`.
+- Ticket on spark since 22:50 (9th at 23:50): `fin` (24 jobs, 200 %, light and dark: Preferences, export rules, company, history, release candidate, revision history, Feature Studio compare, tool search,
+  Documents `ds-docs`, section view, Create version, empty history search), then `hc1`, `hc2` (Classic against v0.4.111). One background script fetches and compares.
+  Asked the lead twice whether it may go first (`SLOT_FIRST=1`); no answer yet, so it keeps its place.
+- **Then:** Classic may differ only by a temporary folder's name (y 973 to 984, or 1061 to 1072), a clock's minute and the blinking cursor. `fin` in crops at 200 %, whole windows saved with `keep.py`, one message
+  to the lead with the paths, light and dark. Tell it with them: the one wanted Classic difference, Search history's filter lists open under their field, as live.
+- Look at what was mended and not yet seen: the room above Preferences' section names, its library table's indent, the orange mark of a changed release field, the release table's cells under their names,
+  Modified over its times, tool search's rows and key chips.
+### Drag marks: `e1cf9f137b` (branch `agent/look-drop`, on top of `11133b93ed`), not compiled yet
+What is dragged, the item it would go into and the line between rows are one part each: `noshape_ui::drag_pill`, `drop_into`, `drop_line` (crates/ui/src/drop.rs, tests drop_tests.rs), about 20 places; Classic keeps its own.
+- `dr.sh` waits for the land above to be queued, checks this branch out in look-panels, runs clippy (`dr-c`) and the tests (`dr-t`) of 7 crates on ymini2.
+- `b12d.sh` starts after `b13`: checks it out in look-next, builds `bin/s12` on spark, then plays `dg` (4 held drags, light and dark). Look at them at 200 %, Classic compare, then land.
+- When all has landed: remove worktree look-next, then the copies `~/agents/look-next` on spark and vibe2 and `~/noshape-host/agents/look-panels` on ymini2; old `bin/s8`, `s9`, `s10` on spark.
+
+## NOW 2: the icons are ON again (the lead, 23:52), after the screen in hand
+**The lead's order, in its words:** "(1) Copy shell, rib, revolve, mirror and boolean from /root/keep/lead/icons8/new into icons/flat (the other 13 are the same as in your 59edc5c7) and queue them on top of it.
+(2) Redraw your 58 by the new rule, DESIGN.md "Icons" on main: radius by the corner's angle (1.1 x tan(angle/2), 0.42 to 1.6), gap edge concentric (+1), inner bends 1.1 on both edges, cuts right through stay
+sharp, no body with torn ends. Helpers: eq() and rad() in /root/lead-scratch/icons8/set.py, sheets with sheet.py and r2.sh. Compare every icon with fillet and with the new shell, rib and revolve. (3) Then a fresh
+strict reviewer (your own subagent, told to look as an angry art director at 400 % and at 16/20/24 px, light and dark, and to ask of each icon: does it say its operation, does anything look missing, any blob?)
+until GO; only then the sheet comes to me. The assembly's 26 after that, the same way."
+- **(1) done, being queued:** `a6d14ba257` on `59edc5c7` (branch `agent/look-feature18`, in look-notes; files equal to the lead's, two tones each). `land.sh` runs since 23:54, log `land-five.log`; it queues by itself.
+  The 15 (`59edc5c7`) were in the queue's running batch at 23:43, not on main at 23:50. **Leave look-notes on this branch until the log says QUEUED.**
+- **(2) the 58, not begun:** they stand as drawn by the old rule (one radius 1.1 / 2.1): `/root/keep/lead/icons58/`, made in `/root/look-scratch/g58` (`g1.py` ... `g6.py`, `r1.py` ... `r8.py`, each on the one before;
+  `r8.ICONS` maps a name to a function that gives [(role, shape)]; `run.sh r8` draws and checks; `show.py`, `sheet.py`, `rev.sh` make the pictures; names in `/root/look-scratch/f56/p7.names`).
+  90 degree corners keep 1.1, so only the other angles change. Plan, a step after `r8` instead of 58 rewrites: walk each dark outline, find each corner's arc (a run of short segments of one radius, up to
+  ~2.3, turning less than 150 degrees), put the corner back where its tangents meet and round it with `rad()`; leave circles, waves and round arrow ends alone. Then cut the pale body again with the dark one
+  grown by 1, giving back what a smaller dark corner frees inside the body; 1.1 on both edges of an inner bend; free pale corners by their angle, the block's own corners as in Fillet.
+  After that look at each picture: does it say its operation, does the body look whole. `corners.py` still asks for a radius of 1.05 or more, so narrow corners (0.42 up) will be named; read those by the new rule.
+  The lead's `icons8/critique.md` shows how strict the review is.
+- **(3)** reviewer until GO, then the sheet to the lead; no icon picture leaves before that.
+- **Assembly after it:** 23 drawn (`h1.py` ... `h5.py`, `outa/`), NO GO and not mended (rack and pinion, cylindrical, group, screw, gears, replace part, insert against create in context).
+- **Third tone:** branch `agent/look-twotone` (`beaab9061e`, token `icon.quiet`) merges secondary-line into secondary. Clippy clean, tests `2t-t` run on ymini2 since 23:40. Lands alone when they and Classic (`hc1`, `hc2`) are green.
 
 ## NOW 3: waits for design's branch (`agent/look-panels`, `75ed520661`)
 Section view, Draft, Flatten and the analysis panels (`section_dialog.rs`, `draft_tool.rs`, `flatten_tool.rs`, `analysis_tools.rs`) draw their picks with design's pick boxes (`query_x`, `result_box`,
-`result_row`), so `9ee34acf53` keeps main's files. When design-screens is on main: take these four files from `agent/look-panels`, rebased, with tests, pictures and a Classic compare. Then my screens onto
+`result_row`), so `11133b93ed` keeps main's files. When design-screens is on main: take these four files from `agent/look-panels`, rebased, with tests, pictures and a Classic compare. Then my screens onto
 design's five sizes (only `room`, `item_height`, `text_step` change), popups with a fixed `top` onto `menu_gap`, the update card's small buttons, the notices button's `focus_ring`, concentric tiles.
 - design knows (its handoff has it): where we overlap it takes my side, except `popup_bar`, `inset`, `seam` and `centred_title`; and its field fill no longer covers Feature Studio's code (`2640c0b4da`, not compiled when told).
-- List of things drawn twice: `/root/lead-scratch/design/drawn-twice-look.md`, points 1 to 16.
+- List of things drawn twice: `/root/lead-scratch/design/drawn-twice-look.md`, points 1 to 17 (17: the drag marks).
 Landed since the last handoff: `4c226d73` (shadows, title bar, Documents' icons), its worktree and copies are gone.
 ## My screens and their state
 
@@ -58,7 +72,7 @@ Landed since the last handoff: `4c226d73` (shadows, title bar, Documents' icons)
 | Documents, shortcuts, custom properties, numbering, Feature Studio and its search, release settings, workflow, history | on main; pictures shown or taken by the lead |
 | Compare | on main with the readable blue row; picture to be taken again (run si) |
 | Section view, Isolate, analysis panels, tool search, About, system check, merge and restore, workspace protection, publish, version Properties, configuration dialogs, revision history, release candidate | in look-panels; no picture yet (run si) |
-| Preferences, company settings, history, releases, Feature Studio, tool search | in `9ee34acf53`; pictures from run `fin` |
+| Preferences, company settings, history, releases, Feature Studio, tool search | in `11133b93ed`; pictures from run `fin` |
 | Help window | clean in crops at 200 % (900 x 560, light); not shown yet |
 | Create version | title changed in look-panels; not judged |
 | Empty history | on main; `show-history-empty` is from 24 Dec 22:02 |
