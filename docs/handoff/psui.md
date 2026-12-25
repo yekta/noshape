@@ -30,21 +30,18 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-25 19:04)
+## NOW (12-25 19:44)
 
 Lead 19:04: land the two below, then in this order: FLANGE-EDIT-HISTORY-ERROR, edge reach, the Midpoint replay, the assembly triad menus, TAKE-DRW-HELD-POSITION.
 
-**1. DRAWING-SECTION-EDGE-LOOP.** release-fix/loop = 2652c91eed (one commit on v0.4.114), pushed; drawing-ui 261, ops, drawing, scene green. The lead cut release/v0.4.115 from it; qa plays both looping documents in that app: not my part.
-- Main: the same commit 89db8151f0 (psui-uf3, branch psui-loopm). Unit psui-landloop runs land.sh -> /root/psui-scratch/land-loop.log ("QUEUED", then "END rc"). A land.sh rebase may change the sha: take the landed one from `land.sh --status`.
-- After the land: `bash /root/qa-scratch/bin/loopcheck.sh <sha8>` (ok / LOOP / NOT MEASURED), open both of qa's documents in that app (work on a copy; /root/qa-scratch/loop/section-loop-v0.4.113.noshape and …v0.4.114.noshape, tab "Part 1 Drawing 1"), send qa the result, tick qa's line in TICKETS.md.
+**1. DRAWING-SECTION-EDGE-LOOP.** In v0.4.115 with qa's GO (release-fix/loop = 2652c91eed). Main: 89db8151 (branch psui-loopm) is in the land queue, checked again since 19:13; not landed at 19:44.
+- After the land: `bash /root/qa-scratch/bin/loopcheck.sh <landed sha8>` (ok / LOOP / NOT MEASURED), open both of qa's documents in that app (work on a copy; /root/qa-scratch/loop/section-loop-v0.4.113.noshape and …v0.4.114.noshape, tab "Part 1 Drawing 1"), send qa the result, tick qa's line in TICKETS.md.
 
-**2. Tooltips (P0 from the user; rule in docs/DESIGN.md "Tooltips").** d643ab7dca, one commit on main of 18:58 (psui-undo, branch psui-tips; before the squash: psui-tips-pre). They go to main only, not into v0.4.115; no release-fix/tips branch exists or is wanted.
-- Green before the rebase: part-studio-ui 1439, app-core, ui, assembly, history, start, variable, feature, release, preferences, the app; bench: a hover in a sweep over 200 features, its tooltip and the frame, median 0.27 ms, p95 0.32 ms (release build).
-- Queued: unit psui-tpc (ymini, was waiting for its slot): drawing-ui tests and clippy over the workspace -> tpc.log. Unit psui-landtips waits for it and for land-loop.log, then lands by itself if both are green -> land-tips.log ("NOT LANDED: …" says why not). Leave psui-undo alone until it says QUEUED.
-- After the land: tell the lead in at most five lines, with the frame time.
+**2. Tooltips (P0 from the user; rule in docs/DESIGN.md "Tooltips").** 6c27764c (psui-undo, branch psui-tips; it carries cf5fb848) is in the land queue, third at 19:26; main only, no release-fix/tips. All its crates' tests and clippy green; it merges with the loop's change (its drawing test was moved so that they don't meet).
+- After the land: tell the lead in at most five lines, with the frame time (a hover in a sweep over 200 features, its tooltip and the frame: median 0.27 ms, p95 0.32 ms, release build).
 
-**3. State 19:17, in the lead's order** (89db8151 is queued and checked again since 19:13; psui-uf3 may change branch):
-- FLANGE-EDIT-HISTORY-ERROR + edge reach: psui-uf3, branch psui-reach = 115017dac7, squashed to three commits on main of 19:14 (before: psui-reach-pre). Unit psui-er2 -> er2.log (ymini2: render, app-core, assembly-ui, part-studio-ui, clippy). Queue it only after 89db8151 has landed (same worktree: it would replace that job) and its takes are judged.
+**3. State 19:44, in the lead's order** (FLANGE-EDIT-HISTORY-ERROR first):
+- FLANGE-EDIT-HISTORY-ERROR + edge reach: psui-uf3, branch psui-reach = 115017dac7, squashed to three commits on main of 19:14 (before: psui-reach-pre). Unit psui-er2 -> /root/psui-scratch/er2.log (still waiting for its slot on ymini2 at 19:44: render, app-core, assembly-ui, part-studio-ui, clippy). Queue it only after 89db8151 has landed (same worktree: it would replace that job) and its takes are judged.
 - spark: r1.lst now has 174 takes, sorted: the flange session, capp/mapp pairs (old and new reach), Midpoint, 11 triad menus, triad drags, boxes, the rest. It waits behind qa's v0.4.115 plays (which go first) and four older tickets; nothing is stuck.
 - Triad menus: the 11 takes are asm-triad-*; live's state has `list.highlighted`: the last row when the menu opens upwards, 26 of 29 when its top meets the window's (asm-triad-rotate-*). Our os_menu.rs has both rules; no play of them on a recent build exists.
 - TAKE-DRW-HELD-POSITION is ticked (the replay compares at the release, c92048c76f): nothing left.
