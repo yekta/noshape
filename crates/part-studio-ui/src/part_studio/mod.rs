@@ -349,7 +349,12 @@ impl DraftHistory {
         // click snaps to it) aren't a step: nothing shows (live: Undo stays
         // off after a line's first click on the origin).
         // Nor does undoing the next step keep one: it would snap as a point of the sketch (live2 hm1218-snapprio s2505).
-        if only_hidden_added(&self.last, current) {
+        // One that goes again (Escape after that click) isn't a step either: Undo takes back the step before (live
+        // ev1211-tile-over-line-line-tool-undo-redo s36).
+        if only_hidden_differs(&self.last, current) {
+            if new_hidden(&self.last, current).is_empty() {
+                self.last = current.clone();
+            }
             return false;
         }
         // A constraint glyph tile dropped somewhere else isn't a step either (live sk-hover-combined-1201 4).
@@ -424,8 +429,14 @@ fn only_glyphs_moved(a: &Feature, b: &Feature) -> bool {
     g == *a
 }
 
-/// Whether `b` is `a` with only reference-only sketch entities added.
-fn only_hidden_added(a: &Feature, b: &Feature) -> bool {
+/// The reference-only entities of `b`'s sketch that `a`'s doesn't have.
+fn new_hidden(a: &Feature, b: &Feature) -> Vec<u32> {
+    let (Some(ParamValue::Sketch(x)), Some(ParamValue::Sketch(y))) = (a.params.get("sketch"), b.params.get("sketch")) else { return Vec::new() };
+    y.sketch.entities().filter(|e| e.reference_only && x.sketch.entity(e.id).is_none()).map(|e| e.id.0).collect()
+}
+
+/// Whether `a` and `b` differ only in reference-only sketch entities, added or gone.
+fn only_hidden_differs(a: &Feature, b: &Feature) -> bool {
     let (Some(ParamValue::Sketch(x)), Some(ParamValue::Sketch(y))) = (a.params.get("sketch"), b.params.get("sketch")) else { return false };
     let shown = |d: &noshape_model::sketch_feature::SketchData| d.sketch.entities().filter(|e| !e.reference_only).cloned().collect::<Vec<_>>();
     let rest = |f: &Feature| {
@@ -435,7 +446,7 @@ fn only_hidden_added(a: &Feature, b: &Feature) -> bool {
     };
     // (A stand-in's model reference comes with it: live sk34-origin-distance-then-width s24, the Dimension tool's pick of
     // the Origin.)
-    let hidden: Vec<u32> = y.sketch.entities().filter(|e| e.reference_only && x.sketch.entity(e.id).is_none()).map(|e| e.id.0).collect();
+    let hidden = [new_hidden(a, b), new_hidden(b, a)].concat();
     let data = |d: &noshape_model::sketch_feature::SketchData| {
         let mut v = serde_json::to_value(d).unwrap_or_default();
         if let Some(o) = v.as_object_mut() {
@@ -446,8 +457,7 @@ fn only_hidden_added(a: &Feature, b: &Feature) -> bool {
         }
         v
     };
-    y.sketch.entities().any(|e| e.reference_only)
-        && shown(x) == shown(y)
+    shown(x) == shown(y)
         && x.sketch.constraints().eq(y.sketch.constraints())
         && data(x) == data(y)
         && rest(a) == rest(b)
