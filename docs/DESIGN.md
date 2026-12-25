@@ -82,6 +82,22 @@ stand 4 px apart and 8 px after the text. Every dropdown is 32 px high like the 
 a split button's arrow is in the middle between the line and the button's edge (`split_arrow`, `split_box`). Every window, dialog and panel
 closes with one cross (`close_mark`). An icon or a word that doesn't fit whole is left out, never cut.
 
+**Rounding is a scale, and what wraps a shape is concentric with it** (user, 12-25). Every corner comes from the theme's `[radius]`; a
+component never brings a number of its own, and none is left to the UI library's defaults.
+- The step follows the item's drawn height, whatever the item is: `xs` 4 (up to 18 px: key chips, checkboxes, badges, swatches), `sm` 6 (19 to
+  27: small buttons, chips), `md` 8 (28 to 39: buttons, fields, dropdowns, menu items, rows, tabs, tool and rail buttons), `lg` 12 (40 to 63:
+  tiles, notices), `xl` 16 (64 and more: cards, panels, dialogs), and `full` for round things. Two items of one height always have one rounding.
+- What wraps items is the item's step with a plus: `md+` is the box around `md` items. Its radius is computed, never typed: the item's radius plus
+  the room between the two edges, a line between them included. A menu with 4 px room around `md` items is `md+` = 12; a card with 8 px room
+  around `md` rows is 16, the same as `xl`. The room is the same on all sides, so the two curves run side by side all the way round.
+- It holds for everything whose items fill it: menus, dropdowns, lists, popovers, segmented controls, tab bars, rails, toolbars, chip fields, and
+  a header or picture that reaches a card's corner. A small mark standing free inside an item (a key chip in a menu row) keeps its own step.
+- Joined parts (a split button's two halves) round only the outer corners, by the step of the whole.
+- Tests hold it: each wrapper's radius equals its item's plus the room, each item's step matches its height, and the guard refuses a typed-in radius.
+
+**A shadow is never cut** (user, 12-25). It fades out fully on every side: nothing beside or below a card paints over it or clips it. The ground is
+painted once, behind all cards; the strips and rooms between them have no fill, and a scrolling area leaves its cards' shadows room.
+
 **States switch at once** (user, 12-23). Hover, pressed, selected, focused and disabled looks change in the very next frame, on and off:
 no fade, no colour or opacity transition, no sliding highlight, in the components and in the 3D view alike. The `[motion]` tokens are
 only for things that open, close or move (a tooltip, a toast, the camera), never for a state.
