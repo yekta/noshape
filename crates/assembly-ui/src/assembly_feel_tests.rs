@@ -3209,27 +3209,42 @@ fn a_part_mated_flush_in_a_fixed_parts_face_is_dragged_from_there(cx: &mut TestA
         let v = view.read(cx);
         format!("over {:?}, hover {:?}", v.hover_overlay, v.hover.as_ref().map(|h| (h.path.clone(), h.kind)))
     });
+    // Released where it was pressed, it is the connector's click.
+    click_at(cx, window, &view, press);
+    settle(cx, window, &view);
+    let (picked, what) = cx.update(|cx| {
+        let v = view.read(cx);
+        (!v.selected_connectors(cx).is_empty() && v.selected.is_empty(), format!("mate {:?}, parts {:?}, entities {}", v.selected_mate, v.selected, v.ui.entity_sel.len()))
+    });
+    assert!(picked, "clicked: the connector ({what}; {over})");
+    assert!((place(cx, "Part 2 <1>") - two).length() < 1e-9, "a click moves nothing");
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.clear_selection();
+        v.refresh_scene(false, cx);
+    }));
+    cx.executor().advance_clock(std::time::Duration::from_secs(1));
+    move_to(cx, window, &view, press + DVec2::new(3.0, 0.0));
+    move_to(cx, window, &view, press);
     drag(cx, window, &view, press, press + DVec2::new(300.0, 44.0));
     wait_until(cx, window, &view, |v, _| v.drag.is_none());
     settle(cx, window, &view);
     let (now1, now2) = (place(cx, "Part 1 <1>"), place(cx, "Part 2 <1>"));
     assert!((now2 - two).length() > 0.005, "Part 2 is dragged: {two:?} -> {now2:?}; {over}");
-    assert!((now1 - one).length() < 1e-9, "the fixed Part 1 stays: {one:?} -> {now1:?}; {over}");
-    // Released where it was pressed, it is the connector's click.
-    cx.update(|cx| view.update(cx, |v, cx| {
-        v.clear_selection();
-        v.refresh_scene(false, cx);
-    }));
-    settle(cx, window, &view);
-    let again = cx.update(|cx| view.read(cx).viewport.read(cx).project(now2 + glam::DVec3::new(0.061, 0.001, 0.030)).unwrap());
-    click_at(cx, window, &view, again);
-    settle(cx, window, &view);
-    let (picked, what) = cx.update(|cx| {
+    let turned = cx.update(|cx| {
         let v = view.read(cx);
-        (!v.selected_connectors(cx).is_empty(), format!("over {:?}, mate {:?}, parts {:?}, entities {}", v.hover_overlay, v.selected_mate, v.selected, v.ui.entity_sel.len()))
+        let id = v.assembly(cx).unwrap().instances.iter().find(|i| i.name == "Part 2 <1>").unwrap().id;
+        noshape_model::assembly::eval::placement_to_frame(&v.result.solved.placement(id).unwrap()).rotation.to_scaled_axis().length()
     });
-    assert!(picked, "clicked: the connector ({what})");
-    assert!((place(cx, "Part 2 <1>") - now2).length() < 1e-9, "a click moves nothing");
+    assert!(turned < 1e-6, "live moves it without a turn (hm1224-asm-ctrlbox2 s23): {turned} rad");
+    assert!((now1 - one).length() < 1e-9, "the fixed Part 1 stays: {one:?} -> {now1:?}; {over}");
+    // (The pin has sunk 6.6 mm: the block stands before the connector there.)
+    let at = press + DVec2::new(300.0, 44.0);
+    let front = cx.update(|cx| {
+        let v = view.read(cx);
+        let hit = v.raycast(at, &[], cx).map(|t| t.path[0]);
+        v.assembly(cx).unwrap().instances.iter().find(|i| Some(i.id) == hit).map(|i| i.name.clone())
+    });
+    assert_eq!(front.as_deref(), Some("Part 1 <1>"), "in front of the dragged pin");
 }
 
 /// Live asm/hover-list-1122 a04: a click on a face shows the triad at the click, under the pointer, unlit (its ring
