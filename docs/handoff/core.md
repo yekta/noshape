@@ -1,20 +1,26 @@
 # core: state
 
-Brought up to date 10:45 UTC, 12-25.
+Brought up to date 11:43 UTC, 12-25.
 A finding of qa on a release comes before everything. 08:32:52, 12-24: I emptied ~/agents on vibe2 and spark by mistake. The lead runs the recovery: restore nothing, leave vibe2's ~/recovered-agents-1224 to qa. rmwt.sh takes one name and one host per call.
-ymini and ymini2: at most one ticket on each. The lead waits for the fillet fix until 12:00 (tell them if it is not queued by 11:40).
+ymini and ymini2: at most one ticket on each.
 
-## 1. FIRST: queue the fillet fix (linear-rail at 2 mm) when tests and picks are green
-**Branch core-regr = parked/core-regr, 9f13f577ac** (three commits, rebased on main; the code measured on the hosts is 333bd0d6c5, the same but for main's own changes). Queue without asking the lead; then one message with the sha to the lead and qa.
-- Cause of the slowness: a cone section's sides were splines with knots of their own, so a tool lofted through 62 sections had sides of 1,308 poles. Now `even_spline` (even parameters, shared knots; only the `deep` branch of ball_section_deep), the fine walk turns up to 6 degrees a step (0.9945 / 0.9986; 0.9986 needs 79k steps on the test's part, 0.9965 and 0.99 give bad bodies on the rail), Boolean bounded by ROLLED_OFF_WORK = 40,000.
-- With the bound at 15,000 (ymini2): linear-rail 2 mm 0.42 s, mirrored edge 0.40 s, 1 mm builds on both, Fillet 4 0.09 s, 17 model tests green. The bound is 40,000 because the step count changes from run to run (ticket FILLET-WORK-JUMPS); a probe build at 40,000: 0.59 to 0.66 s on a busy ymini2. Limit 0.76 s; Fillet 4 0.43 s.
-- **Running on ymini2**: unit core-tp, /tmp/core-tp.log (.tp.sh: CLI, both checks, the picked tests, 4,217 picks against LN, then all model tests; ends "## TP DONE"). Expected differences only: the 12 refused picks (bushing2-0 4, c2-rib-wrap 2, cf-syncro-rotator 2, learning-center-ivan 4), screws HANG to Error, martinl 41 faces. linear-rail's mirrored edge must be Ok.
-- Unit core-rep, /tmp/core-rep.log: after the picks, the mirrored edge at 1 mm 20 times in a row (the lead's condition: 20 Ok).
-- Clippy of the rebased tree on vibe2: /tmp/core-clip.log (rc in its task's output).
-- **Then**: `touch -c` the changed files, land.sh from core-regr in the background with NOSHAPE_LAND_QUEUE_HOST=vibe2.
-- **Third in ymini's queue**: unit core-rg6, /tmp/core-rg6.log (.rg.sh with the same code: also parity, shapes, times; ends "## RG DONE"). Need not be done before queueing; tell the lead at once if something differs. The run before it (a43bd6c5a2: finer walk, bound 15,000) had parity equal, shapes 0 differ, times 0 slower.
-- ymini2's tmp/core-s4 was found empty at 10:23 (q252, r111cli, baselines); q252, kept-ln.json, r.py, sig.py are copied there again from ymini, r111cli and the walks are not.
-- After landing: remove core-regr's worktree, branches (core-regr-pre too), copies on ymini, ymini2, vibe2, and tmp/core-s4/regr, reg, pb.
+## 1. FIRST (P1, lead 12-25): FILLET-AFTER-DELETED, a deleted fillet changes a later one in the same session
+**The case**: c2-config-parts-linear-rail, 1 mm: fillet the top edge (-50, 0, 6.5) (pick 24 with propagation, 25 alone), delete it, then the edge (-8.9804, -1.4909, 0.0869) with propagation (pick 28; the other side (-91.0196, ...), pick 20, too). The second is refused every time ("too much work" at 40,000 steps); in a fresh session it builds. None of the other 26 earlier picks does it. A higher bound is no cure (refused at 15,000 too).
+**Measured (ymini2, tmp/core-s4/pb; scripts also in core-scratch/reg1225)**
+- The body is the same object before and after, with the same sums of tolerances, counts of curves, flags and no triangulation; its BRepTools text is the same to the byte. So no enlarged tolerances. Not excluded: differences below the text's 15 digits, state kept beside the shape, per-thread flags.
+- The rounds' tools and all debug lines are the same up to the cut; only the cut (`fillet.tools`) runs on. It stays so for as long as the document is open; closing and opening a fresh copy in the same process cures it (once tried).
+- NOSHAPE_BREP_NOCACHE=1 (our Boolean's kept form) changes nothing.
+- 6 runs each: fresh 5,195 to 10,031 steps; after pick 24 over 40,000 (serial, as shipped), but 10,507 to 14,885 and Ok with OCCT's parallel mode on. TRAP: NOSHAPE_BOP_PARALLEL=0 turns it ON (only its presence counts).
+**How common**: 156 ordered pairs in 80 documents (fillet A, delete, fillet B against B first): 0 differ, to the last digit; 22 more failed in the script (surfaces without a volume, fixed).
+**Running** (local tasks; look at the hosts' queue if they are gone)
+- /tmp/core-pr2.log (ymini2, .pr.sh + pb/pairs.py): up to 1,400 pairs, refused picks included; ends "## PR DONE", lines STATUS/FACES/VOLUME are finds.
+- /tmp/core-dg3.log (ymini, .dg.sh: builds pb/dgcli from a probe that .dg.py patches into the host's copy only), then /tmp/s6.sh: the bodies in binary (dumpa/dumpb, md5) and a call stack every 1,000 steps (core-scratch/reg1225/sa fresh, sb after pick 24).
+**Then**: where do sb's stacks sit that sa's don't? If the binary bodies differ, find what in pick 24's OCCT fillet writes to them (a copy for the fillet, as the lead suggests); if not, what is kept per shape or thread (OCCT patches 0001, 0025, 0027, 0029, 0035, 0037; OcShape's caches). Test: the pair on a synthetic rail.
+**The step count that varies (FILLET-WORK-JUMPS)** is another matter: it also differs between fresh processes (1,281 to 10,102 over 20) and doesn't grow over five fillets in one process (6,915, 6,425, 6,869, 6,579, 1,891).
+
+## 1b. core-regr LANDED 11:30 as d5e3896995 (in the 17:00 version)
+All green: 875 model tests, 20 of 20 repeats, parity sums equal (2,562/2,681), 0 of 3,118 features differ in 195 documents, 0 slower. qa times crash957 again on the candidate (0.04 to 0.34 s, at the 0.3 s limit; ymini was busy).
+The worktree core-regr is still used for the probes (.dg.*, .pairs.py, .pr.sh untracked). After the P1: remove it, branches (core-regr-pre too), parked/core-regr, the copies on ymini, ymini2, vibe2 and tmp/core-s4/regr, reg, pb on both Macs, ~/tmp/core/pb on spark.
 
 ## 2. core-leftpick (4c514b7e5a) LANDED 09:53 as 0aab51da
 Not yet cleaned up: worktree core-gentle (uncommitted probe edits, not for landing: drop them), branch core-leftpick, parked/core-leftpick, copies on spark, vibe2, ymini, ymini2 (look inside each first), tmp/core-s4 LP, RC, lnw, rcw, LN. Only after 1's checks: r.py and t3.py load shapes.py from agents/core-gentle/src.
@@ -24,7 +30,7 @@ Not yet cleaned up: worktree core-gentle (uncommitted probe edits, not for landi
 - The change: `in_line` (four edges at a vertex: a concave pick, two convex ones in line) counts as a mixed corner, the knife edge stays out (`stands_out`), the edge in line is rounded first; in blend_section.rs `folds_back` lets the ball run straight on along the wall instead of round the arc's circle. It also holds the two fixes of 1 (drop them at the rebase).
 - Test `a_lips_underside_is_rounded_with_the_edge_in_line_beside_it` (live's five cases, small and big duct).
 - No ticket: its ymini2 one was used for core-regr and is gone. ymini2's agents/core-vertex/src holds core-regr's probe code, so a run syncs it again; script .v1.sh (= .v2.sh; copies in core-scratch/duct/scripts-1225): CLI, duct cases, tests.
-- Then the whole check as .rg.sh, but only after 1 has landed. core-scratch/duct/lv.py prints live's faces at a vertex.
+- Then the whole check as .rg.sh, after the P1. core-scratch/duct/lv.py prints live's faces at a vertex.
 
 ## 4. Next
 - FILLET-REFUSAL-MINUTES: a bound for every tool Boolean (FILLET-FAIL-BOUND-SPEED: FILLET_WORK = 50000 in features.cpp; the saved documents' 121 builds take 7,433 at most, .lx.sh lists all picks') (blend_section.rs tools_boolean; TOOLS_WORK is gone; a bound makes them run on one thread, 3 times as long, so weigh that) from .chk0.sh's "tools work" list, well above the largest accepted, with core-scratch/ref/v2.sh and ref/syn.py; the
