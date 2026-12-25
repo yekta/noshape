@@ -1001,6 +1001,8 @@ pub struct SketchEditor {
     /// (live2 2c8f8ecd87, 1ccf3e4d40 ev1213-sketch-second-line-*; reversed, 1 px off, the start or the end alone, a
     /// stroke between, after the button, or turned 90 degrees (no HORIZONTAL): none).
     line_ends: Option<(EntityId, EntityId)>,
+    /// Where the pointer moved last, and in how many moves it came from a Line's start.
+    line_walk: (Option<DVec2>, usize),
     /// The end of the line an Escape ended last: the next drawing tool's first click near it aligns with it (live2
     /// ev1213-sketch-line-start-3-off-line-end, -circle-centre-3-off-line-end: a Line start or a circle's centre 3 mm
     /// off it, 2 mm off level, takes HORIZONTAL; -line-start-3-off-first-line-end-after-another-line: not an earlier
@@ -2294,6 +2296,7 @@ impl SketchEditor {
             chain_end: None,
             chain_plumb: None,
             line_ends: None,
+            line_walk: (None, 0),
             last_line_end: None,
             cursor: None,
             prev_cursor: None,
@@ -3959,6 +3962,9 @@ impl SketchEditor {
     }
 
     pub fn pointer_move(&mut self, data: &mut SketchData, p: DVec2, shift: bool, alt: bool) -> EditOutcome {
+        if self.line_walk.0 != Some(p) {
+            self.line_walk = (Some(p), self.line_walk.1 + 1);
+        }
         self.held_vertex_at = self.held_vertex_at.filter(|h| self.screen_len(p - *h) <= INFERENCE_PX);
         // Polygon side count from the pointer's distance to the centre: one side per tenth of the 2nd click's radius
         // out, one less in, rounded (live behaviours "skasm (2026-10-27) sketch polygon side count" at r 109 px, and
@@ -6581,6 +6587,7 @@ impl SketchEditor {
                             self.woken.retain(|x| *x != e);
                         }
                     }
+                    self.line_walk.1 = 0;
                     self.clicks.push(click);
                     return EditOutcome::redraw();
                 };
@@ -6613,6 +6620,8 @@ impl SketchEditor {
                     && b != q
                     && (pa.x - pp.x).abs() < self.world_per_px * 0.05
                     && (pb.x - pq.x).abs() < self.world_per_px * 0.05
+                    // (Not an upright one below another: live sketch-line-started-on-line-off-midpoint-3mm, -12mm s22.)
+                    && (pb.x - pa.x).abs() > self.world_per_px
                     // (Once: a point already plumb with another takes no second, live2 ev1214-sketch-*-toolbar-*: the
                     // start above the first line's start on the Origin; dimension-placement-distance-r1: the end below
                     // the first line's end, woken by the walk off it: one VERTICAL.)
@@ -6623,9 +6632,9 @@ impl SketchEditor {
                     // (Not among model edges in the plane: live sk547-two-selected-esc-tool on a block's face and
                     // ev1214-session-hover-on-selected on the Front plane through one give none.)
                     && self.model_lines.get().is_none_or(|l| l.is_empty())
-                    // (Only the sketch's second curve: live2 hm1219-sktools-extend s51, extend2 s39, a third or fourth
-                    // level line right after one the same at both points' pixel x takes none.)
-                    && sk.entities().filter(|e| !e.external && sk.curve(e.id).is_some()).count() == 2
+                    // (Only when the pointer walked there: after one jump onto the spot none, 104 of 104 takes, whichever line
+                    // it is; live2 hm1225-lineunder, ev1214-probe-dim-cutoff-showcons.)
+                    && self.line_walk.1 > 1
                 {
                     let _ = sk.add_constraint(ConstraintKind::Vertical { a: q, b: Some(b) });
                 }
@@ -17034,6 +17043,46 @@ mod tests {
         assert_eq!(got, ["Coincident", "Horizontal", "Horizontal", "Vertical", "Vertical"]);
     }
 
+    /// Live sketch-line-started-on-line-off-midpoint-12mm s22: an upright line walked out below an upright one joins no ends.
+    #[test]
+    fn an_upright_line_below_the_last_one_takes_no_vertical_between_their_ends() {
+        let (mut ed, mut d) = editor(Tool::Line);
+        for (from, to) in [(0.010, 0.025), (-0.030, -0.015)] {
+            let (a, b) = (v(-0.012, from), v(-0.012, to));
+            click(&mut ed, &mut d, a);
+            for k in 1..=3 {
+                ed.pointer_move(&mut d, a.lerp(b, f64::from(k) / 3.0), false, false);
+            }
+            click(&mut ed, &mut d, b);
+            ed.cancel();
+            ed.cancel();
+        }
+        let ends = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Vertical { b: Some(_), .. })).count();
+        assert_eq!(ends, 0, "{:?}", d.sketch.constraints().map(|c| c.kind.clone()).collect::<Vec<_>>());
+    }
+
+    /// Live2 hm1225-lineunder, ev1214-probe-dim-cutoff-showcons: every level line drawn under the last one takes a VERTICAL
+    /// between their ends, the third too, when the pointer walked to its end; after one jump onto the spot none.
+    #[test]
+    fn a_line_walked_out_under_the_last_one_lines_up_with_its_end() {
+        for (steps, want) in [(1, 0), (2, 2), (12, 2)] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            for y in [85.0, 60.0, 35.0] {
+                let (a, b) = (v(-0.140, y * 1e-3), v(-0.110, y * 1e-3));
+                click(&mut ed, &mut d, a);
+                for k in 1..=steps {
+                    ed.pointer_move(&mut d, a.lerp(b, f64::from(k) / f64::from(steps)), false, false);
+                }
+                click(&mut ed, &mut d, b);
+                ed.cancel();
+                ed.cancel();
+                ed.set_tool(Tool::Line);
+            }
+            let ends = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Vertical { b: Some(_), .. })).count();
+            assert_eq!(ends, want, "{steps} moves");
+        }
+    }
+
     /// Live xf-mirror-1206 om399-mirror-across2: a circle crossing the mirror line isn't mirrored, the line unselected;
     /// one clear of it is (om204-mirror-two).
     #[test]
@@ -17439,6 +17488,7 @@ mod tests {
                 }
             } else {
                 ed.tool_up(d, a);
+                ed.pointer_move(d, a.midpoint(b), false, false);
                 ed.pointer_move(d, b, false, false);
                 let h = d.sketch.pick(b, ed.world_per_px * 4.0);
                 ed.hover = h;
@@ -23720,6 +23770,7 @@ mod tests {
             ed.cancel();
             ed.set_tool(Tool::Line);
             click(&mut ed, &mut d, mm(10.1885, 15.0074));
+            ed.pointer_move(&mut d, mm(20.0, 15.0074), false, false);
             click(&mut ed, &mut d, mm(30.0148, 15.0074));
             ed.cancel();
             ed.set_tool(Tool::Select);
