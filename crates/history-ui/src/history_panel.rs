@@ -1774,6 +1774,8 @@ impl Render for HistoryPanel {
             let compare_side = comparing.map(|(base, target)| (is_row(base), is_row(target))).filter(|(b, t)| *b || *t);
             // Compare history entries: the first pick is selected (live cmp2-902).
             let picked = first_pick.is_some_and(is_row);
+            // (The blue ground of the base and of a first pick: grey can't be read on it in dark.)
+            let base_row = picked || compare_side.is_some_and(|(base, _)| base);
             // While picking entries to compare only the picks are selected (live ver-compare-entries); while picking
             // one to repair none is (live ver-vh-header-repair).
             let selected = match &page_sel {
@@ -1885,6 +1887,7 @@ impl Render for HistoryPanel {
                         d.bg(rgb(fill)).when(!noshape_ui::floating(), |d| d.border_l(px(3.)).border_color(rgb(bar)))
                     })
                     .when(picked, |d| d.bg(rgb(crate::compare_mode::BASE_ROW)))
+                    .when(base_row && noshape_ui::floating(), |d| d.text_color(pal.text))
                     // Live history-feel-1117 g-03: change rows are grey, the name only, its author and time in the
                     // tooltip.
                     .tooltip(crate::ui::user_tooltip(format!("{}: Change by {} at {}", r.name, r.author, history_time(r.time))))
@@ -1938,6 +1941,7 @@ impl Render for HistoryPanel {
                         d.bg(rgb(fill)).when(!noshape_ui::floating(), |d| d.border_l(px(3.)).border_color(rgb(bar)))
                     })
                     .when(picked, |d| d.bg(rgb(crate::compare_mode::BASE_ROW)))
+                    .when(base_row && noshape_ui::floating(), |d| d.text_color(pal.text))
                     // Beside the panel's right edge, not under the pointer (qa HISTFEEL-CHANGE-TOOLTIP); a version's after
                     // 2.27 s with its description under the title (live2 doc-feel-1119 L31).
                     .map(|d| match r.kind {
