@@ -2167,19 +2167,17 @@ fn face_reach(face: &Shape, edge: &Shape) -> Option<f64> {
     let info = edge.edge_info().ok()?;
     let along: Vec<DVec3> = (0..=N).filter_map(|i| edge.point_at(info.first_param + (info.last_param - info.first_param) * i as f64 / N as f64).ok()).collect();
     let [u0, u1, v0, v1] = face.uv_bounds().ok()?;
-    let mut far = None::<f64>;
+    let mut grid = Vec::with_capacity((G + 1) * (G + 1));
     for i in 0..=G {
         for j in 0..=G {
             let (u, v) = (u0 + (u1 - u0) * i as f64 / G as f64, v0 + (v1 - v0) * j as f64 / G as f64);
             let Ok(p) = face.point_at_uv(u, v) else { continue };
-            if !face.contains_point(p, 1e-6).unwrap_or(false) {
-                continue;
-            }
-            let d = along.iter().map(|q| (p - *q).length()).fold(f64::MAX, f64::min);
-            far = Some(far.map_or(d, |f: f64| f.max(d)));
+            grid.push((along.iter().map(|q| (p - *q).length()).fold(f64::MAX, f64::min), p));
         }
     }
-    far
+    // (The farthest first: whether a point is on the face costs far more than its distance.)
+    grid.sort_by(|a, b| b.0.total_cmp(&a.0));
+    grid.into_iter().find(|(_, p)| face.contains_point(*p, 1e-6).unwrap_or(false)).map(|(d, _)| d)
 }
 
 fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {

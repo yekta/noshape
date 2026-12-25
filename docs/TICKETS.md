@@ -375,7 +375,7 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   edges, without failing a fillet that builds. Doc: ~/qa/tickets/cli-suppress-segv.noshape (vibe2, vibex9).
 
 ## core 12-19 05:5x: a failing chamfer runs op_chamfer 4× (cli-draft-hang's Chamfer 3, 242 ms); owner core
-- [ ] P2 **CHAMFER-FAIL-RETRIES (core)** (lead ruling on CHAMFER3-SMOOTH-CHECK-SPEED). cli-draft-hang (a qa fuzz doc, no live copy):
+- [x] (closed 12-25: "core: a chamfer too wide for its faces says so sooner"; the retries stay: without them 4 of 9,283 chamfer picks at 1.5 and 4 mm that build now fail, clamp-guillem, clamp-hms twice, mounting-plate-giana) P2 **CHAMFER-FAIL-RETRIES (core)** (lead ruling on CHAMFER3-SMOOTH-CHECK-SPEED). cli-draft-hang (a qa fuzz doc, no live copy):
   Chamfer 3 fails "Distance of chamfer on face too large." after 4 op_chamfer calls (blend.scaled 147 ms, blend.checked.retry 106 ms, 9 retries;
   NOSHAPE_KERNEL_PROFILE=1). A chamfer that fails should fail once, not try every scale and retry. A plain case (12-25, v0.4.111): a 40 x 30 x 10
   plate with 6 mm rounded corners, its top rim chamfered 7 mm: 337 ms to the error (parked/core-widechamfer).
