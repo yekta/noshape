@@ -173,6 +173,30 @@ fn a_trimmed_mirrored_end_leaves_its_symmetric_to_the_point_on_it() {
     assert!(has(ConstraintKind::Symmetric { a: top, b: copied, axis }));
 }
 
+/// Live ev1214-sketch-trim-horizontal-first-cross-left-part-13-click s30: a level line crossed at its midpoint point by an
+/// upright one, its left half trimmed away: the old end stays as a Point on the line, the midpoint point halfway between it
+/// and the other end.
+#[test]
+fn a_trimmed_lines_midpoint_point_stays_halfway_between_its_old_ends() {
+    let mut sk = Sketch::new();
+    let level = sk.add_line(v(10.2, 5.1), v(30.0, 5.1));
+    let upright = sk.add_line(v(20.1, 18.0), v(20.1, -7.8));
+    let middle = sk.add_point(v(20.1, 5.1));
+    sk.add_constraint(ConstraintKind::Horizontal { a: level, b: None }).unwrap();
+    sk.add_constraint(ConstraintKind::Vertical { a: upright, b: None }).unwrap();
+    sk.add_constraint(ConstraintKind::Midpoint { point: middle, curve: level }).unwrap();
+    let (old, end) = sk.endpoints(level).unwrap();
+    sk.trim(level, v(13.0, 5.1)).unwrap();
+    let c = sk.curve(level).unwrap();
+    assert!(c.start_point().distance(v(20.1, 5.1)) < 1e-9 && c.end_point().distance(v(30.0, 5.1)) < 1e-9, "{c:?}");
+    assert!(sk.point(old).is_some_and(|q| q.distance(v(10.2, 5.1)) < 1e-9), "the old end stays");
+    let has = |k: &ConstraintKind| sk.constraints().any(|c| c.kind == *k);
+    assert!(has(&ConstraintKind::MidpointOf { point: middle, a: old, b: end }));
+    assert!(has(&ConstraintKind::Coincident { a: old, b: level }));
+    let coincident = sk.constraints().filter(|c| matches!(c.kind, ConstraintKind::Coincident { .. })).count();
+    assert_eq!((coincident, sk.constraints().count()), (2, 5));
+}
+
 #[test]
 fn trim_circle_to_arc_and_delete_isolated() {
     let mut sk = Sketch::new();

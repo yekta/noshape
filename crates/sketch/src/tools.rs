@@ -306,11 +306,26 @@ impl Sketch {
             res.merge_removed(removed);
             self.add_handle_arms(id);
         }
+        self.keep_midpoint_of_ends(id, &old_refs);
         self.drop_shape_constraints(id, res);
         let kept = self.hand_over_trimmed_ends(&old_refs, id, res);
         let gone: Vec<EntityId> = old_refs.into_iter().filter(|p| !kept.contains(p)).collect();
         self.remove_orphans(&gone, res);
         Ok(())
+    }
+
+    /// A point at a line's midpoint stays halfway between the ends the line had before a trim (live
+    /// ev1214-sketch-trim-horizontal-first-cross-left-part-13-click s30: Midpoint kept, the old end left as a Point on the
+    /// trimmed line; an arc's goes, -trim-arc-right-part-cut-by-line s42).
+    fn keep_midpoint_of_ends(&mut self, id: EntityId, ends: &[EntityId]) {
+        let (Some(EntityKind::Line), &[s, e]) = (self.kind(id), ends) else { return };
+        let mids: Vec<(ConstraintId, EntityId)> = self.constraints().filter_map(|c| match c.kind {
+            ConstraintKind::Midpoint { point, curve } if curve == id => Some((c.id, point)),
+            _ => None,
+        }).collect();
+        for (c, point) in mids {
+            let _ = self.retarget_constraint(c, ConstraintKind::MidpointOf { point, a: s, b: e });
+        }
     }
 
     /// Live (rq-1128 trim of a rectangle's edge, sketchToolType TRIM): a trimmed-off end's corner stays Coincident on
@@ -353,11 +368,15 @@ impl Sketch {
             for (c, q) in partners.into_iter().filter(|(c, _)| *c != corner) {
                 let _ = self.retarget_constraint(c, ConstraintKind::Coincident { a: q, b: heir });
             }
-            // (A mirrored end's Symmetric too, live2 hm1224-ses-arcprofile s151.)
+            // (A mirrored end's Symmetric and a line's Midpoint too, live2 hm1224-ses-arcprofile s151.)
             for c in self.constraints_on(*s) {
-                let Some(ConstraintKind::Symmetric { a, b, axis }) = self.constraint(c).map(|k| k.kind.clone()) else { continue };
                 let moved = |p: EntityId| if p == *s { heir } else { p };
-                let _ = self.retarget_constraint(c, ConstraintKind::Symmetric { a: moved(a), b: moved(b), axis });
+                let kind = match self.constraint(c).map(|k| k.kind.clone()) {
+                    Some(ConstraintKind::Symmetric { a, b, axis }) => ConstraintKind::Symmetric { a: moved(a), b: moved(b), axis },
+                    Some(ConstraintKind::MidpointOf { point, a, b }) => ConstraintKind::MidpointOf { point, a: moved(a), b: moved(b) },
+                    _ => continue,
+                };
+                let _ = self.retarget_constraint(c, kind);
             }
         }
         stay
