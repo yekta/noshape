@@ -1,0 +1,628 @@
+{
+ "name": "hm1225-asm-bomclose--t1",
+ "about": "Assembly: the BOM panel closed with the pointer resting over a part and over the background (shots at 0.1, 0.5, 2 s, then 1 px of movement), and with a BOM row hovered just before",
+ "source": "live2 (lead 12-23 14:4x): natural sketch sessions, synthetic",
+ "area": "assembly",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     28.5003,
+     25.1959
+    ]
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "ref background"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "BOM Table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "bg open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "BOM Table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 100,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "bg 0.1"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "bg 0.5"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "bg 2.0"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     28.7756,
+     25.1959
+    ]
+   },
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "bg moved 1"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "bg moved 1 later"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "BOM Table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "bg2 open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "BOM Table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 100,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "bg2 0.1"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "bg2 0.5"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "bg2 2.0"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     28.7756,
+     25.1959
+    ]
+   },
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "bg2 moved 1"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "bg2 moved 1 later"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     70,
+     0,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "to": {
+    "rel_px": [
+     -143,
+     -341
+    ]
+   },
+   "moves": 20,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "part there"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     28.5003,
+     25.1959
+    ]
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "ref part"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "BOM Table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "part open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "BOM Table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 100,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "part 0.1"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "part 0.5"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "part 2.0"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     28.7756,
+     25.1959
+    ]
+   },
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "part moved 1"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "part moved 1 later"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "BOM Table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "part2 open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "BOM Table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 100,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "part2 0.1"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "part2 0.5"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "part2 2.0"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     28.7756,
+     25.1959
+    ]
+   },
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "part2 moved 1"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "part2 moved 1 later"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "BOM Table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "row1 open"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "panel_row": "2"
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "row1 hovered"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "BOM Table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 100,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "row1 0.1"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "row1 0.5"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "row1 2.0"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     28.7756,
+     25.1959
+    ]
+   },
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "row1 moved 1"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "row1 moved 1 later"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "BOM Table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "row2 open"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "panel_row": "1"
+   },
+   "ms": 800
+  },
+  {
+   "do": "shot",
+   "name": "row2 hovered"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "BOM Table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 100,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "row2 0.1"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "row2 0.5"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "row2 2.0"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     28.7756,
+     25.1959
+    ]
+   },
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "row2 moved 1"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "row2 moved 1 later"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}
