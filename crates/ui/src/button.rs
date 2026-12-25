@@ -156,6 +156,13 @@ fn sunken_while_on(button: Button, state: State) -> Button {
     button.h(px(t.size.control)).when(state == State::On && sunken, |b| b.shadow(vec![pressed_inset_shadow()]))
 }
 
+/// Between an icon and the name beside it, on any button or tab: as far apart to the eye as in the toolbar. `classic`
+/// is the screen's own there.
+pub fn icon_gap(classic: f32) -> f32 {
+    let tool = &t().tool;
+    if crate::floating() { tool.label_gap - tool.icon_room } else { classic }
+}
+
 /// A tool of the toolbar, with its name beside the icon when `label` is given.
 pub fn tool_button(id: impl Into<ElementId>, icon: impl IntoElement, label: Option<SharedString>, state: State) -> Button {
     let t = t();
@@ -191,6 +198,28 @@ pub fn tool_caret(id: impl Into<ElementId>, arrow: impl IntoElement, state: Stat
         .rounded(px(0.))
         .rounded_r(px(t.radius.control))
         .child(icon_of(arrow, state))
+}
+
+/// The arrow of a dropdown, a split tool and a split button.
+pub fn arrow_size() -> f32 {
+    t().space.sm + t().space.xxs
+}
+
+/// The arrow's part of a split button a screen draws itself: a line, and the arrow in the middle of the rest.
+pub fn split_arrow<E: Styled>(part: E) -> E {
+    if !crate::floating() {
+        return part;
+    }
+    let t = t();
+    let (line, arrow) = (t.size.border, arrow_size());
+    let part = part.flex().flex_none().items_center().justify_center().p_0().w(px(line + arrow + 2. * t.tool.label_gap));
+    part.border_0().border_l(px(line)).border_color(paint(t.border.subtle))
+}
+
+/// The box around both parts of a split button: its outline would push the arrow off the middle.
+pub fn split_box<E: Styled>(button: E) -> E {
+    let button = crate::pane_button(button);
+    if crate::floating() { button.border_0() } else { button }
 }
 
 /// A split tool: pointing at either half shows that they belong together, the arrow a little darker.

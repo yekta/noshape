@@ -1837,7 +1837,7 @@ impl VariableStudioView {
             .border_1()
             .border_color(noshape_ui::rule(rgb(RULE)))
             .map(noshape_ui::pane_button)
-            .child(h_flex().gap(px(3.)).child(crate::assets::icon("insert-variable", 20., cx)).child(div().text_size(px(14.)).child("Insert Variable Studio")))
+            .child(h_flex().gap(px(noshape_ui::icon_gap(3.))).child(crate::assets::icon("insert-variable", 20., cx)).child(div().text_size(px(14.)).child("Insert Variable Studio")))
             .tooltip("Insert Variable Studio")
             .on_click(move |_, window, cx| crate::variable_insert::open(doc.clone(), crate::variable_insert::InsertTarget::Studio(me), window, cx));
         let inserted = self.render_inserted_tables(&studio, window, cx);

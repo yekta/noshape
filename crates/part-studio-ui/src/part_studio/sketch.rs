@@ -8168,7 +8168,7 @@ impl PartStudioView {
         // under 568 px), plus "Search tools…" 173 and 7; room = window − 40.
         let wider = noshape_ui::toolbar_set_gap() - 4.;
         let sets = [(470., 56.), (298., 56.), (38., 38.), (480., 56.)].map(|(open, shut): (f32, f32)| (open + wider, shut + wider));
-        let fixed = 70. + 72. + wider + 173. + 7.;
+        let fixed = 70. + 72. + wider + crate::ui::search_tools_w() + 7.;
         let k = (0..=sets.len())
             .rev()
             .find(|&k| fixed + sets[..k].iter().map(|w| w.0).sum::<f32>() + sets[k..].iter().map(|w| w.1).sum::<f32>() <= noshape_ui::toolbar_room(viewport_w))

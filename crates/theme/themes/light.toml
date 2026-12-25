@@ -360,6 +360,7 @@ danger-pressed = "black / 22%"
 [tool]
 weight = "font.weight.medium"
 label-gap = 6
+icon-room = 2
 label-left = "space.sm"
 label-right = "space.sm"
 on = "state.pressed"
@@ -404,7 +405,7 @@ fill = "state.pressed"
 text = "text.primary"
 
 [select]
-height = 30
+height = "size.control"
 radius = "radius.control"
 left = 9
 right = 8
@@ -417,7 +418,7 @@ focus = "border.focus"
 focus-ring = "white / 0%"
 
 [select.flat]
-height = 30
+height = "size.control"
 side = 8
 radius = "radius.control"
 fill = "surface.control"

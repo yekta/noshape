@@ -38,7 +38,7 @@ pub(super) fn collapse_from(sets: &[(usize, Vec<&'static str>)], search_hidden: 
         .iter()
         .map(|(_, ids)| (gap + ids.iter().map(|id| if *id == "tb-insert" { 78. } else { 34. }).sum::<f32>(), gap + if ids.len() > 1 { 52. } else { 34. }))
         .collect();
-    let fixed = 70. + if search_hidden { 0. } else { 173. } + 7.;
+    let fixed = 70. + if search_hidden { 0. } else { crate::ui::search_tools_w() } + 7.;
     (0..=widths.len())
         .rev()
         .find(|&k| fixed + widths[..k].iter().map(|w| w.0).sum::<f32>() + widths[k..].iter().map(|w| w.1).sum::<f32>() <= noshape_ui::toolbar_room(viewport_w))

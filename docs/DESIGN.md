@@ -77,6 +77,11 @@ ends at the card's edge or at its padding on both sides. The card itself has no 
 keeps the same distance to the window's edge on all sides that it reaches. A line stops short of any control that sits on
 it (6 px on both sides), and runs through that control's middle; the control has a fill and an edge that show in light and dark.
 
+**One size for the small parts.** An icon stands 6 px from its name to the eye (`icon_gap`), on toolbars, buttons and tabs alike; key chips
+stand 4 px apart and 8 px after the text. Every dropdown is 32 px high like the buttons and fields beside it, with one arrow (`arrow_size`);
+a split button's arrow is in the middle between the line and the button's edge (`split_arrow`, `split_box`). Every window, dialog and panel
+closes with one cross (`close_mark`). An icon or a word that doesn't fit whole is left out, never cut.
+
 **States switch at once** (user, 12-23). Hover, pressed, selected, focused and disabled looks change in the very next frame, on and off:
 no fade, no colour or opacity transition, no sliding highlight, in the components and in the 3D view alike. The `[motion]` tokens are
 only for things that open, close or move (a tooltip, a toast, the camera), never for a state.

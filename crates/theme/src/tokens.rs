@@ -555,8 +555,10 @@ tokens! {
         pressed: ToolPressed,
         /// Corners of an icon button outside the toolbar.
         page_radius: f32,
-        /// Of a tool with its name: between icon and name, and at the sides.
+        /// Of a tool with its name: between icon and name as seen, and at the sides.
         label_gap: f32,
+        /// What an icon that isn't a toolbar's own leaves free at its side.
+        icon_room: f32,
         label_left: f32,
         label_right: f32,
         /// The line between groups of tools, and the room on each side of it.

@@ -2729,7 +2729,7 @@ impl Render for ReleaseDialog {
                                     confirm_reject_override(cx.entity(), window, cx);
                                 }
                             })))
-                            .child(release_button_colored("rel-reject-menu", "▴", RED, RED, true).px(px(6.)).rounded_l(px(0.)).border_l_1().border_color(gpui_kit::rgb(0x9a262d)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                            .child(release_button_colored("rel-reject-menu", if noshape_ui::floating() { "" } else { "▴" }, RED, RED, true).px(px(6.)).rounded_l(px(0.)).border_l_1().border_color(gpui_kit::rgb(0x9a262d)).map(noshape_ui::split_arrow).when(noshape_ui::floating(), |d| d.child(crate::os_ui::split_glyph(crate::os_ui::GLYPH_CARET_UP, 8., noshape_ui::paint(noshape_ui::t().text.on_accent))).map(|d| crate::ui_script::mark(d, || "button:▴".into()))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.draft_menu = !this.draft_menu;
                                 cx.notify();
                             })))

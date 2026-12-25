@@ -138,10 +138,10 @@ fn select(id: &'static str, value: &str, open: bool, width: f32, options: Vec<St
                 .border_1()
                 .rounded(noshape_ui::corner(4.))
                 .border_color(rgb(0xcccccc))
-                .map(noshape_ui::input_box)
                 .cursor_pointer()
-                .child(div().flex_1().text_size(px(14.)).text_color(pal.text).child(value.to_string()))
-                .child(crate::ui::glyph("ui-caret-down", 10., pal.text))
+                .map(|d| noshape_ui::page_select(d, width, open))
+                .child(div().flex_1().when(!noshape_ui::floating(), |d| d.text_size(px(14.))).text_color(pal.text).child(value.to_string()))
+                .child(if noshape_ui::floating() { crate::os_ui::select_arrow().into_any_element() } else { crate::ui::glyph("ui-caret-down", 10., pal.text).into_any_element() })
                 .on_click(toggle),
         )
         .when(open, |d| d.child(v_flex().border_1().border_color(rgb(0x767676)).bg(rgb(0xffffff)).map(noshape_ui::page_menu).children(options)))

@@ -243,7 +243,7 @@ fn studio_rows(ctx: &Rows, src: &noshape_model::Document, external: Option<vars:
                                 }
                             }))
                             // Live vs-926: Set to last viewed / Reset to default.
-                            .child(div().id(SharedString::from(format!("ivs-cfg-more-{id}"))).map(|d| crate::ui_script::mark(d, || more_mark)).w(px(20.)).h_full().flex().items_center().justify_center().border_l_1().border_color(noshape_ui::rule(rgb(0xaaaaaa))).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)).on_click({
+                            .child(div().id(SharedString::from(format!("ivs-cfg-more-{id}"))).map(|d| crate::ui_script::mark(d, || more_mark)).w(px(20.)).h_full().flex().items_center().justify_center().border_l_1().border_color(rgb(0xaaaaaa)).map(noshape_ui::split_arrow).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)).on_click({
                                 let (st, key, cfg, doc) = (st.clone(), key.clone(), cfg.clone(), doc.clone());
                                 move |e: &ClickEvent, window, cx| {
                                     cx.stop_propagation();
@@ -1084,7 +1084,7 @@ pub fn panel_footer(doc: Entity<DocModel>, element: TabId, cx: &App) -> AnyEleme
                 .border_1()
                 .border_color(rgb(0xaaaaaa))
                 .map(noshape_ui::pane_button)
-                .child(h_flex().gap(px(3.)).child(crate::assets::icon(icon, 20., cx)).child(div().text_size(px(14.)).child(label)))
+                .child(h_flex().gap(px(noshape_ui::icon_gap(3.))).child(crate::assets::icon(icon, 20., cx)).child(div().text_size(px(14.)).child(label)))
                 .on_click(move |_, window, cx| if any_studio { open(d1.clone(), InsertTarget::Element(element), window, cx) } else { create_studio(&d1, element, cx) }),
         )
         .child(
@@ -1099,7 +1099,8 @@ pub fn panel_footer(doc: Entity<DocModel>, element: TabId, cx: &App) -> AnyEleme
                 .border_l_0()
                 .border_color(rgb(0xaaaaaa))
                 .map(noshape_ui::pane_button)
-                .child(os::glyph(os::GLYPH_CARET_UP, 7., pal.text))
+                .map(noshape_ui::split_arrow)
+                .child(os::split_glyph(os::GLYPH_CARET_UP, 7., pal.text))
                 .on_click(move |e, window, cx| {
                     let (d2, d3) = (doc.clone(), doc.clone());
                     let menu = crate::os_menu::OsMenu::build(window, cx, move |m, _, _| {
