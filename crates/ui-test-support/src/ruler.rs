@@ -1,6 +1,6 @@
 //! Measures what a screen draws against the design system's five item sizes (docs/DESIGN.md).
 
-use gpui::{AnyWindowHandle, Bounds, Modifiers, Pixels, TestAppContext, VisualTestContext, px};
+use gpui::{AnyWindowHandle, AppContext as _, Bounds, Modifiers, Pixels, TestAppContext, VisualTestContext, px};
 use std::collections::BTreeMap;
 
 pub struct Ruler {
