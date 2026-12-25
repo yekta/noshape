@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-25 12:36 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
+Updated 2026-12-25 12:45 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
 when a line here points there).
 
 ## Now
@@ -8,6 +8,15 @@ when a line here points there).
 **The lead's orders in force (12:1x, 12-25):** queue b4 once its two runs are green, then the differing takes by cause, the cause with the most first. b3 and b4
 go into the release after v0.4.114 (17:00), no deadline. On spark no slot job over 40 minutes, 5 apps side by side. At most 40 lines per command, waits
 in the background with the turn ended, handoff at 180k (measured: 229k at 12:1x, so stop earlier).
+
+**Where it stands:** b3 landed 12:21. b4 waits for one ymini run (skasm-s52, queued, qa's candidate goes first): green, then rebase and land.sh. b5 is
+stacked on b4 and needs its own ymini run after that. Causes sorted: Offset, 3 point arc, the missing VERTICAL (waits for live2), clicks under Show constraints, tool
+state. Not explained: the four spline arm drags and the singles under "Not read yet" (section 4).
+
+**What filled the context (337k at 12:4x, 310k of it in half an hour):** no whole takes or logs. It was some 60 commands in one turn, many with two or three outputs of
+30 to 100 lines each: source ranges of 60 to 130 lines at up to 230 columns (sketch_mode.rs, sketch.rs, equations.rs, tools.rs), step lists with the whole geometry (st.py), and
+this handoff printed twice. So: at most 40 lines per COMMAND, all its parts together; source by function name, 40 lines at 160 columns; scripts print counts and the one
+difference; st.py only for one or two steps; end the turn after each cause.
 
 **0. DONE: the undo regression.** On main 12:07: 6074498b53 (fix), 407fdeba74 (tests). It is in v0.4.114's candidate; qa replayed five undo-redo takes in the app, 5 of 5,
 238 of 238 states (both tile-over-*-line-tool takes, redo at s39 included). The revert isn't needed (branch deleted).
@@ -38,8 +47,9 @@ In the app still: sn187, tc586 s31, s53.
   51a169fb07 a conic's Offset as live's 25-pole copy with its DISTANCE (om204 s35; the copy's fit tolerance 8e-8 -> 7.45e-8 m, sampled twice as densely: a spline's
   stays at 39 poles); 53abbf2d7f the player lets a key go (Enter on a focused button) and knows Control+z / Control+arrows; 93cba58cbe a 3 point arc's third point takes
   nothing from a curve beside it (ar466 s49); f80723ef20 a dimension's value typed again is no undo step (ev1212-*-retyped-same s38); 1190cd42eb Transform with
-  nothing selected stays on after a press on white space (tf203 s40). Tests so far (vibe2): solver all ok, scene 687 ok before the last two commits, UI tests named
-  "dimension" 79 ok. **skasm-t1** runs the scene tests again and plays the five takes (t1.log, dbg.log, output /root/tmp/skasm/dbg). To do before queuing: the whole UI
+  nothing selected stays on after a press on white space (tf203 s40). Tests so far (vibe2): solver all ok, scene 688 ok with all five commits (12:36), UI tests named
+  "dimension" 79 ok. The five takes these fixes are for match in the player (12:38; om204 and
+  tf203 up to where the finished sketch is reopened, which it can't play). To do before queuing: the whole UI
   suite and the player over all takes against b4p (one Mac ticket, only after b4's).
 - **By cause, read on 12-25 12:15 to 12:35:**
   - Offset: done but for ev1214-probe-sketch-offset-how s59 (live's tool still reads Construction after a click on Offset: unclear, listed). sk28-offset-box-ui was the player's
