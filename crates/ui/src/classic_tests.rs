@@ -111,6 +111,17 @@ fn a_dialogs_checkbox_stands_a_pixel_higher(cx: &mut TestAppContext) {
     in_classic(cx, || toggle("merge", "Merge", false, false, State::Idle).min_h(px(27.)).into_any_element(), |cx, dark| assert_eq!(top(cx, 12.), px(8.), "dark: {dark}"));
 }
 
+/// A dialog's checkbox has room on its left only, and its label darkens under the pointer.
+#[gpui::test]
+fn a_dialogs_checkbox_ends_with_its_label(cx: &mut TestAppContext) {
+    let boxed = || div().flex().child(modal_toggle("case", "Match case", false).child(div().debug_selector(|| "end".into()))).into_any_element();
+    in_classic(cx, boxed, |cx, dark| assert_eq!(cx.debug_bounds("it").unwrap().right() - cx.debug_bounds("end").unwrap().right(), px(0.), "dark: {dark}"));
+    themes(|dark| {
+        assert_eq!(toggle::hover_ink(true), Color::rgb(if dark { 0xffffff } else { 0x333333 }));
+        assert_eq!(toggle::hover_ink(false), t().boolean.ink_hover, "dark: {dark}");
+    });
+}
+
 /// The one line of a title that opens: 12 px text on the usual line, in the middle of 26 px.
 #[gpui::test]
 fn an_opening_tooltips_title_stands_in_the_middle_of_its_band(cx: &mut TestAppContext) {

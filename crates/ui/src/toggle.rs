@@ -6,26 +6,29 @@ use noshape_theme::BooleanStyle;
 /// A setting that is on or off: a switch at the row's end or a checkbox at its start, as the theme says.
 pub fn toggle(id: impl Into<ElementId>, label: impl IntoElement, on: bool, focused: bool, state: State) -> Stateful<Div> {
     // Half a point under the middle of an odd row, on a whole one.
-    toggle_with(id, label, on, focused, state, t().size.border)
+    toggle_with(id, label, on, focused, state, false)
 }
 
 /// [`toggle`] of a dialog: a checkbox in the middle of its row.
 pub fn modal_toggle(id: impl Into<ElementId>, label: impl IntoElement, on: bool) -> Stateful<Div> {
-    toggle_with(id, label, on, false, State::Idle, 0.)
+    toggle_with(id, label, on, false, State::Idle, true)
 }
 
-/// `drop`: how far under the middle the checkbox stands.
-fn toggle_with(id: impl Into<ElementId>, label: impl IntoElement, on: bool, focused: bool, state: State, drop: f32) -> Stateful<Div> {
+/// The label's colour under the pointer; Classic darkens a dialog's (`modal`), not a feature dialog's.
+pub(crate) fn hover_ink(modal: bool) -> noshape_theme::Color {
     let t = t();
+    if modal || t.boolean.style == BooleanStyle::Switch { t.text.primary } else { t.boolean.ink_hover }
+}
+
+fn toggle_with(id: impl Into<ElementId>, label: impl IntoElement, on: bool, focused: bool, state: State, modal: bool) -> Stateful<Div> {
+    let t = t();
+    let drop = if modal { 0. } else { t.size.border };
     let row = line(0.).min_h(px(t.size.row)).text_size(px(t.font.size.body));
     let row = match t.boolean.style {
         BooleanStyle::Switch => row.w_full().min_w_0().gap(px(t.space.sm)).text_color(paint(t.text.primary)).child(div().flex_1().min_w_0().truncate().child(label)).child(switch(on, focused, state)),
-        BooleanStyle::Checkbox => row.flex_none().px(px(t.space.xs)).gap(px(t.space.xs)).text_size(px(t.boolean.text)).text_color(paint(t.boolean.ink)).child(checkbox(on, focused, state).mt(px(drop))).child(label),
+        BooleanStyle::Checkbox => row.flex_none().pl(px(t.space.xs)).when(!modal, |d| d.pr(px(t.space.xs))).gap(px(t.space.xs)).text_size(px(t.boolean.text)).text_color(paint(t.boolean.ink)).child(checkbox(on, focused, state).mt(px(drop))).child(label),
     };
-    let hover = paint(match t.boolean.style {
-        BooleanStyle::Switch => t.text.primary,
-        BooleanStyle::Checkbox => t.boolean.ink_hover,
-    });
+    let hover = paint(hover_ink(modal));
     row.id(id).when(state == State::Idle, |d| d.hover(move |d| d.text_color(hover))).when(state == State::Disabled, |d| d.opacity(t.opacity.disabled)).when(state != State::Disabled, |d| d.cursor_pointer())
 }
 
