@@ -547,7 +547,7 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   `a_part_edges_middle_lights_as_the_pointer_slides_along_the_edge` misses without it. That the app's hover came in that order is
   inferred. **Closed by qa 12-25 20:11** in the app of 0f18f2f710: at s391 and s392 the hover is the edge's Midpoint and the click takes the middle. The stand-in for
   v0.4.113 (479a8b793f) lit the whole edge there too and took the middle: the highlight wasn't new in v0.4.114.
-- [ ] **P1 SKETCH-SNAP-PRIORITY-CROWDED (skasm)** (qa; lead's "snapping glitches"; hm1218-snapprio, 3893 steps/take, scored in chunks of
+- [ ] **P3 SKETCH-SNAP-PRIORITY-CROWDED (skasm)** (skasm 12-25, was P1: both takes match in 799 of 807 states; left s1914, s3843, s3851 (drags of three moves, 10 ms apart), s2335, s2543, s2683, s3045, s3783 (clicks between two snaps a pixel or two apart)) (qa; lead's "snapping glitches"; hm1218-snapprio, 3893 steps/take, scored in chunks of
   one cluster pair (qa-scratch/suites/snapprio/chunks, .map = original step; live's undo key dropped: a chunk skips earlier undos). Fit zoom
   on green 536c5a158f, 707/763 states; first difference per chunk (orig step): s302 c1 slow click k=0 (shot fit-c1-...-c+0): live starts the
   line on the arc centre (15.08,21.21), ours on the line end (14.04,20.18); s1008 c3 slow click k=-1: live on the model vertex (40,0), ours
