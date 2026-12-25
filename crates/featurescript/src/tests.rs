@@ -295,12 +295,13 @@ fn building_large_arrays_is_linear() {
                var s = [];\n\
                for (var k = 0; k < 512; k += 1) { s = concatenateArrays(s, [k, k]); }\n\
                return [size(p), size(q), size(r), size(s)];\n}";
-    // std compiled first (once a process): only the run is timed. ~0.3 s alone; a copy per append took minutes.
+    // std compiled first (once a process): only the run is timed. ~0.3 s alone, 3.1 s on a busy
+    // CI Mac; a copy per append took minutes.
     assert_eq!(run_str("function f() { return size(append([], 1)); }"), "1");
     let t = std::time::Instant::now();
     assert_eq!(run_str(src), "[ 262144 , 262144 , 131072 , 1024 ]");
     let secs = t.elapsed().as_secs_f64();
-    assert!(secs < 3.0, "262,144 appends, a mapArray and a filter of them took {secs:.2} s");
+    assert!(secs < 15.0, "262,144 appends, a mapArray and a filter of them took {secs:.2} s");
 }
 
 #[test]
