@@ -2919,7 +2919,7 @@ fn a_press_right_after_a_jump_takes_what_lies_there(cx: &mut TestAppContext) {
     // (On the block's right edge, upright on screen, its level upper edge, its lower right corner, its top face, the lower
     // edge's middle, the other sketch's line, its end, the Origin; mm.)
     let (edge, level, corner, face, middle) = ((20.0, 26.0), (10.0, 35.0), (20.0, 5.0), (8.0, 20.0), (0.0, 5.0));
-    let (line, end, origin) = ((-24.0, -10.0), (-10.0, -10.0), (0.0, 0.0));
+    let (line, line_middle, end, origin) = ((-24.0, -10.0), (-20.0, -10.0), (-10.0, -10.0), (0.0, 0.0));
     let coincident = Tool::Constraint(ConstraintTool::Coincident);
     let cases = [
         (Tool::Use, edge),
@@ -2939,6 +2939,8 @@ fn a_press_right_after_a_jump_takes_what_lies_there(cx: &mut TestAppContext) {
         (coincident, end),
         (Tool::Select, edge),
         (Tool::Select, level),
+        (Tool::Select, middle),
+        (Tool::Select, line_middle),
         (Tool::Select, corner),
         (Tool::Select, end),
         (Tool::Select, line),

@@ -4395,8 +4395,27 @@ impl PartStudioView {
             None => under,
         };
         let use_face = self.sketch.as_ref().is_some_and(|s| s.tool == Tool::Use) && matches!(under, Some(Reference::Face(_)));
-        self.hover = under.filter(|r| !self.parallel_to_sketch_plane(r) && (use_face || !self.is_own_sketch_plane(r, cx)));
+        let under = under.filter(|r| !self.parallel_to_sketch_plane(r) && (use_face || !self.is_own_sketch_plane(r, cx)));
+        self.hover = under.map(|r| self.middle_with_no_tool(r, position, cx));
         self.ui.hover_of_press = true;
+    }
+
+    /// With no tool, the middle of the part edge or another sketch's line `r` where `position` is in its window, as when
+    /// hovered (live ev1213-face-sketch-use-model-edge-then-hover-it s5: a jump to the edge's middle, clicked at once, its
+    /// Midpoint); else `r`.
+    fn middle_with_no_tool(&self, r: Reference, position: DVec2, cx: &App) -> Reference {
+        use super::behaviors::{SKETCH_MIDPOINT_WINDOW_PX, at_edge_midpoint, in_midpoint_window};
+        let own = self.sketch.as_ref().filter(|s| s.tool == Tool::Select).map(|s| s.feature);
+        let Some(own) = own else { return r };
+        let middle = || self.vp().read(cx).project(self.edge_midpoint(&r)?);
+        let there = match &r {
+            Reference::Edge(_) => middle().is_some_and(|m| at_edge_midpoint(m, position)),
+            Reference::SketchEntity { sketch, .. } if *sketch != own && !self.is_sketch_spline(&r, cx) => {
+                middle().is_some_and(|m| in_midpoint_window(m, position, SKETCH_MIDPOINT_WINDOW_PX))
+            }
+            _ => false,
+        };
+        if there { Reference::Implicit { on: Box::new(r), inference: noshape_model::reference::Inference::Midpoint } } else { r }
     }
 
     /// What lies at `position`, without the GPU: the open sketch's entity in reach, another sketch's point, the Origin, a

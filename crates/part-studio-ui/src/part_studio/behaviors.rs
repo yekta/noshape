@@ -4960,7 +4960,7 @@ impl PartStudioView {
     }
 
     /// Whether `r` is a spline of a sketch (a B-spline or a fit spline).
-    fn is_sketch_spline(&self, r: &Reference, cx: &App) -> bool {
+    pub(super) fn is_sketch_spline(&self, r: &Reference, cx: &App) -> bool {
         let Reference::SketchEntity { sketch, entity } = r else { return false };
         let Some(f) = self.studio(cx).and_then(|s| s.features.iter().find(|f| f.id == *sketch)) else { return false };
         let Some(noshape_model::ParamValue::Sketch(data)) = f.params.get("sketch") else { return false };
