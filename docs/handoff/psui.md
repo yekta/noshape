@@ -53,6 +53,9 @@ docs/DECISIONS.md (read first; it wins over anything here).
   goes when a drag starts, not at the press (a click on the triad lost it), and one left with Esc doesn't take the keyboard back. Running on ymini: tri1.sh (full assembly-ui tests, clippy; tri1.out,
   TRI1-DONE). On spark tapp2.sh builds the app with it over tapp (tapp2.out), trep.sh waits in the slot with triaddrag, triad2-5, ctrlbox2, box3 (trep.out, TREP-DONE; `s-trep/*.txt`). If trep
   started before TAPP2 was printed, its triad results are of the old app: play them again. Green: land, tick TAKE-ASM-TRIAD-FIELD, TAKE-ASM-BOX-CTRL, matrix rows.
+- **Results 05:27:** midpoint: 48 focused tests and clippy green; the full tests run on ymini2 (/root/psui-scratch/mid2.out, MID2-DONE). Triad replays (app of 04:59, with 2cd91b8368): box3, triad2 t1/t2 and triad4 t1
+  match; still open, all "live's box has the keyboard, ours none": triaddrag t1/t2 s20 (a click on the triad), triad3 t1/t2 s11, triad5 t1/t2 s13. In the app the keyboard goes after the refocus (or the click takes
+  another way than the test's): find that first, don't land before. triad4 t2 s94 selection live 0, ours 1 (t1 matches). ctrlbox2 s23 is 1e-7 of a transform, not real: the runner should round it so the rest is compared.
 - **3. Drawing dimension drag** (branch psui-dimdrag, 2b190eea83, base d05a158454, in no worktree). 8 of 13 takes match. Differ: hm1224-drw-dimdrag2 t1/t2 (s4 selection, live 1, ours 0), ev1214-probe-drw-
   centerline-middle-drag (s7), hm1224-drw-box t1 (s4), hm1224-drw-viewdrag2 t1 (s2): play these five on capp (without the change); one that's there too doesn't count.
 - **Asked of live2** (relay file): does the part under a resting pointer light when the BOM is closed with its button, and does hovering a BOM row light its part (for design: send live's answer).
