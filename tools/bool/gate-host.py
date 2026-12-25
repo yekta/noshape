@@ -3,12 +3,14 @@
 knurl / gear timing, each case once, in parallel within the host's cores; results cached by what they were built from.
 
   gate-host.py fp                                    the host's part of the cache keys (corpora, OCCT, models)
+  gate-host.py note COMMIT PROGRAM...                    right after a build: which commit each program came from
   gate-host.py cmpfiles BEFORE AFTER                 two replays' results compared (kall-nightly.sh)
   gate-host.py groups                                the replay groups with cases on this host
-  gate-host.py run --out DIR --role NAME:RKEY:SKEY:OKEY:KBIN:OBIN ... [--speed BASE_KBIN NEW_KBIN] --cmp BASE_ROLE NEW_ROLE
+  gate-host.py run --out DIR --role NAME:RKEY:SKEY:OKEY:KBIN:OBIN ... --commit NAME=COMMIT ... [--speed BASE_KBIN NEW_KBIN] --cmp BASE_ROLE NEW_ROLE
       [--part GROUP|suite|saved|shells|verdict]      one slot ticket's share (gate.sh), the same DIR throughout
 
-A role's replay (kernel binary KBIN) and suite (ops binary OBIN, '-' for none) run only when the cache has no result
+A role's programs must have been noted as built from its commit, and be unchanged since: else the run ends before it
+starts (12-24: a release's Shells ran with a program from before its last fix). A role's replay (kernel binary KBIN) and suite (ops binary OBIN, '-' for none) run only when the cache has no result
 for its key: ~/agents/bool-gate/cache/<RKEY>-replay.tsv, <SKEY>-suite.tsv. OCCT's results, which only change with
 what OCCT's path is built from (OKEY), are kept by case in ~/agents/bool-gate/occt/<OKEY> (NOSHAPE_BREP_OCCT_CACHE). Run on the host (gate.sh does it through rb.sh).
 """
@@ -784,11 +786,57 @@ def compare(base_r, new_r, base_s, new_s, spd):
     return verdict, fail + check, info
 
 
+def sha1(path):
+    h = hashlib.sha1()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def note(commit, programs):
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+        sys.exit(f"note: {commit!r} isn't a full commit")
+    for p in programs:
+        with open(f"{p}.from", "w") as f:
+            f.write(f"{commit} {sha1(p)}\n")
+
+
+def wrong_programs(a):
+    """The programs of this run not built from their role's commit; the others are named with theirs."""
+    commits = dict(c.split("=", 1) for c in a.commit)
+    programs = [(spec.split(":")[0], p) for spec in a.role for p in spec.split(":")[4:6]]
+    for pair in (a.speed, a.shells, a.shell_speed):
+        programs += zip(("base", "new"), pair or [])
+    wrong = []
+    for role, p in sorted(set(programs)):
+        if p == "-":
+            continue
+        want = commits.get(role)
+        try:
+            with open(f"{p}.from") as f:
+                commit, digest = f.read().split()
+        except (OSError, ValueError):
+            commit = digest = None
+        if not want:
+            wrong.append(f"no --commit for {role}'s {p}")
+        elif not commit:
+            wrong.append(f"{role}'s {p}: no note of its commit")
+        elif commit != want:
+            wrong.append(f"{role}'s {p} was built from {commit[:10]}, not {want[:10]}")
+        elif not os.path.exists(p) or sha1(p) != digest:
+            wrong.append(f"{role}'s {p} changed since it was built from {commit[:10]}")
+        else:
+            print(f"gate-host: {role} {commit[:10]}: {p}", flush=True)
+    return wrong
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd")
     ap.add_argument("--out")
     ap.add_argument("--role", action="append", default=[])
+    ap.add_argument("--commit", action="append", default=[], metavar="ROLE=COMMIT", help="the full commit a role's programs must be built from")
     ap.add_argument("--speed", nargs=2)
     ap.add_argument("--shells", nargs=2, help="main's and the branch's kernel binaries: the Shell corpus end to end")
     ap.add_argument("--cmp", nargs=2)
@@ -802,6 +850,9 @@ def main():
     ap.add_argument("files", nargs="*")
     a = ap.parse_args()
     a.out = os.path.abspath(a.out) if a.out else a.out
+    if a.cmd == "note":
+        note(a.files[0], a.files[1:])
+        return
     if a.corpora:
         REPLAY[:] = a.corpora.split(",")
     # (A host without the memory kall's OCCT cuts take (35-50 GB a process; vibe2 has 32): kall left out, said so in
@@ -831,6 +882,10 @@ def main():
             print(l)
         print(f"VERDICT {verdict}" + (f": {'; '.join(why)}" if why else ""))
         return
+    wrong = wrong_programs(a)
+    if wrong:
+        print(f"VERDICT FAIL: {'; '.join(wrong)}")
+        sys.exit(1)
     os.makedirs(CACHE, exist_ok=True)
     os.makedirs(a.out, exist_ok=True)
     t0 = time.time()

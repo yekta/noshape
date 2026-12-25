@@ -123,10 +123,18 @@ part() {
   local slot="\$([ -x bin/slot ] && echo bin/slot)"; [ "$p" = verdict ] && slot=
   # (Its connection dropped: again, on the same host only, as results of another don't compare.)
   for _ in 1 2 3; do
-    (cd "$wt" && NOSHAPE_RB_HOST=$host "$here/../tiers/rb.sh" bash -c "cd ~ && $models $slot python3 agents/bool-gate/bin/gate-host.py run --part $p $(printf '%q ' "$@")") 2>&1 | tee -a "$log" | grep -E '^(gate-host|VERDICT|replay|model suite|speed|tolerance retries|shells)' >&2
+    (cd "$wt" && NOSHAPE_RB_HOST=$host "$here/../tiers/rb.sh" bash -c "cd ~ && $models $slot python3 agents/bool-gate/bin/gate-host.py run --part $p --commit base=$base --commit new=$new $(printf '%q ' "$@")") 2>&1 | tee -a "$log" | grep -E '^(gate-host|VERDICT|replay|model suite|speed|tolerance retries|shells)' >&2
     [ "${PIPESTATUS[0]}" = 255 ] || break
     say "$p: the connection to $host dropped"; sleep 60
   done
+}
+# The commit each program was built from, kept beside it; gate-host.py runs none whose commit isn't its side's.
+# note <worktree> <program>...
+note() {
+  local wt=$1 at; shift
+  at=$(git -C "$wt" rev-parse HEAD) && [ -z "$(git -C "$wt" status --porcelain)" ] || { say "${wt##*/} isn't a clean commit"; return 1; }
+  ssh -o BatchMode=yes "$host" "mkdir -p ~/agents/bool-gate/bin" && scp -q "$here/gate-host.py" "$host:agents/bool-gate/bin/gate-host.py" &&
+    ssh -o BatchMode=yes "$host" "python3 agents/bool-gate/bin/gate-host.py note $at $(printf '%q ' "$@")"
 }
 # sides <worktree> <out> <role>...: each role's replay groups and suite not cached yet (role NAME:RKEY:SKEY:...:OBIN)
 sides() {
@@ -177,6 +185,7 @@ if [ $mainonly = 1 ]; then
   (cd "$wt_base" && NOSHAPE_RB_HOST=$host tools/tiers/rb.sh bash -c "$bslot bash -c '$cmd'" > "$scratch/gate-build-base.log" 2>&1) || { say "main doesn't build"; exit 1; }
   bins=$(grep -E 'Executable tests/all.rs' "$scratch/gate-build-base.log" | sed -n 's|.*(\(.*\)).*|\1|p')
   bk=$(echo "$bins" | sed -n 1p); bo=-; [ $ops = 1 ] && bo=$(echo "$bins" | sed -n 2p)
+  note "$wt_base" $bins || { say "main's programs not noted"; exit 1; }
   ssh -o BatchMode=yes "$host" "mkdir -p ~/agents/bool-gate/bin ~/agents/bool-gate/runs" && scp -q "$here/gate-host.py" "$host:agents/bool-gate/bin/gate-host.py"
   sides "$wt_base" "agents/bool-gate/runs/main-${base:0:9}" "base:$bkey_r:$bkey_s:$bkey_o:$bk:$bo" 2> /dev/null
   [ "$bo" = - ] || part "$wt_base" saved --out "agents/bool-gate/runs/main-${base:0:9}" --jobs "$jobs" --threads "$threads" --role "base:$bkey_r:$bkey_s:$bkey_o:$bk:$bo" 2> /dev/null
@@ -193,10 +202,11 @@ if [ $nightly = 1 ]; then
   build() { (cd "$1" && NOSHAPE_RB_HOST=$host tools/tiers/rb.sh bash -c "$bslot bash -c 'export CARGO_BUILD_JOBS=$cj; cargo test --release -p noshape-kernel --test all --no-run'" > "$2" 2>&1); }
   build "$wt_base" "$scratch/gate-build-base.log" || { echo "VERDICT FAIL: main ${base:0:9} doesn't build" | tee -a "$scratch/kall-nightly.log"; exit 1; }
   bk=$(grep -E 'Executable tests/all.rs' "$scratch/gate-build-base.log" | sed -n 's|.*(\(.*\)).*|\1|p' | head -1)
+  note "$wt_base" "$bk" || { echo "VERDICT FAIL: main's program not noted" | tee -a "$scratch/kall-nightly.log"; exit 1; }
   ssh -o BatchMode=yes "$host" "mkdir -p ~/agents/bool-gate/bin ~/agents/bool-gate/runs ~/agents/bool-gate/nightly" && scp -q "$here/gate-host.py" "$host:agents/bool-gate/bin/gate-host.py"
   night=$(date -u +%m%d); corp=${NOSHAPE_NIGHTLY_CORPORA:-kall}  # (another corpus: to try the run)
   out="agents/bool-gate/runs/kall-$night"
-  (cd "$wt_base" && NOSHAPE_RB_HOST=$host tools/tiers/rb.sh bash -c "cd ~ && $models \$([ -x bin/slot ] && echo bin/slot) python3 agents/bool-gate/bin/gate-host.py run --out $out --jobs 1 --threads 8 --corpora $corp --role main:kall-$night-${base:0:9}:-:$bkey_o:$bk:- && cp $out/kall-$night-${base:0:9}-replay.tsv agents/bool-gate/nightly/kall-$night.tsv && prev=\$(ls agents/bool-gate/nightly/kall-*.tsv | grep -v kall-$night.tsv | tail -1) && if [ -n \"\$prev\" ]; then python3 agents/bool-gate/bin/gate-host.py cmpfiles \$prev agents/bool-gate/nightly/kall-$night.tsv; else echo \"VERDICT PASS: the first night, nothing to compare: \$(cut -f4 agents/bool-gate/nightly/kall-$night.tsv | sort | uniq -c | tr -s ' ' | paste -sd, -)\"; fi") >> "$log" 2>&1
+  (cd "$wt_base" && NOSHAPE_RB_HOST=$host tools/tiers/rb.sh bash -c "cd ~ && $models \$([ -x bin/slot ] && echo bin/slot) python3 agents/bool-gate/bin/gate-host.py run --out $out --jobs 1 --threads 8 --corpora $corp --commit main=$base --role main:kall-$night-${base:0:9}:-:$bkey_o:$bk:- && cp $out/kall-$night-${base:0:9}-replay.tsv agents/bool-gate/nightly/kall-$night.tsv && prev=\$(ls agents/bool-gate/nightly/kall-*.tsv | grep -v kall-$night.tsv | tail -1) && if [ -n \"\$prev\" ]; then python3 agents/bool-gate/bin/gate-host.py cmpfiles \$prev agents/bool-gate/nightly/kall-$night.tsv; else echo \"VERDICT PASS: the first night, nothing to compare: \$(cut -f4 agents/bool-gate/nightly/kall-$night.tsv | sort | uniq -c | tr -s ' ' | paste -sd, -)\"; fi") >> "$log" 2>&1
   v=$(grep '^VERDICT' "$log" | tail -1); [ -n "$v" ] || v="VERDICT FAIL: the nightly kall run gave no verdict ($log)"
   line="$(date -u +%m-%d) kall on main ${base:0:9}: $v"
   echo "$line" | tee -a "$scratch/kall-nightly.log"; mkdir -p /tmp/lead; echo "$line" > /tmp/lead/kall-status
@@ -248,6 +258,9 @@ bo=-; no=-
 [ $need_bs = 1 ] && bo=$(exe "$scratch/gate-build-base.log" 2)
 [ $need_ns = 1 ] && no=$(exe "$scratch/gate-build-new.log" 2)
 [ -n "$bk" ] && [ -n "$nk" ] || { echo "VERDICT FAIL: no test binary in the build output ($scratch/gate-build-*.log)"; exit 1; }
+noted_b=("$bk"); noted_n=("$nk"); [ "$bo" = - ] || noted_b+=("$bo"); [ "$no" = - ] || noted_n+=("$no")
+[ $spd = 1 ] && noted_b+=("agents/$(basename "$wt_base")/target/release/noshape-cli") && noted_n+=("agents/$(basename "$wt_new")/target/release/noshape-cli")
+note "$wt_base" "${noted_b[@]}" && note "$wt_new" "${noted_n[@]}" || { echo "VERDICT FAIL: the programs' commits not noted"; exit 1; }
 say "built in $(( $(date +%s) - t0 )) s; running"
 
 # The branch's own tests of the crates the Boolean reaches, as the land queue runs them (a model test catches what no
