@@ -10,7 +10,7 @@ use crate::theme::p;
 pub type ClickHandler = std::rc::Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 use gpui_kit::component::button::Button;
 use gpui_kit::component::dialog::{Dialog, DialogClose};
-use gpui_kit::component::{Icon, h_flex};
+use gpui_kit::component::{Icon, Sizable as _, h_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use noshape_ui::Picking;
 use gpui_kit::*;
@@ -173,6 +173,17 @@ pub fn page_icon(data: &'static [u8], size: f32, color: impl Into<Hsla>, cx: &Ap
         "" => glyph(data, size, color).into_any_element(),
         name => crate::assets::icon(name, size, cx),
     }
+}
+
+/// A search field as wide as its place: the magnifier and what is typed, one for all in the new look. Classic's is `own`.
+pub fn search_field(typed: &Entity<gpui_kit::component::input::InputState>, own: impl IntoElement, cx: &App) -> AnyElement {
+    if !noshape_ui::floating() {
+        return own.into_any_element();
+    }
+    let t = noshape_ui::t();
+    let input = gpui_kit::component::input::Input::new(typed).appearance(false).small().text_size(px(t.font.size.body)).px(px(0.));
+    let field = noshape_ui::search_box(div()).w_full().child(crate::assets::icon("search", t.size.icon_small, cx)).child(div().flex_1().min_w_0().child(input));
+    gpui_kit::base::input::input_frame(field).into_any_element()
 }
 
 /// `item` with [`page_icon`]'s icon.

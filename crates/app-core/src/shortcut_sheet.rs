@@ -234,7 +234,7 @@ impl Render for ShortcutSheet {
                                     }),
                             )
                             .child(div().flex_1())
-                            .child(div().w(px(198.)).h(px(34.)).map(|d| crate::ui_script::mark(d, || "field:Search shortcuts".into())).child(noshape_ui::page_input(Input::new(&self.search).h(px(34.)), false)))
+                            .child(div().w(px(198.)).h(px(34.)).map(|d| crate::ui_script::mark(d, || "field:Search shortcuts".into())).child(crate::os_ui::search_field(&self.search, noshape_ui::page_input(Input::new(&self.search).h(px(34.)), false), cx)))
                             // Live (menus/616): ↗ opens the page in its own window.
                             .child(
                                 div()

@@ -682,7 +682,7 @@ impl Render for AddItemsDialog {
                 None => {
                     left = left
                         .child(kind_tabs)
-                        .child(div().p(px(6.)).child(gpui_kit::base::input::input_frame(div().border_1().rounded(px(noshape_ui::t().radius.control)).border_color(gpui_kit::rgb(0xcccccc)).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).small()))))
+                        .child(div().p(px(6.)).child(crate::os_ui::search_field(&self.search, gpui_kit::base::input::input_frame(div().border_1().rounded(px(noshape_ui::t().radius.control)).border_color(gpui_kit::rgb(0xcccccc)).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).small())), cx)))
                         .children(self.render_changes(cx))
                         .children(none_available)
                         .child(div().id("add-tree").flex_1().overflow_y_scroll().child(tree));
@@ -1987,7 +1987,7 @@ impl Render for ReleaseDialog {
                     .joined()
                     .gap(px(4.))
                     .font_weight(FontWeight::NORMAL)
-                    .child(gpui_kit::base::input::input_frame(div().flex_1().h(px(28.)).flex().items_center().border_1().rounded(px(noshape_ui::t().radius.control)).border_color(gpui_kit::rgb(0xcccccc)).map(|d| crate::ui_script::mark(d, || "field:Search items".into())).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).small())))
+                    .child(crate::ui_script::mark(div().flex_1(), || "field:Search items".into()).child(crate::os_ui::search_field(&self.search, gpui_kit::base::input::input_frame(div().w_full().h(px(28.)).flex().items_center().border_1().rounded(px(noshape_ui::t().radius.control)).border_color(gpui_kit::rgb(0xcccccc)).child(Input::new(&self.search).appearance(false).small())), cx)))
                     // Live (release.json 2_filter): "Toggle filters", only with more than one item type listed.
                     .when(present_kinds.len() > 1, |d| {
                         d.child(small("rel-filter", "filter", "Toggle filters", cx).when(self.filter_open || !self.kinds.is_empty(), |d| d.bg(gpui_kit::rgb(0xeaeaea))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
