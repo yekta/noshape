@@ -7246,6 +7246,7 @@ impl SketchEditor {
         let one = |label: &str, text: String| vec![(label.to_string(), text)];
         let sel: Vec<EntityId> = self.readout_entities().into_iter().filter(|e| sk.entity(*e).is_some()).collect();
         let tip = |e: EntityId| self.tip_picked.contains(&e).then(|| sk.spline_arm_tip(e)).flatten();
+        let is_plane = |e: EntityId| matches!(data.external_refs.get(&e.0), Some(noshape_model::reference::Reference::Plane(_) | noshape_model::reference::Reference::FeaturePlane(_) | noshape_model::reference::Reference::ConstructionPlane { .. }));
         // More than two read nothing until the sketch changes under them, then their curves' total: pasted (live
         // sk39-paste-free-rect s34, "Length 100.233"), turned construction with q (cq159-box-rect-q s27), a drag's drop
         // undone (hm1219-hooksnap s617: a circle and two points). Two pasted lines read as any two
@@ -7260,7 +7261,7 @@ impl SketchEditor {
                     return one("Point", format!("X {}  Y {}  Z {}", len(w.x), len(w.y), len(w.z)));
                 }
                 // A plane seen edge-on is unbounded: no measure (live sketch-mirror-about-point-refused s13: Front).
-                if matches!(data.external_refs.get(&e.0), Some(noshape_model::reference::Reference::Plane(_) | noshape_model::reference::Reference::FeaturePlane(_) | noshape_model::reference::Reference::ConstructionPlane { .. })) {
+                if is_plane(*e) {
                     return Vec::new();
                 }
                 match sk.curve(*e) {
@@ -7332,8 +7333,14 @@ impl SketchEditor {
                                 let ang = u.dot(v).clamp(-1.0, 1.0).acos();
                                 ang.min(PI - ang)
                             };
-                            // Live (sketch-fillet-pick-two-lines s15): two perpendicular lines read "Perp lines angle".
-                            let name = if (ang - PI / 2.0).abs() < 1e-9 { "Perp lines angle" } else { "Angle" };
+                            // Live (sketch-fillet-pick-two-lines s15): two perpendicular lines read "Perp lines angle"; a plane seen
+                            // edge-on is a plane (live2 hm1224-ses-editlate s97, hm1219-planesk s262).
+                            let name = match [*a, *b].into_iter().filter(|e| is_plane(*e)).count() {
+                                _ if (ang - PI / 2.0).abs() >= 1e-9 => "Angle",
+                                0 => "Perp lines angle",
+                                1 => "Perp line and plane angle",
+                                _ => "Perp planes angle",
+                            };
                             one(name, format!("{} deg", noshape_units::to_fixed(ang.to_degrees(), units.angle_precision)))
                         }
                     }
@@ -20706,6 +20713,9 @@ mod tests {
         assert_eq!(ed.selection_readout(&d, &UnitPrefs::default()), vec![("Length".to_string(), "100.000 mm".to_string())], "a used line");
         d.external_refs.insert(plane.0, noshape_model::reference::Reference::Plane(noshape_model::reference::DatumPlane::Front));
         assert!(ed.selection_readout(&d, &UnitPrefs::default()).is_empty());
+        let upright = d.sketch.add_line(v(0.01, 0.01), v(0.01, 0.03));
+        ed.selection = vec![upright, plane];
+        assert_eq!(ed.selection_readout(&d, &UnitPrefs::default()), vec![("Perp line and plane angle".to_string(), "90.000 deg".to_string())]);
     }
 
     /// Live sk2-1121 dim-circle-centres: a circle's centre picked by Dimension shows Construction active; a line's end
