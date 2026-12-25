@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-25 01:16)
+# QA handoff (agent qa; current state only, updated 2026-12-25 01:20)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,7 +7,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-25 01:16 UTC)
+## RESUME HERE (12-25 01:20 UTC)
 **The candidate for v0.4.113 is `fb6ed5490a` (fb6ed5490afc7f9ce46b77849f9049cba0c07396), cut 05:00, baseline v0.4.112 (9dae17cfa8).** Paths under /root/qa-scratch. Release branch release/v0.4.113 = 9393a60cae: only the version number, Cargo.lock and the notes on top, so CI run **51687465098** counts for the candidate although cand1225.sh will say "CI tested '9393a60c'"; say so in the verdict.
 - **Times for the lead:** the 49 takes done (then the lead releases the held land queue of vibe2) or something red: at once. A take of the newest commits missing: by **03:30**. Verdict by **04:30**.
 - **CI:** one red job, macOS Test 2: only featurescript `building_large_arrays_is_linear`, 3.12 s against its limit of 3.0 s, code unchanged since v0.4.112. Agreed with the lead: not the candidate; a watcher of the lead's reruns it when the run ends and it is the only red one. It must be green for the GO. Windows was still testing at 01:14.
@@ -20,8 +20,8 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 | the 21 second takes, four wide since 01:13 (about until 02:05); the main windows' look beside them, two wide; then the rest of the look | vibe2 ~/keep/qa/q113d.sh, log ~/keep/qa/q113c.log | suites/main1224/fb6ed549-touched2.txt, suites/oldlook/fb6ed549.txt, alerts |
 | then by itself: every differing take of the 49 on v0.4.112's app (qa-diff112), first the --t1 ones | vibe2 | suites/main1224/fb6ed549-on112.txt; the alert's last words compare the candidate **against v0.4.112**: "worse" = the lead at once (take, step, what differs), without waiting for the rest |
 | after the 49 in the slot: reopen (qa-reopen-fb6ed549), skasm's last 6 takes on v0.4.112 (qa-on112b), then the 72 older takes (qa-again113) | vibe2 | compat/fb6ed549-reopenapp.txt, suites/main1224/ae5faece-on112.txt ("better" there = ours got worse since v0.4.112; write it into TAKE-SKETCH-ELLIPSE, -SESSIONS, ASM-BOX-CTRL), fb6ed549-again.txt |
-| Shell picks out of time, alone (qa-late), shapes and knurls (qa-shapes), then the changed states 10 times each with 12 threads (qa-flaky), then the slower-looking fillets alone (qa-fslow), Boundary surfaces (qa-patches) | ymini2's slot; since 00:27 behind other agents' builds. The lead was asked at 01:15 to put `1798159275.49047` and `1798159347.51340` first | macpicks/late-, flaky-fb6ed549.{txt,sum}, fslow-fb6ed549-b.sum, compat/walks-fb6ed549.log, fb6ed549-shapes-final.txt, -knurls.txt, -patches.txt |
-| timing rows (8 of 12 ok, the largest cli-fillet2-segv +17 %), then 253 documents' features and MACDIFF (qa-mac) | ymini's slot, `1798160251.44363`, the same request | compat/abmac-rest-fb6ed549.txt, compat/featspeed/fb6ed549.txt, compat/mac/fb6ed549*.txt |
+| Shell picks out of time, alone (qa-late), shapes and knurls (qa-shapes), then the changed states 10 times each with 12 threads (qa-flaky), then the slower-looking fillets alone (qa-fslow), Boundary surfaces (qa-patches) | ymini2's slot; the lead put `1798159275.49047`, then `1798159347.51340` next, once bool's running job there ends; the other agents start nothing on either Mac until I report the checks there done | macpicks/late-, flaky-fb6ed549.{txt,sum}, fslow-fb6ed549-b.sum, compat/walks-fb6ed549.log, fb6ed549-shapes-final.txt, -knurls.txt, -patches.txt |
+| timing rows (8 of 12 ok, the largest cli-fillet2-segv +17 %), then 253 documents' features and MACDIFF (qa-mac) | ymini's slot, `1798160251.44363`, next once core's running job ends | compat/abmac-rest-fb6ed549.txt, compat/featspeed/fb6ed549.txt, compat/mac/fb6ed549*.txt |
 | what is still missing, in one line | | tail compat/cand1223-fb6ed549.log |
 
 **Done, all green**
