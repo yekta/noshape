@@ -41,6 +41,8 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 - **Lead 23:3x:** the v0.4.113 candidate is named (fb6ed5490a), main is open. Land in this order, each once its tests and replays are green, one land at a time: (1) Ctrl box,
   leader, run.py; (2) the triad; (3) the edge reach (10 x 10 px square). Tests and replays on spark or ymini2; vibe2 only for the land queue. The Windows fix is on main.
+- **Lead 12-25 00:0x:** the land queue on vibe2 is held until about 03:00 (qa's takes). Queue as usual, but fetch first and use today's main's land.sh (it skips clippy on vibe2);
+  run clippy on spark or ymini2 before that. Psui-uf3's (assembly-ui, drawing-ui, app; with the triad): spark `~/tmp/psui/clip.out`, ends CLIP-DONE.
 - **psui-uf3, branch psui-ctrlbox, rebased on 5a64f4d866 and squashed:** 45763aebee (Ctrl box), 00e36ec75c (leader), 754262bbef (run.py), and the triad on top. None queued.
   The triad now also has live2's answers (relay 22:56, 23:31; first takes, hm1224-asm-triad3, -4, -5): after an arrow or ring drag the first click elsewhere changes nothing
   (empty space, or another part's face while the box is open), the second empty one clears; a plane square's drag as the ball's; a ring dragged again counts on from the first
