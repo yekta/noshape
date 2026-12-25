@@ -1,4 +1,4 @@
-use crate::{floating, form_tab, form_tabs, medium, paint, t};
+use crate::{floating, form_foot, form_height, form_tab, form_tabs, medium, paint, t};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{Div, Hsla, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Stateful, Styled, div, px};
 use noshape_theme::{AppearanceLook, Color, FieldStyle, TabStyle};
@@ -74,6 +74,24 @@ pub fn appearance_field(cell: Div, focused: bool) -> Div {
         FieldStyle::Underlined => cell.h(px(27.)).border_b_1().border_color(line),
         FieldStyle::Filled => cell.h(px(24.)).mt(px(1.)).rounded(px(t().radius.control)).border_1().border_color(line).bg(paint(t().surface.control)),
     }
+}
+
+/// The editor at the graphics area's bottom left, opened from the parts list. Classic: live's place over the list's edge.
+pub fn appearance_place<E: Styled>(frame: E) -> E {
+    if floating() { frame.left(px(t().form.left)).bottom_0() } else { frame.left(px(-5.)).bottom(px(2.)) }
+}
+
+/// The editor's height with `body` px under its header, where its rows and foot take more room than Classic's.
+pub fn appearance_height(body: f32) -> Pixels {
+    form_height(if floating() { body + 8. + t().form.foot.height - APPEARANCE_FOOT } else { body })
+}
+
+const APPEARANCE_FOOT: f32 = 26.;
+
+/// The editor's last row, its help at the end.
+pub fn appearance_foot() -> Div {
+    let foot = if floating() { form_foot(0.) } else { div().flex().items_center().flex_none().h(px(APPEARANCE_FOOT)).pr(px(4.)) };
+    foot.justify_end()
 }
 
 /// The row of the chosen colour, a gap below the swatches.

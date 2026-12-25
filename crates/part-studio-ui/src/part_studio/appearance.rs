@@ -936,10 +936,10 @@ impl PartStudioView {
                         let at = super::behaviors::feature_dialog_pos();
                         d.left(at.x).top(at.y)
                     }
-                    (false, false) => d.left(px(-5.)).bottom(px(2.)),
+                    (false, false) => noshape_ui::appearance_place(d),
                 })
                 .map(|d| noshape_ui::padded(d, 220., 5.))
-                .h(noshape_ui::form_height(if faces.is_some() { 372. } else { 371. }))
+                .h(noshape_ui::appearance_height(if faces.is_some() { 372. } else { 371. }))
                 .bg(noshape_ui::appearance_ground())
                 .map(noshape_ui::form_edge)
                 .text_color(pal.text)
@@ -1024,7 +1024,7 @@ impl PartStudioView {
                         .child(div().h(px(19.)).flex_none().px(px(5.)).pt(px(3.)).text_size(px(12.)).line_height(px(13.2)).child(tess_note))
                 })
                 .child(div().flex_1())
-                .child(h_flex().h(px(26.)).flex_none().justify_end().pr(px(4.)).child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa)))))
+                .child(noshape_ui::appearance_foot().child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa)))))
                 .into_any_element(),
         )
     }

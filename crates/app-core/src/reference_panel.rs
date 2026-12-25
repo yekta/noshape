@@ -116,6 +116,7 @@ impl ReferencePanel {
                         h_flex()
                             .h(px(30.))
                             .map(|d| noshape_ui::lined_strip(d, 3.))
+                            .gap(px(noshape_ui::icon_gap(0.)))
                             .border_b_1()
                             .border_color(noshape_ui::rule(rgb(0xeaeaea)))
                             // Live dialog-reference-manager: the two-tone 20 px icon, text right after it.

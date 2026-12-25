@@ -290,6 +290,20 @@ pub fn page_banner<E: Styled>(bar: E) -> E {
     page_card(bar).border_t_0().rounded_t(px(0.)).bg(paint(t.surface.panel)).text_color(paint(t.text.primary))
 }
 
+/// The bar that takes the toolbar's place while something is edited: on the toolbar's card, without a line of its own.
+pub fn toolbar_banner<E: Styled>(bar: E) -> E {
+    if !floating() {
+        return bar;
+    }
+    let t = t();
+    bar.pt(px(0.)).items_center().bg(paint(t.surface.panel)).text_color(paint(t.text.primary))
+}
+
+/// Where a [`toolbar_banner`] stands in its toolbar.
+pub fn toolbar_middle<E: Styled>(place: E) -> E {
+    if floating() { place.bottom_0().items_center() } else { place }
+}
+
 /// A small dialog over the graphics area.
 pub fn page_dialog<E: Styled>(frame: E) -> E {
     if floating() { form_edge(frame) } else { frame }

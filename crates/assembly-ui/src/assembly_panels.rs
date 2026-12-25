@@ -1099,6 +1099,7 @@ impl AssemblyView {
             .map(|d| noshape_ui::apart_down(d, 0.))
             .rounded_sm()
             .text_sm()
+            .map(pattern_row)
             .text_color(if c.suppressed || hidden { pal.text_faint } else if failed { pal.error } else { pal.text })
             .when(selected, |d| d.bg(pal.accent_soft))
             .hover(|d| d.bg(pal.panel_hover))
@@ -1199,6 +1200,7 @@ impl AssemblyView {
                 .pr_1()
                 .gap_1p5()
                 .text_sm()
+                .map(pattern_row)
                 .font_weight(noshape_ui::bold())
                 .text_color(if failing { pal.error } else { pal.text })
                 .bg(pal.accent_soft)
@@ -2065,7 +2067,7 @@ impl AssemblyView {
                 }))
                 .child(value_row("Instance count", count, n))
                 .into_any_element();
-            body.child(div().px(noshape_ui::inset(3.)).pt(px(5.)).child(axis_box(this, ids[0], axis, "Direction", n, cx)))
+            body.child(div().px(noshape_ui::inset(3.)).pt(px(noshape_ui::row_gap(5.))).child(axis_box(this, ids[0], axis, "Direction", n, cx)))
                 .child(div().h(px(5.)))
                 .child(if n == 1 { configurable(this, "pat-cfg-distance2", distance, length_row("Distance", distance, n, cx).into_any_element(), noshape_model::assembly::config::param::DISTANCE_2, cx) } else { length_row("Distance", distance, n, cx).into_any_element() })
                 .child(h_flex().child(noshape_ui::beside_icon(div()).child(if n == 1 { configurable(this, "pat-cfg-count2", count, count_row, noshape_model::assembly::config::param::COUNT_2, cx) } else { count_row })).child(toggle(ids[1], icon, opposite, cx, flip)))
@@ -2095,7 +2097,7 @@ impl AssemblyView {
         match kind {
             PatternDialogKind::Linear | PatternDialogKind::Circular => {
                 let circular = kind == PatternDialogKind::Circular;
-                body = body.child(div().px(noshape_ui::inset(3.)).pt(px(5.)).child(axis_box(self, "pat-axis", &s.axis, if circular { "Axis of pattern" } else { "Direction" }, 0, cx)));
+                body = body.child(div().px(noshape_ui::inset(3.)).pt(px(noshape_ui::row_gap(5.))).child(axis_box(self, "pat-axis", &s.axis, if circular { "Axis of pattern" } else { "Direction" }, 0, cx)));
                 // Unflipped, Onshape shows the art of its *-opposite symbols
                 // (live dark/dk-987), like the Part Studio dialogs.
                 let flip = match (circular, opposite) {
@@ -2193,7 +2195,7 @@ impl AssemblyView {
                 let pending = mirror_pending(s);
                 let open = s.strategy_open;
                 body = body
-                    .child(div().px(noshape_ui::inset(3.)).pt(px(5.)).child(axis_box(self, "pat-axis", &s.axis, "Mirror plane", 0, cx)))
+                    .child(div().px(noshape_ui::inset(3.)).pt(px(noshape_ui::row_gap(5.))).child(axis_box(self, "pat-axis", &s.axis, "Mirror plane", 0, cx)))
                     .child(
                         h_flex()
                             .id("mir-strategy")
@@ -6146,6 +6148,11 @@ fn canon_dir(p: &std::path::Path) -> std::path::PathBuf {
     p.canonicalize().unwrap_or_else(|_| p.to_path_buf())
 }
 
+/// A pattern among the instances. Classic: lower than their rows, as live; elsewhere one of them.
+fn pattern_row<E: Styled>(row: E) -> E {
+    if noshape_ui::floating() { crate::ui::list_band(row).text_size(px(crate::ui::ROW_TEXT)) } else { row }
+}
+
 /// A Derived row of live's Mirror strategy still waiting for Update (the
 /// dialog's Mirror strategy… and title are red until then).
 /// A pattern row's icon, with the red "!" disc at its lower right while it is in error (live 62, in-933; as a mate's).
@@ -6153,7 +6160,7 @@ fn pattern_icon(icon: &'static str, error: bool, cx: &App) -> AnyElement {
     div()
         .flex_none()
         .relative()
-        .map(|d| noshape_ui::mark_room(d, 3.))
+        .map(|d| noshape_ui::mark_room(d, 5.))
         .child(svg().path(icon_path(icon)).size_3p5().text_color(p().text_muted))
         .when(error, |d| d.child(crate::ui::error_mark(3., cx)))
         .into_any_element()

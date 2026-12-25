@@ -4920,7 +4920,7 @@ impl AssemblyView {
                 .w_full()
                 .relative()
                 .child(self.undo_redo(cx))
-                .child(div().absolute().top(px(0.)).left_0().right_0().flex().justify_center().child(banner))
+                .child(div().absolute().top(px(0.)).left_0().right_0().map(noshape_ui::toolbar_middle).flex().justify_center().child(banner))
                 .into_any_element();
         }
         // Configure assembly features: the toolbar greyed out with the yellow
@@ -5004,7 +5004,7 @@ impl AssemblyView {
                 .relative()
                 .child(div().opacity(noshape_ui::faded(0.4)).child(bar))
                 .child(div().id("tb-cfg-block").occlude().absolute().top_0().left_0().size_full())
-                .child(div().absolute().top(px(0.)).left_0().right_0().flex().justify_center().child(banner))
+                .child(div().absolute().top(px(0.)).left_0().right_0().map(noshape_ui::toolbar_middle).flex().justify_center().child(banner))
                 .into_any_element(),
             None => bar.into_any_element(),
         }
@@ -5744,7 +5744,7 @@ impl AssemblyView {
                     .justify_center()
                     .relative()
                     .child(crate::assets::icon(&icon_path("assembly"), 16., cx))
-                    .when(has_error, |d| d.child(div().id("asm-error").absolute().right(px(-3.)).bottom(px(-3.)).child(crate::assets::icon(&icon_path("regen-error"), 12., cx)).tooltip(crate::ui::tooltip(error_tip)))),
+                    .when(has_error, |d| d.child(div().id("asm-error").absolute().right(px(if noshape_ui::floating() { 0. } else { -3. })).bottom(px(-3.)).child(crate::assets::icon(&icon_path("regen-error"), 12., cx)).tooltip(crate::ui::tooltip(error_tip)))),
             )
             .child(match self.rename_field(behaviors::RenameRow::Instance(InstanceId::ORIGIN), cx) {
                 Some(field) => field,

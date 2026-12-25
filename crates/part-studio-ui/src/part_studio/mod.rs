@@ -4926,6 +4926,7 @@ impl PartStudioView {
             .bg(gpui_kit::rgb(0xfab601))
             .text_size(px(13.))
             .text_color(gpui_kit::rgb(0x333333))
+            .map(noshape_ui::page_banner)
             .child(div().flex_1().child(text))
             .child(done);
         vec![veil.into_any_element(), div().absolute().top_0().left_0().size_full().flex().justify_center().child(bar).into_any_element()]
@@ -5416,7 +5417,7 @@ impl PartStudioView {
                 // to 239); the indent is inside the row.
                 row
                     .when(lit && !selected, |d| d.bg(pal.row_hover))
-                    .mr(crate::ui::LIST_ROW_INSET)
+                    .mr(px(noshape_ui::list_end()))
                     .pl(px(23.))
                     // Live: the eye's center 19 px from the row's end.
                     .pr(px(11.))
@@ -6221,7 +6222,7 @@ impl PartStudioView {
                 move || format!("part-band:{name}")
             })
             .pl(px(23.))
-            .mr(crate::ui::LIST_ROW_INSET)
+            .mr(px(noshape_ui::list_end()))
             .group("part-row")
             // Live `related-highlight`: #ECF0F4 with a 1 px #90CEF1 line under it.
             .when(related, |d| crate::ui::related_line(d.bg(pal.row_related)))
@@ -6707,7 +6708,7 @@ impl PartStudioView {
             .bg(if selected { pal.accent_soft } else { gpui_kit::rgb(0xf0f0f0) });
         crate::ui::with_list_row_tooltip(row, tip)
             .pl(px(23.))
-            .mr(crate::ui::LIST_ROW_INSET)
+            .mr(px(noshape_ui::list_end()))
             .pr(px(11.))
             .group("cpl-row")
             .when(dimmed, |d| d.text_color(pal.text_faint))
