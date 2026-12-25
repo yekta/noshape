@@ -297,7 +297,7 @@ fn in_app_save_prompt(title: &'static str, ok_label: &'static str, default: Path
         let modal = crate::os_ui::modal(dialog, title, 560.);
         crate::ui_script::note_native_standin();
         modal
-            .child(crate::os_ui::modal_body().child(Input::new(&state).h(px(32.)).text_size(px(14.))))
+            .child(crate::os_ui::modal_body().child(noshape_ui::page_input(Input::new(&state).h(px(32.)).text_size(px(14.)), false)))
             .footer(
                 crate::os_ui::modal_footer()
                     .child(crate::os_ui::modal_ok(crate::os_ui::primary_button("ok", ok_label)))

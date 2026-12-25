@@ -227,7 +227,7 @@ impl Render for MaterialLibraryView {
                     .bg(rgb(0xeaeaea))
                     .map(noshape_ui::pane_head)
                     .child(div().flex_1().text_size(px(16.)).text_color(pal.text).child(crate::ui::user_text(name)))
-                    .child(div().w(px(170.)).child(Input::new(&self.filter).h(px(26.)).text_size(px(14.)))),
+                    .child(div().w(px(170.)).child(noshape_ui::page_input(Input::new(&self.filter).h(px(26.)).text_size(px(14.)), false))),
             )
             .child(header)
             .children(rows);

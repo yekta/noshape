@@ -342,7 +342,7 @@ pub fn modal_checkbox(id: impl Into<ElementId>, label: impl Into<SharedString>, 
 pub fn modal_input(label: Option<&str>, state: &Entity<gpui_kit::component::input::InputState>, cx: &App) -> gpui_kit::component::input::Input {
     let value = state.read(cx).value().to_string();
     crate::ui_script::note_modal_field(|| serde_json::json!({ "label": label, "kind": "input", "value": value }));
-    gpui_kit::component::input::Input::new(state)
+    noshape_ui::page_input(gpui_kit::component::input::Input::new(state), false)
 }
 
 /// A modal's text field drawn some other way (a textarea), recorded as one of its fields.

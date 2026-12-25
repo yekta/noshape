@@ -53,7 +53,7 @@ pub fn document_details(doc: Entity<DocModel>, window: &mut Window, cx: &mut App
                     .child(h_flex().gap(px(6.)).child(div().text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("Enter a document description:")).child(div().text_size(px(12.)).text_color(pal.text_muted).child("Maximum of 10000 characters")))
                     .child({
                         os::note_modal_input(Some("Enter a document description"), &desc_st.read(cx).value());
-                        Textarea::new(&desc_st).h(px(96.)).text_size(px(14.))
+                        noshape_ui::page_input(Textarea::new(&desc_st).h(px(96.)).text_size(px(14.)), false)
                     })
                     .child({
                         let nrm = nrm.clone();
