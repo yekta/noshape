@@ -8297,6 +8297,8 @@ impl SketchEditor {
                         _ => c.closest(at).1,
                     };
                     let d = seen(q - at);
+                    // (Landing where a click there does: ev1213-sketch-drag-line-end-1p5-outside-circle-rim s23.)
+                    let q = c.closest_on_chords(at).unwrap_or(q);
                     // (A rim as a drawn end takes it: live2 ev1213-sketch-drag-line-end-{1p5,2}-outside-circle-rim s23, an
                     // end dropped 6 px right of one lands on it, 8 px not; 4c55fbd4 7.2 px not.)
                     let on = match c {
@@ -15314,6 +15316,12 @@ mod tests {
         let end = d.sketch.endpoints(l).unwrap().1;
         assert!(d.sketch.constraints().any(|k| k.kind == ConstraintKind::Coincident { a: end, b: c }), "rim");
         assert!((d.sketch.point(end).unwrap().distance(mm(25.0, 15.0)) - 5e-3).abs() < 1e-9);
+        let (mut ed, mut d) = editor(Tool::Select);
+        d.sketch.add_circle(mm(20.1017, 15.0074), 4.9566e-3);
+        let l = d.sketch.add_line(mm(36.0728, 28.2249), mm(30.0148, 22.0292));
+        drag(&mut ed, &mut d, mm(30.0148, 22.0292), mm(26.7104, 15.2828));
+        let end = d.sketch.point(d.sketch.endpoints(l).unwrap().1).unwrap();
+        assert!(end.distance(mm(25.0579, 14.9467)) < 1e-6, "by its chords, 6 px off: {end}");
         let (mut ed, mut d) = editor(Tool::Select);
         let c = d.sketch.add_circle(mm(25.0, 15.0), 5e-3);
         let l = d.sketch.add_line(mm(5.0, 5.0), mm(12.0, 22.0));
