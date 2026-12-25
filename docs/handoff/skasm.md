@@ -8,33 +8,42 @@ when a line here points there).
 **The lead's orders in force (10:4x, 12-25):** release candidate by 12:00 at the latest; b3 only if it is queued by 11:15, else after it. Both Macs are open
 (ymini before ymini2, one ticket each). On spark no slot job over 40 minutes, 5 apps side by side; vibe2 only the land queue until qa's verdict.
 
+**0. FIRST: the undo regression on main (b21cc0c296, my batch).** A line's first click on the Origin or level with it (a hidden point), Escape, then Ctrl+Z:
+the first Ctrl+Z does nothing, because the hidden point going again counted as a step. The lead holds the 12:00 candidate for it.
+- Fix: agent/skasm-undo2 (skasm-next), f0743dec1d and b606675ce3 (tests: on the Origin, level with it, a model corner, empty space). **skasm-s45**: UI tests on
+  vibe2, then land.sh by itself. **skasm-s44** (ymini): UI tests and the player over all takes -> unp; compare the outputs with b3p's, then cmp1.py.
+- Fallback: agent/skasm-revert = 3a668abd04 (reverts b21cc0c296), **skasm-s46** tests it on vibe2 in skasm-next's tree after s45 and puts undo2 back. **Not on main
+  by 11:50: queue the revert.** When the fix is on main: tell the lead and qa (relay) the commit; qa replays both takes.
+
 **1. LANDED: the stack of 19 (07:57, d008838589) and the batch of 25 (10:27, 4d28c912f7 to 6af0befe74, the ellipse fix last).** qa and psui are told
 (relay, 10:40). To do: docs/TICKETS.md (landed hashes, ticks: CONSTRAINTS, ELLIPSE, SESSIONS).
-- The batch's player over all 3,049 takes (all9.res, ymini2, 09:48): 2,861 match (all7: 2,767 of 3,022); 105 better, 17 worse. **None of the 17 is the
-  batch's fault.** 15 (ev1214-sketch-trim-*, sketch-dim-escape*, -dimension-escape, -other-unit, -drag-dimensioned-rectangle) were recorded with Show constraints
+- The batch's player over all 3,049 takes (all9.res, ymini2, 09:48): 2,861 match (all7: 2,767 of 3,022); 105 better, 17 worse. 15 (ev1214-sketch-trim-*, sketch-dim-escape*, -dimension-escape, -other-unit, -drag-dimensioned-rectangle) were recorded with Show constraints
   on: its icons took live's clicks. The old player leaked that setting between takes, the new one starts with it off. Played on spark: on 15 of 15 match, off
-  none. The two ev1211-tile-over-*-undo-redo need b3's Ctrl+Y.
+  none. The two ev1211-tile-over-*-undo-redo ARE
+  the batch's fault (not Ctrl+Y, as this said before): see 0.
 
-**2. b3: agent/skasm-b3 = 2e5101abca, four commits on d3cb11c91b (= landed 6af0befe74)** (worktree skasm-par):
-- the player redoes with Ctrl+Y on a Mac; a second line's VERTICAL only when the first has a constraint (sn187 s23); a circle's radius where two circles of
-  another sketch touch (tc586 s31, s53); `config_files` with Show constraints on in those 15 takes (test files only, added after s39 took its copy).
-- **s39 (ymini, running since about 10:35, s39.log, s39.txt, ~/noshape-host/skasm-keep/b3.log there):** solver, scene, UI tests, clippy, player over all takes
-  (b3p) -> END. Read: `cd /root/tmp/skasm; python3 cmpres.py all9.res b3p.res`. Its copy lacks the 15 settings, so those 15 still differ there: expected.
-- Tests and clippy green, nothing else worse: `git rebase origin/main` (drops the landed copies), `git diff --stat origin/main...HEAD`, touch -c, land.sh from
-  skasm-par in a unit (as s38.sh), queued by 11:15 for this release.
+**2. b3: agent/skasm-b3 = 3e3f490e5c on 8b0bf7bcb5** (worktree skasm-par), four commits: Ctrl+Y in the player on a Mac; a second line's VERTICAL
+(sn187 s23); a circle's radius where two circles of another sketch touch (tc586 s31, s53: only the app shows it); `config_files` in 15 takes.
+- Tests and clippy green (ymini, 10:43). Player over all 3,049 takes (b3p): five outputs differ from all9, two better, none worse but sketch-trim-drag (wall
+  time). Its first precheck died because I deleted vibe2's skasm-par folder under it; **skasm-s47** runs it again once s45 has queued the undo fix. On main by
+  11:50: this release, otherwise the next.
 
-**3. b4: agent/skasm-b4 = 1b01ce2081 on main** (worktree skasm-next), two commits:
-- 9f91ef22bf a centre point arc's end takes no curve of another sketch (tc586 s77); 1b01ce2081 Horizontal/Vertical between the ends of two bare lines turns the
-  second pick's line about the first end, Coincident shifts it whole (sk544-horizontal-two-points, sk546, sk544-coincident-presel-order), each with a test.
-- **s42 (spark, waits for cargo's lock, s42.log):** noshape-scene's tests. Never compiled before that. Then UI tests and the player before it is queued.
-- **s41 (spark, slot, playing since 10:36, s41.log, so-d9.res):** 159 takes that still differ, played with Show constraints on. A match there means the take
-  was recorded with it on: add `config_files` to it (as in b3's last commit), only where the icon explains the difference.
+**3. b4: agent/skasm-b4** (on main, three commits, tests never run yet; s42 on spark tests the first two when psui's job is through):
+- 9f91ef22bf a centre point arc's end takes no curve of another sketch (tc586 s77); 1b01ce2081 Horizontal/Vertical/Coincident between two bare lines' ends
+  takes the second line along (sk544, sk546); new: a Spline's (and Bezier's) point takes no tangent, parallel or square (rule of live2's SPLINE-CHORD-DIRECTION;
+  none in 171 live splines; ours moved an arc beside one: ev1214-sketch-chamfer/-fillet-tool-hover-arc-spline-circle s24). Then UI tests, clippy, player.
+- **s41 (spark, slot, s41.log, so-d9.res):** 159 differing takes with Show constraints on; a match: add `config_files`, only where the icon explains it.
+  It needs spark's ~/agents/skasm-par (45 GB): delete that when s41 has ended.
 
 **4. Next, in this order:**
 - **DRAG-HOLD-CLICK (P1, asked live2 in the relay 10:42):** ours swallows the click after EVERY geometry drag (`self.after_box = Some(BoxClick::Any)`,
   sketch_mode.rs ~8560). Live acts on it in all nine quick drags (hm1217-escsel-sk, -dragst-sk, -dragst-skj) and ignores it only after slow or tiny ones
   (dragclick3, splhandle): most likely live2's box rule (ignored when the pointer is still within about 10 px in x and y half a second after the press). Don't
   build before live2's cells. psui builds the box side and leaves the drag's line to me. The player compares only the sketch, so it never showed this.
+- real.py RES DIR LIVEDIR (in /root/tmp/skasm) lists each open take's first difference that LASTS (order of entities, last digit and half-drawn shapes left out);
+  known.txt holds the names already judged. 94 takes left of 188, by cause: tool state (keysel s177, polydim s46), planes seen edge on as mirror line (the app
+  only: sk28-mirror-circle-chain, mirror-about-point-refused), pattern seeds (patseed-b, -d, -d1, -d2, -d3), spline drags (armdrag2-*), pasting with the pointer
+  outside the view (cp465*: the app). feel-bracket s233: Ctrl+Z after a drag that moved nothing: live nothing, ours the step before; one setup, 7 others agree.
 - The player: `Control+z` in 5 takes and `Control+ArrowUp` in 18 isn't understood (take_player_tests.rs ~193 replaces mod+ and ctrl+ only): that explains
   sk550-trim-escape-undo s41, -wide-escape-undo s41, sk553-trim-drag-slow-zoom s46.
 - sk550-trim-b-top s37: live's click at (18, 7) does nothing with Show constraints on (an icon?), ours trims.
