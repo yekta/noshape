@@ -18,6 +18,11 @@ pub fn dimension_offset(bare: bool) -> Pixels {
     px(if bare { look.bare_left } else { look.left })
 }
 
+/// From a value written at the right of its box to the box's edge.
+pub fn value_side(own: f32) -> Pixels {
+    px(if floating() { 7. } else { own })
+}
+
 /// The handle over the field that moves the box.
 pub fn dimension_grip(cell: Stateful<Div>) -> Stateful<Div> {
     let look = &t().dimension;

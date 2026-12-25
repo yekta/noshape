@@ -3530,7 +3530,7 @@ impl AssemblyView {
                 pane = pane.child(
                     // Live 801: 20 px in, 5 px from the right, 9 px under the tree; the
                     // info tokens #def1fb / #b2ddf6; the text on one line.
-                    div().ml(px(noshape_ui::side_room(20.))).mr(px(noshape_ui::side_room(5.))).mt(px(9.)).mb(px(14.)).pt(px(15.)).px(px(15.)).pb(px(31.)).rounded(noshape_ui::corner(4.)).border_1().border_color(rgb(0xb2ddf6)).bg(rgb(0xdef1fb)).text_size(px(13.33)).text_color(rgb(0x094174)).child(
+                    div().ml(px(noshape_ui::side_room(20.))).mr(px(noshape_ui::side_room(5.))).mt(px(9.)).mb(px(14.)).pt(px(15.)).px(px(15.)).pb(px(noshape_ui::padded_side(31., 15.))).rounded(noshape_ui::corner(4.)).border_1().border_color(rgb(0xb2ddf6)).bg(rgb(0xdef1fb)).text_size(px(13.33)).text_color(rgb(0x094174)).child(
                         v_flex()
                             .child(div().font_weight(noshape_ui::bold()).child("Build steps by dragging components"))
                             // Live 801: the body line at 12 px (one line in the panel).

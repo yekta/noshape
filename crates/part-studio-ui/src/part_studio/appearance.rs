@@ -838,7 +838,7 @@ impl PartStudioView {
         let field = |label: &'static str, input: &Entity<InputState>, w: f32, focused: bool| {
             h_flex()
                 .h(px(27.))
-                .pr(px(4.))
+                .pr(noshape_ui::appearance_field_gap())
                 .items_start()
                 // Live: the label box is 12 px (its 5 px padding overlaps the text).
                 .child(noshape_ui::appearance_label(div().w(px(12.)).flex_none().pt(px(6.)).pl(px(2.)).h(px(21.))).child(label))
@@ -1010,15 +1010,13 @@ impl PartStudioView {
                 .child(noshape_ui::appearance_tabs([tab("ap-tab-palette", "Palette", !mixer, false, 115., cx), tab("ap-tab-mixer", "Mixer", mixer, true, 105., cx)]))
                 .child(body)
                 .child(
-                    h_flex()
-                        .h(px(27.))
-                        .flex_none()
+                    noshape_ui::appearance_colour_row(h_flex().h(px(27.)).flex_none())
                         .child(div().ml(px(6.)).w(px(66.)).h(px(22.)).rounded(noshape_ui::appearance_corner()).bg(noshape_ui::appearance_frame()).child(div().size_full().rounded(noshape_ui::appearance_corner()).bg(color(rgb, alpha))))
                         .child(slider)
                         .child(div().flex_1())
                         .child(field("A", &a_in, 30., f_a)),
                 )
-                .child(h_flex().h(px(27.)).flex_none().child(field("#", &hex, 60., f_hex)).child(field("R", &ch[0], 30., f_ch[0])).child(field("G", &ch[1], 30., f_ch[1])).child(field("B", &ch[2], 30., f_ch[2])))
+                .child(noshape_ui::appearance_code_row(h_flex().h(px(27.)).flex_none()).child(field("#", &hex, noshape_ui::appearance_code_width(60.), f_hex)).child(field("R", &ch[0], 30., f_ch[0])).child(field("G", &ch[1], 30., f_ch[1])).child(field("B", &ch[2], 30., f_ch[2])))
                 .child(noshape_ui::appearance_label(div().h(px(26.)).flex_none().pt(px(5.)).px(px(5.))).child("Custom colors"))
                 .child(h_flex().h(px(26.)).flex_none().pl(px(6.)).child(noshape_ui::appearance_add().child("+")))
                 .when(is_part, |d| {

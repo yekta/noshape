@@ -4610,7 +4610,7 @@ impl PartStudioView {
                 .border_color(rgb(0x1651b0))
                 .rounded(noshape_ui::corner(2.))
                 .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(1.)), blur_radius: px(3.), spread_radius: px(0.), inset: false }])
-                .child(Input::new(st).xsmall().appearance(false).text_size(px(13.33)).text_align(TextAlign::Right).px(px(3.)).h(px(25.)))
+                .child(Input::new(st).xsmall().appearance(false).text_size(px(13.33)).text_align(TextAlign::Right).px(noshape_ui::value_side(3.)).h(px(25.)))
                 .when(focused && !noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(rgb(0x1651b0))))
                 .into_any_element(),
             None => Input::new(st).xsmall().into_any_element(),
@@ -6983,7 +6983,7 @@ impl PartStudioView {
                                             }
                                         }))
                                         // Live sketch/141: right-aligned, ~13.33 px, ending 7 px from the field's edge.
-                                        .child(Input::new(st).xsmall().appearance(false).text_size(px(13.33)).text_align(TextAlign::Right).h(px(24.))),
+                                        .child(Input::new(st).xsmall().appearance(false).text_size(px(13.33)).text_align(TextAlign::Right).px(noshape_ui::value_side(4.)).h(px(24.))),
                                     dim_invalid,
                                 ))).children(completion))
                                 .when(!compact, |r| r.child(
@@ -7713,7 +7713,7 @@ impl PartStudioView {
                     .when(!floating, |d| d.border_b_1())
                     .border_color(if focused && !invalid { line } else { rgb(0xd7d7d7) })
                     .when(invalid, |d| d.bg(rgb(0xf9ebec)))
-                    .child(Input::new(st).xsmall().appearance(false).text_size(px(13.33)).text_align(TextAlign::Right).px(px(3.)).h(px(if rho_box { 23. } else { 25. })))
+                    .child(Input::new(st).xsmall().appearance(false).text_size(px(13.33)).text_align(TextAlign::Right).px(noshape_ui::value_side(3.)).h(px(if rho_box { 23. } else { 25. })))
                     .when(!floating && (focused || invalid), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(line)));
                 // A conic's Rho opens in a dimension's panel without its chevron and tolerance (live
                 // hm1219-sktools3-conic click-control: 159 × 47 px, its left 90 px left of the label, its top 13 above).
@@ -8007,7 +8007,7 @@ impl PartStudioView {
                             .debug_selector(|| "sk-offset-field".into())
                             .relative()
                             .map(noshape_ui::offset_field)
-                            .child(Input::new(&st).xsmall().appearance(false).text_size(px(13.33)).text_align(TextAlign::Right).px(px(3.)).h(px(24.)))
+                            .child(Input::new(&st).xsmall().appearance(false).text_size(px(13.33)).text_align(TextAlign::Right).px(noshape_ui::value_side(3.)).h(px(24.)))
                             .when(!noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(p().accent))),
                         offset_invalid,
                     )))

@@ -499,13 +499,13 @@ impl AssemblyView {
                         .text_size(px(13.33))
                         .font_weight(FontWeight::MEDIUM)
                         .text_color(pal.emphasis)
-                        .map(noshape_ui::page_title)
+                        .map(noshape_ui::pane_name)
                         .child("Bill of materials"),
                 ),
             )
             .child(div().pt(px(4.)).child(header))
             // Live: a horizontal scrollbar once the columns are wider than the pane.
-            .child(v_flex().id("bom-table").flex_1().min_h_0().overflow_scroll().child(v_flex().items_start().child(head).child(rows)))
+            .child(v_flex().id("bom-table").flex_1().min_h_0().overflow_scroll().child(v_flex().items_start().map(|d| noshape_ui::pane_tables(d, 0.)).child(head).child(rows)))
             .child(
                 h_flex()
                     .h(px(40.))

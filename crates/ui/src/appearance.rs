@@ -76,6 +76,26 @@ pub fn appearance_field(cell: Div, focused: bool) -> Div {
     }
 }
 
+/// The row of the chosen colour, a gap below the swatches.
+pub fn appearance_colour_row(row: Div) -> Div {
+    if floating() { row.mt(px(4.)) } else { row }
+}
+
+/// The row of the colour's code, from the swatches' left edge to their right one.
+pub fn appearance_code_row(row: Div) -> Div {
+    if floating() { row.pl(px(3.)) } else { row }
+}
+
+/// After each field of [`appearance_code_row`] and the A slider's.
+pub fn appearance_field_gap() -> Pixels {
+    px(if floating() { 3. } else { 4. })
+}
+
+/// The code's own field in [`appearance_code_row`].
+pub fn appearance_code_width(own: f32) -> f32 {
+    if floating() { 66. } else { own }
+}
+
 /// The text typed into [`appearance_field`].
 pub fn appearance_input<E: Styled>(input: E) -> E {
     let height = match t().field.style {
