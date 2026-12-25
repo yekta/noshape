@@ -9,20 +9,20 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 
 ## RESUME HERE (12-25 02:15 UTC)
 **The candidate for v0.4.113 is `fb6ed5490a` (fb6ed5490afc7f9ce46b77849f9049cba0c07396), cut 05:00, baseline v0.4.112 (9dae17cfa8).** Paths under /root/qa-scratch. Release branch release/v0.4.113 = 9393a60cae: only the version number, Cargo.lock and the notes on top, so CI run **51687465098** counts for the candidate although cand1225.sh will say "CI tested '9393a60c'"; say so in the verdict.
-- **Times for the lead:** a take worse than v0.4.112, or anything red: at once. Verdict by **04:30**. The 49 takes are reported (02:14) and vibe2's land queue is open again. ymini is mine until I report the 244 Shells and the knurls; ymini2 is open to all. If the 244 look like running past 04:00: tell the lead how many are left.
-- **CI:** macOS Test 2 is red only on featurescript `building_large_arrays_is_linear` (3.12 s, limit 3.0 s; not the candidate); the lead reruns it after the last Windows test (Test 1 at 01:57). All must be green for the GO.
+- **Times for the lead:** a take worse than v0.4.112, or anything red: at once. Verdict by **04:30**. The 49 takes are reported (02:14) and vibe2's land queue is open again. ymini is mine until I report the 244 Shells and the knurls; ymini2 is open to all. If the 244 won't be through by **04:15**: send the lead what is done and how many are left.
+- **CI 51687465098:** everything green, Windows too, but macOS Test 2, running again since 02:01; `building_large_arrays_is_linear` must pass within its 3 s there (the 15 s limit is only on main). Check before the GO: `gh run view 51687465098 -R yekta/noshape`.
 - At most six apps on vibe2, four when the load passes 16 or a take times out; a time-out over load 24 = not measured, play it again. A machine that restarted on its own: the lead at once.
 - Not in this release: the lead's export fix (no check with two PDFs), compat-pattern's now-and-then refusal (SHELL-PATTERN-SOMETIMES-REFUSED, bool's next).
 
 **What runs, and how to read it** (alerts /tmp/lead/qa-alerts, read up to line 2940; waiter `bash /root/qa-scratch/bin/wait5.sh`, run_in_background, timeout 7200000)
 | what | where, log | result |
 |---|---|---|
-| 26 of the 27 differing takes of the 49 on v0.4.112's app (qa-diff112), four wide; the 27th, sc17-edge-preselect-insert-ok, differs only in the recorder | vibe2 | suites/main1224/fb6ed549-on112.txt; the alert compares the candidate **against v0.4.112**: "worse" = the lead at once (take, step, what differs) |
+| 26 of the 27 differing takes of the 49 on v0.4.112's app (qa-diff112), four wide; the 27th, sc17-edge-preselect-insert-ok, differs only in the recorder | vibe2 | suites/main1224/fb6ed549-on112.txt; the alert compares the candidate **against v0.4.112**: "worse" = the lead at once (take, step, what differs). It holds the cut only if it is worse at a step someone would notice. A time-out over load 24 is played again; if the land queue's builds slow the replays, tell the lead, who holds the queue |
 | reopen (qa-reopen-fb6ed549), then skasm's last 6 takes on v0.4.112, two wide (its first ticket was stopped at 02:14 and queued again) | vibe2's slot | compat/fb6ed549-reopenapp.txt; suites/main1224/ae5faece-on112.txt ("better" there = ours got worse since v0.4.112; write it into TAKE-SKETCH-ELLIPSE, -SESSIONS, ASM-BOX-CTRL) |
 | look 2 and 3 (the other 118 runs), two wide, once at most four apps run | vibe2 ~/keep/qa/q113e.sh, log ~/keep/qa/q113c.log | suites/oldlook/fb6ed549.txt. `~/keep/qa/lookreg.py <out dir> <run> <picture>` there tells run-to-run changes from real ones |
 | the 72 older takes (qa-again113), after all of these | vibe2's slot | suites/main1224/fb6ed549-again.txt |
-| 244 slower-looking Shells alone (qa-slowy: the 30 biggest, 30 at random, the rest only if one is really slower), knurls (qa-knurlsy), five repeats of the one slower fillet (qa-fslowy) | ymini's slot, qa-cut/fslow | macpicks/slow-fb6ed549*.sum, compat/fb6ed549-knurls.txt, macpicks/fslow-fb6ed549-b.sum |
-| Boundary surfaces (qa-patches) | ymini2's slot, behind bool's and skasm's builds | alert |
+| 244 slower-looking Shells alone (qa-slowy: the 30 biggest, 30 at random, the rest only if one is really slower), knurls (qa-knurlsy), five repeats of the one slower fillet (qa-fslowy) | ymini's slot, qa-cut/fslow | Shells: macpicks/slow-fb6ed549-1a.sum (the 30 once), -1b.sum (what was slower, five times), -2a/-2b, -3a/-3b, all in slow-fb6ed549.sum; SLOWER there and not one of the six exempt refusals = the lead before the cut. Knurls: compat/fb6ed549-knurls.txt, "KNURLS 7 of 7 Ok" wanted. Fillet: macpicks/fslow-fb6ed549-b.sum; still "SLOWER" (over 20 % and 0.1 s, median of 5) = tell the lead what the pick is and whether the document's own features use it |
+| Boundary surfaces (qa-patches) | ymini2's slot, behind bool's and skasm's builds (bin/patchwalk.sh) | alert in /tmp/lead/qa-alerts; not through by the verdict = listed there as not measured |
 | what is still missing, in one line | | tail compat/cand1223-fb6ed549.log |
 
 **Done, all green**
