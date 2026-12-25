@@ -762,4 +762,4 @@ Dark comparisons save dark mode in the preferences from now on (the player's fix
 Closing the assembly's right pane with its button leaves the pointer over the model; v0.4.112 lights the part under it at once, v0.4.113 probably only at the next mouse move (a3531bfaf2: the strip now keeps the pointer from the model, as in the Part Studio). It ships; design fixes it for the release after, keeping clicks on the strip away from the model.
 
 ## 2026-12-25 04:19, v0.4.113 is cut: qa GO, CI green on three systems (lead)
-fb6ed5490a, released from 9393a60cae. Not holding it: the Versions panel's changed-features list is 2 px a line looser in Classic (26 against 24); design puts the 24 back for the release after.
+fb6ed5490a, released from 9393a60cae.
