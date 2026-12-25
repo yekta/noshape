@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-25 15:25)
+# QA handoff (agent qa; current state only, updated 2026-12-25 15:18)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,12 +7,13 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-25 15:25 UTC)
+## RESUME HERE (12-25 15:18 UTC)
 **v0.4.114's candidate is 158b1f9468** (158b1f946861cfec3704e66725e065c7d6f23eea, release/v0.4.114, CI 51799554329; at 15:17 only the three Windows test jobs were left). It is 7d4b83038b with one `mut` less in feel_tests.rs, and that is 9092bc31ff plus three files in part-studio-ui. Plays on 7d4b83038b (spark's app main7d4b8303) and results on 9092bc31ff count; no rerun of documents, shapes, times, fillets or Shells. Baseline v0.4.113; on spark main479a8b79 stands in for it (name it in the verdict).
 Alerts /tmp/lead/qa-alerts, read up to line 3079 (`tail -n +3080`). Waiter: `bash /root/qa-scratch/bin/wait5.sh` in the background, one at a time. Anything red goes to the lead at once by message_agent.
 
 **The GO goes to the lead by message_agent, who then tags.** It needs: CI green, undo takes (done, 5 of 5 as live), edgemid (done, 8 of 8 hit, alone and under load), takes near middles, the 49 changed takes, 60 of the 80 new ones, nothing worse. restC (14 new) and the 72 older takes don't hold it. Counts: `python3 bin/count114.py`; at 15:17 31 of 49 changed (0 worse), 23 of 80 new, 16 of them miss and need v0.4.113's play to compare.
 **spark's queue, in this order:** mid7 part 2 (since 15:15), restA (12 changed), base1 (7 misses on main479a8b79), restB (32 new), base2 (the other 9 misses on main479a8b79); then a base3 with the misses of mid7 part 2 and restB. Units qa-final7d, qa-base1, qa-base2. Prefill `takes-7d4b8303-<tag>/src` from takes-9092bc31-touched1/src first. Nine set-aside tickets (look 1, psui 3, design 5) return by the lead's script 10 min after my queue is empty; if one gets the slot earlier, let it run and tell the lead.
+**The misses (lead 15:19: wait for the full verdict, 17:45 at the latest):** `python3 bin/first114.py` sorts them: explained by a ticket or handoff (tmp-ef/explained.txt), else compared with v0.4.113's play stopped after the first difference (bin/cutcmp.py shortens a run's own copy). base1 on spark and takes-fb6ed549-cmp2 on vibe2 (unit qa-cmp2) hold the same 11; base2 is for the later misses. Same step and value = not worse; v0.4.113 further = play the rest; worse = the lead at once.
 **vibe2:** bool's two jobs, then maclin/lc.sh, p1b (25 picks), walkpriv, patches of the private documents, look4-6 (unit qa-lookwait-9092bc31), again x6 (older takes).
 
 **Release smoke v0.4.113 -> v0.4.114:** unit qa-rel0114 (bin/rel0114.sh) waits for release.yml's run of tag v0.4.114 and reads its install checks and in-app update jobs on all three systems -> compat/rel-0.4.114-install.log and -evidence, alert "qa cut release smoke v0.4.114"; then the v0.4.114 baseline on vibe2.
