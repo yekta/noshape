@@ -548,6 +548,7 @@ pub(crate) mod ffi {
         fn list_len(l: &OcShapeList) -> Result<usize>;
         fn list_get(l: &OcShapeList, i: usize) -> Result<UniquePtr<OcShape>>;
         fn is_valid(s: &OcShape) -> Result<bool>;
+        fn is_valid_on_pool(s: &OcShape) -> Result<bool>;
         fn faces_valid(s: &OcShape, faces: &[u32]) -> Result<bool>;
         fn self_intersects(s: &OcShape) -> Result<bool>;
         fn fix_shape(s: &OcShape, tolerance: f64) -> Result<UniquePtr<OcShape>>;

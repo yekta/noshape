@@ -984,6 +984,7 @@ void                         list_push(OcShapeList& l, const OcShape& s);
 size_t                       list_len(const OcShapeList& l);
 std::unique_ptr<OcShape>     list_get(const OcShapeList& l, size_t i);
 bool                         is_valid(const OcShape& s);
+bool                         is_valid_on_pool(const OcShape& s);
 // BRepCheck of `faces` (indices) and the faces sharing an edge with them: a local modification's check.
 bool                         faces_valid(const OcShape& s, rust::Slice<const uint32_t> faces);
 bool                         self_intersects(const OcShape& s);

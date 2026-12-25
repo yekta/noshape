@@ -1,0 +1,143 @@
+--- a/src/ModelingAlgorithms/TKTopAlgo/BRepCheck/BRepCheck_Edge.cxx
++++ b/src/ModelingAlgorithms/TKTopAlgo/BRepCheck/BRepCheck_Edge.cxx
+@@ -329,6 +329,9 @@
+         //  Modified by skv - Tue Apr 27 11:48:14 2004 End
+         double First = myHCurve->FirstParameter();
+         double Last  = myHCurve->LastParameter();
++        // noshape (patch 0047): this face's own copy: an adaptor of a B-spline keeps the last span it evaluated, and the
++        // edge's other faces are checked at the same time on other threads (a sound shape was reported invalid by chance).
++        const occ::handle<Adaptor3d_Curve> aFaceHCurve = myHCurve->ShallowCopy();
+ 
+         occ::handle<BRep_TFace>&         TF    = *((occ::handle<BRep_TFace>*)&S.TShape());
+         const TopLoc_Location&           Floc  = S.Location();
+@@ -408,7 +411,7 @@
+               occ::handle<Geom2dAdaptor_Curve>      GHPC = new Geom2dAdaptor_Curve(PC, f, l);
+               occ::handle<Adaptor3d_CurveOnSurface> ACS  = new Adaptor3d_CurveOnSurface(GHPC, GAHS);
+ 
+-              BRepLib_ValidateEdge aValidateEdge(myHCurve, ACS, SameParameter);
++              BRepLib_ValidateEdge aValidateEdge(aFaceHCurve, ACS, SameParameter);
+               aValidateEdge.SetExitIfToleranceExceeded(Tol);
+               aValidateEdge.SetExactMethod(myIsExactMethod);
+               aValidateEdge.SetParallel(toRunParallel);
+@@ -435,7 +438,7 @@
+                 GHPC->Load(cr->PCurve2(), f, l); // same bounds
+                 ACS->Load(GHPC, GAHS);           // sans doute inutile
+ 
+-                BRepLib_ValidateEdge aValidateEdgeOnClosedSurf(myHCurve, ACS, SameParameter);
++                BRepLib_ValidateEdge aValidateEdgeOnClosedSurf(aFaceHCurve, ACS, SameParameter);
+                 aValidateEdgeOnClosedSurf.SetExitIfToleranceExceeded(Tol);
+                 aValidateEdgeOnClosedSurf.SetExactMethod(myIsExactMethod);
+                 aValidateEdgeOnClosedSurf.SetParallel(toRunParallel);
+@@ -501,7 +504,7 @@
+ 
+               occ::handle<Adaptor3d_CurveOnSurface> ACS = new Adaptor3d_CurveOnSurface(GHPC, GAHS);
+ 
+-              BRepLib_ValidateEdge aValidateEdgeProj(myHCurve, ACS, SameParameter);
++              BRepLib_ValidateEdge aValidateEdgeProj(aFaceHCurve, ACS, SameParameter);
+               aValidateEdgeProj.SetExitIfToleranceExceeded(Tol);
+               aValidateEdgeProj.SetExactMethod(myIsExactMethod);
+               aValidateEdgeProj.SetParallel(toRunParallel);
+--- a/src/ModelingAlgorithms/TKTopAlgo/BRepCheck/BRepCheck_Shell.cxx
++++ b/src/ModelingAlgorithms/TKTopAlgo/BRepCheck/BRepCheck_Shell.cxx
+@@ -262,15 +262,13 @@
+ 
+ BRepCheck_Status BRepCheck_Shell::Closed(const bool Update)
+ {
+-  occ::handle<NCollection_Shared<NCollection_List<BRepCheck_Status>>> aHList;
++  // noshape (patch 0047): held to the end: two solids on this shell may ask at the same time.
++  std::unique_lock<std::mutex> aLock(myMutex, std::defer_lock);
++  if (myIsParallel)
+   {
+-    std::unique_lock<std::mutex> aLock(myMutex, std::defer_lock);
+-    if (myIsParallel)
+-    {
+-      aLock.lock();
+-    }
+-    aHList = myMap(myShape);
++    aLock.lock();
+   }
++  const occ::handle<NCollection_Shared<NCollection_List<BRepCheck_Status>>> aHList = myMap(myShape);
+ 
+   NCollection_List<BRepCheck_Status>& aStatusList = *aHList;
+   if (myCdone)
+@@ -448,15 +446,14 @@
+ 
+ BRepCheck_Status BRepCheck_Shell::Orientation(const bool Update)
+ {
+-  occ::handle<NCollection_Shared<NCollection_List<BRepCheck_Status>>> aHList;
++  const BRepCheck_Status aClosedStat = Closed();
++  // noshape (patch 0047): held to the end: two solids on this shell may ask at the same time.
++  std::unique_lock<std::mutex> aLock(myMutex, std::defer_lock);
++  if (myIsParallel)
+   {
+-    std::unique_lock<std::mutex> aLock(myMutex, std::defer_lock);
+-    if (myIsParallel)
+-    {
+-      aLock.lock();
+-    }
+-    aHList = myMap(myShape);
++    aLock.lock();
+   }
++  const occ::handle<NCollection_Shared<NCollection_List<BRepCheck_Status>>> aHList = myMap(myShape);
+   NCollection_List<BRepCheck_Status>& aStatusList = *aHList;
+ 
+   if (myOdone)
+@@ -469,7 +466,7 @@
+   }
+   myOdone = true;
+ 
+-  myOstat = Closed();
++  myOstat = aClosedStat;
+   if (myOstat != BRepCheck_NotClosed && myOstat != BRepCheck_NoError)
+   {
+     if (Update)
+@@ -868,19 +865,17 @@
+ 
+ bool BRepCheck_Shell::IsUnorientable() const
+ {
+-  if (myOdone)
++  // noshape (patch 0047): held to the end: as in Orientation.
++  std::unique_lock<std::mutex> aLock(myMutex, std::defer_lock);
++  if (myIsParallel)
+   {
+-    return (myOstat != BRepCheck_NoError);
++    aLock.lock();
+   }
++  const occ::handle<NCollection_Shared<NCollection_List<BRepCheck_Status>>> aHList = myMap(myShape);
+ 
+-  occ::handle<NCollection_Shared<NCollection_List<BRepCheck_Status>>> aHList;
++  if (myOdone)
+   {
+-    std::unique_lock<std::mutex> aLock(myMutex, std::defer_lock);
+-    if (myIsParallel)
+-    {
+-      aLock.lock();
+-    }
+-    aHList = myMap(myShape);
++    return (myOstat != BRepCheck_NoError);
+   }
+   NCollection_List<BRepCheck_Status>& aStatusList = *aHList;
+ 
+--- a/src/ModelingAlgorithms/TKTopAlgo/BRepCheck/BRepCheck_Wire.cxx
++++ b/src/ModelingAlgorithms/TKTopAlgo/BRepCheck/BRepCheck_Wire.cxx
+@@ -282,15 +282,13 @@
+ 
+ BRepCheck_Status BRepCheck_Wire::Closed(const bool Update)
+ {
+-  occ::handle<NCollection_Shared<NCollection_List<BRepCheck_Status>>> aHList;
++  // noshape (patch 0047): held to the end: two faces on this wire may ask at the same time.
++  std::unique_lock<std::mutex> aLock(myMutex, std::defer_lock);
++  if (myIsParallel)
+   {
+-    std::unique_lock<std::mutex> aLock(myMutex, std::defer_lock);
+-    if (myIsParallel)
+-    {
+-      aLock.lock();
+-    }
+-    aHList = myMap(myShape);
++    aLock.lock();
+   }
++  const occ::handle<NCollection_Shared<NCollection_List<BRepCheck_Status>>> aHList = myMap(myShape);
+ 
+   NCollection_List<BRepCheck_Status>& aStatusList = *aHList;
+   if (myCdone)

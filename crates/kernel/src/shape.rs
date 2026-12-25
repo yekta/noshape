@@ -407,6 +407,11 @@ impl Shape {
         ffi::is_valid(self.raw()).unwrap_or(false)
     }
 
+    /// [`Shape::is_valid`] with the faces checked on OCCT's thread pool, as the features check their results.
+    pub fn is_valid_on_pool(&self) -> bool {
+        ffi::is_valid_on_pool(self.raw()).unwrap_or(false)
+    }
+
     /// [`Shape::is_valid`] of the faces at `faces` (indices) and those sharing an edge with them only: what a local
     /// modification (a draft, a moved face) can have broken, without checking the rest of the part again.
     pub fn faces_valid(&self, faces: &[u32]) -> bool {

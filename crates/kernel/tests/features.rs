@@ -2484,3 +2484,62 @@ fn a_spline_swept_along_a_planar_spline_is_lives_hermite_surface() {
     }
     assert!(close(faces[0].area().unwrap(), 30042.993096e-6, 2e-8), "area {} mm2, live 30042.993096 (the pipe shell: 30043.27)", faces[0].area().unwrap() * 1e6);
 }
+
+/// Eight flat sheets inside `outer`, each with a hole of its own (the pool takes ten shapes at a time: faces in one lot
+/// never meet).
+fn sheets_within(outer: impl Fn() -> Shape) -> Shape {
+    let corner = |i: usize| DVec3::new(0.01 * (i as f64 * PI / 4.0).cos(), 0.01 * (i as f64 * PI / 4.0).sin(), 0.0);
+    let faces: Vec<Shape> = (0..8)
+        .map(|_| {
+            let hole: Vec<Shape> = (0..8).map(|i| make_line(corner(i), corner((i + 1) % 8)).unwrap()).collect();
+            make_face(&Plane::xy(), &outer(), &[make_wire(&hole).unwrap()]).unwrap()
+        })
+        .collect();
+    Shape::compound(&faces)
+}
+
+fn refused_on_pool(sheets: &Shape, checks: usize) -> usize {
+    (0..checks).filter(|_| !sheets.is_valid_on_pool()).count()
+}
+
+/// FILLET-RANDOM-STANDOFFS: the check of a result on the thread pool gives the verdict of one thread, each time (OCCT
+/// patch 0047: an edge's faces shared one evaluator of its curve, and a sound body was refused now and then).
+#[test]
+fn faces_on_the_same_spline_edges_are_valid_on_the_pool_each_time() {
+    const SIDES: usize = 4;
+    const POLES: usize = 24;
+    let at = |t: f64| {
+        let (a, r) = (2.0 * PI * t, 0.03 + 0.002 * (36.0 * PI * t).sin());
+        DVec3::new(r * a.cos(), r * a.sin(), 0.0)
+    };
+    let spans = POLES - 3;
+    let knots: Vec<f64> = (0..=spans).map(|i| i as f64 / spans as f64).collect();
+    let mults: Vec<u32> = (0..=spans).map(|i| if i == 0 || i == spans { 4 } else { 1 }).collect();
+    let turn = SIDES * (POLES - 1);
+    let ring: Vec<Shape> = (0..SIDES)
+        .map(|s| {
+            let poles: Vec<DVec3> = (0..POLES).map(|k| at(((s * (POLES - 1) + k) % turn) as f64 / turn as f64)).collect();
+            make_bspline(&poles, None, &knots, &mults, 3, false).unwrap()
+        })
+        .collect();
+    let ring = make_wire(&ring).unwrap().edges();
+    let sheets = sheets_within(|| make_wire(&ring).unwrap());
+    assert!(sheets.is_valid() && sheets.edges().len() == SIDES + 8 * 8, "{} edges", sheets.edges().len());
+    assert_eq!(refused_on_pool(&sheets, 100), 0, "of 100 checks");
+}
+
+/// The same for faces on one wire (OCCT patch 0047: the second face read whether the wire is closed before the first had
+/// found out).
+#[test]
+fn faces_on_the_same_wire_are_valid_on_the_pool_each_time() {
+    const SIDES: usize = 40;
+    let corner = |i: usize| {
+        let a = 2.0 * PI * (i % SIDES) as f64 / SIDES as f64;
+        DVec3::new(0.03 * a.cos(), 0.03 * a.sin(), 0.0)
+    };
+    let ring: Vec<Shape> = (0..SIDES).map(|i| make_line(corner(i), corner(i + 1)).unwrap()).collect();
+    let ring = make_wire(&ring).unwrap();
+    let sheets = sheets_within(|| ring.clone());
+    assert!(sheets.is_valid() && sheets.edges().len() == SIDES + 8 * 8, "{} edges", sheets.edges().len());
+    assert_eq!(refused_on_pool(&sheets, 400), 0, "of 400 checks");
+}

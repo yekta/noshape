@@ -1736,6 +1736,8 @@ bool is_valid(const OcShape& s)
   return a.IsValid();
 }
 
+bool is_valid_on_pool(const OcShape& s) { return !s.shape.IsNull() && BRepCheck_Analyzer(s.shape, true, true).IsValid(); }
+
 bool faces_valid(const OcShape& s, rust::Slice<const uint32_t> faces)
 {
   if (s.shape.IsNull())
