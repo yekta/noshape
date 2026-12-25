@@ -421,7 +421,8 @@ impl Curve2 {
 
     /// Where live puts a point clicked at `p` onto a circle or arc (live2 hm1222-ptczoom, 79 clicks): `p` drops onto the
     /// chord whose infinite line is nearest, of those it lies no further past the end of than off the line, and the foot
-    /// moves out along the radius. Two as near: the later (live ev1213-sketch-line-ended-near-circle-rim). None: another
+    /// moves out along the radius. Two as near: the foot nearer the start round the curve (live ev1213-sketch-line-ended-near-
+    /// circle-rim outside, -circle-centre-4-off-existing-centre and -2p2-right-2-up inside). None: another
     /// curve, or beyond the arc's ends.
     pub fn closest_on_chords(&self, p: DVec2) -> Option<DVec2> {
         let (Curve2::Circle { center, radius } | Curve2::Arc { center, radius, .. }) = self else { return None };
@@ -429,6 +430,8 @@ impl Curve2 {
             return None;
         }
         let slack = radius * 1e-9;
+        let start = if let Curve2::Arc { start_angle, .. } = self { *start_angle } else { 0.0 };
+        let round = |q: DVec2| ((q - *center).to_angle() - start).rem_euclid(std::f64::consts::TAU);
         let mut best: Option<(f64, DVec2)> = None;
         for (a, b) in self.chords()? {
             let Some(dir) = (b - a).try_normalize() else { continue };
@@ -436,7 +439,7 @@ impl Curve2 {
             let foot = a + dir * t;
             let off = (p - foot).length();
             let past = (-t).max(t - (b - a).length()).max(0.0);
-            if past <= off + slack && best.is_none_or(|(d, _)| off <= d + slack) {
+            if past <= off + slack && best.is_none_or(|(d, q)| off < d - slack || off <= d + slack && round(foot) < round(q)) {
                 best = Some((off, foot));
             }
         }
