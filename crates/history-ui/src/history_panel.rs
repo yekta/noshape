@@ -2464,7 +2464,7 @@ impl Render for HistoryPanel {
                 h_flex()
                     .h(px(31.))
                     .flex_none()
-                    .px(px(5.))
+                    .px(px(if noshape_ui::floating() { 10. } else { 5. }))
                     .bg(rgb(0xeeeeee))
                     .border_t_1()
                     .border_color(rgb(0xcccccc))
