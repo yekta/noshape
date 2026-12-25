@@ -42,6 +42,15 @@ pub fn page_room<E: Styled>(around: E) -> E {
     if floating() { around.pr(px(t().start.page_gap)).pb(px(t().start.page_gap)) } else { around }
 }
 
+/// The [`page_sheet`] of a window without places at its left: as far from the window's edge on all three sides.
+pub fn page_alone<E: Styled>(sheet: E) -> E {
+    if !floating() {
+        return sheet;
+    }
+    let gap = px(t().start.page_gap);
+    page_sheet(sheet).pt(px(0.)).mx(gap).mb(gap).overflow_hidden()
+}
+
 /// The line of a section's name.
 pub fn page_section<E: Styled>(line: E) -> E {
     if floating() { line.border_b(px(0.)) } else { line }

@@ -3425,7 +3425,7 @@ impl StartView {
         let list_view = self.view == ViewMode::List;
         let folder_rows = if list_view && !tiles_list.is_empty() { Some(self.render_folder_rows(&tiles_list, cx)) } else { None };
         let has_tiles = !tiles_list.is_empty();
-        let mut tiles = div().flex().flex_wrap().joined().gap(px(12.)).pl(px(18.)).pr(px(10.));
+        let mut tiles = div().flex().flex_wrap().joined().gap(px(12.)).pl(px(if noshape_ui::floating() { 10. } else { 18. })).pr(px(10.));
         let sel = self.selection_set();
         for (i, (f, trash_id)) in tiles_list.into_iter().enumerate() {
             let view = cx.entity();
@@ -3714,7 +3714,7 @@ impl StartView {
         }
         recent.sort_by_key(|d| d.recent_rank);
         let open = self.recent_open;
-        let mut tiles = div().h(px(80.)).overflow_hidden().flex().flex_wrap().joined().gap(px(12.)).pl(px(18.)).pr(px(10.));
+        let mut tiles = div().h(px(80.)).overflow_hidden().flex().flex_wrap().joined().gap(px(12.)).pl(px(if noshape_ui::floating() { 10. } else { 18. })).pr(px(10.));
         for (i, d) in recent.into_iter().take(8).enumerate() {
             let selected = self.selected.as_ref() == Some(&d.path);
             let (d1, d2, v) = (d.clone(), d.clone(), cx.entity());
@@ -4517,7 +4517,7 @@ impl StartView {
         v_flex()
             .size_full()
             .pl(px(10.))
-            .pr(px(12.))
+            .pr(px(if noshape_ui::floating() { 10. } else { 12. }))
             // The row above the table with Onshape's "+ Add" column button.
             // (live documents-list DOM: "+ Add" 57 px and the header 92 px below the page top)
             .child(h_flex().h(px(42.)).flex_none().items_start().pt(px(4.)).pr(px(14.)).child(div().flex_1()).child(self.render_add_columns(cx)))

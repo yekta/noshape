@@ -11,7 +11,7 @@ fn s() -> &'static StartLook {
 pub fn start_page(page: Div) -> Div {
     let s = s();
     let card = s.page_radius > 0.;
-    page.bg(paint(s.page)).when(card, |d| d.mb(px(s.page_gap)).rounded(px(s.page_radius)).border(px(t().size.border)).border_color(paint(s.page_line)).overflow_hidden())
+    page.bg(paint(s.page)).when(card, |d| d.rounded(px(s.page_radius)).border(px(t().size.border)).border_color(paint(s.page_line)).overflow_hidden())
 }
 
 /// The fill behind cells that stay in place while the others scroll.
@@ -155,7 +155,7 @@ pub fn start_split_line() -> Div {
 pub fn start_panel(panel: Div) -> Div {
     let s = s();
     let (line, card) = (px(t().size.border), s.page_radius > 0.);
-    if card { panel.mx(px(s.page_gap)).mb(px(s.page_gap)).rounded(px(s.page_radius)).border(line).border_color(paint(s.page_line)).bg(paint(s.page)).overflow_hidden() } else { panel.border_l(line).border_color(paint(s.side_line)) }
+    if card { panel.rounded(px(s.page_radius)).border(line).border_color(paint(s.page_line)).bg(paint(s.page)).overflow_hidden() } else { panel.border_l(line).border_color(paint(s.side_line)) }
 }
 
 pub fn start_panel_title(band: Div) -> Div {
@@ -165,7 +165,7 @@ pub fn start_panel_title(band: Div) -> Div {
 
 /// What the panel's margins take of its column.
 pub fn start_panel_margins() -> f32 {
-    if s().page_radius > 0. { 2. * s().page_gap } else { 0. }
+    if s().page_radius > 0. { s().page_gap } else { 0. }
 }
 
 /// Holds a document's picture in the panel; `empty` where there is none.
