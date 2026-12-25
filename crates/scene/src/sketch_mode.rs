@@ -1138,6 +1138,8 @@ pub struct SketchEditor {
     construction_from_selection: bool,
     /// The selection `q` turned into construction: another selection drops the mode (live cq197-construction-equal).
     construction_picked: Vec<EntityId>,
+    /// `q` turned the mode on with only a region selected: it ends once no region is.
+    construction_on_region: bool,
     /// A selection `q` was refused on (a text's box): the button stays off for it.
     construction_refused: Vec<EntityId>,
     /// Offset started on a selected centre alone: it drops the centre and the Construction button stays shown while Offset
@@ -2355,6 +2357,7 @@ impl SketchEditor {
             construction: false,
             construction_from_selection: false,
             construction_picked: Vec::new(),
+            construction_on_region: false,
             construction_refused: Vec::new(),
             offset_centre_shown: false,
             construction_kept: false,
@@ -2565,6 +2568,7 @@ impl SketchEditor {
             self.construction = false;
         }
         if clears {
+            self.construction_on_region = false;
             self.selection.clear();
             self.selected_constraints.clear();
         }
@@ -8480,6 +8484,11 @@ impl SketchEditor {
         if self.tool == Tool::Select && self.construction && !self.construction_from_selection && !self.selection.is_empty() && self.selection != self.construction_picked {
             self.construction = false;
         }
+        // Set with a region selected it goes with the region (live2 hm1217-keysel s160-s177, both takes: q, Escape, the
+        // region clicked away).
+        if self.tool == Tool::Select && self.construction_on_region && self.selected_regions.is_empty() {
+            (self.construction, self.construction_on_region) = (false, false);
+        }
         out
     }
 
@@ -10498,6 +10507,7 @@ impl SketchEditor {
             self.construction = self.construction_from_selection || !self.construction;
             self.construction_from_selection = false;
             self.construction_picked.clear();
+            self.construction_on_region = self.construction && !self.selected_regions.is_empty();
             return false;
         }
         // A text picked alone by a press inside its letters: the mode toggles, the text kept (live tx161-click-q s33;

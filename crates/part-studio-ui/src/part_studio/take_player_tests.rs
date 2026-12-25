@@ -481,11 +481,11 @@ fn a_quick_click_beside_the_line_just_clicked_takes_its_own_line(cx: &mut TestAp
 
 /// A click before the hover is back takes what lies there: a rectangle's inside its region, and with Mirror on and no line
 /// picked yet, a click on the Origin the construction line through it. A Transform turned clockwise reads "15 deg".
-/// In a tilted view a click where Front lies behind the sketch's own Top takes Front.
+/// `q` on a region shows Construction until the region is clicked away. In a tilted view a click where Front lies behind the sketch's own Top takes Front.
 #[gpui::test]
 fn a_step_of_a_take_leaves_the_selection_and_the_open_box_as_in_live(cx: &mut TestAppContext) {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/ui-parity");
-    for (take, step) in [("hm1217-keysel--t2", 23), ("sk28-mirror-circle-chain", 24), ("hm1220-xfbox-c--t1", 69), ("sketch-hover-over-d", 97)] {
+    for (take, step) in [("hm1217-keysel--t2", 23), ("hm1217-keysel--t2", 177), ("sk28-mirror-circle-chain", 24), ("hm1220-xfbox-c--t1", 69), ("sketch-hover-over-d", 97)] {
         let read = |f: String| -> Value {
             let mut take: Value = serde_json::from_str(&std::fs::read_to_string(dir.join(f)).unwrap()).unwrap();
             take["steps"].as_array_mut().unwrap().truncate(step);
@@ -494,7 +494,7 @@ fn a_step_of_a_take_leaves_the_selection_and_the_open_box_as_in_live(cx: &mut Te
         let live = read(format!("live/{take}.json"));
         let played = play(cx, None, &read(format!("{take}.json")), &live);
         let last = played["steps"].as_array().and_then(|s| s.last()).unwrap();
-        let of = |state: &Value| (state["selection"]["count"].clone(), state["focus"]["text"].clone());
+        let of = |state: &Value| (state["selection"]["count"].clone(), state["focus"]["text"].clone(), state["sketch"]["tool"].clone());
         assert_eq!((&last["step"], of(&last["state"])), (&json!(step), of(&live["steps"][step - 1]["state"])), "{take}: {last}");
     }
 }
