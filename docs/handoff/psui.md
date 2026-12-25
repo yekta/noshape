@@ -37,46 +37,32 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-25 00:45)
+## NOW (12-25 01:30)
 
-- **Lead 23:3x:** the v0.4.113 candidate is named (fb6ed5490a), main is open. Land in this order, each once its tests and replays are green, one land at a time: (1) Ctrl box,
-  leader, run.py; (2) the triad; (3) the edge reach (10 x 10 px square). Tests and replays on spark or ymini2; vibe2 only for the land queue. The Windows fix is on main.
-- **Lead 12-25 00:0x:** the land queue on vibe2 is held until about 03:00 (qa's takes). Queue as usual, but fetch first and use today's main's land.sh (it skips clippy on vibe2);
-  run clippy on spark or ymini2 before that. **Psui-uf3's clippy is clean** (00:12, all four commits).
-- **psui-uf3, branch psui-ctrlbox, rebased on 5a64f4d866 and squashed:** 45763aebee (Ctrl box), 00e36ec75c (leader), 754262bbef (run.py), and the triad on top. None queued.
-  The triad now also has live2's answers (relay 22:56, 23:31; first takes, hm1224-asm-triad3, -4, -5): after an arrow or ring drag the first click elsewhere changes nothing
-  (empty space, or another part's face while the box is open), the second empty one clears; a plane square's drag as the ball's; a ring dragged again counts on from the first
-  start (`triad_drag_goes_on`). **Land (1) alone:** a branch at 754262bbef (its assembly tests passed in the red run, all
-  but the two triad ones; drawing-ui 254 passed at 20:48), after the replays of box3, emptydrag2 and leaderdrag2.
-- **Second full assembly-ui run (23:57): 309 passed, only the two triad tests red.** So (1) needs just its replays. In both tests a number typed after the SECOND drag and Enter has
-  no effect: the box and the part keep the drag's value. The box is focused with all selected at that moment (the tests check it), so the cause is after that. A trace is in the
-  worktree, NOT committed: two `eprintln!("DBG …")` in assembly_panels.rs (events of the box; what `apply_manip_value` solved); take them out before anything is committed
-  or landed. Its run (00:43, the trace is in the
-  binary): NOT ONE event of the box, neither for the typed text nor for Enter, though it is Some, focused and all selected. So the keys don't reach it: most likely it isn't in the drawn
-  dispatch tree then (`render_manip_value`, called at assembly_view.rs ~7480; `manip_box_pos` None?), or something above takes the keys. Next trace: `pos` in
-  `render_manip_value`, and type after the FIRST drag too. The triaddrag replays in crep (30 typed + Enter) say whether the app has it.
-- **Running on spark:** crep.sh, started 23:58: `~/tmp/psui/crep.out` (BUILT, one slot ticket, REPS, CREP-DONE), results `s-crep/*.txt`; its app holds the triad commit too, whose typing
-  fault doesn't touch box3, emptydrag2 or leaderdrag2. **When those three (t1, t2) match: land 754262bbef alone.** Never sync psui-uf3 while tests run there: the sync deletes tri.log.
-- **Edge reach:** render, app-core and part-studio-ui (1423) green on spark. Replay of reach2-hole t1: the old app misses several picks (Extrude's face for an edge, or none), the
-  new one exactly ONE of all the cells: s256, the click at (946, 503), ours the edge, live the face (rd2.py lists such steps; the other differences are the Chamfer width, live
-  "1 mm" ours "5 mm", in both apps). -over t1 is running: `~/tmp/psui/edge.out`, EDGE-DONE. If -over has no more than that, the square stays 11 x 11 only if no smaller one does better.
-- After landing: tick TAKE-ASM-EMPTYDRAG-CTRL, TAKE-ASM-BOX-CTRL, TAKE-DRW-LEADER-SELECT, TAKE-ASM-TRIAD-FIELD; rows in the feel matrix with their takes. Replay
-  hm1224-asm-ctrlbox2, -triad3, -triad4, -triad5 when they are on main.
-- **Not coded, waits for triad3 t2:** a number typed while an arrow is held stays in the box and is never applied during that drag (Enter puts the drag's value back).
-- **Edge reach (next release; psui-handoff, branch psui-flange3, two commits, NOT queued):** `square_of` for every edge, so over the background and another part's
-  face as over its own. Live's window is 10 x 10 px (behaviours.md 55233): ours 11 x 11 misses 7 of 61 rim cells, one px less at the top 2 (reachfit3.py), but that
-  depends on where our canvas draws the rim, so the replays decide: spark `~/tmp/psui/edge.out` (render, app-core, part-studio-ui tests, then reach2-hole and
-  -over on the old app capp and the new eapp: `s-edge/`, ends EDGE-DONE).
-- **Before / after over every pick, reach and edge take:** spark `~/tmp/psui/pd.out` (pd-sp.sh, starts after EDGE-DONE, 3 tickets of 85 min, ends PD-DONE): a TEMP app
-  (papp, pickdiff.patch, never in git) picks by both rules and writes `s-pd/diff/<take>` where they differ. 1125 first takes; one without a file there is unaffected.
-  Replay only those with a file, old app against new; none that matches may stop. If the window changes after edge.out, run it again.
-- **Drawing dimension drag: coded, NOT queued** (psui-spark, branch psui-dimdrag, 5b6f685b3d on d05a158454; hm1224-drw-dimdrag2 t1, t2 are on main): only the text (from 8 px) or an
-  arrow moves it (`BuiltSheet::on_dimension_handle`), by its other lines `Drag::HeldDimension`: nothing moves or is lit, the release clears the selection; Esc while held puts it
-  back at once, the release selects it (from live's pictures). Test `a_dimension_moves_by_its_text_or_an_arrow_only`. Clippy and the full tests of drawing-ui, drawing, scene: spark
-  `~/tmp/psui/dd.out`, ends DD-DONE. Then replay hm1224-drw-dimdrag2 t1, t2 and the older dimension drag takes, and land it after (1).
-- live2 00:14: section view drags, first take only (relay); wait for t2.
-- **Small, new (live2 22:20, both ctrlbox takes):** a click on empty canvas clears a selected mate and part, but NOT a selected mate connector (Space clears
-  all). Ours clears it: `click_select`, `None if !additive => clear_selection()`. After the second takes, next release.
+- **Lead 01:1x:** no new runs on ymini or ymini2 until the lead says qa's release checks there are done; spark for small jobs, one at a time. The land queue is held until about 02:10: queue
+  green stacks anyway (fetch first, today's main's land.sh). Order: Ctrl box/leader, triad, edge reach, drawing dimension drag. Report only a land or a failure.
+- **spark's slot:** skasm's bis.sh (00:59, at most 88 min) holds it; builds (dd-sp.sh, dbg.sh) and replays (crep.sh, pd-sp.sh) wait behind it by themselves. Results in `~/tmp/psui/`:
+  dd.out (DD-DONE), dbg.out (DBG-DONE), crep.out (REPS, CREP-DONE; `s-crep/*.txt`), pd.out (PD-DONE).
+- **(1) Ctrl box, leader, run.py** (psui-uf3, branch psui-ctrlbox on 5a64f4d866: 45763aebee, 00e36ec75c, 754262bbef; clippy and tests clean). When crep's box3, emptydrag2 and
+  leaderdrag2 match (t1, t2): a branch at 754262bbef, rebased on main, landed alone. Then tick TAKE-ASM-EMPTYDRAG-CTRL, TAKE-ASM-BOX-CTRL, TAKE-DRW-LEADER-SELECT; feel matrix rows.
+- **(2) Triad** (d5e1708666 on top of it, NOT queued). Fault: in the two triad tests a number typed after the SECOND drag never reaches the value box (no event at all), though it is
+  there, focused, all selected. Reading the code found no cause (no interceptor, slices and focus look right). The run in dbg.out prints where the box is drawn, the key contexts and
+  each key, after the first release, the empty click, before and after typing. **Uncommitted in psui-uf3:** that trace (`DBG` lines in assembly_panels.rs, `dbg_keys` and its calls in
+  assembly_feel_tests.rs: take out before a commit) AND the new rule to keep (live hm1224-asm-triad3, two takes): a number typed while an arrow is held stays in the box and is never applied,
+  Enter puts the drag's value back (`open_manip_value`, `apply_manip_value`, test `a_number_typed_while_an_arrow_is_held_is_never_applied`, not run yet). The replays in crep hold neither.
+  live2 01:21: the second takes of triad3, -4, -5 are the same, but the first empty click after the BALL differs (kept / cleared): no rule on it (ours clears, as coded).
+  Then: full assembly-ui tests, clippy, replays of triaddrag, triad2 (and triad3, -4, -5, ctrlbox2 when on main), land, tick TAKE-ASM-TRIAD-FIELD.
+- **(3) Edge reach** (psui-handoff, branch psui-flange3, two commits, NOT queued; tests green, 1423). **The square stays 11 x 11:** on reach2-over t1 the new app has every edge as live
+  (251 of 256 states, the old one 248), on reach2-hole t1 one wrong pick (s256, one pixel; the old one several). What is left on -over is in both apps: a corner one pixel too far (1267, live
+  1266; the other corner is exact), and the edge's MIDPOINT taken where live takes the edge (s108, s114, over another part's face: asked of live2 01:25, EDGE-MID-OVER-FACE).
+  Left: pd.out: a TEMP app (papp, pickdiff.patch, never in git) writes `s-pd/diff/<take>` where the two rules pick differently (1125 first takes). Replay only those, old app (capp)
+  against new (eapp); none that matches may stop. Then land, close FLANGE-EDIT-HISTORY-ERROR.
+- **(4) Drawing dimension drag** (psui-spark, branch psui-dimdrag, 2b190eea83 on d05a158454, NOT queued; hm1224-drw-dimdrag2 t1, t2 are on main): only the text (from 8 px) or an arrow moves
+  it, by its other lines nothing moves (`Drag::HeldDimension`), Esc while held puts it back. Clippy clean; drawing and scene green; drawing-ui had 2 red tests, both the tests' own fault
+  (fixed): the rerun is dd.out. Then replay dimdrag2 t1, t2 and the older dimension drag takes; land after (1).
+- Section view drags (live2 00:14, first take) and section line ends (01:21, first run): wait for the second takes.
+- **Small, settled (both ctrlbox2 takes), not coded:** a click on empty canvas clears a selected mate and part, but NOT a selected mate connector (Space clears all). Ours clears it:
+  `click_select`, `None if !additive => clear_selection()`.
 - **spark's uf lists** (uf5 6 of 18, uf10 6 of 9, uf6, uf9, uf8 none): `rm ~/tmp/psui/sq.stop`, then sq90.sh detached with uf5 uf10 uf6 uf9 uf8, but only after crep is
   done (one at a time). App there: 16:18's, without the edge-middle fix.
 - sc17, multidrag4, dialogdrag: closed. The five TAKE-* against v0.4.112: compare when qa's takes-rel112 (vibe2 ~/agents/qa-parity) has run; tell the lead only if
