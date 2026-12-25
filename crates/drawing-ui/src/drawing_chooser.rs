@@ -1000,7 +1000,7 @@ impl DrawingEditor {
             .child(
                 noshape_ui::drawing_bar(28., 6.)
                     .child(noshape_ui::drawing_title("Insert view"))
-                    .child(div().id("die-close").w(px(28.)).h(noshape_ui::md(28.)).flex().items_center().justify_center().cursor_pointer().map(|d| if noshape_ui::floating() { noshape_ui::drawing_cancel(d) } else { d }).child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .child(div().id("die-close").map(|d| noshape_ui::icon_square(d, 28., 28.)).flex().items_center().justify_center().cursor_pointer().map(|d| if noshape_ui::floating() { noshape_ui::drawing_cancel(d) } else { d }).child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.insert.chooser = None;
                         this.insert.panel = false;
                         cx.notify();

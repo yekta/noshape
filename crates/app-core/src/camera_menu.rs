@@ -13,6 +13,8 @@
 //! section view". The host keeps the state and handles each [`Action`].
 
 use crate::scene_builder::{DisplayMode, TangentEdges};
+use gpui_kit::component::button::{Button, ButtonCustomVariant, ButtonVariants as _};
+use gpui_kit::component::{Selectable as _, h_flex};
 use gpui_kit::*;
 use noshape_render::StandardView;
 
@@ -73,6 +75,24 @@ pub fn display_label(m: DisplayMode) -> &'static str {
 
 fn hidden_label(on: bool) -> &'static str {
     if on { "Hidden edges visible" } else { "Hidden edges removed" }
+}
+
+/// The button under the view cube that opens the camera menu: the cube with a ▾, 28 px high. Live (part-studio/21, 53): no
+/// fill at rest, #eaeaea on hover, #e5e5e5 while its menu is open; an 8x4 #333 caret.
+pub fn button(id: &'static str, open: bool, cx: &App) -> Button {
+    let pal = crate::theme::p();
+    let variant = ButtonCustomVariant::new(cx).color(crate::theme::with_alpha(pal.panel, 0.35).into()).foreground(pal.text.into()).hover(pal.panel_hover.into()).active(gpui_kit::rgb(0xe5e5e5).into()).shadow(false);
+    let t = noshape_ui::t();
+    let button = Button::new(id)
+        .custom(variant)
+        // The open style paints the variant's active colour.
+        .open(open)
+        .child(h_flex().gap(px(4.)).child(crate::assets::icon("view-cube", 20., cx)).child(crate::ui::glyph("camera-caret", 12., rgb(0x333333))))
+        .w(px(44.))
+        .h(px(28.))
+        .p_0()
+        .rounded(px(t.radius.control));
+    noshape_ui::on_scale(Styled::rounded(button, px(t.radius.control)), &[&t.size.sm])
 }
 
 /// The menu's items into `m` (an [`crate::os_menu::OsMenu`] in camera style);

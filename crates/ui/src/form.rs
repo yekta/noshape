@@ -431,11 +431,25 @@ pub fn choice_arrow() -> Option<Pixels> {
 /// A box on the scale whose content, laid out for its own height, stays in the middle.
 fn on_step_middle<E: Styled>(mut field: E) -> E {
     let own = crate::own_height(&mut field);
+    if own.is_none() {
+        return on_least_step(field);
+    }
     let mut field = crate::button_scale(field);
     let more = crate::own_height(&mut field).zip(own).map_or(0., |(now, own)| now - own);
     let style = field.style();
     let middle = style.display == Some(gpui_kit::Display::Flex) || style.padding.top.is_some();
     if middle || more <= 0. { field } else { field.pt(px(more / 2.)) }
+}
+
+/// A box as high as its content: at least sm, with the content in the middle. A column of lines keeps its height.
+fn on_least_step<E: Styled>(mut field: E) -> E {
+    let style = field.style();
+    let row = style.display == Some(gpui_kit::Display::Flex);
+    if row && style.flex_direction == Some(gpui_kit::FlexDirection::Column) {
+        return field;
+    }
+    let field = if row { field.items_center() } else { field.flex().flex_col().justify_center() };
+    crate::button_scale(field.min_h(px(t().size.sm.height)))
 }
 
 /// The box of an input whose outline or underline `field` already has: themes with filled fields fill it instead, and
@@ -460,9 +474,20 @@ pub fn input_box<E: Styled>(mut field: E) -> E {
 }
 
 /// An [`input_box`] in a row of them: all as high, with text of one size.
-pub fn line_box<E: Styled>(field: E) -> E {
-    let field = input_box(field);
-    if floating() { field.h(px(t().size.control_small)).text_size(typed_size(0.)) } else { field }
+pub fn line_box<E: Styled>(mut field: E) -> E {
+    if !floating() {
+        return input_box(field);
+    }
+    let style = field.style();
+    style.size.height = None;
+    style.min_size.height = None;
+    as_small(input_box(field)).text_size(typed_size(0.))
+}
+
+/// An item sm high, with that step's rounding where it has any.
+fn as_small<E: Styled>(item: E) -> E {
+    let size = &t().size;
+    crate::on_scale(item.h(px(size.sm.height)), &[&size.sm])
 }
 
 /// The height of a row of a [`line_box`] and its name.
@@ -473,7 +498,7 @@ pub fn line_row(own: f32) -> f32 {
 
 /// A button beside a [`line_box`], as high.
 pub fn line_height<E: Styled>(button: E) -> E {
-    if floating() { button.h(px(t().size.control_small)) } else { button }
+    if floating() { as_small(button) } else { button }
 }
 
 /// A button or dropdown that Classic outlines: an [`input_box`] where fields are filled.
@@ -484,7 +509,7 @@ pub fn outlined(button: Button) -> Button {
 /// [`crate::pane_picks`] in a column of [`line_box`]es.
 pub fn line_picks<E: Styled>(field: E, active: bool) -> E {
     let field = crate::pane_picks(field, active);
-    if floating() { field.h(px(t().size.control_small)).text_size(typed_size(0.)) } else { field }
+    if floating() { as_small(field).text_size(typed_size(0.)) } else { field }
 }
 
 /// The line between two groups of a list, with a sign in its middle that says how they belong together: where the list is

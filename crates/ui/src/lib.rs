@@ -265,7 +265,7 @@ fn points(length: Option<Length>) -> Option<f32> {
     }
 }
 
-/// An item a screen measured itself, on the step nearest its own height. One without a height, lower than any item
+/// An item a screen measured itself, on the step nearest its own height, the higher of two. One without a height, lower than any item
 /// or higher than the steps stays as it is, and so do corners joined to another item.
 pub fn on_scale<E: Styled>(mut item: E, steps: &[&Step]) -> E {
     let Some(own) = own_height(&mut item).filter(|_| floating()) else { return item };
@@ -273,7 +273,7 @@ pub fn on_scale<E: Styled>(mut item: E, steps: &[&Step]) -> E {
         return item;
     }
     let off = |s: &&&Step| (s.height - own).abs();
-    let Some(step) = steps.iter().min_by(|a, b| off(a).total_cmp(&off(b))) else { return item };
+    let Some(step) = steps.iter().rev().min_by(|a, b| off(a).total_cmp(&off(b))) else { return item };
     let style = item.style();
     let height = Some(px(step.height).into());
     if points(style.size.width) == Some(own) {
@@ -301,9 +301,18 @@ pub(crate) fn button_scale<E: Styled>(button: E) -> E {
 }
 
 /// [`on_scale`] for a row of a list with one line, with two or with a picture. A taller one holds more than an item.
-pub(crate) fn row_scale<E: Styled>(row: E) -> E {
+pub fn row_scale<E: Styled>(row: E) -> E {
     let size = &t().size;
     on_scale(row, &[&size.md, &size.lg, &size.xl])
+}
+
+/// A button that is only an icon, in a header or beside a field: an sm square, `width` by `height` in Classic.
+pub fn icon_square<E: Styled>(button: E, width: f32, height: f32) -> E {
+    if !floating() {
+        return button.w(px(width)).h(px(height));
+    }
+    let step = &t().size.sm;
+    button.size(px(step.height)).rounded(px(step.radius))
 }
 
 /// The opacity of something that can't be used, faded to `own` in Classic.

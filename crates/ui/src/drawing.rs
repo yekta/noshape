@@ -1,4 +1,5 @@
 use crate::{accept_box, cancel_box, fields_underlined, floating, form_header, input_box, layers, padded, paint, shadow, side_room, t};
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{Div, FontWeight, IntoElement, ParentElement as _, Stateful, Styled, div, px, transparent_black};
 use noshape_theme::Color;
 
@@ -80,19 +81,20 @@ pub fn drawing_picks(name: &'static str) -> Div {
         .border(px(t().size.border))
         .border_color(paint(look.line))
         .bg(paint(look.fill))
+        .when(floating(), |d| d.min_h(px(t().size.md.height)).justify_center())
         .child(div().text_size(px(look.name)).text_color(paint(t().bridge.text_muted)).child(name))
 }
 
 /// One pick: its name and the ✕ that takes it out.
 pub fn drawing_pick(name: impl IntoElement, remove: Stateful<Div>) -> Div {
     let remove = remove.h_full().flex().items_center().px(px(4.)).cursor_pointer().text_color(paint(t().bridge.text_muted));
-    div().flex().items_center().h(px(22.)).text_size(px(t().drawing_dialog.text)).child(div().flex_1().child(name)).child(remove.child("×"))
+    div().flex().items_center().h(crate::sm(22.)).text_size(px(t().drawing_dialog.text)).child(div().flex_1().child(name)).child(remove.child("×"))
 }
 
 /// A setting's row under the picks.
 pub fn drawing_setting() -> Div {
     let look = &t().drawing_dialog;
-    div().flex().items_center().h(px(26.)).border_b(px(t().size.border)).border_color(paint(look.picks.rule)).text_size(px(look.text - 1.))
+    div().flex().items_center().h(crate::sm(26.)).border_b(px(t().size.border)).border_color(paint(look.picks.rule)).text_size(px(look.text - 1.))
 }
 
 /// The frame around a tolerance's values. Themes with filled fields fill each value ([`tolerance_slot`]) instead.

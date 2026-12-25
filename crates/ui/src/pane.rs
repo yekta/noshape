@@ -360,7 +360,11 @@ pub fn pane_error<E: Styled>(line: E) -> E {
 
 /// A key named in a screen's text.
 pub fn key_chip<E: Styled>(key: E) -> E {
-    if floating() { key_fill(key).border_color(gpui_kit::transparent_black()) } else { key }
+    if !floating() {
+        return key;
+    }
+    let height = px(t().size.xs.height);
+    key_fill(key).flex().items_center().justify_center().h(height).min_w(height).py(px(0.)).border_color(gpui_kit::transparent_black())
 }
 
 /// The bar over a pane's table or section: its name and its buttons.

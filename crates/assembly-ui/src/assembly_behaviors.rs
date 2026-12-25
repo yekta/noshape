@@ -2004,6 +2004,7 @@ impl AssemblyView {
             .gap_1p5()
             .map(|d| noshape_ui::apart_down(d, 0.))
             .rounded_sm()
+            .map(noshape_ui::row_scale)
             .text_sm()
             .text_color(if hidden { pal.text_faint } else { pal.text })
             .hover(|d| d.bg(pal.panel_hover))
@@ -3580,7 +3581,7 @@ impl AssemblyView {
         // Onshape filter row (live assembly/10): funnel, a 30 px "Filter by name"
         // box (1 px #aaa, radius 3, italic gray placeholder), then the ≡ list button.
         // Live assembly/752: the funnel turns blue while the filter has text.
-        let funnel = Button::new("asm-filter-cmds").ghost().child(crate::assets::icon(if current.is_empty() { "filter" } else { "filter-active" }, 20., cx)).w(px(22.)).mr(px(-2.)).h(noshape_ui::md(26.)).p_0().tooltip("Filter assembly contents").os_dropdown_menu("asm-filter-cmds-dd", false, move |mut menu, _, _| {
+        let funnel = Button::new("asm-filter-cmds").ghost().child(crate::assets::icon(if current.is_empty() { "filter" } else { "filter-active" }, 20., cx)).mr(px(-2.)).p_0().map(|b| noshape_ui::icon_square(b, 22., 26.)).tooltip("Filter assembly contents").os_dropdown_menu("asm-filter-cmds-dd", false, move |mut menu, _, _| {
             for c in FilterCommand::ALL {
                 let v = view.clone();
                 let current = current.clone();

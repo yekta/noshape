@@ -28,7 +28,7 @@ use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use crate::os_ui::OsDropdownExt as _;
-use gpui_kit::component::{Icon, IconName, Selectable as _, Sizable as _, h_flex, v_flex};
+use gpui_kit::component::{Icon, IconName, Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use noshape_model::assembly::analysis;
@@ -5699,6 +5699,7 @@ impl AssemblyView {
                     .pl(px(32.))
                     .gap_1p5()
                     .rounded_sm()
+                    .map(noshape_ui::row_scale)
                     .when(noshape_ui::floating(), noshape_ui::list_item)
                     .text_xs()
                     .text_color(pal.text_muted)
@@ -6401,7 +6402,7 @@ impl AssemblyView {
                     h_flex()
                         .gap_1()
                         // New folder (around the selection, or empty).
-                        .child(Button::new("asm-new-folder").child(crate::assets::icon("new-folder", 20., cx)).ghost().w(px(24.)).h(noshape_ui::md(24.)).p_0().tooltip("Create new folder").on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                        .child(Button::new("asm-new-folder").child(crate::assets::icon("new-folder", 20., cx)).ghost().p_0().map(|b| noshape_ui::icon_square(b, 24., 24.)).tooltip("Create new folder").on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                             let ids = this.selected.clone();
                             this.folder_from_instances(ids, window, cx);
                         }))),
@@ -6437,7 +6438,7 @@ impl AssemblyView {
                     .child(div().flex_1().truncate().child(title.to_string()))
                     // Live (dom dialog-animate): an 11 px #333 × at opacity .5; the icon
                     // itself carries .58, so .86 here.
-                    .child(Button::new(id).ghost().child(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333))).opacity(noshape_ui::whole(0.86)).w(px(28.)).h(noshape_ui::md(28.)).p_0().rounded(noshape_ui::corner(0.)).on_click(close)),
+                    .child(Button::new(id).ghost().child(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333))).opacity(noshape_ui::whole(0.86)).p_0().rounded(noshape_ui::corner(0.)).map(|b| noshape_ui::icon_square(b, 28., 28.)).on_click(close)),
             )
             .child(body)
     }
@@ -7705,7 +7706,6 @@ impl AssemblyView {
 
     /// The camera menu under the cube (Onshape's "Camera and render options").
     fn render_camera_menu(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let view = cx.entity();
         let perspective = self.viewport.read(cx).camera.projection == noshape_render::Projection::Perspective;
         // Live ("qa5 assembly camera menu", VC8): the Part Studio's menu
@@ -7727,17 +7727,9 @@ impl AssemblyView {
         // on hover, #e5e5e5 while its menu is open; an 8x4 #333 caret; the menu
         // in camera style, its right border at the button's right edge + 1.
         let open = self.ui.camera_menu.as_ref().is_some_and(|m| crate::os_menu::is_open_menu(m, cx));
-        let variant = gpui_kit::component::button::ButtonCustomVariant::new(cx).color(with_alpha(pal.panel, 0.35).into()).foreground(pal.text.into()).hover(pal.panel_hover.into()).active(gpui_kit::rgb(0xe5e5e5).into()).shadow(false);
         let bounds: std::rc::Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
         let probe = bounds.clone();
-        let button = Button::new("asm-camera-menu")
-            .custom(variant)
-            .open(open)
-            .child(h_flex().gap(px(4.)).child(crate::assets::icon("view-cube", 20., cx)).child(crate::ui::glyph("camera-caret", 12., gpui_kit::rgb(0x333333))))
-            .w(px(44.))
-            .h(noshape_ui::md(28.))
-            .p_0()
-            .rounded(px(noshape_ui::t().radius.control))
+        let button = crate::camera_menu::button("asm-camera-menu", open, cx)
             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                 let b = bounds.get();
                 let view = view.clone();
