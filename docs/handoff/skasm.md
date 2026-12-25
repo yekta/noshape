@@ -1,43 +1,43 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-25 22:57 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
+Updated 2026-12-25 23:21 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
 when a line here points there).
 
 ## Now
 
-**State 12-25 22:57.** Orders in force: the lead's of 21:49: b8 lands when all 4,076 takes are played, none worse than on main without a
-named reason, with SKETCH-FILLET-GAP-ESCAPE and its test; a player run with fewer takes than its list fails loudly (done); meanwhile the
-961 takes first played today, biggest cause first. At most 40 lines per command, hand off at 180k.
+**State 12-25 23:21.** Orders in force: the lead's of 21:49 and 22:59: land b8, then b9's suite, then the tilted-view clicks. At most 40 lines per
+command, hand off at 180k.
 **On main:** b6 (41dbad6934 to 0f18f2f710) and b7 (2618e957).
-**b8 = agent/skasm-b8 in worktree skasm-edgemid, tip 4fe6bf76c3, rebased on 927e74241d, NOT queued.** 452246c797 (upright edges by position),
-87a9b103cb (a press before the hover is back goes by place), d23b239cc9 (SKETCH-FILLET-GAP-ESCAPE), d07103d1bc (a point 8 px to the right
-counts), 7115dfc563 (what a press lit goes out at its release), 4fe6bf76c3 (player: start files, a missing take fails the run). Green: scene, the full
-UI suite (1,443, 22:16), and its click test fails without its fix. The seven worse takes: five were the player's hover, two (polyscan) a corner
-exactly 8 px right, all fixed. **It waits only for unit skasm-b9n** (ymini: all takes into b9q, then 35 drawn ones into b9g; b9y.log ends
-"END ok, 4076 of 4076" or INCOMPLETE; b9q.cmp is against b7q.res). Then rebase, land.sh in a unit, report, tell psui (its press outside
-sketches takes b8's jump test as the pattern; psui's 15b994688e touches the same files, merges cleanly).
-**b9 = agent/skasm-b9 in worktree skasm-next**, on b8's tip before its rebase (e8ac6c9970, tag skasm-b8-pre): `git rebase --onto origin/main
-e8ac6c9970` once b8 is on main. All committed, tip 8097cee203: 27450be6a5 (a quick click on an edge's middle takes its Midpoint), 947a2457f6 (a
-spline's second point is level with a line's end, never with its own free first point), d73f2f5584 (a quick click in a closed profile takes its
-region), f0bb76965f (Mirror's first quick click on the Origin takes the line), 75379db0e5 (Trim keeps the Midpoint), 338885062d (Transform's turn
-without sign), 0c4eab99eb (a selected spline's end arm drag, hm1218-armdrag2: closes SPLINE-ARM-DRAG-RESHAPE), 8097cee203 (player: older takes of a
-point in space aim one pixel below their rounded record; five of six sketch-hover-* takes match with it). Scene and sketch tests green (spark, 22:17).
-**Running at the hand-off (units):** skasm-b9n (b8's full run, playing on ymini since 22:5x, b9y.log), skasm-b9t (b9's UI tests with and without the
-fixes, two must fail without: a_press_right_after..., a_step_of_a_take...; then 33 drawn takes into b9s; ymini2, b9t.txt), skasm-dbg (vibe2, dbg.txt).
-Then for b9: full UI suite, all takes and selnew.lst, land.
-**Tilted-view clicks, half traced:** a quick click right on a curve takes nothing in five takes (11 clicks; isoq.py DIR lists them; 104 others match).
-Traced in sketch-hover-construction-states s14/s15: hover_by_place returns early because hover_constraint is set, a constraint tile being under
-the pointer; live takes the line. Not known yet: does the app put a tile there too, or only the player. skasm-dbg prints the tiles' boxes
-(`grep -a "SKDBG.*overlay true" dbg.txt`; the prints are dbg-tile.patch, not in the worktree). If it is the app's, the fix goes into b9.
-circular-pattern s34/s39 had no tile in the trace (the click took entity 1): look at its selection in dbg/ from the 22:55 run or play it again.
-**The 961, by cause:** bo128 x8 = the player's (SKETCH-CAP-FACE-FRAME-ORIGIN, matches in the app); a line begun at an edge's middle, `u` with
-Use, faces and edges picked, sk547 PERPENDICULAR: need drawing, b9g decides; hm1219-sktools*/-fillet/-mirror/-equal/-tangent: a js step,
-the player's; the tilted-view clicks: above.
-Singles, listed: hole17 s7, sk550-trim-b-top s37, sk31-busy s46, sketch-hover-spline-states s18, ses-slotplate2 s187 (a slot's centre point).
-Asked live2 (relay): hm1225-levelpull (sk546-drag-horizontal-points s45), hm1225-edgebox (hm1220-roundval-mm s104), feel-flange s216's tiles.
-**The selection and the open box are compared too:** selcmp.py / foct.py DIR (/root/tmp/skasm). None worse with b8; what is left is psui's
-TAKES-1225-SELECT, or a label under Dimension (seld.lst, drawn, decides).
-**Clean up:** vibe2 agents/skasm-edgemid (13 GB) by exact name once b8 has landed and nothing uses it.
+**b8 = agent/skasm-b8 (worktree skasm-edgemid, tip 0cf898c17f), QUEUED 23:14** (clippy precheck passed; vibe2 ~/land/pending 1798240455...-3ea1f74c),
+not landed yet. Its full run: 4,076 of 4,076 takes, 3,871 match; against b7's 3,087 takes 12 better, 0 worse. Selection and open box: none worse than b7
+where b7 played the take. Once LANDED: tell the lead and psui (its press outside sketches takes b8's jump test as the pattern), tick
+SKETCH-FILLET-GAP-ESCAPE (docs/TICKETS.md, near line 40) with the commit, remove vibe2 agents/skasm-edgemid (13 GB) by exact name when nothing uses it
+(cmpv.sh compares from there: point it at another copy first).
+**b9 = agent/skasm-b9 (worktree skasm-next, tip cb2b073601), rebased on b8's tip, all committed, not queued.** The eight fixes listed before (edge's middle,
+spline's second point, region, Mirror, Trim's Midpoint, Transform's turn, spline arm, player's aim) and, new:
+64218121fe a pick box beside the view read past its buffer and ended the render thread (seen once in b8's run; unit test); fa7b50eb77 a plane behind the
+sketch's own is picked (over-d s97 to s99 match in the debug run); cedc38f9bc Construction set by q on a region ends with the region (keysel s177);
+cb2b073601 a circular pattern's seed takes the pattern only under its count's label ("3x", 1.4 x out, box 30 x 26 px), else the seed alone (cp566 s39,
+ev1211-sketch-circular-pattern s34, s39). The last two have not been compiled or tested yet, except cedc38f9bc in skasm-wo.
+**Running (units):** skasm-b10n (ymini: b9 at fa7b50eb77, WITHOUT the last two: UI suite, 4,086 takes of sel10.lst -> b10q, 35 drawn -> b10g; b10y.log
+ends "END ok" or "INCOMPLETE"; b10q.cmp is against b9q.res). skasm-wo (vibe2 at cedc38f9bc: a_press_right_after and a_step_of_a_take with the fixes, then
+without; both must fail without; wo.txt. On the Mac the first passed even without its fix, probably no GPU pick there: vibe2 decides). noshape-render's tests of
+64218121fe wait in ymini2's queue (rnd.txt, a background shell, may be gone: run again if it has no "test result").
+**Then for b9:** scene, sketch and render tests and the full UI suite at the tip, all takes again, `git rebase origin/main` once b8 is on main, land; tick
+SPLINE-ARM-DRAG-RESHAPE and the tickets of "skasm 12-25" in docs/TICKETS.md.
+**Tilted-view clicks:** over-d fixed; circular-pattern = the label rule above; construction-states s14, s15, s20 = that recording's fault (live_defects);
+spline-states s26, s33 = the undrawn player's (match when drawn). Open: sketch-hover-face s33: with Show constraints on a tile lies under the pointer and the
+Line tool's click draws no line (live draws it); the drawn run with b8 differs at s36 too. Next: read whether the drawn run misses s33 as well (b9g), then how
+a tile's press is taken while a drawing tool is on (sketch.rs, on_mouse_down of the tile, ~7750; hover_constraint ~2574). The label still lights the seed
+under it, live lights nothing: listed.
+**The 961, by cause:** done. Of 35 that needed drawing 10 match drawn (b9g.res). bo128 x8 = the player's (SKETCH-CAP-FACE-FRAME-ORIGIN); sk547 x4: live itself
+goes both ways on the same clicks (wake on a jump), not fitted; js steps (hm1219-sktools*) = the player's.
+Singles, listed: ev1213-face-sketch-line-ends s18 (ours VERTICAL, 6 px), ev1212-revolve-remove-groove-n s9, hole17 s7, sk550-trim-b-top s37, sk31-busy s46,
+sketch-hover-spline-states s18, ses-slotplate2 s187, pg205-ipoly-q-side2 s30, offset-circle-inward s9, hm1220-roundval-mm s104 and sk546-drag-horizontal-points s45.
+Newly seen selection differences to look at after b10q (same on b7): a click on a curve takes nothing in gt479-click-r5 s51, sp154c-tangent-arcs s40,
+rim590-cparc s40, ea167-q s28, te151-ext-reopen s35. Selection scripts: selcmp.py, foct.py, qdes.py, offsel.py, seedc.py DIR (/root/tmp/skasm).
+Asked live2 (relay): hm1225-levelpull (sk546-drag-horizontal-points), hm1225-edgebox (hm1220-roundval-mm), feel-flange s216's tiles, hm1225-circretake.
+**Clean up later:** ymini skasm-keep b9q, b9g, mb9, then b10q, b10g, mb10; ymini2 skasm-keep b9s, mb9s; spark and vibe2 agents/skasm-next after b9.
 **Differing takes, read 19:20:** of the 148 with b6, 28 (24 recordings) weren't noted before. No new cause to fix: 4 match with b7, the rest are in known.txt, under
 0.1 mm, or single oddities. Unexplained: rim592-mirror-vs-b590 s67 (live TANGENT, ours none), tc586b-rim-offset-from-line s15 (radius 9.618 / 9.982), both clicked
 by screen pixel. The three TAKE-SKETCH tickets are closed on main (d0a0888e42).
