@@ -30,6 +30,17 @@ fn tangent_chain(shape: &k::Shape, edges: &[usize], cut_slivers: bool) -> Vec<us
     propagate(shape, edges, |links| links.cut_slivers = cut_slivers)
 }
 
+/// `chain` as it runs from `edges` without the edges that turn over ([`TangentLinks::turns_over`]) and what lies past
+/// them; None where it has none but picked ones. `on_a_face`: [`picked_faces_chain`]'s.
+fn chain_to_turned(shape: &k::Shape, edges: &[usize], chain: &[usize], cut_slivers: bool, on_a_face: bool) -> Option<Vec<usize>> {
+    let run_on: Vec<usize> = chain.iter().copied().filter(|e| !edges.contains(e)).collect();
+    if run_on.is_empty() {
+        return None;
+    }
+    let links = TangentLinks::new(shape)?;
+    run_on.iter().any(|&e| links.turns_over(e)).then(|| propagate(shape, edges, |links| (links.cut_slivers, links.on_a_face, links.past_turned) = (cut_slivers, on_a_face, false)))
+}
+
 /// The chain of picked faces' edges: on to the tangent edges they share a face with (live fillet-face-chain-1223: a block's
 /// corner face rounds its whole outline; live 2202 / 2227: cf-surface-pattern's ellipse stops where the next edges run
 /// between other faces).
@@ -225,6 +236,8 @@ struct TangentLinks {
     cut_slivers: bool,
     /// Only on to edges with a face in common ([`picked_faces_chain`]).
     on_a_face: bool,
+    /// On to edges that turn over ([`TangentLinks::turns_over`]) too.
+    past_turned: bool,
 }
 
 impl TangentLinks {
@@ -240,7 +253,14 @@ impl TangentLinks {
             any_convexity: true,
             cut_slivers: true,
             on_a_face: false,
+            past_turned: true,
         })
+    }
+
+    /// Whether the edge turns from convex to concave on its way: no ball rolls along it past where its faces are tangent.
+    fn turns_over(&self, ei: usize) -> bool {
+        let sides = [0.01, 0.25, 0.5, 0.75, 0.99].map(|f| self.convexity_at(ei, f).unwrap_or(0));
+        sides.contains(&1) && sides.contains(&-1)
     }
 
     /// +1 convex, -1 concave, 0 smooth or unknown: the sign of (n_a × n_b) · t at the edge's middle, t its tangent as
@@ -249,20 +269,22 @@ impl TangentLinks {
         if let Some(&c) = self.convexity.borrow().get(&ei) {
             return c;
         }
-        let c = (|| {
-            let fs = self.edge_faces.get(ei)?;
-            let (a, b) = (self.faces.get(*fs.first()? as usize)?, self.faces.get(*fs.get(1)? as usize)?);
-            let edge = self.edges.get(ei)?;
-            let ea = edge.oriented(a.edge_orientation_in(edge).ok()?).ok()?;
-            let info = ea.edge_info().ok()?;
-            let t = (info.first_param + info.last_param) * 0.5;
-            let (p, tan) = (ea.point_at(t).ok()?, ea.tangent_at(t).ok()?);
-            let c = a.normal_at_point(p).ok()?.normalize_or_zero().cross(b.normal_at_point(p).ok()?.normalize_or_zero()).dot(tan.normalize_or_zero());
-            Some(if c > 1e-6 { 1 } else if c < -1e-6 { -1 } else { 0 })
-        })()
-        .unwrap_or(0);
+        let c = self.convexity_at(ei, 0.5).unwrap_or(0);
         self.convexity.borrow_mut().insert(ei, c);
         c
+    }
+
+    /// [`TangentLinks::convexity`] a share `f` of the way along the edge.
+    fn convexity_at(&self, ei: usize, f: f64) -> Option<i32> {
+        let fs = self.edge_faces.get(ei)?;
+        let (a, b) = (self.faces.get(*fs.first()? as usize)?, self.faces.get(*fs.get(1)? as usize)?);
+        let edge = self.edges.get(ei)?;
+        let ea = edge.oriented(a.edge_orientation_in(edge).ok()?).ok()?;
+        let info = ea.edge_info().ok()?;
+        let t = info.first_param + (info.last_param - info.first_param) * f;
+        let (p, tan) = (ea.point_at(t).ok()?, ea.tangent_at(t).ok()?);
+        let c = a.normal_at_point(p).ok()?.normalize_or_zero().cross(b.normal_at_point(p).ok()?.normalize_or_zero()).dot(tan.normalize_or_zero());
+        Some(if c > 1e-6 { 1 } else if c < -1e-6 { -1 } else { 0 })
     }
 
     fn share_a_face(&self, a: usize, b: usize) -> bool {
@@ -309,6 +331,7 @@ impl TangentLinks {
                     && let Some(x) = self.edges.get(o)
                     && leaving(e, p).iter().any(|t1| leaving(x, p).iter().any(|t2| t1.dot(*t2) < -0.9998 || (t1.dot(*t2) > 0.9998 && !self.sliver(ei, o))))
                     && (self.any_convexity || self.convexity(ei) * self.convexity(o) >= 0)
+                    && (self.past_turned || !self.turns_over(o))
                 {
                     out.push(o);
                 }
@@ -999,6 +1022,8 @@ struct FilletTry {
     bosses_apart: bool,
     /// Picked faces' edges run on along their tangent edges ([`picked_faces_chain`]).
     faces_run_on: bool,
+    /// Chains run on along edges that turn from convex to concave.
+    past_turned: bool,
 }
 
 /// What a try did of what it may.
@@ -1006,6 +1031,7 @@ struct FilletTry {
 struct FilletDid {
     bosses_apart: bool,
     faces_run_on: bool,
+    past_turned: bool,
 }
 
 pub fn fillet(ev: &mut EvalCtx) -> FResult<()> {
@@ -1021,21 +1047,28 @@ pub fn fillet(ev: &mut EvalCtx) -> FResult<()> {
         once(ev, how)
     };
     // (Bosses built apart from the other picks, and those fail: all of them together on the part as it was.)
-    let tried = |ev: &mut EvalCtx, faces_run_on: bool, first: bool| {
-        let how = FilletTry { bosses_apart: true, faces_run_on };
+    let tried = |ev: &mut EvalCtx, how: FilletTry, first: bool| {
         let (r, did) = if first { once(ev, how) } else { again(ev, how) };
-        if r.is_err() && did.bosses_apart {
-            let (r, whole) = again(ev, FilletTry { bosses_apart: false, ..how });
-            return (r, whole.faces_run_on);
-        }
-        (r, did.faces_run_on)
+        if r.is_err() && did.bosses_apart { again(ev, FilletTry { bosses_apart: false, ..how }) } else { (r, did) }
     };
-    let (mut r, ran_on) = tried(ev, true, true);
+    let whole = FilletTry { bosses_apart: true, faces_run_on: true, past_turned: true };
+    let (mut r, did) = tried(ev, whole, true);
+    let ran_on = did.faces_run_on;
+    // Where a chain runs on along an edge that turns from convex to concave, as far as there (a lofted blade's foot: its
+    // sides and back rounded, its front arc left sharp, as live).
+    if r.is_err() && did.past_turned {
+        let (failed, refs) = (ev.ctx.clone(), ev.error_refs.clone());
+        if tried(ev, FilletTry { past_turned: false, ..whole }, false).0.is_ok() {
+            r = Ok(());
+        } else {
+            (ev.ctx, ev.error_refs) = (failed, refs);
+        }
+    }
     // Where the edges picked faces run on to can't be rounded, the faces' own edges alone (c2-duct-multipart's face at
     // 1 mm); the first try's error where those fail too.
     if r.is_err() && ran_on {
         let (failed, refs) = (ev.ctx.clone(), ev.error_refs.clone());
-        if tried(ev, false, false).0.is_ok() {
+        if tried(ev, FilletTry { faces_run_on: false, ..whole }, false).0.is_ok() {
             r = Ok(());
         } else {
             (ev.ctx, ev.error_refs) = (failed, refs);
@@ -1274,6 +1307,12 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             (false, _) if width || special.as_ref().is_some_and(|s| s.partial.is_some()) => edges.clone(),
             (false, _) => [edges.clone(), corners_between(&body.shape, &edges)].concat(),
         };
+        if propagate && let Some(to_turned) = chain_to_turned(&body.shape, &edges, &chain, cut_slivers, faces_only) {
+            did.past_turned = true;
+            if !how.past_turned {
+                chain = to_turned;
+            }
+        }
         chain.extend(edges.iter().filter(|&&e| !chain.contains(&e)).copied().collect::<Vec<_>>());
         chain.sort_unstable();
         // The selection stops where its edges run on tangentially into edges left out.

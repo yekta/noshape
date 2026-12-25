@@ -5452,9 +5452,17 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             }
             let mut sup_k = None;
             let mut on = e.faces;
-            let offs = carried.unwrap_or([e.sup[0].off_face(centre), e.sup[1].off_face(centre)]);
-            if carried.is_some() && offs[0] == offs[1] {
-                return Err(fail("no rolling ball fits: it leaves both faces at once"));
+            let mut offs = carried.unwrap_or([e.sup[0].off_face(centre), e.sup[1].off_face(centre)]);
+            // (Past the joints of both faces, but still on the ones beside them within the tolerance: on its own faces'
+            // surfaces carried on, no run of its own there. An almost flat edge's joints leave its end at a slant, its
+            // contacts 16 um from it.)
+            if carried == Some([true, true]) {
+                let beside_it = |j: usize| beside(j).iter().any(|&g| k::point_distances(&[touch[j]], &faces[g]).is_ok_and(|d| d[0] < 1e-8));
+                if !(beside_it(0) && beside_it(1)) {
+                    return Err(fail("no rolling ball fits: it leaves both faces at once"));
+                }
+                offs = [false, false];
+                sup_k = Some([e.sup[0].natural(), e.sup[1].natural()]);
             }
             if offs[0] != offs[1] && plane.is_none() {
                 let j = if offs[0] { 0 } else { 1 };
