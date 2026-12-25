@@ -205,6 +205,56 @@ fn a_long_press_on_a_sketch_line_selects_nothing(cx: &mut TestAppContext) {
     assert_eq!(hold(cx, 4000), Vec::<u32>::new(), "held 4 s: nothing");
 }
 
+/// Live2 hm1225-boxhold2: a selection box whose pointer was still within 10 px of the press after half a second takes the
+/// next click on empty space, the second clears; drawn quickly from the press the first clears.
+#[gpui::test]
+fn a_box_begun_as_a_long_press_takes_the_next_click(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = rectangle_and_circle(cx, "sketch-gesture-box-hold");
+    let (lines, _) = shapes(cx, &view);
+    let (line, a, b) = lines[0];
+    let (lo, hi) = (a.min(b) - DVec2::splat(12.0), a.max(b) + DVec2::splat(12.0));
+    let pointer = Pointer::new(cx, window, &view);
+    let clock = std::rc::Rc::new(std::cell::Cell::new(cx.update(|cx| pointer.vp.read(cx).now())));
+    let c = clock.clone();
+    cx.update(|cx| pointer.vp.update(cx, |vp, _| vp.set_clock(move || c.get())));
+    let later = |ms: u64| clock.set(clock.get() + std::time::Duration::from_millis(ms));
+    for (gone, long) in [(8.0, true), (16.0, false)] {
+        select_only(cx, &view, &[]);
+        pointer.move_to(cx, &view, lo);
+        let down = pointer.window_point(cx, lo);
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_down(down, gpui_kit::MouseButton::Left, Modifiers::default());
+        for (ms, to) in [(200, lo + DVec2::splat(gone * 0.5)), (250, lo + DVec2::splat(gone)), (300, (lo + hi) * 0.5), (100, hi)] {
+            later(ms);
+            let to = pointer.window_point(cx, to);
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(to, Some(gpui_kit::MouseButton::Left), Modifiers::default());
+            pointer.frames(cx, &view);
+        }
+        let up = pointer.window_point(cx, hi);
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_up(up, gpui_kit::MouseButton::Left, Modifiers::default());
+        pointer.settle(cx, &view);
+        assert!(selected(cx, &view).contains(&line), "the box takes the line ({gone} px)");
+        later(1000);
+        let size = cx.update(|cx| pointer.vp.read(cx).size());
+        let mut lit = Vec::new();
+        // (The Sketch dialog lies over the left.)
+        let empty = (0..80).map(|k| DVec2::new(0.5 + (k % 10) as f64 * 0.045, 0.15 + (k / 10) as f64 * 0.1) * size).find(|p| {
+            pointer.move_to(cx, &view, *p);
+            let hover = cx.update(|cx| view.read(cx).hover.clone());
+            lit.extend(hover.clone().map(|h| (p.round(), h)));
+            hover.is_none()
+        });
+        let empty = empty.unwrap_or_else(|| panic!("nowhere empty: {lit:?}"));
+        pointer.click(cx, &view, empty);
+        assert_eq!(selected(cx, &view).contains(&line), long, "kept by the first empty click, {gone} px after 450 ms");
+        later(1000);
+        pointer.click(cx, &view, empty);
+        let picked = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| (ed.model_selection.clone(), ed.selected_regions.len())));
+        assert_eq!(selected(cx, &view), Vec::<u32>::new(), "the next click clears ({gone} px; at {empty}, also picked {picked:?})");
+    }
+}
+
 /// Live2 hm1219-hovcomb354-a S4: a line's end pressed and moved 6 px 28 ms later, then held still, drags nothing (live's
 /// drag starts past 50 ms); the next move drags it. Let go back where it was, nothing lights till the pointer moves.
 #[gpui::test]
