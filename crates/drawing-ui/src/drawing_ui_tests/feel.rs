@@ -1357,10 +1357,10 @@ fn the_measure_button_turns_measure_on_and_off(cx: &mut TestAppContext) {
     assert!(!on(cx), "again: off");
 }
 
-/// Live2 feel/drawing.json D5: a dimension's text moves from 5 px of drag (4 px is a click, which selects it); no hold
-/// needed.
+/// Live hm1224-drw-dimdrag2 (two takes; 5 px in hm1224-drw-dimdrag too): a dimension's text moves from 8 px of drag (6 px
+/// is a click, which selects it); no hold needed.
 #[gpui::test]
-fn a_dimension_moves_from_5_px_and_4_px_is_a_click(cx: &mut TestAppContext) {
+fn a_dimension_moves_from_8_px_and_6_px_is_a_click(cx: &mut TestAppContext) {
     SUGGESTED.set(true);
     DIMENSIONED.set(true);
     let (window, editor) = drawing(cx, "feel-dim-drag");
@@ -1375,7 +1375,7 @@ fn a_dimension_moves_from_5_px_and_4_px_is_a_click(cx: &mut TestAppContext) {
         [q.iter().map(|p| p[0]).sum::<f64>() / 4.0, q.iter().map(|p| p[1]).sum::<f64>() / 4.0]
     });
     let state = |cx: &mut TestAppContext| cx.update(|cx| format!("{:?}", editor.read(cx).current_sheet().annotations.iter().find(|a| a.id == id).expect("the dimension")));
-    for (dx, moves) in [(4.0, false), (5.0, true)] {
+    for (dx, moves) in [(6.0, false), (8.0, true)] {
         cx.update(|cx| editor.update(cx, |e, _| e.selection.clear()));
         cx.executor().advance_clock(std::time::Duration::from_millis(600));
         let before = state(cx);

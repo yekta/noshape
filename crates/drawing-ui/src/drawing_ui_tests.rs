@@ -2466,6 +2466,85 @@ fn the_runner_grabs_a_note_at_its_insertion_point(cx: &mut TestAppContext) {
     assert!((after[0] - before[0] - 40.0).abs() < 0.5 && (after[1] - before[1]).abs() < 0.5, "moved 40 mm right: {before:?} → {after:?}");
 }
 
+/// Live hm1224-drw-dimdrag2 (two takes alike): a dimension moves by its text, from 8 px on (6 px is a click), and by an
+/// arrow; pressed on its line it doesn't, and the release leaves nothing selected; Esc while held puts it back at once
+/// and the release selects it.
+#[gpui::test]
+fn a_dimension_moves_by_its_text_or_an_arrow_only(cx: &mut TestAppContext) {
+    use gpui_kit::{MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent};
+    use noshape_scene::drawing_tools::Sel;
+    SUGGESTED.set(true);
+    DIMENSIONED.set(true);
+    let (window, editor) = drawing(cx, "dim-drag-handles");
+    DIMENSIONED.set(false);
+    real_sheet(cx, window, &editor);
+    let id = cx.update(|cx| editor.read(cx).current_sheet().annotations.iter().find(|a| a.kind.is_dimension()).map(|a| a.id)).expect("a dimension");
+    // The middles of its text and of an arrow, and a point of its dimension line away from both.
+    let spots = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let e = editor.read(cx);
+            let (b, picks) = (e.built.clone().unwrap(), e.picks_of(Sel::Annotation(id)));
+            let mid = |q: &[[f64; 2]]| [q.iter().map(|p| p[0]).sum::<f64>() / q.len() as f64, q.iter().map(|p| p[1]).sum::<f64>() / q.len() as f64];
+            let text = mid(&noshape_model::drawing::font::text_box(b.geometry.texts.iter().find(|t| picks.contains(&t.pick)).expect("its text")));
+            let fills = b.geometry.annotation_fills.iter().find(|(a, _)| *a == id).expect("its arrows").1.clone();
+            let arrow = mid(&b.geometry.fills[fills.start].points);
+            let far = e.pk().tol_mm(20.0);
+            let line = b.geometry.lines.iter().filter(|l| picks.contains(&l.pick))
+                .flat_map(|l| l.points.windows(2).flat_map(|w| (1..10).map(|k| k as f64 / 10.0).map(|t| [w[0][0] + (w[1][0] - w[0][0]) * t, w[0][1] + (w[1][1] - w[0][1]) * t])).collect::<Vec<_>>())
+                .find(|p| !b.on_dimension_handle(id, *p, far))
+                .expect("a point of its lines away from the text and the arrows");
+            [text, arrow, line].map(|p| {
+                let l = e.sheet_to_local(p);
+                e.bounds.origin + Point::new(px(l[0] as f32), px(l[1] as f32))
+            })
+        })
+    };
+    let place = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).current_sheet().annotations.iter().find(|a| a.id == id).map(|a| format!("{:?}", a.kind))).unwrap();
+    let selected = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).selection.clone());
+    let drag = |cx: &mut TestAppContext, spot: usize, by: f32, escape: bool| {
+        let at = spots(cx)[spot];
+        let (held, back) = cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| {
+            e.close_palette(cx);
+            e.on_mouse_move(&MouseMoveEvent { position: at, pressed_button: None, modifiers: Modifiers::default() }, w, cx);
+            e.on_mouse_down(&MouseDownEvent { button: MouseButton::Left, position: at, modifiers: Modifiers::default(), click_count: 1, first_mouse: false }, w, cx);
+            for k in 1..=4 {
+                let p = at + Point::new(px(0.), px(-by * k as f32 / 4.));
+                e.on_mouse_move(&MouseMoveEvent { position: p, pressed_button: Some(MouseButton::Left), modifiers: Modifiers::default() }, w, cx);
+            }
+            let held = e.preview.is_some();
+            if escape {
+                e.cancel(cx);
+                e.on_mouse_move(&MouseMoveEvent { position: at + Point::new(px(0.), px(-by - 5.)), pressed_button: Some(MouseButton::Left), modifiers: Modifiers::default() }, w, cx);
+            }
+            let back = e.preview.is_none() && e.selection.is_empty();
+            e.on_mouse_up(&MouseUpEvent { button: MouseButton::Left, position: at + Point::new(px(0.), px(-by)), modifiers: Modifiers::default(), click_count: 1 }, w, cx);
+            (held, back)
+        }))
+        .unwrap();
+        draw(cx, window);
+        (held, back)
+    };
+    let start = place(cx);
+    for by in [3., 6.] {
+        assert!(!drag(cx, 0, by, false).0, "{by} px off the text");
+        assert_eq!((place(cx), selected(cx)), (start.clone(), vec![Sel::Annotation(id)]), "{by} px: a click");
+        cx.update(|cx| editor.update(cx, |e, _| e.selection.clear()));
+    }
+    for picked in [vec![], vec![Sel::Annotation(id)]] {
+        cx.update(|cx| editor.update(cx, |e, _| e.selection = picked.clone()));
+        assert!(!drag(cx, 2, 40., false).0, "by its line");
+        assert_eq!((place(cx), selected(cx)), (start.clone(), vec![]), "by its line, {picked:?} selected before");
+    }
+    assert_eq!(drag(cx, 0, 40., true), (true, true), "Esc: back at once, nothing lit");
+    assert_eq!((place(cx), selected(cx)), (start.clone(), vec![Sel::Annotation(id)]), "after the release");
+    cx.update(|cx| editor.update(cx, |e, _| e.selection.clear()));
+    assert!(drag(cx, 0, 8., false).0, "8 px off the text");
+    let moved = place(cx);
+    assert_ne!(moved, start);
+    assert!(drag(cx, 1, 30., false).0, "by an arrow");
+    assert_ne!(place(cx), moved);
+}
+
 #[gpui::test]
 fn a_dimension_dragged_from_unselected_ends_unselected(cx: &mut TestAppContext) {
     use gpui_kit::{MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent};

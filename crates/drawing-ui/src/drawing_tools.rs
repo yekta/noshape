@@ -162,6 +162,20 @@ impl DrawingEditor {
             cx.notify();
             return;
         }
+        // A dimension let go of with Esc is back at once, nothing lit; the release selects it (live hm1224-drw-dimdrag2
+        // s204-212).
+        if let Drag::MoveAnnotation { orig, .. } = &self.drag
+            && orig.kind.is_dimension()
+        {
+            self.drag = Drag::HeldDimension { select: Some(orig.id) };
+            self.overlay = Overlay::default();
+            self.drag_grab = None;
+            self.infer_lines.clear();
+            self.selection.clear();
+            self.set_preview(None, cx);
+            self.redraw(cx);
+            return;
+        }
         self.projection_parent_lit = false;
         self.aligned = None;
         // (Nor is the view under the pointer lit any more after a menu: live2 drw-centermark-align s8.)
@@ -1777,8 +1791,9 @@ impl DrawingEditor {
                 let drag = self.drag.clone();
                 self.extra_drag_move(&drag, cx);
             }
-            // Nothing is lit while a leader is held by its line (live hm1224-drw-leaderdrag s41-44).
-            Drag::LeaderLine { .. } => {
+            // Nothing is lit while a leader is held by its line (live hm1224-drw-leaderdrag s41-44), nor a dimension
+            // (hm1224-drw-dimdrag2 s37).
+            Drag::LeaderLine { .. } | Drag::HeldDimension { .. } => {
                 if self.hover.take().is_some() {
                     self.redraw(cx);
                 }
@@ -2005,15 +2020,15 @@ impl DrawingEditor {
         (matches!(self.tool, Tool::Note) && self.note_leader.is_none() && !matches!(self.panel, Some(Panel::Note { .. }))) || matches!(self.tool, Tool::PlaceImage { .. })
     }
 
-    /// How far (screen px) the pointer moves before a press drags (live2 feel/drawing.json D5: a view or a
-    /// dimension's text from 5 px, a note's text from 8; 4 and 6 are clicks).
+    /// How far (screen px) the pointer moves before a press drags (live2 feel/drawing.json D5: a view from 5 px, a note's
+    /// text from 8; hm1224-drw-dimdrag2: a dimension's text from 8, 6 is a click).
     fn drag_threshold_px(&self, button: Button, pick: Option<u32>, start: [f64; 2]) -> f64 {
         if !matches!(button, Button::Left) || !matches!(self.tool, Tool::Select) {
             return 3.0;
         }
-        let note = |id: u64| self.current_sheet().annotations.iter().any(|a| a.id == id && matches!(a.kind, AnnotationKind::Note { .. }));
+        let far = |id: u64| self.current_sheet().annotations.iter().any(|a| a.id == id && (a.kind.is_dimension() || matches!(a.kind, AnnotationKind::Note { .. })));
         match self.sel_at(pick, start) {
-            Some(Sel::Annotation(id)) if note(id) => 7.0,
+            Some(Sel::Annotation(id)) if far(id) => 7.0,
             _ => 4.0,
         }
     }
@@ -2187,6 +2202,10 @@ impl DrawingEditor {
                 }
             }
             Drag::LeaderLine { id, leader } => self.select_leader(id, leader, cx),
+            Drag::HeldDimension { select } => {
+                self.selection = select.map(Sel::Annotation).into_iter().collect();
+                self.redraw(cx);
+            }
             Drag::Pending { button: Button::Right, pick, .. } => self.open_context_menu(pick, e.position, window, cx),
             Drag::MoveViews { .. } if std::mem::take(&mut self.view_drag_cancelled) => {
                 self.set_preview(None, cx);
@@ -2560,6 +2579,13 @@ impl DrawingEditor {
             return self.view_drag(view, start);
         }
         let fresh = !self.selection.contains(&sel);
+        if handles
+            && let (Sel::Annotation(id), Some(b)) = (sel, &self.built)
+            && b.resolved.annotations.iter().any(|a| a.id == id && a.kind.is_dimension())
+            && !b.on_dimension_handle(id, start, self.pk().tol_mm(noshape_scene::drawing_tools::SELECT_TEXT_REACH_PX))
+        {
+            return Drag::HeldDimension { select: None };
+        }
         if fresh {
             self.selection = vec![sel];
         }

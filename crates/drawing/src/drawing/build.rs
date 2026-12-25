@@ -284,6 +284,40 @@ impl BuiltSheet {
         best
     }
 
+    /// Whether `p` is on dimension `id`'s text (within `text_tol` mm of its box) or on one of its arrows, not nearer to a
+    /// line of it: what drags it (live hm1224-drw-dimdrag2: a press on its other lines moves nothing).
+    pub fn on_dimension_handle(&self, id: u64, p: [f64; 2], text_tol: f64) -> bool {
+        let g = &self.geometry;
+        let own = |pick: u32| self.picks.get(pick as usize) == Some(&PickTarget::Annotation(id));
+        if g.texts.iter().any(|t| own(t.pick) && (font::text_hit(t, p) || font::text_box_distance(t, p) <= text_tol)) {
+            return true;
+        }
+        let outline = |pts: &[[f64; 2]], closed: bool| {
+            let n = pts.len();
+            (0..if closed { n } else { n.saturating_sub(1) }).map(|i| dist_to_segment(p, pts[i], pts[(i + 1) % n])).fold(f64::INFINITY, f64::min)
+        };
+        let filled = |t: &[[f64; 2]]| {
+            let side = |a: [f64; 2], b: [f64; 2]| (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+            let s = [side(t[0], t[1]), side(t[1], t[2]), side(t[2], t[0])];
+            if s.iter().all(|d| *d >= 0.0) || s.iter().all(|d| *d <= 0.0) { 0.0 } else { outline(t, true) }
+        };
+        let (mut arrow, mut line) = (f64::INFINITY, f64::INFINITY);
+        for f in g.annotation_fills.iter().filter(|(a, _)| *a == id).flat_map(|(_, r)| g.fills.get(r.clone()).unwrap_or_default()) {
+            if f.points.len() == 3 {
+                arrow = arrow.min(filled(&f.points));
+            }
+        }
+        for l in g.lines.iter().filter(|l| own(l.pick)) {
+            // An unfilled arrowhead is a triangle, an open one its two sides.
+            match (l.points.len(), l.closed) {
+                (3, true) => arrow = arrow.min(filled(&l.points)),
+                (3, false) => arrow = arrow.min(outline(&l.points, false)),
+                (_, closed) => line = line.min(outline(&l.points, closed)),
+            }
+        }
+        arrow.is_finite() && arrow <= line
+    }
+
     /// Closest pick target to a sheet point within `tol` mm. Annotations win
     /// ties against view geometry.
     pub fn hit(&self, p: [f64; 2], tol: f64) -> Option<u32> {
