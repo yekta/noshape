@@ -20,9 +20,12 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 - [ ] P1 **PICK-WITHOUT-HOVER (skasm)** (live2 hm1225-nohover-a and others, two takes each) A press that comes before the hover is back took what was lit before, or nothing: a slow machine
   changed the pick. It now takes what lies at the pointer, with the rule the hover uses. In b8 with a click test that fails without it. In b9: an edge's middle, a closed profile's region,
-  Mirror's first click. Open: ten quick clicks in tilted views take less than live
-  (sketch-hover-over-d s97: Front behind the sketch's own Top; circular-pattern s34 and s39, spline-states s26 and s33); construction-states s14 to s20 is that recording's own fault
-  (see its live_defects).
+  Mirror's first click, a plane behind the sketch's own (sketch-hover-over-d s97), a patterned circle beside its count label (circular-pattern s34, s39).
+  Next: a press on a constraint tile's clear margin before the hover is back takes the tile, not the curve it gives way to (ea167-q s28, sp154c-tangent-arcs s40).
+  Not ours: spline-states s26 and s33 (they match once drawn), construction-states s14 to s20 (see its live_defects), sketch-hover-face s33 (live had
+  Show constraints off there, its scenario turns it on). Open, one take: gt479-click-r5 s51, our R5 value lies over the old corner's point.
+- [ ] P3 **EXTEND-ONTO-ITSELF (skasm)** (te151-ext-reopen s35) Extend's second click on the line itself leaves it selected in live, ours dropped it. In all 27 recorded extends
+  the curve lit at the click stays selected.
 - [ ] P2 **UPRIGHT-EDGE-BY-PLACE (skasm)** (hm1223-edgemid) A part's edge exactly upright on screen wasn't found by position; the click took the face. In b8.
 - [ ] P2 **SPLINE-SECOND-LEVEL (skasm)** A spline's second point was pulled level or plumb with its own free first point; live only does so when the first lies on a line's end. In b9.
 - [ ] P2 **TRIM-KEEPS-MIDPOINT (skasm)** A line trimmed with a point at its middle keeps the Midpoint between its old ends. In b9.
