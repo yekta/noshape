@@ -157,6 +157,8 @@ A click target never gets smaller than it is today. Text fits in all of the app'
   and slab stands at 6.6, right above the block's own edge.
 - **A gap is 1 unit measured square to it** (user, 12-25), on a diagonal and along a wave too: cut with a band of constant width round one
   line, never with two shifted copies of it (a copy shifted by 1 leaves 0.7 on a diagonal). Measure it before showing a set.
+- **One rounding inside an icon** (user, 12-25): a dark piece that lies inside a body has the same radius (1.1) at every corner, the back ones
+  too, and the body's inner corner around it is round by radius + gap, so the gap keeps its width in the corner.
 - **Linear pattern is one block cut in four** through the middle of its front face, the top left piece dark (user, 12-25).
 - **Patterns: one dark, the rest pale,** shallow blocks with the fillet block's corners. The main thing of an icon stands on the left.
 - **One view, the fillet icon's:** the block's front faces us, its depth runs up and to the left (2 to 2.5 units), so all sit beside Fillet,
