@@ -1270,14 +1270,20 @@ pub fn popup_anchor() -> Div {
 /// tinted with `color`.
 pub fn glyph(name: &str, size: f32, color: impl Into<Hsla>) -> Svg {
     let side = close_mark(name, size);
-    svg().path(assets::icon_path(name)).size(px(side)).m(px((size - side).max(0.) / 2.)).flex_none().text_color(color.into())
+    let color = if one_help_mark(name) { noshape_ui::paint(noshape_ui::t().form.foot.help) } else { color.into() };
+    svg().path(assets::icon_path(name)).size(px(side)).m(px((size - side).max(0.) / 2.)).flex_none().text_color(color)
+}
+
+/// The new look has one help mark for every dialog, panel and bar: one size, one grey.
+fn one_help_mark(name: &str) -> bool {
+    name == "help-dot" && noshape_ui::floating()
 }
 
 /// The size an icon asked for at `size` is drawn at: the new look has one cross for every window, dialog and panel. The
 /// small ones (under 14) take a line out of a list.
 pub fn close_mark(name: &str, size: f32) -> f32 {
     let cross = matches!(name, "close" | "close-x") && size >= 14. && noshape_ui::floating();
-    if cross { noshape_ui::t().size.icon_small } else { size }
+    if cross || one_help_mark(name) { noshape_ui::t().size.icon_small } else { size }
 }
 
 /// The picture of an empty panel, quiet and of one size. Classic draws `classic`.
@@ -1798,6 +1804,22 @@ mod tests {
     // `super::*` brings gpui's `test` attribute (via gpui_kit), which would
     // shadow the built-in one and expand forever.
     use super::*;
+
+    #[::core::prelude::v1::test]
+    fn the_new_look_has_one_help_mark_and_classic_each_dialogs_own() {
+        let mark = |size: f32| {
+            let mut mark = glyph("help-dot", size, gpui_kit::red());
+            let style = mark.style();
+            (style.size.width, style.text.color)
+        };
+        for theme in ["light", "dark"] {
+            noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || assert_eq!(mark(13.3), mark(17.8)));
+        }
+        noshape_theme::scoped(noshape_theme::shipped("classic-light").unwrap(), || {
+            assert_ne!(mark(13.3).0, mark(17.8).0);
+            assert_eq!(mark(13.3).1, Some(gpui_kit::red()));
+        });
+    }
 
     /// qa START-VIEW-SCALE (fields-bo128-pin-sub-offset-61): a take recorded with a 587 px list replays with its tabs'
     /// lists as wide (the same graphics area, so the same scale after a fit); a tab resized keeps its own, none narrower
