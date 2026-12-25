@@ -517,10 +517,31 @@ def assembly_points_as_live(steps, live):
     return out if out != steps else None
 
 
+def triad_as_live(steps, live):
+    """The assembly's move triad where live's recorder pressed it: it aims from where the triad stood when it opened, so
+    after a turn its press may miss the ring or take it elsewhere (hm1224-asm-triad3 s54, -triad5 s13, -triaddrag s88).
+    Ours goes to live's pixels (`at`, `dragPx`), not to where its own handle stands. None when nothing changes."""
+    try:
+        d = json.loads(Path(live).read_text())
+    except (OSError, ValueError, TypeError):
+        return None
+    out = json.loads(json.dumps(steps))
+    for s, l in zip(out, d.get("steps") or []):
+        if s.get("do") != (l.get("do") or {}).get("do") or not (l.get("state") or {}).get("assembly"):
+            continue
+        keys, px = (("from", "to"), l.get("dragPx") or []) if s.get("do") == "drag" else (("on",), [l.get("at")])
+        if "triad" not in (s.get(keys[0]) or {}) or len(px) < len(keys) or not all(isinstance(p, list) and len(p) >= 2 for p in px):
+            continue
+        for k, p in zip(keys, px):
+            s[k] = {"px": p[:2]}
+            s.pop("ours_" + k, None)
+    return out if out != steps else None
+
+
 def steps_as_live(steps, live):
     """A scenario's steps as its take (`live`, a file) recorded them, each rewrite over the last. None when none changes."""
     out = None
-    for rewrite in (select_other_rows_as_live, popup_buttons_as_live, hover_rests_as_live, tab_drops_as_live, assembly_points_as_live):
+    for rewrite in (select_other_rows_as_live, popup_buttons_as_live, hover_rests_as_live, tab_drops_as_live, assembly_points_as_live, triad_as_live):
         out = rewrite(out or steps, live) or out
     return out
 
