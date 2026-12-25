@@ -2274,7 +2274,7 @@ pub struct Interactivity {
     /// NOSHAPE PATCH: see [`InteractiveElement::joined`].
     pub(crate) joined: bool,
     /// NOSHAPE PATCH: where the element is drawn; its hitbox may start before it.
-    pub(crate) drawn_at: Point<Pixels>,
+    pub(crate) drawn: Bounds<Pixels>,
     pub(crate) tab_index: Option<isize>,
     pub(crate) tab_group: bool,
     pub(crate) tab_stop: bool,
@@ -2399,7 +2399,7 @@ impl Interactivity {
         f: impl FnOnce(&Style, Point<Pixels>, Option<Hitbox>, &mut Window, &mut App) -> R,
     ) -> R {
         self.content_size = content_size;
-        self.drawn_at = bounds.origin;
+        self.drawn = bounds;
 
         #[cfg(any(feature = "inspector", debug_assertions))]
         window.with_inspector_state(
@@ -3005,6 +3005,12 @@ impl Interactivity {
         let drag_threshold = self.drag_threshold.unwrap_or(DRAG_THRESHOLD);
         let drop_listeners = mem::take(&mut self.drop_listeners);
         let click_listeners = mem::take(&mut self.click_listeners);
+        // NOSHAPE PATCH (agent design): see `Window::click_bounds`.
+        let shape = {
+            let inset = &self.base_style.shape_inset;
+            let (x, y) = (inset.width.unwrap_or_default(), inset.height.unwrap_or_default());
+            Bounds { origin: self.drawn.origin + point(x, y), size: size(self.drawn.size.width - x * 2., self.drawn.size.height - y * 2.) }
+        };
         let aux_click_listeners = mem::take(&mut self.aux_click_listeners);
         let can_drop_predicate = mem::take(&mut self.can_drop_predicate);
 
@@ -3078,7 +3084,7 @@ impl Interactivity {
 
                 window.on_mouse_event({
                     let pending_mouse_down = pending_mouse_down.clone();
-                    let drawn_at = self.drawn_at;
+                    let drawn_at = self.drawn.origin;
                     move |event: &MouseMoveEvent, phase, window, cx| {
                         if phase == DispatchPhase::Capture {
                             return;
@@ -3174,9 +3180,11 @@ impl Interactivity {
                                         bounds: hitbox.bounds,
                                     });
 
+                                    window.clicked = Some(shape);
                                     for listener in &click_listeners {
                                         listener(&click_event, window, cx);
                                     }
+                                    window.clicked = None;
                                 } else {
                                     // Releasing any other key mid-press means
                                     // this isn't a clean activation, so cancel
@@ -3222,9 +3230,11 @@ impl Interactivity {
 
                                 match btn {
                                     MouseButton::Left => {
+                                        window.clicked = Some(shape);
                                         for listener in &click_listeners {
                                             listener(&mouse_click, window, cx);
                                         }
+                                        window.clicked = None;
                                     }
                                     _ => {
                                         for listener in &aux_click_listeners {

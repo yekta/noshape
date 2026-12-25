@@ -5176,7 +5176,7 @@ impl PartStudioView {
                             }
                             m
                         });
-                        crate::os_menu::open_anchored(point(b.left(), b.bottom() + px(4.)), Anchor::TopLeft, menu, window, cx);
+                        crate::os_menu::open_under(b, 4., false, menu, window, cx);
                     }),
             )
             .into_any_element()

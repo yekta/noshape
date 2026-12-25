@@ -241,6 +241,13 @@ pub(crate) fn focus_style<T: Styled + ParentElement>(
 ) -> T {
     let theme = cx.theme();
     if theme.focus_ring {
+        // NOSHAPE PATCH (agent design): only when a key moved the focus, and the element keeps its own line.
+        if theme.floating {
+            if !window.focus_came_by_key() {
+                return element;
+            }
+            return ring_of(element, window, theme.ring, px(2.));
+        }
         return focus_ring(
             element.border_color(theme.ring),
             window,
@@ -285,15 +292,24 @@ pub(crate) fn focus_style<T: Styled + ParentElement>(
 
 /// Paint only the outside band, preserving translucent control backgrounds.
 pub(crate) fn focus_ring<T: Styled + ParentElement>(
-    mut element: T,
+    element: T,
     window: &Window,
     color: Hsla,
 ) -> T {
+    ring_of(element, window, color, FOCUS_RING_WIDTH)
+}
+
+fn ring_of<T: Styled + ParentElement>(
+    mut element: T,
+    window: &Window,
+    color: Hsla,
+    width: Pixels,
+) -> T {
     let rem_size = window.rem_size();
     let border_widths = border_widths(element.style(), rem_size);
-    let radius = corner_radii(element.style(), rem_size).map(|value| *value + FOCUS_RING_WIDTH);
+    let radius = corner_radii(element.style(), rem_size).map(|value| *value + width);
     let ring_style = corner_radii_refinement(radius);
-    let inset = FOCUS_RING_WIDTH;
+    let inset = width;
 
     element.child(
         div()
@@ -306,7 +322,7 @@ pub(crate) fn focus_ring<T: Styled + ParentElement>(
             .left(-(inset + border_widths.left))
             .right(-(inset + border_widths.right))
             .bottom(-(inset + border_widths.bottom))
-            .border(FOCUS_RING_WIDTH)
+            .border(width)
             .border_color(color)
             .refine_style(&ring_style),
     )

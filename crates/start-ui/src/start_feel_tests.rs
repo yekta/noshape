@@ -561,3 +561,79 @@ fn the_menus_stay_in_the_smallest_window(cx: &mut TestAppContext) {
     let legend = bounds(cx, w, "shortcut-legend");
     assert!(legend.left() >= px(19.) && legend.right() <= px(741.), "{legend:?}");
 }
+
+/// docs/DESIGN.md "One focus ring" and "A menu stands 4 px from what opened it", on Create.
+fn create_and_its_menu(theme: &str, cx: &mut TestAppContext) {
+    let (w, _) = page(cx, &format!("create-{theme}"));
+    let (look, create) = (noshape_ui::t(), &noshape_ui::t().start.create);
+    let shapes = |cx: &mut TestAppContext| VisualTestContext::from_window(w, cx).filled_shapes();
+    let is_create = |b: &Bounds<Pixels>| b.size == size(px(create.width), px(create.height));
+    let rings = |cx: &mut TestAppContext| {
+        VisualTestContext::from_window(w, cx).update(|window, _| {
+            let (scale, line) = (window.scale_factor(), noshape_ui::paint(look.border.focus));
+            let quads = window.painted_quads();
+            let rings = quads.iter().filter(|q| q.border_color == line && q.border_widths.left.0 == look.size.focus_ring * scale);
+            // gpui paints a large outline as its four sides.
+            let mut rings = rings.map(|q| (q.bounds.map(|v| px(v.0 / scale)), q.corner_radii.top_left.0 / scale)).collect::<Vec<_>>();
+            rings.dedup();
+            rings
+        })
+    };
+    let button = shapes(cx).into_iter().map(|s| s.0).find(is_create).expect("Create is drawn");
+    click(cx, w, button.center(), Modifiers::none());
+    let menu = cx.read(crate::os_menu::open_bounds).expect("Create's menu").dilate(px(look.size.border));
+    assert_eq!((menu.left(), menu.top()), (button.left(), button.bottom() + px(4.)), "{theme}: 4 px under the button, in line with it");
+    assert_eq!(rings(cx), [], "{theme}: no ring after a click");
+    let pressed = gpui_kit::Background::from(noshape_ui::paint(look.action.pressed));
+    assert!(shapes(cx).contains(&(button, pressed)), "{theme}: the pressed fill while the menu is open");
+    VisualTestContext::from_window(w, cx).simulate_keystrokes("escape");
+    draw(cx, w);
+    assert!(cx.read(crate::os_menu::open_bounds).is_none(), "Esc closes the menu");
+    assert_eq!(rings(cx), [(button.dilate(px(2.)), create.radius + 2.)], "{theme}: back on Create by a key, the ring is concentric");
+}
+
+#[gpui::test]
+fn create_and_its_menu_in_light(cx: &mut TestAppContext) {
+    noshape_ui::scoped(noshape_ui::shipped("light").unwrap(), || create_and_its_menu("light", cx));
+}
+
+#[gpui::test]
+fn create_and_its_menu_in_dark(cx: &mut TestAppContext) {
+    noshape_ui::scoped(noshape_ui::shipped("dark").unwrap(), || create_and_its_menu("dark", cx));
+}
+
+/// A button with a split arrow at `top`, whose menu asks for a place of its own, as every menu's opener does.
+struct Opener {
+    top: Pixels,
+}
+
+impl gpui_kit::Render for Opener {
+    fn render(&mut self, _: &mut gpui_kit::Window, _: &mut gpui_kit::Context<Self>) -> impl gpui_kit::IntoElement {
+        use gpui_kit::{InteractiveElement as _, ParentElement as _, StatefulInteractiveElement as _, Styled as _, div};
+        let open = |e: &gpui_kit::ClickEvent, window: &mut gpui_kit::Window, cx: &mut gpui_kit::App| {
+            let menu = crate::os_menu::OsMenu::build(window, cx, |m, _, _| m.item(crate::os_menu::OsMenuItem::new("One")).item(crate::os_menu::OsMenuItem::new("Two")));
+            crate::os_menu::open_anchored(e.position(), gpui_kit::Anchor::TopLeft, menu, window, cx);
+        };
+        div().size_full().child(div().id("opener").absolute().left(px(40.)).top(self.top).w(px(60.)).h(px(32.)).on_click(open))
+    }
+}
+
+/// docs/DESIGN.md "A menu stands 4 px from what opened it": under the button, above it where the window ends.
+#[gpui::test]
+fn a_menu_stands_under_its_button_or_above_it(cx: &mut TestAppContext) {
+    cx.update(gpui_kit::init);
+    noshape_ui::scoped(noshape_ui::shipped("light").unwrap(), || {
+        for (top, under) in [(20., true), (260., false)] {
+            let area = Bounds { origin: point(px(0.), px(0.)), size: size(px(400.), px(300.)) };
+            let options = WindowOptions { window_bounds: Some(WindowBounds::Windowed(area)), ..Default::default() };
+            let (w, _) = cx.update(|cx| crate::os_menu::open_window(options, cx, |_, cx| cx.new(|_| Opener { top: px(top) }))).unwrap();
+            draw(cx, w);
+            click(cx, w, point(px(70.), px(top + 20.)), Modifiers::none());
+            draw(cx, w);
+            let menu = cx.read(crate::os_menu::open_bounds).expect("the menu").dilate(px(noshape_ui::t().size.border));
+            assert_eq!(menu.left(), px(40.), "in line with the button, not with the pointer");
+            assert_eq!(if under { menu.top() - px(top + 32.) } else { px(top) - menu.bottom() }, px(4.), "{menu:?}");
+            VisualTestContext::from_window(w, cx).simulate_keystrokes("escape");
+        }
+    });
+}

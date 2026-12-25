@@ -101,7 +101,7 @@ impl DrawingPrefsView {
                     cx.notify();
                 }));
                 let b = this.field_bounds.get();
-                crate::os_menu::open_anchored(point(b.origin.x, b.origin.y + b.size.height + px(1.)), Anchor::TopLeft, menu, window, cx);
+                crate::os_menu::open_under(b, 1., false, menu, window, cx);
                 cx.notify();
             }))
             .into_any_element()

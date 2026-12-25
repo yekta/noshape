@@ -1,6 +1,8 @@
 use crate::{Glyph, glyph, ground_fill, layers, line, paint, shadow, t};
+use crate::Button;
+use gpui_kit::component::button::{ButtonCustomVariant, ButtonVariants as _};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{AnyElement, Div, FontWeight, InteractiveElement as _, IntoElement, ParentElement, Pixels, ScrollHandle, Stateful, Styled, canvas, div, fill, linear_color_stop, linear_gradient, px};
+use gpui_kit::{AnyElement, App, Div, FontWeight, InteractiveElement as _, IntoElement, ParentElement, Pixels, ScrollHandle, Stateful, Styled, canvas, div, fill, linear_color_stop, linear_gradient, px};
 use noshape_theme::{NoticeTone, PanelStyle};
 use std::cell::Cell;
 
@@ -299,6 +301,29 @@ pub fn list_panel() -> Div {
 pub fn tab_bar() -> Div {
     let t = t();
     line(t.shell.tab.gap).joined().relative().w_full().min_w_0().flex_none().h(px(t.shell.tabs)).bg(ground_fill(paint(t.shell.tabs_fill)))
+}
+
+/// A button beside the document's tabs, as tall and round as they are; `open` while what it opens shows. Classic keeps the
+/// screen's own cell.
+pub fn tab_bar_button(cell: Button, open: bool, cx: &App) -> Button {
+    if !floating() {
+        return cell;
+    }
+    let (t, tab) = (t(), &t().shell.tab);
+    let pressed = paint(t.state.pressed);
+    let fill = if open { pressed } else { gpui_kit::transparent_black() };
+    let look = ButtonCustomVariant::new(cx).color(fill).hover(if open { pressed } else { paint(t.state.hover) }).active(pressed).shadow(false);
+    cell.custom(look).w(px(tab.height)).h(px(tab.height)).rounded(px(tab.radius))
+}
+
+/// [`tab_bar_button`] under the [`rail`], in line with its buttons.
+pub fn rail_foot_button(cell: Button, open: bool, cx: &App) -> Button {
+    if !floating() {
+        return cell;
+    }
+    let shell = &t().shell;
+    let beside = (shell.rail - shell.side - shell.tab.height) / 2.;
+    tab_bar_button(cell, open, cx).ml(px(shell.side + beside)).my(px(shell.tab.top))
 }
 
 /// One of the document's tabs; `on` is the one shown.

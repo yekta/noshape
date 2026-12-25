@@ -1340,6 +1340,10 @@ pub struct Window {
     #[cfg(feature = "profiler")]
     pub(crate) window_profiler: profiler::WindowProfiler,
     last_input_modality: InputModality,
+    /// NOSHAPE PATCH (agent design): see `focus_came_by_key`.
+    focus_by_key: bool,
+    /// NOSHAPE PATCH (agent design): see `click_bounds`.
+    pub(crate) clicked: Option<Bounds<Pixels>>,
     touch_gestures: TouchGestureRecognizer,
     /// NOSHAPE PATCH: touches a raw touch listener claimed (see
     /// `dispatch_touch_event`); the portable recognizer never sees them.
@@ -2257,6 +2261,8 @@ impl Window {
             #[cfg(feature = "profiler")]
             window_profiler: profiler::WindowProfiler::new(handle.window_id())?,
             last_input_modality: InputModality::Mouse,
+            focus_by_key: false,
+            clicked: None,
             claimed_touches: Default::default(),
             touch_gestures: TouchGestureRecognizer::new(
                 cx.platform
@@ -2487,9 +2493,18 @@ impl Window {
 
     /// Move focus to the element associated with the given [`FocusHandle`].
     pub fn focus(&mut self, handle: &FocusHandle, cx: &mut App) {
-        if !self.focus_enabled || self.focus == Some(handle.id) {
+        if !self.focus_enabled {
             return;
         }
+        // NOSHAPE PATCH (agent design): see `focus_came_by_key`.
+        let by_key = self.last_input_was_keyboard();
+        if self.focus == Some(handle.id) {
+            if std::mem::replace(&mut self.focus_by_key, by_key) != by_key {
+                self.focus_changed([None, Some(handle.id)]);
+            }
+            return;
+        }
+        self.focus_by_key = by_key;
 
         let blurred = self.focus.replace(handle.id);
         self.focus_generation = self.focus_generation.wrapping_add(1);
@@ -3545,6 +3560,18 @@ impl Window {
     /// This is used for focus-visible styling to show focus indicators only for keyboard navigation.
     pub fn last_input_was_keyboard(&self) -> bool {
         self.last_input_modality == InputModality::Keyboard
+    }
+
+    /// NOSHAPE PATCH (agent design): whether a key moved the focus to where it is (Tab, an arrow, the Esc that closed
+    /// a menu). Unlike `last_input_was_keyboard` it stays as it is when the pointer moves afterwards.
+    pub fn focus_came_by_key(&self) -> bool {
+        self.focus_by_key
+    }
+
+    /// NOSHAPE PATCH (agent design): while a click's listeners run, the drawn shape of the element that was clicked, so
+    /// that a menu opened by the click can line up with it.
+    pub fn click_bounds(&self) -> Option<Bounds<Pixels>> {
+        self.clicked
     }
 
     /// NOSHAPE PATCH (agent psui): the pointer is in the window with no button held (its last event a move or a

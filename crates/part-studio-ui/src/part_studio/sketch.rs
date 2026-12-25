@@ -8172,7 +8172,7 @@ impl PartStudioView {
             let view = cx.entity();
             let members: Vec<Tool> = group.to_vec();
             let caret = search_lit(crate::ui::tool_caret(SharedString::from(format!("skm-{:?}", group[0])), cx), caret_lit, format!("caret {face:?}")).dropdown_menu(move |mut menu, window, _| {
-                menu = crate::ui::fit_tool_menu(menu.min_w(px(180.)), window);
+                menu = crate::ui::fit_split_menu(menu.min_w(px(180.)), window);
                 for t in &members {
                     let (v, t) = (view.clone(), *t);
                     let label: &'static str = t.label();
@@ -8325,7 +8325,7 @@ impl PartStudioView {
         );
         let view = cx.entity();
         let caret = search_lit(crate::ui::tool_caret(SharedString::from(format!("skm-c-{key}")), cx), caret_lit, format!("caret {face:?}")).dropdown_menu(move |mut menu, window, _| {
-            menu = crate::ui::fit_tool_menu(menu.min_w(px(180.)), window);
+            menu = crate::ui::fit_split_menu(menu.min_w(px(180.)), window);
             for t in &members {
                 let (v, t) = (view.clone(), *t);
                 // "Line (L)": the name, and the shortcut as chips.

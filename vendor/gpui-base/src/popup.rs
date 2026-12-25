@@ -127,6 +127,13 @@ impl InteractiveElement for Popup {
 
 impl StatefulInteractiveElement for Popup {}
 
+/// NOSHAPE PATCH (agent design): whether a popup without room under its button stands above it (upstream slides it over
+/// the button).
+#[derive(Default)]
+pub struct FlipPopups(pub bool);
+
+impl gpui::Global for FlipPopups {}
+
 impl RenderOnce for Popup {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let state =
@@ -181,6 +188,8 @@ impl RenderOnce for Popup {
 
         let positioner =
             Positioner::corner(anchor, position.get()).tracked_corner_position(position);
+        let flips = matches!(anchor, Anchor::TopLeft | Anchor::TopCenter | Anchor::TopRight) && cx.try_global::<FlipPopups>().is_some_and(|f| f.0);
+        let positioner = if flips { positioner.flips_over(trigger_bounds.clone(), offset) } else { positioner };
         let positioner = if let Some(callback) = self.on_position {
             positioner.on_position(move |position| callback(position, trigger_bounds.get()))
         } else {

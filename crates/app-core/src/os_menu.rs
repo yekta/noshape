@@ -1091,8 +1091,26 @@ pub fn open(position: Point<Pixels>, menu: Entity<OsMenu>, window: &mut Window, 
 }
 
 /// Show `menu` with its `anchor` corner at `position` (a dropdown under a
-/// button uses `TopRight` at the button's bottom-right corner).
+/// button uses `TopRight` at the button's bottom-right corner). Opened by a click on a button, it stands by that button
+/// in the new look, wherever the caller puts it.
 pub fn open_anchored(position: Point<Pixels>, anchor: Anchor, menu: Entity<OsMenu>, window: &mut Window, cx: &mut App) {
+    let button = window.click_bounds().filter(|b| b.size.height <= px(BUTTON_H));
+    place(position, anchor, button, menu, window, cx);
+}
+
+/// The tallest thing a click opens a menu beside; anything taller is a pane, whose menu opens at the pointer.
+const BUTTON_H: f32 = 80.;
+
+fn place(mut position: Point<Pixels>, anchor: Anchor, button: Option<Bounds<Pixels>>, menu: Entity<OsMenu>, window: &mut Window, cx: &mut App) {
+    if let Some(b) = button.filter(|_| noshape_ui::floating()) {
+        let gap = noshape_ui::menu_gap(0.);
+        let right = matches!(anchor, Anchor::TopRight | Anchor::BottomRight);
+        let (x, other_x) = if right { (b.right(), b.left()) } else { (b.left(), b.right()) };
+        let (under, over) = (b.bottom() + gap, b.top() - gap);
+        let (y, other_y) = if matches!(anchor, Anchor::BottomLeft | Anchor::BottomRight) { (over, under) } else { (under, over) };
+        position = point(x, y);
+        menu.update(cx, |m, _| m.set_flip(point(other_x, other_y)));
+    }
     let sub = cx.subscribe(&menu, |_, _: &DismissEvent, cx| {
         cx.default_global::<OsMenuHost>().0 = None;
         gpui_kit::base::GlobalState::set_menu_holds_keyboard(cx, false);
@@ -1111,6 +1129,26 @@ pub fn open_anchored(position: Point<Pixels>, anchor: Anchor, menu: Entity<OsMen
         cx.refresh_windows();
     }
     window.refresh();
+}
+
+/// Opens `menu` under the button `b`, in line with its left edge (`right`: its right edge), or above it where there is no
+/// room: 4 px from it either way. Classic keeps `own` px under it and flips as it did.
+pub fn open_under(b: Bounds<Pixels>, own: f32, right: bool, menu: Entity<OsMenu>, window: &mut Window, cx: &mut App) {
+    let anchor = if right { Anchor::TopRight } else { Anchor::TopLeft };
+    let at = point(if right { b.right() } else { b.left() }, b.bottom() + px(own));
+    place(at, anchor, Some(whole(b, window)), menu, window, cx);
+}
+
+/// Opens `menu` above the button `b`, 4 px from it; Classic puts its bottom at `own`.
+pub fn open_over(b: Bounds<Pixels>, own: Pixels, right: bool, menu: Entity<OsMenu>, window: &mut Window, cx: &mut App) {
+    let anchor = if right { Anchor::BottomRight } else { Anchor::BottomLeft };
+    place(point(if right { b.right() } else { b.left() }, own), anchor, Some(whole(b, window)), menu, window, cx);
+}
+
+/// The clicked button where `b` was measured inside its line.
+fn whole(b: Bounds<Pixels>, window: &Window) -> Bounds<Pixels> {
+    let lines = noshape_ui::menu_gap(0.);
+    window.click_bounds().filter(|c| c.contains(&b.origin) && c.size.width - b.size.width <= lines && c.size.height - b.size.height <= lines).unwrap_or(b)
 }
 
 /// `menu` is the open menu (a dropdown button shows its pressed state).
@@ -1300,7 +1338,8 @@ fn render_host(window: &Window, cx: &App) -> Vec<AnyElement> {
         return Vec::new();
     }
     let mut out = Vec::new();
-    if let Some(b) = menu.read(cx).ring {
+    // (In the new look the open list alone shows it: docs/DESIGN.md "One focus ring".)
+    if let Some(b) = menu.read(cx).ring.filter(|_| !noshape_ui::floating()) {
         // Dark (live dk-pref-select-open): a 1 px #3e94ff border with 1 px
         // #90cef1 outside it.
         let (ring, at) = if noshape_scene::palette::is_dark() {

@@ -1709,7 +1709,7 @@ impl PartStudioView {
         // Live (keys-1118): Tab from the graphics walks the three buttons (the flat view's copies aren't stops).
         let stops = if mass { self.eval_stops(cx) } else { Vec::new() };
         let stop = |d: Stateful<Div>, i: usize| match stops.get(i) {
-            Some(h) => focus_ring(d.key_context("EvalButton").track_focus(h)),
+            Some(h) => focus_ring(d.key_context("EvalButton").track_focus(h), h),
             None => d,
         };
         let mut out = vec![
@@ -3563,10 +3563,10 @@ fn measured_si(m: &Measurement) -> Option<(f64, Dim)> {
     }
 }
 
-/// A bottom-right button's keyboard focus: a 1.5 px `#1651b0` ring, as the dialogs' help link.
-fn focus_ring(d: Stateful<Div>) -> Stateful<Div> {
-    let blue: Hsla = gpui_kit::rgb(0x1651b0).into();
-    d.focus(move |s| s.rounded(noshape_ui::corner(5.)).shadow(vec![BoxShadow { color: blue, offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(1.5), inset: false }]))
+/// A bottom-right button's keyboard focus: Classic's is a 1.5 px `#1651b0` ring, as the dialogs' help link.
+fn focus_ring(d: Stateful<Div>, focus: &FocusHandle) -> Stateful<Div> {
+    let ring = noshape_ui::shadow_ring(gpui_kit::rgb(0x1651b0), 1.5);
+    noshape_ui::focus_ring(d.rounded(noshape_ui::corner(0.)), focus, |s| ring(s.rounded(noshape_ui::corner(5.))))
 }
 
 /// The feature an edge's or vertex's menu names: a fillet's or chamfer's when it is on one of its faces (live ui-parity
