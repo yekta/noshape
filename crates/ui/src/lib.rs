@@ -16,6 +16,8 @@ mod icon;
 mod focus_tests;
 #[cfg(test)]
 mod joined_tests;
+#[cfg(test)]
+mod step_tests;
 mod measure;
 mod menu;
 mod modal;

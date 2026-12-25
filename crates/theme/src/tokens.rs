@@ -378,8 +378,9 @@ tokens! {
         bottom: f32,
         /// Room at the sides of every row; with 0 each kind of row has its own.
         side: f32,
-        /// Added to a row's height.
-        tall: f32,
+        /// A row's height, and a value's, a pick's or a list's in it; with 0 each kind of row has its own.
+        row: f32,
+        cell: f32,
         name: f32,
         name_ink: Color,
         /// A result with its unit in one text.
@@ -474,6 +475,11 @@ tokens! {
         bare_left: f32,
         grip: f32,
         height: f32,
+        field_height: f32,
+        /// The box of a shape being drawn.
+        drawing_height: f32,
+        /// The box beside a handle of the 3D view.
+        handle_height: f32,
         gap: f32,
         radius: f32,
         fill: Color,

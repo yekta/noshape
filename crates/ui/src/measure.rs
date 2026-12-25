@@ -27,9 +27,9 @@ pub fn measure_toggle(row: Div) -> Div {
     row.px(px(m().side))
 }
 
-/// A row's height, `n` in Classic.
-pub fn measure_tall(n: f32) -> Pixels {
-    px(n + m().tall)
+/// A row's height, `own` in Classic.
+pub fn measure_tall(own: f32) -> Pixels {
+    px(if m().row > 0. { m().row } else { own })
 }
 
 /// What a result or a setting is called.
@@ -40,12 +40,12 @@ pub fn measure_name<E: Styled>(name: E) -> E {
 /// A result on its line, at its row's end.
 pub fn measure_result<E: Styled>(cell: E) -> E {
     let m = m();
-    cell.h(px(24.)).flex().items_center().justify_end().border_b(px(t().size.border)).border_color(paint(m.line)).text_size(measure_text())
+    cell.h(px(m().cell)).flex().items_center().justify_end().border_b(px(t().size.border)).border_color(paint(m.line)).text_size(measure_text())
 }
 
 /// Around the input typed over a [`measure_result`].
 pub fn measure_input<E: Styled>(cell: E) -> E {
-    cell.h(px(24.)).border_b(px(t().size.border)).border_color(paint(m().edit))
+    cell.h(px(m().cell)).border_b(px(t().size.border)).border_color(paint(m().edit))
 }
 
 /// The size of a [`measure_result`]'s text, for the input typed over it.
@@ -128,24 +128,29 @@ pub fn measure_picks(active: bool) -> Div {
         .bg(paint(if active { look.fill } else { look.rest }))
 }
 
+/// The empty field's height inside its line.
+fn measure_empty() -> f32 {
+    if m().row > 0. { m().row - 2. * t().size.border } else { 25. }
+}
+
 /// The field's name, small once something is picked.
 pub fn measure_picks_name(empty: bool) -> Div {
     let look = &m().picks;
-    let (height, text) = if empty { (25., look.name_empty) } else { (16., look.name) };
+    let (height, text) = if empty { (measure_empty(), look.name_empty) } else { (16., look.name) };
     div().px(px(6.)).flex().items_center().h(px(height)).pt(px(2.)).text_size(px(text)).text_color(paint(look.ink))
 }
 
 /// A pick's row, the `n`th.
 pub fn measure_pick<E: Styled>(row: E, n: usize) -> E {
     let look = &m().picks;
-    let row = row.flex().items_center().h(px(24.)).pl(px(6.)).pr(px(5.)).text_size(px(look.text)).text_color(paint(look.ink));
+    let row = row.flex().items_center().h(px(m().cell)).pl(px(6.)).pr(px(5.)).text_size(px(look.text)).text_color(paint(look.ink));
     if n % 2 == 1 { row.bg(paint(look.stripe)) } else { row }
 }
 
 /// The box of a setting with a list, around [`measure_choice`].
 pub fn measure_select<E: Styled>(button: E) -> E {
     let look = &m().select;
-    button.w_full().h(px(24.)).pl(px(4.)).pr(px(7.)).rounded(px(look.radius)).border_b(px(t().size.border)).border_color(paint(look.line))
+    button.w_full().h(px(m().cell)).pl(px(4.)).pr(px(7.)).rounded(px(look.radius)).border_b(px(t().size.border)).border_color(paint(look.line))
 }
 
 pub fn measure_select_fill() -> Hsla {

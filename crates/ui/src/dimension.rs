@@ -52,13 +52,13 @@ pub fn dimension_field(field: Stateful<Div>, focused: bool, bare: bool) -> State
     let edge = paint(if focused { look.focus } else { look.rest });
     let field = field.w(px(100.)).border_color(edge);
     if !floating() {
-        return field.h(px(24.)).border_b(px(t().size.border));
+        return field.h(px(look.field_height)).border_b(px(t().size.border));
     }
     field
-        .h(px(28.))
+        .h(px(look.field_height))
         .flex()
         .items_center()
-        .rounded(px(t().radius.control))
+        .rounded(px(t().radius.small))
         .border(px(t().size.border))
         .bg(paint(if bare { look.fill } else { t().surface.control }))
         .when(bare, |d| d.shadow(layers(&look.shadow)))
@@ -67,26 +67,31 @@ pub fn dimension_field(field: Stateful<Div>, focused: bool, bare: bool) -> State
 /// The box around the field of a shape being drawn.
 pub fn drawing_field(frame: Stateful<Div>, shadow: impl FnOnce(Stateful<Div>) -> Stateful<Div>) -> Stateful<Div> {
     let look = &t().dimension;
-    let frame = frame.w(px(102.)).h(px(28.)).bg(paint(look.fill)).border(px(t().size.border)).border_color(paint(look.drawing));
-    if floating() { frame.rounded(px(t().radius.control)).overflow_hidden().shadow(layers(&look.shadow)) } else { shadow(frame) }
+    let frame = frame.w(px(102.)).h(px(look.drawing_height)).bg(paint(look.fill)).border(px(t().size.border)).border_color(paint(look.drawing));
+    if floating() { frame.rounded(px(t().radius.small)).overflow_hidden().shadow(layers(&look.shadow)) } else { shadow(frame) }
+}
+
+/// How far a [`handle_box`] on a point's level reaches above it.
+pub fn handle_half() -> f32 {
+    t().dimension.handle_height / 2.
 }
 
 /// The box beside a handle of the 3D view with the handle's value, drawn or typed into.
 pub fn handle_box(frame: Div) -> Div {
     let look = &t().dimension;
-    let frame = frame.w(px(75.)).h(px(26.)).bg(paint(look.fill)).border(px(t().size.border)).border_color(paint(look.drawing));
-    if floating() { frame.rounded(px(t().radius.control)).shadow(layers(&look.shadow)) } else { frame }
+    let frame = frame.w(px(75.)).h(px(look.handle_height)).bg(paint(look.fill)).border(px(t().size.border)).border_color(paint(look.drawing));
+    if floating() { frame.rounded(px(t().radius.small)).shadow(layers(&look.shadow)) } else { frame }
 }
 
 /// The field of a [`handle_box`] that draws its own frame.
 pub fn handle_field(field: Stateful<Div>, focused: bool, invalid: bool) -> Stateful<Div> {
     let look = &t().dimension;
     let edge = if focused { look.drawing } else { t().border.subtle };
-    let field = field.border(px(t().size.border)).border_color(paint(edge));
+    let field = field.h(px(look.handle_height)).border(px(t().size.border)).border_color(paint(edge));
     if !floating() {
         return field;
     }
-    field.when(!invalid, |d| d.bg(paint(look.fill))).rounded(px(t().radius.control)).shadow(layers(&look.shadow))
+    field.when(!invalid, |d| d.bg(paint(look.fill))).rounded(px(t().radius.small)).shadow(layers(&look.shadow))
 }
 
 /// The field of an offset typed beside the sketch's lines.

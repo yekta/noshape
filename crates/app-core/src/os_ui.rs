@@ -406,7 +406,7 @@ pub fn param_row(label: impl Into<SharedString>, field: impl IntoElement) -> Div
     h_flex()
         .flex_none()
         .w(px(194.))
-        .h(px(26.))
+        .h(noshape_ui::param_height())
         .pl(px(5.))
         .pr(px(3.))
         .gap(px(6.))
