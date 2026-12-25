@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-25 14:20 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-25 15:05 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -30,22 +30,21 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-25 14:20)
+## NOW (12-25 15:05)
 
-**14:20 update (first):** order from the lead 14:05: 1) burst drags, 2) the no-turn drag, 3) the hole callout after live2's second take, 4) the spark waits (spark stays with qa until the release is settled, maybe past 16:30: let
-the jobs wait); then the parallel-mate drag, edge reach. All for the release after v0.4.114. At most 40 lines a command, end the turn at 180k, report only a land or a failure.
-- **On main:** the box click (41c4cfd0d3) and the Enter test (39f2f7df63).
-- **In the land queue:** psui-burst (89e9ac7c, from psui-handoff; run.py/ui_script plays live2's burst drags) and psui-letter (b3caa6e4, from psui-undo: the letter, the line's end, the detail circle's centre). After psui-burst:
-  replay hm1225-boxhold2/3; TAKES-1225-SELECT closes with q10's evidence. After psui-letter: matrix rows (letter alone; line's end leaves nothing selected; detail circle's centre).
-- **No-turn drag** (psui-uf3, branch psui-flushdrag): the wrong move was exactly along the line of sight: the pseudo-inverse kept the Jacobian's rounding there. Fixed in f9adf92cd3 (fixup of 450611bad1: cut-off 1e-5 of the norm).
-  **fl9.log** (ymini; ONE, TWO, PROBES, TEST, MODEL, CLIPPY, END). Green: autosquash, land psui-uf3 with its five commits, tick TAKE-ASM-FLUSH-PARALLEL-DRAG and TAKE-DRW-HELD-POSITION. PROBES said "7 match" of 14 at fl8:
-  compare with main's number before landing.
-- **Take seeds** (same branch): 47 scenarios now start with the fillet radius / chamfer distance live's account had last used (reach2-hole s59: 1 mm against our 5 mm was only that). seedlast.py does it for new takes.
-- **Hole callout** (psui-undo, branch psui-callout, b905626c95; HOLE-CALLOUT-BOTTOM-FACE): text reads left to right on the screen, a tie upwards, never mirrored; the shelf under its feet, 4.9 or 9.6 mm off the hole at 5.62 px/mm.
-  **hc1.log** (ymini2; ONE, TEST, CLIPPY, END). Lands only when green AND live2's second takes agree (relay live2-c153-0750.md; bottom and back face points still being recorded).
-- **Cutting line's middle dragged:** the state reads an edge of Top, drw-tools-1119 the parent view; ours selects the parent. live2 records it (sectmid): change nothing before.
+**15:05 update (first):** order from the lead 14:05: 1) burst drags, 2) the no-turn drag, 3) the hole callout after live2's second take, 4) the spark waits (spark stays with qa until the release is settled, maybe past 16:30: let
+the jobs wait); then edge reach. All for the release after v0.4.114. At most 40 lines a command, end the turn at 180k, report only a land or a failure.
+- **On main since 14:00:** the box click (41c4cfd0d3), the Enter test (39f2f7df63), the letter (5e4ae7b747), the detail circle's centre (b3f5fcca6f), the line's end (30809ee818), burst drags (c026a5250c). Owed: matrix rows for the letter,
+  the line's end and the circle's centre (section feel-1225); hm1225-boxhold2/3 replayed; TAKES-1225-SELECT with q10's evidence.
+- **Landing: the no-turn drag** (psui-uf3, branch psui-flushdrag, five commits, unit psui-land, /root/psui-scratch/land-flush.log): fl9 and fl11 green (190 assembly, 318 assembly-ui, clippy; drag probes 7 of 14, as before the fix). Not QUEUED
+  there: run land.sh again. On main: tick TAKE-ASM-FLUSH-PARALLEL-DRAG and TAKE-DRW-HELD-POSITION, matrix row. It also carries 47 take seeds (last used fillet radius / chamfer distance; seedlast.py for new takes).
+- **Next to code: the cutting line pressed on its body and dragged** (live2 14:53, hm1225-drw-sectmid, two takes): nothing moves, nothing lit while held, no undo step; after the release the LINE ITSELF is selected (orange, its arrows, one
+  blue grip near its left end) and the SECTION view gets the blue frame, the parent view none; the same picture as after a plain click; a click on empty sheet clears it. Ours selects the parent view. Code: drawing_extra.rs
+  (`Drag::MoveSectionPoint` and the press beside it), test beside `a_cutting_line_hovered…` in feel.rs; correct the drw-tools-1119 row "A press-drag on the cut line's body". New branch from main in psui-undo.
+- **Hole callout** (psui-undo, branch psui-callout, b905626c95; HOLE-CALLOUT-BOTTOM-FACE): hc1 green (1,432 tests, clippy). live2's second takes of plane, turn and upright are the same as the first; top, bottom and back face still record,
+  their first takes fit our rule. Land when those agree (live2 writes only if one differs; ask in the relay if nothing says they are done): rebase on main first, psui-letter is there.
 - **Settled, no change:** triad4 t2 s94 (an outlier: every other take keeps the selection at the first empty click after a triad drag); drw-box s15 (live's pixels show the edge still orange, ticket ticked); assembly box then click
-  (ours acts, as live); mate limits (live stops dead at them).
+  (ours acts, as live); mate limits (live stops dead at them, Pin slot's 0 end too).
 - **Midpoint, own sketch point first, then a straight part edge within 10 px of its middle:** live two picks, ours MIDPOINT with the EDGE (edgemidp t1/t2 s73, edgemid2 t1/t2 s108; the point lands exactly on the edge's middle, so the
   second pick is the edge, not its midpoint). Not reproduced in a test (branch psui-midtest, two tests pass: one jump or five moves, a rest, block and half disc). Reading the code gave no cause. Next, on spark: play edgemidp to s73 with
   `hover`, `ui.hover_pick`, `ui.midpoint_armed` and the picked entity printed at the press. Also the tooltip "Midpoint (shift+m)" in ours only (edgemid2 t1 s68).
