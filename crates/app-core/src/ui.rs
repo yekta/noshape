@@ -1003,6 +1003,11 @@ pub fn search_tools_w() -> f32 {
 /// The "Search tools…" box at the right end of a toolbar (§3.2); while the
 /// search popover is open it reads "Close search [escape]" (Onshape).
 pub fn search_tools_toggle(id: impl Into<ElementId>, open: bool) -> Stateful<Div> {
+    search_tools_box(id, open, true)
+}
+
+/// [`search_tools_toggle`], without its keys where the toolbar has no room for them.
+pub fn search_tools_box(id: impl Into<ElementId>, open: bool, keys: bool) -> Stateful<Div> {
     let pal = p();
     // Live (part-studio/00): 19 px keys on the box's fill, 1 px #aaa with a
     // 2 px bottom edge, side by side ("alt/⌥" 35 px, "c" 17 px), 3 px after
@@ -1036,7 +1041,7 @@ pub fn search_tools_toggle(id: impl Into<ElementId>, open: bool) -> Stateful<Div
         .when(open, |d| d.bg(pal.border))
         .child(div().text_size(px(14.)).text_color(pal.text).child(if open { "Close search" } else { "Search tools…" }))
         .when(open, |d| d.child(chip("escape", None)))
-        .when(!open, |d| d.child(h_flex().gap(px(between)).child(chip("alt/⌥", Some(35.))).child(chip("c", Some(17.)))))
+        .when(!open && keys, |d| d.child(h_flex().gap(px(between)).child(chip("alt/⌥", Some(35.))).child(chip("c", Some(17.)))))
 }
 
 /// Toolbar undo / redo pair (Onshape puts them first in every toolbar).
@@ -1228,7 +1233,7 @@ pub fn popup_anchor() -> Div {
 /// tinted with `color`.
 pub fn glyph(name: &str, size: f32, color: impl Into<Hsla>) -> Svg {
     let side = close_mark(name, size);
-    svg().path(assets::icon_path(name)).size(px(side)).m(px((size - side) / 2.)).flex_none().text_color(color.into())
+    svg().path(assets::icon_path(name)).size(px(side)).m(px((size - side).max(0.) / 2.)).flex_none().text_color(color.into())
 }
 
 /// The size an icon asked for at `size` is drawn at: the new look has one cross for every window, dialog and panel. The

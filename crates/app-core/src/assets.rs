@@ -192,7 +192,7 @@ fn recolor(svg: &[u8], to: impl Fn(&[u8]) -> Option<Vec<u8>>) -> Vec<u8> {
 pub fn icon(name: &str, size: f32, cx: &App) -> gpui_kit::AnyElement {
     let side = crate::ui::close_mark(name, size);
     match icon_image(name, side, cx) {
-        Some(image) => img(ImageSource::Render(image)).size(px(side)).m(px((size - side) / 2.)).flex_none().into_any_element(),
+        Some(image) => img(ImageSource::Render(image)).size(px(side)).m(px((size - side).max(0.) / 2.)).flex_none().into_any_element(),
         None => gpui_kit::div().size(px(size)).flex_none().into_any_element(),
     }
 }

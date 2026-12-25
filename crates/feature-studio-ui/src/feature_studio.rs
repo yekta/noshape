@@ -2290,7 +2290,7 @@ impl FeatureStudioView {
             .child(
                 div()
                     .relative()
-                    .child(crate::ui::search_tools_toggle("fs-search-tools", false).on_click(cx.listener({
+                    .child(crate::ui::search_tools_box("fs-search-tools", false, self.tb.icons_only.is_none()).on_click(cx.listener({
                         let a = tools_anchor.clone();
                         move |this, _: &ClickEvent, window, cx| {
                             let b = a.get();

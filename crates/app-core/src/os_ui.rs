@@ -105,10 +105,10 @@ pub fn plain(data: &'static [u8], size: f32) -> &'static [u8] {
 }
 
 pub fn glyph(data: &'static [u8], size: f32, color: impl Into<Hsla>) -> Icon {
-    // One arrow for every dropdown, in the room each screen keeps for it.
+    // One arrow for every dropdown. (No negative margin: it would narrow the whole button.)
     let arrow = noshape_ui::floating() && matches!(data, GLYPH_CARET | GLYPH_CARET_UP) && size < 12.;
     let side = if arrow { noshape_ui::arrow_size() } else { size };
-    Icon::empty().data(plain(data, side)).size(px(side)).m(px((size - side) / 2.)).text_color(color.into())
+    Icon::empty().data(plain(data, side)).size(px(side)).m(px((size - side).max(0.) / 2.)).text_color(color.into())
 }
 
 /// The arrow of a [`noshape_ui::select_box`].
