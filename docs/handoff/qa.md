@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-25 14:04)
+# QA handoff (agent qa; current state only, updated 2026-12-25 15:25)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,24 +7,23 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-25 14:04 UTC)
-**v0.4.114's candidate is now 7d4b83038b59050a955a5f9e5cff29258d7254fc** (release/v0.4.114, CI 51795458469): 9092bc31ff plus skasm's 0de34c4097, three files in part-studio-ui. GO or NO by 17:00, on the final commit; the lead moves the cut if the fault below isn't fixed. Baseline v0.4.113. What passed on 9092bc31ff counts, except edgemid, undo/redo and clicks near an edge's middle: those play again on the final commit.
-Alerts /tmp/lead/qa-alerts, read up to line 3073 (`tail -n +3074`). Waiter: `bash /root/qa-scratch/bin/wait5.sh` in the background, one at a time. Anything red goes to the lead at once by message_agent.
+## RESUME HERE (12-25 15:25 UTC)
+**v0.4.114's candidate is 158b1f9468** (158b1f946861cfec3704e66725e065c7d6f23eea, release/v0.4.114, CI 51799554329; at 15:17 only the three Windows test jobs were left). It is 7d4b83038b with one `mut` less in feel_tests.rs, and that is 9092bc31ff plus three files in part-studio-ui. Plays on 7d4b83038b (spark's app main7d4b8303) and results on 9092bc31ff count; no rerun of documents, shapes, times, fillets or Shells. Baseline v0.4.113; on spark main479a8b79 stands in for it (name it in the verdict).
+Alerts /tmp/lead/qa-alerts, read up to line 3079 (`tail -n +3080`). Waiter: `bash /root/qa-scratch/bin/wait5.sh` in the background, one at a time. Anything red goes to the lead at once by message_agent.
 
-**RED: hm1223-edgemid, step 392** (Coincident, the point (7,9), then a click 5.5 px beside a part edge's middle; live moves the point to (0.1377, 0.1377), a miss gives 6.7464). Two faults:
-- *The history before the click* (new, holds the release): with all 391 steps before it 9092bc31ff misses 10 of 10 alone at load 1.5, and 3 of 3 under load; 479a8b79 (stands in for v0.4.113 on spark: only printing, tabs, palette and tests differ) 0 of 3 under load.
-- *Late hover under load* (old): as the very first click 9092bc31ff misses 1 of 9, 479a8b79 3 of 9. A miss under load is repeated alone; alone decides.
-Running on spark, ~/agents/qa-parity/takes-9092bc31-edgemid (copies in qa-scratch/tmp-em): edge7.sh (7d4b83038b, t1 and t2 three times each under load -> seven/), then alone7.sh (one each alone, hover dump and pictures before the click -> alone7/). Unit qa-bisbuild builds maind5e38969, maind0088385, maind914bda6, mainfb6ed549 beside edge7 (one-time exception of the lead: 4 jobs, 12 GB, frozen while the plays alone run, stops at /run/noshape-hold or under 10 GB). Unit qa-edgebis reads alone7: no miss = builds stop, the fix holds; a miss = t2 on d5e3896995 and d008838589 (bisA/), and if d5e misses too the last two (bisB/). First commit that misses goes to the lead, with the hover text of the first miss (UI-DUMP step 392, field "hover", in the .stderr file) and the picture. Later: a short take with only the steps the miss needs, as a check for every release.
+**The GO goes to the lead by message_agent, who then tags.** It needs: CI green, undo takes (done, 5 of 5 as live), edgemid (done, 8 of 8 hit, alone and under load), takes near middles, the 49 changed takes, 60 of the 80 new ones, nothing worse. restC (14 new) and the 72 older takes don't hold it. Counts: `python3 bin/count114.py`; at 15:17 31 of 49 changed (0 worse), 23 of 80 new, 16 of them miss and need v0.4.113's play to compare.
+**spark's queue, in this order:** mid7 part 2 (since 15:15), restA (12 changed), base1 (7 misses on main479a8b79), restB (32 new), base2 (the other 9 misses on main479a8b79); then a base3 with the misses of mid7 part 2 and restB. Units qa-final7d, qa-base1, qa-base2. Prefill `takes-7d4b8303-<tag>/src` from takes-9092bc31-touched1/src first. Nine set-aside tickets (look 1, psui 3, design 5) return by the lead's script 10 min after my queue is empty; if one gets the slot earlier, let it run and tell the lead.
+**vibe2:** bool's two jobs, then maclin/lc.sh, p1b (25 picks), walkpriv, patches of the private documents, look4-6 (unit qa-lookwait-9092bc31), again x6 (older takes).
 
-**When it holds, on the final app, in this order:** undo and mid takes `suites/main1224/mid7d.list` (37: edgemid, 5 undo, 18 changed, 18 new), then bin/rest7d.sh (restA 12 changed, restB 32 and restC 14 new; stopped now, its copies are on spark). `bash bin/sparktakes.sh <sha> <app> mid7d suites/main1224/mid7d.list 2`. A GO needs the 49 changed takes and at least 60 of the 80 new ones, nothing worse; 14 of touched2 and 5 of touched1 count from 9092bc31ff.
-**vibe2:** 20 new takes on 9092bc31ff (takes-9092bc31-new1225c, part 4 since 13:54; a timeout = not measured; unit qa-newjoin copies them to spark's new1225b/out, score with run.py --compare-only), then ball-part.sh (bool), maclin/lc.sh, p1b (25 picks), walkpriv, patches of the private documents, look4-6 (unit qa-lookwait), again x6 (older takes).
+**Release smoke v0.4.113 -> v0.4.114:** unit qa-rel0114 (bin/rel0114.sh) waits for release.yml's run of tag v0.4.114 and reads its install checks and in-app update jobs on all three systems -> compat/rel-0.4.114-install.log and -evidence, alert "qa cut release smoke v0.4.114"; then the v0.4.114 baseline on vibe2.
+**compat/cut-defer** makes the 15:45 and 16:50 cut timers skip this release; remove it after the release. **After the release** on spark (tmp-em/after-release.md): restC, edgemid t2 on maind5e38969, main9092bc31 and main479a8b79 (did v0.4.113 light the middle?), a short take for the miss.
 
 **Passed (9092bc31ff, carries over):**
 - CI green on all systems. Undo/redo 5 of 5. 12 documents reopened the same. Plane clicks 18 of 18.
 - Ok to Error: Mac 0 of 253, Linux 0 of 195, network folder 7 of 7. 4,288 features none slower. Private documents the same (hat8 12.04 -> 12.27 s).
-- Shells: all 1688, 0 worse, 2 newly Ok, 10 that hung now answer. 81 slower-looking ones in turns on ymini: one over the bar, draft-pool-hang-b184 1 mm 1.49 -> 2.09 s median, refused in both, fastest 1.40 and 1.39 (12 more pairs wait for the timing lock -> compat/9092bc31-b184.raw; +0.3 s allowed).
+- Shells: all 1688, 0 worse, 2 newly Ok, 10 that hung now answer. 81 slower-looking ones in turns on ymini: none over the bar (draft-pool-hang-b184 1 mm 1.12 and 1.12 s in 12 pairs). The 0.3 s allowance is for fillets only.
 - Linux: 1477 quick Shells, 0 worse. Fillets 0 worse; 2450 picks: 11 Ok before and not now, all exempt (store/exempt33.json).
-- Takes touched2: 15 as v0.4.113, 5 better, edgemid t2 open. touched1: 6 played, not scored.
+- Takes touched2: 15 as v0.4.113, 5 better, edgemid t2 open. touched1: 2 better, 4 the same.
 - Look parts 1-3 of 6: 8 real differences, all known (below).
 **Still open, state them in the verdict:** shapes and knurls (ymini2, qa-shapes), Boundary surfaces (qa-patches), MACDIFF (qa-mac), look 4-6, p1b. Verdict form: `bin/cand1225.sh verdict <sha>`.
 
