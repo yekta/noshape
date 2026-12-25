@@ -284,7 +284,7 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
         .child(select_row("Measure type:", select("measure-type", current.to_string(), type_items, cx)))
         .child(select_row("Length unit:", select("measure-length-unit", length_name, length_items, cx)))
         .child(select_row("Angle unit:", select("measure-angle-unit", angle_name, angle_items, cx)))
-        .child(crate::ui::os_checkbox("measure-ref", "Reference coordinate system", false))
+        .child(noshape_ui::measure_toggle(div()).child(crate::ui::os_checkbox("measure-ref", "Reference coordinate system", false)))
         .child(div().h(px(5.)))
         // Live (part-studio/2244): a selection with nothing to measure says so in a 202 px info box.
         .when(nothing, |d| {
@@ -294,7 +294,7 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
         .children(result_rows)
         // Live: a 1 px `#d7d7d7` line over a 21 px `#eee` band with the ?.
         .child(div().h(px(6.)))
-        .child(noshape_ui::measure_foot(h_flex()).h(px(22.)).px(px(4.)).justify_end().child(help))
+        .child(noshape_ui::measure_foot(h_flex()).h(px(22.)).px(side(4.)).justify_end().child(help))
 }
 
 #[cfg(test)]
