@@ -84,9 +84,8 @@ closes with one cross (`close_mark`). An icon or a word that doesn't fit whole i
 
 **Rounding is a scale, and what wraps a shape is concentric with it** (user, 12-25). Every corner comes from the theme's `[radius]`; a
 component never brings a number of its own, and none is left to the UI library's defaults.
-- The step follows the item's drawn height, whatever the item is: `xs` 4 (up to 18 px: key chips, checkboxes, badges, swatches), `sm` 6 (19 to
-  27: small buttons, chips), `md` 8 (28 to 39: buttons, fields, dropdowns, menu items, rows, tabs, tool and rail buttons), `lg` 12 (40 to 63:
-  tiles, notices), `xl` 16 (64 and more: cards, panels, dialogs), and `full` for round things. Two items of one height always have one rounding.
+- The step is the item's size (next rule), whatever the item is: `xs` 4, `sm` 6, `md` 8, `lg` 12, `xl` 16, and `full` for round things.
+  Two items of one height always have one rounding.
 - What wraps items is the item's step with a plus: `md+` is the box around `md` items. Its radius is computed, never typed: the item's radius plus
   the room between the two edges, a line between them included. A menu with 4 px room around `md` items is `md+` = 12; a card with 8 px room
   around `md` rows is 16, the same as `xl`. The room is the same on all sides, so the two curves run side by side all the way round.
@@ -94,6 +93,23 @@ component never brings a number of its own, and none is left to the UI library's
   a header or picture that reaches a card's corner. A small mark standing free inside an item (a key chip in a menu row) keeps its own step.
 - Joined parts (a split button's two halves) round only the outer corners, by the step of the whole.
 - Tests hold it: each wrapper's radius equals its item's plus the room, each item's step matches its height, and the guard refuses a typed-in radius.
+
+**Items come in five sizes** (user, 12-25). The same steps set the height, rounding, side room, text and icon size together, in the theme's
+`[size]`. A component picks a step; it never has a height of its own, and there is no height between two steps.
+
+| Step | Height | For |
+|---|---|---|
+| `xs` | 20 | key chips, badges, count marks |
+| `sm` | 28 | table rows, chips in a field, small buttons inside a field or row |
+| `md` | 32 | buttons, fields, dropdowns, menu and dropdown items, list and tree rows, tabs, tool and rail buttons |
+| `lg` | 40 | rows with two lines or a picture, section and panel headers |
+| `xl` | 48 | dialog headers, large tiles' foot; anything taller takes its rounding |
+
+- The same kind of item has the same step everywhere: a menu item is `md` in every menu, a list row is `md` in every list.
+- A bar or box has no height of its own: it is its items plus the room around them (the toolbar: 32 + 2 x 8 = 48, rounding 8 + 8 = 16).
+- Items side by side in one line share one step. Small marks (checkbox, radio, switch) have one size each, drawn in the middle of their row.
+- Only content that wraps or is drawn to scale (notes, pictures, a drawing's own tables) has a free height.
+- The guard counts typed-in heights as it does radii, and a gallery test measures every item: a height that is no step fails.
 
 **A shadow is never cut** (user, 12-25). It fades out fully on every side: nothing beside or below a card paints over it or clips it. The ground is
 painted once, behind all cards; the strips and rooms between them have no fill, and a scrolling area leaves its cards' shadows room.
