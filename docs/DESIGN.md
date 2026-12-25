@@ -126,9 +126,13 @@ search field, the buttons and the Mac's window buttons all stand on its middle l
 **A shadow is never cut** (user, 12-25). It fades out fully on every side: nothing beside or below a card paints over it or clips it. The ground is
 painted once, behind all cards; the strips and rooms between them have no fill, and a scrolling area leaves its cards' shadows room.
 
+**Tooltips** (user, 12-25), one behaviour for all of them, in both looks. The first shows after the pointer has rested 400 ms on an item. While
+one shows, and for 300 ms after it went, the next item's shows at once, in the same frame as the item's hover. Off the items it is gone at once.
+No fade in, no fade out, never two, and never one of an item the pointer has already left. A longer help text unfolds later as in Onshape, at once.
+
 **States switch at once** (user, 12-23). Hover, pressed, selected, focused and disabled looks change in the very next frame, on and off:
 no fade, no colour or opacity transition, no sliding highlight, in the components and in the 3D view alike. The `[motion]` tokens are
-only for things that open, close or move (a tooltip, a toast, the camera), never for a state.
+only for things that must be seen moving (a toast, the camera, a spinner), never for a state, a tooltip or a menu.
 
 A click target never gets smaller than it is today. Text fits in all of the app's languages.
 
