@@ -105,8 +105,24 @@ pub fn plain(data: &'static [u8], size: f32) -> &'static [u8] {
 }
 
 pub fn glyph(data: &'static [u8], size: f32, color: impl Into<Hsla>) -> Icon {
-    let data = plain(data, size);
-    Icon::empty().data(data).size(px(size)).text_color(color.into())
+    // One arrow for every dropdown, in the room each screen keeps for it.
+    let arrow = noshape_ui::floating() && matches!(data, GLYPH_CARET | GLYPH_CARET_UP) && size < 12.;
+    let side = if arrow { noshape_ui::arrow_size() } else { size };
+    Icon::empty().data(plain(data, side)).size(px(side)).m(px((size - side) / 2.)).text_color(color.into())
+}
+
+/// The arrow of a [`noshape_ui::select_box`].
+pub fn select_arrow() -> Icon {
+    glyph(GLYPH_CARET, 8., crate::theme::rgba(noshape_ui::t().select.arrow)) // live assembly/181-182: `#777` (also in dark, prefs/dk-904)
+}
+
+/// The arrow of a split button (in [`noshape_ui::split_arrow`]): one for all in the new look, `data` in Classic.
+pub fn split_glyph(data: &'static [u8], size: f32, color: impl Into<Hsla>) -> Icon {
+    match (noshape_ui::floating(), data) {
+        (false, _) => glyph(data, size, color),
+        (true, GLYPH_CARET_UP) => glyph(GLYPH_CARET_UP, noshape_ui::arrow_size(), color),
+        (true, _) => glyph(GLYPH_CARET, noshape_ui::arrow_size(), color),
+    }
 }
 
 /// The new look's own art for a glyph, "" where it has none.
@@ -715,7 +731,7 @@ fn select_field_inner(id: impl Into<ElementId>, options: Vec<String>, disabled: 
         .map(|d| noshape_ui::select_box(d, opts.flat))
         .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
         .child(div().flex_1().truncate().map(|d| if current >= user_from { d.child(crate::ui::user_text(label)) } else { d.child(label) }))
-        .child(glyph(GLYPH_CARET, 8., crate::theme::rgba(noshape_ui::t().select.arrow))) // live assembly/181-182: `#777` (also in dark, prefs/dk-904)
+        .child(select_arrow())
         // A click whose press closed an open list (another select's) only closes it: Chrome swallows it (live2
         // fields-exp377-face-dxf-3 s11, Options clicked with Format's list open).
         .on_click(move |e, window, cx| {

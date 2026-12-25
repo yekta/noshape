@@ -190,8 +190,9 @@ fn recolor(svg: &[u8], to: impl Fn(&[u8]) -> Option<Vec<u8>>) -> Vec<u8> {
 /// A full-color app icon at `size` logical pixels. `name` is an icon name
 /// ("extrude") or an asset path from [`icon_path`].
 pub fn icon(name: &str, size: f32, cx: &App) -> gpui_kit::AnyElement {
-    match icon_image(name, size, cx) {
-        Some(image) => img(ImageSource::Render(image)).size(px(size)).flex_none().into_any_element(),
+    let side = crate::ui::close_mark(name, size);
+    match icon_image(name, side, cx) {
+        Some(image) => img(ImageSource::Render(image)).size(px(side)).m(px((size - side) / 2.)).flex_none().into_any_element(),
         None => gpui_kit::div().size(px(size)).flex_none().into_any_element(),
     }
 }

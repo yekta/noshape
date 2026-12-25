@@ -1205,6 +1205,7 @@ impl FeatureStudioView {
             .child(
                 // Live workflow 26: 149 px for "Module outline", growing with a symbol's name to ~204 px, then truncated.
                 tool("fs-outline-btn".into(), self.outline.is_some())
+                    .gap(px(noshape_ui::icon_gap(2.)))
                     .when(!icons_only, |d| d.min_w(px(149.)))
                     .max_w(px(204.))
                     .tooltip(crate::ui::tooltip("Module outline (cmd+shift+O / ctrl+shift+O)")).map(|d| crate::ui_script::mark(d, || "button:Module outline".into()))
@@ -1849,7 +1850,8 @@ impl FeatureStudioView {
                     .p_0()
                     .rounded_r(noshape_ui::corner(5.25))
                     .rounded_l(px(0.))
-                    .child(os::glyph(os::GLYPH_CHEVRON_DOWN, 14., caret))
+                    .map(noshape_ui::split_arrow)
+                    .child(os::split_glyph(os::GLYPH_CHEVRON_DOWN, 14., caret))
                     .when_some(pale, move |b, v| b.custom(v).bg(rest).group_hover("fs-commit", move |s| s.bg(menu_lit)))
                     .debug_selector(|| "fs-commit-menu".into())
                     .map(|d| crate::ui_script::mark(d, || "caret:Commit Feature Studio".into()))
@@ -2069,7 +2071,7 @@ impl ToolbarFit {
         let natural = self.icons_only.unwrap_or(avail - f32::from(self.spacer.get().size.width) + overflow);
         // Width each step adds (estimates until both sides were seen).
         let [uf, uc, nl, sf, sc] = self.widths;
-        let d = [uf.zip(uc).map_or(16., |(a, b)| a - b), nl.map_or(77., |l| l + 2.), sf.zip(sc).map_or(260., |(a, b)| a - b)];
+        let d = [uf.zip(uc).map_or(16., |(a, b)| a - b), nl.map_or(77., |l| l + noshape_ui::icon_gap(2.)), sf.zip(sc).map_or(260., |(a, b)| a - b)];
         let at = |s: u8| -> f32 {
             let cur = self.stage;
             let mut n = natural;
@@ -2274,6 +2276,7 @@ impl FeatureStudioView {
             .child(crate::ui::tool_separator())
             .child(
                 cell("fs-new".into())
+                    .gap(px(noshape_ui::icon_gap(2.)))
                     .tooltip(crate::ui::tooltip("New feature")).map(|d| crate::ui_script::mark(d, || "button:New feature".into()))
                     .child(os::page_icon(os::GLYPH_NEW_FEATURE, 20., pal.text, cx))
                     .when(stage >= 2, |d| d.child(div().relative().text_size(px(14.)).text_color(pal.text).child("New feature").child(probe(&self.tb.new_label))))
@@ -2323,16 +2326,16 @@ impl FeatureStudioView {
                     // Part Studio 1" 168 px + the caret cell); long names truncate.
                     .max_w(px(247.))
                     .pl(px(6.))
-                    .gap(px(6.))
+                    .gap(px(noshape_ui::icon_gap(6.)))
                     .border_1()
                     .border_color(rgb(0xaaaaaa))
                     .rounded(px(noshape_ui::t().radius.control))
                     .cursor_pointer()
-                    .map(noshape_ui::pane_button)
+                    .map(noshape_ui::split_box)
                     .tooltip(crate::ui::user_tooltip(monitor_name.clone()))
                     .child(os::page_icon(os::GLYPH_PULSE, 18., pal.text, cx))
                     .when(self.tb.icons_only.is_none(), |d| d.child(div().min_w_0().pr(px(4.)).truncate().text_size(px(14.)).text_color(pal.text).child(monitor_name)))
-                    .child(div().w(px(14.)).flex_none().h_full().flex().items_center().justify_center().border_l_1().border_color(noshape_ui::rule(rgb(0xaaaaaa))).child(os::glyph(os::GLYPH_CARET, 8., pal.text)))
+                    .child(div().w(px(14.)).flex_none().h_full().flex().items_center().justify_center().border_l_1().border_color(rgb(0xaaaaaa)).map(noshape_ui::split_arrow).child(os::split_glyph(os::GLYPH_CARET, 8., pal.text)))
                     .child(probe(&mon_anchor))
                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                         let b = ma.get();

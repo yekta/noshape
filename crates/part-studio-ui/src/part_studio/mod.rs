@@ -4713,7 +4713,7 @@ impl PartStudioView {
                 (expanded, gap + if tools > 1 { 52. } else { 34. })
             })
             .collect();
-        let fixed = 70. + if search_hidden { 0. } else { 173. } + 7.;
+        let fixed = 70. + if search_hidden { 0. } else { crate::ui::search_tools_w() } + 7.;
         let room = noshape_ui::toolbar_room(viewport_w);
         (0..=widths.len())
             .rev()

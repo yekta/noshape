@@ -116,7 +116,7 @@ fn select(id: &'static str, options: Vec<String>, at: usize, enabled: bool, w: f
         .text_color(pal.text)
         .map(noshape_ui::page_select_off)
         .child(div().flex_1().truncate().child(options.get(at).cloned().unwrap_or_default()))
-        .child(os::glyph(os::GLYPH_CARET, 8., gpui_kit::rgb_static(0x777777)))
+        .child(os::select_arrow())
         .into_any_element()
 }
 

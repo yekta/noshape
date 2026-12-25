@@ -1908,7 +1908,7 @@ impl Workspace {
                     .max_w(px(200.))
                     .pl(px(10.))
                     .pr(px(10.))
-                    .gap(px(3.))
+                    .gap(px(noshape_ui::icon_gap(3.)))
                     // Live: inactive tabs pointer, the active tab default.
                     .when(!active, |d| d.cursor_pointer())
                     .map(|d| noshape_ui::document_tab(d, active))
@@ -2158,7 +2158,7 @@ impl Workspace {
                 .w(px(100.))
                 .h(px(27.))
                 .px(px(10.))
-                .gap(px(3.))
+                .gap(px(noshape_ui::icon_gap(3.)))
                 .rounded_b(noshape_ui::corner(5.))
                 .bg(gpui_kit::rgb(0xeaeaea))
                 .when(g.into.is_some(), |d| d.opacity(GHOST_OVER_FOLDER_OPACITY))
@@ -3237,7 +3237,7 @@ impl Workspace {
         breadcrumb(SharedString::from(format!("crumb-{id}")), pal.panel, Some(prev), true)
             .map(|d| noshape_app_core::ui_script::mark(d, || mark))
             .pr(px(12.))
-            .child(h_flex().max_w(px(100.)).overflow_hidden().gap(px(5.)).child(div().flex_none().child(folder_glyph(20., pal.text_muted))).child(self.folder_label(id, &name)))
+            .child(h_flex().max_w(px(100.)).overflow_hidden().gap(px(noshape_ui::icon_gap(5.))).child(div().flex_none().child(folder_glyph(20., pal.text_muted))).child(self.folder_label(id, &name)))
             .drag_over::<TabDrag>(|st, _, _, _| st.bg(gpui_kit::rgb(0xdef1fb)))
             .on_drop(cx.listener(move |this, drag: &TabDrag, _, cx| this.drop_into(drag.id, Some(id), cx)))
             .on_click(cx.listener(move |this, e: &ClickEvent, window, cx| {

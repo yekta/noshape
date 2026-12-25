@@ -124,7 +124,7 @@ impl UnitsPrefsView {
             .map(|d| noshape_ui::page_select(d, width, open))
             .child(div().flex_1().min_w_0().truncate().child(label))
             // Chrome's select arrow: an 8 × 5 `#777` triangle (live prefs/01).
-            .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., gpui_kit::rgb_static(0x777777)))
+            .child(crate::os_ui::select_arrow())
             .child(canvas(move |b, _, _| b2.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                 let was_open = this.open.take().is_some_and(|(o, _)| o == id);

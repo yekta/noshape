@@ -208,6 +208,30 @@ fn rail_buttons(cx: &mut TestAppContext) {
     walk(cx, true, 1., |log| rail().ml_0().children((0..3).map(|i| rail_cell(log.cell(i)).child(sign()))).into_any_element());
 }
 
+/// The arrow of a split button a screen draws itself stands in the middle between the line before it and the button's edge.
+#[gpui::test]
+fn a_split_buttons_arrow_is_centred(cx: &mut TestAppContext) {
+    cx.update(gpui_kit::init);
+    for (theme, _) in noshape_theme::SHIPPED {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            if !floating() {
+                return;
+            }
+            let build: Rc<dyn Fn() -> AnyElement> = Rc::new(|| {
+                let arrow = div().size(px(arrow_size())).debug_selector(|| "arrow".into());
+                let part = split_arrow(div().h_full().w(px(14.)).border_1()).debug_selector(|| "part".into()).child(arrow);
+                split_box(div().h(px(30.)).flex().items_center().border_1()).debug_selector(|| "button".into()).child("Monitor").child(part).into_any_element()
+            });
+            let window = cx.update(|cx| cx.open_window(WindowOptions::default(), |_, cx| cx.new(|_| Stage(build))).unwrap());
+            let mut cx = VisualTestContext::from_window(window.into(), cx);
+            cx.run_until_parked();
+            let [arrow, part, button] = ["arrow", "part", "button"].map(|name| cx.debug_bounds(name).unwrap());
+            let before = arrow.left() - part.left() - px(t().size.border);
+            assert!((before - (button.right() - arrow.right())).abs() < px(0.01), "{theme}: {arrow:?} in {part:?} of {button:?}");
+        });
+    }
+}
+
 /// In a window too low for all of them the last whole button is the last one on show: none is cut off.
 #[gpui::test]
 fn a_low_rail_shows_whole_buttons_only(cx: &mut TestAppContext) {

@@ -225,7 +225,7 @@ impl FsNoticesPanel {
                         .h(px(30.))
                         .px(px(5.))
                         .joined()
-                        .gap(px(5.))
+                        .gap(px(noshape_ui::icon_gap(5.)))
                         .rounded(px(noshape_ui::t().radius.control))
                         .hover(|d| d.bg(pal.border))
                         .child(os::page_icon(os::GLYPH_PULSE, 20., rgb(0x666666), cx))

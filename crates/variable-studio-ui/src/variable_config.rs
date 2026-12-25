@@ -661,7 +661,7 @@ impl VariableStudioView {
                 .px(px(10.5))
                 .flex()
                 .items_center()
-                .gap(px(6.))
+                .gap(px(noshape_ui::icon_gap(6.)))
                 .cursor_pointer()
                 .hover(|d| d.bg(pal.panel_hover))
                 .child(crate::assets::icon("cfg-filter-list", 20., cx))
@@ -782,7 +782,7 @@ impl VariableStudioView {
                 .px(px(10.))
                 .flex()
                 .items_center()
-                .gap(px(6.))
+                .gap(px(noshape_ui::icon_gap(6.)))
                 .cursor_pointer()
                 .hover(|d| d.bg(pal.panel_hover))
                 .child(crate::assets::icon("cfg-filter-list", 20., cx))
@@ -1080,9 +1080,9 @@ impl VariableStudioView {
             .border_1()
             .border_color(rgb(0xaaaaaa))
             .cursor_pointer()
-            .map(noshape_ui::pane_button)
+            .map(noshape_ui::split_box)
             .child(div().px(px(4.)).child(crate::assets::icon("configuration", 18., cx)))
-            .child(div().w(px(18.)).h_full().flex().items_center().justify_center().border_l_1().border_color(noshape_ui::rule(rgb(0xaaaaaa))).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
+            .child(div().w(px(18.)).h_full().flex().items_center().justify_center().border_l_1().border_color(rgb(0xaaaaaa)).map(noshape_ui::split_arrow).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 this.config_open = !this.config_open;
                 cx.notify();

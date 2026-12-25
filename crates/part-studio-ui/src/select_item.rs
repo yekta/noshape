@@ -2818,7 +2818,7 @@ impl Render for SelectItemPanel {
                         .h(px(23.))
                         .flex_none()
                         .p(px(3.))
-                        .gap(px(2.))
+                        .gap(px(noshape_ui::icon_gap(2.)))
                         .text_size(px(14.))
                         .text_color(gpui_kit::rgb(0x666666))
                         .cursor_pointer()

@@ -994,6 +994,12 @@ pub fn tool_separator() -> Div {
     noshape_ui::toolbar_separator()
 }
 
+/// What [`search_tools_toggle`] takes of a toolbar: live's 173 px, and the room around the new look's keys.
+pub fn search_tools_w() -> f32 {
+    let space = &noshape_ui::t().space;
+    173. + if noshape_ui::floating() { space.sm + 2. * space.xs } else { 0. }
+}
+
 /// The "Search tools…" box at the right end of a toolbar (§3.2); while the
 /// search popover is open it reads "Close search [escape]" (Onshape).
 pub fn search_tools_toggle(id: impl Into<ElementId>, open: bool) -> Stateful<Div> {
@@ -1001,16 +1007,18 @@ pub fn search_tools_toggle(id: impl Into<ElementId>, open: bool) -> Stateful<Div
     // Live (part-studio/00): 19 px keys on the box's fill, 1 px #aaa with a
     // 2 px bottom edge, side by side ("alt/⌥" 35 px, "c" 17 px), 3 px after
     // the label, 2 px under the box's middle (text 1 px lower still).
+    let (floating, space) = (noshape_ui::floating(), &noshape_ui::t().space);
+    let (after, between) = if floating { (space.sm, space.xs) } else { (3., 0.) };
     let chip = |t: &'static str, w: Option<f32>| {
         div()
-            .when_some(w, |d, w| d.w(px(w)))
-            .px(px(2.))
+            .when_some(w, |d, w| if floating { d.min_w(px(w)) } else { d.w(px(w)) })
+            .px(px(if floating { noshape_ui::t().space.xs } else { 2. }))
             .min_w(px(17.))
             .h(px(19.))
             .flex()
             .items_center()
             .justify_center()
-            .map(|d| if noshape_ui::floating() { noshape_ui::key_fill(d) } else { d.pt(px(2.)).relative().top(px(2.)).rounded(px(noshape_ui::t().radius.small)).border_1().border_b_2().border_color(pal.field_outline) })
+            .map(|d| if floating { noshape_ui::key_fill(d) } else { d.pt(px(2.)).relative().top(px(2.)).rounded(px(noshape_ui::t().radius.small)).border_1().border_b_2().border_color(pal.field_outline) })
             .text_size(px(11.))
             .text_color(pal.text)
             .child(t)
@@ -1020,7 +1028,7 @@ pub fn search_tools_toggle(id: impl Into<ElementId>, open: bool) -> Stateful<Div
         .flex_none()
         .h(px(32.))
         .px(px(10.))
-        .gap(px(3.))
+        .gap(px(after))
         .rounded(px(noshape_ui::t().radius.control))
         .bg(pal.search_fill)
         .hover(|d| d.bg(pal.border))
@@ -1028,7 +1036,7 @@ pub fn search_tools_toggle(id: impl Into<ElementId>, open: bool) -> Stateful<Div
         .when(open, |d| d.bg(pal.border))
         .child(div().text_size(px(14.)).text_color(pal.text).child(if open { "Close search" } else { "Search tools…" }))
         .when(open, |d| d.child(chip("escape", None)))
-        .when(!open, |d| d.child(h_flex().child(chip("alt/⌥", Some(35.))).child(chip("c", Some(17.)))))
+        .when(!open, |d| d.child(h_flex().gap(px(between)).child(chip("alt/⌥", Some(35.))).child(chip("c", Some(17.)))))
 }
 
 /// Toolbar undo / redo pair (Onshape puts them first in every toolbar).
@@ -1219,7 +1227,15 @@ pub fn popup_anchor() -> Div {
 /// A single-color glyph (chevrons, carets): an app icon drawn as a mask
 /// tinted with `color`.
 pub fn glyph(name: &str, size: f32, color: impl Into<Hsla>) -> Svg {
-    svg().path(assets::icon_path(name)).size(px(size)).flex_none().text_color(color.into())
+    let side = close_mark(name, size);
+    svg().path(assets::icon_path(name)).size(px(side)).m(px((size - side) / 2.)).flex_none().text_color(color.into())
+}
+
+/// The size an icon asked for at `size` is drawn at: the new look has one cross for every window, dialog and panel. The
+/// small ones (under 14) take a line out of a list.
+pub fn close_mark(name: &str, size: f32) -> f32 {
+    let cross = matches!(name, "close" | "close-x") && size >= 14. && noshape_ui::floating();
+    if cross { noshape_ui::t().size.icon_small } else { size }
 }
 
 /// The picture of an empty panel, quiet and of one size. Classic draws `classic`.
@@ -1244,7 +1260,7 @@ fn empty_sign(name: &str, size: f32, classic: impl IntoElement) -> AnyElement {
 pub fn menu_arrow(classic: &str, size: f32, color: impl Into<Hsla>) -> Svg {
     if noshape_ui::floating() {
         let t = noshape_ui::t();
-        let side = t.space.sm + t.space.xxs;
+        let side = noshape_ui::arrow_size();
         return glyph("tool-caret", side, noshape_ui::paint(t.text.secondary)).m(px((size - side) / 2.));
     }
     glyph(classic, size, color)
