@@ -2588,7 +2588,7 @@ impl Render for ReleaseDialog {
         let button = |id: &'static str, text: &'static str, bg: u32, enabled: bool| {
             div()
                 .id(id)
-                .h(px(34.))
+                .h(noshape_ui::pane_row(34.))
                 .flex()
                 .items_center()
                 .px(px(11.))
@@ -2613,7 +2613,7 @@ impl Render for ReleaseDialog {
         let undo_btn = |id: &'static str, icon: &'static str, tip: &'static str, on: bool, cx: &mut Context<Self>| {
             div()
                 .id(id)
-                .size(px(30.))
+                .size(noshape_ui::pane_row(30.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -2931,7 +2931,7 @@ impl Render for ReleaseDialog {
 fn release_button_colored(id: &'static str, text: &'static str, on: u32, off: u32, enabled: bool) -> Stateful<Div> {
     div()
         .id(id)
-        .h(px(34.))
+        .h(noshape_ui::pane_row(34.))
         .flex()
         .items_center()
         .px(px(11.))

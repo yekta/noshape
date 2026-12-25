@@ -1910,6 +1910,8 @@ impl Render for HistoryPanel {
                             .border_color(rgb(LANES[r.lane % LANES.len()]))
                             .bg(if r.lane == 0 { rgb(0xd0dbe5) } else { rgb(0xfff4d6) })
                             .map(|d| lane_chip(d, r.lane))
+                            // On its own colour the chip doesn't show: the name stands under the others.
+                            .when(selected && r.lane == 0 && noshape_ui::floating(), |d| d.px(px(0.)).border_0())
                             .font_weight(FontWeight::MEDIUM)
                             .text_color(pal.text)
                             .when(self.doc.read(cx).session.branch_protected(b), |d| d.child(crate::assets::icon("lock", 12., cx)))
