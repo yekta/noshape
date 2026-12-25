@@ -54,12 +54,10 @@ pub fn small_thumbnail(full: &RenderImage) -> Option<Arc<RenderImage>> {
         }
     }
     let mut half = image::imageops::resize(&whole, w / 2, h / 2, image::imageops::FilterType::Triangle);
-    for px in half.as_chunks_mut::<4>().0 {
+    for px in half.pixels_mut().filter(|px| px[3] > 0) {
         let alpha = u32::from(px[3]);
-        if alpha > 0 {
-            for c in &mut px[..3] {
-                *c = (u32::from(*c) * 255 / alpha).min(255) as u8;
-            }
+        for c in &mut px.0[..3] {
+            *c = (u32::from(*c) * 255 / alpha).min(255) as u8;
         }
     }
     Some(Arc::new(RenderImage::new(vec![image::Frame::new(half)])))
