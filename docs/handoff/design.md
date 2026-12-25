@@ -25,6 +25,9 @@ c. **Error mark**: `mark_room` (row.rs), 3 px before the name in mate and patter
   whether the Part Studio's strip needs the same. 3. Tests: close the BOM with its button, mouse still: the part under the pointer is lit; open a pane over a lit part: it goes dark.
   4. Live: psui has asked live2 (end of /root/lead-scratch/relay/live2-c153-0750.md) and sends me the answer; don't ask twice. If Onshape waits for the next mouse move, so do we, and only the test changes.
   psui, from the code: the assembly's BOM rows have no hover at all, so nothing there can stay lit.
+  qa played it in both apps (vibe2): the outline comes back with the first mouse move, from then on the pictures are identical.
+- **Then (qa, ticket follows)**: Classic, light: the Versions panel's changed features (`ver-show-more-changes`, steps 02, 04, 06) stand about 26 px apart, about 24 in v0.4.112; cause unknown. history-ui is look's: agree with look
+  who fixes it, and check whether look-screens or design-screens still has it.
 - When `f390f15a6a` is on main: tell look that dark runs need only `"theme": "dark"` in builds from then on; its Classic compares set dark in their own way, and the lead wants one way.
 - Done: `apply_view` calls `apply_kit_theme`; Restore and Merge use look's `off_button` (my `os::held` is gone, `os::dimmed` is built on it), Classic keeps 0.4. Greyed secondary and cancel labels are `text.faint`,
   danger's is text at 70 %.
