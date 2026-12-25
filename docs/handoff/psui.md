@@ -51,7 +51,10 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - **Second full assembly-ui run (23:57): 309 passed, only the two triad tests red.** So (1) needs just its replays. In both tests a number typed after the SECOND drag and Enter has
   no effect: the box and the part keep the drag's value. The box is focused with all selected at that moment (the tests check it), so the cause is after that. A trace is in the
   worktree, NOT committed: two `eprintln!("DBG …")` in assembly_panels.rs (events of the box; what `apply_manip_value` solved); take them out before anything is committed
-  or landed. Its run on spark: `~/tmp/psui/dbg.out` (both tests, ends DBG-DONE).
+  or landed. Its run (00:43, the trace is in the
+  binary): NOT ONE event of the box, neither for the typed text nor for Enter, though it is Some, focused and all selected. So the keys don't reach it: most likely it isn't in the drawn
+  dispatch tree then (`render_manip_value`, called at assembly_view.rs ~7480; `manip_box_pos` None?), or something above takes the keys. Next trace: `pos` in
+  `render_manip_value`, and type after the FIRST drag too. The triaddrag replays in crep (30 typed + Enter) say whether the app has it.
 - **Running on spark:** crep.sh, started 23:58: `~/tmp/psui/crep.out` (BUILT, one slot ticket, REPS, CREP-DONE), results `s-crep/*.txt`; its app holds the triad commit too, whose typing
   fault doesn't touch box3, emptydrag2 or leaderdrag2. **When those three (t1, t2) match: land 754262bbef alone.** Never sync psui-uf3 while tests run there: the sync deletes tri.log.
 - **Edge reach:** render, app-core and part-studio-ui (1423) green on spark. Replay of reach2-hole t1: the old app misses several picks (Extrude's face for an edge, or none), the
