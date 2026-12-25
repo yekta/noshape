@@ -1133,6 +1133,21 @@ fn a_picked_fillet_never_lengthens_the_lines() {
     assert!(r.created.iter().any(|e| sk.kind(*e) == Some(EntityKind::Arc)));
 }
 
+/// Live2 hm1224-lowlevel s397, s447 (two takes): an upright line 8 mm beside a level one's end, ending 8 or 2 mm above it:
+/// R5 would lengthen them, so both stay as they are.
+#[test]
+fn a_picked_fillet_too_small_for_two_lines_apart_changes_nothing() {
+    let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+    for (x, low, from, to) in [(-89.769, 28.2249, -81.7834, -44.8845), (0.2754, 22.1669, 8.261, 45.1599)] {
+        let mut sk = Sketch::new();
+        let level = sk.add_line(mm(from, 20.2393), mm(to, 20.2393));
+        let upright = sk.add_line(mm(x, low), mm(x, 65.1239));
+        let before = sk.entity_count();
+        assert!(sk.fillet_picked((level, mm(from + 20.0, 20.2393)), (upright, mm(x, 50.0)), 5e-3).is_err(), "at {x}");
+        assert_eq!(sk.entity_count(), before);
+    }
+}
+
 #[test]
 fn a_circles_centre_on_a_line_is_a_trim_boundary_as_live() {
     // Live (skasm circle-trim-cons-1125): a click between the centre and the right crossing removes only that span; the
