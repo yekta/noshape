@@ -1,11 +1,11 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-25 17:14 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
+Updated 2026-12-25 18:07 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
 when a line here points there).
 
 ## Now
 
-**State 12-25 17:08.** Orders in force: the lead's of 16:36: 1. hm1224-lowlevel, 2. b6 landed, 3. sketch clicks that only take what is
+**State 12-25 18:07.** Orders in force: the lead's of 16:36: 1. hm1224-lowlevel, 2. b6 landed, 3. sketch clicks that only take what is
 lit, 4. the differing takes by cause, most frequent first; report when 1 and 2 are on main, five lines at most. At most one ticket per
 Mac, at most 40 lines per command cut to 160 characters, hand off at 180k and end the turn.
 
@@ -15,44 +15,57 @@ a build with d9d680b61d shows the middle lit.
 **b6 = agent/skasm-b6 in worktree skasm-next, HEAD b70e54c588, on main 201da4feda, NOT queued:**
 - 78b6cc5e9f: a fillet's end or corner dragged further than its radius.
 - 3fa83bb686: level with a fillet's value a drag takes the value (reach 4 px in `dim_label_yields`), the leader runs to the arc's middle.
-  dimfil goes on to s417 now (0.0001 mm there), feel-bracket matches.
 - 58c03e8dce, **hm1224-lowlevel's rule:** "Show constraints" decides. A level line across an upright that ends level with the Origin:
   icons on = HORIZONTAL at every height; off = HORIZONTAL up to 0.36 of the upright's height, PERPENDICULAR above. lowicons, crossway,
   crosslevel match in both takes; lowlevel up to s539 (a Dimension click takes the Front plane there: the app only). 0.34 to 0.375 or
-  36 to 54 px on screen fit too: asked live2 16:29 for hm1225-lowgrid (relay).
-- These three: solver, scene and UI suites green (1438), of 3,049 takes 8 better and **3 worse**: sc183-fillet-drag-arc s37,
-  sc183-fillet-delete s41, cd463-fillet-arc-end-probe s53. Cause: a press at the arc's middle took the leader that ends there.
-- b70e54c588 is the fix: `dimension_line_at` counts only where `sketch_pick_at` finds nothing. NOT tested yet.
-- **Running by itself:** unit skasm-u6 (vibe2, UI tests dimension/label/hover/dim_/fillet, waits for skasm-dbg7) -> /root/tmp/skasm/u6.log;
-  if green, unit skasm-chain runs all suites and all takes on ymini2 -> b6y3.log, takes in b6q/, compared with live -> b6q.res, against
-  b5p -> **b6q.cmp** (want: worse 0). If u6 fails, b6y3.log says "END u6 failed".
-- Then: clippy comes with land.sh; land from skasm-next in a unit (`git diff --stat origin/main...HEAD` first).
+  36 to 54 px on screen fit too: asked live2 16:29 for hm1225-lowgrid (relay; not there at 17:25).
+- **qa played hm1224-lowlevel in full on both releases** (table: /root/qa-scratch/tmp-ef/lowlevel-crossings.txt): v0.4.114 wrong and
+  v0.4.113 right at s107, s133; v0.4.114 right and v0.4.113 wrong at s281, s303, s397, s447; both wrong at s259. Neither release's rule is
+  right, so going back is no fix. In the player b6 matches live at all seven (t1 and t2 match to s539). Not played in the app yet: ask for
+  these seven steps on a build with b6.
+- b70e54c588: a dimension's line gives way to geometry under the pointer (`sketch_pick_at`), for the three takes that got worse
+  (sc183-fillet-drag-arc s37, sc183-fillet-delete s41, cd463-fillet-arc-end-probe s53). UI tests dimension/label/hover/fillet: 464 passed.
+- **Running by itself:** unit skasm-chain, ymini2: solver and scene suites green, UI suite running at 18:02, then all takes -> b6y3.log,
+  b6q/, against live b6q.res, against b5 -> **/root/tmp/skasm/b6q.cmp** (want: worse 0, the three above match).
+- Then land from skasm-next in a unit (`git diff --stat origin/main...HEAD` first), and report to the lead.
 
-**b7 = agent/skasm-b7 in worktree skasm-edgemid, HEAD f4e73d60e0** (on b6 WITHOUT b70e54c588: rebase on b6 or main first):
-- DRAG-HOLD-CLICK (P1): the click after a drag that moved geometry acts, after one that moved nothing it doesn't (hm1223-defbox s185,
-  t1 = t2). Scene tests green (646). To do: UI suite, all takes with and without. hm1219-splhandle t1/t2 will differ at the swallowed
-  click: known, no target (live2: a fault of live's, 42 of 49 cells act).
+**b7 = agent/skasm-b7 in worktree skasm-edgemid, HEAD c888d25e3e, on b6's b70e54c588, NOT queued.** Solver (277 + 79) and scene (691)
+tests green. One fix per commit:
+- 4f01e7ae6c DRAG-HOLD-CLICK (P1): the click after a drag that moved geometry acts, after one that moved nothing it doesn't.
+  hm1219-splhandle t1/t2 will differ at the swallowed click: known, no target.
+- edf2665c52 LINE-UNDER-LINE-VERTICAL: every line drawn under the last one takes VERTICAL between their ends, the third too, when the
+  pointer walked there (two moves or more: 50 clicks); after one jump onto the spot none (104 of 104).
+- 4af2466a36 a free polygon dragged (hm1225-poly-drag, -drag2): inscribed, a corner turns and sizes it about the centre, the clicked
+  middle moves nothing; circumscribed, it moves whole, a side straight out; by the centre, its third vertex stays.
+- ab164cbaf4 the Origin's reach stays 5.5 px once something is held to it (it grew to 9), and it keeps no pick it was only plumb with
+  (hm1224-rimend s520).
+- c888d25e3e a centre point arc's start doesn't go level with its own free centre (hm1224-rare-level s91).
+- **Running by itself:** unit skasm-chain7, ymini: all suites, then 3,087 takes (sel7.lst = sel6 + the 38 newer) -> b7y.log, b7q/,
+  b7q.res, **b7q.cmp** (against b5p.res; the 38 newer have no earlier result there, theirs before b7's fixes is dbg.res: 14 of 38 match).
 
 **Next:**
-1. b6 landed as above. 2. b7's runs.
+1. b6 landed as above. 2. b7 read and landed after it.
 3. Sketch clicks that only take what is lit: sketch.rs ~2645, 2713 to 2723 (Use), 2792, 2812, 2844 to 2850, `lit_vertex_at`. b70e54c588
-   is the first of them. live2's hm1225-nohover (28 cells) records since 16:25; its answer comes in the relay. One rule for highlight
-   and pick, a take each, a test that clicks without a hover.
-4. The 38 newer sketch takes (new1.lst, not in sel6.lst) play in unit skasm-dbg7 (vibe2): takes in dbg/, compared in dbg.res (else:
-   cmp1.py DIR 3 OUT.res from a worktree). Among them hm1225-lineunder for LINE-UNDER-LINE-VERTICAL (ev1214-probe-dim-cutoff-showcons-t1
-   to -t3 s24: ours lacks the third line's VERTICAL). A pointer that moves there gives VERTICAL joining the lines' ENDS, a jump none.
-   Add new1.lst to the list of all takes.
-5. The differing takes: 152 of 3,049 with b5 (b5p.res), 121 recordings, no large cause left. bk471 x5 s84 (0.046 mm, a corner far
-   from the typed value), about 14 of 0.0001 mm (rounding), cp465 x4 (app). Open: ev1214-sketch-rect-r-after-corner s30, hm1218-parx s161,
-   sk36-trim-dimensioned-line s16 (live PERPENDICULAR, ours MIDPOINT; 1 take, the others with a middle match), ev1214-session-turned-part
-   s20 (live's click after Enter picks nothing), skdim18-circle-rims-normal s19, tc583 s37, sketch-offset-too-large-inward s12.
-   Read, no target: ss-sketch-mid-constraint-dim-edits s134/s175 (16 px off the value, its very rim), sketch-undo-redo-keys s26 and
-   ev1214-sketch-three-segments-undo-twice s27 (Shift+Ctrl+Z: the app redoes on it on a Mac only, the player always).
-   Tools: lo.py TAKE FROM TO [DIR] (a line a step), st1.py TAKE STEP, dg.py TAKE STEP DIR (a drag), cmpv.sh DIR (vs live, on vibe2).
+   is the first of them. live2's hm1225-nohover (28 cells) isn't on main yet (17:25); its answer comes in the relay. One rule for
+   highlight and pick, a take each, a test that clicks without a hover.
+4. The differing takes: 152 of 3,049 with b5 (b5p.res), 121 recordings. **Correction: "0.0001 mm (rounding)" was wrong.** A geometry that
+   differs is reported by its first number; the real difference is elsewhere. `big.py RES DIR` gives the real one, `near.py TAKE STEP DIR`
+   the entities that differ (big5.txt: 67 takes). Largest, not worked out: hm1224-rare-poly s210 (a polygon drag, 6.1 mm; look again with
+   b7), om190-offset-ellipse s32, ea167-drag-top s30, sp154-equal-arcs s45 (0.9 mm), hm1224-dimown4 s583, lineorder-e/-g s59 (0.05 mm).
+   Read, no target: the 3.593 mm three (a circle's exact 0 degree point), ellarc-below and ellclick s274 (the recorder), sn152-on-line
+   s25 and tc586b-rim-offset s15 (one pixel, the older recorder), rare-onto s82 and rare-onto2 s65 (0.35 px along a curve).
+   PARALLEL on three lines (hm1225-par3-*, ev1214-sketch-three-lines-selected s40): one line keeps its direction, a different one in each
+   of three drawings, ours turns all; no rule fits, listed. hm1225-spline-chord s278: ours adds a point and a MIDPOINT, not read yet.
+   Other open ones: ev1214-sketch-rect-r-after-corner s30, hm1218-parx s161, sk36-trim-dimensioned-line s16, ev1214-session-turned-part
+   s20, skdim18-circle-rims-normal s19, tc583 s37, sketch-offset-too-large-inward s12, bk471 x5 s84 (0.046 mm), cp465 x4 (app).
+   Read before, no target: ss-sketch-mid-constraint-dim-edits s134/s175, sketch-undo-redo-keys s26, ev1214-sketch-three-segments-undo-
+   twice s27 (Shift+Ctrl+Z: the player only).
+   Tools in /root/tmp/skasm: lo.py TAKE FROM TO [DIR], cons.py and near.py TAKE STEP DIR, pol.py TAKE [DIR] (polygon drags), cmpv.sh DIR,
+   t7.sh / s7.sh FILTER = scene (vibe2) / solver (ymini) tests of skasm-edgemid.
 
-**Clean up:** branches -b5, -edgemid, -midhover, later -b6-leader-wip; ymini ~/noshape-host/skasm-keep b6s, b6p, mb6, b4p, mb4, mb5;
-ymini2 skasm-keep all9, later b6q, mb6; vibe2 ~/tmp/skasm/b5p, b6p, dbg; local /root/tmp/skasm b6s, b6cmp, cA, cB. Worktree
-skasm-edgemid holds b7 now: keep it.
+**Clean up:** branches -b5, -edgemid, -midhover, later -b6-leader-wip; ymini ~/noshape-host/skasm-keep b6s, b6p, mb6, b4p, mb4, mb5, later
+b7q, mb7; ymini2 skasm-keep all9, later b6q, mb6; vibe2 ~/tmp/skasm/b5p, b6p, dbg; local /root/tmp/skasm b6s, b6cmp, cA, cB. Worktree
+skasm-edgemid holds b7: keep it.
 
 **Causes read 13:16 to 13:24:** spline arm drags (hm1218-armdrag2-*): ticket SPLINE-ARM-DRAG-RESHAPE, listed, no fit. hm1224-ellclick
 s274: the recorder writes a clockwise elliptical arc mirrored (as hm1217-ellarc-below), no target. hm1224-rimup s50 to s150: a circle's exact 0
@@ -101,9 +114,7 @@ In the app still: sn187, tc586 s31, s53.
     points written elsewhere on the curve), sketch-offset-too-large-inward and -circle-inward (11-27: the distance follows the pointer; the ev1214 takes keep 5 mm).
   - 3 point arc: the rest aren't targets: -ends-on-circle-rim (the exact 0 deg quadrant moves the point by 42.5 deg, as in ev1213-sketch-line-from-circle-rim-upward),
     -start-1p5-outside (live's centre is 0.05 mm off the MIDPOINT it says), the two collinear ones (0.02 mm in a radius of 367 mm).
-  - The missing VERTICAL: ev1214-probe-dim-cutoff-showcons s24. A level line under a level one, both ends at its x, over all takes: clicks with no hover before +1 in 50
-    of 54, after a hover 0 of 12, whichever line it is. Ours adds it for the second line always. **Asked live2 (relay, LINE-UNDER-LINE-VERTICAL)** which of the two a
-    real hand gives; don't change `line_ends` (sketch_mode.rs ~6558) before the answer. ta1218-vert-f26 and te150g-p2: left, as before.
+  - The missing VERTICAL of ev1214-probe-dim-cutoff-showcons s24: in b7 (edf2665c52). ta1218-vert-f26 and te150g-p2: left, as before.
   - Show constraints on, a click on a curve selects nothing: pg205-ipoly-q-side2 s30, sp154c-tangent-arcs s40: the player's, not ours: a tile's clear margin gives way
     to what the GPU picks (`sketch_gpu_hover`), which the player lacks. ea167-drag-top s30 (the drag moves nothing) is probably the same. In the app list.
   - Tool state: hm1217-keysel (a region picked: the app only), ev1214-probe-construction-after-spline-click (live's js step clears the selection): not targets.
@@ -139,7 +150,7 @@ In the app still: sn187, tc586 s31, s53.
   own sketch stops responding there (a new line and a drag do nothing).
 - ELLIPSE: rare-snap s127 is fixed by 71411896d2, rare-level s73 by c9ee67d9cf (both differed in the app without them). rare-drag s31: open.
 
-- **Asked 06:1x: PARALLEL-N-LINES** (which of three lines stays; one take can't tell).
+- PARALLEL-N-LINES: answered (hm1225-par3-*), no single rule, listed above.
 
 **6. live2's answers and what I asked (relay, 01:15):**
 - LEVEL-ACROSS-LOW, first take (OUTDATED: it was "Show constraints", see Now): after a hover HORIZONTAL in all seven cells, by a jump PERPENDICULAR from 15 mm above the end on. It
