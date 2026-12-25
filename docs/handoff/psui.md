@@ -30,34 +30,23 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-25 21:57)
+## NOW (12-25 22:56)
 
-**1. Loop:** on main (c5bfe43b), checked on main's app 89fd1ded (loopcheck ok; both of qa's documents settle), qa told, ticked on psui-drw. Nothing left.
+**On main:** the loop (checked, qa told), the tooltips (48f234bf), psui-triad (15b994688e: the edge middle's reach, the triad replays). Left: tell the lead the tooltips' frame time in the next report to it (0.27 ms median, p95 0.32 ms, 200 features, release).
 
-**2. Tooltips:** on main (48f234bf). Left: tell the lead the frame time in the next report (0.27 ms median, p95 0.32 ms, 200 features, release).
+**Landing by themselves:**
+- psui-jump (a press after a jump, SKETCH-CANCEL-TOAST): full tests and clippy green, QUEUED 6ae18387 at 22:13. skasm told in its relay file. When it is on main: delete ymini2 ~/noshape-host/agents/psui-undo (35 GB) and vibe2 ~/agents/psui-undo.
+- psui-drw (qa's five drawing tickets, the loop's tick; 50570b1eab): full tests and clippy green at 22:55 on ymini, unit psui-land runs land.sh from psui-uf3, log /root/psui-scratch/land-drw.log ("QUEUED", "END rc"). When it is on main: delete ymini ~/noshape-host/agents/psui-uf3 (30 GB) and vibe2 ~/agents/psui-uf3, and **remove the open duplicate of DRW-SECTION-CUT-TO-LINE in docs/TICKETS.md** (qa edited it at the same time; mine is ticked).
 
-**Running by themselves (21:57):**
-- unit psui-land: psui-triad (rebased, 058ebd58d1) in land.sh's clippy check from psui-undo, log /root/psui-scratch/land-triad.log ("QUEUED", "END rc"). Don't touch psui-undo's files before END.
-- unit psui-jump: full tests + clippy on ymini2, log jump.log. Green: rebase psui-jump on main (after the triad's END), run nothing else, land from psui-undo, tell skasm in its relay file, tick SKETCH-CANCEL-TOAST.
-- unit psui-drwfull: full tests + clippy on ymini, log drw.log, next in the queue. **Its copy there was synced again at 21:50 with 7ef16cf9e7's views.rs and tests.rs**, so it tests all of psui-drw's code. Green: land psui-drw from psui-uf3 (rebased, tickets and parity row done; not before the triad's precheck has ended).
-- spark: r1.sh waits in the slot queue; r1.lst has 194 lines now (9 more takes where edge reach picks differently, each with capp = old and mapp = new). pd-sp.sh run: 775 same, 39 differing at 21:52.
+**Waiting on spark:** r1.sh in the slot queue; r1.lst has 194 lines (the last 18: 9 more takes where edge reach picks differently, capp = old, mapp = new). pd-sp.sh run: 775 same, 39 differing at 21:52.
 
 **3. FLANGE-EDIT-HISTORY-ERROR + edge reach** (one change, branch psui-reach = 115017dac7, checked out nowhere): tests of render, app-core, assembly-ui, part-studio-ui green on ymini2; clippy was still running at 19:54 (er2.log, "CLIPPY rc"). Left: its takes on spark, then the land from psui-uf3, only after the loop has landed (same worktree: it would replace that job).
 
-**4. Branch psui-triad** (two commits: triad replays; with Dimension, Coincident or Midpoint an edge's middle is taken 9.5 px left / above, 8 px right / below). Tests and clippy green at 20:41 (psui-triad = 34e99bfd3d; the first run was red on a test whose 9 px to the right was typed in, not measured). **Ready, land it now** (psui-undo; rebase on main first; copy land-tips3.sh with the branch changed; not while psui-jump's run still syncs).
+**4. After the drawing land:** hm1225-drw-sectcut (t1 = t2, on main) can be replayed against ours. Open: hm1225-drw-sectend (live2 records it: an end pulled 260 px out stops 74 px outside the part, ours has no such limit); whether live's detail circle still has its resize grip (only the centre dot seen; not asked yet).
 
-**4b. Branch psui-jump = 67abfaee9c, on top of psui-triad** (checked out in psui-undo). SKETCH-CANCEL-TOAST (aec18c9e38) and PRESS-AFTER-JUMP (`hover_at_press` in app-core/viewport.rs: a click or a tool's press while the hover's pick is under way lights what lies there first).
-- Tests written: `a_press_right_after_a_jump_takes_what_lies_there_outside_a_sketch` (part_studio/feel_tests.rs: no dialog, Fillet, Mate connector; upright and level edge, corner, middle, face, a sketch's line and end, the Origin), `a_press_right_after_a_jump_takes_what_lies_there` (assembly_feel_tests.rs: a part drag, a mate dialog's connector).
-- First run 21:25: the assembly and toast tests green; Part Studio's found one more fault: a Mate connector's points come from a background task, so a click before them took PART_ORIGIN; `infer_at_click` (part_studio/inference.rs) now looks them up at the click (branch = 6ffeb9b0db). `jump.sh FULL` waits on ymini2 (unit psui-jump, jump.log, "END rc"): app-core, assembly-ui, part-studio-ui, clippy. Green: land after psui-triad, tell skasm.
+**Next, in this order:** see that jump and drw are on main, the clean-up above; then edge reach (psui-reach conflicts with jump in feel_tests.rs: both append tests, keep both) as soon as r1 and pd have played; the Midpoint replay, the triad menus; then the oldest open P1/P2.
 
-**4c. qa's drawing tickets, psui-uf3, branch psui-drw** (on main 89fd1ded; six commits): DETAIL-PARENT-DRAG, DETAIL-CIRCLE-PRESS, SECTION-ARROW-SELECT, SECTION-CUT-TO-LINE, TAKE-DRW-HELD-FRAME, all ticked there with their takes.
-- New after live2's 21:13 answer (hm1225-drw-sectcut t1): a partial section has no closing line where its line ends inside the part (`drop_closing_lines`), and an end can be pulled past the other (`move_cut_point` had a clamp). Compare with t2 when it is in.
-- HELD-FRAME: `frame_late_steps` in run.py; test_compare.py green.
-- Open: hm1225-drw-sectend (an end pulled 260 px out stops 74 px outside the part in live, ours has no such limit); whether the circle's resize grip still exists in live (live2 saw only the centre dot; not asked yet).
-
-**Next, in this order:** what the three units say (above), land triad, then drw, then jump (psui-jump and psui-reach conflict in feel_tests.rs: both append tests, keep both); edge reach when r1 and pd have played; Midpoint replay, triad menus.
-
-**Hosts:** in use: ymini ~/noshape-host/agents/psui-uf3 (30 GB), ymini2 .../psui-undo (35 GB); delete each by that name when its branch is on main. vibe2 ~/agents/psui-handoff deleted 21:54; ~/agents/psui-undo there is the land check's.
+**Hosts:** the copies to delete are named above; nothing of mine runs on the Macs.
 
 **5. spark:** r1.lst has 176 takes: the flange session, capp/mapp pairs (old and new reach), Midpoint, the balloon drags (hm1225-drw-balloondrag, new), 11 triad menus, triad drags, boxes, the rest. It waits (ticket 17:27) behind qa's v0.4.115 plays and older tickets.
 
