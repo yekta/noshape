@@ -598,6 +598,9 @@ fn a_dimensions_value_gives_way_to_a_line_past_its_plate(cx: &mut TestAppContext
         let end = DVec2::new(end.0, end.1);
         beside.push((end, end + DVec2::new(128., 23.), DVec2::new(off.0, off.1), wins, wins, true));
     }
+    // Level with the text neither an end 7 px off nor a line 4.5 px off takes the pointer (live2 hm1224-dimfil).
+    beside.push((DVec2::new(-side - 4., 0.), DVec2::new(-side - 4., 80.), DVec2::new(-side + 3., 4.), false, false, true));
+    beside.push((DVec2::new(-side - 1.1, -60.), DVec2::new(-side - 1.1, 60.), DVec2::new(-side + 3.4, 4.), false, false, false));
     // A slanted line past the plate's corner: 5.5 px off it lights and takes the drag, 6.4 px off it lights and the drag
     // takes the value (live2 hm1224-dimown-radius, -dimown-diameter), farther off the value lights.
     for (far, wins, takes_press) in [(5.5, true, true), (6.4, true, false), (9., false, false)] {

@@ -13505,7 +13505,8 @@ fn linear_dim(out: &mut Vec<[DVec2; 2]>, p1: DVec2, p2: DVec2, u: Option<DVec2>,
 /// to the nearer end. The leader stops 3 px before the text's box (`half` its size); where that leaves none of it past
 /// the rim, the dimension is drawn as with the text inside (live2 dia-arrow-1222).
 fn radial_dim(out: &mut Vec<[DVec2; 2]>, c: DVec2, r: f64, (pos, half): (DVec2, DVec2), diameter: bool, span: Option<(f64, f64)>, s: f64) {
-    let v = (pos - c).try_normalize().unwrap_or(DVec2::X);
+    // (A fillet's value lies on the arc's centre: the leader runs to the arc's middle, live2 hm1224-dimfil.)
+    let v = if (pos - c).length() > 1e-9 { (pos - c).normalize() } else { span.map_or(DVec2::X, |(a0, a1)| DVec2::from_angle((a0 + a1) * 0.5)) };
     let tip = c + v * r;
     if let Some((a0, a1)) = span
         && noshape_sketch::geom::angle_in_range(v.to_angle(), a0, a1 - a0, 1e-9).is_none()
@@ -23928,6 +23929,21 @@ mod tests {
         let equals = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Equal { .. })).count();
         assert_eq!((count(&d, EntityKind::Arc), radius_dims.len(), equals), (2, 1, 1));
         assert_eq!(ed.dim_edit.as_ref().map(|e| e.constraint), radius_dims.first().copied());
+    }
+
+    /// A fillet's value lies on its arc's centre: the leader runs to the arc's middle (live2 hm1224-dimfil).
+    #[test]
+    fn a_fillets_leader_runs_to_the_arcs_middle() {
+        let (mut ed, mut d) = editor(Tool::Fillet);
+        let r = d.sketch.corner_rectangle(v(0.0, 0.0), v(0.06, 0.04));
+        let corner = d.sketch.point(r.points[2]).unwrap();
+        click(&mut ed, &mut d, corner);
+        assert!(ed.commit_corner(&mut d).changed);
+        let arc = d.sketch.entities().find(|e| e.kind() == EntityKind::Arc).unwrap().id;
+        let Some(Curve2::Arc { center, .. }) = d.sketch.curve(arc) else { panic!("an arc") };
+        ed.dim_edit = None;
+        let leader = ed.dimension_graphics(&d, &UnitPrefs::default()).iter().find_map(|g| g.segments.first().copied()).expect("a leader");
+        assert!(leader[0].distance(center) < 1e-9 && leader[1].distance(curve_mid(&d.sketch, arc).unwrap()) < 1e-9, "{leader:?}");
     }
 
     /// Live sk28-vbox (Top in the default view, corners (0,0), (40,0), (0,30) at px (1083,519), (1208,555), (1137,472)):

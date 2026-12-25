@@ -6263,8 +6263,9 @@ impl PartStudioView {
     /// below it win; 8 above, 17 beside and 13 below never). So does a constraint's tile past the value's own box, and a
     /// curve's end past the plate over its whole pick square (live2 hm1223-underlabel s292: 8 px off). The press reaches
     /// less far than the hover: a curve 6.5 px off lights and the drag takes the value (live2 hm1224-dimown-radius).
+    /// Level with the text only a curve nearer than 4 px wins, and no end: a fillet's arc 4.5 to 5.9 px off and its end
+    /// 6.5 px off leave a drag the value (live2 hm1224-dimfil).
     pub(super) fn dim_label_yields(&self, id: u64, at: DVec2, pressed: bool, vp: &crate::viewport::Viewport, cx: &App) -> bool {
-        let reach = if pressed { 6.0 } else { 6.6 };
         let Some(ed) = self.sketch.as_ref().filter(|ed| !dims_in_plane(ed, &vp.camera)) else { return false };
         let (Some((middle, half)), true) = (vp.label_middle(id), dim_label_of(id).is_some()) else { return false };
         let Some(data) = self.sketch_data(cx) else { return false };
@@ -6272,6 +6273,8 @@ impl PartStudioView {
         if (off.x > half.x || off.y > half.y) && self.glyph_under(at).1 {
             return true;
         }
+        let level = off.y < 9.9;
+        let reach = if level { 4.0 } else if pressed { 6.0 } else { 6.6 };
         let (centre, plate) = dim_label_plate(middle, half);
         let px = vp.camera.world_per_pixel(vp.size().y.max(1.0));
         let (eye, along) = vp.ray(at);
@@ -6292,6 +6295,7 @@ impl PartStudioView {
             let path = data.sketch.tessellate(e.id, 0.2 * px);
             if let (Some(a), Some(b)) = (path.first(), path.last())
                 && (*a - *b).length() > 1e-9
+                && !level
                 && (end_past_plate(a) || end_past_plate(b))
             {
                 return true;
