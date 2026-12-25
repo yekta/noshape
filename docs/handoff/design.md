@@ -1,28 +1,34 @@
-# design: current state (2026-12-25 09:05 UTC)
+# design: current state (2026-12-25 09:34 UTC)
 
-## NOW: one build with these mends, then retake
-parked/design-screens = noshape-wt/design-ui, **`62a6b59e86`** (guard green, syntax clean; not compiled yet): on top of `118a4caadd` the number boxes'
-7 px side (`value_side`: sketch.rs, quantity_field.rs), the Appearance editor's colour rows, Bill of materials and Named positions at the panel's
-margin with the title at the left, the Exploded views' hint card, Create Drawing's Document column.
-App build of it on spark: unit `design-app` (`scrapp.out`, `scrapp.log`), started  UTC. It is only a compile check: the mends below come first,
-then ONE build and ONE retake.
+## NOW: the build with the lead's points is made, look at its pictures
+parked/design-screens = noshape-wt/design-ui, **`a5a43ece88`**, 50 commits on look-narrow's **`ba2c669b2b`** (branch `design-before-narrow` = the
+old stack on look-screens). Guard green, syntax clean. Three units run from it, one after the other's result where needed:
+- `design-app` (`scrapp.out`): the app on spark (`~/tmp/design/app`).
+- `design-round12` (`round12.out`): waits for that app, then the 19 scenes of `l12s.txt`, light and dark, into `s12l` and `s12d`.
+- `design-checks12` (`checks12.out`): clippy, then the tests of theme, ui, app-core, variable-studio, assembly / drawing / part-studio / app on ymini.
+**Checks and builds sync from a frozen copy** (`/root/design-scratch/frozen/design-ui`; `freeze.sh` copies design-ui's commit there, `frozen/HEAD` says
+which): design-ui may be edited meanwhile. Run `freeze.sh` only while none of these units runs. (checks11's part-studio and app never compiled: I had
+edited the tree it synced from.)
 
-**The lead's points (two messages of this morning, after group 1 to 4's paths), to mend in that build; hold every group to them:**
-1. Feature list: icon 1 to 2 px from its label, a hidden sketch's badge touches the text: look's shared 6 px gap, also in the assembly tree and
-   the parts list. In the tree the gap counts from the warning mark ("Fastened 1"), not from the icon.
-2. A selected row ("Sketch 5") and its icon stand 1 px further right than the others: selecting must not move a row's contents.
-3. Search tools: text almost on the first key chip. Mended in look-narrow (4 px between chips, 8 px after the text): build on that commit.
-4. Hovering Extrude 2 (ds-part): the wall's lower edge is drawn across the boss in front of it. Check our recordings: if Onshape does it, keep it;
-   if not, the edge stays behind the boss; no recording: ask live2 through the relay file.
-5. Mate dialog: "Mate connectors" is 26 px high with smaller text, the same box is 34 px in Extrude and Hole: one height and one text size for ALL
-   selection boxes (`pick_list` in app-core's os_ui.rs `query_box_tip`, against `picks_box` in crates/ui/src/form.rs; assembly patterns too).
-6. Hole: the "Ø7 THRU" callout is upside down and over the part's edge. Recordings: if Onshape does it, keep it; if not, give it to psui as a bug
-   and choose a view where it reads.
-7. Insert: "Inserted: 0" stands closer to the line below than to the list above: the same space as the footer's text.
+**The lead's points, all in `a5a43ece88`, none seen in a picture yet:**
+1. Marks in the feature list, assembly tree and Dependencies stand 2 px further in (`MARK_IN`, `warning_mark` in app-core's ui.rs): 6 px to the name;
+   the icons themselves had 7 px already, all names keep one edge.
+2. The 1 px was the row of the feature being edited ("Sketch 5"), not of a selected one: it starts where the others do now (new look only).
+3. Search tools: look-narrow's key chips (my `key_row` is unused in app-core now: remove it from crates/ui's menu.rs if nothing uses it).
+4. The line across the boss in show-part: KEEP. Extrude 2 is selected there, not hovered, and live draws a selected face's outline through what is in
+   front of it (psui/sel-see-through-1122, scene/builder.rs). A hovered row draws no hidden edges in live nor in ours (psb-manip-s8-4b, hv-b-row-hover).
+5. One selection box: `query_field`/`query_box`/`query_row`/`query_x` (os_ui.rs) give the assembly's dialogs the Part Studio's name above, 32 px box and
+   chips; found things (Interferences, Constraint manager, Loose ends) are `result_box`/`result_row`. Swap and reorder buttons stand level with the
+   name (`beside_name`). The panels' `pane_picks` (draft, flatten, analysis tools) are look's, name inside: tell the lead or look.
+6. Hole callout: a bug, ours flips on a bottom face, live's reads (psui/hole-callout-1119/iso2.png). psui has it, asked live2 for more views, P1 ticket.
+   ds-hole still shows it: either wait for psui's fix or put Sketch 4 of design-bracket on the plate's top face so that the text reads.
+7. "Inserted: 0" stands in 28 px like the footer.
+Also: Edge condition's fields, Reference manager (drawing's and app-core's reference_panel.rs: lines at the 12 px margin), Dependencies (no bands).
 
-Then retake: ds-part d-extrude ds-sketch-part ds-hole ds-fillet d-appearance n-named-views-add b-show-mate asm-insert-open-escape a-show-assembly
-asm-bom-panel asm-named-positions-panel asm-explode-add-view asm-circular-pattern-open-escape n-doc-plus-create-drawing, light and dark (`round10.sh`).
-**Send groups 1 to 3 together, once, when all are clean.** Then groups 4 and 5.
+**Next**: look at s12l/s12d (groups 1 to 3 plus d-appearance, Create Drawing, the three dialogs); mend; `put.py`; **send groups 1 to 3 together, once,
+when all are clean**. Then groups 4 and 5.
+**Check in Classic dark**: `query_x`'s cross takes `icon_tertiary` (#999999 dark); it was the typed #666666, whose dark value may differ: compare, and
+if so give it that value without a new typed-in colour in app-core (the guard allows 321).
 
 ## The pictures
 `/root/design-scratch/s10l` and `s10d` (74 scenes of `l10s.txt`, app of `118a4caadd`). `put.py <show>=<scene>…` copies a scene light and dark to
@@ -35,16 +41,11 @@ many side by side; `sheet.py c.png s10l 2 800 <four>`; suspects with `lc.py z.pn
   nothing wrong at that size; not judged at 200 %, not sent.
 - Not judged: d-perf, d-mirror-strategy, ds-regen, n-doc-file-txt-viewer, n-hist25-branch-edit-merge, drw-view-replicate-annotations-dialog,
   drw-chooser-sort, drw-insert-view-orientation-left. `s10.txt`: 97 lines on the ground to go through.
-- Three dialogs still to mend (scenes not in l10s.txt): Edge condition (drawing_edge_condition.rs, d-edge: the two value boxes at the right are square,
-  uneven fill, the left one low); Reference manager (drawing_refs.rs, n-drw-ref-update-linked-document, n-asm-menu-update-linked-document: lines start
-  9 px in instead of 12, the icon touches its text); Dependencies (face-rclick-show-dependencies: arrow rows are grey bands between lines).
 
 ## Checks
-- `design-checks11` (ymini, `118a4caadd`): clippy 0 problems (09:00); tests of theme, ui, app-core, variable-studio, assembly / drawing / part-studio / app running. `checks11.out`.
-- `design-checks10` (ymini2, an older tree): no output since 08:18. Don't start either again.
-- After the mends: guard, clippy, all these tests again, for the new head.
+- `design-checks11` (`118a4caadd`): clippy 0; theme, ui, app-core, variable-studio, assembly, drawing passed; part-studio and app not compiled.
 - To land: right after look-screens (`7c55fa4864`) is on main (it wasn't at 09:01): `rebase9.sh`, guard, `cv/table.py`, clippy, tests, Classic compare
-  `pcrun.sh pc1`–`pc4`, then land.sh through vibe2's queue. look-narrow lands after look-screens. Tell look when done with `~/tmp/look/bin/s3`.
+  `pcrun.sh pc1`–`pc4`, then land.sh through vibe2's queue. The stack stands on look-narrow (`rebase9.sh` has OLD=`ba2c669b2b`), so it lands after look-narrow; if design is to go first, rebase `--onto` look-screens' commit again. Tell look when done with `~/tmp/look/bin/s3`.
 - Look's part (lead 08:16: not twice): the dropdowns' one height, 6 px between icon and label, key chips, split arrows. Its open tree also touches
   config_panel, assembly_config, variable_studio, variable_insert, app-core/src/ui.rs (where `key_row` collides, keep look's).
 - Scenes that show nothing of their subject: face-menu-select-other, n-face-menu-select-create-selection, d-palette, n-asm-menu-release-workflows-on.
