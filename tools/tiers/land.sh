@@ -98,6 +98,9 @@ fi
 # Before queuing: clippy on the crates the change edits, in this worktree's warm dir on vibe5 (tools/tiers/rb.sh). Most
 # failed queued changes on 11-01 (~60; dx 23 failed, 6 landed) were one clippy error or failing test carried through an
 # agent's next commits; now a stack queues only once its newest commit is clippy-clean.
+if [ $mode = queue ] && "${SSH[@]}" "$qhost" "[ -e ~/$qdir/hold ]" 2>/dev/null; then
+  echo "== the land queue is held while a release is checked on $qhost: queued without the clippy run, checked once the hold ends"; precheck=0
+fi
 if [ $mode = queue ] && [ $precheck = 1 ]; then
   edited=$(python3 - "$changed" <<'P'
 import json, subprocess, sys, os

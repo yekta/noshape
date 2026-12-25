@@ -527,6 +527,8 @@ while [ ! -e "$LD/stop" ]; do
   fi
   # A waiter (in the slots' queue) per thing to claim: each front batch, and what is queued; up to the free slots.
   units=$(( $(ls "$LD"/splits/*.batch 2>/dev/null | wc -l) + $( [ -n "$(ls "$LD/pending")" ] && echo 1 || echo 0) ))
+  # Held ($LD/hold, the lead's, while a release is checked on this host): what runs ends, nothing new starts.
+  [ -e "$LD/hold" ] && units=0
   if [ $waiting -lt $units ] && [ $(( busy + waiting )) -lt "$LAND_SLOTS" ]; then
     tok="$LD/waiting.$(date +%s%N)"; : > "$tok"
     ( exec 9>&-; worker "$tok" ) >> "$LD/daemon.log" 2>&1 &

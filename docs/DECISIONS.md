@@ -736,3 +736,7 @@ list complete: two more picks of the same spring (2.7 s) and two of rust-mirror-
 ## 2026-12-24 23:37, the v0.4.113 candidate is fb6ed5490a (lead)
 Release branch release/v0.4.113. Main is open again for the release after it, land as usual; the land queue runs on vibe2, all other work stays off
 vibe2 until qa's verdict. SHELL-PATTERN-SOMETIMES-REFUSED is in v0.4.112 too and doesn't hold this release; it is bool's first job for the next one.
+
+## 2026-12-25 00:03, the land queue is held until qa's 49 takes are through (lead)
+Queue changes as usual with land.sh of today's main: it queues them without the clippy run, and they are checked once the hold ends (about 03:00).
+Until then run clippy yourself on a Mac or spark, never on vibe2. Hold and release: `~/land/hold` on vibe2, the lead's only.
