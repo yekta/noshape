@@ -2173,6 +2173,32 @@ fn a_parallel_lines_dragged_end_turns_the_other_line() {
     }
 }
 
+/// Live2 hm1221-userflow4 s331 (two takes): a level line ending on a slanted side, dragged 8 px down by its body, goes all
+/// 8 px, its end along the side, its start straight down.
+#[test]
+fn a_level_line_on_a_slanted_side_follows_the_pointer_down() {
+    let mut sk = Sketch::new();
+    let side = sk.add_line(v(59.15039, 0.0), v(53.76, 10.93));
+    let on = v(59.15039 + (53.76 - 59.15039) * 10.6949 / 10.93, 10.6949);
+    let level = sk.add_line(v(42.4693, 10.6949), on);
+    let (s, e) = sk.endpoints(level).unwrap();
+    let (s0, s1) = sk.endpoints(side).unwrap();
+    for kind in [
+        ConstraintKind::Fix { entity: s0 },
+        ConstraintKind::Fix { entity: s1 },
+        ConstraintKind::Horizontal { a: level, b: None },
+        ConstraintKind::Coincident { a: e, b: side },
+    ] {
+        sk.add_constraint(kind).unwrap();
+    }
+    assert!(sk.solve().is_solved());
+    let handles = [(DragHandle::Entity { id: level, grab: v(48.0, 10.6949) }, v(48.0, 9.2728))];
+    assert!(sk.begin_drag(&handles));
+    assert!(sk.drag(&handles).drag_solved);
+    let (s, e) = (sk.point(s).unwrap(), sk.point(e).unwrap());
+    assert!((s - v(42.4693, 9.2728)).length() < 1e-3 && (e.y - 9.2728).abs() < 1e-3, "{s} {e}");
+}
+
 /// Live2 hm1224-ses-slotplate2 s205 (two takes): a side of a slot round a level line dragged up and along moves the slot
 /// up only.
 #[test]

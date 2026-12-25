@@ -3353,7 +3353,18 @@ impl Sketch {
                 ConstraintKind::Offset { curve, master: from, .. } | ConstraintKind::OffsetPair { source: from, copy: curve, .. } => curve == id && direct(from),
                 _ => false,
             });
-        let across = || (held && (joined(start) || joined(end))).then(|| vec![(DragHandle::Entity { id, grab }, grab + shift)]);
+        // (A level or upright one with an end on a curve: its ends slide along it, live2 hm1221-userflow4 s331.)
+        let slides = (n.x.abs() < 1e-9 || n.y.abs() < 1e-9)
+            && !self.body_drag_held(id)
+            && self.constraints().any(|c| match c.kind {
+                ConstraintKind::Coincident { a, b } => [(a, b), (b, a)].iter().any(|(p, on)| [start, end].contains(p) && self.kind(*on).is_some_and(|k| k != EntityKind::Point)),
+                _ => false,
+            });
+        let only = |v: f64, by: f64| if by.abs() < 1e-9 { f64::NAN } else { v };
+        let ends = || [(start, a), (end, b)].map(|(p, q)| (DragHandle::Point(p), DVec2::new(only(q.x + shift.x, n.x), only(q.y + shift.y, n.y)))).to_vec();
+        let across = || {
+            (held && (joined(start) || joined(end))).then(|| if slides { ends() } else { vec![(DragHandle::Entity { id, grab }, grab + shift)] })
+        };
         let mut out = Vec::new();
         let mut shared = false;
         for (p, q) in [(start, a), (end, b)] {
