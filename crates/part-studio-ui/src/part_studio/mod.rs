@@ -3195,6 +3195,9 @@ impl PartStudioView {
         }
         match ev {
             ViewportEvent::PointerMove { position, modifiers } => {
+                if self.ui.pointer != Some(*position) {
+                    self.ui.pointer_before = self.ui.pointer;
+                }
                 self.ui.pointer = Some(*position);
                 if self.ui.hover_held_at.is_some_and(|h| h.distance(*position) > 0.5) {
                     self.ui.hover_held_at = None;
@@ -3270,6 +3273,7 @@ impl PartStudioView {
             }
             ViewportEvent::Click { position, .. } | ViewportEvent::ToolDown { position, .. } => {
                 self.ui.pointer = Some(*position);
+                self.ui.midpoint_band &= self.ui.measure_pinned;
                 // Select other takes the click (its entry or closing).
                 if self.ui.select_other.is_some() {
                     self.select_other_click(*position, cx);
@@ -3515,7 +3519,7 @@ impl PartStudioView {
                         // An edge's second press toggles it as a click (live2 B574 (c) / (d): on then off, a selected one off
                         // then on).
                         let edge = t.kind == PickKind::Edge;
-                        let mid = edge && self.edge_midpoint(&t.reference).and_then(|m| self.viewport.read(cx).project(m)).is_some_and(|m| behaviors::in_midpoint_window(m, *position, behaviors::MIDPOINT_WINDOW_PX));
+                        let mid = edge && self.edge_midpoint(&t.reference).and_then(|m| self.viewport.read(cx).project(m)).is_some_and(|m| behaviors::at_edge_midpoint(m, *position));
                         if edge {
                             self.pick(t, cx);
                         } else {

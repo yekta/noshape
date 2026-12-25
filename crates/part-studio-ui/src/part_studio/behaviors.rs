@@ -255,9 +255,14 @@ pub struct UiState {
     pub clicked_still_hovered: Option<Reference>,
     /// The last [`PartStudioView::sketch_midpoint_hidden`] answer: the curve, its midpoint on screen, hidden.
     pub midpoint_hidden: Option<(Reference, DVec2, bool)>,
-    /// Measure open, the hovered midpoint drawn as its edge hovered (band and dark marker), not the disc: the hover
-    /// reached it from nothing or a face, not from its edge or a vertex of it ([`PartStudioView::update_hover`]).
+    /// The hovered midpoint drawn as its edge hovered (band and dark marker), not the disc: the hover reached it from
+    /// nothing or a face, not from its edge or a vertex of it ([`PartStudioView::update_hover`]); without Measure only
+    /// by a jump, until the pointer's next move.
     pub midpoint_band: bool,
+    /// The pointer where that look began without Measure.
+    pub midpoint_band_at: Option<DVec2>,
+    /// The pointer's place before its last move.
+    pub pointer_before: Option<DVec2>,
     /// The hover before the one at the pointer's place, and that place ([`Self::midpoint_band`]: a pick can light the
     /// edge a moment before its midpoint at the same place).
     pub hover_left: Option<Reference>,
@@ -1033,6 +1038,8 @@ impl UiState {
             clicked_still_hovered: None,
             midpoint_hidden: None,
             midpoint_band: false,
+            midpoint_band_at: None,
+            pointer_before: None,
             hover_left: None,
             hover_set_at: None,
             dblclick_related: None,
@@ -5060,15 +5067,14 @@ impl PartStudioView {
                 // A shown sketch spline has none (live pk-ps-spline-z20: the spline taken 2.7 px from its middle).
                 (Some(e), Some(p)) if !self.is_sketch_spline(e, cx) => {
                     let curve = matches!(e, Reference::SketchEntity { .. });
-                    let half = if curve {
-                        SKETCH_MIDPOINT_WINDOW_PX
-                    } else if sketch_tool.is_some_and(takes_edge_midpoints) {
-                        TOOL_MIDPOINT_WINDOW_PX
-                    } else {
-                        MIDPOINT_WINDOW_PX
-                    };
                     let mid = self.edge_midpoint(e).and_then(|m| self.viewport.read(cx).project(m).map(|s| (m, s)));
-                    mid.is_some_and(|(m, s)| in_midpoint_window(s, p, half) && !(curve && self.sketch.is_none() && self.sketch_midpoint_hidden(e, m, s, cx)))
+                    mid.is_some_and(|(m, s)| if curve {
+                        in_midpoint_window(s, p, SKETCH_MIDPOINT_WINDOW_PX) && !(self.sketch.is_none() && self.sketch_midpoint_hidden(e, m, s, cx))
+                    } else if sketch_tool.is_some_and(takes_edge_midpoints) {
+                        in_midpoint_window(s, p, TOOL_MIDPOINT_WINDOW_PX)
+                    } else {
+                        at_edge_midpoint(s, p)
+                    })
                 }
                 _ => false,
             };
@@ -5103,9 +5109,21 @@ impl PartStudioView {
                 Some(v @ Reference::Vertex(_)) => self.vertex_ends_edge(v, on),
                 _ => false,
             };
-            self.ui.midpoint_band = self.ui.measure_pinned && !from_edge;
+            // Live2 hm1225-edgemid-move (two takes): with nothing open a jump to 2 or 4 px beside the middle lights the edge
+            // the same way, coming in pixel by pixel the disc at once.
+            let jumped = || {
+                let mid = self.edge_midpoint(on).and_then(|m| self.viewport.read(cx).project(m));
+                self.sketch.is_none() && self.edit.is_none() && matches!(**on, Reference::Edge(_)) && mid.is_some_and(|m| self.ui.pointer_before.is_none_or(|p| !at_edge_midpoint(m, p)))
+            };
+            self.ui.midpoint_band = !from_edge && (self.ui.measure_pinned || jumped());
+            self.ui.midpoint_band_at = self.ui.pointer;
         }
-        let changed = target != self.hover;
+        // (The next move, even of a pixel, leaves the disc alone; Measure's band holds.)
+        let band_over = self.ui.midpoint_band && !self.ui.measure_pinned && target == self.hover && self.ui.pointer != self.ui.midpoint_band_at;
+        if band_over {
+            self.ui.midpoint_band = false;
+        }
+        let changed = target != self.hover || band_over;
         if changed {
             noshape_render::perf::arm_frame_milestone(noshape_render::perf::HOVER_DRAWN);
         }
@@ -6333,9 +6351,11 @@ pub(super) fn iso_look(t: f32) -> IsoLook {
     }
 }
 
-/// Half the side of the square window around an edge midpoint marker in
-/// which the midpoint is the target (live: |dx|, |dy| ≤ 9 px; (9, −9) hits,
-/// (10, 0) and (0, −10) miss).
+/// Half the side of the square window around a part edge's midpoint in which the midpoint is the target ([`at_edge_midpoint`]).
+/// Live, from the pointer's pixel centre: 8.57 px in and 9.56 px out (icons2 midpoint radius), 8.0 px in and 9.0 px out (live2
+/// hm1225-edgemid-move, two takes).
+const EDGE_MIDPOINT_WINDOW_PX: f64 = 8.75;
+/// The same around a sketch line just left with a click ([`super::PartStudioView`]'s click).
 pub(super) const MIDPOINT_WINDOW_PX: f64 = 9.0;
 /// The same with a sketch tool that takes a part edge's midpoint (live2 hm1223-edgemid, hm1224-edgemidp, -edgecoin: clicks at
 /// 1073 and 1072 px beside a midpoint at 1082.5: 9.5 px the midpoint, 10.5 px the edge).
@@ -6356,6 +6376,11 @@ pub(super) fn takes_edge_midpoints(t: crate::sketch_mode::Tool) -> bool {
 pub(super) fn in_midpoint_window(mid: DVec2, pointer: DVec2, half: f64) -> bool {
     let d = (pointer - mid).abs();
     d.x <= half && d.y <= half
+}
+
+/// Whether the pointer at whole pixel `pointer` is on a part edge's midpoint drawn at `mid`.
+pub(super) fn at_edge_midpoint(mid: DVec2, pointer: DVec2) -> bool {
+    in_midpoint_window(mid, pointer + DVec2::new(0.5, 0.0), EDGE_MIDPOINT_WINDOW_PX)
 }
 
 /// One hover update near an edge midpoint: (the midpoint is the target, an edge stays armed). `armed`: an edge's
@@ -6385,18 +6410,22 @@ pub(super) fn field_takes_points(f: QueryFilter) -> bool {
 
 #[cfg(test)]
 mod midpoint_target_tests {
-    use super::{MIDPOINT_WINDOW_PX, SKETCH_MIDPOINT_WINDOW_PX, in_midpoint_window, midpoint_hover_step};
+    use super::{SKETCH_MIDPOINT_WINDOW_PX, at_edge_midpoint, in_midpoint_window, midpoint_hover_step};
     use glam::DVec2;
 
     #[test]
-    fn the_midpoint_window_is_a_9px_square() {
-        let m = DVec2::new(300.0, 200.0);
-        for d in [(0.0, 0.0), (9.0, -9.0), (8.0, 8.0), (-8.0, 8.0), (9.0, 0.0), (0.0, -9.0)] {
-            assert!(in_midpoint_window(m, m + DVec2::from(d), MIDPOINT_WINDOW_PX), "{d:?}");
+    fn the_midpoint_window_is_a_square_of_eight_pixels_each_way() {
+        // The middle on a pixel's centre, as a corner clicked there (live hm1225-edgemid-move).
+        let (pixel, m) = (DVec2::new(300.0, 200.0), DVec2::new(300.5, 200.0));
+        for d in [(0.0, 0.0), (8.0, -8.0), (8.0, 8.0), (-8.0, 8.0), (8.0, 0.0), (0.0, -8.0)] {
+            assert!(at_edge_midpoint(m, pixel + DVec2::from(d)), "{d:?}");
         }
-        for d in [(10.0, 0.0), (0.0, -10.0), (10.0, -10.0)] {
-            assert!(!in_midpoint_window(m, m + DVec2::from(d), MIDPOINT_WINDOW_PX), "{d:?}");
+        for d in [(9.0, 0.0), (-9.0, 0.0), (0.0, -9.0), (9.0, -9.0)] {
+            assert!(!at_edge_midpoint(m, pixel + DVec2::from(d)), "{d:?}");
         }
+        // The middle at 1128.93 (live icons2 midpoint radius): pixel 1137 the midpoint, 1138 the edge.
+        let m = DVec2::new(1128.93, 200.0);
+        assert!(at_edge_midpoint(m, DVec2::new(1137.0, 200.0)) && !at_edge_midpoint(m, DVec2::new(1138.0, 200.0)));
         assert!(in_midpoint_window(m, m + DVec2::new(5.0, -5.0), SKETCH_MIDPOINT_WINDOW_PX));
         assert!(!in_midpoint_window(m, m + DVec2::new(4.0, -6.0), SKETCH_MIDPOINT_WINDOW_PX));
     }

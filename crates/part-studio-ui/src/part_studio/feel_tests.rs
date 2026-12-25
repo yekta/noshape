@@ -2346,20 +2346,15 @@ fn a_tilted_level_edge_and_its_midpoint_reach_as_live(cx: &mut TestAppContext) {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
-/// Live2 hm1225-edgemid-face t1 (Top view, a box on a plate): beside the middle of the box's right edge over the plate, and
-/// of the plate's own over the background, a click coming from far takes the midpoint up to 4 px out, at 6 and 8 px what
-/// lies there; after resting on the middle the midpoint is taken out to 8 px.
-#[gpui::test]
-fn an_edges_midpoint_is_reached_by_way_of_its_edge(cx: &mut TestAppContext) {
-    let Some(_gpu) = gpu_pointer() else { return };
-    RENDERING.set(true);
+/// A 30 × 24 × 10 box on a 70 × 60 × 5 plate from Top at 5.5 px a mm: (the window, the view, the pointer).
+fn box_on_plate_from_top(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<PartStudioView>, Pointer) {
     let start = serde_json::json!({ "units": "mm", "features": [
         { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[-40, -30], [30, 30]] }] },
         { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "5 mm", "operationType": "NEW" } },
         { "type": "newSketch", "name": "Sketch 2", "plane": "Top", "shapes": [{ "corner_rectangle": [[-20, -10], [10, 14]] }] },
         { "type": "extrude", "name": "Extrude 2", "params": { "entities": ["Sketch 2 region 0"], "endBound": "BLIND", "depth": "15 mm", "operationType": "NEW" } }
     ] });
-    let (window, view) = part_studio_from(cx, "edgemid-face", Some(start));
+    let (window, view) = part_studio_from(cx, name, Some(start));
     wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Solid).count() == 2);
     at_scale(cx, window, 1.0);
     let mm = |x: f64, y: f64, z: f64| glam::DVec3::new(x, y, z) * 1e-3;
@@ -2372,6 +2367,18 @@ fn an_edges_midpoint_is_reached_by_way_of_its_edge(cx: &mut TestAppContext) {
     });
     draw(cx, window);
     let pointer = Pointer::new(cx, window, &view);
+    (window, view, pointer)
+}
+
+/// Live2 hm1225-edgemid-face t1 (Top view, a box on a plate): beside the middle of the box's right edge over the plate, and
+/// of the plate's own over the background, a click coming from far takes the midpoint up to 4 px out, at 6 and 8 px what
+/// lies there; after resting on the middle the midpoint is taken out to 8 px.
+#[gpui::test]
+fn an_edges_midpoint_is_reached_by_way_of_its_edge(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (_window, view, pointer) = box_on_plate_from_top(cx, "edgemid-face");
+    let mm = |x: f64, y: f64, z: f64| glam::DVec3::new(x, y, z) * 1e-3;
     let mut wrong = Vec::new();
     for (middle, outside) in [(mm(10.0, 2.0, 15.0), "face"), (mm(30.0, 0.0, 5.0), "no edge")] {
         let q = cx.update(|cx| view.read(cx).viewport.read(cx).project(middle).unwrap()).floor();
@@ -2400,6 +2407,62 @@ fn an_edges_midpoint_is_reached_by_way_of_its_edge(cx: &mut TestAppContext) {
                     wrong.push(format!("{out} px out of {middle:?}, rested {rested}: {want}, took {taken:?}"));
                 }
             }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// Live2 hm1225-edgemid-move (two takes alike), beside the same two middles: a jump from far to 2 or 4 px out lights the
+/// whole edge with its middle marked, at rest too; one more move of 1 px leaves the midpoint's mark alone. Coming in a
+/// pixel at a time nothing of the edge lights to 6 px, from 5 px on the mark alone; going away the mark stays to 8 px and is
+/// gone at 9.
+#[gpui::test]
+fn a_jump_to_an_edges_middle_lights_the_edge_until_the_next_move(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view, pointer) = box_on_plate_from_top(cx, "edgemid-move");
+    let middle_of = |cx: &mut TestAppContext, at: glam::DVec3| cx.update(|cx| view.read(cx).viewport.read(cx).project(at).unwrap());
+    let look = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            match &v.hover {
+                Some(Reference::Implicit { on, .. }) if v.highlighted_hover(cx).contains(on) => "edge and mark",
+                Some(Reference::Implicit { .. }) => "mark",
+                Some(Reference::Edge(_)) => "edge",
+                _ => "neither",
+            }
+        })
+    };
+    let mut wrong = Vec::new();
+    for middle in [glam::DVec3::new(10e-3, 2e-3, 15e-3), glam::DVec3::new(30e-3, 0.0, 5e-3)] {
+        // The middle on a pixel's centre, as the corners live2 clicked.
+        let off = middle_of(cx, middle).x.fract() - 0.5;
+        cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+            vp.camera.target.x += off * 1e-3 / 5.5;
+            vp.request_frame(cx);
+        });
+        draw(cx, window);
+        let q = middle_of(cx, middle).floor();
+        let far = q + DVec2::new(50.0, -70.0);
+        let mut check = |cx: &mut TestAppContext, what: &str, out: f64, want: &str| {
+            pointer.move_to(cx, &view, q + DVec2::new(out, 0.0));
+            let got = look(cx);
+            if got != want {
+                wrong.push(format!("{what}, {out} px out of {middle:?}: {want}, lit {got}"));
+            }
+        };
+        for out in [2.0, 4.0] {
+            pointer.move_to(cx, &view, far);
+            check(cx, "from far", out, "edge and mark");
+            check(cx, "at rest", out, "edge and mark");
+            check(cx, "1 px on", out - 1.0, "mark");
+        }
+        pointer.move_to(cx, &view, far);
+        for out in (0..=12).rev() {
+            check(cx, "coming in", f64::from(out), if out <= 5 { "mark" } else { "neither" });
+        }
+        for out in 1..=10 {
+            check(cx, "going away", f64::from(out), if out <= 8 { "mark" } else { "neither" });
         }
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
