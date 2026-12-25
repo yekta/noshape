@@ -1,21 +1,19 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-24 22:45 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
+Updated 2026-12-25 01:21 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
 when a line here points there).
 
-## Now (12-24 22:45 UTC)
+## Now
 
-**The lead's order (21:08):** 1) the line-waking stack: the player over all 3,002 takes, five of the 23 in the app (short
-ticket on vibe2), tests; land after the lead has named the 05:00 candidate (around midnight). 2) qa's three sketch tickets.
-3) b095b83b9a (answered: 89e928bbdc, the screen's y was the wrong way round with a view). 4) the rest of the 144, biggest cause first. **Newest (22:40): vibe2 is kept for the release until qa's
-verdict on the 05:00 candidate: nothing of mine runs there.** Builds, tests and replays go to spark (open since 22:20, one at a time,
-through ~/bin/slot; NOSHAPE_RB_HOST=spark); ymini's slot is fine for tests. If spark stops answering: start nothing there, tell the lead.
-p17v-ac, pr-00 and pq-01 are out of the queue (units skasm-a72, -pq, -pq3, -v18 stopped); the Macs stay with the release.
+**The lead's orders in force:** the v0.4.113 candidate is fb6ed5490a, main is open: land the stack once the crate tests, clippy, the
+player and the app show nothing worse, no deadline. vibe2 is only for the land queue, and held until about 03:00: queue as usual,
+after a fetch, with land.sh from today's main (it skips vibe2's clippy). **Start nothing new on either Mac until qa's release checks
+are done**; my one ticket on ymini2 (clippy) stays in line. Player, app and builds: spark, through its queue. If spark stops
+answering: start nothing there, tell the lead. After the stack: CONSTRAINTS, ELLIPSE, SESSIONS, sp154r, the rest of the 144.
 
-**1. The stack: agent/skasm-next = c0d750a46c (worktree /root/projects/noshape-wt/skasm-next), 19 commits on 69c7a51044, one fix
-each.** NOT landed. The first test run (22:12) had 8 failures, all fixed and folded into their commits; sketch and scene passed at
-22:29, before the last two changes (the plumb rule from a chain's third line on; Trim keeps a selected construction curve).
-docs/TICKETS.md still names older hashes: put the landed ones there.
+**1. The stack: agent/skasm-next = c0d750a46c, 19 commits on 69c7a51044, one fix each.** NOT landed; it merged cleanly with
+fb6ed5490a. docs/TICKETS.md still names older hashes: put the landed ones there. The worktree skasm-next is now on the branch
+agent/skasm-ell (one commit more, see 3): `git checkout agent/skasm-next` before landing.
 - 4ff6d9cb28 skasm: before a line's first click a line's end the pointer lights in passing wakes (live2 ev1215-sketch-line2-midpoint-wake)
 - 90762c0fec skasm: a level line drawn across one drawn downward is Perpendicular either way, and above the middle of one ending level with the Origin (live2 hm1224-crossway)
 - 1bfa51b933 skasm: a centre point arc's end clicked near the Origin or a point off its circle takes neither (live ac476-arc-end-origin-1..3, cparc-end-1121)
@@ -37,37 +35,51 @@ docs/TICKETS.md still names older hashes: put the landed ones there.
 - c0d750a46c skasm: under Trim a selected construction curve stays selected as the pointer crosses it, so a click on it only unselects it (live cq173-trim-construction s46-47)
 - Open beside them: Parallel on three lines (live keeps the third, one take only: not fitted).
 
-**2. Running and still to run (scripts and logs in /root/tmp/skasm; units skasm-p5, -p6, -p8, -p9, -p10 are stopped, nothing left on vibe2):**
-- **skasm-s1 (s1.sh, s1.log; on spark, one step after the other):** build of c0d750a46c (BUILD, s1b.log; player ~/tmp/skasm/play7),
-  the 188 takes of first.lst (FIRST; first7.res), full tests of sketch, scene, part-studio-ui (TESTS, 0 is green; s1t.log), then all
-  takes of sel5.lst (all7.res), END. NEW and WORSE are against all1 to all4.res.
-- **Played already, not to be played again:** play5 (the stack before its corrections) over 2,916 of 3,022 takes on vibe2: all5.res,
-  2,667 match, 45 new, 82 worse (worse5.lst), 106 not played (missing5.lst). first.lst is those 82 and 106. Some of the 82 failed
-  only from vibe2's load (four did, and matched alone), some from the 0.9 px midpoint limit, now 0.4 px (hm1223-levcirc-b s41).
-- **The app: none of the 40 takes was played** (p6 was still waiting in vibe2's queue). noshape's ui_script tests passed there (22:36).
-  To do on spark, after skasm-s1: build the app of c0d750a46c, then the list in p6.sh (three apps at a time, `/skasm/` in the
-  command): eight line2-midpoint-wake of the 23, crossway, perplevel, perppoint, sp154r, te150-split-arc, sktools2-split and the
-  rest. The lead wants five of the 23 seen in the app before the stack lands. app-73 on vibe2 is x86 and two changes older.
-- **The debug build** (p10.sh, written for vibe2: set the host to spark first; dbg.py patches skasm-par and takes it back; never
-  commit it): prints which snap takes the block's corner from 8 to 9 px at 0.0889 mm/px in hm1218-snapprio (s2505, s2523; live
-  stops below 8 px).
-- live2 (relay, 22:20): ELLIPSE-CLICKS first take: an ellipse's 2nd and 3rd click take only a line's end or a Point (QUADRANT, then
-  COINCIDENT), never a midpoint or a line; an elliptical arc's start beyond the long axis' end is not refused (minor = half the
-  major). Code it when hm1224-ellclick has its second take. Asked at 22:21: RIM-AT-LINE-END, LINE-UP-FROM-RIM.
-- Read and left: ta1218-vert-f26 (our rule covers it, the player differs), sn152-on-line (0.36 mm in a turned view),
-  te150g-p2 (one take against the measured reach), sketch-mirror-box-select (its sibling take disagrees).
-- **Worktree skasm-par** (/root/projects/noshape-wt/skasm-par, branch agent/skasm-midwake) belongs to skasm-s1: don't edit
-  or reset it while they run. If its tests fail: stop skasm-s1, fix in skasm-next, reset
-  skasm-par to it, start it again (systemd-run line as in "How to run").
+**2. What runs where (scripts and logs in /root/tmp/skasm, units skasm-<name>):**
+- **Crate tests: green.** sketch, scene, part-studio-ui on ymini2 at 00:04, 2,451 passed, none failed (s5.log).
+- **s8 (ymini2, in line behind qa): clippy** --all-targets -D warnings on sketch, scene, part-studio-ui, noshape. s8.log: CLIPPY 0 is
+  green, then END. It checks agent/skasm-ell's tree, so the ellipse commit too. s9 (the ellipse tests) is stopped: run them on spark.
+- **s2 (spark): the app of c0d750a46c, then all takes.** s2.log: TAKES (after the 40 takes of p6.lst, app-74; while they run:
+  spark ~/tmp/skasm/p6.lst.log), APPTESTS (0 is green; s2t.log), the line "all7 played ... NEW ... WORSE" (all7.res), END. At 01:16
+  the app had played 16: 15 match (all eight line2-midpoint-wake, crossway t1 and t2, sp154r-handle-drag, te150-split-arc,
+  ac476-arc-end-origin 1 to 3); hm1224-perplevel t1 differs first at s34's message ("Sketch 1 has been canceled. Restore" in live, none in
+  ours): find out whether the stack does that.
+- **s6 (spark, after s2): the baseline.** The same player on the code before the stack (agent/skasm-basep = 69c7a51044 and the
+  player's commit), over every take that differs in all7 or first7: base7.res. **Only a take that is worse there than here counts
+  against the stack**: compare all7.res/first7.res with base7.res by take, first differing step and field.
+- **s3 (spark, after s6): the debug build** for the crowded corner (dbg.py patches skasm-par and takes it back; s3.log, SNAPDBG lines).
+- s2, s6 and s3 use the worktree skasm-par, and s6 and s3 switch its branch: don't touch it until s3's END.
+- **The first 188 takes (first7.res): 172 match, 11 marked worse, none shown to be the stack's.** Nine went past the first sketch's OK,
+  where the older players stopped (parx t1 t2 s161, centreother t1 t2 s77, rim590-cparc-start-off-mid s38, rim592-mirror-vs-b590 s44,
+  tc583 s37, tc586 s31, rect-r-after-corner s30): the baseline decides. sketch-trim-drag and sketch-undo-trim failed in a run
+  before the stack too and matched in others: replay each alone. parx s161: live's PARALLEL is probably with a line of an earlier
+  sketch, which I think the player doesn't show (not checked).
 
-**What comes next:** read s1.log: fix or drop a commit that makes a take worse. Then the app: the eight line takes and
-the fixed takes must match in the app. Then wait for the lead to name the 05:00 candidate (around midnight), rebase on main,
-land.sh in a unit, tick off the tickets, remove worktree skasm-next. Meanwhile section 4.
+**What comes next:** read s2.log, s6.log, s8.log. If nothing is worse than the baseline and clippy is 0: check out agent/skasm-next,
+rebase on origin/main, `git diff --stat origin/main...HEAD`, land.sh in a unit; then the tickets with the landed hashes. If a commit makes
+a take worse, take that one commit out or fix it.
 
-**3. qa's tickets are written (docs/TICKETS.md, 88a36f478c):** CONSTRAINTS, ELLIPSE and SESSIONS with their causes,
-SPLINE-TIP-LEVEL reopened, SPLIT-ARC-MIDDLE new, the crowded snaps at 799 of 807. Tick them off once seen in the app.
+**3. Next batch, on agent/skasm-ell (71411896d2), not in the stack:** live2's ellipse clicks (hm1224-ellclick, two takes alike): the 2nd
+and 3rd click take a point or a line's end (QUADRANT, COINCIDENT), never a line or its middle; an elliptical arc goes through its
+start, half the major radius when that lies beyond the long axis' end. Two tests in sketch_mode.rs; the arc's passed, the
+other failed twice from its own setup and is not run since its last fix. External points and edges: not measured, left as they were.
 
-**4. Still open:**
+**4. qa's three tickets:**
+- CONSTRAINTS: sp154r s38 matches in the app now. vperp2 s429 should be fixed by b1089b6834 (in the app list). ptcircref2 s185: open.
+- SESSIONS: arcprofile s102 (08099d41e4) and editlate s97 (89a7114a5c) should be fixed (in the app list). editlate2 s164 is no target: live's
+  own sketch stops responding there (a new line and a drag do nothing).
+- ELLIPSE: rare-level and rare-snap should be fixed by a80a8cc6e1 (in the app list). rare-drag s31: open.
+
+**5. live2's answers and what I asked (relay, 01:15):**
+- LEVEL-ACROSS-LOW, first take: after a hover HORIZONTAL in all seven cells, by a jump PERPENDICULAR from 15 mm above the end on. It
+  contradicts hm1224-crossway t1 and t2 (after a hover, PERPENDICULAR). The level line is 12 mm to each side against 10: I asked
+  for both widths. 90762c0fec stays, it matches crossway; look again with the answer.
+- LINE-UP-FROM-RIM, first take: from a rim's rightmost point straight up is TANGENT, never VERTICAL (ours). Code it with t2.
+- FILLET-GAP (nothing made, both stay picked) agrees with 19b301f4c2; DIM-EDGE-ON-PLANE with 89a7114a5c. dimreach is settled:
+  the curve lights up to 7 px, the value from 7.5 px on. RIM-AT-LINE-END is being recorded.
+- Read and left: ta1218-vert-f26, sn152-on-line (0.36 mm in a turned view), te150g-p2, sketch-mirror-box-select.
+
+**6. Still open:**
 - SKETCH-SNAP-PRIORITY-CROWDED (P1), eight states, t1 = t2: play with starts.json beside the takes, read with clus.py / cells2.py
   (vibe2 ~/tmp/skasm, results sn-out). Best lead: s2507, s2525 (close zoom, 0.0889 mm/px): ours takes the block's corner over a
   line's midpoint from 8.6 px, live from under 7.5; at 0.1778 mm/px both agree. `plane_vertex_snap` limits it to 7.5, so the
@@ -91,7 +103,7 @@ feel-flange = t2, patseed-d and -d3 = t1.
 play edgemid* (the player picks no part edges: the app). Tickets to add or close once replayed: POINT-TOOL-LINGER,
 LINES-APART-ORDER, FIX-WITH-PLANE, DIM-EXTENSION-LINE-DRAG, ASM-MATE-DRAG-433.
 
-**7. Clean up after use:** vibe2 ~/tmp/skasm (playe, play3, play4, play5, epp-*, nt, nt-out, va-out, va-g, all1 to all5,
+**7. Clean up after use:** agent/skasm-basep and spark playb, base7, app-74, bis; vibe2 ~/tmp/skasm (playe, play3, play4, play5, epp-*, nt, nt-out, va-out, va-g, all1 to all5,
 all4-old, app-71 to app-73, g1-*, ab0, ab1, snp, dr); spark app-69, app-70, app-base, ~/tmp/skasm/tk, plb, pl, pa1;
 skasm-open's copies on ymini and spark; branches agent/skasm-undo, -l1 to -l3, -rim, -mate, -all; worktree skasm-next once
 landed. /root/skasm-scratch/shellcorpus stays: one of the last copies of the Shell corpus.
