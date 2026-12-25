@@ -202,6 +202,37 @@ fn tools_cut_off(cx: &mut TestAppContext, window: AnyWindowHandle, from: usize, 
     cut
 }
 
+#[gpui::test]
+fn the_tool_search_keeps_the_cards_margin(cx: &mut TestAppContext) {
+    if !in_theme("the_tool_search_keeps_the_cards_margin") {
+        return;
+    }
+    let (window, view) = part_studio(cx, "new-look-tool-search");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.toggle_palette(w, cx))).unwrap();
+    draw(cx, window);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_input("fil");
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let (popup, info) = (vcx.debug_bounds("tool-search").expect("the popup"), vcx.debug_bounds("tool-search-info").expect("what the first tool does"));
+    let width = cx.update_window(window, |_, w, _| w.viewport_size().width).unwrap();
+    assert_eq!(width - popup.right(), px(noshape_ui::pane_margin()), "from the window's edge");
+    assert_eq!(popup.right() - info.right(), px(noshape_ui::t().form.pad), "the text inside the popup");
+}
+
+/// GPUI stops the app when a button is given a second hover style.
+#[gpui::test]
+fn section_view_and_flatten_open(cx: &mut TestAppContext) {
+    if !in_theme("section_view_and_flatten_open") {
+        return;
+    }
+    let (window, view) = part_studio(cx, "new-look-section-flatten");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_section_dialog(w, cx))).unwrap();
+    draw(cx, window);
+    assert!(view.read_with(cx, |v, _| v.section_dialog_state().is_some()), "Section view is open");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_flatten(w, cx))).unwrap();
+    draw(cx, window);
+}
+
 /// A view's picture, painted at the back of an app window.
 struct Picture;
 

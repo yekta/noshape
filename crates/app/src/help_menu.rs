@@ -75,7 +75,7 @@ impl Render for GuideView {
                 .id("guide-whole")
                 .px(px(16.))
                 .pb(px(12.))
-                .text_size(px(14.))
+                .text_size(noshape_ui::pane_text(14.))
                 .text_color(pal.link)
                 .underline()
                 .cursor_pointer()

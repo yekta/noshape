@@ -198,12 +198,14 @@ pub struct QuantitySpec {
     /// triad's): a full 1 px border, blue `#1651b0` while focused, no fill;
     /// invalid is pink without a tooltip.
     pub canvas: bool,
+    /// As tall as a dialog's other fields, in the new look.
+    pub tall: bool,
 }
 
 impl QuantitySpec {
     /// A length or angle (or other dimensioned) quantity.
     pub fn quantity(dim: Dim) -> Self {
-        Self { dim, integer: false, expressions: true, range: (None, None), label: None, invalid_tip: None, text_px: 13.33, select_on_focus: true, canvas: false }
+        Self { dim, integer: false, expressions: true, range: (None, None), label: None, invalid_tip: None, text_px: 13.33, select_on_focus: true, canvas: false, tall: false }
     }
 
     /// A count (whole number, unitless).
@@ -233,6 +235,15 @@ impl QuantitySpec {
 
     pub fn caret_on_focus(mut self) -> Self {
         self.select_on_focus = false;
+        self
+    }
+
+    /// As tall as the dropdowns and selection fields beside it, in the new look.
+    pub fn tall(mut self) -> Self {
+        self.tall = noshape_ui::floating();
+        if self.tall {
+            self.text_px = noshape_ui::t().font.size.body;
+        }
         self
     }
 
@@ -534,7 +545,8 @@ impl gpui_kit::Render for QuantityInput {
             // Live: 75 x 26 px with the border.
             noshape_ui::handle_field(field, focused, invalid).h(px(26.)).flex().items_center()
         } else {
-            field.px(px(0.)).shape_inset(px(0.), noshape_ui::apart(0.)).map(noshape_ui::input_box)
+            let field = field.px(px(0.)).shape_inset(px(0.), noshape_ui::apart(0.)).map(noshape_ui::input_box);
+            if self.spec.tall { field.h(noshape_ui::pane_row(0.)).flex().items_center() } else { field }
         };
         div()
             .id("qty")

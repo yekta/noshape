@@ -17,6 +17,16 @@ pub fn form_edge<E: Styled>(frame: E) -> E {
     if floating() { frame.rounded(px(t.form.radius)) } else { frame }
 }
 
+/// How wide a [`narrow_form`] of `width` is, for a dialog that pads its rows itself.
+pub fn dialog_width(width: f32) -> Pixels {
+    px(if floating() { width + 2. * t().form.pad } else { width })
+}
+
+/// The name of a group of settings in a dialog that lays itself out.
+pub fn group_label() -> Div {
+    form_label().pt(px(t().space.xs))
+}
+
 /// Where a feature dialog opens in the graphics area.
 pub fn form_place() -> Point<Pixels> {
     let look = &t().form;
@@ -376,6 +386,14 @@ pub fn search_toggle(cell: Stateful<Div>, on: bool, icon: impl IntoElement) -> S
     cell.child(icon)
 }
 
+/// A button inside a [`search_box`], at its right.
+pub fn search_end(cell: Stateful<Div>) -> Stateful<Div> {
+    let t = t();
+    let hover = paint(t.state.hover);
+    let side = px(t.search.height - 2. * t.search.right);
+    cell.flex().flex_none().items_center().justify_center().size(side).rounded(px(t.radius.small)).cursor_pointer().hover(move |d| d.bg(hover))
+}
+
 /// Where the search is typed.
 pub fn search_input(input: Div) -> Div {
     let t = t();
@@ -587,4 +605,14 @@ pub fn page_knob(knob: Div, middle: f32) -> Div {
 /// The height a [`slider`] takes.
 pub fn slider_height() -> f32 {
     t().form.foot.knob_size + 2.
+}
+
+/// The room beside the settings of a dialog that has `own` there.
+pub fn side_room(own: f32) -> f32 {
+    if floating() { t().form.pad } else { own }
+}
+
+/// The size of a page's name that Classic sets at `own` in a field too low for it.
+pub fn name_size(own: f32) -> Pixels {
+    px(if floating() { t().modal.title } else { own })
 }

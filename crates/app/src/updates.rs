@@ -329,7 +329,7 @@ pub fn card(window: &Window, cx: &App) -> Option<AnyElement> {
         cx.refresh_windows();
     }, cx)
     .max_w(max_w)
-    .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(3.)), blur_radius: px(5.), spread_radius: px(0.), inset: false }]);
+    .when(!noshape_ui::floating(), |d| d.shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(3.)), blur_radius: px(5.), spread_radius: px(0.), inset: false }]));
     Some(div().absolute().left_0().right_0().bottom(px(CARD_BOTTOM)).flex().justify_center().child(deferred(bubble).with_priority(50)).into_any_element())
 }
 

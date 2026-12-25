@@ -215,3 +215,21 @@ fn a_screens_own_buttons_take_the_look() {
         });
     }
 }
+
+/// A table's rows: striped in Classic, else a line above each but the first; its head has a line below only in Classic.
+#[test]
+fn a_tables_rows_keep_their_stripes_in_classic() {
+    let stripe = gpui_kit::rgb(0xfafafa);
+    let row = |first: bool| table_row(div().bg(stripe), first);
+    let top = |first: bool| row(first).style().border_widths.top;
+    themes(|_| {
+        assert_eq!(fill(&mut row(false)), Some(stripe.into()));
+        assert!(top(false).is_none() && page_head(div().h(px(44.))).style().size.height == div().h(px(44.)).style().size.height);
+    });
+    for theme in ["light", "dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            assert_ne!(fill(&mut row(false)), Some(stripe.into()));
+            assert!(top(true).is_none() && top(false).is_some() && page_head(div()).style().border_widths.bottom.is_some());
+        });
+    }
+}

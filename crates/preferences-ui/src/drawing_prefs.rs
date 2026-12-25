@@ -59,9 +59,9 @@ impl DrawingPrefsView {
             })
             .relative()
             .w(px(SELECT_W))
-            .h(px(34.))
-            .pl(px(10.))
-            .pr(px(10.))
+            .h(noshape_ui::item_height(34.))
+            .pl(noshape_ui::room(10.))
+            .pr(noshape_ui::room(10.))
             .flex()
             .items_center()
             .justify_between()
@@ -70,7 +70,7 @@ impl DrawingPrefsView {
             .border_color(if self.open.is_some() { rgb(0x1651b0) } else { rgb(0xaaaaaa) })
             .bg(rgb(0xffffff))
             .cursor_pointer()
-            .text_size(px(14.))
+            .text_size(noshape_ui::text_step(14.))
             .text_color(pal.text)
             .map(|d| noshape_ui::page_select(d, SELECT_W, self.open.is_some()))
             .child(div().flex_1().min_w_0().truncate().child(label))
@@ -117,8 +117,8 @@ impl Render for DrawingPrefsView {
         v_flex()
             .child(
                 h_flex()
-                    .h(px(32.))
-                    .pl(px(15.))
+                    .h(noshape_ui::item_height(32.))
+                    .pl(noshape_ui::room(15.))
                     .border_b_1()
                     .border_color(pal.text)
                     .map(noshape_ui::page_section)
@@ -126,12 +126,12 @@ impl Render for DrawingPrefsView {
             )
             .child(
                 v_flex()
-                    .pl(px(15.))
-                    .pt(px(16.))
-                    .child(div().h(px(21.)).text_size(px(14.)).line_height(px(21.)).text_color(pal.text).map(noshape_ui::page_label).child("Background color of model space (imported DWG and DXF files)"))
-                    .child(div().mt(px(9.)).child(select))
+                    .pl(noshape_ui::room(15.))
+                    .pt(noshape_ui::room(16.))
+                    .child(div().h(px(21.)).text_size(noshape_ui::text_step(14.)).line_height(px(21.)).text_color(pal.text).map(noshape_ui::page_label).child("Background color of model space (imported DWG and DXF files)"))
+                    .child(div().mt(noshape_ui::room(9.)).child(select))
                     .child(
-                        h_flex().mt(px(24.)).child(
+                        h_flex().mt(noshape_ui::room(24.)).child(
                             div()
                                 .id("drawing-prefs-save")
                                 .map(|d| {
@@ -141,13 +141,13 @@ impl Render for DrawingPrefsView {
                                 .map(|d| match noshape_ui::floating() {
                                     true => noshape_ui::page_button(d, changed),
                                     false => d
-                                        .h(px(33.))
-                                        .px(px(11.))
+                                        .h(noshape_ui::item_height(33.))
+                                        .px(noshape_ui::room(11.))
                                         .flex()
                                         .items_center()
                                         .rounded(px(3.))
                                         .bg(gpui_kit::rgb_static(0x1651b0))
-                                        .text_size(px(14.))
+                                        .text_size(noshape_ui::text_step(14.))
                                         .text_color(gpui_kit::rgb_static(0xffffff))
                                         .when(!changed, |d| d.opacity(0.4)),
                                 })

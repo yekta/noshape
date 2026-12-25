@@ -37,18 +37,11 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
         let changed = on.get() != saved;
         let info = rgb(0x094174);
         let bullets = |items: &[&'static str]| v_flex().pl(px(28.)).children(items.iter().map(|t| h_flex().gap(px(10.)).child(div().child("•")).child(div().child(*t))));
-        let title = h_flex()
-            .w(px(598.))
-            .h(px(48.))
-            .pl(px(10.))
-            .pr(px(12.))
-            .gap(px(6.))
-            .border_b_1()
-            .border_color(os::modal_rule())
-            .child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child("Workspace protection for"))
-            .child(div().px(px(4.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(rgb(0xfab601)).bg(rgb(0xfff4d6)).text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(crate::ui::user_text(name.clone())))
-            .child(div().flex_1())
-            .child(div().flex_none().child(gpui_kit::component::dialog::DialogClose::new().child(div().id("modal-close").size(px(22.)).flex().items_center().justify_center().cursor_pointer().text_color(pal.text_faint).child(gpui_kit::component::Icon::empty().data(os::GLYPH_CLOSE).size(px(16.))))));
+        let words = [
+            noshape_ui::modal_word(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text), false).child("Workspace protection for").into_any_element(),
+            noshape_ui::modal_word(div().px(px(4.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(rgb(0xfab601)).bg(rgb(0xfff4d6)).text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text), false).child(crate::ui::user_text(name.clone())).into_any_element(),
+        ];
+        let title = crate::os_ui::modal_words(600., 48., words);
         os::modal(dialog, format!("Workspace protection for {name}"), 600.)
             .title(title)
             .child(

@@ -67,13 +67,12 @@ impl MousePrefsView {
         h_flex()
             .id(id)
             .map(|d| crate::ui_script::mark(d, || format!("checkbox:{name}")))
-            .h(px(26.))
-            .gap(px(8.))
+            .h(noshape_ui::item_height(26.))
+            .gap(noshape_ui::room(8.))
             .cursor_pointer()
-            .text_size(px(14.))
+            .text_size(noshape_ui::text_step(14.))
             .line_height(px(21.))
             .text_color(pal.text)
-            .map(noshape_ui::page_label)
             .map(noshape_ui::page_check)
             .child(PreferencesView::checkbox_box(on))
             .child(label)
@@ -94,9 +93,9 @@ impl MousePrefsView {
             })
             .relative()
             .w(px(SELECT_W))
-            .h(px(34.))
-            .pl(px(10.))
-            .pr(px(10.))
+            .h(noshape_ui::item_height(34.))
+            .pl(noshape_ui::room(10.))
+            .pr(noshape_ui::room(10.))
             .flex()
             .items_center()
             .justify_between()
@@ -105,7 +104,7 @@ impl MousePrefsView {
             .border_color(if self.open.is_some() { rgb(0x1651b0) } else { rgb(0xaaaaaa) })
             .bg(rgb(0xffffff))
             .cursor_pointer()
-            .text_size(px(14.))
+            .text_size(noshape_ui::text_step(14.))
             .text_color(pal.text)
             .map(|d| noshape_ui::page_select(d, SELECT_W, self.open.is_some()))
             .child(div().flex_1().min_w_0().truncate().child(current.label()))
@@ -142,32 +141,26 @@ impl MousePrefsView {
         let header = |text: &'static str| {
             div()
                 .w(px(COL_W))
-                .h(px(HEADER_H))
                 .flex()
                 .justify_center()
-                .border_b_1()
-                .border_color(rgb(HEADER_RULE))
-                .map(noshape_ui::page_line)
-                .text_size(px(16.))
-                .font_weight(FontWeight::BOLD)
-                .line_height(px(16.))
+                .when(!noshape_ui::floating(), |d| d.h(px(HEADER_H)).border_b_1().border_color(rgb(HEADER_RULE)).line_height(px(16.)))
                 .child(text)
         };
         let cell = |text: String| {
             let lines: Vec<String> = text.split('\n').map(|l| l.trim_end().to_string()).collect();
-            v_flex().w(px(COL_W)).h_full().pl(px(10.)).items_center().justify_center().text_size(px(14.)).line_height(px(21.)).children(lines.into_iter().map(|l| div().child(l)))
+            v_flex().w(px(COL_W)).h_full().pl(noshape_ui::room(10.)).items_center().justify_center().text_size(noshape_ui::text_step(14.)).line_height(px(21.)).children(lines.into_iter().map(|l| div().child(l)))
         };
         let rows = table_rows(&self.edited).into_iter().map(|(name, d3, d2)| {
             h_flex()
                 .h(px(if name == "Pan" { PAN_ROW_H } else { ROW_H }))
-                .child(div().w(px(COL_W)).h_full().pl(px(20.)).pt(px(23.)).text_size(px(16.)).font_weight(FontWeight::SEMIBOLD).line_height(px(24.)).child(name))
+                .child(div().w(px(COL_W)).h_full().pl(noshape_ui::room(20.)).pt(noshape_ui::room(23.)).text_size(noshape_ui::name_size(16.)).font_weight(FontWeight::SEMIBOLD).line_height(px(24.)).child(name))
                 .child(cell(d3))
                 .child(cell(d2.to_string()))
         });
         v_flex()
             .w(px(TABLE_W))
             .text_color(pal.text)
-            .child(h_flex().child(div().w(px(COL_W))).child(header("3D Part & Assembly")).child(header("2D Drawing")))
+            .child(h_flex().text_size(noshape_ui::name_size(16.)).font_weight(FontWeight::BOLD).map(noshape_ui::page_head).child(div().w(px(COL_W))).child(header("3D Part & Assembly")).child(header("2D Drawing")))
             .children(rows)
             .into_any_element()
     }
@@ -200,11 +193,11 @@ impl Render for MousePrefsView {
             })
         };
         v_flex()
-            .mb(px(38.))
+            .mb(noshape_ui::section_gap(38.))
             .child(
                 h_flex()
-                    .h(px(32.))
-                    .pl(px(15.))
+                    .h(noshape_ui::item_height(32.))
+                    .pl(noshape_ui::room(15.))
                     .border_b_1()
                     .border_color(pal.text)
                     .map(noshape_ui::page_section)
@@ -212,20 +205,20 @@ impl Render for MousePrefsView {
             )
             .child(
                 v_flex()
-                    .pl(px(15.))
-                    .pt(px(15.))
-                    .child(div().h(px(21.)).text_size(px(14.)).line_height(px(21.)).text_color(pal.text).map(noshape_ui::page_label).child("View settings"))
-                    .child(div().mt(px(10.)).child(select))
-                    .child(div().mt(px(25.)).child(self.table()))
+                    .pl(noshape_ui::room(15.))
+                    .pt(noshape_ui::room(15.))
+                    .child(div().h(px(21.)).text_size(noshape_ui::text_step(14.)).line_height(px(21.)).text_color(pal.text).map(noshape_ui::page_label).child("View settings"))
+                    .child(div().mt(noshape_ui::room(10.)).child(select))
+                    .child(div().mt(noshape_ui::room(25.)).child(self.table()))
                     .child(
                         v_flex()
-                            .mt(px(20.))
+                            .mt(noshape_ui::room(20.))
                             .child(Self::checkbox("mouse-reverse-scroll", "Reverse scroll wheel zoom direction", e.reverse_scroll).on_click(toggle(|c| c.reverse_scroll = !c.reverse_scroll)))
                             .child(Self::checkbox("mouse-constrained", "Set default rotation behavior to constrained rotate", e.constrained_rotate).on_click(toggle(|c| c.constrained_rotate = !c.constrained_rotate)))
                             .child(Self::checkbox("mouse-pen", "Use pen input as mouse", e.pen_as_mouse).on_click(toggle(|c| c.pen_as_mouse = !c.pen_as_mouse))),
                     )
                     .child(
-                        h_flex().mt(px(24.)).child(
+                        h_flex().mt(noshape_ui::room(24.)).child(
                             div()
                                 .id("mouse-save")
                                 .map(|d| {
@@ -235,13 +228,13 @@ impl Render for MousePrefsView {
                                 .map(|d| match noshape_ui::floating() {
                                     true => noshape_ui::page_button(d, changed),
                                     false => d
-                                        .h(px(34.))
-                                        .px(px(10.5))
+                                        .h(noshape_ui::item_height(34.))
+                                        .px(noshape_ui::room(10.5))
                                         .flex()
                                         .items_center()
                                         .rounded(px(5.25))
                                         .bg(gpui_kit::rgb_static(0x1651b0))
-                                        .text_size(px(14.))
+                                        .text_size(noshape_ui::text_step(14.))
                                         .text_color(gpui_kit::rgb_static(0xffffff))
                                         .when(!changed, |d| d.opacity(0.4)),
                                 })

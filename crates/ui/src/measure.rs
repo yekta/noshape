@@ -1,4 +1,4 @@
-use crate::{form_tab, form_tabs, medium, paint, t};
+use crate::{floating, form_tab, form_tabs, medium, paint, t};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{Div, FontWeight, Hsla, IntoElement, ParentElement as _, Pixels, Stateful, Styled, div, px};
 use noshape_theme::{MeasureLook, NumberFace, TabStyle};
@@ -58,12 +58,10 @@ pub fn measure_number(number: impl IntoElement, picked: bool) -> Div {
     let m = m();
     div()
         .ml(px(3.))
-        .mb(px(2.))
         .when(m.number_face == NumberFace::Mono, |d| d.font_family(t().font.mono[0].as_str()))
         .text_size(px(m.number))
         .font_weight(FontWeight(m.number_weight))
-        .border_b(px(t().size.border))
-        .border_color(paint(m.number_line))
+        .when(!floating(), |d| d.mb(px(2.)).border_b(px(t().size.border)).border_color(paint(m.number_line)))
         .when(picked, |d| d.bg(paint(m.picked)).text_color(paint(m.picked_ink)))
         .child(number)
 }

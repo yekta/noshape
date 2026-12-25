@@ -105,16 +105,16 @@ impl Render for AddLibraryDialog {
             let on = self.filter == i;
             h_flex()
                 .id(SharedString::from(format!("matlib-nav-{i}")))
-                .h(px(32.))
-                .px(px(6.))
-                .gap(px(6.))
+                .h(noshape_ui::item_height(32.))
+                .px(noshape_ui::room(6.))
+                .gap(noshape_ui::room(6.))
                 .cursor_pointer()
                 .when(noshape_ui::floating(), |d| noshape_ui::page_pick(d, on))
                 .child(match noshape_ui::floating() {
                     true => crate::assets::icon(ICONS[i], 20., cx),
                     false => os::glyph([GLYPH_ONSHAPE, os::GLYPH_OWNED, os::GLYPH_RECENT, os::GLYPH_CREATED, GLYPH_SHARED, GLYPH_PUBLIC][i], 20., if on { pal.accent } else { pal.text }).into_any_element(),
                 })
-                .child(div().text_size(px(14.67)).when(on, |d| d.font_weight(FontWeight::SEMIBOLD).text_color(pal.accent)).when(!on, |d| d.text_color(pal.text)).map(noshape_ui::page_label).child(*label))
+                .child(div().text_size(noshape_ui::text_step(14.67)).when(on, |d| d.font_weight(FontWeight::SEMIBOLD).text_color(pal.accent)).when(!on, |d| d.text_color(pal.text)).map(noshape_ui::page_label).child(*label))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.filter = i;
                     this.selected = None;
@@ -122,7 +122,7 @@ impl Render for AddLibraryDialog {
                 }))
         });
         let rows = self.rows();
-        let cell = |t: String| div().w(px(181.)).pl(px(10.)).truncate().child(t);
+        let cell = |t: String| div().w(px(181.)).pl(noshape_ui::room(10.)).truncate().child(t);
         let table_rows = rows.iter().enumerate().map(|(i, r)| {
             let (lib, doc, owner) = match r {
                 None => ("Noshape Material Library".to_string(), "std.mat".to_string(), "Noshape".to_string()),
@@ -131,11 +131,11 @@ impl Render for AddLibraryDialog {
             let on = self.selected == Some(i);
             h_flex()
                 .id(SharedString::from(format!("matlib-row-{i}")))
-                .h(px(30.))
+                .h(noshape_ui::item_height(30.))
                 .cursor_pointer()
                 .map(|d| match noshape_ui::floating() {
                     true => noshape_ui::page_pick(d, on),
-                    false => d.text_size(px(14.)).text_color(pal.text).when(on, |d| d.bg(gpui_kit::rgb(0xb5dcf5))).when(!on, |d| d.hover(|d| d.bg(pal.row_hover))),
+                    false => d.text_size(noshape_ui::text_step(14.)).text_color(pal.text).when(on, |d| d.bg(gpui_kit::rgb(0xb5dcf5))).when(!on, |d| d.hover(|d| d.bg(pal.row_hover))),
                 })
                 .child(cell(lib))
                 .child(cell(doc))
@@ -152,22 +152,22 @@ impl Render for AddLibraryDialog {
                 h_flex()
                     .h(px(271.))
                     .items_start()
-                    .child(v_flex().w(px(195.)).h_full().pt(px(5.)).border_r_1().border_color(gpui_kit::rgb(0xd0dbe5)).map(noshape_ui::page_line).children(nav))
+                    .child(v_flex().w(px(195.)).h_full().pt(noshape_ui::room(5.)).border_r_1().border_color(gpui_kit::rgb(0xd0dbe5)).map(noshape_ui::page_line).children(nav))
                     .child(
                         v_flex()
                             .flex_1()
-                            .pl(px(20.))
-                            .pr(px(10.))
-                            .pt(px(9.))
-                            .child(h_flex().h(px(30.)).text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(pal.text).map(noshape_ui::page_head).child(cell("Library".into())).child(cell("Document".into())).child(cell("Owner".into())))
+                            .pl(noshape_ui::room(20.))
+                            .pr(noshape_ui::room(10.))
+                            .pt(noshape_ui::room(9.))
+                            .child(h_flex().h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(14.)).font_weight(FontWeight::BOLD).text_color(pal.text).map(noshape_ui::page_head).child(cell("Library".into())).child(cell("Document".into())).child(cell("Owner".into())))
                             .child(div().id("matlib-rows").max_h(px(187.)).overflow_y_scroll().children(table_rows)),
                     ),
             )
             .child(
                 h_flex()
                     .h(px(58.))
-                    .px(px(13.))
-                    .gap(px(8.))
+                    .px(noshape_ui::room(13.))
+                    .gap(noshape_ui::room(8.))
                     .border_t_1()
                     .border_color(gpui_kit::rgb(0xdee2e6))
                     .map(noshape_ui::page_line)
@@ -175,7 +175,7 @@ impl Render for AddLibraryDialog {
                         div()
                             .id("matlib-manage")
                             .flex_1()
-                            .text_size(px(14.))
+                            .text_size(noshape_ui::text_step(14.))
                             .text_color(gpui_kit::rgb(0x094174))
                             .map(noshape_ui::page_link)
                             .cursor_pointer()

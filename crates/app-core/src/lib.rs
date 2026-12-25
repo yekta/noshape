@@ -26,6 +26,7 @@ pub mod file_tab_view;
 pub mod gpu;
 pub mod graphics_prefs;
 pub mod help;
+pub mod history_filter_panel;
 pub mod graphics_prefs_dialog;
 pub mod i18n;
 pub mod icon_roles;
