@@ -752,7 +752,15 @@ impl DrawingEditor {
             DocEvent::TabChanged(t) if *t == this.tab => this.reload(cx),
             DocEvent::TabChanged(t) => this.studio_changed(*t, cx),
             DocEvent::Reloaded | DocEvent::TabsChanged | DocEvent::UnitsChanged { .. } => {
+                // A step was undone (there is one to redo), not written by an agent.
+                let undone = matches!(ev, DocEvent::Reloaded) && this.doc.read(cx).session.undo_tops().1.is_some();
+                let before = undone.then(|| this.drawing.sheets.clone());
                 this.reload(cx);
+                // An undo leaves nothing selected (live hm1224-drw-sectiondrag s64, -sectline s49, -viewdrag2 s23).
+                if before.is_some_and(|b| b != this.drawing.sheets) {
+                    this.selection.clear();
+                    this.redraw(cx);
+                }
                 let mut tabs: Vec<TabId> = this.sources.keys().map(|k| k.tab).collect();
                 tabs.dedup();
                 for t in tabs {

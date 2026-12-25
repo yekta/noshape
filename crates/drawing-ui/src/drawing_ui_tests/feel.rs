@@ -2067,6 +2067,14 @@ fn a_dragged_view_moves_alone_until_release_and_esc_puts_it_back(cx: &mut TestAp
         assert_eq!((pos(cx, base), pos(cx, child)), (b0, c0), "one undo puts both back");
         assert!(cx.update(|cx| editor.read(cx).selection.is_empty()), "unselected by the undo");
     }
+    // What the undone step didn't touch is unselected too (live hm1224-drw-sectiondrag s64: a line of the Top view).
+    cx.update(|cx| editor.update(cx, |e, cx| e.delete_view(child, cx)));
+    draw(cx, window);
+    cx.update(|cx| editor.update(cx, |e, _| e.selection = vec![Sel::View(base)]));
+    cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
+    draw(cx, window);
+    assert_eq!((pos(cx, base), pos(cx, child)), (b0, c0), "the deleted view is back, the other where it was");
+    assert!(cx.update(|cx| editor.read(cx).selection.is_empty()), "nothing selected after the undo");
 }
 
 /// Live hm1224-drw-box (s99-104): Esc while a box is dragged takes the box off at once and the release selects nothing;
