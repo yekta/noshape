@@ -6057,11 +6057,11 @@ impl SketchEditor {
     }
 
     /// Whether the pointer on the pixel centred at `centre` (screen px) is in live's pick square of the sketch point at
-    /// `q` (tarc581): within 8 px of it on both screen axes, one 8 px left of or above the pointer included, one 8 px right of
-    /// or below it not (live2 hm1224-dimfil s417, hm1218-patclick a, d, f).
+    /// `q` (tarc581): within 8 px of it on both screen axes, one 8 px beside or above the pointer included, one 8 px below it
+    /// not (live2 hm1224-dimfil s417, hm1218-patclick a, d, f, hm1223-polyscan s137: a corner 8 px to the right).
     pub fn in_pixel_square(&self, q: DVec2, centre: DVec2) -> bool {
         let (off, r) = (self.plane_to_screen(q) - centre, self.point_square_px());
-        off.min_element() >= -r - 1e-3 && off.max_element() < r - 1e-3
+        off.x.abs() <= r + 1e-3 && off.y >= -r - 1e-3 && off.y < r - 1e-3
     }
 
     /// The free point a pick at pixel `centre` takes over a Fixed one there, whatever the two distances (live2
@@ -17230,13 +17230,13 @@ mod tests {
     /// Live2 hm1224-dimfil s417 (two takes), hm1218-patclick a, d, f (two each): a point 8 px left of the pointer's pixel to the
     /// last digit is under it, a side's end 8 px below it isn't, the side is.
     #[test]
-    fn a_point_8_px_left_of_the_pointer_is_in_its_square_8_px_below_it_isnt() {
+    fn a_point_8_px_beside_the_pointer_is_in_its_square_8_px_below_it_isnt() {
         let (mut ed, _) = editor(Tool::Select);
         let wpp = 0.275365e-3;
         ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
-        for (left, held) in [(8.0, true), (8.0 + 1e-6, true), (8.1, false), (-7.9, true), (-8.0, false)] {
+        for (left, held) in [(8.0, true), (8.0 + 1e-6, true), (8.1, false), (-7.9, true), (-8.0, true), (-8.1, false)] {
             assert_eq!(ed.in_pixel_square(v(-left, 3.0) * wpp, DVec2::ZERO), held, "{left} px to the left");
-            assert_eq!(ed.in_pixel_square(v(3.0, left) * wpp, DVec2::ZERO), held, "{left} px above");
+            assert_eq!(ed.in_pixel_square(v(3.0, left) * wpp, DVec2::ZERO), held && left > -8.0, "{left} px above");
         }
     }
 
