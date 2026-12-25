@@ -2787,7 +2787,7 @@ fn coincident_takes_a_part_edges_middle_by_where_the_click_is(cx: &mut TestAppCo
         pointer.frames(cx, &view);
         let (own, middle) = (at(cx, 0.007, 0.009), at(cx, 0.0, 0.0));
         let near = middle + DVec2::new(-6.0, below);
-        let mut coincident = |cx: &mut TestAppContext, to: DVec2, hovered: bool| {
+        let coincident = |cx: &mut TestAppContext, to: DVec2, hovered: bool| {
             cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Constraint(ConstraintTool::Coincident), w, cx))).unwrap();
             draw(cx, window);
             pointer.move_to(cx, &view, own);
