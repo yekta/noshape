@@ -113,6 +113,12 @@ lg = 16
 xl = 24
 
 [radius]
+xs = 2
+sm = 2
+md = 3
+lg = 4
+xl = 4
+full = 999
 small = 2
 control = 3
 least = 0
@@ -131,6 +137,41 @@ icon-tool = 20
 border = 1
 focus-ring = 2
 item-gap = 0
+
+[size.xs]
+height = 18
+radius = "radius.xs"
+side = 4
+text = "font.size.caption"
+icon = 12
+
+[size.sm]
+height = 22
+radius = "radius.sm"
+side = 6
+text = "font.size.label"
+icon = 12
+
+[size.md]
+height = 28
+radius = "radius.md"
+side = 8
+text = "font.size.body"
+icon = 16
+
+[size.lg]
+height = 36
+radius = "radius.lg"
+side = 8
+text = "font.size.body"
+icon = 16
+
+[size.xl]
+height = 44
+radius = "radius.xl"
+side = 12
+text = "font.size.title"
+icon = 16
 
 [shadow]
 control = []

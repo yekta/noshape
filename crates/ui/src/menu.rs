@@ -1,4 +1,4 @@
-use crate::{State, apart_down, floating, line, paint, shadow, t};
+use crate::{State, apart, apart_down, around_items, floating, line, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{AnyElement, BoxShadow, Div, ElementId, InteractiveElement, IntoElement, ParentElement as _, SharedString, Stateful, StyleRefinement, Styled, div, point, px};
 use noshape_theme::KeyStyle;
@@ -11,6 +11,7 @@ pub fn menu() -> Div {
         .flex_col()
         .joined()
         .p(px(t.space.xs))
+        .when(floating(), |d| around_items(d, t.menu.inset))
         .rounded(px(t.radius.popup))
         .bg(paint(t.surface.raised))
         .border(px(t.size.border))
@@ -20,10 +21,29 @@ pub fn menu() -> Div {
         .text_color(paint(t.text.primary))
 }
 
+/// The app's menu for the UI library's popup menus.
+pub fn popup_menu_look() -> gpui_kit::component::theme::MenuLook {
+    let t = t();
+    gpui_kit::component::theme::MenuLook {
+        row: px(t.menu.row),
+        row_radius: px(t.menu.corner),
+        row_inset: apart(0.),
+        radius: px(t.radius.popup),
+        room: px(t.menu.inset),
+        line: paint(t.border.subtle),
+        shadow: shadow(|s| &s.popup).into(),
+    }
+}
+
+/// The height a [`menu_frame`] adds to its rows, its lines included.
+pub fn menu_frame_ends() -> f32 {
+    2. * (t().menu.inset - f32::from(apart(0.)))
+}
+
 /// The box of a menu that lays its rows out itself.
 pub fn menu_frame<E: Styled + InteractiveElement>(frame: E) -> E {
     let t = t();
-    frame.joined().p(px(t.menu.inset)).rounded(px(t.radius.popup)).bg(paint(t.surface.raised)).border_color(paint(t.border.subtle)).shadow(shadow(|s| &s.popup))
+    around_items(frame.joined(), t.menu.inset).rounded(px(t.radius.popup)).bg(paint(t.surface.raised)).border_color(paint(t.border.subtle)).shadow(shadow(|s| &s.popup))
 }
 
 pub fn menu_row_corner<E: Styled>(row: E) -> E {
@@ -114,7 +134,7 @@ pub fn shortcut(keys: &str) -> Div {
             .justify_center()
             .h(px(t.keys.height))
             .min_w(px(t.keys.min_width))
-            .rounded(px(t.radius.small))
+            .rounded(px(t.radius.xs))
             .text_size(px(t.font.size.caption));
         let key = match t.keys.style {
             KeyStyle::Outlined => key.px(px(t.space.xxs)).border(px(t.size.border)).border_color(paint(t.border.control)).text_color(paint(t.text.primary)),
@@ -128,5 +148,5 @@ pub fn shortcut(keys: &str) -> Div {
 /// The fill of a key drawn by its caller, in themes that fill keys.
 pub fn key_fill<E: Styled>(key: E) -> E {
     let t = t();
-    key.rounded(px(t.radius.small)).bg(paint(t.state.pressed))
+    key.rounded(px(t.radius.xs)).bg(paint(t.state.pressed))
 }

@@ -160,7 +160,7 @@ pub fn rail() -> Div {
         // and out of reach: two columns share the gap between them.
         let width = t.shell.rail - t.shell.side;
         let beside = (width - t.shell.rail_button) / 2.;
-        return rail.flex_wrap().overflow_hidden().w(px(width)).px(px(beside)).gap_x(px(2. * beside)).ml(px(t.shell.side)).pt(px(t.space.sm)).gap_y(px(t.space.xxs));
+        return rail.flex_wrap().overflow_hidden().w(px(width)).px(px(beside)).gap_x(px(2. * beside)).ml(px(t.shell.side)).pt(px(t.space.sm)).gap_y(px(t.space.xs));
     }
     let border = px(t.size.border);
     rail.w(px(t.shell.rail)).pt(px(t.space.xxs)).gap(px(t.space.xs)).bg(paint(t.shell.rail_fill)).border_color(paint(t.border.subtle)).border_r(border).border_t(border)
@@ -195,7 +195,7 @@ pub fn strip(strip: Div) -> Div {
     if !floating() {
         return strip.pt(px(t.size.border)).mr(px(-t.size.border));
     }
-    strip.mr(px(t.shell.side)).p(px(t.space.xs)).gap(px(t.space.xxs)).rounded(px(t.radius.panel)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
+    strip.mr(px(t.shell.side)).p(px(t.space.xs)).gap(px(t.space.xxs)).rounded(px(t.radius.md + t.space.xs)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
 }
 
 /// A button of the [`strip`]: `any` of its panels is open, `on` this one's.
@@ -262,7 +262,7 @@ pub fn corner_tools(bar: Stateful<Div>) -> Stateful<Div> {
     let t = t();
     let bar = bar.absolute().bottom_0().flex().items_center().joined();
     if floating() {
-        return bar.right(px(t.shell.side)).p(px(t.space.xs)).gap(px(t.space.xxs)).rounded(px(t.radius.panel)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel));
+        return bar.right(px(t.shell.side)).p(px(t.space.xs)).gap(px(t.space.xxs)).rounded(px(t.radius.md + t.space.xs)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel));
     }
     bar.right_0().h(px(30.)).px(px(5.)).gap(px(5.)).bg(paint(t.surface.panel).opacity(0.75))
 }
@@ -281,7 +281,7 @@ pub fn corner_values_alone(values: Div) -> Div {
         return values;
     }
     let t = t();
-    values.h(px(30. + 2. * t.space.xs)).right(px(120. + t.space.xs)).px(px(t.space.md)).rounded(px(t.radius.panel)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
+    values.h(px(t.size.md.height + 2. * t.space.xs)).right(px(120. + t.space.xs)).px(px(t.space.md)).rounded(px(t.radius.md + t.space.xs)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
 }
 
 /// The Features or instance list beside the [`rail`].

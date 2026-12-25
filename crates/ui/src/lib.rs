@@ -41,7 +41,7 @@ pub use focus::{cell_editor, cell_frame, cell_frame_in, focus_ring, shadow_ring,
 pub use form::*;
 pub use icon::{Glyph, glyph};
 pub use measure::*;
-pub use menu::{key_fill, menu, menu_frame, menu_item, menu_line, menu_line_height, menu_row_corner, menu_separator, select_box, select_focus, shortcut, tool_menu_row};
+pub use menu::{key_fill, menu, menu_frame, menu_frame_ends, menu_item, menu_line, menu_line_height, menu_row_corner, menu_separator, popup_menu_look, select_box, select_focus, shortcut, tool_menu_row};
 pub use modal::*;
 pub use page::*;
 pub use panel::{dialog, dialog_header, panel, rail_button, toolbar, toolbar_separator};
@@ -117,6 +117,13 @@ pub fn list_item<E: Styled>(row: E) -> E {
 /// How far inside an item each side of its fill is drawn, `gap` being the room already there.
 pub fn apart(gap: f32) -> Pixels {
     px(((t().size.item_gap - gap) / 2.).max(0.))
+}
+
+/// The room of a box with a line around items above each other: as much between their fills and its outer edge above and
+/// below as beside, so that its corner (theirs plus `room`) runs side by side with theirs.
+pub fn around_items<E: Styled>(frame: E, room: f32) -> E {
+    let inside = px(room - t().size.border);
+    frame.px(inside).py(inside - apart(0.))
 }
 
 /// A line between a screen's parts or a table's cells whose colour is typed into the screen.

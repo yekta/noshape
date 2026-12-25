@@ -177,8 +177,9 @@ fn fill_kit_theme(cx: &mut App) {
     Theme::update(cx, |t| {
         t.font_family = theme::ui_font().into();
         t.font_size = px(14.);
-        t.radius = px(4.);
-        t.radius_lg = px(5.);
+        let look = noshape_ui::t();
+        (t.radius, t.radius_lg) = if noshape_ui::floating() { (px(look.radius.control), px(look.radius.popup)) } else { (px(4.), px(5.)) };
+        t.menu = noshape_ui::floating().then(noshape_ui::popup_menu_look);
         t.shadow = false;
         t.floating = noshape_ui::floating();
         t.background = pal.app_bg.into();

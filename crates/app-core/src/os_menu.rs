@@ -464,15 +464,14 @@ impl OsMenu {
     /// Icon-less list style (13 px text, 17 px inset), as on the documents page.
     /// A right-click menu's height (22 px rows, 1 px separators, its 1 px border), for placing it before it is drawn.
     pub fn context_height(&self) -> Pixels {
-        let row = if self.framed() { noshape_ui::t().menu.row } else { self.row_height.unwrap_or(menu_row_h()) };
-        let sep = noshape_ui::menu_line_height(self.sep_margin);
+        let (row, sep) = self.heights();
         px(self.pad() + self.items.iter().map(|i| if matches!(i, OsMenuItem::Separator) { sep } else { row }).sum::<f32>())
     }
 
     /// The row `y` below the menu's top edge (in its 1 px border) shows hovered, as a pointer resting there when it
     /// opens (live: a menu opened above the pointer has it on its last row).
     pub fn hover_at(&mut self, y: Pixels) {
-        let (row, sep) = (self.row_height.unwrap_or(menu_row_h()), 1. + 2. * self.sep_margin);
+        let (row, sep) = self.heights();
         let mut top = self.pad() / 2.;
         for (ix, i) in self.items.iter().enumerate() {
             let h = if matches!(i, OsMenuItem::Separator) { sep } else { row };
@@ -486,13 +485,19 @@ impl OsMenu {
 
     /// Its rows' and separators' height inside the 1 px border (as [`OsMenu::hover_at`] lays them out).
     pub fn content_height(&self) -> f32 {
-        let (row, sep) = (self.row_height.unwrap_or(menu_row_h()), 1. + 2. * self.sep_margin);
+        let (row, sep) = self.heights();
         self.pad() + self.items.iter().map(|i| if matches!(i, OsMenuItem::Separator) { sep } else { row }).sum::<f32>()
+    }
+
+    /// How tall a row and a separator are.
+    fn heights(&self) -> (f32, f32) {
+        let row = if self.framed() { menu_row_h() } else { self.row_height.unwrap_or(menu_row_h()) };
+        (row, noshape_ui::menu_line_height(self.sep_margin))
     }
 
     /// Its border above and below the rows, and the documents page's 1 px padding.
     fn pad(&self) -> f32 {
-        if self.framed() { 2. + 2. * noshape_ui::t().menu.inset } else if self.documents { 4. } else { 2. }
+        if self.framed() { noshape_ui::menu_frame_ends() } else if self.documents { 4. } else { 2. }
     }
 
     /// Drawn as the theme's own popup, not as the system's list or a field's options.
@@ -735,6 +740,7 @@ impl Render for OsMenu {
         let snippets = self.snippets;
         let documents = self.documents && !self.framed();
         let max_height = self.max_height;
+        let (content, pad, room) = (self.content_height(), self.pad(), f32::from(window.viewport_size().height) - 2. * noshape_ui::t().space.xs);
         let sep_margin = self.sep_margin;
         let (row_h, icon_x, icon_sz, text_x, text_sz): (f32, f32, f32, f32, f32) = if snippets {
             (33., 4., 18., 14., 14.)
@@ -1040,6 +1046,8 @@ impl Render for OsMenu {
                 // The list's whole height is `h`: its border, and a dropdown's 4 px padding above and below too.
                 (false, Some((h, _))) => d.child(div().id("menu-scroll").max_h(px(h - if dropdown { 10. } else { 2. })).overflow_y_scroll().children(rows)),
                 _ if native_rows > NATIVE_ROWS => d.child(div().id("menu-scroll").max_h(px(NATIVE_ROWS as f32 * row_h)).overflow_y_scroll().track_scroll(&native_scroll).children(rows)),
+                // One taller than the window scrolls.
+                _ if framed && content > room => d.child(div().id("menu-scroll").max_h(px(room - pad)).overflow_y_scroll().children(rows)),
                 _ => d.children(rows),
             })
             .child(canvas(move |b, _, _| bounds.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
