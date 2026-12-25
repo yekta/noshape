@@ -5,15 +5,14 @@ when a line here points there).
 
 ## Now
 
-**The lead's orders in force:** the v0.4.113 candidate is fb6ed5490a, main is open: land the stack once the crate tests, clippy, the
-player and the app show nothing worse, no deadline. vibe2 is only for the land queue, and held until about 03:00: queue as usual,
-after a fetch, with land.sh from today's main (it skips vibe2's clippy). **Start nothing new on either Mac until qa's release checks
-are done**; my one ticket on ymini2 (clippy) stays in line. Player, app and builds: spark, through its queue. If spark stops
-answering: start nothing there, tell the lead. After the stack: CONSTRAINTS, ELLIPSE, SESSIONS, sp154r, the rest of the 144.
+**The lead's orders in force (01:2x, 12-25):** the stack first. No new runs on either Mac until the lead says qa's release checks are
+done (my clippy ticket on ymini2 stays in line). Use spark, one job at a time, through its queue; if it stops answering, start
+nothing there and tell the lead. Queue the stack when its checks are green: fetch first, land.sh from today's main; the land queue
+is held until about 02:10, it waits there. While runs go, take the next sketch takes that differ.
 
 **1. The stack: agent/skasm-next = c0d750a46c, 19 commits on 69c7a51044, one fix each.** NOT landed; it merged cleanly with
 fb6ed5490a. docs/TICKETS.md still names older hashes: put the landed ones there. The worktree skasm-next is now on the branch
-agent/skasm-ell (one commit more, see 3): `git checkout agent/skasm-next` before landing.
+agent/skasm-ell (the next batch, see 3): `git checkout agent/skasm-next` before landing.
 - 4ff6d9cb28 skasm: before a line's first click a line's end the pointer lights in passing wakes (live2 ev1215-sketch-line2-midpoint-wake)
 - 90762c0fec skasm: a level line drawn across one drawn downward is Perpendicular either way, and above the middle of one ending level with the Origin (live2 hm1224-crossway)
 - 1bfa51b933 skasm: a centre point arc's end clicked near the Origin or a point off its circle takes neither (live ac476-arc-end-origin-1..3, cparc-end-1121)
@@ -40,29 +39,36 @@ agent/skasm-ell (one commit more, see 3): `git checkout agent/skasm-next` before
 - **s8 (ymini2, in line behind qa): clippy** --all-targets -D warnings on sketch, scene, part-studio-ui, noshape. s8.log: CLIPPY 0 is
   green, then END. It checks agent/skasm-ell's tree, so the ellipse commit too. s9 (the ellipse tests) is stopped: run them on spark.
 - **s2 (spark): the app of c0d750a46c, then all takes.** s2.log: TAKES (after the 40 takes of p6.lst, app-74; while they run:
-  spark ~/tmp/skasm/p6.lst.log), APPTESTS (0 is green; s2t.log), the line "all7 played ... NEW ... WORSE" (all7.res), END. At 01:16
-  the app had played 16: 15 match (all eight line2-midpoint-wake, crossway t1 and t2, sp154r-handle-drag, te150-split-arc,
-  ac476-arc-end-origin 1 to 3); hm1224-perplevel t1 differs first at s34's message ("Sketch 1 has been canceled. Restore" in live, none in
-  ours): find out whether the stack does that.
+  spark ~/tmp/skasm/p6.lst.log), APPTESTS (0 is green; s2t.log), the line "all7 played ... NEW ... WORSE" (all7.res), END. At 01:37
+  the app had played 21: 18 match, hm1218-vperp2 t1 and t2 whole (858 states). hm1224-perplevel t1 s34 is not the stack's: the
+  "canceled. Restore" message lives 30 s, the step lands on that limit, and live has it in some rounds only. perppoint s323: see 5.
+- **s11 (spark): clippy** on the stack's crates (the tree of agent/skasm-ell at that time). s11.log: CLIPPY 0 is green. It makes the
+  ymini2 ticket (s8) needless: if s11 is green first, stop s8.
+- **s13 (spark): the next batch's crate tests** (sketch, scene, part-studio-ui). s13.log: TESTS 0.
+- **s12 (spark, after s2): 100 short takes the player sees differ, in app-74** (p8.lst, results p8.res): what differs there too is real.
 - **s6 (spark, after s2): the baseline.** The same player on the code before the stack (agent/skasm-basep = 69c7a51044 and the
   player's commit), over every take that differs in all7 or first7: base7.res. **Only a take that is worse there than here counts
   against the stack**: compare all7.res/first7.res with base7.res by take, first differing step and field.
 - **s3 (spark, after s6): the debug build** for the crowded corner (dbg.py patches skasm-par and takes it back; s3.log, SNAPDBG lines).
 - s2, s6 and s3 use the worktree skasm-par, and s6 and s3 switch its branch: don't touch it until s3's END.
-- **The first 188 takes (first7.res): 172 match, 11 marked worse, none shown to be the stack's.** Nine went past the first sketch's OK,
-  where the older players stopped (parx t1 t2 s161, centreother t1 t2 s77, rim590-cparc-start-off-mid s38, rim592-mirror-vs-b590 s44,
-  tc583 s37, tc586 s31, rect-r-after-corner s30): the baseline decides. sketch-trim-drag and sketch-undo-trim failed in a run
-  before the stack too and matched in others: replay each alone. parx s161: live's PARALLEL is probably with a line of an earlier
-  sketch, which I think the player doesn't show (not checked).
+- **The first 188 takes (first7.res): 172 match, 11 marked worse, none shown to be the stack's.** tc583, tc586, rim592-mirror, parx s161
+  draw a second sketch over the first and take the first one's geometry: that needs the GPU's picks, which the player hasn't
+  (NOSHAPE_TAKES_GRAPHICS would), so only the app counts there. sketch-trim-drag and sketch-undo-trim: replay each alone.
+- Scans over a player run (from anywhere): drags.py DIR and clicks.py DIR list every drag / click that starts equal and ends different, not
+  only a take's first difference; cs.py DIR TAKE STEP.. shows the clicks with what lies near; mv.py DIR TAKE A B what moves.
 
 **What comes next:** read s2.log, s6.log, s8.log. If nothing is worse than the baseline and clippy is 0: check out agent/skasm-next,
 rebase on origin/main, `git diff --stat origin/main...HEAD`, land.sh in a unit; then the tickets with the landed hashes. If a commit makes
 a take worse, take that one commit out or fix it.
 
-**3. Next batch, on agent/skasm-ell (71411896d2), not in the stack:** live2's ellipse clicks (hm1224-ellclick, two takes alike): the 2nd
-and 3rd click take a point or a line's end (QUADRANT, COINCIDENT), never a line or its middle; an elliptical arc goes through its
-start, half the major radius when that lies beyond the long axis' end. Two tests in sketch_mode.rs; the arc's passed, the
-other failed twice from its own setup and is not run since its last fix. External points and edges: not measured, left as they were.
+**3. Next batch, on agent/skasm-ell (on top of the stack, not in it), tests not run yet:**
+- 71411896d2 ellipse clicks (live2 hm1224-ellclick): the 2nd and 3rd click take a point or a line's end, never a line or its middle.
+- a337a87fb4 a tilted rectangle's dragged corner keeps the sides' directions and the corner across (dt157-aligned-rect-drag-c, -free).
+- 4c57cc95b0 the take player opens each take with its own Show constraints (four cd458 / cd463 fillet drags differed by that alone).
+- 2690429a28 a side of a level slot drags the slot across itself only (hm1224-ses-slotplate2 s205).
+- 3070280dd5 a circle or arc sized through another curve moves by its rim (slotplate2 s215, s235).
+- Uncommitted in the worktree: the test an_angled_lines_end_stops_nearest_the_pointer (feel-hook s272, two takes: live stops at the
+  foot, 46.61 mm along; ours 48.75). If it passes, the cause is in the rest of that sketch, not in the angle.
 
 **4. qa's three tickets:**
 - CONSTRAINTS: sp154r s38 matches in the app now. vperp2 s429 should be fixed by b1089b6834 (in the app list). ptcircref2 s185: open.
@@ -80,6 +86,9 @@ other failed twice from its own setup and is not run since its last fix. Externa
 - Read and left: ta1218-vert-f26, sn152-on-line (0.36 mm in a turned view), te150g-p2, sketch-mirror-box-select.
 
 **6. Still open:**
+- perppoint s323, s403, s483: asked live2 (SQUARE-OR-PLUMB, 01:37): the place further right on the screen, or which side the view is
+  from. ev1213-sketch-circle-rim-on-line-endpoint s17: asked (RIM-ON-LINE-END). sp154-equal-arcs s45 (live r 14.003, ours 14.616) and
+  sp188-horizontal-ends s35: one take each, no solver step I tried gives live's numbers: listed, not fitted.
 - SKETCH-SNAP-PRIORITY-CROWDED (P1), eight states, t1 = t2: play with starts.json beside the takes, read with clus.py / cells2.py
   (vibe2 ~/tmp/skasm, results sn-out). Best lead: s2507, s2525 (close zoom, 0.0889 mm/px): ours takes the block's corner over a
   line's midpoint from 8.6 px, live from under 7.5; at 0.1778 mm/px both agree. `plane_vertex_snap` limits it to 7.5, so the
