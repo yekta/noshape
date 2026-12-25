@@ -88,7 +88,7 @@ fn seen(cx: &mut VisualTestContext, x: f32, held: bool) -> Option<Background> {
     }
     cx.update(|window, _| window.refresh());
     cx.run_until_parked();
-    let fill = cx.filled_shapes().into_iter().filter(|(shape, _)| shape.contains(&at)).map(|(_, fill)| fill).last();
+    let fill = cx.filled_shapes().into_iter().filter(|(shape, _)| shape.contains(&at)).map(|(_, fill)| fill).next_back();
     if held {
         cx.simulate_mouse_up(at, gpui::MouseButton::Left, Modifiers::default());
     }
