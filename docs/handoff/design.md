@@ -1,4 +1,4 @@
-# design: current state (2026-12-25 07:10 UTC)
+# design: current state (2026-12-25 07:35 UTC)
 
 ## FIRST OF ALL: the lead's order of 07:05
 Tests of design-screens on ymini, the picture round on spark, look through each picture as crops at 200 %, light and dark, fix faults, then
@@ -7,18 +7,20 @@ say that his three orders are done (every screen at 200 %, `tools/look/ground_li
 and queue right after. Don't change any list spacing.
 
 ## NOW
-- design-screens = agent/design-screens = parked/design-screens **`5852d92a31`**, in noshape-wt/design-ui, on look-screens
-  **`faf5976c68`** (not on main at 07:06). Once it is: `bash /root/design-scratch/rebase9.sh` (rebases, touches the files, syntax,
-  table.py; pushes nothing), then guard, clippy, tests, Classic compare (`pcrun.sh pc1` to `pc4`, against look's
-  `~/tmp/look/bin/s3` on spark: only read it, tell look when done), land.sh. Tried at 06:49 without conflicts, look-narrow doesn't overlap.
+- design-screens = agent/design-screens = parked/design-screens **`a2e1596b7f`**, in noshape-wt/design-ui, rebased at 07:33 on look-screens
+  **`7c55fa4864`** (queued to land; same 43 commits as `faf5976c68`). Once it is on main: `bash /root/design-scratch/rebase9.sh` (rebases, touches the
+  files, syntax, table.py; pushes nothing), then guard, clippy, tests, Classic compare (`pcrun.sh pc1` to `pc4`, against look's
+  `~/tmp/look/bin/s3` on spark: only read it, tell look when done), land.sh. look-narrow (`682a601fcf`) lands after look-screens and touches shell.rs too.
+- look's points of 07:30 are done: Measure's Reference coordinate system has the rows' margin, a picked split tool is round on both sides
+  (`a2e1596b7f`, NOT in the pictures' app); the line above Parts and the search fields' fill were already mended here.
 - The lead's three items for the wait are coded: callout's middle field keeps its fill while typing (`67f632fc16`, now with a test), Mirror strategy
-  and Regeneration times (`5852d92a31`, with Performance's tables: no line along the card's edge, text 12 px in, `table_row`, `table_top`).
-- **Clippy was clean on `bf4adaa2e4`** (06:46). The three commits after it have only had syntax and guard.
+  and Regeneration times (`66c0ffbd4d`, with Performance's tables: no line along the card's edge, text 12 px in, `table_row`, `table_top`).
+- **Clippy was clean on `bf4adaa2e4`** (06:46). What came after it and the rebase have only had syntax and guard.
 - Units that run on their own; don't start them again (a lost waiter: `while systemctl is-active -q <unit>; do sleep 15; done; tail <out>`):
   - `design-checks8` on ymini: theme/ui/app-core/variable/assembly tests green, drawing's running, then part-studio's and the app's (with
     `5852d92a31`). checks8.out ends with CHECKS DONE; logs mactest-*.log.
-  - `design-checks9` on ymini after it: clippy of everything, then theme, ui, app-core and assembly tests on `5852d92a31` (checks9.out).
-  - `design-app9` on spark: the app of `5852d92a31` for the pictures, a build goes before the waiting replays (scrapp.out: BUILT).
+  - `design-checks9` on ymini after it: clippy of everything, then theme, ui, app-core and assembly tests on `a2e1596b7f` (checks9.out).
+  - The pictures' app on spark is of `5852d92a31` (built 07:21, before the rebase).
   - `design-round8` on spark waits for its slot: 90 scenes of l6s.txt, light and dark, into s8l/ and s8d/, ground lines into s8.txt;
     round8.out ends with ROUND DONE. If it started before app9 was built, it used the 06:26 app of `bf4adaa2e4`: the drawing dialogs of
     `369547c273` and the tables are then still old. New at the end: `d-perf`, `d-mirror-strategy`, `ds-regen` (its click is at a fixed place, 270,167).
