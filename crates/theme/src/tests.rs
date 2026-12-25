@@ -100,6 +100,21 @@ fn themes_can_be_read() {
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 
+/// A button that can't be used yet still says what it would do.
+#[test]
+fn greyed_labels_can_be_read() {
+    for name in ["light", "dark"] {
+        let t = shipped(name).unwrap();
+        let (panel, look) = (t.surface.panel, &t.button);
+        let danger = t.danger.fill.with_alpha(t.opacity.disabled);
+        for (kind, fill, label) in [("main", look.off, look.off_text), ("secondary", look.secondary, look.secondary_off_text), ("cancel", look.cancel, look.cancel_off_text), ("danger", danger, look.danger_off_text)] {
+            let fill = fill.over(panel);
+            let ratio = label.over(fill).contrast(fill);
+            assert!(ratio >= 4.0, "{name}: a greyed {kind} button's label is {ratio:.2}:1");
+        }
+    }
+}
+
 /// `classic.txt` holds what v0.4.111 drew for every colour of a screen: role, light, dark (`#rrggbbaa`). A role that is
 /// new, or drawn by another screen from now on, gets the colour that screen had in v0.4.111, on both sides: a typed-in
 /// `rgb(..)` went through `[bridge-hex]` in dark, an `rgb_static(..)` and a role of `[bridge]` did not.
