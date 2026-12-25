@@ -1,4 +1,4 @@
-# live handoff (2026-12-25 21:54 UTC): RESUME HERE
+# live handoff (2026-12-25 22:56 UTC): RESUME HERE
 
 There is one live agent now (thread name "live (live2)"). This file: what is done today and what comes next. How to run the lanes, the
 rules in force and settled questions: docs/handoff/live2.md. Older text of this file: docs/handoff/archive/live.md.
@@ -9,22 +9,30 @@ Read sectcut t2 and projplace t2, then the Tag take and its second. All lanes bu
 Tabs: delete only a tab my own void take created and named in its file. Kept in the REST scratch document: "live2 corners t1", "live2 corners t2" (never delete), "live2 L corner ...", "live2 uvflat ...", "live2 floor t1/t2", "live2 tilt try/t1 to t6", "live2 wide round t1/t2", "live2 blade t1/t2", "live2 narrow rims t1/t2". In L4's document "start hole-plate Copy 1" (e20ed0eebb3f1ecaaa7a1625) and perhaps "Part 1 Drawing 1 (4)" are left: the drawing can't be told from the four that stay.
 After a drag that may do nothing, never send Ctrl+Z blindly. A declined call: skip that one action, name it, carry on. Queue finished takes to land as they come.
 
-## On the lanes (21:54; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
-- **L2:** drw-sectcut t2, tag-two-sketches t1, circretake t1 t2, breakdrag t2, asm-mcdrag t1, six old assembly takes again (two each, ASM-TAKES-1223), drw-sectend t1, then 19 old sketch takes again, one each (hm1225-re-OLDNAME--t1, c433/rerec2.py): ours differs there and there was one take only.
-- **L4:** drw-projplace t2, projfine t1 t2, orddrag t1, hm1224-thinmass t2, raddrag t1, datumdrag t1, centerdrag t1, re-sketch-mirror-box-select t1.
+## On the lanes (22:56; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
+- **L2:** levelpull t1 (running), edgebox2 t1 t2, levelpull t2, breakdrag t2, asm-mcdrag t1, six old assembly takes again (two each, ASM-TAKES-1223), drw-sectend t1, 19 old sketch takes again, one each (hm1225-re-OLDNAME--t1, c433/rerec2.py: ours differs there and there was one take only), slottiles2 t2.
+- **L4:** orddrag t1 (running, about 112 of 169 at 22:52), hm1224-thinmass t2, raddrag t1, datumdrag t1, centerdrag t1, re-sketch-mirror-box-select t1.
 - Waiters: `bash c430/wj.sh TAKE...` in the background (a session restart ends them, the lanes go on). A drawing step that reads state costs 16 s.
-- Readers: `python3 c433/drwcmp.py NAME` (states of a drawing pair), `c433/pairpx.py NAME` (their pictures), `c433/recmp.py OLDNAME` (hm1225-re-OLDNAME--t1 against the old recording on main), `c432/skcmp.py NAME` (a sketch pair).
+- Readers: `python3 c433/drwcmp.py NAME` (states of a pair, sketches and dialogs too), `c433/pairpx.py NAME` (their pictures), `c433/recmp.py OLDNAME` (hm1225-re-OLDNAME--t1 against the old recording on main), `c432/skcmp.py NAME` (a sketch pair), `c433/ebread.py tN` (reads hm1225-edgebox: change the name in it to edgebox2), c433/js/tiles.js (live's own list of constraint tiles, for a js step).
+- **Starts with an assembly** (two-blocks, pin-block, config-blocks ...) open the ASSEMBLY unless the seed has `"studioOnly": true`. That voided three Tag takes.
+- Two hovers less than 1 px apart don't count as new to live; without a tool Escape doesn't clear a selection, a click on empty does.
 
-## Next, in this order (relay read to line 3711; only my posts after 3703)
-1. **sectcut (psui):** t1 read and posted. Compare t2, tell psui "final", append c433/beh-sectcut.md to behaviours.md, land. An end pulled 260 px out stopped 74 px outside the part: sectend looks for the limit.
-2. **projplace (own list):** the same with c433/beh-projplace.md; projfine then gives the exact angle between 20 and 25 degrees.
-3. **Tag (core, TAG-FORM-TWO-FLAT-SKETCHES):** the first two takes were void (the recorder's tool search opened "Tangent"); it now clicks the hit with the exact name (`rec.hit`). Read the title state, the field's error and the row's tooltip with two flat sketches, queue t2, tell core, note in the ticket.
-4. **circretake (skasm 20:05):** radius and constraints per cell against rim592-mirror-vs-b590 s60-s68 (r 4.2111, TANGENT) and tc586b-rim-offset-from-line s8-s15 (r 9.6181).
-5. **breakdrag:** compare t2, tell psui, c433/beh-breakdrag.md, land. **thinmass t2:** Part 1 750 mm3 / 1630 mm2, Part 2 604.219 / 1291.167; one line to psui.
-6. **The hm1225-re- takes:** recmp.py; where the new one agrees with the old, tell skasm "confirmed"; where not, queue --t2 and land the new pair.
-7. **mcdrag, orddrag, raddrag, datumdrag, centerdrag:** read t1, queue t2. **ASM-TAKES-1223:** land the new pairs where the old one is wrong.
-- Done and answered, only a confirmation runs: core's narrow-chamfer rims (17:12), psui's thin strip (17:15).
+## In the land queue
+4665dd5f (queued 22:39, 4 commits, last title "live2: Tag with two flat sketches says Select a single sketch feature"): projplace, projfine, circretake, tag-two-sketches, two takes each, and the ticket note. When on main: `python3 c431/clean.py hm1225-drw-projplace--t1 ...` for all eight.
+
+## Next, in this order (relay read to its end at 22:56; the last request by others is skasm 21:55)
+1. **levelpull (skasm 21:52, seed c433/skasm3.py):** per cell (a, b45, b70, vert, lone, order; shots CELL-tied, CELL-N-held, CELL-N, CELL-Nu) how line B's tied start moves when A's end is pulled: straight, or along B with its far end kept (the old take: along B). Then t2, tell skasm, behaviours.md, land.
+2. **edgebox2 (skasm 21:54, seed c433/edgebox2.py):** what is lit and what the click takes, 3 to 7 px inside the edges x = 0 and y = 0, with Dimension and without a tool. Drawn edges' middles at px x 1082.4 and y 519.1. First look (edgebox t1, posted): taken at 4.6 and 5.1 px, not at 5.6; at 6.1 px above y = 0 the Front plane, seen edge-on, is taken. Delete hm1225-edgebox--t1 (output, seed, shots, by exact name) after it.
+3. **orddrag (own list):** t1 good so far: one ordinate value pulled out 25 px moves both values together. Read the rest by picture (state has no positions, undo reads false), queue t2.
+4. **slottiles2 t2 (skasm 21:55, answered from t1):** confirm the same tiles light, write the rule (relay 22:16) into behaviours.md, land the pair.
+5. **breakdrag:** compare t2, tell psui, append c433/beh-breakdrag.md to behaviours.md, land. **thinmass t2:** Part 1 750 mm3 / 1630 mm2, Part 2 604.219 / 1291.167; one line to psui.
+6. **sectend t1:** an end pulled 260 px out stopped 74 px outside the part: the limit; then t2, tell psui.
+7. **The hm1225-re- takes:** recmp.py; where the new one agrees with the old, tell skasm "confirmed"; where not, queue --t2 and land the new pair.
+8. **mcdrag, raddrag, datumdrag, centerdrag:** read t1, queue t2. **ASM-TAKES-1223:** land the new pairs where the old one is wrong, say so in the ticket.
 - Offered, not asked for: core the words of FILLET-FACE-FOOT-LOOP case (b)'s error; skasm distances under 7.4 px inside an ellipse. bool, qa, design: nothing open.
+
+## Answered since 21:50 (relay, behaviours.md; two takes alike each)
+psui: section line and detail circle, section line's end pulled (both on main, cleaned), Projected view and its 22.5 degrees. skasm 20:05: the circle beside the slanted line's continuation is TANGENT (ours wrong), the rim 3 px above a level line isn't (ours right). core: Tag's words. Core's narrow-chamfer rims and psui's thin strip were answered at 17:12 and 17:15.
 
 ## Answered since 16:47 (all in the relay; nothing left to do)
 - **skasm, LEVEL-ACROSS-LOW (19:18, 19:39, final; built by skasm):** the pointer must have been on the upright before the level line's first point (rule in behaviours.md).
@@ -42,7 +50,7 @@ After a drag that may do nothing, never send Ctrl+Z blindly. A declined call: sk
 - **Seeds:** "mods" is a STRING ('shift'); a list fails every click. "mod" is Ctrl here. A take's step number is the seed's index + 1. A burst drag needs 12 or more moves about 19 ms apart. A hover with "ms": 0 waits 500 ms: use 1. The assembly canvas is y 96 to 961: check that a press lands inside it (rec "at"). c430/qed.py `front` adds a take that already runs a second time: look at both .q.now first.
 - New readers: `c433/pairpx.py NAME...` (shots of t1 and t2 that differ, without toolbar, list and tab bar), `c433/nhr.py TAKE`, `c433/secpx.py TAKE`.
 
-## Landing
+## Landing (older)
 Nothing is queued. On main and cleaned: the assembly boxes and mate limits, the callout pairs, sectmid, pinslot-limits3, boxout-ps, edgemid2, ses-editlate5.
 Not to land: hm1225-boxout-asm3 t1 (void, a face was selected first); delete its output by exact name.
 
