@@ -1,4 +1,4 @@
-# look: handoff (2026-12-25, 17:58 UTC)
+# look: handoff (2026-12-25, 18:57 UTC)
 
 Owns the icons, the 3D view's look and the view cube, and the new look of Documents, Preferences, company settings, history, releases, Feature Studio, section view, Isolate, the analysis panels, tool search, shortcuts, help
 (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`). The new look shows only with `NOSHAPE_THEME=light|dark`; Classic is to stay v0.4.111's, pixel for pixel.
@@ -17,38 +17,36 @@ Owns the icons, the 3D view's look and the view cube, and the new look of Docume
 
 **Context:** `grep -n` first, at most 40 lines cut at 160 characters, `git diff --stat` instead of the diff; a picture only when a script has shown that it changed.
 
-## NOW 1: shadows, title bar, Documents (branch `agent/look-shadow`, three commits on main `ec2c9b350f`, not on main)
+## NOW 1: queued to land (18:44 and 18:57), nothing left to do unless one fails
 
-Worktree `/root/projects/noshape-wt/look-shadow`. Orders: the user's (24 and 25 Dec) and the lead's of 25 Dec 17:55. New look only, Classic pixel for pixel.
+- **`70b862a7`**, three commits, branch `agent/look-shadow` (worktree look-shadow): shadows never cut, with the mend for the empty 3D view and drawing; the
+  one 40 px title bar; Documents' icon rooms, tops and headers. `Window::paint_behind` paints under all cards; `os_menu::open_window` makes the window root's
+  own fill clear (it covered the view), test `nothing_covers_a_picture_at_the_back`: first run in the land queue. `shadow_edges.py` can't see an empty view.
+  Run si: view and drawing there in light and dark; Classic differs from v0.4.111 only in Documents' times. The lead has the numbers and `show-200-*`.
+- **`6f72e9e0`**, one commit, branch `agent/look-icons` (made in look-notes): fifteen feature icons as solids.
+- When landed: remove worktree look-shadow and `~/noshape-host/agents/look-shadow` on ymini. Mac window buttons not seen on a real Mac.
 
-1. **Shadows.** Everything painted by `Window::paint_behind` (vendor/gpui-pre) lies under all cards: the ground (`noshape_ui::ground()`, once per window in
-   `os_menu.rs` `MenuLayer`), the 3D view's picture, the drawing's page. `ground_fill(own)` is the clear fill between cards.
-   **It was wrong once:** the component library's window root has a fill of its own, which covered the 3D view and the drawing (both empty in the new look).
-   The lead stopped that land (`baf4e9b1`, FAILED 143 is his stop). The mend: `os_menu::open_window` makes the root's fill clear; test
-   `nothing_covers_a_picture_at_the_back` (part-studio-ui, new_look_tests.rs). `shadow_edges.py` can't see an empty view: look at the 3D view as well.
-2. **Title bar.** `crates/ui/src/title_bar.rs` (`title_bar`, `logo`, `title_bar_button`, `title_bar_menu`, `window_options`), used by all eight windows;
-   `shell.navbar` 40, Mac window buttons at (12, 13), test `all_on_the_title_bar_stands_on_its_middle_line`. Not seen on a real Mac.
-3. **Documents** (lead's points 1 to 3): `icon_gap` everywhere (6 px to the eye), Create at the cards' height, `start_title` is the header of every card
-   (40 high, 14 px). Point 4 (a tile's rounding = its picture's plus the room) with design's scale. Point 5 (black strip): job.sh now sizes x2 windows.
+## NOW 2: icons as solids (the lead's order of 25 Dec ~18:50; docs/DESIGN.md "Feature icons are real solids")
 
-**Checked:** clippy and tests of app-core, drawing-ui, assembly-ui, feature-studio-ui, part-studio-ui (17:54), theme, ui, start-ui, preferences-ui, release-ui,
-noshape (17:56), all green, but for the source before the mend. Classic against v0.4.111 in nine screens, same before the mend: only version and folder names differ.
-**Running:** `look-se` on ymini (`se.finished`: clippy of all touched crates, the new look's tests), `look-si` on spark (`si.finished`, 188 jobs, builds
-look-panels + look-shadow as `bin/s9`; `merge.sh` makes that tree in look-notes, `ab.sh` sends it).
-**Then:** 3D view and drawing really there in light and dark (count colours in the view), `shadow_edges.py`, Classic (`clu2` of si against `clu1` of runs sh and pn),
-measure gaps, tops and header heights; land all three commits together with `land.sh` from look-shadow; retake Documents, Preferences, part, assembly, drawing
-at 200 %, light and dark, with `keep.py`, as `/root/lead-scratch/design/show-200-<what>-<theme>.png`, paths to the lead.
+`tools/icongen/solids.py [folder] [names]` (needs shapely: `/root/lead-scratch/icons3d/v/bin/python`) writes into `icons/flat`. An icon is a list of pieces, front one
+first; `compose` fits them to 20.4 units, rounds them, then cuts a gap of exactly 1. Learn from Shapr3D's icons, never copy or trace one.
+- Step 2 done: extrude, revolve, sweep, loft, shell, hole, rib, thicken, linear, circular and curve pattern, boolean, split, mirror, offset-surface. Sheet:
+  `/root/lead-scratch/design/icons-solid-before-after.png`, toolbars `icons-solid-toolbar-<theme>.png`.
+- **Step 3 starts when the lead has seen the sheet:** transform, wrap, fill, plane, helix, move/replace/delete face, delete part, enclose, surfaces, curves, frames, sheet
+  metal, assembly insert/pattern/replicate. Fillet, chamfer, draft stay; sketch tools, dimensions, constraints stay wires. Offset surface and replace face look alike until then.
+- To judge: `/root/look-scratch/ic.py <folder> <out> <names>` (big, 20, 16), `ic_num.py` (gaps, weights), `ba.py <out> <names>` (before/after; put the old ones in
+  `ic/before`), `tools/icongen/toolbars.py <folder>` (real toolbars, look-alikes).
 
 **Things drawn twice:** the list is `/root/lead-scratch/design/drawn-twice-look.md`; done: title bar, Help button. Next: search field (17 places), page titles (six sizes).
 **Design's scales** (rounding and sizes) when on main: Documents, Preferences, company settings, history, releases, Feature Studio.
 
-## NOW 2: look-panels (13 commits on design's `8b46724fd7`), not queued to land
+## NOW 3: look-panels (14 commits on design's `8b46724fd7`), not queued to land
 
-It lands after design-screens (not on main at 17:50). The pn run (17:33 to 17:48) compared Classic: real differences were a slider 1 px off and a chosen row without
-its corners in "Search tools…" (both on main already), mended in `976b3d30d3`; the same commit mends Section view's edit dialog and Flatten, which stopped a debug
-build (a second `.hover`; `/root/look-scratch/hover2.py` finds such places). Check `look-ph` on ymini2 (`ph.finished`: clippy of part-studio-ui and app-core, new look's tests).
-Then rebase, tests of part-studio-ui, assembly-ui, feature-studio-ui, variable-studio-ui, land. Afterwards remove its worktree and the copies
-`~/agents/look-next` (spark) and `~/noshape-host/agents/look-panels` (ymini2). Its new-look pictures are all taken again in run si (the 3D view was empty in pn).
+It lands after design-screens. Newest commit: a measured number stands on one line with its label (`crates/ui/src/measure.rs`), not compiled or tested yet but in run sk.
+Run si's pictures of its panels at 100 % are clean in light and dark. **Waits on spark:** `look-ks-sk` (`sk.finished`, 20 jobs, 200 %: analyses, section view, Isolate, tool search, Compare,
+Create version; builds the tree of look-notes = look-panels + look-shadow as `bin/s9`). Then check it at 200 %, save with `keep.py`, one message with the paths.
+Then rebase, tests of ui, part-studio-ui, assembly-ui, feature-studio-ui, variable-studio-ui, land. Afterwards remove its worktree and the copies `~/agents/look-next` (spark)
+and `~/noshape-host/agents/look-panels` (ymini2).
 
 ## My screens and their state
 
