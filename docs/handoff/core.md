@@ -1,6 +1,6 @@
 # core: state
 
-Brought up to date 15:02 UTC, 12-25.
+Brought up to date 16:20 UTC, 12-25.
 A finding of qa on a release comes before everything. 08:32:52, 12-24: I emptied ~/agents on vibe2 and spark by mistake. The lead runs the recovery: restore nothing, leave vibe2's ~/recovered-agents-1224 to qa. rmwt.sh takes one name and one host per call.
 ymini and ymini2: at most one ticket on each.
 
@@ -16,7 +16,7 @@ ymini and ymini2: at most one ticket on each.
 **Done on ymini2 (.pr.sh)**: the rail's 28; 24,28; 25,28,20,28 all Ok; kernel 773 and model 876 tests pass; of 4,216 fillet picks none Ok before is lost, 2 differ (the rail's edge Error -> Ok; c2-tpd-fillet-variable's face (-70, 37.143, 4.9593): one edge more, 0.001 mm³); 700 fillets of .pairs.py the same in both orders.
 **ymini**: `.dg.sh` does steps 1 and 3 in 20 minutes once it has the slot (moves regr/out to regr/base only if there is no base: clear regr/out first, by name). `.pb3.py <doc> <cli>...` alone gives the medians in turns; v0.4.113's CLI is tmp/core-s4/r113cli. Scripts also in core-scratch/reg1225.
 **Then**: clippy (no C++ touched, so no g++-13), land, close the ticket, report.
-**FILLET-WORK-JUMPS** is another matter: fresh runs differ (1,281 to 10,102 steps) inside our own Boolean, whose steps are its watch's looks; OCCT's count is the same every time (73,837 in five runs).
+**.pairs2.py now also** reads Shell's Boolean steps, and with PAIRS_KEEP=1 keeps both features, reopens the document and compares; .p2.sh runs both (tried on one document only).
 
 ## 1a. NOW (P1, lead 13:15 and 15:15): FILLET-RANDOM-STANDOFFS: fix done, whole-document checks running, worktree core-stand = parked/core-stand (f5cbfe1fa9, on main of 15:2x)
 Cause: OCCT's BRepCheck_Analyzer on the thread pool: an edge's faces shared one adaptor of its 3D curve, and a B-spline's adaptor keeps the last span it evaluated.
@@ -27,14 +27,14 @@ The lead's two questions (15:15), read in the source and tried in a probe:
 Fix: patches/occt/0047-brepcheck-on-many-threads.patch (renamed; Edge, Wire, Shell). Tests in kernel tests/features.rs: faces_on_the_same_spline_edges_..., faces_on_the_same_wire_... (new, not run yet before .s7.sh).
 Measured with the first version (Edge only), s6.log: spline test 97 of 100 refused with the installed OCCT, 0 with 0047; standoffs 7 of 64 fail before, 0 of 256 after; kernel 774 and model 875 tests pass.
 **Libraries for the lead: only libTKTopAlgo.a changes** (install.sh's list L must say that one). Without 0047 each of the three objects is the installed one byte for byte, and only those three members change: core-scratch/p47/{vibe,vibe2}/ (the same file, bd5a3df75f04; was 671034199049), p47/ymini2/ (427f78c7b00b; was 4ca0837817df). ymini and spark: unit `core-late47` (p47/libs47/late.sh, log p47/late.log) builds them once the v0.4.114 release is published; then read libs47/{ymini,spark}.out (want "P47 OK" and three "same as installed"), copy the libraries (ymini agents/core-stand47/lib, spark ~/keep/core/p47/lib) to p47/ymini and p47/spark, write p47/SUMS, tell the lead. Installed BEFORE the commit lands: both tests fail without it.
-Running since 15:3x: unit `core-s7` (.s7.sh on ymini2, log core-scratch/p47/s7.log, copy in p47/scripts): both CLIs and parity programs from ONE tree (tmp/core-s4/pf/sw7/{b,n}/{cli,par}: b = installed OCCT, n = 0047), the two tests with the installed OCCT (want rc 101), kernel and model tests, the standoffs fillet with 12 busy processes beside it (64 runs b, 256 n), shapes over 195 documents.
-State at 15:48: programs b built; with the installed OCCT the two tests end in rc 101 as wanted: the spline test fails, and the run then CRASHES (SIGSEGV; by the order the wire test, its result line is missing: check .t7o.log on ymini2). So the wire race may crash the program, not only refuse a body: a further reason for 0047, say so to the lead with the libraries. The 0047 half (programs n, all tests, standoffs under load, shapes) still runs; nothing of it is through yet. core-late47 still waits for the release: ymini's and spark's libraries are NOT built; vibe, vibe2, ymini2 are.
-Then, each its own ticket on ymini2 (nothing on ymini or spark before the release is out):
-1. picks: .cmatrix.py with b/cli as OLD and n/cli as NEW over q252 (how: .pr.sh in core-regr); name each changed result.
-2. parity with b/par and n/par, and feature_times.py b against n (how: .dg.sh in core-regr).
-3. clippy; g++-13 (/root/tmp/core/.g13.sh; vibe2 through the slot, or spark after the release).
-4. bool's gate with a private OCCT on vibe2, each part its own slot ticket: copy c2/ball/{ball-build,ball-part,gate-ball2}.sh and c2/ge/guard.sh from /root/bool-scratch (OCCT_ROOT = a copy of /opt/occt with p47/vibe2's library); base = main's program with /opt/occt. vibe2's slot had 15 tickets at 15:21.
-5. Lead installs, land, close the ticket in docs/TICKETS.md, clean up: worktree, branches, ymini2 agents/core-stand and tmp/core-s4/pf, ymini agents/core-stand47, spark ~/keep/core/p47.
+**DONE, .s7.sh on ymini2 (p47/s7.log, 15:3x to 16:1x)**, both sides from one tree (tmp/core-s4/pf/sw7/{b,n}/{cli,par}: b = installed OCCT, n = 0047): with the installed OCCT the spline test fails and the run then crashes (SIGSEGV; by the order in the wire test, not proven); with 0047 both pass, kernel 775 and model 875 tests pass; standoffs with 12 busy processes beside it: 5 of 64 refused before, 0 of 256 after; 195 documents, 3,118 features: 0 differ.
+**Running, both started 16:14:**
+- unit `core-s8` (ymini2, one ticket after the other): .s8.sh = fillet picks b against n (p47/s8.log; name every changed result), then .s9.sh = parity and feature times b against n (p47/s9.log).
+- unit `core-gate47` (vibe2; p47/gate/gate.sh, log gate.log, build in build.out): builds kbin-b (/opt/occt) and kbin-n (0047) and compiles with g++-13, then bool's gate, 10 slot tickets (bool, parity, heavy, knurls for b and n each, then verdict and shells for both; part-*.out). Files on vibe2: ~/tmp/core/g47. The slot had 13 waiting at 16:14.
+Still to do:
+1. unit `core-late47` builds ymini's and spark's library once v0.4.114 is published (looks every 2 minutes). Then: libs47/{ymini,spark}.out want "P47 OK"; copy the two libraries (ymini agents/core-stand47/lib, spark ~/keep/core/p47/lib) to p47/ymini and p47/spark, add them to SUMS, **tell the lead: all five are ready, only libTKTopAlgo.a, and that the installed OCCT crashed in the test run**.
+2. clippy (land.sh's own precheck does it).
+3. Lead installs, land, close the ticket in docs/TICKETS.md, clean up: worktree, branches, ymini2 agents/core-stand and tmp/core-s4/pf, ymini agents/core-stand47, spark ~/keep/core/p47, vibe2 ~/tmp/core/g47 and agents/core-stand.
 
 ## 1b. core-regr LANDED 11:30 as d5e3896995 (in the 17:00 version)
 All green: 875 model tests, 20 of 20 repeats, parity sums equal (2,562/2,681), 0 of 3,118 features differ in 195 documents, 0 slower. qa times crash957 again on the candidate (0.04 to 0.34 s, at the 0.3 s limit; ymini was busy).
@@ -47,7 +47,15 @@ Worktree, branches and all host copies are gone; its scripts and kept picks are 
 - The change: `in_line` (four edges at a vertex: a concave pick, two convex ones in line) counts as a mixed corner, the knife edge stays out (`stands_out`), the edge in line is rounded first; in blend_section.rs `folds_back` lets the ball run straight on along the wall instead of round the arc's circle. The old copy of the self-crossing-loft fix is dropped.
 - ymini, .v3.sh (log core-scratch/reg1225/v3.log): 15 other lip, rail and bracket tests pass; `a_lips_underside_is_rounded_with_the_edge_in_line_beside_it` fails in all five cases. Ours / live, faces and mm3:
   small face 1 mm: 20, -38.3676 / 20, -38.1136 (2 tori, right). small two edges: 17, -2.7085 / 17, -2.7129. big face 1 mm: 22, -215.3913, no torus / 20, -216.1467. big face 5 mm: 20, -5675.6171, 2 tori / 20, -5621.7882. big two edges 1 mm: nothing cut (12 faces) / 17, -12.5125.
-- Next: compare ours with live's faces one by one, the small duct first (live/core/fillet-face-chain-duct-1224/t1*.json, core-scratch/duct/lv.py prints live's faces at a vertex; .duct2.py builds the parts by CLI). Its target on ymini: agents/core-vertex, cloned from core-regr.
+- Live's small case, read out: end face x = -89 after the round; eS cylinder axis (-89, y, 50.53), small cylinder R1 along the wall (0, -0.7772, -0.6292) at x = -89 from the torus' end, torus centre (-89, 62.354, 49) major 2; at the other end (x = 0) the torus runs on past the wall (area 2.943 against 1.457).
+- .v4.sh prints our faces and edges there for the small and the big duct (part of .v5.sh, below): compare those with live's (core-scratch/duct/lv.py t1b.json "F R1 on" "(lo,hi)").
+
+## 3a. FILLET-WORK-JUMPS: cause found, WIP on top in core-vertex (79a9ec2b30)
+Cause: a work bound (`with_work`, ScopedWork) counts only the calling thread's steps, while our Boolean's sections run on the pool: the count is the share the caller happened to do. The linear rail's fillet, locally: 2,110 to 8,512 steps with the pool (with and without address randomisation), 37,417 to 37,772 with one pool thread. So on a busy or small machine the count is up to 18 times larger and a bound of 15,000 or 20,000 refuses the fillet: the same input, another result.
+Change: with_work and the bounds in features.cpp count all threads (`all_threads`, bool's 4ebb7984c9 did it for Shell's sheets), and with_work no longer makes OCCT's pairs serial. The Rust bounds are ten times larger FOR MEASURING ONLY (ROLLED_OFF 400k, ROLL_OFF 150k, corners 800k / 200k, OFFSET 2M).
+Running: unit `core-v5` (after core-s8, ymini2, .v5.sh, log p47/v5.log): build, lip faces, the rail's counts with a full pool, 1 and 3 threads, kernel and model tests with all counts (last lines: the largest per kind).
+Then: set each bound to at least 3 times the largest that succeeds; how long a refusal then takes (at most 0.3 s more than v0.4.113); picks, shapes, parity, times; touches kernel C++, so g++-13 and bool's gate (a bound inside op_boolean's callers). Ticket line in docs/TICKETS.md is still the old one.
+Seen beside it: the rail's fillet takes 9.7 s here, 5.9 s of it one op_loft_tool, 1.5 s blend.past_end.defeature that runs out of its bound: no ticket yet.
 - Then the whole check as .rg.sh.
 
 ## 4. Next
