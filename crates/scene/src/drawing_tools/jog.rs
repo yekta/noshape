@@ -607,13 +607,14 @@ impl SheetPick<'_> {
                 let cur = if knees[i] > 0.0 { knees[i] } else { noshape_model::drawing::sheet::ORDINATE_KNEE };
                 knees[i] = (cur - sg * dot(d, n)).max(3.5);
             }
-            // A value under the pointer moves sideways alone, its extension
-            // line jogging over to it (live request 1603); elsewhere the
-            // group moves.
+            // A value under the pointer moves sideways alone, its extension line jogging over to it (live request
+            // 1603), and takes the whole chain along outwards or inwards (live hm1225-drw-orddrag s30).
             AnnotationKind::OrdinateGroup { points, shifts, .. } if self.ordinate_member_at(orig, start).is_some() => {
                 let (i, u) = self.ordinate_member_at(orig, start).expect("checked");
                 shifts.resize(points.len(), 0.0);
-                shifts[i] += dot(d, u);
+                let along = dot(d, u);
+                shifts[i] += along;
+                a.position = [orig.position[0] + d[0] - u[0] * along, orig.position[1] + d[1] - u[1] * along];
             }
             _ => a.position = [orig.position[0] + d[0], orig.position[1] + d[1]],
         }

@@ -6029,3 +6029,58 @@ fn a_balloons_leader_end_stays_where_it_is_dropped(cx: &mut TestAppContext) {
     let two = undo(cx);
     assert!((two[0] - tip[0]).hypot(two[1] - tip[1]) < 1e-6, "two: where it was placed ({two:?})");
 }
+
+/// Live hm1225-drw-orddrag s30-s72: one ordinate value pulled outwards takes the whole chain along, held and let go, in
+/// one undo step and with nothing left selected; pulled by its line nothing moves.
+#[gpui::test]
+fn an_ordinate_value_pulled_out_takes_its_chain_along(cx: &mut TestAppContext) {
+    SUGGESTED.set(true);
+    SETUP.set(Some(|ctx, dw| {
+        let (a, b) = low_corners(&call(ctx, "drawing_get", json!({ "drawing": dw })));
+        call(ctx, "drawing_ordinate", json!({ "drawing": dw, "origin": a, "side": [a[0], a[1] - 10.0], "points": [b] }));
+    }));
+    let (window, editor) = drawing(cx, "feel-ordinate-pull");
+    real_sheet(cx, window, &editor);
+    let id = cx.update(|cx| editor.read(cx).current_sheet().annotations.iter().find(|a| matches!(a.kind, noshape_model::drawing::AnnotationKind::OrdinateGroup { .. })).expect("the ordinates").id);
+    let values = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let e = editor.read(cx);
+            let picks = e.picks_of(Sel::Annotation(id));
+            let texts = &e.built.as_ref().expect("built").geometry.texts;
+            let mut at: Vec<[f64; 2]> = texts.iter().filter(|t| picks.contains(&t.pick)).map(|t| {
+                let q = noshape_model::drawing::font::text_box(t);
+                [0, 1].map(|k| q.iter().map(|p| p[k]).sum::<f64>() / q.len() as f64)
+            }).collect();
+            at.sort_by(|p, q| p[0].total_cmp(&q[0]));
+            at
+        })
+    };
+    let undos = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).doc.read(cx).session.undo_len());
+    let moved = |from: &[[f64; 2]], to: &[[f64; 2]], by: f64| from.len() == to.len() && from.iter().zip(to).all(|(p, q)| (p[0] - q[0]).abs() < 1e-6 && (q[1] - p[1] - by).abs() < 0.4);
+    let (first, steps) = (values(cx), undos(cx));
+    assert_eq!(first.len(), 2, "the zero and one value: {first:?}");
+    let value = first[1];
+    let mut held = Vec::new();
+    drag_sheet(cx, window, &editor, value, [value[0], value[1] - 6.0], |cx| held = values(cx));
+    let out = values(cx);
+    assert!(moved(&first, &held, -6.0), "held: {first:?} to {held:?}");
+    assert!(moved(&first, &out, -6.0), "let go: {first:?} to {out:?}");
+    assert_eq!((undos(cx), cx.update(|cx| editor.read(cx).selection.len())), (steps + 1, 0), "one step, nothing selected");
+    let line = [value[0], value[1] + 5.0];
+    drag_sheet(cx, window, &editor, line, [line[0], line[1] - 5.0], |_| {});
+    assert_eq!((values(cx), undos(cx)), (out, steps + 1), "by its line: nothing moves");
+    VisualTestContext::from_window(window, cx).simulate_keystrokes("secondary-z");
+    draw(cx, window);
+    assert_eq!(values(cx), first, "undone");
+    // Pulled out and sideways at once only the pulled value goes sideways; the zero's value takes the chain too (live
+    // hm1225-drw-orddrag2).
+    drag_sheet(cx, window, &editor, value, [value[0] + 5.0, value[1] - 6.0], |_| {});
+    let both = values(cx);
+    let near = |p: [f64; 2], q: [f64; 2]| (p[0] - q[0]).abs() < 0.4 && (p[1] - q[1]).abs() < 0.4;
+    assert!(near(both[0], [first[0][0], first[0][1] - 6.0]) && near(both[1], [value[0] + 5.0, value[1] - 6.0]), "out and sideways: {first:?} to {both:?}");
+    VisualTestContext::from_window(window, cx).simulate_keystrokes("secondary-z");
+    draw(cx, window);
+    drag_sheet(cx, window, &editor, first[0], [first[0][0], first[0][1] - 6.0], |_| {});
+    let by_zero = values(cx);
+    assert!(moved(&first, &by_zero, -6.0), "by the zero's value: {first:?} to {by_zero:?}");
+}
