@@ -39,6 +39,29 @@ fn key_chip(text: impl Into<SharedString>, style: KeyStyle) -> Div {
     }
 }
 
+/// What the marks beside the keys mean (the sheet's and the shortcuts page's last line).
+pub fn legend(cx: &App) -> Div {
+    let floating = noshape_ui::floating();
+    let entry = |mark: AnyElement, meaning: &'static str| h_flex().flex_none().gap(px(5.)).child(mark).child(meaning);
+    let chip = |style| key_chip("example", style).into_any_element();
+    h_flex()
+        .debug_selector(|| "shortcut-legend".into())
+        .gap_x(px(14.))
+        .px(px(8.))
+        .py(px(6.))
+        .when(!floating, |d| d.border_1().border_color(p().text).rounded(px(noshape_ui::t().radius.control)))
+        // A narrow window has it in two lines.
+        .when(floating, |d| d.min_w_0().flex_wrap().justify_center().gap_y(px(4.)))
+        .text_size(px(14.))
+        .text_color(p().text)
+        .child(entry(chip(KeyStyle::Customized), "Customized"))
+        .child(entry(chip(KeyStyle::Default), "Noshape default"))
+        .child(entry(chip(KeyStyle::Disabled), "Disabled"))
+        .child(entry(crate::assets::icon("lock", 16., cx).into_any_element(), "Noshape controlled"))
+        .child(entry(crate::assets::icon("shortcut-conflict", 18., cx).into_any_element(), "Has conflict"))
+        .child(div().flex_none().child("* applies in drawing sketches"))
+}
+
 /// The open sheet.
 pub struct ShortcutSheet {
     query: String,
@@ -150,30 +173,6 @@ impl Render for ShortcutSheet {
                 cx.notify();
             }))
         });
-        let chip = |style| key_chip("example", style);
-        let legend = h_flex()
-            .gap(px(5.))
-            .px(px(8.))
-            .py(px(6.))
-            .when(!new, |d| d.border_1().border_color(pal.text).rounded(px(noshape_ui::t().radius.control)))
-            .text_size(px(14.))
-            .text_color(pal.text)
-            .child(chip(KeyStyle::Customized))
-            .child("Customized")
-            .child(div().w(px(4.)))
-            .child(chip(KeyStyle::Default))
-            .child("Noshape default")
-            .child(div().w(px(4.)))
-            .child(chip(KeyStyle::Disabled))
-            .child("Disabled")
-            .child(div().w(px(4.)))
-            .child(crate::assets::icon("lock", 16., cx))
-            .child("Noshape controlled")
-            .child(div().w(px(4.)))
-            .child(crate::assets::icon("shortcut-conflict", 18., cx))
-            .child("Has conflict")
-            .child(div().w(px(4.)))
-            .child("* applies in drawing sketches");
         // Live (menus/616): over the whole window (navbar and panels dimmed
         // too), 1000 px wide and centred, 26 px from the top, the window's
         // height less 154 px tall.
@@ -307,7 +306,7 @@ impl Render for ShortcutSheet {
                                 cx.notify();
                             })),
                     )
-                    .child(div().flex_none().p(px(10.)).border_t_1().border_color(pal.border).map(noshape_ui::page_line).flex().justify_center().child(legend)),
+                    .child(div().flex_none().p(px(10.)).border_t_1().border_color(pal.border).map(noshape_ui::page_line).flex().justify_center().child(legend(cx))),
             );
         // Drawn over everything in the window, from its top-left corner.
         deferred(anchored().position(point(px(0.), px(0.))).child(sheet)).with_priority(8)

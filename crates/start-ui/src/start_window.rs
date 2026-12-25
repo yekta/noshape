@@ -3049,9 +3049,11 @@ impl StartView {
                     .child(
                         div().flex_1().flex().justify_center().when(noshape_ui::floating(), |d| d.min_w_0()).child(
                             h_flex()
-                                .w(px(noshape_ui::t().start.search.width))
-                                // In a narrow window the box gives way, not the menus beside it.
-                                .when(noshape_ui::floating(), |d| d.min_w_0())
+                                // In a narrow window the new look's box gives way, not the menus beside it.
+                                .map(|d| {
+                                    let width = px(noshape_ui::t().start.search.width);
+                                    if noshape_ui::floating() { d.w_full().max_w(width).min_w_0() } else { d.w(width) }
+                                })
                                 .h(px(noshape_ui::t().start.search.height))
                                 // A Versions and history page's top bar has no search (live 2435).
                                 .when(self.page.is_some(), |d| d.invisible())
@@ -3103,7 +3105,7 @@ impl StartView {
                     // Live documents/23: the search box is centred between the 220 px left
                     // column and a 388 px right block (x 681–1071 at 1919 px).
                     // The update banner (the app's, start_hooks) beside the account menu, inside the block's fixed width.
-                    .child(div().w(px(388.)).flex_none().flex().justify_end().items_center().gap(px(8.)).pr(px(10.)).child(self.render_bell(cx)).child(help_menu(cx)).child(user_menu(cx))),
+                    .child(div().debug_selector(|| "start-menus".into()).w(px(388.)).flex_none().flex().justify_end().items_center().gap(px(8.)).pr(px(10.)).child(self.render_bell(cx)).child(help_menu(cx)).child(user_menu(cx))),
             )
             .into_any_element()
     }
