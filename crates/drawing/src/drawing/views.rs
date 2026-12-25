@@ -982,6 +982,7 @@ pub fn resolve_sheet_cut_anchors(drawing: &Drawing, sheet: &Sheet, sources: &Sou
         let Some(dv) = out.view_mut(v.id) else { continue };
         match now {
             Some(p) => {
+                dv.cut_anchor = Some((r.clone(), p));
                 let delta = [p[0] - at[0], p[1] - at[1]];
                 if let ViewKind::Section { line, cuts, .. } = &mut dv.kind {
                     for q in line.iter_mut().chain(cuts.iter_mut()) {
@@ -993,6 +994,12 @@ pub fn resolve_sheet_cut_anchors(drawing: &Drawing, sheet: &Sheet, sources: &Sou
         }
     }
     Some(out)
+}
+
+/// `sheet` as its views are computed and drawn: section lines where their model points are now. Resolving it again
+/// changes nothing. [`view_key`] is only right for this sheet.
+pub fn resolved_sheet<'a>(drawing: &Drawing, sheet: &'a Sheet, sources: &Sources) -> std::borrow::Cow<'a, Sheet> {
+    resolve_sheet_cut_anchors(drawing, sheet, sources).map_or(std::borrow::Cow::Borrowed(sheet), std::borrow::Cow::Owned)
 }
 
 /// The frame of any view on a sheet (follows the parent chain).
@@ -2366,8 +2373,6 @@ impl ViewCache {
     }
 }
 
-/// Cache key of a view's geometry; `None` when the view cannot be computed
-/// (missing parent or source).
 /// Views computed exact even when a quick one is asked for: View render
 /// mode › Best quality, and views of many bodies (a big assembly), whose
 /// exact hidden lines are computed in parallel and take about as long as the
@@ -2378,6 +2383,8 @@ fn always_exact(sheet: &Sheet, id: ViewId, sources: &Sources) -> bool {
         || view_source(sheet, id).is_some_and(|(k, part)| part.is_none() && sources.get(&k).is_some_and(|s| s.context.bodies.len() >= MANY_BODIES))
 }
 
+/// Cache key of a view's geometry on a [`resolved_sheet`]; `None` when the view cannot be computed (missing parent or
+/// source).
 pub fn view_key(drawing: &Drawing, sheet: &Sheet, id: ViewId, sources: &Sources, exact: bool) -> Option<u64> {
     let exact = exact || always_exact(sheet, id, sources);
     let v = sheet.view(id)?;
@@ -2846,9 +2853,7 @@ fn crop_boundary_in_material(edges: &[ViewEdge], crop: &Crop) -> Vec<Vec<[f64; 2
 /// others (they enlarge their parent's geometry).
 pub fn compute_sheet_views(drawing: &Drawing, sheet: &Sheet, sources: &Sources, cache: &ViewCache, exact: bool) -> HashMap<ViewId, Arc<ViewGeometry>> {
     use rayon::prelude::*;
-    // Section lines follow the model points they were placed through.
-    let moved = resolve_sheet_cut_anchors(drawing, sheet, sources);
-    let sheet = moved.as_ref().unwrap_or(sheet);
+    let sheet = &*resolved_sheet(drawing, sheet, sources);
     let (details, others): (Vec<&DrawingView>, Vec<&DrawingView>) = sheet.views.iter().partition(|v| matches!(v.kind, ViewKind::Detail { .. }));
     let compute = |v: &&DrawingView| (v.id, compute_view(drawing, sheet, v.id, sources, cache, exact));
     let mut out: HashMap<ViewId, Arc<ViewGeometry>> = others.par_iter().map(compute).collect();
