@@ -274,12 +274,13 @@ impl Render for NumberingPrefsView {
         };
         let changed = self.tab_changed();
         let reuse = self.edited.drawing_reuse;
+        let inset = if noshape_ui::floating() { 0. } else { 15. };
         // The Preferences page's section look: 18 px / 500 heading over a 1 px
         // `#333` rule, the content 15 px in.
         v_flex()
             .w_full()
-            .pl(px(15.))
-            .child(h_flex().ml(px(-15.)).h(px(32.)).pl(px(15.)).gap(px(6.)).border_b_1().border_color(pal.text).map(noshape_ui::page_section).child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).map(noshape_ui::page_section_name).child("Numbering scheme settings")).child(crate::assets::icon("help-gray", 20., cx)))
+            .pl(px(inset))
+            .child(h_flex().ml(px(-inset)).h(px(32.)).pl(px(inset)).gap(px(6.)).border_b_1().border_color(pal.text).map(noshape_ui::page_section).child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).map(noshape_ui::page_section_name).child("Numbering scheme settings")).child(crate::assets::icon("help-gray", 20., cx)))
             .child(div().pt(px(10.)).when(noshape_ui::floating(), |d| d.mx(px(-noshape_ui::t().space.sm))).child(tabs))
             .child(
                 v_flex()
