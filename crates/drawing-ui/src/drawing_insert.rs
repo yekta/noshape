@@ -357,7 +357,7 @@ impl DrawingEditor {
                 )
             })
             .collect();
-        let row = |l: &'static str, body: AnyElement| h_flex().h(px(28.)).px(px(6.)).child(label(l)).child(div().flex_1().min_w_0().child(body));
+        let row = |l: &'static str, body: AnyElement| h_flex().h(px(28.)).px(px(noshape_ui::side_room(6.))).child(label(l)).child(div().flex_1().min_w_0().child(body));
         // Assemblies: Explode/Position and Display state (live drawing/1106).
         let asm_rows: Vec<AnyElement> = match self.doc.read(cx).session.doc.tab(source).map(|t| &t.content) {
             Some(TabContent::Assembly(asm)) => {
@@ -419,7 +419,7 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(247.))
+                .w(px(noshape_ui::roomy_width(247., 6.)))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
                 .text_color(pal.text)
@@ -437,9 +437,9 @@ impl DrawingEditor {
                 .child(
                     h_flex()
                         .h(px(30.))
-                        .px(px(4.))
+                        .px(px(noshape_ui::side_room(4.)))
                         .gap(px(3.))
-                        .child(Button::new("div-insert").label("Insert").icon(gpui_kit::component::Icon::empty().path(crate::assets::icon_path("insert"))).outline().small().w(px(104.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.open_insert_chooser(cx))))
+                        .child(Button::new("div-insert").label("Insert").icon(gpui_kit::component::Icon::empty().path(crate::assets::icon_path("insert"))).map(noshape_ui::outlined).small().w(px(104.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.open_insert_chooser(cx))))
                         .child(div().flex_1().min_w_0().child(if src_items.is_empty() { div().px_1().truncate().text_size(px(13.33)).child(crate::ui::user_text(source_label)).into_any_element() } else { select("div-source", source_label, src_items, 0) })),
                 )
                 .child(row("View orientation", select("div-orient", orient_label, orient_items, ORIENTATIONS.len())))
@@ -451,7 +451,7 @@ impl DrawingEditor {
                     row("Threshold", h_flex().id("div-simp-threshold").gap(px(4.)).tooltip(crate::ui::tooltip("Simplification threshold: Features below this value will be simplified")).child(div().flex_1().child(Input::new(st).small())).child(div().text_size(px(13.33)).child(unit)).into_any_element())
                 }))
                 .child(
-                    div().px(px(6.)).py(px(3.)).child(crate::drawing_chrome::DrCheckbox::new("div-sketch-app").label("Show sketch appearances").checked(self.insert.sketch_appearances).on_click(cx.listener(|this, on: &bool, _, cx| {
+                    div().px(px(noshape_ui::side_room(6.))).py(px(3.)).child(crate::drawing_chrome::DrCheckbox::new("div-sketch-app").label("Show sketch appearances").checked(self.insert.sketch_appearances).on_click(cx.listener(|this, on: &bool, _, cx| {
                         this.insert.sketch_appearances = *on;
                         cx.notify();
                     }))),
@@ -461,7 +461,7 @@ impl DrawingEditor {
                 // (live 1812; parts: 1408, behaviours qa5 bracket, psb cfg).
                 .when(is_asm || part.is_none(), |d| d.child(div().h(px(3.))))
                 .when(!is_asm && part.is_some(), |d| d.child(
-                    div().px(px(6.)).pt(px(3.)).pb(px(6.)).child(crate::drawing_chrome::DrCheckbox::new("div-model-ann").label("Show annotations from model").checked(self.insert.model_annotations).on_click(cx.listener(|this, on: &bool, _, cx| {
+                    div().px(px(noshape_ui::side_room(6.))).pt(px(3.)).pb(px(6.)).child(crate::drawing_chrome::DrCheckbox::new("div-model-ann").label("Show annotations from model").checked(self.insert.model_annotations).on_click(cx.listener(|this, on: &bool, _, cx| {
                         this.insert.model_annotations = *on;
                         cx.notify();
                     }))),

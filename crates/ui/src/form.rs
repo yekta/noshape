@@ -114,6 +114,16 @@ pub fn side_room(own: f32) -> f32 {
     if floating() { t().form.pad } else { own }
 }
 
+/// The width of a dialog, `width` px where it has `own` px beside its settings: what [`side_room`] adds makes it wider.
+pub fn roomy_width(width: f32, own: f32) -> f32 {
+    width + 2. * (side_room(own) - own)
+}
+
+/// Around a row that keeps `own` px beside itself where a dialog's settings have [`side_room`].
+pub fn room_beside<E: Styled>(row: E, own: f32) -> E {
+    if floating() { row.px(px(t().form.pad - own)) } else { row }
+}
+
 /// The room between the settings of a dialog that has `own` there.
 pub fn row_gap(own: f32) -> f32 {
     if floating() { t().form.gap } else { own }
@@ -402,8 +412,8 @@ pub fn line_box<E: Styled>(field: E) -> E {
     if floating() { field.h(px(t().size.control_small)).text_size(typed_size(0.)) } else { field }
 }
 
-/// A dropdown that Classic draws as an outlined button: an [`input_box`] where fields are filled.
-pub fn outlined_select(button: Button) -> Button {
+/// A button or dropdown that Classic outlines: an [`input_box`] where fields are filled.
+pub fn outlined(button: Button) -> Button {
     if floating() { input_box(button.ghost()) } else { button.outline() }
 }
 

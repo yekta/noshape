@@ -165,13 +165,14 @@ impl DrawingEditor {
         // Above the text (and the note's ruler); below it (a table: below the
         // whole table) when there is no room under the toolbar (qa
         // NOTE-PANEL-UNDER-PROPS: ✓ ✕ hidden).
-        const PANEL_H: f64 = 128.0;
+        let panel_h = 128.0 + f64::from(noshape_ui::drawing_bar_more(28.));
         let over = b.text_top.min(b.top) - above - 6.0;
-        let (top, bottom) = if over - PANEL_H < 4.0 { (Some((self.cell_table_bottom().unwrap_or(0.0).max(b.top + b.height) + 6.0) as f32), None) } else { (None, Some((self.size_px()[1] - over) as f32)) };
+        let (top, bottom) = if over - panel_h < 4.0 { (Some((self.cell_table_bottom().unwrap_or(0.0).max(b.top + b.height) + 6.0) as f32), None) } else { (None, Some((self.size_px()[1] - over) as f32)) };
         // Inside the graphics area: clear of Drawing properties / the right
         // panels and their icon strip (qa NOTE-PANEL-UNDER-PROPS).
         let right = self.size_px()[0] - if self.drawing_props.open || self.right_panel.is_some() { 370.0 + 35.0 } else { 0.0 };
-        let left = (b.left - 3.0).min(right - 394.0 - 4.0).max(4.0) as f32;
+        let width = noshape_ui::roomy_width(394., 4.);
+        let left = (b.left - 3.0).min(right - f64::from(width) - 4.0).max(4.0) as f32;
         Some(
             v_flex()
                 .id("dr-note-panel")
@@ -180,7 +181,7 @@ impl DrawingEditor {
                 .when_some(top, |d, t| d.top(px(t)))
                 .when_some(bottom, |d, y| d.bottom(px(y)))
                 // Live: 394 px (dom/drawing-note-edit-dialog.txt).
-                .w(px(394.))
+                .w(px(width))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
                 .text_color(gpui_kit::rgb(0x333333))
@@ -194,7 +195,7 @@ impl DrawingEditor {
                         .child(div().id("note-ok").map(|d| noshape_ui::drawing_accept(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_panel(cx))))
                         .child(div().id("note-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.discard_inplace(cx)))),
                 )
-                .child(v_flex().p(px(4.)).text_size(px(12.)).children(rows))
+                .child(v_flex().py(px(4.)).px(px(noshape_ui::side_room(4.))).text_size(px(12.)).children(rows))
                 .children(color_dlg)
                 .into_any_element(),
         )

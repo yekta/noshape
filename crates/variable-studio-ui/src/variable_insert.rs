@@ -841,14 +841,13 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
             .bg(crate::theme::p().panel)
             .border_b_1()
             .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
+            .map(noshape_ui::list_header)
             .child(
                 // Red until a studio is picked (live: "… did not regenerate properly").
                 div()
                     .id("ivs-title")
                     .flex_1()
-                    .pl(px(6.))
-                    .text_size(px(13.))
-                    .font_weight(FontWeight::MEDIUM)
+                    .when(!noshape_ui::floating(), |d| d.pl(px(6.)).text_size(px(13.)).font_weight(FontWeight::MEDIUM))
                     .text_color(if changed { pal.text } else { rgb(0xaa252d) })
                     .when(!changed, |d| d.tooltip(crate::ui::tooltip(format!("{title} did not regenerate properly: Error regenerating."))))
                     .child(title),
@@ -891,7 +890,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                     }),
             );
         // Live: a 42 px search container (6 px above and below the box).
-        let search_row = div().flex_none().py(px(6.)).px(px(6.)).map(|d| crate::ui_script::mark(d, || "field:Search Variable Studios".into())).child(
+        let search_row = div().flex_none().py(px(6.)).px(px(noshape_ui::side_room(6.))).map(|d| crate::ui_script::mark(d, || "field:Search Variable Studios".into())).child(
             h_flex()
                 .h(px(30.))
                 .rounded(px(noshape_ui::t().radius.control))
@@ -901,7 +900,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                 .map(noshape_ui::input_box)
                 .child(gpui_kit::component::input::Input::new(&search).appearance(false).text_size(px(13.33)).pl(px(5.))),
         );
-        let url_row = div().flex_none().py(px(6.)).px(px(6.)).map(|d| crate::ui_script::mark(d, || "field:Search or paste URL".into())).child(
+        let url_row = div().flex_none().py(px(6.)).px(px(noshape_ui::side_room(6.))).map(|d| crate::ui_script::mark(d, || "field:Search or paste URL".into())).child(
             h_flex()
                 .h(px(30.))
                 .rounded(px(noshape_ui::t().radius.control))
@@ -961,7 +960,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                     )
                     // Live: a 22 px footer under a #eaeaea rule with the ? at the right.
                     .child(
-                        h_flex().h(px(22.)).flex_none().border_t_1().border_color(noshape_ui::rule(rgb(0xeaeaea))).justify_end().pr(px(4.)).child(
+                        h_flex().h(px(22.)).flex_none().border_t_1().border_color(noshape_ui::rule(rgb(0xeaeaea))).justify_end().pr(px(noshape_ui::side_room(4.))).child(
                             // Live: opens help "Variable Studios" (same from every tab).
                             div().id("ivs-help").map(|d| crate::ui_script::mark(d, || "button:Insert Variable Studio help".into())).cursor_pointer().child(crate::assets::icon("help-faint", 14., cx)).on_click(|_, _, cx| noshape_app_core::help::open("Variable Studios", cx)),
                         ),

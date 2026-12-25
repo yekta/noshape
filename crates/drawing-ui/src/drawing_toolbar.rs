@@ -50,6 +50,11 @@ fn split(name: SharedString, main: Button, caret: Button) -> Div {
 /// hovered or not; the Part Studio's is `#eaeaea`).
 const ACTIVE_BG: Rgba = crate::theme::rgb_const(0xd1dde6);
 
+/// Classic only: the new look's running tools have one fill everywhere.
+fn active_fill(button: Button, active: bool) -> Button {
+    if active && !noshape_ui::floating() { button.bg(ACTIVE_BG) } else { button }
+}
+
 fn tb(id: &'static str, icon: &'static str, tip: &'static str, active: bool, run: impl Fn(&mut DrawingEditor, &mut Window, &mut Context<DrawingEditor>) + 'static) -> TbTool {
     TbTool { id, icon, tip, active, run: Rc::new(run), more: None, disabled: false }
 }
@@ -88,13 +93,13 @@ impl TbTool {
         let run = self.run.clone();
         let click = cx.listener(move |this, _: &ClickEvent, window, cx| run(this, window, cx));
         match self.more {
-            None => crate::ui::tool_button(self.id, self.icon, self.active, cx).w(px(CELL)).h(px(CELL)).when(self.active, |b| b.bg(ACTIVE_BG)).when(!quiet, |b| b.tooltip(self.tip).tooltip_show_delay(crate::drawing_help::TIP_DELAY)).on_click(click).into_any_element(),
+            None => crate::ui::tool_button(self.id, self.icon, self.active, cx).w(px(CELL)).h(px(CELL)).map(|b| active_fill(b, self.active)).when(!quiet, |b| b.tooltip(self.tip).tooltip_show_delay(crate::drawing_help::TIP_DELAY)).on_click(click).into_any_element(),
             Some((caret, items)) => {
                 let ed = ed.clone();
                 // The ▾ for the ui-parity driver (`{"tool": "Dimension", "menu": …}`).
                 let tip = self.tip;
                 let more = crate::ui_script::mark(crate::ui::tool_caret_blue(caret, cx).when(!quiet, |b| b.tooltip(self.tip).tooltip_show_delay(crate::drawing_help::TIP_DELAY)).on_click(move |e, w, cx| open_tool_menu(&items, &ed, e, w, cx)), || format!("caret:{}", tip.split(" (").next().unwrap_or(tip)));
-                split(SharedString::from(format!("drg-{}", self.id)), crate::ui::split_tool_button(self.id, self.icon, self.active, cx).when(self.active, |b| b.bg(ACTIVE_BG)).when(!quiet, |b| b.tooltip(self.tip).tooltip_show_delay(crate::drawing_help::TIP_DELAY)).on_click(click), more).into_any_element()
+                split(SharedString::from(format!("drg-{}", self.id)), crate::ui::split_tool_button(self.id, self.icon, self.active, cx).map(|b| active_fill(b, self.active)).when(!quiet, |b| b.tooltip(self.tip).tooltip_show_delay(crate::drawing_help::TIP_DELAY)).on_click(click), more).into_any_element()
             }
         }
     }
@@ -136,7 +141,7 @@ fn collapsed(gi: usize, group: Vec<TbTool>, ed: &Entity<DrawingEditor>, cx: &mut
     Some(
         split(
             SharedString::from(format!("drg-c{gi}")),
-            crate::ui::split_tool_button(SharedString::from(format!("dr-c{gi}")), icon, active, cx).when(active, |b| b.bg(ACTIVE_BG)).tooltip(tip).tooltip_show_delay(crate::drawing_help::TIP_DELAY).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| run(this, window, cx))),
+            crate::ui::split_tool_button(SharedString::from(format!("dr-c{gi}")), icon, active, cx).map(|b| active_fill(b, active)).tooltip(tip).tooltip_show_delay(crate::drawing_help::TIP_DELAY).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| run(this, window, cx))),
             crate::ui::tool_caret_blue(SharedString::from(format!("dr-c{gi}-more")), cx).tooltip(tip).tooltip_show_delay(crate::drawing_help::TIP_DELAY).on_click(move |e, w, cx| open_tool_menu(&items, &ed, e, w, cx)),
         )
         .into_any_element(),

@@ -481,7 +481,7 @@ impl DrawingEditor {
                     m
                 });
                 body = body.child(row("Scope:", scope_btn.into_any_element())).child(
-                    div().px(px(6.)).py(px(4.)).child(Button::new("insp-preview").label("Preview").outline().small().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.inspection_preview(cx)))),
+                    div().px(px(6.)).py(px(4.)).child(Button::new("insp-preview").label("Preview").map(noshape_ui::outlined).small().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.inspection_preview(cx)))),
                 );
                 text.push("Scope:".into());
                 text.extend(labels.map(String::from));

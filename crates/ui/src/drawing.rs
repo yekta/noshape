@@ -24,6 +24,11 @@ pub fn drawing_bar(height: f32, left: f32) -> Div {
     div().flex().items_center().h(px(height)).pl(px(left))
 }
 
+/// How much higher a drawing's dialog is than with a header of `height` px.
+pub fn drawing_bar_more(height: f32) -> f32 {
+    if floating() { t().form.header.height - height } else { 0. }
+}
+
 /// The dialog's name in its header.
 pub fn drawing_title(name: impl IntoElement) -> Div {
     let name = div().flex_1().child(name);
