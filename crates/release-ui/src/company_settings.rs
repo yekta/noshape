@@ -218,7 +218,7 @@ impl Render for CompanySettingsView {
                         // Help image: the heading row 10 px under the bar.
                         .pt(px(10.))
                         .pl(px(15.))
-                        .pr(px(30.))
+                        .pr(px(if noshape_ui::floating() { 15. } else { 30. }))
                         .pb(px(40.))
                         .map(noshape_ui::page_sheet)
                         .child(page),

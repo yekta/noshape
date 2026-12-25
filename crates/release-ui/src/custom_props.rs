@@ -211,10 +211,10 @@ impl Render for CustomPropsView {
         let pal = p();
         let head = |t: &'static str, w: f32| div().w(px(w)).flex_none().text_size(px(13.)).font_weight(FontWeight::SEMIBOLD).child(t);
         let mut table = v_flex().child(
-            h_flex().h(px(32.)).px(px(8.)).gap(px(8.)).border_b_1().border_color(rgb(0x333333)).child(head("Name", 200.)).child(head("Type", 90.)).child(head("Applies to", 200.)).child(head("State", 80.)).child(head("Description", 260.)),
+            h_flex().h(px(32.)).px(px(8.)).gap(px(8.)).border_b_1().border_color(rgb(0x333333)).map(noshape_ui::page_line).child(head("Name", 200.)).child(head("Type", 90.)).child(head("Applies to", 200.)).child(head("State", 80.)).child(head("Description", 260.)),
         );
         if self.list.is_empty() {
-            table = table.child(noshape_ui::empty_line(div().p(px(10.)).text_size(px(14.)).text_color(pal.text_muted)).child("No custom properties. Create one to add it to Properties dialogs."));
+            table = table.child(noshape_ui::empty_line(div().p(px(10.)).when(noshape_ui::floating(), |d| d.px(px(8.))).text_size(px(14.)).text_color(pal.text_muted)).child("No custom properties. Create one to add it to Properties dialogs."));
         }
         for (i, q) in self.list.iter().enumerate() {
             let cell = |s: String, w: f32| div().w(px(w)).flex_none().truncate().text_size(px(14.)).child(s);
@@ -227,14 +227,14 @@ impl Render for CustomPropsView {
                     .gap(px(8.))
                     .border_b_1()
                     .border_color(noshape_ui::rule(rgb(0xeeeeee)))
-                    .hover(|d| d.bg(rgb(0xf3f8fc)))
+                    .hover(|d| d.bg(if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().state.hover) } else { rgb(0xf3f8fc).into() }))
                     .child(cell(q.name.clone(), 200.))
                     .child(cell(q.kind.label().into(), 90.))
                     .child(cell(q.applies.iter().map(|t| t.label()).collect::<Vec<_>>().join(", "), 200.))
                     .child(cell(q.state.label().into(), 80.))
                     .child(cell(q.description.clone(), 260.))
                     .child(div().id(("cp-edit", i)).text_size(px(13.)).text_color(pal.accent).cursor_pointer().child("Edit").on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.open_form(Some(i), window, cx))))
-                    .child(div().id(("cp-delete", i)).pl(px(10.)).text_size(px(13.)).text_color(rgb(0xaa252d)).cursor_pointer().child("Delete").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    .child(div().id(("cp-delete", i)).pl(px(10.)).text_size(px(13.)).text_color(if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().danger.text) } else { rgb(0xaa252d).into() }).cursor_pointer().child("Delete").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if i < this.list.len() {
                             this.list.remove(i);
                             set_custom_properties(&this.list);
