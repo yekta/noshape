@@ -3713,6 +3713,7 @@ impl PartStudioView {
             let on = active == Some(panel);
             div()
                 .id(id)
+                .debug_selector(move || id.into())
                 // Live (00, 183): white while no panel is open; with one open the others are grey and the open one joins
                 // its panel.
                 .map(|d| noshape_ui::strip_cell(d, active.is_some(), on))

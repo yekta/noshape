@@ -2,7 +2,7 @@
 //! asm-feel 11-17): what lights and what a click or a box takes. They run under the GPU lock, and skip (saying so)
 //! where there is no adapter or its pick doesn't come back.
 
-use super::{AssemblyView, OverlayPick};
+use super::{AssemblyView, OverlayPick, SidePanel};
 use crate::doc_model::DocModel;
 use crate::gpu::Gpu;
 use glam::DVec2;
@@ -3424,4 +3424,60 @@ fn a_refused_pick_in_replicates_scope_takes_the_keyboard(cx: &mut TestAppContext
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(w, Modifiers::default());
     settle(cx, window, &view);
     assert_eq!((focus(cx)["kind"].clone(), cx.update(|cx| view.read(cx).pattern.as_ref().and_then(|p| p.active))), (json!("none"), Some(2)));
+}
+
+/// Every pane of the strip at the right: opened over a lit part it darkens the part. Closed by its button, which then
+/// lay over the graphics, it leaves nothing lit under the still pointer; the first move lights the part (as a closed
+/// modal or menu; live hm1225-asm-bomclose).
+#[gpui::test]
+fn a_pane_of_the_strip_darkens_the_part_and_closed_lights_it_at_the_first_move(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let path = document(cx, "pane-hover", |ctx| {
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
+    });
+    let (window, view) = open_from_top_on(cx, &path, true, |v| v.result.occurrences.len() == 1);
+    // So near that the part's top fills the graphics, with a pane and without one.
+    cx.update(|cx| view.update(cx, |v, cx| {
+        let (lo, hi) = v.result.bounds().unwrap();
+        v.viewport.update(cx, |vp, cx| {
+            let s = vp.size();
+            vp.camera.fit_sphere((lo + hi) * 0.5, (hi - lo).length() * 0.05, s.x / s.y);
+            vp.request_frame(cx);
+        });
+    }));
+    settle(cx, window, &view);
+    let lit = |cx: &mut TestAppContext| cx.update(|cx| {
+        let v = view.read(cx);
+        (v.hover.is_some(), v.viewport.read(cx).scene().hover_outline)
+    });
+    let button = |cx: &mut TestAppContext, id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn")).center();
+    for (id, panel) in [
+        ("rail-bom", SidePanel::Bom),
+        ("rail-config", SidePanel::Configurations),
+        ("rail-explode", SidePanel::Explode),
+        ("rail-named", SidePanel::Positions),
+        ("rail-variables", SidePanel::Variables),
+    ] {
+        let size = cx.update(|cx| view.read(cx).viewport.read(cx).size());
+        move_to(cx, window, &view, DVec2::new(size.x - 120.0, size.y * 0.3));
+        assert_eq!(lit(cx), (true, true), "{id}: the part lit where the pane will open");
+        cx.update(|cx| view.update(cx, |v, cx| {
+            v.panel = Some(panel);
+            cx.notify();
+        }));
+        settle(cx, window, &view);
+        assert_eq!(lit(cx), (false, false), "{id}: dark under the opened pane");
+
+        let close = button(cx, id);
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(close, None, Modifiers::default());
+        settle(cx, window, &view);
+        assert_eq!(lit(cx), (false, false), "{id}: the strip keeps the pointer from the model");
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(close, Modifiers::default());
+        settle(cx, window, &view);
+        assert!(cx.update(|cx| view.read(cx).panel.is_none()) && button(cx, id).x > close.x, "{id}: its button closed the pane, the strip went to the edge");
+        assert_eq!(lit(cx), (false, false), "{id}: nothing lit under the still pointer");
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(close + gpui_kit::point(px(1.), px(0.)), None, Modifiers::default());
+        settle(cx, window, &view);
+        assert_eq!(lit(cx), (true, true), "{id}: the first move lights the part");
+    }
 }

@@ -3856,3 +3856,56 @@ fn a_drawing_tool_preselects_no_face(cx: &mut TestAppContext) {
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
+
+/// Every pane of the strip at the right: opened over a lit part it darkens the part. Closed by its button, which then
+/// lay over the graphics, it leaves nothing lit under the still pointer; the first move lights the part (as a closed
+/// modal or menu; live hm1225-asm-bomclose).
+#[gpui::test]
+fn a_pane_of_the_strip_darkens_the_part_and_closed_lights_it_at_the_first_move(cx: &mut TestAppContext) {
+    use crate::part_studio::config_panel::RightPanel;
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view, _, _) = block_part(cx, "pane-hover");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(gpui_kit::size(px(1920.), px(1080.)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let pointer = Pointer::new(cx, window, &view);
+    // So near that the block fills the graphics, with a pane and without one.
+    cx.update(|cx| {
+        let (lo, hi) = view.read(cx).display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).and_then(|b| b.bounds).unwrap();
+        pointer.vp.update(cx, |vp, cx| {
+            let s = vp.size();
+            vp.camera.set_view(noshape_render::StandardView::Top);
+            vp.camera.fit_sphere((lo + hi) * 0.5, (hi - lo).min_element() * 0.05, s.x / s.y);
+            vp.request_frame(cx);
+        });
+    });
+    pointer.settle(cx, &view);
+    let lit = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).hover.is_some());
+    let button = |cx: &mut TestAppContext, id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn")).center();
+    for (id, panel) in [
+        ("panel-appearance", RightPanel::Appearance),
+        ("panel-config", RightPanel::Configurations),
+        ("panel-custom", RightPanel::CustomTables),
+        ("panel-inspection", RightPanel::Inspection),
+        ("panel-vars", RightPanel::Variables),
+    ] {
+        let size = cx.update(|cx| pointer.vp.read(cx).size());
+        pointer.move_to(cx, &view, DVec2::new(size.x - 120.0, size.y * 0.3));
+        assert!(lit(cx), "{id}: the part lit where the pane will open");
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.toggle_panel(panel, w, cx))).unwrap();
+        pointer.settle(cx, &view);
+        assert!(!lit(cx), "{id}: dark under the opened pane");
+
+        let close = button(cx, id);
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(close, None, Modifiers::default());
+        pointer.settle(cx, &view);
+        assert!(!lit(cx), "{id}: the strip keeps the pointer from the model");
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(close, Modifiers::default());
+        pointer.settle(cx, &view);
+        assert!(cx.update(|cx| view.read(cx).right_panel.is_none()) && button(cx, id).x > close.x, "{id}: its button closed the pane, the strip went to the edge");
+        assert!(!lit(cx), "{id}: nothing lit under the still pointer");
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(close + gpui_kit::point(px(1.), px(0.)), None, Modifiers::default());
+        pointer.hover_back(cx, &view);
+        assert!(lit(cx), "{id}: the first move lights the part");
+    }
+}
