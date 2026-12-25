@@ -86,7 +86,7 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
                             .id("ws-protect")
                             // A clicked checkbox takes the keyboard (live ver-protection-enable).
                             .focusable()
-                            .when(blocked, |d| d.opacity(0.5))
+                            .when(blocked, |d| d.opacity(noshape_ui::greyed(0.5)))
                             .h(px(26.))
                             .gap(px(6.))
                             .cursor_pointer()

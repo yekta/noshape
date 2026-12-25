@@ -4926,6 +4926,7 @@ impl AssemblyView {
             .items_center()
             .border_b_1()
             .border_color(pal.border)
+            .map(noshape_ui::input_box)
             .cursor_pointer()
             // Live (explode-step-dialog-edit).
             .tooltip(crate::ui::tooltip("Explode step type"))
@@ -5620,7 +5621,7 @@ impl AssemblyView {
                         .joined()
                         .gap(px(6.))
                         .border_b_1()
-                        .border_color(pal.border)
+                        .border_color(noshape_ui::rule(pal.border))
                         .child(toggle("ins-other-f-parts", "part", "Parts", fp, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.insert_filter.0 = !this.ui.insert_filter.0;
                             cx.notify();

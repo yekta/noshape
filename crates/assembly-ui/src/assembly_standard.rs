@@ -451,7 +451,7 @@ impl AssemblyView {
         // Live: rows of 12 px #333 labels in a 90 px column, 7 px in.
         let row = |name: &str, h: f32, field: AnyElement| {
             let mark = format!("field:{name}");
-            h_flex().h(px(h)).flex_none().px(px(7.)).child(div().w(px(90.)).flex_none().text_size(px(12.)).text_color(gpui_kit::rgb(0x333333)).child(name.to_string())).child(crate::ui_script::mark(div().child(field), move || mark)).into_any_element()
+            h_flex().h(px(h)).flex_none().px(px(noshape_ui::side_room(7.))).child(div().w(px(90.)).flex_none().text_size(px(12.)).text_color(gpui_kit::rgb(0x333333)).child(name.to_string())).child(crate::ui_script::mark(div().child(field), move || mark)).into_any_element()
         };
         let rule = || div().h(px(1.)).flex_none().bg(gpui_kit::rgb(0xd7d7d7)).into_any_element();
         // Group 1 (105 px, scrolls): Standard › Category › Class › Component, 181 px selects.
@@ -583,7 +583,7 @@ impl AssemblyView {
             body = body
                 .child(row("Part number", 27., field(number)))
                 .child(row("Description", 27., h_flex().child(field(description)).child(reset).into_any_element()))
-                .child(div().mx(px(7.)).mt(px(6.)).py(px(6.)).flex().justify_center().bg(gpui_kit::rgb(0xd9edf7)).border_1().border_color(gpui_kit::rgb(0xbce8f1)).rounded(px(noshape_ui::t().radius.control)).map(noshape_ui::page_notice).text_size(px(12.)).text_color(gpui_kit::rgb(0x1651b0)).child("Property changes apply company/user wide."))
+                .child(div().mx(px(noshape_ui::side_room(7.))).mt(px(6.)).py(px(6.)).flex().justify_center().bg(gpui_kit::rgb(0xd9edf7)).border_1().border_color(gpui_kit::rgb(0xbce8f1)).rounded(px(noshape_ui::t().radius.control)).map(noshape_ui::page_notice).text_size(px(12.)).text_color(gpui_kit::rgb(0x1651b0)).child("Property changes apply company/user wide."))
                 .child(
                     h_flex()
                         .justify_center()
@@ -755,7 +755,7 @@ impl AssemblyView {
             .text_color(pal.text)
             .child(head)
             .child(self.render_standard_content(true, cx))
-            .child(h_flex().h(px(22.)).px(px(4.)).justify_end().child(super::props::help_dot()))
+            .child(h_flex().h(px(22.)).px(px(noshape_ui::side_room(4.))).justify_end().child(super::props::help_dot()))
             .into_any_element()
     }
 

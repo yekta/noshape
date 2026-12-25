@@ -298,7 +298,7 @@ impl PartStudioView {
                     v_flex()
                         .pt(px(22.))
                         .pb(px(20.))
-                        .when(i + 1 < n, |d| d.border_b_1().border_color(rgb(0x333333)))
+                        .when(i + 1 < n, |d| d.border_b_1().border_color(noshape_ui::rule(rgb(0x333333))))
                         .child(row(g.title.to_string(), String::new(), true))
                         .children(g.rows.into_iter().map(|(l, r)| row(l, r, false)))
                 }))

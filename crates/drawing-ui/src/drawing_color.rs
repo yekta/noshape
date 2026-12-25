@@ -238,7 +238,7 @@ impl DrawingEditor {
                         .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.25), offset: point(px(0.), px(6.)), blur_radius: px(18.), spread_radius: px(0.), inset: false }])
                         .map(noshape_ui::page_modal)
                         .text_color(pal.text)
-                        .child(h_flex().h(px(36.)).px(px(10.)).border_b_1().border_color(pal.border).child(div().flex_1().text_size(px(15.)).child("Color")))
+                        .child(h_flex().h(px(36.)).px(px(10.)).border_b_1().border_color(noshape_ui::seam(pal.border)).child(div().flex_1().text_size(px(15.)).child("Color")))
                         .child(h_flex().px(px(6.)).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee))).map(noshape_ui::page_tabs).child(tab("cd-tab-pal", "Palette", !mixer, false, cx)).child(tab("cd-tab-mix", "Mixer", mixer, true, cx)))
                         .child(body)
                         .child(

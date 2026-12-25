@@ -296,7 +296,7 @@ fn show(setup: Rc<RefCell<Setup>>, env: Env, window: &mut Window, cx: &mut App) 
                 .min_h(px(26.))
                 .gap(px(8.))
                 .when(toggles, |d| d.cursor_pointer())
-                .child(div().when(!toggles, |d| d.opacity(0.5)).child(os::checkbox_box(shown_on)))
+                .child(div().when(!toggles, |d| d.opacity(noshape_ui::faded(0.5))).child(os::checkbox_box(shown_on)))
                 .child(div().flex_none().font_weight(FontWeight::SEMIBOLD).child(r.label.clone()))
                 .child(div().min_w_0().text_color(if r.check == Check::Failed { pal.error } else { pal.text_muted }).child(r.status.clone()))
                 .on_click(move |_, window, _| {

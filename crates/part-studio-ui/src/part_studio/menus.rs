@@ -2490,7 +2490,7 @@ impl PartStudioView {
                     // Live: 46 px from the last inertia row to the dialog's
                     // bottom (the list's 2 px, a 22 px band, the 22 px ? row).
                     .child(body.px(px(0.)).pb(px(23.)))
-                    .child(h_flex().h(px(22.)).px(px(4.)).justify_end().child(help())),
+                    .child(h_flex().h(px(22.)).px(px(noshape_ui::side_room(4.))).justify_end().child(help())),
                 self.ui.panels.get("ps-mass"),
             )];
         }

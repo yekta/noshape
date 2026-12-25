@@ -5450,13 +5450,13 @@ impl PartStudioView {
                     window.focus(&this.focus, cx);
                 }))
                 .map(|d| noshape_ui::form_placed(d, 0., 3.))
-                .w(px(404.))
+                .map(|d| noshape_ui::padded(d, 404., 3.))
                 .occlude()
                 .bg(gpui_kit::rgba(0xfffffff2))
                 .map(noshape_ui::form_edge)
                 .text_color(gpui_kit::rgb(0x333333))
                 .child(
-                    noshape_ui::form_header()
+                    noshape_ui::padded_header(noshape_ui::form_header(), 3.)
                         .child(div().flex_1().child("Text"))
                         .child(
                             div()
@@ -5542,13 +5542,13 @@ impl PartStudioView {
                                 .debug_selector(|| "sk-text-count".into())
                                 .mt(px(2.))
                                 .h(px(23.))
-                                .pl(px(4.))
-                                .pr(px(4.))
+                                .pl(noshape_ui::inset(4.))
+                                .pr(noshape_ui::inset(4.))
                                 .text_size(px(12.))
                                 .child(div().flex_1().text_color(if count > 250 { gpui_kit::rgb(0xaa252d) } else { gpui_kit::rgb(0x333333) }).child(format!("{count}/250 characters")))
                                 .child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))),
                         )
-                        .when_some(error, |this, error| this.child(div().px(px(4.)).text_size(px(12.)).text_color(gpui_kit::rgb(0xaa252d)).child(error))),
+                        .when_some(error, |this, error| this.child(div().px(noshape_ui::inset(4.)).text_size(px(12.)).text_color(gpui_kit::rgb(0xaa252d)).child(error))),
                 )
                 .into_any_element(),
         )
