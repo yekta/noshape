@@ -36,17 +36,19 @@ agent/skasm-ell (the next batch, see 3): `git checkout agent/skasm-next` before 
 
 **2. What runs where (scripts and logs in /root/tmp/skasm, units skasm-<name>):**
 - **Crate tests: green.** sketch, scene, part-studio-ui on ymini2 at 00:04, 2,451 passed, none failed (s5.log).
-- **s8 (ymini2): clippy** --all-targets -D warnings on sketch, scene, part-studio-ui, noshape. s8.log: CLIPPY 0 is green, then END. The
-  tree is agent/skasm-ell's (the stack and the next batch). The same run on spark (s11) is withdrawn.
+- **Clippy: 0** (s8, ymini2, 01:50) on sketch, scene, part-studio-ui, noshape, for the stack and the batch up to 3b12004b2b.
 - **s15 (ymini2, its own ticket): crate tests of agent/skasm-ell** (sketch, scene, part-studio-ui), then the app's ui_script tests.
-  s15.log: TESTS 0, APPTESTS 0, END. In spark's place (s13 there is withdrawn, and s2's APPTESTS).
+  s15.log: TESTS 0, APPTESTS 0, END; still running at 01:59. In spark's place (s13 there is withdrawn, and s2's APPTESTS).
 - **s14 (spark) took over from s2, which is stopped.** p6.lst's first job (since 00:59) ends once the takes then playing are done; its
   results are in p6.res. The takes not played yet follow as a new slot job, 40 minutes at most (none starts after 16), again and again
   until each has a line. **No DONE counts: s14.log's "TAKES p6.lst N match of M played, K NOT PLAYED" is full only when K is 0.** Then all
   takes with the player in jobs of 38 minutes: "PLAYED all7 N of 3022", "all7 played ... NEW ... WORSE" (all7.res), END.
-- **p6 so far (01:47):** 24 of 40 played, 18 match. hm1218-vperp2 t1 and t2 whole (858 states). perplevel t1 s34 is not the stack's (the
-  "canceled. Restore" message lives 30 s and the step lands on that limit). perppoint s323: see 6. Not read yet: ses-editlate t1 s97
-  (.measure's name), t2 s38 (.tooltip), ses-arcprofile t1 s102 (.tooltip "Construction (q)").
+- **p6 so far (01:49):** 26 of 40 played, 18 match, nothing that counts against the stack. The other 14 wait for the slot (p6.lst.r1) behind
+  psui's two jobs. The eight that differ: perplevel t1 s34, ses-editlate t2 s38, ses-arcprofile t1 s102: only when a message or tooltip
+  shows (arcprofile t2 passes s102). perppoint t1 s323: see 6. rare-snap t2 s127, rare-level t2 s73, ses-editlate t1 s97, ses-arcprofile t2
+  s151: the next batch's (see 3). `ov.py DIR TAKE STEP` prints live against ours at a step (p6o/ holds four of these app runs).
+- **Look first in all7: sk28-trim-drag-through-undo s24.** In all5 (the stack) our line isn't drawn at all; all1 to all4 drew it with
+  VERTICAL for live's PERPENDICULAR. Load, or one of the stack's commits: replay it alone if it's still so.
 - **s6 (spark, after s14): the baseline.** The same player on the code before the stack (agent/skasm-basep), over every take that differs in
   all7 or first7: base7.res. **Only a take worse there than here counts against the stack**: compare by take, first step and field.
 - **s12 (spark, after s6): 100 short takes the player sees differ, in app-74** (p8.lst, p8.res): what differs there too is real.
@@ -59,7 +61,7 @@ agent/skasm-ell (the next batch, see 3): `git checkout agent/skasm-next` before 
 - Scans over a player run (from anywhere): drags.py DIR and clicks.py DIR list every drag / click that starts equal and ends different, not
   only a take's first difference; cs.py DIR TAKE STEP.. shows the clicks with what lies near; mv.py DIR TAKE A B what moves.
 
-**What comes next:** read s14.log, s6.log, s8.log, s15.log. If nothing is worse than the baseline and clippy is 0: check out agent/skasm-next,
+**What comes next:** read s14.log, s6.log, s15.log, s16.log. If nothing is worse than the baseline: check out agent/skasm-next,
 rebase on origin/main, `git diff --stat origin/main...HEAD`, land.sh in a unit; then the tickets with the landed hashes. If a commit makes
 a take worse, take that one commit out or fix it.
 
@@ -106,7 +108,7 @@ a take worse, take that one commit out or fix it.
 - one take each, not looked into: ev1213-sketch-circle-rim-on-line-endpoint s17 (live TANGENT, ours COINCIDENT with the end),
   sketch-mirror-box-select s16 (same), ev1213-sketch-line-from-circle-rim-upward s17, te150g-p2 s21, sn152-on-line s25,
   sk28-trim-drag-through-undo s24 (likely the crossway rule), cq173-trim-construction s47.
-- Not targets: sketch-offset-circle-inward s10 (two newer takes place the default), hm1224-rare-drag s31 (overshoot depends on
+- Not targets: sketch-offset-circle-inward s10 (two newer takes place the default), hm1224-rare-drag s31, s35, s39 (live's scale 1.5009, 1.5563, 1.5613, through the pointer 1.4541, 1.5547, 1.5558; overshoot depends on
   live's moves), dimown-radius and -diameter (live's dialog lay over those clicks), rim590-touch-*, om400-circle-on-line and
   bk471-* (read a step late), unwake2-chain2 / -chain3 (one setup). DIMFIL matches to 0.0001 mm: done.
 - The rest by cause: /root/skasm-scratch/takes-by-cause.txt. A difference of the player's counts only once the app shows it.
