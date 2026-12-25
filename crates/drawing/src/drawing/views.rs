@@ -1277,14 +1277,16 @@ pub fn move_cut_point(points: &[[f64; 2]], i: usize, p: [f64; 2], keep_ortho: bo
     if i >= out.len() {
         return out;
     }
-    // The end of a level or upright line slides along it (live hm1224-drw-sectline).
+    // The end of a level or upright line slides along it (live hm1224-drw-sectline), past the other end too (live
+    // hm1225-drw-sectcut).
     if let ([a, b], true) = (points, keep_ortho)
         && ((a[0] - b[0]).abs() < 1e-12 || (a[1] - b[1]).abs() < 1e-12)
     {
         let q = points[1 - i];
         let l = (points[i][0] - q[0]).hypot(points[i][1] - q[1]).max(1e-12);
         let u = [(points[i][0] - q[0]) / l, (points[i][1] - q[1]) / l];
-        let t = ((p[0] - q[0]) * u[0] + (p[1] - q[1]) * u[1]).max(1e-4);
+        let t = (p[0] - q[0]) * u[0] + (p[1] - q[1]) * u[1];
+        let t = if t.abs() < 1e-4 { 1e-4 } else { t };
         out[i] = [q[0] + u[0] * t, q[1] + u[1] * t];
         return out;
     }
@@ -3780,6 +3782,17 @@ pub fn pre_cut(sheet: &Sheet, id: ViewId) -> Option<ViewId> {
 /// `frame` projects the result; `section` is the frame of the section view
 /// whose cut this is (its line of sight is normal to the cut; a projected
 /// view placed with Shift+click passes its parent section's).
+/// A partial section is open where its line ends inside the part: only the part's own ends are drawn there (live
+/// hm1225-drw-sectcut). `a`, `b`: the line's ends in the view.
+fn drop_closing_lines(edges: &mut Vec<ViewEdge>, a: [f64; 2], b: [f64; 2], tol: f64) {
+    let l = (b[0] - a[0]).hypot(b[1] - a[1]).max(1e-12);
+    let u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
+    edges.retain(|e| {
+        let own = e.model.is_some() || e.mesh || !matches!(e.class, EdgeClass::Sharp);
+        own || ![a, b].iter().any(|o| e.points.iter().all(|p| ((p[0] - o[0]) * u[0] + (p[1] - o[1]) * u[1]).abs() < tol))
+    });
+}
+
 #[allow(clippy::too_many_arguments)]
 fn section_geometry(id: ViewId, ctx: &Context, part: Option<&BodyId>, frame: &ViewFrame, section: &ViewFrame, parent: &ViewFrame, cut: &SectionCut, pre: Option<&(SectionCut, ViewFrame)>, _exact: bool) -> ViewGeometry {
     let partial = cut.partial;
@@ -3842,6 +3855,9 @@ fn section_geometry(id: ViewId, ctx: &Context, part: Option<&BodyId>, frame: &Vi
         let at = (p - p0).dot(along);
         !straight || plane.signed_distance(p) >= -tol && (!partial || (-tol..=length + tol).contains(&at))
     });
+    if partial {
+        drop_closing_lines(&mut g.edges, frame.project(p0), frame.project(p0 + along * length), tol.max(1e-9) * 10.0);
+    }
     g.cut_shapes = pbs.iter().map(|p| (p.body.id.clone(), p.shape.clone())).collect();
     if g.error.is_none() {
         g.error = error;

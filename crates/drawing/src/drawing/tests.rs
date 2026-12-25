@@ -1446,6 +1446,21 @@ fn partial_and_angular_sections() {
     let out = |p: &[f64; 2]| p[1] < part.min[1] - 1e-6 || p[1] > part.max[1] + 1e-6;
     let corners = |g: &views::ViewGeometry| g.snaps.iter().filter(|s| s.kind == views::SnapKind::Vertex && out(&s.p)).count();
     assert!(corners(&full) > 0 && corners(&part) == 0, "no corner of the material cut away");
+    // Open where the line ends inside the part, closed at the part's own end (live hm1225-drw-sectcut).
+    let closed = |g: &views::ViewGeometry, y: f64| g.edges.iter().any(|e| e.points.iter().all(|p| (p[1] - y).abs() < 1e-7));
+    assert!(closed(&full, full.min[1]) && closed(&full, full.max[1]));
+    assert!(!closed(&part, part.min[1]) && !closed(&part, part.max[1]));
+    // One end pulled past the other: what lies between them, seen from the same side.
+    drawing.sheets[0].set_section_points(ViewId(5), vec![[-0.025, 0.01], [-0.025, -0.01]]);
+    let past = compute_view(&drawing, &drawing.sheets[0], ViewId(5), &sources, &cache, false);
+    assert!(past.error.is_none(), "{:?}", past.error);
+    assert!((past.min[1] - part.min[1]).abs() < 1e-9 && (past.max[1] - part.max[1]).abs() < 1e-9, "{:?} {:?}", past.min, past.max);
+    assert!((past.min[0] - part.min[0]).abs() < 1e-9 && (past.max[0] - part.max[0]).abs() < 1e-9, "{:?} {:?}", past.min, past.max);
+    // One end in, the other out of the part: closed on the part's side only.
+    drawing.sheets[0].set_section_points(ViewId(5), vec![[-0.025, -0.04], [-0.025, 0.01]]);
+    let one = compute_view(&drawing, &drawing.sheets[0], ViewId(5), &sources, &cache, false);
+    let ends = [closed(&one, one.min[1]), closed(&one, one.max[1])];
+    assert_eq!(ends.iter().filter(|c| **c).count(), 1, "{ends:?}");
     // Angular: a cutting line at atan(0.75) through the center.
     drawing.sheets[0].view_mut(ViewId(5)).unwrap().partial = false;
     drawing.sheets[0].set_section_points(ViewId(5), vec![[-0.04, -0.03], [0.04, 0.03]]);
@@ -1467,6 +1482,8 @@ fn editing_cutting_line_points() {
     assert_eq!(moved[2], [0.038, 0.02], "jog stays horizontal");
     assert_eq!(moved[3], line[3]);
     // A level or upright line's end slides along it (live hm1224-drw-sectline), an angular one's moves freely.
+    let past = views::move_cut_point(&[[0.0, -0.04], [0.0, 0.04]], 1, [0.02, -0.05], true);
+    assert_eq!(past, vec![[0.0, -0.04], [0.0, -0.05]], "past the other end (live hm1225-drw-sectcut)");
     let slid = views::move_cut_point(&[[0.0, -0.04], [0.0, 0.04]], 1, [0.02, 0.05], true);
     assert_eq!(slid[0], [0.0, -0.04]);
     assert!(slid[1][0].abs() < 1e-12 && (slid[1][1] - 0.05).abs() < 1e-12, "{slid:?}");
