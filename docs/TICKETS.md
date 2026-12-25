@@ -27,7 +27,7 @@ centre holds its parent (b3f5fcca6f), both seen in the app. hm1224-drw-sectline 
   tools/ui-parity/run.py know this reading for a click and for section and detail views, not for a pressed standard view. These are the only differences left in sectiondrag and sectline2.
 - [ ] P2 **SKETCH-FILLET-GAP-ESCAPE (skasm)** (side: ours; new in v0.4.114, since the fillet is refused as in live; hm1224-lowlevel s405 and s455, t1 and t2) Sketch fillet on two square lines that don't
   reach their crossing makes nothing in both. Then Escape: live clears the two picked lines, ours keeps both selected, also after a second Escape (s407, s457).
-- [ ] P3 **SKETCH-CANCEL-TOAST (psui)** (side: ours, most likely; the same in v0.4.113; hm1224-lowlevel s193 to s197 and s355 to s359) "Sketch 1 has been canceled. Restore" stays in live
+- [x] P3 **SKETCH-CANCEL-TOAST (psui)** (psui 12-25: the notice stays above "Select a sketch plane", both shown at once as live; test in sketch_ui_tests.rs, take hm1224-lowlevel s193-197) (side: ours, most likely; the same in v0.4.113; hm1224-lowlevel s193 to s197 and s355 to s359) "Sketch 1 has been canceled. Restore" stays in live
   when Sketch is pressed again ("Select a sketch plane" shows beside it) and is still there after the plane is picked, 29 s later. Ours shows one message at a time, so the new one replaces it
   and Restore is gone.
 
