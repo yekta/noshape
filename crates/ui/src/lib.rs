@@ -155,11 +155,6 @@ pub fn table_row<E: Styled>(row: E, first: bool) -> E {
     if first { row } else { row.border_t(px(t().size.border)).border_color(paint(t().border.subtle)) }
 }
 
-/// The row of column names of a table inside a card, which has no frame where nothing is docked.
-pub fn table_top<E: Styled>(row: E) -> E {
-    if floating() { row.border_b(px(0.)).rounded(px(t().radius.control)) } else { row }
-}
-
 /// The fill behind the names beside a table's values, typed into the screen: the lines around them are enough where fields are filled.
 pub fn head_fill(own: impl Into<Hsla>) -> Hsla {
     if floating() { gpui_kit::transparent_black() } else { own.into() }

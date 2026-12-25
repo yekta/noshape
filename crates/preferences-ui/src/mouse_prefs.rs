@@ -141,15 +141,9 @@ impl MousePrefsView {
         let header = |text: &'static str| {
             div()
                 .w(px(COL_W))
-                .h(px(HEADER_H))
                 .flex()
                 .justify_center()
-                .border_b_1()
-                .border_color(rgb(HEADER_RULE))
-                .map(noshape_ui::page_line)
-                .text_size(noshape_ui::name_size(16.))
-                .font_weight(FontWeight::BOLD)
-                .line_height(px(16.))
+                .when(!noshape_ui::floating(), |d| d.h(px(HEADER_H)).border_b_1().border_color(rgb(HEADER_RULE)).line_height(px(16.)))
                 .child(text)
         };
         let cell = |text: String| {
@@ -166,7 +160,7 @@ impl MousePrefsView {
         v_flex()
             .w(px(TABLE_W))
             .text_color(pal.text)
-            .child(h_flex().child(div().w(px(COL_W))).child(header("3D Part & Assembly")).child(header("2D Drawing")))
+            .child(h_flex().text_size(noshape_ui::name_size(16.)).font_weight(FontWeight::BOLD).map(noshape_ui::page_head).child(div().w(px(COL_W))).child(header("3D Part & Assembly")).child(header("2D Drawing")))
             .children(rows)
             .into_any_element()
     }

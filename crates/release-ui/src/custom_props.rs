@@ -219,9 +219,9 @@ fn column(cell: gpui_kit::Div, width: f32) -> gpui_kit::Div {
 impl Render for CustomPropsView {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
-        let head = |t: &'static str, w: f32| div().w(px(w)).map(|d| column(d, w)).text_size(noshape_ui::text_step(13.)).font_weight(FontWeight::SEMIBOLD).child(t);
+        let head = |t: &'static str, w: f32| div().w(px(w)).map(|d| column(d, w)).child(t);
         let mut table = v_flex().child(
-            h_flex().h(noshape_ui::item_height(32.)).px(noshape_ui::room(8.)).gap(noshape_ui::room(8.)).border_b_1().border_color(rgb(0x333333)).map(noshape_ui::page_line).child(head("Name", 200.)).child(head("Type", 90.)).child(head("Applies to", 200.)).child(head("State", 80.)).child(head("Description", 260.)).when(noshape_ui::floating(), |d| d.child(div().w(px(ACTIONS_W)).flex_none())),
+            h_flex().h(noshape_ui::item_height(32.)).px(noshape_ui::room(8.)).gap(noshape_ui::room(8.)).border_b_1().border_color(rgb(0x333333)).text_size(noshape_ui::text_step(13.)).font_weight(FontWeight::SEMIBOLD).map(noshape_ui::page_head).child(head("Name", 200.)).child(head("Type", 90.)).child(head("Applies to", 200.)).child(head("State", 80.)).child(head("Description", 260.)).when(noshape_ui::floating(), |d| d.child(div().w(px(ACTIONS_W)).flex_none())),
         );
         if self.list.is_empty() {
             table = table.child(noshape_ui::empty_line(div().p(noshape_ui::room(10.)).when(noshape_ui::floating(), |d| d.px(px(noshape_ui::t().space.sm))).text_size(noshape_ui::text_step(14.)).text_color(pal.text_muted)).child("No custom properties. Create one to add it to Properties dialogs."));

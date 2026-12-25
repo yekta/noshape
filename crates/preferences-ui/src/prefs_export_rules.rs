@@ -51,12 +51,12 @@ impl Render for ExportRulesPrefsView {
             div().pl(noshape_ui::room(6.)).pt(noshape_ui::room(16.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(noshape_ui::empty_line).child(tr("You have not added any export rules.")).into_any_element()
         } else {
             // Live 1877: Scope | Format | Convention | [Edit] [Remove], creation order.
-            let cell = |w: f32, t: SharedString, bold: bool| div().w(px(w)).flex_none().px(noshape_ui::room(10.)).truncate().when(bold, |d| d.font_weight(FontWeight::BOLD)).child(t);
+            let cell = |w: f32, t: SharedString| div().w(px(w)).flex_none().px(noshape_ui::room(10.)).truncate().child(t);
             let small = |id: SharedString, label: SharedString| match noshape_ui::floating() {
                 true => noshape_ui::page_row_button(div().id(id)).child(label),
                 false => div().id(id).h(noshape_ui::item_height(24.)).px(noshape_ui::room(8.)).flex().items_center().rounded(px(3.)).bg(rgb(BLUE)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb_static(0xffffff)).cursor_pointer().child(label),
             };
-            let mut table = v_flex().mr(noshape_ui::room(15.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(noshape_ui::page_label).child(h_flex().h(px(44.)).border_b_1().border_color(rgb(0xdee2e6)).map(noshape_ui::page_head).child(cell(180., tr("Scope"), true)).child(cell(220., tr("Format"), true)).child(div().flex_1().px(noshape_ui::room(10.)).font_weight(FontWeight::BOLD).child(tr("Convention"))));
+            let mut table = v_flex().mr(noshape_ui::room(15.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(noshape_ui::page_label).child(h_flex().h(px(44.)).border_b_1().border_color(rgb(0xdee2e6)).font_weight(FontWeight::BOLD).map(noshape_ui::page_head).child(cell(180., tr("Scope"))).child(cell(220., tr("Format"))).child(div().flex_1().px(noshape_ui::room(10.)).child(tr("Convention"))));
             for (i, r) in rules.iter().enumerate() {
                 let (v1, v2) = (view.clone(), view.clone());
                 table = table.child(
@@ -65,8 +65,8 @@ impl Render for ExportRulesPrefsView {
                         .border_b_1()
                         .border_color(rgb(0xdee2e6))
                         .map(noshape_ui::page_line)
-                        .child(cell(180., tr(r.element.label()), false))
-                        .child(cell(220., tr(&r.format), false))
+                        .child(cell(180., tr(r.element.label())))
+                        .child(cell(220., tr(&r.format)))
                         .child(div().flex_1().min_w_0().px(noshape_ui::room(10.)).truncate().child(r.template.clone()))
                         .child(
                             h_flex()

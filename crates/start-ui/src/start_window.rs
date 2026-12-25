@@ -2426,7 +2426,8 @@ impl StartView {
                         .text_size(px(14.))
                         .font_weight(FontWeight::SEMIBOLD)
                         .border_b_1()
-                        .border_color(noshape_ui::rule(rgb(0xd0dbe5)))
+                        .border_color(rgb(0xd0dbe5))
+                        .map(noshape_ui::page_head)
                         .child(div().w(px(100.)).flex_none())
                         .child(div().w(px(120.)).flex_none().child("Name"))
                         .child(div().child("Modified")),

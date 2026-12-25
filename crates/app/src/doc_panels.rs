@@ -364,18 +364,17 @@ impl PerformancePanel {
             let o = if by_name { a.0.cmp(&b.0) } else { a.1.cmp(&b.1).then_with(|| b.0.cmp(&a.0)) };
             if desc { o.reverse() } else { o }
         });
-        let grid = gpui_kit::rgb(0xaaaaaa);
-        let (line, frame) = (noshape_ui::rule(grid), noshape_ui::seam(grid));
+        let line = noshape_ui::seam(gpui_kit::rgb(0xaaaaaa));
         let head_cell = |id: &'static str, label: &'static str, w: f32, name_col: bool, cx: &mut Context<Self>| {
             let icon = (by_name == name_col).then_some(if desc { "sort-desc" } else { "sort-asc" });
             h_flex()
                 .id(id)
                 .w(px(w))
-                .h(px(34.))
+                .h(noshape_ui::item_height(34.))
                 .border_r_1()
-                .border_color(if name_col { line } else { frame })
+                .border_color(line)
                 .cursor_pointer()
-                .child(div().flex_1().px(px(6.)).text_size(px(12.)).font_weight(noshape_ui::bold()).child(label))
+                .child(div().flex_1().px(noshape_ui::room(6.)).child(label))
                 .child(div().size(px(30.)).flex().items_center().justify_center().children(icon.map(|i| crate::ui::glyph(i, 20., pal.text))))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     let (n, d) = this.sort.get(key).copied().unwrap_or((false, true));
@@ -394,12 +393,12 @@ impl PerformancePanel {
                     .w(px(250.))
                     .border_1()
                     .border_r_0()
-                    .border_color(frame)
+                    .border_color(line)
                     .text_color(pal.text)
-                    .child(h_flex().h(px(35.)).bg(noshape_ui::table_head(gpui_kit::rgb(0xf5f5f5))).border_b_1().border_color(line).map(noshape_ui::table_top).child(head_cell(name_id, head, 149., true, cx)).child(head_cell(count_id, "Count", 100., false, cx)))
+                    .child(h_flex().h(px(35.)).bg(noshape_ui::head_fill(gpui_kit::rgb(0xf5f5f5))).border_b_1().border_color(line).text_size(px(12.)).font_weight(noshape_ui::bold()).map(noshape_ui::page_head).child(head_cell(name_id, head, 149., true, cx)).child(head_cell(count_id, "Count", 100., false, cx)))
                     .children(rows.into_iter().enumerate().map(|(i, (name, n))| {
-                        let cell = |w: f32, right: gpui_kit::Hsla, text: String| div().w(px(w)).h(px(26.)).px(px(6.)).py(px(2.)).border_r_1().border_color(right).text_size(px(12.)).line_height(px(21.6)).child(text);
-                        h_flex().when(i % 2 == 0, |d| d.bg(gpui_kit::rgba(0x00000005))).map(|d| noshape_ui::table_row(d, i == 0)).child(cell(149., line, name)).child(cell(100., frame, n.to_string()))
+                        let cell = |w: f32, text: String| div().w(px(w)).h(noshape_ui::item_height(26.)).px(noshape_ui::room(6.)).py(px(2.)).border_r_1().border_color(line).text_size(noshape_ui::text_step(12.)).line_height(px(21.6)).when(noshape_ui::floating(), |d| d.flex().items_center()).child(text);
+                        h_flex().when(i % 2 == 0, |d| d.bg(gpui_kit::rgba(0x00000005))).map(|d| noshape_ui::table_row(d, i == 0)).child(cell(149., name)).child(cell(100., n.to_string()))
                     })),
             )
             .into_any_element()

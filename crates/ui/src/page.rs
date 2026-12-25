@@ -213,12 +213,13 @@ pub fn page_select_off<E: Styled>(field: E) -> E {
     field.h(px(s.height)).rounded(px(s.radius)).border_color(paint(s.line)).bg(paint(s.fill)).text_size(px(s.text)).text_color(paint(t().text.faint))
 }
 
-/// The names over a table's columns.
+/// The names over a table's columns, the same height, line and text on every page. Comes after what the row has in Classic; the names
+/// keep no size or weight of their own.
 pub fn page_head<E: Styled>(row: E) -> E {
     if !floating() {
         return row;
     }
-    row.border_color(paint(t().border.subtle)).text_size(px(t().font.size.label)).font_weight(FontWeight(t().font.weight.medium)).text_color(paint(t().text.secondary))
+    row.h(px(t().size.control)).flex_none().border_b(px(t().size.border)).border_color(paint(t().border.subtle)).text_size(px(t().font.size.label)).font_weight(FontWeight(t().font.weight.medium)).text_color(paint(t().text.secondary))
 }
 
 /// A line of a list one picks from.
