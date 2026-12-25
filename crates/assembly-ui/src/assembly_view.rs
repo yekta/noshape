@@ -5341,6 +5341,10 @@ impl AssemblyView {
                     }
                     return;
                 }
+                // A mate dialog takes no instance row (live hm1224-asm-dialoghover s37).
+                if this.mate.is_some() {
+                    return;
+                }
                 // Clicks are additive, a selected mate's row included (live
                 // asm-select-mate-row); a selected row toggles off; Shift+click
                 // adds the visible rows from the last clicked one.

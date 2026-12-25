@@ -5589,6 +5589,31 @@ fn selected_names(cx: &mut TestAppContext, view: &Entity<AssemblyView>) -> Vec<S
     })
 }
 
+/// Live hm1224-asm-dialoghover s37 (two takes alike): with a mate dialog open and one connector picked, a click on the
+/// other instance's row adds no pick and selects nothing; once the dialog is closed the same click selects it.
+#[gpui::test]
+fn an_instance_row_clicked_with_a_mate_dialog_open_selects_nothing(cx: &mut TestAppContext) {
+    let (window, view) = list_assembly(cx, "row-mate-dialog");
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.start_mate(MateType::Revolute, w, cx);
+            let c = face_connector(v, "Part 2 <1>", false, cx);
+            v.deliver_connector(c, w, cx);
+        });
+    })
+    .unwrap();
+    draw(cx, window);
+    let picks = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).mate.as_ref().map(|s| s.dialog.read(cx).slots().into_iter().flatten().count()));
+    let before = (picks(cx), selected_names(cx, &view));
+    row_click(cx, window, "Part 1 <1>", gpui_kit::Modifiers::default());
+    assert_eq!((picks(cx), selected_names(cx, &view)), before);
+    assert_eq!(before.0, Some(1));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.close_mate(w, cx))).unwrap();
+    draw(cx, window);
+    row_click(cx, window, "Part 1 <1>", gpui_kit::Modifiers::default());
+    assert!(selected_names(cx, &view).contains(&"Part 1 <1>".to_string()));
+}
+
 /// Live psui/asm-row-hover-delay-1201: a hovered instance row lights its instance ~190 ms after the pointer arrives and
 /// lets it go ~200 ms after it leaves (the Part Studio list's 100 ms in the same session: not load). In a sweep the
 /// row passed over never lights; the last one entered lights at its time though the pointer has gone on to empty space.
