@@ -2806,8 +2806,9 @@ impl SketchEditor {
         }
         // Live2 (feel/mirror-preselected): Escape out of Mirror still asking for its line clears the selection; so does
         // Escape out of Offset kept on a refused preselection (live ev1212-sketch-two-lines-select-then-key-o s30), and
-        // out of Trim with the selection it started with (live2 hms1215-trim-d jr1 s146: the spline).
-        if matches!(self.tool, Tool::Mirror | Tool::Offset | Tool::Trim) {
+        // out of Trim with the selection it started with (live2 hms1215-trim-d jr1 s146: the spline), and out of Fillet or
+        // Chamfer with two lines it could do nothing with (live2 hm1224-lowlevel s405).
+        if matches!(self.tool, Tool::Mirror | Tool::Offset | Tool::Trim | Tool::Fillet | Tool::Chamfer) {
             self.selection.clear();
         }
         if self.tool != Tool::Select {
@@ -24213,6 +24214,9 @@ mod tests {
         assert_eq!((ed.selection.clone(), ed.message.is_none()), (vec![h, w], true));
         assert!(!ed.commit_corner(&mut d).changed);
         assert_eq!((count(&d, EntityKind::Arc), ed.selection.len(), ed.tool), (0, 2, Tool::Fillet), "(arcs, selected, tool)");
+        // Escape leaves the tool with nothing selected (live2 hm1224-lowlevel s405, s455, hm1219-sktools-fillet s247).
+        assert!(ed.cancel());
+        assert_eq!((ed.selection.len(), ed.tool), (0, Tool::Select), "(selected, tool) after Escape");
     }
 
     /// The arc's middle at `r` for the corner `pid` (where the arrow drags it).
