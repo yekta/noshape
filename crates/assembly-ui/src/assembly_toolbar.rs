@@ -137,7 +137,7 @@ impl AssemblyView {
             let update_enabled = self.has_newer_references(cx);
             let face = tools.into_iter().next();
             let caret = crate::ui::tool_caret(SharedString::from(format!("asm-tbm-{set}")), cx).dropdown_menu(move |mut menu, window, _| {
-                menu = crate::ui::fit_tool_menu(menu.min_w(px(180.)), window);
+                menu = crate::ui::fit_split_menu(menu.min_w(px(180.)), window);
                 for id in &ids {
                     let (name, icon) = tool_info(id);
                     let (v, id) = (view.clone(), *id);

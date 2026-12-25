@@ -63,6 +63,8 @@ pub struct ResolvedPosition {
 pub struct Positioner {
     strategy: Strategy,
     corner_position: Option<Rc<Cell<Point<Pixels>>>>,
+    /// NOSHAPE PATCH (agent design): see `flips_over`.
+    over: Option<(Rc<Cell<Bounds<Pixels>>>, Pixels)>,
     on_position: Option<Box<dyn Fn(ResolvedPosition)>>,
     margin: Pixels,
     occlude: bool,
@@ -85,6 +87,7 @@ impl Positioner {
                 offset: px(0.),
             },
             corner_position: None,
+            over: None,
             on_position: None,
             margin: px(4.),
             occlude: false,
@@ -101,11 +104,18 @@ impl Positioner {
         Self {
             strategy: Strategy::Corner { anchor, position },
             corner_position: None,
+            over: None,
             on_position: None,
             margin: px(4.),
             occlude: false,
             children: Vec::new(),
         }
+    }
+
+    /// NOSHAPE PATCH (agent design): a popup under `trigger` that doesn't fit there stands `gap` above it where it does.
+    pub fn flips_over(mut self, trigger: Rc<Cell<Bounds<Pixels>>>, gap: Pixels) -> Self {
+        self.over = Some((trigger, gap));
+        self
     }
 
     /// Updates the requested corner position.
@@ -388,7 +398,7 @@ impl Element for Positioner {
             child_max = child_max.max(&child_bounds.bottom_right());
         }
 
-        let popup_size = (child_max - child_min).into();
+        let popup_size: Size<Pixels> = (child_max - child_min).into();
         let frame = frame_insets(
             window.window_decorations(),
             window.client_inset().unwrap_or(px(0.)),
@@ -398,6 +408,19 @@ impl Element for Positioner {
             (&mut strategy, &self.corner_position)
         {
             *position = tracked.get();
+        }
+        if let (Strategy::Corner { anchor, position }, Some((trigger, gap))) = (&mut strategy, &self.over) {
+            let (trigger, room) = (trigger.get(), window.viewport_size().height - self.margin);
+            let above = trigger.top() - *gap;
+            if position.y + popup_size.height > room && above - popup_size.height >= self.margin {
+                *anchor = match *anchor {
+                    Anchor::TopLeft => Anchor::BottomLeft,
+                    Anchor::TopCenter => Anchor::BottomCenter,
+                    Anchor::TopRight => Anchor::BottomRight,
+                    other => other,
+                };
+                position.y = above;
+            }
         }
         let position = resolve(
             strategy,

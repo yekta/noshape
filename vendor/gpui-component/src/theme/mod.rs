@@ -195,6 +195,10 @@ pub struct Theme {
     /// space or can be clipped.
     #[serde(default = "default_true")]
     pub focus_ring: bool,
+    /// NOSHAPE PATCH (agent design): the new look (docs/DESIGN.md): the ring 2 px in the full colour and for the keyboard
+    /// only, a field's focus on its own line, a menu 4 px from its button.
+    #[serde(default)]
+    pub floating: bool,
     pub transparent: Hsla,
     /// Show the scrollbar mode, default: Scrolling
     #[serde(alias = "scrollbar_show")]
@@ -800,6 +804,7 @@ impl From<&ThemeColor> for Theme {
             radius_lg: px(8.),
             shadow: true,
             focus_ring: true,
+            floating: false,
             scrollbar_mode: ScrollbarMode::default(),
             notification: NotificationSettings::default(),
             list: ListSettings::default(),

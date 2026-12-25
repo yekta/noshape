@@ -1,6 +1,6 @@
 use crate::{apart_down, layers, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{BoxShadow, Div, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _, Stateful, Styled, div, point, px};
+use gpui_kit::{BoxShadow, Div, FocusHandle, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _, Stateful, StatefulInteractiveElement as _, Styled, div, point, px};
 use noshape_theme::{Color, StartLook};
 
 fn s() -> &'static StartLook {
@@ -51,10 +51,14 @@ pub fn start_nav_ink(on: bool) -> gpui_kit::Hsla {
     paint(if on { s().nav.on_text } else { t().bridge.text })
 }
 
-/// The page's main button. `lit` while its menu is open or it has the keyboard.
-pub fn start_create(button: Stateful<Div>, lit: bool) -> Stateful<Div> {
+/// The page's main button. `open` while its menu is: the pressed fill. Classic keeps the look, with its ring, while the
+/// button has the focus.
+pub fn start_create(button: Stateful<Div>, focus: &FocusHandle, open: bool, focused: bool) -> Stateful<Div> {
     let c = &s().create;
     let hover = paint(c.hover);
+    let lit = open || (focused && !crate::floating());
+    let pressed = if crate::floating() { paint(t().action.pressed) } else { hover };
+    let fill = if lit { pressed } else { paint(c.fill) };
     button
         .flex()
         .items_center()
@@ -64,9 +68,13 @@ pub fn start_create(button: Stateful<Div>, lit: bool) -> Stateful<Div> {
         .rounded(px(c.radius))
         .cursor_pointer()
         .text_color(paint(c.text))
-        .bg(if lit { hover } else { paint(c.fill) })
-        .hover(move |d| d.bg(hover))
-        .when(lit, |d| d.shadow(vec![BoxShadow { color: paint(c.ring), offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(2.), inset: false }]))
+        .bg(fill)
+        .hover(move |d| d.bg(if lit { fill } else { hover }))
+        .active(move |d| d.bg(pressed))
+        .map(|d| match crate::floating() {
+            true => crate::focus_ring(d, focus, |s| s),
+            false => d.when(lit, |d| d.shadow(vec![BoxShadow { color: paint(c.ring), offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(2.), inset: false }])),
+        })
 }
 
 /// The search field's box; its button stands at the right of it.

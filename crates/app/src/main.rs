@@ -173,12 +173,14 @@ fn fill_kit_theme(cx: &mut App) {
     // twilight, live dom/dark-drawing-fs-vs.json) white at 3%.
     let active_cell = if dark { gpui_kit::rgba_static(0xffffff08) } else { gpui_kit::rgb(0xdcdcdc) };
     cx.set_global(gpui_kit::base::input::CodeGutterMetrics { min_digits: 1, number_inset: px(15.), right_margin: px(0.), fold_width: px(14.), text_gap: px(4.), active_background: Some(active_cell.into()), band_to_edge: noshape_ui::floating() });
+    cx.set_global(gpui_kit::base::FlipPopups(noshape_ui::floating()));
     Theme::update(cx, |t| {
         t.font_family = theme::ui_font().into();
         t.font_size = px(14.);
         t.radius = px(4.);
         t.radius_lg = px(5.);
         t.shadow = false;
+        t.floating = noshape_ui::floating();
         t.background = pal.app_bg.into();
         t.foreground = pal.text.into();
         t.border = pal.border.into();

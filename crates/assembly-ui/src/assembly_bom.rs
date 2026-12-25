@@ -389,10 +389,10 @@ impl AssemblyView {
                     .when(!frozen && can_edit, |d| d.bg(pal.bg_senary))
                     .when(missing, |d| d.bg(rgb(0xf9ebec)))
                     .when(line.top_level, |d| d.font_weight(noshape_ui::bold()))
-                    .when(is_sel, |d| d.border_2().border_color(rgb(0x1651b0)));
+                    .when(is_sel, |d| noshape_ui::cell_frame(d, |d| d.border_2().border_color(rgb(0x1651b0))));
                 if let Some((_, _, st)) = editing.as_ref().filter(|(er, ec, _)| *er == r && ec == c) {
                     rows_cell_input(&mut el, st);
-                    row = row.child(el.border_2().border_color(rgb(0x1651b0)));
+                    row = row.child(noshape_ui::cell_editor(el, true, rgb(0x1651b0)));
                     continue;
                 }
                 el = match &content {

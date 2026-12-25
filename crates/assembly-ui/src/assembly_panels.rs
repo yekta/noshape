@@ -1969,13 +1969,12 @@ impl AssemblyView {
         let flip_focus = self.pattern_flip_focus.clone();
         let toggle = |id: &'static str, icon: &'static str, on: bool, cx: &mut Context<Self>, f: fn(&mut Self)| {
             let blue: Hsla = gpui_kit::rgb(0x1651b0).into();
+            let flip = ["pat-opp", "pat-opp2", "pat-opp3"].iter().position(|f| *f == id);
             // Live's runner names each flip by its tooltip, "Opposite direction" (the first drawn: asm-linear-pattern-opposite-ok).
             let el = div()
                 .id(id)
                 // Tabbed to from Instance count: a 2 px #1651b0 underline (live wf23 04 s9 / 05 s18), as Part Studio's flips.
-                .when_some(["pat-opp", "pat-opp2", "pat-opp3"].iter().position(|f| *f == id), |d, n| {
-                    d.track_focus(&flip_focus[n]).focus(move |s| s.shadow(vec![BoxShadow { color: blue, offset: point(px(0.), px(-2.)), blur_radius: px(0.), spread_radius: px(0.), inset: true }]))
-                })
+                .when_some(flip, |d, n| d.track_focus(&flip_focus[n]))
                 .flex_none()
                 .size(px(26.))
                 .flex()
@@ -1983,12 +1982,13 @@ impl AssemblyView {
                 .justify_center()
                 .cursor_pointer()
                 .when(on, |d| d.bg(pal.panel_active))
+                .when_some(flip, |d, n| noshape_ui::focus_ring(d, &flip_focus[n], noshape_ui::shadow_underline(blue)))
                 // Live (dom/dialog-asm-*-pattern-*): 20 x 19 flip svgs in a 26 px cell.
                 .child(crate::assets::icon(icon, 19., cx))
                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                     f(this);
                     // Clicked, the flip keeps the keyboard (live asm-circular-pattern-flipped-ok s16: an osc-svg-icon).
-                    if let Some(n) = ["pat-opp", "pat-opp2", "pat-opp3"].iter().position(|f| *f == id) {
+                    if let Some(n) = flip {
                         this.ui.checkbox_focus = Some("");
                         window.focus(&this.pattern_flip_focus[n], cx);
                     }
@@ -3915,7 +3915,7 @@ impl AssemblyView {
                     ),
             )
             .child(list)
-            .child(h_flex().h(px(26.)).flex_none().justify_end().px(px(6.)).bg(pal.panel).border_t_1().border_color(pal.border).child(div().id("cfg-help").track_focus(&help_focus).focus(|s| s.shadow(vec![BoxShadow { color: gpui_kit::rgb(0x1651b0).into(), offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(1.5), inset: false }])).size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))))
+            .child(h_flex().h(px(26.)).flex_none().justify_end().px(px(6.)).bg(pal.panel).border_t_1().border_color(pal.border).child(div().id("cfg-help").track_focus(&help_focus).size(px(14.)).rounded_full().map(|d| noshape_ui::focus_ring(d, &help_focus, noshape_ui::shadow_ring(gpui_kit::rgb(0x1651b0), 1.5))).flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))))
             .into_any_element()
     }
 

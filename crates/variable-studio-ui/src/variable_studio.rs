@@ -523,8 +523,7 @@ impl VariableStudioView {
             return gpui_kit::base::input::input_frame(
                 cell_div(col)
                     .id(id)
-                    .border_2()
-                    .border_color(rgb(0x1651b0))
+                    .map(|d| noshape_ui::cell_editor(d, true, rgb(0x1651b0)))
                     .capture_key_down(cx.listener(move |this, e: &KeyDownEvent, window, cx| {
                         if e.keystroke.key == "escape" {
                             cx.stop_propagation();
@@ -542,7 +541,7 @@ impl VariableStudioView {
             .id(id)
             .px(px(7.))
             .track_focus(&fh)
-            .when(selected, |d| d.border_2().border_color(rgb(0x1651b0)).px(px(6.)))
+            .when(selected, |d| noshape_ui::cell_frame(d, |d| d.border_2().border_color(rgb(0x1651b0)).px(px(6.))))
             .child(div().min_w_0().truncate().child(crate::ui::user_text(shown)))
             .on_mouse_down(MouseButton::Left, cx.listener(move |this, _: &MouseDownEvent, window, cx| {
                 this.cell_selected = Some(k1.clone());
@@ -881,7 +880,7 @@ pub fn type_cell(id: impl Into<ElementId>, options: Vec<String>, current: usize,
                         }
                         m
                     });
-                    crate::os_menu::open_anchored(point(b.origin.x, b.origin.y + b.size.height), Anchor::TopLeft, menu, window, cx);
+                    crate::os_menu::open_under(b, 0., false, menu, window, cx);
                 }),
         )
 }
@@ -1291,8 +1290,7 @@ impl VariableStudioView {
                         cell_div(2)
                             .id(("vs-val", i))
                             .relative()
-                            .border_2()
-                            .border_color(rgb(0x1651b0))
+                            .map(|d| noshape_ui::cell_editor(d, true, rgb(0x1651b0)))
                             // Esc closes an open `#` list first (live: the cell stays in edit with its text).
                             .capture_key_down(cx.listener(move |this, e: &KeyDownEvent, window, cx| {
                                 if e.keystroke.key == "escape" {
@@ -1362,7 +1360,10 @@ impl VariableStudioView {
                         .px(px(7.))
                         .track_focus(&fh)
                         // (Red when it fails: live vs-fs-feel-1117 v2-06.)
-                        .when(selected, |d| d.border_2().border_color(if error.is_some() { p().error } else { rgb(0x1651b0) }).px(px(6.)))
+                        .when(selected, |d| {
+                            let line = if error.is_some() { noshape_ui::t().danger.text } else { noshape_ui::t().border.focus };
+                            noshape_ui::cell_frame_in(d, line, |d| d.border_2().border_color(if error.is_some() { p().error } else { rgb(0x1651b0) }).px(px(6.)))
+                        })
                         // Live2 vs-drag.png: a value that fails sits on live's invalid-field pink, its text unchanged.
                         .when(error.is_some(), |d| d.bg(crate::theme::themed(0xf9ebec, 0x4a2326)))
                         // (Its tooltip centred over the cell, on the column header: live vs-fs-feel-1117 v2-06, qa
@@ -1455,7 +1456,7 @@ impl VariableStudioView {
                                     .track_focus(&tfh)
                                     .child(cell)
                                     .children(search)
-                                    .when(selected, |d| d.child(div().absolute().inset_0().border_2().border_color(rgb(0x1651b0))));
+                                    .when(selected, |d| noshape_ui::cell_frame(d, |d| d.child(div().absolute().inset_0().border_2().border_color(rgb(0x1651b0)))));
                                 crate::ui_script::mark(cell, || format!("var_cell:{var_name}:Variable type"))
                             }),
                     )

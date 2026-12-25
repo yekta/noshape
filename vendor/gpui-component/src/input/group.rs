@@ -230,7 +230,8 @@ impl RenderOnce for InputGroup {
             .refine_style(&self.style)
             .when(disabled, |this| this.bg(background).opacity(0.5))
             .when(appearance.ring.is_some(), |this| this.border_color(border))
-            .when_some(appearance.ring.filter(|_| show_ring), |this, ring| {
+            // NOSHAPE PATCH (agent design): its line alone in the new look.
+            .when_some(appearance.ring.filter(|_| show_ring && !cx.theme().floating), |this, ring| {
                 crate::styled::focus_ring(this, window, ring)
             })
             .when_some(state.filter(|_| !disabled), |this, state| {

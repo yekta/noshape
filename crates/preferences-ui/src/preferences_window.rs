@@ -862,7 +862,7 @@ impl PreferencesView {
             .items_center()
             .justify_center()
             .rounded(px(4.))
-            .border_2()
+            .border(px(if noshape_ui::floating() { noshape_ui::t().size.border } else { 2. }))
             .border_color(pal.focus)
             .text_size(px(14.))
             .text_color(pal.text)
