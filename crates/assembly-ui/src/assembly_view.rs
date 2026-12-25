@@ -587,6 +587,10 @@ pub struct AssemblyView {
     /// The last press's position and the triad before it: a triad the click shows or moves under the still pointer
     /// is drawn unlit until the pointer moves (live asm/hover-list-1122 a04).
     manip_click: Option<(DVec2, Option<Frame>)>,
+    /// The lit mate glyph or connector has a part under it, which a press there drags.
+    glyph_over_part: bool,
+    /// A press on such a glyph, by its click count: its click when released without a drag.
+    glyph_press: Option<usize>,
     hover_overlay: Option<OverlayPick>,
     /// Assembly connector ids in overlay pick order.
     overlay_connectors: Vec<OverlayConnector>,
@@ -865,6 +869,8 @@ impl AssemblyView {
             hover: None,
             manip_hover: None,
             manip_click: None,
+            glyph_over_part: false,
+            glyph_press: None,
             hover_overlay: None,
             overlay_connectors: Vec::new(),
             overlay_sig: Vec::new(),
@@ -3508,14 +3514,21 @@ impl AssemblyView {
         // A mate dialog's press on a part drags it too; one that doesn't drag is the dialog's pick (live
         // asm453-hud-commit-then-drag: the pin turns with Revolute 2 open).
         let mate_drag = self.mate.is_some() && self.anim.is_none() && self.placing.is_none() && self.snap.is_none() && self.hover.is_some() && self.hover_overlay.is_none() && !self.explode_edit;
-        let capture = snapping || selection_drag || mate_drag || matches!(self.hover_overlay, Some(OverlayPick::Section(_))) || (free && (self.manip_hover.is_some() || (self.hover.is_some() && !self.explode_edit)));
+        // A mate glyph or connector over a part: a drag from there moves the part (live hm1224-asm-ctrlbox2 s23).
+        self.glyph_over_part = free
+            && !self.explode_edit
+            && self.snap.is_none()
+            && matches!(self.hover_overlay, Some(OverlayPick::Mate(_) | OverlayPick::Connector(_)))
+            && self.raycast(self.viewport.read(cx).pointer_position(), &[], cx).is_some();
+        let on_glyph = self.glyph_over_part;
+        let capture = snapping || selection_drag || mate_drag || on_glyph || matches!(self.hover_overlay, Some(OverlayPick::Section(_))) || (free && (self.manip_hover.is_some() || (self.hover.is_some() && !self.explode_edit)));
         // A press on a part drags it before its hover arrived too (asm-drag-free-part).
         let below = (free && !self.explode_edit && self.snap.is_none()).then(|| self.built.as_ref().map(assembly_scene::overlay_base)).flatten();
         let probe = below.map(|_| self.capture_probe());
         self.viewport.update(cx, |vp, _| {
             vp.tool_captures_left = capture;
             // (Ctrl over a part: its context menu on the click, not a part drag: live sel-gestures-1122 asm-06.)
-            vp.ctrl_boxes = selection_drag || (free && !self.explode_edit && self.hover.is_some() && self.manip_hover.is_none());
+            vp.ctrl_boxes = selection_drag || on_glyph || (free && !self.explode_edit && self.hover.is_some() && self.manip_hover.is_none());
             vp.capture_picks_below = below;
             vp.capture_probe = probe;
         });
@@ -3846,6 +3859,10 @@ impl AssemblyView {
                     self.manip_click = None;
                     self.refresh_scene(false, cx);
                 }
+                // (Within one glyph it can come over a part or leave it.)
+                if self.drag.is_none() && matches!(self.hover_overlay, Some(OverlayPick::Mate(_) | OverlayPick::Connector(_))) {
+                    self.update_capture(cx);
+                }
                 // A context menu's face only lasts while its menu is open.
                 self.ui.menu_face = None;
                 // Shift (hold) locks mate inference to the entity under the cursor.
@@ -3981,7 +3998,8 @@ impl AssemblyView {
                 self.refresh_scene(false, cx);
                 cx.notify();
             }
-            ViewportEvent::ToolDown { position, .. } => {
+            ViewportEvent::ToolDown { position, click_count, .. } => {
+                self.glyph_press = (self.glyph_over_part && self.raycast(*position, &[], cx).is_some()).then_some(*click_count);
                 self.manip_click = Some((*position, self.manipulator(cx)));
                 // A drag leaves the mate dialog's field focused; its click takes the focus (live asm453-hud-commit-then-drag
                 // s13 vs s4).
@@ -3997,6 +4015,7 @@ impl AssemblyView {
                 // A press on a hovered mate glyph or connector is its click, never the face behind it (the viewport
                 // sends tool events when the last hover was geometry: a press right after the glyph took the hover).
                 if let Some(o @ (OverlayPick::Mate(_) | OverlayPick::Connector(_))) = self.hover_overlay
+                    && self.glyph_press.is_none()
                     && self.placing.is_none()
                     && self.snap.is_none()
                     && self.pick_mode(cx).is_none()
@@ -4092,7 +4111,7 @@ impl AssemblyView {
                 // pointer got there: asm-drag-free-part).
                 let under = self.hover.clone().or_else(|| self.pick(self.viewport.read(cx).pick_under_pointer().flatten())).or_else(|| self.raycast_reach(*position, cx)).map(|t| self.coplanar_tie(t, *position, cx));
                 // (Its click, when it doesn't drag, is on that too.)
-                if self.hover.is_none() {
+                if self.hover.is_none() && self.glyph_press.is_none() {
                     self.hover = under.clone();
                 }
                 if under.is_none() && !self.selected.is_empty() && !self.explode_edit {
@@ -4270,6 +4289,7 @@ impl AssemblyView {
                     self.finish_snap_drag(window, cx);
                     return;
                 }
+                let glyph = self.glyph_press.take();
                 let Some(d) = self.drag.take() else { return };
                 if let (false, Some(h)) = (d.started, d.handle) {
                     // A click on a triad handle selects it (right-click it for its menu).
@@ -4305,10 +4325,10 @@ impl AssemblyView {
                 }
                 if d.started {
                     self.finish_drag(d, window, cx);
-                } else if d.handle.is_none() && self.mate.is_some() {
+                } else if d.handle.is_none() && (self.mate.is_some() || glyph.is_some()) {
                     // (Through the viewport's click: its pick may not be back yet.)
                     let (at, m) = (d.press, *modifiers);
-                    self.viewport.update(cx, |vp, cx| vp.click_at(at, m, 1, cx));
+                    self.viewport.update(cx, |vp, cx| vp.click_at(at, m, glyph.unwrap_or(1), cx));
                     return;
                 } else if d.handle.is_none() {
                     // A press on geometry that didn't drag: a click.

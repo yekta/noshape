@@ -3161,6 +3161,77 @@ fn a_flush_faces_pick_goes_to_the_later_free_instance(cx: &mut TestAppContext) {
     assert_eq!(cx.update(|cx| view.read(cx).hover.as_ref().map(|h| h.path[0])), Some(p2), "hovered: Part 2");
 }
 
+/// Live hm1224-asm-ctrlbox2 s23 (two takes): the pin a Parallel mate stood flush in the fixed block's hole, a mate
+/// connector on its top, is dragged by its top 21 px from the connector; the block stays.
+#[gpui::test]
+fn a_part_mated_flush_in_a_fixed_parts_face_is_dragged_from_there(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    cx.update(gpui_kit::init);
+    crate::assembly_hooks::register_for_tests();
+    let dir = noshape_ui_test_support::test_dir("noshape-asm-feel-flush-drag");
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("asm.noshape");
+    for ext in ["", "-wal", "-shm"] {
+        let _ = std::fs::remove_file(format!("{}{ext}", path.display()));
+    }
+    let starts: Value = serde_json::from_str(include_str!("../../../tests/ui-parity/starts.json")).unwrap();
+    let mut ctx = Ctx::new();
+    noshape_ops::ui_parity::build_start(&mut ctx, &path, &starts["pin-block-apart"]).unwrap();
+    let top = |ctx: &mut Ctx, i: &str| call(ctx, "assembly_entities", json!({ "instance": i, "kind": "faces", "normal": [0, 0, 1] }))["faces"][0]["id"].clone();
+    let (a, b) = (top(&mut ctx, "Part 2 <1>"), top(&mut ctx, "Part 1 <1>"));
+    call(&mut ctx, "assembly_mate_connector", json!({ "on": { "instance": "Part 2 <1>", "entity": a, "inference": "center" } }));
+    call(&mut ctx, "assembly_mate", json!({ "type": "parallel", "a": { "instance": "Part 2 <1>", "entity": a }, "b": { "instance": "Part 1 <1>", "entity": b } }));
+    drop(ctx);
+    let tab = crate::session::Session::open(&path).unwrap().doc.tabs.iter().find(|t| t.name.ends_with(" asm")).expect("the start's assembly").name.clone();
+    let (window, view) = open_tab_from_top(cx, &path, &tab, false, |v| v.result.occurrences.len() == 2 && v.result.mates.iter().all(|m| m.frame_b.is_some()));
+    cx.update(|cx| view.update(cx, |v, cx| v.viewport.update(cx, |vp, _| {
+        let height = vp.size().y;
+        let cam = &mut vp.camera;
+        let forward = glam::DVec3::new(-0.433013, 0.75, -0.5).normalize();
+        let up = (glam::DVec3::Z - forward * glam::DVec3::Z.dot(forward)).normalize();
+        cam.rotation = noshape_render::Camera::look_rotation(forward, up);
+        cam.target = glam::DVec3::new(0.0, 0.0, 0.020);
+        cam.projection = noshape_render::Projection::Orthographic;
+        cam.distance = 0.06666e-3 * height / (2.0 * (cam.fov_y * 0.5).tan());
+    })));
+    settle(cx, window, &view);
+    let place = |cx: &mut TestAppContext, name: &str| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let id = v.assembly(cx).unwrap().instances.iter().find(|i| i.name == name).unwrap().id;
+            noshape_model::assembly::eval::placement_to_frame(&v.result.solved.placement(id).unwrap()).origin
+        })
+    };
+    let (one, two) = (place(cx, "Part 1 <1>"), place(cx, "Part 2 <1>"));
+    let press = cx.update(|cx| view.read(cx).viewport.read(cx).project(two + glam::DVec3::new(0.061, 0.001, 0.030)).unwrap());
+    move_to(cx, window, &view, press);
+    let over = cx.update(|cx| {
+        let v = view.read(cx);
+        format!("over {:?}, hover {:?}", v.hover_overlay, v.hover.as_ref().map(|h| (h.path.clone(), h.kind)))
+    });
+    drag(cx, window, &view, press, press + DVec2::new(300.0, 44.0));
+    wait_until(cx, window, &view, |v, _| v.drag.is_none());
+    settle(cx, window, &view);
+    let (now1, now2) = (place(cx, "Part 1 <1>"), place(cx, "Part 2 <1>"));
+    assert!((now2 - two).length() > 0.005, "Part 2 is dragged: {two:?} -> {now2:?}; {over}");
+    assert!((now1 - one).length() < 1e-9, "the fixed Part 1 stays: {one:?} -> {now1:?}; {over}");
+    // Released where it was pressed, it is the connector's click.
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.clear_selection();
+        v.refresh_scene(false, cx);
+    }));
+    settle(cx, window, &view);
+    let again = cx.update(|cx| view.read(cx).viewport.read(cx).project(now2 + glam::DVec3::new(0.061, 0.001, 0.030)).unwrap());
+    click_at(cx, window, &view, again);
+    settle(cx, window, &view);
+    let (picked, what) = cx.update(|cx| {
+        let v = view.read(cx);
+        (!v.selected_connectors(cx).is_empty(), format!("over {:?}, mate {:?}, parts {:?}, entities {}", v.hover_overlay, v.selected_mate, v.selected, v.ui.entity_sel.len()))
+    });
+    assert!(picked, "clicked: the connector ({what})");
+    assert!((place(cx, "Part 2 <1>") - now2).length() < 1e-9, "a click moves nothing");
+}
+
 /// Live asm/hover-list-1122 a04: a click on a face shows the triad at the click, under the pointer, unlit (its ring
 /// white); the ring lights once the pointer moves.
 #[gpui::test]
