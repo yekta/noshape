@@ -14,6 +14,7 @@
 #include <chrono>
 #include <exception>
 #include <array>
+#include <functional>
 #include <optional>
 #include <set>
 
@@ -77,6 +78,22 @@ namespace
 using HHist = occ::handle<BRepTools_History>;
 
 bool debug() { return std::getenv("NOSHAPE_BLEND_DIRECT_DEBUG") != nullptr; }
+
+// How wide a tool's side is: its third longest edge, past the two along the rounded edge (a closed one counts as long).
+double strip_width(const TopoDS_Face& side)
+{
+  std::vector<double> lengths;
+  for (TopExp_Explorer x(side, TopAbs_EDGE); x.More(); x.Next())
+  {
+    TopoDS_Vertex a, b;
+    TopExp::Vertices(TopoDS::Edge(x.Current()), a, b);
+    lengths.push_back(a.IsNull() || b.IsNull() || a.IsSame(b) ? RealLast() : BRep_Tool::Pnt(a).Distance(BRep_Tool::Pnt(b)));
+  }
+  if (lengths.size() < 3)
+    return RealLast();
+  std::sort(lengths.begin(), lengths.end(), std::greater<>());
+  return lengths[2];
+}
 
 // Whether two blend faces meet only tangentially along a circle both end on (the rounds of a tangent chain, one after
 // another): their section is that circle, which their bounds already carry (IntSS takes ~5 ms over two tori there).
@@ -1309,6 +1326,7 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
       lies_failed[i] = std::current_exception();
     }
   });
+  double narrowest = RealLast();
   // (One projector per part face, made when first needed.)
   std::vector<std::unique_ptr<GeomAPI_ProjectPointOnSurf>> projectors(pfaces.Extent() + 1);
   for (size_t i = 0; i < tools.size(); ++i)
@@ -1318,12 +1336,39 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
       std::rethrow_exception(lies_failed[i]);
     ShapeIMap strips;
     size_t    fi = 0;
+    // (Over an almost flat edge the round itself is within the faces' reach, a tenth of a micron deep on a blade's foot
+    // edge: where every face of a tool would be a side, those clearly further off than the rest are the round.)
+    const double round_from = [&] {
+      std::vector<double> off;
+      size_t              k = 0;
+      for (TopExp_Explorer x(tools[i], TopAbs_FACE); x.More(); x.Next(), ++k)
+      {
+        if (internal.Contains(x.Current()))
+          continue;
+        if (lies[i][k].empty())
+          return RealLast();
+        double least = RealLast();
+        for (const Lies& l : lies[i][k])
+          least = std::min(least, l.approx ? l.dev : 0.0);
+        off.push_back(least);
+      }
+      std::sort(off.begin(), off.end());
+      for (size_t j = 2; j < off.size(); ++j)
+        if (off[j] > 0.5 * tol && off[j] > 10 * off[j - 1])
+          return off[j];
+      return RealLast();
+    }();
     for (TopExp_Explorer x(tools[i], TopAbs_FACE); x.More(); x.Next())
     {
       const TopoDS_Face t = TopoDS::Face(x.Current());
       const std::vector<Lies>& found = lies[i][fi++];
       if (internal.Contains(t))
         continue;
+      if (!found.empty() && std::all_of(found.begin(), found.end(), [&](const Lies& l) { return l.approx && l.dev >= round_from; }))
+      {
+        blends[i].push_back(t);
+        continue;
+      }
       bool on = false;
       for (const Lies& l : found)
       {
@@ -1344,6 +1389,10 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
     }
     if (blends[i].empty() || strips.IsEmpty())
       no("a tool with no blend face or none on the part");
+    double widest = 0;
+    for (int j = 1; j <= strips.Extent(); ++j)
+      widest = std::max(widest, strip_width(TopoDS::Face(strips(j))));
+    narrowest = std::min(narrowest, widest);
     // Its sides on both faces of the edge it rounds: one off its face would leave the round to be cut against that
     // face, tangent to it along the spring line (seconds of intersection for a build that can't close: c2-hunting-
     // knife's Fillet 8 on a lean lofted handle, 6.9 s).
@@ -1515,6 +1564,13 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
   // USER-FLOW-3's Fillet 1.)
   if (mitred)
     snap *= 2;
+  // (But not across a round's own sides, 16 um wide on a blade's foot edge.)
+  if (narrowest < 4 * snap)
+  {
+    snap = std::max(narrowest / 4, 10 * tol);
+    if (dbg)
+      std::fprintf(stderr, "blend direct: sides %.2e mm wide, snap %.2e mm\n", narrowest * 1e3, snap * 1e3);
+  }
   const occ::handle<IntTools_Context> ctx = new IntTools_Context();
   // (A clean ray first, as for the tools; OCCT's classifier only where no ray was clean.)
   std::unique_ptr<BRepClass3d_SolidClassifier> in_part;
