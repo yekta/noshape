@@ -5914,8 +5914,8 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             return Err(fail("the rolling balls jump along the edge"));
         }
         // (The edge's own sections: a run-on's shrink to nothing where its ball leaves the faces.)
-        let own = if e.convex { &secs[lead..lead + if closed { n } else { n + 1 } - folded + bridged] } else { &secs[..] };
-        let areas: Vec<f64> = own.iter().filter(|f| f.shape_type() != ShapeType::Vertex).map(|f| f.area().unwrap_or(0.0)).collect();
+        let along = if e.convex { &secs[lead..lead + if closed { n } else { n + 1 } - folded + bridged] } else { &secs[..] };
+        let areas: Vec<f64> = along.iter().filter(|f| f.shape_type() != ShapeType::Vertex).map(|f| f.area().unwrap_or(0.0)).collect();
         let size = median(areas.clone());
         // (A concave edge's sections shrink toward an end where its faces turn tangent.)
         if areas.iter().any(|&a| a > 8.0 * size || (e.convex && a < size / 8.0)) {
