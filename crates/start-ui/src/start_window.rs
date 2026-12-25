@@ -3047,9 +3047,11 @@ impl StartView {
                             .child(noshape_ui::brand().child("Noshape")),
                     )
                     .child(
-                        div().flex_1().flex().justify_center().child(
+                        div().flex_1().flex().justify_center().when(noshape_ui::floating(), |d| d.min_w_0()).child(
                             h_flex()
                                 .w(px(noshape_ui::t().start.search.width))
+                                // In a narrow window the box gives way, not the menus beside it.
+                                .when(noshape_ui::floating(), |d| d.min_w_0())
                                 .h(px(noshape_ui::t().start.search.height))
                                 // A Versions and history page's top bar has no search (live 2435).
                                 .when(self.page.is_some(), |d| d.invisible())

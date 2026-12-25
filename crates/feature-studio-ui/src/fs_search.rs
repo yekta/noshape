@@ -428,6 +428,8 @@ impl Render for FsSearchPane {
                 .into_any_element(),
             _ => div().flex_1().debug_selector(|| "fss-text".into()).child(field(&self.find)).into_any_element(),
         };
+        // In the new look a narrow window shares its room between the fields.
+        let side_field = |width: f32| if noshape_ui::floating() { div().flex_1().min_w_0().max_w(px(width)) } else { div().w(px(width)).flex_none() };
         let row1 = h_flex()
             .h(px(42.))
             .px(px(8.))
@@ -457,8 +459,8 @@ impl Render for FsSearchPane {
                     this.run(cx);
                 })))
             })
-            .when(self.mode == Mode::Import, |d| d.child(div().w(px(200.)).flex_none().child(field(&self.exclude))))
-            .child(div().w(px(340.)).flex_none().child(field(&self.filter)))
+            .when(self.mode == Mode::Import, |d| d.child(side_field(200.).child(field(&self.exclude))))
+            .child(side_field(340.).child(field(&self.filter)))
             .child(primary("fss-find", "Find").debug_selector(|| "fss-find".into()).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.run(cx))))
             .child(
                 div()
@@ -515,6 +517,7 @@ impl Render for FsSearchPane {
                 cx.emit(FsSearchEvent::Close);
             }))
             .h(px(300.))
+            .when(noshape_ui::floating(), |d| d.max_h(relative(0.5)))
             .flex_none()
             .bg(rgb(0xffffff))
             .border_t_1()

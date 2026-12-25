@@ -1194,6 +1194,7 @@ impl FeatureStudioView {
         let cell = |id: SharedString| tool(id, false);
         let pos = self.editor.read(cx).cursor_position();
         let symbols = outline_of(self.editor.read(cx));
+        let icons_only = self.tb.icons_only.is_some();
         let current = symbols.iter().rev().find(|s| s.from <= pos.line as usize + 1).map(Symbol::label);
         let (can_back, can_fwd) = (self.nav_at > 0, self.nav_at + 1 < self.nav.len());
         // Kept across renders: the outline popover is placed before this
@@ -1204,16 +1205,16 @@ impl FeatureStudioView {
             .child(
                 // Live workflow 26: 149 px for "Module outline", growing with a symbol's name to ~204 px, then truncated.
                 tool("fs-outline-btn".into(), self.outline.is_some())
-                    .min_w(px(149.))
+                    .when(!icons_only, |d| d.min_w(px(149.)))
                     .max_w(px(204.))
                     .tooltip(crate::ui::tooltip("Module outline (cmd+shift+O / ctrl+shift+O)")).map(|d| crate::ui_script::mark(d, || "button:Module outline".into()))
                     .child(os::page_icon(os::GLYPH_OUTLINE, 20., pal.text, cx))
-                    .child(div().flex_grow(1.).flex_shrink(1.).min_w_0().truncate().text_size(px(14.)).text_color(pal.text).child(current.unwrap_or_else(|| "Module outline".into())))
+                    .when(!icons_only, |d| d.child(div().flex_grow(1.).flex_shrink(1.).min_w_0().truncate().text_size(px(14.)).text_color(pal.text).child(current.unwrap_or_else(|| "Module outline".into()))))
                     .child(os::glyph(os::GLYPH_CHEVRON_DOWN, 14., pal.text))
                     .child(probe(&out_anchor))
                     .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.toggle_outline(window, cx))),
             )
-            .child(div().w(px(10.)))
+            .child(div().w(px(if icons_only { 2. } else { 10. })))
             .child(
                 cell("fs-back".into())
                     .opacity(if can_back { 1. } else { 0.4 })
@@ -1240,7 +1241,7 @@ impl FeatureStudioView {
                     )
                     .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.navigate(1, window, cx))),
             )
-            .child(div().flex_none().relative().px(px(8.)).text_size(px(14.)).text_color(pal.text).debug_selector(|| "fs-line-column".into()).child(format!("Line {} , Column {}", pos.line + 1, pos.character + 1)).child(probe(&self.tb.end)))
+            .child(div().flex_none().relative().px(px(8.)).text_size(px(14.)).text_color(pal.text).debug_selector(|| "fs-line-column".into()).child(if icons_only { format!("{}:{}", pos.line + 1, pos.character + 1) } else { format!("Line {} , Column {}", pos.line + 1, pos.character + 1) }).child(probe(&self.tb.end)))
     }
 
     /// The Ctrl link under the pointer (Ctrl held: `ctrl`); notifies when it changes.
@@ -1902,7 +1903,7 @@ impl FeatureStudioView {
             .map(|d| noshape_ui::off_label(d, !labs, 0.5))
             .when(labs, |d| d.cursor_pointer())
             .child(noshape_ui::off_mark(switch, !labs))
-            .child(div().text_size(px(14.)).child(crate::i18n::tr("Co-complete")))
+            .when(self.tb.icons_only.is_none(), |d| d.child(div().text_size(px(14.)).child(crate::i18n::tr("Co-complete"))))
             .child(noshape_ui::off_mark(div().flex_none().child(crate::assets::icon("labs-blue", 20., cx)), !labs))
             .when(labs, |d| {
                 d.on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -2038,11 +2039,13 @@ struct ToolbarFit {
     snip_full: BoundsCell,
     snip_compact: BoundsCell,
     widths: [Option<f32>; 5],
+    /// The new look's last step: only icons at the right, and the width that didn't fit with their names.
+    icons_only: Option<f32>,
 }
 
 impl Default for ToolbarFit {
     fn default() -> Self {
-        Self { stage: 3, toolbar: Default::default(), spacer: Default::default(), end: Default::default(), undo_full: Default::default(), undo_compact: Default::default(), new_label: Default::default(), snip_full: Default::default(), snip_compact: Default::default(), widths: [None; 5] }
+        Self { stage: 3, toolbar: Default::default(), spacer: Default::default(), end: Default::default(), undo_full: Default::default(), undo_compact: Default::default(), new_label: Default::default(), snip_full: Default::default(), snip_compact: Default::default(), widths: [None; 5], icons_only: None }
     }
 }
 
@@ -2063,7 +2066,7 @@ impl ToolbarFit {
         let right = tb.right().min(window_w);
         let avail = f32::from(right - tb.left());
         let overflow = (f32::from(self.end.get().right() - right)).max(0.);
-        let natural = avail - f32::from(self.spacer.get().size.width) + overflow;
+        let natural = self.icons_only.unwrap_or(avail - f32::from(self.spacer.get().size.width) + overflow);
         // Width each step adds (estimates until both sides were seen).
         let [uf, uc, nl, sf, sc] = self.widths;
         let d = [uf.zip(uc).map_or(16., |(a, b)| a - b), nl.map_or(77., |l| l + 2.), sf.zip(sc).map_or(260., |(a, b)| a - b)];
@@ -2078,8 +2081,9 @@ impl ToolbarFit {
         for c in [&self.undo_full, &self.undo_compact, &self.new_label, &self.snip_full, &self.snip_compact] {
             c.set(Bounds::default());
         }
-        let changed = best != self.stage;
-        self.stage = best;
+        let icons_only = Some(at(0)).filter(|full| noshape_ui::floating() && *full > avail + 0.5);
+        let changed = best != self.stage || icons_only.is_some() != self.icons_only.is_some();
+        (self.stage, self.icons_only) = (best, icons_only);
         changed
     }
 }
@@ -2214,7 +2218,7 @@ impl FeatureStudioView {
                         "fs-snip-group",
                         cell("fs-snip-face".into())
                             .tooltip(crate::ui::tooltip(face.clone()))
-                            .child(div().text_size(px(14.)).text_color(pal.text).child(face))
+                            .child(div().when(self.tb.icons_only.is_some(), |d| d.max_w(px(76.)).truncate()).text_size(px(14.)).text_color(pal.text).child(face))
                             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.insert_snippet(&format!("{face_text}\n"), window, cx))),
                         crate::ui::tool_caret("fs-snip-caret", cx).map(|d| crate::ui_script::mark(d, || "caret:Snippets".into())).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                             let b = sa.get();
@@ -2292,7 +2296,8 @@ impl FeatureStudioView {
                     })))
                     .child(probe(&tools_anchor)),
             )
-            .child(self.render_co_complete(cx))
+            // (Greyed, it gives its room to the buttons that work.)
+            .when(self.tb.icons_only.is_none() || crate::preferences_window::ListPrefs::load().labs, |d| d.child(self.render_co_complete(cx)))
             .child(div().flex_1().relative().child(probe(&self.tb.spacer)));
         // Right side: Monitor ▾, Module outline ▾, back / forward, Line, Column.
         let d = &self.doc.read(cx).session.doc;
@@ -2326,7 +2331,7 @@ impl FeatureStudioView {
                     .map(noshape_ui::pane_button)
                     .tooltip(crate::ui::user_tooltip(monitor_name.clone()))
                     .child(os::page_icon(os::GLYPH_PULSE, 18., pal.text, cx))
-                    .child(div().min_w_0().pr(px(4.)).truncate().text_size(px(14.)).text_color(pal.text).child(monitor_name))
+                    .when(self.tb.icons_only.is_none(), |d| d.child(div().min_w_0().pr(px(4.)).truncate().text_size(px(14.)).text_color(pal.text).child(monitor_name)))
                     .child(div().w(px(14.)).flex_none().h_full().flex().items_center().justify_center().border_l_1().border_color(noshape_ui::rule(rgb(0xaaaaaa))).child(os::glyph(os::GLYPH_CARET, 8., pal.text)))
                     .child(probe(&mon_anchor))
                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
@@ -2335,7 +2340,7 @@ impl FeatureStudioView {
                         this.open_monitor(point(b.left(), b.bottom() + px(2.)), window, cx);
                     })),
             )
-            .child(div().w(px(18.)))
+            .child(div().w(px(if self.tb.icons_only.is_some() { 2. } else { 18. })))
             .child(self.render_nav(cx));
         toolbar.border_b_1().border_color(if noshape_ui::floating() { gpui_kit::transparent_black() } else { rgb(0xd7d7d7).into() }).into_any_element()
     }

@@ -877,4 +877,50 @@ fn the_search_panes_row_fits_its_card(cx: &mut TestAppContext) {
     assert!(text.right() <= case.left() && case.right() <= regex.left() && regex.right() <= find.left() && find.right() <= close.left(), "{text:?} {case:?} {regex:?} {find:?} {close:?}");
     let side = noshape_ui::t().shell.side;
     assert!(close.right() < px(1200. - side) && text.left() > px(side), "the card's margins: {text:?} {close:?}");
+    if !noshape_ui::floating() {
+        return;
+    }
+    cx.simulate_resize(size(px(900.), px(560.)));
+    cx.run_until_parked();
+    let (text, find, close) = (at(&mut cx, "fss-text"), at(&mut cx, "fss-find"), at(&mut cx, "fss-close"));
+    assert!(text.size.width > px(180.) && find.right() <= close.left() && close.right() < px(900. - side), "in the smallest window: {text:?} {find:?} {close:?}");
+}
+
+/// The smallest window (900 px): the toolbar's names at the right go, its buttons and the caret's place stay on the card.
+#[gpui::test]
+fn the_toolbar_fits_the_smallest_window(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "the_toolbar_fits_the_smallest_window", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    cx.update(gpui_kit::init);
+    let dir = noshape_ui_test_support::test_dir("noshape-ui-fs-narrow");
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("ui.noshape");
+    let mut ctx = noshape_ops::Ctx::new();
+    for (tool, args) in [("document_create", serde_json::json!({ "path": path.to_str().unwrap() })), ("tab_create", serde_json::json!({ "kind": "featurestudio" }))] {
+        noshape_ops::registry::run(&mut ctx, noshape_ops::registry::by_tool_name(tool).unwrap(), &args).unwrap();
+    }
+    let session = crate::session::Session::open(&path).unwrap();
+    let tab = session.doc.tabs.iter().find(|t| matches!(t.content, noshape_model::TabContent::FeatureStudio(_))).unwrap().id;
+    let bounds = Bounds { origin: Point::default(), size: size(px(900.), px(560.)) };
+    let window: AnyWindowHandle = cx.update(|cx| {
+        let doc = cx.new(|_| DocModel::new(session));
+        cx.open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, |window, cx| {
+            let view = cx.new(|cx| FeatureStudioView::new(doc, tab, window, cx));
+            cx.new(|_| Workspace(view))
+        }).unwrap().into()
+    });
+    for _ in 0..6 {
+        draw(cx, window);
+    }
+    let mut narrow = gpui_kit::VisualTestContext::from_window(window, cx);
+    let place = narrow.debug_bounds("fs-line-column").expect("the caret's place");
+    assert!(place.right() <= px(900. - noshape_ui::t().shell.side), "{place:?}");
+    narrow.simulate_resize(size(px(1600.), px(900.)));
+    for _ in 0..6 {
+        draw(cx, window);
+    }
+    let mut wide = gpui_kit::VisualTestContext::from_window(window, cx);
+    let (monitor, place) = (wide.debug_bounds("fs-monitor").unwrap(), wide.debug_bounds("fs-line-column").unwrap());
+    assert!(monitor.size.width > px(60.) && place.size.width > px(70.), "the names come back in a wide window: {monitor:?} {place:?}");
 }
