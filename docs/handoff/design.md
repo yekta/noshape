@@ -21,7 +21,7 @@ after A and again after B. Classic pixel for pixel. Output of commands: 40 lines
 - Tell look after the land: menus and rings are central (view cube, feature studio, history need nothing); I touched preferences-ui
   (`preferences_window.rs` 870, three prefs with `open_under`) and history-ui's merge dialog.
 
-### B. The scale: `agent/design-scale` (noshape-wt/design-theme, one commit on design-ring) `1d51eb3386`, pushed
+### B. The scale: `agent/design-scale` (noshape-wt/design-theme, one commit on design-ring) `63a2146fbd`, pushed
 Clippy clean (theme, ui, app-core, app) and the theme and ui tests pass on ymini2 (before the rebase, but for the ring's test fixed since). Next: all UI
 crates' tests, the app on spark, pictures, Classic compare.
 - Done: `[radius]` xs to xl and full; `[size.xs]`..`[size.xl]` with height, radius, side, text, icon (Classic has values of its own, unused);
