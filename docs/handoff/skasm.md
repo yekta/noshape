@@ -1,18 +1,17 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-25 01:21 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
+Updated 2026-12-25 06:04 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
 when a line here points there).
 
 ## Now
 
-**The lead's orders in force (01:44, 12-25):** the stack first. On spark no slot job over 40 minutes, one at a time, behind the others.
-ymini2 is free again: clippy and crate tests may run there; never queue the same run twice. **ymini is not free (qa times there).** If
-spark stops answering, start nothing there and tell the lead. Queue the stack when its checks are green: fetch first, land.sh from
-today's main (the land queue is held until about 02:10, it waits there). While runs go, take the next sketch takes that differ.
+**The lead's orders in force (06:00, 12-25):** queue the stack the moment the player over all takes finds nothing against it. Queue the next
+batch as soon as its crate tests are green (they are); add nothing more to it, start a new one. Both Macs are open (ymini before ymini2, one
+ticket at a time each). On spark no slot job over 40 minutes, 5 apps side by side (DECISIONS 02:16); no app takes that only repeat the player.
 
-**1. The stack: agent/skasm-next = c0d750a46c, 19 commits on 69c7a51044, one fix each.** NOT landed; it merged cleanly with
-fb6ed5490a. docs/TICKETS.md still names older hashes: put the landed ones there. The worktree skasm-next is now on the branch
-agent/skasm-ell (the next batch, see 3): `git checkout agent/skasm-next` before landing.
+**1. The stack: agent/skasm-next = c0d750a46c, 19 commits on 69c7a51044, one fix each.** NOT landed; merges cleanly with 62d4280487.
+docs/TICKETS.md still names older hashes: put the landed ones there. Crate tests (2,451), clippy, app script tests and the 40 app takes are
+green. Missing: the player over all takes (s21). Land it from the worktree skasm-par (skasm-next builds for s21 and s22).
 - 4ff6d9cb28 skasm: before a line's first click a line's end the pointer lights in passing wakes (live2 ev1215-sketch-line2-midpoint-wake)
 - 90762c0fec skasm: a level line drawn across one drawn downward is Perpendicular either way, and above the middle of one ending level with the Origin (live2 hm1224-crossway)
 - 1bfa51b933 skasm: a centre point arc's end clicked near the Origin or a point off its circle takes neither (live ac476-arc-end-origin-1..3, cparc-end-1121)
@@ -35,39 +34,18 @@ agent/skasm-ell (the next batch, see 3): `git checkout agent/skasm-next` before 
 - Open beside them: Parallel on three lines (live keeps the third, one take only: not fitted).
 
 **2. What runs where (scripts and logs in /root/tmp/skasm, units skasm-<name>):**
-- **Crate tests: green.** sketch, scene, part-studio-ui on ymini2 at 00:04, 2,451 passed, none failed (s5.log).
-- **Clippy: 0** (s8, ymini2, 01:50) on sketch, scene, part-studio-ui, noshape, for the stack and the batch up to 3b12004b2b.
-- **ymini2, one after the other: s19** (tests of the hidden point's fix), then **s20** (all crate tests and clippy of agent/skasm-ell with
-  every fix below: s20.log TREE, TESTS, CLIPPY, END). s15's app script tests: green (02:22).
-- **s14 (spark) took over from s2, which is stopped.** p6.lst's first job (since 00:59) ends once the takes then playing are done; its
-  results are in p6.res. The takes not played yet follow as a new slot job, 40 minutes at most (none starts after 16), again and again
-  until each has a line. **No DONE counts: s14.log's "TAKES p6.lst N match of M played, K NOT PLAYED" is full only when K is 0.** Then all
-  takes with the player in jobs of 38 minutes: "PLAYED all7 N of 3022", "all7 played ... NEW ... WORSE" (all7.res), END.
-- **p6 is done (03:36): all 40 app takes played, 26 match, nothing counts against the stack.** The 14 that differ: perplevel t1 s34,
-  ses-editlate t2 s38, ses-arcprofile t1 s102: a message's timing. perppoint t1 s323: see 6. rare-snap, rare-level, ses-editlate t1 s97,
-  ses-arcprofile t2 s151, dt157-aligned-rect-drag-c s28 (a337a87fb4), cn163-sym-lines and cc192-symmetric-arcs (12e48079b4): fixed in the
-  next batch. sk28-fillet-four-corners s21 (a jump and click beside the open radius box: nothing lit in live, one take), sp154c s43 (Min or
-  Max dist where both are equal), keysel s177: older than the stack too. `lo.py DIR TAKE A B` prints both sides of some steps.
-- **Look first in all7: sk28-trim-drag-through-undo s24.** In all5 (the stack) our line isn't drawn at all; all1 to all4 drew it with
-  VERTICAL for live's PERPENDICULAR. Load, or one of the stack's commits: replay it alone if it's still so.
-- **s6 (spark, after s14): the baseline.** The same player on the code before the stack (agent/skasm-basep), over every take that differs in
-  all7 or first7: base7.res. **Only a take worse there than here counts against the stack**: compare by take, first step and field.
-- **s12 (spark, after s6): 100 short takes the player sees differ, in app-74** (p8.lst, p8.res): what differs there too is real.
-- App takes on spark run 5 apps at once (bis2.sh, DECISIONS 02:16); one that times out or differs only at a timed step again with 3
-  (`bis2.sh LIST 3`).
-- s14, s6 and s12 use the worktree skasm-par, s6 switches its branch: don't touch it until s12's END. The jobs: rounds.inc
-  (takes, plays), bis2.sh and pl2.sh on spark: use these for every list from now on.
-- **The first 188 takes (first7.res): 172 match, 11 marked worse, none shown to be the stack's.** tc583, tc586, rim592-mirror, parx s161
-  draw a second sketch over the first and take the first one's geometry: that needs the GPU's picks, which the player hasn't
-  (NOSHAPE_TAKES_GRAPHICS would), so only the app counts there. sketch-trim-drag and sketch-undo-trim: replay each alone.
-- Scans over a player run (from anywhere): drags.py DIR and clicks.py DIR list every drag / click that starts equal and ends different, not
-  only a take's first difference; cs.py DIR TAKE STEP.. shows the clicks with what lies near; mv.py DIR TAKE A B what moves.
+- **s21 (ymini2): the player over all 3,022 takes** with the stack (all7), then the baseline (agent/skasm-basep) over those that differ
+  (base7). At END s21.log lists each take the stack changed. Only one worse than base7 counts; sk28-trim-drag-through-undo s24 first,
+  sketch-trim-drag and sketch-undo-trim played alone (they depend on the load).
+- **s22 (ymini2, after s21): builds the batch's tip aa379434df** and plays 3,049 takes (all8, with live2's 27 new ones): NEW, WORSE than all7.
+- **s25 (spark): the batch at aa379434df: all crate tests green (06:02),** clippy runs. At 12e48079b4: 2,464 passed, clippy 0.
+- **s26 (spark): 78 takes still open in the player with the batch** (n1.lst, n1.res): the start of the batch after it.
+- **s12 (spark's slot): p8.lst, now only the 25 takes the player can't judge** (another sketch's or part's geometry picked), p8.res.
+  p8.full.lst holds the first 100.
+- The player picks nothing on the GPU and no planes seen edge on: tc583, tc586, rim592-mirror, hm1218-parx s161, sketch-used-*,
+  hms1215-none-f s124, feel-flange s190, sf468-fillet-then-dims* s44 count only in the app.
 
-**What comes next:** read s14.log, s6.log, s19.log, s20.log. If nothing is worse than the baseline: check out agent/skasm-next,
-rebase on origin/main, `git diff --stat origin/main...HEAD`, land.sh in a unit; then the tickets with the landed hashes. If a commit makes
-a take worse, take that one commit out or fix it.
-
-**3. Next batch, on agent/skasm-ell (12e48079b4, on top of the stack, not in it), all tests in s20:**
+**3. Next batch, agent/skasm-ell = aa379434df, 24 commits on top of the stack; closed, nothing more goes in:**
 - 71411896d2 ellipse clicks (live2 hm1224-ellclick): the 2nd and 3rd click take a point or a line's end, never a line or its middle.
 - a337a87fb4 a tilted rectangle's dragged corner keeps the sides' directions and the corner across (dt157-aligned-rect-drag-c, -free).
 - 4c57cc95b0 the take player opens each take with its own Show constraints (four cd458 / cd463 fillet drags differed by that alone).
@@ -94,12 +72,17 @@ a take worse, take that one commit out or fix it.
 - 1b5d982625 the still weight 1000, not 1e4 (at 1e4 a filleted rectangle's top line stayed 1 nm long instead of closing); goes with 5ad8073619
 - 12e48079b4 with Show constraints on, no icons at the Origin for points level or plumb with it: they took a click on a line there
 - Clippy (s8) of the stack and the batch up to 3b12004b2b: 0, at 01:50.
+- 3d94ca0e39 a chain's line level with a hovered Point ends square or plumb, whichever place is further right (hm1225-sqplumb, perppoint)
+- aa379434df a line started on a rim takes its tangent there, before level and upright (hm1224-rimup; the jump 2 px above level stays open)
+- Once the stack is queued: rebase the batch on it and queue it.
 
 **4. qa's three tickets:**
 - CONSTRAINTS: sp154r s38 matches in the app now. vperp2 s429 should be fixed by b1089b6834 (in the app list). ptcircref2 s185: open.
 - SESSIONS: arcprofile s102 (08099d41e4) and editlate s97 (89a7114a5c) should be fixed (in the app list). editlate2 s164 is no target: live's
   own sketch stops responding there (a new line and a drag do nothing).
 - ELLIPSE: rare-snap s127 is fixed by 71411896d2, rare-level s73 by c9ee67d9cf (both differed in the app without them). rare-drag s31: open.
+
+- **Asked 06:1x: PARALLEL-N-LINES** (which of three lines stays; one take can't tell).
 
 **5. live2's answers and what I asked (relay, 01:15):**
 - LEVEL-ACROSS-LOW, first take: after a hover HORIZONTAL in all seven cells, by a jump PERPENDICULAR from 15 mm above the end on. It
