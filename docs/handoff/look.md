@@ -1,4 +1,4 @@
-# look: handoff (2026-12-25, 23:12 UTC)
+# look: handoff (2026-12-25, 23:17 UTC)
 
 Owns the icons, the 3D view's look and the view cube, and the new look of Documents, Preferences, company settings, history, releases, Feature Studio, section view, Isolate, the analysis panels, tool search, shortcuts, help
 (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`). The new look shows only with `NOSHAPE_THEME=light|dark`; Classic is to stay v0.4.111's, pixel for pixel.
@@ -32,17 +32,28 @@ for design, split it if a part stands alone).
 - Look at what was mended and not yet seen: the room above Preferences' section names (`section_gap`, was 24 to 46 px), its library table's indent, the orange mark of a changed release field (`field_mark` follows the
   round corner), the release table's cells under their names, Modified over its times, tool search's rows and key chips (`finder_row`, `finder_keys`).
 - When landed: remove worktree look-next (made only to build for spark), then the copies `~/agents/look-next` on spark and vibe2 and `~/noshape-host/agents/look-panels` on ymini2 once nothing needs them.
-## NOW 2: the icons (rules: docs/DESIGN.md "Icons"; the user is still going through the 18)
-1. **The 18: not queued, and not before 23:45 UTC** (the lead). Two lands were stopped in their clippy run; vibe2 has no job and origin no queue branch. A background
-   timer wakes me at 23:45:30. Then, in worktree look-notes: new branch from origin/main, copy `/root/keep/lead/icons7/final/*.svg` into `crates/app/assets/icons/flat`, look at
-   16, 20 and 24 pt in both themes (`tools/icongen/sheet.py`), compare by `md5sum` right before queuing, land alone. Branch `agent/look-icons18` is an old copy: don't use it.
-2. **The 58 other Part Studio and sheet metal icons are drawn, not landed:** `/root/look-scratch/f56/features58.png` is with the lead for the user. SVGs in `f56/final`.
-   Scripts `p1.py` to `p7.py` on top of the lead's `n15.py`; `go.sh p7 l|d` draws, `gap.py` measures the gaps, `cor.py` the corners, `sheet.py` makes the sheet
-   (Python: `/root/look-scratch/icons-venv/bin/python3 -B`).
-3. **23 assembly icons are drawn as well, not landed, not sent yet:** `f56/assembly23.png`, SVGs in `f56/final-assembly`, scripts `a1.py`, `a2.py`. Undo, redo and update stay as they are.
-4. **No third tone** (the user, by the lead): branch `agent/look-twotone` (`3a78445f83`, pushed, not compiled, not queued) gives `secondary-line` the block's tone in the new look; the
-   scrollbar's hover, empty pages' art and the workflow's links get `icon.quiet` and stay as they are; Classic unchanged. Asked the lead whether to land it. No icon loses a line; only 3 of 346
-   have a line touching a pale area. Now and merged of the worst dozen: `/root/look-scratch/two/worst12.png`.
+## NOW 2: the icons (rules: docs/DESIGN.md "Icons", read them again first)
+The lead's orders of 25 Dec, ~23:13, in its words:
+1. "Third tone: yes, merge secondary-line into secondary, redraw none; the scrollbar's hover, the empty pages' art and the release links get a token of their own with
+   today's value. Its own small land, with the Classic compare."
+2. "The 18 have changed again (n20.py, n21.py) and are being reviewed. **Don't queue at 23:45: wait for my word.**"
+3. "The user is angry about uneven rounding, so new rule: no icon picture goes to them before an independent reviewer and corners.py have passed it. Do this with your 58:
+   run /root/lead-scratch/icons7/corners.py over them (along a gap both edges must be round or both sharp); copy n20.py's way: rp() with exact arcs and a radius per corner,
+   fine() for the outlines (3 decimals, snapped, no facets), dark 1.1 inside, the pale edge around it 2.1, an inner bend 2.1 on BOTH edges, everything within 3..21, gap 1.00
+   measured from both edges; one block for all (B0), kinks at 6.6; then start a fresh subagent as a strict icon designer who hasn't drawn them; give it pictures at 480 px per
+   icon, the rules and the user's words from DESIGN.md "Icons", fix everything it finds, and repeat until it says GO. Then send me the sheet. The assembly's 26 come after that,
+   the same way."
+4. "Screens' pictures and look-panels as you planned."
+
+State:
+- **Third tone:** branch `agent/look-twotone` (`3a78445f83`, pushed) does exactly this with the new token `icon.quiet`. Not compiled, no test run, no Classic compare, not queued.
+- **The 18:** not queued; the 23:45 timer is stopped. When the lead says so: worktree look-notes, new branch from origin/main, copy the files the lead names into
+  `crates/app/assets/icons/flat`, look at 16, 20 and 24 pt in both themes (`tools/icongen/sheet.py`), compare by `md5sum` right before queuing, land alone.
+  Branch `agent/look-icons18` is an old copy: don't use it.
+- **The 58:** first version in `/root/look-scratch/f56` (`final/*.svg`, `features58.png`; scripts `p1.py` to `p7.py`, on `n15.py`). `go.sh p7 l|d` draws, `gap.py` measures gaps from the dark
+  edge only, `cor.py` corners, `sheet.py` the sheet (Python: `/root/look-scratch/icons-venv/bin/python3 -B`). Not yet by the new rule: not run through corners.py, outlines are
+  facets with 2 decimals, several reach past 3..21 (Edit curve, Isoparametric, Bridging and Routing curve, Fill's sheet), no reviewer has seen them.
+- **Assembly:** 23 drawn the same first way (`f56/a1.py`, `a2.py`, `final-assembly`, `assembly23.png`); undo, redo and update are left as they are. Only after the 58.
 
 ## NOW 3: waits for design's branch (`agent/look-panels`, `75ed520661`)
 Section view, Draft, Flatten and the analysis panels (`section_dialog.rs`, `draft_tool.rs`, `flatten_tool.rs`, `analysis_tools.rs`) draw their picks with design's pick boxes (`query_x`, `result_box`,
