@@ -8875,6 +8875,7 @@ fn drag_pill(at: Point<Pixels>) -> gpui_kit::Div {
         .line_height(px(21.))
         .font_weight(FontWeight::MEDIUM)
         .text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff)))
+        .map(|d| noshape_ui::drag_pill(d, false))
 }
 
 // The feature that made an edge or vertex (shared with the agent API).

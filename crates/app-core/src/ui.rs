@@ -1667,23 +1667,27 @@ pub fn name_pill_on(name: SharedString, offset: Point<Pixels>, bg: Rgba) -> Div 
                 .bg(bg)
                 .text_size(px(14.))
                 .font_weight(noshape_ui::bold())
-                .text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff)))
+                .text_color(gpui_kit::rgb_static(0xffffff))
+                .map(|d| noshape_ui::drag_pill(d, bg.a < 1.))
                 .child(name),
         )
         .child(canvas(|_, _, _| {}, |_, _, window, _| window.set_window_cursor_style(CursorStyle::ClosedHand)).absolute().size_0())
 }
 
-/// Live's reorder drop line (cursors/670, ui/966): 2 px `#1651b0` from a 6 px
-/// open circle, across the list; 6 px tall, place it centred on the gap.
-pub fn drop_line() -> Div {
-    let accent = gpui_kit::rgb(0x1651b0);
-    div()
-        .absolute()
-        .left_0()
-        .right_0()
-        .h(px(6.))
-        .child(div().absolute().left(px(5.)).right_0().top(px(2.)).h(px(2.)).bg(accent))
-        .child(div().absolute().left_0().top_0().size(px(6.)).rounded_full().border_2().border_color(accent).bg(gpui_kit::rgb(0xcad8ed)))
+/// Live's reorder drop line (cursors/670, ui/966), its middle `out` px outside the row: 2 px `#1651b0` from a 6 px open
+/// circle, across the list.
+pub fn drop_line(after: bool, out: f32) -> Div {
+    noshape_ui::drop_line(after, out, || {
+        let (accent, ring, at) = (gpui_kit::rgb(0x1651b0), px(6.), px(-3. - out));
+        div()
+            .absolute()
+            .left_0()
+            .right_0()
+            .h(ring)
+            .map(|d| if after { d.bottom(at) } else { d.top(at) })
+            .child(div().absolute().left(px(5.)).right_0().top(px(2.)).h(px(2.)).bg(accent))
+            .child(div().absolute().left_0().top_0().size(ring).rounded_full().border_2().border_color(accent).bg(gpui_kit::rgb(0xcad8ed)))
+    })
 }
 
 /// The two letters of a custom feature's initials icon: the first letter

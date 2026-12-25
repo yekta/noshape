@@ -90,7 +90,7 @@ impl Render for InstanceDrag {
     /// (asm-feel3-1118).
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         div().pl(self.offset.x + px(30.)).pt(self.offset.y + px(5.)).child(
-            div().px(px(12.)).h(px(24.)).flex().items_center().rounded_full().bg(rgb(LIST_DROP)).text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(rgb(0xffffff)).child(crate::ui::user_text(self.label.clone())),
+            div().px(px(12.)).h(px(24.)).flex().items_center().rounded_full().bg(rgb(LIST_DROP)).text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(rgb(0xffffff)).map(|d| noshape_ui::drag_pill(d, false)).child(crate::ui::user_text(self.label.clone())),
         )
     }
 }
@@ -110,9 +110,12 @@ pub fn list_drop_before(order: &[InstanceId], id: InstanceId, top: InstanceId, a
 /// The insertion line where a dragged row lands, in the gap above the row or (`after`) below it: 2 px, a ring at its
 /// left end (live2 as6-drag-hover.png).
 pub fn list_drop_line(after: bool) -> AnyElement {
-    let ring = div().absolute().left(px(-1.)).top(px(-3.)).size(px(8.)).rounded_full().border_1().border_color(rgb(LIST_DROP)).bg(rgb(0xffffff));
-    let line = div().absolute().left_0().right_0().h(px(2.)).bg(rgb(LIST_DROP)).child(ring);
-    (if after { line.bottom(px(-1.)) } else { line.top(px(-1.)) }).into_any_element()
+    noshape_ui::drop_line(after, 0., || {
+        let ring = div().absolute().left(px(-1.)).top(px(-3.)).size(px(8.)).rounded_full().border_1().border_color(rgb(LIST_DROP)).bg(rgb(0xffffff));
+        let line = div().absolute().left_0().right_0().h(px(2.)).bg(rgb(LIST_DROP)).child(ring);
+        if after { line.bottom(px(-1.)) } else { line.top(px(-1.)) }
+    })
+    .into_any_element()
 }
 
 /// Mate feature row being dragged in the list (reorder).
@@ -125,7 +128,7 @@ pub struct MateDrag {
 impl Render for MateDrag {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
-        div().px_2().py_1().rounded_md().bg(pal.panel_raised).border_1().border_color(pal.accent).text_sm().text_color(pal.text).child(crate::ui::user_text(self.label.clone()))
+        div().px_2().py_1().rounded_md().bg(pal.panel_raised).border_1().border_color(pal.accent).text_sm().text_color(pal.text).map(|d| noshape_ui::drag_pill(d, false)).child(crate::ui::user_text(self.label.clone()))
     }
 }
 

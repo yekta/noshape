@@ -7,6 +7,9 @@ mod button;
 mod classic_tests;
 mod dimension;
 mod drawing;
+mod drop;
+#[cfg(test)]
+mod drop_tests;
 mod empty;
 mod field;
 mod finder;
@@ -44,6 +47,7 @@ pub use dimension::*;
 pub use drawing::*;
 pub use empty::*;
 pub use field::{chip, dropdown_field, field, field_text, labelled, selection_field};
+pub use drop::{drag_pill, drop_into, drop_line};
 pub use finder::*;
 pub use focus::{cell_editor, cell_frame, cell_frame_in, focus_ring, shadow_ring, shadow_underline};
 pub use form::*;

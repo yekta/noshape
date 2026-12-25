@@ -264,7 +264,7 @@ struct ColDrag(usize, SharedString);
 impl Render for ColDrag {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
-        div().px(px(8.)).py(px(4.)).bg(pal.panel).border_1().border_color(rgb(0xeeeeee)).shadow_sm().map(noshape_ui::page_card).text_size(px(14.)).text_color(pal.text).child(self.1.clone())
+        div().px(px(8.)).py(px(4.)).bg(pal.panel).border_1().border_color(rgb(0xeeeeee)).shadow_sm().text_size(px(14.)).text_color(pal.text).map(|d| noshape_ui::drag_pill(d, false)).child(self.1.clone())
     }
 }
 
@@ -3017,7 +3017,7 @@ impl StartView {
                     // Rows dragged onto it go to the trash (live: a light-blue fill with a blue bottom border).
                     .child(self.nav_item("nav-trash", os::GLYPH_TRASH, "Trash", Source::Trash, cx).drag_over::<DocsDrag>(|st, d, _, _| {
                         d.over.set(true);
-                        st.bg(rgb(0xdef1fb)).border_b_2().border_color(rgb(0x1651b0))
+                        noshape_ui::drop_into(st, |st| st.bg(rgb(0xdef1fb)).border_b_2().border_color(rgb(0x1651b0)))
                     }).on_drop(cx.listener(|this, drag: &DocsDrag, window, cx| this.drop_into_trash(drag, window, cx)))),
             )
             .into_any_element()
@@ -3956,7 +3956,7 @@ impl StartView {
                             .on_drag(ColDrag(i, c.label().into()), |d, _, _, cx| cx.new(|_| d.clone())),
                     )
                     .child(c.label())
-                    .drag_over::<ColDrag>(|d, _, _, _| d.bg(rgb(0xdef1fb)))
+                    .drag_over::<ColDrag>(|d, _, _, _| noshape_ui::drop_into(d, |d| d.bg(rgb(0xdef1fb))))
                     .on_drop(cx.listener(move |this, d: &ColDrag, _, cx| {
                         let from = d.0;
                         if from != i && from < this.columns.len() {
@@ -4729,12 +4729,13 @@ impl Render for DocsDrag {
                 .px(px(18.))
                 .gap(px(10.))
                 .rounded_full()
-                .bg(noshape_ui::chosen(rgb(0xb2ddf6)))
+                .bg(rgb(0xb2ddf6))
                 .shadow_md()
                 .text_size(px(14.))
                 .font_weight(noshape_ui::bold())
                 .text_color(pal.text)
-                .child(os::glyph(if self.over.get() { GLYPH_DRAG_MOVE } else { GLYPH_DRAG_NO }, 18., pal.text))
+                .map(|d| noshape_ui::drag_pill(d, false))
+                .child(os::glyph(if self.over.get() { GLYPH_DRAG_MOVE } else { GLYPH_DRAG_NO }, 18., noshape_ui::on_accent(pal.text)))
                 .child(crate::ui::user_text(label)),
         )
     }
@@ -4761,14 +4762,14 @@ fn start_docs_drag(view: WeakEntity<StartView>) -> impl Fn(&DocsDrag, Point<Pixe
 /// A folder under dragged rows (live: a 2 px blue rgb(22,81,176) border on a light rgb(232,238,247) fill).
 fn folder_drop_style(st: StyleRefinement, d: &DocsDrag) -> StyleRefinement {
     d.over.set(true);
-    st.border_2().border_color(rgb(0x1651b0)).bg(rgb(0xe8eef7))
+    noshape_ui::drop_into(st, |st| st.border_2().border_color(rgb(0x1651b0)).bg(rgb(0xe8eef7)))
 }
 
 /// A folder list row under dragged rows: the same fill, the lines top and bottom only, wherever on the row
 /// (live docs-page-gaps-1122).
 fn folder_row_drop_style(st: StyleRefinement, d: &DocsDrag) -> StyleRefinement {
     d.over.set(true);
-    st.border_t_2().border_b_2().border_color(rgb(0x1651b0)).bg(rgb(0xe8eef7))
+    noshape_ui::drop_into(st, |st| st.border_t_2().border_b_2().border_color(rgb(0x1651b0)).bg(rgb(0xe8eef7)))
 }
 
 #[derive(Clone)]

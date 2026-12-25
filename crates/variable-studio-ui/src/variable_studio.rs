@@ -797,7 +797,7 @@ struct VsRowDrag {
 impl Render for VsRowDrag {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         // Live vs-rowdrag-1122: a #1651b0 pill with the full name, 31 px high, 10 px right of the pointer and 5 px below.
-        let pill = div().debug_selector(|| "vs-row-ghost".into()).h(px(31.)).px(px(10.)).rounded(px(20.)).bg(rgb(0x1651b0)).text_color(rgb(0xffffff)).text_size(px(14.)).flex().items_center().whitespace_nowrap().child(self.name.clone());
+        let pill = div().debug_selector(|| "vs-row-ghost".into()).h(px(31.)).px(px(10.)).rounded(px(20.)).bg(rgb(0x1651b0)).text_color(rgb(0xffffff)).text_size(px(14.)).flex().items_center().whitespace_nowrap().map(|d| noshape_ui::drag_pill(d, false)).child(self.name.clone());
         div().pl(self.offset.x + px(10.)).pt(self.offset.y + px(5.)).child(pill)
     }
 }

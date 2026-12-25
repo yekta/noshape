@@ -3248,7 +3248,7 @@ impl Workspace {
             .map(|d| noshape_app_core::ui_script::mark(d, || mark))
             .pr(px(12.))
             .child(h_flex().max_w(px(100.)).overflow_hidden().gap(px(noshape_ui::icon_gap(5.))).child(div().flex_none().child(folder_glyph(20., pal.text_muted))).child(self.folder_label(id, &name)))
-            .drag_over::<TabDrag>(|st, _, _, _| st.bg(gpui_kit::rgb(0xdef1fb)))
+            .drag_over::<TabDrag>(|st, _, _, _| noshape_ui::drop_into(st, |st| st.bg(gpui_kit::rgb(0xdef1fb))))
             .on_drop(cx.listener(move |this, drag: &TabDrag, _, cx| this.drop_into(drag.id, Some(id), cx)))
             .on_click(cx.listener(move |this, e: &ClickEvent, window, cx| {
                 if e.click_count() >= 2 {

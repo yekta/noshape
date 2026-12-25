@@ -809,14 +809,16 @@ impl PartStudioView {
         let row_drop = self.ui.var_row_drop;
         let blue = gpui_kit::rgb(0x1651b0);
         let drop_line = |top: bool| {
-            div()
-                .absolute()
-                .left_0()
-                .right_0()
-                .h(px(1.))
-                .bg(blue)
-                .map(|d| if top { d.top(px(-1.)) } else { d.bottom(px(0.)) })
-                .child(div().absolute().left(px(1.)).top(px(-3.)).size(px(7.)).rounded_full().border_1().border_color(blue).bg(gpui_kit::rgb(0xffffff)))
+            noshape_ui::drop_line(!top, 0., || {
+                div()
+                    .absolute()
+                    .left_0()
+                    .right_0()
+                    .h(px(1.))
+                    .bg(blue)
+                    .map(|d| if top { d.top(px(-1.)) } else { d.bottom(px(0.)) })
+                    .child(div().absolute().left(px(1.)).top(px(-3.)).size(px(7.)).rounded_full().border_1().border_color(blue).bg(gpui_kit::rgb(0xffffff)))
+            })
         };
         let units = self.doc.read(cx).session.doc.settings.units;
         for (k, r) in var_rows.into_iter().enumerate() {
@@ -1131,7 +1133,8 @@ impl PartStudioView {
         }
         let drop_at = self.ui.var_drop;
         // `top`: the line's offset from the table's top; None: at its bottom.
-        let line = |color: Rgba, top: Option<f32>| {
+        let blue = gpui_kit::rgb(0x1651b0);
+        let mark = |color: Rgba, top: Option<f32>| {
             div()
                 .absolute()
                 .left_0()
@@ -1144,7 +1147,7 @@ impl PartStudioView {
                 })
                 .child(div().absolute().left(px(1.)).top(px(-3.)).size(px(7.)).rounded_full().border_1().border_color(color).bg(gpui_kit::rgb(0xffffff)))
         };
-        let blue = gpui_kit::rgb(0x1651b0);
+        let line = |top: Option<f32>| noshape_ui::drop_line(top.is_none(), top.map_or(-4.5, |t| -t), || mark(blue, top));
         let mut tables: Vec<AnyElement> = Vec::new();
         for (k, r) in refs.iter().enumerate() {
             // Another document's studio: read-only (Onshape).
@@ -1171,8 +1174,8 @@ impl PartStudioView {
                     .children(handle)
                     // Between tables (the first table's at its top edge, which
                     // the panel would clip above).
-                    .when(drop_at == Some(k), |d| d.child(line(blue, Some(if k == 0 { 0. } else { -6. }))))
-                    .when(drop_at == Some(k + 1) && k + 1 == refs.len(), |d| d.child(line(blue, None)))
+                    .when(drop_at == Some(k), |d| d.child(line(Some(if k == 0 { 0. } else { -6. }))))
+                    .when(drop_at == Some(k + 1) && k + 1 == refs.len(), |d| d.child(line(None)))
                     // Over the upper half: before this table; the lower: after.
                     .on_drag_move(cx.listener(move |this, e: &DragMoveEvent<crate::ui::VarTableDrag>, _, cx| {
                         if !e.bounds.contains(&e.event.position) {
@@ -1214,7 +1217,7 @@ impl PartStudioView {
                 }
                 cx.notify();
             }))
-            .when(refused, |d| d.child(line(gpui_kit::rgb(0xd52b1e), None)))
+            .when(refused, |d| d.child(mark(gpui_kit::rgb(0xd52b1e), None)))
             .on_drag_move(cx.listener(|this, e: &DragMoveEvent<crate::ui::VarTableDrag>, _, cx| {
                 if e.bounds.contains(&e.event.position) && this.ui.var_drop != Some(usize::MAX) {
                     this.ui.var_drop = Some(usize::MAX);
@@ -3894,7 +3897,7 @@ impl PartStudioView {
             .relative()
             .child(section)
             // Sections are 10 px apart: the line is centred in the gap.
-            .when_some(line, |d, after| d.child(if after { crate::ui::drop_line().bottom(px(2.)) } else { crate::ui::drop_line().top(px(-8.)) }))
+            .when_some(line, |d, after| d.child(crate::ui::drop_line(after, if after { -5. } else { 5. })))
             .on_drag_move(cx.listener(move |this, e: &DragMoveEvent<CfgInputDrag>, _, cx| {
                 if !e.bounds.contains(&e.event.position) {
                     return;

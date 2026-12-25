@@ -87,7 +87,7 @@ impl Render for TmDrag {
     /// bold, below and right of the pointer.
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         div().pl(self.offset.x + px(TM_GHOST_DX)).pt(self.offset.y + px(TM_GHOST_DY)).child(
-            div().px(px(12.)).h(px(24.)).flex().items_center().rounded_full().bg(rgb(TM_DROP_LINE)).text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(rgb(0xffffff)).child(crate::ui::user_text(self.label.clone())),
+            div().px(px(12.)).h(px(24.)).flex().items_center().rounded_full().bg(rgb(TM_DROP_LINE)).text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(rgb(0xffffff)).map(|d| noshape_ui::drag_pill(d, false)).child(crate::ui::user_text(self.label.clone())),
         )
     }
 }
@@ -140,10 +140,12 @@ fn start_tm_drag(view: WeakEntity<TabManager>, id: TabId) -> impl Fn(&TmDrag, Po
 }
 
 /// The insertion line (2 px, a small ring at its left end, live2 tm-between-rows) at the top or bottom of a row.
-fn tm_drop_line(after: bool) -> AnyElement {
-    let ring = div().absolute().left(px(-1.)).top(px(-3.)).size(px(8.)).rounded_full().border_1().border_color(rgb(TM_DROP_LINE)).bg(rgb(0xffffff));
-    let line = div().absolute().left_0().right_0().h(px(2.)).bg(rgb(TM_DROP_LINE)).child(ring);
-    if after { line.bottom(px(-1.)) } else { line.top(px(-1.)) }.into_any_element()
+fn tm_drop_line(after: bool) -> Div {
+    noshape_ui::drop_line(after, 0., || {
+        let ring = div().absolute().left(px(-1.)).top(px(-3.)).size(px(8.)).rounded_full().border_1().border_color(rgb(TM_DROP_LINE)).bg(rgb(0xffffff));
+        let line = div().absolute().left_0().right_0().h(px(2.)).bg(rgb(TM_DROP_LINE)).child(ring);
+        if after { line.bottom(px(-1.)) } else { line.top(px(-1.)) }
+    })
 }
 
 pub struct TabManager {
@@ -423,7 +425,7 @@ impl TabManager {
             .when(cx.has_active_drag(), |d| d.on_drag_move::<TmDrag>(cx.listener(move |this, e: &DragMoveEvent<TmDrag>, _, cx| this.drag_over_row(id, true, e, cx))))
             // Into: a light-blue fill, a dark-blue 1 px frame and a » at the left edge (live2 tm-onto-folder-row).
             .when(zone == Some(TmDrop::Into), |d| {
-                d.bg(rgb(0xdef1fb)).border_1().border_color(rgb(TM_DROP_LINE)).child(div().absolute().left(px(1.)).top_0().bottom_0().flex().items_center().text_size(px(13.)).text_color(rgb(TM_DROP_LINE)).child("»"))
+                noshape_ui::drop_into(d, |d| d.bg(rgb(0xdef1fb)).border_1().border_color(rgb(TM_DROP_LINE))).child(div().absolute().left(px(1.)).top_0().bottom_0().flex().items_center().text_size(px(13.)).text_color(rgb(TM_DROP_LINE)).child("»"))
             })
             .when_some(zone.filter(|z| *z != TmDrop::Into), |d, z| d.child(tm_drop_line(z == TmDrop::After)))
             .on_drop(cx.listener(move |this, drag: &TmDrag, _, cx| match this.drop_at {

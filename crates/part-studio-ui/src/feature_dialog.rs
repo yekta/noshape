@@ -1588,7 +1588,7 @@ impl FeatureDialog {
         let line = self.pick_drop.as_ref().filter(|(p, i, _)| p == path && *i == index).map(|(_, _, after)| *after);
         let (p1, p2) = (path.to_string(), path.to_string());
         row.relative()
-            .when_some(line, |d, after| d.child(if after { crate::ui::drop_line().bottom(px(-3.)) } else { crate::ui::drop_line().top(px(-3.)) }))
+            .when_some(line, |d, after| d.child(crate::ui::drop_line(after, 0.)))
             .on_drag_move(cx.listener(move |this, e: &DragMoveEvent<PickDrag>, _, cx| {
                 if !e.bounds.contains(&e.event.position) {
                     return;
