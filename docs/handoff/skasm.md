@@ -71,12 +71,17 @@ a take worse, take that one commit out or fix it.
 - 3070280dd5 a circle or arc sized through another curve moves by its rim (slotplate2 s215, s235).
 - 3b12004b2b the test an_angled_lines_end_stops_nearest_the_pointer (feel-hook s272, two takes: live stops at the
   foot, 46.61 mm along; ours 48.75). If it passes, the cause is in the rest of that sketch, not in the angle.
+- 54f982f93f a trimmed mirrored line hands its end's Symmetric to the point on it (ses-arcprofile s151, both takes)
+- c9ee67d9cf a conic's ends level with each other only are not Horizontal (rare-drag s52, rare-level s73)
+- 129b78e6a6 a line and an edge-on plane read "Perp line and plane angle" in a sketch (ses-editlate s97, both takes)
+  These three aren't in s15; **s16 (ymini2, after s15)** runs the crate tests and clippy of the whole batch: s16.log TESTS, CLIPPY, END.
+- Clippy (s8) of the stack and the batch up to 3b12004b2b: 0, at 01:50.
 
 **4. qa's three tickets:**
 - CONSTRAINTS: sp154r s38 matches in the app now. vperp2 s429 should be fixed by b1089b6834 (in the app list). ptcircref2 s185: open.
 - SESSIONS: arcprofile s102 (08099d41e4) and editlate s97 (89a7114a5c) should be fixed (in the app list). editlate2 s164 is no target: live's
   own sketch stops responding there (a new line and a drag do nothing).
-- ELLIPSE: rare-level and rare-snap should be fixed by a80a8cc6e1 (in the app list). rare-drag s31: open.
+- ELLIPSE: rare-snap s127 is fixed by 71411896d2, rare-level s73 by c9ee67d9cf (both differed in the app without them). rare-drag s31: open.
 
 **5. live2's answers and what I asked (relay, 01:15):**
 - LEVEL-ACROSS-LOW, first take: after a hover HORIZONTAL in all seven cells, by a jump PERPENDICULAR from 15 mm above the end on. It
