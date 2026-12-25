@@ -30,21 +30,27 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-25 19:44)
+## NOW (12-25 19:58)
 
-Lead 19:04: land the two below, then in this order: FLANGE-EDIT-HISTORY-ERROR, edge reach, the Midpoint replay, the assembly triad menus, TAKE-DRW-HELD-POSITION.
+Lead 19:51: FLANGE-EDIT-HISTORY-ERROR first, then edge reach, the Midpoint replay, the assembly triad menus. Don't end a turn only because something is queued. psui-handoff holds only docs/ and tools/tiers (sparse): keep it so (read takes and code in psui-undo).
 
-**1. DRAWING-SECTION-EDGE-LOOP.** In v0.4.115 with qa's GO (release-fix/loop = 2652c91eed). Main: 89db8151 (branch psui-loopm) is in the land queue, checked again since 19:13; not landed at 19:44.
-- After the land: `bash /root/qa-scratch/bin/loopcheck.sh <landed sha8>` (ok / LOOP / NOT MEASURED), open both of qa's documents in that app (work on a copy; /root/qa-scratch/loop/section-loop-v0.4.113.noshape and …v0.4.114.noshape, tab "Part 1 Drawing 1"), send qa the result, tick qa's line in TICKETS.md.
+**1. DRAWING-SECTION-EDGE-LOOP.** In v0.4.115. Main: 89db8151 FAILED at 19:47 on one of its own tests, `details_broken_out_sections_and_dimensions_are_computed_once`: on Linux it failed each of 11 plays (the queue's own binary), on the Mac never. Read, not proven: a dimension lies where the test clicked (text widths are the system font's), so the circle wasn't taken. The test now looks for a spot where the circle lights, and says so if the click misses.
+- New commit 93ab213f0a on main 0f18f2f7 (psui-uf3, branch psui-loopm). Unit psui-lpd plays drawing-ui on ymini (lpd.log); unit psui-chain-loop lands it by itself when TEST rc is 0 (land-loop.log). The Mac can't show the Linux failure: only the land queue proves the mend. Don't switch psui-uf3's branch before land-loop.log says END.
+- After the land: `bash /root/qa-scratch/bin/loopcheck.sh <landed sha8>` (ok / LOOP / NOT MEASURED), open both of qa's documents in that app (a copy; /root/qa-scratch/loop/section-loop-v0.4.113.noshape and …v0.4.114.noshape, tab "Part 1 Drawing 1"), send qa the result, tick qa's line in TICKETS.md.
 
-**2. Tooltips (P0 from the user; rule in docs/DESIGN.md "Tooltips").** 6c27764c (psui-undo, branch psui-tips; it carries cf5fb848) is in the land queue, third at 19:26; main only, no release-fix/tips. All its crates' tests and clippy green; it merges with the loop's change (its drawing test was moved so that they don't meet).
+**2. Tooltips (P0 from the user; docs/DESIGN.md "Tooltips").** 6c27764c is being checked on vibe2 since 19:47 (batch of 3).
 - After the land: tell the lead in at most five lines, with the frame time (a hover in a sweep over 200 features, its tooltip and the frame: median 0.27 ms, p95 0.32 ms, release build).
 
-**3. State 19:44, in the lead's order** (FLANGE-EDIT-HISTORY-ERROR first):
-- FLANGE-EDIT-HISTORY-ERROR + edge reach: psui-uf3, branch psui-reach = 115017dac7, squashed to three commits on main of 19:14 (before: psui-reach-pre). Unit psui-er2 -> /root/psui-scratch/er2.log (still waiting for its slot on ymini2 at 19:44: render, app-core, assembly-ui, part-studio-ui, clippy). Queue it only after 89db8151 has landed (same worktree: it would replace that job) and its takes are judged.
-- spark: r1.lst now has 174 takes, sorted: the flange session, capp/mapp pairs (old and new reach), Midpoint, 11 triad menus, triad drags, boxes, the rest. It waits behind qa's v0.4.115 plays (which go first) and four older tickets; nothing is stuck.
-- Triad menus: the 11 takes are asm-triad-*; live's state has `list.highlighted`: the last row when the menu opens upwards, 26 of 29 when its top meets the window's (asm-triad-rotate-*). Our os_menu.rs has both rules; no play of them on a recent build exists.
-- TAKE-DRW-HELD-POSITION is ticked (the replay compares at the release, c92048c76f): nothing left.
+**3. FLANGE-EDIT-HISTORY-ERROR + edge reach** (one change, branch psui-reach = 115017dac7, checked out nowhere): tests of render, app-core, assembly-ui, part-studio-ui green on ymini2; clippy was still running at 19:54 (er2.log, "CLIPPY rc"). Left: its takes on spark, then the land from psui-uf3, only after the loop has landed (same worktree: it would replace that job).
+
+**4. psui-undo, branch psui-triad, two commits on main:**
+- c22e45d79e's successor (amended): replays right-click the assembly's triad on its own handle. The menus were right in the app: since 35635935cb the replay clicked live's rounded pixel, which lies on the menu's border, so no row was lit (and no "View normal to" on a ring, not yet shown by a play). The same run.py lies in ~/agents/psui-handoff/src on spark, so r1 plays with it.
+- d762a7fa20: with Dimension, Coincident or Midpoint an edge's middle is taken to 9.5 px left of or above it, 8 px right of or below it (live2 16:15, hm1224-edgemid2, two takes). Tests: unit psui-mid, ymini2 after er2 (mid.log: TEST, CLIPPY, END).
+- Land it when green and 6c27764c is through (same worktree).
+
+**5. spark:** r1.lst has 176 takes: the flange session, capp/mapp pairs (old and new reach), Midpoint, the balloon drags (hm1225-drw-balloondrag, new), 11 triad menus, triad drags, boxes, the rest. It waits (ticket 17:27) behind qa's v0.4.115 plays and older tickets.
+
+**Read and settled:** hm1223-edgemid2 s108 and edgemidp s73 have tests on main (ce4c324391), their plays are in r1; the thin strip (live's Part 2) matches (hm1218-thinreach-rb t1 in s-pd/ok); TAKE-ASM-TRIAD-FIELD's values and signs were mended on 12-24 and 12-25 (f16f930f11, 8cc1f951c8, ccb18bec37), only its replay is left; TAKE-DRW-HELD-POSITION is ticked.
 
 **Then the list** (as of 16:59; HELD-POSITION is on main as c4dd356bb7, and edge reach mends FLANGE-EDIT-HISTORY-ERROR, so both of those need only their takes looked at):
 
