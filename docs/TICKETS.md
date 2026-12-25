@@ -4,6 +4,21 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## skasm 12-25: quick clicks in a sketch, and what the takes first played today showed
+
+- [ ] P1 **PICK-WITHOUT-HOVER (skasm)** (live2 hm1225-nohover-a and others, two takes each) A press that comes before the hover is back took what was lit before, or nothing: a slow machine
+  changed the pick. It now takes what lies at the pointer, with the rule the hover uses. In b8 with a click test that fails without it. In b9: an edge's middle, a closed profile's region,
+  Mirror's first click. Open: ten quick clicks in tilted views take less than live
+  (sketch-hover-over-d s97: Front behind the sketch's own Top; circular-pattern s34 and s39, spline-states s26 and s33); construction-states s14 to s20 is that recording's own fault
+  (see its live_defects).
+- [ ] P2 **UPRIGHT-EDGE-BY-PLACE (skasm)** (hm1223-edgemid) A part's edge exactly upright on screen wasn't found by position; the click took the face. In b8.
+- [ ] P2 **SPLINE-SECOND-LEVEL (skasm)** A spline's second point was pulled level or plumb with its own free first point; live only does so when the first lies on a line's end. In b9.
+- [ ] P2 **TRIM-KEEPS-MIDPOINT (skasm)** A line trimmed with a point at its middle keeps the Midpoint between its old ends. In b9.
+- [ ] P2 **Q-ON-REGION (skasm)** (hm1217-keysel s177, both takes) `q` with a region selected shows Construction; clicking the region away ends it in live, ours kept it on. In b9.
+- [ ] P1 **PICK-BESIDE-VIEW-PANIC (skasm)** (seen once in a run of 4,076 takes, not in the app) A pick box fully beside the view was read past the end of its buffer, which ended the
+  render thread (renderer.rs, "range start index 131328 out of range"). In b9 with a test.
+- [ ] P3 **THREE-LINES-PARALLEL (skasm)** Which of three lines a new one is Parallel to (par3): the takes show no single rule. Listed, not fitted.
+
 ## design 12-25: symbols without a font
 
 - [ ] P2 **GDT-SYMBOL-FONT (lead to route)** (side: ours; Classic too): the Geometric tolerance dialog writes its symbols (position, flatness and the others) as text, and none of the bundled fonts has them: a system without a symbol font of its own shows an empty box (seen in the pictures from spark). Draw them as our own icons, or bundle a font with a free licence.
