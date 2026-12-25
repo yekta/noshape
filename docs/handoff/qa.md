@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-25 04:20)
+# QA handoff (agent qa; current state only, updated 2026-12-25 04:21)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,17 +7,24 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-25 04:20 UTC)
-**Verdict for v0.4.113 sent 04:19: GO** (fb6ed5490a, release branch 9393a60cae, CI 51687465098 green on three systems; cut 05:00, the lead cuts). Paths under /root/qa-scratch.
-- Waiting for the lead: CLASSIC-CHANGES-LIST-SPACING (P3 design, the Versions panel's list 26 px instead of 24), told in the verdict as not holding.
-- Known and let through: six slower Shell refusals (DECISIONS 23:05), the dialog checkbox's label, the BOM outline that only comes back with the next mouse move (played in both apps: the same from then on).
+## RESUME HERE (12-25 04:21 UTC)
+**v0.4.113 is tagged (04:19) after my GO** (fb6ed5490a; release branch 9393a60cae). The installers are expected about 06:45. Paths under /root/qa-scratch. Anything worse than v0.4.112: the lead at once, even now.
+
+**The lead's order while the installers build (04:2x). On vibe2 stay at two apps: bool runs a gate there.**
+1. **Look 3**, two wide: starts by itself after look 2's last replays (q113g.sh).
+2. **Dark mode again** with the fixed player, once design's `design-player` (f390f15a6a) is on main; without design's 12 scenes (asm-bom-panel, asm-face-menu, asm-mate-connector-move-offset, docs-columns-all, drw-note-editor, drw-view-properties, extrude-symmetric, face-menu-select-other, fillet-asymmetric-toggle, hist25-branch-edit-merge, prefs-shortcuts-tabs, sketch-angular-dimension). The fix is in the app, so v0.4.112 and the candidate need the setting under "Learned today" in any case.
+3. **The 60 picks without a result**, by name in compat/fb6ed549-picks.txt (NOT MEASURED, NEVER TRIED: the 37 never tried are all Shells: linear-rail 9, sprockets 9, rib-wrap 7, motor-mount-jack 6, screws 3, rust-zero-solid-f197 3). bool knows linear-rail and sprockets (its three samples hit the 30 s limit, none loops for ever): pass it only the other documents.
+4. **The 72 older takes**, two wide: `touch /root/qa-scratch/compat/again-go` starts them (unit qa-again113).
+
+**When the installers are out:** install and in-app update from v0.4.112 on Linux, macOS and Windows (qa-rel0113 does it by itself); **tell the lead the result for each system**, the announcement waits for it.
+- Known and let through: six slower Shell refusals (DECISIONS 23:05), the dialog checkbox's label, the BOM outline that only comes back with the next mouse move (played in both apps), the Versions panel's list at 26 px a line (CLASSIC-CHANGES-LIST-SPACING, design's next release).
 
 **What runs, and how to read it** (alerts /tmp/lead/qa-alerts, read up to line 2952; waiter `bash /root/qa-scratch/bin/wait5.sh`)
 | what | where, log | result |
 |---|---|---|
 | install and in-app update smoke on three systems, then v0.4.113's baseline (unit qa-rel0113, bin/rel0113.sh; waits for the tag's release.yml run) | GitHub, vibe2 | compat/rel-0.4.113-install.log: "RELSMOKE-3OS GO:", "REL0113-DONE" |
 | look 2's last replays, then look 3, **light only**, two wide | vibe2 ~/keep/qa/q113g.sh, log ~/keep/qa/q113c.log | look-fb6ed549/host2.log, host3.log ("OLDLOOK-DONE"; REAL = none of the runs the same). Look 2 judged already: only the list's spacing |
-| the 72 older takes (qa-again113), after both | vibe2's slot | suites/main1224/fb6ed549-again.txt |
+| the 72 older takes (qa-again113), last, only after the go file | vibe2's slot | suites/main1224/fb6ed549-again.txt |
 
 **Measured for the verdict**
 - The 49 newest takes: 22 match, 27 differ; 26 of those on v0.4.112 (suites/main1224/fb6ed549-on112.txt, -on112b.txt): 19 miss at the same step, 7 later in the candidate, 0 worse. skasm's 12 the same as v0.4.112. Tickets TAKES-1225-SELECT and -TOOLTIP (psui), -SKETCH (skasm).
