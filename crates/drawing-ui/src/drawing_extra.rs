@@ -1921,6 +1921,12 @@ impl DrawingEditor {
                     return;
                 }
                 sheet.set_section_points(*view, moved);
+                // Its picked cuts stay where they are drawn, too.
+                if let Some(ViewKind::Section { cuts: drawn, .. }) = self.drawn_sheet().view(*view).map(|v| &v.kind)
+                    && let Some(ViewKind::Section { cuts, .. }) = sheet.view_mut(*view).map(|v| &mut v.kind)
+                {
+                    cuts.clone_from(drawn);
+                }
                 if let Some(v) = sheet.view_mut(*view).filter(|_| ortho && (*index == 0 || *index + 1 == orig.len())) {
                     v.cut_ends = true;
                 }

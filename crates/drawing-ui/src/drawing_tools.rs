@@ -2297,10 +2297,10 @@ impl DrawingEditor {
     /// anchor moves with it; a lost one dropped on a model point of the
     /// parent re-attaches there (live request 1625).
     pub(crate) fn rebase_cut_anchor(&self, d: &mut Drawing, view: ViewId) {
-        // As the line was when the drag started (the build since is the
-        // drag's preview).
+        // As the line was when the drag started: drawn, and stored in the drawing (the current sheet is the drag's
+        // preview).
         let Some((_, lost, drawn)) = self.cut_drag.clone().filter(|c| c.0 == view) else { return };
-        let stored = self.current_sheet().section_points(view);
+        let stored = self.drawing_sheet().section_points(view);
         let parent = self.current_sheet().parent_of(view);
         let snap = self.snap_at(self.cursor).filter(|p| Some(p.view) == parent && p.r.is_some());
         let Some(v) = d.sheets[self.sheet].view_mut(view) else { return };

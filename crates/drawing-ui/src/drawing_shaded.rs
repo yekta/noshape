@@ -58,6 +58,7 @@ impl DrawingEditor {
     pub fn sync_shaded(&mut self, cx: &mut Context<Self>) {
         let d = self.display().clone();
         let Some(sheet) = d.sheets.get(self.sheet) else { return };
+        let sheet = &*views::resolved_sheet(&d, sheet, &self.sources);
         let wanted: Vec<ViewId> = sheet
             .views
             .iter()

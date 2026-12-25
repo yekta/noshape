@@ -82,7 +82,12 @@ fn drawing(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<Draw
             call(&mut ctx, "drawing_dimension", json!({ "drawing": tab, "picks": [mid], "place": [mid[0], mid[1] + 20.0] }));
         }
     }
-    let session = crate::session::Session::open(&path).unwrap();
+    open_drawing(cx, &path)
+}
+
+/// The first drawing of the document at `path` in a test window.
+fn open_drawing(cx: &mut TestAppContext, path: &std::path::Path) -> (AnyWindowHandle, Entity<DrawingEditor>) {
+    let session = crate::session::Session::open(path).unwrap();
     let tab = session.doc.tabs.iter().find(|t| matches!(t.content, noshape_model::TabContent::Drawing(_))).unwrap().id;
     let gpu = Gpu::headless().unwrap();
     let (window, editor) = cx.update(|cx| {

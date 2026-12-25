@@ -314,6 +314,12 @@ impl DrawingEditor {
     }
 }
 
+/// A finished computation of a sheet's views: the keys it was asked for and what it made.
+struct Computed {
+    asked: Vec<u64>,
+    views: HashMap<ViewId, Arc<noshape_model::drawing::views::ViewGeometry>>,
+}
+
 pub struct DrawingEditor {
     pub doc: Entity<DocModel>,
     pub tab: TabId,
@@ -365,6 +371,10 @@ pub struct DrawingEditor {
     pub geoms: HashMap<ViewId, Arc<ViewGeometry>>,
     compute_task: Option<Task<()>>,
     compute_again: bool,
+    /// What the computation just finished was asked for and made, for the refresh that follows it.
+    computed: Option<Computed>,
+    /// Computations started so far.
+    pub(crate) computes: usize,
     pub computing: bool,
     pub built: Option<Arc<BuiltSheet>>,
 
@@ -808,6 +818,8 @@ impl DrawingEditor {
             geoms: HashMap::new(),
             compute_task: None,
             compute_again: false,
+            computed: None,
+            computes: 0,
             computing: false,
             built: None,
             center: [210.0, 148.5],
@@ -1378,33 +1390,37 @@ impl DrawingEditor {
             cell.clear();
         }
         let Some(sheet) = d.sheets.get(si) else { return };
+        let resolved = views::resolved_sheet(&d, sheet, &self.sources);
+        let sheet = &*resolved;
         let interactive = self.preview.is_some();
         let mut geoms = HashMap::new();
-        let mut need_fast = false;
-        let mut need_exact = false;
+        let (mut missing_fast, mut missing_exact) = (Vec::new(), Vec::new());
+        let done = self.computed.take();
+        // Just computed and still not found: the same work again would not find it either (a loop without end).
+        let answered = |k: u64, id: ViewId| {
+            let g = done.as_ref().filter(|c| c.asked.contains(&k))?.views.get(&id)?;
+            log::warn!("drawing: view {id:?} was computed under another key than it is looked up by");
+            Some(g.clone())
+        };
         for v in &sheet.views {
-            if let Some(k) = views::view_key(&d, sheet, v.id, &self.sources, true)
-                && let Some(g) = self.cache.get(k)
-            {
+            let exact = views::view_key(&d, sheet, v.id, &self.sources, true);
+            if let Some(g) = exact.and_then(|k| self.cache.get(k).or_else(|| answered(k, v.id))) {
                 geoms.insert(v.id, g);
                 continue;
             }
-            if let Some(k) = views::view_key(&d, sheet, v.id, &self.sources, false) {
-                match self.cache.get(k) {
-                    Some(g) => {
-                        geoms.insert(v.id, g);
-                        need_exact = true;
-                    }
-                    None => {
-                        need_fast = true;
-                        // Keep showing the previous geometry of a moved view.
-                        if let Some(old) = self.geoms.get(&v.id).filter(|g| g.frame == views::view_frame(&d, sheet, v.id)) {
-                            geoms.insert(v.id, old.clone());
-                        }
-                    }
-                }
+            let Some(k) = views::view_key(&d, sheet, v.id, &self.sources, false) else { continue };
+            if let Some(g) = self.cache.get(k).or_else(|| answered(k, v.id)) {
+                geoms.insert(v.id, g);
+                missing_exact.extend(exact);
+                continue;
+            }
+            missing_fast.push(k);
+            // Keep showing the previous geometry of a moved view.
+            if let Some(old) = self.geoms.get(&v.id).filter(|g| g.frame == views::view_frame(&d, sheet, v.id)) {
+                geoms.insert(v.id, old.clone());
             }
         }
+        let (need_fast, need_exact) = (!missing_fast.is_empty(), !missing_exact.is_empty());
         self.geoms = geoms;
         // Every view's source is in (or failed) and has its geometry: the sheet shows the model.
         let sourced = sheet.views.iter().all(|v| views::view_source(sheet, v.id).is_none_or(|(k, _)| self.sources.contains_key(&k) || self.failed_sources.contains(&k)));
@@ -1416,9 +1432,9 @@ impl DrawingEditor {
             noshape_render::perf::milestone(&format!("drawing: views ready {:.1} ms after the work started", t.elapsed().as_secs_f64() * 1000.0));
         }
         if need_fast {
-            self.schedule_compute(false, cx);
+            self.schedule_compute(missing_fast, false, cx);
         } else if need_exact && !interactive {
-            self.schedule_compute(true, cx);
+            self.schedule_compute(missing_exact, true, cx);
         }
         let t_assemble = std::time::Instant::now();
         let built = assemble_sheet(&d, si, &self.geoms, &self.sources, &self.info);
@@ -1458,7 +1474,8 @@ impl DrawingEditor {
         sheet.real_views().any(|v| views::view_source(sheet, v.id).is_some_and(|(k, _)| self.sources.contains_key(&k)) && self.placement(v.id).is_none())
     }
 
-    fn schedule_compute(&mut self, exact: bool, cx: &mut Context<Self>) {
+    /// `asked`: the keys of the views not in the cache.
+    fn schedule_compute(&mut self, asked: Vec<u64>, exact: bool, cx: &mut Context<Self>) {
         self.work_since.get_or_insert_with(std::time::Instant::now);
         if self.compute_task.is_some() {
             self.compute_again = true;
@@ -1469,20 +1486,22 @@ impl DrawingEditor {
         let sources = self.sources.clone();
         let cache = self.cache.clone();
         self.computing = true;
+        self.computes += 1;
         self.compute_task = Some(cx.spawn(async move |this, cx| {
-            cx.background_spawn(async move {
+            let views = cx.background_spawn(async move {
                 // Below the UI thread and the frames (threads.rs).
                 noshape_render::threads::lower_priority();
-                if let Some(s) = d.sheets.get(si) {
-                    let t = std::time::Instant::now();
-                    views::compute_sheet_views(&d, s, &sources, &cache, exact);
-                    if noshape_render::perf::enabled() {
-                        noshape_render::perf::milestone(&format!("drawing: {} views computed ({}) in {:.1} ms", s.views.len(), if exact { "exact" } else { "polygonal" }, t.elapsed().as_secs_f64() * 1000.0));
-                    }
+                let s = d.sheets.get(si)?;
+                let t = std::time::Instant::now();
+                let views = views::compute_sheet_views(&d, s, &sources, &cache, exact);
+                if noshape_render::perf::enabled() {
+                    noshape_render::perf::milestone(&format!("drawing: {} views computed ({}) in {:.1} ms", s.views.len(), if exact { "exact" } else { "polygonal" }, t.elapsed().as_secs_f64() * 1000.0));
                 }
+                Some(views)
             })
             .await;
             this.update(cx, |this, cx| {
+                this.computed = views.map(|views| Computed { asked, views });
                 this.compute_task = None;
                 this.computing = false;
                 this.compute_again = false;
