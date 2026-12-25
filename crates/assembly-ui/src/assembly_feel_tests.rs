@@ -416,6 +416,27 @@ fn a_ctrl_box_takes_off_parts_only(cx: &mut TestAppContext) {
     }
 }
 
+/// Live hm1224-asm-box3 (s140-146, two takes): Escape while a box round both parts is held takes the box away, and the
+/// release selects nothing.
+#[gpui::test]
+fn escape_while_a_box_is_held_selects_nothing(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (window, view) = mated_blocks(cx, "box-escape");
+    let boxes = ["Part 1 <1>", "Part 2 <1>"].map(|n| screen_box(cx, &view, n));
+    let (lo, hi) = (boxes[0].0.min(boxes[1].0) - DVec2::splat(20.0), boxes[0].1.max(boxes[1].1) + DVec2::splat(20.0));
+    for escape in [false, true] {
+        drag_with(cx, window, &view, lo, hi, Modifiers::default(), |cx| {
+            if escape {
+                gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+            }
+            assert_eq!(cx.update(|cx| view.read(cx).viewport.read(cx).box_drag()), !escape);
+        });
+        settle(cx, window, &view);
+        let picked = cx.update(|cx| view.update(cx, |v, _| std::mem::take(&mut v.selected).len()));
+        assert_eq!(picked, if escape { 0 } else { 2 }, "Escape {escape}");
+    }
+}
+
 /// Live sel-gestures-1122 (assembly): a click on a selected face keeps it selected, a Shift+click too (no toggle).
 #[gpui::test]
 fn a_click_on_a_selected_face_keeps_it(cx: &mut TestAppContext) {

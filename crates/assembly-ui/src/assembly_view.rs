@@ -8143,6 +8143,10 @@ impl AssemblyView {
         if self.snap_drag.as_ref().is_some_and(|s| s.started) {
             return;
         }
+        // Esc while a box is held: the box goes, the release selects nothing (live hm1224-asm-box3 s143-146).
+        if self.viewport.update(cx, |vp, cx| vp.cancel_box(cx)) {
+            return;
+        }
         // Esc during a triad arrow / ring drag (button held): only the value box goes (live manip-feel-1118 m9).
         if self.drop_dragged_box() {
             window.focus(&self.focus, cx);
