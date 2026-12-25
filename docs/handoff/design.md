@@ -1,4 +1,4 @@
-# design: current state (2026-12-25 16:44 UTC)
+# design: current state (2026-12-25 16:57 UTC)
 
 **Output rule (lead)**: at most 40 lines per command, cut to 160 characters (`| cut -c1-160 | head -40`), only the lines of a file needed.
 
@@ -8,33 +8,27 @@ component". Order: **the ring, the menu's place and Create land first**, then th
 look can move its screens), then my screens. Classic pixel for pixel. Report when points 1 to 3 of the scale are on main, five lines at most.
 look has the title bar (40 px), the cut shadows and its own screens: keep out of the fills and clipping in shell.rs.
 
-### A. Ring, menu's place, Create: branch `agent/design-ring` (noshape-wt/design-ring, from main `b5556615f0`, `4e64f58b91`), NOT COMPILED YET
-Written:
-- vendor/gpui-pre window.rs: `Window::focus_came_by_key()`, set in `focus()` (true when a key moved the focus; the pointer moving later doesn't
-  change it). vendor/gpui-component: styled.rs ring 2 px in the full colour and only then, input.rs a field's focus on its own line.
-- crates/ui/src/focus.rs: `focus_ring(item, &handle, classic)` (called last: reads the item's corners and lines, draws 2 px outside, corners
-  + 2; Classic keeps `.focus(classic)`), `ring_around`, `shadow_ring(color, width)`, `shadow_underline(color)`; lib.rs `menu_gap(own)` (4).
-  Used in toggle.rs, feature_dialog.rs (tab stops, Final), menus.rs (eval buttons), assembly_panels.rs (flips, help), workspace.rs (notices).
-- Create: `start_create(button, &focus, open, focused)`: pressed fill while open, ring by key only; width 203 -> 204 in light.toml (203 in the
-  220 px column stood on half a pixel: the menu's 1 px).
-- app-core os_menu.rs: `open_under(bounds, own, right, …)`, `open_over(bounds, own_y, right, …)`: 4 px, edges in line, flipped 4 px above.
-  os_dropdown_menu, os_dropup_menu, select fields and 11 callers use it; the native list's blue ring is gone in the new look.
-To do:
-- the dialogs' `t.focus_ring = floating()` and `t.ring` in crates/app/src/main.rs `fill_kit_theme`; `select_focus` (ui/menu.rs, used at
-  os_ui.rs select fields with `.focus(..)`) to `focus_ring`; Cargo.toml's NOSHAPE PATCH notes for the vendored lines.
-- menus that get a point, not their button: feature_studio.rs (history, commit, snippets, undo, import, monitor, tools), fs_search, fs_notices,
-  assembly_config and variable_config `kinds_menu`, assembly_bom (2), assembly_mass, assembly_view 7751 (camera), view_cube 145 (look's: tell it),
-  config_panel 2548, start_search `under`, start_window 3965, history_panel `under`, workspace.rs 1292, 1737, 1835, 3816, drawing_hatch 566,
-  drawing_view `open_tool_menu`. Idea: gpui notes the clicked element's drawn bounds (div.rs, where the click listeners run, less
-  `shape_inset`) as `window.click_bounds()`, and one `os_menu` helper places the menu by them; a split tool's menu starts at the group's
-  left edge (`-TOOL_CELL`), not the arrow's.
-- library menus (`dropdown_menu`): popover.rs's gap is `rem * 0.25` = 3.5 px: a global for 4 px and for flipping; `shift_x` to the group's
-  left edge also in assembly_toolbar 140, sketch.rs 8169 and 8322, custom_features 244 (mod.rs 5058 has it).
-- selected table cells: one component, a 2 px inner line in the cell's own rounding (`border_2` in blue in config_panel, sheet_metal_panel,
-  assembly_bom, assembly_positions, preferences_window, variable_studio, variable_config, start_window 4937 and 5643): second land.
-- style_guard: refuses a shadow with a spread and a typed-in `border_2` on new-look screens (count may only fall). Tests: ring = item + 2, no
-  ring after a click, menu 4 px below and above, Classic unchanged. Then compile, clippy, tests, Classic, land.
-- pictures: "Create open, light and dark, 200 %" and "Tab onto Create".
+### A. Ring, menu's place, Create, selected cells: branch `agent/design-ring` (noshape-wt/design-ring, two commits, `c256bcdf9a`), WRITTEN, NOT COMPILED YET
+The first clippy (all UI crates) waits for ymini's slot: log `/root/design-scratch/ring1.log`, started as `bash /root/design-scratch/cx.sh ymini
+ring1 '…'` from the frozen copy (`bash freezer.sh` copies design-ring's clean commit there; a waiting run gets a newer one with the rsync to
+`ymini:noshape-host/agents/design-ui/src/`). Checked so far: only syntax (`syn.sh`) and the guard (2 passed).
+- vendor: gpui-pre `Window::focus_came_by_key()` and `Window::click_bounds()` (the clicked element's drawn shape while its click listeners run);
+  gpui-base `FlipPopups` (a popup without room stands above its button); gpui-component `Theme::floating` (set in main.rs `fill_kit_theme`): ring
+  2 px, by key only, a field's focus on its own line, popover gap 4 px. False = Classic = the library's own 3 px ring at 50 %.
+- crates/ui focus.rs: `focus_ring`, `ring_around`, `shadow_ring`, `shadow_underline` (Classic's), `cell_frame` / `cell_frame_in(color)` (a selected
+  table cell; the closure is Classic's), `cell_editor(cell, on, classic)` (the cell being typed in); all read the item's own corners: call them last.
+  lib.rs re-exports `scoped` and `shipped` for the other crates' tests.
+- os_menu.rs: `open_anchored` (and so `open`) puts a menu by the clicked button in the new look whatever point the caller gives (elements up to
+  80 px high; a right-click keeps the pointer); `open_under` / `open_over` for a known button. So feature studio, history, search, view cube and
+  the "⋮" menus need no change. `ui::fit_split_menu`: a split tool's menu from the group's left edge; drawing `open_tool_menu` too.
+- Selected cells converted: config_panel, sheet_metal_panel, assembly_bom, assembly_config, assembly_positions, variable_studio;
+  preferences_window's key field has a 1 px line in the new look. NOT converted: variable_config 534 (`.focus(border_2)` on a row),
+  start_window `folder_drop_style`.
+- style_guard has a kind "ring" (`border_2()`, a spread that isn't 0); its first counts are today's (they include Classic's arms and round marks).
+- Tests written, never run: crates/ui/src/focus_tests.rs (concentric, by key only, Classic none), start_feel_tests.rs
+  `create_and_its_menu_in_light/dark` (4 px, in line, no ring after a click, pressed fill, ring after Esc).
+Next: clippy, then ui, theme, app-core, start-ui, part-studio-ui, assembly-ui, drawing-ui, variable-studio-ui, app tests and vendor's popover ones;
+a test for a menu flipped above; Classic compare; land; pictures "Create open, light and dark, 200 %" and "Tab onto Create".
 
 ### B. The scale: not started, only read. Plan
 1. crates/theme: steps xs, sm, md, lg, xl with height (20, 28, 32, 40, 48), rounding (4, 6, 8, 12, 16), side room, text and icon size; "+"
