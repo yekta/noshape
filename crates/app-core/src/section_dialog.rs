@@ -132,9 +132,10 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
     let chip = |id: SharedString, label: String, bold: bool, remove: Action, x_mark: String| {
         h_flex()
             .id(id.clone())
+            .when(noshape_ui::floating(), noshape_ui::list_item)
             .h(px(22.))
             .px(px(6.))
-            .text_size(px(12.))
+            .text_size(noshape_ui::pane_text(12.))
             .text_color(pal.text)
             .when(bold, |d| d.font_weight(noshape_ui::bold()))
             .child(div().flex_1().min_w_0().truncate().child(label))
@@ -155,7 +156,13 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
             )
             .into_any_element()
     };
+    let floating = noshape_ui::floating();
     let field = |id: &'static str, caption: String, on_field: bool, rows: Vec<AnyElement>, items: bool| {
+        if floating {
+            let mark_name = format!("field:{caption}");
+            let field = crate::os_ui::query_box(id, caption, on_field, rows).flex_1().min_w_0().on_click(act(Action::ItemsActive(items)));
+            return crate::ui_script::mark(field, || mark_name);
+        }
         let empty = rows.is_empty();
         let mark_name = format!("field:{caption}");
         v_flex()
@@ -203,7 +210,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
             .occlude()
             .absolute()
             // Live ui-snapv/25: 14 px right of the plane button, 69 px below the dialog's top.
-            .left(px(231.))
+            .left(noshape_ui::dialog_width(220.) + px(11.))
             .top(px(71.))
             .w(px(308.))
             .map(noshape_ui::section_plane)
@@ -245,7 +252,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
         .relative()
         .children(popup)
         .child(crate::ui::panel_probe(key))
-        .w(px(220.))
+        .w(noshape_ui::dialog_width(220.))
         .bg(pal.dialog_bg)
         .map(noshape_ui::form_edge)
         .child(
@@ -261,9 +268,9 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
             v_flex()
                 .px(noshape_ui::section_side())
                 .pt(px(7.))
-                .gap(px(5.))
+                .gap(px(if floating { noshape_ui::t().form.gap } else { 5. }))
                 .child(
-                    h_flex().items_start().child(planes_field).child(
+                    h_flex().items_start().when(floating, |d| d.gap(px(noshape_ui::t().space.xs))).child(planes_field).child(
                         // Live (part-studio/71): a 20 px plane sprite in the 26 px side button.
                         div()
                             .id("sec-view-plane")
@@ -273,6 +280,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                             .justify_center()
                             .cursor_pointer()
                             .hover(|d| d.bg(pal.panel_hover))
+                            .map(|d| noshape_ui::pane_flip(d, false))
                             .tooltip(crate::ui::tooltip("Select default plane"))
                             .child(crate::assets::icon("plane", 20., cx))
                             .on_click(act(Action::PlaneButton)),
@@ -280,11 +288,11 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                 )
                 .children(props.select.map(|s| {
                     // Live sv1212 dlg1: 194 × 26 from the dialog's left edge, 5 px under Section planes; "Selection type" on hover.
-                    div().id("sec-selection-type-box").map(noshape_ui::section_select).h(px(26.)).tooltip(crate::ui::tooltip("Selection type")).child(s)
+                    div().id("sec-selection-type-box").map(noshape_ui::section_select).tooltip(crate::ui::tooltip("Selection type")).child(s)
                 }))
                 // Live sv1212 dlg1: Items 7 px under the select, the help ? 9 px under Items and 4 px above the bottom.
-                .child(items_field.mt(px(2.)))
-                .child(h_flex().justify_end().mt(px(8.)).mb(px(3.)).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))),
+                .child(items_field.when(!floating, |d| d.mt(px(2.))))
+                .child(h_flex().justify_end().when(!floating, |d| d.mt(px(8.)).mb(px(3.))).when(floating, |d| d.pb(px(noshape_ui::t().space.sm))).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))),
         )
         .into_any_element()
 }

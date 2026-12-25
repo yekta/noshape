@@ -7,7 +7,6 @@
 use super::PartStudioView;
 use crate::theme::p;
 use glam::{DVec2, DVec3};
-use gpui_kit::component::checkbox::Checkbox;
 use crate::quantity_field::{QuantityEvent, QuantityInput, QuantitySpec};
 use gpui_kit::component::menu::{DropdownMenu as _, PopupMenuItem};
 use gpui_kit::component::button::{Button, ButtonVariants as _};
@@ -71,7 +70,7 @@ impl PartStudioView {
         for (text, spec, set) in defaults {
             let vars = self.display.variables.clone();
             let st = cx.new(|cx| {
-                let mut q = QuantityInput::new(text, spec, units, window, cx);
+                let mut q = QuantityInput::new(text, spec.tall(), units, window, cx);
                 q.set_variables(vars, cx);
                 q
             });
@@ -321,6 +320,7 @@ impl PartStudioView {
                     let r2 = r.clone();
                     h_flex()
                         .id(SharedString::from(format!("fl-{idx}-{i}")))
+                        .when(noshape_ui::floating(), noshape_ui::list_item)
                         .group("flrow")
                         .h(px(23.))
                         .px(px(6.))
@@ -351,6 +351,16 @@ impl PartStudioView {
                         .into_any_element()
                 })
                 .collect();
+            let click = cx.listener(move |this, _: &ClickEvent, _, cx| {
+                if let Some(s) = &mut this.ui.flatten {
+                    s.active = idx;
+                }
+                this.refresh_scene(false, cx);
+                cx.notify();
+            });
+            if noshape_ui::floating() {
+                return crate::os_ui::query_box(SharedString::from(format!("fl-field-{idx}")), caption, active, rows).flex_1().min_w_0().on_click(click);
+            }
             v_flex()
                 .id(SharedString::from(format!("fl-field-{idx}")))
                 .flex_1()
@@ -359,17 +369,10 @@ impl PartStudioView {
                 .border_1()
                 .border_color(if active { pal.accent } else { gpui_kit::rgb(0xd7d7d7) })
                 .bg(if active { crate::theme::p().query_active } else { gpui_kit::rgb(0xffffff) })
-                .map(|d| noshape_ui::pane_picks(d, active))
                 .cursor_pointer()
                 .child(div().px(px(6.)).when(empty, |d| d.py(px(6.)).text_size(px(12.))).when(!empty, |d| d.pt(px(2.)).text_size(px(10.))).text_color(pal.text_muted).child(caption))
                 .children(rows)
-                .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                    if let Some(s) = &mut this.ui.flatten {
-                        s.active = idx;
-                    }
-                    this.refresh_scene(false, cx);
-                    cx.notify();
-                }))
+                .on_click(click)
         };
         // Live (analysis/70): both fields have the "Create selection" button.
         let cs_button = |idx: u8, cx: &mut Context<Self>| {
@@ -393,14 +396,15 @@ impl PartStudioView {
                 }))
         };
         let check = |id: &'static str, label: &'static str, on: bool, set: fn(&mut FlattenState, bool), cx: &mut Context<Self>| {
-            Checkbox::new(id).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
+            let click = cx.listener(move |this, v: &bool, _, cx| {
                 if let Some(s) = &mut this.ui.flatten {
                     set(s, *v);
                 }
                 this.redraw_flatten(cx);
-            }))
+            });
+            super::analysis_tools::panel_box(id, label, on, click)
         };
-        let number = |label: &'static str, st: &Entity<QuantityInput>| h_flex().h(px(26.)).gap_2().text_size(px(12.)).child(div().text_color(pal.text_muted).child(label)).child(div().flex_1().child(st.clone()));
+        let number = |label: &'static str, st: &Entity<QuantityInput>| h_flex().h(noshape_ui::pane_row(26.)).gap_2().text_size(noshape_ui::pane_text(12.)).child(div().flex_none().text_color(pal.text_muted).child(label)).child(div().flex_1().child(st.clone()));
         let inputs: Vec<Entity<QuantityInput>> = s.inputs.iter().map(|(st, _)| st.clone()).collect();
         let (faces, rips) = (s.faces.clone(), s.rips.clone());
         let origin: Vec<Reference> = s.origin.iter().cloned().collect();
@@ -434,7 +438,7 @@ impl PartStudioView {
             let v = view.clone();
             body = body
                 .child(
-                    h_flex().h(px(26.)).gap_2().text_size(px(12.)).child(div().text_color(pal.text_muted).child("Export format")).child(div().flex_1().child(Button::new("fl-format").ghost().xsmall().w_full().child(h_flex().w_full().child(div().flex_1().child(EXPORT_FORMATS[format])).child(crate::ui::menu_arrow("drawing-tool-caret", 12., gpui_kit::rgb(0x333333)))).dropdown_menu(move |mut m, _, _| {
+                    h_flex().h(noshape_ui::pane_row(26.)).gap_2().text_size(noshape_ui::pane_text(12.)).child(div().flex_none().text_color(pal.text_muted).child("Export format")).child(div().flex_1().child(Button::new("fl-format").ghost().xsmall().w_full().child(h_flex().w_full().child(div().flex_1().child(EXPORT_FORMATS[format])).child(crate::ui::menu_arrow("drawing-tool-caret", 12., gpui_kit::rgb(0x333333)))).dropdown_menu(move |mut m, _, _| {
                         for (i, name) in EXPORT_FORMATS.iter().enumerate() {
                             let v = v.clone();
                             m = m.item(PopupMenuItem::new(*name).checked(i == format).on_click(move |_, _, cx| {

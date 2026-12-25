@@ -328,7 +328,7 @@ impl PartStudioView {
         let qty = |text: String, spec: QuantitySpec, window: &mut Window, cx: &mut Context<Self>| {
             let vars = vars.clone();
             cx.new(|cx| {
-                let mut q = QuantityInput::new(text, spec, units, window, cx);
+                let mut q = QuantityInput::new(text, spec.tall(), units, window, cx);
                 q.set_variables(vars, cx);
                 q
             })
@@ -1139,22 +1139,24 @@ impl PartStudioView {
     pub(super) fn render_analysis_tool(&mut self, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let Some(t) = &self.ui.analysis_tool else { return Vec::new() };
         let pal = p();
+        let floating = noshape_ui::floating();
         let units = self.doc.read(cx).session.doc.settings.units;
         let labeler = self.labeler(cx);
         let (kind, o, stale) = (t.kind, t.options.clone(), t.stale);
         let fmt_len = |v: f64| noshape_units::format_quantity(noshape_units::Quantity::new(v, noshape_units::Dim::LENGTH), &units);
         let check = |id: &'static str, label: &'static str, on: bool, set: fn(&mut ToolOptions, bool), cx: &mut Context<Self>| {
-            let cb = gpui_kit::component::checkbox::Checkbox::new(id).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
+            let click = cx.listener(move |this, v: &bool, _, cx| {
                 if let Some(t) = &mut this.ui.analysis_tool {
                     set(&mut t.options, *v);
                 }
                 this.recompute_analysis_tool(cx);
-            }));
-            marked_check(label, cb, cx)
+            });
+            panel_check(id, label, on, click, cx)
         };
         let stepper = |id: &'static str, label: &'static str, value: String, step: fn(&mut ToolOptions, i32), cx: &mut Context<Self>| {
             let btn = |sid: String, glyph: &'static str, d: i32, cx: &mut Context<Self>| {
-                div().id(SharedString::from(sid)).px_1().cursor_pointer().text_color(pal.text_muted).child(glyph).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                let button = div().id(SharedString::from(sid)).cursor_pointer().text_color(pal.text_muted).child(glyph);
+                if floating { noshape_ui::side_button(button, false, false) } else { button.px_1() }.on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(t) = &mut this.ui.analysis_tool {
                         step(&mut t.options, d);
                     }
@@ -1163,7 +1165,7 @@ impl PartStudioView {
             };
             h_flex()
                 .gap_1()
-                .text_size(px(12.))
+                .text_size(noshape_ui::pane_text(12.))
                 .child(div().flex_1().text_color(pal.text_muted).child(label))
                 .child(btn(format!("{id}-m"), "−", -1, cx))
                 .child(div().min_w(px(40.)).flex().justify_center().text_color(pal.text).child(value))
@@ -1181,9 +1183,10 @@ impl PartStudioView {
                     // 13.33 px #555, 6 px in, "×" 16.67 px #666 always shown.
                     h_flex()
                         .id(SharedString::from(format!("{id}-{i}")))
+                        .when(floating, noshape_ui::list_item)
                         .h(px(24.))
                         .pl(px(6.))
-                        .text_size(px(13.33))
+                        .text_size(noshape_ui::pane_text(13.33))
                         .text_color(gpui_kit::rgb(0x555555))
                         .child(div().flex_1().truncate().child(labeler(r)))
                         .child(
@@ -1211,6 +1214,15 @@ impl PartStudioView {
             // An Onshape query list: 1 px #1651b0 on #def1fb while active
             // (#d7d7d7 otherwise), radius 2; the label 12 px, 6/6/2 px padding.
             let empty = rows.is_empty();
+            let click = cx.listener(move |this, _: &ClickEvent, _, cx| {
+                if let Some(t) = &mut this.ui.analysis_tool {
+                    t.second_active = second;
+                }
+                cx.notify();
+            });
+            if floating {
+                return crate::os_ui::query_box(id, caption, active, rows).on_click(click);
+            }
             v_flex()
                 .id(id)
                 .min_h(px(26.))
@@ -1220,16 +1232,15 @@ impl PartStudioView {
                 .border_1()
                 .border_color(if active { pal.accent } else { gpui_kit::rgb(0xd7d7d7) })
                 .when(active, |d| d.bg(crate::theme::p().query_active))
-                .map(|d| noshape_ui::pane_picks(d, active))
                 .cursor_pointer()
                 .child(div().pt(px(6.)).px(px(6.)).pb(px(if empty { 5. } else { 2. })).text_size(px(12.)).line_height(px(13.33)).text_color(gpui_kit::rgb(if active { 0x555555 } else { 0x666666 })).child(caption))
                 .children(rows)
-                .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                    if let Some(t) = &mut this.ui.analysis_tool {
-                        t.second_active = second;
-                    }
-                    cx.notify();
-                }))
+                .on_click(click)
+        };
+        // The new look: a measured value at the end of its name's line, and a number field after its name.
+        let value_line = |label: &'static str, value: String| {
+            let line = h_flex().h(px(noshape_ui::t().size.row)).gap(px(noshape_ui::t().space.sm)).text_size(noshape_ui::pane_text(12.)).text_color(pal.text);
+            line.child(div().flex_1().text_color(pal.text_muted).child(label)).child(value)
         };
         // Live 10-27 (dom/psui-dihedral-panel.json): Dihedral's rows touch, the field 5 px under the header, Units 5 px
         // under the field; the panel 226 high when empty.
@@ -1238,20 +1249,23 @@ impl PartStudioView {
         if kind == ToolKind::Deviation {
             // Curve | Surface tabs.
             let tab = |label: &'static str, surface: bool, on: bool, cx: &mut Context<Self>| {
-                div()
-                    .id(label)
-                    .flex_1()
-                    .h(px(26.))
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .text_size(px(12.))
-                    .cursor_pointer()
-                    .when(on, |d| d.text_color(pal.accent).font_weight(FontWeight::MEDIUM).border_b_1().border_color(pal.accent))
-                    .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))))
-                    .map(|d| noshape_ui::pane_tab(d, on))
-                    .child(label)
-                    .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                let tab = if floating {
+                    noshape_ui::form_tab(div().id(label), on, label)
+                } else {
+                    div()
+                        .id(label)
+                        .flex_1()
+                        .h(px(26.))
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .text_size(px(12.))
+                        .cursor_pointer()
+                        .when(on, |d| d.text_color(pal.accent).font_weight(FontWeight::MEDIUM).border_b_1().border_color(pal.accent))
+                        .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)))
+                        .child(label)
+                };
+                tab.on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if let Some(t) = &mut this.ui.analysis_tool
                             && t.options.surface != surface
                         {
@@ -1264,14 +1278,19 @@ impl PartStudioView {
                     }))
             };
             let (c1, c2) = if o.surface { ("Source", "To measure") } else { ("Chain 1", "Chain 2") };
+            let tabs = [tab("Curve", false, !o.surface, cx), tab("Surface", true, o.surface, cx)];
             body = body
-                .child(h_flex().map(noshape_ui::page_tabs).child(tab("Curve", false, !o.surface, cx)).child(tab("Surface", true, o.surface, cx)))
+                .child(if floating { noshape_ui::form_tabs(tabs) } else { h_flex().children(tabs) })
                 .child(field("at-sel", c1, &t.selection, false, !t.second_active, cx))
                 .child(field("at-sel2", c2, &t.selection2, true, t.second_active, cx));
             // Live (qdev/b): read-only Max / Min, the label left, the value right on an underline; Surface adds two
             // checkboxes over the Scale slider.
             let (hi, lo) = t.result.as_ref().and_then(|r| r.deviation).map_or((String::new(), String::new()), |(min, max)| (fmt_len(max.0), fmt_len(min.0)));
             for (label, v) in [("Max", hi), ("Min", lo)] {
+                if floating {
+                    body = body.child(value_line(label, v));
+                    continue;
+                }
                 body = body.child(
                     h_flex()
                         .h(px(26.))
@@ -1323,7 +1342,7 @@ impl PartStudioView {
                 if o.min_radius
                     && let Some((r, _)) = t.result.as_ref().and_then(|r| r.min_radius)
                 {
-                    body = body.child(div().text_size(px(12.)).text_color(pal.text).child(format!("Minimum radius: {}", fmt_len(r))));
+                    body = body.child(div().text_size(noshape_ui::pane_text(12.)).text_color(pal.text).child(format!("Minimum radius: {}", fmt_len(r))));
                 }
             }
             ToolKind::Deviation | ToolKind::Thickness | ToolKind::Flatten | ToolKind::Draft => {}
@@ -1337,21 +1356,16 @@ impl PartStudioView {
                 // row bold and zooms to it; "No interferences" otherwise.
                 let rows = t.result.as_ref().map(|r| r.interferences.clone()).unwrap_or_default();
                 let picked = self.ui.interference_picked;
-                let row = |id: SharedString, text: String| h_flex().id(id).h(px(24.)).pl(px(6.)).pr(px(20.)).text_size(px(13.33)).text_color(gpui_kit::rgb(0x666666)).child(div().flex_1().truncate().child(text));
-                let mut list = v_flex()
-                    .rounded(px(noshape_ui::t().radius.small))
-                    .border_1()
-                    .border_color(gpui_kit::rgb(0xd7d7d7))
-                    .map(noshape_ui::page_frame)
-                    .child(div().pt(px(6.)).px(px(6.)).pb(px(2.)).text_size(px(12.)).line_height(px(13.33)).text_color(gpui_kit::rgb(0x666666)).child("Interferences"));
+                let row = |id: SharedString, text: String| h_flex().id(id).when(floating, noshape_ui::list_item).h(px(24.)).pl(px(6.)).pr(px(20.)).text_size(noshape_ui::pane_text(13.33)).text_color(gpui_kit::rgb(0x666666)).child(div().flex_1().truncate().child(text));
+                let mut list = Vec::new();
                 if rows.is_empty() && !t.selection.is_empty() && t.result.is_some() {
-                    list = list.child(row("at-intf-none".into(), "No interferences".into()));
+                    list.push(row("at-intf-none".into(), "No interferences".into()).into_any_element());
                 }
                 for (k, (i, a, b)) in rows.iter().enumerate() {
                     let size = i.bounds.1 - i.bounds.0;
                     let dims = format!("{} x {} x {}", fmt_len(size.x), fmt_len(size.y), fmt_len(size.z));
                     let bounds = i.bounds;
-                    list = list.child(
+                    list.push(
                         row(SharedString::from(format!("at-intf-{k}")), format!("{a} and {b}"))
                             .cursor_pointer()
                             .when(picked == Some(k), |d| d.font_weight(noshape_ui::bold()))
@@ -1374,10 +1388,21 @@ impl PartStudioView {
                                     vp.animate_to(to, cx);
                                 });
                                 cx.notify();
-                            })),
+                            }))
+                            .into_any_element(),
                     );
                 }
-                body = body.child(list);
+                body = body.child(if floating {
+                    crate::os_ui::query_box("at-intf", "Interferences", false, list).cursor_default().into_any_element()
+                } else {
+                    v_flex()
+                        .rounded(px(noshape_ui::t().radius.small))
+                        .border_1()
+                        .border_color(gpui_kit::rgb(0xd7d7d7))
+                        .child(div().pt(px(6.)).px(px(6.)).pb(px(2.)).text_size(px(12.)).line_height(px(13.33)).text_color(gpui_kit::rgb(0x666666)).child("Interferences"))
+                        .children(list)
+                        .into_any_element()
+                });
             }
             ToolKind::Connection => {
                 // A row per class: checkbox, swatch, name and (G1–G3) tolerance.
@@ -1385,6 +1410,21 @@ impl PartStudioView {
                 let icons = ["connectivity-analysis-no-connection", "connectivity-analysis-g0", "connectivity-analysis-g1", "connectivity-analysis-g2", "connectivity-analysis-g3"];
                 for i in 0..5 {
                     let on = o.show_class[i];
+                    if floating {
+                        let field = i.checked_sub(2).and_then(|k| t.tolerance_inputs.get(k)).cloned();
+                        let click = cx.listener(move |this, _: &ClickEvent, _, cx| {
+                            if let Some(t) = &mut this.ui.analysis_tool {
+                                t.options.show_class[i] = !on;
+                            }
+                            this.refresh_scene(false, cx);
+                            cx.notify();
+                        });
+                        let class = h_flex().gap(px(noshape_ui::t().space.sm)).child(crate::assets::icon(icons[i], 24., cx)).child(names[i]);
+                        let switch = noshape_ui::toggle(SharedString::from(format!("at-class-{i}")), class, on, false, noshape_ui::State::Idle).cursor_pointer().on_click(click);
+                        let line = h_flex().gap(px(noshape_ui::t().space.sm)).h(noshape_ui::pane_row(26.));
+                        body = body.child(line.child(div().flex_1().child(switch)).children(field.map(|f| div().w(px(96.)).flex_none().child(f))));
+                        continue;
+                    }
                     let mut row = h_flex()
                         .h(px(26.))
                         .gap(px(6.))
@@ -1417,16 +1457,16 @@ impl PartStudioView {
                 if let Some(st) = t.tolerance_inputs.first() {
                     body = body.child(
                         h_flex()
-                            .h(px(26.))
+                            .h(noshape_ui::pane_row(26.))
                             .gap_2()
-                            .text_size(px(12.))
-                            .child(div().text_color(pal.text_muted).child("Stripe count"))
+                            .text_size(noshape_ui::pane_text(12.))
+                            .child(div().flex_none().text_color(pal.text_muted).child("Stripe count"))
                             .child(div().flex_1().child(st.clone())),
                     );
                 }
                 body = body
-                    .child(marked_check("Flip stripes", gpui_kit::component::checkbox::Checkbox::new("at-zflip").label("Flip stripes").checked(z.flip).on_click(cx.listener(set(|z, v| z.flip = v))), cx))
-                    .child(marked_check("Show edges", gpui_kit::component::checkbox::Checkbox::new("at-zedges").label("Show edges").checked(z.show_edges).on_click(cx.listener(set(|z, v| z.show_edges = v))), cx));
+                    .child(panel_check("at-zflip", "Flip stripes", z.flip, cx.listener(set(|z, v| z.flip = v)), cx))
+                    .child(panel_check("at-zedges", "Show edges", z.show_edges, cx.listener(set(|z, v| z.show_edges = v)), cx));
             }
             ToolKind::Reflection => {
                 let r = o.reflection.clone();
@@ -1439,10 +1479,10 @@ impl PartStudioView {
                     }
                 };
                 let picking = self.ui.env_picker.is_some();
-                body = body.child(div().text_size(px(12.)).text_color(pal.text_muted).child("Environment")).child(
+                body = body.child(div().text_size(noshape_ui::pane_text(12.)).text_color(pal.text_muted).child("Environment")).child(
                     h_flex()
                         .id("at-env")
-                        .h(px(28.))
+                        .h(noshape_ui::pane_row(28.))
                         .px(px(6.))
                         .gap(px(6.))
                         .border_1()
@@ -1457,10 +1497,10 @@ impl PartStudioView {
                 if let Some(st) = t.tolerance_inputs.first() {
                     body = body.child(
                         h_flex()
-                            .h(px(26.))
+                            .h(noshape_ui::pane_row(26.))
                             .gap_2()
-                            .text_size(px(12.))
-                            .child(div().text_color(pal.text_muted).child("Rotation angle"))
+                            .text_size(noshape_ui::pane_text(12.))
+                            .child(div().flex_none().text_color(pal.text_muted).child("Rotation angle"))
                             .child(div().flex_1().child(st.clone()))
                             .child(
                                 div()
@@ -1480,9 +1520,9 @@ impl PartStudioView {
                     );
                 }
                 body = body
-                    .child(marked_check("Show edges", gpui_kit::component::checkbox::Checkbox::new("at-redges").label("Show edges").checked(r.show_edges).on_click(cx.listener(set(|r, v| r.show_edges = v))), cx))
-                    .child(marked_check("Blur environment", gpui_kit::component::checkbox::Checkbox::new("at-rblur").label("Blur environment").checked(r.blur).on_click(cx.listener(set(|r, v| r.blur = v))), cx))
-                    .child(marked_check("Lock environment", gpui_kit::component::checkbox::Checkbox::new("at-rlock").label("Lock environment").checked(r.lock).on_click(cx.listener(set(|r, v| r.lock = v))), cx));
+                    .child(panel_check("at-redges", "Show edges", r.show_edges, cx.listener(set(|r, v| r.show_edges = v)), cx))
+                    .child(panel_check("at-rblur", "Blur environment", r.blur, cx.listener(set(|r, v| r.blur = v)), cx))
+                    .child(panel_check("at-rlock", "Lock environment", r.lock, cx.listener(set(|r, v| r.lock = v)), cx));
             }
             ToolKind::Dihedral => {
                 // Live 10-27 (behaviours "psui (10-27, P2) Dihedral analysis
@@ -1495,6 +1535,9 @@ impl PartStudioView {
                 };
                 let muted = gpui_kit::rgb(0x666666);
                 let readout = |label: &'static str, value: String| {
+                    if floating {
+                        return value_line(label, value);
+                    }
                     h_flex()
                         .h(px(26.))
                         .text_size(px(12.))
@@ -1503,17 +1546,17 @@ impl PartStudioView {
                 };
                 if let Some((sel, _)) = &t.units {
                     sel.update(cx, |s, _| s.set_items(vec![("RADIAN".into(), "Radians".into()), ("DEGREE".into(), "Degrees".into())], if o.radians { "RADIAN" } else { "DEGREE" }));
-                    body = body.child(h_flex().mt(px(5.)).h(px(28.)).text_size(px(12.)).child(div().w(px(29.)).flex_none().text_color(muted).child("Units")).child(div().w(px(156.)).child(sel.clone())));
+                    body = body.child(h_flex().when(!floating, |d| d.mt(px(5.))).when(floating, |d| d.gap(px(noshape_ui::t().space.sm))).h(noshape_ui::pane_row(28.)).text_size(noshape_ui::pane_text(12.)).child(div().when(!floating, |d| d.w(px(29.))).flex_none().text_color(muted).child("Units")).child(div().map(|d| if floating { d.flex_1().min_w_0() } else { d.w(px(156.)) }).child(sel.clone())));
                 }
-                body = body.child(readout("Max", hi)).child(readout("Min", lo)).child(h_flex().h(px(27.)).child(check("at-thr", "Enable threshold display", o.threshold, |o, v| o.threshold = v, cx)));
+                body = body.child(readout("Max", hi)).child(readout("Min", lo)).child(h_flex().when(!floating, |d| d.h(px(27.))).child(check("at-thr", "Enable threshold display", o.threshold, |o, v| o.threshold = v, cx).when(floating, |d| d.w_full())));
                 if o.threshold {
                     for (i, (icon, label)) in [("dihedral-high", "High threshold"), ("dihedral-low", "Low threshold")].into_iter().enumerate() {
                         let Some(st) = t.tolerance_inputs.get(i) else { continue };
                         body = body.child(
                             h_flex()
-                                .h(px(36.))
+                                .h(noshape_ui::pane_row(36.))
                                 .gap(px(5.))
-                                .text_size(px(12.))
+                                .text_size(noshape_ui::pane_text(12.))
                                 .child(crate::assets::icon(icon, 26., cx))
                                 .child(div().flex_1().text_color(muted).child(label))
                                 .child(div().w(px(79.)).flex_none().child(st.clone())),
@@ -1527,13 +1570,16 @@ impl PartStudioView {
         if kind == ToolKind::Dihedral {
             // Live: "Scale" 23 px high (5 px padded), the 195 × 18 slider 7 px under it with the help ? at its right.
             let help = div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xa0a0a0)));
-            body = body
-                .child(div().mt(px(1.)).h(px(23.)).pt(px(5.)).px(px(2.)).text_size(px(13.33)).text_color(gpui_kit::rgb(0x666666)).child("Scale"))
-                .child(h_flex().mt(px(7.)).h(px(18.)).pl(px(2.)).child(div().w(px(195.)).flex_none().child(Slider::new(&t.slider))).child(div().flex_1()).child(help));
+            body = if floating {
+                body.child(h_flex().gap(px(noshape_ui::t().space.md)).h(px(noshape_ui::t().size.row)).text_size(noshape_ui::pane_text(12.)).text_color(pal.text_muted).child("Scale").child(div().flex_1().child(Slider::new(&t.slider))).child(help))
+            } else {
+                body.child(div().mt(px(1.)).h(px(23.)).pt(px(5.)).px(px(2.)).text_size(px(13.33)).text_color(gpui_kit::rgb(0x666666)).child("Scale"))
+                    .child(h_flex().mt(px(7.)).h(px(18.)).pl(px(2.)).child(div().w(px(195.)).flex_none().child(Slider::new(&t.slider))).child(div().flex_1()).child(help))
+            };
         } else if !matches!(kind, ToolKind::Connection | ToolKind::Flatten | ToolKind::Interference) && !kind.is_view_mode() {
             // Live (18): Curve/surface analysis calls its slider "Comb size".
             let label = if kind == ToolKind::CurveSurface { "Comb size" } else { "Scale" };
-            body = body.child(h_flex().gap_2().text_size(px(12.)).text_color(pal.text_muted).child(label).child(div().flex_1().child(Slider::new(&t.slider))));
+            body = body.child(h_flex().gap(px(if floating { noshape_ui::t().space.md } else { 8. })).when(floating, |d| d.h(px(noshape_ui::t().size.row))).text_size(noshape_ui::pane_text(12.)).text_color(pal.text_muted).child(label).child(div().flex_1().child(Slider::new(&t.slider))));
         }
         // Live (psb 10-19 i): Interference detection's panel is a 600 × 80
         // rect snapped to the viewport's right edge, left = W − 600, top =
@@ -1561,9 +1607,9 @@ impl PartStudioView {
             .debug_selector(|| "analysis-tool".into())
             .occlude()
             .absolute()
-            .top(px(top))
+            .map(|d| if floating && kind == ToolKind::Draft { d.bottom(px(noshape_ui::t().space.sm)) } else { d.top(px(top)) })
             .left(px(left))
-            .w(px(220.))
+            .w(noshape_ui::dialog_width(220.))
             .bg(pal.dialog_bg)
             .map(noshape_ui::form_edge)
             .child(
@@ -1788,9 +1834,22 @@ impl PartStudioView {
     }
 }
 
+/// A panel's setting that is on or off, as the theme draws a dialog's.
+pub(super) fn panel_box(id: &'static str, label: &'static str, on: bool, click: impl Fn(&bool, &mut Window, &mut App) + 'static) -> AnyElement {
+    if noshape_ui::switches() {
+        return crate::os_ui::plain_checkbox(id, label, on).on_click(move |_, window, cx| click(&!on, window, cx)).into_any_element();
+    }
+    gpui_kit::component::checkbox::Checkbox::new(id).label(label).checked(on).on_click(click).into_any_element()
+}
+
 /// A panel's checkbox the ui-parity runner finds by its label (`{"checkbox": "Flip stripes"}`, runner 2026-11-14.8);
 /// pressed, it holds the keyboard as live's does (analysis-zebra-flip-edges: the checkbox focused), read by
 /// [`PartStudioView::ui_state`] until the next press in the graphics.
+pub(super) fn panel_check(id: &'static str, label: &'static str, on: bool, click: impl Fn(&bool, &mut Window, &mut App) + 'static, cx: &mut Context<PartStudioView>) -> Stateful<Div> {
+    marked_check(label, panel_box(id, label, on, click), cx)
+}
+
+/// [`panel_check`] around a checkbox drawn elsewhere.
 pub(super) fn marked_check(label: &str, cb: impl IntoElement, cx: &mut Context<PartStudioView>) -> Stateful<Div> {
     marked_check_as(format!("checkbox:{label}"), label, cb, cx)
 }

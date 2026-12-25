@@ -181,6 +181,16 @@ pub fn beside_icon(row: Div) -> Div {
     if floating() { row.flex_1().min_w_0() } else { row }
 }
 
+/// How wide a [`narrow_form`] of `width` is, for a dialog that pads its rows itself.
+pub fn dialog_width(width: f32) -> Pixels {
+    px(if floating() { width + 2. * t().form.pad } else { width })
+}
+
+/// The name of a group of settings in a dialog that lays itself out.
+pub fn group_label() -> Div {
+    form_label().pt(px(t().space.xs))
+}
+
 /// Where a feature dialog opens in the graphics area.
 pub fn form_place() -> Point<Pixels> {
     let look = &t().form;

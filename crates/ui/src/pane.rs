@@ -170,6 +170,16 @@ pub fn pane_form<E: Styled>(body: E) -> E {
     if floating() { body.p(px(0.)).px(px(look.pad)).pb(px(look.bottom)).gap(px(look.gap)) } else { body }
 }
 
+/// The text of a small panel's settings, `own` in Classic.
+pub fn pane_text(own: f32) -> Pixels {
+    px(if floating() { t().font.size.body } else { own })
+}
+
+/// The height of a small panel's row that holds a field, `own` in Classic.
+pub fn pane_row(own: f32) -> Pixels {
+    px(if floating() { t().size.control } else { own })
+}
+
 /// A selection field a panel draws itself, `active` while it takes the next pick.
 pub fn pane_picks<E: Styled>(field: E, active: bool) -> E {
     if floating() { group_box(field, active, active, false) } else { field }

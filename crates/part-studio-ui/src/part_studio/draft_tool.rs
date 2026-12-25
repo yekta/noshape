@@ -8,7 +8,6 @@ use super::PartStudioView;
 use super::analysis::{Analysis, DRAFT_SIDE1, DRAFT_SIDE2, DRAFT_STEEP, DRAFT_UNDERCUT};
 use crate::theme::p;
 use glam::DVec3;
-use gpui_kit::component::checkbox::Checkbox;
 use crate::quantity_field::{QuantityEvent, QuantityInput, QuantitySpec};
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -46,7 +45,7 @@ impl PartStudioView {
         // "(1+1) deg", ↑ / ↓ steps; a value that doesn't evaluate or leaves
         // 0–90 deg turns the field invalid (live).
         let units = self.doc.read(cx).session.doc.settings.units;
-        let spec = QuantitySpec::quantity(noshape_units::Dim::ANGLE).range(Some(0.), Some(90f64.to_radians())).label("Minimum draft angle").text_px(12.);
+        let spec = QuantitySpec::quantity(noshape_units::Dim::ANGLE).range(Some(0.), Some(90f64.to_radians())).label("Minimum draft angle").text_px(12.).tall();
         let st = cx.new(|cx| {
             let mut q = QuantityInput::new("3 deg", spec, units, window, cx);
             q.set_variables(self.display.variables.clone(), cx);
@@ -210,6 +209,7 @@ impl PartStudioView {
                     let r2 = r.clone();
                     h_flex()
                         .id(SharedString::from(format!("dr-{idx}-{i}")))
+                        .when(noshape_ui::floating(), noshape_ui::list_item)
                         .group("drrow")
                         .h(px(23.))
                         .px(px(6.))
@@ -236,6 +236,16 @@ impl PartStudioView {
                         .into_any_element()
                 })
                 .collect();
+            let click = cx.listener(move |this, _: &ClickEvent, _, cx| {
+                if let Some(d) = &mut this.ui.draft {
+                    d.active = idx;
+                }
+                this.refresh_scene(false, cx);
+                cx.notify();
+            });
+            if noshape_ui::floating() {
+                return crate::os_ui::query_box(SharedString::from(format!("dr-field-{idx}")), caption, active, rows).flex_1().min_w_0().on_click(click);
+            }
             v_flex()
                 .id(SharedString::from(format!("dr-field-{idx}")))
                 .flex_1()
@@ -244,17 +254,10 @@ impl PartStudioView {
                 .border_1()
                 .border_color(if active { pal.accent } else { gpui_kit::rgb(0xd7d7d7) })
                 .bg(if active { crate::theme::p().query_active } else { gpui_kit::rgb(0xffffff) })
-                .map(|d| noshape_ui::pane_picks(d, active))
                 .cursor_pointer()
                 .child(div().px(px(6.)).when(empty, |d| d.py(px(6.)).text_size(px(12.))).when(!empty, |d| d.pt(px(2.)).text_size(px(10.))).text_color(pal.text_muted).child(caption))
                 .children(rows)
-                .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                    if let Some(d) = &mut this.ui.draft {
-                        d.active = idx;
-                    }
-                    this.refresh_scene(false, cx);
-                    cx.notify();
-                }))
+                .on_click(click)
         };
         let direction: Vec<Reference> = d.direction.iter().cloned().collect();
         let flipped = d.flipped;
@@ -284,14 +287,14 @@ impl PartStudioView {
                                 })),
                         ),
                 )
-                .child(h_flex().h(px(26.)).gap_2().text_size(px(12.)).child(div().text_color(pal.text_muted).child("Minimum draft angle")).child(div().flex_1().child(d.angle_input.clone())))
+                .child(h_flex().h(noshape_ui::pane_row(26.)).gap_2().text_size(noshape_ui::pane_text(12.)).child(div().flex_none().text_color(pal.text_muted).child("Minimum draft angle")).child(div().flex_1().child(d.angle_input.clone())))
                 .child(field(1, "Entities to check", d.parts.clone(), cx))
-                .child(super::analysis_tools::marked_check("Show undercut regions", Checkbox::new("dr-undercut").label("Show undercut regions").checked(d.undercut).on_click(cx.listener(|this, v: &bool, _, cx| {
+                .child(super::analysis_tools::panel_check("dr-undercut", "Show undercut regions", d.undercut, cx.listener(|this, v: &bool, _, cx| {
                     if let Some(d) = &mut this.ui.draft {
                         d.undercut = *v;
                     }
                     this.sync_draft(cx);
-                })), cx))
+                }), cx))
                 .into_any_element(),
         )
     }

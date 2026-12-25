@@ -1,4 +1,4 @@
-use crate::{form_tab, form_tabs, medium, paint, t};
+use crate::{floating, form_tab, form_tabs, medium, paint, t};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{Div, Hsla, IntoElement, ParentElement as _, Pixels, Stateful, Styled, div, px};
 use noshape_theme::{SectionLook, TabStyle};
@@ -48,7 +48,10 @@ pub fn section_field(field: Stateful<Div>, active: bool) -> Stateful<Div> {
 
 /// The list under the section planes.
 pub fn section_select(list: Stateful<Div>) -> Stateful<Div> {
-    list.ml(px(-s().select_out)).w(px(s().select_width))
+    if floating() {
+        return list.w_full().h(px(t().size.control));
+    }
+    list.h(px(26.)).ml(px(-s().select_out)).w(px(s().select_width))
 }
 
 /// The box that asks for a plane.
