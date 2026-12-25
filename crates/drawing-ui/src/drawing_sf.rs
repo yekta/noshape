@@ -10,6 +10,7 @@ use gpui_kit::component::button::Button;
 use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::*;
+use gpui_kit::prelude::FluentBuilder as _;
 use noshape_model::drawing::{SfKind, SfLay, SfSpec};
 
 impl DrawingEditor {
