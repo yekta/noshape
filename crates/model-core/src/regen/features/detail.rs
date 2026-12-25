@@ -86,13 +86,13 @@ enum MixedCorners {
 }
 
 impl MixedCorners {
-    /// The steps of work a try may take, several times what the largest one that came out took (40k at square corners,
-    /// 6.5k at others): the last of them stands in for an error, which mustn't take seconds longer.
+    /// The steps of work a try may take, well above what the largest one that came out took (39k at square corners,
+    /// 10k at others): the last of them stands in for an error, which mustn't take seconds longer.
     fn work(self) -> u64 {
         match self {
             MixedCorners::Picked => u64::MAX,
-            MixedCorners::ThirdUnpickedSquare => 240_000,
-            MixedCorners::ThirdUnpicked => 60_000,
+            MixedCorners::ThirdUnpickedSquare => 80_000,
+            MixedCorners::ThirdUnpicked => 20_000,
         }
     }
 }
@@ -130,6 +130,11 @@ fn concave_rounds_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &sup
         a.iter().filter(|f| b.contains(f)).any(|&f| matches!(links.faces[f as usize].face_surface(), Ok(k::Surface::Plane(p)) if p.normal.normalize().cross(direction.normalize()).length() < 1e-6))
     };
     let (concave, convex): (Vec<usize>, Vec<usize>) = edges.iter().partition(|&&e| convexity[&e] < 0);
+    // (Before OCCT only where the concave rounds are straight and so quickly cut: one lofted round c2-rib-wrap's bent rib took 0.9 s.)
+    let straight = |e: &usize| matches!(links.edges[*e].edge_info().map(|i| i.curve), Ok(k::Curve::Line { .. }));
+    if corners == MixedCorners::ThirdUnpickedSquare && !concave.iter().all(straight) {
+        return Ok(None);
+    }
     if mixed.is_empty() || (corners == MixedCorners::ThirdUnpickedSquare && !mixed.iter().all(|ve| square(ve))) || convex.iter().any(|e| convexity[e] == 0) {
         return Ok(None);
     }
@@ -320,6 +325,9 @@ enum AtConcaveArc {
     RunsIn,
 }
 
+/// The steps of work a round that rolls off at an arc may take (the largest one that came out took 3.6k).
+const ROLL_OFF_WORK: u64 = 15_000;
+
 fn at_concave_arc(shape: &k::Shape, edges: &[usize]) -> Option<AtConcaveArc> {
     let links = TangentLinks::new(shape)?;
     let info = |e: usize| links.edges.get(e).and_then(|x| x.edge_info().ok());
@@ -333,6 +341,8 @@ fn at_concave_arc(shape: &k::Shape, edges: &[usize]) -> Option<AtConcaveArc> {
         shared.into_iter().any(|f| f.is_planar() && f.contains_point(out, 1e-9).unwrap_or(false))
     };
     let line = |e: usize| info(e).is_some_and(|i| matches!(i.curve, k::Curve::Line { .. }));
+    // (Rolling off as live's is known between planes and cylinders; along c2-config-parts-screws' cones it only failed.)
+    let simple = |f: u32| matches!(links.faces[f as usize].face_surface(), Ok(k::Surface::Plane(_) | k::Surface::Cylinder { .. }));
     let mut found = None;
     for &e in edges.iter().filter(|&&e| links.convexity(e) > 0) {
         for o in links.neighbours(e).into_iter().filter(|o| !edges.contains(o) && links.share_a_face(e, *o)) {
@@ -343,7 +353,7 @@ fn at_concave_arc(shape: &k::Shape, edges: &[usize]) -> Option<AtConcaveArc> {
             found = Some(end);
         }
     }
-    found
+    found.filter(|end| *end == AtConcaveArc::RunsIn || edges.iter().all(|&e| links.edge_faces[e].iter().all(|&f| simple(f))))
 }
 
 /// The round corners left out between two picked straight edges: live rounds them too without tangent propagation, from
@@ -1257,11 +1267,11 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             return err("Edges must form single chain per part.");
         }
         let unpropagated = |r: f64| super::blend_section::BlendSpec { section: super::blend_section::Section::Circular, r1: r, r2: r, width: None, partial: None, run_on: true, cliff: false, sides: None, overflow: false, reference: None, over_rounds: false };
-        let arc_end = if stops && !width && special.is_none() { at_concave_arc(&body.shape, &chain) } else { None };
+        let arc_end = if stops && !propagate && !width && special.is_none() { at_concave_arc(&body.shape, &chain) } else { None };
         match arc_end {
             Some(AtConcaveArc::RollsOff) => {
                 let spec = super::blend_section::BlendSpec { over_rounds: true, ..unpropagated(radius) };
-                super::blend_section::section_blend(ev, bi, &chain, &spec)?;
+                super::blend_section::with_tools_work(ROLL_OFF_WORK, || super::blend_section::section_blend(ev, bi, &chain, &spec))?;
                 continue;
             }
             Some(AtConcaveArc::RunsIn) => return err("Failed to fillet selections."),

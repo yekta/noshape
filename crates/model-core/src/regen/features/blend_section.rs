@@ -1707,16 +1707,21 @@ fn concave_run_faces(shape: &Shape, faces: &[Shape], ef: &[Vec<u32>], edges: &[u
     Ok(None)
 }
 
-/// The steps of work one Boolean of a round's tools may take (k::with_work; NOSHAPE_WORK_TRACE=1 prints them).
-const TOOLS_WORK: u64 = u64::MAX / 2;
-
-/// `f`, a Boolean of a round's tools, given up past [`TOOLS_WORK`]: lofted tools along a thread's or a loft's wall touch it
-/// all the way, and OCCT's cut took minutes to come out bad (c2-config-parts-screws, c2-loft-paths-guides).
+/// `f`, a Boolean of a round's tools, given up past the steps of work [`with_tools_work`] leaves it: lofted tools along a
+/// thread's or a loft's wall touch it all the way, and OCCT's cut took minutes to come out bad (c2-config-parts-screws,
+/// c2-loft-paths-guides). Without a bound it isn't counted: counted work runs on one thread, 3 times as long
+/// (NOSHAPE_WORK_TRACE=1 counts and prints it all).
 fn tools_boolean<T>(f: impl FnOnce() -> FResult<T>) -> FResult<T> {
     let left = TOOLS_LEFT.get();
-    let (r, used) = k::with_work_counted("fillet.tools", left.min(TOOLS_WORK), f);
-    TOOLS_LEFT.set(left.saturating_sub(used));
-    if used > left.min(TOOLS_WORK) { Err(fail("the rounds' Booleans took too much work")) } else { r }
+    if left == u64::MAX && std::env::var_os("NOSHAPE_WORK_TRACE").is_none() {
+        return f();
+    }
+    let bound = left.min(u64::MAX / 2);
+    let (r, used) = k::with_work_counted("fillet.tools", bound, f);
+    if left != u64::MAX {
+        TOOLS_LEFT.set(left.saturating_sub(used));
+    }
+    if used > bound { Err(fail("the rounds' Booleans took too much work")) } else { r }
 }
 
 thread_local! {
@@ -5621,6 +5626,11 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                 && let Some(long) = long
             {
                 (more, more_starts) = long;
+            }
+            // (Along a cone that never takes the ball off the part, the round ends at the edge's end: run on, it only cost
+            // time to the same error, 1.8 s at cli-draft-segv's drafted edge.)
+            if left[end].is_none() && e.sup.iter().any(|s| matches!(s, Support::Cone { .. })) {
+                continue;
             }
             if end == 0 {
                 more.reverse();

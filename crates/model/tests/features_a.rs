@@ -5736,7 +5736,8 @@ fn a_brackets_inner_corner_is_rounded_as_in_live() {
     // (Profile, inner edge rounded first, picks, radius in mm, propagation off and on: faces, tori and change in mm³.)
     type Live = Option<(usize, usize, f64)>;
     let same = |faces: usize, tori: usize, change: f64| [Some((faces, tori, change)); 2];
-    let cases: Vec<([(f64, f64); 6], bool, Vec<DVec3>, u32, [Live; 2])> = vec![
+    type Case = ([(f64, f64); 6], bool, Vec<DVec3>, u32, [Live; 2]);
+    let cases: Vec<Case> = vec![
         (square, false, face.clone(), 2, same(14, 2, -72.7147)),
         (square, false, vec![inner, side], 2, same(11, 1, -2.7881)),
         (square, false, both.clone(), 2, same(13, 2, -39.9124)),
