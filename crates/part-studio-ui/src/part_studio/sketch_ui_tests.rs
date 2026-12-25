@@ -4790,6 +4790,26 @@ fn dimension_tool_click_click_type_enter(cx: &mut TestAppContext) {
     assert!(cx.update(|cx| view.read(cx).dim_input.is_none()));
 }
 
+/// Live ev1212-sketch-dimension-dblclick-retyped-same: 30 typed, then 30 again in the reopened box: Ctrl+Z takes the
+/// first back, the length as drawn.
+#[gpui::test]
+fn a_dimensions_value_typed_again_is_no_step_to_undo(cx: &mut TestAppContext) {
+    let (window, view) = line_then_dimension_tool(cx, "dim-again");
+    click(cx, window, &view, (570., 380.));
+    click(cx, window, &view, (570., 330.));
+    let drawn = dimensions(cx, &view);
+    keys(cx, window, &["2", "5", "enter"]);
+    assert!(near(&dimensions(cx, &view), &[0.025]) && !near(&drawn, &[0.025]), "{drawn:?}");
+    let cid = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.constraints().find(|c| c.kind.is_dimension()).unwrap().id);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_dim_edit(cid, w, cx))).unwrap();
+    draw(cx, window);
+    keys(cx, window, &["secondary-a", "2", "5", "enter"]);
+    assert!(near(&dimensions(cx, &view), &[0.025]) && cx.update(|cx| view.read(cx).dim_input.is_none()), "typed again");
+    keys(cx, window, &["escape", "secondary-z"]);
+    draw(cx, window);
+    assert!(near(&dimensions(cx, &view), &drawn), "{:?}, drawn {drawn:?}", dimensions(cx, &view));
+}
+
 /// Live skdim18-typed-divide-zero / -typed-angle-unit-on-length: "30/0" or "30 deg" Enter in a new length's box is
 /// refused: the box stays with the text, all of it selected, invalid (pink), no message; the value stays measured.
 #[gpui::test]

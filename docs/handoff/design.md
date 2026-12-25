@@ -1,62 +1,76 @@
-# design: current state (2026-12-25 10:52 UTC)
+# design: current state (2026-12-25 16:57 UTC)
 
-## NOW: the newest commit is being tested and built, its pictures follow by themselves
-parked/design-screens = noshape-wt/design-ui, **`8adf2a24e5`**, 53 commits on look-narrow's **`ba2c669b2b`** (branch `design-before-narrow` = the
-old stack on look-screens; look-narrow itself is at `0829018487` or later). Guard passed, tree clean. Three units run, each on `8adf2a24e5`:
-- `design-checks12` on ymini (`checks12.out`; its first line still says a5a43ece88, the waiting run was given the newest commit): **clippy 0 problems
-  (10:50)**; the tests of theme, ui, app-core, variable-studio, assembly, then drawing, part-studio, app wait for the slot, one place in the queue.
-- `design-app` on spark (`scrapp.out`, `scrapp.log`): the one build, waiting behind a psui replay at 10:50.
-- `design-round12` (`round12.out`): starts after the build; the 24 scenes of `l12s.txt`, light and dark, into `s12l` / `s12d` over the old ones.
+**Output rule (lead)**: at most 40 lines per command, cut to 160 characters (`| cut -c1-160 | head -40`), only the lines of a file needed.
 
-**All 38 pictures of `a5a43ece88` are judged** (contact pictures with `con4.py <out> <dir> <four scenes>`, suspects with `two.py`). The lead's points 1, 2, 3
-and "Inserted: 0", the Mate dialog's box and Fastened 1's mark look right there. Mended since, in `f613b31d09` and `8adf2a24e5`, new look only, **not seen in a picture yet**:
-- Appearance opened from the parts list lay 6 px over the lists' card and its "?" touched the bottom: now beside the card, 8 px off, with the footer of the
-  other dialogs (`appearance_place`, `appearance_height`, `appearance_foot` in ui/appearance.rs).
-- Parts rows, default geometry and composite rows were 5 px narrower than the features' (`list_end()` now, 0 in the new look).
-- A pattern in the assembly tree was lower and square: a row like the instances (`pattern_row`); the top row's error mark stands 3 px further in.
-- "Editing Explode 1 [Done]" hung over the toolbar: it stands in the toolbar's middle (`toolbar_banner`, `toolbar_middle` in ui/pane.rs), the same for named
-  positions and the assembly's configuration mode; the Part Studio's configuration bar was still yellow (`page_banner`).
-- Number rows of the assembly's pattern, mass and reflection dialogs: 8 px apart instead of 4 (`param_row_plain`); the box itself is still 22 px.
-- Reference manager (assembly, app-core): the icon stood 2 px from its text, now `icon_gap`.
-- `query_x`'s cross had the wrong grey in Classic dark (#999999): `text_muted`, #cccccc as before. That question is closed.
-`5a7707122d` before them (Insert view, chooser, Variable input, Configurations box) is not seen in a picture yet either.
+## NOW: one ring, one menu, one scale (the user, through the lead, 12-25). Rules in docs/DESIGN.md
+"Rounding is a scale", "One focus ring", "A menu stands 4 px from what opened it", "Items come in five sizes", "One thing is drawn by one
+component". Order (lead, 12-25 17:1x): A lands first, then B in small lands (crates/theme and crates/ui first), then my screens. Picture paths
+(200 %, light and dark: toolbar with its menu open, Create open, Tab onto Create, right-click menu, feature list, Extrude, tab bar) to the lead
+after A and again after B. Classic pixel for pixel. Output of commands: 40 lines, 160 characters.
 
-**The hole picture:** Sketch 4 of design-bracket now lies on the plate's top face (`"face through [-10, 10, 8]"` in spark's `~/tmp/design/{sv,sc}/starts.json`), so
-the callout should read; not tried yet. psui's P1 ticket about bottom faces stays open.
-**The line across the boss** in show-part: KEEP (Extrude 2 is selected; live draws a selected face's outline through: psui/sel-see-through-1122).
-The panels' `pane_picks` (draft, flatten, analysis tools) are look's, name inside.
+### A. Ring, menu's place, Create: `agent/design-ring` (noshape-wt/design-ring) `53d8c7191f`. What it holds: this file at `3c14b00228`
+- The app builds on spark (`7e8bd629c0` -> `~/tmp/design/ring`), clippy clean on all UI crates but the last test edits. All UI crates' tests ran on
+  ymini at `4387003ea3` (`ringt.log`): everything passed but 3 new tests (the ring counted as 4 strips; Create stood on half a pixel: now 203
+  wide). Their fixes run as `ringt2.log` on ymini. When it's green: Classic compare, pictures, land.
+- `give.sh "<message>"` commits, pushes, freezes and gives the newest commit to the runs waiting on ymini and spark.
+- Main's app for the compare: unit `design-baseapp` waits on spark (`baseapp.log`). Don't sync the ring to spark's design-ui before it's through;
+  it touches the ring's changed files afterwards, so the next freeze counts as newer.
+- Before landing: a test for a menu flipped above and one for a split tool's menu; commit 1 loses its "(in work)".
+- Classic compare: the four waiting tickets `design-pc1`..`pc4` compare ringbase with ring (`pxcmp.sh` changed on spark, the old one is
+  `pxcmp.old.sh`); without both apps they say NO APPS and must be queued again.
+- Pictures: `design-pc1` takes them first, or unit `design-hidpi`, whichever comes first, with `hidpi.sh`: the scenes of `l200.txt` (`sv200/`) at 200 % with the ring app -> spark
+  `~/tmp/design/hd/{light,dark}/<scene>.png` (old one: `survey4.old.sh`). The first try had no starts.json (fixed). Still open: how many Tabs reach Create (r-create-tab
+  presses 3), and Fillet's open menu: r-tool-hover shows where its arrow is, then a click by `px`.
+- Tell look after the land: menus and rings are central (view cube, feature studio, history need nothing); I touched preferences-ui
+  (`preferences_window.rs` 870, three prefs with `open_under`) and history-ui's merge dialog.
 
-**Next:** (1) read `checks12.out`, mend what fails; (2) when `round12.out` says ROUND DONE, look at s12l/s12d: first ds-hole, d-appearance, asm-circular-pattern-open-escape,
-asm-explode-add-view, a-show-assembly, ds-fillet, n-asm-menu-update-linked-document, config-variable-input-dialog-fields, drw-insert-view-orientation-left,
-drw-chooser-sort; (3) point `put.py` at s12l/s12d (it reads s10l/s10d) and **send groups 1 to 3 together, once, when all are clean**, then Create Drawing,
-group 4's other drawing dialogs in dark, group 5; (4) rebase once look-screens is on main (queued as `3d6255d0`, not there at 10:49).
+### B. The scale: `agent/design-scale` (noshape-wt/design-theme, on top of design-ring) `a16f3034b5`, pushed, not compiled yet (one library error fixed)
+Clippy and theme/ui tests wait for ymini2; rebase it on the ring's last commit (`/root/design-scratch/scale1.log`).
+- Done: `[radius]` xs to xl and full; `[size.xs]`..`[size.xl]` with height, radius, side, text, icon (Classic has values of its own, unused);
+  sums in theme files (`"radius.md + menu.inset"`, parse.rs); every height and radius in light.toml is a step or a sum; three theme tests
+  (sums, no typed number, wrappers = item + room). Toolbar and rail 48, cards 16, menus and dropdowns 12, rows, tabs, rail buttons 32, tab bar 56, form header 48.
+- crates/ui: `around_items(frame, room)` (the room counts the line and the rows' drawn gap), `menu_frame_ends`, `popup_menu_look`; the edge strips and
+  corner tools 8 + 4 = 12; key chips xs; picks 28 + 2 x 2 = 32; the rail's buttons stand 4 apart (click pitch still 36).
+- app-core `os_menu.rs`: one row height (`heights()`), a menu taller than the window scrolls.
+- The UI library's popups take our menu: `Theme::menu: Option<MenuLook>` (vendored theme/mod.rs, popup_menu.rs, popover_style), set in
+  `fill_kit_theme`, which also gives it radius 8 and 12. Cargo.toml's patch note still lacks `Theme::menu`.
+- A row is 32 to click and 30 drawn (the user's 2 px between fills); menus make up for it so the room is equal on all sides.
+- To do: compile and test; a gallery test that measures every item; the old names small/control/popup/panel and control-small/row go as screens
+  move to steps; rows in cards (`row.side` 4 against the card's 16: needs 8, look at pictures first); typed 26/28 in ui's appearance.rs, dimension.rs,
+  section.rs; page.rs's key cap (look's file) should be xs; guard counts lowered; then my screens with parked/design-screens.
+
+## design-screens: ready to land but for the Classic compare
+`parked/design-screens` = noshape-wt/design-ui, **`8b46724fd7`**, 54 commits, tree clean, on main as of 13:15 UTC (look-screens and look-narrow are on main).
+**look's agent/look-panels stands on `8b46724fd7`**: new commits go on top; if a rebase rewrites it, tell look.
+- Green: clippy of all UI crates and the tests of part-studio (1430) and app on `8b46724fd7` itself; theme, ui, app-core, variable-studio and assembly on
+  `a40f094fab`, drawing on `765735adf4` (the same commits before the last rebases). Guard and colour table fine.
+- **Open: the Classic compare**, units `design-pc1` to `design-pc4` (`pc1.out`…), and **the pictures**, unit `design-round12` (`round12.out` says ROUND DONE;
+  29 scenes of `l12s.txt`, light and dark, into `s12l`/`s12d`). Both use the app of `a40f094fab` (spark `~/tmp/design/app`): don't build over it before they
+  are through. The compare's other side is look's older `~/tmp/look/bin/s3` (`5cb2a399c2`; only read it, tell look when done), so differences may be look's or main's: go through each.
+- They wait on spark: the lead's `lead-qa-first2.sh` set all jobs but qa's aside (`~/.slot-aside-qa`) and gives them back by itself 10 min after qa's
+  last job, at about 18:28 UTC at the latest. Don't move the tickets, don't start the jobs again.
+- Then: land.sh with `NOSHAPE_LAND_QUEUE_HOST=vibe2`, in the background.
 
 ## The pictures
-`put.py <show>=<scene>…` copies a scene light and dark to /root/lead-scratch/design/show-<show>-{light,dark}.png (names and groups: to-show.md; what lies
-there is of `118a4caadd`). `s10l`/`s10d`: the 74 scenes of that build. Group 4: show-drawing-sheet and show-drawing-table clean, sent.
-Group 5 judged in s10*: fine apart from what `5a7707122d` mends. drw-view-replicate-annotations-dialog shows no dialog. `s10.txt`: 97 lines on the
-ground to go through.
+- Not seen in a picture yet (new look): Appearance's place and footer, parts rows' width, pattern rows, the "Editing …" bar, number rows, Reference manager, Insert
+  view, chooser, Variable input, Configurations, one header and footer for the panels of the left bar (`side_header`, `side_footer` in ui/shell.rs: Performance,
+  Document notes, Where used, Tab manager; scenes d-perf, d-notes, d-where, d-tabs), and ds-hole with the hole sketch on the plate's top face.
+- `put.py <show>=<scene>…` (reads s12l/s12d) copies to /root/lead-scratch/design/show-<show>-{light,dark}.png (names and groups: to-show.md; there now:
+  `118a4caadd`). The lead's order: groups 1 to 3 in one message once clean, then Create Drawing, group 4's other dialogs in dark, group 5. This round
+  still has the old corners, and the new scale changes every screen.
+- `con4.py <out> <dir> <four scenes>` contact picture, `two.py <out> <scale> <file.png:l,t,r,b>…` crops. The 97 lines on the ground (`s10.txt`) are judged: table
+  lines, card edges and split buttons' inner lines stay, Performance's are mended.
+- KEEP the line across the boss in show-part (live draws a selected face's outline through). The hole callout on bottom faces is psui's P1 ticket.
+- Scenes that show nothing of their subject: face-menu-select-other, n-face-menu-select-create-selection, d-palette, n-asm-menu-release-workflows-on,
+  drw-view-replicate-annotations-dialog.
+- look's, not twice: 6 px between icon and label, key chips, split arrows, the dropdowns' one height, the panels' `pane_picks`.
 
-## Checks
-- `design-checks11` (`118a4caadd`): clippy 0; theme, ui, app-core, variable-studio, assembly, drawing passed; part-studio and app not compiled.
-- To land: right after look-screens (`7c55fa4864`) is on main (it wasn't at 09:01): `rebase9.sh`, guard, `cv/table.py`, clippy, tests, Classic compare
-  `pcrun.sh pc1`–`pc4`, then land.sh through vibe2's queue. The stack stands on look-narrow (`rebase9.sh` has OLD=`ba2c669b2b`), so it lands after look-narrow; if design is to go first, rebase `--onto` look-screens' commit again. Tell look when done with `~/tmp/look/bin/s3`.
-- Look's part (lead 08:16: not twice): the dropdowns' one height, 6 px between icon and label, key chips, split arrows. Its open tree also touches
-  config_panel, assembly_config, variable_studio, variable_insert, app-core/src/ui.rs (where `key_row` collides, keep look's).
-- Scenes that show nothing of their subject: face-menu-select-other, n-face-menu-select-create-selection, d-palette, n-asm-menu-release-workflows-on.
-- Tests of dialog heights in the new look may need form.foot.height 42 and `list_header`'s new gap.
-- Release list of 05:00, unchanged: `f77ced11a5`, `6740c250a8`, `4940bcc201`, `603b78c6ae`.
-
-## STATE OF 23:52
+## OLDER STATE (12-24 23:52), what still holds
 
 0. **Hosts** (lead 23:37, 23:43): main is open (candidate `fb6ed5490a` named). vibe2 only for the land queue until qa's verdict. spark: one job at a time through its queue
    (waiting builds and crate tests go before replays there: a long "running:" empty is normal); if it stops answering, start nothing there and tell the lead at once. My clippy and
-   tests go to **ymini2** (qa's release checks first there), no longer ymini.
-1. **Release list for 05:00**: unchanged: `f77ced11a5`, `6740c250a8`, `4940bcc201`, `603b78c6ae`.
-2. **design-screens**: see NOW. Tests last ran on `24f13440b2` (2259 passed). `own.py [file]` lists boxes with a typed-in frame, corner or shadow and no design function: only table cells' focus frames, sheet guides and
-   Classic-only branches are left.
-5. **Classic compare**: `pcrun.sh pc1` (34 drawing scenes), then `pcrun.sh pc2` (33 assembly and Part Studio scenes), `pc3` and `pc4` (44 scenes of the dialogs changed since): each one slot ticket on spark, 1500 s at most, light and dark,
-   my app (~/tmp/design/app) against look's (~/tmp/look/bin/s3 is exactly `5cb2a399c2`, only read it; look waits for my word that I am done with it; pcrun.sh uses it). Prints DIFF lines and a total. Not started.
+   tests go to ymini (`allcheck.sh`, `mactest.sh`, both from the frozen copy; one ticket at a time).
+5. **Classic compare**: `pcrun.sh pc1` (34 drawing scenes), `pc2` (33 assembly and Part Studio scenes), `pc3`, `pc4` (44 dialog scenes); prints DIFF lines and a total.
 6. Open from pictures: number fields, merge cards' gap, table heads, Insert group, explode's active row, menu row widths, B/I in drawing properties, tolerance dialog with two rows,
    note colours in dark, hatch dialog, drag pills, print setup, hole table's corners, the folder path; margins of the 265 to 440 px wide dialogs (Named views, Reference manager,
    Material, Where used, Mass properties: 5 px beside the rows, 12 in the header). Colours typed in on purpose or still open: `boxes2.py crates/<crate>`.
@@ -65,58 +79,6 @@ ground to go through.
 9. When all is done, delete by name: spark ~/tmp/design (app, tree, noshape-*, l2tree, px*), vibe2 ~/tmp/design.
 
 A background waiter ends after 2 h at most; the unit it waits for runs on: start the waiter again, not the unit.
-
-## FIRST: CLASSIC-LOOK-1224, on main (the rule and what was wrong)
-
-- Branch `agent/classic-land` (worktree design-handoff, `parked/classic-land`), on its way to main, see FIRST NOW.
-- The rule in code: `crates/theme/src/classic.txt` (role, light, dark) against every colour of both Classic themes
-  (`tests::classic_draws_v0_4_111s_colours`); a new role needs a row, by `/root/design-scratch/cv/table.py <tree>`, which also says what differs from
-  c41700a5's own theme files. `cv/pairs.py <tree>`: roles whose light/dark pair v0.4.111's source never drew; look at each new one before writing
-  the table. The table can't see a screen that takes the wrong role: those places are in `crates/ui/src/classic_tests.rs`, and in qa's pictures.
-- Causes, each fixed: main button (was a fixed #1651b0 in dark) and its disabled fill (15 % see-through, not mixed with the panel); error outlines of the
-  feature dialog (`[form] error`, #bd3039 in dark); release dialog's frame (`[modal] form-line`); swatches (mapped in Classic dark, true colours in
-  the new look); an icon button that is on (hover as the others'); the Repair button of the right strip (`strip_close`); a dialog's checkbox
-  (`modal_toggle`) and an opening tooltip's title (`tip_title`), both 1 px.
-- The drawing dialogs' green ✓: #009500 is `drawing_accept`, #009400 `drawing_apply` (tables, sheets, line style, datum, crop).
-- Not differences: clock times, free memory, the temp folder's name, the profile's ms, "Noshape images" (renamed on purpose).
-- design-corners comes behind it and touches the same files: rebase, run `table.py` and look at each new row before committing the table, and keep
-  its new `check_*`, `tip_*` and `page_*` helpers from bringing the differences back.
-
-## What the corners commits hold (landing with the Classic fix)
-
-- 14:26: `QuantityInput` is a filled box in the new look (it was underlined in every assembly dialog: `hover_line(now, own)`, `fields_underlined()`),
-  its box 1 px inside its 26 px row; mate dialog (small tools round, axis dropdown filled, picked rows as `list_item` in `os::query_row`), the merge
-  dialog's three cards as `page_tiles`/`page_tile`, `page_frame` for lists and tables a dialog frames itself (start page's trash and move lists, material
-  table, Select other, interferences, visibility, inspection, shortcut legend), `head_fill(own)` under table column names, `rule()` on 117 more table and
-  pane lines (`lines.py [--fix] <crate>`), section dialog's popup buttons, compare's value boxes.
-- 13:25 to 14:13: `page_track`/`page_knob`, `page_banner`, `page_switch`, Insert's sort buttons, the release dialog's bands, Rho and Bézier boxes.
-- Check in pictures: number fields in assembly dialogs (height, focus ring, error), the merge cards' gap, table heads without a grey band, the banners over
-  the toolbar, Rho's grip row, isolate's legend track (unchanged).
-- **look has these screens now (17:15): Isolate, command palette, section and analysis panels, feature-studio-ui, history-ui, release-ui.** Drawings and the assembly
-  stay mine (lead). Don't edit look's files. look builds on parked/design-corners and follows its pushes; a shared piece look needs in crates/ui is mine to add.
-- design-screens (branch agent/design-screens, worktree design-ui, on top of design-corners, `9254be0013`; clippy, theme and ui tests passed 17:44; not seen in pictures): `drag_pill` (every ghost that follows the pointer),
-  `tab_ghost`, `page_flyout` (print setup), three old ✕ as `page_cancel_box`. Lands after design-corners, with its own compare. GD&T, swatches and key chips
-  were done already. `dead.py` counted groups that were joined; corrected, its 45 places are containers and wrappers: no dead gaps are left to do.
-- Next: `os::dimmed` for the dialogs' main buttons at opacity 0.4 (doc_dialogs 66 and 123, agent_setup 332, import_dialog 315, workspace_protection 134,
-  start_window 2860) once look's commit is on main; then the survey's pictures.
-
-## Added 12-24 12:20: two commits of design-corners
-
-On `parked/design-corners` (worktree design-ui), after the four commits named below:
-- `[bridge-hex]` in light.toml: 126 more typed-in colours (addhex.py; unmapped.py lists what is left). #000000 is left out on purpose: `rgba()` shadows go through
-  the table too. #d0dbe5 is now `border.subtle` (was `surface.tooltip`).
-- lib.rs: `rule(own)` lines and table grids, `chosen(own)` chosen rows, `ink(own)` black text. pane.rs: `page_notice`, `key_chip`, `page_head`, `page_foot`.
-  All give back what they got in Classic; `input_box`, `page_button`, `page_menu`, `page_card` laid over about 160 more frames in every studio.
-- `FontWeight::BOLD` is `noshape_ui::bold()` (202 places; Classic 700, new look 600). Assembly: explode rows, rollback line, standard content.
-- **Check when it compiles**: `let grid/border/line` are now `Hsla` (were `Rgba`); config_panel.rs `input_cell_filled`; unused `FontWeight` imports; `input_box` on `Button`s.
-- **Check in pictures**: split buttons without an inner line, the Insert group of standard content, table heads and pane feet without a grey band, explode's
-  active row (its blue left border follows the round corner), search buttons joined to a field, coloured notes without outline.
-- Scripts: `boxes2.py <crate>` frames without a shared look, `under.py` underlined fields without one, `lay.py` / `laybg.py` / `layb.py` lay a function over the
-  frame on a line (`<fn> <file> <line>…` on stdin), `chains.py side|box`.
-- Next in code: assembly's flyout, mate HUD, mate dialog, tool search, BOM's selected cells; then hand-drawn checkboxes (size 11 to 14), drawing's palette and
-  tolerance slots, the frames boxes2.py still lists.
-- ymini2 has one waiting run (clippy, then tests; `mac2.sh`, log cxcheck.log); push.sh brought it these files. The lead's names for the first pictures:
-  `/root/lead-scratch/design/show-gap-*.png` (feature list hovered next to selected, gallery sheet) and `show-docs-*.png` (Documents), light and dark, whole window.
 
 ## Lands
 
@@ -151,29 +113,6 @@ assembly runs were before the last small changes (document tabs hover, `segment`
   (neighbours.png of the gallery: shots/ has only the old one that is cut off; draw it again on spark or vibe2 with
   `rb.sh bash -c "cargo run -q -p noshape-gallery --features shots -- --shots target-shots"`). Look at them first; check that `list_item`'s 4 px margin doesn't crowd rows with little padding.
 - Also owed: Classic picture compare of three scenes against e232b38473 before the 17:00 cut (not done; design-next landed on tests and tokens only).
-
-## design-corners (branch agent/design-corners in noshape-wt/design-ui, parked/design-corners, `1a8dd59d0a`): the next stack
-
-Four commits on main `4ad31cc11d`. Compiled so far: clippy of the app, assembly-ui and gallery, before the last rebase; tests never ran. Guard passes.
-Next: read cxcheck.log (the queued run is this line):
-`cx.sh ymini2 cxcheck "cargo clippy --keep-going -p noshape -p noshape-assembly-ui -p noshape-gallery --all-targets && cargo test --no-fail-fast -p …"`
-(theme, ui, app-core, start-, assembly-, drawing-, variable-studio-, feature-studio-, history-, release-, part-studio-ui), refs, Classic compare, land.
-The newest commit: `page_menu`, `page_card`, `page_dialog`, `page_modal` in crates/ui/src/pane.rs, laid over 51 boxes that type their own shadow (boxes.py
-holds the list; Classic: no change). To look at in the pictures: square header fills at round corners, lists whose lines touch the edge. After it: the
-hand-drawn panes by `hand.py <crate>` (assembly: render_insert_other, render_standard_content, render_bom_panel, render_np_pane, render_explode_panel).
-The first three:
-1. ~430 typed corners: 2, 3 and 4 px are Classic's radius tokens small, control and popup, so they take the token; other corners of control-sized
-   things go through `noshape_ui::corner(own)`, at least `[radius] least` (Classic 0, light 8). Script corn.py; what it left typed (small swatches,
-   marks): corn-left.txt. preferences-ui is left out (look's).
-2. crates/ui/src/pane.rs, laid over a screen's own chain, nothing in Classic: `page_tabs` on the row and `page_tab(d, on)` on the tab (33 blue
-   underlined strips became the dialogs' pills), `page_toggle(d, on)` (4 filter toggles).
-3. `page_button` (66 grey outlined buttons are filled; an outline with a colour stays). Scripts tabs.py, pbtn.py; btns.py lists what is left (long).
-After it lands: the survey pictures (survey.sh, 43 scenes) to see what still looks old; then the hand-drawn panes, pane header lines, table cells.
-
-## Fades: settled
-
-On hover of a tool, the rail and the strip the fill is complete in the first changed frame. The later changes are the tooltip's shadow at the
-picture's edge (at most 5 levels). open-dialog is the row's pressed look, then the dialog. Nothing to remove.
 
 ## Pictures
 

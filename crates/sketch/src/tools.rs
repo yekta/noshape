@@ -1740,7 +1740,7 @@ impl Sketch {
                 }
                 (_, Geometry::Conic { .. }) => match conic_offset(&c, fwd, d) {
                     Some((s, cc, e, rho)) => Off::Conic { s, c: cc, e, rho },
-                    None => match fit_offset(&c, fwd, d) {
+                    None => match greville_offset(&c, &e.geometry, fwd, d).or_else(|| fit_offset(&c, fwd, d)) {
                         Some(n) => Off::Spline { n },
                         None => Off::Fit { pts: self.offset_samples(&c, fwd, d) },
                     },
@@ -1956,7 +1956,7 @@ impl Sketch {
         // OFFSET on itself), so the copy follows its source and the distance
         // stays editable.
         if n == 1 && matches!(offs[0].1, Off::Spline { .. } | Off::Fit { .. }) {
-            // A lone spline (live om190-offset-spline): OFFSET and DISTANCE on it and its copy.
+            // A lone spline or conic (live om190-offset-spline, om204-offset-conic): OFFSET and DISTANCE on it and its copy.
             self.link_spline_offset(res, offs[0].0, new_ids[0], d);
             return Ok(());
         }
@@ -1981,7 +1981,7 @@ impl Sketch {
         Ok(())
     }
 
-    /// A spline or ellipse and its spline copy `d` from it: one OFFSET on the pair, then their DISTANCE, which holds the
+    /// A spline, conic or ellipse and its spline copy `d` from it: one OFFSET on the pair, then their DISTANCE, which holds the
     /// copy at that offset (the solver's spline offset needs the OFFSET to find the pair).
     fn link_spline_offset(&mut self, res: &mut EditResult, source: EntityId, copy: EntityId, d: f64) {
         self.add_c(res, ConstraintKind::OffsetPair { source, copy, master_source: source, master_copy: copy, side: 1.0 });
@@ -2135,13 +2135,13 @@ fn conic_offset(c: &Curve2, fwd: bool, d: f64) -> Option<(DVec2, DVec2, DVec2, f
     Some(if fwd { (s, ctrl, e, rho) } else { (e, ctrl, s, rho) })
 }
 
-/// Offset of an open spline as live builds it (live om190-offset-spline, om204-slot-spline: its poles to 1e-4 mm): a
+/// Offset of an open spline or conic as live builds it (live om190-offset-spline, om204-slot-spline, om204-offset-conic: its poles to 1e-4 mm): a
 /// clamped cubic over the source's parameter through the true offset at its Greville points, its spans halved till it
-/// keeps within 8e-8 m of the offset (512 spans at most). Returned in traversal order.
+/// keeps within 7.45e-8 m of the offset (512 spans at most). Returned in traversal order.
 fn greville_offset(c: &Curve2, g: &Geometry, fwd: bool, d: f64) -> Option<Nurbs> {
-    const TOL: f64 = 8e-8;
+    const TOL: f64 = 7.45e-8;
     const MAX_SPANS: usize = 512;
-    if !matches!(g, Geometry::BSpline { .. } | Geometry::FitSpline { .. }) || c.is_periodic() {
+    if !matches!(g, Geometry::BSpline { .. } | Geometry::FitSpline { .. } | Geometry::Conic { .. }) || c.is_periodic() {
         return None;
     }
     let (a, b) = c.domain();
@@ -2154,8 +2154,8 @@ fn greville_offset(c: &Curve2, g: &Geometry, fwd: bool, d: f64) -> Option<Nurbs>
         let fit = interpolate_at_greville(&breaks, &off)?;
         let strays: Vec<bool> = breaks
             .windows(2)
-            .map(|w| (1..16).any(|i| {
-                let u = w[0] + (w[1] - w[0]) * f64::from(i) / 16.0;
+            .map(|w| (1..32).any(|i| {
+                let u = w[0] + (w[1] - w[0]) * f64::from(i) / 32.0;
                 fit.point(u).distance(off(u)) > TOL
             }))
             .collect();

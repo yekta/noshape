@@ -276,10 +276,19 @@ impl Reader {
         Ok(color.with_alpha(a as f32))
     }
 
+    /// One part of a sum: a key, or a number.
+    fn part(&self, part: &str, depth: usize) -> Result<f64, Fault> {
+        match part.parse::<f64>() {
+            Ok(n) if n.is_finite() => Ok(n),
+            _ => self.follow(part, depth, |v, d| self.number(v, d)),
+        }
+    }
+
     fn number(&self, value: &Value, depth: usize) -> Result<f64, Fault> {
         match value {
             Value::Number(n) => Ok(*n),
-            Value::Text(name) => self.follow(name.trim(), depth, |v, d| self.number(v, d)),
+            // A sum (`radius.md + menu.inset`): what wraps an item is the item plus the room around it.
+            Value::Text(sum) => sum.split(" + ").try_fold(0., |all, part| Ok(all + self.part(part.trim(), depth)?)),
             other => Err(format!("expected a number, found {}", other.describe()).into()),
         }
     }

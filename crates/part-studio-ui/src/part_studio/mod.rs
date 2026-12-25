@@ -2761,6 +2761,9 @@ impl PartStudioView {
             e.history.dragging = true;
         }
         self.dispatch_viewport_event(vp, ev, window, cx);
+        if let Some((sel, dialog)) = &before_box {
+            self.ui.click_off = self.sketch.is_none() && dialog.is_none() && *sel != self.selection && vp.read(cx).press_began_long();
+        }
         // Nor the focus: a dialog's toggle or field keeps it (live cp227-drag-on s32, lp226-type-then-drag s32).
         if let Some((sel, Some((params, left, tabbed, focused)))) = before_box
             && let Some(e) = &self.edit
@@ -3249,8 +3252,8 @@ impl PartStudioView {
                 }
                 // Near a hovered edge's midpoint the midpoint becomes (or
                 // stops being) the target without a new pick (not while
-                // Select other is open; in a sketch only with no tool or Dimension on).
-                if self.sketch.as_ref().is_none_or(|s| matches!(s.tool, crate::sketch_mode::Tool::Select | crate::sketch_mode::Tool::Dimension)) && self.ui.select_other.is_none() && self.hover.is_some() && (self.ui.midpoint_armed.is_some() || self.ui.hover_pick.as_ref().is_some_and(|t| matches!(t.kind, PickKind::Edge | PickKind::SketchCurve))) && self.update_hover(cx) {
+                // Select other is open; in a sketch only with no tool or one that takes middles on).
+                if self.sketch.as_ref().is_none_or(|s| s.tool == crate::sketch_mode::Tool::Select || behaviors::takes_edge_midpoints(s.tool)) && self.ui.select_other.is_none() && self.hover.is_some() && (self.ui.midpoint_armed.is_some() || self.ui.hover_pick.as_ref().is_some_and(|t| matches!(t.kind, PickKind::Edge | PickKind::SketchCurve))) && self.update_hover(cx) {
                     self.refresh_scene(false, cx);
                 }
                 // Hovering a manipulator arrow outlines it (Onshape).
@@ -3386,6 +3389,8 @@ impl PartStudioView {
                     self.section_pick(&t.reference, window, cx);
                 }
             }
+            // Live2 hm1225-boxout-ps (two takes alike): as in a sketch.
+            ViewportEvent::Click { .. } if std::mem::take(&mut self.ui.click_off) && self.edit.is_none() => {}
             ViewportEvent::Click { pick, position, modifiers } => {
                 if self.ui.measure_pinned {
                     self.ui.measure_keyboard_left = true;
@@ -5174,7 +5179,7 @@ impl PartStudioView {
                             }
                             m
                         });
-                        crate::os_menu::open_anchored(point(b.left(), b.bottom() + px(4.)), Anchor::TopLeft, menu, window, cx);
+                        crate::os_menu::open_under(b, 4., false, menu, window, cx);
                     }),
             )
             .into_any_element()

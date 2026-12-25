@@ -709,7 +709,7 @@ pub enum Picking {
 pub fn picks_box(id: impl Into<ElementId>, picking: Picking, picks: Vec<AnyElement>) -> Stateful<Div> {
     let t = t();
     let empty = picks.is_empty();
-    let inner = px(t.space.xs - t.size.border);
+    let inner = px(t.space.xxs - t.size.border);
     field(picking == Picking::Active, picking == Picking::Error)
         .joined()
         .id(id)

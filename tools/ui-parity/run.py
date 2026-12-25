@@ -517,10 +517,31 @@ def assembly_points_as_live(steps, live):
     return out if out != steps else None
 
 
+def triad_as_live(steps, live):
+    """The assembly's move triad where live's recorder pressed it: it aims from where the triad stood when it opened, so
+    after a turn its press may miss the ring or take it elsewhere (hm1224-asm-triad3 s54, -triad5 s13, -triaddrag s88).
+    Ours goes to live's pixels (`at`, `dragPx`), not to where its own handle stands. None when nothing changes."""
+    try:
+        d = json.loads(Path(live).read_text())
+    except (OSError, ValueError, TypeError):
+        return None
+    out = json.loads(json.dumps(steps))
+    for s, l in zip(out, d.get("steps") or []):
+        if s.get("do") != (l.get("do") or {}).get("do") or not (l.get("state") or {}).get("assembly"):
+            continue
+        keys, px = (("from", "to"), l.get("dragPx") or []) if s.get("do") == "drag" else (("on",), [l.get("at")])
+        if "triad" not in (s.get(keys[0]) or {}) or len(px) < len(keys) or not all(isinstance(p, list) and len(p) >= 2 for p in px):
+            continue
+        for k, p in zip(keys, px):
+            s[k] = {"px": p[:2]}
+            s.pop("ours_" + k, None)
+    return out if out != steps else None
+
+
 def steps_as_live(steps, live):
     """A scenario's steps as its take (`live`, a file) recorded them, each rewrite over the last. None when none changes."""
     out = None
-    for rewrite in (select_other_rows_as_live, popup_buttons_as_live, hover_rests_as_live, tab_drops_as_live, assembly_points_as_live):
+    for rewrite in (select_other_rows_as_live, popup_buttons_as_live, hover_rests_as_live, tab_drops_as_live, assembly_points_as_live, triad_as_live):
         out = rewrite(out or steps, live) or out
     return out
 
@@ -2509,6 +2530,30 @@ def fs_version_line(state, scenario, is_live):
     return sub(state)
 
 
+def held_drawing_positions(steps, ours_steps):
+    """While a drag is held in a drawing live's document still has every view and annotation where it was before (it
+    writes them on release); ours reads where they are drawn. Ours takes live's there while live's haven't changed
+    (hm1224-drw-viewdrag2, -sectiondrag); the release compares them."""
+    def places(st):
+        d = (st or {}).get("drawing")
+        return {(k, i, x.get("name") if k == "views" else x.get("kind")): x["position"] for k in ("views", "annotations") for i, x in enumerate(d.get(k) or []) if isinstance(x, dict) and x.get("position")} if isinstance(d, dict) else {}
+    held, before = False, {}
+    for s in steps:
+        do = s.get("do") or {}
+        now = places(s.get("state"))
+        if do.get("do") in ("drag", "release"):
+            held = do.get("do") == "drag" and bool(do.get("hold"))
+        if not held:
+            before = now or before
+            continue
+        before = before or now
+        o = ours_steps.get(s.get("step")) or {}
+        if not now or now != before or places(o.get("state")).keys() != now.keys():
+            continue
+        for (k, i, _), at in now.items():
+            o["state"]["drawing"][k][i]["position"] = at
+
+
 def compare(live, ours, whole_document=True):
     """(matched steps, total steps, first difference or None). `whole_document`: the scenario starts on a whole
     document or a page (README "Documents, tabs and preferences"); otherwise live's runner works in a lane copy whose
@@ -2521,6 +2566,7 @@ def compare(live, ours, whole_document=True):
         pairs = []
     clipboard_free = not copies(live)
     ours_steps = {s.get("step"): s for s in ours.get("steps", [])}
+    held_drawing_positions(live.get("steps", []), ours_steps)
     # Live still loading: a menu click that changed nothing in live but close the menu, followed by a wait for its
     # result (the pasted tab of doc-tab-menu-copy-paste shows ~1 s later); ours, done at once, is compared after the
     # wait.

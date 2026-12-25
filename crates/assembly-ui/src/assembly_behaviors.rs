@@ -4957,7 +4957,7 @@ impl AssemblyView {
                             });
                             // Live 594: the list hangs under the caret, right-aligned to it.
                             let b = caret.get();
-                            crate::os_menu::open_anchored(point(b.right(), b.bottom()), Anchor::TopRight, menu, window, cx);
+                            crate::os_menu::open_under(b, 0., true, menu, window, cx);
                         }),
                 )
                 .into_any_element(),

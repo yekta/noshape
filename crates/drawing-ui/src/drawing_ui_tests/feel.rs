@@ -3193,17 +3193,27 @@ fn a_cutting_line_hovered_frames_its_section_blue_and_its_body_does_not_drag(cx:
     lit_at(cx, window, &editor, on_line);
     let points = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).current_sheet().section_points(section));
     let before = points(cx);
-    let p = at_window(cx, &editor, on_line);
-    let q = p + Point::new(px(-40.), px(0.));
-    let mut v = VisualTestContext::from_window(window, cx);
-    v.simulate_mouse_down(p, MouseButton::Left, Modifiers::default());
-    v.simulate_mouse_move(q, Some(MouseButton::Left), Modifiers::default());
-    v.simulate_mouse_up(q, MouseButton::Left, Modifiers::default());
-    draw(cx, window);
-    assert_eq!(points(cx), before, "the cut didn't move");
-    assert_eq!(cx.update(|cx| editor.read(cx).selection.clone()), vec![Sel::View(base)], "the parent view selected");
+    // Live2 hm1225-drw-sectmid (two takes alike): dragged by its body it stays; nothing is lit while held, and the release
+    // leaves the line selected as a click does, its section framed, the parent not.
+    let picture = |cx: &mut TestAppContext| (looks(cx), cx.update(|cx| (editor.read(cx).view_frames(), editor.read(cx).selection.clone())));
+    let undos = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).doc.read(cx).session.undo_len());
+    let steps = undos(cx);
+    click_at(cx, window, &editor, on_line, Modifiers::default());
+    lit_at(cx, window, &editor, [5.0, 5.0]);
+    let clicked = picture(cx);
+    assert!(clicked.1.0.iter().any(|f| f.0 == section) && clicked.1.0.iter().all(|f| f.0 != base), "clicked: {:?}", clicked.1);
+    let mm = cx.update(|cx| editor.read(cx).tol_mm(1.0));
+    for by in [[-40.0 * mm, 0.0], [0.0, -20.0 * mm]] {
+        let held = std::cell::Cell::new(None);
+        drag_sheet(cx, window, &editor, on_line, [on_line[0] + by[0], on_line[1] + by[1]], |cx| held.set(Some((looks(cx).0, cx.update(|cx| editor.read(cx).selection.len())))));
+        assert_eq!(held.get(), Some((0, 0)), "nothing lit while held");
+        assert_eq!((points(cx), undos(cx)), (before.clone(), steps), "the cut didn't move");
+        lit_at(cx, window, &editor, [5.0, 5.0]);
+        assert_eq!(picture(cx), clicked, "dragged by {by:?}: as after a click");
+    }
     // Live2 drw-tools-1119 centermark-sel: with the pointer over the selected parent its cutting line's grips alone,
     // none once the pointer leaves it.
+    cx.update(|cx| editor.update(cx, |e, _| e.selection = vec![Sel::View(base)]));
     lit_at(cx, window, &editor, [(inside[0] + right) / 2.0, inside[1]]);
     let (lit, tan, blue, ink) = looks(cx);
     assert_eq!((lit, tan, blue.len(), ink), (0, 4, 1, 0), "the parent selected, the pointer over it: the cutting line's grips alone");
@@ -3227,13 +3237,33 @@ fn a_cutting_line_hovered_frames_its_section_blue_and_its_body_does_not_drag(cx:
     assert_eq!((line(cx), cx.update(|cx| editor.read(cx).selection.clone())), (l.clone(), vec![Sel::CutLine(section)]), "the arrow dragged: the line stays, selected");
     let drawing_now = |cx: &mut TestAppContext| cx.update(|cx| format!("{:?}", editor.read(cx).current_sheet()));
     let whole = drawing_now(cx);
-    drag_sheet(cx, window, &editor, e, [e[0] + u[1].abs() * 40.0 * px_mm, e[1] + u[0].abs() * 40.0 * px_mm], |_| {});
+    let selected = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).selection.len());
+    let held = std::cell::Cell::new(9);
+    drag_sheet(cx, window, &editor, e, [e[0] + u[1].abs() * 40.0 * px_mm, e[1] + u[0].abs() * 40.0 * px_mm], |cx| held.set(selected(cx)));
     assert_eq!(drawing_now(cx), whole, "dragged across: nothing changes");
+    assert_eq!((held.get(), selected(cx)), (0, 0), "nothing selected while the end is held, nor after");
     drag_sheet(cx, window, &editor, e, [e[0] + u[0] * 40.0 * px_mm, e[1] + u[1] * 40.0 * px_mm], |_| {});
+    assert_eq!(selected(cx), 0, "nothing selected after the end moved");
     let m = line(cx);
     let along = (m[0][0] - e[0]) * u[0] + (m[0][1] - e[1]) * u[1];
     assert!((along - 40.0 * px_mm).abs() < 2.0 * px_mm, "pulled 40 px further out it stays there: {along} mm");
     assert!((m[1][0] - o[0]).hypot(m[1][1] - o[1]) < 1e-6, "the other end stays");
+    // Live hm1224-drw-sectline2 (two takes alike): a letter dragged moves alone, also while held, and nothing is selected.
+    let letters = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).cut_letters(section).iter().map(|l| l.0).collect::<Vec<_>>());
+    let was = letters(cx);
+    let by = [-30.0 * px_mm, 10.0 * px_mm];
+    let held = std::cell::Cell::new(None);
+    drag_sheet(cx, window, &editor, was[0], [was[0][0] + by[0], was[0][1] + by[1]], |cx| held.set(Some(cx.update(|cx| (editor.read(cx).cut_letters(section)[0].0, editor.read(cx).selection.len())))));
+    let now = letters(cx);
+    let off = |p: [f64; 2]| (p[0] - was[0][0] - by[0]).hypot(p[1] - was[0][1] - by[1]);
+    assert!(off(now[0]) < 2.0 * px_mm && now[1] == was[1], "{was:?} -> {now:?}");
+    assert!(held.get().is_some_and(|(p, n)| off(p) < 2.0 * px_mm && n == 0), "while held: {:?}", held.get());
+    assert_eq!((line(cx), cx.update(|cx| editor.read(cx).selection.len())), (m, 0), "the line stays, nothing selected");
+    // Its arrow is still drawn from the line, not towards the letter.
+    lit_at(cx, window, &editor, [(e[0] + o[0]) / 2.0, (e[1] + o[1]) / 2.0]);
+    let grips = cx.update(|cx| editor.read(cx).cut_line_looks().grips);
+    let straight = grips.iter().filter(|g| ((g.0[0] - e[0]) * u[0] + (g.0[1] - e[1]) * u[1] - along).abs() < 0.01).count();
+    assert_eq!(straight, 2, "the end's grip and its arrow tip's stand square to the line: {grips:?}");
 }
 
 /// Live dr463-balloon-second-pick s17-s22: with the BOM table placed, a callout on the pin's edge in the pin-block
@@ -4484,6 +4514,12 @@ fn a_detail_circle_is_moved_by_its_centre_grip_only(cx: &mut TestAppContext) {
     });
     let before = circle(cx);
     let (c, r) = cx.update(|cx| editor.read(cx).detail_grip(before.0).map(|(c, r, _)| (c, r))).expect("the circle drawn");
+    // Not selected yet, its centre holds the parent: nothing moves (live hm1225-drw-detail3 s95-100).
+    let places = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).current_sheet().views.iter().map(|v| (v.id, v.position)).collect::<Vec<_>>());
+    let stood = places(cx);
+    drag_sheet(cx, window, &editor, c, [c[0] + 5.0, c[1] + 5.0], |_| {});
+    assert_eq!((circle(cx), places(cx)), (before, stood), "pressed at its centre, not selected: nothing moves");
+    assert_eq!(cx.update(|cx| editor.read(cx).selection.clone()), vec![], "and nothing is selected");
     let h = r * std::f64::consts::FRAC_1_SQRT_2;
     let rim = [c[0] - h, c[1] + h];
     lit_at(cx, window, &editor, rim);

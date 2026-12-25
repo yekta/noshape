@@ -1021,6 +1021,78 @@ fn a_box_drag_lights_nothing_and_selects_at_release(cx: &mut TestAppContext) {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// Live2 hm1225-boxout-ps (two takes alike), outside a sketch with a face selected: a box begun as a long press adds what
+/// it takes and the next click does nothing, the second clears; after a quick box the first clears, as after a slow one
+/// that takes nothing.
+#[gpui::test]
+fn a_part_studio_box_begun_as_a_long_press_takes_the_next_click(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view, _top, _) = block_part(cx, "box-long-press");
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let (lo, hi) = cx.update(|cx| {
+        let v = view.read(cx);
+        let b = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).unwrap();
+        let vp = v.viewport.read(cx);
+        let s: Vec<DVec2> = b.mesh.positions.iter().filter_map(|q| vp.project(glam::DVec3::new(q[0] as f64, q[1] as f64, q[2] as f64))).collect();
+        (s.iter().fold(DVec2::splat(f64::MAX), |m, p| m.min(*p)), s.iter().fold(DVec2::splat(f64::MIN), |m, p| m.max(*p)))
+    });
+    let pointer = Pointer::new(cx, window, &view);
+    let clock = std::rc::Rc::new(std::cell::Cell::new(cx.update(|cx| pointer.vp.read(cx).now())));
+    let c = clock.clone();
+    cx.update(|cx| pointer.vp.update(cx, |vp, _| vp.set_clock(move || c.get())));
+    let later = |ms: u64| clock.set(clock.get() + std::time::Duration::from_millis(ms));
+    let lit = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).hover.clone());
+    let picked = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).selection.len());
+    pointer.move_to(cx, &view, (lo + hi) * 0.5);
+    let face = lit(cx).expect("the part's middle lights");
+    // A box's start beside the part, its way across the part or away from it.
+    let (start, across) = [(DVec2::new(lo.x - 40.0, lo.y - 40.0), hi), (DVec2::new(hi.x + 40.0, lo.y - 40.0), DVec2::new(lo.x, hi.y)), (DVec2::new(lo.x - 40.0, hi.y + 40.0), DVec2::new(hi.x, lo.y)), (DVec2::new(hi.x + 40.0, hi.y + 40.0), lo)]
+        .into_iter()
+        .find(|(s, _)| {
+            pointer.move_to(cx, &view, *s);
+            lit(cx).is_none()
+        })
+        .expect("a spot beside the part where nothing lights");
+    let into = across + (across - start).normalize() * 40.0;
+    let away = start + (start - across).normalize() * 30.0;
+    let mut wrong = Vec::new();
+    // (Where it is 450 ms after the press, where it is let go; whether the box takes something, and the next click.)
+    for (gone, to, takes, long) in [(8.0, into, true, true), (0.0, into, true, true), (16.0, into, true, false), (8.0, away, false, false)] {
+        cx.update(|cx| view.update(cx, |v, _| v.selection = vec![face.clone()]));
+        later(2000);
+        pointer.move_to(cx, &view, start);
+        let dir = (to - start).normalize();
+        let down = pointer.window_point(cx, start);
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_down(down, gpui_kit::MouseButton::Left, Modifiers::default());
+        for (ms, at) in [(200, start + dir * gone * 0.5), (250, start + dir * gone), (300, (start + to) * 0.5), (100, to)] {
+            later(ms);
+            let at = pointer.window_point(cx, at);
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(at, Some(gpui_kit::MouseButton::Left), Modifiers::default());
+            pointer.frames(cx, &view);
+        }
+        let up = pointer.window_point(cx, to);
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_up(up, gpui_kit::MouseButton::Left, Modifiers::default());
+        pointer.settle(cx, &view);
+        let boxed = picked(cx);
+        if (boxed > 1) != takes {
+            wrong.push(format!("{gone} px to {to}: {boxed} selected by the box"));
+        }
+        later(2000);
+        pointer.click(cx, &view, start);
+        let first = picked(cx);
+        if first != if long { boxed } else { 0 } {
+            wrong.push(format!("{gone} px to {to}: {boxed} selected, {first} after the first click"));
+        }
+        later(2000);
+        pointer.click(cx, &view, start);
+        if picked(cx) != 0 {
+            wrong.push(format!("{gone} px to {to}: {} after the second click", picked(cx)));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 /// Live feel-box-drag-over-front-plane (B472): a box dragged from empty space (lower right) to over the Front plane, held,
 /// lights and selects nothing; released, it still selects nothing.
 #[gpui::test]
@@ -2746,6 +2818,248 @@ fn a_part_edges_midpoint_over_the_origin_is_taken_before_the_origin(cx: &mut Tes
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
+/// Live2 hm1223-edgemid s392: Coincident on a sketch point, then a click 6 px along a part edge from its middle, which lies on
+/// the Origin: the point goes on the middle, whether or not the hover came back before the press, in a fresh sketch and
+/// after the same pick was made and undone.
+#[gpui::test]
+fn coincident_takes_a_part_edges_middle_by_where_the_click_is(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[-20, 0], [20, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "5 mm", "operationType": "NEW" } },
+    ] });
+    use crate::sketch_mode::{ConstraintTool, Tool};
+    let mut wrong = Vec::new();
+    // (After the undo or not, the hover back or not, the edge itself lit before the jump or not, px below the edge.)
+    let cases = [(false, true, false, 0.0), (false, true, false, 0.5), (false, false, false, 0.0), (false, false, false, 0.5), (true, true, false, 0.5), (true, false, false, 0.5), (false, false, true, 0.5)];
+    for (case, (after_undo, hovered, edge_lit, below)) in cases.into_iter().enumerate() {
+        let (window, view) = part_studio_from(cx, &format!("edge-middle-click-{case}"), Some(start.clone()));
+        wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid) && !view.read(cx).ui_busy());
+        let vp = cx.update(|cx| view.read(cx).viewport.clone());
+        vp.update(cx, |vp, cx| {
+            let size = vp.size();
+            vp.camera.set_view(noshape_render::StandardView::Top);
+            vp.camera.fit_sphere(glam::DVec3::new(0.0, 0.015, 0.005), 0.060, size.x / size.y);
+            vp.request_frame(cx);
+        });
+        draw(cx, window);
+        let pointer = Pointer::new(cx, window, &view);
+        let at = |cx: &mut TestAppContext, x: f64, y: f64| cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(x, y, 0.005)).unwrap());
+        let face = at(cx, 0.003, 0.006);
+        pointer.move_to(cx, &view, face);
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            v.selection = v.hover.clone().into_iter().collect();
+            v.start_feature("sketch", w, cx);
+        })).unwrap();
+        draw(cx, window);
+        wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            v.with_sketch(cx, |_, data| data.sketch.add_point(DVec2::new(0.007, 0.009)));
+            v.regen_sync(w, cx);
+        })).unwrap();
+        pointer.frames(cx, &view);
+        let (own, middle, along) = (at(cx, 0.007, 0.009), at(cx, 0.0, 0.0), at(cx, 0.012, 0.0));
+        let near = middle + DVec2::new(-6.0, below);
+        let coincident = |cx: &mut TestAppContext, to: DVec2, hovered: bool| {
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Constraint(ConstraintTool::Coincident), w, cx))).unwrap();
+            draw(cx, window);
+            pointer.move_to(cx, &view, own);
+            pointer.click(cx, &view, own);
+            if edge_lit {
+                pointer.move_to(cx, &view, along);
+                assert!(cx.update(|cx| matches!(view.read(cx).hover, Some(Reference::Edge(_)))), "the edge lit");
+            }
+            if hovered {
+                pointer.move_to(cx, &view, to);
+            } else {
+                let win = pointer.window_point(cx, to);
+                gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(win, None, Modifiers::default());
+            }
+            let lit = cx.update(|cx| view.read(cx).hover.clone());
+            pointer.click(cx, &view, to);
+            lit
+        };
+        let keys = |cx: &mut TestAppContext, k: &str| {
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes(k);
+            draw(cx, window);
+        };
+        if after_undo {
+            coincident(cx, middle, true);
+            keys(cx, "escape");
+            keys(cx, "secondary-z");
+        }
+        let lit = coincident(cx, near, hovered);
+        if hovered && !matches!(lit, Some(Reference::Implicit { .. })) {
+            wrong.push(format!("after undo {after_undo}, edge lit {edge_lit}, {below} px below: {lit:?} lit"));
+        }
+        let (joined, took): (usize, Vec<Reference>) = cx.update(|cx| {
+            let d = view.read(cx).sketch_data(cx).unwrap();
+            (d.sketch.constraints().count(), d.external_refs.values().cloned().collect())
+        });
+        if joined != 1 || !took.iter().any(|r| matches!(r, Reference::Implicit { .. })) {
+            wrong.push(format!("after undo {after_undo}, hovered {hovered}, edge lit {edge_lit}, {below} px below: {joined} constraints with {took:?}, lit {lit:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// Qa's plays of hm1223-edgemid t2 s392 in the app: the hover of a short jump comes before its move, or the pointer goes
+/// along the edge with the pick the same all the way: the middle lights in its window and the edge out of it, under each
+/// tool that takes middles.
+#[gpui::test]
+fn a_part_edges_middle_lights_as_the_pointer_slides_along_the_edge(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[-20, 0], [20, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "5 mm", "operationType": "NEW" } },
+    ] });
+    use crate::sketch_mode::{ConstraintTool, Tool};
+    let (window, view) = part_studio_from(cx, "edge-middle-slide", Some(start));
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid) && !view.read(cx).ui_busy());
+    let vp = cx.update(|cx| view.read(cx).viewport.clone());
+    vp.update(cx, |vp, cx| {
+        let size = vp.size();
+        vp.camera.set_view(noshape_render::StandardView::Top);
+        vp.camera.fit_sphere(glam::DVec3::new(0.0, 0.015, 0.005), 0.060, size.x / size.y);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    let at = |cx: &mut TestAppContext, x: f64, y: f64| cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(x, y, 0.005)).unwrap());
+    let face = at(cx, 0.003, 0.006);
+    pointer.move_to(cx, &view, face);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selection = v.hover.clone().into_iter().collect();
+        v.start_feature("sketch", w, cx);
+    })).unwrap();
+    draw(cx, window);
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    let middle = at(cx, 0.0, 0.0);
+    let mut wrong = Vec::new();
+    for tool in [Tool::Constraint(ConstraintTool::Coincident), Tool::Constraint(ConstraintTool::Midpoint), Tool::Dimension] {
+        pointer.move_to(cx, &view, face);
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(tool, w, cx))).unwrap();
+        draw(cx, window);
+        for (px, lights) in [(-24.0, false), (-13.0, false), (-6.0, true), (0.0, true), (8.0, true), (13.0, false), (6.0, true)] {
+            pointer.move_to(cx, &view, middle + DVec2::new(px, 0.0));
+            let hover = cx.update(|cx| view.read(cx).hover.clone());
+            let right = if lights { matches!(hover, Some(Reference::Implicit { .. })) } else { matches!(hover, Some(Reference::Edge(_))) };
+            if !right {
+                wrong.push(format!("{tool:?}, {px} px along: {hover:?}"));
+            }
+        }
+        // A jump within the 40 px the last pick read: the viewport says its hover before the move itself.
+        pointer.move_to(cx, &view, middle + DVec2::new(13.0, 0.0));
+        let edge = cx.update(|cx| view.read(cx).hover.clone()).unwrap();
+        let id = cx.update(|cx| view.read(cx).built.as_ref().unwrap().picks.ids_for(&edge).first().copied());
+        pointer.move_to(cx, &view, middle + DVec2::new(-25.0, -30.0));
+        vp.update(cx, |_, cx| {
+            cx.emit(ViewportEvent::Hover(id));
+            cx.emit(ViewportEvent::PointerMove { position: middle + DVec2::new(-6.0, 0.0), modifiers: Modifiers::default() });
+        });
+        cx.run_until_parked();
+        let hover = cx.update(|cx| view.read(cx).hover.clone());
+        if !matches!(hover, Some(Reference::Implicit { .. })) {
+            wrong.push(format!("{tool:?}, the hover before its move: {hover:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// Live2 hm1223-edgemid s322 to s392: the edge picked whole or at its middle and undone before, Coincident 6 px from the
+/// middle with the hover back takes the middle.
+#[gpui::test]
+fn coincident_takes_a_part_edges_middle_after_undone_picks_of_the_edge(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[-20, 0], [20, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "5 mm", "operationType": "NEW" } },
+    ] });
+    use crate::sketch_mode::{ConstraintTool, Tool};
+    let join = Tool::Constraint(ConstraintTool::Coincident);
+    let mut wrong = Vec::new();
+    let befores: [&[(Tool, f64)]; 5] = [&[(join, 15.0)], &[(join, 0.0)], &[(Tool::Dimension, 14.0)], &[(Tool::Dimension, 14.0), (join, 0.0)], &[(join, 15.0), (join, 0.0)]];
+    for (case, before) in befores.into_iter().enumerate() {
+        let (window, view) = part_studio_from(cx, &format!("edge-middle-undone-{case}"), Some(start.clone()));
+        wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid) && !view.read(cx).ui_busy());
+        let vp = cx.update(|cx| view.read(cx).viewport.clone());
+        vp.update(cx, |vp, cx| {
+            let size = vp.size();
+            vp.camera.set_view(noshape_render::StandardView::Top);
+            vp.camera.fit_sphere(glam::DVec3::new(0.0, 0.015, 0.005), 0.060, size.x / size.y);
+            vp.request_frame(cx);
+        });
+        draw(cx, window);
+        let pointer = Pointer::new(cx, window, &view);
+        let at = |cx: &mut TestAppContext, x: f64, y: f64| cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(x, y, 0.005)).unwrap());
+        let face = at(cx, 0.003, 0.006);
+        pointer.move_to(cx, &view, face);
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            v.selection = v.hover.clone().into_iter().collect();
+            v.start_feature("sketch", w, cx);
+        })).unwrap();
+        draw(cx, window);
+        wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            v.with_sketch(cx, |_, data| data.sketch.add_point(DVec2::new(0.007, 0.009)));
+            v.regen_sync(w, cx);
+        })).unwrap();
+        pointer.frames(cx, &view);
+        let (own, middle, clear) = (at(cx, 0.007, 0.009), at(cx, 0.0, 0.0), at(cx, 0.024, -0.006));
+        let state = |cx: &mut TestAppContext, what: &str| {
+            cx.update(|cx| {
+                let v = view.read(cx);
+                let d = v.sketch_data(cx).unwrap();
+                let hidden: Vec<_> = d.sketch.entities().filter(|e| e.reference_only).map(|e| (e.id.0, e.kind(), d.external_refs.get(&e.id.0).is_some_and(|r| matches!(r, Reference::Implicit { .. })))).collect();
+                format!("{what}: hidden {hidden:?}, {} constraints, hover {:?}, sketch hover {:?}", d.sketch.constraints().count(), v.hover, v.sketch.as_ref().and_then(|e| e.hover))
+            })
+        };
+        let pick = |cx: &mut TestAppContext, tool: Tool, off: f64| {
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(tool, w, cx))).unwrap();
+            draw(cx, window);
+            pointer.move_to(cx, &view, own);
+            pointer.click(cx, &view, own);
+            let to = middle + DVec2::new(-off, 0.5);
+            pointer.move_to(cx, &view, to);
+            let s = state(cx, &format!("{tool:?} {off} px"));
+            pointer.click(cx, &view, to);
+            s
+        };
+        let keys = |cx: &mut TestAppContext, k: &str| {
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes(k);
+            draw(cx, window);
+            pointer.frames(cx, &view);
+        };
+        for &(tool, off) in before {
+            pick(cx, tool, off);
+            if tool == Tool::Dimension {
+                pointer.move_to(cx, &view, clear);
+                pointer.click(cx, &view, clear);
+                keys(cx, "enter");
+            }
+            keys(cx, "escape");
+            keys(cx, "secondary-z");
+            let left = state(cx, "undone");
+            if !left.contains("hidden []") {
+                wrong.push(left);
+            }
+        }
+        let lit = pick(cx, join, 6.0);
+        let (joined, on_middle) = cx.update(|cx| {
+            let d = view.read(cx).sketch_data(cx).unwrap();
+            let uses = |r: &Reference| matches!(r, Reference::Implicit { .. });
+            (d.sketch.constraints().count(), d.sketch.constraints().any(|c| c.kind.entities().iter().any(|e| d.external_refs.get(&e.0).is_some_and(uses))))
+        });
+        if joined != 1 || !on_middle {
+            wrong.push(format!("after {before:?}: {joined} constraints, on the middle {on_middle}; {lit}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
 /// Live hm1223-userflow6 s189, live2 hm1223-edgemid: in a sketch the Dimension, Coincident and Midpoint tools on a part
 /// edge, straight or an arc, take its midpoint as a point up to 10 px from it, the edge itself elsewhere.
 #[gpui::test]
@@ -2857,6 +3171,93 @@ fn sketch_tools_take_a_part_edges_midpoint_as_a_point(cx: &mut TestAppContext) {
     let picks = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().tool_picks().len());
     let (p, made) = point(cx);
     assert!(picks == 2 && made == 0 && p.distance(own) < 1e-5, "beside the middle after an undo: {picks} picks, {made} constraints, the point at {p:?}");
+}
+
+/// Live2 hm1224-edgemidp s73 (two takes), hm1223-edgemid2 s108: Midpoint, the sketch's own point first, then a straight part
+/// edge whose middle lies on the Origin: on the middle and up to 6 px beside it a second point, no constraint.
+#[gpui::test]
+fn midpoint_on_an_edges_middle_over_the_origin_waits_for_a_third_point(cx: &mut TestAppContext) {
+    midpoint_over_the_origin(cx, "midpoint-over-origin", serde_json::json!([{ "corner_rectangle": [[-19.9, 0.14], [20.18, 20.0]] }]));
+}
+
+/// The takes' own part: a half disc, its straight edge over the Origin.
+#[gpui::test]
+fn midpoint_on_a_half_discs_edge_over_the_origin_waits_for_a_third_point(cx: &mut TestAppContext) {
+    midpoint_over_the_origin(cx, "midpoint-half-disc", serde_json::json!([{ "line": [[-19.9, 0.14], [20.18, 0.14]] }, { "three_point_arc": [[-19.9, 0.14], [20.18, 0.14], [0.2, 20.1]] }]));
+}
+
+fn midpoint_over_the_origin(cx: &mut TestAppContext, name: &str, shapes: serde_json::Value) {
+    use crate::sketch_mode::{ConstraintTool, Tool};
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": shapes },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "5 mm", "operationType": "NEW" } },
+    ] });
+    let (window, view) = part_studio_from(cx, name, Some(start));
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid) && !view.read(cx).ui_busy());
+    let vp = cx.update(|cx| view.read(cx).viewport.clone());
+    vp.update(cx, |vp, cx| {
+        let size = vp.size();
+        vp.camera.set_view(noshape_render::StandardView::Top);
+        vp.camera.fit_sphere(glam::DVec3::new(0.0, 0.010, 0.005), 0.040, size.x / size.y);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    let at = |cx: &mut TestAppContext, q: DVec2| cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(q.x, q.y, 0.005)).unwrap());
+    let face = at(cx, DVec2::new(0.010, 0.012));
+    pointer.move_to(cx, &view, face);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selection = v.hover.clone().into_iter().collect();
+        v.start_feature("sketch", w, cx);
+    })).unwrap();
+    draw(cx, window);
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    let click = |cx: &mut TestAppContext, q: DVec2| {
+        let p = at(cx, q);
+        pointer.move_to(cx, &view, p);
+        pointer.click(cx, &view, p);
+    };
+    let tool = |cx: &mut TestAppContext, t: Tool| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(t, w, cx))).unwrap();
+        draw(cx, window);
+    };
+    let own = DVec2::new(-0.012, 0.006);
+    tool(cx, Tool::Point);
+    click(cx, own);
+    let state = |cx: &mut TestAppContext| cx.update(|cx| {
+        let v = view.read(cx);
+        let d = v.sketch_data(cx).unwrap();
+        let p = d.sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Point && !e.external).unwrap().id;
+        (v.sketch.as_ref().unwrap().tool_picks().len(), d.sketch.constraints().count(), d.sketch.point(p).unwrap())
+    });
+    let own = state(cx).2;
+    let per_px = cx.update(|cx| view.read(cx).viewport.read(cx).camera.world_per_pixel(view.read(cx).viewport.read(cx).size().y));
+    let mut wrong = Vec::new();
+    for (off, steps) in [(0.0, 1), (0.0, 5), (2.0, 5), (6.0, 1), (6.0, 5), (8.0, 1)] {
+        tool(cx, Tool::Constraint(ConstraintTool::Midpoint));
+        click(cx, own);
+        let end = DVec2::new(0.00014 + off * per_px, 0.00014);
+        for k in 1..=steps {
+            let p = at(cx, own.lerp(end, k as f64 / steps as f64)).floor();
+            pointer.move_to(cx, &view, p);
+        }
+        let rest = at(cx, end).floor();
+        cx.executor().advance_clock(std::time::Duration::from_millis(600));
+        cx.run_until_parked();
+        pointer.move_to(cx, &view, rest);
+        let hover = cx.update(|cx| view.read(cx).hover.clone());
+        pointer.click(cx, &view, rest);
+        let got = state(cx);
+        if (got.0, got.1) != (2, 0) || got.2.distance(own) > 1e-6 {
+            wrong.push(format!("{off} px in {steps}: {got:?}, hover {hover:?}"));
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("secondary-z");
+        }
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+        draw(cx, window);
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
 /// Live hm1223-edgemid s162/s178 (two takes) and hm1224-edgemidp: with Dimension a click 9.5 px along a part edge from its

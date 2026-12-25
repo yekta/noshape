@@ -149,3 +149,51 @@ fn parts_have_the_same_colours_in_dark() {
     let part = |name| format!("{:?}", shipped(name).unwrap().view3d.part);
     assert_eq!(part("light"), part("dark"));
 }
+
+#[test]
+fn a_number_can_be_a_sum() {
+    let mine = on_classic("[menu]\ninset = 4\n[radius]\nmd = 8\npopup = \"radius.md + menu.inset\"\npanel = \"radius.popup + 3 + 0.5\"").unwrap();
+    assert_eq!((mine.radius.popup, mine.radius.panel), (12.0, 15.5));
+    assert_eq!(problem("[radius]\npanel = \"radius.md + big\""), "mine:3: radius.panel: there is no \"big\" to refer to");
+    assert_eq!(problem("[radius]\npanel = \"radius.md + radius.panel\""), "mine:3: radius.panel: refers to itself");
+}
+
+/// docs/DESIGN.md "Items come in five sizes": only the steps are typed in. What is left is no item: tracks, handles, limits.
+#[test]
+fn heights_and_corners_are_steps() {
+    const OTHERS: [&str; 8] = ["shell.more-height", "form.max-height", "form.foot.track-", "tool.line-height", "rollback.", "progress.", "view3d.", "size."];
+    let mut typed = Vec::new();
+    for name in ["light", "dark"] {
+        let mut section = "";
+        for line in shipped_source(name).unwrap().lines() {
+            if let Some(name) = line.strip_prefix('[').and_then(|l| l.strip_suffix(']')) {
+                section = name;
+                continue;
+            }
+            let Some((key, value)) = line.split_once(" = ") else { continue };
+            let sized = ["height", "radius", "row", "corner"].iter().any(|end| key == *end || key.ends_with(&format!("-{end}")));
+            let place = format!("{section}.{key}");
+            if sized && value.parse::<f32>().is_ok() && !OTHERS.iter().any(|o| place.starts_with(o)) {
+                typed.push(format!("{name}: {place} = {value}"));
+            }
+        }
+    }
+    assert!(typed.is_empty(), "name a step (\"size.md.height\") or a sum (\"radius.md + menu.inset\"):\n{}", typed.join("\n"));
+}
+
+/// docs/DESIGN.md "Rounding is a scale": a wrapper is its item and the room around it.
+#[test]
+fn wrappers_are_their_items_and_the_room() {
+    for name in ["light", "dark"] {
+        let t = shipped(name).unwrap();
+        let steps = [&t.size.xs, &t.size.sm, &t.size.md, &t.size.lg, &t.size.xl];
+        assert_eq!(steps.map(|s| (s.height, s.radius)), [(20., 4.), (28., 6.), (32., 8.), (40., 12.), (48., 16.)], "{name}");
+        let md = &t.size.md;
+        assert_eq!((t.menu.row, t.menu.corner, t.radius.popup), (md.height, md.radius, md.radius + t.menu.inset), "{name}: menus");
+        assert_eq!((t.list.row, t.list.row_radius, t.list.radius), (md.height, md.radius, md.radius + t.list.side + t.size.border), "{name}: dropdowns");
+        assert_eq!((t.size.toolbar, t.radius.panel), (md.height + 2. * t.space.sm, md.radius + t.space.sm), "{name}: the toolbar");
+        assert_eq!((t.size.rail, t.shell.rail_button), (md.height + 2. * t.space.sm, md.height), "{name}: the rail");
+        assert_eq!((t.shell.tab.height, t.shell.tab.radius), (md.height, md.radius), "{name}: tabs");
+        assert_eq!(t.dimension.radius, t.dimension.action_radius + (t.dimension.height - t.size.sm.height) / 2., "{name}: a dimension's field");
+    }
+}

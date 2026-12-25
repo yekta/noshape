@@ -866,8 +866,7 @@ impl AssemblyView {
             .h_full()
             .flex()
             .items_center()
-            .border_2()
-            .border_color(if framed.is_some() { rgb(0x1651b0) } else { gpui_kit::rgba(0x00000000) })
+            .map(|d| noshape_ui::cell_editor(d, framed.is_some(), rgb(0x1651b0)))
             .when_some(framed, |d, f| {
                 // An "Input" context: the assembly's single-key shortcuts stay quiet while typing here.
                 d.key_context("Input").track_focus(&f).on_key_down(cx.listener(move |this, e: &KeyDownEvent, window, cx| {

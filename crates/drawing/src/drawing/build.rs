@@ -2856,14 +2856,14 @@ pub fn assemble_sheet(drawing: &Drawing, si: usize, views: &HashMap<ViewId, Arc<
                     let a = vtab.section_arrow.size.unwrap_or(drawing.props.ann_arrow);
                     let h = vtab.section_label.height.unwrap_or(drawing.props.ann_text_height);
                     let t0 = g.texts.len();
-                    for (end, sight) in [(pts[0], sight0), (pts[n - 1], rotate2(sight0, turn))] {
+                    for (end, sight, off) in [(pts[0], sight0, v.cut_letters[0]), (pts[n - 1], rotate2(sight0, turn), v.cut_letters[1])] {
                         let neck = [end[0] + sight[0] * a, end[1] + sight[1] * a];
                         let tip = [end[0] + sight[0] * 2.0 * a, end[1] + sight[1] * 2.0 * a];
                         let w = [-sight[1] * a / 24.0, sight[0] * a / 24.0];
                         g.outlined_fills.push(g.fills.len());
                         g.fills.push(Fill2 { points: vec![[end[0] - w[0], end[1] - w[1]], [neck[0] - w[0], neck[1] - w[1]], [neck[0] + w[0], neck[1] + w[1]], [end[0] + w[0], end[1] + w[1]]] });
                         g.arrow_as(tip, sight, a, vtab.section_arrow.kind);
-                        let at = [tip[0] + sight[0] * 1.1 * h, tip[1] + sight[1] * 1.1 * h];
+                        let at = [tip[0] + sight[0] * 1.1 * h + off[0], tip[1] + sight[1] * 1.1 * h + off[1]];
                         g.texts.push(Text2 { pos: at, height: h, text: label.clone(), angle: 0.0, anchor: Anchor::Center, pick });
                     }
                     color_lines_since(&mut g, cad_mark, vtab.section_line.color);

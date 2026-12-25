@@ -1,4 +1,4 @@
-use crate::{Glyph, State, glyph, line, paint, shadow, t};
+use crate::{Glyph, State, floating, focus::ring_around, glyph, line, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{Div, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, Stateful, Styled, div, px};
 use noshape_theme::BooleanStyle;
@@ -58,11 +58,11 @@ pub fn page_switch(own: Div, on: bool) -> Div {
     if switches() { switch(on, false, State::Idle) } else { own }
 }
 
-/// The keyboard's ring around a mark, over its outline.
+/// Classic's ring around a mark, over its outline.
 fn ring(corner: f32) -> Div {
     let t = t();
     let out = t.size.focus_ring;
-    div().absolute().top(px(-out)).left(px(-out)).right(px(-out)).bottom(px(-out)).rounded(px(corner + out)).border(px(out)).border_color(paint(t.border.focus))
+    div().absolute().top(px(-out)).left(px(-out)).right(px(-out)).bottom(px(-out)).rounded(px(corner + out)).border(px(out)).border_color(paint(t.boolean.ring))
 }
 
 fn switch(on: bool, focused: bool, state: State) -> Div {
@@ -87,7 +87,7 @@ fn switch(on: bool, focused: bool, state: State) -> Div {
         .rounded_full()
         .bg(paint(track))
         .child(div().size(px(knob)).rounded_full().bg(paint(dot)).shadow(shadow(|s| &s.control)))
-        .when(focused, |d| d.child(ring(height)))
+        .map(|d| ring_around(d, focused))
 }
 
 fn checkbox(on: bool, focused: bool, state: State) -> Div {
@@ -110,5 +110,5 @@ fn checkbox(on: bool, focused: bool, state: State) -> Div {
         .border_color(paint(outline))
         .bg(paint(fill))
         .children(on.then(|| glyph(Glyph::Check, t.size.icon_small - 2. * t.size.border, paint(t.text.on_accent)).into_any_element()))
-        .when(focused, |d| d.child(ring(t.radius.small).border_color(paint(t.boolean.ring))))
+        .map(|d| if floating() { ring_around(d, focused) } else { d.when(focused, |d| d.child(ring(t.radius.small))) })
 }

@@ -142,6 +142,20 @@ fn scrollbar_motion(mode: ScrollbarMode) -> gpui_base::ScrollbarMotion {
         })
 }
 
+/// NOSHAPE PATCH (agent design): how large a popup menu's rows and box are.
+#[derive(Debug, Clone, PartialEq)]
+pub struct MenuLook {
+    pub row: Pixels,
+    pub row_radius: Pixels,
+    /// How far inside a row, above and below, its fill is drawn.
+    pub row_inset: Pixels,
+    pub radius: Pixels,
+    /// The room between the rows' fills and the box's outer edge, its line included.
+    pub room: Pixels,
+    pub line: Hsla,
+    pub shadow: std::sync::Arc<[gpui::BoxShadow]>,
+}
+
 /// The global theme configuration.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 pub struct Theme {
@@ -195,6 +209,13 @@ pub struct Theme {
     /// space or can be clipped.
     #[serde(default = "default_true")]
     pub focus_ring: bool,
+    /// NOSHAPE PATCH (agent design): the new look (docs/DESIGN.md): the ring 2 px in the full colour and for the keyboard
+    /// only, a field's focus on its own line, a menu 4 px from its button.
+    #[serde(default)]
+    pub floating: bool,
+    /// NOSHAPE PATCH (agent design): the app's own menu sizes, which every popup menu takes.
+    #[serde(skip)]
+    pub menu: Option<MenuLook>,
     pub transparent: Hsla,
     /// Show the scrollbar mode, default: Scrolling
     #[serde(alias = "scrollbar_show")]
@@ -800,6 +821,8 @@ impl From<&ThemeColor> for Theme {
             radius_lg: px(8.),
             shadow: true,
             focus_ring: true,
+            floating: false,
+            menu: None,
             scrollbar_mode: ScrollbarMode::default(),
             notification: NotificationSettings::default(),
             list: ListSettings::default(),

@@ -5809,6 +5809,13 @@ fn drawing_note_panel_edit_and_drags() {
     assert!(last(&mut ctx).ends_with(":: Move view label"));
     call(&mut ctx, "drawing_move", json!({ "drawing": tab, "cutting_line": sid, "by": [2, 0] }));
     assert!(last(&mut ctx).ends_with(":: Move cutting line"));
+    // One letter alone; an end along the line, its other end where it was drawn.
+    call(&mut ctx, "drawing_move", json!({ "drawing": tab, "cutting_line": sid, "part": "letter", "index": 1, "by": [3, -4] }));
+    assert!(last(&mut ctx).ends_with(":: Move view label"));
+    call(&mut ctx, "drawing_move", json!({ "drawing": tab, "cutting_line": sid, "part": "end", "index": 0, "by": [6, 5] }));
+    assert!(last(&mut ctx).ends_with(":: Edit cutting line"));
+    let e = try_call(&mut ctx, "drawing_move", json!({ "drawing": tab, "cutting_line": sid, "part": "letter", "index": 2, "by": [1, 1] })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("index"), "{e:?}");
     let e = try_call(&mut ctx, "drawing_move", json!({ "drawing": tab, "cutting_line": top_id, "by": [2, 0] })).unwrap_err();
     assert_eq!(e.param.as_deref(), Some("cutting_line"), "{e:?}");
     // Edit section… › Section depth Up to entity (the hole's center) with an Offset.

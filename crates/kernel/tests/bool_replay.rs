@@ -20,6 +20,10 @@ fn replay(dir: &Path, only_faces_below: Option<usize>) -> (usize, Vec<String>, S
     // Cases OCCT itself doesn't reproduce from run to run (`<dir>/unstable`,
     // one name a line): reported, not failed.
     let unstable: Vec<String> = std::fs::read_to_string(dir.join("unstable")).map(|t| t.lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect()).unwrap_or_default();
+    // Results looked into and found right where OCCT's recorded one isn't, or is as right (one a line as `line` below,
+    // then why); "<name> refused": OCCT's is wrong and ours declines.
+    let judged = include_str!("data/bool-corpus-judged.txt");
+    let is_judged = |line: &str| judged.lines().any(|l| l.strip_prefix(line).is_some_and(|r| r.is_empty() || r.starts_with(' ')));
     let mut bad = Vec::new();
     let mut report = String::new();
     // (bucket, recorded ms, now ms, cases)
@@ -50,16 +54,21 @@ fn replay(dir: &Path, only_faces_below: Option<usize>) -> (usize, Vec<String>, S
                 let _ = noshape_kernel::bool_corpus::rebase(dir, name, &Summary::of(&r));
             }
             Ok(r) => {
-                let d = Summary::of(&r).differences(&c.summary);
-                if !d.is_empty() && unstable.contains(name) {
+                let s = Summary::of(&r);
+                let line = format!("{name} {} {} {} {:.6e} {:016x} {}", s.faces, s.edges, s.vertices, s.volume, s.history, s.valid);
+                let d = s.differences(&c.summary);
+                if !d.is_empty() && is_judged(&line) {
+                    report += &format!("{name}: differs (judged right): {}\n", d.join(", "));
+                } else if !d.is_empty() && unstable.contains(name) {
                     report += &format!("{name}: differs (listed unstable): {}\n", d.join(", "));
                 } else if d == ["valid false (was true)"] && !c.objects.iter().chain(&c.tools).all(|x| x.is_valid()) {
                     // (BREP text's 15 digits: a vertex 1e-17 m past its tolerance.)
                     report += &format!("{name}: invalid as its inputs are when read back\n");
                 } else if !d.is_empty() {
-                    bad.push(format!("{name} ({:?}, {} tools, path {path}, was {}): {}", c.op, c.tools.len(), c.path, d.join(", ")));
+                    bad.push(format!("{name} ({:?}, {} tools, path {path}, was {}): {}; now {line}", c.op, c.tools.len(), c.path, d.join(", ")));
                 }
             }
+            Err(e) if is_judged(&format!("{name} refused")) => report += &format!("{name}: refused, rightly: {e}\n"),
             Err(e) => bad.push(format!("{name}: failed: {e}")),
         }
         let b = if faces < 50 { 0 } else if faces <= 1000 { 1 } else { 2 };

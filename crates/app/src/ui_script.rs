@@ -1348,8 +1348,25 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                         (Some(d), Ok(a)) => Ok(*a + d),
                         _ => cx.update(|_, cx| locate(&to, &ps, &asm, &drw, cx)).unwrap_or_else(|e| Err(e.to_string())),
                     };
-                    match (from, to) {
-                        (Ok(a), Ok(b)) => {
+                    let then = step["then_click"].get("on").map(|on| cx.update(|_, cx| locate(on, &ps, &asm, &drw, cx)).unwrap_or_else(|e| Err(e.to_string()))).transpose();
+                    match (from, to, then) {
+                        (Ok(a), Ok(b), Ok(c)) if step["burst"].as_bool() == Some(true) => {
+                            let start = pointer.unwrap_or(a);
+                            for k in 1..=3 {
+                                let p = start + (a - start) * (k as f32 / 3.0);
+                                let _ = cx.update(|window, cx| window.dispatch_event(PlatformInput::MouseMove(MouseMoveEvent { position: p, pressed_button: None, modifiers: mods }), cx));
+                                sleep(cx, 20).await;
+                            }
+                            sleep(cx, step["pre_ms"].as_u64().unwrap_or(400)).await;
+                            pointer = Some(c.unwrap_or(b));
+                            let t0 = std::time::Instant::now();
+                            for (due, event) in burst(&step, a, b, c, mods) {
+                                sleep(cx, due.saturating_sub(t0.elapsed().as_millis() as u64)).await;
+                                let _ = cx.update(|window, cx| window.dispatch_event(event, cx));
+                            }
+                            Ok(())
+                        }
+                        (Ok(a), Ok(b), Ok(_)) => {
                             // (As live's runner: three moves to the start, fifteen to the end.)
                             let start = pointer.unwrap_or(a);
                             for k in 1..=3 {
@@ -1412,7 +1429,7 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                             }
                             Ok(())
                         }
-                        (Err(e), _) | (_, Err(e)) => Err(e),
+                        (Err(e), ..) | (_, Err(e), _) | (.., Err(e)) => Err(e),
                     }
                 }
                 // `times` wheel notches over the target: `dy` -120 a notch up (zooms in), 120 down (live batch 13).
@@ -2223,6 +2240,31 @@ fn drag_move(a: Point<Pixels>, b: Point<Pixels>, k: usize, moves: usize) -> Poin
     point(px(f32::from(p.x).floor()), px(f32::from(p.y).floor()))
 }
 
+/// A `"burst": true` drag's events with their times in ms after the press, as live2's runner sends them (hm1225-boxhold2):
+/// `"moves"` (15) moves spread over `"move_ms"` from `"lead_ms"` on, let go at `"hold_ms"`; then `"then_click"`'s click
+/// at `c`, `"after_ms"` later and held `"hold_ms"` (90), the pointer coming in eight moves that end 100 ms before it.
+fn burst(step: &Value, a: Point<Pixels>, b: Point<Pixels>, c: Option<Point<Pixels>>, mods: Modifiers) -> Vec<(u64, PlatformInput)> {
+    let button = MouseButton::Left;
+    let ms = |v: &Value, or: f64| v.as_f64().unwrap_or(or);
+    let down = |position| PlatformInput::MouseDown(MouseDownEvent { button, position, modifiers: mods, click_count: 1, first_mouse: false });
+    let up = |position| PlatformInput::MouseUp(MouseUpEvent { button, position, modifiers: mods, click_count: 1 });
+    let moved = |position, pressed_button| PlatformInput::MouseMove(MouseMoveEvent { position, pressed_button, modifiers: mods });
+    let hold = ms(&step["hold_ms"], 500.0);
+    let (lead, spread) = (ms(&step["lead_ms"], hold * 0.15), ms(&step["move_ms"], hold * 0.75));
+    let moves = step["moves"].as_u64().map_or(15, |n| n.clamp(1, 1000) as usize);
+    let mut out = vec![(0.0, down(a))];
+    out.extend((1..=moves).map(|k| (lead + spread * k as f64 / moves as f64, moved(drag_move(a, b, k, moves), Some(button)))));
+    out.push((hold, up(b)));
+    if let Some(c) = c {
+        let then = &step["then_click"];
+        let press = hold + ms(&then["after_ms"], 500.0);
+        out.extend((1..=8).map(|k| (press - 250.0 + 150.0 * k as f64 / 8.0, moved(drag_move(b, c, k, 8), None))));
+        out.push((press, down(c)));
+        out.push((press + ms(&then["hold_ms"], 90.0), up(c)));
+    }
+    out.into_iter().map(|(t, e)| (t.max(0.0) as u64, e)).collect()
+}
+
 fn drag_plan(step: &Value) -> DragPlan {
     let button = match step["button"].as_str() {
         Some("right") => MouseButton::Right,
@@ -2306,6 +2348,27 @@ mod tests {
         let two = super::path_moves(&json!({ "path_px": [[0, 20], [0, 0]] })).unwrap();
         assert_eq!((two.len(), two[1].1, two[3]), (4, 210, (point(px(0.), px(0.)), 210)));
         assert!(super::path_moves(&json!({ "rel_px": [0, 20] })).is_none());
+    }
+
+    /// A burst drag's schedule is live2's runner's (hm1225-boxhold2 s172: pressed 0, moved 305 to 360, released 700, the
+    /// click's moves from 1469, pressed 1700).
+    #[test]
+    fn a_burst_drag_sends_its_events_on_live2s_schedule() {
+        use gpui_kit::{PlatformInput, point, px};
+        let step = json!({ "do": "drag", "burst": true, "hold_ms": 700, "moves": 12, "lead_ms": 300, "move_ms": 60, "then_click": { "on": {}, "after_ms": 1000 } });
+        let at = |x: f32, y: f32| point(px(x), px(y));
+        let events = super::burst(&step, at(100., 100.), at(160., 160.), Some(at(20., 40.)), Default::default());
+        let times: Vec<(char, u64)> = events
+            .iter()
+            .map(|(t, e)| match e {
+                PlatformInput::MouseDown(_) => ('d', *t),
+                PlatformInput::MouseUp(_) => ('u', *t),
+                _ => ('m', *t),
+            })
+            .collect();
+        assert_eq!((times[0], times[1], times[12], times[13]), (('d', 0), ('m', 305), ('m', 360), ('u', 700)));
+        assert_eq!((times[14], times[21], times[22], times[23]), (('m', 1468), ('m', 1600), ('d', 1700), ('u', 1790)));
+        assert_eq!(super::burst(&step, at(0., 0.), at(9., 9.), None, Default::default()).len(), 14, "no click asked for");
     }
 
     /// A drag step's button, moves and interval: the left drag as live's runner's unless said; a right one a flick.

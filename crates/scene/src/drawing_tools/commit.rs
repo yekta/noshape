@@ -854,6 +854,16 @@ impl SheetPick<'_> {
         Some((self.view_region_at(v, s)?, Some(v)))
     }
 
+    /// A straight section view is partial when an end of its cutting line lies inside the part (a closed region of the
+    /// parent view's visible edges).
+    pub fn section_partial(&self, view: &noshape_model::drawing::DrawingView) -> Option<bool> {
+        let ViewKind::Section { parent, line, .. } = &view.kind else { return None };
+        let (a, b) = (line.first()?, line.last()?);
+        let pl = self.placement(*parent)?;
+        let inside = |p: &[f64; 2]| self.view_region_at(*parent, pl.to_sheet(*p)).is_some();
+        Some(inside(a) || inside(b))
+    }
+
     /// The smallest closed region of view `v`'s visible edges containing
     /// sheet point `s` (view coordinates).
     pub fn view_region_at(&self, v: ViewId, s: [f64; 2]) -> Option<Profile> {

@@ -441,7 +441,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
                         }
                         m
                     });
-                    crate::os_menu::open_anchored(point(b.origin.x, b.origin.y + b.size.height), Anchor::TopLeft, menu, window, cx);
+                    crate::os_menu::open_under(b, 0., false, menu, window, cx);
                 });
             h_flex()
                 .h(px(ROW_H))

@@ -213,7 +213,7 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
                         .id("x")
                         .group("measure-x")
                         .w(px(20.))
-                        .h(px(24.))
+                        .h_full()
                         .pl(px(5.))
                         .flex()
                         .items_center()

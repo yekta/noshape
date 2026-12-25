@@ -378,8 +378,9 @@ tokens! {
         bottom: f32,
         /// Room at the sides of every row; with 0 each kind of row has its own.
         side: f32,
-        /// Added to a row's height.
-        tall: f32,
+        /// A row's height, and a value's, a pick's or a list's in it; with 0 each kind of row has its own.
+        row: f32,
+        cell: f32,
         name: f32,
         name_ink: Color,
         /// A result with its unit in one text.
@@ -474,6 +475,11 @@ tokens! {
         bare_left: f32,
         grip: f32,
         height: f32,
+        field_height: f32,
+        /// The box of a shape being drawn.
+        drawing_height: f32,
+        /// The box beside a handle of the 3D view.
+        handle_height: f32,
         gap: f32,
         radius: f32,
         fill: Color,
@@ -994,7 +1000,15 @@ tokens! {
 tokens! { Space { xxs: f32, xs: f32, sm: f32, md: f32, lg: f32, xl: f32 } }
 
 tokens! {
+    /// The rounding's steps; what wraps an item adds its room (`radius.md + menu.inset`).
     Radius {
+        xs: f32,
+        sm: f32,
+        md: f32,
+        lg: f32,
+        xl: f32,
+        /// Round things.
+        full: f32,
         /// Checkboxes, chips, badges.
         small: f32,
         /// Buttons, fields, rows.
@@ -1009,7 +1023,22 @@ tokens! {
 }
 
 tokens! {
+    /// One size of an item: height, rounding, side room, text and icon go together.
+    Step { height: f32, radius: f32, side: f32, text: f32, icon: f32 }
+}
+
+tokens! {
     Size {
+        /// Key chips, badges, count marks.
+        xs: Step,
+        /// Table rows, chips in a field, small buttons inside a field or row.
+        sm: Step,
+        /// Buttons, fields, dropdowns, menu items, list and tree rows, tabs, tool and rail buttons.
+        md: Step,
+        /// Rows with two lines or a picture, section and panel headers.
+        lg: Step,
+        /// Dialog headers, large tiles' foot.
+        xl: Step,
         control: f32,
         control_small: f32,
         row: f32,

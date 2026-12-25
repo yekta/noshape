@@ -305,6 +305,8 @@ pub enum Drag {
     /// Move a detail circle's label on its leader (`orig`: its
     /// `detail_label_at`).
     MoveDetailLabel { view: ViewId, start: [f64; 2], orig: [f64; 2] },
+    /// Move the letter at one end (0 / 1) of a cutting line (`orig`: its `cut_letters`).
+    MoveCutLetter { view: ViewId, end: usize, start: [f64; 2], orig: [f64; 2] },
     /// Drag a snap point of an auxiliary view's reference indicator (0 / 1
     /// an end, 2 the middle).
     AuxIndicator { view: ViewId, grip: usize, orig: noshape_model::drawing::AuxRef },
@@ -321,9 +323,9 @@ pub enum Drag {
     NoteGrip { id: u64, grip: u8, start: [f64; 2], orig: Annotation },
     /// A note leader's bend: the landing's length (live "Move by grip").
     LeaderBend { id: u64, leader: usize, start: [f64; 2], orig: Annotation },
-    /// A dimension held by one of its lines, or its drag given up with Esc: nothing moves until the release, which leaves
-    /// `select` selected (live hm1224-drw-dimdrag2).
-    HeldDimension { select: Option<u64> },
+    /// A cutting line held, a dimension held by one of its lines, or its drag given up with Esc: nothing moves until the
+    /// release, which leaves `select` selected (live hm1224-drw-dimdrag2, hm1225-drw-sectmid).
+    Held { select: Option<Sel> },
     /// A leader pressed on its line: nothing moves, the release selects it.
     LeaderLine { id: u64, leader: usize },
     /// A leader's node dragged (help A5).

@@ -2,6 +2,7 @@
  "name": "hm1216-vtx3-fillet--t2",
  "about": "block: 40 x 30 x 10 box on Top at the origin; Camera menu > Trimetric (third view, after iso hm1216-vtx and Dimetric hm1216-vtx2). Fillet, field Entities to fillet active (no pick): hover the EXACT projected vertex (sub-px pointer from the camera projection, step atExact) of corners all 8 block corners (z 10 then z 0; hidden ones hovered where they project inside the silhouette); Escape. Hovers jump + 0 px repeat (DECISIONS 8bd7d52ec3); after each: hlog (preselection|selection), the page's last pointermove/mousemove coordinates (evxy), shot (lead 12-16, for psui). Live: identical to take 1 (every hovered id, pointer coordinates, camera).",
  "start": "block",
+ "remembered": {"fillet": {"length:Millimeter": {"radius": "4 mm"}}},
  "steps": [
   {
    "do": "click",

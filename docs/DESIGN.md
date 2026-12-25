@@ -82,9 +82,57 @@ stand 4 px apart and 8 px after the text. Every dropdown is 32 px high like the 
 a split button's arrow is in the middle between the line and the button's edge (`split_arrow`, `split_box`). Every window, dialog and panel
 closes with one cross (`close_mark`). An icon or a word that doesn't fit whole is left out, never cut.
 
+**Rounding is a scale, and what wraps a shape is concentric with it** (user, 12-25). Every corner comes from the theme's `[radius]`; a
+component never brings a number of its own, and none is left to the UI library's defaults.
+- The step is the item's size (next rule), whatever the item is: `xs` 4, `sm` 6, `md` 8, `lg` 12, `xl` 16, and `full` for round things.
+  Two items of one height always have one rounding.
+- What wraps items is the item's step with a plus: `md+` is the box around `md` items. Its radius is computed, never typed: the item's radius plus
+  the room between the two edges, a line between them included. A menu with 4 px room around `md` items is `md+` = 12; a card with 8 px room
+  around `md` rows is 16, the same as `xl`. The room is the same on all sides, so the two curves run side by side all the way round.
+- It holds for everything whose items fill it: menus, dropdowns, lists, popovers, segmented controls, tab bars, rails, toolbars, chip fields, and
+  a header or picture that reaches a card's corner. A small mark standing free inside an item (a key chip in a menu row) keeps its own step.
+- Joined parts (a split button's two halves) round only the outer corners, by the step of the whole.
+- Tests hold it: each wrapper's radius equals its item's plus the room, each item's step matches its height, and the guard refuses a typed-in radius.
+
+**One focus ring** (user, 12-25). It is a wrapper too: 2 px of `border.focus` around the item, its rounding the item's plus the ring, drawn by one
+component as a real outline. Never a shadow with a spread (its corners keep the item's rounding), never a border typed in by a screen.
+It shows only when the keyboard moved the focus. After a click a button shows its pressed fill while its menu is open, and no ring.
+A field one types in shows its focus on its own 1 px edge, which has the field's rounding.
+
+**A menu stands 4 px from what opened it**, its edge in line with the button's edge; it never covers or touches the button.
+
+**Items come in five sizes** (user, 12-25). The same steps set the height, rounding, side room, text and icon size together, in the theme's
+`[size]`. A component picks a step; it never has a height of its own, and there is no height between two steps.
+
+| Step | Height | For |
+|---|---|---|
+| `xs` | 20 | key chips, badges, count marks |
+| `sm` | 28 | table rows, chips in a field, small buttons inside a field or row |
+| `md` | 32 | buttons, fields, dropdowns, menu and dropdown items, list and tree rows, tabs, tool and rail buttons |
+| `lg` | 40 | rows with two lines or a picture, section and panel headers |
+| `xl` | 48 | dialog headers, large tiles' foot; anything taller takes its rounding |
+
+- The same kind of item has the same step everywhere: a menu item is `md` in every menu, a list row is `md` in every list.
+- A bar or box has no height of its own: it is its items plus the room around them (the toolbar: 32 + 2 x 8 = 48, rounding 8 + 8 = 16).
+- Items side by side in one line share one step. Small marks (checkbox, radio, switch) have one size each, drawn in the middle of their row.
+- Only content that wraps or is drawn to scale (notes, pictures, a drawing's own tables) has a free height.
+- The guard counts typed-in heights as it does radii, and a gallery test measures every item: a height that is no step fails.
+
+**One thing is drawn by one component** (user, 12-25). What appears in two places (the title bar with logo and name, a search field, a menu, a
+panel's header, a row) is one component of `crates/ui`, never laid out again by a screen: the same sizes, room, text and place in every window.
+The title bar: logo 22, 5 px, name; 40 px high (an `md` item and 4 px room above and below) in every window; the logo, the name, the
+search field, the buttons and the Mac's window buttons all stand on its middle line, and it starts at the same x in every window.
+
+**A shadow is never cut** (user, 12-25). It fades out fully on every side: nothing beside or below a card paints over it or clips it. The ground is
+painted once, behind all cards; the strips and rooms between them have no fill, and a scrolling area leaves its cards' shadows room.
+
+**Tooltips** (user, 12-25), one behaviour for all of them, in both looks. The first shows after the pointer has rested 400 ms on an item. While
+one shows, and for 300 ms after it went, the next item's shows at once, in the same frame as the item's hover. Off the items it is gone at once.
+No fade in, no fade out, never two, and never one of an item the pointer has already left. A longer help text unfolds later as in Onshape, at once.
+
 **States switch at once** (user, 12-23). Hover, pressed, selected, focused and disabled looks change in the very next frame, on and off:
 no fade, no colour or opacity transition, no sliding highlight, in the components and in the 3D view alike. The `[motion]` tokens are
-only for things that open, close or move (a tooltip, a toast, the camera), never for a state.
+only for things that must be seen moving (a toast, the camera, a spinner), never for a state, a tooltip or a menu.
 
 A click target never gets smaller than it is today. Text fits in all of the app's languages.
 

@@ -3541,8 +3541,8 @@ impl FeatureDialog {
         let d = d.track_focus(h);
         let d = if matches!(look, Focus::Box) { d.on_action(|_: &crate::actions::Undo, _, cx| cx.stop_propagation()).on_action(|_: &crate::actions::Redo, _, cx| cx.stop_propagation()) } else { d };
         match look {
-            Focus::Underline => d.focus(move |s| s.shadow(vec![BoxShadow { color: blue, offset: point(px(0.), px(-2.)), blur_radius: px(0.), spread_radius: px(0.), inset: true }])),
-            Focus::Ring => d.focus(move |s| s.shadow(vec![BoxShadow { color: blue, offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(1.5), inset: false }])),
+            Focus::Underline => noshape_ui::focus_ring(d, h, noshape_ui::shadow_underline(blue)),
+            Focus::Ring => noshape_ui::focus_ring(d, h, noshape_ui::shadow_ring(blue, 1.5)),
             Focus::Box => d,
         }
     }
@@ -5805,8 +5805,8 @@ impl FeatureDialog {
                 d
             })
             .track_focus(focus)
-            .focus(move |s| s.shadow(vec![BoxShadow { color: ring, offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(2.), inset: false }]))
             .map(|d| noshape_ui::foot_button(d, self.show_final))
+            .map(|d| noshape_ui::focus_ring(d, focus, noshape_ui::shadow_ring(ring, 2.)))
             .child("Final")
             .cursor_pointer()
             .tooltip(crate::ui::tooltip("Preview Part Studio up to the rollback bar"))

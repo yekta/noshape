@@ -403,7 +403,7 @@ pub fn param_row(label: impl Into<SharedString>, field: impl IntoElement) -> Div
     h_flex()
         .flex_none()
         .w(noshape_ui::row_width(194.))
-        .h(px(26.))
+        .h(noshape_ui::param_height())
         .pl(noshape_ui::inset(5.))
         .pr(noshape_ui::inset(3.))
         .gap(px(6.))
@@ -743,11 +743,12 @@ fn select_field_inner(id: impl Into<ElementId>, options: Vec<String>, disabled: 
             }
             m
         });
-        crate::os_menu::open_anchored(point(b.origin.x, b.origin.y + b.size.height), Anchor::TopLeft, menu, window, cx);
+        crate::os_menu::open_under(b, 0., false, menu, window, cx);
     });
     let open_key = open.clone();
     let id: ElementId = id.into();
     let selector = id.clone();
+    let ring = opts.focus.clone();
     let field = div()
         .debug_selector(move || selector.to_string())
         .id(id)
@@ -756,7 +757,6 @@ fn select_field_inner(id: impl Into<ElementId>, options: Vec<String>, disabled: 
         .when(opts.focus.is_none(), |d| d.focusable())
         .when_some(opts.focus, |d, f| {
             d.track_focus(&f)
-                .focus(noshape_ui::select_focus)
                 .on_key_down(move |ev: &KeyDownEvent, window, cx| {
                     if matches!(ev.keystroke.key.as_str(), "space" | "enter" | "down") {
                         cx.stop_propagation();
@@ -768,6 +768,7 @@ fn select_field_inner(id: impl Into<ElementId>, options: Vec<String>, disabled: 
         .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
         .child(div().flex_1().truncate().map(|d| if current >= user_from { d.child(crate::ui::user_text(label)) } else { d.child(label) }))
         .child(select_arrow())
+        .when_some(ring, |d, f| noshape_ui::focus_ring(d, &f, noshape_ui::select_focus))
         // A click whose press closed an open list (another select's) only closes it: Chrome swallows it (live2
         // fields-exp377-face-dxf-3 s11, Options clicked with Format's list open).
         .on_click(move |e, window, cx| {
@@ -823,10 +824,10 @@ pub trait OsDropdownExt: IntoElement + Sized {
             });
             OPEN_DROPDOWNS.with(|o| o.borrow_mut().insert(key.clone(), menu.downgrade()));
             // Near the window's right edge the menu aligns to the button's right.
-            let (x, anchor) = if b.right() + px(260.) > window.viewport_size().width { (b.right(), Anchor::TopRight) } else { (b.origin.x, Anchor::TopLeft) };
-            let gap = px(menu.read(cx).field_gap());
-            menu.update(cx, |m, _| m.set_flip(point(x, b.top())));
-            crate::os_menu::open_anchored(point(x, b.bottom() + gap), anchor, menu, window, cx);
+            let right = b.right() + px(260.) > window.viewport_size().width;
+            let gap = menu.read(cx).field_gap();
+            menu.update(cx, |m, _| m.set_flip(point(if right { b.right() } else { b.left() }, b.top())));
+            crate::os_menu::open_under(b, gap, right, menu, window, cx);
         });
         let on_key = open.clone();
         // A click on the button while its own menu is open only closes it (live2 drw-hcallout-fit, drw-hatch-panel: a
@@ -899,7 +900,7 @@ pub trait OsDropupExt: IntoElement + Sized {
             .on_click(move |_, window, cx| {
                 let (f, b) = (f.clone(), bounds.get());
                 let menu = crate::os_menu::OsMenu::build(window, cx, move |m, window, cx| f(m, window, cx));
-                crate::os_menu::open_anchored(point(b.right(), b.top()), Anchor::BottomRight, menu, window, cx);
+                crate::os_menu::open_over(b, b.top(), true, menu, window, cx);
             })
     }
 }

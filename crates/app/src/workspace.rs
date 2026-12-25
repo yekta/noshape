@@ -73,6 +73,8 @@ pub struct Workspace {
     pub(crate) switcher: Option<(Vec<TabId>, usize)>,
     /// Tab manager (Alt+T), docked left like Onshape's.
     tab_manager: Option<(Entity<crate::tab_manager::TabManager>, Subscription)>,
+    /// The "+" menu last opened.
+    add_menu: Option<WeakEntity<crate::os_menu::OsMenu>>,
     /// Pictures for the tab hover card.
     pub(crate) tab_thumbs: Entity<crate::tab_thumbs::TabThumbs>,
     /// The pointer is over the navbar, which shows Onshape's selection-count
@@ -178,7 +180,7 @@ impl Workspace {
         let thumbnailer = cx.new(|cx| crate::start_thumbnail::Thumbnailer::new(doc.clone(), gpu.clone(), cx));
         let tab_thumbs = cx.new(|_| crate::tab_thumbs::TabThumbs::new(doc.clone()));
         noshape_render::perf::milestone("workspace: thumbnailers");
-        let mut this = Self { behind: Default::default(), behind_refs: Vec::new(), behind_task: None, fs_errors: None, fs_errors_task: None, tab_thumbs, tab_scroll: ScrollHandle::new(), reveal_active_tab: true, navbar_hovered: false, cursor_sync: Default::default(), doc, gpu, active, views: HashMap::new(), focus: cx.focus_handle(), slices: None, logo_focus: cx.focus_handle().tab_stop(true), notices_focus: cx.focus_handle().tab_stop(true), chrome_focus: [cx.focus_handle(), cx.focus_handle()], history: None, release_drafts: None, recent: Vec::new(), switcher: None, tab_manager: None, doc_panel: None, renaming_tab: None, renaming_doc: None, tab_gap: None, shortcut_sheet: None, units_panel: None, reference_manager: None, open_folder: None, fs_notices: None, notifications_open: false, fs_search: None, create_drawing: None, _thumbnailer: thumbnailer, toast: None, tabs_workspace: None, toasts: Default::default(), _subs: subs };
+        let mut this = Self { behind: Default::default(), behind_refs: Vec::new(), behind_task: None, fs_errors: None, fs_errors_task: None, tab_thumbs, tab_scroll: ScrollHandle::new(), reveal_active_tab: true, navbar_hovered: false, cursor_sync: Default::default(), doc, gpu, active, views: HashMap::new(), focus: cx.focus_handle(), slices: None, logo_focus: cx.focus_handle().tab_stop(true), notices_focus: cx.focus_handle().tab_stop(true), chrome_focus: [cx.focus_handle(), cx.focus_handle()], history: None, release_drafts: None, recent: Vec::new(), switcher: None, tab_manager: None, add_menu: None, doc_panel: None, renaming_tab: None, renaming_doc: None, tab_gap: None, shortcut_sheet: None, units_panel: None, reference_manager: None, open_folder: None, fs_notices: None, notifications_open: false, fs_search: None, create_drawing: None, _thumbnailer: thumbnailer, toast: None, tabs_workspace: None, toasts: Default::default(), _subs: subs };
         this._subs.push(focus_lost);
         // Another document may have a new version when the window comes back.
         this._subs.push(cx.observe_window_activation(window, |this: &mut Self, window, cx| {
@@ -1695,10 +1697,9 @@ impl Workspace {
             .w(px(crate::ui::rail_w()))
             .relative()
             .when(!noshape_ui::floating(), |c| c.bg(pal.rail).border_r_1().border_color(pal.border))
-            .when(tm_open && noshape_ui::floating(), |c| c.bg(noshape_ui::paint(noshape_ui::t().shell.rail_on)))
-            .when(tm_open && !noshape_ui::floating(), |c| c.child(div().absolute().left_0().top_0().bottom_0().w(px(4.)).bg(pal.accent)))
-            .when(tm_open, |c| c.child(crate::ui::glyph("tab-search", 20., pal.accent)))
-            .when(!tm_open, |c| c.child(crate::assets::icon("tab-search", 20., cx)))
+            .when(tm_open && !noshape_ui::floating(), |c| c.child(div().absolute().left_0().top_0().bottom_0().w(px(4.)).bg(pal.accent)).child(crate::ui::glyph("tab-search", 20., pal.accent)))
+            .when(!tm_open || noshape_ui::floating(), |c| c.child(crate::assets::icon("tab-search", 20., cx)))
+            .map(|c| noshape_ui::rail_foot_button(c, tm_open, cx))
             .tooltip("Tab manager (alt/⌥+t)")
             .map(|d| noshape_app_core::ui_script::mark(d, || "button:Tab manager".into()))
             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.toggle_tab_manager(window, cx)));
@@ -1707,7 +1708,8 @@ impl Workspace {
         // Render Studio) are not part of noshape.
         // A protected workspace takes no new tabs: "+" greyed, inert (live wp-932).
         let protected = self.doc.read(cx).session.is_protected();
-        let add = cell("add-tab", cx).w(px(34.)).child(crate::ui::glyph("plus", 20., if protected { gpui_kit::rgb(0xc0c0c0) } else { crate::theme::themed(0x555555, 0xcccccc) })).tooltip("Insert new tab").map(|d| noshape_app_core::ui_script::mark(d, || "button:Insert new tab".into())).on_click(move |_, window, cx| {
+        let add_open = self.add_menu.as_ref().is_some_and(|m| crate::os_menu::is_open_menu(m, cx));
+        let add = cell("add-tab", cx).w(px(34.)).map(|c| noshape_ui::tab_bar_button(c, add_open, cx)).child(crate::ui::glyph("plus", 20., if protected { gpui_kit::rgb(0xc0c0c0) } else { crate::theme::themed(0x555555, 0xcccccc) })).tooltip("Insert new tab").map(|d| noshape_app_core::ui_script::mark(d, || "button:Insert new tab".into())).on_click(move |_, window, cx| {
             if protected {
                 return;
             }
@@ -1737,6 +1739,7 @@ impl Workspace {
             });
             // Live 2414: Escape leaves it open (a click elsewhere closes it).
             crate::os_menu::mark_page_dropdown(&menu, cx);
+            view.update(cx, |t, _| t.add_menu = Some(menu.downgrade()));
             let h = window.viewport_size().height;
             crate::os_menu::open_anchored(point(px(crate::ui::rail_w()), h - px(crate::ui::tab_bar_h())), Anchor::BottomLeft, menu, window, cx);
         });
@@ -3019,7 +3022,6 @@ impl Workspace {
             h_flex()
                 .id("fs-notices-btn")
                 .track_focus(&self.notices_focus)
-                .focus(|s| s.shadow(vec![BoxShadow { color: gpui_kit::rgb(0x1651b0).into(), offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(1.5), inset: false }]))
                 .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
                     if matches!(ev.keystroke.key.as_str(), "enter" | "space") {
                         cx.stop_propagation();
@@ -3029,6 +3031,7 @@ impl Workspace {
                 .h(px(32.))
                 .px(px(6.))
                 .rounded(px(noshape_ui::t().radius.control))
+                .map(|d| noshape_ui::focus_ring(d, &self.notices_focus, noshape_ui::shadow_ring(gpui_kit::rgb(0x1651b0), 1.5)))
                 .cursor_pointer()
                 .hover(|d| d.bg(p().border))
                 .when(self.fs_notices.is_some(), |d| d.bg(p().border))

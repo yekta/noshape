@@ -6133,8 +6133,9 @@ Examples:
 | `image` | integer |  | Image id. |
 | `view_label` | integer |  | View id: drag its label. |
 | `break_line` | integer |  | Broken view id: drag break `index`. |
-| `index` | integer |  | break_line: the break (0 = first). |
+| `index` | integer |  | break_line: the break (0 = first). cutting_line: the end, with `part`. |
 | `cutting_line` | integer |  | Section view id: drag its cutting line. |
+| `part` | one of `line`, `end`, `letter` |  | cutting_line: what is dragged: the line; its end `index` (0 = first, 1 = last), which slides along the line with its arrow and letter; or that end's letter alone. |
 | `by` | array of number |  | The drag [dx, dy] (sheet mm). |
 | `to` | array of number |  | annotation / table / image: where its position goes (sheet mm). |
 | `alone` | boolean |  | annotation: Shift (its group doesn't follow). |

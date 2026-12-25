@@ -173,6 +173,12 @@ impl MenuEntry {
 pub fn open_tool_menu(entries: &[MenuEntry], ed: &Entity<DrawingEditor>, e: &ClickEvent, window: &mut Window, cx: &mut App) {
     let (entries, ed2) = (entries.to_vec(), ed.clone());
     let menu = crate::os_menu::OsMenu::build(window, cx, move |m, w, cx| fill_os_menu(m.toolbar_list(), &entries, &ed2, w, cx));
+    if let Some(b) = window.click_bounds().filter(|_| noshape_ui::floating()) {
+        // From a split tool's arrow: the menu starts at the tool's left edge.
+        let tool = if b.size.width <= px(crate::ui::TOOL_CARET_W) { px(crate::ui::TOOL_CELL) } else { px(0.) };
+        let group = Bounds { origin: point(b.left() - tool, b.top()), size: size(b.size.width + tool, b.size.height) };
+        return crate::os_menu::open_under(group, 0., false, menu, window, cx);
+    }
     let x = e.position().x - px(34.);
     crate::os_menu::open_anchored(point(x, px(crate::ui::navbar_h() + 36.)), Anchor::TopLeft, menu, window, cx);
 }
@@ -2089,13 +2095,15 @@ impl DrawingEditor {
             let (Some(&first), Some(&last)) = (line.points.first(), line.points.last()) else { continue };
             // Live2 recheck-1119: the arrows and letters tan, a tan grip at both ends of each arrow (the line's end and
             // the tip), a light-blue one on the model point it follows (its anchor).
-            for (ti, t) in b.geometry.texts.iter().enumerate().filter(|(_, t)| mine(t.pick)) {
+            let moved = b.resolved.view(v).map_or([[0.0; 2]; 2], |w| w.cut_letters);
+            for (k, (ti, t)) in b.geometry.texts.iter().enumerate().filter(|(_, t)| mine(t.pick)).enumerate() {
                 if tint {
                     let (pts, idx) = font::text_fill_font(t, b.geometry.text_font(ti));
                     tri(mesh, &pts, &idx);
                 }
-                let end = if (t.pos[0] - first[0]).hypot(t.pos[1] - first[1]) <= (t.pos[0] - last[0]).hypot(t.pos[1] - last[1]) { first } else { last };
-                let d = [t.pos[0] - end[0], t.pos[1] - end[1]];
+                // (Its arrow stays where a dragged letter was.)
+                let (end, off) = if k == 0 { (first, moved[0]) } else { (last, moved[1]) };
+                let d = [t.pos[0] - off[0] - end[0], t.pos[1] - off[1] - end[1]];
                 let l = d[0].hypot(d[1]).max(1e-9);
                 let sight = [d[0] / l, d[1] / l];
                 let reach = (l - 1.1 * t.height).max(0.0);
@@ -2202,6 +2210,12 @@ impl DrawingEditor {
                 && !frames.iter().any(|f| f.0 == *v)
             {
                 frames.push((*v, sheet_marks().selected.hex()));
+            }
+            // A selected cutting line keeps its section framed as hovered (live2 hm1225-drw-sectmid, two takes alike).
+            if let Sel::CutLine(v) = s
+                && !frames.iter().any(|f| f.0 == *v)
+            {
+                frames.push((*v, sheet_marks().related.hex()));
             }
         }
         // Edit section… open: the section framed orange (live workflows-1123 08 s7-9).

@@ -167,7 +167,7 @@ impl DrawingEditor {
         if let Drag::MoveAnnotation { orig, .. } = &self.drag
             && orig.kind.is_dimension()
         {
-            self.drag = Drag::HeldDimension { select: Some(orig.id) };
+            self.drag = Drag::Held { select: Some(Sel::Annotation(orig.id)) };
             self.overlay = Overlay::default();
             self.drag_grab = None;
             self.infer_lines.clear();
@@ -626,7 +626,7 @@ impl DrawingEditor {
     /// What a Select click or right-click at `s` selects: a view's edge selects the view (live: a right-click on a
     /// detail view at the part's corner, on its edges, reads VIEW Detail, drw-detail-id-profile-tips s6; no take shows
     /// one edge selected by a click).
-    fn select_target(&self, pick: Option<u32>, s: [f64; 2]) -> Option<Sel> {
+    pub(crate) fn select_target(&self, pick: Option<u32>, s: [f64; 2]) -> Option<Sel> {
         match self.sel_at(pick, s) {
             Some(Sel::Edge(v, _)) => Some(Sel::View(v)),
             sel => sel,
@@ -1787,13 +1787,13 @@ impl DrawingEditor {
             Drag::SelectCells { .. } => self.update_preview(cx),
             // Nothing the box would pick is lit before the release (live fc-1121's own shots, hm1224-drw-box s23-77).
             Drag::SelectBox { .. } => cx.notify(),
-            Drag::MoveTable { .. } | Drag::MoveFormatLine { .. } | Drag::ResizeTable { .. } | Drag::TableDivider { .. } | Drag::MoveBreak { .. } | Drag::MoveSectionLine { .. } | Drag::MoveDetailCircle { .. } | Drag::ResizeDetailCircle { .. } | Drag::MoveDetailLabel { .. } | Drag::MoveSectionPoint { .. } | Drag::AuxIndicator { .. } | Drag::NoteGrip { .. } | Drag::MoveViewLabel { .. } => {
+            Drag::MoveTable { .. } | Drag::MoveFormatLine { .. } | Drag::ResizeTable { .. } | Drag::TableDivider { .. } | Drag::MoveBreak { .. } | Drag::MoveSectionLine { .. } | Drag::MoveDetailCircle { .. } | Drag::ResizeDetailCircle { .. } | Drag::MoveDetailLabel { .. } | Drag::MoveCutLetter { .. } | Drag::MoveSectionPoint { .. } | Drag::AuxIndicator { .. } | Drag::NoteGrip { .. } | Drag::MoveViewLabel { .. } => {
                 let drag = self.drag.clone();
                 self.extra_drag_move(&drag, cx);
             }
             // Nothing is lit while a leader is held by its line (live hm1224-drw-leaderdrag s41-44), nor a dimension
-            // (hm1224-drw-dimdrag2 s37).
-            Drag::LeaderLine { .. } | Drag::HeldDimension { .. } => {
+            // (hm1224-drw-dimdrag2 s37), nor a cutting line (hm1225-drw-sectmid).
+            Drag::LeaderLine { .. } | Drag::Held { .. } => {
                 if self.hover.take().is_some() {
                     self.redraw(cx);
                 }
@@ -2202,8 +2202,8 @@ impl DrawingEditor {
                 }
             }
             Drag::LeaderLine { id, leader } => self.select_leader(id, leader, cx),
-            Drag::HeldDimension { select } => {
-                self.selection = select.map(Sel::Annotation).into_iter().collect();
+            Drag::Held { select } => {
+                self.selection = select.into_iter().collect();
                 self.redraw(cx);
             }
             Drag::Pending { button: Button::Right, pick, .. } => self.open_context_menu(pick, e.position, window, cx),
@@ -2262,7 +2262,7 @@ impl DrawingEditor {
             // A box adds to the selection; Shift+drag makes none (live2 feel/drawing.json F3).
             Drag::SelectBox { start } if !e.modifiers.shift => self.select_in_box(start, self.cursor, true, cx),
             Drag::SelectBox { .. } => {}
-            Drag::MoveTable { .. } | Drag::MoveFormatLine { .. } | Drag::ResizeTable { .. } | Drag::TableDivider { .. } | Drag::MoveBreak { .. } | Drag::MoveSectionLine { .. } | Drag::MoveDetailCircle { .. } | Drag::ResizeDetailCircle { .. } | Drag::MoveDetailLabel { .. } | Drag::MoveSectionPoint { .. } | Drag::AuxIndicator { .. } | Drag::NoteGrip { .. } | Drag::MoveViewLabel { .. } | Drag::LeaderBend { .. } | Drag::LeaderEnd { .. } | Drag::LeaderNode { .. } => {
+            Drag::MoveTable { .. } | Drag::MoveFormatLine { .. } | Drag::ResizeTable { .. } | Drag::TableDivider { .. } | Drag::MoveBreak { .. } | Drag::MoveSectionLine { .. } | Drag::MoveDetailCircle { .. } | Drag::ResizeDetailCircle { .. } | Drag::MoveDetailLabel { .. } | Drag::MoveCutLetter { .. } | Drag::MoveSectionPoint { .. } | Drag::AuxIndicator { .. } | Drag::NoteGrip { .. } | Drag::MoveViewLabel { .. } | Drag::LeaderBend { .. } | Drag::LeaderEnd { .. } | Drag::LeaderNode { .. } => {
                 let name = match drag {
                     Drag::MoveFormatLine { .. } => "Move",
                     Drag::LeaderBend { .. } | Drag::LeaderEnd { .. } | Drag::LeaderNode { .. } => "Move by grip",
@@ -2272,6 +2272,7 @@ impl DrawingEditor {
                     Drag::MoveSectionLine { .. } => "Move cutting line",
                     Drag::MoveBreak { .. } => "Move break",
                     Drag::MoveSectionPoint { .. } => "Edit cutting line",
+                    Drag::MoveCutLetter { .. } => "Move view label",
                     Drag::AuxIndicator { .. } => "Edit view reference indicator",
                     Drag::MoveViewLabel { .. } => "Move view label",
                     Drag::NoteGrip { grip: 2, .. } => "Rotate note",
@@ -2320,14 +2321,7 @@ impl DrawingEditor {
     /// `d`: partial when an end lies inside the part (a closed region of the
     /// parent view's visible edges).
     fn section_partial_by_ends(&self, d: &mut Drawing, view: ViewId) {
-        let sheet = &d.sheets[self.sheet];
-        let Some(v) = sheet.view(view) else { return };
-        let ViewKind::Section { parent, line, .. } = &v.kind else { return };
-        let (Some(a), Some(b)) = (line.first(), line.last()) else { return };
-        let Some(pl) = self.placement(*parent) else { return };
-        let pk = self.pk();
-        let inside = |p: &[f64; 2]| pk.view_region_at(*parent, pl.to_sheet(*p)).is_some();
-        let partial = inside(a) || inside(b);
+        let Some(partial) = d.sheets[self.sheet].view(view).and_then(|v| self.pk().section_partial(v)) else { return };
         if let Some(v) = d.sheets[self.sheet].view_mut(view) {
             v.partial = partial;
         }
@@ -2584,7 +2578,7 @@ impl DrawingEditor {
             && b.resolved.annotations.iter().any(|a| a.id == id && a.kind.is_dimension())
             && !b.on_dimension_handle(id, start, self.pk().tol_mm(noshape_scene::drawing_tools::SELECT_TEXT_REACH_PX))
         {
-            return Drag::HeldDimension { select: None };
+            return Drag::Held { select: None };
         }
         if fresh {
             self.selection = vec![sel];

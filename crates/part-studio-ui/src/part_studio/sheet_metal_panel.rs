@@ -898,7 +898,7 @@ impl PartStudioView {
                 .border_color(grid)
                 // Live (sm-092, sm-094, workflows-1123 02 s19/s23): a 2 px #1651b0 outline on the selected cell, or round
                 // the row from its "#" (after the grid lines: their grey had taken the outline's colour).
-                .when(at.is_some_and(|a| selected == Some(a) && a.2 > 0), |d| d.border_2().border_color(gpui_kit::rgb(0x1651b0)))
+                .when(at.is_some_and(|a| selected == Some(a) && a.2 > 0), |d| noshape_ui::cell_frame(d, |d| d.border_2().border_color(gpui_kit::rgb(0x1651b0))))
                 .bg(fill)
                 .when(bold, |d| d.font_weight(noshape_ui::bold()))
                 .child(div().truncate().child(text))
@@ -995,8 +995,7 @@ impl PartStudioView {
                     .items_center()
                     .px(px(2.))
                     .bg(editable)
-                    .border_2()
-                    .border_color(gpui_kit::rgb(0x1651b0))
+                    .map(|d| noshape_ui::cell_editor(d, true, gpui_kit::rgb(0x1651b0)))
                     .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.247), offset: point(px(1.), px(1.)), blur_radius: px(6.), spread_radius: px(0.), inset: true }])
                     .map(noshape_ui::cell_edit)
                     .text_size(px(13.33))
@@ -1070,7 +1069,7 @@ impl PartStudioView {
                 .child(cell(140., readonly, false, plain(r.angle).into(), Some((0, i, 3))))
                 .child(cell(140., readonly, false, r.up.map_or("", |u| if u { "Up" } else { "Down" }).into(), Some((0, i, 4))))
                 .child(edit_cell(i, 5, plain(r.k_factor)))
-                .when(row_on, |d| d.child(div().absolute().top(px(-1.)).left(px(-1.)).right_0().bottom_0().border_2().border_color(gpui_kit::rgb(0x1651b0))))
+                .when(row_on, |d| d.child(div().absolute().top(px(-1.)).left(px(-1.)).right_0().bottom_0().map(|d| noshape_ui::cell_editor(d, true, gpui_kit::rgb(0x1651b0)))))
         });
         let scroll = self.ui.sm_bends_scroll.clone();
         // The table scrolls inside the panel's width (its columns are wider).
@@ -1094,7 +1093,7 @@ impl PartStudioView {
                 .border_b_1()
                 .border_color(grid)
                 .bg(editable)
-                .when(open, |d| d.relative().child(div().debug_selector(move || boxed.clone()).absolute().top(px(-1.)).left(px(-1.)).right_0().bottom_0().border_2().border_color(gpui_kit::rgb(0x1651b0))))
+                .when(open, |d| d.relative().child(div().debug_selector(move || boxed.clone()).absolute().top(px(-1.)).left(px(-1.)).right_0().bottom_0().map(|d| noshape_ui::cell_editor(d, true, gpui_kit::rgb(0x1651b0)))))
                 .when(!open, |d| d.child(div().flex_1().truncate().child(text)).child(crate::ui::menu_arrow("ui-select-caret", 7., gpui_kit::rgb(0x333333))))
         };
         let lists_open: Vec<[bool; 2]> = (0..joints.len()).map(|i| ["sm-joint-type", "sm-joint-style"].map(|k| crate::os_ui::dropdown_open(&format!("{k}-{i}"), cx))).collect();

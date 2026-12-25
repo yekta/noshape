@@ -1566,6 +1566,13 @@ impl DrawingEditor {
         {
             return Some(Drag::MoveDetailCircle { view: v, start, orig: *center });
         }
+        // The centre of a circle not selected holds its parent: nothing moves (live hm1225-drw-detail3 s95-100).
+        if matches!(self.tool, Tool::Select)
+            && let Some(Sel::View(parent)) = self.select_target(pick, start)
+            && self.on_detail_centre(parent, start)
+        {
+            return Some(Drag::None);
+        }
         // A snap point of a selected auxiliary view's reference indicator.
         let aux = self.aux_dot_views().into_iter().find_map(|v| Some((v, self.aux_grip_at(v, start)?)));
         if let Some((view, grip)) = aux {
@@ -1645,15 +1652,15 @@ impl DrawingEditor {
                     self.cut_drag = Some((v, drawn.view(v).is_some_and(|x| x.cut_lost), drawn.section_points(v).unwrap_or_default()));
                     return Some(Drag::MoveSectionPoint { view: v, index, orig: self.drawn_section_points(v)? });
                 }
-                // An arrow or its letter: nothing moves, the line is selected (live hm1224-drw-sectline). The line's body:
-                // the press selects the parent view and nothing moves (live2 drw-tools-1119).
-                let on_line = self.drawn_cut_line(v).is_some_and(|l| l.windows(2).any(|w| views::dist_to_segment(start, w[0], w[1]) < self.tol_mm(6.0)));
-                if !on_line {
+                // A letter: it moves alone (live hm1224-drw-sectline2).
+                if let Some((end, _)) = self.cut_letters(v).into_iter().enumerate().find(|(_, (p, h))| (p[0] - start[0]).abs().max((p[1] - start[1]).abs()) < h * 0.8) {
                     self.selection = vec![Sel::CutLine(v)];
-                } else if let Some(p) = sheet.parent_of(v) {
-                    self.selection = vec![Sel::View(p)];
+                    return Some(Drag::MoveCutLetter { view: v, end, start, orig: sheet.view(v)?.cut_letters[end] });
                 }
-                Some(Drag::None)
+                // An arrow or the line's body: nothing moves, the release selects the line (live hm1224-drw-sectline,
+                // hm1225-drw-sectmid, two takes alike each).
+                self.selection.clear();
+                Some(Drag::Held { select: Some(Sel::CutLine(v)) })
             }
             PickTarget::AuxIndicator(v) => {
                 let grip = self.aux_grip_at(v, start)?;
@@ -1902,6 +1909,8 @@ impl DrawingEditor {
                 Self::drag_aux_grip(sheet, *view, *grip, orig, &ind, c, self.drawing.props.view_tab.aux_arrow_format);
             }
             Drag::MoveSectionPoint { view, index, orig } => {
+                // (Nothing is selected while it moves, nor after: live hm1224-drw-sectiondrag.)
+                self.selection.clear();
                 let Some(parent) = sheet.parent_of(*view) else { return };
                 let Some(ppl) = self.placement(parent) else { return };
                 let p = self.snap_at(c).filter(|s| s.view == parent).map(|s| s.p).unwrap_or_else(|| ppl.to_view(c));
@@ -1924,6 +1933,13 @@ impl DrawingEditor {
                 let dv = sub(ppl.to_view(c), ppl.to_view(*start));
                 if let Some(ViewKind::Detail { center, .. }) = sheet.view_mut(*view).map(|v| &mut v.kind) {
                     *center = add(*orig, dv);
+                }
+            }
+            Drag::MoveCutLetter { view, end, start, orig } => {
+                // (Nothing is selected while it moves, nor after.)
+                self.selection.clear();
+                if let Some(x) = sheet.view_mut(*view) {
+                    x.cut_letters[*end] = add(*orig, sub(c, *start));
                 }
             }
             Drag::MoveDetailLabel { view, start, orig } => {

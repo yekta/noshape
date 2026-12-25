@@ -510,6 +510,10 @@ pub struct DrawingView {
     /// view (live hm1224-drw-sectline).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub cut_ends: bool,
+    /// Section views: how far each end's letter was dragged from its place past the arrow (sheet mm; live
+    /// hm1224-drw-sectline2).
+    #[serde(default, skip_serializing_if = "letters_in_place")]
+    pub cut_letters: [[f64; 2]; 2],
     /// Section views: the model point the cutting line was placed through
     /// (its first click, on a snap) and where it was (parent view
     /// coordinates); the line follows it (live request 1625).
@@ -873,6 +877,7 @@ impl Default for DrawingView {
             explode: None,
             partial: false,
             cut_ends: false,
+            cut_letters: [[0.0; 2]; 2],
             cut_anchor: None,
             cut_lost: false,
             sync_breaks: None,
@@ -4333,6 +4338,10 @@ pub const LINE_THICKNESSES: [f64; 19] = [0.13, 0.15, 0.18, 0.20, 0.25, 0.30, 0.3
 
 fn no_tips(t: &[f64; 2]) -> bool {
     *t == [0.0; 2]
+}
+
+fn letters_in_place(letters: &[[f64; 2]; 2]) -> bool {
+    *letters == [[0.0; 2]; 2]
 }
 
 fn no_arms(a: &[f64; 4]) -> bool {

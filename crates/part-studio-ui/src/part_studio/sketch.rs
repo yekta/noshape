@@ -8,7 +8,7 @@ use super::PartStudioView;
 use crate::actions::*;
 use crate::assets::icon_path;
 use crate::os_menu::OsContextMenuExt as _;
-use crate::sketch_mode::{ConstraintTool, EditOutcome, ExternalSnap, PickList, SketchEditor, Tool};
+use crate::sketch_mode::{ConstraintTool, EditOutcome, ExternalSnap, PickList, PressHold, SketchEditor, Tool};
 use crate::theme::{p, with_alpha};
 use crate::viewport::{Viewport, ViewportEvent};
 use glam::{DVec2, DVec3};
@@ -2375,6 +2375,18 @@ impl PartStudioView {
             ed.world_per_px = wpp;
             ed.screen_map = sketch_screen_map(vp.read(cx), ed);
         }
+        let now = vp.read(cx).now();
+        if let Some(ed) = &mut self.sketch {
+            match ev {
+                ViewportEvent::ToolDown { position, .. } => ed.hold = Some(PressHold::new(*position, now)),
+                ViewportEvent::ToolDrag { position, .. } | ViewportEvent::ToolUp { position, .. } => {
+                    if let Some(h) = &mut ed.hold {
+                        h.moved(*position, now);
+                    }
+                }
+                _ => {}
+            }
+        }
         // Sketch input waits for a dimension solve off the UI thread (the view still turns, hover still shows).
         if self.ui.sketch_solve.is_some() && !matches!(ev, ViewportEvent::CameraChanged | ViewportEvent::Hover(_)) {
             return true;
@@ -2747,9 +2759,9 @@ impl PartStudioView {
                 };
                 // A part edge's lit middle is taken before the unseen copy of an edge picked earlier, and before the Origin
                 // (live2 hm1223-edgemid s392, s208).
-                let mid_lit = matches!(&self.hover, Some(Reference::Implicit { inference: noshape_model::reference::Inference::Midpoint, .. }))
-                    && self.sketch.as_ref().is_some_and(|s| super::behaviors::takes_edge_midpoints(s.tool));
                 let unseen = |e: &noshape_sketch::EntityId| self.sketch_data(cx).is_some_and(|d| d.sketch.entity(*e).is_some_and(|x| x.reference_only));
+                let middle = self.part_edge_middle_at(*position, hovered.as_ref().is_some_and(unseen), cx);
+                let mid_lit = middle.is_some();
                 let hovered = hovered.filter(|e| !(mid_lit && unseen(e)));
                 let tip = self.handle_tip_pick(hit, cx).filter(|x| x.1).map(|x| x.0);
                 if let Some(h) = hovered
@@ -2796,7 +2808,7 @@ impl PartStudioView {
                     cx.notify();
                     return true;
                 }
-                let hovered = match (hovered, self.hover.clone().filter(|r| !skip_plane(r)), tool_now) {
+                let hovered = match (hovered, middle.or_else(|| self.hover.clone()).filter(|r| !skip_plane(r)), tool_now) {
                     // Offset: a model edge or another sketch's curve offsets through a linked reference curve (live's
                     // OFFSET externalMaster), which follows the model.
                     (None, Some(r), Some(Tool::Offset))
@@ -3962,8 +3974,13 @@ impl PartStudioView {
         self.ui.dim_restore = None;
         let units = self.doc.read(cx).session.doc.settings.units;
         // Enter on the untouched box keeps the exact value (the box shows it
-        // rounded to 6 / 7 decimals).
-        if self.sketch_data(cx).and_then(|data| crate::sketch_mode::dimension_edit_text(&data, cid, &units)).is_some_and(|shown| shown == text.trim()) {
+        // rounded to 6 / 7 decimals). So does its typed value typed again, no step to undo (live
+        // ev1212-sketch-dimension-dblclick-retyped-same: 30, 30 again, Ctrl+Z takes back the first).
+        let vars = self.sketch_variables(cx);
+        let unchanged = self.sketch_data(cx).is_some_and(|data| {
+            crate::sketch_mode::dimension_edit_text(&data, cid, &units).is_some_and(|shown| shown == text.trim()) || crate::sketch_mode::same_dimension_text(&data, cid, text, &units, &vars)
+        });
+        if unchanged {
             let data = self.sketch_data(cx);
             if let Some(ed) = &mut self.sketch {
                 // A new dimension leaves nothing selected (see below).
@@ -3987,7 +4004,6 @@ impl PartStudioView {
             cx.notify();
             return;
         }
-        let vars = self.sketch_variables(cx);
         // Live (input behaviour, qa4 F6/F7): an unknown `#w` opens the Create
         // variable popup; other text that doesn't evaluate puts the field in
         // its invalid state (✓ disabled, the box stays open), no message.
@@ -4361,6 +4377,22 @@ impl PartStudioView {
         let (o, d) = self.vp().read(cx).ray(position);
         let hits = noshape_model::interaction::entities_along_ray(&self.display, o, d, 0.0, &|_| false, 8);
         hits.into_iter().find(|h| matches!(h.reference, Reference::Face(_))).map(|h| h.reference)
+    }
+
+    /// The middle of the part edge a click at `position` takes with a tool that takes them: the lit one, else by where the
+    /// click is, over the edge itself, over its `unseen` copy from an earlier pick (live2 hm1223-edgemid s392) and before
+    /// the hover is back.
+    fn part_edge_middle_at(&self, position: DVec2, unseen: bool, cx: &App) -> Option<Reference> {
+        use noshape_model::reference::Inference;
+        self.sketch.as_ref().filter(|s| super::behaviors::takes_edge_midpoints(s.tool))?;
+        let lit = self.hover.as_ref().filter(|r| matches!(r, Reference::Implicit { inference: Inference::Midpoint, .. }));
+        let by_place = !self.vp().read(cx).hover_settled() || (lit.is_none() && (unseen || matches!(self.hover, Some(Reference::Edge(_)))));
+        if !by_place || self.lit_vertex_at(position, cx).is_some() {
+            return lit.cloned();
+        }
+        let edge = self.model_edge_at(position, cx)?;
+        let middle = self.vp().read(cx).project(self.edge_midpoint(&edge)?)?;
+        super::behaviors::in_midpoint_window(middle, position, super::behaviors::TOOL_MIDPOINT_WINDOW_PX).then(|| Reference::Implicit { on: Box::new(edge), inference: Inference::Midpoint })
     }
 
     fn model_edge_at(&self, position: DVec2, cx: &App) -> Option<Reference> {
@@ -6672,7 +6704,7 @@ impl PartStudioView {
             if transform {
                 let text = transform_value_text(h, d, &units);
                 out.push(
-                    noshape_ui::handle_box(div().absolute().left(px(x - 37.5)).top(px(y - 13.)))
+                    noshape_ui::handle_box(div().absolute().left(px(x - 37.5)).top(px(y - noshape_ui::handle_half())))
                         .id(SharedString::from(format!("sk-xf-{h:?}")))
                         .px(px(6.))
                         .flex()
@@ -6722,7 +6754,7 @@ impl PartStudioView {
                 && *eh == h
                 && finished == Some(id)
             {
-                out.extend(pattern_box.take().map(|b| b.absolute().left(px(x - 40.)).top(px(y - 13.)).w(px(80.)).occlude().into_any_element()));
+                out.extend(pattern_box.take().map(|b| b.absolute().left(px(x - 40.)).top(px(y - noshape_ui::handle_half())).w(px(80.)).occlude().into_any_element()));
                 continue;
             }
             let (text, init) = match pattern_value_dim(h) {
@@ -8134,7 +8166,7 @@ impl PartStudioView {
             let view = cx.entity();
             let members: Vec<Tool> = group.to_vec();
             let caret = search_lit(crate::ui::tool_caret(SharedString::from(format!("skm-{:?}", group[0])), cx), caret_lit, format!("caret {face:?}")).dropdown_menu(move |mut menu, window, _| {
-                menu = crate::ui::fit_tool_menu(menu.min_w(px(180.)), window);
+                menu = crate::ui::fit_split_menu(menu.min_w(px(180.)), window);
                 for t in &members {
                     let (v, t) = (view.clone(), *t);
                     let label: &'static str = t.label();
@@ -8287,7 +8319,7 @@ impl PartStudioView {
         );
         let view = cx.entity();
         let caret = search_lit(crate::ui::tool_caret(SharedString::from(format!("skm-c-{key}")), cx), caret_lit, format!("caret {face:?}")).dropdown_menu(move |mut menu, window, _| {
-            menu = crate::ui::fit_tool_menu(menu.min_w(px(180.)), window);
+            menu = crate::ui::fit_split_menu(menu.min_w(px(180.)), window);
             for t in &members {
                 let (v, t) = (view.clone(), *t);
                 // "Line (L)": the name, and the shortcut as chips.

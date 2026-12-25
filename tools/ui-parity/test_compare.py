@@ -276,6 +276,13 @@ assert run.compare(_l, _o(50.0, (10.0, 20.0)))[2] is None, run.compare(_l, _o(50
 assert run.compare(_l, _o(60.0, (10.0, 20.0)))[2] is not None
 assert run.compare(_l, _o(50.0, (20.0, 10.0)))[2] is not None
 
+# A drawing's views while a drag is held: live's stay where they were until the release, which is compared.
+_v = lambda n, do, x: {"step": n, "do": do, "state": {"drawing": {"views": [{"name": "Front", "position": [x, 81]}]}}}
+_l = {"steps": [_v(1, {"do": "shot"}, 81), _v(2, {"do": "drag", "hold": True}, 81), _v(3, {"do": "shot"}, 81), _v(4, {"do": "release"}, 96)]}
+_o = lambda end: {"steps": [_v(1, None, 81), _v(2, None, 96), _v(3, None, 96), _v(4, None, end)]}
+assert run.compare(_l, _o(96))[2] is None, run.compare(_l, _o(96))[2]
+assert run.compare(_l, _o(81))[2] is not None
+
 # A quick hover live's recorder read nothing at (its state null) isn't compared (ev1214-sketch-hover-state-matrix s86).
 _l = {"steps": [{"step": 1, "do": {"do": "hover", "on": {"px": [1029, 582]}, "quick": True}, "state": None}]}
 assert run.compare(_l, {"steps": [{"step": 1, "state": {"dialog": {"title": "Sketch 1"}}}]})[2] is None

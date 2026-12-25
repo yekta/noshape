@@ -836,7 +836,8 @@ impl RenderOnce for Input {
             .refine_style(&self.style)
             .when(
                 focused && self.appearance && self.bordered && self.focus_bordered,
-                |this| this.focus_ring_style(window, cx),
+                // NOSHAPE PATCH (agent design): a field one types in shows its focus on its own line, however it came.
+                |this| if cx.theme().floating { this.border_color(cx.theme().ring) } else { this.focus_ring_style(window, cx) },
             )
             .children(prefix.map(|p| {
                 div()
