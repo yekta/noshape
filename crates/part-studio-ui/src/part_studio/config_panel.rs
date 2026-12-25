@@ -429,6 +429,7 @@ impl PartStudioView {
             .bg(gpui_kit::rgb(0xffffff))
             .border_l_1()
             .border_color(pal.border)
+            .map(noshape_ui::pane_side)
             .child(
                 h_flex()
                     .h(px(30.))

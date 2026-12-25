@@ -333,9 +333,27 @@ pub fn pane_head<E: Styled>(bar: E) -> E {
     bar.bg(gpui_kit::transparent_black()).shadow(Vec::new()).border(px(0.)).border_b(line).border_color(paint(t().border.subtle))
 }
 
-/// A panel along the window's right edge.
+/// A panel along the window's right edge: a card with the other cards' margin, without a line.
 pub fn pane_side<E: Styled>(panel: E) -> E {
-    if floating() { panel.bg(paint(t().surface.panel)).border_color(paint(t().border.subtle)) } else { panel }
+    if !floating() {
+        return panel;
+    }
+    pane_round(panel).bg(paint(t().surface.panel)).border_color(gpui_kit::transparent_black()).mr(px(pane_margin())).shadow(shadow(|s| &s.panel))
+}
+
+/// What stands in a [`pane_side`] with a ground of its own, round where the pane is.
+pub fn pane_round<E: Styled>(panel: E) -> E {
+    if floating() { panel.rounded(px(t().radius.panel)) } else { panel }
+}
+
+/// The room between a [`pane_side`] and the window's edge.
+pub fn pane_margin() -> f32 {
+    if floating() { t().shell.side } else { 0. }
+}
+
+/// A dialog beside a [`pane_side`], as far from it as the dialogs at the left are from the list.
+pub fn beside_pane<E: Styled>(dialog: E) -> E {
+    if floating() { dialog.top(px(0.)).right(px(t().shell.gap)) } else { dialog }
 }
 
 /// A pane's name standing alone: no underline, as there is no other tab beside it.

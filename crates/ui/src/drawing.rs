@@ -1,4 +1,4 @@
-use crate::{accept_box, cancel_box, fields_underlined, floating, form_header, input_box, layers, paint, t};
+use crate::{accept_box, cancel_box, fields_underlined, floating, form_header, input_box, layers, paint, shadow, t};
 use gpui_kit::{Div, FontWeight, IntoElement, ParentElement as _, Stateful, Styled, div, px, transparent_black};
 use noshape_theme::Color;
 
@@ -96,4 +96,13 @@ pub fn tolerance_slot(slot: Div, focused: bool) -> Div {
     }
     let slot = if focused { slot.border_color(paint(t().border.focus)) } else { slot };
     input_box(slot).h_full().flex_1().flex().flex_col().justify_center()
+}
+
+/// The shown sheet's name over the drawing: a small card where the dialogs open, so that they cover it whole.
+pub fn sheet_name<E: Styled>(chip: E) -> E {
+    if !floating() {
+        return chip;
+    }
+    let t = t();
+    chip.top(px(t.space.xxs)).left(px(t.shell.gap + t.space.xxs)).px(px(t.space.sm)).rounded(px(t.radius.control)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
 }

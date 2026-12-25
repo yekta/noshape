@@ -653,7 +653,7 @@ impl DrawingEditor {
             .text_size(px(13.))
             .text_color(pal.text)
             .bg(rgb(0xc7c7c7))
-            .when(noshape_ui::floating(), |d| d.rounded(px(noshape_ui::t().radius.control)))
+            .map(noshape_ui::sheet_name)
             .child(crate::ui::user_text(name));
         div().absolute().top_0().left_0().size_full().child(chip).into_any_element()
     }
