@@ -16426,12 +16426,14 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
         deep.push_back(removed[i]);
   }
   // (Certain only on a simple part without shallow dents; on others about half a wall, as ever: the finished body decides. A little more than half: a
-  // wire one wall thick has its axis just there. A quick look here, a long one before the slabs, by steps: 500,000 take about 5 ms, motor-mount-jack 5.5
-  // million, a spring 1.7.)
+  // wire one wall thick has its axis just there. A quick look here, a long one before the slabs, and before OCCT's offset on what isn't simple (a short
+  // coil's ran six minutes on a Mac), by steps: 500,000 take about 5 ms, motor-mount-jack 5.5 million, a spring 1.7.)
   const bool simple       = !outward && !deep.empty() && simple_faces(base) && !may_have_a_shallow_dent(base, deep, thickness);
+  size_t     looked       = 0; // (the steps of the longest look so far)
   const auto nothing_left = [&](size_t steps) {
-    if (outward || deep.empty())
+    if (outward || deep.empty() || steps <= looked)
       return false;
+    looked = steps;
     const auto from   = std::chrono::steady_clock::now();
     const bool filled = walls_fill_part(base, deep, simple ? thickness : 0.6 * thickness, steps);
     if (std::getenv("NOSHAPE_SHELL_DEBUG"))
@@ -16549,6 +16551,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                     // 0-7 ms.)
                     (method == 0 && !std::getenv("NOSHAPE_SHELL_NO_QUADRICS") && timed("quadrics", [&] { return quadrics_tried = true, by_quadrics(base, removed, thickness, sign, b); })) ||
                     (method == 0 && timed("sheets", [&] { return by_sheets(SheetTry::Folding); })) ||
+                    (!simple && nothing_left(3500000)) ||
                     ((method == 0 || method == 1) && (offset_ok || method == 1) && timed("offset", [&] { return by_offset(base, removed, thickness, sign, b); })) ||
                     ((method == 0 || method == 3) && !std::getenv("NOSHAPE_SHELL_NO_PLANES") && timed("planes", [&] {
                        const bool ok = by_planes(base, removed, thickness, sign, b);
