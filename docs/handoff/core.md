@@ -1,6 +1,6 @@
 # core: state
 
-Brought up to date 13:23 UTC, 12-25.
+Brought up to date 15:02 UTC, 12-25.
 A finding of qa on a release comes before everything. 08:32:52, 12-24: I emptied ~/agents on vibe2 and spark by mistake. The lead runs the recovery: restore nothing, leave vibe2's ~/recovered-agents-1224 to qa. rmwt.sh takes one name and one host per call.
 ymini and ymini2: at most one ticket on each.
 
@@ -18,15 +18,16 @@ ymini and ymini2: at most one ticket on each.
 **Then**: clippy (no C++ touched, so no g++-13), land, close the ticket, report.
 **FILLET-WORK-JUMPS** is another matter: fresh runs differ (1,281 to 10,102 steps) inside our own Boolean, whose steps are its watch's looks; OCCT's count is the same every time (73,837 in five runs).
 
-## 1a. NOW (P1, lead 13:15): FILLET-RANDOM-STANDOFFS: cause found, fix written (14:19), worktree core-stand = parked/core-stand
-Cause: OCCT's shape check on the thread pool (BRepCheck_Analyzer, parallel) refuses a sound body by chance. BRepCheck_Edge keeps one curve adaptor per edge (myHCurve) and all the edge's faces evaluate it at once, outside its lock; a B-spline's adaptor keeps the last span it evaluated, so the threads overwrite each other's.
-Shown on ymini2 (64 runs each): the part, the tools, the tools after blend_direct and the ring are the same bytes in all runs (so nothing is left in the shared tools: that guess was wrong); own copies of the tools before or after blend_direct 10 and 9 failures, pairs on one thread 7, blend_direct's loops on one thread 7, unchanged 8 and 12. The same finished body: on one thread always valid; on the pool about 1 check in 11 says invalid, and the good fillet is thrown away.
-Reach: valid_shape, valid_whole, valid_changed, our Boolean's own check and Shell's check run on the pool, so any feature with B-spline edges can fail, or take another path, by chance. OCCT patches up to 0046 don't touch it.
-Fix: patches/occt/0047-brepcheck-edge-own-curve-per-face.patch: each face takes a ShallowCopy of the adaptor (as GeomLib_CheckCurveOnSurface does). Commit 73cf9de759 (patch, Shape::is_valid_on_pool, test a_sound_body_with_spline_edges_is_valid_on_the_pool_each_time in kernel features.rs); 56b5330f23 on top holds only the instruments (NSD_* variables): drop it. NOT YET BUILT with the patch when this was written.
-State 14:28: .s4.sh still waits for its slot on ymini2 (ticket agents/core-stand); a local background task starts .s5.sh when s4.log says "S4 DONE" or a build fails; if s5.log is missing after that, start it by hand from core-stand: `NOSHAPE_RB_HOST=ymini2 tools/tiers/rb.sh bash .s5.sh`. Nothing of mine runs on ymini, vibe2 or spark.
-On ymini2: .s4.sh (log core-scratch/reg1225/s4.log: 64 dumped and 256 plain runs with the patch; want 0 failures), then .s5.sh (s5.log: the new test, and every valid_shape call of 195 documents checked 10 times on the pool against one thread, with the installed OCCT and with 0047: want differences before, 0 after). Private OCCT there: agents/core-stand/occt47/occt (OCCT_ROOT; only BRepCheck_Edge.o replaced, made by .occt47.sh). Scripts also in core-scratch/p47/scripts.
-Other loops looked at (lead's point 3): our OSD_Parallel loops that share surface adaptors (shell.cpp 5728, 5747, 16215) never evaluate a B-spline there; BOPTools_AlgoTools_1 and GordonUtilities make their own. Not looked at: rayon loops in Rust that share an OcShape.
-Then: drop the instruments; standoffs 256 runs and on a loaded machine; kernel and model tests; shapes and picks over all documents (a changed result = one that was refused by chance before: name it); times (one copy per face and edge); parity; g++-13; the lead installs 0047 on all machines BEFORE the commit lands (the test fails without it). FILLET-WORK-JUMPS: its counted work runs on one thread, so probably another cause.
+## 1a. NOW (P1, lead 13:15): FILLET-RANDOM-STANDOFFS: fix works, checks running, worktree core-stand = parked/core-stand (785d8d7be8)
+Cause: OCCT's shape check on the thread pool (BRepCheck_Analyzer, parallel) refuses a sound body by chance: BRepCheck_Edge keeps one curve adaptor per edge and all the edge's faces evaluate it at once; a B-spline's adaptor keeps the last span it evaluated, so the threads overwrite each other's.
+Reach: valid_shape, valid_whole, valid_changed, our Boolean's own check and Shell's check run on the pool, so any feature with B-spline edges can fail, or take another path, by chance.
+Fix: patches/occt/0047-brepcheck-edge-own-curve-per-face.patch: each face takes a ShallowCopy of the adaptor. The instruments are dropped from the branch (core-scratch/p47/instruments.diff).
+Measured: the standoffs fillet with 0047: 0 of 64 and 0 of 256 fresh runs fail (before: 7 to 12 of 64). A C++ probe on this server (core-scratch/p47/probe: pe.cpp unpatched, pen patched), eight faces on the same four spline edges: 384 of 386 pool checks wrong without 0047, 0 of 1,407 with it (0 of 4,836 over four such bodies).
+The first test (a ring of splines extruded) passed without 0047 too, and .s5.sh's walk over 195 documents found 0 wrong verdicts in 600 pool checks with either OCCT (only 60 bodies are checked when they open): neither shows anything. The test is now that eight-face body: faces_on_the_same_spline_edges_are_valid_on_the_pool_each_time.
+Left, not fixed: BRepCheck_Wire::Closed sets its "done" flag before its result, so two faces sharing the same WIRE object can still get a wrong verdict (4 of 1,750 on such a body). I assume the faces of a solid never share one (not checked over the documents). Put it in the ticket as a P3 when this lands.
+Lead's point 3 (other fuses): read, not tested: caches live only in OCCT's adaptors, not in curves, surfaces or shapes, and all our Booleans are SetNonDestructive(true), so rayon loops sharing an OcShape should be safe; our OSD_Parallel loops that share surface adaptors never evaluate a B-spline there.
+Running: `.s6.sh` on ymini2 since 15:00 (log core-scratch/reg1225/s6.log): the new test with the installed OCCT (want rc 101) and with 0047, all kernel tests, the standoffs fillet with pf/vs-old (64, some should fail) and pf/st (the clean tree, 256, want 0), all model tests. Private OCCT with 0047: agents/core-stand/occt47/occt.
+Then: standoffs on a loaded machine; shapes and picks over all documents (a changed result = one refused by chance before: name it); times; parity; clippy; g++-13 (spark has it); bool's gate (the check is used by its Boolean too). **The lead installs 0047 on all machines BEFORE the commit lands** (the test fails without it). Close the ticket; clean up ymini2's agents/core-stand and pf/clis, clif, vs-*, st, sw*.
 
 ## 1b. core-regr LANDED 11:30 as d5e3896995 (in the 17:00 version)
 All green: 875 model tests, 20 of 20 repeats, parity sums equal (2,562/2,681), 0 of 3,118 features differ in 195 documents, 0 slower. qa times crash957 again on the candidate (0.04 to 0.34 s, at the 0.3 s limit; ymini was busy).
@@ -35,12 +36,12 @@ The worktree core-regr is still used for the probes (.dg.*, .pairs.py, .pr.sh un
 ## 2. core-leftpick: landed (0aab51da) and cleaned up
 Worktree, branches and all host copies are gone; its scripts and kept picks are in core-scratch/gentle. r.py and t3.py on the Macs read shapes.py from tmp/core-s4/tools now.
 
-## 3. FILLET-FACE-CHAIN-VERTEX (the duct's lip underside): worktree core-vertex (branch core-vertex = parked/core-vertex, 1b383df074, on 4c514b7e5a), written, not yet built
-- LN already gives both tori: -38.3463 mm3, 23 faces against live's -38.1136, 20 (small duct, 1 mm). Missing is only the small cylinder: the second pass also rounded the knife edge at the vertex from its wrong side.
-- The change: `in_line` (four edges at a vertex: a concave pick, two convex ones in line) counts as a mixed corner, the knife edge stays out (`stands_out`), the edge in line is rounded first; in blend_section.rs `folds_back` lets the ball run straight on along the wall instead of round the arc's circle. It also holds the two fixes of 1 (drop them at the rebase).
-- Test `a_lips_underside_is_rounded_with_the_edge_in_line_beside_it` (live's five cases, small and big duct).
-- No ticket: its ymini2 one was used for core-regr and is gone. ymini2's agents/core-vertex/src holds core-regr's probe code, so a run syncs it again; script .v1.sh (= .v2.sh; copies in core-scratch/duct/scripts-1225): CLI, duct cases, tests.
-- Then the whole check as .rg.sh, after the P1. core-scratch/duct/lv.py prints live's faces at a vertex.
+## 3. FILLET-FACE-CHAIN-VERTEX (the duct's lip underside): worktree core-vertex = parked/core-vertex, on main of 14:38, first test run done 14:5x
+- The change: `in_line` (four edges at a vertex: a concave pick, two convex ones in line) counts as a mixed corner, the knife edge stays out (`stands_out`), the edge in line is rounded first; in blend_section.rs `folds_back` lets the ball run straight on along the wall instead of round the arc's circle. The old copy of the self-crossing-loft fix is dropped.
+- ymini, .v3.sh (log core-scratch/reg1225/v3.log): 15 other lip, rail and bracket tests pass; `a_lips_underside_is_rounded_with_the_edge_in_line_beside_it` fails in all five cases. Ours / live, faces and mm3:
+  small face 1 mm: 20, -38.3676 / 20, -38.1136 (2 tori, right). small two edges: 17, -2.7085 / 17, -2.7129. big face 1 mm: 22, -215.3913, no torus / 20, -216.1467. big face 5 mm: 20, -5675.6171, 2 tori / 20, -5621.7882. big two edges 1 mm: nothing cut (12 faces) / 17, -12.5125.
+- Next: compare ours with live's faces one by one, the small duct first (live/core/fillet-face-chain-duct-1224/t1*.json, core-scratch/duct/lv.py prints live's faces at a vertex; .duct2.py builds the parts by CLI). Its target on ymini: agents/core-vertex, cloned from core-regr.
+- Then the whole check as .rg.sh.
 
 ## 4. Next
 - FILLET-REFUSAL-MINUTES: a bound for every tool Boolean (FILLET-FAIL-BOUND-SPEED: FILLET_WORK = 50000 in features.cpp; the saved documents' 121 builds take 7,433 at most, .lx.sh lists all picks') (blend_section.rs tools_boolean; TOOLS_WORK is gone; a bound makes them run on one thread, 3 times as long, so weigh that) from .chk0.sh's "tools work" list, well above the largest accepted, with core-scratch/ref/v2.sh and ref/syn.py; the
