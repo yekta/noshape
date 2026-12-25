@@ -155,6 +155,7 @@ A click target never gets smaller than it is today. Text fits in all of the app'
   round at every corner; a piece never looks cut off where nothing cuts it.
 - **Edges line up:** the block's front face starts at 6.6, its depth is 3.6 (its cut corners lie on that line), so the kink of every cut, wall
   and slab stands at 6.6, right above the block's own edge.
+- **Linear pattern is one block cut in four** through the middle of its front face, the top left piece dark (user, 12-25).
 - **Patterns: one dark, the rest pale,** shallow blocks with the fillet block's corners. The main thing of an icon stands on the left.
 - **One view, the fillet icon's:** the block's front faces us, its depth runs up and to the left (2 to 2.5 units), so all sit beside Fillet,
   Chamfer and Draft, which stay as they are. Round bodies on a standing axis are seen slightly from above. Not the isometric
