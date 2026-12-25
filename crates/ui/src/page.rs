@@ -9,6 +9,11 @@ pub fn page_ground<E: Styled>(page: E) -> E {
     if floating() { page.bg(paint(t().start.bar)) } else { page }
 }
 
+/// The window's top bar over a page of cards: on the page's own ground, without a line.
+pub fn page_top<E: Styled>(bar: E) -> E {
+    if floating() { page_ground(bar).border_b(px(0.)) } else { bar }
+}
+
 /// The line over the page that says where one is.
 pub fn page_bar<E: Styled>(bar: E) -> E {
     if !floating() {

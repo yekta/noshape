@@ -71,6 +71,11 @@ themselves: a container never puts a plain `gap` or margin between such items. A
 it, the item's height and hit area stay whole, so there is still no dead space. Applies to rows, menu and dropdown items, tabs, toolbar, rail
 and strip buttons, segmented choices, chips and cards; not to table rows and other items a divider separates.
 
+**No divider next to a card** (user, 12-25). On the window's ground space alone separates: no line between cards, above a footer or under a
+top bar, and never one that touches a card or runs along its edge. A divider lives inside one card, between two groups of its content, and
+ends at the card's edge or at its padding on both sides. Bars and footers of a page of cards have the ground's own colour, and every card
+keeps the same distance to the window's edge on all sides that it reaches.
+
 **States switch at once** (user, 12-23). Hover, pressed, selected, focused and disabled looks change in the very next frame, on and off:
 no fade, no colour or opacity transition, no sliding highlight, in the components and in the 3D view alike. The `[motion]` tokens are
 only for things that open, close or move (a tooltip, a toast, the camera), never for a state.
