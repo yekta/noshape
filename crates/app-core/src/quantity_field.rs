@@ -494,7 +494,6 @@ impl gpui_kit::Render for QuantityInput {
             .flatten()
             .map(|q| noshape_units::format_quantity(q, &self.units).replace('°', " deg"))
             .filter(|c| c.replace(' ', "") != self.committed.trim().replace(' ', ""));
-        let side = px(if self.spec.tall { noshape_ui::t().space.sm } else { 3. });
         let tsize = px(self.spec.text_px);
         let side = if self.spec.canvas { px(3.) } else { noshape_ui::value_side(3.) };
         let st_click = self.state.clone();
