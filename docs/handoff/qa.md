@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-25 09:11)
+# QA handoff (agent qa; current state only, updated 2026-12-25 10:44)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,10 +7,21 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-25 09:11 UTC)
-v0.4.113 is out. **Now: main b1e3f68935 (s = b1e3f689) against v0.4.113 for the 17:00 release; the lead names the candidate around 11:00** (expected in it: skasm's stack, psui's triad, core-reach, look-screens, bool-endless). Alerts /tmp/lead/qa-alerts are read up to line 2997 (never grep them by "09:": every day is in there). Waiter: bin/wait5.sh, armed 09:10.
+## RESUME HERE (12-25 10:44 UTC)
+v0.4.113 is out. **Now: main b1e3f68935 (s = b1e3f689) against v0.4.113 for the 17:00 release; the lead names the candidate by 12:00** (expected in it: skasm's stack, psui's triad, core-reach, look-screens, bool-endless). Alerts /tmp/lead/qa-alerts are read up to line 3003 (never grep them by "09:": every day is in there). Waiter: bin/wait5.sh, armed 10:30.
 
 **OCCT 0043-0046 were installed everywhere at 07:25** (old files: *.pre0043). macOS CLI of main: with them. Linux CLIs, vibe2 ~/keep/qa/clis: b1e3f689 with, b1e3f689-lib0042 without, fb6ed549 = v0.4.113.
+
+**The lead (12-25, about 10:30): the candidate comes by 12:00.** Main is green at 580aa28237 on three systems (bool-endless, skasm's 24, psui's drags). Still expected in it: core's fillet fix (a little after 11:00) and look-screens. **Start now, on current main 580aa282379ad34390e74fb7e7e7fd6e18f12b80 (s = 580aa282), what doesn't depend on core's fix (nothing of it is started yet):**
+1. The Shell picks with bool-endless: `bin/last113.sh <full sha> clis`, then `... picks` (units qa-clis-580aa282, qa-picks-580aa282, as start114.sh runs them: MemoryMax=3G, MemorySwapMax=0, -E HOME -E PATH, full script path). For the candidate, core's fix changes the kernel files, so read bin/samekern.sh's answer before letting these results stand for it.
+2. The sketch takes: `bin/app-v2.sh <full sha> main580aa282`, then `bin/v2takes.sh <full sha> main580aa282 new1225 suites/main1224/new-1225.list 6`; add the takes skasm's 24 commits name. vibe2: two apps at most over load 40, four over 16.
+3. The times of the features that aren't fillets: `bin/last113.sh <full sha> mac` on ymini (4288 features against v0.4.113); no timings on vibe2 while its land checks run. The fillets' times wait for core's fix.
+
+**The picture differences the lead asked about (v0.4.113 against 1844be5804): judged, still to be told to the lead**
+- doc-help-menu-system-check 04, light and dark: no commit. The dialog shows a clock and measured times; v0.4.113 differs from itself too, and earlier compares had it as well.
+- fs-profile-total-badge 14 and 16: no commit. The profiler's measured times, different in every run of both versions; known from earlier compares.
+- sm-hem-edge 06, light and dark: **psui's c65077c3ff**, meant as far as the marker goes. After Enter v0.4.113 shows the orange midpoint marker under the resting pointer, main doesn't. Open, ask psui: the commit says the whole edge lights up instead, and nothing is lit here.
+- Parts 1 and 2 of 6 are done (plane clicks 18 of 18, 554 pictures the same, 38 only partly: ver-compare-no-differences, ver-vrow-publish-fs-dialog and part 2's 28, not read yet: `cat host*.log` in vibe2 ~/agents/qa-parity/look-1844be58). Part 3 was running at 10:30. Unit qa-look-main; an alert comes for each new one.
 
 **Sprocket Shells: bool's now** (it counts instructions on ymini2 for v0.4.113, main and bool-endless, tells the lead and files a ticket if one is needed). It looks like the busy machines, not 0043-0046. qa-spro, qa-sprolib2 and qa-endcli are stopped; nothing of mine is left to run.
 
