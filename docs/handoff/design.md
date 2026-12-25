@@ -1,10 +1,25 @@
-# design: current state (2026-12-24 23:52 UTC)
+# design: current state (2026-12-25 00:30 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-screens; agent/design-corners below it), design-handoff
 (agent/classic-land), design-theme (detached, only for this file). Scratch: /root/design-scratch. Data to keep on spark goes to ~/keep/design.
 
-## FIRST NOW (23:52)
+## FIRST OF ALL: the lead's three orders of 12-25 (00:25), none begun; tell the lead when they are done, no reply before
+a. **No divider next to a card** (user; text in docs/DESIGN.md on parked/lead-lines; look takes the pages): on the window's ground only space separates; a divider lives inside one card and
+   ends at its edge or its padding; bars and footers have the ground's colour; every card keeps the same distance to the window's edge. Go through all my screens and dialogs at 200 %,
+   light and dark, for lines, edges and gaps like that, before any picture is sent, and fix what is wrong. Start with the pictures already in /root/design-scratch/svl and svd (crops only).
+b. **A check of it if cheap**: in the picture tests or the style guard, a line on the window's ground that touches or runs along a card fails.
+c. **Error mark in the assembly's tree**: the red mark of a mate row ("Fastened 1") sits against the name; give it the room other row marks have. assembly_view.rs:5497 and
+   assembly_panels.rs:6083 (`crate::ui::error_mark(3., cx)`). Classic stays as it is.
+
+## NOW (00:30)
+
+- design-screens is `c14efd23d5` (26 commits on look's `a1931728e5`, parked/design-screens): clippy of `a965897bd6` found two missing imports in crates/ui, mended; the crates that use ui were
+  not checked then. ymini2 has the newest files; `allcheck.sh ymini2` waits there for its slot (task b5zclh1aw, allcheck.log). Then `mactest.sh ymini2 <crates>`.
+- The pictures of design-show5 are drawn (00:21, svl/ and svd/). Delivered and approved by the lead: show-drawing-sheet-, show-drawing-table-, show-mate-{light,dark}.png. Not looked at yet:
+  asm-insert, drw-callout, drw-chooser-sort, drw-insert-view, config-variable, select-other, dependencies, assign-material. spark is free of my work: rsync the newest tree there next.
+
+## STATE OF 23:52 (3. and 4. below are done as said above)
 
 0. **Hosts** (lead 23:37, 23:43): main is open (candidate `fb6ed5490a` named). vibe2 only for the land queue until qa's verdict. spark: one job at a time through its queue
    (waiting builds and crate tests go before replays there: a long "running:" empty is normal); if it stops answering, start nothing there and tell the lead at once. My clippy and
