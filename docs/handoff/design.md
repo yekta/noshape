@@ -1,8 +1,8 @@
-# design: current state (2026-12-25 21:00 UTC)
+# design: current state (2026-12-25 21:06 UTC)
 
 **Output rule (lead)**: at most 40 lines per command, cut to 160 characters (`| cut -c1-160 | head -40`), only the lines of a file needed.
 
-## STATE 2026-12-25 21:00 UTC (newest; wins over what follows)
+## STATE 2026-12-25 21:06 UTC (newest; wins over what follows)
 Nothing landed since 19:47. Everything new is on noshape-wt/design-ui = `parked/design-screens`, head `8e63eeef8e`, clean and pushed.
 - **Tested**: `stepa` (ymini, `d5e0722eb6`): clippy of all UI crates without a warning in our code; tests of theme, app-core, app, start, preferences,
   history, release, feature and variable studio pass; Part Studio 1440 pass. Two tests failed, both new: the Part Studio's ruler test (its list is
@@ -18,9 +18,14 @@ Nothing landed since 19:47. Everything new is on noshape-wt/design-ui = `parked/
     the step by itself. Touches look's release-ui (6 rows, numbering_prefs) and start-ui (1 row): tell look when it lands. history's branch menu still uses
     `pane_line` in a menu (5 px beside, not 4): look's.
   - **Not committed: none.** The guard's counts are lowered (app-core 140, assembly 66, drawing 115, part-studio 146, variable-studio 67).
-- **Running, all on the frozen copy at `8e63eeef8e`**, logs in /root/design-scratch: `stepc.log` (ymini: the Part Studio's ruler first, clippy, all its tests)
-  and `stepd.log` (ymini2: the rulers first, then ui, theme, app-core, assembly, drawing). The first tries failed to compile the ruler (an import, fixed)
-  and ymini2 had kept an old vendor gpui (`touch -c` of `git diff --name-only origin/main...HEAD` in the frozen copy helped); ignore `stepb.log`.
+- **Running, all on the frozen copy at `8e63eeef8e`**, logs in /root/design-scratch: `stepc.log` (ymini: the Part Studio's ruler first, clippy, all its tests).
+  Its result is still to be read. Ignore `stepb.log`.
+- **`stepd` (ymini2, `8e63eeef8e`, 21:04)**: all older tests pass (ui 39, theme 16, app-core 134, assembly 319, drawing 257); only the three new ones fail.
+  Work list (more in stepd.log, `^OFF h`):
+  - step_tests: a bare `key_chip` is 26 (give it xs itself), `pane_button` at 30 becomes 28, should be 32 (a tie in `on_scale`: take the larger step).
+  - assembly: `hd-pattern-field` 20 to 22 high, rounding 8, in the pattern dialogs (188 wide, line_field/group), the group round it 46 r 8 (250 wide);
+    `pattern-row` 30 r 4 (its own rounding); r 6 on two 32 tools' carets, `tt-tb-update-refs` 22 wide and `tt-tb-mc` 24 wide.
+  - drawing: a 28 r 8 box 243 wide at 20,106 with a tool on; `dt-label` 22 r 8. One of 63 x 20 r 8 at 10,58 stands in "the window" (which one: read the list).
 - **On spark**: the app of `84c6cfc513` (without `menu_row`) is built: `~/tmp/design/ring2`, 20:46. My old `hidpi.sh` ticket (unit `design-ringapp`) in the
   replay queue takes the 200 % pictures of l200.txt with it, into `~/tmp/design/hd/{light,dark}`; fetch them. `design-pcre` (the ring's last compare) follows.
 - **Next**: (1) `pcre.out`: clean or only a caret, clock or tooltip -> land design-ring. (2) stepb/stepc: fix, work off the lists, freeze the branch's head
