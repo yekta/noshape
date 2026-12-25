@@ -16427,7 +16427,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   }
   // (Certain only on a simple part without shallow dents; on others about half a wall, as ever: the finished body decides. A little more than half: a
   // wire one wall thick has its axis just there. A quick look here, a long one before the slabs, and before OCCT's offset on what isn't simple (a short
-  // coil's ran six minutes on a Mac), by steps: 500,000 take about 5 ms, motor-mount-jack 5.5 million, a spring 1.7.)
+  // coil's ran six minutes on a Mac), by steps: 500,000 take about 5 ms, motor-mount-jack 5.5 million, a spring up to 1.7, so more here where not simple.)
   const bool simple       = !outward && !deep.empty() && simple_faces(base) && !may_have_a_shallow_dent(base, deep, thickness);
   size_t     looked       = 0; // (the steps of the longest look so far)
   const auto nothing_left = [&](size_t steps) {
@@ -16442,7 +16442,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
       fail_op("shell failed (the walls fill the part: nothing left to hollow)");
     return false;
   };
-  nothing_left(500000);
+  nothing_left(simple ? 500000 : 2000000);
   if (method == 0 && !outward && !deep.empty() && walls_just_touch(base, deep, thickness))
     return the_part();
   if (!outward && blind_hole_floor_too_thin(base, removed, thickness))
