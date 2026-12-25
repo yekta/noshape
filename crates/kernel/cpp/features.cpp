@@ -9813,7 +9813,7 @@ static bool short_step_beside(const TopoDS_Shape& input, const std::vector<TopoD
 constexpr uint64_t FILLET_WORK = 50000;
 static bool build_fillet_bounded(BRepFilletAPI_MakeFillet& mk)
 {
-  const ScopedWork work(t_fillet_work != 0 ? t_fillet_work : FILLET_WORK);
+  const ScopedWork work(t_fillet_work != 0 ? t_fillet_work : FILLET_WORK, true);
   t_fillet_spent = false;
   try
   {
@@ -9988,7 +9988,7 @@ std::optional<std::pair<TopoDS_Shape, HHist>> fillet_past_end_faces(const TopoDS
       // (Bounded by work, not time, so the fallback applies alike on any machine: removing two faces of a knob's grip
       // took 68 s and gave nothing, dx's FILLET-31S-FAIL; where it works, 9-13 ms in the blend corpus.)
       const KernelTimer timer("blend.past_end.defeature");
-      const ScopedWork  step(PAST_END_DEFEATURE_WORK);
+      const ScopedWork  step(PAST_END_DEFEATURE_WORK, true);
       try
       {
         df.Build(new_cancel_indicator()->Start());
@@ -14325,7 +14325,7 @@ static OpOut op_draft_unbudgeted(const OcShape& s, const OcShapeList& faces, P3 
       return sloped();
   }
   {
-    const ScopedWork work(t_draft_work != 0 ? t_draft_work : DRAFT_WORK);
+    const ScopedWork work(t_draft_work != 0 ? t_draft_work : DRAFT_WORK, true);
     try
     {
       mk.Build();
@@ -15339,7 +15339,7 @@ static OpOut op_defeature_unbudgeted(const OcShape& s, const OcShapeList& faces)
     bool spent = false;
     {
       const double     t0 = steady_seconds();
-      const ScopedWork work(t_defeature_work != 0 ? t_defeature_work : DEFEATURE_WORK);
+      const ScopedWork work(t_defeature_work != 0 ? t_defeature_work : DEFEATURE_WORK, true);
       try
       {
         mk.Build(new_cancel_indicator()->Start());

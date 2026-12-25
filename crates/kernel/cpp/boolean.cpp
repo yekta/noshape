@@ -16800,24 +16800,23 @@ uint64_t last_section_work() { return t_last_section_work; }
 
 namespace
 {
-// k::with_work's bounds, innermost last: each with the bound and the pairs setting it replaced.
+// k::with_work's bounds, innermost last: each with the bound it replaced.
 struct RustWork
 {
   WorkBudget  w;
   WorkBudget* outer;
-  int         pairs;
 };
 thread_local std::vector<std::unique_ptr<RustWork>> t_rust_work;
 } // namespace
 
-// A work bound on this thread until work_end (k::with_work), its OCCT pairs serial so every step is counted here.
+// A work bound on this thread until work_end (k::with_work), the pool's threads counted with it.
 void work_begin(uint64_t steps)
 {
   auto r     = std::make_unique<RustWork>();
-  r->w.limit = steps;
-  r->outer   = t_work;
-  r->pairs   = noshape_bop_set_pairs_parallel_here(0);
-  t_work     = &r->w;
+  r->w.limit       = steps;
+  r->w.all_threads = true;
+  r->outer         = t_work;
+  t_work           = &r->w;
   t_rust_work.push_back(std::move(r));
 }
 
@@ -16828,7 +16827,6 @@ uint64_t work_end()
     return 0;
   const std::unique_ptr<RustWork> r = std::move(t_rust_work.back());
   t_rust_work.pop_back();
-  noshape_bop_set_pairs_parallel_here(r->pairs);
   t_work = r->outer;
   return r->w.used;
 }

@@ -606,7 +606,7 @@ pub fn with_section_work<T>(steps: u64, f: impl FnOnce() -> T) -> T {
     f()
 }
 
-/// Runs `f` with this thread's kernel work bounded by `steps` (OCCT's break-hook and progress checks, its pairs serial):
+/// Runs `f` with its kernel work bounded by `steps` (OCCT's break-hook and progress checks, on the pool's threads too):
 /// past it the kernel's steps stop as if cancelled. Also whether it was spent: the same answer on a fast or a busy
 /// machine, unlike a deadline (docs/TESTS.md "Budgets"). NOSHAPE_WORK_TRACE=1 prints the steps under `what`.
 pub fn with_work<T>(what: &str, steps: u64, f: impl FnOnce() -> T) -> (T, bool) {
