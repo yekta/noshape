@@ -186,9 +186,11 @@ impl Lightbox {
         let mut s = String::new();
         let _ = write!(
             s,
-            r##"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{w}" height="{h}" viewBox="0 0 {w} {h}" font-family="{font}"><defs><marker id="wkfl-end-arrow" viewBox="0 -5 10 10" refX="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,-5L10,0L0,5L2,0" fill="{link}" stroke-width="0"/></marker></defs><rect x="0.5" y="0.5" width="{}" height="{}" fill="{page}" stroke="{frame}" stroke-width="1"/><g transform="translate({} {}) scale({})">"##,
+            r##"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{w}" height="{h}" viewBox="0 0 {w} {h}" font-family="{font}"><defs><marker id="wkfl-end-arrow" viewBox="0 -5 10 10" refX="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,-5L10,0L0,5L2,0" fill="{link}" stroke-width="0"/></marker></defs><rect x="0.5" y="0.5" width="{}" height="{}" fill="{page}" stroke="{frame}" stroke-width="{}"/><g transform="translate({} {}) scale({})">"##,
             w - 1.,
             h - 1.,
+            // (Wide enough to fill the corners when it has the page's own colour.)
+            if noshape_ui::floating() { 2 } else { 1 },
             self.tx,
             self.ty,
             self.k
