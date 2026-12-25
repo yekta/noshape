@@ -3300,8 +3300,8 @@ impl Sketch {
     /// direction and moves across itself through the pointer; a free end moves straight across, a shared end slides
     /// along the other line, which keeps its direction and far end. Where more holds them, a line joined to others with
     /// its direction held still moves only across itself (live sk34-drag-edge-free-rect s27: a free rectangle's side
-    /// dragged up and out moves out, the rectangle doesn't follow up). `None` (a line joined to nothing translates
-    /// whole) otherwise.
+    /// dragged up and out moves out, the rectangle doesn't follow up; live2 hm1224-ses-slotplate2 s205: a level slot's
+    /// side moves the slot up only). `None` (a line joined to nothing translates whole) otherwise.
     fn lives_line_body_drag(&self, id: EntityId, grab: DVec2, t: DVec2) -> Option<Vec<(DragHandle, DVec2)>> {
         let Geometry::Line { start, end } = self.entity(id)?.geometry else { return None };
         // A spline's handle arm moves whole with the pointer (live2 ev1214-probe-offset-pick-hexagon-selfix s101).
@@ -3316,12 +3316,20 @@ impl Sketch {
             self.entities().any(|e| e.id != id && e.point_refs().contains(&p))
                 || self.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { .. }) && c.kind.entities().contains(&p))
         };
-        // (Its direction held: a line joined to free ones stretches them instead.)
-        let held = self.constraints().any(|c| match c.kind {
-            ConstraintKind::Parallel { a, b } | ConstraintKind::Perpendicular { a, b } => a == id || b == id,
-            ConstraintKind::Horizontal { a, b: None } | ConstraintKind::Vertical { a, b: None } => a == id,
-            _ => false,
-        });
+        // (Its direction held, or that of the line it is offset from, a slot's: a line joined to free ones stretches
+        // them instead.)
+        let direct = |id: EntityId| {
+            self.constraints().any(|c| match c.kind {
+                ConstraintKind::Parallel { a, b } | ConstraintKind::Perpendicular { a, b } => a == id || b == id,
+                ConstraintKind::Horizontal { a, b: None } | ConstraintKind::Vertical { a, b: None } => a == id,
+                _ => false,
+            })
+        };
+        let held = direct(id)
+            || self.constraints().any(|c| match c.kind {
+                ConstraintKind::Offset { curve, master: from, .. } | ConstraintKind::OffsetPair { source: from, copy: curve, .. } => curve == id && direct(from),
+                _ => false,
+            });
         let across = || (held && (joined(start) || joined(end))).then(|| vec![(DragHandle::Entity { id, grab }, grab + shift)]);
         let mut out = Vec::new();
         let mut shared = false;

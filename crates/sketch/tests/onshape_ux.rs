@@ -2172,3 +2172,20 @@ fn a_parallel_lines_dragged_end_turns_the_other_line() {
         assert!(at(a1).distance(other_end) < 1e-5, "the other line's end {:?}, live {other_end:?}", at(a1));
     }
 }
+
+/// Live2 hm1224-ses-slotplate2 s205 (two takes): a side of a slot round a level line dragged up and along moves the slot
+/// up only.
+#[test]
+fn a_level_slots_side_moves_the_slot_across_itself_only() {
+    let mut sk = Sketch::new();
+    let axis = sk.add_line(v(-39.9279, 15.0074), v(40.0721, 15.0074));
+    sk.add_constraint(ConstraintKind::Horizontal { a: axis, b: None }).unwrap();
+    sk.slot_around(axis, 20.0).unwrap();
+    assert!(sk.solve().is_solved());
+    let upper = sk.entities().find(|e| e.kind() == EntityKind::Line && sk.endpoints(e.id).is_some_and(|(a, _)| (sk.point(a).unwrap().y - 25.0074).abs() < 1e-6)).unwrap().id;
+    let handles = [(DragHandle::Entity { id: upper, grab: v(25.0, 25.0074) }, v(30.0, 31.8915))];
+    assert!(sk.begin_drag(&handles));
+    assert!(sk.drag(&handles).drag_solved);
+    let (a, b) = sk.endpoints(axis).map(|(a, b)| (sk.point(a).unwrap(), sk.point(b).unwrap())).unwrap();
+    assert!((a - v(-39.9279, 21.8915)).length() < 1e-3 && (b - v(40.0721, 21.8915)).length() < 1e-3, "{a} {b}");
+}
