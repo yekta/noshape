@@ -4,6 +4,10 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## design 12-25: symbols without a font
+
+- [ ] P2 **GDT-SYMBOL-FONT (lead to route)** (side: ours; Classic too): the Geometric tolerance dialog writes its symbols (position, flatness and the others) as text, and none of the bundled fonts has them: a system without a symbol font of its own shows an empty box (seen in the pictures from spark). Draw them as our own icons, or bundle a font with a free licence.
+
 ## qa 12-24 19:26: 77 behaviour takes on ae5faece97 (main 7d98bf7cf3 and design's Classic branch), spark: 38 match
 (Not compared with v0.4.112. Every difference step by step: qa-scratch suites/main1224, bin/takewhy.py. Not here: hm1220-ptcircz and hm1224-ses-slotplate (skasm's queued stack 898085767f has a fix) and hm1224-perplevel (7b09cbedd2, only on skasm's branch); qa replays them once it is on main.)
 - [ ] (12-25: the bend landed in 7e7f0a86, leaderdrag2 59 of 64; left s68: after a note's TEXT is dragged ours keeps the note selected, live's list is empty: look at live's shot s67 first. psui 12-24: better than v0.4.112, which moved the whole note. Left: pressed beside the text live moves the leader's bend, ours moved nothing and selected the leader: coded in psui-ctrlbox. s40 is live's orange leader read as Front's edge) P2 **TAKE-DRW-LEADER-SELECT (psui)** (side: ours; 3cc30f3923 was in the build): hm1224-drw-leaderdrag2, both takes, s40: while an unselected note's leader end is held live has 1 selected, ours 0; after the release (s54) live 0, ours 1; a click on the empty sheet (s68) live 0, ours 1.
