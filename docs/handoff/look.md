@@ -1,4 +1,4 @@
-# look: handoff (2026-12-25, 09:33 UTC)
+# look: handoff (2026-12-25, 09:55 UTC)
 
 Owns the icons, the 3D view's look and the view cube, and the new look of Documents, Preferences, company settings, history, releases, Feature Studio, shortcuts, help (docs/DESIGN.md; briefs in
 `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`). The new look shows only with `NOSHAPE_THEME=light|dark`; Classic is to stay v0.4.111's, pixel for pixel.
@@ -12,15 +12,16 @@ Owns the icons, the 3D view's look and the view cube, and the new look of Docume
 - `bin/s3` on spark (= `5cb2a399c2`): design's Classic compare reads it; leave it until design says it is done.
 - Never wait for the lead; end the turn at 180k. Read crops of what is suspect, never whole pictures (this session reached 331k).
 
-## NOW 1: look-screens (`071660ff54`, worktree `look-screens`; 44 commits): fixed, to be queued by 10:15 for 17:00
+## NOW 1: look-screens (`071660ff54`, worktree `look-screens`; 44 commits): fixed, must be queued by 10:15 for 17:00
 
 It failed at 09:24 on `ctrl_a_takes_every_row_…` (start-ui). The cause was mine, not the load: `run_in_each_theme` (ui-test-support) starts the test program again, and the child made its documents folder inside its
 parent's, where a Documents test running beside it listed it as a row. `071660ff54` gives the child folders of its own; test `a_themes_process_keeps_its_folders_out_of_the_others`.
-- Unit `look-rep`: start-ui's tests 20 times, both crates' clippy and the support crate's tests, on ymini (waits for its slot): `/root/look-scratch/rep.log`, `rep.finished`.
-- Unit `look-landscr` queues look-screens once those are green, at 09:55 at the latest; never after a red run. Result: `lscr.finished` ("QUEUED"). **Check first that it is queued.** design-screens stands on this branch.
-- If the runs turn red after the 09:55 queueing: fix, then `land1.sh look-screens lscr` again.
+- Unit `look-rep`: start-ui's tests 20 times, both crates' clippy and the support crate's tests, on ymini (2nd in line there, right after core-regr): `/root/look-scratch/rep.log`, `rep.finished`.
+- Unit `look-landscr` (`landscr.sh`) queues it by itself once `rep.finished` is there, **or at 09:55 even if the runs haven't ended**; a red run seen by then stops it. Result in `lscr.finished`: "QUEUED", or "NOT queued: a red run".
+- **First thing to check: is it queued?** (`land.sh --status` in look-screens.) If not: `systemd-run --unit=look-land2 -E HOME=/root -E PATH="$PATH" bash /root/look-scratch/land1.sh look-screens lscr`. If the runs turn red after the queueing: fix, queue again from the same worktree.
+- design-screens stands on this branch.
 
-## NOW 2: look-narrow (worktree `look-next`, branch `agent/look-narrow`, `ba2c669b2b`, on `7c55fa4864`; new look only)
+## NOW 2: look-narrow (worktree `look-next`, branch `agent/look-narrow`, `0829018487`, still on `7c55fa4864`; new look only)
 
 | Commit | What |
 |---|---|
@@ -28,22 +29,28 @@ parent's, where a Documents test running beside it listed it as a row. `071660ff
 | `664578ff55` | the left bar shows whole icons only (`rail()`) |
 | `fadb494453`, `1420da72ea`, `cf36fd5209` | shared (for design): one 6 px gap between icon and name, key chips, centred split arrows, one dropdown (32 high), one closing cross, no negative margins |
 | `c156d8890a`, `1bb70a68f4` | release settings (the lead's five points), the workflow window without a line inside its card, the smallest Feature Studio toolbar |
-| `ba2c669b2b` | the workflow's labels in the middle of their arrows, 8 px clear of the line; toolbars leave out the sets that don't fit whole (`toolbar_sets` in shell.rs: Part Studio, sketch, assembly; the toolbar test now starts at 500 px); custom properties' columns, the settings page's chart and the release dialog's buttons stay inside a narrow window; the history filter's labels stand level |
+| `ba2c669b2b` | the workflow's labels in the middle of their arrows, 8 px clear; toolbars leave out the sets that don't fit whole (`toolbar_sets` in shell.rs: Part Studio, sketch, assembly); custom properties' columns, the settings page's chart and the release dialog's buttons stay inside a narrow window; the history filter's labels stand level |
+| `5ee6c35232` | those toolbars count "Sketch" and "Insert" with their names (a tool's arrow was still cut) |
+| `0829018487` | author and time on a comparison's blue row readable in dark (was 3.3 to 1) |
 
 "Line 4 , Column 1" keeps its space: live writes it so (`behaviours.md:2128`).
 
-**Checks:** clippy 0 and all tests 0 for app-core and ui (`cf36fd5209`), feature-studio-ui (`1bb70a68f4`), ui, release-ui, history-ui (`ba2c669b2b`), start-ui (`590a8cd010`). Running on ymini2 with `ba2c669b2b`'s files: `ckt` (part-studio-ui, assembly-ui, noshape).
-Not run again since the shared fixes: preferences-ui and variable-studio-ui passed at `c156d8890a`. Style guard passes at `ba2c669b2b`.
+**Checks, clippy 0 and tests 0:** app-core (`cf36fd5209`), feature-studio-ui (`1bb70a68f4`), ui, release-ui, history-ui (`ba2c669b2b`), start-ui (`590a8cd010`), preferences-ui and variable-studio-ui (`c156d8890a`).
+- `ckt` (part-studio-ui, assembly-ui, noshape at `ba2c669b2b`): clippy 0; one test failed, `the_toolbar_never_cuts_a_tool_off` (it now starts at 500 px), rightly: mended in `5ee6c35232`.
+- Unit `look-tb` on ymini2 (in its queue) runs part-studio-ui's new-look tests and clippy with that fix: `tb.log`, `tb.finished`.
+- **Checked by nothing yet:** `5ee6c35232`'s assembly part (`assembly_toolbar.rs`) and `0829018487` (history-ui). Run clippy and tests of assembly-ui and history-ui once (`r3.sh go <name> <host> look-next noshape-assembly-ui noshape-history-ui`).
+- Style guard passes at `0829018487`.
 
-**Pictures:** app `s6` on spark is `81f81e7355a52a2d` (`ba2c669b2b`). Unit `look-chain5` plays `nr` (new look: workflow, release settings, custom properties, history, compare; narrow: filter, company, release dialog, toolbars, light and dark) and then `nk` (Classic
-of the same scenes, v0.4.111 against `s6`, result `nk.cmp`). At 09:32 `nr` was waiting behind a job of psui's.
-- `no` (narrow, dark) judged: its faults are what `ba2c669b2b` mends; to confirm in `nr`.
-- Classic: `kc` 428 pictures, nothing of ours differs (clock, text cursors, the player's own row distance and dark editor, one picture taken before the 3D view settled); `s-company`'s box is the temp folder's name.
+**On spark (its queue, one after the other):**
+- unit `look-chain5`: `nk`, Classic of the changed scenes, v0.4.111 against `s6` (`ba2c669b2b`); result `nk.cmp`.
+- unit `look-chain6`, after `nk`: builds `s6` new from look-next, then `ns`: compare at 1600 x 1000, and the narrow toolbars, history and filter, light and dark. If the build doesn't run, `ns.finished` says so.
+- Classic so far: `kc` 428 pictures, nothing of ours differs (clock, text cursors, the player's own row distance and dark editor, one picture taken before the 3D view settled); `s-company`'s box is the temp folder's name.
 
 **Left:**
-1. ckt green, `nr` judged as crops at 200 %, `nk` compared.
-2. Save with `keep.py` and send the lead the paths: `show-workflow`, `show-release-settings` (both asked for again), then `show-history`, `show-compare`.
-3. look-screens on main; rebase look-narrow (`git fetch`; it still stands on `7c55fa4864`), style guard (`guard/n` in look-next, `guard/g` in look-screens), then
+1. look-screens queued, then on main.
+2. tb green; assembly-ui and history-ui checked; `nk` compared; `ns` judged as crops at 200 % (no cut arrow in the toolbars, the blue row in dark).
+3. **show-compare**: from `win/ns/u12/{light,dark}/s-ver-compare-no-differences/04.png`, saved with `keep.py doc-versions-tabs <from> <to>`; the path to the lead. The crops of the older shot were clean but for the blue row's grey text.
+4. Rebase look-narrow once look-screens is on main, style guard (`guard/n` in look-next, `guard/g` in look-screens), then
    `systemd-run --unit=look-land -E HOME=/root -E PATH="$PATH" bash /root/look-scratch/land1.sh look-next lnarrow`; the sha to design.
 
 For design (its list): the Custom tables panel is still square and flush with the window's right edge; Measure's row at the card's edge and dropdowns without a fill (in the note).
@@ -51,8 +58,8 @@ For design (its list): the Custom tables panel is still square and flush with th
 ## Pictures
 
 In `/root/lead-scratch/design/` (`show-<name>-light.png`, `-dark.png`), looked at as crops at 200 %, light and dark:
-- shown to the user: `show-shortcuts`, `show-docs`, `show-custom-properties`, `show-numbering`, `show-feature-studio`, `show-feature-studio-search`;
-- to be replaced: `show-workflow`, `show-release-settings`, `show-history`, `show-compare` (above).
+- shown to the user or taken by the lead: `show-shortcuts`, `show-docs`, `show-custom-properties`, `show-numbering`, `show-feature-studio`, `show-feature-studio-search`, `show-release-settings`, `show-workflow`, `show-history`;
+- to be replaced: `show-compare` (above).
 
 A run can play first in another's ticket: its name in `v3/first-<other run>` (copied to spark), then `np.sh <run>` fetches it.
 
