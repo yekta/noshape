@@ -6612,14 +6612,23 @@ static gp_Pnt2d next_uv(const occ::handle<ShapeAnalysis_Surface>& q, const occ::
   return q->NextValueOfUV(uv, p, 1e-10);
 }
 
+// `uv` moved by whole periods of `s` to within half of one of `last`.
+static gp_Pnt2d same_turn(const occ::handle<Geom_Surface>& s, const gp_Pnt2d& uv, const gp_Pnt2d& last)
+{
+  auto near_last = [](double x, double at, double period) { return x - period * std::round((x - at) / period); };
+  return gp_Pnt2d(s->IsUPeriodic() ? near_last(uv.X(), last.X(), s->UPeriod()) : uv.X(),
+                  s->IsVPeriodic() ? near_last(uv.Y(), last.Y(), s->VPeriod()) : uv.Y());
+}
+
 // OCCT's section of two faces, one of them free-form, brought onto both surfaces where its approximation is coarse
 // (its tolerance past 1e-5 m: a sphere's section with a B-spline face, cf-surface-pattern's, 2.4e-4 m off them,
 // our grey band about a face's boundary then millimetres wide): 129 of its points (from its own parameters, its
 // curves on the faces as the first guesses) projected onto both surfaces in turn until within 1e-9 of each, the
 // curve and its curves on the faces fitted through them by chord length; where the fit strays from the surfaces
 // between two points past 1e-7, their middle brought onto both too and the fit made again (up to five rounds: a
-// section OCCT gave 0.26 off, fitted through 129 points, wandered 3 mm between them); its tolerance what the fit is
-// off them between its points. Else (a point not brought onto both, the fit no tighter) the section as OCCT has it.
+// section OCCT gave 0.26 off, fitted through 129 points, wandered 3 mm between them); each point on the turn of the one
+// before it (0.14 mm from a sphere's pole a step went a whole turn round it: the fit 0.28 mm off there); its tolerance
+// what the fit is off them between its points. Else (a point not brought onto both, the fit no tighter) the section as OCCT has it.
 static IntTools_Curve refined_section(const IntTools_Curve& ic, const TopoDS_Face& fa, const TopoDS_Face& fb)
 {
   auto analytic = [](const TopoDS_Face& f) {
@@ -6637,8 +6646,8 @@ static IntTools_Curve refined_section(const IntTools_Curve& ic, const TopoDS_Fac
     gp_Pnt   p;
     gp_Pnt2d a, b;
   };
-  // (A point and its places on the faces, from guesses: on both within 1e-9, else false.)
-  auto onto = [&](gp_Pnt m, gp_Pnt2d pa, gp_Pnt2d pb, OnBoth& out) {
+  // (A point and its places on the faces, from guesses, on the turn of `la` and `lb`: on both within 1e-9, else false.)
+  auto onto = [&](gp_Pnt m, gp_Pnt2d pa, gp_Pnt2d pb, const gp_Pnt2d& la, const gp_Pnt2d& lb, OnBoth& out) {
     pa         = next_uv(qa, sa, pa, m);
     pb         = next_uv(qb, sb, pb, m);
     double gap = 1;
@@ -6650,7 +6659,7 @@ static IntTools_Curve refined_section(const IntTools_Curve& ic, const TopoDS_Fac
       pa  = next_uv(qa, sa, pa, m);
       pb  = next_uv(qb, sb, pb, m);
     }
-    out = OnBoth{m, pa, pb};
+    out = OnBoth{m, same_turn(sa, pa, la), same_turn(sb, pb, lb)};
     return gap <= 1e-8;
   };
   const int           n = 128;
@@ -6658,9 +6667,10 @@ static IntTools_Curve refined_section(const IntTools_Curve& ic, const TopoDS_Fac
   std::vector<OnBoth> ps;
   for (int k = 0; k <= n; ++k)
   {
-    const double t = t0 + (t1 - t0) * k / n;
-    OnBoth       x;
-    if (!onto(c->Value(t), c1->Value(t), c2->Value(t), x))
+    const double   t  = t0 + (t1 - t0) * k / n;
+    const gp_Pnt2d ga = c1->Value(t), gb = c2->Value(t);
+    OnBoth         x;
+    if (!onto(c->Value(t), ga, gb, k == 0 ? ga : ps.back().a, k == 0 ? gb : ps.back().b, x))
       return ic;
     ps.push_back(x);
   }
@@ -6724,7 +6734,7 @@ static IntTools_Curve refined_section(const IntTools_Curve& ic, const TopoDS_Fac
         continue;
       const double t = 0.5 * (prm->Value(k + 1) + prm->Value(k + 2));
       OnBoth       x;
-      all = onto(gp_Pnt((ps[(size_t)k].p.XYZ() + ps[(size_t)k + 1].p.XYZ()) / 2), na->Value(t), nb->Value(t), x);
+      all = onto(gp_Pnt((ps[(size_t)k].p.XYZ() + ps[(size_t)k + 1].p.XYZ()) / 2), na->Value(t), nb->Value(t), ps[(size_t)k].a, ps[(size_t)k].b, x);
       more.push_back(x);
     }
     if (!all)
