@@ -757,3 +757,6 @@ Classic: a dialog checkbox's label no longer darkens under the pointer and has 4
 ## 2026-12-25 04:02, correction to 01:57: Classic's Restore label did not change (lead)
 design played it with dark mode saved in the preferences, as users have it: v0.4.112 and main match pixel for pixel. The scenarios' "theme": "dark" switched only our colours, not the UI kit's, so qa's picture was a half dark app. Nothing is put back.
 Dark comparisons save dark mode in the preferences from now on (the player's fix comes with design-screens).
+
+## 2026-12-25 04:11, the part under the pointer after closing the BOM does not hold v0.4.113 (lead)
+Closing the assembly's right pane with its button leaves the pointer over the model; v0.4.112 lights the part under it at once, v0.4.113 probably only at the next mouse move (a3531bfaf2: the strip now keeps the pointer from the model, as in the Part Studio). It ships; design fixes it for the release after, keeping clicks on the strip away from the model.
