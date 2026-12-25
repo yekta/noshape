@@ -913,7 +913,7 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
     });
     // Live's page (Chrome's viewport on its runner): the same toolbar groups and dialog places; a scenario's own width
     // and theme as live's runner sets them (live 2466).
-    apply_view(&scenario);
+    apply_view(&scenario, cx);
     window.resize(size(px(view_width(&scenario)), px(view_height(&scenario))));
     window.activate_window();
     cx.activate(true);
@@ -1613,9 +1613,10 @@ fn view_height(scenario: &Value) -> f32 {
 
 /// The scenario's theme (`"theme": "dark"`, live 2466: Preferences › dark set for the take); the take's list width
 /// (NOSHAPE_UI_LEFT_PANEL_W, the runner's for a take with a wider list: the same graphics area).
-fn apply_view(scenario: &Value) {
+fn apply_view(scenario: &Value, cx: &mut App) {
     if scenario["theme"] == "dark" {
         noshape_app_core::theme::set_dark(true);
+        crate::apply_kit_theme(cx);
     }
     if let Some(w) = std::env::var("NOSHAPE_UI_LEFT_PANEL_W").ok().and_then(|w| w.parse::<f32>().ok()) {
         noshape_app_core::ui::set_default_left_panel_w(w);
