@@ -2552,6 +2552,61 @@ fn pattern_instance_references_survive_upstream_edit() {
     assert!(near(res.context.bodies[0].shape.volume().unwrap(), 0.015 * 0.01 * 0.01, 1e-6));
 }
 
+/// A chamfered cylinder's circle rounded wider than its chamfer (live's round-wider-chamfer-1225): with overflow on the
+/// ball stays on the cylinder and on the chamfer carried on, the chamfer is gone and the end face cut further in; off, it
+/// rolls on the end face's circle. The chamfer's other circle is the same the other way round.
+#[test]
+fn a_round_wider_than_the_chamfer_beside_it_takes_all_of_it() {
+    // (Chamfer and radius in mm, overflow, live's volume in mm³ and the end face's radius in mm.)
+    let cases = [
+        (0.125, 0.4, true, 5, 225.98509, 2.875),
+        (0.125, 0.45, true, 4, 225.96808, 2.8749),
+        (0.125, 0.5, true, 4, 225.94925, 2.8738),
+        (0.125, 1.0, true, 4, 225.68608, 2.8422),
+        (0.125, 1.0, false, 4, 225.82906, 2.875),
+        (1.0, 2.0, true, 5, 216.26, 2.0),
+    ];
+    let mut wrong = Vec::new();
+    let part = |w: f64| {
+        let mut t = T::new();
+        let id = t.sketch(Reference::Plane(DatumPlane::Top), circle(DVec2::ZERO, 0.003));
+        let region = t.regions(id)[0].clone();
+        t.extrude(region, "8 mm", "NEW");
+        let rim = edge_near(&t.ok().context.bodies[0].clone(), DVec3::new(0.003, 0.0, 0.0));
+        t.add("chamfer", &[("entities", q(vec![rim])), ("width", e(&format!("{w} mm")))]);
+        t
+    };
+    // (The part's circle of a radius.)
+    let circle_of = |b: &Body, r: f64| {
+        let i = b.shape.edges().iter().position(|x| x.edge_info().is_ok_and(|i| matches!(i.curve, noshape_kernel::Curve::Circle { center, radius, .. } if center.z < 4e-3 && (radius - r).abs() < 1e-9))).unwrap();
+        Reference::Edge((*b.edges[i]).clone())
+    };
+    let circles = |b: &Body| -> Vec<(f64, f64)> {
+        b.shape.edges().iter().filter_map(|x| x.edge_info().ok()).filter(|i| i.closed).filter_map(|i| if let noshape_kernel::Curve::Circle { center, radius, .. } = i.curve { Some((center.z * 1e3, radius * 1e3)) } else { None }).collect()
+    };
+    for (w, r, overflow, faces, volume, end) in cases {
+        let mut t = part(w);
+        let upper = circle_of(&t.ok().context.bodies[0].clone(), 0.003);
+        t.add("fillet", &[("entities", q(vec![upper])), ("radius", e(&format!("{r} mm"))), ("allowEdgeOverflow", b(overflow))]);
+        let res = t.regen();
+        let body = &res.context.bodies[0];
+        let ours = (body.shape.faces().len(), body.shape.volume().unwrap() * 1e9, circles(body).iter().find(|c| c.0.abs() < 1e-6).map_or(0.0, |c| c.1));
+        if res.display.features.last().unwrap().status == FeatureStatus::Error || ours.0 != faces || (ours.1 - volume).abs() > 2e-3 || (ours.2 - end).abs() > 1.5e-4 {
+            wrong.push(format!("{w} mm, {r} mm, overflow {overflow}: {ours:?}, live {:?}", (faces, volume, end)));
+        }
+    }
+    let mut t = part(0.125);
+    let lower = circle_of(&t.ok().context.bodies[0].clone(), 0.002875);
+    t.add("fillet", &[("entities", q(vec![lower])), ("radius", e("1 mm"))]);
+    let res = t.regen();
+    let body = &res.context.bodies[0];
+    let up = circles(body).iter().map(|c| c.0).filter(|z| *z < 4.0).fold(0.0, f64::max);
+    if body.shape.faces().len() != 4 || (up - 0.1578).abs() > 1e-4 {
+        wrong.push(format!("the chamfer's lower circle: {} faces, up to {up}", body.shape.faces().len()));
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 #[test]
 fn feature_pattern_references_survive_upstream_edit() {
     let mut t = T::new();
@@ -5709,7 +5764,7 @@ fn a_lips_round_stops_where_its_edge_goes_on_in_line_with_another_face() {
     let body = t.ok().context.bodies[0].clone();
     let volume = |b: &Body| b.shape.volume().unwrap() * 1e9;
     let edge = edge_near(&body, DVec3::new(-0.09, 0.067, 0.05));
-    t.add("fillet", &[("entities", q(vec![edge])), ("radius", e("1 mm")), ("tangentPropagation", b(false))]);
+    t.add("fillet", &[("entities", q(vec![edge.clone()])), ("radius", e("1 mm")), ("tangentPropagation", b(false))]);
     let r = t.ok();
     let round = &r.context.bodies[0];
     let (faces, less) = (round.shape.faces().len(), volume(round) - volume(&body));
@@ -5718,6 +5773,83 @@ fn a_lips_round_stops_where_its_edge_goes_on_in_line_with_another_face() {
     for end in [DVec3::new(-0.09, 0.06323529, 0.051), DVec3::new(-0.09, 0.07175, 0.051), DVec3::new(-0.089, 0.062, 0.05), DVec3::new(-0.089, 0.072, 0.05)] {
         assert!(round.shape.vertices().iter().any(|v| v.vertex_point().is_ok_and(|p| p.distance(end) < 1e-7)), "no corner at {end}");
     }
+    // Both edges, picked or by propagation: live refuses, ours rounded the slanted face's alone without a word.
+    let slanted = edge_near(&body, DVec3::new(-0.09, 0.04178, 0.05));
+    for (picks, propagate) in [(vec![slanted.clone()], false), (vec![slanted.clone(), edge.clone()], false), (vec![edge.clone()], true), (vec![slanted], true)] {
+        let last = t.ps.features.last().unwrap().id;
+        t.set(last, "entities", q(picks.clone()));
+        t.set(last, "tangentPropagation", b(propagate));
+        let r = t.regen();
+        let refused = r.display.features.last().unwrap().status == FeatureStatus::Error;
+        let round = &r.context.bodies[0];
+        let (faces, less) = (round.shape.faces().len(), volume(round) - volume(&body));
+        assert!(refused == (picks.len() > 1 || propagate), "{} picks, propagation {propagate}: refused {refused}, {faces} faces, {less} mm3", picks.len());
+    }
+}
+
+/// A block's top edge whose side leans by an angle over one half (live's line-edges-tilt-1225): both halves are rounded
+/// together only where their rounds end within 0.01 mm of each other and the sides are less than 7 degrees apart, ours
+/// always, each half a cylinder up to the joint; the half that sticks out further, picked alone, is rounded on over the
+/// other.
+#[test]
+fn two_halves_of_an_edge_over_a_leaning_side_are_both_rounded() {
+    // (Degrees, radius in mm, the upright and the leaning half picked: live's faces and change in mm³, None: refused.)
+    type Case = (f64, f64, [bool; 2], Option<(usize, f64)>);
+    let (both, upright, leaning) = ([true, true], [true, false], [false, true]);
+    let cases: [Case; 14] = [
+        (15.0, 2.0, both, None),
+        (-15.0, 2.0, both, None),
+        (2.0, 2.0, both, None),
+        (0.5, 1.0, both, None),
+        (0.5, 0.838238, both, None),
+        (0.1, 6.0, both, None),
+        (8.0, 0.02, both, None),
+        (0.5, 0.789408, both, Some((10, -10.6117))),
+        (0.1, 4.0, both, Some((10, -274.2145))),
+        (2.0, 0.2, both, Some((10, -0.6645))),
+        (15.0, 2.0, upright, Some((9, -34.3363))),
+        (15.0, 2.0, leaning, Some((9, -31.4876))),
+        (-15.0, 2.0, upright, Some((9, -59.8426))),
+        (-15.0, 2.0, leaning, Some((9, -61.9084))),
+    ];
+    let mut wrong = Vec::new();
+    for (degrees, r, picked, live) in cases {
+        let mut t = T::new();
+        let foot = -20.0 * degrees.to_radians().tan();
+        for (foot, opposite, operation) in [(0.0, true, "NEW"), (foot, false, "ADD")] {
+            let at = [(foot, 0.0), (30.0, 0.0), (30.0, 20.0), (0.0, 20.0)].map(|(x, y): (f64, f64)| DVec2::new(x, y) * 1e-3);
+            let mut sk = noshape_sketch::Sketch::new();
+            for i in 0..4 {
+                sk.add_line(at[i], at[(i + 1) % 4]);
+            }
+            let id = t.sketch(Reference::Plane(DatumPlane::Right), sk);
+            let region = t.regions(id)[0].clone();
+            let x = t.extrude(region, "40 mm", operation);
+            t.set(x, "oppositeDirection", b(opposite));
+        }
+        let body = t.ok().context.bodies[0].clone();
+        let volume = |b: &Body| b.shape.volume().unwrap() * 1e9;
+        let halves = [-0.02, 0.02].map(|x| edge_near(&body, DVec3::new(x, 0.0, 0.02)));
+        let picks = halves.into_iter().zip(picked).filter(|(_, p)| *p).map(|(h, _)| h).collect();
+        t.add("fillet", &[("entities", q(picks)), ("radius", e(&format!("{r} mm"))), ("tangentPropagation", b(false))]);
+        let r2 = t.regen();
+        let refused = r2.display.features.last().unwrap().status == FeatureStatus::Error;
+        let round = &r2.context.bodies[0];
+        let ours = (!refused).then(|| (round.shape.faces().len(), volume(round) - volume(&body)));
+        // (Each half's section, between its faces' angle and the ball. Live's volume of the two is up to 0.8 % off its
+        // own faces' areas.)
+        let section = |angle: f64| r * r * (1.0 / (angle / 2.0).tan() - (std::f64::consts::PI - angle) / 2.0);
+        let right = std::f64::consts::FRAC_PI_2;
+        let (want, tol) = match live {
+            Some(l) if picked != both => (l, 2e-3),
+            _ => ((10, -40.0 * (section(right) + section(right + degrees.to_radians()))), 1e-4 * r),
+        };
+        let as_live = live.is_none_or(|l| l.0 == want.0 && (l.1 - want.1).abs() < 0.01 * l.1.abs());
+        if !as_live || ours.is_none_or(|o| o.0 != want.0 || (o.1 - want.1).abs() > tol) {
+            wrong.push(format!("{degrees} degrees, {r} mm, {picked:?}: {ours:?}, want {want:?}, live {live:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
 /// The corner of an L-bracket's inner edge and the edges beside it on one leg, all of live's fillet-l-corner-1224: the

@@ -191,6 +191,12 @@ fn concave_rounds_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &sup
     Ok(Some(true))
 }
 
+/// Those of `edges` with an angle between their two faces: neither a cylinder's seam nor a smooth edge.
+fn sharp_edges(shape: &k::Shape, edges: &[usize]) -> Vec<k::Shape> {
+    let Some(links) = TangentLinks::new(shape) else { return vec![] };
+    edges.iter().filter(|&&e| links.convexity(e) != 0).filter_map(|&e| links.edges.get(e).cloned()).collect()
+}
+
 /// Edges meeting at a shared vertex with parallel tangents (within ~1 degree), of one convexity: a chain stops where a
 /// concave edge runs on into a convex one (asm-isaac-ball's Fillet 2: a tab's underside rounded into the cylinder below
 /// it, the tab's corner rounds' convex bottom edges left out, as live).
@@ -1566,6 +1572,10 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         } else {
             res
         };
+        // (OCCT leaves out one of two edges in line on different faces; live refuses them. A seam or a smooth edge stays.)
+        if !width && super::blend_section::left_sharp(&body.shape, &res.shape, &sharp_edges(&body.shape, &edges)) {
+            return err("Failed to fillet selections.");
+        }
         let t1 = std::time::Instant::now();
         let names = body.shape_names();
         let face_names = ev.name_result(&[&names], &res.history, &res.shape, &BTreeMap::new(), Some(&blend_role));

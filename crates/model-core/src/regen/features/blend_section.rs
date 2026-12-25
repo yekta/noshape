@@ -3202,6 +3202,28 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     Ok(())
 }
 
+/// Whether an edge of `shape` still runs through the middle of one of `edges`, rounded in it from `before`. (As many as
+/// before: a composite's other part has its own edge there where the two touch.)
+pub(super) fn left_sharp(before: &Shape, shape: &Shape, edges: &[Shape]) -> bool {
+    const TOL: f64 = 1e-8;
+    let middle = |e: &Shape| e.edge_info().ok().and_then(|i| e.point_at(0.5 * (i.first_param + i.last_param)).ok());
+    let middles: Vec<DVec3> = edges.iter().filter_map(middle).collect();
+    let through = |s: &Shape| -> Vec<usize> {
+        let mut n = vec![0; middles.len()];
+        for e in s.edges() {
+            let Ok(b) = e.bounding_box(false) else { continue };
+            for (p, n) in middles.iter().zip(&mut n) {
+                if p.cmpge(b.min - TOL).all() && p.cmple(b.max + TOL).all() && k::point_distances(&[*p], &e).is_ok_and(|d| d[0] < TOL) {
+                    *n += 1;
+                }
+            }
+        }
+        n
+    };
+    let left = through(shape);
+    left.iter().any(|n| *n > 0) && left.iter().zip(through(before)).any(|(n, had)| *n > 0 && *n >= had)
+}
+
 /// A round's faces split across at each end of a tangent seam on one of its rails (its support changing there), as
 /// Parasolid's blends, a face for each pair of faces they roll on (c2-surf-workshop-britatap's Fillet 1: the round in
 /// three, two 134.7 mm² ends past face 4's seams with faces 7 and 8): the round's section by the plane across the rail.
@@ -3787,6 +3809,28 @@ struct BallEdge {
     convex: bool,
     /// Whether an asymmetric round's first radius is its setback on face 0 (live's rule, [`radius_first`]'s).
     first: bool,
+}
+
+/// Whether live rounds two convex edges in line at `q` (along `t`) on different faces together: their rounds end within
+/// 0.01 mm of each other there, on faces less than 7 degrees apart (line-edges-tilt-1225: 0.0099 mm and 6 degrees build,
+/// 0.0103 mm or 8 degrees are refused, whatever the radius).
+fn meet_in_line(edges: [&BallEdge; 2], q: DVec3, t: DVec3, rr: [f64; 2]) -> bool {
+    const GAP: f64 = 1e-5;
+    let ends = |e: &BallEdge| -> FResult<[(DVec3, DVec3); 2]> {
+        let (sup, rad) = ([e.sup[0].fresh(), e.sup[1].fresh()], e.radii(rr));
+        let feet = rolling_ball(q, t, &sup, rad, q + e.inward * rad[0])?.1;
+        Ok([(feet[0], sup[0].foot(feet[0])?.1), (feet[1], sup[1].foot(feet[1])?.1)])
+    };
+    let (Ok(a), Ok(b)) = (ends(edges[0]), ends(edges[1])) else { return true };
+    let apart = |swap: bool| {
+        let of = |i: usize| (a[i], b[if swap { 1 - i } else { i }]);
+        [of(0), of(1)].iter().fold((0.0f64, 0.0f64), |(gap, angle), ((p, n), (o, m))| (gap.max(p.distance(*o)), angle.max(n.angle_between(*m))))
+    };
+    let (gap, angle) = [apart(false), apart(true)].into_iter().min_by(|x, y| x.1.total_cmp(&y.1)).unwrap_or_default();
+    if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
+        eprintln!("edges in line: gap {:.5} mm, {:.3} degrees", gap * 1e3, angle.to_degrees());
+    }
+    gap <= GAP && angle < 7f64.to_radians()
 }
 
 /// How far a round's ball sits off each of an edge's two supports, in their order (equal but for an asymmetric round's).
@@ -4697,7 +4741,12 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         if let Some((_, b)) = balls.iter().find(|x| x.0 == asking.faces).or(balls.first()) {
             return Ok(Some((b.0, [asking.sup[0].fresh_foot(b.0)?.0, asking.sup[1].fresh_foot(b.0)?.0])));
         }
-        Ok(Some(rolling_ball(q, tangent_dir(&chain[i], is_start)?, &ei.sup, ei.radii(rr), q + ei.inward * r)?))
+        let ball = rolling_ball(q, tangent_dir(&chain[i], is_start)?, &ei.sup, ei.radii(rr), q + ei.inward * r)?;
+        // (Two edges in line on different faces: no ball touches all of them, one round would take the other's section.)
+        if ei.convex && ej.convex && out_i.dot(out_j) < -0.9998 && !on_both(ball.0) && !meet_in_line([ei, ej], q, out_i, rr) {
+            return Err(fail("edges in line on different faces"));
+        }
+        Ok(Some(ball))
     };
     // Where two concave rounds' walls meet at a crease (each round's junction ball tangent to its own wall, touching the
     // other's on their common edge, apart): for the round whose ball is farther from the vertex, the other's ball, their
@@ -7976,6 +8025,9 @@ impl Around {
         let h = (p - self.o).dot(self.a);
         glam::DVec2::new((p - self.o - self.a * h).length(), h)
     }
+    fn is_axis(&self, at: DVec3, dir: DVec3, tol: f64) -> bool {
+        dir.normalize().cross(self.a).length() < 1e-9 && self.section(at).x < tol
+    }
     fn angle(&self, p: DVec3) -> f64 {
         let v = p - self.o;
         v.dot(self.a.cross(self.x)).atan2(v.dot(self.x))
@@ -8125,10 +8177,90 @@ fn whole_circles(all: &[Shape], ef: &[Vec<u32>], edges: &[usize], tol: f64) -> F
     Ok(Some(out))
 }
 
+/// A round wider than the narrow cone face beside its edge, in section.
+struct PastNarrow {
+    /// The ball's centre.
+    c: glam::DVec2,
+    /// The narrow face's far rim, and where the ball meets the face past it (the rim itself with overflow off).
+    rim: glam::DVec2,
+    end: glam::DVec2,
+    /// Out of the part at the rim.
+    out: glam::DVec2,
+}
+
+/// The round of a convex circle whose ball touches the face `f` (a chamfer's cone, or the face beside one) past its far rim
+/// (live round-wider-chamfer-1225, a chamfered cylinder's upper circle): with overflow on the ball stays on both faces carried
+/// on (`c`) and the face past the rim cuts it; off, it rolls on the rim and on the other face (`wall`: the ball's centre's line
+/// `r` from it). None unless the far rim is one whole convex circle, not picked, to a plane, cylinder or cone about the axis.
+fn past_narrow((faces, ef, all): (&[Shape], &[Vec<u32>], &[Shape]), f: u32, (es, picked): (&[usize], &[usize]), around: &Around, (near, c, r, wall): (glam::DVec2, glam::DVec2, f64, &Meridian), (overflow, tol): (bool, f64)) -> FResult<Option<PastNarrow>> {
+    use glam::DVec2;
+    let far: Vec<usize> = (0..ef.len()).filter(|j| !es.contains(j) && ef[*j].contains(&f) && ef[*j].iter().any(|x| *x != f)).collect();
+    if far.is_empty() || far.iter().any(|j| picked.contains(j)) {
+        return Ok(None);
+    }
+    let Some(circles) = whole_circles(all, ef, &far, tol)? else { return Ok(None) };
+    let [(pieces, whole)] = circles.as_slice() else { return Ok(None) };
+    let [a, b] = ef[pieces[0]][..] else { return Ok(None) };
+    let next = &faces[if a == f { b } else { a } as usize];
+    let k::Curve::Circle { center, axis, radius, .. } = whole.edge_info()?.curve else { return Ok(None) };
+    if !around.is_axis(center, axis, tol) {
+        return Ok(None);
+    }
+    let rim = DVec2::new(radius, (center - around.o).dot(around.a));
+    let on = around.at(rim, 0.0);
+    match next.face_surface()? {
+        k::Surface::Plane(pl) if pl.normal.normalize().cross(around.a).length() < 1e-9 => {}
+        k::Surface::Cylinder { origin, axis, .. } | k::Surface::Cone { origin, axis, .. } if around.is_axis(origin, axis, tol) => {}
+        _ => return Ok(None),
+    }
+    let section = |n: DVec3| DVec2::new(n.dot(around.x), n.dot(around.a)).normalize();
+    let (own, past) = (section(faces[f as usize].normal_at_point(on)?), section(next.normal_at_point(on)?));
+    let out = (own + past).normalize();
+    // (Convex, the narrow face inside the next one's plane.)
+    if (near - rim).dot(past) >= -1e-3 * (near - rim).length() {
+        return Ok(None);
+    }
+    let on_rim = || {
+        let Meridian::Line { at, dir } = *wall else { return None };
+        let d = dir.normalize();
+        let t = (rim - at).dot(d);
+        let h2 = r * r - (at + d * t - rim).length_squared();
+        if h2 <= 0.0 {
+            return None;
+        }
+        let ends = [at + d * (t - h2.sqrt()), at + d * (t + h2.sqrt())];
+        let c = if ends[0].distance(c) < ends[1].distance(c) { ends[0] } else { ends[1] };
+        // (The ball over the rim, not over the face before it.)
+        ((c - rim).dot(rim - near) > 0.0 && c.x > r).then_some(PastNarrow { c, rim, end: rim, out })
+    };
+    if !overflow {
+        return Ok(on_rim());
+    }
+    let into = if past.perp().dot(own) < 0.0 { past.perp() } else { -past.perp() };
+    let m = (c - rim).dot(into);
+    let h2 = r * r - (c - rim - into * m).length_squared();
+    if h2 <= 0.0 {
+        return Ok(None);
+    }
+    let Some(way) = [m - h2.sqrt(), m + h2.sqrt()].into_iter().find(|w| *w > 0.0) else { return Ok(None) };
+    // (So near the rim the kernel, whose tolerance is 1e-7 m, takes both circles for one: the ball meets the rim itself.)
+    if way < 4e-7 {
+        return Ok(on_rim());
+    }
+    let end = rim + into * way;
+    for k in 0..8 {
+        if !next.contains_point(around.at(end, k as f64 * std::f64::consts::FRAC_PI_4), tol)? {
+            return Ok(None);
+        }
+    }
+    Ok(Some(PastNarrow { c, rim, end, out }))
+}
+
 /// Rounds of whole circles between faces of revolution about the circle's axis, a torus or sphere among them (cf-snap-hook's
 /// Fillet 5: R1 where the bosses' R5 rounds meet the case's floor): the round is a torus, the 2D round of the two faces'
 /// sections revolved, the region between it and the edge added (concave) or cut away (convex). OCCT approximates it in
-/// sixteen B-spline pieces an edge (live: one face). Nothing done unless every edge is such a circle.
+/// sixteen B-spline pieces an edge (live: one face). Between a cone and a cylinder, plane or cone only where the ball is
+/// wider than one of them ([`past_narrow`]). Nothing done unless every edge is such a circle.
 pub fn coaxial_round(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> FResult<Coaxial> {
     use super::sheetmetal_util::body_named;
     use glam::DVec2;
@@ -8141,7 +8273,7 @@ pub fn coaxial_round(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> FR
     let feature = ev.feature;
     let (mut cuts, mut adds) = (Vec::new(), Vec::new());
     let (mut cut_edges, mut add_edges) = (Vec::new(), Vec::new());
-    let mut rolled = false;
+    let (mut rolled, mut narrow) = (false, false);
     let Some(circles) = whole_circles(&all_edges, &ef, edges, tol * 1e3)? else { return Ok(Coaxial::No) };
     let in_pieces = circles.iter().any(|(es, _)| es.len() > 1);
     for (es, edge) in circles {
@@ -8156,14 +8288,18 @@ pub fn coaxial_round(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> FR
         let to2 = |q: DVec3| DVec2::new((q - o).dot(x), (q - o).dot(a));
         let on_axis = |c: DVec3, ax: DVec3| ax.normalize().cross(a).length() < 1e-9 && (c - o - a * (c - o).dot(a)).length() < tol * 1e3;
         let ff = [&faces[fs[0] as usize], &faces[fs[1] as usize]];
-        let mut curved = false;
+        let (mut curved, mut cone) = (false, false);
         let mut mer = Vec::new();
         for f in ff {
             let n = f.normal_at_point(p0)?.normalize();
             let line = || Meridian::Line { at: to2(p0), dir: DVec2::new(-n.dot(a), n.dot(x)) };
             mer.push(match f.face_surface()? {
                 k::Surface::Plane(pl) if pl.normal.normalize().cross(a).length() < 1e-9 => line(),
-                k::Surface::Cylinder { origin, axis, .. } | k::Surface::Cone { origin, axis, .. } if on_axis(origin, axis) => line(),
+                k::Surface::Cylinder { origin, axis, .. } if on_axis(origin, axis) => line(),
+                k::Surface::Cone { origin, axis, .. } if on_axis(origin, axis) => {
+                    cone = true;
+                    line()
+                }
                 k::Surface::Torus { center, axis, major_radius, minor_radius } if on_axis(center, axis) => {
                     curved = true;
                     Meridian::Circle { center: DVec2::new(major_radius, (center - o).dot(a)), radius: minor_radius }
@@ -8175,11 +8311,14 @@ pub fn coaxial_round(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> FR
                 _ => return Ok(Coaxial::No),
             });
         }
-        if !curved {
+        if !curved && !cone {
             return Ok(Coaxial::No);
         }
         let fr = frame_at(shape, ff, p0, edge.tangent_at(info.first_param)?.normalize(), scale)?;
         let convex = fr.u[0].dot(fr.m[1]) > 0.0;
+        if !curved && !convex {
+            return Ok(Coaxial::No);
+        }
         // The ball's centre: r from both sections, on the material's side of both (convex) or the air's.
         let side = |i: usize| to2(o + fr.m[i] * if convex { 1.0 } else { -1.0 });
         let offset = |i: usize| -> Meridian {
@@ -8220,25 +8359,47 @@ pub fn coaxial_round(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> FR
                 }
             }
         };
-        let Some(c) = cands.into_iter().filter(|c| c.x > r).min_by(|p, q| (*p - near).length().total_cmp(&(*q - near).length())) else { return Ok(Coaxial::No) };
+        let Some(mut c) = cands.into_iter().filter(|c| c.x > r).min_by(|p, q| (*p - near).length().total_cmp(&(*q - near).length())) else { return Ok(Coaxial::No) };
         if (c - near).length() > 4.0 * r {
             return Ok(Coaxial::No);
         }
-        let t = [foot_on(&mer[0], c), foot_on(&mer[1], c)];
+        let mut t = [foot_on(&mer[0], c), foot_on(&mer[1], c)];
+        let around = Around { o, a, x };
+        let mut fits = [true; 2];
         for i in 0..2 {
-            if (to3(t[i]) - p0).dot(fr.u[i]) <= 0.0 || !ff[i].contains_point(to3(t[i]), scale * 1e-7)? {
+            if (to3(t[i]) - p0).dot(fr.u[i]) <= 0.0 {
                 return Ok(Coaxial::No);
             }
+            fits[i] = ff[i].contains_point(to3(t[i]), scale * 1e-7)?;
         }
-        let mid = c + (near - c).normalize() * r;
+        // The narrow face's side, its far rim and where the ball ends past it.
+        let past = match (curved, fits) {
+            (true, [true, true]) => None,
+            (false, [false, true] | [true, false]) => {
+                let i = usize::from(fits[0]);
+                let at = (near, c, r, &offset(1 - i));
+                let Some(p) = past_narrow((&faces, &ef, &all_edges), fs[i], (&es, edges), &around, at, (ev.bool("allowEdgeOverflow"), scale * 1e-7))? else { return Ok(Coaxial::No) };
+                c = p.c;
+                t[i] = p.end;
+                t[1 - i] = foot_on(&mer[1 - i], c);
+                if !ff[1 - i].contains_point(to3(t[1 - i]), scale * 1e-7)? {
+                    return Ok(Coaxial::No);
+                }
+                Some((i, p.rim, p.out))
+            }
+            _ => return Ok(Coaxial::No),
+        };
+        let mid = c + if past.is_some() { ((t[0] - c) + (t[1] - c)).normalize() } else { (near - c).normalize() } * r;
         let ename = body.edges[e].clone();
         let blend = Arc::new(TopoName::face(feature, Role::Blend(ename.clone())));
         let generated = Arc::new(TopoName::face(feature, Role::Generated(ename)));
         // Another edge of a face between the edge and its touch circle (a flat cut into the ball): the round rolls over it
         // there (live's DIN 444 eye bolts; the torus ran on past the flat, a bump of the ball left).
-        let around = Around { o, a, x };
         let mut over: [Vec<(Shape, f64, f64)>; 2] = Default::default();
         for (i, m) in mer.iter().enumerate() {
+            if past.is_some_and(|(n, ..)| n == i) {
+                continue;
+            }
             // (Not a seam: both its sides on this face.)
             let rim: Vec<&Shape> = (0..all_edges.len()).filter(|j| !es.contains(j)).filter(|&j| ef.get(j).is_some_and(|f| f.contains(&fs[i]) && f.iter().any(|x| *x != fs[i]))).map(|j| &all_edges[j]).collect();
             for other in &rim {
@@ -8269,6 +8430,9 @@ pub fn coaxial_round(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> FR
         }
         if over.iter().any(|x| !x.is_empty()) {
             let i = usize::from(over[0].is_empty());
+            if past.is_some() {
+                return Ok(Coaxial::No);
+            }
             if convex || !over[1 - i].is_empty() {
                 return Ok(Coaxial::OverEdge);
             }
@@ -8291,7 +8455,30 @@ pub fn coaxial_round(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> FR
                 }
             })
         };
-        let wire = k::make_wire(&[along(&mer[0], near, t[0])?, k::make_arc_3pts(to3(t[0]), to3(mid), to3(t[1]))?, along(&mer[1], t[1], near)?])?;
+        // (Over the narrow face to its rim; a ball that ends past it runs on out of the part and the region is closed there:
+        // the piece between the rim and the ball may be as short as the tolerance.)
+        let (mut lines, mut ends) = (Vec::new(), t);
+        for (i, m) in mer.iter().enumerate() {
+            match past {
+                Some((n, rim, out)) if n == i => {
+                    narrow = true;
+                    if rim.distance(t[i]) > tol {
+                        let by = (r * 0.05).min(1e-5);
+                        let (arm, on) = (t[i] - c, by / r);
+                        let turn = |a: f64| c + DVec2::from_angle(a).rotate(arm);
+                        ends[i] = if (turn(on) - t[i]).dot(out) > 0.0 { turn(on) } else { turn(-on) };
+                        let corner = rim + out * by;
+                        lines.push(k::make_line(to3(near), to3(corner))?);
+                        lines.push(k::make_line(to3(corner), to3(ends[i]))?);
+                    } else {
+                        lines.push(k::make_line(to3(near), to3(rim))?);
+                    }
+                }
+                _ => lines.push(along(m, near, t[i])?),
+            }
+        }
+        lines.push(k::make_arc_3pts(to3(ends[0]), to3(mid), to3(ends[1]))?);
+        let wire = k::make_wire(&lines)?;
         let tool = k::revolve(&k::make_face_from_wire(&wire, true)?, o, a, std::f64::consts::TAU)?;
         if !tool.shape.is_valid() || tool.shape.count(ShapeType::Solid) != 1 {
             return Err(fail("the coaxial round's region didn't revolve"));
@@ -8316,7 +8503,7 @@ pub fn coaxial_round(ev: &mut EvalCtx, bi: usize, edges: &[usize], r: f64) -> FR
     }
     // Built directly where they can be (the tools' touch circles put on the part's faces, no Boolean: cf-snap-hook's
     // Fillet 5, the bosses' rounds into the floor, its Boolean 50 of 64 ms).
-    if !rolled && !in_pieces {
+    if !rolled && !narrow && !in_pieces {
         let tools: Vec<Shape> = cuts.iter().chain(&adds).map(|t| t.shape.clone()).collect();
         let rims: Vec<Shape> = cut_edges.iter().chain(&add_edges).cloned().collect();
         if let Ok(res) = k::blend_direct(shape, &tools, &rims)
