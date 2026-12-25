@@ -255,11 +255,15 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
             Strategy::Replace => r.t.theirs != Change::None || r.t.ours != Change::None,
         });
         let can_merge = updates && !plan.protected_with_changes && (!plan.up_to_date || plan.changed.iter().any(|r| effective(r) == Strategy::Replace));
-        let name_size = if noshape_ui::floating() { noshape_ui::t().font.size.title } else { 18. };
+        let floating = noshape_ui::floating();
+        // The new look: one margin all round, and the table's rows are a list's, without lines.
+        let pad = px(if floating { noshape_ui::t().modal.pad } else { 10. });
+        let table_row = |row: Div, own: f32| if floating { noshape_ui::list_item(row).pl(pad) } else { row.pl(px(own)) };
+        let name_size = if floating { noshape_ui::t().font.size.title } else { 18. };
         let title = h_flex()
             .w(px(W - 2.))
             .h(px(47.))
-            .pl(px(10.))
+            .pl(pad)
             .pr(px(12.))
             .gap(px(6.))
             .border_b_1()
@@ -325,10 +329,8 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
             h_flex()
                 .id(SharedString::from(format!("merge-card-{s:?}")))
                 .map(|d| crate::ui_script::mark(d, || if s == Strategy::Merge { "button:Merge changes".into() } else { format!("button:{}", strategy_label(s, &plan)) }))
-                .w(px(card_w))
+                .map(|d| if floating { d.flex_1().min_w_0() } else { d.w(px(card_w)).items_start().pt(px(10.)) })
                 .h_full()
-                .items_start()
-                .pt(px(10.))
                 .pl(px(20.))
                 .gap(px(16.))
                 .cursor_pointer()
@@ -348,7 +350,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
             .items_start()
             .pt(px(9.))
             .child(div().w(px(171.)).flex_none().pt(px(2.)).text_size(px(18.)).line_height(px(27.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(if plan.restore { "Overall restore strategy" } else { "Overall merge strategy" }))
-            .child(h_flex().w(px(656.)).h(px(80.)).border_1().border_color(rgb(0xcccccc)).map(noshape_ui::page_tiles).children(cards.iter().map(|s| card(*s))));
+            .child(h_flex().map(|d| if floating { d.flex_1().min_w_0() } else { d.w(px(656.)) }).h(px(80.)).border_1().border_color(rgb(0xcccccc)).map(noshape_ui::page_tiles).children(cards.iter().map(|s| card(*s))));
         // The table.
         let change_cell = |c: Change, kept: Option<bool>, id: String, last: &Option<(String, i64)>| {
             let cell = h_flex().id(SharedString::from(id)).w(px(COL_CHANGE)).flex_none().gap(px(4.)).text_size(px(13.)).text_color(pal.text);
@@ -443,9 +445,8 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
                     });
                     crate::os_menu::open_anchored(point(b.origin.x, b.origin.y + b.size.height), Anchor::TopLeft, menu, window, cx);
                 });
-            h_flex()
+            table_row(h_flex(), 18.)
                 .h(px(ROW_H))
-                .pl(px(18.))
                 .pr(px(4.))
                 .when(i % 2 == 0, |d| d.bg(rgb(STRIPE)))
                 .child(
@@ -470,11 +471,9 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
                 .into_any_element()
         });
         // Live: 600 16px, the first cell 18 px in.
-        let header = h_flex()
+        let header = table_row(h_flex(), 18.)
             .h(px(36.))
-            .pl(px(18.))
-            .border_t_1()
-            .border_color(noshape_ui::rule(rgb(RULE)))
+            .when(!floating, |d| d.border_t_1().border_color(rgb(RULE)))
             .text_size(px(16.))
             .font_weight(FontWeight::SEMIBOLD)
             .text_color(pal.text)
@@ -485,15 +484,12 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
         let n_same = plan.unchanged.len();
         let unchanged_open = st.unchanged_open;
         let toggle = state.clone();
-        let same_header = h_flex()
+        let same_header = table_row(h_flex(), if n_same > 0 { 4. } else { 18. })
             .id("merge-no-changes")
             .map(|d| crate::ui_script::mark(d, || format!("button:{}", tabs_have_no_changes(n_same))))
             .h(px(32.))
-            .pl(px(if n_same > 0 { 4. } else { 18. }))
             .gap(px(4.))
-            .border_t_1()
-            .border_b_1()
-            .border_color(noshape_ui::rule(rgb(RULE)))
+            .when(!floating, |d| d.border_t_1().border_b_1().border_color(rgb(RULE)))
             .text_size(px(16.))
             .font_weight(FontWeight::SEMIBOLD)
             .text_color(pal.text)
@@ -508,18 +504,18 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
             })
             .child(tabs_have_no_changes(n_same));
         let same_rows = plan.unchanged.iter().enumerate().filter(|_| unchanged_open).map(|(i, (name, icon))| {
-            h_flex().h(px(ROW_H)).pl(px(18.)).gap(px(4.)).when(i % 2 == 0, |d| d.bg(rgb(STRIPE))).text_size(px(13.)).text_color(pal.text).child(crate::assets::icon(icon, 18., cx)).child(crate::ui::user_text(name.clone())).into_any_element()
+            table_row(h_flex(), 18.).h(px(ROW_H)).gap(px(4.)).when(i % 2 == 0, |d| d.bg(rgb(STRIPE))).text_size(px(13.)).text_color(pal.text).child(crate::assets::icon(icon, 18., cx)).child(crate::ui::user_text(name.clone())).into_any_element()
         });
         // Notices (help merge-dialog-no-changes-02, protections-4.1-no-merge-01).
         let notice = if plan.protected_with_changes {
             // Live wp-937.
-            Some(div().mx(px(10.)).mt(px(10.)).px(px(14.)).py(px(15.)).rounded(px(noshape_ui::t().radius.control)).bg(rgb(0xfff8e6)).border_1().border_color(rgb(0xf5df9e)).map(noshape_ui::page_notice).text_size(px(14.)).text_color(pal.text).child(PROTECTED_NOTICE).map(|d| crate::ui_script::mark_message(d, || PROTECTED_NOTICE.into())))
+            Some(div().mx(pad).mt(px(10.)).px(px(14.)).py(px(15.)).rounded(px(noshape_ui::t().radius.control)).bg(rgb(0xfff8e6)).border_1().border_color(rgb(0xf5df9e)).map(noshape_ui::page_notice).text_size(px(14.)).text_color(pal.text).child(PROTECTED_NOTICE).map(|d| crate::ui_script::mark_message(d, || PROTECTED_NOTICE.into())))
         // A restore whose strategies change nothing says so too (live ver-restore-keep-cards: Keep Main; a merge with
         // Keep says nothing, ver-merge-keep).
         } else if plan.up_to_date || (plan.restore && !updates) {
             // Live reads it as the page's alert (ver-restore-keep-cards).
             let text = format!("{} is already up to date with {}.", plan.target, plan.source);
-            Some(os::info_box(text.clone()).mx(px(10.)).mt(px(10.)).map(move |d| crate::ui_script::mark_message(d, || text)))
+            Some(os::info_box(text.clone()).mx(pad).mt(px(10.)).map(move |d| crate::ui_script::mark_message(d, || text)))
         } else {
             None
         };
@@ -527,8 +523,8 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
         let body = v_flex()
             .w_full()
             .min_h(px(432.))
-            .child(div().px(px(10.)).child(overall))
-            .child(div().px(px(10.)).pt(px(14.)).pb(px(6.)).text_size(px(18.)).line_height(px(27.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child("Tabs"))
+            .child(div().px(pad).child(overall))
+            .child(div().px(pad).pt(px(14.)).pb(px(6.)).text_size(px(18.)).line_height(px(27.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child("Tabs"))
             .child(header)
             .children(rows)
             .child(same_header)
