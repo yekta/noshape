@@ -6359,7 +6359,7 @@ const EDGE_MIDPOINT_WINDOW_PX: f64 = 8.75;
 pub(super) const MIDPOINT_WINDOW_PX: f64 = 9.0;
 /// The same with a sketch tool that takes a part edge's midpoint (live2 hm1223-edgemid, hm1224-edgemidp, -edgecoin: clicks at
 /// 1073 and 1072 px beside a midpoint at 1082.5: 9.5 px the midpoint, 10.5 px the edge).
-const TOOL_MIDPOINT_WINDOW_PX: f64 = 10.0;
+pub(super) const TOOL_MIDPOINT_WINDOW_PX: f64 = 10.0;
 /// A shown sketch curve's midpoint takes only the pick square (live pick-matrix-1203 pk-ps-line-z0 / pk-ps-arc-z0: the
 /// curve with its midpoint (-6.8, 8.1) and (4.0, -6.0) px off).
 pub(super) const SKETCH_MIDPOINT_WINDOW_PX: f64 = 5.0;

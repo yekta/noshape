@@ -2746,6 +2746,83 @@ fn a_part_edges_midpoint_over_the_origin_is_taken_before_the_origin(cx: &mut Tes
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
+/// Live2 hm1223-edgemid s392: Coincident on a sketch point, then a click 6 px along a part edge from its middle, which lies on
+/// the Origin: the point goes on the middle, whether or not the hover came back before the press, in a fresh sketch and
+/// after the same pick was made and undone.
+#[gpui::test]
+fn coincident_takes_a_part_edges_middle_by_where_the_click_is(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[-20, 0], [20, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "5 mm", "operationType": "NEW" } },
+    ] });
+    use crate::sketch_mode::{ConstraintTool, Tool};
+    let mut wrong = Vec::new();
+    for (case, (after_undo, hovered, below)) in [(false, true, 0.0), (false, true, 0.5), (false, false, 0.0), (false, false, 0.5), (true, true, 0.5), (true, false, 0.5)].into_iter().enumerate() {
+        let (window, view) = part_studio_from(cx, &format!("edge-middle-click-{case}"), Some(start.clone()));
+        wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid) && !view.read(cx).ui_busy());
+        let vp = cx.update(|cx| view.read(cx).viewport.clone());
+        vp.update(cx, |vp, cx| {
+            let size = vp.size();
+            vp.camera.set_view(noshape_render::StandardView::Top);
+            vp.camera.fit_sphere(glam::DVec3::new(0.0, 0.015, 0.005), 0.060, size.x / size.y);
+            vp.request_frame(cx);
+        });
+        draw(cx, window);
+        let pointer = Pointer::new(cx, window, &view);
+        let at = |cx: &mut TestAppContext, x: f64, y: f64| cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(x, y, 0.005)).unwrap());
+        let face = at(cx, 0.003, 0.006);
+        pointer.move_to(cx, &view, face);
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            v.selection = v.hover.clone().into_iter().collect();
+            v.start_feature("sketch", w, cx);
+        })).unwrap();
+        draw(cx, window);
+        wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            v.with_sketch(cx, |_, data| data.sketch.add_point(DVec2::new(0.007, 0.009)));
+            v.regen_sync(w, cx);
+        })).unwrap();
+        pointer.frames(cx, &view);
+        let (own, middle) = (at(cx, 0.007, 0.009), at(cx, 0.0, 0.0));
+        let near = middle + DVec2::new(-6.0, below);
+        let mut coincident = |cx: &mut TestAppContext, to: DVec2, hovered: bool| {
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Constraint(ConstraintTool::Coincident), w, cx))).unwrap();
+            draw(cx, window);
+            pointer.move_to(cx, &view, own);
+            pointer.click(cx, &view, own);
+            if hovered {
+                pointer.move_to(cx, &view, to);
+            } else {
+                let win = pointer.window_point(cx, to);
+                gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(win, None, Modifiers::default());
+            }
+            let lit = cx.update(|cx| view.read(cx).hover.clone());
+            pointer.click(cx, &view, to);
+            lit
+        };
+        let keys = |cx: &mut TestAppContext, k: &str| {
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes(k);
+            draw(cx, window);
+        };
+        if after_undo {
+            coincident(cx, middle, true);
+            keys(cx, "escape");
+            keys(cx, "secondary-z");
+        }
+        let lit = coincident(cx, near, hovered);
+        let (joined, took): (usize, Vec<Reference>) = cx.update(|cx| {
+            let d = view.read(cx).sketch_data(cx).unwrap();
+            (d.sketch.constraints().count(), d.external_refs.values().cloned().collect())
+        });
+        if joined != 1 || !took.iter().any(|r| matches!(r, Reference::Implicit { .. })) {
+            wrong.push(format!("after undo {after_undo}, hovered {hovered}, {below} px below: {joined} constraints with {took:?}, lit {lit:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
 /// Live hm1223-userflow6 s189, live2 hm1223-edgemid: in a sketch the Dimension, Coincident and Midpoint tools on a part
 /// edge, straight or an arc, take its midpoint as a point up to 10 px from it, the edge itself elsewhere.
 #[gpui::test]

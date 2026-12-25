@@ -2760,8 +2760,8 @@ impl PartStudioView {
                 };
                 // A part edge's lit middle is taken before the unseen copy of an edge picked earlier, and before the Origin
                 // (live2 hm1223-edgemid s392, s208).
-                let mid_lit = matches!(&self.hover, Some(Reference::Implicit { inference: noshape_model::reference::Inference::Midpoint, .. }))
-                    && self.sketch.as_ref().is_some_and(|s| super::behaviors::takes_edge_midpoints(s.tool));
+                let middle = self.part_edge_middle_at(*position, cx);
+                let mid_lit = middle.is_some();
                 let unseen = |e: &noshape_sketch::EntityId| self.sketch_data(cx).is_some_and(|d| d.sketch.entity(*e).is_some_and(|x| x.reference_only));
                 let hovered = hovered.filter(|e| !(mid_lit && unseen(e)));
                 let tip = self.handle_tip_pick(hit, cx).filter(|x| x.1).map(|x| x.0);
@@ -2809,7 +2809,7 @@ impl PartStudioView {
                     cx.notify();
                     return true;
                 }
-                let hovered = match (hovered, self.hover.clone().filter(|r| !skip_plane(r)), tool_now) {
+                let hovered = match (hovered, middle.or_else(|| self.hover.clone()).filter(|r| !skip_plane(r)), tool_now) {
                     // Offset: a model edge or another sketch's curve offsets through a linked reference curve (live's
                     // OFFSET externalMaster), which follows the model.
                     (None, Some(r), Some(Tool::Offset))
@@ -4378,6 +4378,21 @@ impl PartStudioView {
         let (o, d) = self.vp().read(cx).ray(position);
         let hits = noshape_model::interaction::entities_along_ray(&self.display, o, d, 0.0, &|_| false, 8);
         hits.into_iter().find(|h| matches!(h.reference, Reference::Face(_))).map(|h| h.reference)
+    }
+
+    /// The middle of the part edge a click at `position` takes with a tool that takes them: the lit one, else by where the
+    /// click is, as the hover can lag behind the press (hm1223-edgemid s392 on a loaded machine: the whole edge).
+    fn part_edge_middle_at(&self, position: DVec2, cx: &App) -> Option<Reference> {
+        use noshape_model::reference::Inference;
+        self.sketch.as_ref().filter(|s| super::behaviors::takes_edge_midpoints(s.tool))?;
+        let lit = self.hover.as_ref().filter(|r| matches!(r, Reference::Implicit { inference: Inference::Midpoint, .. }));
+        let settled = self.vp().read(cx).hover_settled() && !matches!(self.hover, Some(Reference::Edge(_)));
+        if settled || self.lit_vertex_at(position, cx).is_some() {
+            return lit.cloned();
+        }
+        let edge = self.model_edge_at(position, cx)?;
+        let middle = self.vp().read(cx).project(self.edge_midpoint(&edge)?)?;
+        super::behaviors::in_midpoint_window(middle, position, super::behaviors::TOOL_MIDPOINT_WINDOW_PX).then(|| Reference::Implicit { on: Box::new(edge), inference: Inference::Midpoint })
     }
 
     fn model_edge_at(&self, position: DVec2, cx: &App) -> Option<Reference> {
