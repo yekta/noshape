@@ -16254,7 +16254,7 @@ struct CubicBasis
       flat(4 + i) = a + (b - a) * i / s;
   }
   // The four functions not zero at t (from the returned first index, 0-based) and their derivatives up to d.
-  int eval(double t, int d, double out[3][4]) const
+  int eval(double t, int d, double (*out)[4]) const
   {
     math_Matrix M(1, d + 1, 1, 4);
     int         first = 0;
@@ -16273,6 +16273,76 @@ bool inside_polygon(const std::vector<gp_Pnt2d>& poly, double x, double y)
     if ((poly[i].Y() > y) != (poly[j].Y() > y) && x < (poly[j].X() - poly[i].X()) * (y - poly[i].Y()) / (poly[j].Y() - poly[i].Y()) + poly[i].X())
       in = !in;
   return in;
+}
+} // namespace
+
+namespace {
+// How far the points reach along a direction.
+double extent(const std::vector<gp_Pnt>& P, const gp_Dir& d)
+{
+  double lo = 1e300, hi = -1e300;
+  for (const gp_Pnt& p : P)
+  {
+    const double x = p.XYZ().Dot(d.XYZ());
+    lo = std::min(lo, x);
+    hi = std::max(hi, x);
+  }
+  return hi - lo;
+}
+
+// How far the points' projection along `nz` is from a conic, its box 2 across both ways: the least quadratic's rms there.
+double off_conic(const std::vector<gp_Pnt>& P, const gp_XYZ& cen, const gp_Dir& ex, const gp_Dir& nz)
+{
+  const gp_Dir ey = nz.Crossed(ex);
+  double       x0 = 1e300, x1 = -1e300, y0 = 1e300, y1 = -1e300;
+  for (const gp_Pnt& p : P)
+  {
+    const gp_XYZ d = p.XYZ() - cen;
+    x0 = std::min(x0, d.Dot(ex.XYZ()));
+    x1 = std::max(x1, d.Dot(ex.XYZ()));
+    y0 = std::min(y0, d.Dot(ey.XYZ()));
+    y1 = std::max(y1, d.Dot(ey.XYZ()));
+  }
+  if (x1 - x0 < 1e-12 || y1 - y0 < 1e-12)
+    return 0;
+  math_Matrix M(1, 6, 1, 6, 0.0);
+  for (const gp_Pnt& p : P)
+  {
+    const gp_XYZ d = p.XYZ() - cen;
+    const double x = 2 * (d.Dot(ex.XYZ()) - x0) / (x1 - x0) - 1, y = 2 * (d.Dot(ey.XYZ()) - y0) / (y1 - y0) - 1;
+    const double q[6] = {x * x, x * y, y * y, x, y, 1};
+    for (int a = 0; a < 6; ++a)
+      for (int b = 0; b < 6; ++b)
+        M(a + 1, b + 1) += q[a] * q[b] / (double)P.size();
+  }
+  math_Jacobi J(M);
+  if (!J.IsDone())
+    return 0;
+  double least = 1e300;
+  for (int a = 1; a <= 6; ++a)
+    least = std::min(least, J.Value(a));
+  return std::sqrt(std::max(0.0, least));
+}
+
+// Whether a fill only passes through its boundary (points P with the edges' tangents T there) and that is flat enough over its
+// plane for live's bending over the plane's own coordinates. (Live lays a steeper one out otherwise, FILL-G0-LAYOUT.) Not round a
+// near conic: a bowl through it costs that bending next to nothing, so its height isn't settled (an octagon's moves by 0.3 mm
+// per 100 with the mesh, live fill-algo-1210's closed spline's by 5).
+bool free_fill_bends_as_live(const std::vector<gp_Pnt>& P, const std::vector<gp_Vec>& T, const std::vector<bool>& tangent, const gp_XYZ& cen,
+                             const gp_Dir& ex, const gp_Dir& nz)
+{
+  if (std::any_of(tangent.begin(), tangent.end(), [](bool t) { return t; }))
+    return false;
+  double rise = 0, reach = 0;
+  for (size_t k = 0; k < P.size(); ++k)
+  {
+    const gp_XYZ d = P[k].XYZ() - cen;
+    rise  = std::max(rise, std::abs(d.Dot(nz.XYZ())));
+    reach = std::max(reach, d.Modulus());
+    if (std::abs(T[k].Dot(gp_Vec(nz))) > std::sqrt(0.5) * T[k].Magnitude())
+      return false;
+  }
+  return rise > 1e-6 * reach && off_conic(P, cen, ex, nz) > 0.04;
 }
 } // namespace
 
@@ -16415,7 +16485,7 @@ std::optional<TopoDS_Face> fair_g1_fill(const std::vector<TopoDS_Edge>& edges, c
       g2_tangent.push_back(tv);
     }
   }
-  // The plane through them (least squares), its coordinates scaled so the boundary's box is 8 across.
+  // The plane through them (least squares), its coordinates scaled so the boundary's diagonal is 8.
   gp_XYZ cen(0, 0, 0);
   for (const gp_Pnt& p : P)
     cen += p.XYZ();
@@ -16442,11 +16512,29 @@ std::optional<TopoDS_Face> fair_g1_fill(const std::vector<TopoDS_Edge>& edges, c
   const int   mid = 6 - lo - hi;
   math_Vector ev(1, 3);
   J.Vector(hi, ev);
-  const gp_Dir e1(ev(1), ev(2), ev(3));
+  gp_Dir e1(ev(1), ev(2), ev(3));
   J.Vector(mid, ev);
   gp_Dir       e2(ev(1), ev(2), ev(3));
   const gp_Dir nz = e1.Crossed(e2);
   e2              = nz.Crossed(e1);
+  // Only passed through, no steeper than 45 degrees and not flat: live's own bending (below), its rectangle along the edge's
+  // chord that makes it smallest (live fill-uv-one-1224).
+  const bool gentle = free_fill_bends_as_live(P, g2_tangent, tangent, cen, e1, nz);
+  if (gentle)
+  {
+    double least = 1e300;
+    for (size_t k = 0; k + 16 < P.size(); k += 17)
+    {
+      const gp_Vec chord(P[k], P[k + 16]);
+      const gp_Vec flat = chord - gp_Vec(nz) * chord.Dot(gp_Vec(nz));
+      if (flat.Magnitude() < 1e-9)
+        continue;
+      const gp_Dir a(flat), b = nz.Crossed(a);
+      const double area = extent(P, a) * extent(P, b);
+      if (area < least * (1 - 1e-3))
+        (least = area, e1 = a, e2 = b);
+    }
+  }
   double umin = 1e300, umax = -1e300, vmin = 1e300, vmax = -1e300, diag = 0;
   for (const gp_Pnt& p : P)
   {
@@ -16469,7 +16557,7 @@ std::optional<TopoDS_Face> fair_g1_fill(const std::vector<TopoDS_Edge>& edges, c
     poly.push_back(to_uv(p));
   // Normal equations: positions and tangency (weighted), plus the bending inside the boundary.
   lap = std::make_unique<KernelTimer>("fill.fair.solve");
-  auto solve = [&](const math_Vector* prev, math_Vector& X) -> bool {
+  auto solve = [&](const math_Vector* prev, math_Vector& X, bool thirds = false) -> bool {
     // Banded: pole (i, j) couples with poles up to (i + 3, j + 3), its three coordinates interleaved.
     const int           bw = 3 * (3 * nv + 3) + 2;
     std::vector<double> band((size_t)m * (bw + 1), 0.0); // (r, c), c >= r, at (r - 1) * (bw + 1) + c - r
@@ -16480,7 +16568,7 @@ std::optional<TopoDS_Face> fair_g1_fill(const std::vector<TopoDS_Edge>& edges, c
     };
     math_Vector R(1, m, 0.0);
     // (Weighted as live's fill comes out: within 1e-4 mm of the boundary, 0.1 degree of tangent.)
-    const double wpos = 1e6, wg1 = 1e4;
+    const double wpos = thirds ? 1e8 : 1e6, wg1 = 1e4;
     for (size_t k = 0; k < P.size(); ++k)
     {
       const gp_Pnt2d uv = to_uv(P[k]);
@@ -16578,11 +16666,13 @@ std::optional<TopoDS_Face> fair_g1_fill(const std::vector<TopoDS_Edge>& edges, c
           for (int q = 0; q < 4; ++q)
           {
             const double u = bu.a + du_ * (cu + 0.5 + 0.5 * gx[a]), v = bv.a + dv_ * (cv + 0.5 + 0.5 * gx[q]);
-            const double w = gw[a] * gw[q] * 0.25 * du_ * dv_ * (inside_polygon(poly, u, v) ? 1.0 : 1e-3);
-            double       fu[3][4], fv[3][4];
-            const int    iu = bu.eval(u, 2, fu), iv = bv.eval(v, 2, fv);
+            // (`thirds`: live's own, over the whole rectangle: the third derivatives and the second ones over its area.)
+            const double w0 = gw[a] * gw[q] * 0.25 * du_ * dv_;
+            const double w  = w0 * (thirds ? 1 / ((bu.b - bu.a) * (bv.b - bv.a)) : inside_polygon(poly, u, v) ? 1.0 : 1e-3);
+            double       fu[4][4], fv[4][4];
+            const int    order = thirds ? 3 : 2, iu = bu.eval(u, order, fu), iv = bv.eval(v, order, fv);
             int          idx[16];
-            double       suu[16], suv[16], svv[16];
+            double       suu[16], suv[16], svv[16], third[4][16] = {};
             for (int x = 0; x < 4; ++x)
               for (int y = 0; y < 4; ++y)
               {
@@ -16590,11 +16680,15 @@ std::optional<TopoDS_Face> fair_g1_fill(const std::vector<TopoDS_Edge>& edges, c
                 suu[x * 4 + y] = fu[2][x] * fv[0][y];
                 suv[x * 4 + y] = fu[1][x] * fv[1][y];
                 svv[x * 4 + y] = fu[0][x] * fv[2][y];
+                for (int t = 0; thirds && t < 4; ++t)
+                  third[t][x * 4 + y] = fu[3 - t][x] * fv[t][y];
               }
             for (int x = 0; x < 16; ++x)
               for (int y = 0; y < 16; ++y)
               {
-                const double val = w * (suu[x] * suu[y] + 2 * suv[x] * suv[y] + svv[x] * svv[y]);
+                double val = w * (suu[x] * suu[y] + 2 * suv[x] * suv[y] + svv[x] * svv[y]);
+                if (thirds)
+                  val += w0 * (third[0][x] * third[0][y] + 3 * third[1][x] * third[1][y] + 3 * third[2][x] * third[2][y] + third[3][x] * third[3][y]);
                 for (int d = 0; d < 3; ++d)
                   add(1 + 3 * idx[x] + d, 1 + 3 * idx[y] + d, val);
               }
@@ -16632,8 +16726,26 @@ std::optional<TopoDS_Face> fair_g1_fill(const std::vector<TopoDS_Edge>& edges, c
     }
     return true;
   };
+  // How far the solution leaves the boundary at most, for a boundary 8 across.
+  auto off = [&](const math_Vector& X) {
+    double worst = 0;
+    for (const gp_Pnt& p : P)
+    {
+      const gp_Pnt2d uv = to_uv(p);
+      double         fu[1][4], fv[1][4];
+      const int      iu = bu.eval(uv.X(), 0, fu), iv = bv.eval(uv.Y(), 0, fv);
+      gp_XYZ         q(0, 0, 0);
+      for (int a = 0; a < 4; ++a)
+        for (int b = 0; b < 4; ++b)
+          for (int d = 1; d <= 3; ++d)
+            q.SetCoord(d, q.Coord(d) + fu[0][a] * fv[0][b] * X(3 * ((iu + a) * nv + iv + b) + d));
+      worst = std::max(worst, (q - (p.XYZ() - cen) * s).Modulus());
+    }
+    return worst;
+  };
   math_Vector X(1, m);
-  if (!solve(nullptr, X))
+  // (A boundary with a crease on the way it can't follow: the least bending inside it, as with supports.)
+  if (!(gentle && solve(nullptr, X, true) && off(X) < 1e-4) && !solve(nullptr, X))
     return std::nullopt;
   if (std::any_of(g2_face.begin(), g2_face.end(), [](int f) { return f >= 0; }))
     for (int pass = 0; pass < 3; ++pass)

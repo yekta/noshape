@@ -840,6 +840,43 @@ fn a_held_coons_side_leans_as_the_plain_coons_patch() {
     assert!((lean + 10.5 / 40.0).abs() < 0.01, "along per across {lean}, the plain Coons patch's {}", -10.5 / 40.0);
 }
 
+/// Fills that only pass through a boundary no steeper than 45 degrees, against points of live's surfaces (synthetic, live
+/// fill-uv-layout-1223, fill-uv-one-1224 and fill-uv-step-1224): a triangle of 100 mm sides, each side a line or an arc of the
+/// given rise. The least bending inside the boundary was 0.4 to 3.4 mm off. T1.
+#[test]
+fn a_gentle_g0_fill_bends_as_live() {
+    let mm = |p: [f64; 3]| DVec3::from(p) * 1e-3;
+    let t = [mm([0.0; 3]), mm([100.0, 0.0, 0.0]), mm([50.0, 86.60254037844386, 0.0])];
+    let side = |i: usize, rise: f64| {
+        let (a, b) = (t[i], t[(i + 1) % 3]);
+        if rise == 0.0 { make_line(a, b).unwrap() } else { make_arc_3pts(a, (a + b) / 2.0 + DVec3::Z * rise * 1e-3, b).unwrap() }
+    };
+    let cases = [
+        ("three arcs of 5", [5.0; 3], 0.02, [[50.0274, 28.8064, 6.5527], [36.3115, 15.8319, 5.871], [68.136, 23.4547, 5.8718], [58.0556, 5.7567, 5.4279], [26.5182, 34.3689, 5.4613]]),
+        ("three arcs of 10", [10.0; 3], 0.12, [[49.9952, 28.8908, 13.0491], [36.0893, 15.8576, 11.7013], [68.251, 23.3327, 11.6971], [58.2057, 5.7663, 10.8388], [25.452, 32.5826, 10.7777]]),
+        ("three arcs of 20", [20.0; 3], 0.9, [[50.0322, 29.082, 25.6605], [35.4742, 15.904, 23.1115], [68.674, 22.9165, 23.0675], [58.8084, 5.7758, 21.5306], [26.1059, 33.825, 21.614]]),
+        ("one arc", [10.0, 0.0, 0.0], 0.05, [[49.9265, 29.0958, 4.313], [38.5144, 16.0208, 6.0553], [66.8712, 25.8642, 3.7148], [58.2903, 5.807, 8.4026], [26.3153, 34.2399, 1.3844]]),
+        ("two arcs", [10.0, 10.0, 0.0], 0.35, [[50.0877, 29.0801, 8.5969], [38.607, 15.9763, 8.0985], [67.1072, 25.5988, 9.7727], [57.7868, 5.8128, 9.8224], [26.204, 33.9653, 2.3696]]),
+        ("one up, two down", [10.0, -10.0, -10.0], 0.45, [[49.8782, 28.8622, -4.4526], [38.439, 15.7646, 0.1883], [67.0668, 25.6293, -4.5604], [58.764, 5.6666, 5.9697], [25.973, 33.4881, -8.0451]]),
+        ("one arc of 20", [20.0, 0.0, 0.0], 0.7, [[50.2837, 29.8284, 8.0116], [38.0526, 16.4714, 11.478], [67.3612, 26.7287, 6.8974], [58.881, 5.9313, 16.5951], [25.9622, 33.7434, 2.6036]]),
+    ];
+    for (name, rises, within, live) in cases {
+        let edges: Vec<_> = (0..3).map(|i| side(i, rises[i])).collect();
+        let boundary: Vec<FillEdge> = edges.iter().map(|e| FillEdge { edge: e.clone(), support: None, continuity: Continuity::Position }).collect();
+        let r = fill_surface(&boundary, &[]).unwrap().shape;
+        assert!(r.is_valid() && r.faces().len() == 1, "{name}");
+        let f = r.faces()[0].clone();
+        let gap = live.iter().map(|p| f.project_point(mm(*p)).unwrap().distance * 1e3).fold(0.0, f64::max);
+        let off = edges.iter().flat_map(|e| {
+            let i = e.edge_info().unwrap();
+            (0..=40).map(move |k| e.point_at(i.first_param + (i.last_param - i.first_param) * k as f64 / 40.0).unwrap())
+        });
+        let off = off.map(|p| f.project_point(p).unwrap().distance * 1e3).fold(0.0, f64::max);
+        println!("{name}: {gap:.3} mm off live's, {off:.2e} mm off its boundary");
+        assert!(gap < within && off < 1e-3, "{name}: {gap} mm off live's surface, {off} mm off its boundary");
+    }
+}
+
 /// A four-sided G0 fill with two opposite straight sides is its Coons patch, the ruled surface between the other two, as
 /// live's (live/core/fill-algo-1210): A, a twisted quad of lines, the bilinear z = 40 uv (10514.989 mm²); B, its y 0 side
 /// an arc through (50, 0, 30), ruled from the arc to the opposite line (11112.281 mm², live's arc a 16-span cubic). T1.
