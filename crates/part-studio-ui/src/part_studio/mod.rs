@@ -1478,7 +1478,6 @@ impl PartStudioView {
             let blamed = if blamed.is_empty() { lazy_blame } else { blamed };
             // Live (sketch/00-sketch-dialog-empty.png): a sketch without a
             // plane asks for one in a blue bubble over the graphics.
-            const NO_PLANE: &str = NO_SKETCH_PLANE_BUBBLE;
             let no_plane = e.dialog.read(cx).feature.type_id == "sketch" && st.as_ref().is_some_and(|(k, m)| *k == FeatureStatus::Error && m == noshape_model::regen::features::sketch::NO_SKETCH_PLANE);
             // Live (qa5 BOOL1): a feature's info ("Boolean resulted in no
             // geometry change…") is a blue bubble at the top centre of the
@@ -1489,11 +1488,10 @@ impl PartStudioView {
             let bubble = st.as_ref().filter(|(k, m)| (matches!(k, FeatureStatus::Info | FeatureStatus::Warning) && !only_missing_selections(*k, m)) || (*k == FeatureStatus::Error && ERROR_BUBBLES.contains(&m.as_str()))).cloned();
             let info = bubble.as_ref().map(|(_, m)| m.clone());
             let st = st.filter(|(k, _)| *k != FeatureStatus::Info);
-            if no_plane {
-                self.message = Some((FeatureStatus::Info, NO_PLANE.into()));
-            } else if let Some(b) = &bubble {
+            self.ui.plane_prompt = no_plane;
+            if let Some(b) = &bubble {
                 self.message = Some(b.clone());
-            } else if self.message.as_ref().is_some_and(|(_, m)| m == NO_PLANE || self.ui.dialog_info.as_ref() == Some(m)) {
+            } else if self.message.as_ref().is_some_and(|(_, m)| self.ui.dialog_info.as_ref() == Some(m)) {
                 self.message = None;
             }
             self.ui.dialog_info = info;
@@ -8661,14 +8659,12 @@ impl PartStudioView {
         if let Some((st, msg)) = self.message.clone().filter(|(_, m)| self.edit.is_some() || m != behaviors::NO_INTERSECTION) {
             // Info messages close by themselves after 5 s however they were
             // set (live: message bubbles auto-dismiss after 5000 ms; qa5 C5 /
-            // SM10); errors and warnings stay until closed, and so does the
-            // Sketch dialog's "Select a sketch plane" until a plane is picked
-            // (live ui-parity sketch-*: still there steps later), and the open
+            // SM10); errors and warnings stay until closed, and so does the open
             // dialog's own info for as long as it reports it (live
             // plane-line-angle: 12 s, through an edit and its regeneration).
             let key = (st, msg.clone());
             // (Zoom to window's prompt stays while the mode is armed: live vw388-zoom-window, 3 s on and still there.)
-            let dialogs = msg == NO_SKETCH_PLANE_BUBBLE || msg == behaviors::ZOOM_WINDOW_PROMPT || self.ui.dialog_info.as_ref() == Some(&msg) || crate::doc_model::notice_stays_until_closed(&msg);
+            let dialogs = msg == behaviors::ZOOM_WINDOW_PROMPT || self.ui.dialog_info.as_ref() == Some(&msg) || crate::doc_model::notice_stays_until_closed(&msg);
             if st == FeatureStatus::Info && !dialogs && self.ui.message_timed.as_ref() != Some(&key) {
                 self.ui.message_timed = Some(key.clone());
                 // A notice with a link stays as long as it says (live 2351: Merge ≈ 35 s; ws-1118: Deleted workspace ≈ 30 s).
@@ -8720,7 +8716,19 @@ impl PartStudioView {
         // Live (document/01; behaviours "F19", configure toast: 814,85
         // and 769,85 at 1920): at y 85 of the window, centered on the
         // window, not the graphics area, and over a right panel (qa5 C5).
-        if let Some(toasts) = crate::toasts::column(top) {
+        // The Sketch dialog's prompt stays until a plane is picked, with a notice such as a canceled sketch's Restore still
+        // there (live hm1224-lowlevel s193-197, hm1225-lowgrid: both at once).
+        let prompt = self.sketch_plane_prompt().then(|| {
+            let view = cx.entity();
+            let close = move |_: &ClickEvent, _: &mut Window, cx: &mut App| {
+                view.update(cx, |this, cx| {
+                    this.ui.plane_prompt = false;
+                    cx.notify();
+                })
+            };
+            crate::os_ui::message_bubble("plane-prompt", bubble_kind(&FeatureStatus::Info), NO_SKETCH_PLANE_BUBBLE, close, cx).into_any_element()
+        });
+        if let Some(toasts) = crate::toasts::column_with_prompt(top, prompt) {
             let w = window.viewport_size().width;
             out.push(
                 deferred(anchored().position_mode(gpui_kit::AnchoredPositionMode::Window).position(point(px(0.), px(noshape_ui::t().shell.notice))).child(div().w(w).flex().justify_center().child(toasts)))
@@ -8730,6 +8738,11 @@ impl PartStudioView {
             );
         }
         out
+    }
+
+    /// Whether the open Sketch dialog asks for a plane in its bubble.
+    fn sketch_plane_prompt(&self) -> bool {
+        self.ui.plane_prompt && self.edit.is_some()
     }
 
     fn toast_parts(&mut self) -> (&mut crate::toasts::ToastQueue<FeatureStatus>, &mut Option<(FeatureStatus, String)>) {

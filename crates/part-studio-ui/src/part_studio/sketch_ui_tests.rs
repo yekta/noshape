@@ -17005,6 +17005,44 @@ fn a_canceled_new_sketch_says_so_and_restore_reopens_it(cx: &mut TestAppContext)
     assert!(!shown(cx), "gone after 30 s");
 }
 
+/// Live hm1224-lowlevel s193-197, hm1225-lowgrid (two takes each): Sketch pressed again after a canceled one asks for a
+/// plane beside the canceled sketch's notice; the plane picked, the notice and its Restore are still there.
+#[gpui::test]
+fn a_canceled_sketchs_restore_stays_beside_the_next_sketchs_plane_prompt(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "sketch-cancel-then-sketch", Tool::CornerRect);
+    click(cx, window, &view, (450., 300.));
+    click(cx, window, &view, (600., 400.));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_none() && !view.read(cx).ui_busy());
+    let message = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["message"].as_str().map(str::to_string)).unwrap()
+    };
+    let bubbles = |cx: &mut TestAppContext| {
+        let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+        (cx.debug_bounds("toast-top"), cx.debug_bounds("toast-prompt"))
+    };
+    const CANCELED: &str = "Sketch 1 has been canceled. Restore";
+    assert_eq!(message(cx).as_deref(), Some(CANCELED));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selection.clear();
+        v.start_feature("sketch", w, cx);
+    })).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!(message(cx), Some(format!("Select a sketch plane / {CANCELED}")));
+    let (notice, prompt) = bubbles(cx);
+    assert!(notice.zip(prompt).is_some_and(|(n, p)| p.top() >= n.bottom()), "both drawn, the prompt under the notice: {notice:?} {prompt:?}");
+    cx.update_window(window, |_, _, cx| {
+        let dialog = view.read(cx).edit.as_ref().unwrap().dialog.clone();
+        dialog.update(cx, |d, cx| d.add_pick(Reference::Plane(DatumPlane::Top), cx));
+    })
+    .unwrap();
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    assert_eq!(message(cx).as_deref(), Some(CANCELED), "the plane picked: the prompt goes, the notice stays");
+    cx.executor().advance_clock(std::time::Duration::from_secs(31));
+    assert_eq!(message(cx), None, "gone after its 30 s");
+}
+
 /// Live sketch/200-233: a tool's shortcut while that tool is on turns it off (L, L, L: Line, none, Line); with a line
 /// selected, L clears the selection.
 #[gpui::test]

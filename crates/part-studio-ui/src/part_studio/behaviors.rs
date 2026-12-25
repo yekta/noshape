@@ -212,6 +212,8 @@ pub struct UiState {
     pub linked_task: Option<gpui_kit::Task<()>>,
     /// The open dialog's feature info shown as the graphics bubble.
     pub dialog_info: Option<String>,
+    /// The open Sketch dialog has no plane yet: its bubble asks for one.
+    pub plane_prompt: bool,
     /// Cameras before discrete view changes (Previous view).
     pub cam_history: Vec<Camera>,
     /// Last pointer position over the viewport (viewport-local).
@@ -1021,6 +1023,7 @@ impl UiState {
             linked_read: Vec::new(),
             linked_task: None,
             dialog_info: None,
+            plane_prompt: false,
             cam_history: Vec::new(),
             pointer: None,
             hover_raw: None,

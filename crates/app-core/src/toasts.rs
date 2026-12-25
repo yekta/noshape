@@ -64,8 +64,17 @@ pub fn notice<V: 'static, K: Clone + PartialEq + 'static>(view: &mut V, parts: P
 
 /// The slot's bubble, centred; `None` when it shows nothing.
 pub fn column(top: Option<AnyElement>) -> Option<Div> {
-    let top = top?;
-    Some(div().flex().flex_col().items_center().child(div().debug_selector(|| "toast-top".into()).child(top)))
+    column_with_prompt(top, None)
+}
+
+/// [`column`] with an open dialog's prompt under the slot's bubble.
+pub fn column_with_prompt(top: Option<AnyElement>, prompt: Option<AnyElement>) -> Option<Div> {
+    if top.is_none() && prompt.is_none() {
+        return None;
+    }
+    let top = top.map(|t| div().debug_selector(|| "toast-top".into()).child(t));
+    let prompt = prompt.map(|p| div().debug_selector(|| "toast-prompt".into()).child(p));
+    Some(div().flex().flex_col().items_center().gap(px(noshape_ui::t().space.sm)).children(top).children(prompt))
 }
 
 #[cfg(test)]
