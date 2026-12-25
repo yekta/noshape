@@ -69,6 +69,11 @@ fn shown_at(cx: &mut TestAppContext, m: &Matrix, at: DVec2, act: impl FnOnce(&mu
     for _ in 0..6 {
         m.pointer.frames(cx, &m.view);
     }
+    // (The last frame can still be on its way: a loaded software GPU takes longer than that for it.)
+    let t = std::time::Instant::now();
+    while cx.update(|cx| vp.read(cx).frame_pending()) && waiting(t) {
+        m.pointer.frames(cx, &m.view);
+    }
     let frames = cx.update(|cx| vp.read(cx).recorded_frames());
     cx.update(|cx| vp.update(cx, |v, _| v.record_frames(false)));
     let mut seen: Vec<[u8; 3]> = Vec::new();
