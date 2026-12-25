@@ -1,4 +1,4 @@
-# design: current state (2026-12-25 06:08 UTC)
+# design: current state (2026-12-25 06:23 UTC)
 
 ## FIRST OF ALL: the lead's order of 06:00
 Clippy and tests of design-screens on ymini, then its app on spark, both sets of pictures, look at them as crops at 200 %, send
@@ -6,28 +6,36 @@ the lead the paths in one message (with it his three orders are done: every scre
 `mark_room`). Don't change any list spacing (qa's 26 px was a false alarm).
 
 ## NOW
-- design-screens = agent/design-screens = parked/design-screens **`71f6f6677b`**, in noshape-wt/design-ui, on look-screens
-  **`faf5976c68`** (not on main at 06:00). Once it is: `git rebase --onto origin/main faf5976c68`, then table.py, guard, clippy,
-  tests, Classic compare (`pcrun.sh pc1` to `pc4`, against look's `~/tmp/look/bin/s3` on spark: only read it, tell look when done).
-- Guard 2 passed and table.py 572 rows on this head; **clippy and tests of this head have not run**. The clean clippy of 05:54 was
-  `3b976c2620`, before the rebase; theme + ui tests green there too.
-- Waiting on ymini behind bool's job: background `bgl4j05lw`, tests of theme/ui/app-core/variable/assembly, drawing, part-studio,
-  app (logs /root/design-scratch/mactest-*.log). The new tree is already in its copy there. After it: `allcheck.sh ymini` (clippy).
-- Waiting on spark: unit `design-app8` (scrapp.sh, builds the app; the tree there is `71f6f6677b`), then unit `design-round8`
-  (round8.sh: 67 scenes of l6s.txt, light and dark in ONE ticket, into s8l/ and s8d/; ground lines into s8.txt; round8.out ends with
-  ROUND DONE), waiter `bnwugvxpg`. The old dark survey was taken out of the queue; its pictures existed already (s6d/).
-- All 67 dark scenes of the old app were looked at small, about 20 as crops. Fixed since, new look only: framed text fields filled
-  without a line (`field_frame`, a hook in vendor/gpui-component's input.rs), Print setup (`flyout_body`, `flyout_row`), Insert view
-  and Note (`side_room`, `roomy_width`), Select other's list, Dependencies (`room_beside`), Insert Variable Studio's header, the
-  running drawing tool's fill, outlined buttons (`outlined`), a 1 px light edge on dark dialogs, the customized toolbar's groups.
+- design-screens = agent/design-screens = parked/design-screens **`bf4adaa2e4`**, in noshape-wt/design-ui, on look-screens
+  **`faf5976c68`** (not on main at 06:23; look says it stays that commit). Once it is: `git rebase --onto origin/main faf5976c68`,
+  then table.py, guard, clippy, tests, Classic compare (`pcrun.sh pc1` to `pc4`, against look's `~/tmp/look/bin/s3` on spark: only
+  read it, tell look when done).
+- **Nothing since the rebase has been compiled**: syntax and guard are clean, clippy and tests of this head have not run. The last
+  clean clippy was `3b976c2620` (05:54).
+- Three systemd units run on their own; don't start them again. All three waited for a slot at 06:23, and the copies on both hosts
+  hold `bf4adaa2e4`. A build takes what is there when it starts: after an edit `touch -c`, then `push.sh ymini` and the rsync to spark.
+  - `design-checks8` on ymini (behind psui): clippy, then theme/ui/app-core/variable/assembly, drawing, part-studio, app. Result in
+    checks8.out: CHECKS DONE or CLIPPY NOT CLEAN; logs allcheck.log, mactest-*.log.
+  - `design-app8` on spark (behind skasm's bis2.sh): the app, scrapp.out says BUILT.
+  - `design-round8` after it: the 67 scenes of l6s.txt, light and dark, into s8l/ and s8d/, ground lines into s8.txt; round8.out ends
+    with ROUND DONE. A lost waiter: `while systemctl is-active -q <unit>; do sleep 15; done; tail <out>`.
+- Read through in the code from 06:16 (new look only, no picture seen yet, so look at these first): no line under the header of Create
+  Drawing and Color; one 12 px margin (`padded`, new `padded_side`, `drawing_room`) in Select item, Add custom tables (now beside the
+  rail), Appearance, sketch Text, Material, Hide/show context instances, standard content, the help rows, and the drawing dialogs
+  aligned, auxiliary, break, centermark, painter, revision, section, inspection, measure, view and sheet properties, crop, detail,
+  replicate, hide parts, view sketches, table, hole table, move sheet, image, BOM/cut list, note colour; explode step's type is a filled
+  field; switched-off labels use `greyed`. These dialogs are 8 to 18 px wider than before: check that nothing is cut off.
+- Not read through yet: tolerance (gdt), weld, palette, callout, datum, hatch, edge condition, styles, drawing properties, custom table's
+  body, mirror strategy, regeneration table's cells, the file and tab dialogs of crates/app.
 - Scenes whose last picture shows a closed panel: take shot 02 (face-menu-select-other, face-rclick-show-dependencies), 03
   (face-rclick-assign-material), 08 (drw-insert-view-orientation-left), 17 (drw-chooser-sort), 30 (n-drw-hatch-panel) from
   spark:~/tmp/design/sv-<theme>/tmp/<scene>/. asm-bom-panel, asm-named-positions-panel and drw-view-replicate-annotations-dialog
-  show no open panel in the shots looked at (02, 03): find out why. The n- scenes' windows are 1920 px wide, not 1600.
-- Seen, not fixed: Material's rows start 2 to 3 px left of its title; the callout's middle field has no fill while it is typed in;
-  table heads are grey everywhere (an older note wanted none: judge in the new pictures). For look: "Items to exclude" in the
-  assembly's Section view has a dark outline, compare_mode.rs:614 draws black names in dark (not told yet).
-- The pane hover is on main (`42d35dcfe3`, tests only: live too lights nothing until the pointer moves).
+  show no open panel in the shots looked at (02, 03): find out why (the first two may click the button twice: try 01). The n- scenes'
+  windows are 1920 px wide, not 1600.
+- Seen, not fixed: the callout's middle field has no fill while it is typed in; table heads are grey everywhere (an older note wanted
+  none: judge in the new pictures). look has fixed black names in compare_mode and, in look-narrow, "Items to exclude".
+- The pane hover is on main (`42d35dcfe3`). Still to check, best as a test in assembly-ui: BOM panel closed right after a row was
+  hovered: nothing stays lit, also after 2 s, until the pointer moves.
 - Release list of 05:00, unchanged: `f77ced11a5`, `6740c250a8`, `4940bcc201`, `603b78c6ae`.
 
 ## STATE OF 23:52
@@ -43,7 +51,7 @@ the lead the paths in one message (with it his three orders are done: every scre
 6. Open from pictures: number fields, merge cards' gap, table heads, Insert group, explode's active row, menu row widths, B/I in drawing properties, tolerance dialog with two rows,
    note colours in dark, hatch dialog, drag pills, print setup, hole table's corners, the folder path; margins of the 265 to 440 px wide dialogs (Named views, Reference manager,
    Material, Where used, Mass properties: 5 px beside the rows, 12 in the header). Colours typed in on purpose or still open: `boxes2.py crates/<crate>`.
-7. By hand still: `[view3d.dimension] callout`, gallery live reload and picture test. For look: compare_mode.rs:614 draws black names in dark.
+7. By hand still: `[view3d.dimension] callout`, gallery live reload and picture test.
 8. look owns Isolate, command palette, section and analysis panels, feature-studio-ui, history-ui, release-ui, preferences-ui, page.rs: leave those files alone.
 9. When all is done, delete by name: spark ~/tmp/design (app, tree, noshape-*, l2tree, px*), vibe2 ~/tmp/design.
 
