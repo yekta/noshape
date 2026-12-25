@@ -607,9 +607,6 @@ const WOKEN_EDGE_MID: EntityId = EntityId(u32::MAX - 9);
 /// Stand for the ellipses' quadrants woken while drawing ([`SketchEditor::woken_quads`]) in an inference's alignments
 /// until the click makes a point there.
 const WOKEN_QUADS: [EntityId; 2] = [EntityId(u32::MAX - 11), EntityId(u32::MAX - 12)];
-/// Stands for a centre point arc's centre, clicked but not made yet, in its start's and end's alignments (live
-/// infer-arc-circle-1125: VERTICAL / HORIZONTAL to the centre).
-const ARC_CENTRE: EntityId = EntityId(u32::MAX - 10);
 /// A woken midpoint or quadrant to link on a click: stand-in id, where, its line or ellipse, and for a quadrant
 /// whether it is on the major axis.
 type MidLink = (EntityId, DVec2, EntityId, Option<bool>);
@@ -2947,7 +2944,7 @@ impl SketchEditor {
             origin: true,
             origin_woken: self.origin_woke,
             woken: self.woken.iter().copied().filter(|w| Some(*w) != own_start).chain(self.near_last_line_end(sk, p)).chain(self.tool_points.iter().copied()).collect(),
-            woken_at: self.woken_edge.as_ref().map_or(Vec::new(), |(_, a, z)| vec![(WOKEN_EDGE_ENDS[0], *a), (WOKEN_EDGE_ENDS[1], *z)]).into_iter().chain(self.woken_point.as_ref().map(|(_, q)| (WOKEN_POINT, *q))).chain(self.woken_mid_points(sk)).chain(self.woken_edge_mid.as_ref().filter(|w| self.cursor.is_none_or(|c| (c - w.1).length() > self.world_per_px * INFERENCE_PX)).map(|w| (WOKEN_EDGE_MID, w.1))).chain(self.arc_centre_anchor()).collect(),
+            woken_at: self.woken_edge.as_ref().map_or(Vec::new(), |(_, a, z)| vec![(WOKEN_EDGE_ENDS[0], *a), (WOKEN_EDGE_ENDS[1], *z)]).into_iter().chain(self.woken_point.as_ref().map(|(_, q)| (WOKEN_POINT, *q))).chain(self.woken_mid_points(sk)).chain(self.woken_edge_mid.as_ref().filter(|w| self.cursor.is_none_or(|c| (c - w.1).length() > self.world_per_px * INFERENCE_PX)).map(|w| (WOKEN_EDGE_MID, w.1))).collect(),
             constraints_shown: self.show_constraints,
             screen: self.screen_metric(),
             opened_below: self.opened_below,
@@ -4845,14 +4842,6 @@ impl SketchEditor {
         let d = *e - *s;
         let q = p - (*s + d * ((p - *s).dot(d) / d.length_squared().max(f64::MIN_POSITIVE)).clamp(0.0, 1.0));
         self.screen_metric().map_or(q.length(), |m| m.len(q)) <= self.world_per_px * px
-    }
-
-    /// A centre point arc's clicked centre as an alignment anchor, unless it sits on a point (whose own alignments
-    /// stand for it).
-    fn arc_centre_anchor(&self) -> Option<(EntityId, DVec2)> {
-        let c = self.clicks.first().filter(|_| self.tool == Tool::CenterArc)?;
-        let on_point = c.inference.as_ref().is_some_and(|i| i.constraints.iter().any(|a| matches!(a, AutoConstraint::CoincidentPoint(_))));
-        (!on_point).then_some((ARC_CENTRE, c.pos))
     }
 
     /// The click takes the woken model edge's perpendicular or an end's alignment: the edge is used in `sk` as `id`.
@@ -6952,10 +6941,6 @@ impl SketchEditor {
                 let ccw = self.center_arc_sweep >= 0.0;
                 let id = sk.center_point_arc(c[0].pos, c[1].pos, c[2].pos, ccw);
                 if let Some(noshape_sketch::Geometry::Arc { center, start, end }) = sk.entity(id).map(|e| e.geometry.clone()) {
-                    // The ends snap level or plumb with a free centre but store nothing (live dt157-center-arc).
-                    for inf in c.iter_mut().filter_map(|k| k.inference.as_mut()) {
-                        inf.constraints.retain(|a| auto_target(a) != Some(ARC_CENTRE));
-                    }
                     // The third click only sets the sweep: level with the Origin there stores nothing either (live
                     // dt157-center-arc-below: the end on the circle, 0.14 mm above the axis), but plumb or level with the
                     // point the centre sits on is VERTICAL / HORIZONTAL to it (live cparc-end-1121, sketch-vb-place-cparc
@@ -11786,7 +11771,6 @@ impl SketchEditor {
                     AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) if *p == noshape_sketch::ORIGIN => Some(DVec2::ZERO),
                     AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) if *p == WOKEN_POINT => self.woken_point.as_ref().map(|w| w.1),
                     AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) if *p == WOKEN_EDGE_MID => self.woken_edge_mid.as_ref().map(|w| w.1),
-                    AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) if *p == ARC_CENTRE => self.clicks.first().map(|c| c.pos),
                     AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) if WOKEN_MIDS.contains(p) || WOKEN_QUADS.contains(p) => self.woken_mid_points(&data.sketch).find(|(k, _)| k == p).map(|(_, q)| q),
                     AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) if WOKEN_EDGE_ENDS.contains(p) => {
                         self.woken_edge.as_ref().map(|w| if *p == WOKEN_EDGE_ENDS[0] { w.1 } else { w.2 })
@@ -31303,10 +31287,10 @@ mod tests {
     }
 
     /// Live infer-arc-circle-1125 (0.293 mm a px): a circle's radius point at a line's end, its centre 1 px beside plumb
-    /// over it, stores COINCIDENT to the end and no TANGENT. Live dt157-center-arc: a centre-point arc's
-    /// start straight above a free centre and its end at 180 degrees snap plumb and level but store nothing.
+    /// over it, stores COINCIDENT to the end and no TANGENT. Live2 hm1224-rare-level s91: a centre
+    /// point arc's start 5 px off the level of its own free centre stays there, nothing stored (live dt157-center-arc).
     #[test]
-    fn circle_snaps_store_and_a_free_centre_arcs_snaps_do_not() {
+    fn a_circle_snaps_to_an_end_and_an_arc_not_to_its_own_centre() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
         let (mut ed, mut d) = editor(Tool::Circle);
         ed.world_per_px = 0.293e-3;
@@ -31321,25 +31305,23 @@ mod tests {
         let (mut ed, mut d) = editor(Tool::CenterArc);
         ed.world_per_px = 0.293e-3;
         click(&mut ed, &mut d, mm(60.0, 20.0));
-        ed.pointer_move(&mut d, mm(60.3, 35.0), false, false);
-        click(&mut ed, &mut d, mm(60.3, 35.0));
-        for a in [1.8f64, 2.4, 3.0] {
+        ed.pointer_move(&mut d, mm(75.0, 21.4), false, false);
+        click(&mut ed, &mut d, mm(75.0, 21.4));
+        for a in [0.8f64, 1.4, 2.0] {
             ed.pointer_move(&mut d, mm(60.0, 20.0) + DVec2::from_angle(a) * 0.015, false, false);
         }
-        ed.pointer_move(&mut d, mm(45.0, 20.4), false, false);
-        click(&mut ed, &mut d, mm(45.0, 20.4));
+        click(&mut ed, &mut d, mm(45.0, 26.0));
         let arc = d.sketch.entities().find(|e| e.kind() == EntityKind::Arc).map(|e| e.id).expect("the arc");
         let centre = d.sketch.entity(arc).unwrap().center().unwrap();
         let (s0, s1) = d.sketch.endpoints(arc).unwrap();
         let at = |p: EntityId| d.sketch.point(p).unwrap();
-        let (c, p0, p1) = (at(centre), at(s0), at(s1));
-        assert!((p0.x - c.x).abs() < 1e-9 && (p1.y - c.y).abs() < 1e-9, "start plumb, end level with the centre: {c:?} {p0:?} {p1:?}");
+        assert!(at(centre).distance(mm(60.0, 20.0)) < 1e-9 && [s0, s1].iter().any(|p| at(*p).distance(mm(75.0, 21.4)) < 1e-9), "{:?} {:?} {:?}", at(centre), at(s0), at(s1));
         let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
         assert!(!kinds.iter().any(|k| matches!(k, ConstraintKind::Horizontal { .. } | ConstraintKind::Vertical { .. })), "a free centre stores nothing (live dt157-center-arc): {kinds:?}");
         // Live dt157-center-arc-below: the third click near the Origin's level stores nothing, the end stays on the circle.
         let (mut ed, mut d) = editor(Tool::CenterArc);
         ed.world_per_px = 0.293e-3;
-        for q in [mm(10.0, 10.0), mm(20.0, 10.0), mm(10.0, 0.1)] {
+        for q in [mm(10.1885, 10.0508), mm(20.1017, 10.0508), mm(10.1885, 0.1)] {
             ed.pointer_move(&mut d, q, false, false);
             click(&mut ed, &mut d, q);
         }
@@ -31348,7 +31330,7 @@ mod tests {
         let arc = d.sketch.entities().find(|e| e.kind() == EntityKind::Arc).map(|e| e.id).expect("the arc");
         let (c, (s0, s1)) = (d.sketch.point(d.sketch.entity(arc).unwrap().center().unwrap()).unwrap(), d.sketch.endpoints(arc).unwrap());
         let r: Vec<f64> = [s0, s1].iter().map(|p| (d.sketch.point(*p).unwrap() - c).length()).collect();
-        assert!((r[0] - r[1]).abs() < 1e-9 && (c - mm(10.0, 10.0)).length() < 1e-9, "{c:?} {r:?}");
+        assert!((r[0] - r[1]).abs() < 1e-9 && (c - mm(10.1885, 10.0508)).length() < 1e-9, "{c:?} {r:?}");
     }
 
     /// Live (sketch-mirror-preselected-batch): a left-to-right box over a line and a circle selects the two, not their
