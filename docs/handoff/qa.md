@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-25 22:35)
+# QA handoff (agent qa; current state only, updated 2026-12-25 22:59)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,14 +7,12 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-25 22:35 UTC)
+## RESUME HERE (12-25 22:59 UTC)
 
-**v0.4.115 is tagged (f8d5858479), release.yml run 51841451010 since 20:10, installers around 22:30.** The lead announces it on my result per system. By themselves:
-- unit qa-rel0115: installs and update 0.4.114 -> 0.4.115 (compat/rel-0.4.115-install.log, evidence compat/rel-0.4.115-evidence); afterwards it waits for compat/hold-vibe2 to go before its document check.
-- unit qa-upd113-115: update 0.4.113 -> 0.4.115 by qa-os.yml once it is the newest release (compat/upd-0.4.113-0.4.115.log). The trial against v0.4.114 was GO, 3 of 3.
-- unit qa-relpage: the page's text against the tag's RELEASE_NOTES.md and the files' names (compat/relpage-0.4.115.log). **The tag's notes lack the sentence about dragging each end once** (told the lead 20:1x, who is to edit the page: a text difference is then expected; check that the sentence is there).
-- Every release from now on: `bin/updfrom.sh <new> <two versions back>` as a unit (docs/TESTS.md).
-- Then trim compat/rel-0.4.114-evidence to its screenshots and jobs.txt.
+**v0.4.115 is out (22:54:15) and GO on all three systems:** installs, updates from 0.4.114 and 0.4.113, the page's sentence, exports the same (sent to the lead 22:57). The next candidate's baseline is ready (`bin/start116.sh check`). Every release from now on: `bin/updfrom.sh <new> <two versions back>` as a unit (docs/TESTS.md). compat/cut-defer is removed; compat/hold-vibe2 is set until bool's gate is through (**remove it then**, and look at 03:30 whether the 03:45 cut timer would meet the gate on vibe2).
+Afterwards restart qa-compat-loop (command below): it builds on vibe2, so not before.
+**New look on green 8918c6a875, in the app, light and dark:** title bar 40 px, logo, name, menu and document on its middle line, card shadows fade out uncut on all sides (tmp-em/newlook/shadow.py; bin/tipapp.sh starts an app here on its own display).
+**restC is in:** part 1 (7 takes) 1 match, the rest as their first takes or to compare with v0.4.113 (unit qa-baseC, queued on spark), then `python3 bin/first114.py` again.
 
 **Done:** the 45 section and detail takes on v0.4.115 (35 match, the rest as in v0.4.114; sectline only plays to the end on v0.4.115, because of the loop), sheet switching (same in both), b6 0f18f2f710 in the app (lowlevel's seven steps and edgemid as live), the misses filed one row per cause (70e768c22f).
 
@@ -31,7 +29,7 @@ restC part 2: 7 takes, 0 match, nothing yet that v0.4.113 is known to do better 
 (baseline v0.4.115 = 9092bc31's results, the model code is the same; still missing: v0.4.115 itself and its macOS CLI). start116 now runs lastround116.sh: loopcheck, tiprun.sh (tooltips on film), new-116.list (206 takes), touched1 and 2.
 vibe2 cleaned: 83 % to 77 %.
 Unit qa-shapegreen: 252 public documents' shapes, main 1f271f33 (skasm's b7 in it) against v0.4.115, waits for ymini2's slot (compat/walks-1f271f33.log).
-The 45 changed fillets at 2 and 0.5 mm: volumes right (filvol, 0 wrong). Alerts read up to line 3111 of /tmp/lead/qa-alerts; the waiter is bin/wait5.sh.
+The 45 changed fillets at 2 and 0.5 mm: volumes right (filvol, 0 wrong). Alerts read up to line 3118 of /tmp/lead/qa-alerts; the waiter is bin/wait5.sh.
 **Commands (lead 21:2x):** in Bash calls never `rm` with a variable in the path: full paths written out, one rm for all; fixed scratch names instead of mktemp.
 
 **Order (lead 20:3x):** v0.4.115's installers before everything else once they are up, then restC, the 49 older takes. The lead passed the new tickets on to psui and skasm.
