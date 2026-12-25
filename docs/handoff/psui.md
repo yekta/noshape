@@ -30,10 +30,10 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-25 23:33)
+## NOW (12-25 23:49)
 
 psui-drw (50570b1eab, the drawing tickets) is QUEUED on vibe2 since 23:1x, not landed at 23:33. When it is on main: delete ymini ~/noshape-host/agents/psui-uf3 only after the balloon tests there, vibe2 ~/agents/psui-uf3, and the open duplicate of DRW-SECTION-CUT-TO-LINE in docs/TICKETS.md.
-qa's tooltip check (317 ms on 6220c584): its own clock, told and mended by qa; the app shows 432 ms or later after the pointer. ~/psui-scratch/tip/film.py films with the pointer.
+**Answer on the tooltips (qa, lead):** the 317 ms was the check's clock (it counted from the hover colour, drawn 33 to 159 ms late), not the app: 30 filmed first tooltips came 432 to 548 ms after the pointer, none early; qa's check is mended.
 
 **For tonight's release notes** (one line per change; the last block only if psui-drw lands in time):
 - Tooltips: the first shows after 0.4 s of rest, the next at once, they go at once, and never two at a time.
@@ -51,9 +51,9 @@ qa's tooltip check (317 ms on 6220c584): its own clock, told and mended by qa; t
 
 **2. Balloon's tip (hm1225-drw-balloondrag s54, s68): coded**, branch psui-balloon in worktree psui-uf3 (ba9dd28742, on psui-drw): the leader's end stays on an edge or inside a face, its part follows, the op's move_leader too; test `a_balloons_leader_end_stays_where_it_is_dropped`. Tests of drawing-ui, scene, ops and clippy wait on ymini (unit psui-balloon, balloon.log; lines "… rc N", first run of the test not seen yet). Green: land.sh as a unit from psui-uf3 (it folds with psui-drw if that is still pending); release note: "A callout's arrow can be dropped anywhere on a view: on an edge or inside a face."
 
-**3. Edge reach + FLANGE-EDIT-HISTORY-ERROR** (branch psui-reach in worktree psui-undo, rebased on main 23:3x, b06ec54c28): full tests of render, app-core, part-studio-ui, assembly-ui and clippy wait on ymini2 (unit psui-reach, reach.log). Before landing: the 9 of 21 pairs still to play (12 alike) and the 39 differing picks of s-pd/diff; no take that matches now may stop matching. Release after tonight's.
+**3. Edge reach, which is the mend of FLANGE-EDIT-HISTORY-ERROR** (branch psui-reach in worktree psui-undo, b06ec54c28): the flange take goes from an error at s126 (135 of 158) with the old rule to a full match. 37 takes played by both rules: none worse, 5 better; of the 12 other takes with a differing pick 10 match in full with the new rule; left are hm1224-edgecoin--t1 and -edgemidp--t1 (old and new now near the front of r1.lst) and the 297 takes the pick comparison hasn't played (pd-sp.sh, waits in spark's slot; names in ~/tmp/psui/left.txt). Full tests of render (green), app-core, part-studio-ui, assembly-ui and clippy run on ymini2 (unit psui-reach, reach.log). Land when both are green. Release after tonight's.
 
-**4. spark:** r1.sh waits in the slot queue (5th at 22:59; 49 of 194 takes have a result, some stopped by the limit). Local wait b9r42a3dp ends about 23:52: arm it again (`waitq.sh r1.out R1-DONE`). Results: `r1res.txt` in /root/psui-scratch (made 22:59), `getr.sh <take>` fetches our states into r1o/, `steps.py <take> [n]` lists every differing step.
+**4. spark, Midpoint replay:** r1.sh's ticket is third in the slot queue (23:49; the queue is slow). r1.lst re-ordered: the Midpoint takes, boxhold2 and the edge pairs first, the settled pairs dropped, 135 left; the first results of the replayed takes are kept as <take>.txt.1. The Midpoint takes differ only in a tooltip's second line so far. Results: `getr.sh <take>`, `steps.py <take> [n]`; local wait `waitq.sh r1.out R1-DONE`.
 
 **Read from r1, settled:**
 - Midpoint: edgemidp t2 (192), edgemid2 t2 (68), edgemid-move t1 and t2 (168) match. edgemidp t1, edgemid2 t1 and edgemid t1 differ only in the tooltip's longer text, a timed step: play again with 3 apps. edgemid t2 and boxhold2 t1 hit the limit: play again.
