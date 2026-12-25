@@ -95,7 +95,7 @@ fn section(tab: Tab, custom: &shortcuts::Shortcuts, cx: &App) -> Div {
             )
     });
     v_flex()
-        .pt(px(2.))
+        .pt(px(if noshape_ui::floating() { noshape_ui::t().space.md } else { 2. }))
         .pb(px(16.))
         // Live: the title over the actions' column, blue, 16 px, 34 px above the first row.
         .child(h_flex().h(px(30.)).gap(px(13.)).child(div().w(relative(0.396)).flex_none()).child(div().text_size(px(16.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.emphasis).child(tab.label())))
