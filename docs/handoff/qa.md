@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-25 17:27)
+# QA handoff (agent qa; current state only, updated 2026-12-25 18:47)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,16 +7,18 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-25 17:27 UTC)
-**v0.4.114: GO sent 17:09, tagged on 158b1f9468, release run 51819694128** (installers expected about 19:30). Alerts /tmp/lead/qa-alerts read up to line 3095 (`tail -n +3096`). Waiter: `bash /root/qa-scratch/bin/wait5.sh` in the background, one at a time (one is armed).
+## RESUME HERE (12-25 18:47 UTC)
+**v0.4.114: GO sent 17:09, tagged on 158b1f9468, release run 51819694128**; Linux and Windows built, the Mac's build takes over 2 h as always (installers about 19:20-19:40). Alerts /tmp/lead/qa-alerts read up to line 3096 (`tail -n +3097`). Waiter: `bash /root/qa-scratch/bin/wait5.sh` in the background, one at a time (one is armed).
 
-**The lead's order now (17:12):**
-1. **Install and in-app update 0.4.113 -> 0.4.114 on all three systems**: unit qa-rel0114 reads the release run -> compat/rel-0.4.114-install.log and -evidence, alert "qa cut release smoke v0.4.114"; then the v0.4.114 baseline on vibe2. Send the lead the result for each system; it announces the release only after that.
-2. **What was still running**, tell the lead at once if one is worse than v0.4.113: restC (14 new takes, spark, unit qa-restC; `python3 bin/first114.py`: FURTHER = worse, only lowlevel is known) and p1b's 25 picks (vibe2). Done since the GO: perppoint t1 as live, rare-drag t1 s31 the same as v0.4.113; look parts 4-6 (13 real in all, all known or a blinking cursor), plane clicks 18 of 18, the private documents' surfaces clean (16:10 already).
-3. **Section line's end (hm1224-drw-sectline, changed by 0a03936549, checked by nothing):** the full take always runs into the app's own time limit (180 s + 3 s a step), on every version: the player waits for the drawing to settle after each of a drag's 20 moves. So t2 is cut after the fourth drag and padded with 400 empty waits: vibe2 ~/agents/qa-parity/sect3.sh in the slot -> sect3.log, sect3.done; results takes-sect2-t2/{mainfb6ed549,main9092bc31,main35248063}(.log). main35248063 is main of 16:59 and has psui's newer fixes. If v0.4.114 is worse than v0.4.113: the lead at once.
-4. **edgemid t2 to s392** on maind5e38969, main9092bc31, main479a8b79 (spark, unit qa-edge8, takes-9092bc31-edgemid/after8, alert): did v0.4.113 light the middle? If yes, the highlight is new in v0.4.114: tell the lead. **v0.4.113's full play of hm1224-lowlevel** t1, t2 (vibe2 takes-fb6ed549-cmp3, done1): list both versions at every crossing for skasm; the candidate's plays: tmp-ef/hm1224-lowlevel--t1.json, --t2.json.
-5. **The 72 older takes** (the candidate's: vibe2, takes-9092bc31-again, unit qa-again-9092bc31; then v0.4.113's). Tickets queue with everyone's, at most 40 min each.
-After that: tmp-em/after-release.md (a short take for the edgemid miss; remove compat/cut-defer, which makes the cut timers skip), tickets for the new takes that miss in both versions.
+**The lead's order now:**
+1. **Install and in-app update 0.4.113 -> 0.4.114 on all three systems**: unit qa-rel0114 -> compat/rel-0.4.114-install.log and -evidence, alert "qa cut release smoke v0.4.114". Send the lead the result for each system; it announces only after that. The same for 0.4.114 -> 0.4.115: unit qa-rel0115 waits for its run already.
+2. **The endless section loop, DRAWING-SECTION-EDGE-LOOP (P1, psui; the ticket has the steps, versions and logs).** The way out for a document opened while it loops, sent to the lead 18:4x: Ctrl+S (Sheets panel), right-click the section view's row, Delete, place it again: ends it, stays quiet after opening again. Restoring the entry before "Edit cutting line" ends it too (by CLI; the drawing's later changes go); through the menus it is being played: vibe2 ~/agents/qa-parity/loop/open4.txt, open5.txt (with later work, all replaced), open6.txt (the Part Studio kept). Menu steps: Versions and history, Show changes, right-click the entry "Section view", Create version here..., Create, right-click the version, Restore to Main..., Restore. Tell the lead the result.
+3. **v0.4.115 = v0.4.114 + psui's fix (+ tooltips if green), today.** psui tells me the sha on main. Then: the old look first (every pixel but tooltips), app main<sha8> on vibe2 (bin/app-v2.sh starts bin/loopcheck.sh <sha8>, the permanent check), `bin/loopfull.sh <sha8>` (both ends, click elsewhere, tab, the dropped end dragged again, both saved documents; good = no computing 2 s after the last input, the line where it was dropped), the drawing, section and detail takes, a drawing export, the start of the app, the tooltip takes if they are in. Nothing else.
+4. **spark, queued:** qa-edge8 (edgemid t2 to s392 on maind5e38969, main9092bc31, main479a8b79 -> takes-9092bc31-edgemid/after8: did v0.4.113 light the middle? If yes, tell the lead) and qa-restC (14 new takes; `python3 bin/first114.py`: FURTHER = worse, only lowlevel is known).
+5. **The 72 older takes are off the queue** (vibe2 was at load 78): start each line of vibe2 ~/agents/qa-parity/again-cmds.txt again when it is calm (parts 1, 3, 4, 5, 6; unit qa-again-9092bc31 waits for them), then v0.4.113's (`bash ~/keep/qa/againslot.sh`, unit qa-againread).
+After that: tmp-em/after-release.md (a short take for the edgemid miss; remove compat/cut-defer, which makes the cut timers skip), tickets for the new takes that miss in both versions, restart qa-compat-loop.
+Done since the GO: 25 picks 0 worse, look parts 4-6 clean, plane clicks 18 of 18, hm1224-lowlevel of v0.4.113 in full (the table went to skasm: 4 crossings better, 2 worse than v0.4.113).
+Loop tools (vibe2 ~/keep/qa/loop, second copy bin/): loopprobe.py + loopset.sh (new drawings), loopopen.py + loopopen.sh (a saved document, played), loopreopen.py (only opened), loopcount.py; the saved documents in docs/. A looping app takes three cores: at most three at once.
 
 **The next candidate: check the old look first.** It must be the same in every pixel apart from tooltips (400 ms before the first, then at once, no fades). The new look gets one scale for sizes and rounding, a 40 px title bar, one focus ring, menus 4 px from their button.
 
