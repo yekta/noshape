@@ -1327,6 +1327,8 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
     }
   });
   double narrowest = RealLast();
+  // (Tools of almost flat edges, their rounds within `eps` of the part's faces.)
+  std::vector<char> shallow(tools.size(), 0);
   // (One projector per part face, made when first needed.)
   std::vector<std::unique_ptr<GeomAPI_ProjectPointOnSurf>> projectors(pfaces.Extent() + 1);
   for (size_t i = 0; i < tools.size(); ++i)
@@ -1358,6 +1360,7 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
           return off[j];
       return RealLast();
     }();
+    shallow[i] = round_from < RealLast();
     for (TopExp_Explorer x(tools[i], TopAbs_FACE); x.More(); x.Next())
     {
       const TopoDS_Face t = TopoDS::Face(x.Current());
@@ -2120,6 +2123,33 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
     }
     return false;
   };
+  // Whether `p`, on a part face, is cut away by the round of an almost flat edge: past it as seen from the ball, however
+  // little (0.03 um where a line's round runs out over a blade's front arc).
+  auto past_shallow_round = [&](const gp_Pnt& p) {
+    for (size_t i = 0; i < tools.size(); ++i)
+      if (shallow[i] && !added[i] && !tool_boxes[i].IsOut(p))
+        for (const TopoDS_Face& t : blends[i])
+        {
+          const TopoDS_Face          fw = TopoDS::Face(t.Oriented(TopAbs_FORWARD));
+          GeomAPI_ProjectPointOnSurf pr(p, BRep_Tool::Surface(fw));
+          if (pr.NbPoints() == 0 || pr.LowerDistance() > 2 * eps || pr.LowerDistance() < 0.01 * tol)
+            continue;
+          double u, v;
+          pr.LowerDistanceParameters(u, v);
+          std::unique_ptr<BRepTopAdaptor_FClass2d>& cls = strip_cls[t.TShape().get()];
+          if (!cls)
+            cls = std::make_unique<BRepTopAdaptor_FClass2d>(fw, 1e-9);
+          if (cls->Perform(gp_Pnt2d(u, v), false) != TopAbs_IN)
+            continue;
+          gp_Pnt o;
+          gp_Vec du, dv;
+          BRep_Tool::Surface(fw)->D1(u, v, o, du, dv);
+          const double way = gp_Vec(o, p).Dot(du.Crossed(dv));
+          if (t.Orientation() == TopAbs_REVERSED ? way > 0 : way < 0)
+            return true;
+        }
+    return false;
+  };
   auto inside_kind = [&](const gp_Pnt& p, size_t skip, bool add, int j = 0) {
     for (size_t i = 0; i < tools.size(); ++i)
       if (i != skip && added[i] == add && !tool_boxes[i].IsOut(p))
@@ -2259,7 +2289,7 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
         no("a piece with no point inside");
       // (A piece on a taken tool's face goes with it (just inside the material); one an added tool covers, too (just
       // outside).)
-      if (inside_kind(p.Translated(n * -eps), tools.size(), false, j) || inside_kind(p.Translated(n * eps), tools.size(), true, j))
+      if (inside_kind(p.Translated(n * -eps), tools.size(), false, j) || inside_kind(p.Translated(n * eps), tools.size(), true, j) || past_shallow_round(p))
       {
         if (dbg)
           std::fprintf(stderr, "    dropped: its point (%.3f %.3f %.3f) is in a tool\n", p.X() * 1e3, p.Y() * 1e3, p.Z() * 1e3);

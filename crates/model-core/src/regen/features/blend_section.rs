@@ -4932,6 +4932,43 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         Ok(!corners.is_empty() && corners.iter().all(|p| out(*p)) && out(corners.iter().sum::<DVec3>() / corners.len() as f64))
     };
     // Each edge's tool on its own (in parallel: c2-hunting-knife's six lofts took 200 ms one after another).
+    type Rolled = (DVec3, [DVec3; 2]);
+    // Over an almost flat edge the walls' joint at a line's end leans from one contact to the other: the line's round ends
+    // where its ball reaches the joint first, the next edge's begins there, on the line's other wall until its own (live's
+    // sliver, 0.0004 mm2 at each end of a lofted blade's back arc). That ball, which of the line's walls ends there, and
+    // the line.
+    let joint = |own: &[(usize, BallEdge)], q: DVec3| -> FResult<Option<(Rolled, usize, usize)>> {
+        let mut at = own.iter().filter(|(i, _)| near(chain[*i].start, q) || near(chain[*i].end, q));
+        let (Some(a), Some(b), None) = (at.next(), at.next(), at.next()) else { return Ok(None) };
+        let ((i, line), (j, turn)) = if a.1.straight { (a, b) } else { (b, a) };
+        if !line.straight || turn.straight || !line.convex || !turn.convex || rr[0] != rr[1] {
+            return Ok(None);
+        }
+        let out = |n: usize| -> FResult<DVec3> { if near(chain[n].start, q) { Ok(-tangent_dir(&chain[n], true)?) } else { tangent_dir(&chain[n], false) } };
+        let along = out(*i)?;
+        if along.dot(out(*j)?) > -0.9998 {
+            return Ok(None);
+        }
+        let Ok((c, t)) = rolling_ball(q, along, &[line.sup[0].fresh(), line.sup[1].fresh()], rr, q + line.inward * r) else { return Ok(None) };
+        if (t[0] - t[1]).length() > 0.1 * r {
+            return Ok(None);
+        }
+        let off = |f: usize, x: DVec3| -> FResult<f64> { Ok(k::point_distances(&[x], &faces[f])?[0]) };
+        let past = [off(line.faces[0], t[0])? > scale * 1e-7, off(line.faces[1], t[1])? > scale * 1e-7];
+        let Some(w) = (0..2).find(|&w| past[w] && !past[1 - w]) else { return Ok(None) };
+        if turn.faces.iter().map(|&f| off(f, t[1 - w])).collect::<FResult<Vec<_>>>()?.iter().any(|&d| d < scale * 1e-7) {
+            return Ok(None);
+        }
+        let (mut lo, mut hi) = (0.0, 0.1 * r);
+        if off(line.faces[w], t[w] - along * hi)? > 1e-10 {
+            return Ok(None);
+        }
+        for _ in 0..40 {
+            let mid = 0.5 * (lo + hi);
+            if off(line.faces[w], t[w] - along * mid)? > 1e-10 { lo = mid } else { hi = mid }
+        }
+        Ok(Some(((c - along * hi, t.map(|x| x - along * hi)), w, *i)))
+    };
     // A ball's tool: made (a line's extrusion, an arc's revolution), or its sections to loft once every edge's are known
     // good (a bad one declines the round before any loft).
     enum Ball {
@@ -4962,7 +4999,6 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         // (A junction's ball with a contact off its sphere is none: c2-impeller-loft's blade tip, a foot on its U-shaped
         // loft side gone round to the tube end, 145 mm from the centre. A convex round's then touches a face beside that
         // one: c2-surf-workshop-britatap's Fillet 1, where its two mirrored bridge patches meet.)
-        type Rolled = (DVec3, [DVec3; 2]);
         let touching = |b: &Rolled, j: usize| rr.iter().any(|x| ((b.1[j] - b.0).length() - x).abs() < r * 1e-3);
         let ball = |b: Option<Rolled>, q: DVec3| -> FResult<Option<Rolled>> {
             let Some(b) = b else { return Ok(None) };
@@ -4986,7 +5022,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             }
             Ok(None)
         };
-        let ends = [
+        let mut ends = [
             match corner_end(c.start) {
                 Some(j) => Some(j),
                 None => ball(junction(own, c.start, e)?, c.start)?,
@@ -4996,6 +5032,12 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                 None => ball(junction(own, c.end, e)?, c.end)?,
             },
         ];
+        let joints = [joint(own, c.start)?, joint(own, c.end)?];
+        if e.straight {
+            for (end, j) in ends.iter_mut().zip(&joints) {
+                *end = j.map(|(b, ..)| b).or(*end);
+            }
+        }
         let mitres = [mitre_at(own, c.start)?.map(|m| m.0), mitre_at(own, c.end)?.map(|m| m.0)];
         // (A mitred round's sections a little into its faces: its tool and the corner's cross the part's faces rather
         // than lying along free-form ones to some um, which no Boolean fuses.)
@@ -5878,6 +5920,27 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         // (A concave edge's sections shrink toward an end where its faces turn tangent.)
         if areas.iter().any(|&a| a > 8.0 * size || (e.convex && a < size / 8.0)) {
             return Err(fail("a rolling ball's section far off the others' size"));
+        }
+        for (end, j) in joints.iter().enumerate() {
+            let Some((b, w, i)) = j else { continue };
+            let line = own.iter().find(|x| x.0 == *i).map(|x| &x.1).ok_or_else(|| fail("a chain vertex's edge not forked"))?;
+            let at = if end == 0 { 0 } else { secs.len() };
+            let on = if end == 0 { sec_on.first() } else { sec_on.last() }.copied().unwrap_or_default();
+            let (Some(o), true) = (on.iter().position(|&f| f == line.faces[1 - w]), lead == 0 && runs.iter().all(Option::is_none) && secs.len() == sec_on.len()) else {
+                return Err(fail("a round's first section off the joint its line's round ends at"));
+            };
+            let other = line.sup[1 - w].fresh();
+            let (sup, touch) = match o {
+                0 => ([other, e.sup[1].fresh()], [b.1[1 - w], b.1[*w]]),
+                _ => ([e.sup[0].fresh(), other], [b.1[*w], b.1[1 - w]]),
+            };
+            let (face, start) = ball_section(b.0, touch, &sup, e.radii(rr), kind)?;
+            secs.insert(at, face);
+            starts.insert(at, start);
+            sec_on.insert(at, on);
+            if end == 0 {
+                breaks.iter_mut().for_each(|b| *b += 1);
+            }
         }
         // (Not past run-ons or vanishing ends: those sections have no faces of their own.)
         let switched = match lead == 0 && runs.iter().all(Option::is_none) && secs.len() == sec_on.len() {
