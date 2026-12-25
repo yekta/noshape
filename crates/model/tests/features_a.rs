@@ -5759,7 +5759,7 @@ fn a_plates_end_beside_a_round_boss_is_rounded_onto_the_boss() {
             t.add("fillet", &[("entities", q(vec![Reference::Face((*body.faces[end]).clone())])), ("radius", e("1 mm")), ("tangentPropagation", b(propagate))]);
             let round = t.ok().context.bodies[0].clone();
             // (The ball on the boss and the end face: 15 mm from the boss's axis, 1 mm off the face.)
-            let up = 0.012 + out * 0.001;
+            let up: f64 = 0.012 + out * 0.001;
             let axis = DVec2::new(-0.020 - (0.015f64.powi(2) - up.powi(2)).sqrt(), -0.020 + up);
             let on_the_boss = round.shape.faces().iter().any(|f| {
                 matches!(f.face_surface(), Ok(noshape_kernel::Surface::Cylinder { origin, radius, .. }) if (radius - 1e-3).abs() < 1e-9 && origin.truncate().distance(axis) < 1e-8)

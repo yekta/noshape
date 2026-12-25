@@ -193,7 +193,7 @@ fn basis(span: usize, u: f64, p: usize, k: &[f64]) -> Vec<f64> {
 }
 
 /// The cubic B-spline through `rows` at `params` (each row a section's homogeneous poles): its poles and full knots.
-fn interpolate(params: &[f64], rows: &[[DVec4; 3]]) -> FResult<(Vec<[DVec4; 3]>, Vec<f64>)> {
+pub(super) fn interpolate(params: &[f64], rows: &[[DVec4; 3]]) -> FResult<(Vec<[DVec4; 3]>, Vec<f64>)> {
     const P: usize = 3;
     let count = rows.len();
     if count < P + 1 {

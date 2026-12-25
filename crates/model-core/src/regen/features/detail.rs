@@ -1456,10 +1456,8 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         }
         // A V corner OCCT never rounds: rolling balls first, as after its failed try (c2-impeller-loft's Fillet 29: that
         // try 0.5 of its 1.06 s).
-        if v_corner {
-            if super::blend_section::rolling_ball_blend_any(ev, bi, &edges, radius).is_ok() {
-                continue;
-            }
+        if v_corner && super::blend_section::rolling_ball_blend_any(ev, bi, &edges, radius).is_ok() {
+            continue;
         }
         // (A round OCCT leaves in several faces is built as rolling balls below: OCCT's as built, not finished.)
         // (On the supports carried on past the chain's free ends where they are B-splines, OCCT's on the body as it is

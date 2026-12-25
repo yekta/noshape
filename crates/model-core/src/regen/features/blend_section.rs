@@ -12,7 +12,7 @@
 use crate::naming::Name;
 use crate::reference::{Role, TopoName};
 use crate::regen::eval::{EvalCtx, FResult, FeatureError, NamedShape};
-use glam::{DVec2, DVec3};
+use glam::{DVec2, DVec3, DVec4};
 use noshape_kernel as k;
 use noshape_kernel::{Shape, ShapeType};
 use std::collections::BTreeMap;
@@ -702,6 +702,26 @@ fn rational(a: DVec3, corner: DVec3, b: DVec3, w: f64) -> FResult<Shape> {
         return Err(fail("degenerate conic"));
     }
     Ok(k::make_bspline(&[a, corner, b], Some(&[1.0, w, 1.0]), &[0.0, 1.0], &[3, 3], 2, false)?)
+}
+
+/// The cubic spline edge through `points` at even parameters: a loft's sections made this way share their knots. (By chord
+/// length each brought its own, a side through 62 of them 1308 poles: 2 s of c2-config-parts-linear-rail's round at 2 mm.)
+fn even_spline(points: &[DVec3]) -> FResult<Shape> {
+    let last = (points.len() - 1) as f64;
+    let params: Vec<f64> = (0..points.len()).map(|i| i as f64 / last).collect();
+    let rows: Vec<[DVec4; 3]> = points.iter().map(|p| [p.extend(1.0); 3]).collect();
+    let (poles, full) = corner::interpolate(&params, &rows)?;
+    let (mut knots, mut mults): (Vec<f64>, Vec<u32>) = (Vec::new(), Vec::new());
+    for u in full {
+        if knots.last() == Some(&u) {
+            *mults.last_mut().expect("a knot") += 1;
+        } else {
+            knots.push(u);
+            mults.push(1);
+        }
+    }
+    let poles: Vec<DVec3> = poles.iter().map(|p| p[0].truncate()).collect();
+    Ok(k::make_bspline(&poles, None, &knots, &mults, 3, false)?)
 }
 
 /// A two-section loft's sections copied, the loft through them on its own: it raises their tolerance (trunk-hanger
@@ -1737,20 +1757,41 @@ thread_local! {
     static TOOLS_LEFT: std::cell::Cell<u64> = const { std::cell::Cell::new(u64::MAX) };
 }
 
+/// The steps of work a ball's round that rolled round and off the part may take (a rail's edge at 1 mm: 1.5 to 11.6k, not
+/// the same from run to run, once past 15k; at 2 mm it comes to an error after 5.8 million, 50 s of
+/// c2-config-parts-linear-rail).
+const ROLLED_OFF_WORK: u64 = 40_000;
+
+/// The steps of work left as they were, but for those used since.
+struct ToolsBound {
+    before: u64,
+    given: u64,
+}
+
+impl ToolsBound {
+    /// The tools' Booleans from here on given `steps` of work between them, at most what was left.
+    fn new(steps: u64) -> Self {
+        let before = TOOLS_LEFT.get();
+        let given = steps.min(before);
+        TOOLS_LEFT.set(given);
+        ToolsBound { before, given }
+    }
+}
+
+impl Drop for ToolsBound {
+    fn drop(&mut self) {
+        let used = self.given - TOOLS_LEFT.get();
+        if std::env::var_os("NOSHAPE_WORK_TRACE").is_some() {
+            eprintln!("work: fillet.try {used} of {} steps", self.given);
+        }
+        TOOLS_LEFT.set(if self.before == u64::MAX { u64::MAX } else { self.before - used });
+    }
+}
+
 /// `f`, a try at rounds, its tools' Booleans given `steps` of work between them.
 pub(super) fn with_tools_work<T>(steps: u64, f: impl FnOnce() -> T) -> T {
-    struct Restore(u64);
-    impl Drop for Restore {
-        fn drop(&mut self) {
-            TOOLS_LEFT.set(self.0);
-        }
-    }
-    let _restore = Restore(TOOLS_LEFT.replace(steps));
-    let r = f();
-    if std::env::var_os("NOSHAPE_WORK_TRACE").is_some() {
-        eprintln!("work: fillet.try {} of {steps} steps", steps.saturating_sub(TOOLS_LEFT.get()));
-    }
-    r
+    let _bound = ToolsBound::new(steps);
+    f()
 }
 
 fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball: bool, made: Option<BallTools>, at_middle: bool) -> FResult<()> {
@@ -2843,6 +2884,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
         && left_ends.iter().any(|l| l.contains(&Some(true)))
         && cut_edges.iter().zip(&left_ends).all(|(&ei, l)| chain.iter().find(|c| c.index == ei).is_some_and(|c| ends_free(c).iter().zip(l).all(|(free, l)| !free || l.is_some())))
         && cuts.iter().all(|t| t.shape.is_valid());
+    let _bound = rolled_off.then(|| ToolsBound::new(ROLLED_OFF_WORK));
     if ball && (!circular || (adds.is_empty() && !cuts.is_empty())) && !all_closed && !rolled_off {
         let near = |a: DVec3, b: DVec3| (a - b).length() < scale * 1e-9;
         let mut trimmed = Vec::new();
@@ -3717,7 +3759,7 @@ fn ball_section_deep(c: DVec3, [t0, t1]: [DVec3; 2], sup: &[Support; 2], rad: Ra
                 let (wa, wb) = if matches!(s, Support::Nurbs { .. }) { ((1.0 - w).sqrt(), w.sqrt()) } else { (1.0 - w, w) };
                 pts.push(on + la * wa + lb * wb);
             }
-            return Ok(k::make_interpolated_spline(&pts, &[], false)?);
+            return even_spline(&pts);
         }
         let m = onto(s, (from + to) / 2.0)?;
         // (A cylinder cut along its axis: straight. So is a section run on past a boss's round onto its plate, m held at the
@@ -5655,11 +5697,11 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                     Err(e) => return Err(e),
                 };
                 let way = (centre - last).normalize();
-                if fine && way.dot(dir) < 0.9986 && stride > r / 16.0 {
+                if fine && way.dot(dir) < 0.9945 && stride > r / 16.0 {
                     stride /= 2.0;
                     continue;
                 }
-                if fine && way.dot(dir) > 0.99965 && stride < 0.5 * r {
+                if fine && way.dot(dir) > 0.9986 && stride < 0.5 * r {
                     stride *= 1.5;
                 }
                 dir = way;
