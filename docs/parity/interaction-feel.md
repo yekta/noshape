@@ -2374,6 +2374,8 @@ Evidence: live/studios/fv-1121/ (times.json, recheck/); behaviours "studios fv-1
 | …Escape while the box is held | the box goes, the release selects nothing | hm1224-asm-box3 s143-146 | = (e66bdffd39) |
 | …a click on empty after the box | clears what the box caught, quick or slow box (no click is swallowed) | hm1225-boxout-asm4 | = |
 | Box in a sketch, then a click | swallowed only when the box began as a long press (still within 10 px at 0.5 s), else it acts at once | hm1225-boxhold2, -boxhold3 | = (41c4cfd0d3) |
+| Box in a Part Studio, then a click | after a box begun as a long press that took something the next click does nothing, the second clears; after a quick box, or one that takes nothing, the first clears | hm1225-boxout-ps | = (`feel_tests.rs`) |
+| A part under a Parallel or Planar mate dragged | it moves with the pointer and never turns when a move alone can follow; also pressed where it lies flush in the fixed part's face | hm1224-asm-ctrlbox2 s23, drag16-asm-parallel, -planar | = (e88629fd2a; tests in solver.rs, assembly_feel_tests.rs) |
 | An edge's middle, coming on in small steps | the midpoint is kept to 8 px, gone at 9; a jump beside it lights the whole edge until the next move | hm1225-edgemid-move, -edgemid-face | = (1d5c8f90b4, c65077c3ff) |
 | …with Dimension, Coincident or Midpoint | taken up to 10 px from the middle, no longer at 10.5 | hm1223-edgemid s178 | = (0552bf3bc5); Midpoint over the Origin makes the constraint at once in ours: open |
 | Drawing dimension dragged | by its text (from 8 px) or an arrow only; by its lines nothing moves; Esc while held puts it back | hm1224-drw-dimdrag2 | = (8016e8a512) |
