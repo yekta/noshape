@@ -1655,15 +1655,10 @@ impl DrawingEditor {
                     self.selection = vec![Sel::CutLine(v)];
                     return Some(Drag::MoveCutLetter { view: v, end, start, orig: sheet.view(v)?.cut_letters[end] });
                 }
-                // An arrow: nothing moves, the line is selected (live hm1224-drw-sectline). The line's body:
-                // the press selects the parent view and nothing moves (live2 drw-tools-1119).
-                let on_line = self.drawn_cut_line(v).is_some_and(|l| l.windows(2).any(|w| views::dist_to_segment(start, w[0], w[1]) < self.tol_mm(6.0)));
-                if !on_line {
-                    self.selection = vec![Sel::CutLine(v)];
-                } else if let Some(p) = sheet.parent_of(v) {
-                    self.selection = vec![Sel::View(p)];
-                }
-                Some(Drag::None)
+                // An arrow or the line's body: nothing moves, the release selects the line (live hm1224-drw-sectline,
+                // hm1225-drw-sectmid, two takes alike each).
+                self.selection.clear();
+                Some(Drag::Held { select: Some(Sel::CutLine(v)) })
             }
             PickTarget::AuxIndicator(v) => {
                 let grip = self.aux_grip_at(v, start)?;

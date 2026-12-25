@@ -3193,17 +3193,27 @@ fn a_cutting_line_hovered_frames_its_section_blue_and_its_body_does_not_drag(cx:
     lit_at(cx, window, &editor, on_line);
     let points = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).current_sheet().section_points(section));
     let before = points(cx);
-    let p = at_window(cx, &editor, on_line);
-    let q = p + Point::new(px(-40.), px(0.));
-    let mut v = VisualTestContext::from_window(window, cx);
-    v.simulate_mouse_down(p, MouseButton::Left, Modifiers::default());
-    v.simulate_mouse_move(q, Some(MouseButton::Left), Modifiers::default());
-    v.simulate_mouse_up(q, MouseButton::Left, Modifiers::default());
-    draw(cx, window);
-    assert_eq!(points(cx), before, "the cut didn't move");
-    assert_eq!(cx.update(|cx| editor.read(cx).selection.clone()), vec![Sel::View(base)], "the parent view selected");
+    // Live2 hm1225-drw-sectmid (two takes alike): dragged by its body it stays; nothing is lit while held, and the release
+    // leaves the line selected as a click does, its section framed, the parent not.
+    let picture = |cx: &mut TestAppContext| (looks(cx), cx.update(|cx| (editor.read(cx).view_frames(), editor.read(cx).selection.clone())));
+    let undos = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).doc.read(cx).session.undo_len());
+    let steps = undos(cx);
+    click_at(cx, window, &editor, on_line, Modifiers::default());
+    lit_at(cx, window, &editor, [5.0, 5.0]);
+    let clicked = picture(cx);
+    assert!(clicked.1.0.iter().any(|f| f.0 == section) && clicked.1.0.iter().all(|f| f.0 != base), "clicked: {:?}", clicked.1);
+    let mm = cx.update(|cx| editor.read(cx).tol_mm(1.0));
+    for by in [[-40.0 * mm, 0.0], [0.0, -20.0 * mm]] {
+        let held = std::cell::Cell::new(None);
+        drag_sheet(cx, window, &editor, on_line, [on_line[0] + by[0], on_line[1] + by[1]], |cx| held.set(Some((looks(cx).0, cx.update(|cx| editor.read(cx).selection.len())))));
+        assert_eq!(held.get(), Some((0, 0)), "nothing lit while held");
+        assert_eq!((points(cx), undos(cx)), (before.clone(), steps), "the cut didn't move");
+        lit_at(cx, window, &editor, [5.0, 5.0]);
+        assert_eq!(picture(cx), clicked, "dragged by {by:?}: as after a click");
+    }
     // Live2 drw-tools-1119 centermark-sel: with the pointer over the selected parent its cutting line's grips alone,
     // none once the pointer leaves it.
+    cx.update(|cx| editor.update(cx, |e, _| e.selection = vec![Sel::View(base)]));
     lit_at(cx, window, &editor, [(inside[0] + right) / 2.0, inside[1]]);
     let (lit, tan, blue, ink) = looks(cx);
     assert_eq!((lit, tan, blue.len(), ink), (0, 4, 1, 0), "the parent selected, the pointer over it: the cutting line's grips alone");

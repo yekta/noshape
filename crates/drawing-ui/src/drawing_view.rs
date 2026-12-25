@@ -2204,6 +2204,12 @@ impl DrawingEditor {
             {
                 frames.push((*v, sheet_marks().selected.hex()));
             }
+            // A selected cutting line keeps its section framed as hovered (live2 hm1225-drw-sectmid, two takes alike).
+            if let Sel::CutLine(v) = s
+                && !frames.iter().any(|f| f.0 == *v)
+            {
+                frames.push((*v, sheet_marks().related.hex()));
+            }
         }
         // Edit section… open: the section framed orange (live workflows-1123 08 s7-9).
         if let Some(v) = self.section_edit.as_ref().map(|e| e.view)

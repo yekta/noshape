@@ -167,7 +167,7 @@ impl DrawingEditor {
         if let Drag::MoveAnnotation { orig, .. } = &self.drag
             && orig.kind.is_dimension()
         {
-            self.drag = Drag::HeldDimension { select: Some(orig.id) };
+            self.drag = Drag::Held { select: Some(Sel::Annotation(orig.id)) };
             self.overlay = Overlay::default();
             self.drag_grab = None;
             self.infer_lines.clear();
@@ -1792,8 +1792,8 @@ impl DrawingEditor {
                 self.extra_drag_move(&drag, cx);
             }
             // Nothing is lit while a leader is held by its line (live hm1224-drw-leaderdrag s41-44), nor a dimension
-            // (hm1224-drw-dimdrag2 s37).
-            Drag::LeaderLine { .. } | Drag::HeldDimension { .. } => {
+            // (hm1224-drw-dimdrag2 s37), nor a cutting line (hm1225-drw-sectmid).
+            Drag::LeaderLine { .. } | Drag::Held { .. } => {
                 if self.hover.take().is_some() {
                     self.redraw(cx);
                 }
@@ -2202,8 +2202,8 @@ impl DrawingEditor {
                 }
             }
             Drag::LeaderLine { id, leader } => self.select_leader(id, leader, cx),
-            Drag::HeldDimension { select } => {
-                self.selection = select.map(Sel::Annotation).into_iter().collect();
+            Drag::Held { select } => {
+                self.selection = select.into_iter().collect();
                 self.redraw(cx);
             }
             Drag::Pending { button: Button::Right, pick, .. } => self.open_context_menu(pick, e.position, window, cx),
@@ -2578,7 +2578,7 @@ impl DrawingEditor {
             && b.resolved.annotations.iter().any(|a| a.id == id && a.kind.is_dimension())
             && !b.on_dimension_handle(id, start, self.pk().tol_mm(noshape_scene::drawing_tools::SELECT_TEXT_REACH_PX))
         {
-            return Drag::HeldDimension { select: None };
+            return Drag::Held { select: None };
         }
         if fresh {
             self.selection = vec![sel];
