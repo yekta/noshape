@@ -626,7 +626,7 @@ impl DrawingEditor {
     /// What a Select click or right-click at `s` selects: a view's edge selects the view (live: a right-click on a
     /// detail view at the part's corner, on its edges, reads VIEW Detail, drw-detail-id-profile-tips s6; no take shows
     /// one edge selected by a click).
-    fn select_target(&self, pick: Option<u32>, s: [f64; 2]) -> Option<Sel> {
+    pub(crate) fn select_target(&self, pick: Option<u32>, s: [f64; 2]) -> Option<Sel> {
         match self.sel_at(pick, s) {
             Some(Sel::Edge(v, _)) => Some(Sel::View(v)),
             sel => sel,

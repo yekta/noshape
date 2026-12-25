@@ -1564,6 +1564,13 @@ impl DrawingEditor {
         {
             return Some(Drag::MoveDetailCircle { view: v, start, orig: *center });
         }
+        // The centre of a circle not selected holds its parent: nothing moves (live hm1225-drw-detail3 s95-100).
+        if matches!(self.tool, Tool::Select)
+            && let Some(Sel::View(parent)) = self.select_target(pick, start)
+            && self.on_detail_centre(parent, start)
+        {
+            return Some(Drag::None);
+        }
         // A snap point of a selected auxiliary view's reference indicator.
         let aux = self.aux_dot_views().into_iter().find_map(|v| Some((v, self.aux_grip_at(v, start)?)));
         if let Some((view, grip)) = aux {

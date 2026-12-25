@@ -349,6 +349,15 @@ impl DrawingEditor {
         Some((c, r, [c[0] + r, c[1]]))
     }
 
+    /// `at` is on the centre of a detail circle drawn in `parent`.
+    pub fn on_detail_centre(&self, parent: ViewId, at: [f64; 2]) -> bool {
+        let reach = self.tol_mm(noshape_scene::drawing_tools::GRIPSIZE_PX);
+        self.current_sheet().views.iter().any(|v| {
+            matches!(&v.kind, noshape_model::drawing::ViewKind::Detail { parent: p, .. } if *p == parent)
+                && self.detail_grip(v.id).is_some_and(|(c, _, _)| (c[0] - at[0]).hypot(c[1] - at[1]) < reach)
+        })
+    }
+
     /// The profile in progress.
     pub fn detail_overlay(&self, overlay: &mut crate::drawing_scene::Overlay) {
         let Some(d) = &self.detail_dlg else { return };

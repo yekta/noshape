@@ -4500,6 +4500,12 @@ fn a_detail_circle_is_moved_by_its_centre_grip_only(cx: &mut TestAppContext) {
     });
     let before = circle(cx);
     let (c, r) = cx.update(|cx| editor.read(cx).detail_grip(before.0).map(|(c, r, _)| (c, r))).expect("the circle drawn");
+    // Not selected yet, its centre holds the parent: nothing moves (live hm1225-drw-detail3 s95-100).
+    let places = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).current_sheet().views.iter().map(|v| (v.id, v.position)).collect::<Vec<_>>());
+    let stood = places(cx);
+    drag_sheet(cx, window, &editor, c, [c[0] + 5.0, c[1] + 5.0], |_| {});
+    assert_eq!((circle(cx), places(cx)), (before, stood), "pressed at its centre, not selected: nothing moves");
+    assert_eq!(cx.update(|cx| editor.read(cx).selection.clone()), vec![], "and nothing is selected");
     let h = r * std::f64::consts::FRAC_1_SQRT_2;
     let rim = [c[0] - h, c[1] + h];
     lit_at(cx, window, &editor, rim);
