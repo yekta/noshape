@@ -5,54 +5,39 @@ when a line here points there).
 
 ## Now
 
-**State 12-25 19:44.** Orders in force: the lead's of 19:15: b6 on main and the report (five lines at most, message_agent), b8, sketch-trim-drag
-with b6 and b7 on one idle host, then the differing takes by cause. At most 40 lines of output per command cut to 160 characters, source files only
-in the ranges needed, hand off at 180k and end the turn. If b6 fails again with the link error: tell the lead at once.
+**State 12-25 21:17.** Orders in force: the lead's of 21:1x: b8 lands when the missing 1,271 takes are played, no take is worse
+than on main without a named reason, and SKETCH-FILLET-GAP-ESCAPE is in with its test; the player must fail loudly when it plays
+fewer takes than its list; then the 961 takes first played today, biggest cause first. At most 40 lines per command, hand off at 180k.
 
-**On main:** b5 (6916478908), edgemid (c72283d667, 30145f538d, d9d680b61d). EDGEMID-APP-MISS stays open until qa's hover dump at s392 on
-a build with d9d680b61d shows the middle lit.
+**On main:** b6 (41dbad6934 to 0f18f2f710; qa saw all seven lowlevel steps match in the app, EDGEMID-APP-MISS closed) and b7
+(2618e957, live2's final rule for the level line across an upright in place of the 0.36 share, tests for crossway and lowlevel).
 
-**b6 = agent/skasm-b6 in worktree skasm-next: checked, IN THE LAND QUEUE** (four commits: fillet drag further than its radius, fillet
-value and leader, hm1224-lowlevel, a dimension's line gives way to geometry). All suites green; over 3,049 takes against b5 8 better, 0
-worse (b6q.cmp). First land failed at 18:36 on a link error in `noshape_ui` in the land queue's own target (undefined symbols; the next
-job there went through at 18:58, so not b6): queued again about 19:06 (unit skasm-b6land, b6land.log; a background watcher reads
-~/land/daemon.log on vibe2). If it fails the same way again: tell the lead, the queue's build cache is damaged.
-- **qa's table** (/root/qa-scratch/tmp-ef/lowlevel-crossings.txt: s107, s133, s259, s281, s303, s397, s447): b6 matches live at all seven,
-  t1 and t2, and hm1224-crossway t1 and t2 match. In the player; not in the app yet.
-- **The 0.36 share in b6 is a stopgap, not live's rule.** live2 (relay 18:44, 36 cells, no exception): PERPENDICULAR only when the pointer's
-  way from the upright's lower end to the level line's start WOKE the upright: a step of the glide (even steps of up to 10 px) more than
-  7 px above the lower end (7.1 yes, 7.0 no) and within about 7 px beside the upright; else HORIZONTAL. Crossing it later, on the way to
-  the second click, wakes nothing. hm1225-lowpath (true jumps, detours, 6/9/12 px beside) is to confirm it: wait for it, then replace
-  the share in inference.rs (`constraints_shown`, `a.y > la.y * 0.36`) by the woken upright, with qa's seven steps and crossway as tests.
+**b8 = agent/skasm-b8 in worktree skasm-edgemid, NOT queued.** Commits 42e24c7220 (upright edges by position), 8a01b11d8c (a press
+before the hover is back goes by place), 819dd674cf (SKETCH-FILLET-GAP-ESCAPE, scene 696 + 11 green). UNCOMMITTED on top, one commit each:
+1. sketch.rs, behaviors.rs `hover_of_press`: what `hover_by_place` lit goes out at the release (left lit, its glyph tile took the next
+   quick click: hm1219-sktools4-equal s188, -tangent, sktools-mirror t2 s150), with the test
+   `a_quick_click_beside_the_line_just_clicked_takes_its_own_line` in take_player_tests.rs. With drawing on these five match without it.
+2. take_player_tests.rs: a start's files are found (`files_dir`), a missing take panics instead of being skipped.
+3. sketch_mode.rs `in_pixel_square`: a point 8 px to the RIGHT of the pointer counts too (hm1223-polyscan s137, wrong also with drawing
+   on: the construction circle was taken for the corner); below still doesn't. Checked against patclick and dimfil in fix9.
 
-**b7 = the nine commits up to d7e7e369f8, NOT queued.** Its full run (ymini, 19:39): solver 79 + 277, scene 695, UI 1,439 passed; 3,087 takes: better 14,
-worse 8: hm1219-splhandle t1 (known), sketch-trim-drag (below) and hm1218-patclick a, d, f (six takes; cause: 643a1aff1f's 8 px square counted a rectangle's
-corner exactly 8 px BELOW the pointer, so the upright sides weren't picked). Live's square is half-open: 8 px left (dimfil s417) in, 8 px below out.
-Fixed in the fixup commit 9f4f1edee4 on agent/skasm-b8 (test `a_point_8_px_left_of_the_pointer_is_in_its_square_8_px_below_it_isnt`).
+**Running at the hand-off (/root/tmp/skasm, vibe2):** unit skasm-fix8 (the two UI tests, then the 7 worse takes without drawing:
+fix8.log), then skasm-fix9 (scene tests, then patclick, dimfil, polyscan, equal: fix9.log). **When both are green:** commit the three,
+start `b9y.sh` in a unit (ymini: builds, plays all 4,076 into b9q, then selg.lst, 35 takes, with drawing on into b9g; b9y.log ends with
+"END ok, 4076 of 4076" or INCOMPLETE; b9q.cmp is against b7q.res), and the full UI suite with u7.sh. Then rebase on main and land.sh from
+skasm-edgemid. Tell psui when it is on main: its `hover_at_press` (branch psui-jump, viewport.rs) leaves sketches out on purpose, so
+the two don't overlap, and it takes b8's jump test as its pattern.
+The earlier run (b8q, 20:44) is NOT whole: 2,805 of 4,076, the player died on takes that start from a file.
 
-**b8 = agent/skasm-b8 in worktree skasm-edgemid, HEAD 4d667e10d2, on b7:**
-- 9f4f1edee4, fixup for b7's 643a1aff1f: goes into b7 (rebase --autosquash), not b8.
-- 6c05db3159, hm1224-lowlevel's real rule (relay 19:18, hm1225-lowpath t1): `InferenceContext::passed` = the lines woken when the line's start was clicked
-  (`passed_to_start`); a level line across an upright one drawn downward is PERPENDICULAR only if that was passed, no height or share. With Show constraints
-  on and the upright ending level with the Origin: HORIZONTAL (kept). It replaces b6's 0.36. The first run without the Show constraints clause: of 73 takes
-  (low.lst) only lowlevel t1/t2 s81 and lowicons t1/t2 s189 wrong, both that clause; te150g-p2 was open before. hm1224-lowlevel s325 (P, low on a 15 mm
-  upright, t1 = t2) may still differ. Put hm1225-lowpath t1/t2 into the list once they are on main.
-- 4d667e10d2, WIP: `hover_by_place` / `reference_at` in part_studio/sketch.rs, called at the top of ToolDown when `hover_settled()` is false (not for drawing
-  tools, a held hover, a lit glyph or value). Test `a_press_right_after_a_jump_takes_what_lies_there` (17 picks, each hovered and right after a jump, then
-  Use on the edge once more). Without the rule three Use picks go wrong. With it only the first case fails, Use on the edge: after the jump the whole
-  face's loop. Suspected: the view still moving after the sketch opens (the settle added didn't cure it). A temporary line `eprintln!("DBG …")` shows
-  pointer, known pick, edge and animating: read it in u7.txt, then TAKE IT OUT.
-- The four hm1225-lowgrid json files untracked in that worktree are origin/main's: delete them (by name) before the rebase.
+**The 961 takes first played today** (notsel.lst): 683 played, 643 match (399 of all stop early at a step the player can't do), 40 differ.
+Most of the 40 start from a part, whose edges and faces the player can't pick without drawing: b9g decides. Groups: bo128 (8: s12
+COINCIDENT / CONCENTRIC, or x 80 mm off: perhaps the wrong face opened by the player), a line begun by an edge's middle (4: tileblue,
+tilefast, feel-on-edges s17), `u` with Use (3: s116, of468 s16), a line from the edge at (25, 5) (4: sk547, sketch-hover-face),
+clicks at `world` in 12-10 takes (about 7), dimreach-c1 s73 (2, no part: look first), snapprio s1914 (listed).
+The player compares only the sketch, not the selection: a selection count per step would find more like the fillet's Escape.
 
-**Running at the hand-off (/root/tmp/skasm):** go1.sh (u7.sh = the jump test → u7.log, u7.txt; then dbg7.sh over low.lst, patclick, dimfil → dbg.res),
-go2.sh (solver → s7.log, scene → t8.txt), both on vibe2; unit skasm-trim5 (ymini, after the tickets before it: sketch-trim-drag five times each with b6's
-and b7's player → trim5.txt, trim5/; then run trim5c.sh, which compares them; trim5.log's own comparison is empty). Watcher for b6 in the land queue.
-
-**Tell psui (not sent: psui was at 171k and working):** with no sketch a click makes its own pick, so it goes by place; only app code in part_studio/mod.rs
-~3444 (`match &self.hover`, a lit midpoint) takes what is lit. By reading, a fast move clears the lit item, so probably no fault: a check for psui, not a ticket.
-
-**Next:** b6 on main and the report; then b7 (in skasm-next: agent/skasm-b7, fixup in, rebase on main, scene tests, patclick and dimfil in the player, land);
-b8's test, then its full run (suites + sel7.lst); SPLINE-SECOND-LEVEL (hm1225-spllevel, asked, see the relay).
+**Next:** the above; hm1225-lowpath, lowgrid2, nohover-a when on main; SPLINE-SECOND-LEVEL (hm1225-spllevel, live2).
+Stray in main's root: app.log, app.pid (dx 4cd6262c0c), told the lead.
 
 **Differing takes, read 19:20:** of the 148 with b6, 28 (24 recordings) weren't noted before. No new cause to fix: 4 match with b7, the rest are in known.txt, under
 0.1 mm, or single oddities. Unexplained: rim592-mirror-vs-b590 s67 (live TANGENT, ours none), tc586b-rim-offset-from-line s15 (radius 9.618 / 9.982), both clicked
@@ -75,8 +60,8 @@ The differing takes: 148 of 3,049 with b6 (b6q.res). Judged since: hm1218-parx s
    Tools in /root/tmp/skasm: lo.py TAKE FROM TO [DIR], cons.py and near.py TAKE STEP DIR, pol.py TAKE [DIR] (polygon drags), cmpv.sh DIR,
    t7.sh / s7.sh FILTER = scene (vibe2) / solver (ymini) tests of skasm-edgemid.
 
-**Clean up:** ymini skasm-keep b7q, mb7 after b7; ymini2 skasm-keep b6q, mb6 and agents/skasm-next, skasm-edgemid after b6; vibe2
-~/tmp/skasm/b6q, dbg, agents/skasm-next's target after b6; local /root/tmp/skasm b5p, b6q. Done 18:3x: older results, binaries and 23 branches,
+**Clean up after b8:** ymini skasm-keep b7q, b8q, mb7, mb8, later b9q, b9g, mb9, agents/skasm-next; ymini2 skasm-keep b6q, mb6 and
+agents/skasm-next, skasm-edgemid; vibe2 agents/skasm-edgemid (12 GB, the lead asked), ~/tmp/skasm/b6q, dbg; the local worktree skasm-next. Gone: vibe2 agents/skasm-next. Done 18:3x: older results, binaries and 23 branches,
 spark's copy. New tools in /root/tmp/skasm: stp.py TAKE A B DIR (both sides per step), cl.py TAKE A B (live's clicks with pixels),
 nomove.py (drags that move nothing: selection live / ours), ell2.py, spl2.py (ellipse and spline clicks), chk7.sh.
 
