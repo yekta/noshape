@@ -30,30 +30,32 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-25 20:38)
+## NOW (12-25 21:06)
 
 Lead ~20:30: after FLANGE-EDIT-HISTORY-ERROR and edge reach take qa's drawing tickets (docs/TICKETS.md, 70e768c22f): DRW-DETAIL-PARENT-DRAG, DRW-DETAIL-CIRCLE-PRESS, DRW-SECTION-ARROW-SELECT, DRW-SECTION-CUT-TO-LINE (P2), then SKETCH-CANCEL-TOAST, TAKE-DRW-HELD-FRAME (P3). The loop's land comes before all of these if the queue sends it back (qa's sectline can't finish on main without it). Then the Midpoint replay, the triad menus.
 
 **1. DRAWING-SECTION-EDGE-LOOP.** In v0.4.115. Main: queued as 55dce7be since 20:19 (psui-uf3, branch psui-loopm), its own test mended.
 - After the land: `bash /root/qa-scratch/bin/loopcheck.sh <landed sha8>` (ok / LOOP / NOT MEASURED), open both of qa's documents in that app (a copy; /root/qa-scratch/loop/section-loop-v0.4.11{3,4}.noshape, tab "Part 1 Drawing 1"), result to qa, tick the ticket. If it fails: next task.
 
-**2. Tooltips (P0 from the user; docs/DESIGN.md "Tooltips").** 6c27764c FAILED at 20:37 on `style_guard::typed_in_looks_only_become_fewer` (crates/app/tests; list_bench.rs, a benchmark, counted as looks). Renamed list_bench_tests.rs, rebased, landing again from psui-undo (branch psui-tips, unit psui-landtips, /root/psui-scratch/land-tips.log). Don't switch psui-undo's branch before its "END rc".
+**2. Tooltips (P0 from the user; docs/DESIGN.md "Tooltips").** 6c27764c FAILED at 20:37 on `style_guard::typed_in_looks_only_become_fewer` (crates/app/tests; list_bench.rs, a benchmark, counted as looks). Renamed list_bench_tests.rs, rebased, QUEUED again at ~20:41 (psui-tips = cf808a80d1). psui-undo's branch may be switched, but queue nothing else from it before this is through.
 - After the land: tell the lead in at most five lines, with the frame time (a hover in a sweep over 200 features, its tooltip and the frame: median 0.27 ms, p95 0.32 ms, release); delete the release-fix/tips branch.
 
 **3. FLANGE-EDIT-HISTORY-ERROR + edge reach** (one change, branch psui-reach = 115017dac7, checked out nowhere): tests of render, app-core, assembly-ui, part-studio-ui green on ymini2; clippy was still running at 19:54 (er2.log, "CLIPPY rc"). Left: its takes on spark, then the land from psui-uf3, only after the loop has landed (same worktree: it would replace that job).
 
-**4. Branch psui-triad** (two commits: triad replays; with Dimension, Coincident or Midpoint an edge's middle is taken 9.5 px left / above, 8 px right / below). First run red on `a_part_edges_midpoint_over_the_origin...`: its 9 px to the right was typed in, not measured; test corrected (34e99bfd3d), running again on ymini2 (unit psui-mid, mid.log: TEST / CLIPPY / END rc). Land when green and the tooltips are through.
+**4. Branch psui-triad** (two commits: triad replays; with Dimension, Coincident or Midpoint an edge's middle is taken 9.5 px left / above, 8 px right / below). Tests and clippy green at 20:41 (psui-triad = 34e99bfd3d; the first run was red on a test whose 9 px to the right was typed in, not measured). **Ready: land it once the tooltips are through.**
 
-**4b. Branch psui-jump, on top of psui-triad** (nothing run yet):
+**4b. Branch psui-jump (8f12d21859), on top of psui-triad** (nothing run yet):
 - aec18c9e38 SKETCH-CANCEL-TOAST: the Sketch dialog's "Select a sketch plane" has a bubble of its own under the notice, so "Sketch 1 has been canceled. Restore" stays (measured in live's shots: the notice at its usual place, the prompt over the graphics' middle, both at once). With a test in sketch_ui_tests.rs.
 - "WIP press after a jump" (PRESS-AFTER-JUMP, skasm 20:00): one place in app-core/viewport.rs, `hover_at_press`: a click or a tool's press while the hover's pick is under way lights what lies there first, so all three places skasm named (Part Studio's lit midpoint, the assembly's part drag, the mate's connector) see the right thing. Still to write: the tests. Part Studio plain, with Measure and with a field that takes points (upright edge, level edge, corner, face, middle), after skasm's `a_press_right_after_a_jump_takes_what_lies_there` (skasm-edgemid worktree, feel_tests.rs ~2910); assembly: a part drag and a mate's connector after a jump (assembly_feel_tests.rs, `mated_blocks`, `document`, `drag`).
 
-**4c. qa's drawing tickets, psui-uf3, branch psui-drw = 6af1557718 on the loop's commit.** New tests run on ymini (unit psui-drw, drw.log); then `drw.sh FULL` as the unit (drawing, scene, drawing-ui, ops and clippy), land after the loop.
+**4c. qa's drawing tickets, psui-uf3, branch psui-drw = 37f02c1a7e on the loop's commit.** First run of the new tests: detail and arrow green; two of my tests were wrong (a line's end dropped outside the part; the cut view's edge list, which holds the whole part's edges for every section) and are corrected, running again on ymini since 20:58 (unit psui-drw, drw.log). Green: start `/root/psui-scratch/drw.sh FULL` as the unit (drawing, scene, drawing-ui, ops and clippy), land after the loop.
 - DETAIL-PARENT-DRAG: `moves.rs` `follow`: a detail stays.
 - SECTION-ARROW-SELECT: the arrows are fills without a pick; `BuiltSheet::cut_arrows` picks them along the shaft.
 - SECTION-CUT-TO-LINE: the end lay on the part's edge, so `section_partial` said no; it now looks 0.05 mm to both sides. A partial section shows only the strip behind the line (std sectionpart.fs `createJogPolygonForPartialSection`, live asbv-88), ours kept the rest: `removal_tool`.
 - DETAIL-CIRCLE-PRESS: asked live2 in the relay (20:34: is the detail view framed after the press?). The held part is ours: nothing selected while held, as `Drag::Held` for the cutting line (drawing_extra.rs, `PickTarget::DetailCircle`).
 - TAKE-DRW-HELD-FRAME: not started; `view_frame_late` / `light_frame_read` in tools/ui-parity/run.py.
+
+**Next, in this order:** what landed (1, 2), then land psui-triad; psui-drw's result, FULL run and land; the tests for the press after a jump (4b) and its run on ymini2; the detail circle's held press; TAKE-DRW-HELD-FRAME. Edge reach lands when spark's r1 has played.
 
 **5. spark:** r1.lst has 176 takes: the flange session, capp/mapp pairs (old and new reach), Midpoint, the balloon drags (hm1225-drw-balloondrag, new), 11 triad menus, triad drags, boxes, the rest. It waits (ticket 17:27) behind qa's v0.4.115 plays and older tickets.
 
