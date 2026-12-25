@@ -3,7 +3,6 @@
 use crate::date_time_field::DateTimeField;
 use crate::os_ui as os;
 use crate::theme::p;
-use crate::ui::TipExt as _;
 use gpui_kit::component::Disableable as _;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::{h_flex, v_flex};
