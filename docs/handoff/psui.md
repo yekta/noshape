@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-25 05:05 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-25 04:51 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -37,7 +37,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-25 05:05)
+## NOW (12-25 04:51)
 
 - **Landed:** Ctrl box, note leader, replay runner (7e7f0a86).
 - **Lead 04:4x:** v0.4.113 is cut, land queue open, both Macs free for everyone; spark jobs at most 40 min, 5 apps wide; live2's midpoint findings into the midpoint rule, then queue what's
