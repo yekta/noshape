@@ -112,6 +112,12 @@ fn greyed_labels_can_be_read() {
             let ratio = label.over(fill).contrast(fill);
             assert!(ratio >= 4.0, "{name}: a greyed {kind} button's label is {ratio:.2}:1");
         }
+        for (what, ground) in [("a panel", panel), ("a dialog", t.surface.raised), ("the window", t.surface.app)] {
+            for (kind, text) in [("greyed", t.text.primary.with_alpha(t.opacity.label)), ("off", look.off_text)] {
+                let ratio = text.over(ground).contrast(ground);
+                assert!(ratio >= 4.0, "{name}: {kind} text on {what} is {ratio:.2}:1");
+            }
+        }
     }
 }
 

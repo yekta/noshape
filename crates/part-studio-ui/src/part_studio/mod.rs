@@ -8632,7 +8632,7 @@ impl PartStudioView {
             .left(left)
             .top(top)
             .child(e.dialog.clone())
-            .when(greyed, |d| d.opacity(noshape_ui::faded(0.4)).child(div().id("dialog-greyed").absolute().inset_0().occlude()))
+            .when(greyed, |d| d.opacity(noshape_ui::greyed(0.4)).child(div().id("dialog-greyed").absolute().inset_0().occlude()))
             .child(canvas(move |b, _, _| size.set(b.size), |_, _, _, _| {}).absolute().inset_0());
         // An in-feature mate connector's editor sits right of it, level with it (live 1851: 467 vs the Hole's 246).
         let nested = self.ui.sub_dialog.as_ref().map(|(n, _)| div().absolute().left(left + px(noshape_ui::t().form.width + noshape_ui::t().size.border)).top(top).child(n.clone()));

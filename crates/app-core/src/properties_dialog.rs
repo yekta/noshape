@@ -1019,7 +1019,7 @@ pub fn footer_button(id: &'static str, text: &'static str, primary: bool, enable
         .when(primary, |d| d.bg(rgb(0x1651b0)).text_color(gpui_kit::rgb_static(0xffffff)))
         // Close stays light in the dark theme (live dark/dk-999).
         .when(!primary, |d| d.bg(gpui_kit::rgb_static(0xd7d7d7)).text_color(gpui_kit::rgb_static(0x333333)))
-        .when(!enabled, |d| d.opacity(noshape_ui::faded(0.4)))
+        .map(|d| if primary { noshape_ui::off_main(d, !enabled, 0.4) } else { noshape_ui::off_label(d, !enabled, 0.4) })
         .when(enabled, |d| d.cursor_pointer())
         .map(|d| if primary { noshape_ui::page_primary(d, enabled, None) } else { noshape_ui::page_second(d) })
         .child(text)

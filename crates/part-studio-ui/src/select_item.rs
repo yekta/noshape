@@ -1191,7 +1191,7 @@ impl SelectItemPanel {
             .border_color(gpui_kit::rgb(0x959595))
             .text_size(px(14.67))
             .text_color(pal.text)
-            .when(!available, |d| d.opacity(noshape_ui::faded(0.25)))
+            .when(!available, |d| d.opacity(noshape_ui::greyed(0.25)))
             .when(available, |d| d.cursor_pointer().hover(|d| d.bg(pal.panel_hover)))
             .map(noshape_ui::pane_button)
             .child("Select")
@@ -1378,7 +1378,7 @@ impl SelectItemPanel {
             .border_color(gpui_kit::rgb(0x959595))
             .text_size(px(14.67))
             .text_color(pal.text)
-            .when(changed, |d| d.opacity(noshape_ui::faded(0.25)))
+            .when(changed, |d| d.opacity(noshape_ui::greyed(0.25)))
             .when(!changed, |d| d.cursor_pointer().hover(|d| d.bg(pal.panel_hover)))
             .map(noshape_ui::pane_button)
             .child("Select")
@@ -2009,7 +2009,7 @@ impl SelectItemPanel {
                     .border_color(gpui_kit::rgb(0x959595))
                     .text_size(px(14.67))
                     .text_color(pal.text)
-                    .when(!changed, |d| d.opacity(noshape_ui::faded(0.25)))
+                    .when(!changed, |d| d.opacity(noshape_ui::greyed(0.25)))
                     .when(changed, |d| d.cursor_pointer().hover(|d| d.bg(pal.panel_hover)))
                     .map(noshape_ui::pane_button)
                     .child(if preview { "Generate preview" } else { "Generate" })
@@ -2356,7 +2356,7 @@ impl SelectItemPanel {
                     .flex_none()
                     .px(px(2.))
                     .cursor_pointer()
-                    .when(!has, |r| r.opacity(noshape_ui::faded(0.35)))
+                    .when(!has, |r| r.opacity(noshape_ui::greyed(0.35)))
                     .map(noshape_ui::list_item)
                     .hover(|r| r.bg(gpui_kit::rgb(0xdef1fb)))
                     .tooltip(crate::ui::tooltip(tip))
@@ -2366,7 +2366,7 @@ impl SelectItemPanel {
                             .flex_1()
                             .min_w_0()
                             .child(div().truncate().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).line_height(px(19.)).child(crate::ui::user_text(d.name.clone())))
-                            .when(!version.is_empty(), |c| c.child(div().opacity(noshape_ui::faded(0.5)).text_size(px(12.)).line_height(px(15.6)).child(crate::ui::user_text(version)))),
+                            .when(!version.is_empty(), |c| c.child(div().opacity(noshape_ui::greyed(0.5)).text_size(px(12.)).line_height(px(15.6)).child(crate::ui::user_text(version)))),
                     )
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.open_other_document(path.clone(), cx))),
             );
@@ -2439,7 +2439,7 @@ fn library_results(id: &'static str, query: &str, rows: Vec<LibraryRow>, (at, to
                             .flex_1()
                             .min_w_0()
                             .child(h_flex().text_size(px(14.)).text_color(ink).child(a).child(div().font_weight(noshape_ui::bold()).child(m)).child(b))
-                            .child(h_flex().gap(px(4.)).italic().text_size(px(14.)).text_color(ink).opacity(noshape_ui::faded(0.5)).whitespace_nowrap().overflow_hidden().child(div().flex_none().child(hit.root.clone())).child(div().flex_none().child(crumbs))),
+                            .child(h_flex().gap(px(4.)).italic().text_size(px(14.)).text_color(ink).opacity(noshape_ui::greyed(0.5)).whitespace_nowrap().overflow_hidden().child(div().flex_none().child(hit.root.clone())).child(div().flex_none().child(crumbs))),
                     )
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| pick(this, i, cx))),
             );
@@ -2491,7 +2491,7 @@ fn library_select_button(pale: bool) -> Stateful<Div> {
         .border_color(gpui_kit::rgb(0x959595))
         .text_size(px(14.67))
         .text_color(pal.text)
-        .when(pale, |d| d.opacity(noshape_ui::faded(0.25)))
+        .when(pale, |d| d.opacity(noshape_ui::greyed(0.25)))
         .when(!pale, |d| d.cursor_pointer().hover(|d| d.bg(pal.panel_hover)))
         .map(noshape_ui::pane_button)
         .child("Select")

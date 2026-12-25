@@ -549,7 +549,7 @@ impl DrawingEditor {
                 .map(noshape_ui::input_box)
                 .text_size(px(13.33))
                 .text_color(gpui_kit::rgb(0x555555))
-                .opacity(if flag_on { 1.0 } else { noshape_ui::faded(0.5) })
+                .opacity(if flag_on { 1.0 } else { noshape_ui::greyed(0.5) })
                 .when(flag_on, |d| d.cursor_pointer())
                 .child(div().flex_1().whitespace_nowrap().child(label))
                 .child(crate::ui::glyph("ui-select-caret", 8., gpui_kit::rgb(0x777777)))
@@ -570,7 +570,7 @@ impl DrawingEditor {
         let size_sel = flag_select("note-flag-size", 105., size_name(st.flag_chars));
         let row4 = h_flex()
             .h(px(28.))
-            .child(div().w(px(85.)).pl(px(4.)).text_size(px(12.)).when(item.is_none(), |d| d.opacity(noshape_ui::faded(0.5))).child(flag_box))
+            .child(div().w(px(85.)).pl(px(4.)).text_size(px(12.)).when(item.is_none(), |d| d.opacity(noshape_ui::greyed(0.5))).child(flag_box))
             .child(div().w(px(14.)))
             .child(with_menu(shape_sel, "note-flag-shape", flag_on, true, shapes))
             .child(div().w(px(15.)))

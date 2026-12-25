@@ -790,7 +790,7 @@ impl PartStudioView {
                         .cursor_pointer()
                         .map(noshape_ui::list_item)
                         .hover(|r| r.bg(gpui_kit::rgb(0xdef1fb)))
-                        .when(added, |r| r.opacity(noshape_ui::faded(0.5)))
+                        .when(added, |r| r.opacity(noshape_ui::greyed(0.5)))
                         .tooltip(crate::ui::tooltip(display.clone()))
                         .child(ct::badge(&t.display))
                         .child(div().text_size(px(13.33)).child(display))

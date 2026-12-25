@@ -991,7 +991,7 @@ impl VariableStudioView {
                     .map(noshape_ui::pane_button)
                     .child(h_flex().gap(px(4.)).child(check).child(div().text_size(px(14.)).child("Insert into all Part Studios and Assemblies")))
                     // A configured studio can't be inserted everywhere (live vs-905: greyed).
-                    .when(configured, |b| gpui_kit::component::Disableable::disabled(b, true).opacity(noshape_ui::faded(0.5)))
+                    .when(configured, |b| gpui_kit::component::Disableable::disabled(b, true).opacity(noshape_ui::greyed(0.5)))
                     // Not an undo step (live vs-cfg-*: Undo stays off after ticking it).
                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                         // The checkbox takes the keyboard from any field (live vs-cfg-insert-all-disabled: focus none).

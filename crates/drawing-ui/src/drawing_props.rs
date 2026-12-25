@@ -942,7 +942,7 @@ impl DrawingEditor {
             let b = Button::new(id).accessibility_label(current.clone()).child(div().min_w_0().overflow_hidden().whitespace_nowrap().text_size(px(13.33)).child(current)).ghost().xsmall().w_full().h(px(25.)).rounded(px(0.)).border_b_1().border_color(line).text_color(field_ink).dropdown_caret(true);
             let b = if lit && id == "vp-orient" { b.border_b_2().border_color(gpui_kit::rgb(FIRST_FIELD_LIT)) } else { b };
             if !enabled {
-                return div().opacity(noshape_ui::faded(0.5)).child(b).into_any_element();
+                return div().opacity(noshape_ui::greyed(0.5)).child(b).into_any_element();
             }
             b.os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut menu, _, _| {
                 for (label, checked, f) in &items {
@@ -1160,7 +1160,7 @@ impl DrawingEditor {
         let rev = props.rot_reverse;
         let rotation = h_flex()
             .gap(px(6.))
-            .child(crate::ui_script::mark(div().w(px(120.)).flex_none().when(!can_rotate, |d| d.opacity(noshape_ui::faded(0.5))), || "field:Rotation angle".into()).child(field(&props.rotation)))
+            .child(crate::ui_script::mark(div().w(px(120.)).flex_none().when(!can_rotate, |d| d.opacity(noshape_ui::greyed(0.5))), || "field:Rotation angle".into()).child(field(&props.rotation)))
             .child(
                 div()
                     .id("vp-rot-reverse")

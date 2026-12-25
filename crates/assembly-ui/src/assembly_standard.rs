@@ -503,7 +503,7 @@ impl AssemblyView {
                 let on = value == standard::CHECKED;
                 crate::os_ui::checkbox(id, "", on)
                     .pl(px(0.))
-                    .when(locked, |d| d.opacity(noshape_ui::faded(0.5)))
+                    .when(locked, |d| d.opacity(noshape_ui::greyed(0.5)))
                     .when(!locked, |d| d.on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.std_edit_spec(cx, |s| {
                         s.params.insert(label.clone(), if on { standard::UNCHECKED } else { standard::CHECKED }.into());
                     }))))

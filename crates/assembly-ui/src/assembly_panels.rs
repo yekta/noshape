@@ -3013,7 +3013,7 @@ impl AssemblyView {
                                 .bg(pal.accent)
                                 .text_color(rgb(0xffffff))
                                 .text_size(px(14.))
-                                .when(pending == 0, |d| d.opacity(noshape_ui::faded(0.42)))
+                                .map(|d| noshape_ui::off_main(d, pending == 0, 0.42))
                                 .when(pending > 0, |d| d.cursor_pointer())
                                 .map(|d| noshape_ui::page_primary(d, pending > 0, None))
                                 .child("Update")

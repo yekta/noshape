@@ -438,7 +438,7 @@ fn config_box(ctx: &Rows, id: TabId, key: &(Option<std::path::PathBuf>, TabId), 
         div().pt(px(4.)).child(
             div()
                 .id(SharedString::from(format!("ivs-generate-{id}")))
-                .when(!changed, |d| d.opacity(noshape_ui::faded(0.5)))
+                .when(!changed, |d| d.opacity(noshape_ui::greyed(0.5)))
                 .h(px(30.))
                 .px(px(10.))
                 .flex()

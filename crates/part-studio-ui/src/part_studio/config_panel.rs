@@ -1729,7 +1729,7 @@ impl PartStudioView {
                         .gap(px(2.))
                         .bg(pal.panel)
                         // Live (psb 10-21 g): the button greys out (0.4) in the mode.
-                        .when(picking, |d| d.opacity(noshape_ui::faded(0.4)))
+                        .when(picking, |d| d.opacity(noshape_ui::greyed(0.4)))
                         .border_1()
                         .border_color(grid)
                         .rounded(noshape_ui::corner(3.5))

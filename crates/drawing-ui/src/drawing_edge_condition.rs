@@ -171,7 +171,7 @@ impl DrawingEditor {
             h_flex()
                 .gap(px(4.))
                 .child(dropdown(if i == 0 { "ec-sign-0" } else { "ec-sign-1" }, s.rows[i].sign.label(), 60., signs))
-                .child(div().w(px(74.)).h(px(28.)).when(off, |d| d.opacity(noshape_ui::faded(0.45)).bg(gpui_kit::rgb(0xeeeeee))).child(Input::new(&values[i]).small().text_size(px(13.33)).disabled(off)))
+                .child(div().w(px(74.)).h(px(28.)).when(off, |d| d.opacity(noshape_ui::greyed(0.45)).bg(gpui_kit::rgb(0xeeeeee))).child(Input::new(&values[i]).small().text_size(px(13.33)).disabled(off)))
         };
         let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut EdgeConditionSpec), cx: &mut Context<Self>| {
             crate::drawing_chrome::DrCheckbox::new(id).label(label).checked(on).on_click(cx.listener(move |this: &mut DrawingEditor, _: &bool, _, cx| {
