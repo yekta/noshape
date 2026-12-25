@@ -2181,6 +2181,8 @@ fn a_level_slots_side_moves_the_slot_across_itself_only() {
     let axis = sk.add_line(v(-39.9279, 15.0074), v(40.0721, 15.0074));
     sk.add_constraint(ConstraintKind::Horizontal { a: axis, b: None }).unwrap();
     sk.slot_around(axis, 20.0).unwrap();
+    let cap = sk.entities().find(|e| e.kind() == EntityKind::Arc).unwrap().id;
+    sk.add_constraint(ConstraintKind::Diameter { curve: cap, value: 20.0 }).unwrap();
     assert!(sk.solve().is_solved());
     let upper = sk.entities().find(|e| e.kind() == EntityKind::Line && sk.endpoints(e.id).is_some_and(|(a, _)| (sk.point(a).unwrap().y - 25.0074).abs() < 1e-6)).unwrap().id;
     let handles = [(DragHandle::Entity { id: upper, grab: v(25.0, 25.0074) }, v(30.0, 31.8915))];
