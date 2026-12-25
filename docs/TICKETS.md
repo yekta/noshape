@@ -486,13 +486,12 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   click commits (as live). Same 3 instances 25 mm apart, but live's construction direction line runs (0,-9.78)-(25,-9.78), from the
   shift-clicked (last) line's start; ours (0,0)-(25,0), from the first. Live also marks the 4 instance lines "used"; ours doesn't.
 - [ ] **P1 EDGEMID-APP-MISS (skasm)** (qa, 12-25; hm1223-edgemid t2 s392): Coincident on the point (7, 9), then a click 6 px from the middle
-  of the part's lower edge after 0.6 s of hover. The app of 9092bc31ff takes the whole edge, 10 of 10 alone; with v0.4.113's
-  sketch code the middle; the states are the same up to s391, and as the first click of a sketch both hit. e2168e9deb (in
-  7d4b83038b) looks for the middle at the click's own place when the hover is late or shows the edge: 6 of 6 plays hit.
-  **Why the app missed is not known.** **The tests don't show it:** `coincident_takes_a_part_edges_middle_after_undone_picks_of_the_edge`
-  and a test that plays the take's own steps 57 to 392 hit on 9092bc31ff's click code too, with the middle lit, so they are no proof
-  that the miss is gone. The check for now is qa's take on spark. Waits for qa: what the app's hover holds just before the
-  click, and d5e3896995's plays (did the undo commits b21cc0c296, cfbb9d04a1 bring it in). Then a test that misses on 9092bc31ff.
+  of the part's lower edge after 0.6 s of hover: the app of 9092bc31ff took the whole edge, 10 of 10 alone. e2168e9deb (in 7d4b83038b)
+  takes the middle by the click's place; the hover there still held the whole edge (qa's dump). **Cause:** a hover the last
+  pick can answer (40 px each way) is said before the pointer's move, so the middle's window was measured from the old place, and the
+  move measured it again only under Select and Dimension. Fixed in 03665fb8f1 for Coincident and Midpoint too; the test
+  `a_part_edges_middle_lights_as_the_pointer_slides_along_the_edge` misses without it. That the app's hover came in that order is
+  inferred. **Open:** qa's hover at s392 on a build with the fix: the middle lit.
 - [ ] **P1 SKETCH-SNAP-PRIORITY-CROWDED (skasm)** (qa; lead's "snapping glitches"; hm1218-snapprio, 3893 steps/take, scored in chunks of
   one cluster pair (qa-scratch/suites/snapprio/chunks, .map = original step; live's undo key dropped: a chunk skips earlier undos). Fit zoom
   on green 536c5a158f, 707/763 states; first difference per chunk (orig step): s302 c1 slow click k=0 (shot fit-c1-...-c+0): live starts the

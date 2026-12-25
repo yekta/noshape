@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-25 14:19 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
+Updated 2026-12-25 15:05 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
 when a line here points there).
 
 ## Now
@@ -10,21 +10,21 @@ ticket on each Mac; queue b4 when its UI suite and the 3,049 takes are green; sc
 command, grep for the lines and read 60 at most; end the turn at 180k with the handoff landed. vibe2's incremental cache of skasm-next was
 cleared (disk 84 %): delete copies no longer needed.
 
-**hm1223-edgemid (state 14:19):** e2168e9deb is in v0.4.114's candidate 7d4b83038b; qa's 6 plays (t1, t2) take the middle at s392,
-where 9092bc31ff's app missed 10 of 10. The release takes only that commit.
-- **Main:** f7004da198 (= e2168e9deb) and 7198c348bc (= 8f1e103103, the same over the edge's unseen copy; no miss behind it) on
-  agent/skasm-edgemid, worktree skasm-edgemid. Unit skasm-landem queues them by itself once the UI suite (skasm-em8, em8.log) is
-  green and b5's precheck is over: read /root/tmp/skasm/landem.log. "nothing queued" there = the suite was red: that first.
-- **Not explained (the lead: a P1 ticket, EDGEMID-APP-MISS in docs/TICKETS.md; don't look further until qa's word):** why the app missed.
-  My tests hit on 9092bc31ff's click code too, so they prove nothing about it; the check is qa's take on spark. qa sends what
-  the app's hover holds before the click, and plays d5e3896995. The probe with the take's own steps: /root/tmp/skasm/feel_probe.rs
-  (`skprobe_edgemid_take`, SKFLIP=1, em7.sh). A late hover missing the middle was a second fault, seen only in a test.
+**hm1223-edgemid (state 15:05):** e2168e9deb is in v0.4.114's candidate. For main: 2d4c96c083 and 1d24ce6183 queued 14:41 from worktree
+skasm-edgemid.
+- **The hover (EDGEMID-APP-MISS):** 03665fb8f1 (agent/skasm-midhover, also on agent/skasm-edgemid): the pointer's move measures the middle's
+  window again under every tool that takes middles, not only Select and Dimension (mod.rs, `update_hover` at PointerMove). The
+  viewport says a hover it can answer from its last pick (40 px each way) before the move, so the window was measured from the
+  old place. New test `a_part_edges_middle_lights_as_the_pointer_slides_along_the_edge` fails without it (the slide; the hover sent before its move).
+  The order is forced in the test: the test window didn't give it by real picks. qa's hover dump at s392 on a build with it is the proof.
+  Unit skasm-mhland (mhland.log): UI suite on ymini, then land.sh from skasm-edgemid. "nothing queued" = red: that first.
+- CapStart is right there: `n` on a face already square to the view turns to its other side, so that edge is in front.
 - **After it (the lead, the batch after b4):** the other sketch tools' clicks that take only what is lit; fix those where live goes by
   position, a take for each. live2 records hm1225-nohover (PICK-WITHOUT-HOVER, 28 cells, two takes; relay 13:23).
 
 **Where it stands (14:19):** b4 is on main (57aa462aea). b5 is green (UI 1431 of 1431; of 3,049 takes 8 changed, 5 now match, none worse),
-rebased on main (ca6c7575c6) and being queued by unit skasm-landb5 (/root/tmp/skasm/landb5.log). The newest results of all takes: /root/tmp/skasm/b5p.
-The skasm-next worktree is on agent/skasm-b5: don't switch it before landb5.log says END. Then rebase agent/skasm-b6: its base is the
+queued 14:22 as ca6c7575c6. The newest results of all takes: /root/tmp/skasm/b5p.
+The skasm-next worktree is free. Rebase agent/skasm-b6: its base is the
 OLD b5 (`git rebase --onto agent/skasm-b5 agent/skasm-b6~2 agent/skasm-b6`, two commits: the stepped drag and the WIP leader).
 **b6 = agent/skasm-b6 (c6ac99dbf4, on the old b5):**
 - FILLET-LEADER is written as a WIP commit, not tested: `radius_leader_over`, `is_radius` (sketch_mode.rs), `dim_line_over` (sketch.rs), one
@@ -50,10 +50,6 @@ OLD b5 (`git rebase --onto agent/skasm-b5 agent/skasm-b6~2 agent/skasm-b6`, two 
 - **LINE-UNDER-LINE-VERTICAL answered** (relay 13:21, hm1225-lineunder t1 = t2, landing): a pointer that MOVES there in steps gives the
   VERTICAL, second line's end to the first's end, never the starts; a jump gives none; resting makes no difference. Replaces
   the reading "only with a constraint on the first line". For dim-cutoff-showcons s24 (`line_ends`, sketch_mode.rs ~6558).
-
-**hm1223-edgemid t2 s392 (v0.4.114, qa):** the player can't judge it (stops at the Extrude, s39; picks no part edges). The code
-that decides the click is the same in v0.4.113 and 9092bc31ff; a late hover fits, inferred, not measured. qa plays both versions in
-turns on spark since 13:23 and says if only the candidate misses. qa and the lead know.
 
 **Causes read 13:16 to 13:24:** spline arm drags (hm1218-armdrag2-*): ticket SPLINE-ARM-DRAG-RESHAPE, listed, no fit. hm1224-ellclick
 s274: the recorder writes a clockwise elliptical arc mirrored (as hm1217-ellarc-below), no target. hm1224-rimup s50 to s150: a circle's exact 0
