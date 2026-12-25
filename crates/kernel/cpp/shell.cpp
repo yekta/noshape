@@ -97,6 +97,7 @@
 #include <BRepPrimAPI_MakeTorus.hxx>
 #include <BRepBuilderAPI_MakeWire.hxx>
 #include <gp_Torus.hxx>
+#include <Geom_Conic.hxx>
 #include <Geom_TrimmedCurve.hxx>
 #include <Geom_BoundedSurface.hxx>
 #include <Geom2d_Line.hxx>
@@ -6206,17 +6207,46 @@ bool split_crossed_rim(TopoDS_Shell& shell, const TopoDS_Face& R, const ShapeIMa
   return true;
 }
 
-// `c3` from `a` to `b` on the elementary surface `s`: the curve through its points' parameters at its own (64 spans), u
-// and v kept within half a period of the last point's. Null on another surface.
+// Parameters of `c3` from `a` to `b`: `n` even steps, a B-spline's own spans in `m` steps each.
+std::vector<double> own_steps(const occ::handle<Geom_Curve>& c3, double a, double b, int n, int m)
+{
+  std::vector<double>     at;
+  const GeomAdaptor_Curve gc(c3, a, b);
+  if (gc.GetType() == GeomAbs_BSplineCurve)
+  {
+    const occ::handle<Geom_BSplineCurve> bs = gc.BSpline();
+    double                               last = a;
+    for (int k = 1; k <= bs->NbKnots() + 1; ++k)
+    {
+      const double next = k <= bs->NbKnots() ? std::min(bs->Knot(k), b) : b;
+      if (next - last <= 1e-12 * (b - a))
+        continue;
+      for (int j = 0; j < m; ++j)
+        at.push_back(last + (next - last) * j / m);
+      last = next;
+    }
+    at.push_back(b);
+  }
+  if ((int)at.size() > n)
+    return at;
+  at.clear();
+  for (int k = 0; k <= n; ++k)
+    at.push_back(a + (b - a) * k / n);
+  return at;
+}
+
+// `c3` from `a` to `b` on the elementary surface `s`: the curve through its points' parameters at its own (64 spans, or
+// two in each of its own), u and v kept within half a period of the last point's. Null on another surface.
 occ::handle<Geom2d_Curve> interpolated_pcurve(const occ::handle<Geom_Curve>& c3, double a, double b, const occ::handle<Geom_Surface>& s)
 {
   const GeomAdaptor_Surface gs(s);
-  const int                 n   = 64;
+  const std::vector<double> at = own_steps(c3, a, b, 64, 2);
+  const int                 n  = (int)at.size() - 1;
   occ::handle<TColgp_HArray1OfPnt2d> uv  = new TColgp_HArray1OfPnt2d(1, n + 1);
   occ::handle<TColStd_HArray1OfReal> par = new TColStd_HArray1OfReal(1, n + 1);
   for (int k = 0; k <= n; ++k)
   {
-    const double w = a + (b - a) * k / n;
+    const double w = at[(size_t)k];
     const gp_Pnt P = c3->Value(w);
     double       u = 0, v = 0;
     switch (gs.GetType())
@@ -6320,9 +6350,25 @@ bool add_pcurve(const TopoDS_Edge& ne, const TopoDS_Face& nf, const TopoDS_Edge&
       cn = GeomProjLib::Curve2d(c3, a, b, sn);
       // (An ellipse on a cylinder: GeomProjLib's approximation ran 3 µm off a tilted counterbore step's offset, past
       // the wall's tolerance; its points' parameters interpolated then.)
-      if (kind != GeomAbs_Plane && (cn.IsNull() || worst(cn) > tol))
-        if (const occ::handle<Geom2d_Curve> ci = interpolated_pcurve(c3, a, b, sn); !ci.IsNull() && (cn.IsNull() || worst(ci) < worst(cn)))
+      // (Looked at between a B-spline's own knots too: motor-mount-jack's marched rim ran off its cylinder where 16
+      // even steps saw nothing.)
+      const std::vector<double> at  = kind == GeomAbs_Plane ? std::vector<double>() : own_steps(c3, a, b, 16, 3);
+      auto                      off = [&](const occ::handle<Geom2d_Curve>& p2) {
+        double w = 0;
+        for (const double s : at)
+        {
+          const gp_Pnt2d uv = p2->Value(s);
+          w                 = std::max(w, sn->Value(uv.X(), uv.Y()).Distance(c3->Value(s)));
+        }
+        return w;
+      };
+      if (kind != GeomAbs_Plane && (cn.IsNull() || off(cn) > tol))
+        if (const occ::handle<Geom2d_Curve> ci = interpolated_pcurve(c3, a, b, sn); !ci.IsNull() && (cn.IsNull() || off(ci) < off(cn)))
+        {
+          if (std::getenv("NOSHAPE_SHELL_DEBUG") != nullptr)
+            std::fprintf(stderr, "a projected curve %g off its edge, interpolated %g\n", cn.IsNull() ? -1.0 : off(cn), off(ci));
           cn = ci;
+        }
     }
     if (co.IsNull() || cn.IsNull())
       return nullptr;
@@ -8524,6 +8570,14 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
               best = cand->Value(e).Distance(p), u = e;
         return best <= 1e3 * tol + slack[(size_t)i];
       };
+      // (A circle or ellipse cut in two at the surfaces' seams: whole, after its pieces. An edge can run over a seam, or
+      // round from a corner beside one: motor-mount-jack's cylinder on its cone.)
+      for (size_t k = 0, n = cands.size(); k < n; ++k)
+      {
+        const auto piece = occ::down_cast<Geom_TrimmedCurve>(cands[k]);
+        if (!piece.IsNull() && !occ::down_cast<Geom_Conic>(piece->BasisCurve()).IsNull() && piece->BasisCurve()->IsPeriodic())
+          cands.push_back(piece->BasisCurve());
+      }
       for (size_t k = 0; k < cands.size() && c.IsNull(); ++k)
       {
         occ::handle<Geom_Curve> cand = cands[k];
@@ -9591,8 +9645,6 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       bool                            closed = false;
       for (TopExp_Explorer x(ff, TopAbs_EDGE); x.More() && !closed; x.Next())
         closed = seam[(size_t)edges.FindIndex(x.Current())] != 0;
-      if (closed && outward)
-        return no("outward, a closed face removed");
       for (TopExp_Explorer x(ff, TopAbs_EDGE); x.More() && closed; x.Next())
         if (rr[(size_t)edges.FindIndex(x.Current())])
           return no("a closed removed face next to another");
@@ -9600,7 +9652,7 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       {
         // A closed removed face (a hole's wall): its wire is circle, seam, circle, seam; one band per circle, between
         // it and its offset, closed by its own piece of the seam (the circle's corner to its offset's, along the
-        // seam's line and the seam's way).
+        // seam's line and the seam's way). Outward, the offset lies past the face: the circle the other way round.
         TopoDS_Wire w0;
         int         nw = 0;
         for (TopExp_Explorer x(ff, TopAbs_WIRE); x.More(); x.Next(), ++nw)
@@ -9622,6 +9674,7 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
           // The circle's corner and its offset's. The seam's two curves on the face sit at two u (its two uses); the
           // band's piece goes up from the circle on the curve at the u where the circle ends: with that use's
           // orientation, run so that this use starts at the circle.
+          const TopoDS_Edge    circle = TopoDS::Edge(outward ? seq[p].Reversed() : TopoDS_Shape(seq[p]));
           const TopoDS_Vertex  vc = TopExp::FirstVertex(seq[p]);
           const int            iv = verts.FindIndex(vc);
           const TopoDS_Vertex& vo = vx[(size_t)find(iv)];
@@ -9634,7 +9687,7 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
             const bool                      rev = e.Orientation() == TopAbs_REVERSED;
             return pcv.IsNull() ? gp_Pnt2d(1e300, 1e300) : pcv->Value((start != rev) ? c0 : c1);
           };
-          const gp_Pnt2d end = uv_on(seq[p], ff, false);
+          const gp_Pnt2d end = uv_on(circle, ff, false);
           const TopoDS_Edge so = TopoDS::Edge(edges(ks).Oriented(TopAbs_FORWARD));
           const double uF = uv_on(so, ff, true).X(), uR = uv_on(TopoDS::Edge(so.Reversed()), ff, true).X();
           const TopAbs_Orientation way = std::abs(end.X() - uF) <= std::abs(end.X() - uR) ? TopAbs_FORWARD : TopAbs_REVERSED;
@@ -9653,9 +9706,9 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
           TopoDS_Wire bw;
           bld.MakeWire(bw);
           // circle, the seam piece up, the offset circle back, the seam piece down.
-          bld.Add(bw, seq[p]);
+          bld.Add(bw, circle);
           bld.Add(bw, piece.Oriented(way));
-          bld.Add(bw, ex[(size_t)k].Oriented(TopAbs::Reverse(seq[p].Orientation())));
+          bld.Add(bw, ex[(size_t)k].Oriented(TopAbs::Reverse(circle.Orientation())));
           bld.Add(bw, piece.Oriented(TopAbs::Reverse(way)));
           bw.Closed(true);
           bld.Add(rim, bw);
