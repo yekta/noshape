@@ -1,4 +1,4 @@
-# look: handoff (2026-12-25, 18:57 UTC)
+# look: handoff (2026-12-25, 19:13 UTC)
 
 Owns the icons, the 3D view's look and the view cube, and the new look of Documents, Preferences, company settings, history, releases, Feature Studio, section view, Isolate, the analysis panels, tool search, shortcuts, help
 (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`). The new look shows only with `NOSHAPE_THEME=light|dark`; Classic is to stay v0.4.111's, pixel for pixel.
@@ -17,28 +17,33 @@ Owns the icons, the 3D view's look and the view cube, and the new look of Docume
 
 **Context:** `grep -n` first, at most 40 lines cut at 160 characters, `git diff --stat` instead of the diff; a picture only when a script has shown that it changed.
 
-## NOW 1: queued to land (18:44 and 18:57), nothing left to do unless one fails
+## NOW 1: queued to land since 18:52, still being checked at 19:13; if it fails, that comes first
 
 - **`70b862a7`**, three commits, branch `agent/look-shadow` (worktree look-shadow): shadows never cut, with the mend for the empty 3D view and drawing; the
   one 40 px title bar; Documents' icon rooms, tops and headers. `Window::paint_behind` paints under all cards; `os_menu::open_window` makes the window root's
   own fill clear (it covered the view), test `nothing_covers_a_picture_at_the_back`: first run in the land queue. `shadow_edges.py` can't see an empty view.
   Run si: view and drawing there in light and dark; Classic differs from v0.4.111 only in Documents' times. The lead has the numbers and `show-200-*`.
-- **`6f72e9e0`**, one commit, branch `agent/look-icons` (made in look-notes): fifteen feature icons as solids.
 - When landed: remove worktree look-shadow and `~/noshape-host/agents/look-shadow` on ymini. Mac window buttons not seen on a real Mac.
 
-## NOW 2: icons as solids (the lead's order of 25 Dec ~18:50; docs/DESIGN.md "Feature icons are real solids")
+## NOW 2: the feature icons, new set (the lead's order of 25 Dec ~19:10, from the user)
 
-`tools/icongen/solids.py [folder] [names]` (needs shapely: `/root/lead-scratch/icons3d/v/bin/python`) writes into `icons/flat`. An icon is a list of pieces, front one
-first; `compose` fits them to 20.4 units, rounds them, then cuts a gap of exactly 1. Learn from Shapr3D's icons, never copy or trace one.
-- Step 2 done: extrude, revolve, sweep, loft, shell, hole, rib, thicken, linear, circular and curve pattern, boolean, split, mirror, offset-surface. Sheet:
-  `/root/lead-scratch/design/icons-solid-before-after.png`, toolbars `icons-solid-toolbar-<theme>.png`.
-- **Step 3 starts when the lead has seen the sheet:** transform, wrap, fill, plane, helix, move/replace/delete face, delete part, enclose, surfaces, curves, frames, sheet
-  metal, assembly insert/pattern/replicate. Fillet, chamfer, draft stay; sketch tools, dimensions, constraints stay wires. Offset surface and replace face look alike until then.
-- To judge: `/root/look-scratch/ic.py <folder> <out> <names>` (big, 20, 16), `ic_num.py` (gaps, weights), `ba.py <out> <names>` (before/after; put the old ones in
-  `ic/before`), `tools/icongen/toolbars.py <folder>` (real toolbars, look-alikes).
+**The isometric set is withdrawn** (it copies Shapr3D's look and misses the idea). It never landed (`6f72e9e0` FAILED on a conflict), its branch and sheets are deleted.
+Use nothing of `/root/lead-scratch/icons3d` but its Python (`v/bin/python`, has shapely).
 
-**Things drawn twice:** the list is `/root/lead-scratch/design/drawn-twice-look.md`; done: title bar, Help button. Next: search field (17 places), page titles (six sizes).
-**Design's scales** (rounding and sizes) when on main: Documents, Preferences, company settings, history, releases, Feature Studio.
+**The rule** (docs/DESIGN.md "Icons", "A feature icon shows what the tool is named after"): say in one sentence what the tool makes; that thing is the dark piece, what was
+there before is pale, nothing else. Same view as fillet and chamfer.
+
+**Order:** open bugs first (NOW 1), then
+1. Land the lead's 14: `/root/lead-scratch/icons4` (`lib.py` helpers, `v2.py` to `v4.py` the icons, `../icons3d/v/bin/python v4.py final` writes `final/*.svg`, `show.sh`, `ba.py`; copy in
+   `/root/keep/lead/icons4`; see `beforeafter.png`). The generator as one clean file in `tools/icongen`; checked at 16 and 20 points in the real toolbar
+   (`tools/icongen/toolbars.py <folder>`), equal gaps, corners and weight.
+2. Every other feature icon by the same rule: transform, wrap, fill, plane, helix, move/replace/delete face, delete part, enclose, surfaces, curves, frames, sheet metal,
+   assembly insert/pattern/replicate. **With each new icon its one sentence stands in the generator.** Sketch tools, dimensions and constraints stay wires.
+3. **Send the lead the sheet with those sentences before landing the ones the lead didn't draw.**
+
+What helps from the withdrawn try: fit a drawing to the grid first, then round, then cut the gap, or gaps come out unequal; a dark piece under about 45 square units is weaker than fillet's (47)
+and chamfer's (48). `/root/look-scratch/ic.py <folder> <out> <names>` (big, 20, 16 points), `ba.py <out> <names>` (before/after; `ic/before` holds main's fifteen old ones, "after" is look-notes'
+flat folder); `ic_num.py` measured the withdrawn file, point it at the new one. The deleted generator is not to be brought back.
 
 ## NOW 3: look-panels (14 commits on design's `8b46724fd7`), not queued to land
 
