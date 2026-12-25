@@ -2760,9 +2760,9 @@ impl PartStudioView {
                 };
                 // A part edge's lit middle is taken before the unseen copy of an edge picked earlier, and before the Origin
                 // (live2 hm1223-edgemid s392, s208).
-                let middle = self.part_edge_middle_at(*position, cx);
-                let mid_lit = middle.is_some();
                 let unseen = |e: &noshape_sketch::EntityId| self.sketch_data(cx).is_some_and(|d| d.sketch.entity(*e).is_some_and(|x| x.reference_only));
+                let middle = self.part_edge_middle_at(*position, hovered.as_ref().is_some_and(unseen), cx);
+                let mid_lit = middle.is_some();
                 let hovered = hovered.filter(|e| !(mid_lit && unseen(e)));
                 let tip = self.handle_tip_pick(hit, cx).filter(|x| x.1).map(|x| x.0);
                 if let Some(h) = hovered
@@ -4381,13 +4381,14 @@ impl PartStudioView {
     }
 
     /// The middle of the part edge a click at `position` takes with a tool that takes them: the lit one, else by where the
-    /// click is, as the hover can lag behind the press (hm1223-edgemid s392 on a loaded machine: the whole edge).
-    fn part_edge_middle_at(&self, position: DVec2, cx: &App) -> Option<Reference> {
+    /// click is, over the edge itself, over its `unseen` copy from an earlier pick (live2 hm1223-edgemid s392) and before
+    /// the hover is back.
+    fn part_edge_middle_at(&self, position: DVec2, unseen: bool, cx: &App) -> Option<Reference> {
         use noshape_model::reference::Inference;
         self.sketch.as_ref().filter(|s| super::behaviors::takes_edge_midpoints(s.tool))?;
         let lit = self.hover.as_ref().filter(|r| matches!(r, Reference::Implicit { inference: Inference::Midpoint, .. }));
-        let settled = self.vp().read(cx).hover_settled() && !matches!(self.hover, Some(Reference::Edge(_)));
-        if settled || self.lit_vertex_at(position, cx).is_some() {
+        let by_place = !self.vp().read(cx).hover_settled() || (lit.is_none() && (unseen || matches!(self.hover, Some(Reference::Edge(_)))));
+        if !by_place || self.lit_vertex_at(position, cx).is_some() {
             return lit.cloned();
         }
         let edge = self.model_edge_at(position, cx)?;
