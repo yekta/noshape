@@ -274,3 +274,24 @@ fn what_is_dragged_takes_the_look() {
         });
     }
 }
+
+/// What only stands around or beside a card: nothing in Classic, whose lists keep their 5 px at a row's end.
+#[test]
+fn what_makes_room_for_cards_does_nothing_in_classic() {
+    let round = || pane_round(div()).style().corner_radii.top_left.is_some();
+    let room = || mark_room(div(), 6.).style().margin.right.is_some();
+    let field = || line_field(div().h(px(26.)).text_size(px(12.)));
+    themes(|_| {
+        assert!(!round() && !room() && view_shade().is_none() && corner_shade().is_none());
+        assert_eq!((list_end(), pane_margin()), (5., 0.));
+        assert_eq!(field().style().size.height, Some(px(26.).into()));
+        assert_eq!(line_box(div()).style().size.height, None);
+    });
+    for theme in ["light", "dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            assert!(round() && room() && view_shade().is_some() && corner_shade().is_some());
+            assert_eq!((list_end(), pane_margin()), (0., t().shell.side));
+            assert_eq!(field().style().size.height, Some(px(t().size.control_small).into()));
+        });
+    }
+}
