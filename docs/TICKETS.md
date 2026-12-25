@@ -8,6 +8,29 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 - [ ] P2 **GDT-SYMBOL-FONT (lead to route)** (side: ours; Classic too): the Geometric tolerance dialog writes its symbols (position, flatness and the others) as text, and none of the bundled fonts has them: a system without a symbol font of its own shows an empty box (seen in the pictures from spark). Draw them as our own icons, or bundle a font with a free licence.
 
+## qa 12-25 20:3x: what is left of the section and detail takes and of hm1224-lowlevel on main 0f18f2f710 (app, spark)
+
+Same in v0.4.114 and v0.4.115 unless said. hm1225-drw-sectmid matches now (fbfd15c8d9); a line's end leaves nothing selected (30809ee818) and a detail circle's
+centre holds its parent (b3f5fcca6f), both seen in the app. hm1224-drw-sectline can't be played on main before DRAWING-SECTION-EDGE-LOOP's mend is there: the app stays busy after s30.
+
+- [ ] P2 **DRW-DETAIL-PARENT-DRAG (psui)** (side: ours; hm1225-drw-detail3 s113 to s118, t1 and t2) The parent (Front) of a detail view dragged by (40, 30) px: live leaves the detail
+  view where it is, (139.8, 121.2) mm; ours takes it along, to (150.1, 113.5), and its label too. Top sideways and Right up and down go along in both.
+- [ ] P2 **DRW-DETAIL-CIRCLE-PRESS (psui)** (side: ours, one thing to check) (hm1225-drw-detail3 s59 to s64 and s77 to s82) The circle's rim on the parent pressed and dragged: nothing
+  moves in either. While held live has nothing selected, ours the detail view; after the release live has the circle (EDGE of Front), ours the circle lit and the detail view framed and
+  selected (VIEW Detail). To check in live's shots "rim" and "rim2": whether live frames the detail view too, as it does a section view for its line; then only the held part is ours.
+- [ ] P2 **DRW-SECTION-ARROW-SELECT (psui)** (side: ours; the compare lets it pass, `section_cut_point_read`) (hm1224-drw-sectline2 s57 to s59, hm1224-drw-sectline s72 to s74) A section line's
+  ARROW pressed on its shaft and dragged: nothing moves in either; live ends with the line selected, ours with nothing (no pixel lit at s59; after a drag of the line's body it is lit).
+- [ ] P2 **DRW-SECTION-CUT-TO-LINE (psui)** (side: ours; hm1224-drw-sectline s43 to s48, played on v0.4.115 only) An end of the section line dragged INTO the part (60 px): on release live's
+  section view shows only what the line still covers, view and label centred there, x 85.8 mm. Ours keeps the whole 40 x 20 mm section at x 81.0.
+- [ ] P3 **TAKE-DRW-HELD-FRAME (psui)** (side: the test, most likely) (hm1224-drw-sectiondrag s94 and s96, hm1224-drw-sectline2 s30 and s32, hm1225-drw-detail3 s113 and s115; also s107 to s110 of
+  hm1224-drw-sectline) A whole view HELD in a drag reads EDGE of that view in live and VIEW in ours; after the release nothing is selected in either. `view_frame_late` and `light_frame_read` in
+  tools/ui-parity/run.py know this reading for a click and for section and detail views, not for a pressed standard view. These are the only differences left in sectiondrag and sectline2.
+- [ ] P2 **SKETCH-FILLET-GAP-ESCAPE (skasm)** (side: ours; new in v0.4.114, since the fillet is refused as in live; hm1224-lowlevel s405 and s455, t1 and t2) Sketch fillet on two square lines that don't
+  reach their crossing makes nothing in both. Then Escape: live clears the two picked lines, ours keeps both selected, also after a second Escape (s407, s457).
+- [ ] P3 **SKETCH-CANCEL-TOAST (psui)** (side: ours, most likely; the same in v0.4.113; hm1224-lowlevel s193 to s197 and s355 to s359) "Sketch 1 has been canceled. Restore" stays in live
+  when Sketch is pressed again ("Select a sketch plane" shows beside it) and is still there after the plane is picked, 29 s later. Ours shows one message at a time, so the new one replaces it
+  and Restore is gone.
+
 ## qa 12-24 19:26: 77 behaviour takes on ae5faece97 (main 7d98bf7cf3 and design's Classic branch), spark: 38 match
 (Not compared with v0.4.112. Every difference step by step: qa-scratch suites/main1224, bin/takewhy.py. Not here: hm1220-ptcircz and hm1224-ses-slotplate (skasm's queued stack 898085767f has a fix) and hm1224-perplevel (7b09cbedd2, only on skasm's branch); qa replays them once it is on main.)
 - [ ] (12-25: the bend landed in 7e7f0a86, leaderdrag2 59 of 64; left s68: after a note's TEXT is dragged ours keeps the note selected, live's list is empty: look at live's shot s67 first. psui 12-24: better than v0.4.112, which moved the whole note. Left: pressed beside the text live moves the leader's bend, ours moved nothing and selected the leader: coded in psui-ctrlbox. s40 is live's orange leader read as Front's edge) P2 **TAKE-DRW-LEADER-SELECT (psui)** (side: ours; 3cc30f3923 was in the build): hm1224-drw-leaderdrag2, both takes, s40: while an unselected note's leader end is held live has 1 selected, ours 0; after the release (s54) live 0, ours 1; a click on the empty sheet (s68) live 0, ours 1.
@@ -486,13 +509,14 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   differs, both takes at s39). Two lines (0,0)-(10,0) then (0,-10)-(10,-10), click the first, shift-click the second, Linear pattern, empty
   click commits (as live). Same 3 instances 25 mm apart, but live's construction direction line runs (0,-9.78)-(25,-9.78), from the
   shift-clicked (last) line's start; ours (0,0)-(25,0), from the first. Live also marks the 4 instance lines "used"; ours doesn't.
-- [ ] **P1 EDGEMID-APP-MISS (skasm)** (qa, 12-25; hm1223-edgemid t2 s392): Coincident on the point (7, 9), then a click 6 px from the middle
+- [x] **P1 EDGEMID-APP-MISS (skasm)** (qa, 12-25; hm1223-edgemid t2 s392): Coincident on the point (7, 9), then a click 6 px from the middle
   of the part's lower edge after 0.6 s of hover: the app of 9092bc31ff took the whole edge, 10 of 10 alone. e2168e9deb (in 7d4b83038b)
   takes the middle by the click's place; the hover there still held the whole edge (qa's dump). **Cause:** a hover the last
   pick can answer (40 px each way) is said before the pointer's move, so the middle's window was measured from the old place, and the
   move measured it again only under Select and Dimension. Fixed in 03665fb8f1 for Coincident and Midpoint too; the test
   `a_part_edges_middle_lights_as_the_pointer_slides_along_the_edge` misses without it. That the app's hover came in that order is
-  inferred. **Open:** qa's hover at s392 on a build with the fix: the middle lit.
+  inferred. **Closed by qa 12-25 20:11** in the app of 0f18f2f710: at s391 and s392 the hover is the edge's Midpoint and the click takes the middle. The stand-in for
+  v0.4.113 (479a8b793f) lit the whole edge there too and took the middle: the highlight wasn't new in v0.4.114.
 - [ ] **P1 SKETCH-SNAP-PRIORITY-CROWDED (skasm)** (qa; lead's "snapping glitches"; hm1218-snapprio, 3893 steps/take, scored in chunks of
   one cluster pair (qa-scratch/suites/snapprio/chunks, .map = original step; live's undo key dropped: a chunk skips earlier undos). Fit zoom
   on green 536c5a158f, 707/763 states; first difference per chunk (orig step): s302 c1 slow click k=0 (shot fit-c1-...-c+0): live starts the
