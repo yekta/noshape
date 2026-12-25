@@ -3017,10 +3017,12 @@ impl SketchEditor {
         if self.no_point_snap {
             all.retain(|i| i.kind != InferenceKind::Endpoint);
         }
-        // The ellipse's radii end on a point or a line's end, never on a line or its middle (live2 hm1224-ellclick).
+        // The ellipse's radii end on a point or a line's end, never on a line or its middle (live2 hm1224-ellclick), nor
+        // level or plumb with an end lit before (live2 hm1224-rare-snap s124: 5 px under a level line).
         if self.tool == Tool::Ellipse && !self.clicks.is_empty() {
             let line = |e: &EntityId| sk.kind(*e) == Some(EntityKind::Line);
             all.retain(|i| !i.constraints.iter().any(|c| matches!(c, AutoConstraint::OnCurve(e) | AutoConstraint::MidpointOf(e) if line(e))));
+            all.retain(|i| !matches!(i.kind, InferenceKind::AlignHorizontal | InferenceKind::AlignVertical));
         }
         if let Some(i) = self.woken_edge_perpendicular(p, anchor).or_else(|| self.woken_sketch_line_parallel(p, anchor)) {
             all.push(i);
@@ -17216,6 +17218,30 @@ mod tests {
 
     /// Live 2025 (b): an ellipse's boxes after its 3rd click, the major active; Enter dimensions the active box at
     /// its value and moves to the other; once a box is a dimension, Enter on the other, untouched one does nothing.
+    /// Live2 hm1224-rare-snap s124 (two takes): the ellipse's second click 5 px under a level line whose end lit before: the
+    /// axis ends under the pointer, not level with the end.
+    #[test]
+    fn an_ellipses_axis_ends_under_the_pointer_not_level_with_a_lines_end() {
+        let (mut ed, mut d) = editor(Tool::Ellipse);
+        let wpp = 0.275365e-3;
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        ed.world_per_px = wpp;
+        ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+        d.sketch.add_line(mm(-23.9568, 54.1093), mm(-7.9856, 54.1093));
+        let end = mm(-14.8697, 52.7324);
+        click(&mut ed, &mut d, mm(-31.9424, 25.1959));
+        for p in [mm(-7.9856, 54.1093), end] {
+            ed.pointer_move(&mut d, p, false, false);
+        }
+        click(&mut ed, &mut d, end);
+        click(&mut ed, &mut d, mm(-41.9, 44.0));
+        let axis = d.sketch.entities().find_map(|e| match d.sketch.curve(e.id)? {
+            Curve2::Ellipse { center, major, .. } => Some(center + major),
+            _ => None,
+        }).expect("an ellipse");
+        assert!((axis - end).length() < 0.5 * wpp, "the axis' end under the pointer: {axis:?}");
+    }
+
     /// Live cc192-tangent-ellipse-circle s26: the ellipse's top quadrant placed by its last click, then Escape twice and
     /// the circle tool, a walk straight up from there gives the centre no VERTICAL with it; a pass through it later does.
     #[test]
