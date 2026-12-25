@@ -20,7 +20,7 @@ centre holds its parent (b3f5fcca6f), both seen in the app. hm1224-drw-sectline 
   selected (VIEW Detail). To check in live's shots "rim" and "rim2": whether live frames the detail view too, as it does a section view for its line; then only the held part is ours.
 - [ ] P2 **DRW-SECTION-ARROW-SELECT (psui)** (side: ours; the compare lets it pass, `section_cut_point_read`) (hm1224-drw-sectline2 s57 to s59, hm1224-drw-sectline s72 to s74) A section line's
   ARROW pressed on its shaft and dragged: nothing moves in either; live ends with the line selected, ours with nothing (no pixel lit at s59; after a drag of the line's body it is lit).
-- [ ] P2 **DRW-SECTION-CUT-TO-LINE (psui)** (side: ours; hm1224-drw-sectline s43 to s48, played on v0.4.115 only) An end of the section line dragged INTO the part (60 px): on release live's
+- [ ] P2 **DRW-SECTION-CUT-TO-LINE (psui)** (side: ours; hm1224-drw-sectline s43 to s48; qa 12-25 22:10 on main 89fd1dede8: the takes play to the end, these steps are all that is left, 78 of 82 states) An end of the section line dragged INTO the part (60 px): on release live's
   section view shows only what the line still covers, view and label centred there, x 85.8 mm. Ours keeps the whole 40 x 20 mm section at x 81.0.
 - [ ] P3 **TAKE-DRW-HELD-FRAME (psui)** (side: the test, most likely) (hm1224-drw-sectiondrag s94 and s96, hm1224-drw-sectline2 s30 and s32, hm1225-drw-detail3 s113 and s115; also s107 to s110 of
   hm1224-drw-sectline) A whole view HELD in a drag reads EDGE of that view in live and VIEW in ours; after the release nothing is selected in either. `view_frame_late` and `light_frame_read` in
