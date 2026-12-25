@@ -3227,9 +3227,13 @@ fn a_cutting_line_hovered_frames_its_section_blue_and_its_body_does_not_drag(cx:
     assert_eq!((line(cx), cx.update(|cx| editor.read(cx).selection.clone())), (l.clone(), vec![Sel::CutLine(section)]), "the arrow dragged: the line stays, selected");
     let drawing_now = |cx: &mut TestAppContext| cx.update(|cx| format!("{:?}", editor.read(cx).current_sheet()));
     let whole = drawing_now(cx);
-    drag_sheet(cx, window, &editor, e, [e[0] + u[1].abs() * 40.0 * px_mm, e[1] + u[0].abs() * 40.0 * px_mm], |_| {});
+    let selected = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).selection.len());
+    let held = std::cell::Cell::new(9);
+    drag_sheet(cx, window, &editor, e, [e[0] + u[1].abs() * 40.0 * px_mm, e[1] + u[0].abs() * 40.0 * px_mm], |cx| held.set(selected(cx)));
     assert_eq!(drawing_now(cx), whole, "dragged across: nothing changes");
+    assert_eq!((held.get(), selected(cx)), (0, 0), "nothing selected while the end is held, nor after");
     drag_sheet(cx, window, &editor, e, [e[0] + u[0] * 40.0 * px_mm, e[1] + u[1] * 40.0 * px_mm], |_| {});
+    assert_eq!(selected(cx), 0, "nothing selected after the end moved");
     let m = line(cx);
     let along = (m[0][0] - e[0]) * u[0] + (m[0][1] - e[1]) * u[1];
     assert!((along - 40.0 * px_mm).abs() < 2.0 * px_mm, "pulled 40 px further out it stays there: {along} mm");

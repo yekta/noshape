@@ -1912,6 +1912,8 @@ impl DrawingEditor {
                 Self::drag_aux_grip(sheet, *view, *grip, orig, &ind, c, self.drawing.props.view_tab.aux_arrow_format);
             }
             Drag::MoveSectionPoint { view, index, orig } => {
+                // (Nothing is selected while it moves, nor after: live hm1224-drw-sectiondrag.)
+                self.selection.clear();
                 let Some(parent) = sheet.parent_of(*view) else { return };
                 let Some(ppl) = self.placement(parent) else { return };
                 let p = self.snap_at(c).filter(|s| s.view == parent).map(|s| s.p).unwrap_or_else(|| ppl.to_view(c));
