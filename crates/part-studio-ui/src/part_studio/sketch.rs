@@ -3046,7 +3046,7 @@ impl PartStudioView {
                     // beside it (live2 hm1219-sktools4-equal s188).
                     self.hover = None;
                     if let Some(ed) = &mut self.sketch {
-                        ed.hover = None;
+                        (ed.hover, ed.hover_region) = (None, None);
                     }
                 }
                 // A fillet / chamfer made by a drag's release opens its box (live sketch-tools-1123).
@@ -4397,6 +4397,13 @@ impl PartStudioView {
         let use_face = self.sketch.as_ref().is_some_and(|s| s.tool == Tool::Use) && matches!(under, Some(Reference::Face(_)));
         let under = under.filter(|r| !self.parallel_to_sketch_plane(r) && (use_face || !self.is_own_sketch_plane(r, cx)));
         self.hover = under.map(|r| self.middle_with_no_tool(r, position, cx));
+        let region = match &self.hover {
+            Some(Reference::SketchRegion { sketch, key }) => Some((*sketch, key.clone())),
+            _ => None,
+        };
+        if let Some(ed) = &mut self.sketch {
+            ed.hover_region = region.filter(|r| r.0 == ed.feature).map(|r| r.1);
+        }
         self.ui.hover_of_press = true;
     }
 
