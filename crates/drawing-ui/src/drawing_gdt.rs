@@ -519,7 +519,7 @@ impl DrawingEditor {
                         cx.notify();
                     }),
                 )
-                .child(crate::ui::input_with_placeholder(input, placeholder, cx).appearance(false).small().text_size(px(21.)).text_color(gpui_kit::rgb(0x555555)).pl(px(0.)))
+                .child(crate::ui::input_with_placeholder(input, placeholder, cx).appearance(false).small().text_size(noshape_ui::field_text(21.)).text_color(noshape_ui::ink(gpui_kit::rgb(0x555555))).pl(px(0.)))
         };
         // Live: ✓ is enabled once something is entered (placing: it ends the tool).
         let can_accept = entered;

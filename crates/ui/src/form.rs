@@ -386,6 +386,23 @@ pub fn input_box<E: Styled>(mut field: E) -> E {
     field.border(px(t.size.border)).border_color(line.unwrap_or_else(gpui_kit::transparent_black))
 }
 
+/// An [`input_box`] in a row of them: all as high, with text of one size.
+pub fn line_box<E: Styled>(field: E) -> E {
+    let field = input_box(field);
+    if floating() { field.h(px(t().size.control_small)).text_size(field_text(0.)) } else { field }
+}
+
+/// The [`line_box`] around a text field, which stands in its middle.
+pub fn line_field(field: Div) -> Div {
+    let field = line_box(field);
+    if floating() { field.flex().flex_col().justify_center() } else { field }
+}
+
+/// The size of a field's text whose size is typed into the screen.
+pub fn field_text(own: f32) -> gpui_kit::Pixels {
+    px(if floating() { t().drawing_dialog.text } else { own })
+}
+
 /// The box of a dropdown: the value and the arrow in a row. `height` is a line's in themes that underline it.
 pub fn dropdown_box(value: Stateful<Div>, height: f32, focused: bool, open: bool, hover_line: bool) -> Stateful<Div> {
     let t = t();
