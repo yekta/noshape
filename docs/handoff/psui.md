@@ -39,6 +39,13 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## NOW (12-25 11:00)
 
+**11:20 update (first):**
+- sm-hem-edge 06 is settled (qa and lead told): nothing lights after a dialog's Enter until the pointer moves (live workflows-1123 03 s12-14); v0.4.113 lit a midpoint there, 1d5c8f90b4 ended it. Test case added (572e8f02da, in psui-boxclick).
+- psui-handoff / **psui-boxclick**: ad8f8406f8 + fixup 2dcb2925a8 (test: finds an empty place that isn't on a plane) + 572e8f02da. live2's boxhold2 and boxhold3 second takes agree: LAND IT when /root/psui-scratch/box2.log says ONE / TEST / CLIPPY rc 0 (unit psui-box2, ymini2). Before landing: autosquash the fixup, and run the full noshape-scene tests, which box1 and box2 did NOT run (cargo stopped at part-studio-ui).
+- **psui-burst** (on top of psui-boxclick, 1 commit, not compiled): ui_script.rs plays live2's `burst` drags with the click after them. Test and clippy `-p noshape` (crates/app), land after the box fix, then replay hm1225-boxhold2/3 (live2 is landing them).
+- Order after that: psui-letter (let.log), psui-flushdrag (fl7.log), edge reach. The lead (11:2x): all for the next release, test properly, no hurry for 17:00.
+
+
 - **Orders (lead, ~09:00):** what is finished and green goes into the queue, else into the next release; then edge reach. At most 40 lines per command, waits in the background with the turn ended; spark
   tickets of at most 40 min, 5 apps wide; report only a land or a failure; end the turn at 180k.
 - **On main:** triad (ccb18bec37), midpoint rule (d914bda61e), dimension drag (8016e8a512), **section and detail drags (0a03936549), Undo in a drawing leaves nothing selected (db884d280a)**. Still owed for them: rows in
