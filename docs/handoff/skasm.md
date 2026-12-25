@@ -5,7 +5,7 @@ when a line here points there).
 
 ## Now
 
-**State 12-25 23:44.** Orders in force: b9's suite in parts where a Mac or spark has room, then queue b9 on b8; when b8 is on main tick its ticket and tell
+**State 12-25 23:57.** Orders in force: b9's suite in parts where a Mac or spark has room, then queue b9 on b8; when b8 is on main tick its ticket and tell
 psui (the lead sees lands); then the tilted-view clicks (done, below). At most 40 lines per command, hand off at 180k.
 **On main:** b6 (41dbad6934 to 0f18f2f710) and b7 (2618e957).
 **b8 = agent/skasm-b8 (0cf898c17f), QUEUED 23:14**, not landed yet (no worktree: skasm-edgemid now holds b10). Full run: 4,076 takes, 3,871 match, 0 worse than b7.
@@ -13,12 +13,17 @@ Once LANDED: tell psui (b8's jump test is the pattern for its press outside sket
 **b9 = agent/skasm-b9 (worktree skasm-next, tip e2bd9ade67), FROZEN: no more fixes.** Done so far: renderer tests 37 of 37 (ymini2); UI suite 1,447 passed, 0 failed
 (ymini, at fa7b50eb77). a_step_of_a_take fails without the Midpoint rule and without the plane rule; a_press_right_after_a_jump passes without the Midpoint
 rule even with a GPU (the hover is back within its click), so the take's step is the proof.
-**Running (units):** skasm-b10n (ymini: all takes at fa7b50eb77 -> b10q, drawn b10g; b10y.log ends "END ok" or "INCOMPLETE"; b10q.cmp against b9q.res);
-skasm-b11s (ymini2: sketch, scene, render and UI tests at the tip -> b11s.txt); skasm-b11n (waits for b10n, then ymini: all takes at the tip -> b11q, b11g,
-b11y.log). skasm-next must stay clean until both have synced. Then rebase on origin/main once b8 is there, land, tick SPLINE-ARM-DRAG-RESHAPE and "skasm 12-25".
-**b10 = agent/skasm-b10 (worktree skasm-edgemid, on b9's tip), not queued:** 61e53caf91 Extend's second click on its own line keeps it selected (te151-ext-reopen s35;
-27 recorded extends: the lit curve stays selected); df4c77b47d a quick press on a tile's clear margin takes the curve it gives way to (ea167-q s28,
-sp154c-tangent-arcs s40). skasm-b12t (vibe2) tests both with and without -> b12t.txt.
+**b9's full play at fa7b50eb77: done, 4,086 of 4,086; 3,894 match (b8: 3,871), 16 better, 0 worse** (b10q.res, b10q.cmp); it merges cleanly with main.
+**Running (units):** skasm-b11s (ymini2: sketch, scene, render and UI tests at b9's tip -> b11s.txt); skasm-b11n (ymini: all takes at the tip -> b11q, b11g,
+b11y.log, b11q.cmp). skasm-next must stay clean until both have synced. Then rebase on origin/main once b8 is there, land, tick SPLINE-ARM-DRAG-RESHAPE and
+the "skasm 12-25" tickets of b8 and b9.
+**b10 = agent/skasm-b10 (worktree skasm-edgemid, on b9's tip, cf8dfab5ab), not queued, four fixes:** 843a2a42bf Extend's second click on its own line keeps it
+selected (its first version failed its own test: the extended line never lights, so it goes by position now); a45035d783 a quick press on a tile's margin takes
+the curve it gives way to; c3de72b4e0 a dimension placed on a tile's margin is a press on the tile; cf8dfab5ab an end tied level or plumb to a pulled point
+slides along its own line. Checks: skasm-b12r / b12r2 (9 + 2 takes on vibe2 -> dbe.log, dbe-1.log, dbe/), skasm-b12v (sketch, scene, take test -> b12v.txt),
+skasm-b12w (take test with, without the margin rule, without the Extend rule -> b12t.txt: it must fail without each). Then all takes, land after b9.
+**Asked of live2 (relay 23:50):** CORNER-INSIDE (Sketch chamfer 8 px inside a corner takes nothing in live, ours the corner; one cell).
+**The differing takes left were read again (23:50):** nothing new with a cause; Point tool: 786 of 797 clicks alike, the 11 are known or a recording's blink.
 **App replays:** skasm-appr (spark, qa's app main6220c584 = b7, 74 takes, appr.lst -> appr.log).
 **Tilted-view clicks: all explained.** over-d and the patterned circle fixed in b9; construction-states = its live_defects; spline-states match drawn;
 sketch-hover-face s32/s33: live had Show constraints off there, the scenario turns it on. Open single: gt479-click-r5 s51 (our R5 value over the old corner).
