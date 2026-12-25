@@ -11,7 +11,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 **v0.4.113 is tagged (04:19) after my GO** (fb6ed5490a; release branch 9393a60cae). The installers are expected about 06:45. Paths under /root/qa-scratch. Anything worse than v0.4.112: the lead at once, even now.
 
 **The lead's order while the installers build (04:2x). On vibe2 stay at two apps: bool runs a gate there.**
-1. **Look 3**, two wide: starts by itself after look 2's last replays (q113g.sh).
+1. **Look 3: done 04:43**, light: 59 takes, 0 not measured, 300 pictures the same; the only real one (sh124-peek2) is "player corrected in 831d697edb". With that all 168 takes are compared in light, nothing real against v0.4.112 but the version number and profiler times. Clicks through planes 18 of 18. **Next is 2.**
 2. **Dark mode again** with the fixed player, once design's `design-player` (f390f15a6a) is on main; without design's 12 scenes (asm-bom-panel, asm-face-menu, asm-mate-connector-move-offset, docs-columns-all, drw-note-editor, drw-view-properties, extrude-symmetric, face-menu-select-other, fillet-asymmetric-toggle, hist25-branch-edit-merge, prefs-shortcuts-tabs, sketch-angular-dimension). The fix is in the app, so v0.4.112 and the candidate need the setting under "Learned today" in any case.
 3. **The 60 picks without a result**, by name in compat/fb6ed549-picks.txt (NOT MEASURED, NEVER TRIED: the 37 never tried are all Shells: linear-rail 9, sprockets 9, rib-wrap 7, motor-mount-jack 6, screws 3, rust-zero-solid-f197 3). bool knows linear-rail and sprockets (its three samples hit the 30 s limit, none loops for ever): pass it only the other documents.
 4. **The 72 older takes**, two wide: `touch /root/qa-scratch/compat/again-go` starts them (unit qa-again113).
@@ -23,13 +23,12 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 | what | where, log | result |
 |---|---|---|
 | install and in-app update smoke on three systems, then v0.4.113's baseline (unit qa-rel0113, bin/rel0113.sh; waits for the tag's release.yml run) | GitHub, vibe2 | compat/rel-0.4.113-install.log: "RELSMOKE-3OS GO:", "REL0113-DONE" |
-| look 2's last replays, then look 3, **light only**, two wide | vibe2 ~/keep/qa/q113g.sh, log ~/keep/qa/q113c.log | look-fb6ed549/host2.log, host3.log ("OLDLOOK-DONE"; REAL = none of the runs the same). Look 2 judged already: only the list's spacing |
 | the 72 older takes (qa-again113), last, only after the go file | vibe2's slot | suites/main1224/fb6ed549-again.txt |
 
 **Measured for the verdict**
 - The 49 newest takes: 22 match, 27 differ; 26 of those on v0.4.112 (suites/main1224/fb6ed549-on112.txt, -on112b.txt): 19 miss at the same step, 7 later in the candidate, 0 worse. skasm's 12 the same as v0.4.112. Tickets TAKES-1225-SELECT and -TOOLTIP (psui), -SKETCH (skasm).
 - 244 Shells alone: only the six are slower. Screws refusal five times: not slower. Knurls 7 of 7, reopen 12 of 12, 16 Boundary surfaces clean, shapes 257 documents alike, 4,288 features none slower.
-- Not measured: look 3; dark beyond design's 12 scenes; 60 of 2,465 picks (c2-config-parts-linear-rail, -sprockets, -screws, c2-rib-wrap, motor-mount-jack, rust-zero-solid-f197); the 72 older takes.
+- Not measured: dark beyond design's 12 scenes; 60 of 2,465 picks (c2-config-parts-linear-rail, -sprockets, -screws, c2-rib-wrap, motor-mount-jack, rust-zero-solid-f197); the 72 older takes.
 
 **Learned today**
 - **Dark compares:** a take's "theme": "dark" leaves the UI kit light. Take it out and set "config_files": {"preferences.json": {"darkMode": true}}, for both builds (design). hostv2.py still has to change, and vibe2 ~/keep/qa/look-0.4.112's *.dark pictures must be played again. After that close CLASSIC-LOOK-1224.
