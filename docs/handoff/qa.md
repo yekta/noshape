@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-25 11:50)
+# QA handoff (agent qa; current state only, updated 2026-12-25 12:06)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,7 +7,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-25 11:50 UTC)
+## RESUME HERE (12-25 12:06 UTC)
 **The 17:00 release is v0.4.114 = release/v0.4.114, 9092bc31ff24ec9209e69540848bea821e83da42** (s = 9092bc31): main d5e3896995 + skasm's undo fix. CI 51779614579. **The lead needs GO or NO by 16:30, and anything red at once** (message_agent; background turns don't reach it).
 Everything was started at 11:44 with `LOOKOF=5e201da0 bin/start114.sh <sha> 51779614579`. Alerts /tmp/lead/qa-alerts, read up to line 3026 (`tail -n +3027`). Waiter: `bash /root/qa-scratch/bin/wait5.sh` in the background, once at a time. Baseline: v0.4.113 (ready).
 
@@ -20,6 +20,9 @@ Everything was started at 11:44 with `LOOKOF=5e201da0 bin/start114.sh <sha> 5177
 6. Sketch takes: 80 in suites/main1224/new-1225b.list -> 9092bc31-new1225b.txt, then touched1, touched2, again (bin/lastround.sh).
 7. Shell picks: qa-picks-9092bc31 on ymini2 -> macpicks/changed-9092bc31.txt, shellbody/chg-9092bc31.txt; qa-slowtwo-9092bc31 then times the two slow refusals three times in turns, limit 300 s -> compat/9092bc31-slowtwo.txt.
    On 5e201da096, stopped after 442 of 1688 picks: c2-extension-spring 1 mm outwards Error 87 s -> over 120 s, c2-config-parts-sprockets 2 mm outwards 76 -> 126 s. bool: they vary by up to 40 % in v0.4.113 too. Only slowtwo decides. The first 16 Shells by body were the same as v0.4.113's.
+- **Results so far (12:06, told to the lead, alerts read up to line 3046):** undo takes 5/5, 238/238; fillets: rail, crash957 (+0.25 s, limit 0.3), Fillet 4, neg972, the 85, core14, slow11, 42 single ones pass; britatap 3.90 -> 3.99 s; reopened in the app 12 of 12 the same. c2-valve-config 2 mm timed alone: not slower (2 of 5 pairs, my time limit).
+- **ymini2:** three of my runs at once swapped (load 90): the Shell run was stopped at 95 of 1688 and goes on by itself behind qa-fpicks (bin/picksafter.sh as unit qa-picks-9092bc31, which starts qa-late too). loftmir-loft 2 mm (0.383, 9.6617, 9.2242) inwards hung over 120 s in that load, v0.4.113 Error 59.8 s: time it in turns.
+- **vibe2 slot order:** look part 1 runs, then private documents, fillets p1 and p2, quick Shells p3, two jobs of bool (lead asked to move them), compat-remote.sh (Ok to Error of all documents), look 2-6, the 80 sketch takes, touched1, touched2, again. `~/keep/qa/requeue.py show|go <name>...` there queues my own waiting tickets again behind everyone.
 - Verdict: `bin/cand1225.sh verdict 9092bc31ff24ec9209e69540848bea821e83da42`. Leave the exempt picks out (store/exempt33.json).
 - vibe2 builds of this sha skip the build slot (compat/cut-first, lead: this version only). **macOS CLI: first in ymini's queue since 11:49 (the lead moved it)**, behind design's running tests (pid 91583); if they still hold the slot at 12:10, tell the lead, who stops them (unit qa-slot1210 writes the alert).
 - **Fillets and quick Shells also on vibe2** with the Linux CLI (lead 11:49): qa-v2picks-9092bc31 = bin/v2picks.sh -> compat/9092bc31-v2-p1.txt (85 + 14 + 11 fillets), -p2 (322), -p3 (1477 Shells v0.4.113 answers in under 10 s, against the Mac's list), -p4 (what differs there, both versions on vibe2). No times are judged there. The Mac still does the full lists.
