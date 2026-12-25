@@ -4,6 +4,18 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## skasm 12-25: drags, snaps and constraints settled by live2's paired takes
+
+- [x] P1 **DRAG-HOLD-CLICK (skasm)** (live2 hm1225-draghold, 42 of 49 cells) The click after a sketch drag that moved geometry was swallowed; it acts (e511e9f624).
+- [x] P2 **POINT-TOOL-LINGER (skasm)** (live2 hm1224-pointlinger3 to -6, hm1220-ptcircz) The Point tool's new point levels the next one, until the pointer is on no snap (6a4bf89301, abc26be44d).
+- [x] P2 **LINES-APART-ORDER (skasm)** (live2 hm1224-lineorder-a to -g) Of two lines a distance apart the end farthest from the dragged one stays (7f463f5306).
+- [x] P2 **FIX-WITH-PLANE (skasm)** (live2 hm1224-fixplane) Fix with a plane or a model edge picked besides adds nothing and says why (7473db7305).
+- [x] P2 **DIM-EXTENSION-LINE-DRAG (skasm)** (live2 hm1223-feel-states s130) A drag from a dimension's lines box-selects, only its value moves it (db14a6ff8c).
+- [x] P2 **LINE-UP-FROM-RIM (skasm)** (live2 hm1224-rimup) A line started on a circle's rim is Tangent there before level or upright (a580198785).
+- [x] P2 **SQUARE-OR-PLUMB (skasm)** (live2 hm1225-sqplumb, hm1224-perppoint) A chain's line ends square or plumb, whichever place is further right on the screen (9113198e55).
+- [x] P2 **LEVEL-ACROSS-LOW (skasm)** (live2 hm1225-lowpath) A level line across an upright one is Perpendicular or Horizontal as in live, by the way the pointer came (2d1d0e7383, b6f0069c9d).
+- [x] P2 **LINE-UNDER-LINE (skasm)** (live2 hm1225-lineunder) A line drawn under the last one takes Vertical between their ends when the pointer walked there (7a7ffe4315).
+
 ## skasm 12-25: quick clicks in a sketch, and what the takes first played today showed
 
 - [ ] P1 **PICK-WITHOUT-HOVER (skasm)** (live2 hm1225-nohover-a and others, two takes each) A press that comes before the hover is back took what was lit before, or nothing: a slow machine
