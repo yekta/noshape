@@ -2088,13 +2088,15 @@ impl DrawingEditor {
             let (Some(&first), Some(&last)) = (line.points.first(), line.points.last()) else { continue };
             // Live2 recheck-1119: the arrows and letters tan, a tan grip at both ends of each arrow (the line's end and
             // the tip), a light-blue one on the model point it follows (its anchor).
-            for (ti, t) in b.geometry.texts.iter().enumerate().filter(|(_, t)| mine(t.pick)) {
+            let moved = b.resolved.view(v).map_or([[0.0; 2]; 2], |w| w.cut_letters);
+            for (k, (ti, t)) in b.geometry.texts.iter().enumerate().filter(|(_, t)| mine(t.pick)).enumerate() {
                 if tint {
                     let (pts, idx) = font::text_fill_font(t, b.geometry.text_font(ti));
                     tri(mesh, &pts, &idx);
                 }
-                let end = if (t.pos[0] - first[0]).hypot(t.pos[1] - first[1]) <= (t.pos[0] - last[0]).hypot(t.pos[1] - last[1]) { first } else { last };
-                let d = [t.pos[0] - end[0], t.pos[1] - end[1]];
+                // (Its arrow stays where a dragged letter was.)
+                let (end, off) = if k == 0 { (first, moved[0]) } else { (last, moved[1]) };
+                let d = [t.pos[0] - off[0] - end[0], t.pos[1] - off[1] - end[1]];
                 let l = d[0].hypot(d[1]).max(1e-9);
                 let sight = [d[0] / l, d[1] / l];
                 let reach = (l - 1.1 * t.height).max(0.0);

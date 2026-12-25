@@ -305,6 +305,8 @@ pub enum Drag {
     /// Move a detail circle's label on its leader (`orig`: its
     /// `detail_label_at`).
     MoveDetailLabel { view: ViewId, start: [f64; 2], orig: [f64; 2] },
+    /// Move the letter at one end (0 / 1) of a cutting line (`orig`: its `cut_letters`).
+    MoveCutLetter { view: ViewId, end: usize, start: [f64; 2], orig: [f64; 2] },
     /// Drag a snap point of an auxiliary view's reference indicator (0 / 1
     /// an end, 2 the middle).
     AuxIndicator { view: ViewId, grip: usize, orig: noshape_model::drawing::AuxRef },

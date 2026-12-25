@@ -6,7 +6,7 @@ use super::drawing_tools::{target, view_arg};
 use crate::error::OpError;
 use crate::registry::{Args, Op, OpOutput, opt};
 use crate::Ctx;
-use noshape_model::drawing::{SheetLayer, ViewKind};
+use noshape_model::drawing::{SheetLayer, ViewKind, views};
 use noshape_scene::drawing_tools::Tool;
 use serde_json::json;
 
@@ -25,8 +25,9 @@ pub(super) fn ops() -> Vec<Op> {
             opt("image", json!({ "type": "integer" }), "Image id."),
             opt("view_label", json!({ "type": "integer" }), "View id: drag its label."),
             opt("break_line", json!({ "type": "integer" }), "Broken view id: drag break `index`."),
-            opt("index", json!({ "type": "integer", "minimum": 0, "default": 0 }), "break_line: the break (0 = first)."),
+            opt("index", json!({ "type": "integer", "minimum": 0, "default": 0 }), "break_line: the break (0 = first). cutting_line: the end, with `part`."),
             opt("cutting_line", json!({ "type": "integer" }), "Section view id: drag its cutting line."),
+            opt("part", json!({ "type": "string", "enum": ["line", "end", "letter"], "default": "line" }), "cutting_line: what is dragged: the line; its end `index` (0 = first, 1 = last), which slides along the line with its arrow and letter; or that end's letter alone."),
             opt("by", point(), "The drag [dx, dy] (sheet mm)."),
             opt("to", point(), "annotation / table / image: where its position goes (sheet mm)."),
             opt("alone", json!({ "type": "boolean", "default": false }), "annotation: Shift (its group doesn't follow)."),
@@ -114,12 +115,43 @@ fn drag(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             (b.a, b.b) = (b.a + dm, b.b + dm);
             "Move break"
         }
-        _ => {
+        _ => 'cut: {
             let view = view_arg(&t, a, "cutting_line")?;
             let d = delta(a, None)?;
             let parent = t.d.sheets[si].parent_of(view).filter(|_| matches!(t.d.sheets[si].view(view).map(|v| &v.kind), Some(ViewKind::Section { .. } | ViewKind::AlignedSection { .. }))).ok_or_else(|| OpError::param("cutting_line", "not a section view"))?;
             let ppl = t.m.built.as_ref().and_then(|b| b.placement(parent).cloned()).ok_or_else(|| OpError::param("cutting_line", "its parent view isn't drawn"))?;
             let dv = sub(ppl.to_view(d), ppl.to_view([0.0, 0.0]));
+            let part = a.opt_str("part")?.unwrap_or("line");
+            let end = a.opt_u64("index")?.unwrap_or(0) as usize;
+            if part != "line" && end > 1 {
+                return Err(OpError::param("index", "a cutting line has two ends: 0 or 1"));
+            }
+            if part == "letter" {
+                let v = t.d.sheets[si].view_mut(view).expect("view");
+                v.cut_letters[end] = add(v.cut_letters[end], d);
+                break 'cut "Move view label";
+            }
+            if part == "end" {
+                let straight = matches!(t.d.sheets[si].view(view).map(|v| &v.kind), Some(ViewKind::Section { .. }));
+                let mut pts = t.d.sheets[si].section_points(view).unwrap_or_default();
+                if let (true, Some(cut)) = (straight, views::section_cut(&t.d.sheets[si], view)) {
+                    let drawn = noshape_model::drawing::build::cut_line_points(&cut, &ppl);
+                    let n = pts.len();
+                    for e in [0, n - 1] {
+                        pts[e] = ppl.to_view(drawn[e]);
+                    }
+                }
+                let i = if end == 0 { 0 } else { pts.len().saturating_sub(1) };
+                let Some(at) = pts.get(i).copied() else { return Err(OpError::param("cutting_line", "not a section view")) };
+                t.d.sheets[si].set_section_points(view, views::move_cut_point(&pts, i, add(at, dv), straight));
+                if straight {
+                    let partial = t.d.sheets[si].view(view).and_then(|v| t.m.pick(&Tool::Select, &[], ppl.to_sheet(at)).section_partial(v));
+                    let v = t.d.sheets[si].view_mut(view).expect("view");
+                    v.cut_ends = true;
+                    v.partial = partial.unwrap_or(v.partial);
+                }
+                break 'cut "Edit cutting line";
+            }
             let v = t.d.sheets[si].view_mut(view).expect("view");
             v.kind = match v.kind.clone() {
                 ViewKind::Section { parent, line, label, cuts } if line.len() >= 2 => {

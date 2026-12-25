@@ -3234,6 +3234,22 @@ fn a_cutting_line_hovered_frames_its_section_blue_and_its_body_does_not_drag(cx:
     let along = (m[0][0] - e[0]) * u[0] + (m[0][1] - e[1]) * u[1];
     assert!((along - 40.0 * px_mm).abs() < 2.0 * px_mm, "pulled 40 px further out it stays there: {along} mm");
     assert!((m[1][0] - o[0]).hypot(m[1][1] - o[1]) < 1e-6, "the other end stays");
+    // Live hm1224-drw-sectline2 (two takes alike): a letter dragged moves alone, also while held, and nothing is selected.
+    let letters = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).cut_letters(section).iter().map(|l| l.0).collect::<Vec<_>>());
+    let was = letters(cx);
+    let by = [-30.0 * px_mm, 10.0 * px_mm];
+    let held = std::cell::Cell::new(None);
+    drag_sheet(cx, window, &editor, was[0], [was[0][0] + by[0], was[0][1] + by[1]], |cx| held.set(Some(cx.update(|cx| (editor.read(cx).cut_letters(section)[0].0, editor.read(cx).selection.len())))));
+    let now = letters(cx);
+    let off = |p: [f64; 2]| (p[0] - was[0][0] - by[0]).hypot(p[1] - was[0][1] - by[1]);
+    assert!(off(now[0]) < 2.0 * px_mm && now[1] == was[1], "{was:?} -> {now:?}");
+    assert!(held.get().is_some_and(|(p, n)| off(p) < 2.0 * px_mm && n == 0), "while held: {:?}", held.get());
+    assert_eq!((line(cx), cx.update(|cx| editor.read(cx).selection.len())), (m, 0), "the line stays, nothing selected");
+    // Its arrow is still drawn from the line, not towards the letter.
+    lit_at(cx, window, &editor, [(e[0] + o[0]) / 2.0, (e[1] + o[1]) / 2.0]);
+    let grips = cx.update(|cx| editor.read(cx).cut_line_looks().grips);
+    let straight = grips.iter().filter(|g| ((g.0[0] - e[0]) * u[0] + (g.0[1] - e[1]) * u[1] - along).abs() < 0.01).count();
+    assert_eq!(straight, 2, "the end's grip and its arrow tip's stand square to the line: {grips:?}");
 }
 
 /// Live dr463-balloon-second-pick s17-s22: with the BOM table placed, a callout on the pin's edge in the pin-block

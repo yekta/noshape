@@ -14,6 +14,7 @@ use crate::os_ui::OsDropdownExt as _;
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
+use noshape_model::drawing::build::PickTarget;
 use noshape_model::drawing::views;
 use noshape_model::drawing::*;
 use noshape_model::drawing::format;
@@ -399,6 +400,12 @@ impl DrawingEditor {
     /// (live 1625).
     pub fn drawn_sheet(&self) -> &noshape_model::drawing::Sheet {
         self.built.as_ref().map(|b| &b.resolved).filter(|s| s.views.len() == self.current_sheet().views.len()).unwrap_or(self.current_sheet())
+    }
+
+    /// The letters of section view `view`'s cutting line as drawn, its first end's first: their middle and height (sheet mm).
+    pub fn cut_letters(&self, view: ViewId) -> Vec<([f64; 2], f64)> {
+        let Some(b) = self.built.as_ref() else { return Vec::new() };
+        b.geometry.texts.iter().filter(|t| b.picks.get(t.pick as usize) == Some(&PickTarget::SectionLine(view))).map(|t| (t.pos, t.height)).collect()
     }
 
     /// The cutting line of section view `view` as drawn in its parent (sheet mm).

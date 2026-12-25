@@ -1787,7 +1787,7 @@ impl DrawingEditor {
             Drag::SelectCells { .. } => self.update_preview(cx),
             // Nothing the box would pick is lit before the release (live fc-1121's own shots, hm1224-drw-box s23-77).
             Drag::SelectBox { .. } => cx.notify(),
-            Drag::MoveTable { .. } | Drag::MoveFormatLine { .. } | Drag::ResizeTable { .. } | Drag::TableDivider { .. } | Drag::MoveBreak { .. } | Drag::MoveSectionLine { .. } | Drag::MoveDetailCircle { .. } | Drag::ResizeDetailCircle { .. } | Drag::MoveDetailLabel { .. } | Drag::MoveSectionPoint { .. } | Drag::AuxIndicator { .. } | Drag::NoteGrip { .. } | Drag::MoveViewLabel { .. } => {
+            Drag::MoveTable { .. } | Drag::MoveFormatLine { .. } | Drag::ResizeTable { .. } | Drag::TableDivider { .. } | Drag::MoveBreak { .. } | Drag::MoveSectionLine { .. } | Drag::MoveDetailCircle { .. } | Drag::ResizeDetailCircle { .. } | Drag::MoveDetailLabel { .. } | Drag::MoveCutLetter { .. } | Drag::MoveSectionPoint { .. } | Drag::AuxIndicator { .. } | Drag::NoteGrip { .. } | Drag::MoveViewLabel { .. } => {
                 let drag = self.drag.clone();
                 self.extra_drag_move(&drag, cx);
             }
@@ -2262,7 +2262,7 @@ impl DrawingEditor {
             // A box adds to the selection; Shift+drag makes none (live2 feel/drawing.json F3).
             Drag::SelectBox { start } if !e.modifiers.shift => self.select_in_box(start, self.cursor, true, cx),
             Drag::SelectBox { .. } => {}
-            Drag::MoveTable { .. } | Drag::MoveFormatLine { .. } | Drag::ResizeTable { .. } | Drag::TableDivider { .. } | Drag::MoveBreak { .. } | Drag::MoveSectionLine { .. } | Drag::MoveDetailCircle { .. } | Drag::ResizeDetailCircle { .. } | Drag::MoveDetailLabel { .. } | Drag::MoveSectionPoint { .. } | Drag::AuxIndicator { .. } | Drag::NoteGrip { .. } | Drag::MoveViewLabel { .. } | Drag::LeaderBend { .. } | Drag::LeaderEnd { .. } | Drag::LeaderNode { .. } => {
+            Drag::MoveTable { .. } | Drag::MoveFormatLine { .. } | Drag::ResizeTable { .. } | Drag::TableDivider { .. } | Drag::MoveBreak { .. } | Drag::MoveSectionLine { .. } | Drag::MoveDetailCircle { .. } | Drag::ResizeDetailCircle { .. } | Drag::MoveDetailLabel { .. } | Drag::MoveCutLetter { .. } | Drag::MoveSectionPoint { .. } | Drag::AuxIndicator { .. } | Drag::NoteGrip { .. } | Drag::MoveViewLabel { .. } | Drag::LeaderBend { .. } | Drag::LeaderEnd { .. } | Drag::LeaderNode { .. } => {
                 let name = match drag {
                     Drag::MoveFormatLine { .. } => "Move",
                     Drag::LeaderBend { .. } | Drag::LeaderEnd { .. } | Drag::LeaderNode { .. } => "Move by grip",
@@ -2272,6 +2272,7 @@ impl DrawingEditor {
                     Drag::MoveSectionLine { .. } => "Move cutting line",
                     Drag::MoveBreak { .. } => "Move break",
                     Drag::MoveSectionPoint { .. } => "Edit cutting line",
+                    Drag::MoveCutLetter { .. } => "Move view label",
                     Drag::AuxIndicator { .. } => "Edit view reference indicator",
                     Drag::MoveViewLabel { .. } => "Move view label",
                     Drag::NoteGrip { grip: 2, .. } => "Rotate note",
@@ -2320,14 +2321,7 @@ impl DrawingEditor {
     /// `d`: partial when an end lies inside the part (a closed region of the
     /// parent view's visible edges).
     fn section_partial_by_ends(&self, d: &mut Drawing, view: ViewId) {
-        let sheet = &d.sheets[self.sheet];
-        let Some(v) = sheet.view(view) else { return };
-        let ViewKind::Section { parent, line, .. } = &v.kind else { return };
-        let (Some(a), Some(b)) = (line.first(), line.last()) else { return };
-        let Some(pl) = self.placement(*parent) else { return };
-        let pk = self.pk();
-        let inside = |p: &[f64; 2]| pk.view_region_at(*parent, pl.to_sheet(*p)).is_some();
-        let partial = inside(a) || inside(b);
+        let Some(partial) = d.sheets[self.sheet].view(view).and_then(|v| self.pk().section_partial(v)) else { return };
         if let Some(v) = d.sheets[self.sheet].view_mut(view) {
             v.partial = partial;
         }

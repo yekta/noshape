@@ -1643,7 +1643,12 @@ impl DrawingEditor {
                     self.cut_drag = Some((v, drawn.view(v).is_some_and(|x| x.cut_lost), drawn.section_points(v).unwrap_or_default()));
                     return Some(Drag::MoveSectionPoint { view: v, index, orig: self.drawn_section_points(v)? });
                 }
-                // An arrow or its letter: nothing moves, the line is selected (live hm1224-drw-sectline). The line's body:
+                // A letter: it moves alone (live hm1224-drw-sectline2).
+                if let Some((end, _)) = self.cut_letters(v).into_iter().enumerate().find(|(_, (p, h))| (p[0] - start[0]).abs().max((p[1] - start[1]).abs()) < h * 0.8) {
+                    self.selection = vec![Sel::CutLine(v)];
+                    return Some(Drag::MoveCutLetter { view: v, end, start, orig: sheet.view(v)?.cut_letters[end] });
+                }
+                // An arrow: nothing moves, the line is selected (live hm1224-drw-sectline). The line's body:
                 // the press selects the parent view and nothing moves (live2 drw-tools-1119).
                 let on_line = self.drawn_cut_line(v).is_some_and(|l| l.windows(2).any(|w| views::dist_to_segment(start, w[0], w[1]) < self.tol_mm(6.0)));
                 if !on_line {
@@ -1922,6 +1927,13 @@ impl DrawingEditor {
                 let dv = sub(ppl.to_view(c), ppl.to_view(*start));
                 if let Some(ViewKind::Detail { center, .. }) = sheet.view_mut(*view).map(|v| &mut v.kind) {
                     *center = add(*orig, dv);
+                }
+            }
+            Drag::MoveCutLetter { view, end, start, orig } => {
+                // (Nothing is selected while it moves, nor after.)
+                self.selection.clear();
+                if let Some(x) = sheet.view_mut(*view) {
+                    x.cut_letters[*end] = add(*orig, sub(c, *start));
                 }
             }
             Drag::MoveDetailLabel { view, start, orig } => {
