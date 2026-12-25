@@ -11,8 +11,8 @@ A declined call: skip that one action, name it in the next report, carry on. Nev
 
 ## Next (both lanes record by themselves; order in l24/c420/L2.q and L4.q; l24 = /root/live2-scratch/l24)
 - **L4 (06:12):** hm1225-drw-table4 t1 (running), hm1225-drw-table3 t2, edgemid2 t1, ses-editlate5 t2, edgemid2 t2, thinmass t1, table4 t2, hm1225-rare-edit t1, t2.
-- **L2 (06:12):** hm1225-rare-onto2 t1 (running), rare-poly t2, rare-level t1, asm-dialoghover (two), rare-snap t1, hm1225-rare-onto2 t2. rare-poly t1 is recorded.
-  Both lane services were stopped and started at 06:10:52 with the session; table3 t2 was cut at step 138 of 177 and queued again.
+- **L2 (06:12):** hm1225-rare-onto2 t1 (running), rare-poly (two), rare-level t1, asm-dialoghover (two), rare-snap t1, hm1225-rare-onto2 t2..
+  Both lane services were stopped and started at 06:10:52 with the session; table3 t2 (step 138 of 177) and rare-poly t1 were cut and queued again.
 - **psui, hole tables:** table3 t1 told (04:04, corrected 04:10: its table is the header only); compare t2. table4 (c432/tab4.py) has five rows; lines at x 594, 693, 792, 892, 1006, 1104 and y 410, 443, 476, 510, 544, 577, 610. Readers `c432/tabv.py TAKE`, `c431/dsay.py TAKE`. Then EDGE-MIDDLE edgemid2 and thinmass t1 (Part 2's volume and box).
 - **skasm:** rare-onto2 (c432/onto2.py: 4 to 10 px off an ellipse, a conic, a polygon, each at its own place; reader `c432/onto.py TAKE`). rare-edit (c432/redit.py) repeats hm1224-rare-edit with a chamfer that starts ({'tool':'Sketch fillet','menu':'Chamfer'}); hm1224-rare-edit stays unlanded, its Split and Extend are told; delete its two takes once the new pair has landed.
 - **Comparing two takes:** `c432/skcmp.py NAME` (sketch states, ids ignored), `c432/pxcmp.py NAME [x0]` (shots), `c432/skw.py TAKE` (what each step changed).
