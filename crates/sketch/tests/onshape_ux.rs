@@ -2189,3 +2189,28 @@ fn a_level_slots_side_moves_the_slot_across_itself_only() {
     let (a, b) = sk.endpoints(axis).map(|(a, b)| (sk.point(a).unwrap(), sk.point(b).unwrap())).unwrap();
     assert!((a - v(-39.9279, 21.8915)).length() < 1e-3 && (b - v(40.0721, 21.8915)).length() < 1e-3, "{a} {b}");
 }
+
+/// Live2 hm1224-ses-slotplate2 s215, s235 (two takes): a curve that takes its radius from a dimensioned one (a slot's
+/// other cap, an equal or a patterned circle), dragged by its rim, moves with the pointer, its size held.
+#[test]
+fn a_rim_sized_through_another_curve_moves_with_the_pointer() {
+    let through = |sk: &Sketch, circle: EntityId, centre: EntityId, rim: DVec2| {
+        let handles = [(DragHandle::Entity { id: circle, grab: rim }, rim + v(6.0, -3.0))];
+        let mut sk = sk.clone();
+        assert!(sk.begin_drag(&handles));
+        assert!(sk.drag(&handles).drag_solved);
+        let (from, c) = (rim - v(5.0, 0.0), sk.point(centre).unwrap());
+        assert!((c - from).length() > 5.0 && ((c - (rim + v(6.0, -3.0))).length() - 5.0).abs() < 1e-6, "the centre {from} at {c}");
+    };
+    let mut sk = Sketch::new();
+    let (a, b) = (sk.add_circle(v(0.0, 0.0), 5.0), sk.add_circle(v(25.0, 0.0), 5.0));
+    sk.add_constraint(ConstraintKind::Diameter { curve: a, value: 10.0 }).unwrap();
+    let centre = |sk: &Sketch, e: EntityId| match sk.entity(e).unwrap().geometry { Geometry::Circle { center, .. } => center, _ => unreachable!() };
+    let (ca, cb) = (centre(&sk, a), centre(&sk, b));
+    let mut equal = sk.clone();
+    equal.add_constraint(ConstraintKind::Equal { a, b }).unwrap();
+    through(&equal, b, cb, v(30.0, 0.0));
+    sk.add_constraint(ConstraintKind::PatternLink { seed: ca, inst: cb, ref_seed: ca, ref_inst: cb, k: 1.0 }).unwrap();
+    sk.add_constraint(ConstraintKind::PatternLink { seed: a, inst: b, ref_seed: ca, ref_inst: cb, k: 1.0 }).unwrap();
+    through(&sk, b, cb, v(30.0, 0.0));
+}

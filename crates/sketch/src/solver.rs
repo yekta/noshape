@@ -3364,6 +3364,31 @@ impl Sketch {
         across()
     }
 
+    /// A circle's or arc's radius is dimensioned, on it or on one it takes its radius from: an equal one, a pattern's
+    /// seed, a slot's other cap (live2 hm1224-ses-slotplate2 s215, s235: a slot's cap and a pattern's copy dragged by
+    /// their rims move with the pointer).
+    fn radius_dimensioned(&self, id: EntityId) -> bool {
+        let mut linked = vec![id];
+        let mut next = 0;
+        while let Some(&at) = linked.get(next) {
+            next += 1;
+            for c in self.constraints() {
+                let pair = match c.kind {
+                    ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. } if c.driving && curve == at => return true,
+                    ConstraintKind::Equal { a, b } => (a, b),
+                    ConstraintKind::PatternLink { seed, inst, .. } | ConstraintKind::CircularPatternLink { seed, inst, .. } => (seed, inst),
+                    ConstraintKind::Offset { reference, curve, .. } => (reference, curve),
+                    _ => continue,
+                };
+                let other = if pair.0 == at { pair.1 } else if pair.1 == at { pair.0 } else { continue };
+                if matches!(self.kind(other), Some(EntityKind::Circle | EntityKind::Arc)) && !linked.contains(&other) {
+                    linked.push(other);
+                }
+            }
+        }
+        false
+    }
+
     /// Whether a body drag of curve `id` (not a circle or an arc: those resize) can't translate it: one of its points is
     /// fixed, external, or coincident with a fixed or external point.
     fn body_drag_held(&self, id: EntityId) -> bool {
@@ -3535,7 +3560,7 @@ impl Sketch {
                             let Some(c) = self.point(*center) else { continue };
                             // Live drag16-sk-circle-dia-rim: a dimensioned circle's rim moves it through the pointer,
                             // its size held.
-                            let sized = self.constraints().any(|k| k.driving && matches!(k.kind, ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. } if curve == id));
+                            let sized = self.radius_dimensioned(id);
                             if sized {
                                 push_pt(&mut out, *center, *target + (c - *target).normalize_or(DVec2::X) * *radius);
                             } else {
@@ -3599,7 +3624,7 @@ impl Sketch {
                                 // A dimensioned arc's body moves it through the pointer, its radius held, as a
                                 // dimensioned circle's rim (live sc183-fillet-drag-arc away / inside: the R20 fillet's
                                 // centre follows, the rectangle's sides with it).
-                                let sized = self.constraints().any(|k| k.driving && matches!(k.kind, ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. } if curve == id));
+                                let sized = self.radius_dimensioned(id);
                                 let (to, r) = if sized { (*target + (c - *target).normalize_or(DVec2::X) * (s - c).length(), (s - c).length()) } else { (c, (*target - c).length()) };
                                 if sized {
                                     push_pt(&mut out, *center, to);
