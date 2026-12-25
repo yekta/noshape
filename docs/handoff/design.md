@@ -18,9 +18,13 @@ c. **Error mark**: `mark_room` (row.rs), 3 px before the name in mate and patter
 - The player's fix alone: `f390f15a6a` (worktree design-player, agent/design-player), QUEUED for main 04:05; the same change is in design-screens and falls away at the rebase. Remove the worktree once it is on main.
 - Dark check for the 05:00 cut: rel112 against mainfb6ed549 on vibe2, 12 scenes, no dark colour changed. The "Move" checkbox's label under the pointer: known, look's `5cb2a399c2`. Scripts darkcut.sh, darkcut2.sh,
   dcbox.py; pictures vibe2 and spark ~/tmp/design/dc, here dc2/ (delete when the cut is out).
-- **FIX FIRST (mine, from `a3531bfaf2`, in the candidate, not in v0.4.112)**: the assembly's right strip has `.occlude()` (assembly_view.rs, "Its clicks and hover never reach the model"). Closing the BOM with its button leaves
-  the part now under the resting pointer unlit; v0.4.112 lights it at once (asm-bom-panel, step 02, light or dark). Cause read in the code, not proven. Take the hover up again when a panel closes, without letting the strip's
-  own clicks and hover through; add a test; look at the Part Studio's strip too. psui (asked 04:12) checks what live does; lead and qa have the correction (I had first called it an improvement).
+- **FIX FIRST (mine, from `a3531bfaf2`; ships in v0.4.113, the lead's ruling in DECISIONS.md; qa knows)**: closing the BOM with its button leaves the part now under the resting pointer unlit; v0.4.112 lights it at once
+  (asm-bom-panel, step 02; pointer at 1434, 517 on the 1920 screen, on Part 1). Cause read in the code (`.occlude()` on the assembly's right strip, assembly_view.rs), not proven. The lead's order, which goes before psui's
+  proposal to unblock the strip:
+  1. Keep the strip blocking clicks and hover to the model. 2. When a right-hand pane opens or closes, work the model's hover out again at the pointer's place, without a mouse move; for every pane on that strip; check
+  whether the Part Studio's strip needs the same. 3. Tests: close the BOM with its button, mouse still: the part under the pointer is lit; open a pane over a lit part: it goes dark.
+  4. Live: psui has asked live2 (end of /root/lead-scratch/relay/live2-c153-0750.md) and sends me the answer; don't ask twice. If Onshape waits for the next mouse move, so do we, and only the test changes.
+  psui, from the code: the assembly's BOM rows have no hover at all, so nothing there can stay lit.
 - When `f390f15a6a` is on main: tell look that dark runs need only `"theme": "dark"` in builds from then on; its Classic compares set dark in their own way, and the lead wants one way.
 - Done: `apply_view` calls `apply_kit_theme`; Restore and Merge use look's `off_button` (my `os::held` is gone, `os::dimmed` is built on it), Classic keeps 0.4. Greyed secondary and cancel labels are `text.faint`,
   danger's is text at 70 %.
