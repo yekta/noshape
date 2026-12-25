@@ -498,8 +498,13 @@ impl PreferencesView {
             .border_color(rgb(RULE))
             .text_size(px(24.))
             .map(noshape_ui::page_bar)
-            .child(div().font_weight(FontWeight::MEDIUM).text_color(pal.emphasis).child("My account"))
-            .child(div().text_color(pal.text_muted).child(match self.page {
+            .map(|d| {
+                if !noshape_ui::floating() {
+                    return d.child(div().font_weight(FontWeight::MEDIUM).text_color(pal.emphasis).child("My account"));
+                }
+                d.child(div().text_color(pal.text_muted).child("My account")).child(crate::ui::glyph("ui-chevron-right", 12., pal.text_muted))
+            })
+            .child(div().map(|d| if noshape_ui::floating() { d.font_weight(FontWeight(noshape_ui::t().font.weight.medium)).text_color(pal.text) } else { d.text_color(pal.text_muted) }).child(match self.page {
                 Page::Profile => crate::ui::spec_text("Profile"),
                 // Live German (locales/de_DE-prefs-units): "Mein Konto
                 // Preferences", the page name left in English (the left list

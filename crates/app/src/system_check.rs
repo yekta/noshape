@@ -90,7 +90,7 @@ impl Render for SystemCheckPage {
         let pal = p();
         let row = |k: &'static str, v: String, warn: Option<&'static str>, cx: &App| {
             h_flex()
-                .min_h(px(30.))
+                .map(|d| if noshape_ui::floating() { d } else { d.min_h(px(30.)) })
                 .items_start()
                 .gap(px(10.))
                 .text_size(px(14.))
@@ -130,7 +130,7 @@ impl Render for SystemCheckPage {
             .child(gpui_kit::component::TitleBar::new().bg(pal.panel_inactive).border_b_1().border_color(pal.border).map(noshape_ui::page_top).child(div().pl(px(8.)).text_size(px(12.)).text_color(pal.text_muted).child("System check — Noshape")))
             .child(
                 div().id("system-check").flex_1().min_h_0().map(noshape_ui::page_alone).overflow_y_scroll().child(
-                    v_flex().max_w(px(720.)).px(px(32.)).py(px(24.)).gap(px(4.)).child(div().pb(px(12.)).text_size(px(22.)).font_weight(FontWeight::SEMIBOLD).child("System check")).children(rows),
+                    v_flex().max_w(px(720.)).px(px(32.)).py(px(24.)).gap(px(if noshape_ui::floating() { noshape_ui::t().space.md } else { 4. })).child(div().pb(px(12.)).text_size(px(22.)).font_weight(FontWeight::SEMIBOLD).child("System check")).children(rows),
                 ),
             )
     }
