@@ -124,23 +124,33 @@ fn text_box_scales_with_its_height_and_regenerates_outlines() {
     assert_eq!(again.add_text_outlines(&layout, &pl, Some(base)), curves);
 }
 
+/// Live om204-offset-conic: a conic offset 5 mm is a 25-pole cubic through the true offset, with an OFFSET and an
+/// editable DISTANCE.
 #[test]
-fn offset_conic_uses_few_points() {
+fn a_conics_offset_is_lives_many_pole_copy_with_its_distance() {
+    let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
     let mut sk = Sketch::new();
-    let c = sk.add_conic(v(0.0, 0.0), v(1.0, 1.5), v(2.0, 0.0), 0.6).unwrap();
-    let res = sk.offset(&[c], 0.1).unwrap();
-    let spline = res.created.iter().copied().find(|e| sk.kind(*e) == Some(EntityKind::BSpline)).expect("offset spline");
-    let Some(Entity { geometry: Geometry::BSpline { control, .. }, .. }) = sk.entity(spline) else { panic!() };
-    assert!(control.len() <= 11, "{} control points", control.len());
-    // Close to the true offset everywhere.
-    let orig = sk.curve(c).unwrap();
-    let off = sk.curve(spline).unwrap();
-    let (t0, t1) = orig.domain();
-    for i in 0..=40 {
-        let t = t0 + (t1 - t0) * i as f64 / 40.0;
-        let d = orig.ders(t);
-        let q = d[0] + d[1].normalize().perp() * 0.1;
-        assert!(off.distance(q) < 1e-3, "deviation {} at {t}", off.distance(q));
+    let c = sk.add_conic(mm(0.0, 0.0), mm(15.1448, 20.2393), mm(30.0148, 0.0), 0.5).unwrap();
+    let res = sk.offset(&[c], -0.005).unwrap();
+    let copy = res.created.iter().copied().find(|e| sk.kind(*e) == Some(EntityKind::BSpline)).expect("offset spline");
+    let Some(Entity { geometry: Geometry::BSpline { control, .. }, .. }) = sk.entity(copy) else { panic!() };
+    let poles: Vec<DVec2> = control.iter().map(|p| sk.point(*p).unwrap() * 1e3).collect();
+    assert_eq!(poles.len(), 25, "{poles:.4?}");
+    for (i, live) in [(0, v(4.0033, -2.9956)), (1, v(4.575, -2.2316)), (4, v(8.8973, 2.39)), (12, v(15.0764, 5.1269)), (24, v(25.9854, -2.9604))] {
+        assert!(poles[i].distance(live) < 5e-4, "pole {i}: {} live {live}", poles[i]);
+    }
+    let kinds: Vec<_> = res.constraints_added.iter().map(|c| sk.constraint(*c).unwrap().kind.clone()).collect();
+    assert!(matches!(kinds[..], [ConstraintKind::OffsetPair { .. }, ConstraintKind::Distance { .. }]), "{kinds:?}");
+    let gap = |sk: &Sketch| {
+        let (sc, cc) = (sk.curve(c).unwrap(), sk.curve(copy).unwrap());
+        let (u0, u1) = cc.domain();
+        (0..=100).map(|i| sc.closest(cc.point(u0 + (u1 - u0) * i as f64 / 100.0)).2).fold((f64::MAX, 0.0f64), |(lo, hi), d| (lo.min(d), hi.max(d)))
+    };
+    for r in [0.005, 0.003] {
+        sk.set_dimension_value(res.constraints_added[1], r).unwrap();
+        assert!(sk.solve().is_solved());
+        let (lo, hi) = gap(&sk);
+        assert!((lo - r).abs() < 5e-5 && (hi - r).abs() < 5e-5, "{r}: {lo} {hi}");
     }
 }
 

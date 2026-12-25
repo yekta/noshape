@@ -555,7 +555,7 @@ impl Sketch {
         self.entity(id).map(|e| e.kind())
     }
 
-    /// A spline or ellipse and its spline copy the Offset tool linked (an OFFSET on the pair alone), as (source, copy,
+    /// A spline, conic or ellipse and its spline copy the Offset tool linked (an OFFSET on the pair alone), as (source, copy,
     /// side): the copy on the source's left (+1) or right (-1). Their DISTANCE holds the copy at that offset (live
     /// om190-offset-ellipse / -spline: OFFSET and LINEAR 5 on the copy).
     pub fn spline_offset_pair(&self, a: EntityId, b: EntityId) -> Option<(EntityId, EntityId, f64)> {
@@ -567,7 +567,7 @@ impl Sketch {
             }
             _ => None,
         })?;
-        if !matches!(self.kind_of(source)?, EntityKind::BSpline | EntityKind::FitSpline | EntityKind::Ellipse) || !matches!(self.kind_of(copy)?, EntityKind::BSpline | EntityKind::FitSpline) {
+        if !matches!(self.kind_of(source)?, EntityKind::BSpline | EntityKind::FitSpline | EntityKind::Conic | EntityKind::Ellipse) || !matches!(self.kind_of(copy)?, EntityKind::BSpline | EntityKind::FitSpline) {
             return None;
         }
         let (sc, cc) = (self.curve(source)?, self.curve(copy)?);
