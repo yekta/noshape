@@ -150,7 +150,7 @@ A click target never gets smaller than it is today. Text fits in all of the app'
 - **A cut is sharp** (user, 12-25): where a gap divides a body, both sides keep sharp corners. Only a piece's own outer corners are
   round, one radius for pieces of one kind, and the gap is 1 unit all the way round.
 - **A hole lies inside its face** (user, 12-25): the dark bore fills the round opening in the block's front face with an even gap and never
-  runs over the block's top or side. Every edge of the depth we would see is drawn. Shell opens at the top, its depth to the right.
+  runs over the block's top or side. Every edge of the depth we would see is drawn. Shell opens at the top, its depth up and to the left like every block.
 - **Two tones, never a third** (user, 12-25): dark and pale. An axis or a mirror plane is a pale dashed line. Pieces that stand alone are
   round at every corner; a piece never looks cut off where nothing cuts it.
 - **Edges line up:** the block's front face starts at 6.6, its depth is 3.6 (its cut corners lie on that line), so the kink of every cut, wall
