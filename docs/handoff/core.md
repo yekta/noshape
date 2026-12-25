@@ -1,6 +1,6 @@
 # core: state
 
-Brought up to date 16:20 UTC, 12-25.
+Brought up to date 16:36 UTC, 12-25.
 A finding of qa on a release comes before everything. 08:32:52, 12-24: I emptied ~/agents on vibe2 and spark by mistake. The lead runs the recovery: restore nothing, leave vibe2's ~/recovered-agents-1224 to qa. rmwt.sh takes one name and one host per call.
 ymini and ymini2: at most one ticket on each.
 
@@ -29,6 +29,8 @@ Measured with the first version (Edge only), s6.log: spline test 97 of 100 refus
 **Libraries for the lead: only libTKTopAlgo.a changes** (install.sh's list L must say that one). Without 0047 each of the three objects is the installed one byte for byte, and only those three members change: core-scratch/p47/{vibe,vibe2}/ (the same file, bd5a3df75f04; was 671034199049), p47/ymini2/ (427f78c7b00b; was 4ca0837817df). ymini and spark: unit `core-late47` (p47/libs47/late.sh, log p47/late.log) builds them once the v0.4.114 release is published; then read libs47/{ymini,spark}.out (want "P47 OK" and three "same as installed"), copy the libraries (ymini agents/core-stand47/lib, spark ~/keep/core/p47/lib) to p47/ymini and p47/spark, write p47/SUMS, tell the lead. Installed BEFORE the commit lands: both tests fail without it.
 **DONE, .s7.sh on ymini2 (p47/s7.log, 15:3x to 16:1x)**, both sides from one tree (tmp/core-s4/pf/sw7/{b,n}/{cli,par}: b = installed OCCT, n = 0047): with the installed OCCT the spline test fails and the run then crashes (SIGSEGV; by the order in the wire test, not proven); with 0047 both pass, kernel 775 and model 875 tests pass; standoffs with 12 busy processes beside it: 5 of 64 refused before, 0 of 256 after; 195 documents, 3,118 features: 0 differ.
 **Running, both started 16:14:**
+- **Picks DONE (s8.log, 16:26)**: 4,188 in 195 documents, none Ok before is lost, one result differs: c2-loft-paths-guides' edge (29.8283, -349.1823, 11.53) with propagation, HANG (over the run's time limit) without 0047, Error with it, the pick that usually swaps between the two.
+- kbin-n on vibe2: both race tests pass (gate/build.out).
 - unit `core-s8` (ymini2, one ticket after the other): .s8.sh = fillet picks b against n (p47/s8.log; name every changed result), then .s9.sh = parity and feature times b against n (p47/s9.log).
 - unit `core-gate47` (vibe2; p47/gate/gate.sh, log gate.log, build in build.out): builds kbin-b (/opt/occt) and kbin-n (0047) and compiles with g++-13, then bool's gate, 10 slot tickets (bool, parity, heavy, knurls for b and n each, then verdict and shells for both; part-*.out). Files on vibe2: ~/tmp/core/g47. The slot had 13 waiting at 16:14.
 Still to do:
@@ -57,6 +59,13 @@ Running: unit `core-v5` (after core-s8, ymini2, .v5.sh, log p47/v5.log): build, 
 Then: set each bound to at least 3 times the largest that succeeds; how long a refusal then takes (at most 0.3 s more than v0.4.113); picks, shapes, parity, times; touches kernel C++, so g++-13 and bool's gate (a bound inside op_boolean's callers). Ticket line in docs/TICKETS.md is still the old one.
 Seen beside it: the rail's fillet takes 9.7 s here, 5.9 s of it one op_loft_tool, 1.5 s blend.past_end.defeature that runs out of its bound: no ticket yet.
 - Then the whole check as .rg.sh.
+
+## 3b. FILLET-FACE-FOOT-LOOP (P3, lead 16:3x): cause of the stop read, fix written and NOT YET BUILT (157bd11173, on top in core-vertex)
+- `rolling_ball_by` (blend_section.rs) wants steps under 1e-12 of the radius (1e-15 m). Where two faces are only 1.9° apart the feet's rounding is multiplied by 1/sin of that, about 30, so the steps shouldn't get that small and it says "no rolling ball fits". That is reasoned, not measured. Fix: from the 13th step on 1e-9 of the radius is enough; whatever converged before that is unchanged to the bit.
+- Live answered (relay file 12:41; live/core/fillet-foot-loop-1225): the side face rounds the top loop and the foot's sides and back arc and leaves the foot's front arc sharp. That arc is concave in the synthetic blade, the sides convex, so our chain's stop at a change of convexity should give the same. New test with live's areas: model features_a.rs a_blades_side_is_rounded_with_its_almost_flat_foot_edge.
+- `.v5.sh` (unit core-v5) builds it, runs `.foot.sh` (the four red picks and the foot edge on the real parts; lines "--- foot n" in p47/v5.log) and the model tests.
+- cli-suppress-stall's face: a 0.5 mm chamfer cone, 0.707 wide, with a 1 mm round on both rims: they overlap from 0.854 mm on. Asked live2 at 16:36 (synthetic block and cylinder) whether live refuses.
+- cli-delete-crash's face: a cone sector 3 mm wide (radius 6 to 3.879) between two chamfered walls, "a concave edge's rolling ball"; the right volume isn't worked out.
 
 ## 4. Next
 - FILLET-REFUSAL-MINUTES: a bound for every tool Boolean (FILLET-FAIL-BOUND-SPEED: FILLET_WORK = 50000 in features.cpp; the saved documents' 121 builds take 7,433 at most, .lx.sh lists all picks') (blend_section.rs tools_boolean; TOOLS_WORK is gone; a bound makes them run on one thread, 3 times as long, so weigh that) from .chk0.sh's "tools work" list, well above the largest accepted, with core-scratch/ref/v2.sh and ref/syn.py; the
