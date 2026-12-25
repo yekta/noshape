@@ -106,9 +106,10 @@ pub fn template_list(t: &RevisionTemplate, on_saved: OnSaved, cx: &App) -> AnyEl
         .child(div().id("rt-template-help").child(crate::assets::icon("help-gray", 20., cx)).tooltip(crate::ui::tooltip("Edit the template for the revision table in a Drawing.")));
     // Bootstrap row: col-3 | col-7 | col-1 of the 1000 px list, 20 px in.
     let (name_w, cols_w) = (240., 560.);
+    let side = if noshape_ui::floating() { noshape_ui::t().space.sm } else { 20. };
     let header = h_flex()
         .min_h(px(34.))
-        .px(px(20.))
+        .px(px(side))
         .border_b_1()
         .border_color(noshape_ui::rule(rgb(0xdddddd)))
         .text_size(px(14.))
@@ -120,7 +121,7 @@ pub fn template_list(t: &RevisionTemplate, on_saved: OnSaved, cx: &App) -> AnyEl
     let row = h_flex()
         .min_h(px(34.))
         .py(px(8.))
-        .px(px(20.))
+        .px(px(side))
         .text_size(px(14.))
         .text_color(pal.text)
         .child(div().w(px(name_w)).pr(px(15.)).min_w_0().truncate().child(crate::ui::user_text(t.name.clone())))
@@ -136,7 +137,7 @@ pub fn template_list(t: &RevisionTemplate, on_saved: OnSaved, cx: &App) -> AnyEl
                 .rounded(px(noshape_ui::t().radius.control))
                 .on_click(move |_, window, cx| open_editor(template.clone(), on_saved.clone(), window, cx)),
         );
-    v_flex().pt(px(14.)).child(label).child(v_flex().w(px(1000.)).mt(px(8.)).mb(px(25.)).child(header).child(row)).into_any_element()
+    v_flex().pt(px(14.)).child(label).child(v_flex().map(|d| if noshape_ui::floating() { d.w_full() } else { d.w(px(1000.)) }).mt(px(8.)).mb(px(25.)).child(header).child(row)).into_any_element()
 }
 
 /// The editor: "Edit revision table template".
