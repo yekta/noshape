@@ -2214,3 +2214,34 @@ fn a_rim_sized_through_another_curve_moves_with_the_pointer() {
     sk.add_constraint(ConstraintKind::PatternLink { seed: a, inst: b, ref_seed: ca, ref_inst: cb, k: 1.0 }).unwrap();
     through(&sk, b, cb, v(30.0, 0.0));
 }
+
+/// Live2 hm1223-feel-hook s272 (two takes): the free end of a line whose angle is dimensioned, dragged off its
+/// direction, stops nearest the pointer on it.
+#[test]
+fn an_angled_lines_end_stops_nearest_the_pointer() {
+    let mut sk = Sketch::new();
+    let origin = sk.add_point(v(0.0, 0.0));
+    sk.add_constraint(ConstraintKind::Fix { entity: origin }).unwrap();
+    let base = sk.add_line(v(0.0, 0.0), v(100.5083, 0.0));
+    let leg = sk.add_line(v(100.5083, 0.0), v(130.2477, -16.9349));
+    let ((a, b), (c, end)) = (sk.endpoints(base).unwrap(), sk.endpoints(leg).unwrap());
+    let angle = (16.9349f64).atan2(130.2477 - 100.5083);
+    for kind in [
+        ConstraintKind::Coincident { a, b: origin },
+        ConstraintKind::Horizontal { a: base, b: None },
+        ConstraintKind::Length { curve: base, value: 100.5083 },
+        ConstraintKind::Coincident { a: b, b: c },
+        ConstraintKind::Angle { a: base, b: leg, value: angle },
+    ] {
+        sk.add_constraint(kind).unwrap();
+    }
+    assert!(sk.solve().is_solved());
+    let to = v(136.0, -32.0);
+    let handles = [(DragHandle::Point(end), to)];
+    assert!(sk.begin_drag(&handles));
+    assert!(sk.drag(&handles).drag_solved);
+    let (at, corner) = (sk.point(end).unwrap(), v(100.5083, 0.0));
+    let along = DVec2::from_angle(-angle);
+    let want = corner + along * along.dot(to - corner);
+    assert!((at - want).length() < 1e-3, "{at}, nearest {want}");
+}
