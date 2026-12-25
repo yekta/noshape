@@ -148,7 +148,7 @@ A click target never gets smaller than it is today. Text fits in all of the app'
 - **One set, one hand:** every feature icon keeps fillet's and chamfer's block, corner radii, gap, view, size and weight. No odd
   mixture of roundings. A set goes to the user as a picture first and lands only after that.
 - **A cut is sharp** (user, 12-25): where a gap divides a body, both sides keep sharp corners. Only a piece's own outer corners are
-  round, one radius for pieces of one kind, and the gap is 1 unit all the way round.
+  round (by their angle, see below), and the gap is 1 unit all the way round.
 - **A hole lies inside its face** (user, 12-25): the dark bore fills the round opening in the block's front face with an even gap and never
   runs over the block's top or side. Every edge of the depth we would see is drawn. Shell opens at the top, its depth up and to the left like every block; its back wall is a pale strip along the top.
 - **Two tones, never a third** (user, 12-25): dark and pale. An axis or a mirror plane is a pale dashed line. Pieces that stand alone are
@@ -157,10 +157,12 @@ A click target never gets smaller than it is today. Text fits in all of the app'
   and slab stands at 6.6, right above the block's own edge.
 - **A gap is 1 unit measured square to it** (user, 12-25), on a diagonal and along a wave too: cut with a band of constant width round one
   line, never with two shifted copies of it (a copy shifted by 1 leaves 0.7 on a diagonal). Measure it before showing a set.
-- **One rounding inside an icon** (user, 12-25): a dark piece that lies inside a body has the same radius (1.1) at every corner, the back ones
-  too, and the body's inner corner around it is round by radius + gap, so the gap keeps its width in the corner.
-- **Both edges of a gap turn alike** (user, 12-25): where one edge is round, the edge across from it is round too, sharp stays with sharp. An inner
-  bend has 2.1 on both edges. `corners.py` beside the set checks it.
+- **Rounding follows the corner's angle** (user, 12-25: one radius everywhere made a blob of the shell's narrow tip): every corner of a dark
+  piece loses the same length of edge, 1.1 units, so its radius is 1.1 x tan(angle / 2), at least 0.42 and at most 1.6: 45 degrees 0.46, 90 degrees
+  1.1, 135 degrees 1.6. A narrow corner stays nearly sharp, as the tips of the fillet icon do. Straight edge stays visible between two corners.
+- **A gap's outer edge is concentric:** its radius is the dark one + 1. An inner bend has 1.1 on both edges. Where a gap runs out of the body or
+  cuts right through it, both sides stay sharp.
+- **Nothing looks missing** (user, 12-25): the pale body is a whole, believable thing (the rib's wall and floor, the revolve's ring), never a rest with torn ends.
 - **Reviewed before the user sees it:** a picture of icons goes to the user only after the script and an independent reviewer, who didn't
   draw them, have passed it.
 - **Linear pattern is one block cut in four** through the middle of its front face, the top left piece dark (user, 12-25).
