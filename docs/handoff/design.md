@@ -8,23 +8,24 @@ component". Order (lead, 12-25 17:1x): A lands first, then B in small lands (cra
 (200 %, light and dark: toolbar with its menu open, Create open, Tab onto Create, right-click menu, feature list, Extrude, tab bar) to the lead
 after A and again after B. Classic pixel for pixel. Output of commands: 40 lines, 160 characters.
 
-### A. Ring, menu's place, Create: `agent/design-ring` (noshape-wt/design-ring) `c256bcdf9a`, NOT COMPILED YET. What it holds: this file at `3c14b00228`
-- Building since 17:14 on spark: unit `design-ringapp` (`ringapp.sh`, `ringapp.log/.out`), app -> spark `~/tmp/design/ring`. Builds there start
-  after the slot job that runs (qa's, at most until 17:48).
-- Clippy over all UI crates on ymini (`ring1.log`): its ticket was set aside by the lead's `mac-first.sh` (slotq.aside) and comes back by itself.
-- When it compiles: tests of ui, theme, app-core, start-ui, part-studio-ui, assembly-ui, drawing-ui, variable-studio-ui, preferences-ui,
+### A. Ring, menu's place, Create: `agent/design-ring` (noshape-wt/design-ring) `7e8bd629c0`. What it holds: this file at `3c14b00228`
+- The app BUILDS on spark without warnings (17:48) -> spark `~/tmp/design/ring`. No test has run, no picture seen, no Classic compare.
+- Clippy over all UI crates waits on ymini (`ring1.log`), its source is current. `give.sh "<message>"` commits, pushes, freezes and gives the
+  newest commit to the runs waiting on ymini and spark.
+- Main's app for the compare: unit `design-baseapp` waits on spark (`baseapp.log`). Don't sync the ring to spark's design-ui before it's through;
+  it touches the ring's changed files afterwards, so the next freeze counts as newer.
+- Next: tests of ui, theme, app-core, start-ui, part-studio-ui, assembly-ui, drawing-ui, variable-studio-ui, preferences-ui,
   history-ui, feature-studio-ui, app (frozen copy: `freezer.sh`, `cx.sh ymini <log> '<cmd>'`), the vendored popover/positioner tests; a test for a
   menu flipped above and one for a split tool's menu; commit 1 loses its "(in work)"; land.
-- Classic compare: `baseapp.sh` builds main's app where the branch starts -> spark `~/tmp/design/ringbase` (run it once ring is BUILT and nothing
-  else syncs to spark's design-ui). The four waiting tickets `design-pc1`..`pc4` now compare ringbase with ring (`pxcmp.sh` changed on spark, the old
-  one is `pxcmp.old.sh`); without both apps they say NO APPS.
-- Pictures: the waiting ticket `design-round12` now runs `hidpi.sh`: the scenes of `l200.txt` (`sv200/`) at 200 % with the ring app -> spark
-  `~/tmp/design/hd/{light,dark}/<scene>.png` (old one: `survey4.old.sh`). Never tried yet. Still open: how many Tabs reach Create (r-create-tab
+- Classic compare: the four waiting tickets `design-pc1`..`pc4` compare ringbase with ring (`pxcmp.sh` changed on spark, the old one is
+  `pxcmp.old.sh`); without both apps they say NO APPS and must be queued again.
+- Pictures: `design-pc1` takes them first, or unit `design-hidpi`, whichever comes first, with `hidpi.sh`: the scenes of `l200.txt` (`sv200/`) at 200 % with the ring app -> spark
+  `~/tmp/design/hd/{light,dark}/<scene>.png` (old one: `survey4.old.sh`). The first try had no starts.json (fixed). Still open: how many Tabs reach Create (r-create-tab
   presses 3), and Fillet's open menu: r-tool-hover shows where its arrow is, then a click by `px`.
 - Tell look after the land: menus and rings are central (view cube, feature studio, history need nothing); I touched preferences-ui
   (`preferences_window.rs` 870, three prefs with `open_under`) and history-ui's merge dialog.
 
-### B. The scale: `agent/design-scale` (noshape-wt/design-theme, on top of design-ring) `b1f54c7b85`, pushed, NOT COMPILED YET
+### B. The scale: `agent/design-scale` (noshape-wt/design-theme, on top of design-ring) `6006c9e619`, pushed, NOT COMPILED YET
 Theme and ui tests plus clippy wait for ymini2 (`/root/design-scratch/scale1.log`).
 - Done: `[radius]` xs to xl and full; `[size.xs]`..`[size.xl]` with height, radius, side, text, icon (Classic has values of its own, unused);
   sums in theme files (`"radius.md + menu.inset"`, parse.rs); every height and radius in light.toml is a step or a sum; three theme tests
