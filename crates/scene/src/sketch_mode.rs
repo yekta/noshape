@@ -3129,13 +3129,30 @@ impl SketchEditor {
                 && let Some(q) = sk.point(far)
             {
                 let before = |c: &AutoConstraint| matches!(c, AutoConstraint::PerpendicularTo(e) if sk.endpoints(*e).is_some_and(|(s, e)| s == far || e == far));
-                for l in zones.iter().filter(|l| l.kind == InferenceKind::Perpendicular && l.constraints.iter().any(before)) {
-                    if let Some(mut both) = self.direction_onto(l, q, DVec2::Y)
-                        && self.screen_metric().is_none_or(|m| m.box_len(both.position - p) < self.world_per_px * INFERENCE_PX)
-                        && both.position.distance(from) > self.world_per_px * INFERENCE_PX
-                    {
-                        both.constraints.insert(0, AutoConstraint::VerticalWith(far));
-                        crossings.push(both);
+                // (With a hovered point's level there too the end lies on it, square or plumb, the place further right
+                // on the screen, seen from the front or from behind: live2 hm1225-sqplumb, hm1224-perppoint, 1 px apart.)
+                let hovered = |c: &AutoConstraint| matches!(c, AutoConstraint::HorizontalWith(e) if *e != noshape_sketch::ORIGIN && !is_origin(sk, *e));
+                let screen = self.screen_metric().map_or(glam::DMat2::IDENTITY, |m| m.0);
+                if let Some((mut level, gap)) = crossings.iter().find(|c| c.constraints.iter().any(before) && c.constraints.iter().any(hovered))
+                    .map(|c| (c.clone(), screen * DVec2::new(q.x - c.position.x, 0.0)))
+                    && gap.length() < self.world_per_px * 1.5
+                {
+                    if gap.x > 0.0 {
+                        level.position.x = q.x;
+                        level.kind = InferenceKind::AlignBoth;
+                        level.constraints.retain(hovered);
+                        level.constraints.push(AutoConstraint::VerticalWith(far));
+                    }
+                    crossings = vec![level];
+                } else {
+                    for l in zones.iter().filter(|l| l.kind == InferenceKind::Perpendicular && l.constraints.iter().any(before)) {
+                        if let Some(mut both) = self.direction_onto(l, q, DVec2::Y)
+                            && self.screen_metric().is_none_or(|m| m.box_len(both.position - p) < self.world_per_px * INFERENCE_PX)
+                            && both.position.distance(from) > self.world_per_px * INFERENCE_PX
+                        {
+                            both.constraints.insert(0, AutoConstraint::VerticalWith(far));
+                            crossings.push(both);
+                        }
                     }
                 }
             }
@@ -19053,6 +19070,42 @@ mod tests {
             let (plumb, level) = (kinds.iter().any(|k| matches!(k, ConstraintKind::Vertical { .. })), kinds.iter().any(|k| matches!(k, ConstraintKind::Horizontal { .. })));
             assert_eq!((square, plumb, level), (2, true, false), "{chain:?} {dx} {dy}: {kinds:?}");
             assert_eq!(kinds.iter().filter(|k| matches!(k, ConstraintKind::Vertical { .. })).count(), 1, "the second line only square: {kinds:?}");
+        }
+    }
+
+    /// Live2 hm1225-sqplumb (t1 = t2) and hm1224-perppoint s323 (Top): the chain's third line ends level with a hovered
+    /// Point, its square place 1 px from the one plumb with the point two back: the place further right on the screen,
+    /// from behind too.
+    #[test]
+    fn a_square_chain_line_level_with_a_hovered_point_ends_square_or_plumb_whichever_is_further_right_as_live2_sqplumb() {
+        let wpp = 0.275365e-3;
+        let mirrored = [(1101.0, 465.0), (1046.0, 428.0), (1010.0, 392.0), (974.0, 428.0)];
+        let plain = [(1064.0, 465.0), (1119.0, 428.0), (1155.0, 392.0), (1191.0, 428.0)];
+        let cases = [(mirrored, 1010.0, false), (mirrored, 1012.0, false), (mirrored, 1008.0, false), (plain, 1155.0, true), (plain, 1153.0, true)];
+        for (side, ([point, a, b, c], x, plumb)) in [1.0, -1.0].into_iter().flat_map(|s| cases.map(|c| (s, c))) {
+            let at = |(x, y): (f64, f64)| v(side * (x + 0.5 - 1082.5) * wpp, (519.5 - y) * wpp);
+            let (mut ed, mut d) = editor(Tool::Point);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(side * wpp, 0.0), v(0.0, -wpp)));
+            let walk = |ed: &mut SketchEditor, d: &mut SketchData, q: DVec2| {
+                let from = ed.cursor.unwrap_or(q);
+                for k in 1..=8 {
+                    ed.pointer_move(d, from.lerp(q, f64::from(k) / 8.0), false, false);
+                }
+            };
+            click(&mut ed, &mut d, at(point));
+            ed.set_tool(Tool::Line);
+            for q in [a, b, c].map(at) {
+                walk(&mut ed, &mut d, q);
+                click(&mut ed, &mut d, q);
+            }
+            walk(&mut ed, &mut d, at(point));
+            walk(&mut ed, &mut d, at((x, 465.0)));
+            click(&mut ed, &mut d, at((x, 465.0)));
+            let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
+            let of = |f: fn(&ConstraintKind) -> bool| kinds.iter().filter(|k| f(k)).count();
+            let got = (of(|k| matches!(k, ConstraintKind::Horizontal { .. })), of(|k| matches!(k, ConstraintKind::Vertical { .. })), of(|k| matches!(k, ConstraintKind::Perpendicular { .. })));
+            assert_eq!(got, if plumb { (1, 1, 1) } else { (1, 0, 2) }, "{side} {point:?} {x}: {kinds:?}");
         }
     }
 
