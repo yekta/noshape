@@ -1333,7 +1333,7 @@ struct MenuLayer(AnyView);
 impl Render for MenuLayer {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let floating = FLOATING.get().and_then(|f| f(window, cx));
-        div().size_full().relative().child(self.0.clone()).children(floating).children(render_host(window, cx))
+        div().size_full().relative().children(noshape_ui::ground()).child(self.0.clone()).children(floating).children(render_host(window, cx))
     }
 }
 
@@ -1398,12 +1398,17 @@ pub fn replace_content(window: &mut Window, view: AnyView, cx: &mut App) -> bool
 /// Open every app window with this.
 pub fn open_window<V: Render>(options: WindowOptions, cx: &mut App, build: impl FnOnce(&mut Window, &mut App) -> Entity<V>) -> anyhow::Result<(AnyWindowHandle, Entity<V>)> {
     let mut built = None;
-    let (handle, _) = gpui_kit::open_window(options, cx, |window, cx| {
+    let handle = cx.open_window(options, |window, cx| {
         let view = build(window, cx);
         built = Some(view.clone());
-        cx.new(|_| MenuLayer(view.into()))
+        let layer = cx.new(|_| MenuLayer(view.into()));
+        cx.new(|cx| {
+            let root = gpui_kit::base::Root::new(layer, window, cx);
+            // The new look's ground lies at the back; the root's own fill would cover it and the views' pictures.
+            if noshape_ui::floating() { root.bg(transparent_black()) } else { root }
+        })
     })?;
-    Ok((handle, built.expect("open_window ran its build closure")))
+    Ok((handle.into(), built.expect("open_window ran its build closure")))
 }
 
 /// Where a context menu's top left goes from the pointer (live feel/chrome.json "context_menus"): (0, 2) in the

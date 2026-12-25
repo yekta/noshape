@@ -2434,7 +2434,7 @@ impl Render for FeatureStudioView {
             .on_action(cx.listener(|this, _: &SelectOrFindPrevious, _, cx| this.select_or_find(true, cx)))
             .on_action(cx.listener(|this, _: &ForwardReference, window, cx| this.navigate(1, window, cx)))
             .bg(rgb(0xffffff))
-            .when(noshape_ui::floating(), |d| d.bg(noshape_ui::paint(noshape_ui::t().surface.app)))
+            .when(noshape_ui::floating(), |d| d.bg(gpui_kit::transparent_black()))
             .child(match self.doc.read(cx).session.viewing_version() {
                 Some(version) => self.render_version_bar(&version, cx),
                 None => toolbar.into_any_element(),

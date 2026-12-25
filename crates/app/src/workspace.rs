@@ -1026,7 +1026,7 @@ impl Workspace {
         let protected = doc.session.is_protected();
         TitleBar::new()
             .h(px(crate::ui::navbar_h()))
-            .bg(noshape_ui::paint(noshape_ui::t().shell.navbar_fill))
+            .bg(noshape_ui::ground_fill(noshape_ui::paint(noshape_ui::t().shell.navbar_fill)))
             .border_b_0()
             .child(
                 h_flex()
@@ -1757,6 +1757,8 @@ impl Workspace {
             .h_full()
             .items_start()
             .pl(px(5.))
+            // Room for the first tab's shadow, which the strip would cut.
+            .when(noshape_ui::floating(), |d| d.ml(px(-noshape_ui::t().space.sm)).pl(px(noshape_ui::t().space.sm + 5.)))
             .joined()
             .gap(px(2.))
             .overflow_x_scroll()
@@ -2587,7 +2589,7 @@ impl Render for Workspace {
         };
         v_flex()
             .size_full()
-            .bg(pal.app_bg)
+            .bg(noshape_ui::ground_fill(pal.app_bg))
             .text_color(pal.text)
             .key_context("Workspace")
             .track_focus(&self.focus)

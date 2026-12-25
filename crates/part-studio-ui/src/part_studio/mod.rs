@@ -9932,8 +9932,9 @@ impl Render for PartStudioView {
                             .flex_1()
                             .h_full()
                             .relative()
-                            .overflow_hidden()
-                            .bg(pal.app_bg)
+                            // The new look clips the marks alone: a dialog's shadow runs out over the strip beside it.
+                            .when(!noshape_ui::floating(), |d| d.overflow_hidden())
+                            .bg(noshape_ui::ground_fill(pal.app_bg))
                             // Resizing the dialog by its right edge (width only, min 220).
                             .on_drag_move(cx.listener(|this, e: &DragMoveEvent<crate::feature_dialog::DialogResize>, _, cx| {
                                 let origin = behaviors::feature_dialog_pos();
@@ -9977,7 +9978,10 @@ impl Render for PartStudioView {
                             .child(self.viewport.clone())
                             // Under the dialogs and the list toggle, as live.
                             .when(!self.ui.list_collapsed, |d| d.child(crate::ui::left_splitter()))
-                            .child(slices.underlay.clone().cached(StyleRefinement::default().absolute().top_0().left_0().size_full()))
+                            .map(|d| {
+                                let marks = slices.underlay.clone().cached(StyleRefinement::default().absolute().top_0().left_0().size_full());
+                                if noshape_ui::floating() { d.child(div().absolute().inset_0().overflow_hidden().child(marks)) } else { d.child(marks) }
+                            })
                             .children(self.render_dialog_layer())
                             // Text fields stay out of the cached slices (qa4). Over the view cube and the right strip
                             // (live appearance-1123 q1-panel-swatch-dblclick-dialog), under any popup.

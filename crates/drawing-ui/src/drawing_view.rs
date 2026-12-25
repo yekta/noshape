@@ -2785,7 +2785,7 @@ impl DrawingEditor {
             .min_h_0()
             .relative()
             .overflow_hidden()
-            .bg(rgb(self.model_bg.unwrap_or(crate::theme::view().sheet_surround.hex())))
+            .child(noshape_ui::behind(div().absolute().inset_0().bg(rgb(self.model_bg.unwrap_or(crate::theme::view().sheet_surround.hex())))))
             // Live (dom/cursors.txt): no tool `auto`; the tools Onshape's
             // DrawingCrosshair-01.cur, Centermark DrawingCrosshairBox3-01.cur.
             .on_hover(cx.listener(|this, h: &bool, _, cx| {
@@ -2810,10 +2810,10 @@ impl DrawingEditor {
             // shows at once, feel coverage 11-20 D3).
             .children(image.map(|img| {
                 let el = gpui_kit::img(img).absolute();
-                match self.image_cam.and_then(|c| c.placed(self.center, self.zoom, self.size_px())) {
+                noshape_ui::behind(match self.image_cam.and_then(|c| c.placed(self.center, self.zoom, self.size_px())) {
                     Some([x, y, w, h]) => el.left(px(x as f32)).top(px(y as f32)).w(px(w as f32)).h(px(h as f32)),
                     None => el.top_0().left_0().size_full(),
-                }
+                })
             }))
             .child(self.sheets_toggle(0., cx))
             .children(sheet_chips)
@@ -2898,7 +2898,7 @@ impl DrawingEditor {
         v_flex()
             .size_full()
             .relative()
-            .bg(pal.app_bg)
+            .bg(noshape_ui::ground_fill(pal.app_bg))
             .key_context("Drawing")
             .track_focus(&self.focus)
             // Esc closes the dialog whose field had the focus: the canvas
