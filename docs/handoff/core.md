@@ -1,6 +1,6 @@
 # core: state
 
-Brought up to date 16:36 UTC, 12-25.
+Brought up to date 17:26 UTC, 12-25.
 A finding of qa on a release comes before everything. 08:32:52, 12-24: I emptied ~/agents on vibe2 and spark by mistake. The lead runs the recovery: restore nothing, leave vibe2's ~/recovered-agents-1224 to qa. rmwt.sh takes one name and one host per call.
 ymini and ymini2: at most one ticket on each.
 
@@ -31,7 +31,7 @@ Measured with the first version (Edge only), s6.log: spline test 97 of 100 refus
 **Running, both started 16:14:**
 - **Picks DONE (s8.log, 16:26)**: 4,188 in 195 documents, none Ok before is lost, one result differs: c2-loft-paths-guides' edge (29.8283, -349.1823, 11.53) with propagation, HANG (over the run's time limit) without 0047, Error with it, the pick that usually swaps between the two.
 - kbin-n on vibe2: both race tests pass (gate/build.out).
-- unit `core-s8` (ymini2, one ticket after the other): .s8.sh = fillet picks b against n (p47/s8.log; name every changed result), then .s9.sh = parity and feature times b against n (p47/s9.log).
+- **Parity and times DONE (s9.log, 17:02)**: the SCORE rows are the same line for line, the detail lines too but for random custom-feature ids; 7 model lines missing in the diff are in both logs with the same counts. 195 documents, 3,118 features, 0 status changes; 116.2 s before, 106.0 s with 0047. Two called slower, probably noise (single times overlap): cf-surface-pattern Surface Pattern 3, c2-sm-rocker-enclosure-sm Extrude 3. Unit `core-s10` (ymini2, after core-v5) times both and the standoffs in turns: p47/s10.log. g++-13 (vibe2): build 0.
 - unit `core-gate47` (vibe2; p47/gate/gate.sh, log gate.log, build in build.out): builds kbin-b (/opt/occt) and kbin-n (0047) and compiles with g++-13, then bool's gate, 10 slot tickets (bool, parity, heavy, knurls for b and n each, then verdict and shells for both; part-*.out). Files on vibe2: ~/tmp/core/g47. The slot had 13 waiting at 16:14.
 Still to do:
 1. unit `core-late47` builds ymini's and spark's library once v0.4.114 is published (looks every 2 minutes). Then: libs47/{ymini,spark}.out want "P47 OK"; copy the two libraries (ymini agents/core-stand47/lib, spark ~/keep/core/p47/lib) to p47/ymini and p47/spark, add them to SUMS, **tell the lead: all five are ready, only libTKTopAlgo.a, and that the installed OCCT crashed in the test run**.
@@ -55,15 +55,16 @@ Worktree, branches and all host copies are gone; its scripts and kept picks are 
 ## 3a. FILLET-WORK-JUMPS: cause found, WIP on top in core-vertex (79a9ec2b30)
 Cause: a work bound (`with_work`, ScopedWork) counts only the calling thread's steps, while our Boolean's sections run on the pool: the count is the share the caller happened to do. The linear rail's fillet, locally: 2,110 to 8,512 steps with the pool (with and without address randomisation), 37,417 to 37,772 with one pool thread. So on a busy or small machine the count is up to 18 times larger and a bound of 15,000 or 20,000 refuses the fillet: the same input, another result.
 Change: with_work and the bounds in features.cpp count all threads (`all_threads`, bool's 4ebb7984c9 did it for Shell's sheets), and with_work no longer makes OCCT's pairs serial. The Rust bounds are ten times larger FOR MEASURING ONLY (ROLLED_OFF 400k, ROLL_OFF 150k, corners 800k / 200k, OFFSET 2M).
-Running: unit `core-v5` (after core-s8, ymini2, .v5.sh, log p47/v5.log): build, lip faces, the rail's counts with a full pool, 1 and 3 threads, kernel and model tests with all counts (last lines: the largest per kind).
+**DONE, .v5.sh on ymini2 (p47/v5.log, 17:25)**: the rail's two fillets count the same in all 24 runs, whatever the pool (full, 1, 3 threads): 24,650 and 22,913 steps; 385 to 444 ms. Kernel 773 pass; model 875 pass, 2 fail (the lip's and the blade's, 3 and 3b).
+Largest counts in the kernel and model tests that stayed inside their bound (in brackets: runs that spent theirs): fillet.try 24,668 (0), boolean.offset 196 (0), blend.past_end.defeature 22,303 (0; the rail spends its 150,000), fillet 18,315 (4), defeature 71,064 (0), draft 57 (1). fillet.tools has no bound (up to 1,264,064).
 Then: set each bound to at least 3 times the largest that succeeds; how long a refusal then takes (at most 0.3 s more than v0.4.113); picks, shapes, parity, times; touches kernel C++, so g++-13 and bool's gate (a bound inside op_boolean's callers). Ticket line in docs/TICKETS.md is still the old one.
 Seen beside it: the rail's fillet takes 9.7 s here, 5.9 s of it one op_loft_tool, 1.5 s blend.past_end.defeature that runs out of its bound: no ticket yet.
 - Then the whole check as .rg.sh.
 
-## 3b. FILLET-FACE-FOOT-LOOP (P3, lead 16:3x): cause of the stop read, fix written and NOT YET BUILT (157bd11173, on top in core-vertex)
-- `rolling_ball_by` (blend_section.rs) wants steps under 1e-12 of the radius (1e-15 m). Where two faces are only 1.9° apart the feet's rounding is multiplied by 1/sin of that, about 30, so the steps shouldn't get that small and it says "no rolling ball fits". That is reasoned, not measured. Fix: from the 13th step on 1e-9 of the radius is enough; whatever converged before that is unchanged to the bit.
+## 3b. FILLET-FACE-FOOT-LOOP (P3, lead 16:3x): cause STILL OPEN, the first idea was wrong (157bd11173, on top in core-vertex)
+- Idea tried: the ball's steps can't get under 1e-12 of the radius where the faces are 1.9° apart. **Built and run: it changes nothing**, all seven picks of .foot.sh still end in "no rolling ball fits". Take that change out again unless a measurement shows it is needed. The words stand at four places in blend_section.rs (rolling_ball_by, crease_sections, and two in the stations' loop, where both contacts lie off their faces or no face beside takes one): first give each its own words, then see which one it is and at which station.
 - Live answered (relay file 12:41; live/core/fillet-foot-loop-1225): the side face rounds the top loop and the foot's sides and back arc and leaves the foot's front arc sharp. That arc is concave in the synthetic blade, the sides convex, so our chain's stop at a change of convexity should give the same. New test with live's areas: model features_a.rs a_blades_side_is_rounded_with_its_almost_flat_foot_edge.
-- `.v5.sh` (unit core-v5) builds it, runs `.foot.sh` (the four red picks and the foot edge on the real parts; lines "--- foot n" in p47/v5.log) and the model tests.
+- **Worse, seen in the new test: on the synthetic blade the side pick is Ok with a wrong round**: one new face of 33.44 mm², -4.19 mm³, where live makes 7 (30.077 twice, 10.168, 14.049; foot 1.623 twice, 4.600). The top edge alone is as live, the foot edge alone fails. Find out whether v0.4.113/main do the same; if so it is a silent wrong result and wants its own ticket, above this P3. Test: a_blades_side_is_rounded_with_its_almost_flat_foot_edge.
 - cli-suppress-stall's face: a 0.5 mm chamfer cone, 0.707 wide, with a 1 mm round on both rims: they overlap from 0.854 mm on. Asked live2 at 16:36 (synthetic block and cylinder) whether live refuses.
 - cli-delete-crash's face: a cone sector 3 mm wide (radius 6 to 3.879) between two chamfered walls, "a concave edge's rolling ball"; the right volume isn't worked out.
 
