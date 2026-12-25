@@ -30,9 +30,9 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-25 16:20)
+## NOW (12-25 16:59)
 
-**FIRST, before everything else: tooltips (P0 from the user; the lead's message of about 16:18, whole). Nothing of it is started. Use worktree psui-undo on a new branch from origin/main (psui-reach is committed, its tests are done).**
+**FIRST: tooltips (P0 from the user; the lead's message, whole). Written, in its first test run.**
 
 > P0 from the user, before everything else: tooltips. The user's recording (feature list, 60 frames/s): after a sweep over the rows the pointer rests on one row, and then every passed row's tooltip fades in and out one after another, 10 frames each, from the lowest row up, 2 s long, before the right one shows.
 > Cause, read in the code: vendor/gpui-pre. Rows passed while a tooltip is "warm" (delay 0) all become Visible. Window::prepaint_tooltip (window.rs:3965) goes through the requests from the last to the first and returns at the first visible one; our fade-out patch (div.rs, handle_tooltip_check_visible_and_update, Action::Hide -> WaitingForHide for TOOLTIP_FADE_OUT 150 ms) keeps a left one visible, so the others are not even checked until it is gone, and then each starts its own 150 ms.
@@ -41,15 +41,31 @@ docs/DECISIONS.md (read first; it wins over anything here).
 > Test: a sweep over 12 rows and a stop: the next frame shows only the resting row's tooltip, whole; leaving shows none in the next frame; the first after 400 ms, not before; the same for toolbar, assembly list, versions and the drawing's toolbar.
 > Land it as soon as it is green and tell me in five lines at most. Then back to your list.
 
-**Then the list, as of 16:20:**
+**State (16:59).** Worktree psui-undo, branch psui-tips, one commit on baf3c8b4d4, nothing compiled yet. What it does:
+- vendor/gpui-pre (div.rs, window.rs): no fade-out; every request checked each frame, a left one without drawing its view; warm = one on
+  screen or gone under 300 ms ago; a warm one shows in the hover's own frame (`show_tooltip` straight from the mouse move) and redraws only its
+  view (`cx.notify(current_view)`), not the window; an item covered, moved away or left by the pointer leaving the window drops its tooltip.
+- vendor/gpui-component: buttons' tooltips had a second system of their own (an overlay, 500 ms, slide and fade); they now use gpui's
+  (`PlacedByTrigger`), so there is one rule and never two at once.
+- app-core ui.rs: no fades; `TIP_DELAY` 400 ms through `tip_delay(live's)`, which keeps live's delays under the replay runner; tooltips are placed
+  by anchor in their first frame (they were drawn hidden for one frame to be measured). Same in assembly_flyout, drawing_help, start_window.
+- Tests: ui-test-support `tips::sweep` (400 ms, sweep down and up, rest, leave, 300 ms) run over 12 feature rows and the toolbar (chrome_feel_tests),
+  12 instances, the versions, the drawing's toolbar. Bench: `list_bench::a_sweep_over_200_features_fits_a_frame`. Matrix rows changed.
+- **Running by themselves:** units psui-tpa (ymini2: app-core, ui, part-studio-ui, then the bench with `--profile ui-bench`; tpa.log) and psui-tpb
+  (ymini: the other UI crates and the app, clippy of the workspace; tpb.log), scripts tpa.sh / tpb.sh in /root/psui-scratch. Expect tests that wait
+  under 400 ms to need the new time (variable_feel_tests 188-214 wait 300, start_feel_tests 467/499 wait 50 in a loop).
+- **Next:** mend what they show, run again, `git diff --name-only origin/main...HEAD | xargs -r touch -c`, land.sh as a unit, then tell the lead in
+  five lines at most, with the bench's frame time. If the sweep's frame is over 16 ms, find what else is rebuilt.
+
+**Then the list, as of 16:59:**
 
 Order from the lead (15:48): a failed land first; then the flange ticket, edge reach, the Midpoint replay with the triad menus, HELD-POSITION. spark is with the release until about 17:45. At most 40 lines a command, one ticket on each Mac, end the turn at 180k, report only a land or a failure.
 - **On main:** the no-turn drag, the hole callout (a085c7cb8a, 9bb9e09d91), the cutting line's body (fbfd15c8d9).
-- **Queued:** 4d57456a, the click after a slow box in a Part Studio (from psui-uf3; it also closes TAKE-DRW-HELD-POSITION: the test's side, the comparison is mended by c92048c76f). Don't run land.sh from psui-uf3 before it is on main.
+- **On main too:** 4d57456a as c4dd356bb7, the click after a slow box in a Part Studio (closes TAKE-DRW-HELD-POSITION).
 - **Edge reach** (psui-undo, branch psui-reach, on f2f28d0694 or later; four commits, one is a `fixup!`: autosquash before landing). It mends FLANGE-EDIT-HISTORY-ERROR (ticked there): after the 70 live's hole is r 11.88, so the take's click is 6.8 px inside it along the diagonal; live's square
   reaches the rim, ours took an edge from the background in a 5 px circle. The test makes the same click. **Tested, green** (er1: part-studio-ui, app-core, render, assembly-ui, clippy); on main's code without the change the flange test fails at "the rim lights" (er0).
   It lands only after r1's and pd3's takes are judged: none that matches now may stop matching.
-- **psui-daterow** (psui-uf3): an instance's row clicked with a mate dialog open selects nothing (live hm1224-asm-dialoghover s37, qa's candidate missed it; matrix row in), and psui-midtest's two Midpoint tests. **dr1** (ymini2, started by itself after er0; read dr1.log: assembly-ui, part-studio-ui, clippy). Green: land once 4d57456a is on main.
+- **psui-daterow** (psui-uf3): an instance's row clicked with a mate dialog open selects nothing, and two Midpoint tests. Tested green (dr1); its land.sh runs as unit psui-ldr (ldr.log): check that it was queued.
 - **On spark, waiting by themselves:** r1.sh (r1.out: "RB-DONE", "R1-DONE"): builds rapp from main + slow box + edge reach (~/agents/psui-handoff/src: don't sync psui-handoff there before R1-DONE), then r1.lst, 163 takes in tickets of 40 min: the flange session; the 12 takes from s-pd/diff that aren't in diff18.txt, on
   capp (old reach) and mapp (new); edgemidp, edgemid, edgemid2; asm-triad2 to 5, triaddrag; boxhold, boxout, sectmid, holecall-*; the open tickets' takes (leaderdrag2, asm-box3, bs146-*, ASM-TAKES-1223); what q9 and q10 had. Results ~/tmp/psui/s-q5/<app>/<take>.txt. q9 and q10 were emptied for it. pd3 (625 left, 30 differing) goes on.
 - **To judge from r1:** Midpoint (edgemidp s73, edgemid2 s108; perhaps mended by skasm's d9d680b61d and 30145f538d); where ours opens the triad's menu (live's opens upwards, its last row under the pointer and lit; os_menu.rs lights such a row); edgemid-face t1 s109 (EDGE in live, POINT in qa's candidate); triad3 t2 s54.
