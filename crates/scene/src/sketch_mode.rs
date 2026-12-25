@@ -9390,8 +9390,11 @@ impl SketchEditor {
 
     /// Set a value typed into an on-canvas pattern / transform label.
     /// A pattern box's typed value: set, its text kept for the spacing's dimension.
+    /// Transform's angle turns the way the drag went, however little (live2 hm1220-xfbox a, c: 15 typed after a level drag
+    /// just under the anchor, and after 15 deg clockwise, both 15 clockwise).
     pub fn type_pattern_value(&mut self, h: PatternHandle, v: f64, text: &str) {
-        self.set_pattern_value(h, v);
+        let clockwise = h == PatternHandle::Rotate && self.xf_angle.is_sign_negative();
+        self.set_pattern_value(h, if clockwise { -v } else { v });
         let k = match h {
             PatternHandle::LinearStep => 0,
             PatternHandle::LinearSecondStep => 1,
@@ -20765,6 +20768,11 @@ mod tests {
             let (_, at, _) = ed.pattern_value_labels(&d.sketch).into_iter().find(|x| x.0 == PatternHandle::Rotate).expect("the box");
             let off = (at - ed.pattern_center - ed.xf_offset) / px;
             assert!((off.length() - 181.0).abs() < 1e-6 && (off.y.atan2(off.x).to_degrees() - want).abs() < 1e-6, "{deg}: {off:?}");
+        }
+        for (dragged, turned) in [(-15.0, -20.0), (-0.0, -20.0), (0.0, 20.0), (15.0, 20.0)] {
+            ed.xf_angle = f64::to_radians(dragged);
+            ed.type_pattern_value(PatternHandle::Rotate, f64::to_radians(20.0), "20");
+            assert!((ed.xf_angle.to_degrees() - turned).abs() < 1e-9, "20 typed after {dragged}: {}", ed.xf_angle.to_degrees());
         }
     }
 

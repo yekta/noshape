@@ -400,7 +400,8 @@ enum TextStyle {
 
 /// Unit of an on-canvas pattern / transform value (`None`: an instance count).
 /// A Transform value box's text (live editing-gaps4): the rotation in degrees ("20 deg"), the scale factor to 8
-/// decimals ("1.28916351"; a typed 2 reads "2", live tr170-scale-type).
+/// decimals ("1.28916351"; a typed 2 reads "2", live tr170-scale-type). A turn either way reads without a sign (live2
+/// hm1220-xfbox c: 15 clockwise "15 deg").
 fn transform_value_text(h: crate::sketch_mode::PatternHandle, v: f64, units: &noshape_units::UnitPrefs) -> String {
     use crate::sketch_mode::PatternHandle as H;
     if h == H::Scale {
@@ -410,7 +411,7 @@ fn transform_value_text(h: crate::sketch_mode::PatternHandle, v: f64, units: &no
     if matches!(h, H::MoveX | H::MoveY) {
         return noshape_units::format_quantity(Quantity::new(v, Dim::LENGTH), units);
     }
-    let deg = v.to_degrees();
+    let deg = v.to_degrees().abs();
     if (deg - deg.round()).abs() < 1e-9 { format!("{} deg", deg.round()) } else { format!("{} deg", (deg * 1e4).round() / 1e4) }
 }
 
