@@ -4039,7 +4039,10 @@ impl AssemblyView {
                         }
                         ManipHandle::Ring(_) => DVec3::ZERO,
                     };
-                    self.manip_value = None;
+                    // (Else the box goes when the drag starts: a click on the triad leaves it, live hm1224-asm-triaddrag s20.)
+                    if self.explode_edit {
+                        self.manip_value = None;
+                    }
                     self.drag = Some(DragState {
                         top,
                         press: *position,
@@ -4179,6 +4182,8 @@ impl AssemblyView {
                     self.drag.as_mut().unwrap().started = true;
                     if free {
                         self.ui.after_triad_drag = None;
+                    } else {
+                        self.manip_value = None;
                     }
                     // A fixed instance does not move (live 562: no-drop cursor and
                     // the fix glyph, no message).

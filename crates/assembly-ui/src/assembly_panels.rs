@@ -383,6 +383,8 @@ pub struct ManipValue {
     /// How far the part went from `start`, along or about `axis` (m or rad; an angle never below zero).
     pub value: f64,
     pub explode: bool,
+    /// Left with Esc: a click doesn't give it the keyboard back.
+    pub left: bool,
     pub input: Entity<crate::quantity_field::QuantityInput>,
     _sub: Subscription,
 }
@@ -2421,6 +2423,9 @@ impl AssemblyView {
                 // box blurs; it stays shown (live). With the handle still held the box goes.
                 QuantityEvent::Escape => {
                     this.drop_dragged_box();
+                    if let Some(mv) = &mut this.manip_value {
+                        mv.left = true;
+                    }
                     window.focus(&this.focus, cx);
                 }
                 _ => {}
@@ -2431,7 +2436,7 @@ impl AssemblyView {
             s.focus(window, cx);
             s.select_all(window, cx);
         });
-        self.manip_value = Some(ManipValue { handle, axis, center: d.plane_point, ids: d.ids.clone(), start: d.start.clone(), value, explode: d.explode, input, _sub: sub });
+        self.manip_value = Some(ManipValue { handle, axis, center: d.plane_point, ids: d.ids.clone(), start: d.start.clone(), value, explode: d.explode, left: false, input, _sub: sub });
         cx.notify();
     }
 
@@ -2474,9 +2479,10 @@ impl AssemblyView {
         there.then(|| (mv.start.clone(), if mv.axis.dot(axis) < 0.0 { -mv.value } else { mv.value }))
     }
 
-    /// A click that changed nothing: the value box has the keyboard again, what was typed discarded.
+    /// A click that changed nothing: the value box has the keyboard again, what was typed discarded. Not one left with Esc
+    /// (live hm1224-asm-triad2 s32-s39).
     pub(super) fn refocus_manip_value(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(mv) = &self.manip_value else { return };
+        let Some(mv) = self.manip_value.as_ref().filter(|mv| !mv.left) else { return };
         let (input, text) = (mv.input.clone(), manip_text(mv.handle, mv.value, &self.units(cx)));
         let state = input.read(cx).state().clone();
         state.update(cx, |s, cx| s.focus(window, cx));

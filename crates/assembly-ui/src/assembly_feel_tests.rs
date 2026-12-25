@@ -2820,6 +2820,22 @@ fn the_triads_box_keeps_the_keyboard_and_counts_on(cx: &mut TestAppContext) {
     assert_eq!(picked(cx), (0, 0), "the second one clears the selection");
 }
 
+/// Live hm1224-asm-triad2 s32-s39 (two takes): Esc after a drag takes the keyboard out of the box, which stays; the next empty
+/// click keeps the selection and leaves the keyboard where it is.
+#[gpui::test]
+fn esc_in_the_triads_box_leaves_it_and_a_click_does_not_come_back(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (window, view, _, _) = part_2_picked_as_live(cx, "triad-box-esc");
+    let picked = |cx: &mut TestAppContext| cx.update(|cx| (view.read(cx).selected.len(), view.read(cx).ui.entity_sel.len()));
+    drag_handle(cx, window, &view, crate::assembly_scene::ManipHandle::Axis(0), DVec2::new(50.2, 14.5), DVec2::new(30.0, 0.0));
+    assert_eq!(triad_box(cx, window, &view), Some(("1.9 mm".into(), true)), "after the release");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+    settle(cx, window, &view);
+    assert_eq!((picked(cx), triad_box(cx, window, &view)), ((1, 1), Some(("1.9 mm".into(), false))), "after Esc");
+    click_at(cx, window, &view, DVec2::new(40.0, 40.0));
+    assert_eq!((picked(cx), triad_box(cx, window, &view)), ((1, 1), Some(("1.9 mm".into(), false))), "after an empty click");
+}
+
 /// Live hm1224-asm-triad3 (two takes): 7 typed while an arrow is held stays in its box, the part going on with the
 /// pointer and staying where it's let go; Enter while held puts the drag's value back, the part unmoved by it.
 #[gpui::test]
