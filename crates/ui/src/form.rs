@@ -389,7 +389,7 @@ pub fn input_box<E: Styled>(mut field: E) -> E {
 /// An [`input_box`] in a row of them: all as high, with text of one size.
 pub fn line_box<E: Styled>(field: E) -> E {
     let field = input_box(field);
-    if floating() { field.h(px(t().size.control_small)).text_size(field_text(0.)) } else { field }
+    if floating() { field.h(px(t().size.control_small)).text_size(typed_size(0.)) } else { field }
 }
 
 /// The [`line_box`] around a text field, which stands in its middle.
@@ -399,7 +399,7 @@ pub fn line_field(field: Div) -> Div {
 }
 
 /// The size of a field's text whose size is typed into the screen.
-pub fn field_text(own: f32) -> gpui_kit::Pixels {
+pub fn typed_size(own: f32) -> gpui_kit::Pixels {
     px(if floating() { t().drawing_dialog.text } else { own })
 }
 
