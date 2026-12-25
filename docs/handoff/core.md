@@ -1,72 +1,59 @@
 # core: state
 
-Rewritten 23:51 UTC, 12-24.
-**Lead 23:3x: the v0.4.113 candidate is named (fb6ed5490a), main is open: land the fillet stack once its whole round is clean on the final code, then the gentle Fill; no deadline. vibe2 only for the land queue until qa's verdict.**
-08:32:52: I emptied ~/agents on vibe2 and spark by mistake (rmwt.sh without a name). The lead runs the recovery; restore nothing yourself, and
-leave vibe2's ~/recovered-agents-1224 to qa. core-scratch/rmwt.sh takes <host> <core-name>, one host a call. Kept data: ~/keep/core on the hosts.
-Lead 22:5x: NO rb.sh run of mine on vibe2 until qa's verdict on the 05:00 release (DECISIONS 22:40), GCC 13 checks wait for it too. ymini for everything (ymini2 after qa's
-timings); spark only for small tests, one at a time (DECISIONS; if it stops answering, start nothing there and tell the lead).
-Order: the fillet stack with the one-edge corner, full checks, land (the go is given, above); then RAIL-EDGE-FILLET-ALONE,
-FILL-G0-LAYOUT. If a saved document changes shape, name it and say which shape is right. A finding of qa on the release comes before everything.
-**parked/core-t2red = a9ea39e380 (the draft fix): bool's gate tests that exact commit; don't rebase it or push to it.** The dock landed (479a8b793f, on the 05:00 list).
+Rewritten 01:21 UTC, 12-25.
+**Lead 01:20: "Until qa's release checks on the Macs are done: your running Move face parity on ymini may finish, start nothing new on either Mac."** spark stays open for small tests, one at a time.
+Lead: vibe2 only for the land queue until qa's verdict on v0.4.113 (a GCC 13 check there waits too); that queue is held until about 03:00: queue as usual, fetch first, land.sh from today's main,
+clippy on spark (or ymini2 once the Macs are free) before it, as land.sh skips it now. A finding of qa on the release comes before everything.
+Order: the fillet stack once its round is clean on the final code (if a saved document changes shape, name it and say which shape is right), then the oldest open P1/P2 tickets.
+08:32:52, 12-24: I emptied ~/agents on vibe2 and spark by mistake. The lead runs the recovery: restore nothing, leave vibe2's ~/recovered-agents-1224 to qa. rmwt.sh takes <host> <core-name>. Kept data: ~/keep/core.
 
-**00:15 UTC, 12-25, newer than what stands below:**
-- Lead: vibe2's land queue is held until about 03:00. Queue as usual, but fetch first and use land.sh from today's main (it skips clippy on vibe2); clippy on ymini2 or spark before that.
-- Stack head is now e55af3137b (a clippy warning in tight.rs fixed; the copy waiting on ymini2 has it, .stack.patch too). Spark, before that fix: features_a 70, model-core 166, model 871 passed, 0 failed; kernel running (/tmp/core-cc.log).
-  Final head e55af3137b on spark: clippy without a warning, features_a 190 passed; kernel 776 passed. Only core-chain3's round on ymini2 is left (waiting for its slot at 00:24), then queue.
-- Gentle Fill e413eebaac: ALL CHECKS CLEAN (parity, 34 patches 0 to look at, 0 of 3118 features differ, 0 slower than main). Left: read its times against v0.4.111 (/tmp/core-chain2.log), squash, rebase, clippy, land.sh.
-- Move face turned over: parked/core-turnedface amended (the face found by its plane), clippy and 19 move_face tests green. Left: shapes over all documents, live2's angles.
+## Running now (nothing else of mine runs or waits on a Mac)
+- ymini: Move face's parity and suites (core-tight5, .mp.sh; /tmp/core-mp.log is written while it runs, a Bash task waits for it). At 01:21 both builds and main's parity (MB) were done; MF's parity, then model-core --lib and
+  model --test all follow. Clean = "parity lines" with no diff but whole-model lines (compare the "SCORE.md row"s of ymini tmp/core-s4/{MB,MF}/all?.log) and both rc 0.
+- spark: the left-out-edge test (core-gentle, .lp.sh; /tmp/core-lp.log).
+- Land queue on vibe2: the gentle Fill c002fe7069 (QUEUED 00:59, checked once the hold ends).
 
-## 1. The stack: branch core-stack (parked/core-stack, checked out in core-gaparc), five commits on 479a8b793f + two WIP ones (fold both into the fifth)
-4f1416032f, 63290fbabc, acb7b083ed, b2603d6c4a, 6353c71e68, WIP 4114f58ffb (concave_first before OCCT only at square corners), WIP 93d38c9760 (head: work budget, MEASURING).
-1 HELIX-START-ANGLE. 2 RAIL-EDGE-FILLET-ALONE at 1 mm (its 0.1 mm: RAIL-EDGE-FILLET-SMALL, P3). 3 FILLET-TIGHT-CORNER. 4 FILLET-RUN-ON-OVERCUT + FILLET-L-CORNER.
-5 The bracket's corner on one side, live2's 12 cases as a test (features_a.rs a_brackets_inner_corner_is_rounded_as_in_live). No C++.
-**With 4114f58ffb (binary tmp/core-s4/TI on ymini, 22:17 UTC):** features_a 190 passed; parity: no value differs from main's kept logs. First pick half (97 documents,
-ymini tmp/core-s4/shp/TI-pm0.txt): 104 differ; c2-steak-mold-draft and c2-housing-draft equal main again. 7 "Ok before, Error now" (exercise-jonathan, cf-point-pattern,
-clamp-guillem, c2-cov-frame-gusset: a straight edge between concave arcs, alone): main cut 1.2 to 1.7 times what the edge's length allows; live refuses it (bracket case f):
-the error is right. Ok -> Ok: tori for B-spline corners as live's (knob-tim, bushing2-0-joshua, cf-mortise-and-tenon); the outline rounded on past the face with
-propagation (exercise-evana, exercise-anthony). NOT LOOKED AT: Ok -> Ok faces of c2-duct-multipart, c2-rib-wrap, cf-transform-pattern, clamp-guillem.
-**23:51: the budget is set and the WIPs are folded; five commits rebased on 2f67e5c52c (head 7980997ba5, pushed).** Measured over 29 documents' picks: the largest accepted corner try
-took 40,058 steps at a square corner and 6,479 at another; refused ones up to 2.7 M. Budgets (MixedCorners::work in detail.rs): 240k and 60k. Not compiled yet at the time of writing.
-**The whole round runs by itself on ymini2: unit core-chain3** (/tmp/core-chain3.log; step log /tmp/core-job3.log): .r1.sh (builds DM = this tree without the stack, by .stack.patch, and TI;
-parity of both), .r2.sh (both pick halves, DM against TI: shp/TI-pm0.txt, -pm1.txt), .chk0.sh TI (fil1 picks, shapes of 195 documents, tools' work, times against DM and r111cli). Everything on ymini2, so times compare.
-If only the stack's crates files change, write .stack.patch again (git diff origin/main..HEAD -- crates) before a rerun. Spark: clippy + features_a, model-core, model, kernel tests -> /tmp/core-cc.log (a Bash task; dies with the session).
-TO READ in the picks: the slow failing ones (c2-rib-wrap face (2.4684, -16.4921, 40.2491), c2-loft-paths-guides, cf-wiring, cf-hose-routing, bracket03-mattie, c2-tpd-fillet-variable), the 7 Ok -> Error above again and no others,
-the Ok -> Ok faces not looked at, "never tried" ones with .miss2.sh. Then: check doubled ticket rows (RAIL-EDGE-FILLET-ALONE stands twice on main, lines 56/57: take one out in the stack), land.sh, sha to the lead, clean up.
+## 1. The fillet stack: branch core-stack = parked/core-stack e55af3137b, checked out in core-gaparc, five commits on 2f67e5c52c, no C++
+1 HELIX-START-ANGLE. 2 RAIL-EDGE-FILLET-ALONE at 1 mm. 3 FILLET-TIGHT-CORNER. 4 FILLET-RUN-ON-OVERCUT + FILLET-L-CORNER. 5 the bracket's corner on one side, live2's 12 cases as a test.
+- Done on this head: clippy without a warning, features_a 190, kernel 776 (spark); before the clippy fix model-core 166, model 871. **Parity on ymini2: no difference** (DM = main without the stack, TI = with it:
+  2562 features and 162 models match in both; the one extra line is a print artefact).
+- NOT DONE: the picks, shapes and times. They were waiting for ymini2's slot, never started; I took them out of the queue at 01:21 (units core-chain3 and core-lo stopped).
+  **When the Macs are free:** `systemd-run -q --unit core-chain4 -E HOME=/root -E PATH="$PATH" -E TERM=xterm bash /root/core-scratch/duct/chain4.sh` -> /tmp/core-chain4.log, ends "## CHAIN4 DONE". It runs .r2.sh (both pick
+  halves, DM against TI: ymini2 tmp/core-s4/shp/TI-pm0.txt, -pm1.txt), then .chk0.sh TI (fil1 picks, shapes of 195 documents, tools' work, times against DM and v0.4.111). The binaries DM and TI are built; if the folder
+  was cleaned (idle a day) run .r1.sh first. If crates change: write .stack.patch again (git diff origin/main..HEAD -- crates, on the same base).
+- TO READ in the picks: "Ok before, Error now" only at the 7 known ones, where main over-cuts 1.2 to 1.7 times and live refuses (exercise-jonathan edge (60,45,0), faces (60,25,1), (60,45,1); cf-point-pattern edge
+  (0,-111.125,6.35); clamp-guillem edge (-27.5,-6,40); c2-cov-frame-gusset edges (23.2918,0,500), (776.7082,0,500)). Ok -> Ok explained: knob-tim, bushing2-0-joshua, cf-mortise-and-tenon, exercise-evana, exercise-anthony.
+  Not looked at: c2-duct-multipart faces (-226.2015,282.9761,227.3256), (-130,125,50), (-300,429.1633,325); c2-rib-wrap face (16.1357,4.2096,30.4602); cf-transform-pattern face (5.548,-37.5958,27.5); clamp-guillem faces
+  (17.5,-12.5,11.25), (-27.5,-3,21.3815), (89.5,-8.5,9.7321). Slow failing ones to time again: c2-rib-wrap face (2.4684,-16.4921,40.2491) 0.24 -> 12 s, c2-loft-paths-guides, cf-wiring, cf-hose-routing,
+  bracket03-mattie, c2-tpd-fillet-variable, c2-surf-workshop-singularities, c2-housing-draft (from before the corner tries' work budget). "never tried": .miss2.sh (put DM and TI in it).
+- Then: rebase on origin/main, take one of the two RAIL-EDGE-FILLET-ALONE rows out of TICKETS.md, look for other doubled rows, land.sh, sha to the lead. After the land remove core-gaparc and its host copies (spark, vibe2 too),
+  branches core-tightcorner, core-runon, core-tight5, core-fil3 and their parked copies, vibe2 ~/tmp/core/ref, ymini tmp/core-s4/{hang,hangq,meas,negk,TC}.
 
-## 2. FILL-G0-LAYOUT, a part that can land: worktree core-gentle (parked/core-gentle, head e413eebaac, WIP commits on 2f9e3ce55c: squash them)
-A Fill of position-only edges no steeper than 45 degrees bends as live's (|D3|^2 + |D2|^2 / area over the whole box) over its plain projection: 0.01 to 0.74 mm off live's on seven
-synthetic triangles of 100 mm (C++, test a_gentle_g0_fill_bends_as_live), 0.4 to 3.4 in a Python model of today's fill. Two or more edges only, and not round a near conic
-(off_conic > 0.04): there a bowl costs that bending nothing and the height doesn't settle (live's closed spline 0.4 to 6.6 mm off with the mesh and the rim's weight, an octagon
-moves by 0.3; core-scratch/fill/uv/r2-r5.py). Those and steep rims keep today's fill; the ticket says so and stays open.
-g++-13 build 0 (e413eebaac's C++). An earlier version (without the conic rule) passed all kernel, model-core and model tests but the closed spline's case, since taken out; the final one passes all (764, 165, 866). Left: core-chain2's steps, then an own land after the stack.
+## 2. The gentle Fill (FILL-G0-LAYOUT, a part): c002fe7069, queued; parked/core-gentle
+A Fill of position-only edges no steeper than 45 degrees bends as live's, 0.01 to 0.74 mm off on 100 mm triangles (0.4 to 3.4 before, in a model). All checks clean: parity, 34 patches, 0 of 3118 features differ, no feature slower than
+main (against v0.4.111 only five Shells, which this change doesn't touch), kernel 777 passed after the rebase, no clippy warning, g++-13 build 0. If it fails in the queue: its commit is on parked/core-gentle, the worktree
+core-gentle holds another branch now. The ticket stays open for steep rims (live's (u, v) layout isn't known).
 
-**Parity of the gentle Fill (GF on ymini against DB): no difference (same 2562 features and 162 models).** Left: unit core-chain2's .chkg.sh GF (patches.py, shapes, times; /tmp/core-chain2.log), then squash and land after the stack.
+## 3. Move face turned over: core-turnedface = parked/core-turnedface, in core-tight5, on today's main (MOVE-FACE-ROTATE-100-NO-ERROR, closed in the commit)
+A planar side rotated past its neighbour is an error, as live; now only where the rotation MADE a face on that plane looking the other way (a part that had one already isn't refused). Clippy and 19 move_face tests green,
+0 of 3118 features differ over 195 documents. Left: the running parity and suites, then `git fetch`, rebase, land.sh. live2's angles (80 to 350 degrees) are asked for in the relay file, no answer yet; they don't hold the land.
 
-## 2b. New: Move face turned over (parked/core-turnedface 5ea35ccf54, on main; MOVE-FACE-ROTATE-100-NO-ERROR, P2)
-A planar side rotated past its neighbour (100 degrees about its top edge) is an error, as live: the part would lie on the face's wrong side. Test move_face_rotated_past_its_neighbour_is_an_error (features_c.rs).
-Tests and clippy on spark -> /tmp/core-tf.log. Before landing: shapes over all documents (no saved Ok -> Error) and live2's angles (80 to 350 degrees, asked in the relay file).
+## 4. A picked edge left sharp without a word: core-leftpick = parked/core-leftpick b8e5f4ed26 (WIP), in core-gentle, on the stack's head (part of FILLET-FACE-CHAIN-VERTEX, P2; main and v0.4.111 alike)
+Synthetic duct, eS + eF at 1 mm or eF with propagation: Ok with only eS rounded (-1.9722 mm3). The rolling balls' run-on way makes both tools and its Boolean loses one; nothing checked it. Written, not yet compiled:
+`edge_left` at the end of `sections` (blend_section.rs) refuses a result where a rounded edge's middle still lies on an edge, and `one_after_another` (detail.rs, the last fallback) rounds edges in line one by one.
+Live refuses these picks; each alone is -1.9732 / -2.0782 in live, so both should give about -4.05. The test a_lips_round_stops_where... (features_a.rs) prints the four picks' values: put the right ones in as asserts.
+Before landing: the count over all documents (`bash /root/core-scratch/duct/lo.sh`, now waits for unit core-chain4, checks core-leftout out in core-tight5, ymini2, /tmp/core-lo.log: only when the Macs are free and core-tight5 is),
+the usual round, no saved Ok -> Error (else a ScopeRule).
 
-## 2c. LEFT-OUT: a pick left sharp without a word (parked/core-leftout; part of FILLET-FACE-CHAIN-VERTEX)
-Unit core-lo waits for core-chain3, checks out core-leftout in core-tight5 and counts left-out picks over 195 documents (.lo.sh on ymini2, /tmp/core-lo.log). The small duct's eS,eF: the rolling balls' run-on way is the last
-to work ("run on: 2 tools, 2 pieces kept", 1.716 + 0.424 mm3), the result equals eS alone (-1.9722). Live: Error; each edge alone works in ours, so the last fallback would round them one at a time.
-
-## 3. Next
+## 5. Next
 - FILLET-REFUSAL-MINUTES: TOOLS_WORK (blend_section.rs, still u64::MAX / 2) from .chk0.sh's "tools work" list, well above the largest accepted, with core-scratch/ref/v2.sh and ref/syn.py; the
   hanging picks (timed by .hang.sh, /tmp/core-chain2.log): c2-surf-workshop-loft (41.4094, 21.7199, 30.8378) and (43.6064, 0, 35.9207), c2-config-parts-nuts face (3.0311, -1.75, 2.0303), c2-config-parts-screws, cf-wave-spring. Own commit.
-- LEFT-OUT (part of FILLET-FACE-CHAIN-VERTEX, P2; main, v0.4.111 and the stack alike): on the synthetic duct (core-scratch/duct/duct.py, SM=1) eF with propagation, and eS + eF,
-  come out Ok with only eS rounded (-1.9722 mm3): the edge picked stays sharp without a word; live: Error. Idea: after a fillet, a sharp pick whose middle still lies on an edge
-  of the part (edge_middles, still_edge in detail.rs on core-leftout) makes that try an error, so the next fallback runs, the last one each edge on its own (eS alone and eF alone
-  both build). FIRST the count from .lo.sh: a saved document's feature mustn't go Ok -> Error (else a ScopeRule). Which route accepts it isn't known (OCCT's own result, probably).
-- RAIL-EDGE-FILLET-SMALL (P3, 0.0008 mm3). KNIFE-KEPT-EDGE, REVOLVE-POLE-VERTEX, BOUNDARY-HELD-FREE-RIM's rest (P3). IMPELLER-47-SPEED.
-- Looked at 23:0x: MOVE-FACE-EXTEND was fixed 12-18 (37ad872b47), closed. Oldest open P2s of mine that are real: IMPORT-ANALYTIC, IMPORT-SPLIT-TOUCHING-LOOPS, CHAMFER-FAIL-RETRIES
-  (240 ms, one fuzz document).
-- bool's stack carries a9ea39e380; two fillets of c2-impeller-loft fail with it ("Ansaugflansch zum Gehaeuse", "Flansch zum Stroemungskanal"): if bool asks, help find whether they run out of steps.
-- Requests to live2 go at the end of /root/lead-scratch/relay/live2-c153-0750.md; none open.
+- Oldest open P2s of mine that are real: IMPORT-ANALYTIC, IMPORT-SPLIT-TOUCHING-LOOPS, CHAMFER-FAIL-RETRIES (240 ms, one fuzz document). P3: RAIL-EDGE-FILLET-SMALL, KNIFE-KEPT-EDGE, REVOLVE-POLE-VERTEX, BOUNDARY-HELD-FREE-RIM's rest. IMPELLER-47-SPEED.
+- The draft fix is on main (b1c61bcf6c, was parked/core-t2red a9ea39e380). If bool asks about c2-impeller-loft's two fillets ("Ansaugflansch zum Gehaeuse", "Flansch zum Stroemungskanal"): find out whether they run out of steps.
+- Requests to live2 go at the end of /root/lead-scratch/relay/live2-c153-0750.md; one open (Move face Rotate angles).
 
-## Check set on ymini2 (tmp/core-s4)
-q252 holds 195 documents. DB = main of 7cca160432 (cli, par, shp/DB walks), DK = the dock branch, GP = core-dockspeed, r111cli = v0.4.111;
-pk + pkdocs: qa's picks. Copies of the check scripts: core-scratch/rail. Never load env.sh over plain ssh while my own job holds the slot.
+## Check set on ymini2 (tmp/core-s4; ymini has the same q252, pk, pkdocs, r111cli)
+q252 holds 195 documents, r111cli = v0.4.111, pk + pkdocs: qa's picks. Copies of the check scripts: core-scratch/rail. Never load env.sh over plain ssh while my own job holds the slot.
 
 ## Known
 - BRITATAP-FILL-VOLUME is parked, inside live's band (core-scratch/bsurf/NOTE.txt, end).
