@@ -1343,7 +1343,7 @@ impl Render for MetaForm {
                 .px(px(15.))
                 .border_b_1()
                 .border_color(noshape_ui::rule(rgb(0xcccccc)))
-                .child(div().pl(px(4.)).text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x333333)).truncate().child(title.clone()))
+                .child(noshape_ui::modal_word(div().pl(px(4.)).text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x333333)).truncate(), false).child(title.clone()))
         };
         let (header, form_header) = (header_row(false), header_row(true));
         v_flex()

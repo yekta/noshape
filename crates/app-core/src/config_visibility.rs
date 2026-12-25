@@ -1053,13 +1053,14 @@ impl Render for VisibilityDialog {
         let header = h_flex()
             .h(px(54.))
             .px(px(10.))
+            .map(noshape_ui::modal_top)
             .border_b_1()
             .border_color(os::modal_rule())
             .child(
                 h_flex()
                     .w(relative(0.75))
                     .justify_between()
-                    .child(h_flex().gap(px(8.)).child(div().text_size(px(20.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(TITLE)).child("Configuration visibility conditions")).children(more))
+                    .child(h_flex().gap(px(8.)).child(noshape_ui::modal_word(div().text_size(px(20.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(TITLE)), false).child("Configuration visibility conditions")).children(more))
                     .child(filter),
             )
             .child(div().flex_1())

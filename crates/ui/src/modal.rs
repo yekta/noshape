@@ -34,6 +34,12 @@ pub fn modal_title(page: bool) -> Div {
     div().text_size(px(look.title)).text_color(paint(ink)).font_weight(FontWeight(heavy)).whitespace_nowrap()
 }
 
+/// The title row of a dialog that draws it itself.
+pub fn modal_top(row: Div) -> Div {
+    let look = &t().modal;
+    if floating() { row.h(px(look.header)).pl(px(look.left)).pr(px(look.right)) } else { row }
+}
+
 /// A word of a title that has several, `lead` before the names it leads to; styled as the screen has it in Classic.
 pub fn modal_word<E: Styled>(word: E, lead: bool) -> E {
     if !floating() {

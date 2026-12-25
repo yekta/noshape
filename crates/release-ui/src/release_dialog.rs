@@ -691,7 +691,7 @@ impl Render for AddItemsDialog {
         }
         v_flex()
             .w_full()
-            .child(h_flex().h(px(56.)).px(px(10.)).child(div().text_size(px(20.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(title)))
+            .child(h_flex().h(px(56.)).px(px(10.)).map(noshape_ui::modal_top).child(noshape_ui::modal_word(div().text_size(px(20.)).font_weight(FontWeight::MEDIUM).text_color(pal.text), false).child(title)))
             .child(
                 h_flex()
                     .h(px(510.))
@@ -2889,7 +2889,8 @@ impl Render for ReleaseDialog {
                     .h(px(50.))
                     .px(px(10.))
                     .gap(px(10.))
-                    .child(div().text_size(px(20.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).whitespace_nowrap().child(title))
+                    .map(noshape_ui::modal_top)
+                    .child(noshape_ui::modal_word(div().text_size(px(20.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).whitespace_nowrap(), false).child(title))
                     // Help: Refresh "to make sure you have the latest iteration of the objects".
                     .when(self.mode == Mode::Release, |d| d.child(boxed("rel-refresh".into(), "refresh", "Refresh", cx).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.refresh(window, cx)))))
                     // "Approved by …" / "Rejected by …" (Onshape's strings), or the candidate's state.
@@ -3384,9 +3385,9 @@ pub fn open_revision_history(doc: Entity<DocModel>, part_number: String, window:
                             .gap(px(6.))
                             .text_size(px(14.))
                             .text_color(pal.text)
-                            .child(div().text_size(px(22.)).font_weight(noshape_ui::bold()).child(e.revision.clone()))
-                            .child(div().text_size(px(17.)).child(crate::ui::user_text(author)))
-                            .child(div().text_size(px(18.)).font_weight(FontWeight::SEMIBOLD).child(crate::ui::user_text(pkg.name.clone())))
+                            .child(noshape_ui::modal_word(div().text_size(px(22.)).font_weight(noshape_ui::bold()), false).child(e.revision.clone()))
+                            .child(div().text_size(noshape_ui::pane_text(17.)).child(crate::ui::user_text(author)))
+                            .child(noshape_ui::modal_word(div().text_size(px(18.)).font_weight(FontWeight::SEMIBOLD), false).child(crate::ui::user_text(pkg.name.clone())))
                             .child(div().child(crate::start_library::format_onshape_time(pkg.created)))
                             // Live: "Version: <name> ↗" (Open in new tab: a window on that version).
                             .child(field("Version:", version_name.clone()).child(
@@ -3420,7 +3421,7 @@ pub fn open_revision_history(doc: Entity<DocModel>, part_number: String, window:
         let dialog = os::modal(dialog, "Revision history", 640.);
         let dialog = if noshape_ui::floating() { dialog.p(px(noshape_ui::t().modal.pad)) } else { dialog };
         dialog
-            .title(v_flex().gap(px(14.)).child(div().text_size(px(24.)).font_weight(FontWeight::MEDIUM).child("Revision history")).child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(part_number.clone())))
+            .title(v_flex().gap(px(14.)).child(noshape_ui::modal_word(div().text_size(px(24.)).font_weight(FontWeight::MEDIUM), false).child("Revision history")).child(noshape_ui::modal_word(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text), true).child(part_number.clone())))
             .child(rows)
             .footer(os::modal_footer().child(os::modal_cancel(os::cancel_button("rh-close", "Close", cx))))
     });
