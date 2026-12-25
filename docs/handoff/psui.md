@@ -43,6 +43,12 @@ Lead 19:04: land the two below, then in this order: FLANGE-EDIT-HISTORY-ERROR, e
 - Queued: unit psui-tpc (ymini, was waiting for its slot): drawing-ui tests and clippy over the workspace -> tpc.log. Unit psui-landtips waits for it and for land-loop.log, then lands by itself if both are green -> land-tips.log ("NOT LANDED: …" says why not). Leave psui-undo alone until it says QUEUED.
 - After the land: tell the lead in at most five lines, with the frame time.
 
+**3. State 19:17, in the lead's order** (89db8151 is queued and checked again since 19:13; psui-uf3 may change branch):
+- FLANGE-EDIT-HISTORY-ERROR + edge reach: psui-uf3, branch psui-reach = 115017dac7, squashed to three commits on main of 19:14 (before: psui-reach-pre). Unit psui-er2 -> er2.log (ymini2: render, app-core, assembly-ui, part-studio-ui, clippy). Queue it only after 89db8151 has landed (same worktree: it would replace that job) and its takes are judged.
+- spark: r1.lst now has 174 takes, sorted: the flange session, capp/mapp pairs (old and new reach), Midpoint, 11 triad menus, triad drags, boxes, the rest. It waits behind qa's v0.4.115 plays (which go first) and four older tickets; nothing is stuck.
+- Triad menus: the 11 takes are asm-triad-*; live's state has `list.highlighted`: the last row when the menu opens upwards, 26 of 29 when its top meets the window's (asm-triad-rotate-*). Our os_menu.rs has both rules; no play of them on a recent build exists.
+- TAKE-DRW-HELD-POSITION is ticked (the replay compares at the release, c92048c76f): nothing left.
+
 **Then the list** (as of 16:59; HELD-POSITION is on main as c4dd356bb7, and edge reach mends FLANGE-EDIT-HISTORY-ERROR, so both of those need only their takes looked at):
 
 Order from the lead (15:48): a failed land first; then the flange ticket, edge reach, the Midpoint replay with the triad menus, HELD-POSITION. spark is with the release until about 17:45. At most 40 lines a command, one ticket on each Mac, end the turn at 180k, report only a land or a failure.
