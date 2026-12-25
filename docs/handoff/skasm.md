@@ -37,23 +37,22 @@ agent/skasm-ell (the next batch, see 3): `git checkout agent/skasm-next` before 
 **2. What runs where (scripts and logs in /root/tmp/skasm, units skasm-<name>):**
 - **Crate tests: green.** sketch, scene, part-studio-ui on ymini2 at 00:04, 2,451 passed, none failed (s5.log).
 - **Clippy: 0** (s8, ymini2, 01:50) on sketch, scene, part-studio-ui, noshape, for the stack and the batch up to 3b12004b2b.
-- **s15 (ymini2, its own ticket): crate tests of agent/skasm-ell** (sketch, scene, part-studio-ui), then the app's ui_script tests.
-  s15.log: TESTS 0, APPTESTS 0, END; still running at 01:59. In spark's place (s13 there is withdrawn, and s2's APPTESTS).
+- **ymini2, one after the other: s19** (tests of the hidden point's fix), then **s20** (all crate tests and clippy of agent/skasm-ell with
+  every fix below: s20.log TREE, TESTS, CLIPPY, END). s15's app script tests: green (02:22).
 - **s14 (spark) took over from s2, which is stopped.** p6.lst's first job (since 00:59) ends once the takes then playing are done; its
   results are in p6.res. The takes not played yet follow as a new slot job, 40 minutes at most (none starts after 16), again and again
   until each has a line. **No DONE counts: s14.log's "TAKES p6.lst N match of M played, K NOT PLAYED" is full only when K is 0.** Then all
   takes with the player in jobs of 38 minutes: "PLAYED all7 N of 3022", "all7 played ... NEW ... WORSE" (all7.res), END.
-- **p6 so far (01:49):** 26 of 40 played, 18 match, nothing that counts against the stack. The other 14 wait for the slot (p6.lst.r1) behind
-  psui's two jobs. The eight that differ: perplevel t1 s34, ses-editlate t2 s38, ses-arcprofile t1 s102: only when a message or tooltip
-  shows (arcprofile t2 passes s102). perppoint t1 s323: see 6. rare-snap t2 s127, rare-level t2 s73, ses-editlate t1 s97, ses-arcprofile t2
-  s151: the next batch's (see 3). `ov.py DIR TAKE STEP` prints live against ours at a step (p6o/ holds four of these app runs).
+- **p6 is done (03:36): all 40 app takes played, 26 match, nothing counts against the stack.** The 14 that differ: perplevel t1 s34,
+  ses-editlate t2 s38, ses-arcprofile t1 s102: a message's timing. perppoint t1 s323: see 6. rare-snap, rare-level, ses-editlate t1 s97,
+  ses-arcprofile t2 s151, dt157-aligned-rect-drag-c s28 (a337a87fb4), cn163-sym-lines and cc192-symmetric-arcs (12e48079b4): fixed in the
+  next batch. sk28-fillet-four-corners s21 (a jump and click beside the open radius box: nothing lit in live, one take), sp154c s43 (Min or
+  Max dist where both are equal), keysel s177: older than the stack too. `lo.py DIR TAKE A B` prints both sides of some steps.
 - **Look first in all7: sk28-trim-drag-through-undo s24.** In all5 (the stack) our line isn't drawn at all; all1 to all4 drew it with
   VERTICAL for live's PERPENDICULAR. Load, or one of the stack's commits: replay it alone if it's still so.
 - **s6 (spark, after s14): the baseline.** The same player on the code before the stack (agent/skasm-basep), over every take that differs in
   all7 or first7: base7.res. **Only a take worse there than here counts against the stack**: compare by take, first step and field.
 - **s12 (spark, after s6): 100 short takes the player sees differ, in app-74** (p8.lst, p8.res): what differs there too is real.
-- **s17 (ymini2, after s16; replaces s3): the debug run** for the crowded corner (dbg.py patches skasm-next and s17 takes it back;
-  s17.log, SNAPDBG lines): don't touch skasm-next until its END. Only the block's corner (40, 30) beside a line's midpoint is off, by 2 px.
 - App takes on spark run 5 apps at once (bis2.sh, DECISIONS 02:16); one that times out or differs only at a timed step again with 3
   (`bis2.sh LIST 3`).
 - s14, s6 and s12 use the worktree skasm-par, s6 switches its branch: don't touch it until s12's END. The jobs: rounds.inc
@@ -64,11 +63,11 @@ agent/skasm-ell (the next batch, see 3): `git checkout agent/skasm-next` before 
 - Scans over a player run (from anywhere): drags.py DIR and clicks.py DIR list every drag / click that starts equal and ends different, not
   only a take's first difference; cs.py DIR TAKE STEP.. shows the clicks with what lies near; mv.py DIR TAKE A B what moves.
 
-**What comes next:** read s14.log, s6.log, s15.log, s16.log. If nothing is worse than the baseline: check out agent/skasm-next,
+**What comes next:** read s14.log, s6.log, s19.log, s20.log. If nothing is worse than the baseline: check out agent/skasm-next,
 rebase on origin/main, `git diff --stat origin/main...HEAD`, land.sh in a unit; then the tickets with the landed hashes. If a commit makes
 a take worse, take that one commit out or fix it.
 
-**3. Next batch, on agent/skasm-ell (on top of the stack, not in it), tests not run yet:**
+**3. Next batch, on agent/skasm-ell (12e48079b4, on top of the stack, not in it), all tests in s20:**
 - 71411896d2 ellipse clicks (live2 hm1224-ellclick): the 2nd and 3rd click take a point or a line's end, never a line or its middle.
 - a337a87fb4 a tilted rectangle's dragged corner keeps the sides' directions and the corner across (dt157-aligned-rect-drag-c, -free).
 - 4c57cc95b0 the take player opens each take with its own Show constraints (four cd458 / cd463 fillet drags differed by that alone).
@@ -89,10 +88,11 @@ a take worse, take that one commit out or fix it.
 - 5ad8073619 what a drag holds stays put, not 1 % along (live2 hm1223-feel-bracket s217)
 - a5a9b3bd4f a dimension's value covers a curve up to 14 px below its middle (live2 hm1224-dimown4 s487)
 - f6e576f1d9 a level line with an end on a slanted one goes all the way with the pointer (live2 hm1221-userflow4 s331)
-- s15 (02:05, ymini2, batch up to 3b12004b2b): crate tests green but the two new tests a_level_slots_side_... (its test lacked the slot's
-  width, fixed) and an_angled_lines_end_... (fixed by angled_line_foot); its app tests run after. **s16 (ymini2, after s15)** runs the
-  crate tests and clippy of whatever agent/skasm-ell is then: s16.log TREE, TESTS, CLIPPY, END. If the still-weight commit (100 to 1e4)
-  breaks other drags, take that one commit out.
+- e8e43c91ae two tests set to what live recorded (a circle's centre 1 px beside plumb over a line's end: COINCIDENT there; the drop on a rim)
+- 6e795f8ec4 a line started on a model corner and undone (or its first click escaped) leaves no hidden point there: it took a pointer 8 px
+  off, the crowded corner's s2505 and s2523
+- 1b5d982625 the still weight 1000, not 1e4 (at 1e4 a filleted rectangle's top line stayed 1 nm long instead of closing); goes with 5ad8073619
+- 12e48079b4 with Show constraints on, no icons at the Origin for points level or plumb with it: they took a click on a line there
 - Clippy (s8) of the stack and the batch up to 3b12004b2b: 0, at 01:50.
 
 **4. qa's three tickets:**
@@ -114,12 +114,8 @@ a take worse, take that one commit out or fix it.
 - perppoint s323, s403, s483: asked live2 (SQUARE-OR-PLUMB, 01:37): the place further right on the screen, or which side the view is
   from. ev1213-sketch-circle-rim-on-line-endpoint s17: asked (RIM-ON-LINE-END). sp154-equal-arcs s45 (live r 14.003, ours 14.616) and
   sp188-horizontal-ends s35: one take each, no solver step I tried gives live's numbers: listed, not fitted.
-- SKETCH-SNAP-PRIORITY-CROWDED (P1), eight states, t1 = t2: play with starts.json beside the takes, read with clus.py / cells2.py
-  (vibe2 ~/tmp/skasm, results sn-out). Best lead: s2507, s2525 (close zoom, 0.0889 mm/px): ours takes the block's corner over a
-  line's midpoint from 8.6 px, live from under 7.5; at 0.1778 mm/px both agree. `plane_vertex_snap` limits it to 7.5, so the
-  corner comes from somewhere else (sketch.rs `unhovered_snap`'s `hovered`?): needs a debug build.
-- cc192-symmetric-arcs s58, cn163-sym-lines s54: the first pick, exactly on the curve's middle, selects nothing in the player;
-  p6 shows whether the app does it.
+- SKETCH-SNAP-PRIORITY-CROWDED (P1), eight states, t1 = t2: s2505 and s2523 found (6e795f8ec4, a hidden point left by undo). Play the take
+  again with the batch's player (starts.json beside the takes) and see which of s1822, s1914, s2335, s2683, s3045, s3783 are left.
 - hm1219-hooksnap s460 (ours PERPENDICULAR, live on the curve 4.8 px off): see whether 46ba638931 (level line's end) changes it.
 - one take each, not looked into: ev1213-sketch-circle-rim-on-line-endpoint s17 (live TANGENT, ours COINCIDENT with the end),
   sketch-mirror-box-select s16 (same), ev1213-sketch-line-from-circle-rim-upward s17, te150g-p2 s21, sn152-on-line s25,
