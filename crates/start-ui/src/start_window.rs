@@ -3825,7 +3825,9 @@ impl StartView {
             // Whole, on the row's or the card's own ground.
             Some(img) if noshape_ui::floating() => {
                 let img = d.thumbnail_small.as_ref().unwrap_or(img);
-                base.child(gpui_kit::img(img.clone()).w(px(w)).h(px(h)).object_fit(ObjectFit::Contain)).into_any_element()
+                // Without the box's own proportions the layout makes it as tall as the picture's ask for, and the box cuts it off.
+                let picture = gpui_kit::img(img.clone()).w(px(w)).h(px(h)).aspect_ratio(w / h).object_fit(ObjectFit::Contain);
+                base.child(picture.debug_selector(|| format!("doc-picture:{}", d.name))).into_any_element()
             }
             Some(img) => base.child(gpui_kit::img(img.clone()).size_full()).into_any_element(),
             None => {
