@@ -2732,12 +2732,15 @@ fn a_shell_that_opens_nothing_is_an_error() {
     let (cube, square, oblong, rod) = (b([0.0; 3], [40.0; 3]), b([0.0; 3], [40.0, 40.0, 60.0]), b([0.0; 3], [40.0, 30.0, 60.0]), c(0.0, 20.0, 60.0));
     let top = |s: &Shape, h: f64| faces_where(s, |c| (c.z - h * mm).abs() < 1e-9);
     let plate_top = top(&plate, 3.0);
+    let disc = c(0.0, 14.0, 8.0);
+    let disc_top = top(&disc, 8.0);
     let (cube_top, square_top, oblong_top, rod_top) = (top(&cube, 40.0), top(&square, 60.0), top(&oblong, 60.0), top(&rod, 60.0));
     // (Walls that just touch along a sheet: the part as it was; along a line, or any thicker, an error. Live
-    // shell-walls-fill-1224 and shell-walls-touch-1224.)
+    // shell-walls-fill-1224, shell-walls-touch-1224 and shell-floor-reaches-1225.)
     for (name, part, open, t, ok) in [
         ("plate", &plate, &front, 1.5, true), ("plate", &plate, &front, 1.51, false), ("plate", &plate, &front, 4.0, false),
-        ("plate from its top", &plate, &plate_top, 3.0, true), ("plate from its top", &plate, &plate_top, 4.0, false),
+        ("plate from its top", &plate, &plate_top, 3.0, true), ("plate from its top", &plate, &plate_top, 3.01, false), ("plate from its top", &plate, &plate_top, 4.0, false),
+        ("disc", &disc, &disc_top, 8.0, true), ("disc", &disc, &disc_top, 8.01, false),
         ("cup", &cup, &rim, 1.125, true), ("cup", &cup, &rim, 1.14, false),
         ("box 40 x 30", &oblong, &oblong_top, 15.0, true), ("box 40 x 30", &oblong, &oblong_top, 15.01, false),
         ("cube", &cube, &cube_top, 20.0, false), ("box 40 x 40", &square, &square_top, 20.0, false), ("cylinder", &rod, &rod_top, 20.0, false),
@@ -2750,6 +2753,12 @@ fn a_shell_that_opens_nothing_is_an_error() {
         let r = shell_solid(part, open, 19.99 * mm, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
         let got = (vol(part) - vol(&r)) * 1e9;
         assert!((got - hollow).abs() < 1e-3, "{name} 19.99 mm: {got} by {}", last_shell_ways());
+    }
+    // (A floor 0.01 mm short of the opened face: a hollow as shallow.)
+    for (name, part, open, t, want, faces) in [("plate from its top", &plate, &plate_top, 2.99, 7181.6224, 11), ("disc", &disc, &disc_top, 7.99, 4924.8825, 5)] {
+        let r = shell_solid(part, open, t * mm, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+        let got = vol(&r) * 1e9;
+        assert!((got - want).abs() < 1e-3 && r.faces().len() == faces, "{name} {t} mm: {got} mm3, {} faces by {}", r.faces().len(), last_shell_ways());
     }
     // (Thicker than two walls by a little: a hollow as narrow.)
     for gap in [0.02, 0.5] {
