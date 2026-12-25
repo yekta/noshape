@@ -1315,6 +1315,8 @@ pub struct SketchEditor {
     /// The curves among [`Self::woken`]: a hovered line stays woken when the tool goes off and on (live2 06d42861cf
     /// ev1213-sketch-backwards-3deg-hover-then-tool-off-and-on), its points don't, nor a line the pointer is off.
     woken_curves: Vec<EntityId>,
+    /// The lines woken by the way to the line's start ([`InferenceContext::passed`]).
+    passed_to_start: Vec<EntityId>,
     /// The next click doesn't snap onto existing points (the agent API's `apart`: the parity translator draws an end live
     /// keeps apart from a point it lies on, only coincident with a curve).
     pub no_point_snap: bool,
@@ -2446,6 +2448,7 @@ impl SketchEditor {
             otf_typing: false,
             woken: Vec::new(),
             woken_curves: Vec::new(),
+            passed_to_start: Vec::new(),
             woken_mids: Vec::new(),
             trim_dropped: Vec::new(),
             woken_quads: Vec::new(),
@@ -2945,6 +2948,7 @@ impl SketchEditor {
             origin_woken: self.origin_woke,
             woken: self.woken.iter().copied().filter(|w| Some(*w) != own_start).chain(self.near_last_line_end(sk, p)).chain(self.tool_points.iter().copied()).collect(),
             woken_at: self.woken_edge.as_ref().map_or(Vec::new(), |(_, a, z)| vec![(WOKEN_EDGE_ENDS[0], *a), (WOKEN_EDGE_ENDS[1], *z)]).into_iter().chain(self.woken_point.as_ref().map(|(_, q)| (WOKEN_POINT, *q))).chain(self.woken_mid_points(sk)).chain(self.woken_edge_mid.as_ref().filter(|w| self.cursor.is_none_or(|c| (c - w.1).length() > self.world_per_px * INFERENCE_PX)).map(|w| (WOKEN_EDGE_MID, w.1))).collect(),
+            passed: self.passed_to_start.clone(),
             constraints_shown: self.show_constraints,
             screen: self.screen_metric(),
             opened_below: self.opened_below,
@@ -6555,6 +6559,7 @@ impl SketchEditor {
                 }
             }
             Tool::Line => {
+                self.passed_to_start = self.woken_curves.clone();
                 if double_click {
                     self.clicks.clear();
                     self.chain_end = None;
@@ -30963,6 +30968,58 @@ mod tests {
         let n = ((b - a).length() / ed.world_per_px / 10.0).ceil().max(1.0) as u32;
         for k in 1..n {
             ed.pointer_move(d, a.lerp(b, f64::from(k) / f64::from(n)), false, false);
+        }
+    }
+
+    /// Live2 hm1224-crossway (12 lines) and the five level lines of hm1224-lowlevel two releases got wrong in turn (s107,
+    /// s133 with "Show constraints" on, s259, s281, s303; two takes each, px): after an upright line, Escape twice and `l`
+    /// with the pointer on its end, a walk to a start beside it and a level line across it. Perpendicular to one drawn
+    /// downward, Horizontal to one drawn upward or, with constraints shown, to one ending level with the Origin.
+    #[test]
+    fn a_level_line_walked_to_and_across_an_upright_one_is_as_in_live() {
+        type P = (i32, i32);
+        let rows: [(P, i32, P, i32, bool, bool); 17] = [
+            ((538, 192), 337, (501, 257), 574, false, true),
+            ((632, 628), 773, (596, 693), 669, false, true),
+            ((727, 374), 519, (690, 438), 763, false, true),
+            ((821, 337), 192, (785, 257), 857, false, false),
+            ((915, 773), 628, (879, 693), 952, false, false),
+            ((1010, 519), 374, (974, 438), 1046, false, false),
+            ((1155, 192), 337, (1191, 257), 1119, false, true),
+            ((1250, 628), 773, (1286, 693), 1213, false, true),
+            ((1344, 374), 519, (1380, 438), 1308, false, true),
+            ((1438, 337), 192, (1475, 257), 1402, false, false),
+            ((1533, 773), 628, (1569, 693), 1496, false, false),
+            ((1627, 519), 374, (1664, 438), 1591, false, false),
+            ((1010, 374), 519, (966, 410), 1053, true, false),
+            ((1173, 374), 519, (1130, 439), 1217, true, false),
+            ((865, 374), 519, (821, 465), 908, false, true),
+            ((1010, 374), 519, (966, 410), 1053, false, true),
+            ((1173, 374), 519, (1130, 439), 1217, false, true),
+        ];
+        let wpp = 0.275365e-3;
+        for ((x, from), to, (left, y), right, shown, perpendicular) in rows {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            ed.set_show_constraints(shown);
+            let at = |x: i32, y: i32| v(f64::from(x - 1082) * wpp, (519.5 - f64::from(y)) * wpp);
+            click(&mut ed, &mut d, at(x, from));
+            click(&mut ed, &mut d, at(x, to));
+            ed.cancel();
+            ed.cancel();
+            ed.set_tool(Tool::Line);
+            for (a, b) in [((x, to), (left, y)), ((left, y), (right, y))] {
+                let (dx, dy) = (f64::from(b.0 - a.0), f64::from(b.1 - a.1));
+                let n = (dx.hypot(dy) / 10.0).ceil() as u32;
+                for t in (1..n).map(|k| f64::from(k) / f64::from(n)) {
+                    ed.pointer_move(&mut d, at((f64::from(a.0) + dx * t).floor() as i32, (f64::from(a.1) + dy * t).floor() as i32), false, false);
+                }
+                click(&mut ed, &mut d, at(b.0, b.1));
+            }
+            let got = |want: fn(&ConstraintKind) -> bool| d.sketch.constraints().any(|c| want(&c.kind));
+            let kinds = (got(|k| matches!(k, ConstraintKind::Perpendicular { .. })), got(|k| matches!(k, ConstraintKind::Horizontal { b: None, .. })));
+            assert_eq!(kinds, (perpendicular, !perpendicular), "across the upright one at {x} from {from} to {to}, at {y}, constraints shown {shown}");
         }
     }
 

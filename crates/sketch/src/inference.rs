@@ -70,6 +70,10 @@ pub struct InferenceContext {
     /// alignment as a woken point's, under a placeholder id the caller replaces when the click is placed.
     #[serde(default)]
     pub woken_at: Vec<(EntityId, DVec2)>,
+    /// The lines the pointer passed on its way to the line's start (not since): a level line across one drawn downward is
+    /// Perpendicular to it, else Horizontal (live2 hm1225-lowpath).
+    #[serde(default)]
+    pub passed: Vec<EntityId>,
     /// "Show constraints" is on: a level line across an upright one ending level with the Origin stays Horizontal (live2
     /// hm1225-lowicons).
     #[serde(default)]
@@ -118,6 +122,7 @@ impl Default for InferenceContext {
             origin_woken: false,
             woken: Vec::new(),
             woken_at: Vec::new(),
+            passed: Vec::new(),
             constraints_shown: false,
             screen: None,
             opened_below: None,
@@ -669,16 +674,15 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                         if (lb - a).length() <= 1e-9 * (1.0 + a.length()) {
                             return lb.y > 0.0 && la.y > lb.y;
                         }
-                        // Drawn across one drawn downward, either way, from beside it: Perpendicular (live2 hm1224-crossway,
-                        // hm1224-crosslevel, 4 to 30 px off its middle), but Horizontal across one drawn upward (te150e to
-                        // te150i, te455) and one ending level with the Origin, low on it (ev1212-sketch-two-crossing-lines
-                        // s17: a third up; hm1224-lowlevel: a quarter up, not three eighths) or anywhere with "Show
-                        // constraints" on (hm1225-lowicons).
-                        let crosses = (a.x - la.x) * (cursor.x - la.x) < 0.0 && lb.y < a.y && a.y < la.y;
-                        // Toward one drawn downward that the pointer woke, not reaching it, too (live2 hm1224-ses-slotplate s58: a
-                        // rectangle's side crossed on the way to the start).
-                        let toward = a.x < cursor.x && cursor.x <= la.x && lb.y < a.y && a.y < la.y && ctx.woken.contains(&w);
-                        return on_inside(w, la, lb) || (crosses || toward) && (lb.y.abs() > 1e-9 || (!ctx.constraints_shown && a.y > la.y * 0.36));
+                        // Drawn across one drawn downward, or toward it without reaching it, that the pointer passed on its way to
+                        // the start: Perpendicular, however low or high (live2 hm1225-lowpath, hm1225-lowgrid, -lowgrid2,
+                        // hm1224-crossway, hm1224-ses-slotplate s58). Horizontal across one it didn't pass, or passed only after
+                        // the start, across one drawn upward (te150e to te150i, te455), and across one ending level with the
+                        // Origin while "Show constraints" is on (hm1225-lowicons, hm1224-lowlevel).
+                        let within = lb.y < a.y && a.y < la.y;
+                        let crosses = (a.x - la.x) * (cursor.x - la.x) < 0.0;
+                        let toward = a.x < cursor.x && cursor.x <= la.x;
+                        return on_inside(w, la, lb) || within && (crosses || toward) && ctx.passed.contains(&w) && !(ctx.constraints_shown && lb.y.abs() <= 1e-9);
                     }
                     // Started on it plumb over or level with a point (the Origin), Vertical (live sketch-line-on-line-mid-iv s14,
                     // pi193-int-line-coincident s61: an Intersection line).
@@ -1593,63 +1597,47 @@ mod tests {
         }
     }
 
-    /// Live2 hm1224-crosslevel (t1 = t2), te150g-p2b, ev1212-sketch-two-crossing-lines s17 (mm): a level line drawn across
-    /// an upright one from beside it is Perpendicular to one drawn downward, Horizontal across one drawn upward or below the
-    /// middle of one ending level with the Origin. Either way and above that middle too (hm1224-crossway, t1 = t2).
+    /// Live2 hm1225-lowpath, hm1225-lowgrid (t1 = t2), hm1224-crossway, hm1224-crosslevel, te150g-p2b (mm): a level line drawn
+    /// across an upright one, either way, is Perpendicular to one drawn downward that the pointer passed on its way to the
+    /// start, however low; Horizontal across one it didn't pass and across one drawn upward.
     #[test]
-    fn a_level_line_across_an_upright_one_is_perpendicular_when_that_was_drawn_downward() {
-        for (from, to, start, end, want) in [
-            (v(-139.89, 33.18), v(-139.89, -6.75), v(-149.80, 13.08), v(-129.97, 13.08), InferenceKind::Perpendicular),
-            (v(140.16, 33.18), v(140.16, -6.75), v(130.25, 8.95), v(150.07, 8.95), InferenceKind::Perpendicular),
-            (v(15.0, -9.5), v(15.0, 10.3), v(5.1, 0.0), v(39.8, 0.0), InferenceKind::Horizontal),
-            (v(20.1, 15.0), v(20.1, 0.0), v(10.2, 5.1), v(30.0, 5.1), InferenceKind::Horizontal),
-            // hm1224-crossway's twelve.
-            (v(-149.8, 90.18), v(-149.8, 50.25), v(-159.99, 72.28), v(-139.89, 72.28), InferenceKind::Perpendicular),
-            (v(-123.91, -29.88), v(-123.91, -69.81), v(-133.83, -47.78), v(-113.73, -47.78), InferenceKind::Perpendicular),
-            (v(-97.75, 40.07), v(-97.75, 0.0), v(-107.94, 22.44), v(-87.84, 22.44), InferenceKind::Perpendicular),
-            (v(-71.87, 50.25), v(-71.87, 90.18), v(-81.78, 72.28), v(-61.96, 72.28), InferenceKind::Horizontal),
-            (v(-45.99, -69.81), v(-45.99, -29.88), v(-55.9, -47.78), v(-35.8, -47.78), InferenceKind::Horizontal),
-            (v(-19.83, 0.0), v(-19.83, 40.07), v(-29.74, 22.44), v(-9.91, 22.44), InferenceKind::Horizontal),
-            (v(20.1, 90.18), v(20.1, 50.25), v(30.01, 72.28), v(10.19, 72.28), InferenceKind::Perpendicular),
-            (v(46.26, -29.88), v(46.26, -69.81), v(56.17, -47.78), v(36.07, -47.78), InferenceKind::Perpendicular),
-            (v(72.15, 40.07), v(72.15, 0.0), v(82.06, 22.44), v(62.23, 22.44), InferenceKind::Perpendicular),
-            (v(98.03, 50.25), v(98.03, 90.18), v(108.22, 72.28), v(88.12, 72.28), InferenceKind::Horizontal),
-            (v(124.19, -69.81), v(124.19, -29.88), v(134.1, -47.78), v(114.0, -47.78), InferenceKind::Horizontal),
-            (v(150.07, 0.0), v(150.07, 40.07), v(160.26, 22.44), v(140.16, 22.44), InferenceKind::Horizontal),
-        ] {
-            let mut sk = Sketch::new();
-            let l = sk.add_line(from, to);
-            sk.add_constraint(ConstraintKind::Vertical { a: l, b: None }).unwrap();
-            let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(start), snap_radius: 7.5 / 3.63154, ..Default::default() };
-            let got = infer(&sk, end, &ctx).into_iter().find(|i| matches!(i.kind, InferenceKind::Perpendicular | InferenceKind::Horizontal)).expect("lit");
-            assert_eq!(got.kind, want, "{from} to {to}, drawn from {start}");
+    fn a_level_line_across_an_upright_one_drawn_downward_is_perpendicular_when_that_was_passed_before() {
+        let down = [
+            (v(-139.89, 33.18), v(-139.89, -6.75), v(-149.80, 13.08), v(-129.97, 13.08)),
+            (v(140.16, 33.18), v(140.16, -6.75), v(130.25, 8.95), v(150.07, 8.95)),
+            (v(20.1, 90.18), v(20.1, 50.25), v(30.01, 72.28), v(10.19, 72.28)),
+            (v(-97.75, 40.07), v(-97.75, 0.0), v(-107.94, 22.44), v(-87.84, 22.44)),
+            (v(72.15, 40.07), v(72.15, 0.0), v(82.06, 22.44), v(62.23, 22.44)),
+            (v(-59.75, 40.07), v(-59.75, 0.0), v(-71.87, 5.09), v(-47.91, 5.09)),
+            (v(-59.75, 40.07), v(-59.75, 0.0), v(-71.87, 30.15), v(-47.91, 30.15)),
+        ];
+        let up = down.map(|(a, b, s, e)| (b, a, s, e));
+        for (upright, lines) in [("down", down), ("up", up)] {
+            for (from, to, start, end) in lines {
+                for passed in [true, false] {
+                    let mut sk = Sketch::new();
+                    let l = sk.add_line(from, to);
+                    sk.add_constraint(ConstraintKind::Vertical { a: l, b: None }).unwrap();
+                    let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(start), snap_radius: 7.5 / 3.63154, passed: if passed { vec![l] } else { vec![] }, ..Default::default() };
+                    let got = infer(&sk, end, &ctx).into_iter().find(|i| matches!(i.kind, InferenceKind::Perpendicular | InferenceKind::Horizontal)).expect("lit");
+                    let want = if passed && upright == "down" { InferenceKind::Perpendicular } else { InferenceKind::Horizontal };
+                    assert_eq!(got.kind, want, "{from} to {to}, drawn from {start}, passed {passed}");
+                }
+            }
         }
     }
 
-    /// Live2 hm1224-lowlevel and hm1225-lowicons (t1 = t2, mm): a level line across an upright one drawn downward to the
-    /// Origin's level: with "Show constraints" on Horizontal at any height, with it off only low on the upright one.
+    /// Live2 hm1225-lowicons, hm1224-lowlevel (t1 = t2, mm): with "Show constraints" on, a level line across an upright one
+    /// drawn downward to the Origin's level is Horizontal, passed before or not; across one ending elsewhere Perpendicular.
     #[test]
     fn a_level_line_across_an_upright_one_ending_level_with_the_origin_goes_by_the_shown_constraints() {
-        for (top, bottom, y, shown, want) in [
-            (40.07, 0.0, 5.09, false, InferenceKind::Horizontal),
-            (40.07, 0.0, 10.05, false, InferenceKind::Horizontal),
-            (15.01, 0.0, 5.09, false, InferenceKind::Horizontal),
-            (40.07, 0.0, 15.01, false, InferenceKind::Perpendicular),
-            (40.07, 0.0, 22.17, false, InferenceKind::Perpendicular),
-            (40.07, 0.0, 30.15, false, InferenceKind::Perpendicular),
-            (40.07, 0.0, 5.09, true, InferenceKind::Horizontal),
-            (40.07, 0.0, 15.01, true, InferenceKind::Horizontal),
-            (40.07, 0.0, 22.17, true, InferenceKind::Horizontal),
-            (40.07, 0.0, 30.15, true, InferenceKind::Horizontal),
-            (47.23, 7.02, 29.05, false, InferenceKind::Perpendicular),
-            (47.23, 7.02, 29.05, true, InferenceKind::Perpendicular),
-        ] {
+        for (bottom, shown, want) in [(0.0, false, InferenceKind::Perpendicular), (0.0, true, InferenceKind::Horizontal), (7.02, true, InferenceKind::Perpendicular)] {
             let mut sk = Sketch::new();
-            let l = sk.add_line(v(-59.75, top), v(-59.75, bottom));
+            let l = sk.add_line(v(-59.75, bottom + 40.07), v(-59.75, bottom));
             sk.add_constraint(ConstraintKind::Vertical { a: l, b: None }).unwrap();
-            let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(v(-71.87, y)), snap_radius: 7.5 / 3.63154, constraints_shown: shown, ..Default::default() };
-            let got = infer(&sk, v(-47.91, y), &ctx).into_iter().find(|i| matches!(i.kind, InferenceKind::Perpendicular | InferenceKind::Horizontal)).expect("lit");
-            assert_eq!(got.kind, want, "{y} on one from {top} to {bottom}, constraints shown {shown}");
+            let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(v(-71.87, 22.17)), snap_radius: 7.5 / 3.63154, passed: vec![l], constraints_shown: shown, ..Default::default() };
+            let got = infer(&sk, v(-47.91, 22.17), &ctx).into_iter().find(|i| matches!(i.kind, InferenceKind::Perpendicular | InferenceKind::Horizontal)).expect("lit");
+            assert_eq!(got.kind, want, "ending at {bottom}, constraints shown {shown}");
         }
     }
 
@@ -1665,7 +1653,7 @@ mod tests {
                 tool: SketchTool::Line,
                 anchor: Some(v(-39.93, 15.01)),
                 snap_radius: 7.5 / 3.63154,
-                woken: if woke { vec![l] } else { vec![] },
+                passed: if woke { vec![l] } else { vec![] },
                 ..Default::default()
             };
             let got = infer(&sk, v(40.2, 15.01), &ctx).into_iter().find(|i| matches!(i.kind, InferenceKind::Perpendicular | InferenceKind::Horizontal)).expect("lit");
