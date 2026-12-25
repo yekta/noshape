@@ -582,7 +582,7 @@ impl DrawingEditor {
                 )
                 .child(h_flex().px(px(noshape_ui::padded_side(8., 4.))).gap(px(10.)).child(div().text_size(px(11.)).child("Anchor:")).child(div().text_size(px(11.)).child(anchor.unwrap_or_default())))
                 .child(
-                    div().mx(px(4.)).child(Button::new("stack-from-bom").label("Add instances from BOM").small().w_full().when(d.from_bom, |b| b.selected(true)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    div().mx(px(4.)).child(Button::new("stack-from-bom").label("Add instances from BOM").map(noshape_ui::outlined).small().w_full().when(d.from_bom, |b| b.selected(true)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(d) = &mut this.stack_dlg {
                             d.from_bom = !d.from_bom;
                         }

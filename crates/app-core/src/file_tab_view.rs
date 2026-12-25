@@ -539,7 +539,7 @@ impl Render for FileTabView {
                 }
                 Preview::Card => div().into_any_element(),
             };
-            return noshape_ui::page_sheet(page);
+            return noshape_ui::file_sheet(page);
         }
         div()
             .size_full()

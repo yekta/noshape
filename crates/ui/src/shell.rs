@@ -70,7 +70,7 @@ pub fn studio_sheet<E: Styled>(sheet: E) -> E {
 }
 
 /// A file or another page without a toolbar: on a [`studio_sheet`], `page` filling it.
-pub fn page_sheet(page: AnyElement) -> AnyElement {
+pub fn file_sheet(page: AnyElement) -> AnyElement {
     if !floating() {
         return page;
     }
