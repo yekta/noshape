@@ -25,6 +25,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   Not ours: spline-states s26 and s33 (they match once drawn), construction-states s14 to s20 (see its live_defects), sketch-hover-face s33 (live had
   Show constraints off there, its scenario turns it on). Open, one take: gt479-click-r5 s51, our R5 value lies over the old corner's point.
 - [ ] P3 **EXTEND-ONTO-ITSELF (skasm)** (te151-ext-reopen s35) Extend's second click on the line itself leaves it selected in live, ours dropped it. In all 27 recorded extends
+- [ ] P2 **LEVEL-TIED-END-SLIDES (skasm)** (live2 hm1225-levelpull, sk546-drag-horizontal-points s45) a line's end tied level or plumb to a point that is pulled slides along its own line in live, its far end stays; ours moves the line. In b10. Pulled down onto the x axis live moves both lines whole: not settled, not built.
+- [ ] P2 **DIMENSION-ON-TILE-MARGIN (skasm)** (sf468-fillet-then-dims-again s44, dim-cutoff-showcons) with Show constraints on, placing a dimension within 5 px of a constraint's tile is a press on the tile in live: no dimension. In b10.
+- [ ] P3 **CHAMFER-INSIDE-CORNER (skasm)** (hm1225-rare-edit s99, both takes) Sketch chamfer clicked 8 px INSIDE an L's corner takes nothing in live, ours takes the corner; outside live takes it to 9 px. One cell only: a grid is asked of live2 (relay 12-25 23:50, CORNER-INSIDE).
+- [ ] P3 **LINE-END-ONTO-ELLIPSE-SPOT (skasm)** (hm1225-rare-onto2 s65, s78, s91, s156, s182, hm1224-rare-onto s82) a line's end caught by an ellipse 4 to 6 px off lands 0.02 to 0.1 mm along the curve from the nearest point, 0.32 mm with PERPENDICULAR at the top; ours takes the nearest point. The rule isn't known (neither the nearest point nor where the drawn line crosses).
   the curve lit at the click stays selected.
 - [ ] P2 **UPRIGHT-EDGE-BY-PLACE (skasm)** (hm1223-edgemid) A part's edge exactly upright on screen wasn't found by position; the click took the face. In b8.
 - [ ] P2 **SPLINE-SECOND-LEVEL (skasm)** A spline's second point was pulled level or plumb with its own free first point; live only does so when the first lies on a line's end. In b9.
