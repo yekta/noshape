@@ -32,6 +32,12 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## NOW (12-25 16:59)
 
+**FIRST (lead 18:2x, for v0.4.115 today): DRAWING-SECTION-EDGE-LOOP.** "Make it one commit on top of the tag v0.4.114 (branch release-fix/loop, pushed) and the same on main through the queue. When the tooltips are green, the same with them (release-fix/tips). Tell me the shas, five lines at most."
+State 18:35: the change is written, not tested yet. Worktree psui-uf3, branch psui-loop (= psui-loop-rel), one commit on the tag; it merges onto main without a conflict. In it: `views::resolved_sheet` (one resolved sheet for refresh, compute, shaded pictures, ops; resolving twice changes nothing); `rebase_cut_anchor` measures from the drawing's stored line, not the drag's preview (both ends' cause); refresh shows what a finished compute made when its key still misses, and logs (`Computed`, `computes`); five checks in feel.rs (`at_rest`), qa's document as crates/ops/tests/fixtures/section-line-loop.noshape.
+Runs: ymini psui-tpc's ticket now holds THE LOOP's tree (`lsync.sh ymini`), NOT the tooltips': drawing-ui tests, then clippy, tpc.log. psui-lpo (ymini2, after tpd started): drawing, ops, scene tests, lpo.log; then the tooltips' bench tpe.log.
+Then: (1) green: push `psui-loop-rel:release-fix/loop`, cherry-pick on origin/main as a branch in psui-uf3, land.sh as a unit, tell the lead the shas. (2) Tooltips: tpd.log (part-studio-ui, app-core, ui) counts for them; drawing-ui and clippy still to run for them: `git diff --name-only psui-loop psui-tips | xargs touch -c` in psui-undo first, then tpc.sh again. (3) Then rebase, autosquash, land, and the same on the tag as release-fix/tips.
+
+
 **FIRST: tooltips (P0 from the user; the lead's message, whole). Written, in its first test run.**
 
 > P0 from the user, before everything else: tooltips. The user's recording (feature list, 60 frames/s): after a sweep over the rows the pointer rests on one row, and then every passed row's tooltip fades in and out one after another, 10 frames each, from the lowest row up, 2 s long, before the right one shows.
