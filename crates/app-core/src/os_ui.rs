@@ -503,7 +503,7 @@ pub fn query_x(cell: Stateful<Div>) -> Stateful<Div> {
     if noshape_ui::floating() {
         return noshape_ui::pick_x(cell).child(crate::ui::glyph("ui-clear", 8., p().icon_tertiary));
     }
-    cell.px(px(5.)).text_size(px(16.67)).text_color(p().icon_tertiary).child("×")
+    cell.px(px(5.)).text_size(px(16.67)).text_color(p().text_muted).child("×")
 }
 
 /// Hover/selected styling of a plain clickable row.
