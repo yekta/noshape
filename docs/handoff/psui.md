@@ -37,35 +37,34 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-25 02:20)
+## NOW (12-25 03:00)
 
-- **Lead 02:1x:** replay jobs in spark's slot play 5 apps side by side, one job at a time, at most 40 minutes; a take that times out is played again with 3 (DECISIONS 02:15; pd-sp.sh and ddr.sh are changed,
-  the running crep.sh is not). ymini2 is open for my clippy and crate tests, one ticket at a time; ymini is not. Order: Ctrl box/leader, triad, edge reach, drawing dimension drag. Queue with
-  today's main's land.sh (the queue was held until about 03:00 at the latest). Report only a land or a failure.
-- **Running by themselves.** spark `~/tmp/psui/`: crep.out (CREP-DONE; playing since 02:15, `s-crep/*.txt`), pd.out (PD-DONE, 3 tickets), ddr.out (DDR-DONE, `s-ddr/*.txt`), em.out (EM-FIRST, EM-DONE).
-  ymini2: the triad trace, `/root/psui-scratch/dbg-mac.out` (DBG-DONE; unit psui-dbg, compiling at 02:18). Don't sync psui-uf3 to ymini2 or psui-handoff to spark while these compile.
-- **(1) Ctrl box, leader, run.py** (psui-uf3, branch psui-ctrlbox on 5a64f4d866: 45763aebee, 00e36ec75c, 754262bbef; clippy and tests clean, merges with main without a conflict). When crep's box3,
-  emptydrag2 and leaderdrag2 match (t1, t2): a branch at 754262bbef, rebased on main, landed alone. Then tick TAKE-ASM-EMPTYDRAG-CTRL, TAKE-ASM-BOX-CTRL, TAKE-DRW-LEADER-SELECT; feel matrix rows.
-- **(2) Triad** (d5e1708666 on top of it, NOT queued). Fault: in the two triad tests a number typed after the SECOND drag never reaches the value box (no event at all), though it is
-  there, focused, all selected; no cause found by reading. The trace prints where the box is drawn, the key contexts and each key. **Uncommitted in psui-uf3:** that trace (`DBG` lines in
-  assembly_panels.rs, `dbg_keys` and its calls in assembly_feel_tests.rs: take out before a commit) AND the new rule to keep (live hm1224-asm-triad3, two takes): a number typed while an
-  arrow is held stays in the box and is never applied, Enter puts the drag's value back (`open_manip_value`, `apply_manip_value`, test `a_number_typed_while_an_arrow_is_held_is_never_applied`,
-  not run yet). No rule on the first empty click after the BALL (the takes differ; ours clears).
-  On top, committed, its test not run yet: 097ea96ff2, an empty click keeps a selected mate connector (both ctrlbox2 takes; Space clears it).
-  Then: full assembly-ui tests, clippy, replays of triaddrag, triad2 to 5, ctrlbox2, land, tick TAKE-ASM-TRIAD-FIELD.
-- **(3) Edge reach** (psui-handoff, branch psui-flange3, NOT queued): 2919974658, a434cd672b (tests green, 1423; the square stays 11 x 11) and new 84d2be7199, the midpoint rule: from far an edge's midpoint
+- **Lead:** replays in spark's slot play 5 apps, one job at a time, at most 40 minutes (a take that times out again with 3). DECISIONS 02:45: crate tests and clippy on ymini2 (one ticket at a time;
+  ymini not yet), spark only replays, pictures and the Linux builds they need. The land queue is open. Report only a land or a failure. Order: Ctrl box/leader, triad, edge reach, dimension drag.
+- **Running by themselves.** Land 1: unit psui-land1, `/root/psui-scratch/land1.log` (LAND-END). ymini2: unit psui-mac2, `/root/psui-scratch/mac2.out` (t3, c3: assembly-ui's full tests and clippy;
+  th, ch: the midpoint tests and part-studio-ui's clippy; MAC2-DONE; logs mac2-*.log). spark `~/tmp/psui/`: pd.out (PD-DONE, playing since 02:48), ddr.out (DDR-DONE), trep.out (TREP-DONE, `s-trep/*.txt`).
+  Don't sync psui-uf3 or psui-handoff to ymini2, nor psui-uf3 to spark, while these compile. Land from psui-spark only when psui-land1 has ended.
+- **(1) Ctrl box, leader, run.py**: branch psui-land1 (worktree psui-spark), three commits on main. Read: emptydrag2 matches in both takes; box3 only s146 (Escape while the box is held: fixed in (2));
+  leaderdrag2 s40/s42 are live's orange leader read as Front's edge, s68: after a drag of a note's TEXT ours keeps the note selected, live's list is empty (older than this change; look at live's shot
+  s67 before changing it). When landed: tick TAKE-ASM-EMPTYDRAG-CTRL, TAKE-ASM-BOX-CTRL, narrow TAKE-DRW-LEADER-SELECT to s68; feel matrix rows.
+- **(2) Triad** (psui-uf3, branch psui-ctrlbox, on main + (1); NOT queued): 9ca9dc9f66 the triad's box, 6d67234318 an empty click keeps a selected mate connector, 4b24ef0c5c Escape while a select
+  box is held. The typing fault was only the test's: the value box is drawn in the window's front layer, which those tests didn't open (`open_from_top_on(.., true, ..)` now). New in it: a number typed
+  while an arrow is held stays and is never applied (triad3); a click on the triad itself keeps the box's keyboard (triaddrag s20, ours lost it). No rule on the empty click after the BALL.
+  Open: triad2 s39: after a ring drag, Escape, Ctrl+Z, an empty click gives our box the keyboard again, live has none: `refocus_manip_value` should not run once Escape has left the box
+  (fix, test, before the land). trep replays triaddrag, triad2 to 5, ctrlbox2, box3. Then land, tick TAKE-ASM-TRIAD-FIELD.
+- **(3) Edge reach** (psui-handoff, branch psui-flange3, NOT queued): 2919974658, a434cd672b (tests green, 1423; the square stays 11 x 11) and new 0eac5cb5f8 (was 84d2be7199), the midpoint rule: from far an edge's midpoint
   is reached only by way of its edge; `midpoint_off_part` (7 px out over the background) holds only where the midpoint is SELECTED (hm1220-edgepick's clicks took a selected one off, t1 and t2).
-  Test `an_edges_midpoint_is_reached_by_way_of_its_edge`; em.out has it, clippy and all of part-studio-ui. From one take (hm1225-edgemid-face t1; t2 was next on live2's L4): check t2 before the land.
+  Test `an_edges_midpoint_is_reached_by_way_of_its_edge`; it failed only because the test clicked one face twice within the double-click time (mended); everything else in part-studio-ui passed (1423). From one take (hm1225-edgemid-face t1; t2 was next on live2's L4): check t2 before the land.
   Asked of live2 for t2: from far the whole EDGE lit with its middle marked until the next move? Ours shows the mark alone at once; that look changes only on the second take.
   live2: a state that says EDGE may be the MIDPOINT (reach2-over s108, s114 are then no difference).
   Left: pd.out: papp (TEMP, pickdiff.patch, never in git, without the midpoint rule) writes `s-pd/diff/<take>` where the two rules pick differently (1125 first takes; `s-pd/ok/<take>` = played,
   "stopped at the time limit" in it: play again with 3). Replay only the takes in diff, old app (capp) against new (eapp); none that matches may stop. The edgepick takes need an app with
-  84d2be7199. Then land, close FLANGE-EDIT-HISTORY-ERROR.
+  0eac5cb5f8. Then land, close FLANGE-EDIT-HISTORY-ERROR.
 - **(4) Drawing dimension drag** (psui-spark, branch psui-dimdrag, 2b190eea83 on d05a158454, NOT queued): clippy and the tests of drawing, drawing-ui and scene are green (01:58). ddr.out replays
   dimdrag2 t1, t2 and 11 older drawing takes with drags or hovers; a mismatch counts only if an app without the change matches there. Land after (1).
 - Done: the N test on Windows CI (only the test read the clock; fb6ed5490a, in the candidate; the lead watches the run). EV1212-TOP-DROP-ROW-TOOLTIP closed.
 - Section view drags (live2 00:14, first take) and section line ends (01:21, first run): wait for the second takes.
-- **spark's uf lists** (uf5 6 of 18, uf10 6 of 9, uf6, uf9, uf8 none): `rm ~/tmp/psui/sq.stop`, then sq90.sh detached with uf5 uf10 uf6 uf9 uf8, but only after crep is
+- **spark's uf lists** (uf5 6 of 18, uf10 6 of 9, uf6, uf9, uf8 none): `rm ~/tmp/psui/sq.stop`, then sq90.sh detached with uf5 uf10 uf6 uf9 uf8, but only after trep is
   done (one at a time). App there: 16:18's, without the edge-middle fix.
 - sc17, multidrag4, dialogdrag: closed. The five TAKE-* against v0.4.112: compare when qa's takes-rel112 (vibe2 ~/agents/qa-parity) has run; tell the lead only if
   one is worse.
