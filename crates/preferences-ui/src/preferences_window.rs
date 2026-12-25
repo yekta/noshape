@@ -552,13 +552,18 @@ impl PreferencesView {
 
     /// A section heading: 18 px / 500 over a 1 px `#333` rule.
     pub fn heading(title: impl Into<SharedString>, extra: Option<AnyElement>) -> Div {
+        Self::heading_at(15., title, extra)
+    }
+
+    /// [`Self::heading`], its text `left` in.
+    pub fn heading_at(left: f32, title: impl Into<SharedString>, extra: Option<AnyElement>) -> Div {
         let pal = p();
         let title: SharedString = title.into();
         crate::ui_script::set_section(&title);
         v_flex().child(
             h_flex()
                 .h(px(32.))
-                .pl(px(15.))
+                .pl(px(left))
                 .gap(px(6.))
                 .border_b_1()
                 .border_color(pal.text)

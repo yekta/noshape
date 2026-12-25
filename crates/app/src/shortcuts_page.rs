@@ -9,6 +9,7 @@
 
 use crate::shortcuts::{self, KeyStyle, SheetRow, Tab};
 use crate::theme::p;
+use gpui_kit::component::scroll::ScrollableElement as _;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -138,7 +139,7 @@ impl Render for ShortcutsPage {
             .text_color(pal.text)
             // The window's own bar (moving, closing); live is a browser popup.
             .child(gpui_kit::component::TitleBar::new().bg(pal.panel_inactive).border_b_1().border_color(pal.border).map(noshape_ui::page_top).child(div().pl(px(8.)).text_size(px(12.)).text_color(pal.text_muted).child("Keyboard shortcuts — Noshape")))
-            .child(div().flex_none().h(px(45.)).px(px(10.)).flex().items_center().text_size(px(19.)).text_color(crate::theme::themed(0x555555, 0xd7d7d7)).child(div().relative().top(px(3.)).child("Keyboard shortcuts")))
+            .child(div().flex_none().h(px(45.)).px(px(if noshape_ui::floating() { 20. } else { 10. })).flex().items_center().text_size(px(19.)).text_color(crate::theme::themed(0x555555, 0xd7d7d7)).child(div().relative().top(px(3.)).child("Keyboard shortcuts")))
             // Chrome's scrollbar on the page's right edge (live: the columns are half of what is left).
             .child(
                 div()
@@ -147,7 +148,7 @@ impl Render for ShortcutsPage {
                     .relative()
                     .map(noshape_ui::page_alone)
                     .child(div().id("sc-page-rows").size_full().overflow_y_scroll().track_scroll(&self.scroll).pr(px(gpui_kit::component::menu::NATIVE_SCROLLBAR_WIDTH)).child(h_flex().items_start().children(columns)))
-                    .child(gpui_kit::component::menu::native_scrollbar(&self.scroll, cx))
+                    .map(|d| if noshape_ui::floating() { d.vertical_scrollbar(&self.scroll) } else { d.child(gpui_kit::component::menu::native_scrollbar(&self.scroll, cx)) })
                     .on_drag_move(cx.listener(|this, e: &DragMoveEvent<gpui_kit::component::menu::NativeThumbDrag>, window, cx| {
                         gpui_kit::component::menu::native_scrollbar_drag(&this.scroll, e.event.position.y);
                         window.refresh();
@@ -156,7 +157,7 @@ impl Render for ShortcutsPage {
             )
             // Live: the legend 10 px under the bar's top line (not centred).
             .child(div().flex_none().h(px(72.)).pt(px(10.)).when(!noshape_ui::floating(), |d| d.border_t_1().border_color(pal.border)).flex().items_start().justify_center().child(legend))
-            .child(h_flex().flex_none().h(px(29.)).when(!noshape_ui::floating(), |d| d.border_t_1().border_color(crate::theme::themed(0xd0dbe5, 0x555555))).px(px(240.)).justify_end().text_size(px(11.)).text_color(pal.text_muted).child(format!("({})", crate::VERSION)))
+            .child(h_flex().flex_none().h(px(29.)).when(!noshape_ui::floating(), |d| d.border_t_1().border_color(crate::theme::themed(0xd0dbe5, 0x555555))).px(px(if noshape_ui::floating() { 20. } else { 240. })).justify_end().text_size(px(11.)).text_color(pal.text_muted).child(format!("({})", crate::VERSION)))
     }
 }
 

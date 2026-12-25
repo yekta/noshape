@@ -3872,6 +3872,7 @@ fn other_documents_sort_by_their_menu_and_remember_it(cx: &mut TestAppContext) {
         description: String::new(),
         workspace: "Main".into(),
         thumbnail: None,
+        thumbnail_small: None,
         recent_rank: None,
         broken: false,
         trashed: false,

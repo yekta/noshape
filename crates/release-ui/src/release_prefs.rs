@@ -224,10 +224,15 @@ fn watermark_text(s: &str) -> String {
     s.chars().filter(|c| c.is_ascii()).take(rs::Watermarks::MAX_LEN).collect()
 }
 
+/// How far a section stands in from the page's text.
+fn indent() -> f32 {
+    if noshape_ui::floating() { 0. } else { 15. }
+}
+
 /// A section: an 18 px / 500 heading over a 1 px `#333` rule, the content
 /// at the heading's text (help images: checkboxes line up with the title).
 fn section(title: &'static str, extra: Option<AnyElement>) -> Div {
-    PreferencesView::heading(title, extra).mt(px(30.))
+    PreferencesView::heading_at(indent(), title, extra).mt(px(30.))
 }
 
 /// The account pages' checkbox: 13 px box, 14 px `#333` label.
@@ -248,7 +253,7 @@ fn check(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool, ena
 impl Render for ReleasePrefsView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
-        let indent = if noshape_ui::floating() { 0. } else { 15. };
+        let indent = indent();
         let changed = self.edited != self.saved;
         let save = |id: &'static str, cx: &mut Context<Self>| os::primary_button(id, "Save release settings").disabled(!changed).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.save(cx)));
         let (save_top, save_bottom) = (save("save-release-settings-top", cx), save("save-release-settings", cx));
