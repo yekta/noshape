@@ -1,37 +1,52 @@
-# design: current state (2026-12-25 07:39 UTC)
+# design: current state (2026-12-25 08:14 UTC)
 
 ## FIRST OF ALL: the lead's order of 07:05
-Tests of design-screens on ymini, the picture round on spark, look through each picture as crops at 200 %, light and dark, fix faults, then
-send the lead the paths **per message (1 to 5 of `/root/lead-scratch/design/to-show.md`) as soon as one group is clean**, not all at the end; with the first
+Tests of design-screens on ymini, the picture round on spark, look at the pictures light and dark, fix faults, retake only those scenes, then
+send the lead the paths **per message (1 to 5 of `/root/lead-scratch/design/to-show.md`) as soon as one group is clean**; with the first
 say that his three orders are done (every screen at 200 %, `tools/look/ground_lines.py`, `mark_room`). Rebase on look-screens once it lands
-and queue right after. Don't change any list spacing.
+and queue right after. Don't change any list spacing. **How to look (lead 08:14): four scenes side by side in one contact picture at half size
+to find suspects (`sheet.py`), then only the suspect areas at 200 % (`lc.py`); never every picture twice.**
+
+## THE PICTURES, state 08:15 (app of `5852d92a31`; s8l = light, s8d = dark). No path sent yet, nothing copied to lead-scratch
+**All five groups need a new app build first** (`scrapp.sh` as a unit on spark after pushing the tree): nearly every screen has "Search tools" or a dialog's foot.
+- **Group 1**, looked at in both modes: ds-part, ds-rows, ds-sketch, ds-sketch-part clean but for the two keycaps of Search tools that touched; ds-extrude: "Final" 4 px
+  from the bottom but 12 from the side, "?" off the slider's line. All mended. For show-extrude use the new scene `sc9/d-extrude.json` (ds-extrude has the list open).
+- **Group 2**, looked at: ds-hole, ds-fillet, d-chamfer, d-shell, d-revolve, d-linear, d-circular, d-boolean, d-moveface, ds-menu, n-named-views-add clean
+  (but for the same foot). face-rclick-assign-material: library field 2 px out of line, "+" 2 px beside it, "?" 4 px from the edge: mended. n-appearance-editor-hex shows
+  no editor (the scene ends with it closed), face-menu-select-other no list in the area I looked at: new scene `sc9/d-appearance.json` for the first. Not looked at: mass, create selection, customize.
+- **Group 3**, looked at: a-show-assembly, b-show-mate, asm-insert-open-escape, asm-bom-panel, asm-explode-add-view, asm-circular-pattern-open-escape,
+  asm-named-positions-panel, asm-m-fastened-escape, n-asm-section-view-edit (light; the first six but circular also dark). Mended: text in pick fields 7 px in beside 12 in the
+  others (`field_room`), "?" and "Inserted: 0" 4 px from the edge, BOM type and the BOM's cells too near the edge, Exploded views' box 20 px left and 5 right,
+  the tick at the end of a group's line in the trees (`group_tick`, invisible in the new look).
+- **Group 4**, begun: a-show-drawing-sheet and a-show-drawing-table clean. **Still to mend in the code** (read, not changed yet):
+  - Create Drawing (drawing_create.rs:650): the name's "g" is cut off below, the title 10 px in while the rest has 15. Take show-create-drawing
+    from a scene with templates (n-drw-create-drawing-custom-template or -tile-tips), not from -filters ("No templates").
+  - Callout (drawing_callout.rs:259, 307, 327) and every `dropdown_caret(true)`: solid triangles instead of chevrons. They come from `Caret` in
+    vendor/gpui-component/src/select.rs (ChevronDown = our triangle icon): give it a global like input.rs's `FrameColors` (set in crates/app/src/main.rs:176)
+    with the path `icons/tool-caret.svg`, 10 px, new look only. Callout's height field 0.1200 has larger text than its neighbours.
+  - `glyph("ui-caret-down"` / `"ui-dropdown-arrow"` as a choice's arrow: use `menu_arrow` (drawing_cell_panel 361, 376; drawing_chooser 448; select_item 860;
+    config_panel 2317, 2494, 2535, 2947, 3359; create_selection 566; default_tolerances 213, 367; assembly_config 1242; config_visibility 347, 918;
+    toolbar_customize 124; variable_insert 401). Not section_dialog and view_cube (look's). "ui-select-caret" is done.
+  - Insert view (drawing_insert.rs:360, 431): "View simplification" touches its field; its ✕ has no disc, Named views' has one (`cancel_box`, `cancel_sign`).
+  - Styles (drawing_styles.rs:288, 577): the foot is grey with square corners over the card's round ones (`page_foot`), the hint box 5 px left and 7 right (12 both), title larger than other panels'.
+  - Geometric tolerance: "Lower text" stands about 3 px above the field's middle; the scene's tooltip covers the dialog.
+  - Overview only: n-dr454-hole-table, drw-table-dialog. Not looked at: tolerance's upper part, weld, hatch, datum, image, section, custom table, dxf, print, properties.
+- **Group 5 and the rest of the 90**: not looked at.
+- Take again: s8l/n-hist25-branch-edit-merge.png (cut short). s8.txt: 164 lines on the ground, not gone through; the first are the BOM table's own.
+- New scenes in sc9/ (d-extrude, d-appearance) must be copied to spark and added to a scene list of their own.
 
 ## NOW
-- design-screens = agent/design-screens = parked/design-screens **`a2e1596b7f`**, in noshape-wt/design-ui, rebased at 07:33 on look-screens
-  **`7c55fa4864`** (queued to land; same 43 commits as `faf5976c68`). Once it is on main: `bash /root/design-scratch/rebase9.sh` (rebases, touches the
+- design-screens = agent/design-screens = parked/design-screens **`32f02a48bd`**, in noshape-wt/design-ui: the mends above on `a2e1596b7f`, **syntax only: not compiled,
+  no guard, no clippy, no tests yet**. Base is look-screens **`7c55fa4864`** (not on main at 08:09). Once it is on main: `bash /root/design-scratch/rebase9.sh` (rebases, touches the
   files, syntax, table.py; pushes nothing), then guard, clippy, tests, Classic compare (`pcrun.sh pc1` to `pc4`, against look's
   `~/tmp/look/bin/s3` on spark: only read it, tell look when done), land.sh. look-narrow (`682a601fcf`) lands after look-screens and touches shell.rs too.
-- look's points of 07:30 are done: Measure's Reference coordinate system has the rows' margin, a picked split tool is round on both sides
-  (`a2e1596b7f`, NOT in the pictures' app); the line above Parts and the search fields' fill were already mended here.
-- The lead's three items for the wait are coded: callout's middle field keeps its fill while typing (`67f632fc16`, now with a test), Mirror strategy
-  and Regeneration times (`66c0ffbd4d`, with Performance's tables: no line along the card's edge, text 12 px in, `table_row`, `table_top`).
-- **Clippy was clean on `bf4adaa2e4`** (06:46). What came after it and the rebase have only had syntax and guard.
+- `form_foot(own)` now has the dialog's margin below it (form.foot.height 42 in light.toml): the tests of dialog heights in the new look may need it.
+- **Clippy was clean on `bf4adaa2e4`** (06:46), nothing after it.
 - Units that run on their own; don't start them again (a lost waiter: `while systemctl is-active -q <unit>; do sleep 15; done; tail <out>`):
-  - `design-checks8` on ymini: theme/ui/app-core/variable/assembly and drawing tests green, part-studio's running, then the app's (with
-    `5852d92a31`). checks8.out ends with CHECKS DONE; logs mactest-*.log.
-  - `design-checks9` on ymini after it: clippy of everything, then theme, ui, app-core and assembly tests on `a2e1596b7f` (checks9.out).
-  - The pictures' app on spark is of `5852d92a31` (built 07:21, before the rebase).
-  - **`design-round8` is done (07:37): 90 scenes in /root/design-scratch/s8l/ and s8d/, NOT looked at yet.** App of `5852d92a31` (before the rebase:
-    Measure's row and the picked split tool are old in it). s8l/n-hist25-branch-edit-merge.png is cut short on spark too: take it again.
-    Next: overviews with `sheet.py` for scenes that show no dialog, then crops with `lc.py`, in the order of to-show.md's five messages, each group's
-    paths to the lead as soon as it is clean. `d-perf`, `d-mirror-strategy`, `ds-regen` are new: check that they show their table.
-  - Ground lines of the round: s8.txt, 164 lines, not gone through; the first ones are the BOM table's own lines (a table on the ground, x 875-1296)
-    and short verticals (x 275, y 119-147; x 1309, y 906-934): sort by scene and place, look at one crop of each kind.
-- Look at these first: no line under the header of Create Drawing and Color; one 12 px margin (`padded`, `padded_side`, `drawing_room`) in
-  about 35 dialogs, which are 6 to 18 px wider: nothing cut off; Mirror strategy's ✕ and its table over the Mirror dialog.
-- To judge in the pictures: table heads (grey everywhere; an older note wanted none), hatch's rows (17 px in, its header 12), drawing
-  properties, the dimension palette (1 px padding). Replicate annotations opens no dialog, it acts at once: no fault. The n- scenes'
-  windows are 1920 px wide, not 1600.
+  - `design-checks8` on ymini: part-studio-ui 1423 passed, 0 failed (08:03); everything before it green; only the app's tests are left (its waiter hit the 2 h limit, the unit runs on).
+  - `design-checks9` on ymini after it: clippy of everything, then theme, ui, app-core and assembly tests (checks9.out). It takes the tree as it is when it starts.
+- To judge in the pictures: table heads (grey everywhere), hatch's rows (17 px in, its header 12), drawing properties, the dimension palette (1 px padding), d-perf, d-mirror-strategy
+  and ds-regen (do they show their table). The n- scenes' windows are 1920 px wide.
 - Release list of 05:00, unchanged: `f77ced11a5`, `6740c250a8`, `4940bcc201`, `603b78c6ae`.
 
 ## STATE OF 23:52
@@ -156,20 +171,6 @@ The first three:
    underlined strips became the dialogs' pills), `page_toggle(d, on)` (4 filter toggles).
 3. `page_button` (66 grey outlined buttons are filled; an outline with a colour stays). Scripts tabs.py, pbtn.py; btns.py lists what is left (long).
 After it lands: the survey pictures (survey.sh, 43 scenes) to see what still looks old; then the hand-drawn panes, pane header lines, table cells.
-
-## design-next: the lead's five points of 08:45, what they hold (tests green, NO PICTURES looked at yet)
-
-1. Dialog rows: a switch, a name over a field and the header start and end at the card's padding (330 to 594), no inset of their own.
-2. toolbar_card is as wide as its place (the sketch's ended after the search field).
-3. The assembly strip's 16 px gap was the place of Onshape's Simulation button, not a group: closed in the new look.
-4. Plane names in the app's font: already on main from look (0ecae8e6eb).
-5. Documents page: `os_ui::page_icon` draws look's flat icons by name (page-owned, page-recent, page-folder, page-label, page-trash ...; the list went to
-   look at 08:40) and today's glyph where a file is missing. Labels' row on the others' grid, its arrow after the name; Details without
-   lines, off the window's edge, a placeholder where the preview is empty; documents without a picture get the same calm box.
-   Dark and the cards with real pictures are still to be looked at.
-- Also: every filled arrow (GLYPH_CARET, ui-caret-*) is the one chevron in the new look; the sketch dialog's diagnostics button has no frame.
-- Next: read nxcheck.log, fix, touch -c, tests on ymini in short runs (theme and ui; app-core and start-ui; part-studio-ui; assembly-ui),
-  refs-land2.py and guard2/runnx.sh; after 12:30 on spark the app build, a Classic compare of three scenes against design-ui, the pictures; then land.
 
 ## Fades: settled
 
