@@ -34,7 +34,7 @@ pub fn page_sheet<E: Styled>(sheet: E) -> E {
         return sheet;
     }
     let s = &t().start;
-    sheet.pt(px(t().space.lg)).bg(paint(s.page)).rounded(px(s.page_radius)).border(px(t().size.border)).border_color(paint(s.page_line))
+    sheet.pt(px(t().space.lg)).bg(paint(s.page)).rounded(px(s.page_radius)).border(px(t().size.border)).border_color(paint(s.page_line)).shadow(shadow(|s| &s.panel))
 }
 
 /// The room between the sheet and the window's edge.
