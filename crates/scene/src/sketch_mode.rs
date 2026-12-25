@@ -10041,7 +10041,11 @@ impl SketchEditor {
                 let offset = data.glyph_offsets.get(&glyph_key(c.id, e)).map(|o| DVec2::new(o[0], o[1]));
                 // The Origin's glyphs are the usual grey on white (live).
                 let external = c.kind.entities().iter().any(|x| sk.entity(*x).is_some_and(|x| x.external) && !is_origin(sk, *x));
-                let inert = i > 0 && matches!(c.kind, ConstraintKind::Tangent { .. } | ConstraintKind::Horizontal { b: Some(_), .. } | ConstraintKind::Vertical { b: Some(_), .. });
+                // (None at the Origin: live cn163-sym-lines s44, cc192-symmetric-arcs s48, a click where its row of three would
+                // lie takes the line under it.)
+                let inert = i > 0
+                    && !is_origin(sk, e)
+                    && matches!(c.kind, ConstraintKind::Tangent { .. } | ConstraintKind::Horizontal { b: Some(_), .. } | ConstraintKind::Vertical { b: Some(_), .. });
                 out.push(GlyphInfo { constraint: c.id, icon, entity: e, anchor, on_point: is_point(sk, e), offset, external, copy: i > 0, inert });
             }
         }
@@ -30864,6 +30868,22 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// Live cn163-sym-lines s44, cc192-symmetric-arcs s48: with Show constraints on, a point plumb with the Origin has its
+    /// Vertical at itself alone; plumb with another point, at both (live2 hm1218-glyphs).
+    #[test]
+    fn a_point_plumb_with_the_origin_shows_its_glyph_at_itself_alone() {
+        let (ed, mut d) = editor(Tool::Select);
+        let l = d.sketch.add_line(v(0.0, -0.01), v(0.0, 0.03));
+        let m = d.sketch.add_line(v(0.0, 0.05), v(0.02, 0.06));
+        let (start, end) = d.sketch.endpoints(l).unwrap();
+        let other = d.sketch.endpoints(m).unwrap().0;
+        let o = origin_point(&mut d.sketch);
+        d.sketch.add_constraint(ConstraintKind::Vertical { a: start, b: Some(o) }).unwrap();
+        d.sketch.add_constraint(ConstraintKind::Vertical { a: end, b: Some(other) }).unwrap();
+        let shown: Vec<_> = ed.constraint_glyphs(&d).into_iter().filter(|g| !g.copy || g.inert).map(|g| g.entity).collect();
+        assert_eq!(shown, vec![start, end, other]);
     }
 
     /// Live infer-arc-circle-1125 (0.293 mm a px): a circle's radius point at a line's end, its centre 1 px beside plumb
