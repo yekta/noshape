@@ -3975,8 +3975,13 @@ impl PartStudioView {
         self.ui.dim_restore = None;
         let units = self.doc.read(cx).session.doc.settings.units;
         // Enter on the untouched box keeps the exact value (the box shows it
-        // rounded to 6 / 7 decimals).
-        if self.sketch_data(cx).and_then(|data| crate::sketch_mode::dimension_edit_text(&data, cid, &units)).is_some_and(|shown| shown == text.trim()) {
+        // rounded to 6 / 7 decimals). So does its typed value typed again, no step to undo (live
+        // ev1212-sketch-dimension-dblclick-retyped-same: 30, 30 again, Ctrl+Z takes back the first).
+        let vars = self.sketch_variables(cx);
+        let unchanged = self.sketch_data(cx).is_some_and(|data| {
+            crate::sketch_mode::dimension_edit_text(&data, cid, &units).is_some_and(|shown| shown == text.trim()) || crate::sketch_mode::same_dimension_text(&data, cid, text, &units, &vars)
+        });
+        if unchanged {
             let data = self.sketch_data(cx);
             if let Some(ed) = &mut self.sketch {
                 // A new dimension leaves nothing selected (see below).
@@ -4000,7 +4005,6 @@ impl PartStudioView {
             cx.notify();
             return;
         }
-        let vars = self.sketch_variables(cx);
         // Live (input behaviour, qa4 F6/F7): an unknown `#w` opens the Create
         // variable popup; other text that doesn't evaluate puts the field in
         // its invalid state (✓ disabled, the box stays open), no message.

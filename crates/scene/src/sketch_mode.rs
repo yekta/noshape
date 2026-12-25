@@ -2133,6 +2133,14 @@ pub fn dimension_edit_text(data: &SketchData, cid: ConstraintId, units: &UnitPre
     Some(noshape_units::format_quantity_with(Quantity::new(value, dim), units, precision).replace('°', " deg"))
 }
 
+/// Whether `text` typed in a dimension's box is the value it was given already (a negative one flips its geometry again).
+pub fn same_dimension_text(data: &SketchData, cid: ConstraintId, text: &str, units: &UnitPrefs, vars: &dyn noshape_units::VariableScope) -> bool {
+    let (Some(had), Some(c)) = (data.dimension_exprs.get(&cid.0), data.sketch.constraint(cid)) else { return false };
+    let typed = noshape_model::quantity_text::commit_text(text.trim().trim_start_matches('=').trim(), dim_unit(&c.kind), units, vars);
+    let holds = data.sketch.measure(cid).zip(c.kind.value()).is_some_and(|(m, v)| (m.abs() - v.abs()).abs() < 1e-9);
+    c.driving && holds && !typed.contains('-') && typed == had.text
+}
+
 /// Glyph icon for a geometric constraint (None for dimensions).
 pub fn constraint_icon(k: &ConstraintKind) -> Option<&'static str> {
     use ConstraintKind::*;
