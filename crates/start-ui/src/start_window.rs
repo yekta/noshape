@@ -3167,7 +3167,7 @@ impl StartView {
                 // dropdown, 20 px `#555` icons 20 px in, 14 px `#555` text
                 // 48 px in; 150 px wide with 29.5 px rows.
                 let (v1, v2, v3, v4) = (view.clone(), view.clone(), view.clone(), view.clone());
-                let item = |g: &'static [u8], label: &'static str| OsMenuItem::new(label).icon(os::glyph(g, 20., rgb(0x555555)));
+                let item = |g: &'static [u8], label: &'static str| os::page_item(OsMenuItem::new(label), g, 20., rgb(0x555555));
                 menu.dropdown().min_width(150.).row_height(29.5).text_inset(48.).item(item(os::GLYPH_DOCUMENT, "Document…").on_click(move |_, window, cx| v1.update(cx, |t, cx| t.new_document(window, cx))))
                     .item(item(os::GLYPH_FOLDER, "Folder…").on_click(move |_, window, cx| v2.update(cx, |t, cx| t.new_folder(window, cx))))
                     .separator()
