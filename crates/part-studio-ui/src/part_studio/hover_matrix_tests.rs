@@ -389,19 +389,22 @@ fn drive(cx: &mut TestAppContext, m: &Matrix, target: [f64; 3], state: State, ot
         std::thread::sleep(std::time::Duration::from_millis(120));
         m.pointer.move_to(cx, &m.view, p);
     };
+    // An edge's midpoint is come onto as a hand does: a jump there lights the whole edge first (feel_tests
+    // a_jump_to_an_edges_middle_lights_the_edge_until_the_next_move).
+    let onto = |cx: &mut TestAppContext| if target == MID { approach(cx, m, p) } else { m.pointer.move_to(cx, &m.view, p) };
     match state {
         State::Rest => m.park(cx),
         State::Hovered => {
-            m.pointer.move_to(cx, &m.view, p);
+            onto(cx);
             rest(cx);
         }
         State::Selected | State::SelectedHovered => {
-            m.pointer.move_to(cx, &m.view, p);
+            onto(cx);
             rest(cx);
             m.pointer.click(cx, &m.view, p);
             m.park(cx);
             if state == State::SelectedHovered {
-                m.pointer.move_to(cx, &m.view, p);
+                onto(cx);
             }
         }
         State::HoveredOtherSelected => {
@@ -409,7 +412,7 @@ fn drive(cx: &mut TestAppContext, m: &Matrix, target: [f64; 3], state: State, ot
             m.pointer.move_to(cx, &m.view, other);
             m.pointer.click(cx, &m.view, other);
             m.park(cx);
-            m.pointer.move_to(cx, &m.view, p);
+            onto(cx);
             rest(cx);
         }
         State::HoveredWith(at) => {
