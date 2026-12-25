@@ -1,5 +1,5 @@
 # psui (Part Studio UI): current state
-Updated 2026-12-25 15:56 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
+Updated 2026-12-25 16:20 UTC. History up to then: docs/handoff/archive/psui.md (not read by default). Standing rulings:
 docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
@@ -30,15 +30,26 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-25 15:56)
+## NOW (12-25 16:20)
+
+**FIRST, before everything else: tooltips (P0 from the user; the lead's message of about 16:18, whole). Nothing of it is started. Use worktree psui-undo on a new branch from origin/main (psui-reach is committed, its tests are done).**
+
+> P0 from the user, before everything else: tooltips. The user's recording (feature list, 60 frames/s): after a sweep over the rows the pointer rests on one row, and then every passed row's tooltip fades in and out one after another, 10 frames each, from the lowest row up, 2 s long, before the right one shows.
+> Cause, read in the code: vendor/gpui-pre. Rows passed while a tooltip is "warm" (delay 0) all become Visible. Window::prepaint_tooltip (window.rs:3965) goes through the requests from the last to the first and returns at the first visible one; our fade-out patch (div.rs, handle_tooltip_check_visible_and_update, Action::Hide -> WaitingForHide for TOOLTIP_FADE_OUT 150 ms) keeps a left one visible, so the others are not even checked until it is gone, and then each starts its own 150 ms.
+> Rule (user; docs/DESIGN.md "Tooltips", DECISIONS 12-25), for every tooltip, both looks: 400 ms of rest before the first; while one shows and 300 ms after, the next at once, in the same frame as the hover; gone at once when the pointer leaves; no fade in or out; never two, never one of an item already left.
+> So: 1. drop the fade-out patch (Hide takes the tooltip away at once and goes on to the next request), and check all requests every frame, not only up to the first; 2. drop every fade in: crates/app-core/src/ui.rs (MenuAwareTip, ROW_TIP_FADE, TOOLTIP_FADE_IN, VERSION_TIP_FADE, row_name_tip), start_window.rs:5737, assembly_flyout.rs:87, drawing_help, and the library's; 3. one delay: TOOLBAR_TIP_DELAY 20, ROW_TIP_DELAY 80, VERSION_TIP_DELAY 130 and the rest become the one 400 ms, except under the replay runner, which keeps live's delays (no fades there either); 4. hovering must not rebuild more than the row and the tip: measure the frame time of a sweep over a list of 200 features, release build.
+> Test: a sweep over 12 rows and a stop: the next frame shows only the resting row's tooltip, whole; leaving shows none in the next frame; the first after 400 ms, not before; the same for toolbar, assembly list, versions and the drawing's toolbar.
+> Land it as soon as it is green and tell me in five lines at most. Then back to your list.
+
+**Then the list, as of 16:20:**
 
 Order from the lead (15:48): a failed land first; then the flange ticket, edge reach, the Midpoint replay with the triad menus, HELD-POSITION. spark is with the release until about 17:45. At most 40 lines a command, one ticket on each Mac, end the turn at 180k, report only a land or a failure.
 - **On main:** the no-turn drag, the hole callout (a085c7cb8a, 9bb9e09d91), the cutting line's body (fbfd15c8d9).
 - **Queued:** 4d57456a, the click after a slow box in a Part Studio (from psui-uf3; it also closes TAKE-DRW-HELD-POSITION: the test's side, the comparison is mended by c92048c76f). Don't run land.sh from psui-uf3 before it is on main.
 - **Edge reach** (psui-undo, branch psui-reach, on f2f28d0694 or later; four commits, one is a `fixup!`: autosquash before landing). It mends FLANGE-EDIT-HISTORY-ERROR (ticked there): after the 70 live's hole is r 11.88, so the take's click is 6.8 px inside it along the diagonal; live's square
-  reaches the rim, ours took an edge from the background in a 5 px circle. The test makes the same click. Not tested yet: **er1** (ymini: part-studio-ui, app-core, render, assembly-ui, clippy) and **er0** (ymini2: that test alone on main's code, where it should fail) wait behind core's tests; logs /root/psui-scratch/er1.log, er0.log.
+  reaches the rim, ours took an edge from the background in a 5 px circle. The test makes the same click. **Tested, green** (er1: part-studio-ui, app-core, render, assembly-ui, clippy); on main's code without the change the flange test fails at "the rim lights" (er0).
   It lands only after r1's and pd3's takes are judged: none that matches now may stop matching.
-- **psui-daterow** (psui-uf3): an instance's row clicked with a mate dialog open selects nothing (live hm1224-asm-dialoghover s37, qa's candidate missed it; matrix row in), and psui-midtest's two Midpoint tests. **dr1** (ymini2, starts by itself after er0; dr1.log: assembly-ui, part-studio-ui, clippy). Green: land once 4d57456a is on main.
+- **psui-daterow** (psui-uf3): an instance's row clicked with a mate dialog open selects nothing (live hm1224-asm-dialoghover s37, qa's candidate missed it; matrix row in), and psui-midtest's two Midpoint tests. **dr1** (ymini2, started by itself after er0; read dr1.log: assembly-ui, part-studio-ui, clippy). Green: land once 4d57456a is on main.
 - **On spark, waiting by themselves:** r1.sh (r1.out: "RB-DONE", "R1-DONE"): builds rapp from main + slow box + edge reach (~/agents/psui-handoff/src: don't sync psui-handoff there before R1-DONE), then r1.lst, 163 takes in tickets of 40 min: the flange session; the 12 takes from s-pd/diff that aren't in diff18.txt, on
   capp (old reach) and mapp (new); edgemidp, edgemid, edgemid2; asm-triad2 to 5, triaddrag; boxhold, boxout, sectmid, holecall-*; the open tickets' takes (leaderdrag2, asm-box3, bs146-*, ASM-TAKES-1223); what q9 and q10 had. Results ~/tmp/psui/s-q5/<app>/<take>.txt. q9 and q10 were emptied for it. pd3 (625 left, 30 differing) goes on.
 - **To judge from r1:** Midpoint (edgemidp s73, edgemid2 s108; perhaps mended by skasm's d9d680b61d and 30145f538d); where ours opens the triad's menu (live's opens upwards, its last row under the pointer and lit; os_menu.rs lights such a row); edgemid-face t1 s109 (EDGE in live, POINT in qa's candidate); triad3 t2 s54.
