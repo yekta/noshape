@@ -1,41 +1,37 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-25 19:04 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
+Updated 2026-12-25 22:20 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
 when a line here points there).
 
 ## Now
 
-**State 12-25 21:27.** Orders in force: the lead's of 21:1x: b8 lands when the missing 1,271 takes are played, no take is worse
-than on main without a named reason, and SKETCH-FILLET-GAP-ESCAPE is in with its test; the player must fail loudly when it plays
-fewer takes than its list; then the 961 takes first played today, biggest cause first. At most 40 lines per command, hand off at 180k.
-
-**On main:** b6 (41dbad6934 to 0f18f2f710; qa saw all seven lowlevel steps match in the app, EDGEMID-APP-MISS closed) and b7
-(2618e957, live2's final rule for the level line across an upright in place of the 0.36 share, tests for crossway and lowlevel).
-
-**b8 = agent/skasm-b8 in worktree skasm-edgemid, tip e8ac6c9970, NOT queued, all committed.** 42e24c7220 (upright edges by position),
-8a01b11d8c (a press before the hover is back goes by place), 819dd674cf (SKETCH-FILLET-GAP-ESCAPE), a18c42f9c3 (a point 8 px to the
-right counts too), 301f221e77 (what a press lit goes out at its release, with its test), e8ac6c9970 (player: start files, a missing
-take fails the run). Green 21:24: scene 696 + 11, both UI tests, the 7 worse takes and the 21 takes behind the 8 px rule.
-
-**Running at the hand-off: unit skasm-go9 (go9.log):** the click test without its fix (it MUST fail; if it passes, the test is worth
-nothing: rewrite it), then b9y.sh on ymini (all 4,076 into b9q, then 35 takes with drawing on into b9g; b9y.log ends with "END ok, 4076 of
-4076" or INCOMPLETE; b9q.cmp is against b7q.res) beside the full UI suite on vibe2 (u7.log, u7.txt). go9 changes sketch.rs for its first
-step and puts it back: before landing, `git status` must be clean. **Then:** nothing worse without a named reason and the suite green:
-rebase on main, land.sh in a unit from skasm-edgemid, report. Tell psui when it is on main: its `hover_at_press` (branch psui-jump,
-viewport.rs) leaves sketches out on purpose, so the two don't overlap, and it takes b8's jump test as its pattern.
-vibe2's agents/skasm-edgemid (13 GB) is what go9 builds in and compares from: remove it by exact name once go9 has ended and b8 landed.
-The earlier run (b8q, 20:44) is NOT whole: 2,805 of 4,076, the player died on takes that start from a file.
-
-**The 961 takes first played today** (notsel.lst): 683 played, 643 match (399 of all stop early at a step the player can't do), 40 differ.
-Most of the 40 start from a part, whose edges and faces the player can't pick without drawing: b9g decides. Groups: bo128 (8: s12
-COINCIDENT / CONCENTRIC, or x 80 mm off: perhaps the wrong face opened by the player), a line begun by an edge's middle (4: tileblue,
-tilefast, feel-on-edges s17), `u` with Use (3: s116, of468 s16), a line from the edge at (25, 5) (4: sk547, sketch-hover-face),
-clicks at `world` in 12-10 takes (about 7), dimreach-c1 s73 (2, no part: look first), snapprio s1914 (listed).
-The player compares only the sketch, not the selection: a selection count per step would find more like the fillet's Escape.
-
-**Next:** the above; hm1225-lowpath, lowgrid2, nohover-a when on main; SPLINE-SECOND-LEVEL (hm1225-spllevel, live2).
-Stray in main's root: app.log, app.pid (dx 4cd6262c0c), told the lead.
-
+**State 12-25 22:20.** Orders in force: the lead's of 21:49: b8 lands when all 4,076 takes are played, none worse than on main without a
+named reason, with SKETCH-FILLET-GAP-ESCAPE and its test; a player run with fewer takes than its list fails loudly (done); meanwhile the
+961 takes first played today, biggest cause first. At most 40 lines per command, hand off at 180k.
+**On main:** b6 (41dbad6934 to 0f18f2f710) and b7 (2618e957).
+**b8 = agent/skasm-b8 in worktree skasm-edgemid, tip 4fe6bf76c3, rebased on 927e74241d, NOT queued.** 452246c797 (upright edges by position),
+87a9b103cb (a press before the hover is back goes by place), d23b239cc9 (SKETCH-FILLET-GAP-ESCAPE), d07103d1bc (a point 8 px to the right
+counts), 7115dfc563 (what a press lit goes out at its release), 4fe6bf76c3 (player: start files, a missing take fails the run). Green: scene, the full
+UI suite (1,443, 22:16), and its click test fails without its fix. The seven worse takes: five were the player's hover, two (polyscan) a corner
+exactly 8 px right, all fixed. **It waits only for unit skasm-b9n** (ymini: all takes into b9q, then 35 drawn ones into b9g; b9y.log ends
+"END ok, 4076 of 4076" or INCOMPLETE; b9q.cmp is against b7q.res). Then rebase, land.sh in a unit, report, tell psui (its press outside
+sketches takes b8's jump test as the pattern; psui's 15b994688e touches the same files, merges cleanly).
+**b9 = agent/skasm-b9 in worktree skasm-next**, on b8's tip before its rebase (e8ac6c9970, tag skasm-b8-pre): `git rebase --onto origin/main
+e8ac6c9970` once b8 is on main. 27450be6a5 (a quick click on an edge's middle takes its Midpoint), efb15220ca (a spline's second point is
+level with a line's end, never with its own free first point), 6a2a8389a4 (a quick click in a closed profile takes its region), 7f7b658a14
+(Mirror's first quick click on the Origin takes the line), 4079fbd725 (Trim keeps the Midpoint), ef916125b6 (Transform's turn without sign), and
+uncommitted the spline's end arm drag (hm1218-armdrag2, ticket SPLINE-ARM-DRAG-RESHAPE: the editor left out the other end's tip) and the
+player's aim for older takes of a point in space (six sketch-hover-* takes: their pixel was written rounded, the pointer went below).
+Running: scn.sh (scene + sketch tests, spark, scn.txt), b9t.sh (UI tests with and without the fixes and 33 drawn takes, ymini2, b9t.txt),
+dbg.sh (seven sketch-hover takes, vibe2, dbg.log). Then: full UI suite, all takes and selnew.lst, land.
+**The 961, by cause:** bo128 x8 = the player's (SKETCH-CAP-FACE-FRAME-ORIGIN, matches in the app); a line begun at an edge's middle, `u` with
+Use, faces and edges picked, sk547 PERPENDICULAR: need drawing, b9g decides; hm1219-sktools*/-fillet/-mirror/-equal/-tangent: a js step,
+the player's; sketch-hover-construction-states s14 (iso view: a quick click on a line takes nothing, live the line): being read.
+Singles, listed: hole17 s7, sk550-trim-b-top s37, sk31-busy s46, sketch-hover-spline-states s18, ses-slotplate2 s187 (a slot's centre point).
+Asked live2 (relay): hm1225-levelpull (sk546-drag-horizontal-points s45), hm1225-edgebox (hm1220-roundval-mm s104), feel-flange s216's tiles.
+**The selection and the open box are compared too:** selcmp.py / foct.py DIR (/root/tmp/skasm). None worse with b8; what is left is psui's
+TAKES-1225-SELECT, or a label under Dimension (seld.lst, drawn, decides).
+**Clean up:** vibe2 agents/skasm-edgemid (13 GB) by exact name once b8 has landed and nothing uses it.
 **Differing takes, read 19:20:** of the 148 with b6, 28 (24 recordings) weren't noted before. No new cause to fix: 4 match with b7, the rest are in known.txt, under
 0.1 mm, or single oddities. Unexplained: rim592-mirror-vs-b590 s67 (live TANGENT, ours none), tc586b-rim-offset-from-line s15 (radius 9.618 / 9.982), both clicked
 by screen pixel. The three TAKE-SKETCH tickets are closed on main (d0a0888e42).
@@ -62,7 +58,7 @@ agents/skasm-next, skasm-edgemid; vibe2 agents/skasm-edgemid (12 GB, the lead as
 spark's copy. New tools in /root/tmp/skasm: stp.py TAKE A B DIR (both sides per step), cl.py TAKE A B (live's clicks with pixels),
 nomove.py (drags that move nothing: selection live / ours), ell2.py, spl2.py (ellipse and spline clicks), chk7.sh.
 
-**Causes read 13:16 to 13:24:** spline arm drags (hm1218-armdrag2-*): ticket SPLINE-ARM-DRAG-RESHAPE, listed, no fit. hm1224-ellclick
+**Causes read 13:16 to 13:24:** spline arm drags (hm1218-armdrag2-*): fixed in b9. hm1224-ellclick
 s274: the recorder writes a clockwise elliptical arc mirrored (as hm1217-ellarc-below), no target. hm1224-rimup s50 to s150: a circle's exact 0
 degree point, no target. sp154-equal-arcs s45, sp188-horizontal-ends s35: listed. ev1214-sketch-rect-r-after-corner s30 (ours adds
 HORIZONTAL), hm1218-parx s161 (live PARALLEL, ours none), ss-sketch-mid-constraint-dim-edits s139 (value 39 / 36 mm): not worked out yet.
