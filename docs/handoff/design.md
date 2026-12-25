@@ -12,7 +12,7 @@ turn only because something is queued." Tables: 28 = sm, 30 to 37 = md. Icons ar
   (`/root/lead-scratch/design/ring/`), a word to look (menus and rings are central; I touched preferences_window.rs and history-ui's merge dialog).
 - **First land of the sizes**: `agent/design-scale` = noshape-wt/design-theme `a3e04a7174`, one commit on the ring (theme, ui, vendor, gallery, ui-test-support, app-core, main.rs, a few
   callers). Not compiled yet: job `land1` on ymini, copy `frozen1/design-ui`, `cx1.sh`. Green + compare read + ring on main: rebase if needed, land.sh.
-- **Screens**: noshape-wt/design-ui = `parked/design-screens` `185b98e10a`, holds all of the first land. Next lands: `git checkout 185b98e10a -- crates/<crate>` on top of the
+- **Screens**: noshape-wt/design-ui = `parked/design-screens` `ef93b60000`, holds all of the first land. Next lands: `git checkout ef93b60000 -- crates/<crate>` on top of the
   first land, crate by crate, with their rows of style_guard.txt. The new parts of vendor, ui, app-core and main.rs (next point) go with the first of them.
 - **New in design-ui since `a3e04a7174`, NOT compiled or tested yet**: (a) one tooltip: the UI library's plain ones take ours in the new look (`Theme::tip`, `plain_tip_look`,
   `os_menu::plain_tip`) and none is drawn over an open menu, the assembly's row flyout neither, there in Classic too (the "Part is fixed" fault); (b) menus stay 4 px inside the window
@@ -22,12 +22,14 @@ turn only because something is queued." Tables: 28 = sm, 30 to 37 = md. Icons ar
   `a_right_click_menu_stays_off_the_windows_edges` (Part Studio).
 - **What is left by typed heights** (`cv/left.py`): in Part Studio, assembly and drawing nearly all that's listed is text lines, dialog feet that a shared part
   draws, or marks over the 3D view. Variable Studio (33 listed before (e), import and insert dialogs) is really open; history and release are look's.
-- **Running / waiting, don't start again**: `tst2` on ymini2 (ui, app-core, then `every_box_of tooltip tip_` of three screens; its folder was updated by hand to `185b98e10a`),
-  `land1` on ymini (background tasks, 2 h). Unit `design-app` (log `ringapp.log`, out `ringapp.out`): app of `61b1426beb` (with (a), without (b) to (d)) built on spark into `~/tmp/design/ring2`.
+- **Running / waiting, don't start again**: `tst2` on ymini2 (ui, app-core, then `every_box_of tooltip tip_` of three screens; its folder was updated by hand to `ef93b60000`),
+  `land1` on ymini (background tasks, 2 h). The first app build failed (a missing
+  import, fixed in `ef93b60000`). Unit `design-app2` (`app2.sh`, out `app2.out`, log `ringapp.log`): builds that app on spark into `~/tmp/design/ring2`, then the 29 scenes in both themes
+  through the slot, pictures into `/root/design-scratch/hd4/{light,dark}`; "NOT BUILT" in app2.out = read ringapp.log (`grep -a ^error -A7`).
   Units `design-s1`..`s4`: Classic compare cbase / ring2 in spark's queue; those that start after the build compare the newer app. Known: caret, clock, tooltip-delay differences.
   After land1: clippy of design-ui and `a_dropdowns_list every_box_of a_right_click_menu_stays` of the Part Studio on ymini (nothing queued for it).
 - **Pictures at 200 %**: `l200.txt` on spark has 29 scenes now (new: r-mate, r-material, r-part-menu, r-sketch, r-sk-look, r-table, r-instance-tip, r-draft; in `sv/` here, not
-  tried yet). Next: `ringapp.sh` again for `185b98e10a`, `hidpi.sh` on spark through ~/bin/slot, look at crops in BOTH themes, then copy light + dark to
+  tried yet). Next, once `hd4/` is there: look at crops in BOTH themes, then copy light + dark to
   /root/lead-scratch/design/ and send the paths. NOTHING of the scale has been sent to the lead yet. The old set (`hd3/`, `a0f5f1dc29`) seen as crops, mostly one theme: tool menu,
   Create, menus of a feature, a tab, an instance and a face, "+" menu, feature list, Extrude, Fillet, Hole, assembly list, toolbar, Configurations box; faults found are fixed above.
 - look's agent/look-split lands on main as one commit: where we meet take look's side, except popup_bar, inset, seam, centred_title (mine).
