@@ -236,6 +236,7 @@ fn picks_and_side_panels_keep_classics_look() {
     themes(|_| {
         assert!(pane_pick(div()).style().background.is_none() && pane_pick(div()).style().corner_radii.top_left.is_none());
         assert!(pane_side(div()).style().background.is_none());
+        assert!(side_header(div()).style().border_widths.top.is_none() && side_footer(div()).style().background.is_none());
     });
     noshape_theme::scoped(noshape_theme::shipped("light").unwrap(), || assert!(pane_pick(div()).style().background.is_some()));
 }

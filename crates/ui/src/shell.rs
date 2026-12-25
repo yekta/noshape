@@ -51,6 +51,16 @@ pub fn side_body<E: Styled>(body: E) -> E {
     if floating() { body.bg(paint(t().surface.panel)).rounded_r(px(t().radius.panel)) } else { body }
 }
 
+/// The header of a [`side_panel`]: the card's edge is its only line, its name stands as far in as the panel's rows.
+pub fn side_header<E: Styled>(header: E) -> E {
+    if floating() { header.border_t(px(0.)).border_b(px(0.)).pl(px(10.)).pr(px(6.)) } else { header }
+}
+
+/// The footer of a [`side_panel`], of the card's own colour.
+pub fn side_footer<E: Styled>(footer: E) -> E {
+    if floating() { footer.border_t(px(0.)).border_b(px(0.)).bg(gpui_kit::transparent_black()) } else { footer }
+}
+
 /// The pane that takes a studio's list's place while versions are compared: a card of its own beside the [`side_panel`].
 pub fn compare_pane<E: Styled>(pane: E) -> E {
     if !floating() {

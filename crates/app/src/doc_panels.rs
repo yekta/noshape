@@ -32,6 +32,7 @@ fn panel_header(title: &'static str) -> Div {
         .border_t_1()
         .border_b_1()
         .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))
+        .map(noshape_ui::side_header)
         .child(div().flex_1().text_size(px(14.)).line_height(px(21.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(title))
 }
 
@@ -56,6 +57,7 @@ fn panel_footer(help: &'static str, cx: &App) -> Div {
         .border_t_1()
         .border_b_1()
         .border_color(noshape_ui::rule(gpui_kit::rgb(0xcccccc)))
+        .map(noshape_ui::side_footer)
         .child(
             div()
                 .id("panel-help")

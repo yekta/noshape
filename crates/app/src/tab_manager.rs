@@ -715,6 +715,7 @@ impl Render for TabManager {
                     .border_t_1()
                     .border_b_1()
                     .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
+                    .map(noshape_ui::side_header)
                     .child(div().flex_1().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Tabs"))
                     // Live dom/panel-tab-manager-header: 30x30 search / Sort tabs / Filter tabs
                     // 6 px apart, then the bare 20 px List view / Detail view pair (inactive at
@@ -748,7 +749,7 @@ impl Render for TabManager {
                         this.compact = false;
                         cx.notify();
                     })))
-                    .child(div().id("tm-close").cursor_pointer().mr(px(5.)).map(|d| noshape_app_core::ui_script::mark(d, || "button:Close tab manager".into())).child(crate::assets::icon("close", 20., cx)).on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(TabManagerEvent::Close)))),
+                    .child(div().id("tm-close").cursor_pointer().mr(noshape_ui::inset(5.)).map(|d| noshape_app_core::ui_script::mark(d, || "button:Close tab manager".into())).child(crate::assets::icon("close", 20., cx)).on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(TabManagerEvent::Close)))),
             )
             // Live document/30: the search box 6 px under the header, the filter row
             // 40 px, rows from y 154.
