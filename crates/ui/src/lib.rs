@@ -146,6 +146,16 @@ pub fn chosen(own: impl Into<Hsla>) -> Hsla {
     if floating() { paint(t().state.selected) } else { own.into() }
 }
 
+/// The sheet a file's text or table is shown on, white in every Classic.
+pub fn sheet(own: impl Into<Hsla>) -> Hsla {
+    if floating() { paint(t().surface.panel) } else { own.into() }
+}
+
+/// The ground around a card in the middle of a screen.
+pub fn around_card(own: impl Into<Hsla>) -> Hsla {
+    if floating() { gpui_kit::transparent_black() } else { own.into() }
+}
+
 /// Black text or a black line typed into a screen.
 pub fn ink(own: impl Into<Hsla>) -> Hsla {
     if floating() { paint(t().text.primary) } else { own.into() }

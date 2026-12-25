@@ -480,7 +480,7 @@ impl Render for FileTabView {
         if !matches!(*preview, Preview::Card) {
             // A viewable file fills the tab, no bar (live: Download and
             // Update… are in the tab's menu).
-            let mono = |d: Stateful<Div>| d.size_full().overflow_y_scroll().bg(gpui_kit::rgb_static(0xffffff)).font_family("Inconsolata").text_size(px(13.)).text_color(gpui_kit::rgb_static(0x000000));
+            let mono = |d: Stateful<Div>| d.size_full().overflow_y_scroll().bg(noshape_ui::sheet(gpui_kit::rgb_static(0xffffff))).font_family("Inconsolata").text_size(px(13.)).text_color(noshape_ui::ink(gpui_kit::rgb_static(0x000000)));
             return match &*preview {
                 // At its size from the top left, on white (live).
                 Preview::Image(image) => div().id("file-image").size_full().overflow_scroll().bg(gpui_kit::rgb_static(0xffffff)).child(img(image.clone()).flex_none()).into_any_element(),
@@ -520,7 +520,7 @@ impl Render for FileTabView {
                         .id("file-table")
                         .size_full()
                         .overflow_scroll()
-                        .bg(gpui_kit::rgb_static(0xffffff))
+                        .bg(noshape_ui::sheet(gpui_kit::rgb_static(0xffffff)))
                         .child(
                             v_flex()
                                 .w(px(num_w + widths.iter().sum::<f32>() + 1.))
@@ -528,7 +528,7 @@ impl Render for FileTabView {
                                 .border_t_1()
                                 .border_color(border)
                                 .text_size(px(13.))
-                                .text_color(gpui_kit::rgb_static(0x000000))
+                                .text_color(noshape_ui::ink(gpui_kit::rgb_static(0x000000)))
                                 .child(h_flex().bg(head).child(cell(num_w)).children(widths.iter().enumerate().map(|(c, w)| cell(*w).justify_center().child((c + 1).to_string()))))
                                 .children(rows.iter().enumerate().map(|(i, r)| {
                                     h_flex().child(cell(num_w).bg(head).justify_center().child((i + 1).to_string())).children(widths.iter().enumerate().map(|(c, w)| cell(*w).child(crate::ui::user_text(r.get(c).cloned().unwrap_or_default()))))
@@ -546,7 +546,7 @@ impl Render for FileTabView {
             .items_center()
             .justify_center()
             // Live: the card sits on the gray work area.
-            .bg(gpui_kit::rgb(0x999999))
+            .bg(noshape_ui::around_card(gpui_kit::rgb(0x999999)))
             .child(
                 v_flex()
                     .w(px(300.))
