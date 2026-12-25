@@ -17549,7 +17549,7 @@ fn a_spline_handle_tip_takes_its_arm_within_10_px(cx: &mut TestAppContext) {
     assert_eq!(lit, (Some(arm), Some(Reference::SketchEntity { sketch: feature, entity: tip_point.0 })), "(the hover, what lights) at the tip");
 }
 
-/// Live2 sc194-cpat-delete-seed: after a circular pattern of a circle, a click on the seed's rim takes all 3 circles,
+/// Live2 sc194-cpat-delete-seed: after a circular pattern of a circle, a click on the seed's rim under the "3x" takes all 3 circles,
 /// and Delete drops only the pattern: the circles and the pattern's centre point stay.
 #[gpui::test]
 fn a_click_on_a_patterned_circle_takes_the_pattern_and_delete_drops_only_it(cx: &mut TestAppContext) {
@@ -17575,10 +17575,18 @@ fn a_click_on_a_patterned_circle_takes_the_pattern_and_delete_drops_only_it(cx: 
     });
     let (all, patterns, points) = circles(cx);
     assert_eq!((all.len(), patterns), (3, 1), "the seed and 2 copies, one pattern");
+    let selected = |cx: &mut TestAppContext| cx.update(|cx| {
+        let mut s = view.read(cx).sketch.as_ref().unwrap().selection.clone();
+        s.sort();
+        s
+    });
+    let far_side = on_screen(cx, &view, mm(15.14, 0.0));
+    for picked in [1, 0] {
+        click(cx, window, &view, (far_side.x, far_side.y));
+        assert_eq!(selected(cx).len(), picked, "away from the \"3x\" the seed is picked alone, and let go");
+    }
     click(cx, window, &view, (rim.x, rim.y));
-    let mut selected = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().selection.clone());
-    selected.sort();
-    assert_eq!(selected, all, "the rim click takes all 3 circles");
+    assert_eq!(selected(cx), all, "the rim click under the \"3x\" takes all 3 circles");
     let row = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["features"]["rows"][0]["related"].clone()).unwrap();
     assert_eq!(row, serde_json::json!(false), "the sketch's row unlit, as live s35");
     keys(cx, window, &["delete"]);

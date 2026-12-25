@@ -1667,6 +1667,7 @@ const PATTERN_LABEL_ALONG_PX: f64 = 97.0;
 const PATTERN_DIM_PX: f64 = 99.8;
 /// Half a pattern label's box (live sketch-gaps3: ~30 px wide): where the leader meets it.
 const PATTERN_LABEL_HALF_PX: f64 = 15.0;
+const PATTERN_LABEL_HALF_HEIGHT_PX: f64 = 13.0;
 /// A circular pattern's "3x" (live sketch-gaps3): 0.4 × the seed's radius beyond the seed, in the model.
 const CIRCULAR_LABEL_BEYOND: f64 = 0.4;
 /// A polygon's "44x" (live sk39-polygon-count-label-6: its "6x" text ~36 px out from its first side's middle).
@@ -8617,10 +8618,11 @@ impl SketchEditor {
             Some(DragState::Pending { entity, .. }) => {
                 // A curve or point clicked drops a selected constraint glyph (live2 glyph-select (b)).
                 self.selected_constraints.retain(|c| data.sketch.constraint(*c).is_some_and(|k| k.kind.is_dimension()));
-                // A circular pattern's seed takes the whole pattern, its circles lit, in place of the selection even
-                // with shift; clicked again it lets go (live2 sc194-cpat-delete-seed, hm1217-cpat-b/-d).
-                if let Some(p) = data.patterns.iter().find(|p| p.circular && !p.polygon && p.seeds.contains(&entity.0)) {
-                    let pattern = p.id;
+                // A circular pattern's seed under its count's label takes the whole pattern, its circles lit, in place of
+                // the selection even with shift; clicked again it lets go (live2 sc194-cpat-delete-seed, hm1217-cpat-b/-d).
+                // Beside the label the seed is a circle like any other (live cp566 s39, ev1211-sketch-circular-pattern s34).
+                let seeded = |id: u32| data.patterns.iter().any(|q| q.id == id && q.circular && !q.polygon && q.seeds.contains(&entity.0));
+                if let Some(pattern) = self.pattern_label_at(data, p).filter(|id| seeded(*id)) {
                     let again = self.pattern_selected(data) == Some(pattern);
                     self.selection = if again { Vec::new() } else { pattern_members(data, pattern) };
                     self.selected_pattern = (!again).then_some(pattern);
@@ -9068,6 +9070,13 @@ impl SketchEditor {
                 EditOutcome::redraw()
             }
         }
+    }
+
+    /// The finished pattern whose count's label covers `p`.
+    fn pattern_label_at(&self, data: &SketchData, p: DVec2) -> Option<u32> {
+        let half = DVec2::new(PATTERN_LABEL_HALF_PX, PATTERN_LABEL_HALF_HEIGHT_PX) * self.world_per_px;
+        let on = |at: DVec2| (p - at).abs().cmple(half).all();
+        self.finished_pattern_labels(data).into_iter().find(|l| l.1 == PatternHandle::CircularCount && on(l.2)).map(|l| l.0)
     }
 
     /// A finished pattern's count and spacing labels while no tool is on (live sk38-*-edit-later s43: the sketch
