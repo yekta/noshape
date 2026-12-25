@@ -196,14 +196,14 @@ pub fn account_title_bar(cx: &App) -> AnyElement {
             h_flex()
                 .w_full()
                 .h_full()
-                .child(h_flex().gap(px(5.)).pl(px(8.)).child(crate::assets::icon("noshape-logo", 22., cx)).child(noshape_ui::brand().when(!noshape_ui::floating(), |d| d.font_weight(FontWeight::LIGHT)).child("Noshape")))
+                .child(h_flex().gap(noshape_ui::room(5.)).pl(noshape_ui::room(8.)).child(crate::assets::icon("noshape-logo", 22., cx)).child(noshape_ui::brand().when(!noshape_ui::floating(), |d| d.font_weight(FontWeight::LIGHT)).child("Noshape")))
                 .child(div().flex_1())
                 .child(
                     h_flex()
-                        .pr(px(14.))
-                        .gap(px(5.))
+                        .pr(noshape_ui::room(14.))
+                        .gap(noshape_ui::room(5.))
                         .child(crate::assets::icon("user-avatar", 22., cx))
-                        .child(div().text_size(px(14.)).text_color(pal.text).max_w(px(180.)).truncate().child(crate::ui::user_text(noshape_store::local_user_name()))),
+                        .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).max_w(px(180.)).truncate().child(crate::ui::user_text(noshape_store::local_user_name()))),
                 ),
         )
         .into_any_element()
@@ -492,8 +492,8 @@ impl PreferencesView {
         h_flex()
             .h(px(60.))
             .flex_none()
-            .pl(px(10.))
-            .gap(px(15.))
+            .pl(noshape_ui::room(10.))
+            .gap(noshape_ui::room(15.))
             .border_b_1()
             .border_color(rgb(RULE))
             .text_size(px(24.))
@@ -527,12 +527,12 @@ impl PreferencesView {
             }
             div()
                 .id(id)
-                .h(px(27.))
-                .pl(px(10.))
+                .h(noshape_ui::item_height(27.))
+                .pl(noshape_ui::room(10.))
                 .flex()
                 .items_center()
                 // Live navigation/61: 14 px.
-                .text_size(px(14.))
+                .text_size(noshape_ui::text_step(14.))
                 .text_color(pal.text)
                 .cursor_pointer()
                 .when(active, |d| d.bg(rgb(0xb2ddf6)).font_weight(FontWeight::BOLD))
@@ -546,7 +546,7 @@ impl PreferencesView {
             .w(px(NAV_W))
             .h_full()
             .flex_none()
-            .pt(px(10.))
+            .pt(noshape_ui::room(10.))
             .border_r_1()
             .border_color(rgb(RULE))
             .map(noshape_ui::page_side)
@@ -567,9 +567,9 @@ impl PreferencesView {
         crate::ui_script::set_section(&title);
         v_flex().child(
             h_flex()
-                .h(px(32.))
+                .h(noshape_ui::item_height(32.))
                 .pl(px(left))
-                .gap(px(6.))
+                .gap(noshape_ui::room(6.))
                 .border_b_1()
                 .border_color(pal.text)
                 .map(noshape_ui::page_section)
@@ -595,10 +595,10 @@ impl PreferencesView {
         h_flex()
             .id(id)
             .map(|d| crate::ui_script::mark(d, || format!("checkbox:{name}")))
-            .h(px(27.))
-            .gap(px(4.))
+            .h(noshape_ui::item_height(27.))
+            .gap(noshape_ui::room(4.))
             .cursor_pointer()
-            .text_size(px(13.33))
+            .text_size(noshape_ui::text_step(13.33))
             .text_color(pal.text)
             .map(noshape_ui::page_label)
             .map(noshape_ui::page_check)
@@ -616,13 +616,13 @@ impl PreferencesView {
             return noshape_ui::page_button(button, enabled).child(label);
         }
         button
-            .h(px(34.))
-            .px(px(11.))
+            .h(noshape_ui::item_height(34.))
+            .px(noshape_ui::room(11.))
             .flex()
             .items_center()
             .rounded(px(3.))
             .bg(if enabled { gpui_kit::rgb_static(0x1651b0) } else { pal.button_disabled })
-            .text_size(px(14.))
+            .text_size(noshape_ui::text_step(14.))
             .text_color(if enabled { gpui_kit::rgb_static(0xffffff) } else { pal.button_disabled_text })
             .when(enabled, |d| d.cursor_pointer().hover(|d| d.bg(pal.accent_hover)))
             .child(label)
@@ -634,11 +634,11 @@ impl PreferencesView {
         let ps_changed = ps != self.saved.parts_list_properties;
         let asm_changed = asm != self.saved.instance_list_properties;
         let part_studio = Self::heading("Part Studio settings", None)
-            .child(div().mt(px(14.)).pl(px(15.)).child(Self::checkbox("pref-parts-props", "Display parts list properties", ps).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+            .child(div().mt(noshape_ui::room(14.)).pl(noshape_ui::room(15.)).child(Self::checkbox("pref-parts-props", "Display parts list properties", ps).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 this.edited.parts_list_properties = !this.edited.parts_list_properties;
                 cx.notify();
             }))))
-            .child(h_flex().mt(px(25.)).pl(px(15.)).child(Self::save_button("pref-save-ps", "Save Part Studio settings", ps_changed).when(ps_changed, |b| {
+            .child(h_flex().mt(noshape_ui::room(25.)).pl(noshape_ui::room(15.)).child(Self::save_button("pref-save-ps", "Save Part Studio settings", ps_changed).when(ps_changed, |b| {
                 b.on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     set_parts_list_properties(this.edited.parts_list_properties);
                     this.saved.parts_list_properties = this.edited.parts_list_properties;
@@ -649,11 +649,11 @@ impl PreferencesView {
             .into_any_element();
         let assembly = Self::heading("Assembly settings", None)
             .mt(px(38.))
-            .child(div().mt(px(14.)).pl(px(15.)).child(Self::checkbox("pref-instance-props", "Display instance list properties", asm).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+            .child(div().mt(noshape_ui::room(14.)).pl(noshape_ui::room(15.)).child(Self::checkbox("pref-instance-props", "Display instance list properties", asm).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 this.edited.instance_list_properties = !this.edited.instance_list_properties;
                 cx.notify();
             }))))
-            .child(h_flex().mt(px(25.)).pl(px(15.)).child(Self::save_button("pref-save-asm", "Save assembly settings", asm_changed).when(asm_changed, |b| {
+            .child(h_flex().mt(noshape_ui::room(25.)).pl(noshape_ui::room(15.)).child(Self::save_button("pref-save-asm", "Save assembly settings", asm_changed).when(asm_changed, |b| {
                 b.on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     set_instance_list_properties(this.edited.instance_list_properties);
                     this.saved.instance_list_properties = this.edited.instance_list_properties;
@@ -678,13 +678,13 @@ impl PreferencesView {
                 true => noshape_ui::page_tab(tab, on),
                 false => tab
                     .h_full()
-                    .px(px(5.))
+                    .px(noshape_ui::room(5.))
                     .flex()
                     .items_center()
                     .cursor_pointer()
-                    .text_size(px(14.7))
+                    .text_size(noshape_ui::text_step(14.7))
                     .text_color(if on { pal.accent } else { pal.text })
-                    .when(on, |d| d.font_weight(FontWeight::MEDIUM).border_b_3().pt(px(3.)).border_color(pal.accent))
+                    .when(on, |d| d.font_weight(FontWeight::MEDIUM).border_b_3().pt(noshape_ui::room(3.)).border_color(pal.accent))
                     .when(!on, |d| d.hover(|d| d.text_color(pal.accent))),
             };
             tab
@@ -702,7 +702,7 @@ impl PreferencesView {
         crate::ui_script::note_control("Reset all", "button", serde_json::json!(true));
         let list = div()
             .id("kb-list")
-            .mt(px(11.))
+            .mt(noshape_ui::room(11.))
             .w(px(LIST_W))
             .h(px(LIST_H))
             .border_1()
@@ -710,15 +710,15 @@ impl PreferencesView {
             .map(noshape_ui::page_box)
             .overflow_y_scroll()
             .track_scroll(&self.list_scroll)
-            .child(v_flex().pt(px(6.)).pb(px(6.)).children(rows))
+            .child(v_flex().pt(noshape_ui::room(6.)).pb(noshape_ui::room(6.)).children(rows))
             .vertical_scrollbar(&self.list_scroll);
         let left = v_flex()
             .w(px(LIST_W))
             .flex_none()
-            .child(h_flex().h(px(35.)).gap(px(15.)).items_end().border_b_1().border_color(pal.border).map(noshape_ui::page_line).children(tabs))
+            .child(h_flex().h(noshape_ui::item_height(35.)).gap(noshape_ui::room(15.)).items_end().border_b_1().border_color(pal.border).map(noshape_ui::page_line).children(tabs))
             .child(list);
         let right = v_flex()
-            .ml(px(20.))
+            .ml(noshape_ui::room(20.))
             .flex_none()
             .child(h_flex().child(div().map(|d| crate::ui_script::mark(d, || format!("button:{}", crate::ui_script::in_section("Reset all")))).child(os::primary_button("kb-reset-all", "Reset all").on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.confirm_reset_all(window, cx))))))
             .child(Self::legend(cx));
@@ -727,7 +727,7 @@ impl PreferencesView {
         Self::heading("Keyboard shortcuts", Some(help))
             .mt(px(38.))
             .relative()
-            .child(h_flex().mt(px(16.)).pl(px(15.)).items_start().child(left).child(right))
+            .child(h_flex().mt(noshape_ui::room(16.)).pl(noshape_ui::room(15.)).items_start().child(left).child(right))
             .children(popup)
             .into_any_element()
     }
@@ -735,14 +735,14 @@ impl PreferencesView {
     /// Customized / Onshape default / Disabled / Has conflict / *.
     fn legend(cx: &App) -> AnyElement {
         let pal = p();
-        let row = |chip: AnyElement, label: &'static str| h_flex().gap(px(5.)).child(chip).child(div().text_size(px(13.33)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).map(noshape_ui::page_label).child(label));
+        let row = |chip: AnyElement, label: &'static str| h_flex().gap(noshape_ui::room(5.)).child(chip).child(div().text_size(noshape_ui::text_step(13.33)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).map(noshape_ui::page_label).child(label));
         v_flex()
-            .mt(px(20.))
+            .mt(noshape_ui::room(20.))
             .w(px(210.))
-            .pt(px(15.))
-            .pb(px(14.))
-            .px(px(12.))
-            .gap(px(14.))
+            .pt(noshape_ui::room(15.))
+            .pb(noshape_ui::room(14.))
+            .px(noshape_ui::room(12.))
+            .gap(noshape_ui::room(14.))
             .border_1()
             .border_color(pal.text)
             .rounded(px(4.))
@@ -751,7 +751,7 @@ impl PreferencesView {
             .child(row(key_chip("example", KeyStyle::Default).into_any_element(), "Noshape default"))
             .child(row(key_chip("example", KeyStyle::Disabled).into_any_element(), "Disabled"))
             .child(row(crate::assets::icon("shortcut-conflict", 18., cx), "Has conflict").mt(px(-4.)))
-            .child(h_flex().mt(px(-4.)).gap(px(5.)).text_size(px(13.33)).text_color(pal.text).child("*").child(div().font_weight(FontWeight::SEMIBOLD).child("applies in drawing sketches")))
+            .child(h_flex().mt(px(-4.)).gap(noshape_ui::room(5.)).text_size(noshape_ui::text_step(13.33)).text_color(pal.text).child("*").child(div().font_weight(FontWeight::SEMIBOLD).child("applies in drawing sketches")))
             .into_any_element()
     }
 
@@ -777,14 +777,14 @@ impl PreferencesView {
             .group(group.clone())
             .h(px(if key.is_some() { 37. } else { 35. }))
             .flex_none()
-            .child(h_flex().w(px(179.)).flex_none().justify_end().gap(px(4.)).children(chips))
-            .child(div().ml(px(13.)).text_size(px(14.)).text_color(pal.text).child(e.name))
-            .when(s.has_conflict(e), |d| d.child(div().ml(px(6.)).child(crate::assets::icon("shortcut-conflict", 16., cx))))
+            .child(h_flex().w(px(179.)).flex_none().justify_end().gap(noshape_ui::room(4.)).children(chips))
+            .child(div().ml(noshape_ui::room(13.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(e.name))
+            .when(s.has_conflict(e), |d| d.child(div().ml(noshape_ui::room(6.)).child(crate::assets::icon("shortcut-conflict", 16., cx))))
             .child(
                 div()
                     .id(SharedString::from(format!("kb-edit-{}", e.id)))
                     .map(|d| crate::ui_script::mark(d, || format!("button:{}", crate::ui_script::in_section(&format!("Edit {}", e.name)))))
-                    .ml(px(8.))
+                    .ml(noshape_ui::room(8.))
                     .cursor_pointer()
                     .opacity(0.)
                     .group_hover(group.clone(), |d| d.opacity(1.))
@@ -797,7 +797,7 @@ impl PreferencesView {
                     div()
                         .id(SharedString::from(format!("kb-reset-{}", e.id)))
                         .map(|d| crate::ui_script::mark(d, || format!("button:{}", crate::ui_script::in_section(&format!("Reset {}", e.name)))))
-                        .ml(px(12.))
+                        .ml(noshape_ui::room(12.))
                         .cursor_pointer()
                         .opacity(0.)
                         .group_hover(group, |d| d.opacity(1.))
@@ -840,7 +840,7 @@ impl PreferencesView {
             .id("kb-edit-ok")
             .map(|d| crate::ui_script::mark(d, || "button:Keyboard shortcuts › Confirm".into()))
             .w(px(28.))
-            .h(px(25.))
+            .h(noshape_ui::item_height(25.))
             .flex()
             .items_center()
             .justify_center()
@@ -867,20 +867,20 @@ impl PreferencesView {
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_edit(cx)));
         let field = div()
             .w(px(196.))
-            .h(px(34.))
+            .h(noshape_ui::item_height(34.))
             .flex()
             .items_center()
             .justify_center()
             .rounded(px(4.))
             .border_2()
             .border_color(pal.focus)
-            .text_size(px(14.))
+            .text_size(noshape_ui::text_step(14.))
             .text_color(pal.text)
             .child(text);
         let info = div()
             .id("kb-edit-info")
             .relative()
-            .ml(px(6.))
+            .ml(noshape_ui::room(6.))
             .child(crate::assets::icon("info", 18., cx))
             .on_hover(cx.listener(|this, hovered: &bool, _, cx| {
                 if let Some(ed) = &mut this.edit {
@@ -889,7 +889,7 @@ impl PreferencesView {
                 cx.notify();
             }))
             .when(ed.info, |d| d.child(invalid_keys_popover(cx)));
-        let echo = ed.pressed.as_ref().map(|k| h_flex().mt(px(12.)).h(px(26.)).justify_center().gap(px(4.)).children(shortcuts::key_chips(k).into_iter().map(|c| key_chip(c, KeyStyle::Customized))));
+        let echo = ed.pressed.as_ref().map(|k| h_flex().mt(noshape_ui::room(12.)).h(noshape_ui::item_height(26.)).justify_center().gap(noshape_ui::room(4.)).children(shortcuts::key_chips(k).into_iter().map(|c| key_chip(c, KeyStyle::Customized))));
         let alert = (!conflicts.is_empty()).then(|| {
             let names: Vec<&'static str> = conflicts.iter().map(|o| o.name).collect();
             let sentence = match names.as_slice() {
@@ -897,24 +897,24 @@ impl PreferencesView {
                 _ => v_flex().child(conflict_text("")).children(names.iter().map(|n| div().font_weight(FontWeight::BOLD).child(*n))).into_any_element(),
             };
             h_flex()
-                .mt(px(12.))
-                .mx(px(10.))
+                .mt(noshape_ui::room(12.))
+                .mx(noshape_ui::room(10.))
                 .min_h(px(54.))
-                .px(px(6.))
-                .py(px(6.))
+                .px(noshape_ui::room(6.))
+                .py(noshape_ui::room(6.))
                 .items_start()
-                .gap(px(2.))
+                .gap(noshape_ui::room(2.))
                 .bg(rgb(0xfff8e6))
                 .border_1()
                 .border_color(rgb(0xfcda7f))
                 .rounded(px(3.))
                 .map(noshape_ui::page_warning)
-                .child(div().pt(px(2.)).child(crate::assets::icon("warning", 18., cx)))
+                .child(div().pt(noshape_ui::room(2.)).child(crate::assets::icon("warning", 18., cx)))
                 .child(
                     div()
                         .flex_1()
                         .min_w_0()
-                        .text_size(px(14.))
+                        .text_size(noshape_ui::text_step(14.))
                         .line_height(px(21.))
                         .text_color(pal.text)
                         .child(sentence),
@@ -924,8 +924,8 @@ impl PreferencesView {
         let footer = h_flex()
             .mt(px(if ed.pressed.is_some() { 22. } else { 18. }))
             .h(px(22.))
-            .px(px(10.))
-            .child(Self::popup_checkbox("kb-edit-disable", "Disable shortcut", disable).text_size(px(14.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+            .px(noshape_ui::room(10.))
+            .child(Self::popup_checkbox("kb-edit-disable", "Disable shortcut", disable).text_size(noshape_ui::text_step(14.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(ed) = &mut this.edit {
                     ed.disable = !ed.disable;
                 }
@@ -936,8 +936,8 @@ impl PreferencesView {
                 h_flex()
                     .id("kb-edit-reset")
                     .map(|d| crate::ui_script::mark(d, || "button:Keyboard shortcuts › Reset to default".into()))
-                    .gap(px(6.))
-                    .text_size(px(14.))
+                    .gap(noshape_ui::room(6.))
+                    .text_size(noshape_ui::text_step(14.))
                     .text_color(if noshape_ui::floating() { pal.text } else { pal.text_faint })
                     .map(|d| noshape_ui::off_label(d, !can_reset, 0.6))
                     .child("Reset to default")
@@ -957,7 +957,7 @@ impl PreferencesView {
                 .left(px(left))
                 .w(px(POPUP_W))
                 .pt(px(41.))
-                .pb(px(17.))
+                .pb(noshape_ui::room(17.))
                 .bg(rgb(0xffffff))
                 .border_1()
                 .border_color(rgb(0xd2d2d2))
@@ -965,10 +965,10 @@ impl PreferencesView {
                 .map(noshape_ui::page_popup)
                 .occlude()
                 .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| this.close_edit(cx)))
-                .child(h_flex().absolute().top(px(10.)).right(px(14.)).gap(px(8.)).child(ok).child(close))
-                .child(div().h(px(30.)).flex().justify_center().items_center().text_size(px(20.)).text_color(pal.text).child(format!("Edit shortcut: {}", entry.name)))
-                .child(div().mt(px(3.)).h(px(20.)).flex().justify_center().items_center().text_size(px(14.7)).text_color(pal.text).when(!disable, |d| d.child("Press desired key combination and confirm")))
-                .child(h_flex().mt(px(22.)).justify_center().child(div().w(px(24.))).child(field).child(info))
+                .child(h_flex().absolute().top(px(10.)).right(px(14.)).gap(noshape_ui::room(8.)).child(ok).child(close))
+                .child(div().h(noshape_ui::item_height(30.)).flex().justify_center().items_center().text_size(px(20.)).text_color(pal.text).child(format!("Edit shortcut: {}", entry.name)))
+                .child(div().mt(noshape_ui::room(3.)).h(px(20.)).flex().justify_center().items_center().text_size(noshape_ui::text_step(14.7)).text_color(pal.text).when(!disable, |d| d.child("Press desired key combination and confirm")))
+                .child(h_flex().mt(noshape_ui::room(22.)).justify_center().child(div().w(px(24.))).child(field).child(info))
                 .children(echo)
                 .children(alert)
                 .child(footer)
@@ -1022,13 +1022,13 @@ impl PreferencesView {
                 h_flex()
                     .id(SharedString::from(format!("tb-item-{i}")))
                     .map(|d| crate::ui_script::mark(d, || format!("checkbox:{}", crate::ui_script::in_section(name))))
-                    .h(px(26.))
-                    .pl(px(6.))
-                    .gap(px(10.))
+                    .h(noshape_ui::item_height(26.))
+                    .pl(noshape_ui::room(6.))
+                    .gap(noshape_ui::room(10.))
                     .cursor_pointer()
                     .child(Self::checkbox_box(on))
                     .child(crate::assets::icon(icon, 20., cx))
-                    .child(div().text_size(px(14.)).text_color(pal.text).child(name.clone()))
+                    .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(name.clone()))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if context == 3 {
                             this.toolbar_draft.toggle_drawing_shortcut(&id2, &crate::drawing_keys::DEFAULT_SHORTCUT_TOOLS);
@@ -1051,27 +1051,27 @@ impl PreferencesView {
         crate::ui_script::note_control("Tools", "list", serde_json::json!(items.iter().filter(|(i, _, _)| shown.contains(i)).map(|(_, n, _)| n.clone()).collect::<Vec<_>>()));
         let preview_icons: Vec<SharedString> = items.iter().filter(|(i, _, _)| shown.contains(i)).map(|(_, _, icon)| icon.clone()).collect();
         let preview = div()
-            .ml(px(23.))
-            .p(px(4.))
+            .ml(noshape_ui::room(23.))
+            .p(noshape_ui::room(4.))
             .bg(rgb(0xffffff))
             .border_1()
             .border_color(pal.border)
             .shadow_sm()
             .map(noshape_ui::page_box)
-            .when(preview_icons.is_empty(), |d| d.child(div().px(px(6.)).py(px(8.)).text_size(px(13.)).italic().text_color(rgb(0x999999)).map(noshape_ui::empty_line).child("No tools added")))
-            .child(v_flex().children(preview_icons.chunks(5).map(|row| h_flex().children(row.iter().map(|icon| div().size(px(34.)).flex().items_center().justify_center().child(crate::assets::icon(icon, 20., cx))).collect::<Vec<_>>()))));
+            .when(preview_icons.is_empty(), |d| d.child(div().px(noshape_ui::room(6.)).py(noshape_ui::room(8.)).text_size(noshape_ui::text_step(13.)).italic().text_color(rgb(0x999999)).map(noshape_ui::empty_line).child("No tools added")))
+            .child(v_flex().children(preview_icons.chunks(5).map(|row| h_flex().children(row.iter().map(|icon| div().size(noshape_ui::item_height(34.)).flex().items_center().justify_center().child(crate::assets::icon(icon, 20., cx))).collect::<Vec<_>>()))));
         Self::heading("Shortcut toolbars", None)
             .mt(px(38.))
-            .child(div().mt(px(16.)).pl(px(16.)).child(select))
+            .child(div().mt(noshape_ui::room(16.)).pl(noshape_ui::room(16.)).child(select))
             .child(
                 h_flex()
-                    .mt(px(6.))
-                    .pl(px(15.))
+                    .mt(noshape_ui::room(6.))
+                    .pl(noshape_ui::room(15.))
                     .items_start()
-                    .child(div().id("tb-list").w(px(327.)).h(px(205.)).border_1().border_color(pal.border).map(noshape_ui::page_box).overflow_y_scroll().child(v_flex().py(px(4.)).children(rows)))
+                    .child(div().id("tb-list").w(px(327.)).h(px(205.)).border_1().border_color(pal.border).map(noshape_ui::page_box).overflow_y_scroll().child(v_flex().py(noshape_ui::room(4.)).children(rows)))
                     .child(preview),
             )
-            .child(h_flex().mt(px(10.)).pl(px(15.)).child(Self::save_button("tb-save", "Save shortcut toolbar settings", changed).when(changed, |b| {
+            .child(h_flex().mt(noshape_ui::room(10.)).pl(noshape_ui::room(15.)).child(Self::save_button("tb-save", "Save shortcut toolbar settings", changed).when(changed, |b| {
                 b.on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     // Keep the toolbar customizations saved meanwhile (Customize toolbar…).
                     let mut saved = ToolbarPrefs::load();
@@ -1094,7 +1094,7 @@ impl PreferencesView {
             // and Assembly toolbars back (tool sets, removed tools, Search tools).
             .child(
                 Self::heading("Toolbars", None).mt(px(38.)).child(
-                    h_flex().mt(px(16.)).pl(px(15.)).child(Self::save_button("tb-reset", "Reset to defaults", !self.toolbars_reset).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                    h_flex().mt(noshape_ui::room(16.)).pl(noshape_ui::room(15.)).child(Self::save_button("tb-reset", "Reset to defaults", !self.toolbars_reset).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                         if this.toolbars_reset {
                             return;
                         }
@@ -1134,15 +1134,15 @@ impl PreferencesView {
         Self::heading("Profile", None)
             .child(
                 v_flex()
-                    .mt(px(14.))
-                    .pl(px(15.))
+                    .mt(noshape_ui::room(14.))
+                    .pl(noshape_ui::room(15.))
                     .w(px(460.))
-                    .gap(px(6.))
+                    .gap(noshape_ui::room(6.))
                     .child(os::field_label("Name"))
-                    .child(os::input_h(Input::new(&self.name), 32.).text_size(px(14.)).map(noshape_ui::input_box))
-                    .child(div().text_size(px(12.)).text_color(pal.text_muted).map(noshape_ui::page_note).child(format!("Shown as the author in Versions and history. Leave empty to use your account name ({os_name})."))),
+                    .child(os::input_h(Input::new(&self.name), 32.).text_size(noshape_ui::text_step(14.)).map(noshape_ui::input_box))
+                    .child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).map(noshape_ui::page_note).child(format!("Shown as the author in Versions and history. Leave empty to use your account name ({os_name})."))),
             )
-            .child(h_flex().mt(px(25.)).pl(px(15.)).child(Self::save_button("profile-save", "Save", changed).when(changed, |b| {
+            .child(h_flex().mt(noshape_ui::room(25.)).pl(noshape_ui::room(15.)).child(Self::save_button("profile-save", "Save", changed).when(changed, |b| {
                 b.on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                     let v = this.name.read(cx).value().to_string();
                     crate::doc_files::set_user_name_pref(&v);
@@ -1182,7 +1182,7 @@ fn bold_names(name: &str) -> Vec<(std::ops::Range<usize>, HighlightStyle)> {
 fn invalid_keys_popover(cx: &App) -> AnyElement {
     let pal = p();
     let chip = |t: &str| key_chip(t.to_string(), KeyStyle::Default).into_any_element();
-    let menu = div().h(px(26.)).px(px(5.)).flex().items_center().border_1().border_b_2().border_color(rgb(CHIP_BORDER)).rounded(px(2.)).map(|d| noshape_ui::page_key(d, false, false)).child(os::glyph(MENU_KEY, 16., pal.text)).into_any_element();
+    let menu = div().h(noshape_ui::item_height(26.)).px(noshape_ui::room(5.)).flex().items_center().border_1().border_b_2().border_color(rgb(CHIP_BORDER)).rounded(px(2.)).map(|d| noshape_ui::page_key(d, false, false)).child(os::glyph(MENU_KEY, 16., pal.text)).into_any_element();
     let cell = |c: AnyElement| div().w(px(118.)).flex().justify_center().child(c);
     let pairs: Vec<(AnyElement, AnyElement)> = vec![(chip("Win"), chip("num lock")), (chip("backspace"), chip("← ↑ → ↓")), (chip("caps lock"), chip("scroll lock")), (chip("f1-12"), menu)];
     let _ = cx;
@@ -1191,15 +1191,15 @@ fn invalid_keys_popover(cx: &App) -> AnyElement {
         .left(px(28.))
         .top(px(-94.))
         .w(px(272.))
-        .py(px(12.))
+        .py(noshape_ui::room(12.))
         .bg(rgb(0xffffff))
         .border_1()
         .border_color(rgb(0xcccccc))
         .rounded(px(4.))
         .shadow_md()
             .map(noshape_ui::page_popup)
-        .child(div().px(px(14.)).text_size(px(13.33)).text_color(pal.text).child("The following keys are not valid entries:"))
-        .child(v_flex().mt(px(6.)).gap(px(8.)).children(pairs.into_iter().map(|(a, b)| h_flex().child(cell(a)).child(cell(b)))))
+        .child(div().px(noshape_ui::room(14.)).text_size(noshape_ui::text_step(13.33)).text_color(pal.text).child("The following keys are not valid entries:"))
+        .child(v_flex().mt(noshape_ui::room(6.)).gap(noshape_ui::room(8.)).children(pairs.into_iter().map(|(a, b)| h_flex().child(cell(a)).child(cell(b)))))
         .into_any_element()
 }
 
@@ -1209,10 +1209,10 @@ pub fn key_chip(text: impl Into<SharedString>, style: KeyStyle) -> Div {
     let pal = p();
     let border = if style == KeyStyle::Customized { pal.accent } else { rgb(CHIP_BORDER) };
     div()
-        .h(px(26.))
+        .h(noshape_ui::item_height(26.))
         .min_w(px(20.))
         .flex_none()
-        .px(px(5.))
+        .px(noshape_ui::room(5.))
         .flex()
         .items_center()
         .justify_center()
@@ -1221,7 +1221,7 @@ pub fn key_chip(text: impl Into<SharedString>, style: KeyStyle) -> Div {
         .border_color(border)
         .rounded(px(2.))
         .bg(rgb(0xffffff))
-        .text_size(px(14.))
+        .text_size(noshape_ui::text_step(14.))
         .text_color(if style == KeyStyle::Disabled { pal.text_faint } else { pal.text })
         .when(style == KeyStyle::Disabled, |d| d.line_through())
         .map(|d| noshape_ui::page_key(d, style == KeyStyle::Customized, style == KeyStyle::Disabled))
@@ -1328,7 +1328,7 @@ pub fn export_rules_link(id: &'static str) -> Stateful<Div> {
     div()
         .id(id)
         .pb(px(1.))
-        .text_size(px(12.))
+        .text_size(noshape_ui::text_step(12.))
         .text_color(rgb(0x094174))
         .map(noshape_ui::page_link)
         .cursor_pointer()

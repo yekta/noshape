@@ -78,7 +78,7 @@ fn column_box(name: &str, caps: bool) -> Div {
         .bg(rgb(0xeeeeee))
         .border_1()
         .border_color(rgb(0x333333))
-        .text_size(px(14.))
+        .text_size(noshape_ui::text_step(14.))
         .font_weight(FontWeight::SEMIBOLD)
         .text_color(p().text)
         // Each a filled box; the line in the panel's colour keeps them apart.
@@ -100,7 +100,7 @@ fn edit_look(button: Button) -> Button {
     if noshape_ui::floating() {
         return button.h(px(t.button.height)).px(px(t.button.padding)).child(div().text_size(px(t.font.size.body)).font_weight(FontWeight(t.button.weight)).child("Edit"));
     }
-    button.child(div().text_size(px(12.)).child("Edit")).h(px(24.)).px(px(8.))
+    button.child(div().text_size(noshape_ui::text_step(12.)).child("Edit")).h(noshape_ui::item_height(24.)).px(noshape_ui::room(8.))
 }
 
 /// The "Revision table template" block of the section: its label with the
@@ -110,30 +110,30 @@ pub fn template_list(t: &RevisionTemplate, on_saved: OnSaved, cx: &App) -> AnyEl
     let pal = p();
     let label = h_flex()
         .when(!noshape_ui::floating(), |d| d.items_end())
-        .gap(px(4.))
-        .child(div().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Revision table template"))
+        .gap(noshape_ui::room(4.))
+        .child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Revision table template"))
         .child(div().id("rt-template-help").child(crate::assets::icon("help-gray", 20., cx)).tooltip(crate::ui::tooltip("Edit the template for the revision table in a Drawing.")));
     // Bootstrap row: col-3 | col-7 | col-1 of the 1000 px list, 20 px in.
     let (name_w, cols_w) = (240., 560.);
     let side = if noshape_ui::floating() { noshape_ui::t().space.sm } else { 20. };
     let header = h_flex()
-        .min_h(px(34.))
+        .min_h(noshape_ui::item_height(34.))
         .px(px(side))
         .border_b_1()
         .border_color(noshape_ui::rule(rgb(0xdddddd)))
-        .text_size(px(14.))
+        .text_size(noshape_ui::text_step(14.))
         .font_weight(noshape_ui::bold())
         .text_color(pal.text)
         .child(div().w(px(name_w)).child("Name"))
         .child(div().w(px(cols_w)).child("Columns"));
     let template = t.clone();
     let row = h_flex()
-        .min_h(px(34.))
-        .py(px(8.))
+        .min_h(noshape_ui::item_height(34.))
+        .py(noshape_ui::room(8.))
         .px(px(side))
-        .text_size(px(14.))
+        .text_size(noshape_ui::text_step(14.))
         .text_color(pal.text)
-        .child(div().w(px(name_w)).pr(px(15.)).min_w_0().truncate().child(crate::ui::user_text(t.name.clone())))
+        .child(div().w(px(name_w)).pr(noshape_ui::room(15.)).min_w_0().truncate().child(crate::ui::user_text(t.name.clone())))
         .child(div().map(|d| if noshape_ui::floating() { d.min_w(px(cols_w)) } else { d.w(px(cols_w)) }).overflow_hidden().child(columns_strip(t)))
         .child(
             Button::new("rt-template-edit")
@@ -143,7 +143,7 @@ pub fn template_list(t: &RevisionTemplate, on_saved: OnSaved, cx: &App) -> AnyEl
                 .map(edit_look)
                 .on_click(move |_, window, cx| open_editor(template.clone(), on_saved.clone(), window, cx)),
         );
-    v_flex().pt(px(14.)).child(label).child(v_flex().map(|d| if noshape_ui::floating() { d.w_full() } else { d.w(px(1000.)) }).mt(px(8.)).mb(px(25.)).child(header).child(row)).into_any_element()
+    v_flex().pt(noshape_ui::room(14.)).child(label).child(v_flex().map(|d| if noshape_ui::floating() { d.w_full() } else { d.w(px(1000.)) }).mt(noshape_ui::room(8.)).mb(noshape_ui::room(25.)).child(header).child(row)).into_any_element()
 }
 
 /// The editor: "Edit revision table template".
@@ -202,20 +202,20 @@ impl Render for TemplateEditor {
         // Save stays off until something changed, with a column and a valid name.
         let can_save = name_ok && !html && !self.columns.is_empty() && current != self.initial;
         let status: AnyElement = if html {
-            div().text_size(px(14.)).text_color(rgb(0xaa252d)).child("Field cannot contain HTML.").into_any_element()
+            div().text_size(noshape_ui::text_step(14.)).text_color(rgb(0xaa252d)).child("Field cannot contain HTML.").into_any_element()
         } else if !name_ok {
-            div().text_size(px(14.)).text_color(rgb(0xaa252d)).child("Valid template name is required.").into_any_element()
+            div().text_size(noshape_ui::text_step(14.)).text_color(rgb(0xaa252d)).child("Valid template name is required.").into_any_element()
         } else {
-            div().text_size(px(14.)).text_color(pal.text).child(format!("{} characters remaining", NAME_MAX.saturating_sub(name.trim().chars().count()))).into_any_element()
+            div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(format!("{} characters remaining", NAME_MAX.saturating_sub(name.trim().chars().count()))).into_any_element()
         };
         // Add column: the properties not used yet.
         let unused: Vec<&'static str> = COLUMN_CHOICES.iter().copied().filter(|c| !self.columns.iter().any(|x| x == c)).collect();
         let menu_view = cx.entity();
-        let add = div().ml(px(20.)).id("rt-add-column").tooltip(crate::ui::tooltip("Add columns to the template")).child(
+        let add = div().ml(noshape_ui::room(20.)).id("rt-add-column").tooltip(crate::ui::tooltip("Add columns to the template")).child(
             Button::new("rt-add-column-btn")
-                .child(crate::os_ui::opens_menu("Add column", 4., crate::ui::menu_arrow("drawing-tool-caret", 10., pal.text)).text_size(px(13.)))
+                .child(crate::os_ui::opens_menu("Add column", 4., crate::ui::menu_arrow("drawing-tool-caret", 10., pal.text)).text_size(noshape_ui::text_step(13.)))
                 .h(px(22.))
-                .px(px(10.))
+                .px(noshape_ui::room(10.))
                 .rounded(px(noshape_ui::t().radius.control))
                 .border_1()
                 .border_color(rgb(0xaaaaaa))
@@ -276,9 +276,9 @@ impl Render for TemplateEditor {
         });
         let check = h_flex()
             .id("rt-all-caps")
-            .gap(px(4.))
+            .gap(noshape_ui::room(4.))
             .cursor_pointer()
-            .text_size(px(14.))
+            .text_size(noshape_ui::text_step(14.))
             .text_color(pal.text)
             .child(crate::preferences_window::PreferencesView::checkbox_box(self.all_caps))
             .child("All uppercase in Drawings")
@@ -290,18 +290,18 @@ impl Render for TemplateEditor {
             .min_h(px(385. - 47.))
             .child(
                 v_flex()
-                    .p(px(15.))
-                    .gap(px(15.))
+                    .p(noshape_ui::room(15.))
+                    .gap(noshape_ui::room(15.))
                     .child(
                         v_flex()
-                            .gap(px(5.))
+                            .gap(noshape_ui::room(5.))
                             .child(os::field_label("Name"))
-                            .child(gpui_kit::base::input::input_frame(div().h(px(34.)).border_1().rounded(noshape_ui::corner(4.)).border_color(rgb(0xaaaaaa)).flex().items_center().map(noshape_ui::input_box).child(Input::new(&self.name).appearance(false).px(px(10.)).text_size(px(14.)))))
+                            .child(gpui_kit::base::input::input_frame(div().h(noshape_ui::item_height(34.)).border_1().rounded(noshape_ui::corner(4.)).border_color(rgb(0xaaaaaa)).flex().items_center().map(noshape_ui::input_box).child(Input::new(&self.name).appearance(false).px(noshape_ui::room(10.)).text_size(noshape_ui::text_step(14.)))))
                             .child(status),
                     )
                     .child(
                         v_flex()
-                            .child(h_flex().mb(px(10.)).items_end().child(os::field_label("Property columns")).child(add))
+                            .child(h_flex().mb(noshape_ui::room(10.)).items_end().child(os::field_label("Property columns")).child(add))
                             .child(div().id("rt-columns").overflow_x_scroll().child(h_flex().children(boxes))),
                     )
                     .child(check),

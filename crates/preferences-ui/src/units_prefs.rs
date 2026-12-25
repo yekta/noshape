@@ -107,10 +107,10 @@ impl UnitsPrefsView {
             .map(|d| crate::ui_script::mark(d, || format!("field:{field}")))
             .relative()
             .w(px(width))
-            .h(px(34.))
+            .h(noshape_ui::item_height(34.))
             .flex_none()
-            .pl(px(10.))
-            .pr(px(10.))
+            .pl(noshape_ui::room(10.))
+            .pr(noshape_ui::room(10.))
             .flex()
             .items_center()
             .justify_between()
@@ -119,7 +119,7 @@ impl UnitsPrefsView {
             .border_color(if open { rgb(0x1651b0) } else { rgb(0xaaaaaa) })
             .bg(rgb(0xffffff))
             .cursor_pointer()
-            .text_size(px(14.))
+            .text_size(noshape_ui::text_step(14.))
             .text_color(pal.text)
             .map(|d| noshape_ui::page_select(d, width, open))
             .child(div().flex_1().min_w_0().truncate().child(label))
@@ -173,7 +173,7 @@ impl Render for UnitsPrefsView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
         let changed = self.edited != self.saved;
-        let label = |t: String| div().h(px(21.)).text_size(px(14.)).line_height(px(21.)).text_color(pal.text).map(noshape_ui::page_label).child(t);
+        let label = |t: String| div().h(px(21.)).text_size(noshape_ui::text_step(14.)).line_height(px(21.)).text_color(pal.text).map(noshape_ui::page_label).child(t);
         let mut rows: Vec<AnyElement> = Vec::new();
         for (i, (name, unit, dec)) in self.rows().into_iter().enumerate() {
             let (unit, dec) = (self.select(unit, format!("Units › {name}"), cx), self.select(dec, format!("Units › {name} › Display decimals"), cx));
@@ -181,10 +181,10 @@ impl Render for UnitsPrefsView {
                 h_flex()
                     .id(("units-row", i))
                     .items_end()
-                    .mb(px(12.))
-                    .child(v_flex().w(px(UNIT_W)).child(label(shown_label(&name))).child(div().mt(px(5.)).child(unit)))
-                    .child(v_flex().ml(px(22.)).w(px(DEC_W)).child(label(crate::i18n::tr("Display decimals"))).child(div().mt(px(5.)).child(dec)))
-                    .child(div().ml(px(12.)).mb(px(7.)).size(px(20.)).child(crate::assets::icon("help-gray", 20., cx)))
+                    .mb(noshape_ui::room(12.))
+                    .child(v_flex().w(px(UNIT_W)).child(label(shown_label(&name))).child(div().mt(noshape_ui::room(5.)).child(unit)))
+                    .child(v_flex().ml(noshape_ui::room(22.)).w(px(DEC_W)).child(label(crate::i18n::tr("Display decimals"))).child(div().mt(noshape_ui::room(5.)).child(dec)))
+                    .child(div().ml(noshape_ui::room(12.)).mb(noshape_ui::room(7.)).size(px(20.)).child(crate::assets::icon("help-gray", 20., cx)))
                     .into_any_element(),
             );
         }
@@ -197,8 +197,8 @@ impl Render for UnitsPrefsView {
             .mb(px(38.))
             .child(
                 h_flex()
-                    .h(px(32.))
-                    .pl(px(15.))
+                    .h(noshape_ui::item_height(32.))
+                    .pl(noshape_ui::room(15.))
                     .border_b_1()
                     .border_color(pal.text)
                     .map(noshape_ui::page_section)
@@ -206,8 +206,8 @@ impl Render for UnitsPrefsView {
             )
             .child(
                 v_flex()
-                    .pl(px(15.))
-                    .pt(px(18.))
+                    .pl(noshape_ui::room(15.))
+                    .pt(noshape_ui::room(18.))
                     .child(
                         h_flex()
                             // Live: 16 px (wider than the 14 px labels).
@@ -226,10 +226,10 @@ impl Render for UnitsPrefsView {
                                     .on_click(|_, _, cx| noshape_app_core::help::open("Default units", cx)),
                             ),
                     )
-                    .child(v_flex().mt(px(20.)).children(rows))
-                    .child(v_flex().child(label(crate::i18n::tr("Time format"))).child(div().mt(px(5.)).child(time)))
+                    .child(v_flex().mt(noshape_ui::room(20.)).children(rows))
+                    .child(v_flex().child(label(crate::i18n::tr("Time format"))).child(div().mt(noshape_ui::room(5.)).child(time)))
                     .child(
-                        h_flex().mt(px(24.)).child(
+                        h_flex().mt(noshape_ui::room(24.)).child(
                             div()
                                 .id("units-save")
                                 .map(|d| {
@@ -239,13 +239,13 @@ impl Render for UnitsPrefsView {
                                 .map(|d| match noshape_ui::floating() {
                                     true => noshape_ui::page_button(d, changed),
                                     false => d
-                                        .h(px(34.))
-                                        .px(px(10.5))
+                                        .h(noshape_ui::item_height(34.))
+                                        .px(noshape_ui::room(10.5))
                                         .flex()
                                         .items_center()
                                         .rounded(px(5.25))
                                         .bg(gpui_kit::rgb_static(0x1651b0))
-                                        .text_size(px(14.))
+                                        .text_size(noshape_ui::text_step(14.))
                                         .text_color(gpui_kit::rgb_static(0xffffff))
                                         .when(!changed, |d| d.opacity(0.4)),
                                 })
@@ -292,8 +292,8 @@ impl Render for DecimalPrefsView {
             .mb(px(38.))
             .child(
                 h_flex()
-                    .h(px(32.))
-                    .pl(px(15.))
+                    .h(noshape_ui::item_height(32.))
+                    .pl(noshape_ui::room(15.))
                     .border_b_1()
                     .border_color(pal.text)
                     .map(noshape_ui::page_section)
@@ -301,8 +301,8 @@ impl Render for DecimalPrefsView {
             )
             .child(
                 v_flex()
-                    .pl(px(15.))
-                    .pt(px(16.))
+                    .pl(noshape_ui::room(15.))
+                    .pt(noshape_ui::room(16.))
                     .child(
                         // A browser checkbox: 13 px box, the label 3 px after it (live 686).
                         h_flex()
@@ -312,9 +312,9 @@ impl Render for DecimalPrefsView {
                                 crate::ui_script::mark(d, || "checkbox:Decimal format › Use comma as decimal separator".into())
                             })
                             .h(px(21.))
-                            .gap(px(3.))
+                            .gap(noshape_ui::room(3.))
                             .cursor_pointer()
-                            .text_size(px(14.))
+                            .text_size(noshape_ui::text_step(14.))
                             .text_color(pal.text)
                             .map(noshape_ui::page_label)
                             .map(noshape_ui::page_check)
@@ -326,7 +326,7 @@ impl Render for DecimalPrefsView {
                             })),
                     )
                     .child(
-                        h_flex().mt(px(30.)).child(
+                        h_flex().mt(noshape_ui::room(30.)).child(
                             div()
                                 .id("decimal-save")
                                 .map(|d| {
@@ -336,13 +336,13 @@ impl Render for DecimalPrefsView {
                                 .map(|d| match noshape_ui::floating() {
                                     true => noshape_ui::page_button(d, changed),
                                     false => d
-                                        .h(px(34.))
-                                        .px(px(10.5))
+                                        .h(noshape_ui::item_height(34.))
+                                        .px(noshape_ui::room(10.5))
                                         .flex()
                                         .items_center()
                                         .rounded(px(5.25))
                                         .bg(gpui_kit::rgb_static(0x1651b0))
-                                        .text_size(px(14.))
+                                        .text_size(noshape_ui::text_step(14.))
                                         .text_color(gpui_kit::rgb_static(0xffffff))
                                         .when(!changed, |d| d.opacity(0.4)),
                                 })

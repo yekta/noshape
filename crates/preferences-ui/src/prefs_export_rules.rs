@@ -48,15 +48,15 @@ impl Render for ExportRulesPrefsView {
         let view = cx.entity();
         let body: AnyElement = if rules.is_empty() {
             // Live (prefs/1919): the note 43 px under the rule, the button 107.
-            div().pl(px(6.)).pt(px(16.)).text_size(px(14.)).text_color(pal.text).map(noshape_ui::empty_line).child(tr("You have not added any export rules.")).into_any_element()
+            div().pl(noshape_ui::room(6.)).pt(noshape_ui::room(16.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(noshape_ui::empty_line).child(tr("You have not added any export rules.")).into_any_element()
         } else {
             // Live 1877: Scope | Format | Convention | [Edit] [Remove], creation order.
-            let cell = |w: f32, t: SharedString, bold: bool| div().w(px(w)).flex_none().px(px(10.)).truncate().when(bold, |d| d.font_weight(FontWeight::BOLD)).child(t);
+            let cell = |w: f32, t: SharedString, bold: bool| div().w(px(w)).flex_none().px(noshape_ui::room(10.)).truncate().when(bold, |d| d.font_weight(FontWeight::BOLD)).child(t);
             let small = |id: SharedString, label: SharedString| match noshape_ui::floating() {
                 true => noshape_ui::page_row_button(div().id(id)).child(label),
-                false => div().id(id).h(px(24.)).px(px(8.)).flex().items_center().rounded(px(3.)).bg(rgb(BLUE)).text_size(px(12.)).text_color(gpui_kit::rgb_static(0xffffff)).cursor_pointer().child(label),
+                false => div().id(id).h(noshape_ui::item_height(24.)).px(noshape_ui::room(8.)).flex().items_center().rounded(px(3.)).bg(rgb(BLUE)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb_static(0xffffff)).cursor_pointer().child(label),
             };
-            let mut table = v_flex().mr(px(15.)).text_size(px(14.)).text_color(pal.text).map(noshape_ui::page_label).child(h_flex().h(px(44.)).border_b_1().border_color(rgb(0xdee2e6)).map(noshape_ui::page_head).child(cell(180., tr("Scope"), true)).child(cell(220., tr("Format"), true)).child(div().flex_1().px(px(10.)).font_weight(FontWeight::BOLD).child(tr("Convention"))));
+            let mut table = v_flex().mr(noshape_ui::room(15.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(noshape_ui::page_label).child(h_flex().h(px(44.)).border_b_1().border_color(rgb(0xdee2e6)).map(noshape_ui::page_head).child(cell(180., tr("Scope"), true)).child(cell(220., tr("Format"), true)).child(div().flex_1().px(noshape_ui::room(10.)).font_weight(FontWeight::BOLD).child(tr("Convention"))));
             for (i, r) in rules.iter().enumerate() {
                 let (v1, v2) = (view.clone(), view.clone());
                 table = table.child(
@@ -67,11 +67,11 @@ impl Render for ExportRulesPrefsView {
                         .map(noshape_ui::page_line)
                         .child(cell(180., tr(r.element.label()), false))
                         .child(cell(220., tr(&r.format), false))
-                        .child(div().flex_1().min_w_0().px(px(10.)).truncate().child(r.template.clone()))
+                        .child(div().flex_1().min_w_0().px(noshape_ui::room(10.)).truncate().child(r.template.clone()))
                         .child(
                             h_flex()
-                                .gap(px(4.))
-                                .pr(px(10.))
+                                .gap(noshape_ui::room(4.))
+                                .pr(noshape_ui::room(10.))
                                 .child(small(SharedString::from(format!("er-edit-{i}")), tr("Edit")).map(|d| crate::ui_script::mark(d, || format!("button:{}", crate::ui_script::in_section(&format!("Edit {}", i + 1))))).on_click(move |_, window, cx| open_dialog(v1.clone(), Some(i), window, cx)))
                                 .child(small(SharedString::from(format!("er-remove-{i}")), tr("Remove")).map(|d| crate::ui_script::mark(d, || format!("button:{}", crate::ui_script::in_section(&format!("Remove {}", i + 1))))).on_click(move |_, _, cx| {
                                     // Live: removed at once, no confirmation.
@@ -92,12 +92,12 @@ impl Render for ExportRulesPrefsView {
         let add_gap = if rules.is_empty() { 53. } else { 26. };
         v_flex()
             // The next section's rule 50 px under the button (live 1919).
-            .mb(px(18.))
+            .mb(noshape_ui::room(18.))
             .child(PreferencesView::heading(tr("User export rules"), Some(help)))
             .child(
                 v_flex()
-                    .pl(px(15.))
-                    .pt(px(14.))
+                    .pl(noshape_ui::room(15.))
+                    .pt(noshape_ui::room(14.))
                     .child(body)
                     .child(h_flex().mt(px(add_gap)).child(div().map(|d| crate::ui_script::mark(d, || format!("button:{}", crate::ui_script::in_section("Add export rule…")))).child(os::primary_button("er-add", tr("Add export rule…")).on_click(move |_, window, cx| open_dialog(view_add.clone(), None, window, cx))))),
             )
@@ -149,9 +149,9 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
         let label = |t: &'static str, tip: &'static str, id: &'static str, cx: &App| {
             h_flex()
                 .h(px(21.))
-                .mb(px(5.))
-                .gap(px(7.))
-                .text_size(px(14.))
+                .mb(noshape_ui::room(5.))
+                .gap(noshape_ui::room(7.))
+                .text_size(noshape_ui::text_step(14.))
                 .font_weight(FontWeight::BOLD)
                 .text_color(pal.text)
                 .child(tr(t))
@@ -185,21 +185,21 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
             .bg(rgb(0xffffff))
             .map(|d| noshape_ui::page_input(d, error.is_some()))
             .font_family(mono.clone())
-            .text_size(px(12.))
+            .text_size(noshape_ui::text_step(12.))
             .child(div().absolute().top_0().bottom_0().left(px(17.)).right(px(6.)).flex().items_center().overflow_hidden().whitespace_nowrap().text_color(pal.text).child(overlay))
-            .child(Input::new(&conv).appearance(false).text_color(gpui_kit::transparent_black()).font_family(mono).text_size(px(12.)).pl(px(16.)).h(px(38.)));
+            .child(Input::new(&conv).appearance(false).text_color(gpui_kit::transparent_black()).font_family(mono).text_size(noshape_ui::text_step(12.)).pl(noshape_ui::room(16.)).h(px(38.)));
         // The completion list under the field.
         let candidates = completions(&text, conv.read(cx).cursor(), scope);
         let list = complete.filter(|_| !candidates.is_empty()).map(|sel| {
             let sel = sel.min(candidates.len() - 1);
-            let mut col = v_flex().id("er-complete").absolute().top(px(42.)).left_0().w(px(360.)).max_h(px(220.)).overflow_y_scroll().bg(rgb(0xffffff)).border_1().border_color(rgb(0xcccccc)).shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }]).map(noshape_ui::page_popup).text_size(px(13.)).font_family("Roboto Mono");
+            let mut col = v_flex().id("er-complete").absolute().top(px(42.)).left_0().w(px(360.)).max_h(px(220.)).overflow_y_scroll().bg(rgb(0xffffff)).border_1().border_color(rgb(0xcccccc)).shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }]).map(noshape_ui::page_popup).text_size(noshape_ui::text_step(13.)).font_family("Roboto Mono");
             for (k, (name, meta)) in candidates.iter().enumerate() {
                 let (c2, n2) = (conv.clone(), name.to_string());
                 col = col.child(
                     h_flex()
                         .id(("er-c", k))
                         .h(px(22.))
-                        .px(px(6.))
+                        .px(noshape_ui::room(6.))
                         .cursor_pointer()
                         .when(k == sel, |d| d.bg(if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().state.selected) } else { rgb(0xcad6fa).into() }))
                         .child(div().flex_1().child(name.to_string()))
@@ -259,18 +259,18 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
         os::modal_doc_page(dialog, tr(if editing.is_some() { "Edit export rule" } else { "Add export rule" }), 600.)
             .child(
                 os::modal_body()
-                    .pt(px(10.))
-                    .pb(px(23.))
+                    .pt(noshape_ui::room(10.))
+                    .pb(noshape_ui::room(23.))
                     .gap_0()
                     .child(label("Scope", "The rule will apply to objects of the selected object type.", "er-scope-help", cx))
                     .child(crate::ui_script::mark(div().child(scope_select), || "field:Scope".into()))
-                    .child(label("Format", "The rule will apply when exporting applicable objects to the selected file format.", "er-format-help", cx).mt(px(14.)))
+                    .child(label("Format", "The rule will apply when exporting applicable objects to the selected file format.", "er-format-help", cx).mt(noshape_ui::room(14.)))
                     .child(crate::ui_script::mark(div().child(format_select), || "field:Format".into()))
-                    .child(label("Convention", "Create a file naming convention template to use when exporting applicable objects. Use template placeholder expressions of the form ${propertyName} to include an active metadata property in your naming convention. All properties must be valid and active and will be highlighted in blue, while invalid or inactive properties will be highlighted in red.", "er-conv-help", cx).mt(px(14.)))
+                    .child(label("Convention", "Create a file naming convention template to use when exporting applicable objects. Use template placeholder expressions of the form ${propertyName} to include an active metadata property in your naming convention. All properties must be valid and active and will be highlighted in blue, while invalid or inactive properties will be highlighted in red.", "er-conv-help", cx).mt(noshape_ui::room(14.)))
                     .child(field_box)
                     // Live er-902: 14 px body text right under the field.
-                    .child(div().h(px(21.)).text_size(px(14.)).text_color(pal.text).child(crate::i18n::tr("__n__ characters remaining").replace("__n__", &remaining.to_string())))
-                    .when_some(error, |d, e| d.child(div().text_size(px(14.)).text_color(rgb(RED)).child(tr(e)))),
+                    .child(div().h(px(21.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(crate::i18n::tr("__n__ characters remaining").replace("__n__", &remaining.to_string())))
+                    .when_some(error, |d, e| d.child(div().text_size(noshape_ui::text_step(14.)).text_color(rgb(RED)).child(tr(e)))),
             )
             .footer(
                 os::modal_footer()

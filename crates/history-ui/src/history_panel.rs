@@ -88,10 +88,10 @@ fn page_more(r: &Row, version_id: Option<noshape_store::VersionId>, open: PageOp
                 .id(SharedString::from(format!("hist-page-more-{}", r.key)))
                 .debug_selector(move || selector)
                 .map(|d| crate::ui_script::mark(d, || "button:More".into()))
-                .px(px(4.))
+                .px(noshape_ui::room(4.))
                 .rounded(px(noshape_ui::t().radius.control))
                 .cursor_pointer()
-                .text_size(px(14.))
+                .text_size(noshape_ui::text_step(14.))
                 .font_weight(noshape_ui::bold())
                 .text_color(p().text)
                 .hover(|d| d.bg(rgb(0xd7d7d7)))
@@ -163,7 +163,7 @@ impl BranchFilter {
 fn filter_toggle(id: &'static str, icon: &'static str, on: bool, cx: &App) -> Stateful<Div> {
     div()
         .id(id)
-        .size(px(30.))
+        .size(noshape_ui::item_height(30.))
         .flex_none()
         .flex()
         .items_center()
@@ -365,9 +365,9 @@ impl HistoryPanel {
             .map(|d| crate::ui_script::mark(d, || "button:Filter branches".into()))
             .debug_selector(|| "hist-branch-filter".into())
             .relative()
-            .ml(px(13.))
+            .ml(noshape_ui::room(13.))
             .w(px(43.))
-            .h(px(28.))
+            .h(noshape_ui::item_height(28.))
             .flex_none()
             .flex()
             .items_center()
@@ -425,12 +425,12 @@ impl HistoryPanel {
                     .map(|d| crate::ui_script::mark(d, || format!("menu:{label}")))
                     .debug_selector(move || format!("hist-branch-item {label}"))
                     .h(px(22.))
-                    .pl(px(17.))
-                    .pr(px(12.))
+                    .pl(noshape_ui::room(17.))
+                    .pr(noshape_ui::room(12.))
                     .flex()
                     .items_center()
                     .whitespace_nowrap()
-                    .text_size(px(11.))
+                    .text_size(noshape_ui::text_step(11.))
                     .text_color(pal.text)
                     .cursor_pointer()
                     .when(f == current, |d| d.font_weight(noshape_ui::bold()))
@@ -575,7 +575,7 @@ fn confirm_delete_workspace(view: Entity<HistoryPanel>, b: BranchId, name: Strin
             None => format!("This will delete workspace {name}."),
         };
         os::modal(dialog, "Delete workspace?", 600.)
-            .child(os::modal_body().child(div().text_size(px(14.)).text_color(pal.text).child(StyledText::new(text).with_highlights([(27..27 + name.len(), FontWeight::BOLD.into())]))))
+            .child(os::modal_body().child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(StyledText::new(text).with_highlights([(27..27 + name.len(), FontWeight::BOLD.into())]))))
             .footer(os::modal_footer().child(os::modal_ok(os::primary_button("ok", "Delete"))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
             .on_ok(move |_, _, cx| {
                 view.update(cx, |t, cx| t.delete_workspace(b, n.clone(), cx));
@@ -921,7 +921,7 @@ fn title_words(lead: &str, name: &str) -> Vec<AnyElement> {
 /// document 500, the workspace 16 px gray.
 fn version_dialog_title_in(doc_name: &str, workspace: &str) -> AnyElement {
     let mut words = title_words("Create version in", doc_name);
-    words.push(noshape_ui::modal_word(div().text_size(px(16.)).font_weight(FontWeight::NORMAL).text_color(p().text_muted), true).child(crate::ui::user_text(workspace.to_string())).into_any_element());
+    words.push(noshape_ui::modal_word(div().text_size(noshape_ui::text_step(16.)).font_weight(FontWeight::NORMAL).text_color(p().text_muted), true).child(crate::ui::user_text(workspace.to_string())).into_any_element());
     os::modal_words(950., 48., words).into_any_element()
 }
 
@@ -938,14 +938,14 @@ fn publish_row(on: Rc<std::cell::Cell<bool>>, cx: &App) -> AnyElement {
         // A clicked checkbox takes the keyboard (live ver-create-version-publish-fs); Enter / Esc stay the dialog's.
         .focusable()
         .w_full()
-        .p(px(10.))
-        .gap(px(8.))
+        .p(noshape_ui::room(10.))
+        .gap(noshape_ui::room(8.))
         .border_t_1()
         .border_color(noshape_ui::rule(rgb(0xeaeaea)))
         .cursor_pointer()
         .child(os::checkbox("publish-fs-box", "", checked))
-        .child(div().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Publish custom features and tables"))
-        .child(div().flex_1().text_size(px(14.)).italic().text_color(pal.text).child("Allow searches for published FeatureScript to find custom features and tables defined in this version"))
+        .child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Publish custom features and tables"))
+        .child(div().flex_1().text_size(noshape_ui::text_step(14.)).italic().text_color(pal.text).child("Allow searches for published FeatureScript to find custom features and tables defined in this version"))
         .child(div().id("publish-fs-help").size(px(16.)).flex_none().tooltip(crate::ui::tooltip("Published custom features and tables can be found with the advanced search's Published FeatureScript criterion")).child(crate::assets::icon("help-faint", 16., cx)))
         .on_click(move |_, window, _| {
             on.set(!on.get());
@@ -973,21 +973,21 @@ fn open_publish_dialog(doc: Entity<DocModel>, id: Option<noshape_store::VersionI
             } else {
                 div().size(px(16.)).flex_none().flex().items_center().justify_center().text_color(rgb(0xbd3039)).child(gpui_kit::component::Icon::empty().data(os::plain(os::GLYPH_CROSS_BOLD, 10.)).size(px(10.)))
             };
-            h_flex().h(px(22.)).gap(px(4.)).child(mark).child(div().child(*text))
+            h_flex().h(px(22.)).gap(noshape_ui::room(4.)).child(mark).child(div().child(*text))
         });
         os::modal(dialog, format!("Publish custom features and tables at {}", name), 598.)
             .title(version_dialog_title_w("Publish custom features and tables at", &name, 598.))
             .child(
                 v_flex()
-                    .px(px(15.))
+                    .px(noshape_ui::room(15.))
                     // The kit leaves 8 px under the title.
-                    .pt(px(4.))
-                    .pb(px(9.))
-                    .text_size(px(14.))
+                    .pt(noshape_ui::room(4.))
+                    .pb(noshape_ui::room(9.))
+                    .text_size(noshape_ui::text_step(14.))
                     .line_height(px(21.))
                     .text_color(pal.text)
                     .child(div().child("Allow searches for published FeatureScript to find custom features and tables defined in this version"))
-                    .child(v_flex().mt(px(9.)).pl(px(7.)).child(div().h(px(22.)).pl(px(3.)).font_weight(noshape_ui::bold()).child("Requirements to publish:")).children(rows)),
+                    .child(v_flex().mt(noshape_ui::room(9.)).pl(noshape_ui::room(7.)).child(div().h(px(22.)).pl(noshape_ui::room(3.)).font_weight(noshape_ui::bold()).child("Requirements to publish:")).children(rows)),
             )
             .footer(
                 os::modal_footer()
@@ -1037,7 +1037,7 @@ fn stale_drawings_warning(doc: &Entity<DocModel>, stale: &Rc<std::cell::RefCell<
     let note = format!("These drawings should be updated before creating a version: {}", names.iter().map(|(_, n)| n.as_str()).collect::<Vec<_>>().join(", "));
     // Live: each drawing is a link that opens it in a new browser tab (here
     // another window), the dialog staying open.
-    let links = h_flex().joined().flex_wrap().gap(px(4.)).text_color(rgb(0x094174)).children(names.into_iter().enumerate().map(|(i, (tab, name))| {
+    let links = h_flex().joined().flex_wrap().gap(noshape_ui::room(4.)).text_color(rgb(0x094174)).children(names.into_iter().enumerate().map(|(i, (tab, name))| {
         let doc = doc.clone();
         div()
             .id(("stale-drawing", i))
@@ -1050,7 +1050,7 @@ fn stale_drawings_warning(doc: &Entity<DocModel>, stale: &Rc<std::cell::RefCell<
     let button = div()
         .id("update-drawings")
         .map(|d| crate::ui_script::mark(d, || "button:Update drawings.".into()))
-        .size(px(30.))
+        .size(noshape_ui::item_height(30.))
         .flex_none()
         .flex()
         .items_center()
@@ -1083,17 +1083,17 @@ fn stale_drawings_warning(doc: &Entity<DocModel>, stale: &Rc<std::cell::RefCell<
         });
     Some(
         h_flex()
-            .mx(px(10.))
-            .mt(px(10.))
-            .p(px(14.))
-            .gap(px(8.))
+            .mx(noshape_ui::room(10.))
+            .mt(noshape_ui::room(10.))
+            .p(noshape_ui::room(14.))
+            .gap(noshape_ui::room(8.))
             .items_center()
             .rounded(noshape_ui::corner(5.25))
             .border_1()
             .border_color(rgb(0xfcda7f))
             .bg(rgb(0xfff8e6))
             .map(noshape_ui::page_notice)
-            .text_size(px(14.))
+            .text_size(noshape_ui::text_step(14.))
             .child(button)
             .child(div().child("These drawings should be updated before creating a version:"))
             .child(links)
@@ -1116,17 +1116,17 @@ pub(crate) fn version_name_bad(name: &str) -> bool {
 
 fn version_dialog_body(name: &Entity<InputState>, desc: &Entity<TextareaState>, open: Option<Rc<std::cell::Cell<bool>>>, bad: bool, cx: &App) -> AnyElement {
     let pal = p();
-    let label = |t: &str| div().text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(t.to_string());
+    let label = |t: &str| div().text_size(noshape_ui::text_step(14.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(t.to_string());
     let name_input = os::modal_input(Some("Name"), name, cx);
     os::note_modal_input(Some("Description"), &desc.read(cx).value());
     os::modal_body()
-        .gap(px(10.))
-        .child(h_flex().gap(px(4.)).child(label("Name:")).child(div().w(px(300.)).child(os::input_h(name_input, 34.).text_size(px(14.)))))
+        .gap(noshape_ui::room(10.))
+        .child(h_flex().gap(noshape_ui::room(4.)).child(label("Name:")).child(div().w(px(300.)).child(os::input_h(name_input, 34.).text_size(noshape_ui::text_step(14.)))))
         // The name rule (live ws-1118 b2, docver-1121): a red line under the field, both Create buttons off.
         .when(bad, |d| {
-            d.child(div().mt(px(-6.)).text_size(px(14.)).text_color(pal.error).child("Name is required and cannot exceed 256 characters.").map(|d| crate::ui_script::mark_message(d, || "Name is required and cannot exceed 256 characters.".into())))
+            d.child(div().mt(px(-6.)).text_size(noshape_ui::text_step(14.)).text_color(pal.error).child("Name is required and cannot exceed 256 characters.").map(|d| crate::ui_script::mark_message(d, || "Name is required and cannot exceed 256 characters.".into())))
         })
-        .child(v_flex().gap(px(2.)).child(h_flex().gap(px(8.)).child(label("Description:")).child(div().text_size(px(14.)).child("(Maximum of 10000 characters)"))).child(noshape_ui::page_input(Textarea::new(desc).h(px(96.)).text_size(px(14.)), false)))
+        .child(v_flex().gap(noshape_ui::room(2.)).child(h_flex().gap(noshape_ui::room(8.)).child(label("Description:")).child(div().text_size(noshape_ui::text_step(14.)).child("(Maximum of 10000 characters)"))).child(noshape_ui::page_input(Textarea::new(desc).h(px(96.)).text_size(noshape_ui::text_step(14.)), false)))
         .when_some(open, |d, open| {
             d.child(
                 os::modal_checkbox("open-ws", "Open new workspace", open.get()).on_click(move |_, window, _| {
@@ -1135,7 +1135,7 @@ fn version_dialog_body(name: &Entity<InputState>, desc: &Entity<TextareaState>, 
                 }),
             )
         })
-        .child(h_flex().gap(px(8.)).child(label("Note:")).child(div().text_size(px(14.)).child("Merging feature changes is only supported for Part Studio and Assembly tabs")))
+        .child(h_flex().gap(noshape_ui::room(8.)).child(label("Note:")).child(div().text_size(noshape_ui::text_step(14.)).child("Merging feature changes is only supported for Part Studio and Assembly tabs")))
         .into_any_element()
 }
 
@@ -1644,7 +1644,7 @@ impl Render for HistoryPanel {
                     .h(px(CHANGE_H))
                     .flex_none()
                     .cursor_pointer()
-                    .text_size(px(13.))
+                    .text_size(noshape_ui::text_step(13.))
                     .text_color(pal.text_muted)
                     .when(!noshape_ui::floating(), |d| d.bg(crate::theme::themed(0xf5f5f5, 0x333333)))
                     // Live: #b2ddf6, dark #092046 (dk-9a0), not the list's #134e96.
@@ -1670,8 +1670,8 @@ impl Render for HistoryPanel {
                     // A protected workspace's chip starts with a lock (live wp-929).
                     RowKind::Workspace(b) => h_flex().child(
                         h_flex()
-                            .gap(px(2.))
-                            .px(px(3.))
+                            .gap(noshape_ui::room(2.))
+                            .px(noshape_ui::room(3.))
                             .rounded(px(noshape_ui::t().radius.control))
                             .border_1()
                             .border_color(rgb(LANES[r.lane % LANES.len()]))
@@ -1698,9 +1698,9 @@ impl Render for HistoryPanel {
                     .h(px(ROW_H))
                     .flex_none()
                     .items_start()
-                    .pt(px(5.))
+                    .pt(noshape_ui::room(5.))
                     .cursor_pointer()
-                    .text_size(px(14.))
+                    .text_size(noshape_ui::text_step(14.))
                     .line_height(px(21.))
                     .text_color(pal.text_muted)
                     // Live: #b2ddf6, dark #092046 (dk-9a0), not the list's #134e96.
@@ -1732,7 +1732,7 @@ impl Render for HistoryPanel {
                                             let selector = format!("hist-changes {}", r.name);
                                             move || selector
                                         })
-                                        .gap(px(3.))
+                                        .gap(noshape_ui::room(3.))
                                         .child(crate::ui::glyph(if open_changes { "ui-chevron-down" } else { "ui-chevron-right" }, 10., pal.text_muted))
                                         // Open, the link counts them (live history-feel-1117: "⌄ 15 changes").
                                         .child(div().truncate().when(open_changes, |d| d.hover(|d| d.underline())).child(if !open_changes { "Show changes…".to_string() } else if changes == 1 { "1 change".to_string() } else { format!("{changes} changes") }))
@@ -1748,7 +1748,7 @@ impl Render for HistoryPanel {
                     )
                     .map(|d| {
                         if !paged {
-                            return d.child(v_flex().pl(px(3.)).flex_1().min_w_0().child(div().truncate().child(r.author.clone())).child(div().truncate().child(history_time(r.time))));
+                            return d.child(v_flex().pl(noshape_ui::room(3.)).flex_1().min_w_0().child(div().truncate().child(r.author.clone())).child(div().truncate().child(history_time(r.time))));
                         }
                         // The page's columns (live 2435): Description · Modified · Modified by.
                         let cell = |text: String| div().flex_1().min_w_0().truncate().child(crate::ui::user_text(text));
@@ -1905,7 +1905,7 @@ impl Render for HistoryPanel {
                         .pl(px(GRAPH_W + 5.))
                         .flex()
                         .items_center()
-                        .text_size(px(13.))
+                        .text_size(noshape_ui::text_step(13.))
                         .text_color(rgb(0x094174))
                         .cursor_pointer()
                         .hover(|d| d.underline())
@@ -1935,8 +1935,8 @@ impl Render for HistoryPanel {
                     .h(px(ROW_H))
                     .flex_none()
                     .items_start()
-                    .pt(px(5.))
-                    .text_size(px(14.))
+                    .pt(noshape_ui::room(5.))
+                    .text_size(noshape_ui::text_step(14.))
                     .line_height(px(21.))
                     .child(div().w(px(GRAPH_W + 5.)).flex_none())
                     .child(
@@ -1989,16 +1989,16 @@ impl Render for HistoryPanel {
         if results && placed.is_empty() {
             // Live's recorder reads this notice row as a version's (its name style).
             drawn.push(serde_json::json!({ "name": "No changes found", "kind": "version", "selected": false }));
-            list.push(noshape_ui::empty_line(div().id("hist-none").h(px(ROW_H)).flex_none().pl(px(GRAPH_W + 5.)).pt(px(5.)).text_size(px(14.)).italic().text_color(pal.text_muted)).child("No changes found").into_any_element());
+            list.push(noshape_ui::empty_line(div().id("hist-none").h(px(ROW_H)).flex_none().pl(px(GRAPH_W + 5.)).pt(noshape_ui::room(5.)).text_size(noshape_ui::text_step(14.)).italic().text_color(pal.text_muted)).child("No changes found").into_any_element());
         }
         *self.ui_drawn.borrow_mut() = drawn;
 
         let doc2 = self.doc.clone();
         let legend_item = |icon: AnyElement, label: &'static str, faint: bool| {
-            let text = div().text_size(px(14.)).font_weight(if faint { FontWeight::NORMAL } else { FontWeight::SEMIBOLD }).text_color(if faint { rgb(0x888888) } else { pal.text }).child(label);
+            let text = div().text_size(noshape_ui::text_step(14.)).font_weight(if faint { FontWeight::NORMAL } else { FontWeight::SEMIBOLD }).text_color(if faint { rgb(0x888888) } else { pal.text }).child(label);
             // The workspace label sits in the workspace chip.
-            let text = if label == "Workspace" { text.px(px(3.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(pal.accent).bg(rgb(0xd0dbe5)).map(|d| lane_chip(d, 0)) } else { text };
-            h_flex().gap(px(4.)).child(icon).child(text)
+            let text = if label == "Workspace" { text.px(noshape_ui::room(3.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(pal.accent).bg(rgb(0xd0dbe5)).map(|d| lane_chip(d, 0)) } else { text };
+            h_flex().gap(noshape_ui::room(4.)).child(icon).child(text)
         };
         // The page (live 2435 q2435-vh-30s): 105 px margins, the document's icon and name (24 px, 500) over a rule.
         let page_title = self.page.as_ref().map(|p| p.title.clone());
@@ -2013,7 +2013,7 @@ impl Render for HistoryPanel {
                         .debug_selector(|| "hist-page-title".into())
                         .h(px(76.))
                         .flex_none()
-                        .gap(px(6.))
+                        .gap(noshape_ui::room(6.))
                         .border_b_1()
                         .border_color(noshape_ui::rule(rgb(0xcccccc)))
                         .child(crate::assets::icon("document", 30., cx))
@@ -2025,9 +2025,9 @@ impl Render for HistoryPanel {
                     .h(px(37.))
                     .flex_none()
                     .pl(px(if noshape_ui::floating() { 10. } else { 5. }))
-                    .pr(px(6.))
-                    .joined().gap(px(4.))
-                    .child(div().flex_1().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Versions and history"))
+                    .pr(noshape_ui::room(6.))
+                    .joined().gap(noshape_ui::room(4.))
+                    .child(div().flex_1().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Versions and history"))
                     // Live order (document/22): release, create version, compare, ×.
                     // Release management: a candidate with the active tab's objects
                     // (Release__typical_release_workflow).
@@ -2066,10 +2066,10 @@ impl Render for HistoryPanel {
             ))
             // Live cmp2-901: "Select two history entries to compare."
             .when(crate::compare_mode::picking(&self.doc, cx), |d| {
-                d.child(div().mx(px(10.)).mt(px(6.)).px(px(15.)).py(px(7.)).rounded(px(noshape_ui::t().radius.control)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(px(14.)).text_color(pal.info_text).child("Select two history entries to compare.").map(|d| crate::ui_script::mark_message(d, || "Select two history entries to compare.".into())))
+                d.child(div().mx(noshape_ui::room(10.)).mt(noshape_ui::room(6.)).px(noshape_ui::room(15.)).py(noshape_ui::room(7.)).rounded(px(noshape_ui::t().radius.control)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(noshape_ui::text_step(14.)).text_color(pal.info_text).child("Select two history entries to compare.").map(|d| crate::ui_script::mark_message(d, || "Select two history entries to compare.".into())))
             })
             .when(repair_picking, |d| {
-                d.child(div().mx(px(10.)).mt(px(6.)).px(px(15.)).py(px(7.)).rounded(px(noshape_ui::t().radius.control)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(px(14.)).text_color(pal.info_text).child("Select a history entry to repair this Part Studio.").map(|d| crate::ui_script::mark_message(d, || "Select a history entry to repair this Part Studio.".into())))
+                d.child(div().mx(noshape_ui::room(10.)).mt(noshape_ui::room(6.)).px(noshape_ui::room(15.)).py(noshape_ui::room(7.)).rounded(px(noshape_ui::t().radius.control)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(noshape_ui::text_step(14.)).text_color(pal.info_text).child("Select a history entry to repair this Part Studio.").map(|d| crate::ui_script::mark_message(d, || "Select a history entry to repair this Part Studio.".into())))
             })
             .child({
                 // Live history-feel-1117: everything but the Name | Modified header scrolls as one (search, toggles,
@@ -2078,13 +2078,13 @@ impl Render for HistoryPanel {
                     // Live DOM: the header row is 38 px, 1 px `#d0dbe5` under it, rows from y 187.
                     h_flex()
                         .h(px(38.))
-                        .mt(px(3.))
+                        .mt(noshape_ui::room(3.))
                         .flex_none()
                         .items_end()
-                        .pb(px(5.))
+                        .pb(noshape_ui::room(5.))
                         .border_b_1()
                         .border_color(noshape_ui::rule(rgb(0xd0dbe5)))
-                        .text_size(px(14.))
+                        .text_size(noshape_ui::text_step(14.))
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(pal.text)
                         .child(div().w(px(GRAPH_W + 5.)).flex_none())
@@ -2127,8 +2127,8 @@ impl Render for HistoryPanel {
                                         // Live document/22: the box with its ▾ (filter panel) and the
                                         // square search button, 6 px under the header.
                                         h_flex()
-                                            .px(px(10.))
-                                            .pt(px(6.))
+                                            .px(noshape_ui::room(10.))
+                                            .pt(noshape_ui::room(6.))
                                             .flex_none()
                                             .map(|d| {
                                                 let toggle_filter = cx.listener(|t: &mut Self, _: &ClickEvent, _, cx| {
@@ -2142,14 +2142,14 @@ impl Render for HistoryPanel {
                                                     div()
                                                         .flex_1()
                                                         .relative()
-                                                        .h(px(30.))
+                                                        .h(noshape_ui::item_height(30.))
                                                         .flex()
                                                         .items_center()
                                                         .border_1()
                                                         .border_color(rgb(0xaaaaaa))
                                                         .rounded_l(px(noshape_ui::t().radius.popup))
                                                         .map(noshape_ui::input_box)
-                                                        .child(div().flex_1().map(|d| crate::ui_script::mark(d, || "field:Search history".into())).child(Input::new(&self.search).appearance(false).text_size(px(14.)).pl(px(12.))))
+                                                        .child(div().flex_1().map(|d| crate::ui_script::mark(d, || "field:Search history".into())).child(Input::new(&self.search).appearance(false).text_size(noshape_ui::text_step(14.)).pl(noshape_ui::room(12.))))
                                                         .child(
                                                             div()
                                                                 .id("hist-filter-caret")
@@ -2165,19 +2165,19 @@ impl Render for HistoryPanel {
                                                         )
                                                         .when(self.filter.read(cx).is_open(), |d| d.child(deferred(div().absolute().top(px(29.)).right(px(-1.)).child(self.filter.clone())).with_priority(2))),
                                                 )
-                                                .child(div().size(px(30.)).flex().items_center().justify_center().border_1().border_l_0().border_color(rgb(0xaaaaaa)).rounded_r(noshape_ui::corner(4.)).map(noshape_ui::pane_button).child(crate::assets::icon("search", 20., cx)))
+                                                .child(div().size(noshape_ui::item_height(30.)).flex().items_center().justify_center().border_1().border_l_0().border_color(rgb(0xaaaaaa)).rounded_r(noshape_ui::corner(4.)).map(noshape_ui::pane_button).child(crate::assets::icon("search", 20., cx)))
                                             })
                                             // Live hist-filter-1122: the box narrows from 330 to 276 px for the 43 x 28
                                             // button, 13 px right of the magnifier.
-                                            .when(branch_button, |d| d.pr(px(8.)).child(self.render_branch_button(cx)))
+                                            .when(branch_button, |d| d.pr(noshape_ui::room(8.)).child(self.render_branch_button(cx)))
                                             .debug_selector(|| "hist-search".into()),
                                     )
                                     .child(
                                         h_flex()
                                             .px(px(if noshape_ui::floating() { 10. } else { 12. }))
-                                            .pt(px(6.))
+                                            .pt(noshape_ui::room(6.))
                                             .joined()
-                                            .gap(px(6.))
+                                            .gap(noshape_ui::room(6.))
                                             .flex_none()
                                             .child(filter_toggle("hist-merges", "hide-merges", self.hide_merges, cx).map(|d| crate::ui_script::mark(d, || merges_tip.into())).tooltip(crate::ui::tooltip(merges_tip.trim_start_matches("button:"))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                                 this.hide_merges = !this.hide_merges;
@@ -2210,8 +2210,8 @@ impl Render for HistoryPanel {
                                                 .debug_selector(|| "hist-page-legend".into())
                                                 .flex_none()
                                                 .pt(px(36.))
-                                                .pl(px(30.))
-                                                .gap(px(24.))
+                                                .pl(noshape_ui::room(30.))
+                                                .gap(noshape_ui::room(24.))
                                                 .child(legend_item(crate::assets::icon("legend-workspace", 20., cx), "Workspace", false))
                                                 .child(legend_item(crate::assets::icon("legend-version", 20., cx), "Version", false))
                                                 .child(legend_item(crate::assets::icon("legend-change", 20., cx), "Change", true))
@@ -2226,11 +2226,11 @@ impl Render for HistoryPanel {
                                             .items_center()
                                             // Live: rows 33 px apart, the last one 35 px above the hint bar's text (workflows-1123 19 s21; a
                                             // free account's "Upgrade" button sat in between, 50 px more).
-                                            .gap(px(10.))
-                                            .pb(px(20.))
-                                            .child(h_flex().gap(px(30.)).child(legend_item(crate::assets::icon("legend-workspace", 20., cx), "Workspace", false)).child(legend_item(crate::assets::icon("legend-version", 20., cx), "Version", false)).child(legend_item(crate::assets::icon("legend-change", 20., cx), "Change", true)))
-                                            .child(h_flex().gap(px(30.)).child(legend_item(crate::assets::icon("legend-release-candidate-pin", 20., cx), "Release candidate", false)).child(legend_item(crate::assets::icon("legend-release-pin", 20., cx), "Release", false)))
-                                            .child(h_flex().gap(px(30.)).child(legend_item(crate::assets::icon("legend-obsoletion", 20., cx), "Contains obsoletion", false)).child(legend_item(crate::assets::icon("hide-auto-versions", 20., cx), "Automatic version", false))),
+                                            .gap(noshape_ui::room(10.))
+                                            .pb(noshape_ui::room(20.))
+                                            .child(h_flex().gap(noshape_ui::room(30.)).child(legend_item(crate::assets::icon("legend-workspace", 20., cx), "Workspace", false)).child(legend_item(crate::assets::icon("legend-version", 20., cx), "Version", false)).child(legend_item(crate::assets::icon("legend-change", 20., cx), "Change", true)))
+                                            .child(h_flex().gap(noshape_ui::room(30.)).child(legend_item(crate::assets::icon("legend-release-candidate-pin", 20., cx), "Release candidate", false)).child(legend_item(crate::assets::icon("legend-release-pin", 20., cx), "Release", false)))
+                                            .child(h_flex().gap(noshape_ui::room(30.)).child(legend_item(crate::assets::icon("legend-obsoletion", 20., cx), "Contains obsoletion", false)).child(legend_item(crate::assets::icon("hide-auto-versions", 20., cx), "Automatic version", false))),
                                     ))
                             ),
                     )
@@ -2238,14 +2238,14 @@ impl Render for HistoryPanel {
             })
             .when(!paged, |d| d.child(
                 h_flex()
-                    .h(px(31.))
+                    .h(noshape_ui::item_height(31.))
                     .flex_none()
                     .px(px(if noshape_ui::floating() { 10. } else { 5. }))
                     .bg(rgb(0xeeeeee))
                     .border_t_1()
                     .border_color(rgb(0xcccccc))
                     .map(noshape_ui::page_foot)
-                    .child(div().flex_1().text_size(px(12.)).text_color(pal.text_muted).child("Right-click on a row to perform actions"))
+                    .child(div().flex_1().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Right-click on a row to perform actions"))
                     .child(crate::assets::icon("help-faint", 16., cx)),
             ))
     }

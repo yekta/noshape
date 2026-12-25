@@ -133,14 +133,14 @@ fn select(id: &'static str, value: &str, open: bool, width: f32, options: Vec<St
         .child(
             h_flex()
                 .id(id)
-                .h(px(34.))
-                .px(px(12.))
+                .h(noshape_ui::item_height(34.))
+                .px(noshape_ui::room(12.))
                 .border_1()
                 .rounded(noshape_ui::corner(4.))
                 .border_color(rgb(0xcccccc))
                 .cursor_pointer()
                 .map(|d| noshape_ui::page_select(d, width, open))
-                .child(div().flex_1().when(!noshape_ui::floating(), |d| d.text_size(px(14.))).text_color(pal.text).child(value.to_string()))
+                .child(div().flex_1().when(!noshape_ui::floating(), |d| d.text_size(noshape_ui::text_step(14.))).text_color(pal.text).child(value.to_string()))
                 .child(if noshape_ui::floating() { crate::os_ui::select_arrow().into_any_element() } else { crate::ui::glyph("ui-caret-down", 10., pal.text).into_any_element() })
                 .on_click(toggle),
         )
@@ -148,12 +148,12 @@ fn select(id: &'static str, value: &str, open: bool, width: f32, options: Vec<St
 }
 
 fn option(id: SharedString, text: &'static str) -> Stateful<Div> {
-    div().id(id).px(px(10.)).py(px(4.)).text_size(px(14.)).cursor_pointer().map(noshape_ui::list_item).map(|d| noshape_ui::page_option(d, false, rgb(0x1e90ff), gpui_kit::rgb_static(0xffffff))).child(text)
+    div().id(id).px(noshape_ui::room(10.)).py(noshape_ui::room(4.)).text_size(noshape_ui::text_step(14.)).cursor_pointer().map(noshape_ui::list_item).map(|d| noshape_ui::page_option(d, false, rgb(0x1e90ff), gpui_kit::rgb_static(0xffffff))).child(text)
 }
 
 /// A 34 px bordered box of the flow chart (inputs and previews).
 fn chart_box(w: f32) -> Div {
-    div().w(px(w)).h(px(34.)).flex().items_center().px(px(8.)).border_1().rounded(px(noshape_ui::t().radius.small)).border_color(rgb(0xcccccc)).bg(rgb(0xffffff)).map(noshape_ui::input_box).text_size(px(14.))
+    div().w(px(w)).h(noshape_ui::item_height(34.)).flex().items_center().px(noshape_ui::room(8.)).border_1().rounded(px(noshape_ui::t().radius.small)).border_color(rgb(0xcccccc)).bg(rgb(0xffffff)).map(noshape_ui::input_box).text_size(noshape_ui::text_step(14.))
 }
 
 impl Render for NumberingPrefsView {
@@ -162,16 +162,16 @@ impl Render for NumberingPrefsView {
         let tab = self.tab;
         let s = scheme(&self.edited, tab).clone();
         let line = rgb(0x999999);
-        let bold = |t: &'static str| div().text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(t);
+        let bold = |t: &'static str| div().text_size(noshape_ui::text_step(14.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(t);
         // Tabs: Bootstrap nav-tabs (the active one bordered, open at the bottom).
         let tabs = h_flex().items_end().border_b_1().border_color(rgb(0xdee2e6)).map(noshape_ui::page_tabs).children(TABS.iter().enumerate().map(|(i, t)| {
             let active = i == tab;
             div()
                 .id(SharedString::from(format!("numbering-tab-{i}")))
-                .px(px(10.))
-                .py(px(7.))
+                .px(noshape_ui::room(10.))
+                .py(noshape_ui::room(7.))
                 .mb(px(-1.))
-                .text_size(px(14.))
+                .text_size(noshape_ui::text_step(14.))
                 .text_color(pal.text)
                 .border_1()
                 .rounded_t(noshape_ui::corner(4.))
@@ -248,11 +248,11 @@ impl Render for NumberingPrefsView {
         let radio = |id: &'static str, text: &'static str, on: bool| {
             h_flex()
                 .id(id)
-                .gap(px(6.))
-                .h(px(26.))
+                .gap(noshape_ui::room(6.))
+                .h(noshape_ui::item_height(26.))
                 .cursor_pointer()
                 .child(div().size(px(13.)).rounded_full().border_1().border_color(if on { pal.accent } else { rgb(0x767676) }).flex().items_center().justify_center().when(on, |d| d.child(div().size(px(7.)).rounded_full().bg(pal.accent))))
-                .child(div().text_size(px(14.)).text_color(pal.text).child(text))
+                .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(text))
         };
         let prop = self.edited.propagation;
         let prop_options = Propagation::ALL
@@ -280,20 +280,20 @@ impl Render for NumberingPrefsView {
         v_flex()
             .w_full()
             .pl(px(inset))
-            .child(h_flex().ml(px(-inset)).h(px(32.)).pl(px(inset)).gap(px(6.)).border_b_1().border_color(pal.text).map(noshape_ui::page_section).child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).map(noshape_ui::page_section_name).child("Numbering scheme settings")).child(crate::assets::icon("help-gray", 20., cx)))
-            .child(div().pt(px(10.)).when(noshape_ui::floating(), |d| d.mx(px(-noshape_ui::t().space.sm))).child(tabs))
+            .child(h_flex().ml(px(-inset)).h(noshape_ui::item_height(32.)).pl(px(inset)).gap(noshape_ui::room(6.)).border_b_1().border_color(pal.text).map(noshape_ui::page_section).child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).map(noshape_ui::page_section_name).child("Numbering scheme settings")).child(crate::assets::icon("help-gray", 20., cx)))
+            .child(div().pt(noshape_ui::room(10.)).when(noshape_ui::floating(), |d| d.mx(px(-noshape_ui::t().space.sm))).child(tabs))
             .child(
                 v_flex()
                     .px(px(if noshape_ui::floating() { 0. } else { 34. }))
-                    .pt(px(20.))
-                    .pb(px(14.))
+                    .pt(noshape_ui::room(20.))
+                    .pb(noshape_ui::room(14.))
                     .joined()
-                    .gap(px(6.))
+                    .gap(noshape_ui::room(6.))
                     .child(bold("Number generation"))
                     .child(gen_select)
-                    .when(s.sequential, |d| d.child(div().pt(px(14.)).child(chart)))
+                    .when(s.sequential, |d| d.child(div().pt(noshape_ui::room(14.)).child(chart)))
                     .when(tab == 0, |d| {
-                        d.child(div().pt(px(14.)).child(bold("Part number uniqueness")))
+                        d.child(div().pt(noshape_ui::room(14.)).child(bold("Part number uniqueness")))
                             .child(radio("numbering-unique", "All part numbers in a release must be unique", !reuse).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.edited.drawing_reuse = false;
                                 cx.notify();
@@ -302,7 +302,7 @@ impl Render for NumberingPrefsView {
                                 this.edited.drawing_reuse = true;
                                 cx.notify();
                             })))
-                            .child(h_flex().pt(px(8.)).gap(px(6.)).child(bold("Part number propagation")).child(crate::assets::icon("help", 18., cx)))
+                            .child(h_flex().pt(noshape_ui::room(8.)).gap(noshape_ui::room(6.)).child(bold("Part number propagation")).child(crate::assets::icon("help", 18., cx)))
                             .child(select(
                                 "numbering-prop",
                                 prop.label(),
@@ -314,16 +314,16 @@ impl Render for NumberingPrefsView {
                                     cx.notify();
                                 }),
                             ))
-                            .child(div().text_size(px(14.)).text_color(pal.text).child(prop_note))
+                            .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(prop_note))
                     })
                     .child(
-                        h_flex().pt(px(12.)).child(
+                        h_flex().pt(noshape_ui::room(12.)).child(
                             div()
                                 .id("numbering-save")
-                                .px(px(12.))
-                                .py(px(7.))
+                                .px(noshape_ui::room(12.))
+                                .py(noshape_ui::room(7.))
                                 .rounded(noshape_ui::corner(4.))
-                                .text_size(px(14.))
+                                .text_size(noshape_ui::text_step(14.))
                                 .text_color(gpui_kit::rgb_static(0xffffff))
                                 .bg(gpui_kit::rgb_static(0x1651b0))
                                 .when(!changed, |d| d.opacity(0.4))

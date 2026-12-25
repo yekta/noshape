@@ -110,20 +110,20 @@ impl CustomPropsView {
     fn render_form(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let f = self.form.as_ref()?;
         let pal = p();
-        let row = |label: &'static str, field: AnyElement| h_flex().gap(px(10.)).child(div().w(px(130.)).text_size(px(14.)).child(label)).child(div().w(px(320.)).child(field));
-        let field = |st: &Entity<InputState>| noshape_ui::page_input(Input::new(st).h(px(30.)).text_size(px(14.)), false).into_any_element();
+        let row = |label: &'static str, field: AnyElement| h_flex().gap(noshape_ui::room(10.)).child(div().w(px(130.)).text_size(noshape_ui::text_step(14.)).child(label)).child(div().w(px(320.)).child(field));
+        let field = |st: &Entity<InputState>| noshape_ui::page_input(Input::new(st).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(14.)), false).into_any_element();
         let kinds: Vec<String> = KINDS.iter().map(|s| s.to_string()).collect();
         let states: Vec<String> = CustomState::ALL.iter().map(|s| s.label().to_string()).collect();
         let state_at = CustomState::ALL.iter().position(|s| *s == f.state).unwrap_or(1);
         let view = cx.entity();
         let (v1, v2) = (view.clone(), view.clone());
-        let applies = h_flex().joined().gap(px(14.)).children(CustomTarget::ALL.iter().map(|&t| {
+        let applies = h_flex().joined().gap(noshape_ui::room(14.)).children(CustomTarget::ALL.iter().map(|&t| {
             let on = f.applies.contains(&t);
             h_flex()
                 .id(SharedString::from(format!("cp-applies-{}", t.label())))
-                .gap(px(6.))
+                .gap(noshape_ui::room(6.))
                 .cursor_pointer()
-                .text_size(px(14.))
+                .text_size(noshape_ui::text_step(14.))
                 .child(crate::preferences_window::PreferencesView::checkbox_box(on))
                 .child(t.label())
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -139,9 +139,9 @@ impl CustomPropsView {
         }));
         Some(
             v_flex()
-                .gap(px(10.))
-                .p(px(15.))
-                .mb(px(15.))
+                .gap(noshape_ui::room(10.))
+                .p(noshape_ui::room(15.))
+                .mb(noshape_ui::room(15.))
                 .border_1()
                 .border_color(rgb(0xdde5ec))
                 .rounded(noshape_ui::corner(4.))
@@ -176,11 +176,11 @@ impl CustomPropsView {
                     .into_any_element(),
                 ))
                 .child(row("Default value", field(&f.default)))
-                .children(f.error.clone().map(|e| noshape_ui::pane_error(div().text_size(px(13.)).text_color(rgb(0xaa252d))).child(e)))
+                .children(f.error.clone().map(|e| noshape_ui::pane_error(div().text_size(noshape_ui::text_step(13.)).text_color(rgb(0xaa252d))).child(e)))
                 .child(
                     h_flex()
                         .joined()
-                        .gap(px(8.))
+                        .gap(noshape_ui::room(8.))
                         .child(button("cp-save", if f.row.is_some() { "Save" } else { "Create" }, true).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.save_form(cx))))
                         .child(button("cp-cancel", "Cancel", false).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.form = None;
@@ -196,10 +196,10 @@ impl CustomPropsView {
 fn button(id: &'static str, label: &'static str, primary: bool) -> Stateful<Div> {
     div()
         .id(id)
-        .px(px(12.))
-        .py(px(6.))
+        .px(noshape_ui::room(12.))
+        .py(noshape_ui::room(6.))
         .rounded(noshape_ui::corner(4.))
-        .text_size(px(14.))
+        .text_size(noshape_ui::text_step(14.))
         .cursor_pointer()
         .when(primary, |d| d.bg(rgb(0x1651b0)).text_color(rgb(0xffffff)).map(|d| noshape_ui::page_primary(d, true, None)))
         .when(!primary, |d| d.border_1().border_color(rgb(0xcccccc)).map(noshape_ui::pane_button).text_color(rgb(0x333333)))
@@ -217,22 +217,22 @@ fn column(cell: gpui_kit::Div, width: f32) -> gpui_kit::Div {
 impl Render for CustomPropsView {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
-        let head = |t: &'static str, w: f32| div().w(px(w)).map(|d| column(d, w)).text_size(px(13.)).font_weight(FontWeight::SEMIBOLD).child(t);
+        let head = |t: &'static str, w: f32| div().w(px(w)).map(|d| column(d, w)).text_size(noshape_ui::text_step(13.)).font_weight(FontWeight::SEMIBOLD).child(t);
         let mut table = v_flex().child(
-            h_flex().h(px(32.)).px(px(8.)).gap(px(8.)).border_b_1().border_color(rgb(0x333333)).map(noshape_ui::page_line).child(head("Name", 200.)).child(head("Type", 90.)).child(head("Applies to", 200.)).child(head("State", 80.)).child(head("Description", 260.)).when(noshape_ui::floating(), |d| d.child(div().w(px(ACTIONS_W)).flex_none())),
+            h_flex().h(noshape_ui::item_height(32.)).px(noshape_ui::room(8.)).gap(noshape_ui::room(8.)).border_b_1().border_color(rgb(0x333333)).map(noshape_ui::page_line).child(head("Name", 200.)).child(head("Type", 90.)).child(head("Applies to", 200.)).child(head("State", 80.)).child(head("Description", 260.)).when(noshape_ui::floating(), |d| d.child(div().w(px(ACTIONS_W)).flex_none())),
         );
         if self.list.is_empty() {
-            table = table.child(noshape_ui::empty_line(div().p(px(10.)).when(noshape_ui::floating(), |d| d.px(px(noshape_ui::t().space.sm))).text_size(px(14.)).text_color(pal.text_muted)).child("No custom properties. Create one to add it to Properties dialogs."));
+            table = table.child(noshape_ui::empty_line(div().p(noshape_ui::room(10.)).when(noshape_ui::floating(), |d| d.px(px(noshape_ui::t().space.sm))).text_size(noshape_ui::text_step(14.)).text_color(pal.text_muted)).child("No custom properties. Create one to add it to Properties dialogs."));
         }
         for (i, q) in self.list.iter().enumerate() {
-            let cell = |s: String, w: f32| div().w(px(w)).map(|d| column(d, w)).truncate().text_size(px(14.)).child(s);
+            let cell = |s: String, w: f32| div().w(px(w)).map(|d| column(d, w)).truncate().text_size(noshape_ui::text_step(14.)).child(s);
             table = table.child(
                 h_flex()
                     .id(("cp-row", i))
-                    .h(px(32.))
-                    .px(px(8.))
+                    .h(noshape_ui::item_height(32.))
+                    .px(noshape_ui::room(8.))
                     .joined()
-                    .gap(px(8.))
+                    .gap(noshape_ui::room(8.))
                     .border_b_1()
                     .border_color(noshape_ui::rule(rgb(0xeeeeee)))
                     .hover(|d| d.bg(if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().state.hover) } else { rgb(0xf3f8fc).into() }))
@@ -242,8 +242,8 @@ impl Render for CustomPropsView {
                     .child(cell(q.state.label().into(), 80.))
                     .child(cell(q.description.clone(), 260.))
                     .map(|row| {
-                        let edit = div().id(("cp-edit", i)).text_size(px(13.)).text_color(pal.accent).cursor_pointer().child("Edit").on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.open_form(Some(i), window, cx)));
-                        let delete = div().id(("cp-delete", i)).pl(px(10.)).text_size(px(13.)).text_color(if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().danger.text) } else { rgb(0xaa252d).into() }).cursor_pointer().child("Delete").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                        let edit = div().id(("cp-edit", i)).text_size(noshape_ui::text_step(13.)).text_color(pal.accent).cursor_pointer().child("Edit").on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.open_form(Some(i), window, cx)));
+                        let delete = div().id(("cp-delete", i)).pl(noshape_ui::room(10.)).text_size(noshape_ui::text_step(13.)).text_color(if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().danger.text) } else { rgb(0xaa252d).into() }).cursor_pointer().child("Delete").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if i < this.list.len() {
                                 this.list.remove(i);
                                 set_custom_properties(&this.list);
@@ -251,16 +251,16 @@ impl Render for CustomPropsView {
                             }
                             cx.notify();
                         }));
-                        if noshape_ui::floating() { row.child(h_flex().joined().gap(px(8.)).w(px(ACTIONS_W)).flex_none().child(edit).child(delete)) } else { row.child(edit).child(delete) }
+                        if noshape_ui::floating() { row.child(h_flex().joined().gap(noshape_ui::room(8.)).w(px(ACTIONS_W)).flex_none().child(edit).child(delete)) } else { row.child(edit).child(delete) }
                     }),
             );
         }
         v_flex()
-            .gap(px(12.))
+            .gap(noshape_ui::room(12.))
             .child(
                 h_flex()
-                    .h(px(32.))
-                    .gap(px(12.))
+                    .h(noshape_ui::item_height(32.))
+                    .gap(noshape_ui::room(12.))
                     .border_b_1()
                     .border_color(pal.text)
                     .map(noshape_ui::page_section)

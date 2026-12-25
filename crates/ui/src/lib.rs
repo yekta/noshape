@@ -187,6 +187,42 @@ pub fn corner(own: f32) -> Pixels {
     px(own.max(t().radius.least))
 }
 
+/// Room inside a thing or beside its neighbour: the new look's step for it, `own` in Classic.
+pub fn room(own: f32) -> Pixels {
+    let step = &t().space;
+    px(match own {
+        _ if !floating() || !(2. ..=30.).contains(&own) => own,
+        _ if own < 3. => step.xxs,
+        _ if own < 6. => step.xs,
+        _ if own < 10. => step.sm,
+        _ if own < 14. => step.md,
+        _ if own < 20. => step.lg,
+        _ => step.xl,
+    })
+}
+
+/// The height of a row, a field or a button: one of the new look's, `own` in Classic. Lower and higher things keep theirs.
+pub fn item_height(own: f32) -> Pixels {
+    let size = &t().size;
+    px(match own {
+        _ if !floating() || !(23. ..37.).contains(&own) => own,
+        _ if own < 28. => size.control_small,
+        _ => size.control,
+    })
+}
+
+/// The size of a text that is no title: one of the new look's, `own` in Classic.
+pub fn text_step(own: f32) -> Pixels {
+    let size = &t().font.size;
+    px(match own {
+        _ if !floating() || own >= 17. => own,
+        _ if own < 11.5 => size.caption,
+        _ if own < 12.5 => size.label,
+        _ if own < 15. => size.body,
+        _ => size.title,
+    })
+}
+
 /// The opacity of something that can't be used, faded to `own` in Classic.
 pub fn faded(own: f32) -> f32 {
     if floating() { t().opacity.disabled } else { own }

@@ -70,7 +70,7 @@ pub fn toast_overlay(cx: &App) -> Option<AnyElement> {
 
 /// A section: heading, then the body 15 px in (as Decimal format).
 fn section(title: &str, extra: Option<AnyElement>, body: impl IntoElement) -> Div {
-    v_flex().mb(px(38.)).child(PreferencesView::heading(tr(title), extra)).child(v_flex().pl(px(15.)).pt(px(14.)).child(body))
+    v_flex().mb(px(38.)).child(PreferencesView::heading(tr(title), extra)).child(v_flex().pl(noshape_ui::room(15.)).pt(noshape_ui::room(14.)).child(body))
 }
 
 /// A grey (?) with a hover text (live: the headings' help popovers).
@@ -89,8 +89,8 @@ fn labelled_with(label: &str, control: impl IntoElement, beside: Option<AnyEleme
     crate::ui_script::label_last_field(label);
     let name = crate::ui_script::in_section(label);
     // The mark on the control alone (a row's child is as wide as its content).
-    let row = h_flex().gap(px(5.)).child(crate::ui_script::mark(div().child(control), || format!("field:{name}"))).children(beside);
-    v_flex().gap(px(9.)).child(div().text_size(px(14.)).text_color(p().text).map(noshape_ui::page_label).child(tr(label))).child(row)
+    let row = h_flex().gap(noshape_ui::room(5.)).child(crate::ui_script::mark(div().child(control), || format!("field:{name}"))).children(beside);
+    v_flex().gap(noshape_ui::room(9.)).child(div().text_size(noshape_ui::text_step(14.)).text_color(p().text).map(noshape_ui::page_label).child(tr(label))).child(row)
 }
 
 /// A 250 × 34 browser select, or its greyed look when `enabled` is false.
@@ -104,15 +104,15 @@ fn select(id: &'static str, options: Vec<String>, at: usize, enabled: bool, w: f
     let pal = p();
     h_flex()
         .w(px(w))
-        .h(px(34.))
-        .pl(px(11.))
-        .pr(px(10.))
+        .h(noshape_ui::item_height(34.))
+        .pl(noshape_ui::room(11.))
+        .pr(noshape_ui::room(10.))
         .rounded(px(5.25))
         .border_1()
         // Dark (live dk-pref-y1800): a #ccc border on #666, the caret #777 as in light.
         .border_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0xcccccc } else { 0xaaaaaa }))
         .bg(rgb(0xeaeaea))
-        .text_size(px(14.))
+        .text_size(noshape_ui::text_step(14.))
         .text_color(pal.text)
         .map(noshape_ui::page_select_off)
         .child(div().flex_1().truncate().child(options.get(at).cloned().unwrap_or_default()))
@@ -154,7 +154,7 @@ impl Render for LanguagePrefsView {
             None,
             v_flex()
                 .child(labelled("Display language", pick))
-                .child(h_flex().mt(px(25.)).child(PreferencesView::save_button("pref-language-save", tr("Save language"), changed).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                .child(h_flex().mt(noshape_ui::room(25.)).child(PreferencesView::save_button("pref-language-save", tr("Save language"), changed).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     if this.edited == this.saved {
                         return;
                     }
@@ -217,9 +217,9 @@ impl Render for ThemingPrefsView {
                             crate::ui_script::mark(d, || format!("checkbox:{name}"))
                         })
                         .h(px(21.))
-                        .gap(px(8.))
+                        .gap(noshape_ui::room(8.))
                         .cursor_pointer()
-                        .text_size(px(14.))
+                        .text_size(noshape_ui::text_step(14.))
                         .text_color(pal.text)
                         .map(noshape_ui::page_label)
                         .child(radio(edited == dark))
@@ -230,20 +230,20 @@ impl Render for ThemingPrefsView {
                             cx.notify();
                         })),
                 )
-                .child(div().pl(px(22.)).pt(px(2.)).text_size(px(12.)).text_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0xbbbbbb } else { 0x777777 })).map(noshape_ui::page_note).child(tr(note)))
+                .child(div().pl(noshape_ui::room(22.)).pt(noshape_ui::room(2.)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0xbbbbbb } else { 0x777777 })).map(noshape_ui::page_note).child(tr(note)))
         };
         // Live dk-900: a blue "beta" pill and a (?) after "Dark mode".
         let beta = h_flex()
-            .gap(px(6.))
-            .child(div().px(px(5.)).h(px(16.)).flex().items_center().rounded(px(8.)).bg(gpui_kit::rgb_static(0x1651b0)).text_size(px(10.)).font_weight(FontWeight::BOLD).text_color(gpui_kit::rgb_static(0xffffff)).map(noshape_ui::page_badge).child("beta"))
+            .gap(noshape_ui::room(6.))
+            .child(div().px(noshape_ui::room(5.)).h(px(16.)).flex().items_center().rounded(px(8.)).bg(gpui_kit::rgb_static(0x1651b0)).text_size(noshape_ui::text_step(10.)).font_weight(FontWeight::BOLD).text_color(gpui_kit::rgb_static(0xffffff)).map(noshape_ui::page_badge).child("beta"))
             .child(help("pref-dark-help", "Dark mode is a limited feature and is currently not available in Drawings, PCB Studio and any external apps.", cx))
             .into_any_element();
         section(
             "Theming",
             None,
             v_flex()
-                .pt(px(2.))
-                .gap(px(16.))
+                .pt(noshape_ui::room(2.))
+                .gap(noshape_ui::room(16.))
                 .child(option("pref-light", false, "Light mode", "Default color scheme for Noshape featuring dark elements on light backgrounds.", None, cx))
                 .child(option("pref-dark", true, "Dark mode", "Low luminance color scheme mainly featuring light elements on dark backgrounds.", Some(beta), cx))
                 .child(h_flex().child(PreferencesView::save_button("pref-theme-save", tr("Save theme"), changed).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -329,11 +329,11 @@ impl EnvProfilePrefsView {
                 .child(
                     // Live 1862: the box 12 px under the header, the message 6 px under it.
                     os::modal_body()
-                        .pt(px(3.))
-                        .gap(px(2.))
+                        .pt(noshape_ui::room(3.))
+                        .gap(noshape_ui::room(2.))
                         .child(os::input_h(os::modal_input(None, &name, cx), 34.))
                         // Dark: Bootstrap's invalid-feedback #ff6b6b (live dk-pref-create-profile-dialog).
-                        .when_some(error, |d, e| d.child(div().text_size(px(14.)).text_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0xff6b6b } else { 0xaa252d })).child(tr(e)))),
+                        .when_some(error, |d, e| d.child(div().text_size(noshape_ui::text_step(14.)).text_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0xff6b6b } else { 0xaa252d })).child(tr(e)))),
                 )
                 .footer(
                     os::modal_footer()
@@ -416,7 +416,7 @@ impl Render for EnvProfilePrefsView {
         crate::ui_script::note_control("Create profile", "button", serde_json::json!(true));
         crate::ui_script::note_control("Delete profile", "button", serde_json::json!(to_delete.is_some()));
         let buttons = h_flex()
-            .gap(px(4.))
+            .gap(noshape_ui::room(4.))
             .child(os::primary_button("env-create-profile", tr("Create profile")).on_click(move |_, window, cx| Self::create_dialog(view_c.clone(), window, cx)))
             .child(
                 os::secondary_button("env-delete-profile", tr("Delete profile"), cx).disabled(to_delete.is_none()).on_click(move |_, window, cx| {
@@ -437,7 +437,7 @@ impl Render for EnvProfilePrefsView {
             "Environment profile settings",
             Some(help("env-help", "An environment profile is defined by settings tied to a specific browser on a specific device. Creating or selecting a profile will tie these settings to your current environment.", cx)),
             v_flex()
-                .gap(px(25.))
+                .gap(noshape_ui::room(25.))
                 .child(labelled_with("Environment profile", pick, Some(buttons.into_any_element())))
                 .child(labelled("Match pixel density on high resolution displays (can affect performance)", density_pick))
                 .child(h_flex().child(PreferencesView::save_button("env-save", tr("Save profile settings"), changed).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -468,24 +468,24 @@ impl LabsPrefsView {
             // Live 1873 / dk-pref-labs-modal-top (the same in both themes): 24 px
             // in, 13 px text on 19.5 px lines, paragraphs 10.5 px apart, 16 px
             // semibold subheadings, 5 px bullets 23.5 px apart.
-            let para = |t: &str| div().mt(px(10.5)).text_size(px(13.)).line_height(px(19.5)).text_color(pal.text).child(tr(t));
-            let heading = |t: &str| div().mt(px(17.)).mb(px(-4.5)).text_size(noshape_ui::name_size(16.)).line_height(px(19.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(tr(t));
+            let para = |t: &str| div().mt(noshape_ui::room(10.5)).text_size(noshape_ui::text_step(13.)).line_height(px(19.5)).text_color(pal.text).child(tr(t));
+            let heading = |t: &str| div().mt(noshape_ui::room(17.)).mb(px(-4.5)).text_size(noshape_ui::name_size(16.)).line_height(px(19.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(tr(t));
             let bullet = |t: &str, first: bool| {
                 h_flex()
                     .items_start()
                     .mt(px(if first { 10.5 } else { 4. }))
-                    .pl(px(5.))
+                    .pl(noshape_ui::room(5.))
                     .child(div().w(px(16.)).h(px(19.5)).flex_none().flex().items_center().child(div().size(px(5.)).rounded_full().bg(pal.text)))
-                    .child(div().text_size(px(13.)).line_height(px(19.5)).text_color(pal.text).child(tr(t)))
+                    .child(div().text_size(noshape_ui::text_step(13.)).line_height(px(19.5)).text_color(pal.text).child(tr(t)))
             };
             os::modal_doc_page(dialog, tr("Enable access to Noshape Labs features?"), 600.)
                 .child(
                     os::modal_body()
-                        .px(px(24.))
-                        .pt(px(18.))
-                        .pb(px(16.))
+                        .px(noshape_ui::room(24.))
+                        .pt(noshape_ui::room(18.))
+                        .pb(noshape_ui::room(16.))
                         .gap_0()
-                        .child(h_flex().gap(px(4.)).items_baseline().child(div().text_size(px(15.)).font_weight(FontWeight::SEMIBOLD).child(tr("Noshape Labs"))).child(div().text_size(px(13.)).italic().text_color(pal.text_muted).child(tr("Experimental features — opt-in preview"))))
+                        .child(h_flex().gap(noshape_ui::room(4.)).items_baseline().child(div().text_size(noshape_ui::text_step(15.)).font_weight(FontWeight::SEMIBOLD).child(tr("Noshape Labs"))).child(div().text_size(noshape_ui::text_step(13.)).italic().text_color(pal.text_muted).child(tr("Experimental features — opt-in preview"))))
                         .child(para("Features in Noshape Labs are experimental, may break, and are subject to change or removal at any time. Noshape Labs features are made available for testing and evaluation only and must not be used in production. Use at your own discretion."))
                         .child(heading("How Noshape Labs features use your data"))
                         .child(para("When you enable a Labs feature, it may:"))
@@ -520,12 +520,12 @@ impl Render for LabsPrefsView {
         let check_row = |id: &'static str, checked: bool, label: SharedString| h_flex().id(id).map(|d| {
             let name = crate::ui_script::note_control(&label, "checkbox", serde_json::json!(checked));
             crate::ui_script::mark(d, || format!("checkbox:{name}"))
-        }).h(px(21.)).gap(px(3.)).text_size(px(13.33)).text_color(pal.text).map(noshape_ui::page_label).map(noshape_ui::page_check).cursor_pointer().child(PreferencesView::checkbox_box(checked)).child(label);
+        }).h(px(21.)).gap(noshape_ui::room(3.)).text_size(noshape_ui::text_step(13.33)).text_color(pal.text).map(noshape_ui::page_label).map(noshape_ui::page_check).cursor_pointer().child(PreferencesView::checkbox_box(checked)).child(label);
         // (A guide section: noshape links to its offline guide, not Onshape's help.)
         let external = |id: &'static str, label: &'static str, help: &'static str, cx: &App| {
             div()
                 .id(id)
-                .ml(px(4.))
+                .ml(noshape_ui::room(4.))
                 .cursor_pointer()
                 .child(crate::assets::icon("open-external", 16., cx))
                 .tooltip(crate::ui::tooltip(tr(label)))
@@ -541,7 +541,7 @@ impl Render for LabsPrefsView {
             v_flex()
                 .child(
                     check_row("pref-labs", on, tr("Enable users to access experimental, proof of concept features."))
-                        .child(div().id("pref-labs-learn").ml(px(4.)).font_weight(FontWeight::BOLD).text_color(rgb(0x1651b0)).map(noshape_ui::page_link).underline().child(tr("Learn more.")).on_click(|_, _, cx| {
+                        .child(div().id("pref-labs-learn").ml(noshape_ui::room(4.)).font_weight(FontWeight::BOLD).text_color(rgb(0x1651b0)).map(noshape_ui::page_link).underline().child(tr("Learn more.")).on_click(|_, _, cx| {
                             cx.stop_propagation();
                             noshape_app_core::help::open("Noshape Labs", cx);
                         }))
@@ -562,7 +562,7 @@ impl Render for LabsPrefsView {
                 // left out: it searches Onshape's Public documents only).
                 .when(on, |d| {
                     d.child(
-                        v_flex().pl(px(14.)).pt(px(23.)).child(
+                        v_flex().pl(noshape_ui::room(14.)).pt(noshape_ui::room(23.)).child(
                             check_row("pref-labs-co", co, tr("FeatureScript Co-complete"))
                                 .child(external("pref-labs-co-help", "FeatureScript Co-complete", "Noshape Labs", cx))
                                 .on_click(cx.listener(move |_, _: &ClickEvent, _, cx| {
@@ -602,8 +602,8 @@ impl Render for UpdatesPrefsView {
                             crate::ui_script::mark(d, || format!("checkbox:{name}"))
                         })
                         .h(px(21.))
-                        .gap(px(3.))
-                        .text_size(px(13.33))
+                        .gap(noshape_ui::room(3.))
+                        .text_size(noshape_ui::text_step(13.33))
                         .text_color(pal.text)
                         .map(noshape_ui::page_label)
                         .cursor_pointer()
@@ -617,7 +617,7 @@ impl Render for UpdatesPrefsView {
                             cx.notify();
                         })),
                 )
-                .child(div().pl(px(16.)).pt(px(2.)).text_size(px(12.)).text_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0xbbbbbb } else { 0x777777 })).map(noshape_ui::page_note).child(tr("A banner says when an update is ready; it is installed when you restart Noshape."))),
+                .child(div().pl(noshape_ui::room(16.)).pt(noshape_ui::room(2.)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0xbbbbbb } else { 0x777777 })).map(noshape_ui::page_note).child(tr("A banner says when an update is ready; it is installed when you restart Noshape."))),
         )
     }
 }
