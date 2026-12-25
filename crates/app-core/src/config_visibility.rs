@@ -668,7 +668,7 @@ impl VisibilityDialog {
                         cx.notify();
                     })),
             )
-            .child(div().ml(px(5.)).text_size(px(16.)).text_color(pal.text).truncate().child(crate::ui::user_text(input.name.clone())))
+            .child(div().ml(px(5.)).text_size(px(16.)).text_color(pal.text).map(noshape_ui::page_section_name).truncate().child(crate::ui::user_text(input.name.clone())))
             .when(self.uncovered_options(k), |d| {
                 d.child(div().id(SharedString::from(format!("vis-warn-{id}"))).ml(px(5.)).child(crate::assets::icon("performance-warning", 15., cx)).tooltip(crate::ui::tooltip("Some options do not have an option rule. They will always be hidden.")))
             })
@@ -1097,7 +1097,7 @@ impl Render for VisibilityDialog {
                     .border_color(gpui_kit::rgb(BORDER))
                     .map(noshape_ui::pane_head)
                     .rounded_b(noshape_ui::corner(5.))
-                    .child(div().ml(px(5.)).text_size(px(16.)).text_color(pal.text).truncate().child(names))
+                    .child(div().ml(px(5.)).text_size(px(16.)).text_color(pal.text).map(noshape_ui::page_section_name).truncate().child(names))
                     .child(div().id("vis-always-info").child(crate::assets::icon("performance-info", 15., cx)).tooltip(crate::ui::tooltip("These configuration inputs will always be visible"))),
             );
         }

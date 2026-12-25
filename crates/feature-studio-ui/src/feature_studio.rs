@@ -1937,7 +1937,7 @@ impl FeatureStudioView {
         let q = field.read(cx).value().to_lowercase();
         let symbols: Vec<Symbol> = outline_of(self.editor.read(cx)).iter().filter(|s| q.is_empty() || s.name.to_lowercase().contains(&q)).cloned().collect();
         let count = format!("{} symbol{}", symbols.len(), if symbols.len() == 1 { "" } else { "s" });
-        let empty = symbols.is_empty().then(|| div().mt(px(22.)).text_size(px(11.)).line_height(px(16.)).text_color(pal.text_muted).child("No top-level symbols found"));
+        let empty = symbols.is_empty().then(|| noshape_ui::empty_line(div().mt(px(22.)).text_size(px(11.)).line_height(px(16.)).text_color(pal.text_muted)).child("No top-level symbols found"));
         let rows: Vec<AnyElement> = symbols
             .into_iter()
             .enumerate()

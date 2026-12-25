@@ -351,7 +351,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
                 None => cell,
             };
             match (c, kept) {
-                (Change::None, _) => cell.pl(px(20.)).child(div().italic().child("No changes")),
+                (Change::None, _) => cell.pl(px(20.)).child(noshape_ui::empty_line(div().italic()).child("No changes")),
                 // The tab won't exist after the merge.
                 (_, None) => cell.child(div().w(px(16.)).flex().justify_center().font_weight(noshape_ui::bold()).text_color(rgb(0xd88c00)).child("!")).child(c.label()),
                 (_, Some(true)) => cell.child(os::glyph(os::GLYPH_CHECK_BOLD, 14., rgb(GREEN))).child(c.label()),

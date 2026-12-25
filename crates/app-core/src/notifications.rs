@@ -192,7 +192,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
     let shown: Vec<Notification> = items.into_iter().filter(|i| !only_unread || i.unread).collect();
     let mut list = v_flex().id("notifications-list").flex_1().min_h_0().overflow_y_scroll();
     if shown.is_empty() {
-        list = list.child(div().p(px(16.)).text_size(px(13.)).text_color(pal.text_muted).child(if only_unread { "No unread notifications." } else { "No notifications." }));
+        list = list.child(noshape_ui::empty_line(div().p(px(16.)).text_size(px(13.)).text_color(pal.text_muted)).child(if only_unread { "No unread notifications." } else { "No notifications." }));
     }
     for n in shown {
         let id = n.id;
@@ -287,7 +287,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                 .gap(px(8.))
                 .border_b_1()
                 .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))
-                .child(div().flex_1().text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child("Notifications"))
+                .child(div().flex_1().text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).map(noshape_ui::centred_title).child("Notifications"))
                 .child(
                     h_flex()
                         .id("notifications-unread")

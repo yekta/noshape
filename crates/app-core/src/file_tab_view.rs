@@ -562,7 +562,7 @@ impl Render for FileTabView {
                     .map(noshape_ui::page_card)
                     .text_color(pal.text)
                     .child(crate::assets::icon(file_icon(&f), 100., cx))
-                    .child(div().pt(px(16.)).text_size(px(20.)).font_weight(FontWeight::SEMIBOLD).text_center().child(crate::ui::user_text(f.file_name.clone())))
+                    .child(div().pt(px(16.)).text_size(px(20.)).font_weight(FontWeight::SEMIBOLD).map(noshape_ui::page_section_name).text_center().child(crate::ui::user_text(f.file_name.clone())))
                     .child(div().text_size(px(12.)).child(f.type_label()))
                     .child(div().text_size(px(12.)).child(format!("File size: {}", f.size_label())))
                     .child(div().text_size(px(12.)).child(uploaded_label(f.uploaded)))

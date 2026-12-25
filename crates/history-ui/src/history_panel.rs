@@ -2019,7 +2019,7 @@ impl Render for HistoryPanel {
                         .border_b_1()
                         .border_color(noshape_ui::rule(rgb(0xcccccc)))
                         .child(crate::assets::icon("document", 30., cx))
-                        .child(div().text_size(px(24.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(crate::ui::user_text(title))),
+                        .child(div().text_size(px(24.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).map(noshape_ui::page_section_name).child(crate::ui::user_text(title))),
                 )
             })
             .when(!paged, |d| d.child(
