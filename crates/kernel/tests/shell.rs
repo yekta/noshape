@@ -1085,11 +1085,13 @@ fn a_hole_through_a_slope_keeps_its_cylinder_as_the_walls_rim() {
 }
 
 /// Fuzz shell 1b21da33 (live 12-17, shell-fuzz-1217: 49 faces, 18598.695 mm³): 96 slabs, built again from outside
-/// their faces within the retry's work bound (shell.cpp SLAB_WORK, 4.5 M steps). Its steps stay within 10 % of 1.51 M
-/// (Mac), so a change that pushes it towards the bound fails here rather than refusing the user's Shell.
+/// their faces within the retry's work bound (shell.cpp SLAB_WORK, 4.5 M steps) at a working scale of 1, 1.51 M steps
+/// (Mac); at the app's 1000 the first try builds it (0 steps). A change that pushes it towards the bound fails here
+/// rather than refusing the user's Shell.
 #[test]
 #[ignore = "T2: 96-slab Shell, 8-32 s"]
 fn a_96_slab_fuzz_shell_stays_well_inside_the_slab_work_bound() {
+    set_working_scale(1000.0).unwrap();
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/brep");
     let s = read_brep(&dir.join("touching-loops-1b21da33.brep")).unwrap();
     let faces = s.faces();
@@ -1099,7 +1101,7 @@ fn a_96_slab_fuzz_shell_stays_well_inside_the_slab_work_bound() {
     let r = with_blend_budget(600.0, || shell_solid(&s, &rm, 1e-3, ShellSide::Inside, ShellMethod::Auto)).unwrap().shape;
     assert_eq!(last_shell_path(), "slabs");
     let steps = last_slab_work();
-    assert!((1_355_000..=1_656_000).contains(&steps), "{steps} steps");
+    assert!(steps <= 1_656_000, "{steps} steps");
     // The lip behind the removed faces (SHELL-LIP-BEHIND-REMOVED-FACES) keeps it 17 mm³ above live's.
     assert!((vol(&r) * 1e9 - 18598.695).abs() < 0.001 * 18598.695, "{} mm³", vol(&r) * 1e9);
 }
@@ -2302,16 +2304,18 @@ fn shell_on_sweep_seed_1223_keeps_its_edges_tight() {
 /// cli-shell-gpf's Shell 3 (faces 40 and 47 removed, 2 mm in) on its input with the merged cylinder (20f13cf5e1): 214
 /// slabs, one whose cut OCCT's fails on the cavity until later slabs cut it, and a 1.4 mm³ piece left between two slabs
 /// whose cut alone turns the solid inside out. (Its floor's edges lie up to 26 um off their planes: the same part reads
-/// 53628.3 to 53641 mm³ by the origin its volume is taken about, so the band is half a mm³.)
+/// 53628.3 to 53641 mm³ by the origin its volume is taken about, so the band is half a mm³; built at a working scale of
+/// 1, not the app's 1000, it reads 53628.55.)
 #[test]
 #[ignore = "T2: 15 s"]
 fn cli_shell_gpf_shell3_on_the_merged_cylinder() {
+    set_working_scale(1000.0).unwrap();
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
     let s = read_brep(&dir.join("gpf-shell3-input.brep")).unwrap();
     let all = s.faces();
     let r = shell_solid(&s, &[all[39].clone(), all[46].clone()], 0.002, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
     assert!(r.is_valid());
-    assert!((vol(&r) * 1e9 - 53628.55).abs() < 0.5, "{} mm³", vol(&r) * 1e9);
+    assert!((vol(&r) * 1e9 - 53629.43).abs() < 0.5, "{} mm³", vol(&r) * 1e9);
 }
 
 /// Bool sweep seed 3020: a filleted bracket with holes shelled hollow 3.96 mm outward. OCCT's unify left a hole's wall
