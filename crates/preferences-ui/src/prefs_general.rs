@@ -190,9 +190,6 @@ impl Default for ThemingPrefsView {
 fn radio(on: bool) -> Div {
     let dark = noshape_scene::palette::is_dark();
     let d = div().size(px(14.)).flex_none().rounded_full().flex().items_center().justify_center();
-    if noshape_ui::floating() {
-        return noshape_ui::page_radio(d, on);
-    }
     if on {
         // Bootstrap's checked radio, both themes: a #0d6efd disc, white dot.
         d.bg(gpui_kit::rgb_static(0x0d6efd)).child(div().size(px(6.)).rounded_full().bg(gpui_kit::rgb_static(0xffffff)))
@@ -221,8 +218,8 @@ impl Render for ThemingPrefsView {
                         .cursor_pointer()
                         .text_size(noshape_ui::text_step(14.))
                         .text_color(pal.text)
-                        .map(noshape_ui::page_label)
-                        .child(radio(edited == dark))
+                        .map(noshape_ui::page_check)
+                        .child(noshape_ui::page_radio(edited == dark, || radio(edited == dark)))
                         .child(tr(label))
                         .children(extra)
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {

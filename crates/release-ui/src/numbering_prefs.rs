@@ -251,8 +251,11 @@ impl Render for NumberingPrefsView {
                 .gap(noshape_ui::room(6.))
                 .h(noshape_ui::item_height(26.))
                 .cursor_pointer()
-                .child(div().size(px(13.)).rounded_full().border_1().border_color(if on { pal.accent } else { rgb(0x767676) }).flex().items_center().justify_center().when(on, |d| d.child(div().size(px(7.)).rounded_full().bg(pal.accent))))
-                .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(text))
+                .text_size(noshape_ui::text_step(14.))
+                .text_color(pal.text)
+                .map(noshape_ui::page_check)
+                .child(noshape_ui::page_radio(on, || div().size(px(13.)).rounded_full().border_1().border_color(if on { pal.accent } else { rgb(0x767676) }).flex().items_center().justify_center().when(on, |d| d.child(div().size(px(7.)).rounded_full().bg(pal.accent)))))
+                .child(text)
         };
         let prop = self.edited.propagation;
         let prop_options = Propagation::ALL

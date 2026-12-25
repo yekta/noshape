@@ -154,11 +154,14 @@ pub fn page_key(cap: Div, own: bool, off: bool) -> Div {
         .text_color(paint(if off { t.text.faint } else { t.text.primary }))
 }
 
-/// The mark of a choice, `dot` already round and as large as it is.
-pub fn page_radio(dot: Div, on: bool) -> Div {
+/// The mark of one of several choices; Classic draws its `own`.
+pub fn page_radio(on: bool, own: impl FnOnce() -> Div) -> Div {
+    if !floating() {
+        return own();
+    }
     let look = &t().modal;
     let (line, width) = if on { (look.check_on, t().space.xs) } else { (look.check_line, t().size.border) };
-    dot.bg(paint(look.check_fill)).border(px(width)).border_color(paint(line))
+    div().size(px(t().size.icon_small)).flex_none().rounded_full().bg(paint(look.check_fill)).border(px(width)).border_color(paint(line))
 }
 
 /// The name of a setting over its field, or the text of one.
