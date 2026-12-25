@@ -30,11 +30,11 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-25 21:15)
+## NOW (12-25 21:35)
 
 Lead ~20:30: after FLANGE-EDIT-HISTORY-ERROR and edge reach take qa's drawing tickets (docs/TICKETS.md, 70e768c22f): DRW-DETAIL-PARENT-DRAG, DRW-DETAIL-CIRCLE-PRESS, DRW-SECTION-ARROW-SELECT, DRW-SECTION-CUT-TO-LINE (P2), then SKETCH-CANCEL-TOAST, TAKE-DRW-HELD-FRAME (P3). The loop's land comes before all of these if the queue sends it back (qa's sectline can't finish on main without it). Then the Midpoint replay, the triad menus.
 
-**1. DRAWING-SECTION-EDGE-LOOP.** In v0.4.115. Main: queued as 55dce7be since 20:19 (psui-uf3, branch psui-loopm), its own test mended.
+**1. DRAWING-SECTION-EDGE-LOOP.** In v0.4.115. **On main as c5bfe43b (21:10).** qa's unit qa-loopgreen plays sectline on the first green main with it by itself; loopcheck.sh needs that green's app main<sha8> on vibe2 (~/keep/qa/apps).
 - After the land: `bash /root/qa-scratch/bin/loopcheck.sh <landed sha8>` (ok / LOOP / NOT MEASURED), open both of qa's documents in that app (a copy; /root/qa-scratch/loop/section-loop-v0.4.11{3,4}.noshape, tab "Part 1 Drawing 1"), result to qa, tick the ticket. If it fails: next task.
 
 **2. Tooltips (P0 from the user; docs/DESIGN.md "Tooltips").** 6c27764c FAILED at 20:37 on `style_guard::typed_in_looks_only_become_fewer` (crates/app/tests; list_bench.rs, a benchmark, counted as looks). Renamed list_bench_tests.rs, rebased, QUEUED again at ~20:41 (psui-tips = cf808a80d1). psui-undo's branch may be switched, but queue nothing else from it before this is through.
@@ -46,7 +46,7 @@ Lead ~20:30: after FLANGE-EDIT-HISTORY-ERROR and edge reach take qa's drawing ti
 
 **4b. Branch psui-jump = 67abfaee9c, on top of psui-triad** (checked out in psui-undo). SKETCH-CANCEL-TOAST (aec18c9e38) and PRESS-AFTER-JUMP (`hover_at_press` in app-core/viewport.rs: a click or a tool's press while the hover's pick is under way lights what lies there first).
 - Tests written: `a_press_right_after_a_jump_takes_what_lies_there_outside_a_sketch` (part_studio/feel_tests.rs: no dialog, Fillet, Mate connector; upright and level edge, corner, middle, face, a sketch's line and end, the Origin), `a_press_right_after_a_jump_takes_what_lies_there` (assembly_feel_tests.rs: a part drag, a mate dialog's connector).
-- Never compiled yet: unit psui-jump runs `/root/psui-scratch/jump.sh` on ymini2 (log jump.log, "END rc"). Green: `jump.sh FULL` as the unit (app-core, assembly-ui, part-studio-ui, clippy), then land after psui-triad and tell skasm.
+- First run 21:25: the assembly and toast tests green; Part Studio's found one more fault: a Mate connector's points come from a background task, so a click before them took PART_ORIGIN; `infer_at_click` (part_studio/inference.rs) now looks them up at the click (branch = 6ffeb9b0db). `jump.sh FULL` waits on ymini2 (unit psui-jump, jump.log, "END rc"): app-core, assembly-ui, part-studio-ui, clippy. Green: land after psui-triad, tell skasm.
 
 **4c. qa's drawing tickets, psui-uf3, branch psui-drw = 6b08473cef on the loop's commit (two commits).** The quick run is waiting on ymini (unit psui-drw, drw.log, later copied to drw-quick.log; it holds the first commit only); then unit psui-drwfull runs `drw.sh FULL` with both by itself (drawing, scene, drawing-ui, ops, clippy; drw.log, "END rc"). Don't edit psui-uf3 until that has synced ("HOST ymini FULL" in drw.log and a ticket in the slot queue). Green: tick the four tickets in docs/TICKETS.md, the rows in docs/parity/drawing.md (V21), land after the loop.
 - DETAIL-PARENT-DRAG: `moves.rs` `follow`: a detail stays.
