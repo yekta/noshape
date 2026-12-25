@@ -198,7 +198,7 @@ impl PartStudioView {
                         }
                         m
                     });
-                    crate::os_menu::open_anchored(point(b.left(), b.bottom() + px(4.)), Anchor::TopLeft, menu, window, cx);
+                    crate::os_menu::open_under(b, 4., false, menu, window, cx);
                 })
                 .into_any_element(),
         )
@@ -241,7 +241,7 @@ impl PartStudioView {
             main,
             crate::ui::tool_caret("tbm-add-custom", cx)
                 .dropdown_menu(move |mut menu, window, _| {
-                    menu = crate::ui::fit_tool_menu(menu.min_w(px(180.)), window);
+                    menu = crate::ui::fit_split_menu(menu.min_w(px(180.)), window);
                     for f in mine.iter() {
                         let v = view.clone();
                         let (id, name) = (f.type_id.clone(), f.name.clone());

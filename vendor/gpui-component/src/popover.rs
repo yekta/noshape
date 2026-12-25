@@ -322,7 +322,9 @@ impl RenderOnce for Popover {
         } else {
             px(0.)
         };
-        let offset = self.offset.unwrap_or(window.rem_size() * 0.25) + arrow_size;
+        // NOSHAPE PATCH (agent design): 4 px in the new look.
+        let gap = if cx.theme().floating { px(4.) } else { window.rem_size() * 0.25 };
+        let offset = self.offset.unwrap_or(gap) + arrow_size;
         let resolved = Rc::new(Cell::new(None));
         let arrow_position = resolved.clone();
         let arrow = self.arrow;

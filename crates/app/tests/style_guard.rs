@@ -6,7 +6,8 @@ use std::path::{Path, PathBuf};
 
 type Counts = BTreeMap<String, usize>;
 
-const KINDS: [(&str, &str); 8] = [
+const KINDS: [(&str, &str); 9] = [
+    ("ring", "noshape_ui::focus_ring, or cell_frame in a table"),
     ("colour", "a role of the theme, e.g. noshape_theme::current().text.muted, or theme::p() on a screen that still has the old look"),
     ("size", "noshape_theme::current().size, .space or .font.size"),
     ("radius", "noshape_theme::current().radius"),
@@ -22,6 +23,12 @@ fn is_word(c: u8) -> bool {
 }
 
 /// What a line of code types in, by kind.
+/// `: px(n)` with an `n` that isn't 0.
+fn spread(after: &str) -> bool {
+    let number = after.trim_start_matches(':').trim_start().strip_prefix("px(").and_then(|n| n.split(')').next());
+    number.and_then(|n| n.parse::<f32>().ok()).is_some_and(|n| n != 0.)
+}
+
 fn typed_in(line: &str, mut found: impl FnMut(&'static str)) {
     let code = line.find("//").filter(|at| !line[..*at].ends_with(':')).map_or(line, |at| &line[..at]);
     let bytes = code.as_bytes();
@@ -48,6 +55,8 @@ fn typed_in(line: &str, mut found: impl FnMut(&'static str)) {
             "hsla" | "hsl" if number => found("colour"),
             "white" | "black" if nothing && !method => found("colour"),
             "px" | "rems" if number && !zero => found("size"),
+            "border_2" if method && nothing => found("ring"),
+            "spread_radius" if spread(&code[at..]) => found("ring"),
             "BoxShadow" if code[at..].trim_start().starts_with('{') => found("shadow"),
             "opacity" if method && number => found("opacity"),
             "font_family" if argument.is_some_and(|a| a.starts_with('"')) => found("font"),
@@ -199,6 +208,8 @@ fn it_sees_what_is_typed_in() {
     assert_eq!(kinds(".bg(rgb(0xffffff)).p(px(4.)).rounded(px(3.)).opacity(0.5)"), ["colour", "size", "radius", "size", "opacity"]);
     assert_eq!(kinds(".rounded_md().shadow_lg().font_weight(FontWeight::BOLD).child(gpui::white())"), ["radius", "shadow", "font", "colour"]);
     assert_eq!(kinds(".bg(t.surface.panel).p(px(t.space.s2)).w(px(0.)).rounded(t.radius.control) // px(4.)"), [""; 0]);
+    assert_eq!(kinds(".border_2().border_1().shadow(vec![ring(spread_radius: px(2.))])"), ["ring", "ring", "size"]);
+    assert_eq!(kinds("spread_radius: px(0.)"), [""; 0]);
     let mut counts = Counts::new();
     count("a(px(1.));\n#[cfg(test)]\nmod tests {\n    fn f() {\n        px(2.);\n    }\n}\nb(px(3.));\n", &mut counts);
     assert_eq!(counts, Counts::from([("size".into(), 2)]));

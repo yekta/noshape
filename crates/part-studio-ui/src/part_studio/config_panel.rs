@@ -279,7 +279,7 @@ impl PartStudioView {
             .debug_selector(move || format!("pvar-cell:{selector}"))
             .relative()
             .child(input)
-            .when(framed, |d| d.child(div().absolute().inset_0().border_2().border_color(gpui_kit::rgb(0x1651b0))))
+            .when(framed, |d| noshape_ui::cell_frame(d, |d| d.child(div().absolute().inset_0().border_2().border_color(gpui_kit::rgb(0x1651b0)))))
             // After the input's own press (a row drag by its name still starts).
             .on_mouse_down(MouseButton::Left, cx.listener(move |this, e: &MouseDownEvent, window, cx| {
                 if this.ui.pvar_cell.as_ref().is_some_and(|(k, editing)| *k == k1 && *editing) {
@@ -1375,7 +1375,7 @@ impl PartStudioView {
                     }
                     m
                 });
-                crate::os_menu::open_anchored(point(b.left(), b.bottom() + px(4.)), Anchor::TopLeft, menu, window, cx);
+                crate::os_menu::open_under(b, 4., false, menu, window, cx);
             });
         v_flex()
             .items_center()
@@ -2070,7 +2070,7 @@ impl PartStudioView {
                                 .child(crate::ui::input_with_placeholder(&st, "Name", cx).appearance(false).text_size(px(13.33)).pl(px(3.)))
                                 .when(focused, |d| {
                                     let at = iid.clone();
-                                    d.child(div().debug_selector(move || format!("cfg-new-focus-{at}")).absolute().inset_0().border_2().border_color(p().accent))
+                                    d.child(div().debug_selector(move || format!("cfg-new-focus-{at}")).absolute().inset_0().map(|d| noshape_ui::cell_editor(d, true, p().accent)))
                                 }),
                         ),
                     );
@@ -2142,8 +2142,7 @@ impl PartStudioView {
             .items_center()
             .ml(px(-6.))
             .pl(px(4.))
-            .border_2()
-            .border_color(if framed.is_some() { p().accent } else { gpui_kit::rgba(0x00000000) })
+            .map(|d| noshape_ui::cell_editor(d, framed.is_some(), p().accent))
             .when_some(framed, |d, f| {
                 d.key_context("Input").track_focus(&f).on_key_down(cx.listener(move |this, e: &KeyDownEvent, window, cx| {
                     let k = &e.keystroke;
@@ -2378,7 +2377,7 @@ impl PartStudioView {
         // Editing keeps the cell's blue frame round the in-place input (live `os-table-cell-selected` +
         // `input.os-param-number`; CONFIG-CELL-EDIT-LOOK).
         if self.ui.cfg_editing.as_deref() == Some(cell.as_str()) {
-            let framed = div().id(SharedString::from(format!("cpv-edit-{cell}"))).relative().flex_1().min_w_0().h_full().flex().items_center().border_2().border_color(p().accent).child(editor);
+            let framed = div().id(SharedString::from(format!("cpv-edit-{cell}"))).relative().flex_1().min_w_0().h_full().flex().items_center().map(|d| noshape_ui::cell_editor(d, true, p().accent)).child(editor);
             // A number cell's autofill as a field's (live cfg45-list-checkbox: "40 mm" lists mm, max(, min().
             let scope = self.display.variables.clone();
             if numeric {
@@ -2402,8 +2401,7 @@ impl PartStudioView {
             .h_full()
             .flex()
             .items_center()
-            .border_2()
-            .border_color(if framed.is_some() { pal.accent } else { gpui_kit::rgba(0x00000000) })
+            .map(|d| noshape_ui::cell_editor(d, framed.is_some(), pal.accent))
             .when_some(framed, |d, f| {
                 // An "Input" context: the Part Studio's single-key shortcuts stay quiet while typing here.
                 d.key_context("Input").track_focus(&f).on_key_down(cx.listener(move |this, e: &KeyDownEvent, window, cx| {
@@ -2871,7 +2869,7 @@ impl PartStudioView {
             .border_r_1()
             .border_b_1()
             .border_color(noshape_ui::rule(gpui_kit::rgb(0xaaaaaa)))
-            .when(is_sel, |d| d.border_2().border_color(pal.accent))
+            .when(is_sel, |d| noshape_ui::cell_frame(d, |d| d.border_2().border_color(pal.accent)))
             .child(
                 div()
                     .size(px(13.))
@@ -3383,7 +3381,7 @@ impl PartStudioView {
                         .when(col == 0, |d| d.font_weight(noshape_ui::bold()).when(hover.is_some_and(|(r, _)| r == row), |d| d.bg(gpui_kit::rgb(0xd5d5d5))))
                         .when(col == 1 && rolled_back, |d| d.bg(gpui_kit::rgb(0xf9ebec)))
                         // Click: a 2 px blue focus border, nothing selected.
-                        .when(focus == Some((row, col)), |d| d.border_2().border_color(pal.accent))
+                        .when(focus == Some((row, col)), |d| noshape_ui::cell_frame(d, |d| d.border_2().border_color(pal.accent)))
                         .on_hover(cx.listener(move |this, h: &bool, _, cx| {
                             let cellid = (*h).then_some((row, col));
                             if *h || this.ui.insp.hover_cell == Some((row, col)) {

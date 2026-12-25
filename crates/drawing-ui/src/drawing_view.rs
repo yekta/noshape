@@ -172,6 +172,12 @@ impl MenuEntry {
 pub fn open_tool_menu(entries: &[MenuEntry], ed: &Entity<DrawingEditor>, e: &ClickEvent, window: &mut Window, cx: &mut App) {
     let (entries, ed2) = (entries.to_vec(), ed.clone());
     let menu = crate::os_menu::OsMenu::build(window, cx, move |m, w, cx| fill_os_menu(m.toolbar_list(), &entries, &ed2, w, cx));
+    if let Some(b) = window.click_bounds().filter(|_| noshape_ui::floating()) {
+        // From a split tool's arrow: the menu starts at the tool's left edge.
+        let tool = if b.size.width <= px(crate::ui::TOOL_CARET_W) { px(crate::ui::TOOL_CELL) } else { px(0.) };
+        let group = Bounds { origin: point(b.left() - tool, b.top()), size: size(b.size.width + tool, b.size.height) };
+        return crate::os_menu::open_under(group, 0., false, menu, window, cx);
+    }
     let x = e.position().x - px(34.);
     crate::os_menu::open_anchored(point(x, px(crate::ui::navbar_h() + 36.)), Anchor::TopLeft, menu, window, cx);
 }

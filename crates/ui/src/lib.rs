@@ -9,11 +9,14 @@ mod dimension;
 mod drawing;
 mod empty;
 mod field;
+mod focus;
 mod form;
 mod ground;
 #[cfg(test)]
 mod ground_tests;
 mod icon;
+#[cfg(test)]
+mod focus_tests;
 #[cfg(test)]
 mod joined_tests;
 mod measure;
@@ -40,6 +43,7 @@ pub use dimension::*;
 pub use drawing::*;
 pub use empty::*;
 pub use field::{chip, dropdown_field, field, field_text, labelled, selection_field};
+pub use focus::{cell_editor, cell_frame, cell_frame_in, focus_ring, shadow_ring, shadow_underline};
 pub use form::*;
 pub use ground::{Behind, behind, ground, ground_fill};
 pub use icon::{Glyph, glyph};
@@ -60,6 +64,7 @@ pub use toggle::*;
 pub use tooltip::*;
 
 use gpui_kit::{BoxShadow, Div, FontWeight, Hsla, Pixels, Styled, div, point, px};
+pub use noshape_theme::{scoped, shipped};
 use noshape_theme::{Color, Shadow, ShadowLayer, Theme};
 
 /// The theme in effect; its light sibling inside `gpui_kit::with_light_colors`.
@@ -157,6 +162,11 @@ pub fn ink(own: impl Into<Hsla>) -> Hsla {
 /// The corner of a control that measures `own` where the theme doesn't ask for rounder ones.
 pub fn corner(own: f32) -> Pixels {
     px(own.max(t().radius.least))
+}
+
+/// The room between a menu and the button that opened it, `own` in Classic.
+pub fn menu_gap(own: f32) -> Pixels {
+    px(if floating() { t().space.xs } else { own })
 }
 
 /// A flex row with its children centred.
