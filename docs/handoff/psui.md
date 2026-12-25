@@ -37,34 +37,36 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-25 07:10)
+## NOW (12-25 08:16)
 
-- **Orders (lead):** triad and midpoint land as two separate stacks, each when its tests are green; then the drawing drags, then the next tickets. spark tickets of at most 40 min, 5 apps wide. Report only a land or a
-  failure; end the turn at 180k. The lead took psui-spark for landed: it isn't (drawing dimension drag, 2b190eea83 and the commit on top), so it stays until that lands.
-- Runs are system units on the Macs, NOSHAPE_RB_ONLY=1, by /root/psui-scratch/mac5.sh `<host> <worktree> <tag> <clippy crates> -- <test crates>`; `<tag>.out` ends MAC5-DONE.
-- **1. Triad: QUEUED 06:52 as 4e352e2c** (branch psui-ctrlbox in psui-uf3). After it lands: tick TAKE-ASM-TRIAD-FIELD (only if the replays below match) and TAKE-ASM-BOX-CTRL, matrix rows (also for the landed Ctrl box and
-  leader cases). First replays: triad4 t1 matches; triad3 s54, triad5 s13, triaddrag s88 differ because live's recorder pressed where a ring stood before it was turned and ours followed the ring. New rewrite `triad_as_live`
-  in run.py (ours goes to live's pixels; commit on psui-flushdrag, not landed); q6.lst on spark plays 18 triad takes with it (app tappx = tapp; q6.out Q5-DONE, s-q5/tappx).
-- **2. Midpoint rule without the edge reach**: full part-studio-ui tests (1425) and clippy green on ymini2; land.sh runs from psui-handoff, branch psui-midedge (unit psui-land-mid, /root/psui-scratch/land-mid.log).
-  Replays on mapp (which has the reach too): edgemid-move t1, t2 match; edgemid-face t1, t2 differ from s109 only because live's reader calls an edge's midpoint EDGE and ours POINT of EDGE: every click takes the middle where live's
-  does, but one (s173, a jump to 8 px inside: live the middle, ours the face; 6 px inside is the face in both). To do in run.py: a Part Studio POINT "of EDGE" compares as EDGE. capp plays the same takes (q6.lst) to compare.
-  **Real fault, next fix:** Midpoint with a sketch point picked first, then a model edge's middle point: live makes nothing and keeps both picked, ours makes MIDPOINT (hm1224-edgemidp t2 s73; behaviours.md ~55096). Not from this change by its diff; capp will tell.
-  edgemid2 t2 s108 (2 picked in live, 0 in ours) not looked at. The reach (psui-flange3: 2919974658, a434cd672b) waits for pd2's replays.
-- **3. Drawing drags** (worktree psui-spark, branch psui-dimdrag): 2b190eea83 dimension drag (lead: queue it when its replays match, then remove psui-spark and its copies; the commit on top needs a worktree first); on top the cutting line's end sliding along its line and staying there (new `cut_ends` on the view, `cut_line_points` in build.rs),
-  its arrow dragged selects the line, a detail circle moves by its centre grip only when it's selected, its rim moves nothing. Two new tests, not compiled yet: dim6 on ymini (builds since 07:09) (model-data, drawing, scene, drawing-ui;
-  clippy with ops). Replays of detail3, sectline, sectline2, sectiondrag (t1, t2) are in spark's q5.lst on dapp, which has the dimension drag only: they show where ours still differs in how views move.
-  Still missing against live: a letter of the cutting line dragged moves alone (needs a place of its own per letter, and cut_line_looks takes the arrows' direction from the letters); the detail circle's centre
-  pressed while it isn't selected moves nothing; the cutting line pressed in its middle selects nothing in the new takes, the parent view in drw-tools-1119 (ours): settle by a second look before changing; ops' drag has no
-  way to move an end or a letter. A slanted straight line's end still moves freely (not measured).
-  The dimension drag's five differing takes concern what live's reader calls an EDGE under the pointer: if capp differs at the same steps they don't count.
-- **TAKE-ASM-FLUSH-PARALLEL-DRAG** (docs/TICKETS.md): a part with a Parallel mate isn't dragged at hm1224-asm-ctrlbox2 s23. The press lies where Part 2's top is flush with the fixed Part 1's; guess: ours takes the fixed one.
-  Test `a_part_mated_flush_in_a_fixed_parts_face_is_dragged_from_there` (branch psui-flushdrag in psui-uf3, on top of the queued triad and run.py's commit) builds on ymini2 (unit psui-flush, flush.log): if it passes, the guess is wrong.
-- **spark:** dapp's sectline t1, t2 ended with "no result (exit 0)" after 600 s: see why (log ends in "score:"), play again; pd-sp's ticket ends 07:20 at the latest, what is left of q5.lst goes again as its own ticket. q5.lst (29 lines) is played first by the slot ticket pd-sp.sh, then the pick comparison (pd2.out PD2-DONE; s-pd/ok, s-pd/diff; of the first 87 takes 15 pick differently: play those on capp and mapp). tapp and mapp
-  are built (06:25). If they weren't built when the ticket ran: `~/tmp/psui/q5.sh ~/tmp/psui/q5.lst` again (skips what is done). edgemid-move, -face and the eight drawing takes were copied
-  there by hand (a sync of that worktree removes them until it is rebased).
-- **TAKES-1225-SELECT:** the click after a sketch selection box. The recordings disagree and seem to go by how long the box was held (over about 2.45 s mostly keeps the selection, up to 1.8 s always clears). Asked of live2
-  in the relay (12-25 06:07): boxes held 0.3 to 1.5 s. Change nothing before both takes.
-- **BOM panel:** nothing left for me; design's change on main does what live does, design checks the hovered-row case.
+- **Orders (lead, ~07:50):** the two failing tests of the section and detail drags, the Midpoint tool, then the edge reach. The 17:00 candidate is named around 11:00. At most 40 lines per command, waits in the background with
+  the turn ended; spark tickets of at most 40 min, 5 apps wide; report only a land or a failure; end the turn at 180k.
+- **On main:** triad (ccb18bec37), midpoint rule (d914bda61e), drawing dimension drag (8016e8a512). Still owed for them: rows in docs/parity/interaction-feel.md with their takes (also the Ctrl box and leader cases);
+  TAKE-ASM-BOX-CTRL ticked once a take on current main shows it.
+- **psui-spark:** worktree, both branches, the copies on ymini and vibe2 and spark's target are gone (ymini2 has no copy under ~/noshape-host/agents). Left: spark's ~/agents/psui-spark/src, whose take scripts q7 needs (psui-handoff's copy
+  there lacks them). Remove it by that name once ~/tmp/psui/q7.out says Q5-DONE.
+- **1. Section and detail drags** (psui-handoff, branch **psui-secdrag**: the commit, a fixup!, then the Midpoint test; autosquash and split before landing). Not green yet.
+  - `a_cutting_line_hovered...`: dragged across, the end moved about 3e-9 m along the line by the pixel's rounding, over the old 1e-9 limit. Now under half a pixel along counts as not moved (drawing_extra.rs, MoveSectionPoint).
+  - `a_detail_circle_is_moved_by_its_centre_grip_only`: after a drag from the rim nothing is selected. Cause not known; guess: the press takes the Front view or starts a box (both clear the selection). The run prints what is hovered at the rim
+    ("DBG hover" in the log; that print is already out of the commit).
+  - Still missing against live: one letter of the cutting line moves alone (needs a place per letter; cut_line_looks takes the arrows' direction from the letters); an unselected circle's centre pressed moves nothing; the line's middle dragged
+    selects nothing in the new takes, the parent view in drw-tools-1119 (second look first); ops' drag can't move an end or a letter; how views move together (dapp: sectiondrag s22, sectline2 s17, detail3 s23).
+- **2. Midpoint, a sketch point first, then a straight part edge near its middle:** live keeps two picks, ours makes MIDPOINT (hm1224-edgemidp t2 s73 at 0 px, hm1223-edgemid2 t2 s108 at 6 px). capp (without the midpoint rule) does it too,
+  so it's older. An arc's middle and 8 px and more along the straight edge match. In both takes the edge's middle lies about on the Origin: guess, not shown. New test `midpoint_on_an_edges_middle_over_the_origin_waits_for_a_third_point`
+  (feel_tests.rs) prints the hover for each distance. Code: behaviors.rs ~5055-5090 (what is hovered), sketch.rs ~2780-2800 (the click).
+- **Running for 1 and 2:** ymini2, unit psui-sd1, /root/psui-scratch/sd1.log ends "END rc".
+- **3. Parallel-mate drag** (TAKE-ASM-FLUSH-PARALLEL-DRAG; psui-uf3, branch psui-flushdrag): my first test had the wrong setup (Part 1 wasn't fixed). In the take the pin stands in the fixed block's hole with a mate connector on its top,
+  the press 21 px from it. Test rebuilt that way; it prints what is under the press. Running: ymini, unit psui-flush, /root/psui-scratch/flush2.log. To check if it fails: a press on a hovered connector is only its click
+  (assembly_view.rs ~4000).
+- **4. Triad replays** with run.py's `triad_as_live` (commit on psui-flushdrag, not landed; q6 done, spark s-q5/tappx): triad4 t1 matches; triad4 t2 s94 one still selected (live none). What is left in triad2 s44, triad3 s83, triad5 s13,
+  triaddrag s72 is the ring's angle: live 20 deg, ours 17.044 or 15; triad5 s59 live 17.699, ours 15. Our snap (ring_snap) has live's 5 deg rule, so the angle before the snap differs: compare the triad's centre and the press
+  (/root/psui-scratch/rings.py lists live's ring drags and pixels). TAKE-ASM-TRIAD-FIELD stays open. The seven asm-triad-* takes differ at step 2 in the menu's lit row (live 25/26, ours null) or its rows (rotate-90): not looked at.
+- **run.py, to do:** a Part Studio POINT "of EDGE" compares as EDGE (live's reader calls an edge's midpoint EDGE; edgemid-face s109).
+- **q7** (spark, waiting for its slot): 12 drawing takes, capp done, dapp's sectline and sectiondrag left ("no result" before: see the log's end).
+- **5. Edge reach** (branch psui-flange3: 2919974658, a434cd672b): judge spark's s-pd/diff (18 of 239 played) on capp and mapp, 675 takes left. None that matches now may stop matching.
+- **TAKES-1225-SELECT:** live2 answered (relay): after a box drawn at hand speed the next click works normally (empty clears, the selected point deselects). A 30 px box held 1.5 s swallows the click in four of four tries; whether
+  speed or rest decides is still being measured. Compare `BoxClick` (sketch_mode.rs ~903) with the first part.
+- **Mate dialog hovers:** live2's two takes are alike (3a6b8c4012); replay them on ours.
 - **Then:** second take of the hole table; spark's uf lists (`rm ~/tmp/psui/sq.stop`, sq90.sh with uf5 uf10 uf6 uf9 uf8), tileblue; qa's v0.4.112 takes (vibe2 ~/agents/qa-parity/takes-rel112, not looked at);
-  BSURF-ONE-U-ONE-V, PICKS-1223, DIALOG-FIELDS-1223, TAKES-1225-TOOLTIP, TAKE-DRW-DIM-FIRST-EDGE s15, TAKE-DRW-LEADER-SELECT s68, edgemid2 t2 s108, FLANGE-EDIT-HISTORY-ERROR (comes with the edge reach). When done with
-  them, delete sapp, tixapp, tix4app, papp, capp, dapp, eapp, tapp, mapp and s-* on spark by name.
+  BSURF-ONE-U-ONE-V, PICKS-1223, DIALOG-FIELDS-1223, TAKES-1225-TOOLTIP, TAKE-DRW-DIM-FIRST-EDGE s15, TAKE-DRW-LEADER-SELECT s68, FLANGE-EDIT-HISTORY-ERROR (comes with the edge reach). When done with
+  them, delete sapp, tixapp, tix4app, papp, capp, dapp, eapp, tapp, tappx, mapp and s-* on spark by name.
