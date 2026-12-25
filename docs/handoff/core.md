@@ -13,7 +13,7 @@ FILL-G0-LAYOUT. If a saved document changes shape, name it and say which shape i
 **00:15 UTC, 12-25, newer than what stands below:**
 - Lead: vibe2's land queue is held until about 03:00. Queue as usual, but fetch first and use land.sh from today's main (it skips clippy on vibe2); clippy on ymini2 or spark before that.
 - Stack head is now e55af3137b (a clippy warning in tight.rs fixed; the copy waiting on ymini2 has it, .stack.patch too). Spark, before that fix: features_a 70, model-core 166, model 871 passed, 0 failed; kernel running (/tmp/core-cc.log).
-  Clippy once more on the final head: no warning may be left ("clippy rc 0" alone doesn't say so).
+  Final head e55af3137b on spark: clippy without a warning, features_a 190 passed; kernel 776 passed. Only core-chain3's round on ymini2 is left (waiting for its slot at 00:24), then queue.
 - Gentle Fill e413eebaac: ALL CHECKS CLEAN (parity, 34 patches 0 to look at, 0 of 3118 features differ, 0 slower than main). Left: read its times against v0.4.111 (/tmp/core-chain2.log), squash, rebase, clippy, land.sh.
 - Move face turned over: parked/core-turnedface amended (the face found by its plane), clippy and 19 move_face tests green. Left: shapes over all documents, live2's angles.
 
