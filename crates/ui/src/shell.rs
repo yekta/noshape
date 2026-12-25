@@ -430,3 +430,13 @@ pub fn notice_prompt<E: Styled>(card: E) -> E {
 fn toned<E: Styled>(card: E, tone: &NoticeTone) -> E {
     card.bg(paint(tone.fill)).border(px(t().size.border)).border_color(paint(tone.line)).text_color(paint(tone.text))
 }
+
+/// A group of the toolbar while it is customized: raised so that its handle fits into the toolbar's card.
+pub fn custom_group<E: Styled>(group: E) -> E {
+    if floating() { group.top(px(-5.)).rounded_t(px(t().radius.control)) } else { group }
+}
+
+/// The handle under a [`custom_group`].
+pub fn custom_handle<E: Styled>(handle: E) -> E {
+    if floating() { handle.rounded_b(px(t().radius.control)) } else { handle }
+}
