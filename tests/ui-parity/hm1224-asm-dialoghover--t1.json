@@ -1,0 +1,405 @@
+{
+ "name": "hm1224-asm-dialoghover--t1",
+ "about": "Assembly: what the pointer picks with a mate dialog open: faces, edges, corners, tree rows and empty space hovered and clicked, one connector and then two; Escape",
+ "source": "live2 (lead 12-23 14:4x): natural sketch sessions, synthetic",
+ "area": "assembly",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Revolute mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "free0"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     66,
+     4,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "free1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     61,
+     1,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "free2"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     79,
+     1,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "free3"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     70,
+     0.6,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "free4"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     62,
+     0,
+     3
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "free5"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "free6"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     6,
+     30,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "free7"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "instance": "Part 2 <1>"
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "free8"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "free9"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     66,
+     4,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     66,
+     4,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "one"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "one0"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "one1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     6,
+     30,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "one2"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "instance": "Part 1 <1>"
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "one3"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "instance": "Part 1 <1>"
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "row-click"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "empty-click"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     6,
+     30,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     6,
+     30,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "two"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     66,
+     4,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "two0"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "two1"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "two2"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "escaped"
+  }
+ ]
+}
