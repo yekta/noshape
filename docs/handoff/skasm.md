@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-25 12:09 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
+Updated 2026-12-25 12:36 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
 when a line here points there).
 
 ## Now
@@ -15,9 +15,8 @@ in the background with the turn ended, handoff at 180k (measured: 229k at 12:1x,
 **1. LANDED: the stack of 19 (07:57, d008838589) and the batch of 25 (10:27, 4d28c912f7 to 6af0befe74).** qa and psui are told. To do: docs/TICKETS.md
 (landed hashes, ticks: CONSTRAINTS, ELLIPSE, SESSIONS). The batch over all 3,049 takes (all9.res): 2,861 match, 188 differ.
 
-**2. b3 = 4319bf41, in the land queue since 11:50** (agent/skasm-b3, worktree skasm-par), four commits: Ctrl+Y in the player on a Mac; a second line's VERTICAL
-(sn187 s23); a circle's radius where two circles of another sketch touch (tc586 s31, s53: only the app shows it); `config_files` in 15 takes. Tests and clippy green;
-over all takes (b3p) two better, none worse but sketch-trim-drag (wall time). Once it's on main: tell the lead; worktree skasm-par and its host copies can go.
+**2. LANDED: b3**, on main (3fc942519e, 858d184d18, 6a3d8a28fb, 3211691306). Worktree skasm-par, its branch and its copies on vibe2 and ymini are gone.
+In the app still: sn187, tc586 s31, s53.
 
 **3. b4 = 28eea0ec14** (agent/skasm-b4, worktree skasm-next, on the undo fix and b3), four commits of its own, not queued:
 - 644e4e1e56 a centre point arc's end takes no curve of another sketch (tc586 s77); e63d6a8f71 Horizontal/Vertical/Coincident between two bare lines' ends takes the
@@ -35,28 +34,40 @@ over all takes (b3p) two better, none worse but sketch-trim-drag (wall time). On
 - **DRAG-HOLD-CLICK (P1), live2's first take (relay 12:05):** the click after a line's end was dragged ACTS in 16 of 17 cells (ours swallows it after EVERY geometry
   drag: `self.after_box = Some(BoxClick::Any)`, sketch_mode.rs ~8560). The box rule doesn't carry over. Short pulls (15 to 43 px) held about 1.5 s swallowed
   it in older takes; hm1225-draghold t2 and draghold2 test that. live2: leave the code until then.
-- **By cause, not judged yet (setups; first lasting difference), from all9 without b3's and b4's:**
-  - Offset, 6: sk28-offset-box-ui s25 (Enter doesn't commit in ours), ev1214-sketch-offset-circle-click-inside-jump-js s22 (no OFFSET), om190-offset-ellipse s32,
-    om204-offset-conic s35 (one dimension missing in ours), sketch-offset-too-large-inward s12, ev1214-probe-sketch-offset-how s59 (the tool). **Start here.**
-  - 3 point arc, 5: ar466-3pt-inference s49 (0.5 mm), ev1213-sketch-arc-ends-on-circle-rim s18 (ours + MIDPOINT), ev1213-sketch-arc-start-1p5-outside-circle-rim s18,
-    dt186-3pt-arc-collinear s18 and sp202-arc3-collinear s18 (0.02).
-  - The VERTICAL ours lacks, 3 setups: ev1214-probe-dim-cutoff-showcons-t1..t3 s24, ta1218-vert-f26 s19, te150g-p2 s21 (ours HORIZONTAL).
-  - Spline arm drags, 4 setups, 8 takes: hm1218-armdrag2-e3, -e5, -f3, -f5. Studied before, unexplained. New clue: in all four OUR start ends exactly level
-    with the end (11.9784 = 11.9784), live's doesn't, so something in ours holds them level; no constraint does.
-  - Constraint clicks: sp154-equal-arcs s45 (Equal's radius: live 14.0033), sp188-horizontal-ends s35 (the spline's end moves 0.28 mm in x in live), sp154c-tangent-arcs s40
-    (the click on the first arc, (17, -17.5) px from the Origin, selects nothing in ours, so no TANGENT; guess, not shown: a hidden icon takes it. A UI test in the
-    tilted test window picks the arc: it needs the view turned normal).
-  - Tool state: hm1217-keysel s177, pg205-ipoly-q-side2 s30, tf203-construction s40, ev1214-probe-construction-after-spline-click s101.
-  - Single: hm1224-ellclick s274 (6 mm), hm1224-dimfil s323, hm1223-feel-hook s240 (a dimension), hm1224-rimup s50 = ev1213-sketch-line-from-circle-rim-upward s17 (3 mm),
-    ea167-drag-top s30 (6 mm), hm1218-parx s161 (a PARALLEL missing), ev1212-sketch-dimension-dblclick-retyped-same s38, fl458-arrow-drag-in/-mid s33 (0.1),
-    ss-sketch-mid-constraint-dim-edits s139, ev1214-sketch-rect-r-after-corner s30, sketch-dim-overdefine s13, sketch-linear-pattern-typed-count s14.
+- **b5 = 1190cd42eb** (agent/skasm-b5, checked out in skasm-next, stacked on b4), five commits, not queued:
+  51a169fb07 a conic's Offset as live's 25-pole copy with its DISTANCE (om204 s35; the copy's fit tolerance 8e-8 -> 7.45e-8 m, sampled twice as densely: a spline's
+  stays at 39 poles); 53abbf2d7f the player lets a key go (Enter on a focused button) and knows Control+z / Control+arrows; 93cba58cbe a 3 point arc's third point takes
+  nothing from a curve beside it (ar466 s49); f80723ef20 a dimension's value typed again is no undo step (ev1212-*-retyped-same s38); 1190cd42eb Transform with
+  nothing selected stays on after a press on white space (tf203 s40). Tests so far (vibe2): solver all ok, scene 687 ok before the last two commits, UI tests named
+  "dimension" 79 ok. **skasm-t1** runs the scene tests again and plays the five takes (t1.log, dbg.log, output /root/tmp/skasm/dbg). To do before queuing: the whole UI
+  suite and the player over all takes against b4p (one Mac ticket, only after b4's).
+- **By cause, read on 12-25 12:15 to 12:35:**
+  - Offset: done but for ev1214-probe-sketch-offset-how s59 (live's tool still reads Construction after a click on Offset: unclear, listed). sk28-offset-box-ui was the player's
+    (Tab then Enter works in the app, a UI test has it). Not targets: *-inside-jump-js (a js step the player can't play), om190-offset-ellipse (0.004 mm, the copy's
+    points written elsewhere on the curve), sketch-offset-too-large-inward and -circle-inward (11-27: the distance follows the pointer; the ev1214 takes keep 5 mm).
+  - 3 point arc: the rest aren't targets: -ends-on-circle-rim (the exact 0 deg quadrant moves the point by 42.5 deg, as in ev1213-sketch-line-from-circle-rim-upward),
+    -start-1p5-outside (live's centre is 0.05 mm off the MIDPOINT it says), the two collinear ones (0.02 mm in a radius of 367 mm).
+  - The missing VERTICAL: ev1214-probe-dim-cutoff-showcons s24. A level line under a level one, both ends at its x, over all takes: clicks with no hover before +1 in 50
+    of 54, after a hover 0 of 12, whichever line it is. Ours adds it for the second line always. **Asked live2 (relay, LINE-UNDER-LINE-VERTICAL)** which of the two a
+    real hand gives; don't change `line_ends` (sketch_mode.rs ~6558) before the answer. ta1218-vert-f26 and te150g-p2: left, as before.
+  - Show constraints on, a click on a curve selects nothing: pg205-ipoly-q-side2 s30, sp154c-tangent-arcs s40: the player's, not ours: a tile's clear margin gives way
+    to what the GPU picks (`sketch_gpu_hover`), which the player lacks. ea167-drag-top s30 (the drag moves nothing) is probably the same. In the app list.
+  - Tool state: hm1217-keysel (a region picked: the app only), ev1214-probe-construction-after-spline-click (live's js step clears the selection): not targets.
+  - Refused by rules of ours that have live takes behind them: sketch-dim-overdefine s13 (a second length on a line whose first was never typed), hm1223-feel-hook s240 (0 mm
+    between an arc and what ends on it): listed.
+  - sketch-linear-pattern-typed-count (live's quick click missed the circle), fl458-arrow-drag-in/-mid (match in the app, qa 12-08): not targets.
+  - **Not read yet:** ss-sketch-mid-constraint-dim-edits s134 (iso view: our double-click misses the value at (1156, 546), live's opens it), ev1214-sketch-rect-r-after-corner s30
+    (a centre rectangle's centre level with a corner of ANOTHER sketch: ours adds HORIZONTAL, live none), hm1218-parx s161 (PARALLEL to another sketch's line), hm1224-ellclick
+    s274 (the arc mirrored in live), hm1224-dimfil s323, hm1224-rimup s50, sp154-equal-arcs s45, sp188-horizontal-ends s35, and the spline arm drags (hm1218-armdrag2-e3, -e5,
+    -f3, -f5: OUR start ends exactly level with the end, live's doesn't; no constraint does it).
   - Only the app shows it: sp202-arc-centre-origin (the player can't pick the Origin; a UI test covers it), planes seen edge on as mirror line (sk28-mirror-circle-chain,
     sketch-mirror-about-point-refused), pasting with the pointer outside the view (cp465*).
   - feel-bracket s233: Ctrl+Z after a drag that moved nothing: live nothing, ours the step before; one setup, 7 others agree: listed, not fitted.
 - real.py RES DIR LIVEDIR (in /root/tmp/skasm) lists each open take's first difference that LASTS (order of entities, last digit and half-drawn shapes left out);
   known.txt holds the names already judged (parts of names, separated by spaces). geo.py RESDIR TAKE:STEP shows what differs there and the last clicks.
-- The player: `Control+z` in 5 takes and `Control+ArrowUp` in 18 isn't understood (take_player_tests.rs ~193 replaces mod+ and ctrl+ only): that explains
-  sk550-trim-escape-undo s41, -wide-escape-undo s41, sk553-trim-drag-slow-zoom s46.
+- `Control+z` (5 takes) and `Control+ArrowUp` (18) play with b5's player: look again at sk550-trim-escape-undo s41, -wide-escape-undo s41, sk553-trim-drag-slow-zoom s46.
+- Small tools in /root/tmp/skasm: dbg.sh TAKE.. plays takes on vibe2 (states in dbg/), t1.sh / u1.sh run scene / UI tests there, df.py DIR TAKE:STEP what differs,
+  seq.py DIR TAKE A B and st.py DIR TAKE A B step by step, near.py TAKE STEP what lies under a click.
 - sk550-trim-b-top s37: live's click at (18, 7) does nothing with Show constraints on (an icon?), ours trims.
 - live2 answered SPLINE-CHORD-DIRECTION (10:17): a Spline's point takes no direction at all (no TANGENT, PARALLEL, PERPENDICULAR), only points, level and plumb;
   the Line takes PARALLEL and PERPENDICULAR up to 3 px off. Check ours. Three parallel lines and poly-drag2's second take still come.
