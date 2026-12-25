@@ -209,3 +209,17 @@ fn the_tool_search_keeps_the_cards_margin(cx: &mut TestAppContext) {
     assert_eq!(width - popup.right(), px(noshape_ui::pane_margin()), "from the window's edge");
     assert_eq!(popup.right() - info.right(), px(noshape_ui::t().form.pad), "the text inside the popup");
 }
+
+/// GPUI stops the app when a button is given a second hover style.
+#[gpui::test]
+fn section_view_and_flatten_open(cx: &mut TestAppContext) {
+    if !in_theme("section_view_and_flatten_open") {
+        return;
+    }
+    let (window, view) = part_studio(cx, "new-look-section-flatten");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_section_dialog(w, cx))).unwrap();
+    draw(cx, window);
+    assert!(view.read_with(cx, |v, _| v.section_dialog_state().is_some()), "Section view is open");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_flatten(w, cx))).unwrap();
+    draw(cx, window);
+}

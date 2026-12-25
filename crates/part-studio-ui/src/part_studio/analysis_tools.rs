@@ -1577,7 +1577,7 @@ impl PartStudioView {
         } else if !matches!(kind, ToolKind::Connection | ToolKind::Flatten | ToolKind::Interference) && !kind.is_view_mode() {
             // Live (18): Curve/surface analysis calls its slider "Comb size".
             let label = if kind == ToolKind::CurveSurface { "Comb size" } else { "Scale" };
-            body = body.child(h_flex().gap(px(if floating { noshape_ui::t().space.md } else { 8. })).when(floating, |d| d.h(px(noshape_ui::t().size.row))).text_size(noshape_ui::pane_text(12.)).text_color(pal.text_muted).child(label).child(div().flex_1().child(Slider::new(&t.slider))));
+            body = body.child(h_flex().map(|d| if floating { d.gap(px(noshape_ui::t().space.md)).h(px(noshape_ui::t().size.row)) } else { d.gap_2() }).text_size(noshape_ui::pane_text(12.)).text_color(pal.text_muted).child(label).child(div().flex_1().child(Slider::new(&t.slider))));
         }
         // Live (psb 10-19 i): Interference detection's panel is a 600 × 80
         // rect snapped to the viewport's right edge, left = W − 600, top =

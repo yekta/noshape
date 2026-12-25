@@ -274,7 +274,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                             .items_center()
                             .justify_center()
                             .cursor_pointer()
-                            .hover(|d| d.bg(pal.panel_hover))
+                            .when(!noshape_ui::floating(), |d| d.hover(|d| d.bg(pal.panel_hover)))
                             .map(|d| noshape_ui::pane_flip(d, false))
                             .tooltip(crate::ui::tooltip("Select default plane"))
                             .child(crate::assets::icon("plane", 20., cx))

@@ -160,9 +160,9 @@ impl PartStudioView {
                     .flex_none()
                     .px(px(4.))
                     .gap(px(6.))
-                    .rounded(px(noshape_ui::t().radius.small))
                     .cursor_pointer()
                     .map(|d| noshape_ui::pane_line(d, i == sel, true, [pal.accent_soft, pal.row_hover]))
+                    .when(!noshape_ui::floating(), |d| d.rounded(px(noshape_ui::t().radius.small)))
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {
                         if *h && this.ui.palette_sel != i {
                             this.ui.palette_sel = i;
