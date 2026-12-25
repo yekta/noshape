@@ -1,66 +1,34 @@
-# design: current state (2026-12-25 21:06 UTC)
+# design: current state (2026-12-25 21:20 UTC)
 
 **Output rule (lead)**: at most 40 lines per command, cut to 160 characters (`| cut -c1-160 | head -40`), only the lines of a file needed.
 
-## STATE 2026-12-25 21:06 UTC (newest; wins over what follows)
-Nothing landed since 19:47. Everything new is on noshape-wt/design-ui = `parked/design-screens`, head `8e63eeef8e`, clean and pushed.
-- **Tested**: `stepa` (ymini, `d5e0722eb6`): clippy of all UI crates without a warning in our code; tests of theme, app-core, app, start, preferences,
-  history, release, feature and variable studio pass; Part Studio 1440 pass. Two tests failed, both new: the Part Studio's ruler test (its list is
-  worked off below, not run again yet) and `every_item_has_one_of_the_five_heights` (it lacked `gpui_kit::init`, added). Assembly and drawing: not run.
-- **Commits since, syntax checked only:**
-  - `9a2c5e2852`: about 400 heights of assembly-ui, drawing-ui and the Part Studio's tables on the steps (`cv/steps.py`). Tables: rows up to 28 are sm,
-    30 to 37 md (my choice, the lead hasn't answered; tell the lead). A 34 cell in a 35 row are now both 32: look whether a cell covers its line.
-  - `84c6cfc513`: form tabs (sm items, 2 px room, lines of a wrapped row 2 apart), switches 20 high, key caps 20, the tools at the bottom right 32
-    (bar 40), the camera button's rounding, an empty array field 32. The ruler is now `noshape_ui_test_support::ruler::Ruler` (accepts a fill 2 px lower than
-    its step, as list fills stand apart); new tests `every_box_of_the_{assembly,drawing}_stands_on_the_scale` also click every tool in the bar.
-    They will fail at first: their lists (`OFF h … r … w …`) are the work lists.
-  - `0e74c6bc40`: `menu_row` and `menu_button` in crates/ui: the rows of every hand-made menu (md, 4 px room, line included); `list_item` puts its row on
-    the step by itself. Touches look's release-ui (6 rows, numbering_prefs) and start-ui (1 row): tell look when it lands. history's branch menu still uses
-    `pane_line` in a menu (5 px beside, not 4): look's.
-  - **Not committed: none.** The guard's counts are lowered (app-core 140, assembly 66, drawing 115, part-studio 146, variable-studio 67).
-- **Running, all on the frozen copy at `8e63eeef8e`**, logs in /root/design-scratch: `stepc.log` (ymini: the Part Studio's ruler first, clippy, all its tests).
-  Its result is still to be read. Ignore `stepb.log`.
-- **`stepd` (ymini2, `8e63eeef8e`, 21:04)**: all older tests pass (ui 39, theme 16, app-core 134, assembly 319, drawing 257); only the three new ones fail.
-  Work list (more in stepd.log, `^OFF h`):
-  - step_tests: a bare `key_chip` is 26 (give it xs itself), `pane_button` at 30 becomes 28, should be 32 (a tie in `on_scale`: take the larger step).
-  - assembly: `hd-pattern-field` 20 to 22 high, rounding 8, in the pattern dialogs (188 wide, line_field/group), the group round it 46 r 8 (250 wide);
-    `pattern-row` 30 r 4 (its own rounding); r 6 on two 32 tools' carets, `tt-tb-update-refs` 22 wide and `tt-tb-mc` 24 wide.
-  - drawing: a 28 r 8 box 243 wide at 20,106 with a tool on; `dt-label` 22 r 8. One of 63 x 20 r 8 at 10,58 stands in "the window" (which one: read the list).
-- **On spark**: the app of `84c6cfc513` (without `menu_row`) is built: `~/tmp/design/ring2`, 20:46. My old `hidpi.sh` ticket (unit `design-ringapp`) in the
-  replay queue takes the 200 % pictures of l200.txt with it, into `~/tmp/design/hd/{light,dark}`; fetch them. `design-pcre` (the ring's last compare) follows.
-- **Next**: (1) `pcre.out`: clean or only a caret, clock or tooltip -> land design-ring. (2) stepb/stepc: fix, work off the lists, freeze the branch's head
-  and run again. (3) Add to the Part Studio's ruler test: `measure_tools` (the tool menus) and right-click menus. (4) Pictures as crops of at most 800 x 600:
-  tool menu, dropdown, right-click, feature list, Extrude, tab bar, tables, dialogs with a fixed height; then the Classic compare; land theme + ui first.
-- The lead's four points: (1) library popups take our menu (`Theme::menu`), not seen in a picture yet; (2) the Create menu's flat icons done; (3) the edge
-  measured in line; (4) the row's fill under the menu is the folder tile's resting fill (look's), not a hover.
+## STATE 2026-12-25 21:20 UTC (newest; wins over what follows)
+**Lead's order (21:08)**: put the spots off the scale right, land the sizes, then the library popups onto our menu, the Create menu, the Part Studio's
+parts. Send light + dark pictures of each finished screen. Don't end a turn only because something is queued. Icons: don't touch (the lead's set is with the user).
+- **Ring**: `agent/design-ring` rebased on main (`945f4c1574`, guard passes, not compiled since the rebase; land.sh does). Compare: only
+  asm-menu-update-linked-document.dark steps 01 to 04 is open (zoomed in further, the light one is the same) and one 16 px caret. Three retakes each: unit
+  `design-pcre`, in spark's replay queue (10 deep at 21:15) -> `/root/design-scratch/pcre.out`. Clean -> land it, then 5 lines at most to the lead + look.
+- **Scale**: `parked/design-screens` = noshape-wt/design-ui `f105be408f`, clean, pushed. The whole list of `stepd` and `stepc` is worked off:
+  fields without a height of their own are at least sm, content in the middle (`input_box`); `line_box`/`line_height`/`line_picks` have sm's rounding;
+  `key_chip` is xs; a tie in `on_scale` takes the higher step (30 -> 32); `icon_square(button, w, h)` for icon buttons in headers (sm square);
+  `camera_menu::button` is the one camera button of Part Studio and assembly (28 high); pattern, folder and mate connector rows via `row_scale`;
+  Measure's picks field md, its picks sm. The Part Studio's ruler now also clicks every tool (`measure_tools`): it may find new spots.
+- **Running** on the frozen copy at `f105be408f`: `stepe.log` (ymini2: tests of theme, ui, app-core; the Part Studio's ruler; assembly and drawing).
+  `stepc.log` (ymini, older head `8e63eeef8e`): its ruler found only the camera button (fixed); then clippy and all Part Studio tests: read its end.
+  Read it with: `grep -aE "^error|test result|FAILED|^OFF h" stepe.log`.
+- **On spark**: `~/tmp/design/ring2` = the app of `84c6cfc513`; `hidpi.sh` ticket (unit `design-ringapp`) takes the 200 % pictures of l200.txt into
+  `~/tmp/design/hd/{light,dark}`. What is there now is still the older set of 18:54 UTC (without the scale).
+- **Next**: (1) land the ring. (2) stepe's results: work off, rerun, clippy of all UI crates. (3) App build of the head on spark, 200 % pictures as crops of at
+  most 800 x 600: tool menu, dropdown, right-click menu, feature list, Extrude, tab bar, tables, dialogs with a fixed height (overflow?). (4) Classic compare,
+  land theme + ui + popups first, then the screens in small lands, tell look when it can move (release-ui and start-ui menu rows, history's `row_h()`).
+  (5) Right-click menus into the Part Studio's ruler test. (6) Pictures light + dark of each finished screen to the lead.
+- Tables: rows up to 28 are sm, 30 to 37 md (my choice, the lead hasn't answered). A 34 cell in a 35 row are now both 32: look whether a cell covers its line.
+- Lead's four points: (1) library popups take our menu (`Theme::menu`, in the ring/scale branches), not seen in a picture yet; (2) flat icons done;
+  (3) the edge measured in line; (4) the row's fill under the menu is the folder tile's resting fill (look's), not a hover.
 - **Left out on purpose**: dialog tabs of 44 to 46, marks over the 3D view, swatches, tooltips of mates (assembly_flyout), the drawing's ruler, text lines under 24.
 - `python3 /root/design-scratch/cv/left.py <tree> <crate> [file]` lists what still has a height of its own.
-- Helpers from `f66462cd2a`: `xs/sm/md/lg/xl(own)` = a step's height, `own` in Classic; `on_scale(item, steps)`; `pane_button`, `page_primary`, `page_danger`,
-  `page_toggle`, `input_box` and `pane_line` use it, so buttons, fields and rows of ALL screens change (tell look). history_panel.rs has `row_h()`/`change_h()`.
-
-## STATE 2026-12-25 19:47 UTC (newer than what follows)
-Rule (lead): look at pictures only as crops of at most 800 x 600, never whole windows. Output at most 40 lines of 160 characters.
-- **Ring `1d51eb3386`, land it first**: Classic compare through: pc1 566 same / 4 different (3 carets, 1 tooltip), pc2 340 / 0, pc3 302 / 0,
-  pc4 415 / 89: 84 are the clock in the history list; config-list-rename-row.dark step 04 differs by 16 px (not looked at, probably a caret);
-  asm-menu-update-linked-document.dark steps 01-04: the ring's app opened zoomed in further, light is the same. Open: timing or real.
-- Unit `design-pcre` waits in spark's queue: drw-custom-table-properties and asm-menu-update-linked-document three times each (`pcre.out`; own
-  hook in spark's `pxcmp.sh`, line 8, for outputs named px-re*). Same -> land from noshape-wt/design-ring, picture paths
-  (`/root/lead-scratch/design/ring/`) to the lead, word to look. Zoom different again -> find the cause first.
-- **Scale**: `63a2146fbd` passes clippy and tests in Part Studio (1440), assembly (319), drawing (257). ymini's run of the small crates didn't
-  compile: a stale build of vendor/gpui-component there (old file dates), not the code; `touch -c` the branch's changed files before each run.
-- **Merged branch** `15a0d331aa` (= `parked/design-screens`; holds both scale commits): clippy and tests run as `merga.log` (ymini, ten small
-  crates) and `mergb.log` (ymini2, Part Studio, assembly, drawing, gallery). Then the Part Studio's parts onto the five sizes.
-
-## STATE 2026-12-25 19:06 UTC (newer than everything below)
-- Ring `1d51eb3386`: clippy and tests of all UI crates pass (app 68+7, app-core 134 at 18:58), the app builds on spark, the 200 % pictures looked at
-  and right (Create open, Tab onto Create, Fillet's menu, "+", Tab manager, Extrude, feature menu); copies in `/root/lead-scratch/design/ring/`.
-- Classic compare: pc1 566 same, 4 different (3 blinking carets, 1 tooltip at a timed step: drw-custom-table-properties.dark step 2, retaken 3 times
-  by unit `design-pcre` -> `pcre.out`), pc2 340 same, 0 different; pc3, pc4 wait in spark's queue (`pc3.out`, `pc4.out`). All clean -> land from
-  noshape-wt/design-ring (main has no code since its base), then picture paths to the lead, five lines, and the word to look.
-- Scale `2c07481c40` (two commits on the ring): new are the value boxes of the 3D view and Measure on the steps, `crates/ui/src/step_tests.rs` (every
-  item's drawn height), the guard's kind "height". Clippy and tests of `63a2146fbd` (WITHOUT these) run on ymini (`scalea.log`) and ymini2
-  (`scaleb.log`: Part Studio, assembly, drawing, gallery); then freeze `2c07481c40` and run both again.
-- Still typed: `drawing.rs` 22 and 26 (picks, setting rows): with design-screens, which changes that file.
+- `xs/sm/md/lg/xl(own)` = a step's height, `own` in Classic; `on_scale(item, steps)`; `menu_row`/`menu_button` = rows of hand-made menus; buttons, fields and rows
+  of ALL screens change through crates/ui (tell look). Ruler: `noshape_ui_test_support::ruler::Ruler`.
 
 ### Lead's order 19:07 UTC (after the ring is landed; icons are look's: don't touch the drawings)
 "(1) library popups onto our menu, wrappers concentric; (2) move the Part Studio's own parts (feature list, feature dialog, toolbar, tabs, right
@@ -84,7 +52,7 @@ component". Order (lead, 12-25 17:1x): A lands first, then B in small lands (cra
 (200 %, light and dark: toolbar with its menu open, Create open, Tab onto Create, right-click menu, feature list, Extrude, tab bar) to the lead
 after A and again after B. Classic pixel for pixel. Output of commands: 40 lines, 160 characters.
 
-### A. Ring, menu's place, Create: `agent/design-ring` (noshape-wt/design-ring) `1d51eb3386`, one commit on main. What it holds: this file at `3c14b00228`
+### A. Ring, menu's place, Create: `agent/design-ring` (noshape-wt/design-ring) `945f4c1574`, one commit on main. What it holds: this file at `3c14b00228`
 - `1d51eb3386` passes clippy and all tests of theme, ui and start-ui on ymini (18:50; with the new test of a menu under and above its button). All other
   UI crates' tests passed at `4387003ea3`. New since then and not compiled yet: in crates/app the "+" and the Tab manager button take the tabs'
   shape (`tab_bar_button`, `rail_foot_button`; the "+" drew a grey block of the whole bar). Clippy and tests of app and app-core wait on ymini
