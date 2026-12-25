@@ -3818,6 +3818,47 @@ fn a_circles_radius_takes_no_snap_on_a_circle_round_its_centre(cx: &mut TestAppC
     assert!(!snap(cx), "the radius: nothing on the circle round its centre");
 }
 
+/// Live tc586-rim-tangent-circle-arc s31, s53: Sketch 1's two circles touch; a circle drawn round the first one's centre, its
+/// radius clicked where they touch, is TANGENT to the second.
+#[gpui::test]
+fn a_circles_radius_where_two_circles_touch_goes_on_the_one_not_round_its_centre(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "rim-touching", Tool::Circle);
+    for (centre, rim) in [((500., 300.), (580., 300.)), ((700., 300.), (580., 300.))] {
+        click(cx, window, &view, centre);
+        click(cx, window, &view, rim);
+        keys(cx, window, &["escape", "escape", "c"]);
+    }
+    let (feature, circles) = cx.update(|cx| {
+        let v = view.read(cx);
+        let d = v.sketch_data(cx).unwrap();
+        let circle = |e: &noshape_sketch::Entity| match d.sketch.curve(e.id) {
+            Some(noshape_sketch::Curve2::Circle { center, radius }) => Some((e.id.0, center, radius)),
+            _ => None,
+        };
+        (v.sketch.as_ref().unwrap().feature, d.sketch.entities().filter_map(circle).collect::<Vec<_>>())
+    });
+    let &[(first, c, r), (second, c2, _)] = &circles[..] else { panic!("two circles: {circles:?}") };
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.finish_sketch(w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).sketch.is_none());
+    sketch_in(cx, window, view.clone(), Tool::Circle);
+    let p = on_screen(cx, &view, c);
+    click(cx, window, &view, (p.x, p.y));
+    let on = |cx: &mut TestAppContext, at: DVec2| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let rim = Reference::SketchEntity { sketch: feature, entity: first };
+            match v.model_snap_of(&rim, at, v.viewport.read(cx)) {
+                Some(crate::sketch_mode::ExternalSnap::Edge { reference: Reference::SketchEntity { entity, .. }, .. }) => Some(entity),
+                _ => None,
+            }
+        })
+    };
+    let wpp = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().world_per_px);
+    let u = (c2 - c).normalize();
+    assert_eq!(on(cx, c + u * (r - wpp)), Some(second), "where they touch: on the second");
+    assert_eq!(on(cx, c - u * (r + 0.5 * wpp)), None, "away from the second: nothing");
+}
+
 /// Live tc583-circle-rim-past-line-end s36: a circle's centre 6.5 px right of another sketch's circle's quadrant and 0.7 px
 /// under it goes on that circle where the pointer is nearest (COINCIDENT on it), not on the quadrant.
 #[gpui::test]

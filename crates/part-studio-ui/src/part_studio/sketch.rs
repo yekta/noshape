@@ -1102,11 +1102,9 @@ impl PartStudioView {
             }
             let pts: Vec<DVec2> = pl.iter().map(|v| frame.to_local(world(v))).collect();
             // A circle's radius takes nothing from a curve round its own centre (live tc586 s37: no TANGENT to Sketch 1's
-            // circle, the radius where the pointer is).
-            if let (Some(c), Some((u, radius))) = (ed.radius_centre(), circle_through(&pts))
-                && (u - c).length() <= 1e-5 * radius
-            {
-                return None;
+            // circle, the radius where the pointer is), but one that touches it there does (s31, s53: TANGENT to it).
+            if ed.radius_centre().is_some_and(|c| round(&pts, c)) {
+                return self.beside_round_centre(cursor, vp);
             }
             edge_snap(r, &pts, cursor, &|q| to_screen(frame.to_world(q)))
         };
@@ -1138,6 +1136,28 @@ impl PartStudioView {
             }
             _ => None,
         }
+    }
+
+    /// The nearest snap on another shown sketch's curve on this sketch's plane that isn't round the drawn circle's centre.
+    fn beside_round_centre(&self, cursor: DVec2, vp: &Viewport) -> Option<ExternalSnap> {
+        let ed = self.sketch.as_ref()?;
+        let (frame, centre) = (ed.frame, ed.radius_centre()?);
+        let screen = |q: DVec2| vp.project(frame.to_world(q));
+        let cursor_s = screen(cursor)?;
+        let shown = self.display.sketches.iter().filter(|s| !s.hidden && s.feature != ed.feature);
+        let near = shown.flat_map(|s| s.curves.iter().map(|c| (s.feature, c))).filter_map(|(sketch, c)| {
+            let pts: Vec<DVec2> = c.points.iter().map(|v| {
+                let w = DVec3::new(v[0] as f64, v[1] as f64, v[2] as f64);
+                let q = frame.to_local(w);
+                ((frame.to_world(q) - w).length() < 1e-6).then_some(q)
+            }).collect::<Option<_>>()?;
+            if round(&pts, centre) {
+                return None;
+            }
+            let snap = edge_snap(&Reference::SketchEntity { sketch, entity: c.entity }, &pts, cursor, &screen)?;
+            Some((drawn_distance(&pts, cursor_s, &screen)?, snap))
+        });
+        near.min_by(|a, b| a.0.total_cmp(&b.0)).map(|x| x.1)
     }
 
     /// What the snap is with `hovered` the hover's own (none over the open sketch's own geometry, `own`): a point
@@ -9590,6 +9610,11 @@ fn circle_through(pts: &[DVec2]) -> Option<(DVec2, f64)> {
     let u = a + DVec2::new(c.y * b.length_squared() - b.y * c.length_squared(), b.x * c.length_squared() - c.x * b.length_squared()) / (2.0 * cross);
     let radius = (pts[0] - u).length();
     pts.iter().all(|p| ((*p - u).length() - radius).abs() <= 1e-5 * radius).then_some((u, radius))
+}
+
+/// Whether the polyline `pts` lies on a circle round `centre`.
+fn round(pts: &[DVec2], centre: DVec2) -> bool {
+    circle_through(pts).is_some_and(|(u, radius)| (u - centre).length() <= 1e-5 * radius)
 }
 
 /// How far the polyline `pts` (plane points) is drawn from `cursor_s` on screen, px.
