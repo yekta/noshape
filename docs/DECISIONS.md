@@ -744,3 +744,6 @@ Until then run clippy yourself on a Mac or spark, never on vibe2. Hold and relea
 ## 2026-12-25 01:57, a paler greyed-out label does not hold v0.4.113 (lead)
 Classic, dark: the Restore button of "Restoring changes into …" that cannot be used has its label at grey 234 instead of 213, on a fill of 241 (qa). Nothing else is affected; it ships.
 The Classic rule (pixel for pixel v0.4.111) stands: design puts the old grey back, for Merge too, in the release after this one.
+
+## 2026-12-25 02:15, app replays on spark play five at once (lead)
+Three apps use under 5 of our 10 cores and 3 GB there. A replay job in spark's slot plays its takes with 5 apps side by side (xargs -P5), still one job at a time and at most 40 minutes. A take that times out or differs only at a timed step is played again with 3. Nothing else about spark changes.
