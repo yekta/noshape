@@ -347,8 +347,10 @@ pub fn panel<V: 'static>(
                 .bg(gpui_kit::rgb(0xffffff))
                 .shadow(shadow(0., 1.))
                 .map(noshape_ui::pane_head)
-                .child(div().flex_1().p(px(5.)).text_size(px(14.)).font_weight(noshape_ui::bold()).line_height(px(21.)).child("Tools"))
-                .child(div().w(px(198.)).mt(px(1.)).mr(px(3.)).child(Input::new(&c.search).small().h(px(30.)).text_size(px(14.)).pl(px(5.)))),
+                .map(noshape_ui::popup_bar)
+                .when(noshape_ui::floating(), |d| d.items_center())
+                .child(div().flex_1().p(noshape_ui::inset(5.)).text_size(px(14.)).font_weight(noshape_ui::bold()).line_height(px(21.)).child("Tools"))
+                .child(div().w(px(198.)).mt(noshape_ui::inset(1.)).mr(noshape_ui::inset(3.)).child(Input::new(&c.search).small().when(noshape_ui::floating(), |i| i.rounded(noshape_ui::corner(4.))).h(px(30.)).text_size(px(14.)).pl(px(5.)))),
         )
         .child(body)
         .child(
@@ -359,7 +361,8 @@ pub fn panel<V: 'static>(
                 .bg(gpui_kit::rgb(0xffffff))
                 .shadow(shadow(0., 1.))
                 .map(noshape_ui::page_foot)
-                .child(div().pl(px(7.)).child(crate::os_ui::checkbox("tb-show-all", "Show items already in toolbar", show_all).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                .map(noshape_ui::popup_bar)
+                .child(div().pl(noshape_ui::inset(7.)).child(crate::os_ui::checkbox("tb-show-all", "Show items already in toolbar", show_all).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(c) = field(this) {
                         c.show_all = !c.show_all;
                     }

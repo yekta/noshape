@@ -274,9 +274,9 @@ impl CreateDrawingDialog {
                 .text_size(px(14.))
                 .font_weight(FontWeight::SEMIBOLD)
                 // Live drawing/01: the list is too narrow for Owner, which shows as "…".
-                .child(div().w(px(209.)).child("Template"))
-                .child(div().w(px(200.)).child("Document"))
-                .child(div().flex_1().child("…")),
+                .child(div().w(px(noshape_ui::padded_side(209., 190.))).child("Template"))
+                .child(div().w(px(noshape_ui::padded_side(200., 224.))).child("Document"))
+                .child(div().flex_1().child(if noshape_ui::floating() { "Owner" } else { "…" })),
         );
         // Created by me: the DWT tabs of this document, then of the others
         // (text rows, live 1627).
@@ -297,8 +297,8 @@ impl CreateDrawingDialog {
                         .when(sel, |d| d.bg(noshape_ui::chosen(gpui_kit::rgb(0xb2ddf6))).font_weight(FontWeight::SEMIBOLD))
                         .map(noshape_ui::list_item)
                         .when(!sel, |d| d.hover(|d| d.bg(pal.row_hover)))
-                        .child(div().w(px(209.)).truncate().child(t.name.clone()))
-                        .child(div().w(px(200.)).truncate().child(t.document.clone()))
+                        .child(div().w(px(noshape_ui::padded_side(209., 190.))).truncate().child(t.name.clone()))
+                        .child(div().w(px(noshape_ui::padded_side(200., 224.))).truncate().child(t.document.clone()))
                         .child(div().flex_1().truncate().child(if t.owner.is_empty() { "…".to_string() } else { t.owner.clone() }))
                         .on_click(cx.listener(move |this, ev: &ClickEvent, _, cx| {
                             this.selected_dwt = Some(i);
@@ -329,9 +329,9 @@ impl CreateDrawingDialog {
                     .when(sel, |d| d.bg(noshape_ui::chosen(gpui_kit::rgb(0xb2ddf6))).font_weight(FontWeight::SEMIBOLD))
                     .map(noshape_ui::list_item)
                     .when(!sel, |d| d.hover(|d| d.bg(pal.row_hover)))
-                    .child(div().w(px(209.)).truncate().child(r.file))
-                    .child(div().w(px(200.)).truncate().child(r.document))
-                    .child(div().flex_1().child("…"))
+                    .child(div().w(px(noshape_ui::padded_side(209., 190.))).truncate().child(r.file))
+                    .child(div().w(px(noshape_ui::padded_side(200., 224.))).truncate().child(r.document))
+                    .child(div().flex_1().child(if noshape_ui::floating() { "Noshape" } else { "…" }))
                     .on_click(cx.listener(move |this, ev: &ClickEvent, _, cx| {
                         this.selected = i;
                         if ev.click_count() >= 2 {

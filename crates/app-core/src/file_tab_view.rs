@@ -481,10 +481,10 @@ impl Render for FileTabView {
             // A viewable file fills the tab, no bar (live: Download and
             // Update… are in the tab's menu).
             let mono = |d: Stateful<Div>| d.size_full().overflow_y_scroll().bg(noshape_ui::sheet(gpui_kit::rgb_static(0xffffff))).font_family("Inconsolata").text_size(px(13.)).text_color(noshape_ui::ink(gpui_kit::rgb_static(0x000000)));
-            return match &*preview {
+            let page = match &*preview {
                 // At its size from the top left, on white (live).
                 Preview::Image(image) => div().id("file-image").size_full().overflow_scroll().bg(gpui_kit::rgb_static(0xffffff)).child(img(image.clone()).flex_none()).into_any_element(),
-                Preview::Pages(pages) => self.pdf_view(&f, pages, cx),
+                Preview::Pages(pages) => return self.pdf_view(&f, pages, cx),
                 // The browser's plain-text view (live, Markdown too): monospace, wrapped.
                 Preview::Text(text) => mono(div().id("file-text"))
                     .p(px(8.))
@@ -539,6 +539,7 @@ impl Render for FileTabView {
                 }
                 Preview::Card => div().into_any_element(),
             };
+            return noshape_ui::page_sheet(page);
         }
         div()
             .size_full()

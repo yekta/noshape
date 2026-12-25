@@ -69,6 +69,15 @@ pub fn studio_sheet<E: Styled>(sheet: E) -> E {
     sheet.ml(px(left)).mr(px(t.shell.side)).p(px(t.space.xs)).bg(paint(t.surface.panel)).rounded(px(t.radius.panel)).shadow(shadow(|s| &s.panel))
 }
 
+/// A file or another page without a toolbar: on a [`studio_sheet`], `page` filling it.
+pub fn page_sheet(page: AnyElement) -> AnyElement {
+    if !floating() {
+        return page;
+    }
+    let sheet = studio_sheet(div().flex().flex_col().flex_1().min_h_0()).child(page);
+    div().size_full().flex().flex_col().bg(paint(t().surface.app)).child(sheet).into_any_element()
+}
+
 /// The room of a page's own [`toolbar_card`], where no studio gives it one.
 pub fn page_toolbar(bar: impl IntoElement) -> AnyElement {
     if floating() { toolbar_slot(div()).child(bar).into_any_element() } else { bar.into_any_element() }

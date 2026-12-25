@@ -59,6 +59,12 @@ pub fn input_popup<E: Styled>(frame: E) -> E {
     narrow_popup(frame, 244.).pb(px(t.form.pad - t.space.xxs))
 }
 
+/// The bar at the top or the bottom of a card with a list between them.
+pub fn popup_bar<E: Styled>(bar: E) -> E {
+    let look = &t().form;
+    if floating() { bar.h(px(look.header.height)).py(px(0.)).px(px(look.pad)) } else { bar }
+}
+
 /// The [`form_header`] of a [`narrow_form`], from edge to edge.
 pub fn narrow_header() -> Div {
     let header = form_header();
