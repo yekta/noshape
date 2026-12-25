@@ -107,7 +107,7 @@ impl PartStudioView {
                     .items_center()
                     .text_size(px(12.))
                     .when(i == current, |d| d.font_weight(FontWeight::MEDIUM))
-                    .map(noshape_ui::list_item)
+                    .map(noshape_ui::menu_row)
                     .hover(|d| d.bg(pal.panel_hover))
                     .cursor_pointer()
                     .child(t)

@@ -6150,6 +6150,7 @@ impl PartStudioView {
                 .xsmall()
                 .w_full()
                 .justify_start()
+                .map(noshape_ui::menu_button)
                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.dim_menu_action(cid, &action, window, cx)))
         };
         let mut menu = v_flex().absolute().left(px(x)).top(px(y)).occlude().w(px(170.)).p_1().gap_0p5().rounded_md().bg(pal.panel_raised).border_1().border_color(pal.border_strong).shadow_lg().map(noshape_ui::page_menu);

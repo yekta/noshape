@@ -113,7 +113,25 @@ pub fn apart_both<E: Styled>(item: E) -> E {
 
 /// A line of a list made by hand, whose lines meet: rounded fills, `item-gap` apart and a little inside the list.
 pub fn list_item<E: Styled>(row: E) -> E {
-    row.shape_inset(px(t().row.side), apart(0.)).rounded(px(t().row.radius))
+    row_inside(row, t().row.side)
+}
+
+/// A line of a menu made by hand, in the box of [`page_menu`] or [`menu_frame`]: as high as every menu's items.
+pub fn menu_row<E: Styled>(mut row: E) -> E {
+    if !floating() {
+        return row;
+    }
+    if own_height(&mut row).is_none() {
+        row = row.flex().items_center().min_h(px(t().menu.row)).py(px(0.));
+    }
+    row_inside(row, t().menu.inset - t().size.border)
+}
+
+/// A row on the step nearest its own height, its fill `side` inside the list and as far from the next one as items stand.
+fn row_inside<E: Styled>(row: E, side: f32) -> E {
+    let mut row = row_scale(row);
+    let radius = own_height(&mut row).filter(|_| floating()).and_then(|own| steps().into_iter().find(|(height, _)| *height == own)).map_or(t().row.radius, |step| step.1);
+    row.shape_inset(px(side), apart(0.)).rounded(px(radius))
 }
 
 /// How far inside an item each side of its fill is drawn, `gap` being the room already there.

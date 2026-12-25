@@ -258,6 +258,15 @@ pub fn page_menu<E: Styled + InteractiveElement>(frame: E) -> E {
     if floating() { menu_frame(frame).px_0().border(px(t().size.border)) } else { frame }
 }
 
+/// A push button that is an item of a [`page_menu`].
+pub fn menu_button(button: crate::Button) -> crate::Button {
+    if !floating() {
+        return button;
+    }
+    let t = t();
+    button.w_auto().h(px(t.menu.row)).mx(px(t.menu.inset - t.size.border)).rounded(px(t.menu.corner)).text_size(px(t.menu.text))
+}
+
 /// A box over a screen that isn't a list: a calendar, a filter panel, a preview.
 pub fn page_card<E: Styled>(frame: E) -> E {
     if !floating() {

@@ -872,7 +872,7 @@ impl TabManager {
                     .cursor_pointer()
                     .text_color(if cur { pal.text } else { rgb(0x555555) })
                     .when(cur, |d| d.bg(noshape_ui::chosen(rgb(0xb2ddf6))).font_weight(noshape_ui::bold()))
-                    .map(noshape_ui::list_item)
+                    .map(noshape_ui::menu_row)
                     .when(!cur, |d| d.hover(|d| d.bg(pal.row_hover)))
                     .child(s.label())
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {

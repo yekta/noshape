@@ -392,7 +392,7 @@ impl VisibilityDialog {
                     .pl(px(10.))
                     .text_size(px(14.))
                     .text_color(pal.text)
-                    .map(noshape_ui::list_item)
+                    .map(noshape_ui::menu_row)
                     .hover(|d| d.bg(gpui_kit::rgb(0xe9ecef)))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         act(this);

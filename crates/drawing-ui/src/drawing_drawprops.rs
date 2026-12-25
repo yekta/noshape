@@ -726,7 +726,8 @@ impl DrawingEditor {
                             .child(
                                 div()
                                     .id(SharedString::from(format!("dp-wt-item-{i}")))
-                                    .h(noshape_ui::xs(21.))
+                                    .h(noshape_ui::md(21.))
+                                    .map(noshape_ui::menu_row)
                                     .pl(px(5.))
                                     .flex()
                                     .items_center()
@@ -985,7 +986,7 @@ impl DrawingEditor {
                                 .items_center()
                                 .justify_center()
                                 .cursor_pointer()
-                                .map(noshape_ui::list_item)
+                                .map(noshape_ui::menu_row)
                                 .hover(|d| d.bg(gpui_kit::rgba(0x90cef1b3)))
                                 .child(arrowhead_glyph(t))
                                 .on_click(move |_, _, cx| {

@@ -157,7 +157,7 @@ pub fn table_list(id: &'static str, mine: &[TableRef], workspace: &[TableRef], c
                     .text_size(px(14.))
                     .text_color(pal.text)
                     .when(on, |d| d.bg(gpui_kit::rgb(0xdef1fb)))
-                    .map(noshape_ui::list_item)
+                    .map(noshape_ui::menu_row)
                     .hover(|d| d.bg(gpui_kit::rgb(0xdef1fb)))
                     .child(badge(&t.display))
                     .child(div().truncate().child(t.display.clone()))

@@ -5219,7 +5219,7 @@ impl AssemblyView {
                     .text_color(rgb(0x555555))
                     .cursor_pointer()
                     .when(on, |d| d.bg(noshape_ui::chosen(rgb(0xb2ddf6))))
-                    .map(noshape_ui::list_item)
+                    .map(noshape_ui::menu_row)
                     .when(!on, |d| d.hover(|d| d.bg(pal.row_hover)))
                     .child(div().w(px(28.)).flex_none().flex().justify_center().children(on.then(|| crate::assets::icon(&icon_path("menu-check"), 14., cx))))
                     .child(label)

@@ -535,7 +535,7 @@ impl PartStudioView {
                 .items_center()
                 .text_size(px(13.33))
                 .text_color(noshape_ui::ink(gpui_kit::rgb(0x000000)))
-                .map(noshape_ui::list_item)
+                .map(noshape_ui::menu_row)
                 .map(|d| noshape_ui::page_option(d, on, highlight, gpui_kit::rgb_static(0xffffff)))
                 .child(*label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {

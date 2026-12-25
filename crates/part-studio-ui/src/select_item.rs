@@ -1160,7 +1160,7 @@ impl SelectItemPanel {
                         .px(px(10.))
                         .cursor_pointer()
                         .when(i == 0, |d| d.bg(gpui_kit::rgb(0xdef1fb)))
-                        .map(noshape_ui::list_item)
+                        .map(noshape_ui::menu_row)
                         .hover(|d| d.bg(gpui_kit::rgb(0xdef1fb)))
                         .child(div().text_size(px(14.)).child(name))
                         .child(div().truncate().italic().text_size(px(13.)).text_color(gpui_kit::rgb(0x999999)).child(path))
@@ -1327,7 +1327,7 @@ impl SelectItemPanel {
                         .gap(px(14.))
                         .cursor_pointer()
                         .when(i == 0, |d| d.bg(gpui_kit::rgb(0xdef1fb)))
-                        .map(noshape_ui::list_item)
+                        .map(noshape_ui::menu_row)
                         .hover(|d| d.bg(gpui_kit::rgb(0xdef1fb)))
                         .child(div().size(px(44.)).flex_none().rounded_full().bg(gpui_kit::rgb(0xf3f3f3)).flex().items_center().justify_center().children(thumb.map(|t| gpui_kit::img(t).size(px(40.)))))
                         .child(
@@ -2428,7 +2428,7 @@ fn library_results(id: &'static str, query: &str, rows: Vec<LibraryRow>, (at, to
                     .gap(px(10.))
                     .cursor_pointer()
                     .when(active, |d| d.bg(gpui_kit::rgb(0x1651b0)).child(div().absolute().debug_selector(move || format!("{id}-active-{i}"))))
-                    .map(noshape_ui::list_item)
+                    .map(noshape_ui::menu_row)
                     .when(!active, |d| d.hover(|d| d.bg(gpui_kit::rgb(0xdef1fb))))
                     .child(div().w(px(70.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
                         Some(t) => gpui_kit::img(t).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
