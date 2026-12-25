@@ -1911,11 +1911,32 @@ def hole_table_unread(a, b):
         lb[:] = [x for x in lb if not hole(x)]
 
 
+def frame_late_steps(steps):
+    """The view a click or right-click is on, until a step moves the pointer, or one held in a drag until its release
+    (view_frame_late), by step name."""
+    late, clicked = {}, None
+    for s in steps:
+        do = s.get("do") if isinstance(s.get("do"), dict) else {}
+        on = do.get("on") if isinstance(do.get("on"), dict) else {}
+        if do.get("do") in ("click", "rclick"):
+            clicked = on.get("view") if isinstance(on.get("view"), str) else None
+        elif do.get("do") == "drag" and do.get("hold"):
+            held = do.get("from") if isinstance(do.get("from"), dict) else {}
+            point = held.get("view_point") if isinstance(held.get("view_point"), dict) else {}
+            clicked = next((v for v in (held.get("view"), point.get("view")) if isinstance(v, str)), None)
+        elif do.get("do") not in ("wait", "key", "type", "shot"):
+            clicked = None
+        if clicked:
+            late[f"step {s.get('step')}"] = clicked
+    return late
+
+
 def view_frame_late(a, b, clicked):
     """A view clicked this step, or by an earlier one with no pointer move since (`clicked`): live draws its dark frame
     only after the click's read, by its next pointer move (live2 11-15: 0.25-0.4 s; drw-toolbar-tips-view-showhide: a
     right-clicked view still EDGE after a 1 s wait, VIEW once the menu's row is hovered), so its recorder says EDGE
-    for that view where ours says VIEW (drw-views-shift-select-properties, drw-view-replicate-annotations)."""
+    for that view where ours says VIEW (drw-views-shift-select-properties, drw-view-replicate-annotations). A view held
+    in a drag reads EDGE too, until the release (hm1224-drw-sectiondrag s94, hm1225-drw-detail3 s113, both takes)."""
     if not isinstance(clicked, str):
         return
     edge, view = {"kind": "EDGE", "owner": clicked}, {"kind": "VIEW", "owner": clicked}
@@ -2711,17 +2732,7 @@ def compare(live, ours, whole_document=True):
         if paint is not None:
             deleted_paint[f"step {s.get('step')}"] = paint
         before = ((s.get("state") or {}).get("drawing") or {}).get("selection")
-    # The view a click or right-click is on, until a step moves the pointer (view_frame_late).
-    frame_late, clicked = {}, None
-    for s in steps:
-        do = s.get("do") if isinstance(s.get("do"), dict) else {}
-        on = do.get("on") if isinstance(do.get("on"), dict) else {}
-        if do.get("do") in ("click", "rclick"):
-            clicked = on.get("view") if isinstance(on.get("view"), str) else None
-        elif do.get("do") not in ("wait", "key", "type", "shot"):
-            clicked = None
-        if clicked:
-            frame_late[f"step {s.get('step')}"] = clicked
+    frame_late = frame_late_steps(steps)
     # The steps since a click on a dialog's button, until the next click or key; a hover or a shot moves no focus
     # (button_focused; mistake-extrude-open-sketch s17: the failing Extrude's row hovered after ✓; ip117-cyl s14: the
     # shot after Add Curve).
