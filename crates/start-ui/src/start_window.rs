@@ -2120,7 +2120,7 @@ impl StartView {
                 .pl(px(if after { nav.inset } else { (nav.inset - 13.).max(0.) }))
                 .pr(px(8.))
                 .joined()
-                .gap(px(noshape_ui::start_icon_gap(4.)))
+                .gap(px(noshape_ui::icon_gap(4.)))
                 .children(arrow(!after))
                 .child(os::page_icon(os::GLYPH_LABEL, 20., pal.text, cx))
                 .child(h_flex().flex_1().gap(px(nav.gap)).child("Labels").children(arrow(after)))
@@ -2151,7 +2151,7 @@ impl StartView {
                         .id(("nav-label", k))
                         .map(|d| noshape_ui::start_nav(d, active, true))
                         .pl(px(40.))
-                        .gap(px(noshape_ui::start_icon_gap(7.)))
+                        .gap(px(noshape_ui::icon_gap(7.)))
                         .child(os::page_icon(os::GLYPH_LABEL, 16., color, cx))
                         .child(div().truncate().child(crate::ui::user_text(l)))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.set_source(source.clone(), cx)))
@@ -2403,7 +2403,7 @@ impl StartView {
                 .h(px(32.))
                 .px(px(15.))
                 .mt(px(11.))
-                .gap(px(noshape_ui::start_icon_gap(4.)))
+                .gap(px(noshape_ui::icon_gap(4.)))
                 .child(os::page_icon(os::GLYPH_DOCUMENT, 20., pal.text, cx))
                 .child(noshape_ui::start_panel_name(div()).truncate().child(crate::ui::user_text(name)))
         };
@@ -2468,7 +2468,7 @@ impl StartView {
                     h_flex()
                         .h(px(32.))
                         .mt(px(13.))
-                        .gap(px(noshape_ui::start_icon_gap(4.)))
+                        .gap(px(noshape_ui::icon_gap(4.)))
                         .child(os::page_icon(os::GLYPH_DOCUMENT, 20., pal.text, cx))
                         .child(noshape_ui::start_panel_name(div()).truncate().child(crate::ui::user_text(d.name.clone()))),
                 )
@@ -3124,7 +3124,7 @@ impl StartView {
         noshape_ui::start_nav(div().id(id), active, false)
             .map(|d| crate::ui_script::mark(d, || format!("nav:{label}")))
             .pl(px(nav.inset))
-            .gap(px(nav.gap))
+            .gap(px(noshape_ui::icon_gap(nav.gap)))
             .child(os::page_icon(glyph, 20., color, cx))
             .child(label)
             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.set_source(source.clone(), cx)))
@@ -3167,7 +3167,7 @@ impl StartView {
             .h_full()
             .flex_none()
             .map(noshape_ui::start_side)
-            .child(div().pt(px(8.)).flex().justify_center().child(create))
+            .child(div().when(!noshape_ui::floating(), |d| d.pt(px(8.))).flex().justify_center().child(create))
             .child(
                 v_flex().joined()
                     .pt(px(15.))
@@ -3310,7 +3310,7 @@ impl StartView {
             .h(px(52.))
             .flex_none()
             .pl(px(20.))
-            .gap(px(6.))
+            .gap(px(noshape_ui::icon_gap(6.)))
             .map(noshape_ui::start_title)
             .child(os::page_icon(glyph, 18., pal.text, cx))
             .child(
@@ -3447,7 +3447,7 @@ impl StartView {
                     .w(px(267.))
                     .h(px(48.))
                     .px(px(8.))
-                    .gap(px(8.))
+                    .gap(px(noshape_ui::icon_gap(8.)))
                     .map(|d| noshape_ui::start_tile(d, true, selected, hovered))
                     .child(os::page_icon(self.folder_glyph(&f), 20., pal.text, cx))
                     .child(self.inline_rename_field(&f, cx).unwrap_or_else(|| div().flex_1().min_w_0().child(label).into_any_element()))
@@ -3539,14 +3539,14 @@ impl StartView {
                                         .map(|d| crate::ui_script::mark(d, || "button:Folders".into()))
                                         .h_full()
                                         .pl(px(23.))
-                                        .gap(px(7.))
+                                        .gap(px(noshape_ui::icon_gap(7.)))
                                         .text_size(px(14.))
                                         .font_weight(FontWeight::MEDIUM)
                                         .text_color(pal.text)
                                         // Only the chevron folds it (live: a click on the word does nothing).
                                         .child(div().id("folders-chevron").cursor_pointer().child(os::glyph(if expanded { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., pal.text)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_folders(cx))))
                                         .child(os::page_icon(os::GLYPH_FOLDER, 20., pal.text, cx))
-                                        .child(div().ml(px(1.)).child(caption)),
+                                        .child(div().when(!noshape_ui::floating(), |d| d.ml(px(1.))).child(caption)),
                                 )
                                 .child(div().flex_1())
                                 .when(expanded, |d| d.child(self.render_view_toggles(cx))),
@@ -3649,7 +3649,7 @@ impl StartView {
                     .id(("folder-row", i))
                     .h(px(42.))
                     .map(|r| noshape_ui::start_row(r, selected))
-                    .child(h_flex().w(px(350.)).flex_none().pl(px(16.)).gap(px(10.)).child(os::page_icon(self.folder_glyph(f), 20., pal.text, cx)).child(div().min_w_0().truncate().child(crate::ui::user_text(name))))
+                    .child(h_flex().w(px(350.)).flex_none().pl(px(16.)).gap(px(noshape_ui::icon_gap(10.))).child(os::page_icon(self.folder_glyph(f), 20., pal.text, cx)).child(div().min_w_0().truncate().child(crate::ui::user_text(name))))
                     .child(div().w(px(200.)).flex_none().pl(px(16.)).child(lib::format_onshape_time(modified)))
                     .child(div().w(px(200.)).flex_none().pl(px(16.)).child("me"))
                     .when(trash_id.is_none(), |r| {
@@ -3736,12 +3736,12 @@ impl StartView {
                         .id("recent-caption")
                         .h(px(36.))
                         .pl(px(23.))
-                        .gap(px(7.))
+                        .gap(px(noshape_ui::icon_gap(7.)))
                         .cursor_pointer()
                         .map(noshape_ui::start_caption)
                         .child(os::glyph(if open { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., pal.text))
                         .child(os::page_icon(os::GLYPH_RECENT, 20., pal.text, cx))
-                        .child(div().ml(px(1.)).child("Last opened by me"))
+                        .child(div().when(!noshape_ui::floating(), |d| d.ml(px(1.))).child("Last opened by me"))
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.recent_open = !this.recent_open;
                             cx.notify();
@@ -4250,7 +4250,7 @@ impl StartView {
                             .child(self.thumbnail(d, 64.0, 36.0, PIN_ROW, false, cx))
                             .child(div().flex_none().child(crate::assets::icon(icon, 16., cx)))
                             .child(name)
-                            .child(h_flex().flex_none().gap(px(1.)).text_size(px(11.)).text_color(pal.text).child(os::page_icon(os::GLYPH_WORKSPACE, 14., pal.text, cx)).child(crate::ui::user_text(h.at.clone())))
+                            .child(h_flex().flex_none().gap(px(noshape_ui::icon_gap(1.))).text_size(px(11.)).text_color(pal.text).child(os::page_icon(os::GLYPH_WORKSPACE, 14., pal.text, cx)).child(crate::ui::user_text(h.at.clone())))
                             .children(state.map(|s| div().flex_none().px(px(4.)).rounded(px(noshape_ui::t().radius.control)).bg(rgb(0xe2e2e2)).text_size(px(11.)).text_color(rgb(0x666666)).child(s))),
                     )
                     .children(pins.center.iter().map(col_cell))
@@ -4415,7 +4415,7 @@ impl StartView {
                             }))
                             // The workspace chip (live documents-list: 14 px workspace icon, 11 px name).
                             .when(!d.workspace.is_empty(), |r| {
-                                r.child(h_flex().flex_none().ml(px(-7.)).gap(px(1.)).text_size(px(11.)).text_color(pal.text).child(os::page_icon(os::GLYPH_WORKSPACE, 14., pal.text, cx)).child(crate::ui::user_text(d.workspace.clone())))
+                                r.child(h_flex().flex_none().ml(px(-7.)).gap(px(noshape_ui::icon_gap(1.))).text_size(px(11.)).text_color(pal.text).child(os::page_icon(os::GLYPH_WORKSPACE, 14., pal.text, cx)).child(crate::ui::user_text(d.workspace.clone())))
                             })
                             .when(open, |r| r.child(Self::open_badge())),
                     )
@@ -5010,7 +5010,7 @@ fn user_menu(cx: &App) -> AnyElement {
         .map(noshape_ui::title_bar_menu)
         .child(
             h_flex()
-                .gap(px(5.))
+                .gap(px(noshape_ui::icon_gap(5.)))
                 .child(crate::assets::icon("user-avatar", 22., cx))
                 .child(div().text_size(px(14.)).text_color(pal.text).max_w(px(150.)).truncate().child(crate::ui::user_text(name)))
                 .child(os::glyph(os::GLYPH_CARET, 8., pal.text)),
@@ -5319,7 +5319,7 @@ impl Location {
             let (c, p, f2) = (self.chosen.clone(), self.picked.clone(), f.clone());
             // A click selects the folder (it takes the keyboard), a double-click goes into it (live docs-new-doc-location).
             list = list.child(
-                os::row_states(h_flex().id(SharedString::from(format!("loc-{i}"))).map(|d| crate::ui_script::mark(d, || format!("list_row:{}", folder_label(f)))).focusable().h(px(30.)).px(px(8.)).gap(px(7.)).rounded(px(noshape_ui::t().radius.control)).cursor_pointer().text_size(px(14.)), picked.as_ref() == Some(f))
+                os::row_states(h_flex().id(SharedString::from(format!("loc-{i}"))).map(|d| crate::ui_script::mark(d, || format!("list_row:{}", folder_label(f)))).focusable().h(px(30.)).px(px(8.)).gap(px(noshape_ui::icon_gap(7.))).rounded(px(noshape_ui::t().radius.control)).cursor_pointer().text_size(px(14.)), picked.as_ref() == Some(f))
                     .child(os::page_icon(os::GLYPH_FOLDER, 18., pal.text, cx))
                     .child(div().flex_1().min_w_0().truncate().child(folder_label(f)))
                     .on_click(move |e, window, _| {
@@ -5341,7 +5341,7 @@ impl Location {
                     .id("loc-new-folder")
                     .h(px(30.))
                     .px(px(8.))
-                    .gap(px(7.))
+                    .gap(px(noshape_ui::icon_gap(7.)))
                     .rounded(px(noshape_ui::t().radius.control))
                     .bg(rgb(0xdeecf9))
                     .text_size(px(14.))

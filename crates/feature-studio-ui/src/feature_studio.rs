@@ -426,7 +426,7 @@ fn ace_tooltip(notes: &[(gpui_kit::base::input::DiagnosticSeverity, SharedString
     let rows = notes.iter().map(|(severity, message)| {
         h_flex()
             .h(px(23.))
-            .gap(px(7.))
+            .gap(px(noshape_ui::icon_gap(7.)))
             .child(crate::assets::icon(gutter_icon(*severity), 14., cx))
             .child(message.clone())
     });
@@ -1949,7 +1949,7 @@ impl FeatureStudioView {
                     .id(SharedString::from(format!("sym-{i}")))
                     .h(px(34.))
                     .px(px(8.))
-                    .gap(px(8.))
+                    .gap(px(noshape_ui::icon_gap(8.)))
                     .cursor_pointer()
                     .map(|d| noshape_ui::pane_line(d, false, true, [rgb(0xdef1fb); 2]))
                     .child(os::page_icon(os::GLYPH_FUNCTION, 16., pal.text, cx))

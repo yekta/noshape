@@ -109,7 +109,12 @@ pub fn start_head_divider() -> Div {
     div().w(px(r.divider_width)).h(px(22.)).flex_none().bg(paint(r.divider))
 }
 
+/// In the new look it is the header of every card of the page, the same height and text.
 pub fn start_title<E: Styled>(title: E) -> E {
+    if crate::floating() {
+        let l = &s().panel;
+        return title.h(px(l.title_height)).px(px(l.title_side)).flex_none().text_size(px(t().font.size.title)).font_weight(crate::bold()).text_color(paint(t().text.primary));
+    }
     title.text_size(px(s().title)).font_weight(FontWeight(s().title_weight)).text_color(paint(t().bridge.text))
 }
 
@@ -191,6 +196,9 @@ pub fn start_panel(panel: Div) -> Div {
 }
 
 pub fn start_panel_title(band: Div) -> Div {
+    if crate::floating() {
+        return start_title(band);
+    }
     let l = &s().panel;
     band.h(px(l.title_height)).px(px(l.title_side)).flex_none().border_b(px(t().size.border)).border_color(paint(l.title_line))
 }
@@ -208,11 +216,6 @@ pub fn start_preview(room: Div, empty: bool) -> Div {
 /// Around a list in the panel.
 pub fn start_panel_box(list: Div) -> Div {
     if crate::floating() { list.mt(px(t().space.sm)) } else { list.mt(px(14.)).rounded(px(2.)).border(px(t().size.border)).border_color(paint(s().panel.box_line)) }
-}
-
-/// Between an icon and the name after it, `classic` in Classic.
-pub fn start_icon_gap(classic: f32) -> f32 {
-    if crate::floating() { s().nav.gap } else { classic }
 }
 
 /// What the panel is about.
