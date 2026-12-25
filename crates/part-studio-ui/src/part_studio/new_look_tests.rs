@@ -213,5 +213,6 @@ fn every_box_of_the_part_studio_stands_on_the_scale(cx: &mut TestAppContext) {
         cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
         wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     }
+    ruler.measure_tools(cx, window, draw);
     ruler.assert_on_scale();
 }
