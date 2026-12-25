@@ -105,6 +105,13 @@ Linux and updates the last release to it inside the app. Once it is published, q
 `update_from=<two versions back>`: that version is installed from its own release and updates itself to the newest one
 on all three systems.
 
+**Two short checks every candidate's app gets first** (lead, 12-25; qa runs them, about a minute each):
+- a section line placed on a model edge, its end dragged, undone: the drawing stops computing its views within 2 s of
+  each (v0.4.114 never stopped: DRAWING-SECTION-EDGE-LOOP);
+- the toolbar filmed at 60 frames a second while the pointer rests on, moves between and leaves its buttons: the first
+  tooltip after 400 ms, the next and the end in the very frame of the hover, nothing half drawn, none for an item the
+  pointer left before or only swept over (v0.4.114 fails all of it).
+
 ## T0 smoke
 
 - Builds the app (`-p noshape`) and the CLI.
