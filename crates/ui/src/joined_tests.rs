@@ -208,6 +208,39 @@ fn rail_buttons(cx: &mut TestAppContext) {
     walk(cx, true, 1., |log| rail().ml_0().children((0..3).map(|i| rail_cell(log.cell(i)).child(sign()))).into_any_element());
 }
 
+/// In a window too low for all of them the last whole button is the last one on show: none is cut off.
+#[gpui::test]
+fn a_low_rail_shows_whole_buttons_only(cx: &mut TestAppContext) {
+    cx.update(gpui_kit::init);
+    for (theme, _) in noshape_theme::SHIPPED {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            if !floating() {
+                return;
+            }
+            let low = 3. * t().shell.rail_button;
+            let log = Log::default();
+            let hovered = log.hovered.clone();
+            let build: Rc<dyn Fn() -> AnyElement> = Rc::new(move || {
+                let cell = |i: usize| rail_cell(log.cell(i)).debug_selector(move || NAMES[i].into()).child(sign());
+                div().h(px(low)).flex().flex_col().child(rail().debug_selector(|| "rail".into()).children((0..3).map(cell))).into_any_element()
+            });
+            let window = cx.update(|cx| cx.open_window(WindowOptions::default(), |_, cx| cx.new(|_| Stage(build))).unwrap());
+            let mut cx = VisualTestContext::from_window(window.into(), cx);
+            cx.run_until_parked();
+            let rail = cx.debug_bounds("rail").unwrap();
+            for name in ["a", "b"] {
+                let cell = cx.debug_bounds(name).unwrap();
+                assert!(cell.top() >= rail.top() && cell.bottom() <= rail.bottom(), "{theme}: {name} {cell:?} in {rail:?}");
+                assert!((cell.center().x - rail.center().x).abs() < px(0.6), "{theme}: {name} {cell:?} in {rail:?}");
+            }
+            let hidden = cx.debug_bounds("c").unwrap();
+            assert!(hidden.left() >= rail.right(), "{theme}: {hidden:?} beside {rail:?}");
+            cx.simulate_mouse_move(point(rail.right() - px(0.5), hidden.center().y), None, Modifiers::default());
+            assert!(!hovered.borrow().contains(&2), "{theme}: the button out of sight is under the pointer");
+        });
+    }
+}
+
 #[gpui::test]
 fn strip_buttons(cx: &mut TestAppContext) {
     walk(cx, true, 0., |log| strip(div().flex().flex_col()).mr_0().children((0..3).map(|i| strip_cell(log.cell(i), false, false).child(sign()))).into_any_element());
