@@ -57,14 +57,12 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - **Next:** mend what they show, run again, `git diff --name-only origin/main...HEAD | xargs -r touch -c`, land.sh as a unit, then tell the lead in
   five lines at most, with the bench's frame time. If the sweep's frame is over 16 ms, find what else is rebuilt.
 
-**State at 17:55 (newer than the lines above):** psui-undo, branch psui-tips: one commit and five `fixup!` (autosquash before landing).
-- Green: history (its sweep too), start, variable, feature, release, preferences, the app, app-core, ui. Assembly 317 of 319, drawing 257 of 258, part-studio-ui 1433 of 1439: all nine mended, **the mends not run yet**.
-  One was ours: a press ended a tooltip while it was held (div.rs, `check_is_hovered_during_prepaint`). The others were the tests': waits shorter than 400 ms, a tooltip still warm from the row before
-  (`List::cold_hover`), a sweep over a row's own icon or a row under the parts list, tools without a name (`debug_selector`).
-- Running by themselves: psui-tpa (ymini2: only its 200-feature bench is left: "BENCH" lines in tpa.log); psui-tpd (ymini2, after it: part-studio-ui, app-core, ui); psui-tpc (ymini: assembly, drawing, history, start, clippy over the workspace).
-  Read: `bash /root/psui-scratch/endw.sh tpd` (tpa, tpc).
+**State at 18:06 (newer than the lines above):** psui-undo, branch psui-tips: one commit and six `fixup!` (autosquash before landing).
+- Green: assembly, history, start, variable, feature, release, preferences, the app; app-core and ui (before the press mend, they run again).
+- Mended, not run yet: part-studio-ui's six (1433 of 1439 passed), drawing's sweep (its window was too narrow for the tools), the bench (a release build has no `debug_bounds`: rows by their pitch).
+- Running by themselves: psui-tpd (ymini2: part-studio-ui, app-core, ui), after it psui-tpe (ymini2: the 200-feature bench, "BENCH" lines), psui-tpc (ymini: drawing, clippy over the workspace). Read: `bash /root/psui-scratch/endw.sh tpd` (tpe, tpc).
 - Then: all green and the bench under 16 ms, rebase, autosquash, matrix rows not doubled, land.sh as a unit, five lines to the lead.
-- psui-daterow landed (e9c56afe). spark is open again since 17:12; r1.sh waits there behind other tickets.
+- psui-daterow landed (e9c56afe). spark: rapp is built (RB-DONE), r1.lst waits in the queue.
 
 **Then the list, as of 16:59:**
 
