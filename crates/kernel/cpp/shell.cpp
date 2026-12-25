@@ -14769,6 +14769,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
   std::optional<std::pair<TopoDS_Shape, HHist>> occts;
   for (const QuickWhich which : {QuickWhich::Either, QuickWhich::Occt})
   {
+    bool our_union = false;
     if (occts && valid_solid(occts->first))
     {
       union_ = occts->first;
@@ -14927,6 +14928,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       };
       const bool ours       = quick_boolean_ours();
       const bool one_broken = !ours && broken(fu_out);
+      our_union             = one && ours;
       std::vector<TopoDS_Shape> all;
       for (const TopoDS_Shape& x : tools)
         all.push_back(x);
@@ -15016,8 +15018,9 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
                        tree ? "done" : "failed", better ? "" : one_broken ? "" : " (not whole: the one fuse kept)");
         if (better)
         {
-          fu_out  = tr_out;
-          fu_hist = tr_hist;
+          fu_out    = tr_out;
+          fu_hist   = tr_hist;
+          our_union = false;
         }
         else if (one_broken)
         {
@@ -15179,7 +15182,22 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     {
       const TopoDS_Shape on_frames = r;
       usd.Initialize(unframed, true, true, false);
-      usd.Build();
+      try
+      {
+        usd.Build();
+      }
+      catch (const Standard_Failure& e)
+      {
+        // (It threw on both: OCCT's Boolean next, where ours made these pieces; compat-pattern shelled outward.)
+        if (which == QuickWhich::Occt || pocket || !rust_boolean_on())
+          throw;
+        if (dbg)
+          std::fprintf(stderr, "slabs: unify threw on the unframed cylinders too (%s): OCCT's Boolean\n", e.GetMessageString());
+        // (Its union already: not made again, 3.5 s of draft-pool-hang-2133's refusal.)
+        if (!our_union)
+          occts = {union_, hu};
+        continue;
+      }
       // Unframed where that keeps the solid; where it breaks it too, the framed one (healed below): the disc with a
       // boss and a block shelled on OCCT's Boolean, whose pieces' last bits differ on macOS and Windows, unify framed
       // into 33 faces, an edge on three, and unframed into 45, a shell left open: unframed and healed, 44 faces, framed

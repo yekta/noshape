@@ -5307,12 +5307,22 @@ pub(crate) fn par_map_each<T: Send>(n: usize, f: &(dyn Fn(usize) -> T + Sync)) -
     par_map_by(n, 1, 1, f)
 }
 
+/// For tests: whether [`par_map_by`] goes from the last item to the first, on the calling thread, and none is skipped
+/// for one that stops the others, as if they had all ended before it (no result may hang on which ends first). From NOSHAPE_BOOL_BACKWARDS, or [`crate::set_backwards`].
+pub(crate) static BACKWARDS: std::sync::LazyLock<std::sync::atomic::AtomicBool> = std::sync::LazyLock::new(|| std::env::var_os("NOSHAPE_BOOL_BACKWARDS").is_some().into());
+
 /// `f` of 0..n on a thread per `per` items (up to the machine's), each taking `run` items at a time.
 fn par_map_by<T: Send>(n: usize, per: usize, run: usize, f: &(dyn Fn(usize) -> T + Sync)) -> R<Vec<T>> {
     crate::check_cancel()?;
     // (The machine's threads, counted once: on Linux each count reads the cgroup files, 3 % of a sheet metal part's
     // warm regeneration when asked on every call.)
     static CPUS: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+    if BACKWARDS.load(std::sync::atomic::Ordering::Relaxed) {
+        let mut out: Vec<T> = (0..n).rev().map(f).collect();
+        crate::check_cancel()?;
+        out.reverse();
+        return Ok(out);
+    }
     let cpus = *CPUS.get_or_init(|| std::thread::available_parallelism().map_or(1, |x| x.get()));
     let threads = cpus.min(n.div_ceil(per)).max(1);
     if threads == 1 {
@@ -6486,6 +6496,10 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
     };
     let rest = par_map_each(pending.len(), &|k| first[k].is_none().then(|| turned(k).map_or_else(|| place(k), Ok)))?;
     let places: Vec<R<(Vec<Ival>, Vec<Ival>)>> = first.into_iter().zip(rest).map(|(a, b)| a.or(b).expect("a part's places")).collect();
+    // (Noted by the threads in whichever order they came to them.)
+    for noted in [&cx.hooks, &cx.alongs] {
+        noted.lock().unwrap_or_else(|p| p.into_inner()).sort_by(|x, y| (x.0, x.1).cmp(&(y.0, y.1)).then(x.2.total_cmp(&y.2)).then(x.3.total_cmp(&y.3)));
+    }
     let mut starts: Vec<(usize, usize, DVec3, Option<DVec3>)> = Vec::new();
     for (p, x) in pending.into_iter().zip(places) {
         let (ia, ib) = x?;
@@ -8046,7 +8060,7 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
         })
     };
     let state_of = |pi: usize| -> R<Vec<(usize, State)>> {
-        if doomed.load(std::sync::atomic::Ordering::Relaxed) {
+        if doomed.load(std::sync::atomic::Ordering::Relaxed) && !BACKWARDS.load(std::sync::atomic::Ordering::Relaxed) {
             return Err(Decline(ON_ANOTHER));
         }
         let r = state_at(pi, pieces[pi].inside);
@@ -8151,6 +8165,11 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
             Some(turned(pi).map_or_else(|| state_of(pi), Ok))
         }
     })?;
+    // (Declined here: below, such a piece could take its state from a neighbour found before the others were skipped,
+    // from one skipped it couldn't, and the same Shell was refused in about 1 of 10 runs, compat-pattern outward.)
+    if doomed.load(std::sync::atomic::Ordering::Relaxed) {
+        return Err(Decline(ON_ANOTHER));
+    }
     let mut all_states: Vec<R<Vec<(usize, State)>>> = first.into_iter().zip(rest).map(|(a, b)| a.or(b).expect("a piece's states")).collect();
     // (A thin piece whose point lies on another solid's face (a sharp knurl tooth's sub-micrometre sliver beside the
     // cylinder; cf-surface-pattern's triangles of a few hundredths of a millimetre where its spheres' sections cross):

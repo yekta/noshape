@@ -142,6 +142,12 @@ pub fn thread_cancel() -> usize {
     CANCEL.with(|c| c.get())
 }
 
+/// For tests: the Boolean's items taken from the last to the first on the calling thread instead of on all threads,
+/// none skipped for one that stops the others (a result that hangs on which of them ends first shows as another one).
+pub fn set_backwards(on: bool) {
+    boolean::BACKWARDS.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
 static STOP_HOOK: std::sync::OnceLock<fn() -> bool> = std::sync::OnceLock::new();
 
 /// The kernel's own per-thread stop state (its cancel flag and its budgets' deadlines) carried onto the Boolean's
