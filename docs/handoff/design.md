@@ -1,4 +1,4 @@
-# design: current state (2026-12-25 04:27 UTC)
+# design: current state (2026-12-25 04:58 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-screens; agent/design-corners below it),
@@ -14,13 +14,8 @@ a. **No divider next to a card**: the panes at the right edge are cards (`pane_s
 b. **The check**: `tools/look/ground_lines.py <pictures>` (+ test_ground_lines.py, 3 pass). Run on app pictures by hand or by round7.sh, not by cargo or the land queue.
 c. **Error mark**: `mark_room` (row.rs), 3 px before the name in mate and pattern rows.
 
-## Pane hover (the lead's order of 04:11; first of all)
-- **The lead's order**: when a right-hand pane opens or closes, the hover is worked out again at the pointer's place without a mouse move; the strip stays blocking. "If Onshape waits for the next mouse move, we do too, and only the test changes."
-- **What the code does on purpose**: `Viewport::on_hover_change` (app-core/src/viewport.rs, `covered`, `hover_waits_at`) lights nothing after a click or key uncovered the graphics until the pointer moves. Recorded in live for modals and menus (workflows 16, 17, 29), NOT for panes. Both studios share it, so both strips behave alike.
-- **Waiting for live2**: psui asked at 04:11 (end of /root/lead-scratch/relay/live2-c153-0750.md); no answer at 04:28. Don't ask twice.
-  - Live waits: keep the code, land the tests below as they are.
-  - Live lights at once: drop `covered` for a pane that closed (ask for the hover at the pointer's place), turn the test's "nothing lit under the still pointer" round, land.
-- **Tests, green in both studios (ymini, 04:40)**: worktree design-panehover (from main; agent/design-panehover = parked/design-panehover `881fba1e85`), `a_pane_of_the_strip_darkens_the_part_and_closed_lights_it_at_the_first_move`, every button of each strip. They hold today's behaviour (nothing lit until the pointer moves). Only live2's answer is missing: hm1225-asm-bomclose, two takes, announced 04:30 in the same relay file. The assembly's strip is in the FRONT layer: tests that need it open with `open_from_top_on(.., true, ..)`.
+## Pane hover: done, landing
+- live2 (relay, 04:46, `hm1225-asm-bomclose`): live lights nothing until the first 1 px move, as we do. So only tests: `da9191e1c6` (worktree design-panehover), land.sh through vibe2 started 04:47 (its clippy ran at 04:57). Once it says QUEUED and landed: tell the lead, remove the worktree and its copy on ymini.
 
 ## Closed since the last handoff
 - Player fix on main (`e8f4473913`), its worktree removed. look knows; its Classic compares keep dark in the preferences, because v0.4.111 doesn't have the fix.
@@ -28,29 +23,13 @@ c. **Error mark**: `mark_room` (row.rs), 3 px before the name in mate and patter
 - The dark check of the cut and CLASSIC-DARK-RESTORE-LABEL: done.
 
 ## NOW
-- **design-screens is now `93cfc0007f`** (32 commits, parked, clean), on look-screens **`9a7f9628a3`** (look's newest). Where a line below says `7e3c311e95` / `5cb2a399c2`, read these. Once look-screens is on main: `git rebase --onto origin/main 9a7f9628a3`. Guard and table checked after the rebase; clippy and tests not yet (new test: `what_makes_room_for_cards_does_nothing_in_classic`, never run).
-- qa's verdict is GO and v0.4.113 is tagged: ymini may be used again. Its queue was empty while ymini2's was 3 deep.
-- Pictures: all 67 LIGHT ones are in s6l/ (app of 7e3c311e95); the dark ones wait in spark's queue (unit design-round7, waiter `bg29edx0k`). `lc.py <out> <cols> <s6l|s6d> <name:l,t,r,b>…` makes 200 % crops of one mode in a grid.
-- **Seen in the light crops, to fix in the new look only (nothing coded)**:
-  1. Assembly list (asm-config-add-input, y 148): the divider under the Configuration row touches the "Filter by name" field, and the row is 2 px under the configurations button.
-  2. Change configuration (asm-menu-change-configuration): the dropdown ends 17 px before the button above it; its label "Size" stands 3 px lower than the value.
-  3. Part Studio's Configurations panel (n-config-list-rename-row; config_panel.rs:1468): the filter field touches the tabs above; the assembly's (assembly_config.rs:1058) has 12 px.
-  4. The configuration table's head is white in the assembly, grey in the Part Studio.
-  5. Geometric tolerance (drw-geometric-tolerance-dialog, x 174, y 240): the symbol dropdown shows an empty upright box, perhaps a sign its font lacks. Check against Classic.
-  The other `line on the ground` reports looked at so far (table grids, a tooltip's side) are no faults. Not looked at yet: all other scenes, and everything in dark.
-- **design-screens `7e3c311e95`** (31 commits) stands on look-screens `5cb2a399c2`. look adds one more small commit (Feature Studio's search pane, the merge dialog's title). Once look-screens is on main:
-  `git rebase --onto origin/main 5cb2a399c2` (or look's newer head), then table.py, guard, clippy, tests, Classic compare, land. rerere holds the solved conflicts; agent/design-screens-old = before the rebase.
-- Checked on `fc23402946` (one toggle.rs commit of look's before): clippy of everything clean; tests green for theme, ui, app-core, history, release, start, preferences, drawing, assembly, variable and feature studio.
-- **Running, don't start again**: (1) tests of part-studio-ui and gallery, then of the app, on ymini2 (mactest-noshape-part-studio-ui.log, mactest-noshape.log). After them: touch crates/ui/src/toggle.rs and classic_tests.rs
-  on ymini2 and run ui once more. (2) unit `design-round7`: only the pictures are left, in spark's queue; their app (~/tmp/design/app, 04:04 UTC) is of `7e3c311e95`. Pictures into s6l/ and s6d/, ground_lines.py into s6.txt.
-- cargo skips a file copied to a host after a build but edited before it: `touch` pushed files there (pushlist.txt), or an app is silently old.
-- The scenes are now 67 (l6s.txt): the old 29 and 38 `n-<scene>`, cut off just before the dialog closes (mkn.py, mkn2.py; files in ~/tmp/design/sv). survey4.sh on spark plays five side by side (DECISIONS 02:15), both
-  themes in its first ticket (pictures in ~/tmp/design/sv-light and sv-dark); the second call finds survey.done and ends. Its screen is 1920x1000: many scenes open that wide and the right edge was never seen before.
-- `S6=1 python3 crop.py <out> <l> <t> <r> <b> <name>...` in the scratch folder: 200 % crops, light and dark side by side. svl/ and svd/ are old: judge only from s6l/ and s6d/.
-- `c6b57a541b`, from reading the last dialogs: Named views' field without its blue line and as high as its button, Insert Variable Studio's tabs, Named positions' title, viewed text and table files (black on dark before) and the
-  file card's ground. Read as well and fine: Create Drawing, shortcut sheet, input propagation, default tolerances, section picker.
-- Look for fields of unequal height or text size in one row and fix them with `line_box` / `line_field`. When all are good at 200 %: **the paths to the lead in one message** (their order), with the three orders done.
-- Then: tests of the UI crates in small parts, Classic compare (`pcrun.sh pc1` to `pc4`), land.
+- **design-screens is `ba37e6a3f7`** (33 commits, parked, clean), on look-screens `9a7f9628a3` (not on main at 04:46). Older hashes below are its earlier states.
+- **The new commit is NOT compiled yet** (syntax and table.py only). It holds, for the new look: the assembly list's Configurations box (`list_group`), Change configuration's margins, the room under a pane's tabs (`pane_top`), one grey table head (`table_head`; assembly, Variable Studio and Performance now as the BOM and the Part Studio: look at it in a picture, an older note wanted no grey band), pattern and reflection rows whose field was squeezed beside an icon (`beside_icon`), the pattern's ? in a row of its own, the explode's active row filled, no dark frame on small dialogs (`form_edge`), Broken-out section's fields (`line_picks`, `outlined_select`), all underlined dropdowns of the drawing dialogs filled (`input_box`), corner buttons as tiles in Table and Move sheet, Datum target's list without a second box, Print setup, Named views and Graphics preferences at the dialogs' place.
+- **Running, don't start again**: clippy of everything, then theme and ui tests, on ymini (task b0rqwcr82, waited in the slot at 04:57; the edited files are in its tree, so it checks the new commit; allcheck.log, mactest-ymini.log); the app's tests on ymini2 (task b0qswvbas, on the state before the new commit; part-studio-ui + gallery green, 1423); dark pictures (unit design-round7, spark's queue, old app: good for dark faults only).
+- **Then**: tests of app-core, assembly, drawing, part-studio, variable-studio and app on ymini, a new app on spark (scrapp.sh), both modes of l6s.txt again, and the 200 % crops.
+- **Still to fix (seen in the light crops)**: a component `Input` with its own frame has a dark outline (Export's sheet range): `t.input = pal.field_outline` in app/src/main.rs should show no line in the new look, or `page_input` around each; Print setup's rows (print_setup.rs: selects 4 px off the title's edge and touching each other); Items to exclude in the assembly's Section view has the same dark outline (look's panel: tell look).
+- **Ticket to write**: the Geometric tolerance dialog's symbols are text no bundled font has, so a system without a symbol font shows an empty box (Classic too).
+- **Not yet looked at in light**: weld, sheet and view properties, styles panel, Documents and file tabs, release, versions, Where used, shortcuts, Variable Studio, toolbar menu, the n-face- scenes.
 
 ## STATE OF 23:52
 
