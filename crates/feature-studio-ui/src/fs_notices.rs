@@ -153,7 +153,7 @@ impl FsNoticesPanel {
                 .h(px(22.))
                 .cursor_pointer()
                 .map(|d| noshape_ui::pane_line(d, picked, true, [rgb(0xddeeff), rgb(0xf5f5f5)]))
-                .child(div().w(px(38.)).flex_none().pl(px(23.)).child(os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 10., pal.text)))
+                .child(div().w(px(38.)).flex_none().pl(px(23.)).child(crate::ui::fold_arrow(open, os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 10., pal.text))))
                 .child(div().w(px(28.)).flex_none().pl(px(5.)).child(crate::assets::icon(notice_icon(e.severity == Severity::Error, e.severity == Severity::Info), 16., cx)))
                 .child(div().flex_1().min_w_0().truncate().px(px(5.)).text_size(px(14.)).text_color(pal.text).child(e.message.clone()))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -214,7 +214,7 @@ impl FsNoticesPanel {
             .joined()
             .gap(px(6.))
             .cursor_pointer()
-            .child(div().opacity(if gray { 0.5 } else { 1. }).child(os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 12., text)))
+            .child(div().opacity(if gray { 0.5 } else { 1. }).child(crate::ui::fold_arrow(open, os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 12., text))))
             .child(div().opacity(if gray { 0.5 } else { 1. }).child(crate::assets::icon(icon, 18., cx)))
             .child(div().flex_1().text_size(px(14.)).font_weight(FontWeight::MEDIUM).text_color(text).child(crate::ui::user_text(name)))
             .when(monitor, |d| {
@@ -365,7 +365,7 @@ impl Render for FsNoticesPanel {
                             .child(
                                 h_flex()
                                     .h(px(22.))
-                                    .child(div().w(px(38.)).flex_none().pl(px(23.)).child(os::glyph(os::GLYPH_CHEVRON_DOWN, 10., pal.text)))
+                                    .child(div().w(px(38.)).flex_none().pl(px(23.)).child(crate::ui::fold_arrow(true, os::glyph(os::GLYPH_CHEVRON_DOWN, 10., pal.text))))
                                     .child(div().w(px(28.)).flex_none().pl(px(5.)).child(crate::assets::icon(notice_icon(n.error, n.info), 16., cx)))
                                     .child(div().flex_1().min_w_0().truncate().px(px(5.)).text_size(px(14.)).text_color(pal.text).child(n.message.clone())),
                             )

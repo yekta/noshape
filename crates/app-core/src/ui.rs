@@ -1231,7 +1231,16 @@ pub fn caret(open: bool) -> Div {
         .justify_center()
         // Live: the expander (`.node-expander`) shows the pointer.
         .cursor_pointer()
-        .child(glyph(if open { "expander-down" } else { "expander-right" }, 14., p().icon_tertiary))
+        .child(fold_glyph(open))
+}
+
+/// The arrow that folds a group of a list or page: one for all in the new look (the feature list's), Classic's `own`.
+pub fn fold_arrow(open: bool, own: impl IntoElement) -> AnyElement {
+    if noshape_ui::floating() { fold_glyph(open).into_any_element() } else { own.into_any_element() }
+}
+
+fn fold_glyph(open: bool) -> Svg {
+    glyph(if open { "expander-down" } else { "expander-right" }, 14., p().icon_tertiary)
 }
 
 /// A dialog's disabled green ✓ button (after `.bg(accept)`). Live: the button at

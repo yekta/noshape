@@ -486,7 +486,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
             .text_color(pal.text)
             .when(n_same > 0, |d| {
                 d.cursor_pointer()
-                    .child(crate::ui::glyph(if unchanged_open { "ui-caret-down" } else { "ui-caret-right" }, 10., pal.text))
+                    .child(crate::ui::fold_arrow(unchanged_open, crate::ui::glyph(if unchanged_open { "ui-caret-down" } else { "ui-caret-right" }, 10., pal.text)))
                     .on_click(move |_, window, _| {
                         let mut st = toggle.borrow_mut();
                         st.unchanged_open = !st.unchanged_open;

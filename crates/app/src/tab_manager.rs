@@ -417,7 +417,7 @@ impl TabManager {
             .when(picked, |d| d.bg(pal.accent_soft))
             .map(noshape_ui::list_item)
             .when(!picked && zone != Some(TmDrop::Into), |d| d.hover(|d| d.bg(pal.panel_hover)))
-            .child(div().absolute().top_0().bottom_0().left(px(2. + depth as f32 * 20.)).flex().items_center().child(os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 14., pal.text)))
+            .child(div().absolute().top_0().bottom_0().left(px(2. + depth as f32 * 20.)).flex().items_center().child(crate::ui::fold_arrow(open, os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 14., pal.text))))
             .drag_threshold(TM_DRAG_PX)
             .on_drag(self.drag_of(id, &name), start_tm_drag(cx.entity().downgrade(), id))
             .when(cx.has_active_drag(), |d| d.on_drag_move::<TmDrag>(cx.listener(move |this, e: &DragMoveEvent<TmDrag>, _, cx| this.drag_over_row(id, true, e, cx))))

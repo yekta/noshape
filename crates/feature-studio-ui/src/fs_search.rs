@@ -319,7 +319,7 @@ impl FsSearchPane {
                     .cursor_pointer()
                     .border_t_1()
                     .border_color(noshape_ui::rule(rgb(0xeeeeee)))
-                    .child(os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 14., pal.text))
+                    .child(crate::ui::fold_arrow(open, os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 14., pal.text)))
                     .child(crate::assets::icon("feature-studio", 18., cx))
                     .child(div().text_size(px(14.)).text_color(pal.text).child(crate::ui::user_text(g.name.clone())))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -441,7 +441,7 @@ impl Render for FsSearchPane {
                     .w(px(24.))
                     .flex_none()
                     .cursor_pointer()
-                    .child(os::glyph(if self.replace_open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 18., pal.text))
+                    .child(crate::ui::fold_arrow(self.replace_open, os::glyph(if self.replace_open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 18., pal.text)))
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.replace_open = !this.replace_open;
                         cx.notify();

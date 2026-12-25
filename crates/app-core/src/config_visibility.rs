@@ -660,7 +660,7 @@ impl VisibilityDialog {
                 div()
                     .id(SharedString::from(format!("vis-chev-{id}")))
                     .cursor_pointer()
-                    .child(crate::ui::glyph(if expanded { "ui-caret-down" } else { "ui-caret-right" }, 10., pal.text))
+                    .child(crate::ui::fold_arrow(expanded, crate::ui::glyph(if expanded { "ui-caret-down" } else { "ui-caret-right" }, 10., pal.text)))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if !this.collapsed.remove(&id2) {
                             this.collapsed.insert(id2.clone());
@@ -751,7 +751,7 @@ impl VisibilityDialog {
                 div()
                     .id(SharedString::from(format!("vis-rchev-{key}")))
                     .cursor_pointer()
-                    .child(crate::ui::glyph(if expanded { "ui-caret-down" } else { "ui-caret-right" }, 10., pal.text))
+                    .child(crate::ui::fold_arrow(expanded, crate::ui::glyph(if expanded { "ui-caret-down" } else { "ui-caret-right" }, 10., pal.text)))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if !this.rules_collapsed.remove(&key2) {
                             this.rules_collapsed.insert(key2.clone());

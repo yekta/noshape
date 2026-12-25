@@ -966,7 +966,7 @@ impl StartView {
         let pal = p();
         let items = self.frame_selection_items();
         let view = cx.entity();
-        let heading = |label: String| h_flex().h(px(32.)).gap(px(8.)).text_size(px(17.33)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(os::glyph(os::GLYPH_CHEVRON_DOWN, 12., pal.text)).child(label);
+        let heading = |label: String| h_flex().h(px(32.)).gap(px(8.)).text_size(px(17.33)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(crate::ui::fold_arrow(true, os::glyph(os::GLYPH_CHEVRON_DOWN, 12., pal.text))).child(label);
         // Only the rows in sight are built (2,000 selected took ~15 ms of layout a frame); the others are one spacer.
         const SEL_ROW_H: f32 = 36.;
         let built = rows_of(self.sel_clip.get(), 100., SEL_ROW_H);
@@ -2102,7 +2102,7 @@ impl StartView {
         let open = self.labels_open;
         let nav = &noshape_ui::t().start.nav;
         let after = noshape_ui::floating();
-        let arrow = |here: bool| here.then(|| os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 10., pal.text));
+        let arrow = |here: bool| here.then(|| crate::ui::fold_arrow(open, os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 10., pal.text)));
         let mut col = v_flex().joined().child(
             h_flex()
                 .id("nav-labels")
