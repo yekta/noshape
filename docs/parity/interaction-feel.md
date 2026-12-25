@@ -2380,6 +2380,7 @@ Evidence: live/studios/fv-1121/ (times.json, recheck/); behaviours "studios fv-1
 | Note's leader: its end dragged / pressed beside the text | the end moves, orange while held / the bend moves sideways, nothing selected after | hm1224-drw-leaderdrag2 | = (3cc30f3923, 8169165caf) |
 | Cutting line: its end / its arrow dragged | the end slides along the line and stays there / the line is selected | hm1224-drw-sectline, -sectiondrag | = (0a03936549) |
 | Detail circle | moves by its centre grip only | hm1225-drw-detail3 | = (0a03936549) |
+| A hole's callout in the 3D view, seen from all sides | its text runs along the sketch's x (never its y), reads left to right on the screen and is never mirrored; upright it reads upwards; its place stays, the shelf under the text's feet, the leader at the shelf's end by the hole | hm1225-holecall-plane, -turn, -upright, -top, -bottom, -back | = (`hole_callout.rs`) |
 | Undo in a drawing | leaves nothing selected | hm1224-drw-sectiondrag s64, -sectline s49, -viewdrag2 s23 | = (db884d280a) |
 | Dimension's first edge after the click | stays orange (55 px of the line in both takes; the state reader misses it behind the dimension's glyphs) | hm1224-drw-box s15 | = |
 
