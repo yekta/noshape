@@ -171,7 +171,7 @@ impl DrawingEditor {
                 }))
         };
         let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut CentermarkDlg, bool), cx: &mut Context<Self>| {
-            div().h(px(26.)).px(px(4.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(id).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
+            div().h(px(26.)).px(noshape_ui::inset(4.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(id).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
                 if let Some(d) = &mut this.centermark_dlg {
                     f(d, *v);
                 }
@@ -188,7 +188,7 @@ impl DrawingEditor {
             }
             serde_json::json!({ "kind": "drawing-panel", "title": "Centermark", "text": text })
         });
-        let mut body = v_flex().p(px(3.)).child(h_flex().map(noshape_ui::page_tabs).child(tab("cm-single", "Single", 0, cx)).child(tab("cm-circ", "Circular", 1, cx)).child(tab("cm-lin", "Linear", 2, cx)));
+        let mut body = v_flex().p(px(3.)).child(h_flex().map(|d| noshape_ui::tabs_at(d, 0.)).child(tab("cm-single", "Single", 0, cx)).child(tab("cm-circ", "Circular", 1, cx)).child(tab("cm-lin", "Linear", 2, cx)));
         match d.mode {
             1 => {
                 body = body
@@ -201,7 +201,7 @@ impl DrawingEditor {
             _ => {}
         }
         // Entities to include: a chip per circle (live 2146).
-        let mut field = v_flex().mx(px(4.)).my(px(3.)).p(px(3.)).border_1().border_color(pal.accent).bg(gpui_kit::rgb(0xe8f1fb)).map(|d| noshape_ui::pane_picks(d, true)).text_size(px(12.)).child("Entities to include");
+        let mut field = v_flex().mx(noshape_ui::inset(4.)).my(px(3.)).p(px(3.)).border_1().border_color(pal.accent).bg(gpui_kit::rgb(0xe8f1fb)).map(|d| noshape_ui::pane_picks(d, true)).text_size(px(12.)).child("Entities to include");
         for i in 0..d.picks.len() {
             field = field.child(h_flex().h(px(22.)).gap(px(6.)).map(noshape_ui::pane_pick).child(format!("Circle/ellipse/arc {}", i + 1)).child(div().id(("cm-x", i)).cursor_pointer().child("×").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                 if let Some(d) = &mut this.centermark_dlg
@@ -220,15 +220,15 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(220.))
                 .bg(pal.dialog_bg)
+                .map(|d| noshape_ui::drawing_room(d, 220., 3.))
                 .map(noshape_ui::drawing_card)
                 .text_color(pal.text)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
+                    noshape_ui::padded_header(noshape_ui::drawing_header(), 3.)
                         .child(noshape_ui::drawing_title("Centermark"))
                         .child(
                             div()

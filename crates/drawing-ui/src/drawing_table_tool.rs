@@ -136,7 +136,7 @@ impl DrawingEditor {
         let row = |label: &'static str, input: &Entity<InputState>| {
             h_flex()
                 .h(px(28.))
-                .pl(px(10.))
+                .pl(px(noshape_ui::padded_side(10., 6.)))
                 .child(div().w(px(67.)).text_size(px(12.)).child(label))
                 .child(div().w(px(121.)).h(px(26.)).flex().items_end().border_b_1().border_color(gpui_kit::rgb(0xdddddd)).text_size(px(13.33)).map(noshape_ui::input_box).child(Input::new(input).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).small()))
                 .into_any_element()
@@ -157,16 +157,16 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(200.))
                 .pb(px(3.))
                 .bg(pal.dialog_bg)
+                .map(|d| noshape_ui::drawing_room(d, 200., 6.))
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
+                    noshape_ui::padded_header(noshape_ui::drawing_header(), 6.)
                         .child(noshape_ui::drawing_title("Table"))
                         .child(div().id("tt-ok").map(|d| noshape_ui::drawing_apply(d, !placed)).when(placed, |e| e.cursor_pointer()).child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                             // ✓ stays disabled until the table is placed (live 530).
@@ -179,20 +179,20 @@ impl DrawingEditor {
                 .child(div().h(px(4.)))
                 .child(row("Rows", &d.rows))
                 .child(row("Columns", &d.cols))
-                .child(div().pl(px(9.)).h(px(26.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("tt-title").label("Title row").checked(title_row).on_click(cx.listener(|this, v: &bool, _, cx| {
+                .child(div().pl(px(noshape_ui::padded_side(9., 6.))).h(px(26.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("tt-title").label("Title row").checked(title_row).on_click(cx.listener(|this, v: &bool, _, cx| {
                     if let Some(d) = &mut this.table_tool {
                         d.title_row = *v;
                     }
                     cx.notify();
                 }))))
-                .child(div().pl(px(9.)).h(px(26.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("tt-header").label("Header row").checked(header_row).on_click(cx.listener(|this, v: &bool, _, cx| {
+                .child(div().pl(px(noshape_ui::padded_side(9., 6.))).h(px(26.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("tt-header").label("Header row").checked(header_row).on_click(cx.listener(|this, v: &bool, _, cx| {
                     if let Some(d) = &mut this.table_tool {
                         d.header_row = *v;
                     }
                     cx.notify();
                 }))))
-                .child(div().pl(px(11.)).pt(px(4.)).h(px(24.)).text_size(px(12.)).child("Select fixed corner"))
-                .child(h_flex().pl(px(16.)).pt(px(6.)).gap(px(24.)).children(corners))
+                .child(div().pl(px(noshape_ui::padded_side(11., 6.))).pt(px(4.)).h(px(24.)).text_size(px(12.)).child("Select fixed corner"))
+                .child(h_flex().pl(px(noshape_ui::padded_side(16., 6.))).pt(px(6.)).gap(px(24.)).children(corners))
                 .into_any_element(),
         )
     }

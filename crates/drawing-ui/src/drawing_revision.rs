@@ -364,7 +364,7 @@ impl DrawingEditor {
             crate::drawing_panels::panel_text(serde_json::json!({ "kind": "drawing-panel", "title": "Revision table", "fields": fields }), text.0)
         });
         let order = select("rev-order", [("Top to bottom", !d.newest_top), ("Bottom to top", d.newest_top)], |d, i| d.newest_top = i == 1);
-        let row = |label: &'static str, body: AnyElement| h_flex().h(px(30.)).px(px(6.)).child(div().w(px(90.)).text_size(px(12.)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(px(30.)).px(noshape_ui::inset(6.)).child(div().w(px(90.)).text_size(px(12.)).child(label)).child(body).into_any_element();
         let corner = d.corner;
         let corner_btn = |k: TableCorner, name: &'static str, cx: &mut Context<Self>| {
             let on = corner == k;
@@ -403,15 +403,15 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(250.))
                 .bg(pal.dialog_bg)
+                .map(|d| noshape_ui::drawing_room(d, 250., 3.))
                 .map(noshape_ui::drawing_card)
                 .text_color(pal.text)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
+                    noshape_ui::padded_header(noshape_ui::drawing_header(), 3.)
                         .child(noshape_ui::drawing_title("Revision table"))
                         .when(!inserting, |h| h.child(header_btn("rev-ok", true, cx)))
                         .child(header_btn("rev-cancel", false, cx)),
@@ -423,7 +423,7 @@ impl DrawingEditor {
                         .child(row("Visible rows", rows.into_any_element()))
                         .child(row("Order", order.into_any_element()))
                         .child(
-                            div().px(px(6.)).py(px(4.)).child(crate::drawing_chrome::DrCheckbox::new("rev-hide").label("Hide revision callouts no longer shown in the table").checked(hide).on_click(cx.listener(|this, v: &bool, _, cx| {
+                            div().px(noshape_ui::inset(6.)).py(px(4.)).child(crate::drawing_chrome::DrCheckbox::new("rev-hide").label("Hide revision callouts no longer shown in the table").checked(hide).on_click(cx.listener(|this, v: &bool, _, cx| {
                                 if let Some(d) = &mut this.revision_dlg {
                                     d.hide_callouts = *v;
                                 }
@@ -431,7 +431,7 @@ impl DrawingEditor {
                             }))),
                         )
                         .child(row("Fixed corner", h_flex().gap(px(4.)).children(corners).into_any_element()))
-                        .when(inserting, |v| v.child(div().px(px(6.)).py(px(4.)).text_size(px(12.)).text_color(pal.text_muted).child("Click in the drawing to place the table"))),
+                        .when(inserting, |v| v.child(div().px(noshape_ui::inset(6.)).py(px(4.)).text_size(px(12.)).text_color(pal.text_muted).child("Click in the drawing to place the table"))),
                 )
                 .into_any_element(),
         )

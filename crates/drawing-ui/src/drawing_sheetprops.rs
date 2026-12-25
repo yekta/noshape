@@ -229,7 +229,7 @@ impl DrawingEditor {
         let row = |label: &'static str, body: AnyElement, extra: Option<AnyElement>| {
             h_flex()
                 .h(px(28.))
-                .child(div().w(px(85.)).flex_none().pl(px(5.)).text_size(px(12.)).text_color(pal.text).child(label))
+                .child(div().w(px(85.)).flex_none().pl(noshape_ui::inset(5.)).text_size(px(12.)).text_color(pal.text).child(label))
                 .child(div().flex_1().min_w_0().child(body))
                 .child(div().w(px(26.)).ml(px(2.)).flex_none().children(extra))
         };
@@ -453,15 +453,15 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(299.))
                 .bg(pal.dialog_bg)
+                .map(|d| noshape_ui::drawing_room(d, 299., 3.))
                 .map(noshape_ui::drawing_card)
                 .text_color(pal.text)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
+                    noshape_ui::padded_header(noshape_ui::drawing_header(), 3.)
                         .child(noshape_ui::drawing_title("Sheet properties"))
                         .child(
                             div()

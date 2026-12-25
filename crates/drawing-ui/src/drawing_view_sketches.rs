@@ -76,15 +76,15 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(240.))
                 .bg(pal.dialog_bg)
+                .map(|d| noshape_ui::drawing_room(d, 240., 6.))
                 .map(noshape_ui::drawing_card)
                 .text_color(pal.text)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
+                    noshape_ui::padded_header(noshape_ui::drawing_header(), 6.)
                         .child(noshape_ui::drawing_title("Show/hide sketches"))
                         .child(header_btn("vs-ok", true, cx))
                         .child(header_btn("vs-cancel", false, cx)),

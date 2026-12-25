@@ -1374,7 +1374,7 @@ impl DrawingEditor {
             )
             .child(
                 h_flex()
-                    .map(noshape_ui::page_tabs).child(tab_btn("dr-ch-cur", "Current document", !self.chooser.other).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(0.))).child(tab_btn("dr-ch-cur", "Current document", !self.chooser.other).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.chooser.other = false;
                         cx.notify();
                     })))
