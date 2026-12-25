@@ -770,3 +770,5 @@ Not exempt: c2-config-parts-standoffs, edge (0, 0, 0.125) with propagation. The 
 
 ## 2026-12-25 06:13, library upgrades no longer restart our background units (lead)
 At 06:10 the daily apt upgrade of this machine restarted every systemd-run unit from its first line. /etc/needrestart/conf.d/noshape.conf now leaves units named lead-, land-relay-, bool-, qa-, psui-, skasm-, core-, design-, look- and live2- alone: name yours that way. A unit's script should still skip work whose result is already there.
+
+- 2026-12-25 07:25 OCCT patches 0043-0046 are installed since 07:25 on vibe2, the local machine, spark, ymini and ymini2 (old libraries kept as `.pre0043`); bool-endless may land. Main's tests pass with them. A like-for-like build of v0.4.113 or older takes its libraries from the `.pre0043` files.
