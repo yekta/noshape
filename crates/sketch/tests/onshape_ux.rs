@@ -2130,6 +2130,35 @@ fn dragging_a_dimensioned_fillet_moves_its_centre_through_the_pointer() {
     }
 }
 
+/// Live2 hm1224-dimfil s463, s417 (two takes): a 36.07 x 25.6 rectangle, its bottom left corner filleted R5; the arc's end
+/// on the bottom side dragged up and right. The corner comes along, the arc stays inside it, the top right
+/// corner stays.
+#[test]
+fn a_fillets_end_dragged_across_its_own_corner_keeps_the_arc_inside() {
+    let mut sk = Sketch::new();
+    let r = sk.corner_rectangle(v(0.0, 0.0), v(36.07, 25.6));
+    let far = |a: f64, b: f64| move |sk: &Sketch, p: &EntityId| (sk.point(*p).unwrap() - v(a, b)).length();
+    let near = |sk: &Sketch, x: f64, y: f64| r.points.iter().copied().min_by(|p, q| far(x, y)(sk, p).total_cmp(&far(x, y)(sk, q))).unwrap();
+    let (corner, opposite) = (near(&sk, 0.0, 0.0), near(&sk, 36.07, 25.6));
+    sk.fillet_corner(corner, 5.0).unwrap();
+    assert!(sk.solve().is_solved());
+    let arc = sk.entities().find(|e| matches!(e.geometry, Geometry::Arc { .. })).unwrap();
+    let Geometry::Arc { center, start, end, .. } = arc.geometry else { unreachable!() };
+    let bottom = [start, end].into_iter().min_by(|a, b| sk.point(*a).unwrap().y.total_cmp(&sk.point(*b).unwrap().y)).unwrap();
+    // (Every step solves from the press, as the editor's drag does; 463: 1.65 mm right and 5.51 up, 417: the corner itself.)
+    for (dragged, from, by) in [(bottom, v(5.0, 0.0), v(2.15, 5.6)), (corner, v(0.0, 0.0), v(5.5, 5.78))] {
+        for i in 1..=20 {
+            let to = from + by * (i as f64 / 20.0);
+            let mut s = sk.clone();
+            assert!(s.drag(&[(DragHandle::Point(dragged), to)]).drag_solved);
+            let (c, e) = (s.point(center).unwrap(), s.point(bottom).unwrap());
+            assert!((c - e - v(0.0, 5.0)).length() < 1e-3, "step {i} to {to:.3?}: the centre {c:.3?} above the end {e:.3?}");
+            assert!((s.point(opposite).unwrap() - v(36.07, 25.6)).length() < 1e-3, "step {i}: {:?}", s.point(opposite));
+            assert!((s.point(dragged).unwrap() - to).length() < 1e-3, "step {i}: {:?}", s.point(dragged));
+        }
+    }
+}
+
 /// Live sk553-trim-drag-slow-fit: a trim drag through a cross's upper arm, then its right arm leaves the corner one
 /// Coincident (the arms' ends together), not one per trim.
 #[test]

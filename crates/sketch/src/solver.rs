@@ -19,6 +19,7 @@ use crate::drag_hold::LevelMiddle;
 use crate::dof::{analyze_component, SparseRow};
 use crate::entities::{EntityKind, Geometry};
 use crate::equations::{Builder, Eq, EqKind, Lookup};
+use crate::geom::Curve2;
 use crate::ids::{ConstraintId, EntityId};
 use crate::linalg::EnvelopeSolver;
 use crate::sketch::Sketch;
@@ -198,6 +199,14 @@ enum Owner {
 enum Src {
     Constraint(ConstraintId),
     Internal,
+}
+
+/// A line running on tangent from an arc's end. `at_end`: the arc's second end; `from_second`: the line's second.
+struct ArcJoint {
+    arc: EntityId,
+    line: EntityId,
+    at_end: bool,
+    from_second: bool,
 }
 
 struct Params {
@@ -2512,6 +2521,82 @@ impl Sketch {
     /// Constraint states come from the last analysis if the sketch structure
     /// has not changed since.
     pub fn drag(&mut self, handles: &[(DragHandle, DVec2)]) -> SolveReport {
+        let smooth = self.smooth_arc_joints();
+        if smooth.is_empty() {
+            return self.drag_at_once(handles);
+        }
+        let start = self.clone();
+        let report = self.drag_at_once(handles);
+        if !report.drag_solved || !smooth.iter().any(|j| self.is_cusp(j)) {
+            return report;
+        }
+        // Dragged further than an arc's radius at once, the arc can land mirrored, the nearest solution (a fillet inside
+        // out): in steps it keeps its side (live2 hm1224-dimfil s463).
+        let Some((stepped, r)) = start.drag_in_steps(handles, &smooth) else { return report };
+        *self = stepped;
+        r
+    }
+
+    /// The drag walked from here in steps shorter than the arcs that turned over at once; none if one still does.
+    fn drag_in_steps(&self, handles: &[(DragHandle, DVec2)], smooth: &[ArcJoint]) -> Option<(Sketch, SolveReport)> {
+        const MOST: f64 = 24.0;
+        let from = |h: &DragHandle| match *h {
+            DragHandle::Point(id) => self.point(id),
+            DragHandle::Entity { grab, .. } => Some(grab),
+        };
+        let paths: Vec<(DragHandle, DVec2, DVec2)> = handles.iter().map(|(h, to)| Some((*h, from(h)?, *to))).collect::<Option<_>>()?;
+        let far = paths.iter().map(|(_, a, b)| a.distance(*b)).fold(0.0, f64::max);
+        let least = smooth.iter().filter_map(|j| self.radius_of(j.arc)).fold(f64::INFINITY, f64::min);
+        let steps = (2.0 * far / least).ceil();
+        if !(1.0..=MOST).contains(&steps) {
+            return None;
+        }
+        let mut s = self.clone();
+        let mut last = None;
+        for k in 1..=steps as usize {
+            let at = |a: DVec2, b: DVec2, k: usize| a.lerp(b, k as f64 / steps);
+            let now: Vec<(DragHandle, DVec2)> = paths.iter().map(|(h, a, b)| {
+                let h = match *h {
+                    DragHandle::Entity { id, .. } => DragHandle::Entity { id, grab: at(*a, *b, k - 1) },
+                    p => p,
+                };
+                (h, at(*a, *b, k))
+            }).collect();
+            last = Some(s.drag_at_once(&now)).filter(|r| r.drag_solved);
+            if last.is_none() || smooth.iter().any(|j| s.is_cusp(j)) {
+                return None;
+            }
+        }
+        last.map(|r| (s, r))
+    }
+
+    fn end_places(&self, id: EntityId) -> Option<(DVec2, DVec2)> {
+        let (a, b) = self.endpoints(id)?;
+        Some((self.point(a)?, self.point(b)?))
+    }
+
+    /// The lines that run on from an arc's end, tangent to it.
+    fn smooth_arc_joints(&self) -> Vec<ArcJoint> {
+        self.constraints().filter_map(|c| {
+            let ConstraintKind::Tangent { a, b } = c.kind else { return None };
+            let (arc, line) = if self.kind(a) == Some(EntityKind::Arc) { (a, b) } else { (b, a) };
+            let (a, b) = self.end_places(arc).filter(|_| self.kind(arc) == Some(EntityKind::Arc))?;
+            let (p, q) = self.end_places(line).filter(|_| self.kind(line) == Some(EntityKind::Line))?;
+            let near = 1e-6 * self.radius_of(arc)?;
+            [(false, false), (false, true), (true, false), (true, true)].into_iter()
+                .find(|(at_end, far_end)| (if *at_end { b } else { a }).distance(if *far_end { q } else { p }) <= near)
+                .map(|(at_end, from_second)| ArcJoint { arc, line, at_end, from_second })
+        }).filter(|j| !self.is_cusp(j)).collect()
+    }
+
+    /// Whether the line now doubles back along the arc.
+    fn is_cusp(&self, j: &ArcJoint) -> bool {
+        let (Some(Curve2::Arc { center, .. }), Some((a, b)), Some((p, q))) = (self.curve(j.arc), self.end_places(j.arc), self.end_places(j.line)) else { return false };
+        let onward = if j.at_end { (b - center).perp() } else { -(a - center).perp() };
+        onward.dot(if j.from_second { p - q } else { q - p }) < 0.0
+    }
+
+    fn drag_at_once(&mut self, handles: &[(DragHandle, DVec2)]) -> SolveReport {
         // A polygon's centre: the polygon goes where live puts it, the solve keeping it there.
         if let [(DragHandle::Point(cp), to)] = *handles
             && let Some(before) = self.place_polygon_about(cp, to)
