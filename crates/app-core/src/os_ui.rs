@@ -99,6 +99,7 @@ pub fn plain(data: &'static [u8], size: f32) -> &'static [u8] {
         GLYPH_CHEVRON_RIGHT if size >= 14. => PLAIN_CHEVRON_RIGHT,
         GLYPH_CHECK_BOLD if size >= 14. => PLAIN_CHECK,
         GLYPH_MODAL_CLOSE => PLAIN_CROSS,
+        GLYPH_CLOSE if size >= 14. => PLAIN_CROSS,
         GLYPH_CROSS_BOLD => PLAIN_CROSS_SMALL,
         _ => data,
     }
@@ -107,7 +108,8 @@ pub fn plain(data: &'static [u8], size: f32) -> &'static [u8] {
 pub fn glyph(data: &'static [u8], size: f32, color: impl Into<Hsla>) -> Icon {
     // One arrow for every dropdown. (No negative margin: it would narrow the whole button.)
     let arrow = noshape_ui::floating() && matches!(data, GLYPH_CARET | GLYPH_CARET_UP) && size < 12.;
-    let side = if arrow { noshape_ui::arrow_size() } else { size };
+    let cross = matches!(data, GLYPH_CLOSE | GLYPH_MODAL_CLOSE);
+    let side = if arrow { noshape_ui::arrow_size() } else if cross { crate::ui::close_mark("close", size) } else { size };
     Icon::empty().data(plain(data, side)).size(px(side)).m(px((size - side).max(0.) / 2.)).text_color(color.into())
 }
 
