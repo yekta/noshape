@@ -1,11 +1,11 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-25 22:20 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
+Updated 2026-12-25 22:57 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
 when a line here points there).
 
 ## Now
 
-**State 12-25 22:20.** Orders in force: the lead's of 21:49: b8 lands when all 4,076 takes are played, none worse than on main without a
+**State 12-25 22:57.** Orders in force: the lead's of 21:49: b8 lands when all 4,076 takes are played, none worse than on main without a
 named reason, with SKETCH-FILLET-GAP-ESCAPE and its test; a player run with fewer takes than its list fails loudly (done); meanwhile the
 961 takes first played today, biggest cause first. At most 40 lines per command, hand off at 180k.
 **On main:** b6 (41dbad6934 to 0f18f2f710) and b7 (2618e957).
@@ -17,16 +17,22 @@ exactly 8 px right, all fixed. **It waits only for unit skasm-b9n** (ymini: all 
 "END ok, 4076 of 4076" or INCOMPLETE; b9q.cmp is against b7q.res). Then rebase, land.sh in a unit, report, tell psui (its press outside
 sketches takes b8's jump test as the pattern; psui's 15b994688e touches the same files, merges cleanly).
 **b9 = agent/skasm-b9 in worktree skasm-next**, on b8's tip before its rebase (e8ac6c9970, tag skasm-b8-pre): `git rebase --onto origin/main
-e8ac6c9970` once b8 is on main. 27450be6a5 (a quick click on an edge's middle takes its Midpoint), efb15220ca (a spline's second point is
-level with a line's end, never with its own free first point), 6a2a8389a4 (a quick click in a closed profile takes its region), 7f7b658a14
-(Mirror's first quick click on the Origin takes the line), 4079fbd725 (Trim keeps the Midpoint), ef916125b6 (Transform's turn without sign), and
-uncommitted the spline's end arm drag (hm1218-armdrag2, ticket SPLINE-ARM-DRAG-RESHAPE: the editor left out the other end's tip) and the
-player's aim for older takes of a point in space (six sketch-hover-* takes: their pixel was written rounded, the pointer went below).
-Running: scn.sh (scene + sketch tests, spark, scn.txt), b9t.sh (UI tests with and without the fixes and 33 drawn takes, ymini2, b9t.txt),
-dbg.sh (seven sketch-hover takes, vibe2, dbg.log). Then: full UI suite, all takes and selnew.lst, land.
+e8ac6c9970` once b8 is on main. All committed, tip 8097cee203: 27450be6a5 (a quick click on an edge's middle takes its Midpoint), 947a2457f6 (a
+spline's second point is level with a line's end, never with its own free first point), d73f2f5584 (a quick click in a closed profile takes its
+region), f0bb76965f (Mirror's first quick click on the Origin takes the line), 75379db0e5 (Trim keeps the Midpoint), 338885062d (Transform's turn
+without sign), 0c4eab99eb (a selected spline's end arm drag, hm1218-armdrag2: closes SPLINE-ARM-DRAG-RESHAPE), 8097cee203 (player: older takes of a
+point in space aim one pixel below their rounded record; five of six sketch-hover-* takes match with it). Scene and sketch tests green (spark, 22:17).
+**Running at the hand-off (units):** skasm-b9n (b8's full run, playing on ymini since 22:5x, b9y.log), skasm-b9t (b9's UI tests with and without the
+fixes, two must fail without: a_press_right_after..., a_step_of_a_take...; then 33 drawn takes into b9s; ymini2, b9t.txt), skasm-dbg (vibe2, dbg.txt).
+Then for b9: full UI suite, all takes and selnew.lst, land.
+**Tilted-view clicks, half traced:** a quick click right on a curve takes nothing in five takes (11 clicks; isoq.py DIR lists them; 104 others match).
+Traced in sketch-hover-construction-states s14/s15: hover_by_place returns early because hover_constraint is set, a constraint tile being under
+the pointer; live takes the line. Not known yet: does the app put a tile there too, or only the player. skasm-dbg prints the tiles' boxes
+(`grep -a "SKDBG.*overlay true" dbg.txt`; the prints are dbg-tile.patch, not in the worktree). If it is the app's, the fix goes into b9.
+circular-pattern s34/s39 had no tile in the trace (the click took entity 1): look at its selection in dbg/ from the 22:55 run or play it again.
 **The 961, by cause:** bo128 x8 = the player's (SKETCH-CAP-FACE-FRAME-ORIGIN, matches in the app); a line begun at an edge's middle, `u` with
 Use, faces and edges picked, sk547 PERPENDICULAR: need drawing, b9g decides; hm1219-sktools*/-fillet/-mirror/-equal/-tangent: a js step,
-the player's; sketch-hover-construction-states s14 (iso view: a quick click on a line takes nothing, live the line): being read.
+the player's; the tilted-view clicks: above.
 Singles, listed: hole17 s7, sk550-trim-b-top s37, sk31-busy s46, sketch-hover-spline-states s18, ses-slotplate2 s187 (a slot's centre point).
 Asked live2 (relay): hm1225-levelpull (sk546-drag-horizontal-points s45), hm1225-edgebox (hm1220-roundval-mm s104), feel-flange s216's tiles.
 **The selection and the open box are compared too:** selcmp.py / foct.py DIR (/root/tmp/skasm). None worse with b8; what is left is psui's
