@@ -2,6 +2,17 @@
 
 **Output rule (lead)**: at most 40 lines per command, cut to 160 characters (`| cut -c1-160 | head -40`), only the lines of a file needed.
 
+## STATE 2026-12-25 19:06 UTC (newer than everything below)
+- Ring `1d51eb3386`: clippy and tests of all UI crates pass (app 68+7, app-core 134 at 18:58), the app builds on spark, the 200 % pictures looked at
+  and right (Create open, Tab onto Create, Fillet's menu, "+", Tab manager, Extrude, feature menu); copies in `/root/lead-scratch/design/ring/`.
+- Classic compare: pc1 566 same, 4 different (3 blinking carets, 1 tooltip at a timed step: drw-custom-table-properties.dark step 2, retaken 3 times
+  by unit `design-pcre` -> `pcre.out`), pc2 340 same, 0 different; pc3, pc4 wait in spark's queue (`pc3.out`, `pc4.out`). All clean -> land from
+  noshape-wt/design-ring (main has no code since its base), then picture paths to the lead, five lines, and the word to look.
+- Scale `2c07481c40` (two commits on the ring): new are the value boxes of the 3D view and Measure on the steps, `crates/ui/src/step_tests.rs` (every
+  item's drawn height), the guard's kind "height". Clippy and tests of `63a2146fbd` (WITHOUT these) run on ymini (`scalea.log`) and ymini2
+  (`scaleb.log`: Part Studio, assembly, drawing, gallery); then freeze `2c07481c40` and run both again.
+- Still typed: `drawing.rs` 22 and 26 (picks, setting rows): with design-screens, which changes that file.
+
 ## NOW: one ring, one menu, one scale (the user, through the lead, 12-25). Rules in docs/DESIGN.md
 "Rounding is a scale", "One focus ring", "A menu stands 4 px from what opened it", "Items come in five sizes", "One thing is drawn by one
 component". Order (lead, 12-25 17:1x): A lands first, then B in small lands (crates/theme and crates/ui first), then my screens. Picture paths
