@@ -3003,13 +3003,23 @@ impl SketchEditor {
         let own_centre = self.radius_point().then(|| self.clicks[0].pos);
         // (Nor, for a centre point arc's end, a point off its circle or another than the Origin, as above.)
         let arc = (self.tool == Tool::CenterArc && self.clicks.len() == 2).then(|| (self.clicks[0].pos, self.clicks[0].pos.distance(self.clicks[1].pos)));
+        let tangents = if self.radius_point() { self.circle_tangents(sk, p) } else { Vec::new() };
+        // (Nor a line's end the circle would touch its line at, less than 0.4 px off: live2 hm1224-rimend, 15 of 15 cells,
+        // the centre plumb over the end; 2 px beside it, 16 of 16, the end.)
+        let touched = |q: DVec2| {
+            own_centre.is_some_and(|c| {
+                tangents.iter().filter_map(|t| line_of(sk, t.entity?)).any(|(a, b)| {
+                    (a.distance(q) < 1e-12 || b.distance(q) < 1e-12) && (b - a).try_normalize().is_some_and(|d| (c - q).dot(d).abs() < self.world_per_px * 0.4)
+                })
+            })
+        };
         let not_own_centre = |i: &Inference| {
-            own_centre.is_none_or(|c| i.position.distance(c) > 1e-9)
+            own_centre.is_none_or(|c| i.position.distance(c) > 1e-9 && !touched(i.position))
                 && arc.is_none_or(|(c, r)| on_origin(i) && (i.position.distance(c) - r).abs() <= self.world_per_px * 1e-3)
         };
         if self.radius_point() {
             all.retain(|i| matches!(i.kind, InferenceKind::Endpoint | InferenceKind::Center) && not_own_centre(i));
-            all.extend(self.circle_tangents(sk, p));
+            all.extend(tangents.iter().cloned());
             all.sort_by(|x, y| x.priority.cmp(&y.priority).then(x.distance.total_cmp(&y.distance)));
         }
         let mut best = all.first().cloned();
@@ -32384,6 +32394,25 @@ mod tests {
         assert!(on && !level && at.distance(mm(32.0984, 39.1647)) < 1e-6, "{on} {level} {at:?}");
         let (on, level, _) = end(31.5558 + 5.0 * px);
         assert!(on && level, "5 px: {on} {level}");
+    }
+
+    /// Live2 hm1224-rimend: a circle's rim clicked at a level line's end, the centre plumb over the end: tangent to the line;
+    /// the centre 2 px beside it: on the end.
+    #[test]
+    fn a_circle_centred_over_a_lines_end_touches_the_line_there() {
+        for (off, tangent) in [(0.0, true), (2.0, false)] {
+            for (dx, dy) in [(0.0, 0.0), (2.0, 0.0), (-2.0, 0.0), (0.0, 2.0), (0.0, -2.0)] {
+                let (mut ed, mut d) = editor(Tool::Circle);
+                let l = d.sketch.add_line(v(-30e-3, -20e-3), v(10e-3, -20e-3));
+                let px = ed.world_per_px;
+                ed.pointer_move(&mut d, v(10e-3 + off * px, -10e-3), true, false);
+                ed.tool_down(&mut d, v(10e-3 + off * px, -10e-3), None, true, false);
+                ed.tool_up(&mut d, v(10e-3 + off * px, -10e-3));
+                click(&mut ed, &mut d, v(10e-3 + dx * px, -20e-3 + dy * px));
+                let has = |t: bool| d.sketch.constraints().any(|k| if t { matches!(k.kind, ConstraintKind::Tangent { a, b } if a == l || b == l) } else { matches!(k.kind, ConstraintKind::Coincident { .. }) });
+                assert_eq!((has(true), has(false)), (tangent, !tangent), "centre {off} px, rim {dx}, {dy}: {:?}", d.sketch.constraints().map(|k| k.kind.clone()).collect::<Vec<_>>());
+            }
+        }
     }
 
     /// Live2 hm1219-hooksnap s460 (t1 = t2): that line drawn over two uprights on its way, in 2 mm steps, ends on the circle
