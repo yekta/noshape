@@ -167,6 +167,16 @@ pub fn free_callout(id: u64, c: [f64; 2], text: String, style: CalloutStyle) -> 
 }
 
 impl SheetPick<'_> {
+    /// Callout `a`'s leader end moved to `anchor`: the part of the edge there, else the one under it.
+    pub fn settle_callout_end(&self, a: &mut Annotation, anchor: &PickedPoint) {
+        if let AnnotationKind::Balloon { callout, .. } = &mut a.kind
+            && anchor.r.is_none()
+        {
+            callout.part = self.part_near(anchor.view, anchor.p);
+        }
+        self.finish_callout(a, anchor);
+    }
+
     /// A callout with a leader clicked on a face or a silhouette (no edge,
     /// no snap point): the part on the line of sight (qa5 D8).
     pub fn finish_callout(&self, a: &mut Annotation, anchor: &PickedPoint) {

@@ -194,14 +194,17 @@ impl DrawingEditor {
         let tol = self.tol_mm(noshape_scene::drawing_tools::PICKBOX_PX);
         let edge_at = |b: &BuiltSheet| b.hit_where(c, tol, &|t: &PickTarget| matches!(t, PickTarget::Edge { .. }));
         self.hover = self.built.as_deref().and_then(edge_at);
-        let (view, point, r) = match self.snap_at(c).or_else(|| self.any_point(c)) {
+        let on = self.snap_at(c).or_else(|| self.any_point(c));
+        let (view, point, r) = match on.clone() {
             Some(p) => (Some(p.view), p.p, p.r),
             None => (None, c, None),
         };
         let mut dr = self.drawing.clone();
         if let Some(a) = dr.sheets.get_mut(self.sheet).and_then(|s| s.annotations.iter_mut().find(|a| a.id == *id)) {
             *a = orig.clone();
-            ae::move_leader_end(a, *leader, view, point, r);
+            if ae::move_leader_end(a, *leader, view, point, r) && *leader == 0 && let Some(on) = &on {
+                self.pk().settle_callout_end(a, on);
+            }
         }
         self.set_preview(Some(dr), cx);
         // After the rebuild: the preview renumbers the picks.

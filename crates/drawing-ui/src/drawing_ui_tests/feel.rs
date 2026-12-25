@@ -5958,3 +5958,74 @@ fn views_not_found_after_their_computation_are_not_computed_again(cx: &mut TestA
     });
     assert_eq!((n, geoms), (2, views), "once quick, once exact, every view shown");
 }
+
+/// Live hm1225-drw-balloondrag (s54-92, two takes): a balloon's leader end stays wherever it is dropped, along its
+/// edge or inside a face, its number in place and the view too; the end takes the next drag; each drag undone by itself.
+#[gpui::test]
+fn a_balloons_leader_end_stays_where_it_is_dropped(cx: &mut TestAppContext) {
+    SUGGESTED.set(true);
+    SETUP.set(Some(|ctx, dw| {
+        let g = call(ctx, "drawing_get", json!({ "drawing": dw }));
+        let num = |v: &Value| v.as_f64().unwrap_or(0.0);
+        let long = |e: &Value| (num(&e["b"][0]) - num(&e["a"][0])).hypot(num(&e["b"][1]) - num(&e["a"][1]));
+        let edges = g["views"][0]["edges"].as_array().cloned().unwrap_or_default();
+        let e = edges.iter().filter(|e| e["type"] == "line").max_by(|a, b| long(a).total_cmp(&long(b))).expect("a view edge");
+        let mid = [(num(&e["a"][0]) + num(&e["b"][0])) / 2.0, (num(&e["a"][1]) + num(&e["b"][1])) / 2.0];
+        call(ctx, "drawing_callout", json!({ "drawing": dw, "anchor": mid, "position": [mid[0] + 45.0, mid[1] + 45.0], "text": "1" }));
+    }));
+    let (window, editor) = drawing(cx, "feel-balloon-tip-drag");
+    real_sheet(cx, window, &editor);
+    let state = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let e = editor.read(cx);
+            let a = e.current_sheet().annotations.iter().find(|a| matches!(a.kind, noshape_model::drawing::AnnotationKind::Balloon { .. })).cloned().expect("the balloon");
+            let path = e.leader_paths_of(&a).into_iter().next().expect("its leader").1.points;
+            let view = a.kind.view().expect("its view");
+            let v = e.built.as_ref().and_then(|b| b.placement(view)).expect("placed").to_sheet([0.0, 0.0]);
+            (a, path[path.len() - 1], v)
+        })
+    };
+    let drag = |cx: &mut TestAppContext, from: [f64; 2], to: [f64; 2]| {
+        let (p, q) = (at_window(cx, &editor, from), at_window(cx, &editor, to));
+        let mut v = VisualTestContext::from_window(window, cx);
+        v.simulate_mouse_move(p, None, Modifiers::default());
+        v.simulate_mouse_down(p, MouseButton::Left, Modifiers::default());
+        for k in [0.3, 0.6, 1.0] {
+            v.simulate_mouse_move(p + (q - p) * k, Some(MouseButton::Left), Modifiers::default());
+        }
+        draw(cx, window);
+        assert!(cx.update(|cx| matches!(editor.read(cx).drag, noshape_scene::drawing_tools::Drag::LeaderEnd { .. })), "the leader's end held");
+        let mut v = VisualTestContext::from_window(window, cx);
+        v.simulate_mouse_up(q, MouseButton::Left, Modifiers::default());
+        draw(cx, window);
+    };
+    let (first, tip, view) = state(cx);
+    // Along its edge, off the middle, then into the face; the way in is towards the view's middle.
+    let (along, inside) = cx.update(|cx| {
+        let e = editor.read(cx);
+        let id = first.kind.view().expect("its view");
+        let pl = e.built.as_ref().and_then(|b| b.placement(id)).expect("placed");
+        let points = e.geoms.get(&id).expect("its geometry").edges.iter().filter(|e| e.visible).flat_map(|e| &e.points).map(|p| pl.to_sheet(*p));
+        let c = points.fold([f64::MAX, f64::MAX, f64::MIN, f64::MIN], |m, p| [m[0].min(p[0]), m[1].min(p[1]), m[2].max(p[0]), m[3].max(p[1])]);
+        let mid = [(c[0] + c[2]) / 2.0, (c[1] + c[3]) / 2.0];
+        let level = (c[2] - c[0]) * f64::from(u8::from((tip[1] - c[1]).abs() < 0.1 || (tip[1] - c[3]).abs() < 0.1));
+        (if level > 0.0 { [tip[0] + level * 0.13, tip[1]] } else { [tip[0], tip[1] + (c[3] - c[1]) * 0.13] }, [tip[0] + (mid[0] - tip[0]) * 0.31, tip[1] + (mid[1] - tip[1]) * 0.31])
+    });
+    let mut from = tip;
+    for (what, to) in [("along the edge", along), ("inside the face", inside)] {
+        drag(cx, from, to);
+        let (a, now, v) = state(cx);
+        assert!((now[0] - to[0]).hypot(now[1] - to[1]) < 0.75, "{what}: the end at {now:?}, dropped at {to:?}");
+        assert_eq!((a.position, v), (first.position, view), "{what}: the number and the view stay");
+        from = now;
+    }
+    let undo = |cx: &mut TestAppContext| {
+        VisualTestContext::from_window(window, cx).simulate_keystrokes("secondary-z");
+        draw(cx, window);
+        state(cx).1
+    };
+    let one = undo(cx);
+    assert!((one[0] - along[0]).hypot(one[1] - along[1]) < 0.75, "one undo: back on the edge ({one:?})");
+    let two = undo(cx);
+    assert!((two[0] - tip[0]).hypot(two[1] - tip[1]) < 1e-6, "two: where it was placed ({two:?})");
+}

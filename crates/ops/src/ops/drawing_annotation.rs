@@ -221,14 +221,16 @@ fn annotation_edit(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                 return Err(OpError::param("leader", &format!("the annotation has {} leader(s)", all.len())));
             }
             let built = t.m.built.clone();
-            let pick_at = |p: [f64; 2]| t.m.pick(&Tool::Note, &[], p).snap_at(p);
+            // A callout's end stays inside a face too.
+            let to_anchor = k == 0 && matches!(ann.kind, AnnotationKind::Balloon { .. });
+            let pick_at = |p: [f64; 2]| {
+                let pk = t.m.pick(&Tool::Note, &[], p);
+                pk.snap_at(p).or_else(|| if to_anchor { pk.any_point(p) } else { None })
+            };
             let snapped = match action {
                 "move_leader" => {
                     let p = pt_arg(a, "point")?;
-                    Some(match pick_at(p) {
-                        Some(q) => (Some(q.view), q.p, q.r),
-                        None => (None, p, None),
-                    })
+                    Some((p, pick_at(p)))
                 }
                 _ => None,
             };
@@ -256,9 +258,13 @@ fn annotation_edit(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                 "move_leader" => {
                     // Move by grip: onto a vertex, circle center or edge it
                     // attaches there, elsewhere it stays on the sheet.
-                    let (view, point, r) = snapped.expect("move_leader");
+                    let (p, landed) = snapped.expect("move_leader");
+                    let (view, point, r) = landed.clone().map_or((None, p, None), |q| (Some(q.view), q.p, q.r));
                     if !ae::move_leader_end(x, k, view, point, r) {
-                        return Err(OpError::param("point", "a callout's leader to its anchor only attaches to a model point"));
+                        return Err(OpError::param("point", "a callout's leader to its anchor only moves within a view"));
+                    }
+                    if to_anchor && let Some(q) = &landed {
+                        t.m.pick(&Tool::Note, &[], p).settle_callout_end(x, q);
                     }
                     "Move by grip"
                 }
