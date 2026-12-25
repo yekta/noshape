@@ -2503,7 +2503,7 @@ impl PartStudioView {
         // in from the end of its `#d7d7d7` underline (5 px from the panel's
         // edge, 2 px under the row's middle).
         let select_row = |label: &'static str, menu: AnyElement| h_flex().h(noshape_ui::measure_tall(26.)).px(side(5.)).gap(px(4.)).child(noshape_ui::measure_name(div()).child(label)).child(div().flex_1().mt(px(2.)).child(menu));
-        let select_face = |value: SharedString| noshape_ui::measure_choice(value, |c| crate::ui::glyph("ui-select-caret", 7., c).into_any_element());
+        let select_face = |value: SharedString| noshape_ui::measure_choice(value, |c| crate::ui::menu_arrow("ui-select-caret", 7., c).into_any_element());
         let type_menu = Button::new("measure-type")
             .custom(gpui_kit::component::button::ButtonCustomVariant::new(cx).color(noshape_ui::measure_select_fill()).foreground(pal.text.into()).hover(pal.row_hover.into()).active(pal.accent_soft.into()).shadow(false))
             .child(select_face(current_type.into()))

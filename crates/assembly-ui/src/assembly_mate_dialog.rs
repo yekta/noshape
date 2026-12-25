@@ -1545,7 +1545,7 @@ impl Render for MateDialog {
                                 div()
                                     .size(px(14.))
                                     .when(t == MateType::Tangent, |d| d.mt(px(4.)))
-                                    .mr(px(4.))
+                                    .mr(noshape_ui::inset(4.))
                                     .rounded_full()
                                     
                                     .flex()

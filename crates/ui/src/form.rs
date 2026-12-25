@@ -114,6 +114,16 @@ pub fn inset(own: f32) -> Pixels {
     px(if floating() { 0. } else { own })
 }
 
+/// The room beside the text of a field that has `own` there in Classic, beside its line.
+pub fn field_room(own: f32) -> f32 {
+    if floating() { t().form.pad - t().size.border } else { own }
+}
+
+/// The tick Classic draws at the end of a folded-out group's line; the new look has the line alone.
+pub fn group_tick(tick: Div) -> Div {
+    if floating() { tick.invisible() } else { tick }
+}
+
 /// The room beside the settings of a dialog that has `own` there.
 pub fn side_room(own: f32) -> f32 {
     if floating() { t().form.pad } else { own }
@@ -678,9 +688,11 @@ pub fn side_button(button: Stateful<Div>, on: bool, underlined: bool) -> Statefu
 }
 
 /// What stands under the settings: the preview slider, buttons, help.
-pub fn form_foot() -> Div {
+/// `own` is the room Classic keeps above it; the new look keeps the dialog's side margin below it.
+pub fn form_foot(own: f32) -> Div {
     let look = &t().form.foot;
-    line(look.gap).flex_none().h(px(look.height)).pl(px(look.left)).pr(px(look.right))
+    let foot = line(look.gap).flex_none().h(px(look.height)).pl(px(look.left)).pr(px(look.right));
+    if crate::floating() { foot.pt(px(t().space.xs)).pb(px(look.left)) } else { foot.pt(px(own)) }
 }
 
 /// The small button beside a dialog's slider; `on` while it holds.

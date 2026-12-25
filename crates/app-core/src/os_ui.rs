@@ -449,7 +449,7 @@ pub fn query_box_tip(id: impl Into<ElementId>, label: impl Into<SharedString>, t
         .child(
             div()
                 .id("query-label")
-                .px(px(6.))
+                .px(px(noshape_ui::field_room(6.)))
                 // Live (dom dialog-mate-connector): `pad 6px 6px 5px` on a
                 // 13.33 px line, 26 px with the border.
                 .when(empty, |d| d.pt(px(6.)).pb(px(5.)).line_height(px(13.33)).text_size(px(12.)))
@@ -466,7 +466,7 @@ pub fn query_box_tip(id: impl Into<ElementId>, label: impl Into<SharedString>, t
 /// Its text names entities (instances, mates, "Face of Extrude 1"): user
 /// text, never translated.
 pub fn query_row(id: impl Into<ElementId>, text: impl Into<SharedString>) -> Stateful<Div> {
-    h_flex().id(id).map(noshape_ui::list_item).h(px(24.)).pl(px(6.)).pr(px(4.)).gap(px(4.)).text_size(px(13.33)).text_color(crate::theme::rgba(noshape_ui::t().modal.picks_text)).child(div().flex_1().min_w_0().truncate().child(crate::ui::entity_text(text)))
+    h_flex().id(id).map(noshape_ui::list_item).h(px(24.)).pl(px(noshape_ui::field_room(6.))).pr(px(4.)).gap(px(4.)).text_size(px(13.33)).text_color(crate::theme::rgba(noshape_ui::t().modal.picks_text)).child(div().flex_1().min_w_0().truncate().child(crate::ui::entity_text(text)))
 }
 
 /// Hover/selected styling of a plain clickable row.

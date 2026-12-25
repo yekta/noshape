@@ -493,16 +493,16 @@ impl PartStudioView {
             let lib_items: Vec<AnyElement> = lib_items.collect();
             body = body.child(
                 h_flex()
-                    .pl(px(3.))
-                    .pr(px(4.))
+                    .pl(px(noshape_ui::padded_side(3., 5.)))
+                    .pr(px(noshape_ui::padded_side(4., 5.)))
                     .py(px(3.))
                     .joined()
-                    .gap(px(1.))
+                    .gap(px(noshape_ui::row_gap(1.)))
                     .child(
                         crate::ui_script::mark(div().id("matlib-select"), || "dropdown:Library".into())
                             .flex_1()
                             .h(px(32.))
-                            .px(px(5.))
+                            .pl(px(noshape_ui::side_room(5.))).pr(px(noshape_ui::side_room(5.)))
                             .flex()
                             .items_center()
                             .border_1()
@@ -511,7 +511,7 @@ impl PartStudioView {
                             .text_size(px(13.33))
                             .child(div().flex_1().truncate().child(libraries.get(library).cloned().unwrap_or_default()))
                             // Live (assign-material-01): a native select's 8 x 6 #777 arrow.
-                            .child(crate::ui::glyph("ui-select-caret", 8., gpui_kit::rgb(0x777777)))
+                            .child(crate::ui::menu_arrow("ui-select-caret", 8., gpui_kit::rgb(0x777777)))
                             .cursor_pointer()
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 if let Some(m) = &mut this.ui.material_panel {
@@ -531,7 +531,6 @@ impl PartStudioView {
                             .rounded(noshape_ui::corner(3.5))
                             .border_1()
                             .border_color(gpui_kit::rgb(0xaaaaaa))
-                            .map(noshape_ui::pane_button)
                             .cursor_pointer()
                             // Live (dom/dialog-assign-material): svg-icon-add-button, a 12 px "+" (2 px, #333).
                             .map(noshape_ui::pane_button)
@@ -747,7 +746,7 @@ impl PartStudioView {
                 .child(h_flex().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee))).map(|d| noshape_ui::tabs_at(d, 5.)).child(tab("mat-tab-lib", !custom && !variable, 0, cx)).child(tab("mat-tab-custom", custom, 1, cx)).child(tab("mat-tab-var", variable, 2, cx)))
                 .child(div().id("mat-body").flex_1().min_h_0().overflow_y_scroll().child(body))
                 // The dialog's help button at the bottom right (live 14 px, 4 px in).
-                .child(div().absolute().right(px(4.)).bottom(px(4.)).size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa))))
+                .child(div().absolute().right(px(noshape_ui::side_room(4.))).bottom(px(noshape_ui::side_room(4.))).size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa))))
                 .into_any_element(),
         )
     }

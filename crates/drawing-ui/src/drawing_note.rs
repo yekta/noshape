@@ -282,13 +282,13 @@ impl DrawingEditor {
             .text_color(gpui_kit::rgb(0x555555))
             .tooltip(crate::ui::tooltip("Font"))
             .child(div().flex_1().overflow_hidden().whitespace_nowrap().child(font_label))
-            .child(crate::ui::glyph("ui-select-caret", 8., gpui_kit::rgb(0x777777)));
+            .child(crate::ui::menu_arrow("ui-select-caret", 8., gpui_kit::rgb(0x777777)));
         let row1 = h_flex()
             .h(px(30.))
             .ml(px(-1.))
             .gap(px(1.))
             .child(with_menu(font_box, "note-font", true, true, fonts))
-            .child(field(75.).flex().items_center().pr(px(6.)).child(div().flex_1().child(Input::new(&height).appearance(false).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).xsmall())).child(crate::ui::glyph("ui-select-caret", 8., gpui_kit::rgb(0x777777))));
+            .child(field(75.).flex().items_center().pr(px(6.)).child(div().flex_1().child(Input::new(&height).appearance(false).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).xsmall())).child(crate::ui::menu_arrow("ui-select-caret", 8., gpui_kit::rgb(0x777777))));
 
         // Row 2: B I U S, Color, Line spacing, Horizontal alignment, List,
         // Vertical alignment, Note order.
@@ -552,7 +552,7 @@ impl DrawingEditor {
                 .opacity(if flag_on { 1.0 } else { noshape_ui::greyed(0.5) })
                 .when(flag_on, |d| d.cursor_pointer())
                 .child(div().flex_1().whitespace_nowrap().child(label))
-                .child(crate::ui::glyph("ui-select-caret", 8., gpui_kit::rgb(0x777777)))
+                .child(crate::ui::menu_arrow("ui-select-caret", 8., gpui_kit::rgb(0x777777)))
         };
         let flag_box = crate::drawing_chrome::DrCheckbox::new("note-flag").label("Flag notes").checked(flagged).disabled(item.is_none()).on_click(cx.listener(move |this, v: &bool, _, cx| {
             let (v, Some(i)) = (*v, item) else { return };

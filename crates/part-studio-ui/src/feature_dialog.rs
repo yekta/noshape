@@ -1492,7 +1492,7 @@ impl FeatureDialog {
             .flex_none()
             .relative()
             .child(div().absolute().left(px(10.)).top_0().bottom_0().w(px(1.)).bg(pal.border))
-            .child(div().absolute().left(px(10.)).bottom_0().w(px(5.)).h(px(1.)).bg(pal.border));
+            .child(noshape_ui::group_tick(div().absolute().left(px(10.)).bottom_0().w(px(5.)).h(px(1.)).bg(pal.border)));
         h_flex().w_full().items_stretch().child(indent).child(col).into_any_element()
     }
 
@@ -3430,7 +3430,7 @@ impl FeatureDialog {
                         .relative()
                         .pl(px(20.))
                         .child(div().absolute().left(px(8.)).top_0().bottom_0().w(px(1.)).bg(p().border))
-                        .when(level >= next, |d| d.child(div().absolute().left(px(3.)).bottom_0().w(px(10.)).h(px(1.)).bg(p().border)))
+                        .when(level >= next, |d| d.child(noshape_ui::group_tick(div().absolute().left(px(3.)).bottom_0().w(px(10.)).h(px(1.)).bg(p().border))))
                         .child(r)
                         .into_any_element()
                 })
@@ -5696,9 +5696,8 @@ impl Render for FeatureDialog {
                 // (dom/dialog-extrude-new): the frame ends 24.5 px under the
                 // list (22 px slider row + 2.5): 20 px after our 4 px body
                 // padding, its controls on the same line.
-                noshape_ui::form_foot()
+                noshape_ui::form_foot(if sketch { 0. } else { 2. })
                     .when(sketch, |d| d.min_h(px(25.)))
-                    .when(!sketch, |d| d.pt(px(2.)))
                     .text_size(px(13.33))
                     .text_color(pal.text_muted)
                     // Preview slider: before (left) to after (right) the feature.
@@ -5719,7 +5718,7 @@ impl Render for FeatureDialog {
                             .relative()
                             // Live (dom/dialog-sketch-empty): in the Sketch
                             // dialog's 25 px footer the help sits 10 px down.
-                            .top(px(if sketch { 1. } else { -2. }))
+                            .top(noshape_ui::inset(if sketch { 1. } else { -2. }))
                             .rounded_full()
                             .flex()
                             .items_center()

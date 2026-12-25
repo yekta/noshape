@@ -140,7 +140,7 @@ impl PartStudioView {
                         .text_size(px(12.))
                         .cursor_pointer()
                         .child(version.clone())
-                        .child(crate::ui::glyph("ui-select-caret", 8., gpui_kit::rgb(0x777777)))
+                        .child(crate::ui::menu_arrow("ui-select-caret", 8., gpui_kit::rgb(0x777777)))
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             if let Some(w) = &mut this.ui.where_used {
                                 w.version_open = !w.version_open;
@@ -183,7 +183,7 @@ impl PartStudioView {
                             .text_size(px(12.))
                             .cursor_pointer()
                             .child(FILTERS[filter])
-                            .child(crate::ui::glyph("ui-select-caret", 8., gpui_kit::rgb(0x777777)))
+                            .child(crate::ui::menu_arrow("ui-select-caret", 8., gpui_kit::rgb(0x777777)))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 if let Some(w) = &mut this.ui.where_used {
                                     w.filter_open = !w.filter_open;

@@ -6329,7 +6329,7 @@ impl AssemblyView {
                     .w_full()
                     .children(mate_rows.into_iter().map(|r| div().w_full().pl(px(17.)).child(r)))
                     .child(div().absolute().left(px(9.)).top_0().bottom_0().w(px(1.)).bg(gpui_kit::rgb(0xd7d7d7)))
-                    .child(div().absolute().left(px(5.)).bottom_0().w(px(8.)).h(px(1.)).bg(gpui_kit::rgb(0xd7d7d7)))
+                    .child(noshape_ui::group_tick(div().absolute().left(px(5.)).bottom_0().w(px(8.)).h(px(1.)).bg(gpui_kit::rgb(0xd7d7d7))))
                     .into_any_element(),
             );
         }
@@ -6967,7 +6967,7 @@ impl AssemblyView {
             .flex_none()
             // Live 610–611: no count on Other documents' category list (612:
             // shown again once a document is open).
-            .when(!(self.ui.insert_source == 1 && self.ui.insert_other_doc.as_ref().is_none_or(|d| d.graph)) && self.ui.insert_source != 2, |d| d.child(h_flex().debug_selector(|| "ins-inserted".into()).h(px(22.)).pr(px(4.)).justify_end().text_size(px(13.33)).font_weight(FontWeight::SEMIBOLD).child(format!("Inserted: {inserted}"))))
+            .when(!(self.ui.insert_source == 1 && self.ui.insert_other_doc.as_ref().is_none_or(|d| d.graph)) && self.ui.insert_source != 2, |d| d.child(h_flex().debug_selector(|| "ins-inserted".into()).h(px(22.)).pr(px(noshape_ui::side_room(4.))).justify_end().text_size(px(13.33)).font_weight(FontWeight::SEMIBOLD).child(format!("Inserted: {inserted}"))))
             .when(self.ui.insert_source == 1 && self.ui.insert_other_doc.is_none(), |d| d.child(div().h(px(22.))))
             .child(
                 h_flex()
@@ -6986,7 +6986,7 @@ impl AssemblyView {
                     .child(div().flex_1().child("Undo to remove instances"))
                     // Live dialog-assembly-insert: the 14 px help 4 px from the bottom right.
                     .relative()
-                    .child(div().absolute().right(px(4.)).bottom(px(4.)).child(props::help_dot())),
+                    .child(div().absolute().right(px(noshape_ui::side_room(4.))).bottom(px(noshape_ui::padded_side(4., 7.))).child(props::help_dot())),
             );
         footer.into_any_element()
     }

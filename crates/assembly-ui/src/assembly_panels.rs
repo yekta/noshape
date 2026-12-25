@@ -2303,7 +2303,7 @@ impl AssemblyView {
         // dom/dialog-asm-*): over the last row when that is a checkbox,
         // else under an os-help-button-row-spacer (22 px with our 2 px pb).
         let help_over_last = matches!(kind, PatternDialogKind::Circular) || (kind == PatternDialogKind::Linear && !s.second);
-        body = body.relative().when(!help_over_last || noshape_ui::floating(), |d| d.child(div().h(px(20.)))).child(div().absolute().right(px(4.)).bottom(px(4.)).child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))));
+        body = body.relative().when(!help_over_last || noshape_ui::floating(), |d| d.child(div().h(px(20.)))).child(div().absolute().right(noshape_ui::inset(4.)).bottom(px(4.)).child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))));
         let close = |this: &mut Self, cx: &mut Context<Self>| {
             if this.pattern.take().is_some_and(|p| !p.cfg_pending.is_empty()) {
                 // Its Configure goes with it, and the toast that said so (live asm-pattern-field-configure).
@@ -3521,7 +3521,7 @@ impl AssemblyView {
                 let has_rows = n > 0 || (active && upto >= n);
                 tree = tree.child(steps.when(has_rows, |d| {
                     d.child(div().absolute().left(px(16.)).top_0().bottom_0().w(px(1.)).bg(rgb(0xd7d7d7)))
-                        .child(div().absolute().left(px(12.)).bottom_0().w(px(9.)).h(px(1.)).bg(rgb(0xd7d7d7)))
+                        .child(noshape_ui::group_tick(div().absolute().left(px(12.)).bottom_0().w(px(9.)).h(px(1.)).bg(rgb(0xd7d7d7))))
                 }));
             }
             pane = pane.child(tree);
@@ -3530,7 +3530,7 @@ impl AssemblyView {
                 pane = pane.child(
                     // Live 801: 20 px in, 5 px from the right, 9 px under the tree; the
                     // info tokens #def1fb / #b2ddf6; the text on one line.
-                    div().ml(px(20.)).mr(px(5.)).mt(px(9.)).mb(px(14.)).pt(px(15.)).px(px(15.)).pb(px(31.)).rounded(noshape_ui::corner(4.)).border_1().border_color(rgb(0xb2ddf6)).bg(rgb(0xdef1fb)).text_size(px(13.33)).text_color(rgb(0x094174)).child(
+                    div().ml(px(noshape_ui::side_room(20.))).mr(px(noshape_ui::side_room(5.))).mt(px(9.)).mb(px(14.)).pt(px(15.)).px(px(15.)).pb(px(31.)).rounded(noshape_ui::corner(4.)).border_1().border_color(rgb(0xb2ddf6)).bg(rgb(0xdef1fb)).text_size(px(13.33)).text_color(rgb(0x094174)).child(
                         v_flex()
                             .child(div().font_weight(noshape_ui::bold()).child("Build steps by dragging components"))
                             // Live 801: the body line at 12 px (one line in the panel).

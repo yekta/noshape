@@ -1095,7 +1095,7 @@ impl PartStudioView {
                 .border_color(grid)
                 .bg(editable)
                 .when(open, |d| d.relative().child(div().debug_selector(move || boxed.clone()).absolute().top(px(-1.)).left(px(-1.)).right_0().bottom_0().border_2().border_color(gpui_kit::rgb(0x1651b0))))
-                .when(!open, |d| d.child(div().flex_1().truncate().child(text)).child(crate::ui::glyph("ui-select-caret", 7., gpui_kit::rgb(0x333333))))
+                .when(!open, |d| d.child(div().flex_1().truncate().child(text)).child(crate::ui::menu_arrow("ui-select-caret", 7., gpui_kit::rgb(0x333333))))
         };
         let lists_open: Vec<[bool; 2]> = (0..joints.len()).map(|i| ["sm-joint-type", "sm-joint-style"].map(|k| crate::os_ui::dropdown_open(&format!("{k}-{i}"), cx))).collect();
         let joint_head = h_flex()

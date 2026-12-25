@@ -177,7 +177,7 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
         let set = set.clone();
         Button::new(id)
             .custom(plain(cx))
-            .child(noshape_ui::measure_choice(value.clone(), |c| crate::ui::glyph("ui-select-caret", 7., c).into_any_element()))
+            .child(noshape_ui::measure_choice(value.clone(), |c| crate::ui::menu_arrow("ui-select-caret", 7., c).into_any_element()))
             .map(noshape_ui::measure_select)
             .map(|d| crate::ui_script::mark(d, || format!("dropdown:{value}")))
             .dropdown_menu(move |mut m, _, _| {

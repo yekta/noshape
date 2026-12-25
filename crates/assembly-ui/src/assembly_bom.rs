@@ -257,7 +257,7 @@ impl AssemblyView {
         let view = cx.entity();
         // Column widths: live's grips (`ui::col_grip`, 140 px until dragged).
         let col_w = |c: &BomColumn| crate::ui::col_w("bom", &format!("{c:?}"), COL_W);
-        let cell = |w: f32| div().w(px(w)).h(px(ROW_H)).flex_none().flex().items_center().px(px(3.)).border_r_1().border_b_1().border_color(border).text_size(px(14.));
+        let cell = |w: f32| div().w(px(w)).h(px(ROW_H)).flex_none().flex().items_center().px(px(noshape_ui::padded_side(3., 8.))).border_r_1().border_b_1().border_color(border).text_size(px(14.));
 
         // Header row: BOM type ▾ | Add column ▾ ⋯.
         let v = view.clone();
@@ -274,7 +274,7 @@ impl AssemblyView {
         let header = h_flex()
             .h(px(35.))
             .flex_none()
-            .px(px(6.))
+            .px(px(noshape_ui::side_room(6.)))
             .joined()
             .gap(px(1.))
             .bg(head_bg)

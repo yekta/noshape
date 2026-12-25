@@ -384,7 +384,7 @@ impl DrawingEditor {
                     .justify_between()
                     .cursor_pointer()
                     .child(div().text_size(px(13.33)).text_color(gpui_kit::rgb(0x333333)).child(label))
-                    .child(crate::ui::glyph("ui-select-caret", 8., gpui_kit::rgb(0x555555))),
+                    .child(crate::ui::menu_arrow("ui-select-caret", 8., gpui_kit::rgb(0x555555))),
                 move || mark.clone(),
             )
         };
@@ -453,7 +453,7 @@ impl DrawingEditor {
             let cell = |w: f32, child: AnyElement| div().w(px(w)).h(px(24.)).flex().items_center().border_b_1().border_color(gpui_kit::rgb(0xdddddd)).map(noshape_ui::input_box).child(child);
             let mut opts = h_flex().joined().px(px(1.)).gap(px(3.)).h(px(28.));
             if let Some(h) = height.as_ref() {
-                let field = h_flex().w(px(72.)).pl(px(1.)).pr(px(4.)).child(div().flex_1().child(Input::new(h).appearance(false).text_size(px(13.33)).text_color(gpui_kit::rgb(0x333333)).xsmall())).child(crate::ui::glyph("ui-select-caret", 8., gpui_kit::rgb(0x555555)));
+                let field = h_flex().w(px(72.)).pl(px(1.)).pr(px(4.)).child(div().flex_1().child(Input::new(h).appearance(false).text_size(px(13.33)).text_color(gpui_kit::rgb(0x333333)).xsmall())).child(crate::ui::menu_arrow("ui-select-caret", 8., gpui_kit::rgb(0x555555)));
                 opts = opts.child(cell(74., crate::ui_script::wrap(field.into_any_element(), || "dropdown:Text height".into())));
             }
             body = body.child(opts.child(cell(166., shapes.into_any_element())).child(cell(166., widths.into_any_element())));
