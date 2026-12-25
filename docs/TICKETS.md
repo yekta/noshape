@@ -933,7 +933,7 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
 - [x] (matches, psui 12-22, spark replay on 12-22's app: 1 of 1 takes) P3 **EV1212-HIDDEN-PART-ROW-TOOLTIP (psui)** ev1212-part-hover-hidden-part-row-tooltip s10 (qa 12-13 12:3x, green f6336bb16,
   suites/uipv-ev1212as): Part 2 hidden from its row menu, then a 1.8 s hover on its Parts row: live's tooltip "Part 2 (Hidden)",
   ours "Part 2". The Part Studio twin of ASM-HIDDEN-ROW-TOOLTIP (assembly instance rows, verified 11-26).
-- [ ] (psui 12-23: one take, and live isn't steady here: the same drop shows the dropped row's tip at s4 in -above-input-tooltip-dwell-stay and none in -reenter. Needs a second live take before any change) P3 **EV1212-TOP-DROP-ROW-TOOLTIP (psui)** ev1212-fl-hover-fillet-error-row-after-reorder-tooltip s5-7 (qa 12-13 12:3x, green
+- [x] (psui 12-25: live's third take (ev1212-fl-hover-fillet-error-row-after-reorder-tooltip--t3 s5, s7) shows the error tip 1.8 s after the hover and 4 s later, as ours does: test a_row_dragged_above_its_input_drops_its_old_tip on main; the 12-12 take without one is the odd one) (psui 12-23: one take, and live isn't steady here: the same drop shows the dropped row's tip at s4 in -above-input-tooltip-dwell-stay and none in -reenter. Needs a second live take before any change) P3 **EV1212-TOP-DROP-ROW-TOOLTIP (psui)** ev1212-fl-hover-fillet-error-row-after-reorder-tooltip s5-7 (qa 12-13 12:3x, green
   f6336bb16 with 2c7ee2fa74, suites/uipv-ev1212at): Fillet 1 dragged to the top (above Sketch 1, it fails), then a 1.8 s hover on
   its row: live shows no tooltip at all (null from the drop through the hover), ours "Fillet 1" from right after the
   drop. A drop at the top has no row it went in after (2c7ee2fa74's rule).
