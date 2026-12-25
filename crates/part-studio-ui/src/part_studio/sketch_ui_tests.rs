@@ -13632,6 +13632,31 @@ fn a_level_line_end_dragged_near_a_model_corner_lands_on_it(cx: &mut TestAppCont
     assert!(held, "held at the corner by the model's point");
 }
 
+/// Live ev1211-tile-over-line-line-tool-undo-redo s36: a line's first click on the Origin's level or on the Origin,
+/// escaped, is no step: Undo takes back the line drawn before (ours needed a second Undo), Redo brings it again.
+#[gpui::test]
+fn an_escaped_first_click_on_the_origin_takes_no_undo(cx: &mut TestAppContext) {
+    let (window, view) = sketch_with(cx, "escaped-origin-click", Tool::Line);
+    let lines = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line).count());
+    let hidden = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.entities().filter(|e| e.reference_only).count());
+    let o = on_screen(cx, &view, DVec2::ZERO);
+    for start in [o, o + DVec2::new(90.0, 1.0)] {
+        for p in [DVec2::new(60.0, 40.0), DVec2::new(120.0, 95.0)] {
+            click(cx, window, &view, (o.x + p.x, o.y + p.y));
+        }
+        keys(cx, window, &["escape", "escape", "l"]);
+        assert_eq!(lines(cx), 1, "the line");
+        let before = hidden(cx);
+        click(cx, window, &view, (start.x, start.y));
+        assert_eq!(hidden(cx), before + 1, "the click takes the Origin");
+        keys(cx, window, &["escape", "escape", "secondary-z"]);
+        assert_eq!(lines(cx), 0, "undone at once");
+        keys(cx, window, &["ctrl-y"]);
+        assert_eq!(lines(cx), 1, "redone");
+        keys(cx, window, &["secondary-z", "l"]);
+    }
+}
+
 /// Live2 hm1218-snapprio s2505: a line drawn from a model corner and undone, or its first click there escaped, leaves no
 /// hidden point at the corner (it took a pointer 8 px off, where the corner itself reaches 7.5).
 #[gpui::test]
