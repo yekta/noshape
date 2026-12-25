@@ -8251,6 +8251,12 @@ impl SketchEditor {
         for e in self.selection.iter().filter(|e| **e != entity) {
             if of_handle(*e) {
                 points.push((DragHandle::Entity { id: *e, grab: press }, press, None));
+                // (Its other end's handle tip goes with an arm dragged by its line: live2 hm1218-armdrag2.)
+                let tips = sk.entity(*e).and_then(|x| x.spline_handles()).filter(|_| matches!(handle, DragHandle::Entity { .. }));
+                let other = tips.and_then(|(a, b)| [a, b].into_iter().find(|t| !own.contains(t)));
+                if let Some((t, at)) = other.and_then(|t| Some((t, sk.point(t)?))) {
+                    points.push((DragHandle::Point(t), at, None));
+                }
                 continue;
             }
             let refs: Vec<EntityId> = if is_point(sk, *e) { vec![*e] } else { sk.entity(*e).map(|x| x.point_refs().to_vec()).unwrap_or_default() };
@@ -28416,6 +28422,40 @@ mod tests {
         }
         let (d0, _) = d.sketch.fit_spline_end_derivatives(s).unwrap();
         assert!((d0 - mm(30.13418, 30.11556)).length() < 1e-7, "the start derivative kept: {d0:?}");
+    }
+
+    /// Live2 hm1218-armdrag2-e3 and -f3 (t1 = t2): a spline drawn through three free points, selected, its end arm dragged by
+    /// its line: the end goes with the pointer, the start and the middle give way.
+    #[test]
+    fn a_drawn_selected_splines_end_arm_drag_reshapes_it() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let to_plane = |x: f64, y: f64| mm((x - 1082.0) * 0.275365, (519.5 - y) * 0.275365);
+        for (release, want) in [((1240.0, 462.0), [mm(12.6023, 17.9625), mm(27.635, 35.2694), mm(45.986, 11.9784)]), ((1249.0, 412.0), [mm(16.7687, 27.466), mm(30.5978, 35.5177), mm(48.4643, 25.7466)])] {
+            let (mut ed, mut d) = editor(Tool::Spline);
+            ed.world_per_px = LIVE_WPP;
+            ed.screen_map = Some((DVec2::ZERO, v(LIVE_WPP, 0.0), v(0.0, -LIVE_WPP)));
+            for p in [mm(10.1885, 20.2393), mm(25.0582, 35.1091), mm(40.2033, 20.2393)] {
+                click(&mut ed, &mut d, p);
+            }
+            let _ = ed.escape_commit(&mut d);
+            ed.set_tool(Tool::Select);
+            let s = d.sketch.entities().find(|e| e.kind() == EntityKind::FitSpline).unwrap().id;
+            let points = d.sketch.entity(s).unwrap().point_refs();
+            ed.selection = vec![s];
+            let (from, to) = (to_plane(1219.0, 432.0), to_plane(release.0, release.1));
+            let arm = d.sketch.handle_arms(s)[1].unwrap();
+            ed.tool_down(&mut d, from, Some(arm), false, false);
+            for k in 1..=20 {
+                let px = |a: f64, b: f64| (a + (b - a) * f64::from(k) / 20.0).floor();
+                ed.tool_drag(&mut d, to_plane(px(1219.0, release.0), px(432.0, release.1)));
+            }
+            ed.tool_up(&mut d, to);
+            let got: Vec<DVec2> = points.iter().take(3).map(|p| d.sketch.point(*p).unwrap() * 1e3).collect();
+            let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
+            for (g, w) in got.iter().zip(want) {
+                assert!((*g - w * 1e3).length() < 0.02, "{release:?}: {got:?}, live {want:?}; {kinds:?}");
+            }
+        }
     }
 
     /// Live2 hm1219-splhandle (Top): with nothing selected, dragging a spline's end handle tip moves only that handle:
