@@ -1,4 +1,4 @@
-# live handoff (2026-12-25 19:18 UTC): RESUME HERE
+# live handoff (2026-12-25 20:35 UTC): RESUME HERE
 
 There is one live agent now (thread name "live (live2)"). This file: what is done today and what comes next. How to run the lanes, the
 rules in force and settled questions: docs/handoff/live2.md. Older text of this file: docs/handoff/archive/live.md.
@@ -9,21 +9,26 @@ Keep both lanes busy: lowpath (skasm builds the real level rule on it), spllevel
 Tabs: delete only a tab my own void take created and named in its file. Kept in the REST scratch document: "live2 corners t1", "live2 corners t2" (never delete), "live2 L corner ...", "live2 uvflat ...", "live2 floor t1/t2", "live2 tilt try/t1 to t6", "live2 wide round t1/t2", "live2 blade t1/t2", "live2 narrow rims t1/t2". In L4's document "start hole-plate Copy 1" (e20ed0eebb3f1ecaaa7a1625) and perhaps "Part 1 Drawing 1 (4)" are left: the drawing can't be told from the four that stay.
 After a drag that may do nothing, never send Ctrl+Z blindly. A declined call: skip that one action, name it, carry on. Queue finished takes to land as they come.
 
-## On the lanes (19:16; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
-- **L2:** hm1225-lowpath t1 (running), t2; hm1225-spllevel t1, t2; hm1225-drw-breakdrag t2; hm1225-asm-mcdrag t1.
-- **L4:** hm1225-rare-edit t2 (running), hm1225-nohover-a t2. Empty after that: write more.
-- **Recorded, not landed:** hm1225-lowgrid2 t1/t2 (land together with lowpath), rare-edit t1, nohover-a t1, breakdrag t1 (read, see below).
+## On the lanes (20:35; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
+- **L2:** hm1225-drw-sectlink t1 (running), sectcut t1, sectlink t2, sectcut t2 (psui); hm1225-circretake t1, t2 (skasm 20:05); breakdrag t2; asm-mcdrag t1; then six old assembly takes again, two each (ASM-TAKES-1223: hm1225- asm41-parallel, asm42-pattern-mated-seed, drag16-asm-cylindrical, np135-drag-then-add, asm-insert-ok-pending, rp517-chip-x).
+- **L4:** hm1225-drw-detaillink t1 (running), t2 (psui); drw-projplace t2; drw-projfine t1, t2; drw-orddrag t1.
+- A drawing step that reads state costs 16 s (live exports the drawing). `python3 c433/thin.py NAME` drops the read before a picture or a click in a seed not started yet.
 
-## Next, open requests in this order (relay file read to line 3650, 19:16)
-1. **skasm, LEVEL-ACROSS-LOW.** The rule that fits all 36 cells of lowgrid and lowgrid2 (relay 18:44): PERPENDICULAR when a step of the pointer's GLIDE from the upright's lower end to the level line's start lies more than 7 px above the end (7.1 yes, 7.0 no) while within about 7 px beside the upright; else HORIZONTAL. Crossing the upright on the way to the second click doesn't matter. hm1225-lowpath (c433/lowpath.py, 13 cells) tests it: predicted glide-y20 P, glide-y8 H, jump H, up P, down H, up-jump P, b0/b6 P, b9/b12 H, mid open. Read with `python3 c433/lgr.py TAKE`; check the jumps were one move; post the rule, add it to the LEVEL-ACROSS-LOW entry in behaviours.md, land both pairs.
-2. **skasm 18:39, SPLINE-SECOND-LEVEL (hm1225-spllevel, c433/spllevel.py, 21 cells):** a spline's second point 0, 1, 2, 3, 4, 6 px off level, first point free or on a line's end; 2 and 4 px also by a jump. Per cell: constraint or none, where the point lies.
-3. **skasm, rare-edit:** both takes in and 0 failed: land the pair, then delete the outputs of hm1224-rare-edit--t1 and --t2 by exact name.
-4. **nohover-a:** t2 in: land the pair, then delete hm1225-nohover--t1 (void half) by exact name. The answer is posted (18:46).
-5. **breakdrag (own list):** t1 read: with the tool open a drag does nothing; line 0 by -15 px and line 1 by +15 px move that line, the view narrows by about 15 px round its middle; along itself (0, +20 px) about 1 px, still an undo step; line 0 dragged 90 px past line 1 is accepted and the view gets wider than unbroken; while held only an orange ghost line moves; hovering one line lights the grips on both; the view drag moves all; one undo step per drag. Compare t2 (`c433/pairpx.py`), tell psui, behaviours.md, land.
-6. **mcdrag (own list, c433/mcdrag.py, 118 steps):** read t1, queue t2.
+## Next, open requests in this order (relay file read to its end, 20:34)
+1. **psui, four drawing tickets (lead 20:27).** Parent drag, cut to line and the arrow's shaft are answered from old takes (relay 20:29). Open: what is framed or lit besides the thing picked: detail circle, section line, arrow, letter, label. Read `c433/boxpx.py TAKE off-NAME sel-NAME` (box and colours of the pixels that differ) for detaillink and sectlink; sectcut: the section view's position and width after each pull, one end past the other, undos.
+2. **skasm 20:05, two old cells again:** hm1225-circretake (c433/circre.py), radius and constraints per cell, against rim592-mirror-vs-b590 (r 4.2111, TANGENT) and tc586b (r 9.6181).
+3. **projplace (own list):** t1 read. The preview follows the pointer's ANGLE from the parent's middle: up to 20 degrees off the axis the straight view, from 25 on the isometric one, near and far alike; on the parent no preview. Placed: the tool stays open without a parent; Escape closes it. projfine finds the exact angle (22.5 expected). Then tell psui, behaviours.md, land.
+4. **breakdrag (own list):** t1 read: with the tool open a drag does nothing; line 0 by -15 px and line 1 by +15 px move that line, the view narrows by about 15 px round its middle; along itself (0, +20 px) about 1 px, still an undo step; line 0 dragged 90 px past line 1 is accepted and the view gets wider than unbroken; while held only an orange ghost line moves; hovering one line lights the grips on both; the view drag moves all; one undo step per drag. Compare t2 (`c433/pairpx.py`), tell psui, behaviours.md, land.
+5. **mcdrag, orddrag (own list):** read t1, queue t2. The first orddrag take pressed beside the values and is deleted with its two tabs.
+6. **ASM-TAKES-1223:** compare the new pairs with the old references, land them in their place where the old one is wrong, say so in the ticket.
 - Offered, not asked for: core the words of FILLET-FACE-FOOT-LOOP case (b)'s error; skasm distances under 7.4 px inside an ellipse. bool, qa, design: nothing open.
 
+## In the land queue (20:34)
+cb1889fe carries rare-edit, lowpath, lowgrid2, nohover-a and spllevel (two takes each). When on main: `python3 c431/clean.py NAME--tN ...` for all ten and for hm1225-lowgrid--t1.
+
 ## Answered since 16:47 (all in the relay; nothing left to do)
+- **skasm, LEVEL-ACROSS-LOW (19:18, 19:39, final; built by skasm):** the pointer must have been on the upright before the level line's first point (rule in behaviours.md).
+- **skasm, SPLINE-SECOND-LEVEL (20:32):** the second point goes level only with a line's end its first point lies on, never with a free first point.
 - **core, narrow chamfer's two rims (17:12, REST, two runs, core/narrow-chamfer-rims-1225):** radius 0.5, 0.8, 0.85 OK as two separate rounds with a cone strip between; 0.86, 0.9, 1, 2 ERROR on both parts, body unchanged; never one round of the two.
 - **psui, thin strip (17:15, hm1224-thinmass):** Part 1 is the 50 x 1 x 15 strip (750 mm3), Part 2 the ring under the hole's rounded rim, 604.219 mm3 and 1291.167 mm2, box 14 x 14 x 15.
 - **skasm, PICK-WITHOUT-HOVER (18:46):** a press right after a jump takes what a hovered click takes; another lit edge is never picked; Dimension at 0 and 5.5 px takes the MIDDLE.
