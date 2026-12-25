@@ -1,4 +1,4 @@
-# live handoff (2026-12-25 20:35 UTC): RESUME HERE
+# live handoff (2026-12-25 21:06 UTC): RESUME HERE
 
 There is one live agent now (thread name "live (live2)"). This file: what is done today and what comes next. How to run the lanes, the
 rules in force and settled questions: docs/handoff/live2.md. Older text of this file: docs/handoff/archive/live.md.
@@ -9,13 +9,15 @@ Keep both lanes busy: lowpath (skasm builds the real level rule on it), spllevel
 Tabs: delete only a tab my own void take created and named in its file. Kept in the REST scratch document: "live2 corners t1", "live2 corners t2" (never delete), "live2 L corner ...", "live2 uvflat ...", "live2 floor t1/t2", "live2 tilt try/t1 to t6", "live2 wide round t1/t2", "live2 blade t1/t2", "live2 narrow rims t1/t2". In L4's document "start hole-plate Copy 1" (e20ed0eebb3f1ecaaa7a1625) and perhaps "Part 1 Drawing 1 (4)" are left: the drawing can't be told from the four that stay.
 After a drag that may do nothing, never send Ctrl+Z blindly. A declined call: skip that one action, name it, carry on. Queue finished takes to land as they come.
 
-## On the lanes (20:35; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
-- **L2:** hm1225-drw-sectlink t1 (running), sectcut t1, sectlink t2, sectcut t2 (psui); hm1225-circretake t1, t2 (skasm 20:05); breakdrag t2; asm-mcdrag t1; then six old assembly takes again, two each (ASM-TAKES-1223: hm1225- asm41-parallel, asm42-pattern-mated-seed, drag16-asm-cylindrical, np135-drag-then-add, asm-insert-ok-pending, rp517-chip-x).
-- **L4:** hm1225-drw-detaillink t1 (running), t2 (psui); drw-projplace t2; drw-projfine t1, t2; drw-orddrag t1.
+## On the lanes (21:06; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
+- **L2:** hm1225-drw-sectcut t1 (running), then second takes sectlink t2, sectcut t2 (psui); hm1225-circretake t1, t2 (skasm 20:05); breakdrag t2; asm-mcdrag t1; then six old assembly takes again, two each (ASM-TAKES-1223: hm1225- asm41-parallel, asm42-pattern-mated-seed, drag16-asm-cylindrical, np135-drag-then-add, asm-insert-ok-pending, rp517-chip-x).
+- **L4:** hm1225-drw-detaillink t2 (running); drw-projplace t2; drw-projfine t1, t2; drw-orddrag t1. Empty after that: write more.
+- sectlink t1 and detaillink t1 are recorded, none failed, read. Waiters: `bash c430/wj.sh TAKE...` in the background (a session restart ends them, the lanes go on).
 - A drawing step that reads state costs 16 s (live exports the drawing). `python3 c433/thin.py NAME` drops the read before a picture or a click in a seed not started yet.
 
-## Next, open requests in this order (relay file read to its end, 20:34)
-1. **psui, four drawing tickets (lead 20:27).** Parent drag, cut to line and the arrow's shaft are answered from old takes (relay 20:29). Open: what is framed or lit besides the thing picked: detail circle, section line, arrow, letter, label. Read `c433/boxpx.py TAKE off-NAME sel-NAME` (box and colours of the pixels that differ) for detaillink and sectlink; sectcut: the section view's position and width after each pull, one end past the other, undos.
+## Next, open requests in this order (relay file read to its end, line 3683 and my posts after it)
+1. **psui, four drawing tickets (lead 20:27) and its 20:34 question: answered from the first takes (relay 21:03 and after).** Hover or select the detail circle: circle and letter orange, a light blue dot of 11 px in its centre, the detail view with a light blue frame but not selected. The detail view hovered or selected: frame orange, circle blue. Section line, arrow and letter are one thing, linked with the section view the same way, a blue dot where the line was attached. A view's label: only itself. While the button is down nothing is lit; on release the circle or line is selected, no undo step; with the detail view selected before, both end up selected. Circle deleted: the detail view goes too, one Ctrl+Z brings both back. The parent dragged: the detail view stays, one undo step.
+   To do: check that sectlink t2 and detaillink t2 say the same (`c433/regpx.py TAKE off-NAME hov-NAME sel-NAME`, `c433/pairpx.py`), read sectcut (the section view's position and width after each pull, both ends, one end past the other, undos; state.drawing.views and boxpx.py), tell psui, behaviours.md, land the three pairs.
 2. **skasm 20:05, two old cells again:** hm1225-circretake (c433/circre.py), radius and constraints per cell, against rim592-mirror-vs-b590 (r 4.2111, TANGENT) and tc586b (r 9.6181).
 3. **projplace (own list):** t1 read. The preview follows the pointer's ANGLE from the parent's middle: up to 20 degrees off the axis the straight view, from 25 on the isometric one, near and far alike; on the parent no preview. Placed: the tool stays open without a parent; Escape closes it. projfine finds the exact angle (22.5 expected). Then tell psui, behaviours.md, land.
 4. **breakdrag (own list):** t1 read: with the tool open a drag does nothing; line 0 by -15 px and line 1 by +15 px move that line, the view narrows by about 15 px round its middle; along itself (0, +20 px) about 1 px, still an undo step; line 0 dragged 90 px past line 1 is accepted and the view gets wider than unbroken; while held only an orange ghost line moves; hovering one line lights the grips on both; the view drag moves all; one undo step per drag. Compare t2 (`c433/pairpx.py`), tell psui, behaviours.md, land.
@@ -23,7 +25,7 @@ After a drag that may do nothing, never send Ctrl+Z blindly. A declined call: sk
 6. **ASM-TAKES-1223:** compare the new pairs with the old references, land them in their place where the old one is wrong, say so in the ticket.
 - Offered, not asked for: core the words of FILLET-FACE-FOOT-LOOP case (b)'s error; skasm distances under 7.4 px inside an ellipse. bool, qa, design: nothing open.
 
-## In the land queue (20:34)
+## In the land queue (queued 20:34, not on main at 21:03)
 cb1889fe carries rare-edit, lowpath, lowgrid2, nohover-a and spllevel (two takes each). When on main: `python3 c431/clean.py NAME--tN ...` for all ten and for hm1225-lowgrid--t1.
 
 ## Answered since 16:47 (all in the relay; nothing left to do)
