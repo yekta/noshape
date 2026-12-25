@@ -142,10 +142,11 @@ A click target never gets smaller than it is today. Text fits in all of the app'
   shape that fills the icon, with soft corners; the changed part is one bold dark shape laid over it, with an even thin gap in the
   background's colour around it. Every feature icon (Part Studio, sheet metal, assembly) is built that way: big pale body, one bold
   dark piece, no thin outlines, no small bits. The tones are the mockup's too (secondary about #D1D1D1 in light, #5E5E61 in dark).
-- **A feature icon shows what the tool is named after** (user, 12-25). Before drawing, say in one sentence what the tool makes; that
-  thing is the dark piece, what was there before is pale, and nothing else is in the picture. Shell: the thin wall round the hollow.
-  Hole: the drilled hole itself, cut open. Rib: the web between wall and floor. Thicken: the thickness under the sheet. Boolean: where
-  the bodies meet. Split: the cut. Patterns and Mirror: the copies, the picked one pale. Sweep and Loft: the material between pale profiles.
+- **The dark piece of a feature icon is the operation** (user, 12-25): the material the tool takes away, adds or turns, as in fillet and
+  chamfer; the pale body is what it works on, and nothing else is in the picture. Shell: the hollow inside, not the wall or the
+  front face. Hole: the bore. Extrude: the material grown out of the profile. Before drawing, say it in one sentence.
+- **One set, one hand:** every feature icon keeps fillet's and chamfer's block, corner radii, gap, view, size and weight. No odd
+  mixture of roundings. A set goes to the user as a picture first and lands only after that.
 - **One view, the fillet icon's:** the block's front faces us, its depth runs up and to the left (2 to 2.5 units), so all sit beside Fillet,
   Chamfer and Draft, which stay as they are. Round bodies on a standing axis are seen slightly from above. Not the isometric
   hexagons of Shapr3D: other apps' icons are read for their idea, never for their shapes.
