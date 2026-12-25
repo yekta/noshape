@@ -1,39 +1,38 @@
 # core: state
 
-Brought up to date 04:48 UTC, 12-25.
+Brought up to date 05:21 UTC, 12-25.
 **Lead ~04:44: v0.4.113 is cut, the land queue is open, both Macs are free for everyone: use the one with the shorter queue, at most one ticket on each.** Order: fold and queue the fillet stack (name to the lead any
 saved document whose shape changes), then the wide chamfer and core-leftpick on top. The GCC 13 check on vibe2 is allowed again. A finding of qa on a release comes before everything.
 08:32:52, 12-24: I emptied ~/agents on vibe2 and spark by mistake. The lead runs the recovery: restore nothing, leave vibe2's ~/recovered-agents-1224 to qa. rmwt.sh takes one name and one host per call.
 Landed: the gentle Fill (c88e031fb4) and Move face turned over (abb7d9f9e4), both cleaned up.
 
 ## Running now
-- ymini: core-gaparc's .tm.sh (/tmp/core-tm.log): 64 picks that looked slower timed in turns, main against the stack (.turns.sh, "## TURNS"), then the never tried documents (.miss2.sh, "## MISS").
-- spark: core-gaparc's .sp.sh (/tmp/core-sp.log): clippy, model-core, model's features_ on the rebased stack.
-- ymini2, unit core-chain7 (/tmp/core-chain7.log): the wide chamfer's .cpx.sh a and b ("## CHAIN7 DONE").
+- Land queue on vibe2: the fillet stack, queued 05:19 as 005474ce19 (six commits), from worktree core-gaparc. If it fails: fix forward there.
+- ymini: core-gaparc's .tm.sh (/tmp/core-tm.log), only the last never tried documents left (cf-wave-spring, c2-surf-workshop-loft; "## MISS"; results in ymini tmp/core-s4/shp/TI-ms-*.txt). nuts, screws, standoffs and
+  loft-paths-guides are through: one loss, standoffs' circle, one of the 34 known.
+- ymini2: core-gentle's .lx.sh (/tmp/core-lx.log), builds LP and compares it with the stack (TI): parity, fillet picks, MakeFillet's work over all picks, shapes, times, the plate, chamfer picks; "## LP DONE".
+- spark: core-gentle's .sp.sh (/tmp/core-lpsp.log): clippy, model-core, features_; it waits for its slot, its copy holds the final code.
 
-## 1. The fillet stack: branch core-stack = parked/core-stack 28618d7b1d, in core-gaparc, rebased on main, the three WIPs folded into one "WIP fold", no C++
-1 HELIX-START-ANGLE. 2 RAIL-EDGE-FILLET-ALONE at 1 mm. 3 FILLET-TIGHT-CORNER. 4 FILLET-RUN-ON-OVERCUT + FILLET-L-CORNER. 5 the bracket's corner on one side.
-- **The whole round on the final code is clean (ymini2, 04:31):** parity no difference; **0 of 3118 features differ in the 195 documents, so no saved document changes shape**; no feature slower than main; against v0.4.111 only cli-suppress-segv's
-  Shell 6 (89 -> 211 ms, main has it too, not a fillet). qa's picks: 4,170, 194 differ, 121 Error -> Ok, the same 34 Ok -> Error as before, all judged right (core-scratch/duct/new/worse.txt).
-- Left: read the timings (cli-draft-segv, rib-wrap and screws were the three slow ones), reword the "WIP fold" commit with them, land.sh, sha to the lead.
-  After the land remove core-gaparc and its host copies, branches core-stack-pre, core-tightcorner, core-runon, core-tight5, core-fil3 and their parked copies, vibe2 ~/tmp/core/ref, ymini tmp/core-s4/{hang,hangq,meas,negk,TC}, ymini2 tmp/core-s4/why.
-- MakeFillet's work over the saved documents: 121 builds, none spent, the largest 7,433 steps (FILLET_WORK = 50000 in features.cpp; FILLET-FAIL-BOUND-SPEED). core-leftpick's .lx.sh lists it over all picks too.
+## 1. The fillet stack: core-stack = 005474ce19, in core-gaparc
+HELIX-START-ANGLE, RAIL-EDGE-FILLET-ALONE at 1 mm, FILLET-TIGHT-CORNER, FILLET-RUN-ON-OVERCUT, FILLET-L-CORNER, the bracket's corner on one side.
+- Clean against main: parity no difference, **0 of 3118 features differ in the 195 documents (no saved document changes shape)**, no feature slower; against v0.4.111 only cli-suppress-segv's Shell 6 (89 -> 211 ms; main too, not a
+  fillet). qa's picks: 121 Error -> Ok, 34 Ok -> Error, all judged right (core-scratch/duct/new/worseA.txt).
+- 64 picks timed in turns: the three slow ones are as fast as main; 8 are 0.1 to 0.3 s slower, each an error after one more try. After that run the last try's bound (MixedCorners::ThirdUnpicked) went from 60,000 to 20,000 steps: the
+  160 picks whose Error became Ok take 10,381 at most. Not timed again, and the picks not run again, since: .lx.sh's picks compare 60,000 (TI) with 20,000 (LP).
+- After the land: sha to the lead; remove core-gaparc and its host copies, branches core-stack, core-stack-pre, core-tightcorner, core-runon, core-tight5, core-fil3 and their parked copies, vibe2 ~/tmp/core/ref,
+  ymini tmp/core-s4/{hang,hangq,meas,negk,TC,why}, ymini2 tmp/core-s4/{why,WB,WC}.
 
-## 2. A chamfer too wide for its faces says so sooner: core-widechamfer = parked/core-widechamfer 1d4c0b24f1 (WIP), in core-tight5, on main (CHAMFER-FAIL-RETRIES)
-A plain plate, 6 mm rounded corners, top rim chamfered 7 mm: 337 ms to the error in v0.4.111 (here, one run). Two parts: (a) detail.rs `face_reach` asks whether a point is on the face from the farthest down, not for all 169: same
-answer, about 70 ms; (b) features.cpp op_chamfer: no retries a hair smaller where `too_wide()`, about 120 ms. (b) could lose a chamfer that only a retry builds: keep it only if the picks show none.
-spark, 02:13: kernel 776, model-core 165, model 867 passed, no clippy warning. Left: .cpx.sh a and b on ymini2 (chain7.sh; WC-cm1.5/4/12.txt, WC-diff.txt in tmp/core-s4/shp): keep (b) only if no pick over all documents is lost, else (a) alone;
-then times and parity, g++-13 if (b) stays, a real commit message with measured numbers, close the ticket, land.
+## 2. core-leftpick = parked/core-leftpick, in core-gentle, on the stack: two commits
+- **Two edges in line on different faces are refused** (part of FILLET-FACE-CHAIN-VERTEX's rest), as live: blend_section.rs `junction` where no ball touches all the faces, detail.rs `left_sharp` where OCCT leaves a picked edge sharp.
+  No saved document may turn into an error in .lx.sh, else a ScopeRule.
+- **CHAMFER-FAIL-RETRIES, the half that is kept** ("WIP core: a chamfer too wide for its faces says so sooner"): `face_reach` asks the farthest points first, the same answer. The other half (no retries where `too_wide()`) is dropped: 4 of
+  9,283 chamfer picks at 1.5 and 4 mm that build now fail without them (clamp-guillem, clamp-hms twice, mounting-plate-giana). The ticket is closed in the commit; worktree core-tight5 and parked/core-widechamfer are gone.
+- Left: read .lx.sh and .sp.sh, reword the WIP commit with the plate's measured times (.plate.py, 7 mm; v0.4.111 on vibe 300 ms), land after the stack.
 
-## 3. Two edges in line on different faces: core-leftpick = parked/core-leftpick ff639ef810 (WIPs), in core-gentle, rebased onto the stack (part of FILLET-FACE-CHAIN-VERTEX's rest)
-A lip's edge going on in line as a slanted face's edge, both picked (or one with propagation): live refuses; ours gave the lip's round the slanted face's section. Now an error where no ball touches all the faces at such a
-junction (blend_section.rs `junction`), and where OCCT leaves a picked edge sharp (`left_sharp`, detail.rs). Its test and features_a passed on spark before the rebase.
-Left: `.lx.sh` on ymini once .tm.sh is through (builds LP, compares with the stack TI: parity, picks, MakeFillet's work, shapes, times; "## LP DONE"): no saved document may turn into an error, else a ScopeRule. Squash, clippy, land after the stack.
-
-## 4. Next
-- FILLET-REFUSAL-MINUTES: a bound for every tool Boolean (blend_section.rs tools_boolean; TOOLS_WORK is gone; a bound makes them run on one thread, 3 times as long, so weigh that) from .chk0.sh's "tools work" list, well above the largest accepted, with core-scratch/ref/v2.sh and ref/syn.py; the
+## 3. Next
+- FILLET-REFUSAL-MINUTES: a bound for every tool Boolean (FILLET-FAIL-BOUND-SPEED: FILLET_WORK = 50000 in features.cpp; the saved documents' 121 builds take 7,433 at most, .lx.sh lists all picks') (blend_section.rs tools_boolean; TOOLS_WORK is gone; a bound makes them run on one thread, 3 times as long, so weigh that) from .chk0.sh's "tools work" list, well above the largest accepted, with core-scratch/ref/v2.sh and ref/syn.py; the
   hanging picks (timed by .hang.sh, /tmp/core-chain2.log): c2-surf-workshop-loft (41.4094, 21.7199, 30.8378) and (43.6064, 0, 35.9207), c2-config-parts-nuts face (3.0311, -1.75, 2.0303), c2-config-parts-screws, cf-wave-spring. Own commit.
-- Oldest open P2s of mine that are real: CHAMFER-FAIL-RETRIES (2); IMPORT-ANALYTIC and IMPORT-SPLIT-TOUCHING-LOOPS were already fixed on main and are closed. P3: RAIL-EDGE-FILLET-SMALL, KNIFE-KEPT-EDGE, REVOLVE-POLE-VERTEX, BOUNDARY-HELD-FREE-RIM's rest. IMPELLER-47-SPEED.
+- Oldest open P2s of mine that are real: IMPORT-ANALYTIC and IMPORT-SPLIT-TOUCHING-LOOPS were already fixed on main and are closed. P3: RAIL-EDGE-FILLET-SMALL, KNIFE-KEPT-EDGE, REVOLVE-POLE-VERTEX, BOUNDARY-HELD-FREE-RIM's rest. IMPELLER-47-SPEED.
 - The draft fix is on main (b1c61bcf6c, was parked/core-t2red a9ea39e380). If bool asks about c2-impeller-loft's two fillets ("Ansaugflansch zum Gehaeuse", "Flansch zum Stroemungskanal"): find out whether they run out of steps.
 - Requests to live2 go at the end of /root/lead-scratch/relay/live2-c153-0750.md; one open (Move face Rotate angles).
 
