@@ -1,56 +1,41 @@
-# design: current state (2026-12-25 09:34 UTC)
+# design: current state (2026-12-25 10:52 UTC)
 
-## NOW: the build with the lead's points is made, look at its pictures
-parked/design-screens = noshape-wt/design-ui, **`5a7707122d`**, 51 commits on look-narrow's **`ba2c669b2b`** (branch `design-before-narrow` = the
-old stack on look-screens; look-narrow itself is at `0829018487` now). Two units of the commit before, **`a5a43ece88`**:
-- `design-round12` DONE 10:32, all 38 pictures there, **none looked at yet**: the 19 scenes of `l12s.txt`, light and dark, into `s12l` and `s12d`, with the app of `a5a43ece88` on spark (`~/tmp/design/app`).
-- `design-checks12` (`checks12.out`), still open at 10:33 (its end is awaited by a background waiter): clippy, then the tests of theme, ui, app-core, variable-studio, assembly / drawing / part-studio / app on ymini, from the frozen copy.
+## NOW: the newest commit is being tested and built, its pictures follow by themselves
+parked/design-screens = noshape-wt/design-ui, **`8adf2a24e5`**, 53 commits on look-narrow's **`ba2c669b2b`** (branch `design-before-narrow` = the
+old stack on look-screens; look-narrow itself is at `0829018487` or later). Guard passed, tree clean. Three units run, each on `8adf2a24e5`:
+- `design-checks12` on ymini (`checks12.out`; its first line still says a5a43ece88, the waiting run was given the newest commit): **clippy 0 problems
+  (10:50)**; the tests of theme, ui, app-core, variable-studio, assembly, then drawing, part-studio, app wait for the slot, one place in the queue.
+- `design-app` on spark (`scrapp.out`, `scrapp.log`): the one build, waiting behind a psui replay at 10:50.
+- `design-round12` (`round12.out`): starts after the build; the 24 scenes of `l12s.txt`, light and dark, into `s12l` / `s12d` over the old ones.
 
-**`5a7707122d` is NOT compiled and not guarded yet** (syntax clean only); new look only, found in group 5's pictures of the last build:
-- Drawing's Insert view (empty and full) and "Select a part or assembly" (= the Create Drawing picture): 12 px margins, 26 px fields in 34 px rows, both tab rows as
-  segments, no line under the filters, a filled close button, like the assembly's Insert. `insert_view_width()` in drawing_insert.rs.
-- Variable input (Part Studio and Variable Studio): 32 px fields in 40 px rows; the Configurations box over the feature list: 32 px dropdown clear of the split button
-  and the line, 8 px under the line; the Variable Studio's box the same; its arrow 6 px from the name, the type column's text level with the others.
-- New in ui/form.rs: `setting_row`, `setting_box`, `setting_height`, `nudge`, `line_row`, `line_height`. `key_row` removed.
-Judged and fine: d-vs, n-config-panel-more-menu, n-config-list-rename-row, d-perf, d-mirror-strategy, ds-regen, n-doc-file-txt-viewer, n-hist25-branch-edit-merge
-(apart from the above). drw-view-replicate-annotations-dialog shows no dialog.
+**All 38 pictures of `a5a43ece88` are judged** (contact pictures with `con4.py <out> <dir> <four scenes>`, suspects with `two.py`). The lead's points 1, 2, 3
+and "Inserted: 0", the Mate dialog's box and Fastened 1's mark look right there. Mended since, in `f613b31d09` and `8adf2a24e5`, new look only, **not seen in a picture yet**:
+- Appearance opened from the parts list lay 6 px over the lists' card and its "?" touched the bottom: now beside the card, 8 px off, with the footer of the
+  other dialogs (`appearance_place`, `appearance_height`, `appearance_foot` in ui/appearance.rs).
+- Parts rows, default geometry and composite rows were 5 px narrower than the features' (`list_end()` now, 0 in the new look).
+- A pattern in the assembly tree was lower and square: a row like the instances (`pattern_row`); the top row's error mark stands 3 px further in.
+- "Editing Explode 1 [Done]" hung over the toolbar: it stands in the toolbar's middle (`toolbar_banner`, `toolbar_middle` in ui/pane.rs), the same for named
+  positions and the assembly's configuration mode; the Part Studio's configuration bar was still yellow (`page_banner`).
+- Number rows of the assembly's pattern, mass and reflection dialogs: 8 px apart instead of 4 (`param_row_plain`); the box itself is still 22 px.
+- Reference manager (assembly, app-core): the icon stood 2 px from its text, now `icon_gap`.
+- `query_x`'s cross had the wrong grey in Classic dark (#999999): `text_muted`, #cccccc as before. That question is closed.
+`5a7707122d` before them (Insert view, chooser, Variable input, Configurations box) is not seen in a picture yet either.
 
-**Next:** (1) guard, `cv/table.py`; once checks12 is through, `freeze.sh`, then clippy and the same tests again of `5a7707122d`; (2) look at round12's
-pictures against the points below, mend; (3) one build with everything, retake `l12s.txt` plus d-vs, config-variable-input-dialog-fields, n-config-panel-more-menu,
-drw-chooser-sort, drw-insert-view-orientation-left; (4) `put.py` (reads s10l/s10d, point it at s12l/s12d), then groups 1 to 3 to the lead in one message;
-(5) rebase once look-screens is on main (queued as `3d6255d0`).
+**The hole picture:** Sketch 4 of design-bracket now lies on the plate's top face (`"face through [-10, 10, 8]"` in spark's `~/tmp/design/{sv,sc}/starts.json`), so
+the callout should read; not tried yet. psui's P1 ticket about bottom faces stays open.
+**The line across the boss** in show-part: KEEP (Extrude 2 is selected; live draws a selected face's outline through: psui/sel-see-through-1122).
+The panels' `pane_picks` (draft, flatten, analysis tools) are look's, name inside.
 
-**The lead's points, all in `a5a43ece88`, none seen in a picture yet:**
-1. Marks in the feature list, assembly tree and Dependencies stand 2 px further in (`MARK_IN`, `warning_mark` in app-core's ui.rs): 6 px to the name;
-   the icons themselves had 7 px already, all names keep one edge.
-2. The 1 px was the row of the feature being edited ("Sketch 5"), not of a selected one: it starts where the others do now (new look only).
-3. Search tools: look-narrow's key chips (my `key_row` is gone).
-4. The line across the boss in show-part: KEEP. Extrude 2 is selected there, not hovered, and live draws a selected face's outline through what is in
-   front of it (psui/sel-see-through-1122, scene/builder.rs). A hovered row draws no hidden edges in live nor in ours (psb-manip-s8-4b, hv-b-row-hover).
-5. One selection box: `query_field`/`query_box`/`query_row`/`query_x` (os_ui.rs) give the assembly's dialogs the Part Studio's name above, 32 px box and
-   chips; found things (Interferences, Constraint manager, Loose ends) are `result_box`/`result_row`. Swap and reorder buttons stand level with the
-   name (`beside_name`). The panels' `pane_picks` (draft, flatten, analysis tools) are look's, name inside: tell the lead or look.
-6. Hole callout: a bug, ours flips on a bottom face, live's reads (psui/hole-callout-1119/iso2.png). psui has it, asked live2 for more views, P1 ticket.
-   ds-hole still shows it: either wait for psui's fix or put Sketch 4 of design-bracket on the plate's top face so that the text reads.
-7. "Inserted: 0" stands in 28 px like the footer.
-Also: Edge condition's fields, Reference manager (drawing's and app-core's reference_panel.rs: lines at the 12 px margin), Dependencies (no bands).
-
-**Next**: look at s12l/s12d (groups 1 to 3 plus d-appearance, Create Drawing, the three dialogs); mend; `put.py`; **send groups 1 to 3 together, once,
-when all are clean**. Then groups 4 and 5.
-**Check in Classic dark**: `query_x`'s cross takes `icon_tertiary` (#999999 dark); it was the typed #666666, whose dark value may differ: compare, and
-if so give it that value without a new typed-in colour in app-core (the guard allows 321).
+**Next:** (1) read `checks12.out`, mend what fails; (2) when `round12.out` says ROUND DONE, look at s12l/s12d: first ds-hole, d-appearance, asm-circular-pattern-open-escape,
+asm-explode-add-view, a-show-assembly, ds-fillet, n-asm-menu-update-linked-document, config-variable-input-dialog-fields, drw-insert-view-orientation-left,
+drw-chooser-sort; (3) point `put.py` at s12l/s12d (it reads s10l/s10d) and **send groups 1 to 3 together, once, when all are clean**, then Create Drawing,
+group 4's other drawing dialogs in dark, group 5; (4) rebase once look-screens is on main (queued as `3d6255d0`, not there at 10:49).
 
 ## The pictures
-`/root/design-scratch/s10l` and `s10d` (74 scenes of `l10s.txt`, app of `118a4caadd`). `put.py <show>=<scene>…` copies a scene light and dark to
-/root/lead-scratch/design/show-<show>-{light,dark}.png (names: to-show.md); `crops.py <out> <cols> <scale> <l,t,r,b> <dir/scene>…` sets the same area of
-many side by side; `sheet.py c.png s10l 2 800 <four>`; suspects with `lc.py z.png 2 s10l <scene:l,t,r,b>…` (coordinates of the whole window).
-- Looked at, light and dark: groups 1, 2, 3 (sent; the lead holds them back for the points above).
-- Group 4: show-drawing-sheet and show-drawing-table clean, sent; the lead shows the table one. Create Drawing waits for the build. Still to look
-  at in dark: the other drawing dialogs (drw-*, n-drw-*).
-- Group 5: only one small contact picture seen (d-vs, n-config-panel-more-menu, config-variable-input-dialog-fields, n-config-list-rename-row):
-  nothing wrong at that size; not judged at 200 %, not sent.
-- Not judged: d-perf, d-mirror-strategy, ds-regen, n-doc-file-txt-viewer, n-hist25-branch-edit-merge, drw-view-replicate-annotations-dialog,
-  drw-chooser-sort, drw-insert-view-orientation-left. `s10.txt`: 97 lines on the ground to go through.
+`put.py <show>=<scene>…` copies a scene light and dark to /root/lead-scratch/design/show-<show>-{light,dark}.png (names and groups: to-show.md; what lies
+there is of `118a4caadd`). `s10l`/`s10d`: the 74 scenes of that build. Group 4: show-drawing-sheet and show-drawing-table clean, sent.
+Group 5 judged in s10*: fine apart from what `5a7707122d` mends. drw-view-replicate-annotations-dialog shows no dialog. `s10.txt`: 97 lines on the
+ground to go through.
 
 ## Checks
 - `design-checks11` (`118a4caadd`): clippy 0; theme, ui, app-core, variable-studio, assembly, drawing passed; part-studio and app not compiled.
