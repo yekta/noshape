@@ -117,7 +117,7 @@ impl PartStudioView {
         // #e5e5e5 while its menu is open; an 8x4 #333 caret.
         let open = self.ui.camera_menu.as_ref().is_some_and(|m| crate::os_menu::is_open_menu(m, cx));
         let variant = gpui_kit::component::button::ButtonCustomVariant::new(cx).color(with_alpha(pal.panel, 0.35).into()).foreground(pal.text.into()).hover(pal.panel_hover.into()).active(gpui_kit::rgb(0xe5e5e5).into()).shadow(false);
-        let button = Button::new("camera-menu")
+        let button = noshape_ui::on_scale(Button::new("camera-menu")
             .custom(variant)
             // The open style paints the variant's active colour.
             .open(open)
@@ -125,7 +125,7 @@ impl PartStudioView {
             .w(px(44.))
             .h(px(28.))
             .p_0()
-            .rounded(px(noshape_ui::t().radius.control))
+            .rounded(px(noshape_ui::t().radius.control)), &[&noshape_ui::t().size.sm])
             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                 // Opens under the button, right-aligned with it (live: 222 px,
                 // Onshape's context-menu style). The button's bottom-right

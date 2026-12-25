@@ -1024,7 +1024,7 @@ pub fn search_tools_box(id: impl Into<ElementId>, open: bool, keys: bool) -> Sta
             .when_some(w, |d, w| if floating { d.min_w(px(w)) } else { d.w(px(w)) })
             .px(px(if floating { noshape_ui::t().space.xs } else { 2. }))
             .min_w(px(17.))
-            .h(px(19.))
+            .h(noshape_ui::xs(19.))
             .flex()
             .items_center()
             .justify_center()

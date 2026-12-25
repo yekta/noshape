@@ -1,4 +1,4 @@
-use crate::{Button, Glyph, apart_both, apart_down, field, floating, glyph, layers, line, medium, paint, shadow, t};
+use crate::{Button, Glyph, apart_across, apart_down, field, floating, glyph, layers, line, medium, paint, shadow, t};
 use gpui_kit::component::button::{ButtonCustomVariant, ButtonVariants as _};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{AnyElement, BoxShadow, Div, ElementId, FontWeight, Hsla, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Point, Stateful, StatefulInteractiveElement as _, Styled, div, point, px, relative};
@@ -325,7 +325,7 @@ pub fn form_tabs(tabs: impl IntoIterator<Item = Stateful<Div>>) -> Div {
     let row = div().flex().flex_wrap().joined().w_full().min_w_0().children(tabs);
     match t.form.tabs {
         TabStyle::Underlined => row.items_center(),
-        TabStyle::Segmented => row.min_h(px(t.size.control)).p(px(t.space.xxs)).rounded(px(t.radius.control)).bg(paint(t.segment.track)),
+        TabStyle::Segmented => row.min_h(px(t.size.control)).p(px(t.space.xxs)).gap_y(px(t.size.item_gap)).rounded(px(t.radius.control)).bg(paint(t.segment.track)),
     }
 }
 
@@ -352,11 +352,10 @@ pub fn form_tab(tab: Stateful<Div>, taken: bool, name: impl IntoElement) -> Stat
         }
         TabStyle::Segmented => {
             let hover = paint(t.state.hover);
-            // They may take several lines, so they stay apart both ways.
-            apart_both(tab)
+            apart_across(tab, 0.)
                 .px(px(t.space.xs))
-                .h(px(t.size.control - 2. * t.space.xxs))
-                .rounded(px(t.radius.control - t.space.xxs))
+                .h(px(t.size.sm.height))
+                .rounded(px(t.size.sm.radius))
                 .text_color(paint(if taken { t.text.primary } else { t.text.secondary }))
                 .when(taken, |d| d.bg(paint(t.segment.thumb)).shadow(shadow(|s| &s.control)))
                 .when(!taken, |d| d.font_weight(medium()).hover(move |d| d.bg(hover)))

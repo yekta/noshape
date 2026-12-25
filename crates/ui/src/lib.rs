@@ -203,6 +203,12 @@ fn tall(step: f32, own: f32) -> Pixels {
     px(if floating() { step } else { own })
 }
 
+/// The five sizes' heights and roundings, for the tests that measure a screen.
+pub fn steps() -> [(f32, f32); 5] {
+    let s = &t().size;
+    [&s.xs, &s.sm, &s.md, &s.lg, &s.xl].map(|s| (s.height, s.radius))
+}
+
 /// A key, a badge or a small mark: xs high, `own` in Classic.
 pub fn xs(own: f32) -> Pixels {
     tall(t().size.xs.height, own)

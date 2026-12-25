@@ -55,6 +55,7 @@ impl Render for Items {
 fn every_item_has_one_of_the_five_heights(cx: &mut TestAppContext) {
     for theme in ["light", "dark"] {
         noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            cx.update(gpui_kit::init);
             let window = cx.add_window(|_, _| Items);
             let mut cx = VisualTestContext::from_window(window.into(), cx);
             cx.run_until_parked();

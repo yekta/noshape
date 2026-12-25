@@ -144,7 +144,7 @@ pub fn icon_button(id: impl Into<ElementId>, icon: impl IntoElement, kind: Kind,
 pub fn page_icon_button(id: impl Into<ElementId>, icon: impl IntoElement, on: bool, size: f32) -> Button {
     let t = t();
     let fills = Fills { pressed: t.tool.on, ..fills(Kind::Ghost) };
-    filled(id, Kind::Ghost, if on { State::On } else { State::Idle }, t.state.hover, fills).size(px(size)).rounded(px(t.tool.page_radius)).child(icon)
+    filled(id, Kind::Ghost, if on { State::On } else { State::Idle }, t.state.hover, fills).size(crate::md(size)).rounded(px(t.tool.page_radius)).child(icon)
 }
 
 /// A toolbar button's look: no fill at rest, a running tool filled.

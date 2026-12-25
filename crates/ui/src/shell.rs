@@ -325,7 +325,7 @@ pub fn corner_tool(cell: Stateful<Div>) -> Stateful<Div> {
 /// The shadow of the [`corner_tool`] of a view that clips it, for under that view: what falls below the view shows.
 pub fn corner_shade() -> Option<Div> {
     let t = t();
-    let side = px(30. + 2. * t.space.xs);
+    let side = px(t.size.md.height + 2. * t.space.xs);
     floating().then(|| div().absolute().bottom_0().right(px(t.shell.side)).size(side).rounded(px(t.radius.panel)).shadow(shadow(|s| &s.panel)))
 }
 
@@ -343,7 +343,7 @@ pub fn corner_values_alone(values: Div) -> Div {
         return values;
     }
     let t = t();
-    values.h(px(t.size.md.height + 2. * t.space.xs)).right(px(120. + t.space.xs)).px(px(t.space.md)).rounded(px(t.radius.md + t.space.xs)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
+    values.h(px(t.size.md.height + 2. * t.space.xs)).right(px(t.shell.side + 3. * t.size.md.height + 2. * (t.space.xxs + t.space.xs) + t.space.sm)).px(px(t.space.md)).rounded(px(t.radius.md + t.space.xs)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
 }
 
 /// The Features or instance list beside the [`rail`].

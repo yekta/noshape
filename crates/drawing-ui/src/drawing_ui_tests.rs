@@ -3764,3 +3764,17 @@ fn delete_with_a_view_edge_selected_does_nothing(cx: &mut TestAppContext) {
     let (kept, undo) = cx.update(|cx| (editor.read(cx).selection.clone(), editor.read(cx).doc.read(cx).can_undo()));
     assert_eq!((kept, undo), (sel, false));
 }
+
+/// Every item of the drawing's window, and of what its tools open, has one of the five sizes (docs/DESIGN.md).
+#[gpui::test]
+fn every_box_of_the_drawing_stands_on_the_scale(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_the_drawing_stands_on_the_scale", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let (window, _view) = drawing(cx, "new-look-scale");
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap);
+    draw(cx, window);
+    ruler.measure_hovered(cx, window, "the window", draw);
+    ruler.measure_tools(cx, window, draw);
+    ruler.assert_on_scale();
+}

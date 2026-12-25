@@ -4498,10 +4498,8 @@ impl FeatureDialog {
                         // qa UIS-FIELD-NOT-SHOWN (wf12 step 23): Loft's Guides named for scripts as a plain query field.
                         .map(|d| crate::ui_script::mark(d, || self.script_field_name(s)))
                         .flex_1()
-                        .min_h(px({
-                            let h = self.live_h(LIVE_EMPTY_FIELD);
-                            if items == 0 { h } else { 26. }
-                        }))
+                        .min_h(if items == 0 { noshape_ui::md(self.live_h(LIVE_EMPTY_FIELD)) } else { px(26.) })
+                        .when(items == 0 && noshape_ui::floating(), |d| d.justify_center())
                         .map(|d| noshape_ui::group_box(d, active, active || inner_active, error))
                         .cursor_pointer()
                         .child(div().debug_selector(|| format!("qh-{path}")).track_focus(&arr_focus).px(px(6.)).when(items == 0, |d| d.pt(px(6.)).pb(px(5.)).text_size(px(12.)).line_height(px(13.33))).when(items > 0, |d| d.pt(px(7.)).text_size(px(10.)).line_height(px(9.))).text_color(pal.text_muted).child(crate::ui::spec_text(s.label)));
