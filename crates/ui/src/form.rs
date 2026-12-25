@@ -63,6 +63,11 @@ pub fn padded<E: Styled>(frame: E, width: f32, own: f32) -> E {
     if floating() { frame.px(px(more)) } else { frame }
 }
 
+/// Beside a row of a [`padded`] dialog of `pad` px that has `own` there in Classic, in line with the rest.
+pub fn padded_side(own: f32, pad: f32) -> f32 {
+    if floating() { pad } else { own }
+}
+
 /// The header of a [`padded`] dialog with the same `own`.
 pub fn padded_header(header: Div, own: f32) -> Div {
     if floating() { header.mx(px(own - side_room(own))) } else { header }

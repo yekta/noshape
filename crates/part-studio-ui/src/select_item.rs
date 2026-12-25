@@ -2754,13 +2754,13 @@ impl Render for SelectItemPanel {
                 }))
             })
             .occlude()
-            .w(px(300.))
+            .map(|d| noshape_ui::padded(d, 300., 6.))
             .h(noshape_ui::form_height(if features { 552. } else { 530. }))
             .bg(pal.dialog_bg)
             .map(noshape_ui::form_edge)
             .text_color(pal.text)
             .child(
-                    noshape_ui::form_header()
+                    noshape_ui::padded_header(noshape_ui::form_header(), 6.)
                         .child(div().flex_1().line_height(px(28.)).child(title))
                         .when_some(ok, |d, enabled| {
                             d.child(
@@ -2792,7 +2792,7 @@ impl Render for SelectItemPanel {
                     .flex_none()
                     .border_t_1()
                     .border_color(line)
-                    .map(noshape_ui::page_tabs).child(tab("sel-current", "Current document", !other && !in_libraries, cx))
+                    .map(|d| noshape_ui::tabs_at(d, 6.)).child(tab("sel-current", "Current document", !other && !in_libraries, cx))
                     .child(tab("sel-other", "Other documents", other && !in_libraries, cx))
                     .when(self.libraries, |d| d.child(tab("sel-libraries", "Libraries", in_libraries, cx))),
             )
@@ -2803,9 +2803,9 @@ impl Render for SelectItemPanel {
                     h_flex()
                         .h(px(23.))
                         .flex_none()
-                        .px(px(4.))
+                        .px(px(noshape_ui::padded_side(4., 6.)))
                         .border_t_1()
-                        .border_color(line)
+                        .border_color(noshape_ui::seam(line))
                         .child(div().id("sel-learn-fs").map(|d| crate::ui_script::mark(d, || "button:Learn about FeatureScript".into())).flex_1().text_size(px(13.)).text_color(gpui_kit::rgb(0x094174)).cursor_pointer().child("Learn about FeatureScript").on_click(|_, _, cx| noshape_app_core::help::open("Custom features", cx)))
                         .child(div().id("sel-learn-help").map(|d| crate::ui_script::mark(d, || "button:?".into())).cursor_pointer().child(crate::ui::glyph("help-dot", 12., crate::theme::help_dot(0xaaaaaa))).on_click(|_, _, cx| noshape_app_core::help::open("Custom features", cx))),
                 )

@@ -519,28 +519,29 @@ impl PartStudioView {
                 .absolute()
                 .top_0()
                 .right_0()
-                .w(px(300.))
+                .map(noshape_ui::beside_pane)
+                .map(|d| noshape_ui::padded(d, 300., 6.))
                 .h(noshape_ui::form_height(551.))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::form_edge)
                 .text_color(pal.text)
                 .child(
-                    noshape_ui::form_header()
+                    noshape_ui::padded_header(noshape_ui::form_header(), 6.)
                         .child(div().flex_1().ml(px(-2.)).child("Add custom tables"))
                         .child(div().id("cta-close").map(|d| noshape_ui::cancel_box(d, false)).when(!noshape_ui::floating(), |d| d.opacity(0.5)).cursor_pointer().child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 14., pal.text))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.ct.add = None;
                             cx.notify();
                         }))),
                 )
-                .child(h_flex().h(px(32.)).flex_none().map(noshape_ui::page_tabs).child(tab("cta-current", "Current document", !other, cx)).child(tab("cta-other", "Other documents", other, cx)))
+                .child(h_flex().h(px(32.)).flex_none().map(|d| noshape_ui::tabs_at(d, 6.)).child(tab("cta-current", "Current document", !other, cx)).child(tab("cta-other", "Other documents", other, cx)))
                 .child(v_flex().flex_1().min_h_0().child(body))
                 .child(
                     h_flex()
                         .h(px(23.))
                         .flex_none()
-                        .px(px(4.))
+                        .px(px(noshape_ui::padded_side(4., 6.)))
                         .border_t_1()
-                        .border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee)))
+                        .border_color(noshape_ui::seam(gpui_kit::rgb(0xeeeeee)))
                         .child(div().id("cta-learn").flex_1().text_size(px(13.)).text_color(gpui_kit::rgb(0x094174)).cursor_pointer().child("Learn about FeatureScript").on_click(|_, _, cx| noshape_app_core::help::open("Custom tables", cx)))
                         .child(div().size(px(12.)).rounded_full().bg(gpui_kit::rgb(GRID)).flex().items_center().justify_center().text_size(px(9.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::white()).child("?")),
                 )

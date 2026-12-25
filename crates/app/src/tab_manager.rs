@@ -740,11 +740,11 @@ impl Render for TabManager {
                         this.show_filters = !this.show_filters;
                         cx.notify();
                     })))
-                    .child(div().id("tm-list").cursor_pointer().mr(px(3.)).when(!self.compact, |d| d.opacity(0.2)).tooltip(crate::ui::tooltip("List view")).map(|d| noshape_app_core::ui_script::mark(d, || "button:List view".into())).child(crate::assets::icon("tm-list", 20., cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .child(div().id("tm-list").cursor_pointer().mr(px(3.)).when(!self.compact, |d| d.opacity(noshape_ui::faded(0.2))).tooltip(crate::ui::tooltip("List view")).map(|d| noshape_app_core::ui_script::mark(d, || "button:List view".into())).child(crate::assets::icon("tm-list", 20., cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.compact = true;
                         cx.notify();
                     })))
-                    .child(div().id("tm-detailed").cursor_pointer().mr(px(9.)).when(self.compact, |d| d.opacity(0.2)).tooltip(crate::ui::tooltip("Detail view")).map(|d| noshape_app_core::ui_script::mark(d, || "button:Detail view".into())).child(crate::assets::icon("tm-detailed", 20., cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .child(div().id("tm-detailed").cursor_pointer().mr(px(9.)).when(self.compact, |d| d.opacity(noshape_ui::faded(0.2))).tooltip(crate::ui::tooltip("Detail view")).map(|d| noshape_app_core::ui_script::mark(d, || "button:Detail view".into())).child(crate::assets::icon("tm-detailed", 20., cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.compact = false;
                         cx.notify();
                     })))
@@ -760,7 +760,7 @@ impl Render for TabManager {
                     .gap(px(4.))
                     .flex_none()
                     .border_b_1()
-                    .border_color(pal.border)
+                    .border_color(noshape_ui::rule(pal.border))
                     .children(filters)
                     .child(div().flex_1())
                     .child(
@@ -796,7 +796,7 @@ impl Render for TabManager {
                     .joined()
                     .gap(px(3.))
                     .border_t_1()
-                    .border_color(pal.border)
+                    .border_color(noshape_ui::rule(pal.border))
                     .text_size(px(11.))
                     .text_color(pal.text_muted)
                     .child(key("tab"))

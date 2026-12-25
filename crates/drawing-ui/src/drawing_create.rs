@@ -655,7 +655,7 @@ impl Render for CreateDrawingDialog {
                             .px(px(10.))
                             .gap_2()
                             .border_b_1()
-                            .border_color(pal.border)
+                            .border_color(noshape_ui::seam(pal.border))
                             .child(div().text_size(px(18.)).child("Create Drawing:"))
                             .child(div().w(px(320.)).ml(px(-6.)).child(Input::new(&self.name).appearance(false).text_size(px(18.)).font_weight(FontWeight::SEMIBOLD)))
                             .child(div().flex_1())
@@ -672,7 +672,7 @@ impl Render for CreateDrawingDialog {
                             .gap_2()
                             .justify_center()
                             .border_t_1()
-                            .border_color(pal.border)
+                            .border_color(noshape_ui::seam(pal.border))
                             .child(option("cd-suggested", "Suggested views", suggested, has_source, "drawing-suggested-views", cx, true))
                             .child(option("cd-noviews", "No views", !suggested, true, "drawing-no-views", cx, false)),
                     )
@@ -686,7 +686,7 @@ impl Render for CreateDrawingDialog {
                             .gap_2()
                             .justify_end()
                             .border_t_1()
-                            .border_color(pal.border)
+                            .border_color(noshape_ui::seam(pal.border))
                             .child(os::primary_button("cd-ok", "OK").on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.accept(cx))))
                             .child(os::cancel_button("cd-cancel", "Cancel", cx).on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(CreateDrawingEvent::Cancel)))),
                     ),

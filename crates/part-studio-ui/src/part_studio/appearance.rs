@@ -938,13 +938,13 @@ impl PartStudioView {
                     }
                     (false, false) => d.left(px(-5.)).bottom(px(2.)),
                 })
-                .w(px(220.))
+                .map(|d| noshape_ui::padded(d, 220., 5.))
                 .h(noshape_ui::form_height(if faces.is_some() { 372. } else { 371. }))
                 .bg(noshape_ui::appearance_ground())
                 .map(noshape_ui::form_edge)
                 .text_color(pal.text)
                 .child(
-                    noshape_ui::form_header()
+                    noshape_ui::padded_header(noshape_ui::form_header(), 5.)
                         .child(crate::ui::panel_title("ps-appearance", div().flex_1().child(title)))
                         .child(div().id("ap-ok").map(|d| noshape_ui::accept_box(d, !changed, false)).cursor(CursorStyle::Arrow).child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into())).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if changed {
