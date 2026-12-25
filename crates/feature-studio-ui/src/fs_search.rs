@@ -386,7 +386,7 @@ impl Render for FsSearchPane {
         let pal = p();
         let primary = |id: &'static str, label: &'static str| Button::new(id).primary().h(px(30.)).px(px(10.5)).rounded(noshape_ui::corner(5.25)).child(div().text_size(px(14.)).child(label));
         let field = |st: &Entity<InputState>| crate::os_ui::input_h(Input::new(st), 30.).text_size(px(14.));
-        let check = |id: &'static str, label: &'static str, on: bool| os::checkbox(id, label, on).flex_none().cursor_pointer();
+        let check = |id: &'static str, label: &'static str, on: bool| noshape_ui::toggle_inline(os::checkbox(id, label, on)).flex_none().cursor_pointer();
         let mode_anchor: std::rc::Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
         let probe = mode_anchor.clone();
         let mode_glyph = match self.mode {
@@ -426,7 +426,7 @@ impl Render for FsSearchPane {
                 .text_color(pal.text)
                 .child(format!("Search for symbol \"{name}\" at {at}"))
                 .into_any_element(),
-            _ => div().flex_1().child(field(&self.find)).into_any_element(),
+            _ => div().flex_1().debug_selector(|| "fss-text".into()).child(field(&self.find)).into_any_element(),
         };
         let row1 = h_flex()
             .h(px(42.))
@@ -459,10 +459,11 @@ impl Render for FsSearchPane {
             })
             .when(self.mode == Mode::Import, |d| d.child(div().w(px(200.)).flex_none().child(field(&self.exclude))))
             .child(div().w(px(340.)).flex_none().child(field(&self.filter)))
-            .child(primary("fss-find", "Find").on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.run(cx))))
+            .child(primary("fss-find", "Find").debug_selector(|| "fss-find".into()).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.run(cx))))
             .child(
                 div()
                     .id("fss-close")
+                    .debug_selector(|| "fss-close".into())
                     .flex_none()
                     .cursor_pointer()
                     .child(os::glyph(os::GLYPH_CLOSE, 20., pal.text_muted))
@@ -518,6 +519,8 @@ impl Render for FsSearchPane {
             .bg(rgb(0xffffff))
             .border_t_1()
             .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
+            // (Under the whole window, so its margin on every side but the tabs'.)
+            .when(noshape_ui::floating(), |d| noshape_ui::studio_sheet(d.border_t_0()).p(px(0.)).mx(px(noshape_ui::t().shell.side)).mb(px(noshape_ui::t().shell.side)))
             .child(row1)
             .children(row2)
             .children(summary)

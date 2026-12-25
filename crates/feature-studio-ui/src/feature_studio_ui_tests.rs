@@ -841,3 +841,40 @@ fn the_editors_caret_is_2_px_wide(cx: &mut TestAppContext) {
     assert_eq!(caret.cursor_bounds().size.width, px(2.));
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// The search pane where the window has it: the last in a column.
+struct Under(Entity<crate::fs_search::FsSearchPane>);
+
+impl Render for Under {
+    fn render(&mut self, _: &mut Window, _: &mut gpui_kit::Context<Self>) -> impl IntoElement {
+        div().size_full().flex().flex_col().justify_end().child(self.0.clone())
+    }
+}
+
+/// The new look's switches stand beside the search field: they leave it its room, and Find and ✕ stay in the pane.
+#[gpui::test]
+fn the_search_panes_row_fits_its_card(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "the_search_panes_row_fits_its_card", crate::theme::set_dark).is_some() {
+        return;
+    }
+    cx.update(gpui_kit::init);
+    let dir = noshape_ui_test_support::test_dir("noshape-ui-fs-search-row");
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("ui.noshape");
+    noshape_ops::registry::run(&mut noshape_ops::Ctx::new(), noshape_ops::registry::by_tool_name("document_create").unwrap(), &serde_json::json!({ "path": path.to_str().unwrap() })).unwrap();
+    let session = crate::session::Session::open(&path).unwrap();
+    let doc = cx.update(|cx| cx.new(|_| DocModel::new(session)));
+    let bounds = Bounds { origin: Point::default(), size: size(px(1200.), px(500.)) };
+    let window = cx.update(|cx| cx.open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, |window, cx| {
+        let pane = cx.new(|cx| crate::fs_search::FsSearchPane::new(doc, window, cx));
+        cx.new(|_| Under(pane))
+    }).unwrap());
+    let mut cx = gpui_kit::VisualTestContext::from_window(window.into(), cx);
+    cx.run_until_parked();
+    let at = |cx: &mut gpui_kit::VisualTestContext, id: &'static str| cx.debug_bounds(id).unwrap_or_else(|| panic!("{id} isn't drawn"));
+    let (text, case, regex, find, close) = (at(&mut cx, "fss-text"), at(&mut cx, "fss-case"), at(&mut cx, "fss-regex"), at(&mut cx, "fss-find"), at(&mut cx, "fss-close"));
+    assert!(text.size.width > px(250.), "the field: {text:?}");
+    assert!(text.right() <= case.left() && case.right() <= regex.left() && regex.right() <= find.left() && find.right() <= close.left(), "{text:?} {case:?} {regex:?} {find:?} {close:?}");
+    let side = noshape_ui::t().shell.side;
+    assert!(close.right() < px(1200. - side) && text.left() > px(side), "the card's margins: {text:?} {close:?}");
+}
