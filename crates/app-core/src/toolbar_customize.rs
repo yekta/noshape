@@ -345,7 +345,7 @@ pub fn panel<V: 'static>(
                 .bg(gpui_kit::rgb(0xffffff))
                 .shadow(shadow(0., 1.))
                 .child(div().flex_1().p(px(5.)).text_size(px(14.)).font_weight(noshape_ui::bold()).line_height(px(21.)).child("Tools"))
-                .child(div().w(px(198.)).mt(px(1.)).mr(px(3.)).child(Input::new(&c.search).small().h(px(30.)).text_size(px(14.)).pl(px(5.)))),
+                .child(div().w(px(198.)).mt(px(1.)).mr(px(3.)).child(crate::os_ui::search_field(&c.search, Input::new(&c.search).small().when(noshape_ui::floating(), |i| i.rounded(noshape_ui::corner(4.))).h(px(30.)).text_size(px(14.)).pl(px(5.)), cx))),
         )
         .child(body)
         .child(

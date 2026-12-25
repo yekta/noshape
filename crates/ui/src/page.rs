@@ -1,6 +1,6 @@
-use crate::{floating, list_item, paint, select_box, shadow, t};
+use crate::{floating, list_item, paint, room, select_box, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{Div, FontWeight, InteractiveElement as _, Stateful, Styled, px};
+use gpui_kit::{AnyElement, App, Bounds, Div, FontWeight, InteractiveElement as _, IntoElement, PathBuilder, Pixels, Stateful, Styled, Window, canvas, div, point, px};
 
 // A page of settings ("My account"): Classic gets each part back as it was.
 
@@ -59,11 +59,57 @@ pub fn page_section_name<E: Styled>(name: E) -> E {
     name.text_size(px(t().start.title)).font_weight(FontWeight(t().start.title_weight)).text_color(paint(t().text.primary))
 }
 
+/// The room above or below a section's name, `own` in Classic.
+pub fn section_gap(own: f32) -> Pixels {
+    px(if floating() { t().space.xl + t().space.lg } else { own })
+}
+
+/// The room above the button that ends a section, `own` in Classic.
+pub fn section_foot(own: f32) -> Pixels {
+    px(if floating() { t().space.xl } else { own })
+}
+
+/// [`room`] behind a cell's own line, which the rows under it don't have.
+pub fn after_line(own: f32) -> Pixels {
+    room(own) - px(if floating() { t().size.border } else { 0. })
+}
+
+/// The mark in the corner of a changed field; the new look's follows the field's round corner. `own` in Classic.
+pub fn field_mark(own: impl IntoElement) -> AnyElement {
+    if !floating() {
+        return own.into_any_element();
+    }
+    let (color, round, line) = (paint(t().warning.fill), px(t().radius.control), px(t().size.border));
+    let side = round + px(t().space.xs);
+    let draw = move |bounds: Bounds<Pixels>, _: (), window: &mut Window, _: &mut App| {
+        let at = |x: Pixels, y: Pixels| bounds.origin + point(x, y);
+        let mut mark = PathBuilder::fill();
+        mark.move_to(at(px(0.), side));
+        mark.line_to(at(px(0.), round));
+        mark.arc_to(point(round, round), px(0.), false, true, at(round, px(0.)));
+        mark.line_to(at(side, px(0.)));
+        mark.close();
+        if let Ok(mark) = mark.build() {
+            window.paint_path(mark, color);
+        }
+    };
+    canvas(|_, _, _| (), draw).absolute().top(-line).left(-line).size(side).into_any_element()
+}
+
+/// The height, side room and text of every button of the new look; Classic's buttons have their own.
+pub fn button_size<E: Styled>(button: E) -> E {
+    if !floating() {
+        return button;
+    }
+    let t = t();
+    button.h(px(t.button.height)).px(px(t.button.padding)).flex().items_center().rounded(px(t.radius.control)).text_size(px(t.font.size.body)).font_weight(FontWeight(t.button.weight))
+}
+
 /// The page's main button, e.g. "Save … settings".
 pub fn page_button(button: Stateful<Div>, enabled: bool) -> Stateful<Div> {
     let t = t();
     let hover = paint(t.action.hover);
-    let button = button.h(px(t.button.height)).px(px(t.button.padding)).flex().items_center().rounded(px(t.radius.control)).text_size(px(t.font.size.body)).font_weight(FontWeight(t.button.weight));
+    let button = button_size(button);
     if enabled {
         return button.cursor_pointer().bg(paint(t.action.fill)).text_color(paint(t.action.text)).hover(move |d| d.bg(hover));
     }
@@ -145,11 +191,14 @@ pub fn page_key(cap: Div, own: bool, off: bool) -> Div {
         .text_color(paint(if off { t.text.faint } else { t.text.primary }))
 }
 
-/// The mark of a choice, `dot` already round and as large as it is.
-pub fn page_radio(dot: Div, on: bool) -> Div {
+/// The mark of one of several choices; Classic draws its `own`.
+pub fn page_radio(on: bool, own: impl FnOnce() -> Div) -> Div {
+    if !floating() {
+        return own();
+    }
     let look = &t().modal;
     let (line, width) = if on { (look.check_on, t().space.xs) } else { (look.check_line, t().size.border) };
-    dot.bg(paint(look.check_fill)).border(px(width)).border_color(paint(line))
+    div().size(px(t().size.icon_small)).flex_none().rounded_full().bg(paint(look.check_fill)).border(px(width)).border_color(paint(line))
 }
 
 /// The name of a setting over its field, or the text of one.
@@ -157,9 +206,9 @@ pub fn page_label<E: Styled>(name: E) -> E {
     if floating() { name.text_size(px(t().font.size.body)).text_color(paint(t().text.primary)) } else { name }
 }
 
-/// A check box's line: as far to its name as from a radio button.
+/// A check box's line, the same height, gap and text on every page. Comes after what the line has in Classic.
 pub fn page_check<E: Styled>(line: E) -> E {
-    if floating() { line.gap(px(t().space.sm)) } else { line }
+    if floating() { page_label(line).h_auto().min_h(px(t().size.control_small)).gap(px(t().space.sm)) } else { line }
 }
 
 /// A line that explains a setting.
@@ -204,12 +253,13 @@ pub fn page_select_off<E: Styled>(field: E) -> E {
     field.h(px(s.height)).rounded(px(s.radius)).border_color(paint(s.line)).bg(paint(s.fill)).text_size(px(s.text)).text_color(paint(t().text.faint))
 }
 
-/// The names over a table's columns.
+/// The names over a table's columns, the same height, line and text on every page. Comes after what the row has in Classic; the names
+/// keep no size or weight of their own.
 pub fn page_head<E: Styled>(row: E) -> E {
     if !floating() {
         return row;
     }
-    row.border_color(paint(t().border.subtle)).text_size(px(t().font.size.label)).font_weight(FontWeight(t().font.weight.medium)).text_color(paint(t().text.secondary))
+    row.h(px(t().size.control)).flex_none().border_b(px(t().size.border)).border_color(paint(t().border.subtle)).text_size(px(t().font.size.label)).font_weight(FontWeight(t().font.weight.medium)).text_color(paint(t().text.secondary))
 }
 
 /// A line of a list one picks from.

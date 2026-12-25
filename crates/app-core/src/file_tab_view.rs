@@ -561,7 +561,7 @@ impl Render for FileTabView {
                     .map(noshape_ui::page_card)
                     .text_color(pal.text)
                     .child(crate::assets::icon(file_icon(&f), 100., cx))
-                    .child(div().pt(px(16.)).text_size(px(20.)).font_weight(FontWeight::SEMIBOLD).text_center().child(crate::ui::user_text(f.file_name.clone())))
+                    .child(div().pt(px(16.)).text_size(px(20.)).font_weight(FontWeight::SEMIBOLD).map(noshape_ui::page_section_name).text_center().child(crate::ui::user_text(f.file_name.clone())))
                     .child(div().text_size(px(12.)).child(f.type_label()))
                     .child(div().text_size(px(12.)).child(format!("File size: {}", f.size_label())))
                     .child(div().text_size(px(12.)).child(uploaded_label(f.uploaded)))
@@ -703,7 +703,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                 None => {
                     let docs: Vec<_> = st.docs.iter().flatten().filter(|d| !d.broken && !d.trashed && d.path != here && d.name.to_lowercase().contains(&q)).cloned().collect();
                     if st.docs.as_ref().is_some_and(|d| d.is_empty()) {
-                        list = list.child(noshape_ui::empty_line(div().p(px(12.)).text_size(px(13.)).text_color(pal.text_muted)).child("Loading documents…"));
+                        list = list.child(noshape_ui::empty_list_line(div().p(px(12.)).text_size(px(13.)).text_color(pal.text_muted)).child("Loading documents…"));
                     }
                     for (i, d) in docs.into_iter().enumerate() {
                         let (open, search) = (state.clone(), search.clone());
@@ -749,10 +749,10 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                 .collect()
         };
         if files.is_empty() && !other {
-            list = list.child(noshape_ui::empty_line(div().p(px(12.)).text_size(px(13.)).text_color(pal.text_muted)).child("No files available."));
+            list = list.child(noshape_ui::empty_list_line(div().p(px(12.)).text_size(px(13.)).text_color(pal.text_muted)).child("No files available."));
         }
         if files.is_empty() && other && st.opened.is_some() {
-            list = list.child(noshape_ui::empty_line(div().p(px(12.)).text_size(px(13.)).text_color(pal.text_muted)).child("No files of this type in this document."));
+            list = list.child(noshape_ui::empty_list_line(div().p(px(12.)).text_size(px(13.)).text_color(pal.text_muted)).child("No files of this type in this document."));
         }
         let mut texts: Vec<String> = vec![title.into(), "Current document".into(), "Other documents".into()];
         let names: Vec<String> = files.iter().map(|(_, n, _)| n.clone()).collect();
@@ -816,7 +816,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                 .child(div().truncate().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).line_height(px(19.)).text_color(pal.text).child(crate::ui::user_text(doc_name)))
                 .child(h_flex().gap_1().opacity(0.5).text_size(px(12.)).line_height(px(15.6)).text_color(pal.text).child(crate::ui::glyph("branch", 10., pal.text)).child(branch)),
         );
-        let search_row = div().flex_none().p(px(6.)).child(Input::new(&search).h(px(30.)).text_size(px(13.)));
+        let search_row = div().flex_none().px(px(noshape_ui::side_room(6.))).py(px(6.)).child(crate::os_ui::search_field(&search, Input::new(&search).h(px(30.)).text_size(px(13.)), cx));
         dialog
             .w(px(300.))
             .margin_left(px(290.))

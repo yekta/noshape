@@ -69,7 +69,7 @@ fn indent(line: &str) -> usize {
 /// indentation, so what a function called there builds isn't seen.
 fn dead_space(lines: &[&str], at: usize) -> bool {
     let line = lines[at];
-    if !line.contains(".gap(px(") && !line.contains(".gap_") || line.contains(".joined()") || line.trim_start().starts_with("let ") {
+    if !line.contains(".gap(px(") && !line.contains(".gap(noshape_ui::room(") && !line.contains(".gap_") || line.contains(".joined()") || line.trim_start().starts_with("let ") {
         return false;
     }
     let depth = indent(line);

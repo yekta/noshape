@@ -417,7 +417,7 @@ impl TabManager {
             .when(picked, |d| d.bg(pal.accent_soft))
             .map(noshape_ui::list_item)
             .when(!picked && zone != Some(TmDrop::Into), |d| d.hover(|d| d.bg(pal.panel_hover)))
-            .child(div().absolute().top_0().bottom_0().left(px(2. + depth as f32 * 20.)).flex().items_center().child(os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 14., pal.text)))
+            .child(div().absolute().top_0().bottom_0().left(px(2. + depth as f32 * 20.)).flex().items_center().child(crate::ui::fold_arrow(open, os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 14., pal.text))))
             .drag_threshold(TM_DRAG_PX)
             .on_drag(self.drag_of(id, &name), start_tm_drag(cx.entity().downgrade(), id))
             .when(cx.has_active_drag(), |d| d.on_drag_move::<TmDrag>(cx.listener(move |this, e: &DragMoveEvent<TmDrag>, _, cx| this.drag_over_row(id, true, e, cx))))
@@ -719,7 +719,7 @@ impl Render for TabManager {
                     // Live dom/panel-tab-manager-header: 30x30 search / Sort tabs / Filter tabs
                     // 6 px apart, then the bare 20 px List view / Detail view pair (inactive at
                     // 0.2), then the 20 px ×, 5 px from the edge.
-                    .child(tm_toggle("tm-search", "search", self.show_search, cx).mr(px(6.)).map(|d| noshape_app_core::ui_script::mark(d, || "button:Search tabs".into())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .child(os::icon_toggle("tm-search", "search", self.show_search, cx).mr(px(6.)).map(|d| noshape_app_core::ui_script::mark(d, || "button:Search tabs".into())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.show_search = !this.show_search;
                         cx.notify();
                     })))
@@ -728,7 +728,7 @@ impl Render for TabManager {
                         div()
                             .relative()
                             .mr(px(6.))
-                            .child(tm_toggle("tm-sort", "tm-sort", false, cx).when(self.sort_open, |b| b.bg(noshape_ui::chosen(rgb(0xb2ddf6)))).tooltip(crate::ui::tooltip("Sort tabs")).map(|d| noshape_app_core::ui_script::mark(d, || "button:Sort tabs".into())).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                            .child(os::icon_toggle("tm-sort", "tm-sort", false, cx).when(self.sort_open, |b| b.bg(noshape_ui::chosen(rgb(0xb2ddf6)))).tooltip(crate::ui::tooltip("Sort tabs")).map(|d| noshape_app_core::ui_script::mark(d, || "button:Sort tabs".into())).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                                 this.set_sort_open(!this.sort_open, cx);
                                 if this.sort_open {
                                     window.focus(&this.sort_focus, cx);
@@ -736,7 +736,7 @@ impl Render for TabManager {
                             })))
                             .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                     })
-                    .child(tm_toggle("tm-filter", "tm-filter", self.show_filters, cx).mr(px(9.)).tooltip(crate::ui::tooltip("Filter tabs")).map(|d| noshape_app_core::ui_script::mark(d, || "button:Filter tabs".into())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .child(os::icon_toggle("tm-filter", "tm-filter", self.show_filters, cx).mr(px(9.)).tooltip(crate::ui::tooltip("Filter tabs")).map(|d| noshape_app_core::ui_script::mark(d, || "button:Filter tabs".into())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.show_filters = !this.show_filters;
                         cx.notify();
                     })))
@@ -752,7 +752,7 @@ impl Render for TabManager {
             )
             // Live document/30: the search box 6 px under the header, the filter row
             // 40 px, rows from y 154.
-            .when(self.show_search, |d| d.child(div().px(px(6.)).pt(px(6.)).flex_none().map(|d| noshape_app_core::ui_script::mark(d, || "field:Search tabs".into())).child(gpui_kit::base::input::input_frame(div().h(px(30.)).border_1().border_color(rgb(0xaaaaaa)).rounded(noshape_ui::corner(4.)).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).text_size(px(14.)).pl(px(5.)))))))
+            .when(self.show_search, |d| d.child(div().px(px(6.)).pt(px(6.)).flex_none().map(|d| noshape_app_core::ui_script::mark(d, || "field:Search tabs".into())).child(noshape_app_core::os_ui::search_field(&self.search, gpui_kit::base::input::input_frame(div().h(px(30.)).border_1().border_color(rgb(0xaaaaaa)).rounded(noshape_ui::corner(4.)).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).text_size(px(14.)).pl(px(5.)))), cx))))
             .when(self.show_filters, |d| d.child(
                 h_flex()
                     .h(px(41.))
@@ -882,22 +882,4 @@ impl TabManager {
         }
         deferred(anchored().position(point(b.left(), b.bottom() + px(1.))).child(list)).with_priority(1).into_any_element()
     }
-}
-
-/// A tab manager header toggle (live): 30x30, radius 3; on = `#eaeaea` with
-/// an inset 0 1 1 shadow.
-fn tm_toggle(id: &'static str, icon: &'static str, on: bool, cx: &App) -> Stateful<Div> {
-    div()
-        .id(id)
-        .size(px(30.))
-        .flex_none()
-        .flex()
-        .items_center()
-        .justify_center()
-        .rounded(px(noshape_ui::t().radius.control))
-        .cursor_pointer()
-        .when(on, |d| d.bg(rgb(0xeaeaea)).shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.247), offset: point(px(0.), px(1.)), blur_radius: px(1.), spread_radius: px(0.), inset: true }]))
-        .map(|d| noshape_ui::page_toggle(d, on))
-        .when(!on, |d| d.hover(|d| d.bg(rgb(0xeaeaea))))
-        .child(crate::assets::icon(icon, 20., cx))
 }

@@ -179,7 +179,7 @@ impl Render for FsIdsDialog {
                     .pt(px(16.))
                     .pb(px(12.))
                     .gap(px(8.))
-                    .child(div().text_size(px(20.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x1651b0)).child(title))
+                    .child(noshape_ui::modal_word(div().text_size(px(20.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x1651b0)), false).child(title))
                     .child(div().text_size(px(14.)).text_color(pal.text).child(info)),
             )
             .child(div().h(px(1.)).bg(os::modal_rule()))

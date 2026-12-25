@@ -42,13 +42,12 @@ pub fn open(window: &mut Window, cx: &mut App) {
         // Live's reader: a modal with no title, fields or buttons (its content is an iframe).
         noshape_app_core::ui_script::note_dialog(|| serde_json::json!({ "kind": "modal", "title": "", "fields": [], "buttons": [] }));
         // Live's colours: text #131313, links #0000ee, the version #666, the footer's rule #dee2e6, the ✕ #999.
-        let link = if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().accent.text) } else { rgb(0x0000ee).into() };
+        let dialog = dialog.margin_top(px(25.)).close_button(false).p_0().gap_0();
+        if noshape_ui::floating() {
+            return compact(dialog, cx);
+        }
         dialog
             .w(px(800.))
-            .margin_top(px(25.))
-            .close_button(false)
-            .p_0()
-            .gap_0()
             .rounded(noshape_ui::corner(5.))
             .child(
                 div()
@@ -78,16 +77,7 @@ pub fn open(window: &mut Window, cx: &mut App) {
                             .mt(px(20.))
                             .flex()
                             .flex_wrap()
-                            .child(
-                                div()
-                                    .id("about-oss")
-                                    .debug_selector(|| "about-oss".into())
-                                    .text_color(link)
-                                    .underline()
-                                    .cursor_pointer()
-                                    .on_click(|_, _, cx| open_notices(cx))
-                                    .child("Open source software components"),
-                            )
+                            .child(notices_link(rgb(0x0000ee).into()))
                             .child("\u{a0}used in Noshape."),
                     ),
             )
@@ -104,6 +94,39 @@ pub fn open(window: &mut Window, cx: &mut App) {
                     .child(crate::build_label()),
             )
     });
+}
+
+/// The new look's: as tall as what it says, the version under the name instead of in a footer.
+fn compact(dialog: gpui_kit::component::dialog::Dialog, cx: &mut App) -> gpui_kit::component::dialog::Dialog {
+    let t = noshape_ui::t();
+    noshape_ui::modal(dialog.w(noshape_ui::modal_width(520.))).child(
+        noshape_ui::modal_body()
+            .pt(px(t.modal.pad))
+            .pb(px(t.modal.pad))
+            .gap(px(t.space.lg))
+            .line_height(relative(t.font.line.normal))
+            .child(
+                h_flex()
+                    .items_start()
+                    .gap(px(t.space.md))
+                    .child(crate::assets::icon("noshape-logo", t.modal.header, cx))
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .child(noshape_ui::modal_title(false).text_size(px(t.font.size.heading)).child("Noshape"))
+                            .child(div().text_color(noshape_ui::paint(t.text.secondary)).debug_selector(|| "about-version".into()).child(crate::build_label())),
+                    )
+                    .child(crate::os_ui::modal_cross("about-close")),
+            )
+            .child(div().debug_selector(|| "about-copyright".into()).child(COPYRIGHT))
+            .child(OCCT_NOTICE)
+            .child(div().flex().flex_wrap().child(notices_link(noshape_ui::paint(t.accent.text))).child("\u{a0}used in Noshape.")),
+    )
+}
+
+fn notices_link(ink: Hsla) -> Stateful<Div> {
+    div().id("about-oss").debug_selector(|| "about-oss".into()).text_color(ink).underline().cursor_pointer().on_click(|_, _, cx| open_notices(cx)).child("Open source software components")
 }
 
 /// The notices written out and opened by the system's viewer (offline: they ship with the app; `app_about`).
@@ -207,6 +230,23 @@ mod tests {
         cx.update_window(w, |_, window, _| window.activate_window()).unwrap();
         cx.update(|cx| cx.dispatch_action(&ShowAbout));
         draw(cx, w);
+        assert_about(cx, w);
+    }
+
+    #[gpui::test]
+    fn the_new_looks_about_is_as_tall_as_its_text(cx: &mut TestAppContext) {
+        if noshape_ui_test_support::run_in_each_theme(module_path!(), "the_new_looks_about_is_as_tall_as_its_text", crate::theme::set_dark).is_some() {
+            return;
+        }
+        let w = host(cx);
+        cx.update_window(w, |_, window, cx| super::open(window, cx)).unwrap();
+        draw(cx, w);
+        {
+            let mut vcx = VisualTestContext::from_window(w, cx);
+            let [version, copyright, link] = ["about-version", "about-copyright", "about-oss"].map(|part| vcx.debug_bounds(part).unwrap());
+            assert!(version.bottom() <= copyright.top() && copyright.bottom() < link.top(), "the version under the name, the notices last");
+            assert!(link.bottom() - version.top() < px(200.), "no empty room: {version:?} to {link:?}");
+        }
         assert_about(cx, w);
     }
 }

@@ -192,7 +192,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
     let shown: Vec<Notification> = items.into_iter().filter(|i| !only_unread || i.unread).collect();
     let mut list = v_flex().id("notifications-list").flex_1().min_h_0().overflow_y_scroll();
     if shown.is_empty() {
-        list = list.child(div().p(px(16.)).text_size(px(13.)).text_color(pal.text_muted).child(if only_unread { "No unread notifications." } else { "No notifications." }));
+        list = list.child(noshape_ui::empty_line(div().p(px(16.)).text_size(px(13.)).text_color(pal.text_muted)).child(if only_unread { "No unread notifications." } else { "No notifications." }));
     }
     for n in shown {
         let id = n.id;
@@ -210,7 +210,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                     h_flex()
                         .gap(px(6.))
                         .child(div().size(px(7.)).flex_none().rounded_full().when(n.unread, |d| d.bg(blue)))
-                        .child(crate::ui::glyph(if n.open { "ui-caret-down" } else { "ui-caret-right" }, 9., pal.text))
+                        .child(crate::ui::fold_arrow(n.open, crate::ui::glyph(if n.open { "ui-caret-down" } else { "ui-caret-right" }, 9., pal.text)))
                         .when(n.failed, |d| d.child(div().size(px(14.)).flex_none().rounded_full().bg(gpui_kit::rgb(0xd9534f)).flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff))).child("i")))
                         .child(div().flex_1().min_w_0().truncate().text_size(px(13.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(crate::ui::user_text(n.title.clone())))
                         .child(div().flex_none().text_size(px(11.)).text_color(pal.text_muted).child(time_label(n.time, now))),
@@ -287,7 +287,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                 .gap(px(8.))
                 .border_b_1()
                 .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))
-                .child(div().flex_1().text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child("Notifications"))
+                .child(div().flex_1().text_size(noshape_ui::name_size(16.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child("Notifications"))
                 .child(
                     h_flex()
                         .id("notifications-unread")

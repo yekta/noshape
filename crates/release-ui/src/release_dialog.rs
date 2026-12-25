@@ -203,16 +203,16 @@ impl AddItemsDialog {
         use noshape_model::configuration::ConfigInputKind;
         let pal = p();
         let values = self.pending.entry(tab).or_insert_with(|| cfg.defaults()).clone();
-        let mut col = v_flex().pl(px(48.)).pr(px(8.)).py(px(4.)).gap(px(4.));
+        let mut col = v_flex().pl(px(48.)).pr(noshape_ui::room(8.)).py(noshape_ui::room(4.)).gap(noshape_ui::room(4.));
         let menu_open = self.config_menu == Some(tab);
         col = col.child(
             h_flex()
                 .gap_2()
-                .child(div().text_size(px(13.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("Configuration"))
+                .child(div().text_size(noshape_ui::text_step(13.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("Configuration"))
                 .child(
                     div()
                         .id(SharedString::from(format!("cfg-menu-{}", tab.0)))
-                        .px(px(4.))
+                        .px(noshape_ui::room(4.))
                         .cursor_pointer()
                         .child(crate::assets::icon("configuration", 16., cx))
                         .tooltip(crate::ui::tooltip("Set to last viewed configuration"))
@@ -223,7 +223,7 @@ impl AddItemsDialog {
                 ),
         );
         if menu_open {
-            let item = |id: &'static str, label: &'static str| div().id(id).px(px(10.)).py(px(4.)).text_size(px(13.)).cursor_pointer().map(noshape_ui::list_item).hover(|d| d.bg(pal.row_hover)).child(label);
+            let item = |id: &'static str, label: &'static str| div().id(id).px(noshape_ui::room(10.)).py(noshape_ui::room(4.)).text_size(noshape_ui::text_step(13.)).cursor_pointer().map(noshape_ui::list_item).hover(|d| d.bg(pal.row_hover)).child(label);
             let defaults = cfg.defaults();
             col = col.child(
                 v_flex()
@@ -264,14 +264,14 @@ impl AddItemsDialog {
                         let iid = id.clone();
                         div()
                             .id(SharedString::from(format!("cfg-{}-{}-{}", tab.0, id, o.id)))
-                            .px(px(6.))
-                            .py(px(2.))
+                            .px(noshape_ui::room(6.))
+                            .py(noshape_ui::room(2.))
                             .rounded(px(noshape_ui::t().radius.control))
                             .border_1()
                             .border_color(if on { pal.accent } else { gpui_kit::rgb(0xcccccc) })
                             .when(on, |d| d.bg(pal.row_hover))
                             .map(|d| noshape_ui::page_tile(d, on))
-                            .text_size(px(12.))
+                            .text_size(noshape_ui::text_step(12.))
                             .cursor_pointer()
                             .child(crate::ui::user_text(o.name.clone()))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -319,7 +319,7 @@ impl AddItemsDialog {
                     gpui_kit::base::input::input_frame(div().w(px(140.)).border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)).map(noshape_ui::input_box).child(Input::new(&st).appearance(false).xsmall()).into_any_element()).into_any_element()
                 }
             };
-            col = col.child(h_flex().gap_2().child(div().w(px(110.)).text_size(px(12.)).text_color(pal.text_muted).truncate().child(crate::ui::user_text(input.name.clone()))).child(control));
+            col = col.child(h_flex().gap_2().child(div().w(px(110.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).truncate().child(crate::ui::user_text(input.name.clone()))).child(control));
         }
         col.child(
             h_flex().child(os::secondary_button(SharedString::from(format!("cfg-generate-{}", tab.0)), "Generate", cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -469,7 +469,7 @@ impl Render for AddItemsDialog {
         // A version without items of the type (live assembly/612: "No Part
         // Studios available.").
         let none_available = (self.source.is_some() && entries.is_empty()).then(|| {
-            noshape_ui::empty_line(div().pl(px(10.)).h(px(28.)).flex().items_center().text_size(px(12.)).font_weight(FontWeight::SEMIBOLD).text_color(p().text)).child(format!("No {} available.", ADD_KINDS[self.kind].0)).into_any_element()
+            noshape_ui::empty_line(div().pl(noshape_ui::room(10.)).h(noshape_ui::item_height(28.)).flex().items_center().text_size(noshape_ui::text_step(12.)).font_weight(FontWeight::SEMIBOLD).text_color(p().text)).child(format!("No {} available.", ADD_KINDS[self.kind].0)).into_any_element()
         });
         let is_picked = |picked: &[ReleaseItem], it: &ReleaseItem| picked.iter().any(|p| p.same_object(it));
         // Pictures of the listed rows (a Part Studio row shows the whole studio).
@@ -513,7 +513,7 @@ impl Render for AddItemsDialog {
                 Some(im) => slot.child(img(ImageSource::Render(im.clone())).w(px(w)).h(px(40.)).object_fit(ObjectFit::Contain)).into_any_element(),
                 None if matches!(it.kind, ItemKind::Part | ItemKind::Assembly | ItemKind::Drawing) => slot
                     .bg(gpui_kit::rgb(0xeeeeee))
-                    .child(div().text_size(px(10.)).line_height(px(11.)).text_center().text_color(gpui_kit::rgb(0x888888)).child("Generating preview"))
+                    .child(div().text_size(noshape_ui::text_step(10.)).line_height(px(11.)).text_center().text_color(gpui_kit::rgb(0x888888)).child("Generating preview"))
                     .into_any_element(),
                 None => slot.child(crate::assets::icon(icon, 32., cx)).into_any_element(),
             }
@@ -531,12 +531,12 @@ impl Render for AddItemsDialog {
                         h_flex()
                             .id(SharedString::from(format!("add-ps-{}", tab.0)))
                             .h(px(42.))
-                            .pl(px(4.))
-                            .gap(px(14.))
+                            .pl(noshape_ui::room(4.))
+                            .gap(noshape_ui::room(14.))
                             .cursor_pointer()
                             .child(div().w(px(16.)).flex().justify_center().child(crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 11., pal.text)))
                             .child(div().w(px(70.)).flex().justify_center().child(picture(&studio_item(tab, self.configs.get(&tab).cloned().unwrap_or_default()), 40., "part-studio", cx)))
-                            .child(div().text_size(px(14.)).text_color(pal.text).child(crate::ui::user_text(name)))
+                            .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(crate::ui::user_text(name)))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 if let Some(i) = this.collapsed.iter().position(|x| *x == tab) {
                                     this.collapsed.remove(i);
@@ -565,11 +565,11 @@ impl Render for AddItemsDialog {
                                     })
                                     .h(px(42.))
                                     .pl(px(34.))
-                                    .gap(px(4.))
+                                    .gap(noshape_ui::room(4.))
                                     .cursor_pointer()
                                     .map(|d| noshape_ui::pane_line(d, on, true, [blue, pal.row_hover]))
                                     .child(picture(&it, 70., "part", cx))
-                                    .child(div().text_size(px(14.)).text_color(pal.text).child(crate::ui::user_text(it.name.clone())))
+                                    .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(crate::ui::user_text(it.name.clone())))
                                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.toggle(it.clone(), cx))),
                             );
                         }
@@ -585,11 +585,11 @@ impl Render for AddItemsDialog {
                             .id(SharedString::from(format!("add-tab-{}", tab.0)))
                             .h(px(42.))
                             .pl(px(34.))
-                            .gap(px(4.))
+                            .gap(noshape_ui::room(4.))
                             .cursor_pointer()
                             .map(|d| noshape_ui::pane_line(d, on, true, [blue, pal.row_hover]))
                             .child(picture(&it, 70., icon, cx))
-                            .child(div().text_size(px(14.)).text_color(pal.text).child(crate::ui::user_text(it.name.clone())))
+                            .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(crate::ui::user_text(it.name.clone())))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.toggle(it.clone(), cx))),
                     );
                 }
@@ -608,11 +608,11 @@ impl Render for AddItemsDialog {
                 .id(SharedString::from(format!("add-picked-{k}")))
                 .w(px(300.))
                 .h(px(42.))
-                .pr(px(12.))
-                .gap(px(4.))
+                .pr(noshape_ui::room(12.))
+                .gap(noshape_ui::room(4.))
                 .map(|d| noshape_ui::pane_line(d, true, false, [blue, blue]))
                 .child(picture(it, 70., icon, cx))
-                .child(div().flex_1().text_size(px(14.)).text_color(pal.text).child(crate::ui::user_text(it.name.clone())))
+                .child(div().flex_1().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(crate::ui::user_text(it.name.clone())))
                 .child(div().id(SharedString::from(format!("add-x-{k}"))).cursor_pointer().child(Icon::new(IconName::Close).with_size(px(18.)).text_color(gpui_kit::rgb(0xbd3039))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.toggle(it2.clone(), cx))))
         }).collect::<Vec<_>>();
         let tab_button = |i: usize, label: &'static str, cx: &mut Context<Self>| {
@@ -620,7 +620,7 @@ impl Render for AddItemsDialog {
             div()
                 .id(SharedString::from(format!("add-kind-{i}")))
                 .flex_1()
-                .py(px(6.))
+                .py(noshape_ui::room(6.))
                 .text_size(px(if noshape_ui::floating() { noshape_ui::t().font.size.label } else { 13. }))
                 .text_center()
                 .cursor_pointer()
@@ -648,8 +648,8 @@ impl Render for AddItemsDialog {
             div()
                 .id(id)
                 .flex_1()
-                .py(px(6.))
-                .text_size(px(13.))
+                .py(noshape_ui::room(6.))
+                .text_size(noshape_ui::text_step(13.))
                 .text_center()
                 .cursor_pointer()
                 .when(on, |d| d.text_color(pal.emphasis).font_weight(FontWeight::MEDIUM).border_b_2().border_color(pal.accent))
@@ -682,7 +682,7 @@ impl Render for AddItemsDialog {
                 None => {
                     left = left
                         .child(kind_tabs)
-                        .child(div().p(px(6.)).child(gpui_kit::base::input::input_frame(div().border_1().rounded(px(noshape_ui::t().radius.control)).border_color(gpui_kit::rgb(0xcccccc)).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).small()))))
+                        .child(div().p(noshape_ui::room(6.)).child(crate::os_ui::search_field(&self.search, gpui_kit::base::input::input_frame(div().border_1().rounded(px(noshape_ui::t().radius.control)).border_color(gpui_kit::rgb(0xcccccc)).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).small())), cx)))
                         .children(self.render_changes(cx))
                         .children(none_available)
                         .child(div().id("add-tree").flex_1().overflow_y_scroll().child(tree));
@@ -691,7 +691,7 @@ impl Render for AddItemsDialog {
         }
         v_flex()
             .w_full()
-            .child(h_flex().h(px(56.)).px(px(10.)).child(div().text_size(px(20.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(title)))
+            .child(h_flex().h(px(56.)).px(noshape_ui::room(10.)).map(noshape_ui::modal_top).child(noshape_ui::modal_word(div().text_size(px(20.)).font_weight(FontWeight::MEDIUM).text_color(pal.text), false).child(title)))
             .child(
                 h_flex()
                     .h(px(510.))
@@ -704,7 +704,7 @@ impl Render for AddItemsDialog {
             .child(
                 h_flex()
                     .h(px(61.))
-                    .px(px(12.))
+                    .px(noshape_ui::room(12.))
                     .joined()
                     .gap_2()
                     .justify_end()
@@ -1310,8 +1310,8 @@ impl ReleaseDialog {
             let picture = c.pictures.as_ref().and_then(|p| if on { p.differences[n].clone() } else { p.plain[n].clone() });
             v_flex()
                 .items_center()
-                .gap(px(8.))
-                .child(div().h(px(18.)).text_size(px(13.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb(0x333333)).children(c.labels[n].as_ref().map(|r| format!("Revision {r}"))))
+                .gap(noshape_ui::room(8.))
+                .child(div().h(px(18.)).text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb(0x333333)).children(c.labels[n].as_ref().map(|r| format!("Revision {r}"))))
                 .child(
                     div()
                         .id(SharedString::from(format!("rel-compare-{}-{i}", ["a", "b"][n])))
@@ -1333,10 +1333,10 @@ impl ReleaseDialog {
             .pl(px(col_item()))
             .child(
                 v_flex()
-                    .pt(px(15.))
-                    .pb(px(8.))
-                    .child(div().pl(px(10.)).text_size(px(13.)).child(tick))
-                    .child(h_flex().mt(px(14.)).pl(px(inset)).gap(px(COMPARE_GAP)).child(side(0)).child(side(1))),
+                    .pt(noshape_ui::room(15.))
+                    .pb(noshape_ui::room(8.))
+                    .child(div().pl(noshape_ui::room(10.)).text_size(noshape_ui::text_step(13.)).child(tick))
+                    .child(h_flex().mt(noshape_ui::room(14.)).pl(px(inset)).gap(px(COMPARE_GAP)).child(side(0)).child(side(1))),
             )
             .into_any_element()
     }
@@ -1633,23 +1633,23 @@ impl ReleaseDialog {
         let pal = p();
         let rows = self.comments.iter().map(|c| {
             v_flex()
-                .py(px(6.))
+                .py(noshape_ui::room(6.))
                 .border_b_1()
                 .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
-                .child(h_flex().gap_2().text_size(px(13.)).child(div().font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(c.author.clone())).child(div().text_color(pal.text_muted).child(crate::start_library::format_onshape_time(c.created))))
-                .child(div().text_size(px(14.)).text_color(pal.text).child(c.text.clone()))
+                .child(h_flex().gap_2().text_size(noshape_ui::text_step(13.)).child(div().font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(c.author.clone())).child(div().text_color(pal.text_muted).child(crate::start_library::format_onshape_time(c.created))))
+                .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(c.text.clone()))
         });
         v_flex()
             .h(px(380.))
-            .px(px(12.))
-            .py(px(10.))
-            .gap(px(8.))
+            .px(noshape_ui::room(12.))
+            .py(noshape_ui::room(10.))
+            .gap(noshape_ui::room(8.))
             .child(
                 div()
                     .id("rel-comments-back")
                     .map(|d| crate::ui_script::mark(d, || "button:Back to Release properties".into()))
                     .cursor_pointer()
-                    .text_size(px(13.))
+                    .text_size(noshape_ui::text_step(13.))
                     .text_color(gpui_kit::rgb(0x094174))
                     .hover(|d| d.underline())
                     .child("Back to Release properties")
@@ -1658,7 +1658,7 @@ impl ReleaseDialog {
                         cx.notify();
                     })),
             )
-            .child(div().text_size(px(16.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("Comments"))
+            .child(div().text_size(noshape_ui::name_size(16.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("Comments"))
             .child(v_flex().id("rel-comments").flex_1().overflow_y_scroll().children(rows))
             .child(div().map(|d| crate::ui_script::mark(d, || "field:Comment".into())).child(noshape_ui::page_input(Textarea::new(&self.comment_input), false)))
             .child(h_flex().justify_end().child(os::primary_button("rel-comment-add", "Comment").on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.add_comment(window, cx)))))
@@ -1690,12 +1690,12 @@ impl ReleaseDialog {
         let chips = list.iter().map(|n| {
             let n2 = n.clone();
             h_flex()
-                .gap(px(4.))
-                .px(px(6.))
+                .gap(noshape_ui::room(4.))
+                .px(noshape_ui::room(6.))
                 .h(px(22.))
                 .rounded(px(11.))
                 .bg(gpui_kit::rgb(0xe6eef7))
-                .text_size(px(13.))
+                .text_size(noshape_ui::text_step(13.))
                 .child(n.clone())
                 .when(!read_only, |d| {
                     d.child(div().id(SharedString::from(format!("rel-person-x-{label}-{n}"))).cursor_pointer().text_color(pal.text_muted).child("×").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -1713,9 +1713,9 @@ impl ReleaseDialog {
             let row = div()
                 .id(SharedString::from(format!("rel-person-{label}")))
                 .map(|d| crate::ui_script::mark(d, || format!("list_row:{}", noshape_store::local_user_name())))
-                .px(px(8.))
-                .py(px(6.))
-                .text_size(px(13.))
+                .px(noshape_ui::room(8.))
+                .py(noshape_ui::room(6.))
+                .text_size(noshape_ui::text_step(13.))
                 .child(me.clone())
                 .when(taken, |d| d.text_color(pal.text_muted))
                 .when(!taken, |d| {
@@ -1732,25 +1732,25 @@ impl ReleaseDialog {
             deferred(anchored().child(v_flex().mt(px(32.)).w(px(380.)).bg(pal.panel).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(noshape_ui::corner(3.)).shadow_md().map(noshape_ui::page_menu).child(row))).with_priority(2)
         });
         v_flex()
-            .gap(px(4.))
+            .gap(noshape_ui::room(4.))
             // Live (release.json): no asterisk; Approvers' ? reads "Required for action Submit".
-            .child(h_flex().gap(px(4.)).text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(label).when(approvers && !read_only, |d| {
-                d.child(div().id("rel-approvers-help").text_size(px(12.)).text_color(pal.text_muted).map(|d| if noshape_ui::floating() { d.child(crate::ui::glyph("help-outline", noshape_ui::t().size.icon_small, pal.text_muted)) } else { d.child("ⓘ") }).tooltip(crate::ui::tooltip("Required for action Submit")))
+            .child(h_flex().gap(noshape_ui::room(4.)).text_size(noshape_ui::text_step(14.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(label).when(approvers && !read_only, |d| {
+                d.child(div().id("rel-approvers-help").text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).map(|d| if noshape_ui::floating() { d.child(crate::ui::glyph("help-outline", noshape_ui::t().size.icon_small, pal.text_muted)) } else { d.child("ⓘ") }).tooltip(crate::ui::tooltip("Required for action Submit")))
             }))
             .child(
                 h_flex()
                     .id(SharedString::from(format!("rel-people-{label}")))
                     .map(|d| crate::ui_script::mark(d, move || format!("field:{label}")))
                     .flex_wrap()
-                    .gap(px(4.))
-                    .min_h(px(30.))
-                    .px(px(4.))
+                    .gap(noshape_ui::room(4.))
+                    .min_h(noshape_ui::item_height(30.))
+                    .px(noshape_ui::room(4.))
                     .border_1()
                     .rounded(px(noshape_ui::t().radius.control))
                     .border_color(gpui_kit::rgb(0xcccccc))
                     .map(noshape_ui::input_box)
                     .children(chips)
-                    .when(!read_only, |d| d.child(div().px(px(4.)).text_size(px(13.)).italic().text_color(pal.text_muted).child("Search users or teams")))
+                    .when(!read_only, |d| d.child(div().px(noshape_ui::room(4.)).text_size(noshape_ui::text_step(13.)).italic().text_color(pal.text_muted).child("Search users or teams")))
                     .when(!read_only, |d| {
                         d.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             this.people_menu = if this.people_menu == Some(approvers) { None } else { Some(approvers) };
@@ -1930,12 +1930,12 @@ impl Render for ReleaseDialog {
         let red = gpui_kit::rgb(0xbd3039);
         let pending_elsewhere = log.pending_part_numbers(self.name.read(cx).value().trim());
         // A header cell: grid line on its left.
-        let head = |w: f32| div().w(px(w)).flex_none().h_full().flex().items_center().px(px(10.)).border_l_1().border_color(noshape_ui::rule(gpui_kit::rgb(GRID)));
+        let head = |w: f32| div().w(px(w)).flex_none().h_full().flex().items_center().px(noshape_ui::room(10.)).border_l_1().border_color(noshape_ui::rule(gpui_kit::rgb(GRID))).when(noshape_ui::floating(), |d| d.pl(noshape_ui::after_line(10.)));
         // Bordered 30 px icon buttons (row and header actions).
         let boxed = |id: SharedString, icon: &'static str, tip: &'static str, cx: &mut Context<Self>| {
             div()
                 .id(id)
-                .size(px(30.))
+                .size(noshape_ui::item_height(30.))
                 .flex_none()
                 .flex()
                 .items_center()
@@ -1955,7 +1955,7 @@ impl Render for ReleaseDialog {
         let small = |id: &'static str, icon: &'static str, tip: &'static str, cx: &mut Context<Self>| {
             div()
                 .id(id)
-                .size(px(26.))
+                .size(noshape_ui::item_height(26.))
                 .flex_none()
                 .flex()
                 .items_center()
@@ -1975,7 +1975,7 @@ impl Render for ReleaseDialog {
             .flex_none()
             .border_b_1()
             .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
-            .text_size(px(14.))
+            .text_size(noshape_ui::text_step(14.))
             .font_weight(FontWeight::SEMIBOLD)
             .text_color(pal.text)
             .child(
@@ -1983,11 +1983,11 @@ impl Render for ReleaseDialog {
                     .w(px(col_item()))
                     .flex_none()
                     .h_full()
-                    .px(px(6.))
+                    .px(noshape_ui::room(6.))
                     .joined()
-                    .gap(px(4.))
+                    .gap(noshape_ui::room(4.))
                     .font_weight(FontWeight::NORMAL)
-                    .child(gpui_kit::base::input::input_frame(div().flex_1().h(px(28.)).flex().items_center().border_1().rounded(px(noshape_ui::t().radius.control)).border_color(gpui_kit::rgb(0xcccccc)).map(|d| crate::ui_script::mark(d, || "field:Search items".into())).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).small())))
+                    .child(crate::ui_script::mark(div().flex_1(), || "field:Search items".into()).child(crate::os_ui::search_field(&self.search, gpui_kit::base::input::input_frame(div().w_full().h(noshape_ui::item_height(28.)).flex().items_center().border_1().rounded(px(noshape_ui::t().radius.control)).border_color(gpui_kit::rgb(0xcccccc)).child(Input::new(&self.search).appearance(false).small())), cx)))
                     // Live (release.json 2_filter): "Toggle filters", only with more than one item type listed.
                     .when(present_kinds.len() > 1, |d| {
                         d.child(small("rel-filter", "filter", "Toggle filters", cx).when(self.filter_open || !self.kinds.is_empty(), |d| d.bg(gpui_kit::rgb(0xeaeaea))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -2053,7 +2053,7 @@ impl Render for ReleaseDialog {
         // "1 item needs attention" / "N items need attention", the filter
         // button (shown while there are errors or it is on) and the ⋯ menu.
         let attention_label = (attention > 0).then(|| {
-            div().text_size(px(13.)).text_color(pal.text).whitespace_nowrap().child(if attention == 1 { "1 item needs attention".to_string() } else { format!("{attention} items need attention") })
+            div().text_size(noshape_ui::text_step(13.)).text_color(pal.text).whitespace_nowrap().child(if attention == 1 { "1 item needs attention".to_string() } else { format!("{attention} items need attention") })
         });
         let attention_filter = (attention > 0 || self.problems_only).then(|| {
             boxed("rel-attention".into(), "list-error-filter", "Show only items that need attention", cx).when(self.problems_only, |d| d.bg(gpui_kit::rgb(0xd7d7d7))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -2075,7 +2075,7 @@ impl Render for ReleaseDialog {
                     v_flex()
                         .id("rel-overflow-menu")
                         .occlude()
-                        .py(px(4.))
+                        .py(noshape_ui::room(4.))
                         .bg(gpui_kit::rgb(0xffffff))
                         .border_1()
                         .border_color(gpui_kit::rgb(0xcccccc))
@@ -2085,9 +2085,9 @@ impl Render for ReleaseDialog {
                         .child(
                             div()
                                 .id("rel-audit-log")
-                                .px(px(16.))
-                                .py(px(4.))
-                                .text_size(px(14.))
+                                .px(noshape_ui::room(16.))
+                                .py(noshape_ui::room(4.))
+                                .text_size(noshape_ui::text_step(14.))
                                 .text_color(pal.text)
                                 .whitespace_nowrap()
                                 .cursor_pointer()
@@ -2104,9 +2104,9 @@ impl Render for ReleaseDialog {
                             div()
                                 .id("rel-view-workflow")
                                 .map(|d| crate::ui_script::mark(d, || "menu:View workflow".into()))
-                                .px(px(16.))
-                                .py(px(4.))
-                                .text_size(px(14.))
+                                .px(noshape_ui::room(16.))
+                                .py(noshape_ui::room(4.))
+                                .text_size(noshape_ui::text_step(14.))
                                 .text_color(pal.text)
                                 .whitespace_nowrap()
                                 .cursor_pointer()
@@ -2128,7 +2128,7 @@ impl Render for ReleaseDialog {
                 div()
                     .id(SharedString::from(format!("rel-kind-{icon}")))
                     .map(|d| crate::ui_script::mark(d, move || format!("button:Filter:{icon}")))
-                    .size(px(26.))
+                    .size(noshape_ui::item_height(26.))
                     .flex()
                     .items_center()
                     .justify_center()
@@ -2149,8 +2149,8 @@ impl Render for ReleaseDialog {
                     }))
             };
             h_flex()
-                .px(px(8.))
-                .py(px(4.))
+                .px(noshape_ui::room(8.))
+                .py(noshape_ui::room(4.))
                 .gap_1()
                 .border_b_1()
                 .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
@@ -2214,7 +2214,7 @@ impl Render for ReleaseDialog {
                 div()
                     .relative()
                     .w_full()
-                    .h(px(28.))
+                    .h(noshape_ui::item_height(28.))
                     .flex()
                     .items_center()
                     .border_1()
@@ -2222,7 +2222,7 @@ impl Render for ReleaseDialog {
                     .border_color(if bad { red } else { gpui_kit::rgb(0xcccccc) })
                     .map(noshape_ui::input_box)
                     .child(Input::new(st).appearance(false).small().disabled(read_only || locked || self.mode == Mode::Obsolete))
-                    .when(marked, |d| d.child(crate::ui::glyph("ui-corner-mark", 9., gpui_kit::rgb(0xf5b400)).absolute().top_0().left_0()))
+                    .when(marked, |d| d.child(noshape_ui::field_mark(crate::ui::glyph("ui-corner-mark", 9., gpui_kit::rgb(0xf5b400)).absolute().top_0().left_0())))
             };
             let pn_modified = editing && pn != row.initial_pn;
             let icon = match row.item.kind {
@@ -2240,7 +2240,7 @@ impl Render for ReleaseDialog {
             let main = h_flex()
                 .h(px(46.))
                 .flex_none()
-                .text_size(px(14.))
+                .text_size(noshape_ui::text_step(14.))
                 .text_color(pal.text)
                 .child(
                     h_flex()
@@ -2249,8 +2249,8 @@ impl Render for ReleaseDialog {
                         .flex_none()
                         .h_full()
                         .pl(px(if row.child { 40. } else { 20. }))
-                        .pr(px(10.))
-                        .gap(px(8.))
+                        .pr(noshape_ui::room(10.))
+                        .gap(noshape_ui::room(8.))
                         // The row's item is new in this candidate (yellow mark, Help image); an associated drawing's
                         // mark is blue, indented under its part (live release-gaps-1118).
                         .when(editing && !reverted && !row.child, |d| d.child(crate::ui::glyph("ui-corner-mark", 9., gpui_kit::rgb(0xf5b400)).absolute().top_0().left_0()))
@@ -2283,7 +2283,7 @@ impl Render for ReleaseDialog {
                             v_flex()
                                 .flex_1()
                                 .min_w_0()
-                                .child(h_flex().gap(px(4.)).child(crate::assets::icon(icon, 16., cx)).child({
+                                .child(h_flex().gap(noshape_ui::room(4.)).child(crate::assets::icon(icon, 16., cx)).child({
                                     // Live (release.json): a click on the name does nothing (the dialog stays).
                                     div().id(SharedString::from(format!("rel-name-{i}"))).truncate().child(row.item.name.clone()).when_some(config_tip, |d, t| d.tooltip(crate::ui::tooltip(t)))
                                 })
@@ -2299,7 +2299,7 @@ impl Render for ReleaseDialog {
                                             .tooltip(crate::ui::tooltip(format!("{} - {}", l.name, l.version_name))),
                                     )
                                 }))
-                                .child(div().pl(px(20.)).text_size(px(13.)).italic().text_color(pal.text_muted).child(row.item.kind.label())),
+                                .child(div().pl(noshape_ui::room(20.)).text_size(noshape_ui::text_step(13.)).italic().text_color(pal.text_muted).child(row.item.kind.label())),
                         )
                         .when(removable, |d| {
                             d.child(
@@ -2324,15 +2324,15 @@ impl Render for ReleaseDialog {
                             )
                         }),
                 )
-                .child(div().w(px(COL_REVISION)).flex_none().flex().justify_end().px(px(11.)).child(div().w(px(117.)).map(|d| { let n = row.item.name.clone(); crate::ui_script::mark(d, move || format!("field:Revision:{n}")) }).child(field(&row.revision, row_issues.iter().any(|x| matches!(x, Issue::BlankRevision | Issue::InvalidRevision | Issue::RevisionTooLow { .. })), editing && !row.item.not_revision_managed, reverted))))
-                .child(h_flex().w(px(COL_STATE)).flex_none().px(px(10.)).gap(px(6.)).child(state).when(since.is_some_and(|s| !(s == SinceRelease::MetadataChanged && policy_new_revision)), |d| {
+                .child(div().w(px(COL_REVISION)).flex_none().flex().justify_end().when(noshape_ui::floating(), |d| d.justify_start()).px(noshape_ui::room(11.)).child(div().w(px(117.)).map(|d| { let n = row.item.name.clone(); crate::ui_script::mark(d, move || format!("field:Revision:{n}")) }).child(field(&row.revision, row_issues.iter().any(|x| matches!(x, Issue::BlankRevision | Issue::InvalidRevision | Issue::RevisionTooLow { .. })), editing && !row.item.not_revision_managed, reverted))))
+                .child(h_flex().w(px(COL_STATE)).flex_none().px(noshape_ui::room(10.)).gap(noshape_ui::room(6.)).child(state).when(since.is_some_and(|s| !(s == SinceRelease::MetadataChanged && policy_new_revision)), |d| {
                     d.child(
                         boxed(SharedString::from(format!("rel-revert-{i}")), "undo", if reverted { "Use the workspace item" } else { "Revert to last revision" }, cx)
                             .when(reverted, |d| d.bg(gpui_kit::rgb(0xeaeaea)))
                             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.set_reverted(i, !reverted, window, cx))),
                     )
                 }))
-                .child(div().w(px(COL_PART_NUMBER)).flex_none().px(px(11.)).map(|d| { let n = row.item.name.clone(); crate::ui_script::mark(d, move || format!("field:Part number:{n}")) }).child(field(&row.part_number, missing || row_issues.contains(&Issue::DuplicatePartNumber), pn_modified, reverted).when(self.seq_parts && editing && !reverted, |d| {
+                .child(div().w(px(COL_PART_NUMBER)).flex_none().px(noshape_ui::room(11.)).map(|d| { let n = row.item.name.clone(); crate::ui_script::mark(d, move || format!("field:Part number:{n}")) }).child(field(&row.part_number, missing || row_issues.contains(&Issue::DuplicatePartNumber), pn_modified, reverted).when(self.seq_parts && editing && !reverted, |d| {
                     // The field's # ("Generate next part number"), greyed once
                     // the item has a number.
                     let empty = pn.trim().is_empty();
@@ -2357,9 +2357,9 @@ impl Render for ReleaseDialog {
                 .child(
                     h_flex()
                         .flex_1()
-                        .px(px(10.))
+                        .px(noshape_ui::room(10.))
                         .joined()
-                        .gap(px(6.))
+                        .gap(noshape_ui::room(6.))
                         // Live rel-1121b: a released package's review has no Edit properties.
                         .when(!(self.mode == Mode::Review && self.candidate.is_none()), |d| {
                             let item = row.item.clone();
@@ -2398,15 +2398,15 @@ impl Render for ReleaseDialog {
             let note = |text: SharedString, (bg, fg): (u32, u32)| {
                 div()
                     .ml(px(col_item()))
-                    .mr(px(8.))
-                    .mb(px(4.))
-                    .px(px(10.))
-                    .py(px(6.))
+                    .mr(noshape_ui::room(8.))
+                    .mb(noshape_ui::room(4.))
+                    .px(noshape_ui::room(10.))
+                    .py(noshape_ui::room(6.))
                     .rounded(px(noshape_ui::t().radius.control))
                     .bg(gpui_kit::rgb(bg))
-                    .when((bg, fg) == BAND_WARNING, |d| d.border_1().border_color(gpui_kit::rgb(BAND_WARNING_BORDER)).text_size(px(14.)))
-                    .when((bg, fg) == BAND_DANGER, |d| d.border_1().border_color(gpui_kit::rgb(BAND_DANGER_BORDER)).text_size(px(14.)))
-                    .when((bg, fg) != BAND_WARNING && (bg, fg) != BAND_DANGER, |d| d.text_size(px(12.)))
+                    .when((bg, fg) == BAND_WARNING, |d| d.border_1().border_color(gpui_kit::rgb(BAND_WARNING_BORDER)).text_size(noshape_ui::text_step(14.)))
+                    .when((bg, fg) == BAND_DANGER, |d| d.border_1().border_color(gpui_kit::rgb(BAND_DANGER_BORDER)).text_size(noshape_ui::text_step(14.)))
+                    .when((bg, fg) != BAND_WARNING && (bg, fg) != BAND_DANGER, |d| d.text_size(noshape_ui::text_step(12.)))
                     .map(noshape_ui::page_notice)
                     .text_color(gpui_kit::rgb(fg))
                     .child(text)
@@ -2431,20 +2431,20 @@ impl Render for ReleaseDialog {
                                 h_flex()
                                     .flex_wrap()
                                     .ml(px(col_item()))
-                                    .mr(px(8.))
-                                    .mb(px(4.))
-                                    .px(px(10.))
-                                    .py(px(6.))
+                                    .mr(noshape_ui::room(8.))
+                                    .mb(noshape_ui::room(4.))
+                                    .px(noshape_ui::room(10.))
+                                    .py(noshape_ui::room(6.))
                                     .rounded(px(noshape_ui::t().radius.control))
                                     .bg(gpui_kit::rgb(bg))
-                                    .text_size(px(12.))
+                                    .text_size(noshape_ui::text_step(12.))
                                     .text_color(gpui_kit::rgb(fg))
                                     .child(x.message())
                                     .child(
                                         div()
                                             .id(SharedString::from(format!("rel-view-pending-{i}")))
                                             .map(|d| crate::ui_script::mark(d, || "link:View release".into()))
-                                            .ml(px(4.))
+                                            .ml(noshape_ui::room(4.))
                                             .text_color(gpui_kit::rgb(0x2a6496))
                                             .cursor_pointer()
                                             .child("View release")
@@ -2508,24 +2508,24 @@ impl Render for ReleaseDialog {
             h_flex()
                 .gap_2()
                 // Live2 errors-1118: a required field left empty has its label red too.
-                .child(h_flex().text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).text_color(if required && empty { red } else { pal.text }).child(text).when(required, |d| d.child(div().pl(px(3.)).text_color(red).child("*"))))
-                .when(required && empty, |d| d.child(div().text_size(px(12.)).text_color(red).child("Required field must not be empty.")))
+                .child(h_flex().text_size(noshape_ui::text_step(14.)).font_weight(FontWeight::SEMIBOLD).text_color(if required && empty { red } else { pal.text }).child(text).when(required, |d| d.child(div().pl(noshape_ui::room(3.)).text_color(red).child("*"))))
+                .when(required && empty, |d| d.child(div().text_size(noshape_ui::text_step(12.)).text_color(red).child("Required field must not be empty.")))
         };
         let form = h_flex()
             .items_start()
-            .px(px(12.))
-            .pt(px(14.))
-            .pb(px(14.))
+            .px(noshape_ui::room(12.))
+            .pt(noshape_ui::room(14.))
+            .pb(noshape_ui::room(14.))
             .child(
                 v_flex()
                     .w(px(380.))
-                    .gap(px(4.))
+                    .gap(noshape_ui::room(4.))
                     // Live (review-release, review-pending-as-approver): a review has no Release name field.
                     .when(self.mode != Mode::Review, |d| d.child(label(name_label.clone(), true, name_empty)))
                     .when(self.mode != Mode::Review, |d| d.child(
                         h_flex()
-                            .gap(px(4.))
-                            .child(gpui_kit::base::input::input_frame(div().flex_1().h(px(30.)).flex().items_center().border_1().rounded(px(noshape_ui::t().radius.control)).border_color(gpui_kit::rgb(0xcccccc)).map(|d| { let l = name_label.clone(); crate::ui_script::mark(d, move || format!("field:{l}")) }).map(noshape_ui::input_box).child(Input::new(&self.name).appearance(false).small().disabled(read_only))))
+                            .gap(noshape_ui::room(4.))
+                            .child(gpui_kit::base::input::input_frame(div().flex_1().h(noshape_ui::item_height(30.)).flex().items_center().border_1().rounded(px(noshape_ui::t().radius.control)).border_color(gpui_kit::rgb(0xcccccc)).map(|d| { let l = name_label.clone(); crate::ui_script::mark(d, move || format!("field:{l}")) }).map(noshape_ui::input_box).child(Input::new(&self.name).appearance(false).small().disabled(read_only))))
                             // Numbering schemes › Release names: "Generate next
                             // release name" (not for obsoletions).
                             .when(self.seq_names && self.mode == Mode::Release, |d| {
@@ -2543,7 +2543,7 @@ impl Render for ReleaseDialog {
                                 )
                             }),
                     ))
-                    .child(div().when(self.mode != Mode::Review, |d| d.pt(px(6.))).child(label(notes_label.clone(), notes_required && self.mode != Mode::Review, notes_required && notes_empty && self.mode == Mode::Release)))
+                    .child(div().when(self.mode != Mode::Review, |d| d.pt(noshape_ui::room(6.))).child(label(notes_label.clone(), notes_required && self.mode != Mode::Review, notes_required && notes_empty && self.mode == Mode::Release)))
                     .child(div().map(|d| { let l = notes_label.clone(); crate::ui_script::mark(d, move || format!("field:{l}")) }).child(noshape_ui::page_input(Textarea::new(&self.notes).disabled(read_only), false)))
                     // A review's Comment (required while Pending) and its "(comment history)".
                     .when(self.mode == Mode::Review, |d| {
@@ -2551,13 +2551,13 @@ impl Render for ReleaseDialog {
                         let empty = self.comment_input.read(cx).value().trim().is_empty();
                         d.child(
                             h_flex()
-                                .pt(px(6.))
-                                .gap(px(4.))
-                                .text_size(px(14.))
+                                .pt(noshape_ui::room(6.))
+                                .gap(noshape_ui::room(4.))
+                                .text_size(noshape_ui::text_step(14.))
                                 .child(div().font_weight(FontWeight::SEMIBOLD).text_color(if required { red } else { pal.text }).child("Comment"))
                                 .when(required, |d| d.child(div().text_color(red).child("*")))
-                                .when(required && empty, |d| d.child(div().text_size(px(12.)).text_color(red).child("Required field must not be empty.")))
-                                .child(div().id("rel-comment-history").text_size(px(13.)).text_color(pal.accent).cursor_pointer().child("(comment history)").on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                                .when(required && empty, |d| d.child(div().text_size(noshape_ui::text_step(12.)).text_color(red).child("Required field must not be empty.")))
+                                .child(div().id("rel-comment-history").text_size(noshape_ui::text_step(13.)).text_color(pal.accent).cursor_pointer().child("(comment history)").on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     this.comments_view = true;
                                     cx.notify();
                                 }))),
@@ -2567,13 +2567,13 @@ impl Render for ReleaseDialog {
                     // An obsoletion and its review (View obsoletion: the admin can change it, live2 10_helpRows (7)).
                     .when(self.re_releasable_row(), |d| {
                         let on = self.re_releasable;
-                        d.child(div().pt(px(6.)).child(os::checkbox("rel-rerelease", "Mark revision as re-releasable", on).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        d.child(div().pt(noshape_ui::room(6.)).child(os::checkbox("rel-rerelease", "Mark revision as re-releasable", on).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.re_releasable = !this.re_releasable;
                             cx.notify();
                         }))))
                     }),
             )
-            .child(v_flex().w(px(380.)).ml(px(24.)).gap(px(4.)).child(self.people_field(true, read_only, cx)).child(div().pt(px(6.)).child(self.people_field(false, read_only, cx))));
+            .child(v_flex().w(px(380.)).ml(noshape_ui::room(24.)).gap(noshape_ui::room(4.)).child(self.people_field(true, read_only, cx)).child(div().pt(noshape_ui::room(6.)).child(self.people_field(false, read_only, cx))));
         // Company settings › Release management › "Require an approver in the Release dialog".
         let approver_missing = self.mode == Mode::Release && settings.require_approver && self.approvers.is_empty();
         let fields_blocked = attention > 0 || name_empty || (self.mode == Mode::Release && notes_required && notes_empty);
@@ -2581,19 +2581,19 @@ impl Render for ReleaseDialog {
         // Live2 errors-1118: the text, then a light blue ? whose tooltip names what Submit lacks.
         let status = (blocked && !read_only).then(|| {
             h_flex()
-                .gap(px(4.))
-                .child(div().text_size(px(14.)).text_color(pal.text).child("A field required by one or more actions is empty"))
+                .gap(noshape_ui::room(4.))
+                .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child("A field required by one or more actions is empty"))
                 .child(div().id("rel-required-help").child(crate::ui::glyph("help-outline", 20., if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().accent.fill) } else { gpui_kit::rgb(0x6ba5da).into() })).when(self.approvers.is_empty(), |d| d.tooltip(crate::ui::bold_tooltip(SUBMIT_REQUIRES_APPROVERS, SUBMIT_REQUIRES_BOLD))))
         });
         let button = |id: &'static str, text: &'static str, bg: u32, enabled: bool| {
             div()
                 .id(id)
-                .h(px(34.))
+                .h(noshape_ui::pane_row(34.))
                 .flex()
                 .items_center()
-                .px(px(11.))
+                .px(noshape_ui::room(11.))
                 .rounded(px(noshape_ui::t().radius.control))
-                .text_size(px(14.))
+                .text_size(noshape_ui::text_step(14.))
                 .text_color(gpui_kit::rgb_static(0xffffff))
                 .bg(gpui_kit::rgb(bg))
                 .when(!enabled, |d| d.opacity(0.5))
@@ -2613,7 +2613,7 @@ impl Render for ReleaseDialog {
         let undo_btn = |id: &'static str, icon: &'static str, tip: &'static str, on: bool, cx: &mut Context<Self>| {
             div()
                 .id(id)
-                .size(px(30.))
+                .size(noshape_ui::pane_row(30.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -2653,7 +2653,7 @@ impl Render for ReleaseDialog {
                             cx.notify();
                         })))
                         .when(open, |d| {
-                            let item = |id: &'static str, label: &'static str| div().id(id).px(px(12.)).py(px(6.)).text_size(px(13.)).text_color(pal.accent).cursor_pointer().map(noshape_ui::list_item).hover(|d| d.bg(gpui_kit::rgb(0xf2f2f2))).child(label).map(|d| crate::ui_script::mark(d, move || format!("menu:{label}")));
+                            let item = |id: &'static str, label: &'static str| div().id(id).px(noshape_ui::room(12.)).py(noshape_ui::room(6.)).text_size(noshape_ui::text_step(13.)).text_color(pal.accent).cursor_pointer().map(noshape_ui::list_item).hover(|d| d.bg(gpui_kit::rgb(0xf2f2f2))).child(label).map(|d| crate::ui_script::mark(d, move || format!("menu:{label}")));
                             d.child(
                                 v_flex()
                                     .absolute()
@@ -2734,12 +2734,12 @@ impl Render for ReleaseDialog {
                                     confirm_reject_override(cx.entity(), window, cx);
                                 }
                             })))
-                            .child(release_button_colored("rel-reject-menu", if noshape_ui::floating() { "" } else { "▴" }, RED, RED, true).px(px(6.)).rounded_l(px(0.)).border_l_1().border_color(gpui_kit::rgb(0x9a262d)).map(noshape_ui::split_arrow).when(noshape_ui::floating(), |d| d.child(crate::os_ui::split_glyph(crate::os_ui::GLYPH_CARET_UP, 8., noshape_ui::paint(noshape_ui::t().text.on_accent))).map(|d| crate::ui_script::mark(d, || "button:▴".into()))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                            .child(release_button_colored("rel-reject-menu", if noshape_ui::floating() { "" } else { "▴" }, RED, RED, true).px(noshape_ui::room(6.)).rounded_l(px(0.)).border_l_1().border_color(gpui_kit::rgb(0x9a262d)).map(noshape_ui::split_arrow).when(noshape_ui::floating(), |d| d.child(crate::os_ui::split_glyph(crate::os_ui::GLYPH_CARET_UP, 8., noshape_ui::paint(noshape_ui::t().text.on_accent))).map(|d| crate::ui_script::mark(d, || "button:▴".into()))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.draft_menu = !this.draft_menu;
                                 cx.notify();
                             })))
                             .when(open, |d| {
-                                let item = |id: &'static str, label: &'static str| div().id(id).px(px(12.)).py(px(6.)).text_size(px(13.)).text_color(pal.accent).cursor_pointer().map(noshape_ui::list_item).hover(|d| d.bg(gpui_kit::rgb(0xf2f2f2))).child(label).map(|d| crate::ui_script::mark(d, move || format!("menu:{label}")));
+                                let item = |id: &'static str, label: &'static str| div().id(id).px(noshape_ui::room(12.)).py(noshape_ui::room(6.)).text_size(noshape_ui::text_step(13.)).text_color(pal.accent).cursor_pointer().map(noshape_ui::list_item).hover(|d| d.bg(gpui_kit::rgb(0xf2f2f2))).child(label).map(|d| crate::ui_script::mark(d, move || format!("menu:{label}")));
                                 let reject_view = cx.entity();
                                 d.child(
                                     v_flex()
@@ -2887,13 +2887,14 @@ impl Render for ReleaseDialog {
             .child(
                 h_flex()
                     .h(px(50.))
-                    .px(px(10.))
-                    .gap(px(10.))
-                    .child(div().text_size(px(20.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).whitespace_nowrap().child(title))
+                    .px(noshape_ui::room(10.))
+                    .gap(noshape_ui::room(10.))
+                    .map(noshape_ui::modal_top)
+                    .child(noshape_ui::modal_word(div().text_size(px(20.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).whitespace_nowrap(), false).child(title))
                     // Help: Refresh "to make sure you have the latest iteration of the objects".
                     .when(self.mode == Mode::Release, |d| d.child(boxed("rel-refresh".into(), "refresh", "Refresh", cx).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.refresh(window, cx)))))
                     // "Approved by …" / "Rejected by …" (Onshape's strings), or the candidate's state.
-                    .children(decision.map(|t| div().text_size(px(13.)).text_color(pal.text_muted).whitespace_nowrap().child(t)))
+                    .children(decision.map(|t| div().text_size(noshape_ui::text_step(13.)).text_color(pal.text_muted).whitespace_nowrap().child(t)))
                     .child(div().flex_1())
                     .children(attention_label)
                     .children(attention_filter)
@@ -2908,20 +2909,20 @@ impl Render for ReleaseDialog {
                         .child(
                             h_flex()
                                 .h(px(40.))
-                                .px(px(10.))
-                                .gap(px(8.))
+                                .px(noshape_ui::room(10.))
+                                .gap(noshape_ui::room(8.))
                                 .child(div().id("rel-props-back").map(|d| crate::ui_script::mark(d, || "button:Back to Release properties".into())).cursor_pointer().text_size(px(18.)).text_color(pal.text).child("←").tooltip(crate::ui::tooltip("Back to Release properties")).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     this.props_view = None;
                                     cx.notify();
                                 })))
-                                .child(div().text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).child(crate::ui::user_text(name))),
+                                .child(div().text_size(noshape_ui::text_step(14.)).font_weight(FontWeight::SEMIBOLD).child(crate::ui::user_text(name))),
                         )
                         .child(props),
                 ),
                 None => d
                     .when(!self.comments_view, |d| d.child(v_flex().border_t_1().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(GRID))).child(header).children(filter_row).child(list)).child(form))
                     .when(self.comments_view, |d| d.child(div().border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(GRID))).child(self.render_comments(cx))))
-                    .child(h_flex().h(px(56.)).px(px(12.)).gap(px(8.)).border_t_1().border_color(os::modal_rule()).child(left).child(div().flex_1().child(footer))),
+                    .child(h_flex().h(px(56.)).px(noshape_ui::room(12.)).gap(noshape_ui::room(8.)).border_t_1().border_color(os::modal_rule()).child(left).child(div().flex_1().child(footer))),
             })
     }
 }
@@ -2931,16 +2932,16 @@ impl Render for ReleaseDialog {
 fn release_button_colored(id: &'static str, text: &'static str, on: u32, off: u32, enabled: bool) -> Stateful<Div> {
     div()
         .id(id)
-        .h(px(34.))
+        .h(noshape_ui::pane_row(34.))
         .flex()
         .items_center()
-        .px(px(11.))
+        .px(noshape_ui::room(11.))
         .rounded(px(noshape_ui::t().radius.control))
-        .text_size(px(14.))
+        .text_size(noshape_ui::text_step(14.))
         .text_color(gpui_kit::rgb_static(0xffffff))
         .bg(gpui_kit::rgb(if enabled { on } else { off }))
         .when(enabled, |d| d.cursor_pointer())
-        .map(|d| main_look(d, on, enabled))
+        .map(|d| main_look(noshape_ui::button_size(d), on, enabled))
         .child(text)
         .map(|d| crate::ui_script::mark(d, move || format!("button:{text}")))
 }
@@ -2961,7 +2962,7 @@ fn confirm_override_policy(view: Entity<ReleaseDialog>, window: &mut Window, cx:
     window.open_dialog(cx, move |dialog, _, cx| {
         let view = view.clone();
         os::modal(dialog, "Release and override company policy", 600.)
-            .child(os::modal_body().child(div().text_size(px(14.)).text_color(p().text).child("Your company requires approvers for Releases, but as an administrator you can override this setting and release the Release candidate immediately.")))
+            .child(os::modal_body().child(div().text_size(noshape_ui::text_step(14.)).text_color(p().text).child("Your company requires approvers for Releases, but as an administrator you can override this setting and release the Release candidate immediately.")))
             .footer(os::modal_footer().child(os::modal_ok(os::primary_button("ok", "Release"))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
             .on_ok(move |_, window, cx| {
                 if view.update(cx, |t, cx| t.commit(cx)) {
@@ -2977,7 +2978,7 @@ fn confirm_reject_override(view: Entity<ReleaseDialog>, window: &mut Window, cx:
     window.open_dialog(cx, move |dialog, _, cx| {
         let view = view.clone();
         os::modal(dialog, "Reject and override other approvers", 600.)
-            .child(os::modal_body().child(div().text_size(px(14.)).text_color(p().text).child("As creator of this release you can override all other approvers and reject this Release candidate immediately.")))
+            .child(os::modal_body().child(div().text_size(noshape_ui::text_step(14.)).text_color(p().text).child("As creator of this release you can override all other approvers and reject this Release candidate immediately.")))
             .footer(os::modal_footer().child(os::modal_ok(os::danger_button("ok", "Reject", cx))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
             .on_ok(move |_, window, cx| {
                 let done = view.update(cx, |t, cx| {
@@ -2996,7 +2997,7 @@ fn confirm_discard(view: Entity<ReleaseDialog>, window: &mut Window, cx: &mut Ap
     window.open_dialog(cx, move |dialog, _, cx| {
         let view = view.clone();
         os::modal(dialog, "Discard Release candidate", 600.)
-            .child(os::modal_body().child(div().text_size(px(14.)).text_color(p().text).child("The Release candidate will be discarded and all items will be returned to their initial states.")))
+            .child(os::modal_body().child(div().text_size(noshape_ui::text_step(14.)).text_color(p().text).child("The Release candidate will be discarded and all items will be returned to their initial states.")))
             .footer(os::modal_footer().child(os::modal_ok(os::primary_button("ok", "Discard"))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
             .on_ok(move |_, _, cx| {
                 view.update(cx, |t, cx| t.discard(cx));
@@ -3015,7 +3016,7 @@ fn confirm_delete_draft(doc: Entity<DocModel>, name: String, window: &mut Window
         // (Over the draft's dialog, which draws after it: pinned, the frame's state.)
         crate::ui_script::note_dialog_pinned(|| serde_json::json!({ "kind": "modal", "title": "Delete release candidate draft?", "fields": [], "buttons": ["Delete", "Cancel"] }));
         os::modal(dialog, "Delete release candidate draft?", 600.)
-            .child(os::modal_body().child(div().text_size(px(14.)).text_color(p().text).child(StyledText::new(text).with_highlights([(bold, FontWeight::BOLD.into())]))))
+            .child(os::modal_body().child(div().text_size(noshape_ui::text_step(14.)).text_color(p().text).child(StyledText::new(text).with_highlights([(bold, FontWeight::BOLD.into())]))))
             .footer(os::modal_footer().child(os::modal_ok(os::primary_button("ok", "Delete"))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
             .on_ok(move |_, window, cx| {
                 let r = doc.update(cx, |doc, cx| {
@@ -3223,19 +3224,19 @@ impl Render for ReleaseDraftsPanel {
             h_flex()
                 .id(SharedString::from(format!("draft-{i}")))
                 .map(|el| { let n = d.name.clone(); crate::ui_script::mark(el, move || format!("panel_row:{n}")) })
-                .px(px(12.))
-                .py(px(8.))
-                .gap(px(16.))
+                .px(noshape_ui::room(12.))
+                .py(noshape_ui::room(8.))
+                .gap(noshape_ui::room(16.))
                 .cursor_pointer()
                 .map(|d| noshape_ui::pane_line(d, selected, true, [gpui_kit::rgb(0xbfe1f5), pal.row_hover]))
                 .child(crate::assets::icon(icon, 40., cx))
                 .child(
                     v_flex()
-                        .text_size(px(14.))
+                        .text_size(noshape_ui::text_step(14.))
                         .text_color(pal.text)
                         .child(crate::ui::user_text(d.name.clone()))
-                        .child(h_flex().gap_1().text_size(px(13.)).child("by").child(div().font_weight(FontWeight::SEMIBOLD).child(user.clone())).child(div().text_color(pal.text_muted).child(crate::start_library::format_onshape_time(d.created))))
-                        .children(state.map(|s| div().text_size(px(13.)).font_weight(FontWeight::SEMIBOLD).text_color(if s == noshape_model::release::CandidateState::Rejected { gpui_kit::rgb(0xbd3039) } else { gpui_kit::rgb(0x1651b0) }).child(s.label()))),
+                        .child(h_flex().gap_1().text_size(noshape_ui::text_step(13.)).child("by").child(div().font_weight(FontWeight::SEMIBOLD).child(user.clone())).child(div().text_color(pal.text_muted).child(crate::start_library::format_onshape_time(d.created))))
+                        .children(state.map(|s| div().text_size(noshape_ui::text_step(13.)).font_weight(FontWeight::SEMIBOLD).text_color(if s == noshape_model::release::CandidateState::Rejected { gpui_kit::rgb(0xbd3039) } else { gpui_kit::rgb(0x1651b0) }).child(s.label()))),
                 )
                 .on_click(cx.listener(move |this, ev: &ClickEvent, window, cx| {
                     this.selected = Some(name.clone());
@@ -3257,14 +3258,14 @@ impl Render for ReleaseDraftsPanel {
                 h_flex()
                     .h(px(37.))
                     .flex_none()
-                    .pl(px(5.))
-                    .pr(px(6.))
-                    .child(div().flex_1().text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("Release drafts"))
+                    .pl(noshape_ui::room(5.))
+                    .pr(noshape_ui::room(6.))
+                    .child(div().flex_1().text_size(noshape_ui::text_step(14.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("Release drafts"))
                     .child(crate::ui::icon_button("drafts-close", "close", 30., false, cx).tooltip("Close").on_click(|_, window, cx| window.dispatch_action(Box::new(crate::actions::ToggleReleaseDrafts), cx))),
             )
             .child(v_flex().id("drafts-list").flex_1().overflow_y_scroll().children(rows))
             // Live (release.json): the panel's footer hint.
-            .child(div().flex_none().px(px(8.)).py(px(6.)).border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd))).text_size(px(12.)).text_color(pal.text_muted).child("Double click to open a draft"))
+            .child(div().flex_none().px(noshape_ui::room(8.)).py(noshape_ui::room(6.)).border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd))).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Double click to open a draft"))
     }
 }
 
@@ -3292,11 +3293,11 @@ pub fn open_revision_history(doc: Entity<DocModel>, part_number: String, window:
         let log = release_log(doc.read(cx));
         let versions = doc.read(cx).session.store.list_versions().unwrap_or_default();
         let doc_name = doc.read(cx).name();
-        let mut rows = v_flex().gap(px(8.));
+        let mut rows = v_flex().gap(noshape_ui::room(8.));
         let revisions = log.revisions(&part_number);
         // (Live Pro retakes 11-19, asm-menu-release: an item never released.)
         if revisions.is_empty() {
-            rows = rows.child(noshape_ui::empty_line(div().debug_selector(|| "rh-none".into()).text_size(px(14.)).text_color(pal.text)).child("No revision history found."));
+            rows = rows.child(noshape_ui::empty_line(div().debug_selector(|| "rh-none".into()).text_size(noshape_ui::text_step(14.)).text_color(pal.text)).child("No revision history found."));
         }
         for (k, e) in revisions.iter().rev().enumerate() {
             let pkg = log.packages[e.release].clone();
@@ -3321,7 +3322,7 @@ pub fn open_revision_history(doc: Entity<DocModel>, part_number: String, window:
             };
             let buttons = v_flex()
                 .joined()
-                .gap(px(14.))
+                .gap(noshape_ui::room(14.))
                 .items_end()
                 .child(os::secondary_button(SharedString::from(format!("rh-view-{k}")), "View release", cx).on_click(move |_, window, cx| {
                     window.close_dialog(cx);
@@ -3363,7 +3364,7 @@ pub fn open_revision_history(doc: Entity<DocModel>, part_number: String, window:
                     }
                     None => {
                         let item = item.clone();
-                        d.child(div().id(SharedString::from(format!("rh-obs-{k}"))).px(px(12.)).py(px(6.)).rounded(px(noshape_ui::t().radius.control)).cursor_pointer().text_size(px(14.)).text_color(gpui_kit::rgb_static(0xffffff)).bg(gpui_kit::rgb(RED)).map(|d| noshape_ui::page_danger(d, true)).child("Obsolete revision").map(|d| crate::ui_script::mark(d, || "button:Obsolete revision".into())).on_click(move |_, window, cx| {
+                        d.child(div().id(SharedString::from(format!("rh-obs-{k}"))).px(noshape_ui::room(12.)).py(noshape_ui::room(6.)).rounded(px(noshape_ui::t().radius.control)).cursor_pointer().text_size(noshape_ui::text_step(14.)).text_color(gpui_kit::rgb_static(0xffffff)).bg(gpui_kit::rgb(RED)).map(|d| noshape_ui::page_danger(d, true)).child("Obsolete revision").map(|d| crate::ui_script::mark(d, || "button:Obsolete revision".into())).on_click(move |_, window, cx| {
                             window.close_dialog(cx);
                             // (Its Obsoletion name starts empty, required: live rel-obsolete.)
                             if let Some(it) = item.clone() {
@@ -3376,17 +3377,17 @@ pub fn open_revision_history(doc: Entity<DocModel>, part_number: String, window:
                 h_flex()
                     .items_start()
                     .gap_3()
-                    .py(px(10.))
-                    .child(div().w(px(24.)).pt(px(2.)).child(mark))
+                    .py(noshape_ui::room(10.))
+                    .child(div().w(px(24.)).pt(noshape_ui::room(2.)).child(mark))
                     .child(
                         v_flex()
                             .flex_1()
-                            .gap(px(6.))
-                            .text_size(px(14.))
+                            .gap(noshape_ui::room(6.))
+                            .text_size(noshape_ui::text_step(14.))
                             .text_color(pal.text)
-                            .child(div().text_size(px(22.)).font_weight(noshape_ui::bold()).child(e.revision.clone()))
-                            .child(div().text_size(px(17.)).child(crate::ui::user_text(author)))
-                            .child(div().text_size(px(18.)).font_weight(FontWeight::SEMIBOLD).child(crate::ui::user_text(pkg.name.clone())))
+                            .child(noshape_ui::modal_word(div().text_size(px(22.)).font_weight(noshape_ui::bold()), false).child(e.revision.clone()))
+                            .child(div().text_size(noshape_ui::pane_text(17.)).child(crate::ui::user_text(author)))
+                            .child(noshape_ui::modal_word(div().text_size(px(18.)).font_weight(FontWeight::SEMIBOLD), false).child(crate::ui::user_text(pkg.name.clone())))
                             .child(div().child(crate::start_library::format_onshape_time(pkg.created)))
                             // Live: "Version: <name> ↗" (Open in new tab: a window on that version).
                             .child(field("Version:", version_name.clone()).child(
@@ -3420,7 +3421,7 @@ pub fn open_revision_history(doc: Entity<DocModel>, part_number: String, window:
         let dialog = os::modal(dialog, "Revision history", 640.);
         let dialog = if noshape_ui::floating() { dialog.p(px(noshape_ui::t().modal.pad)) } else { dialog };
         dialog
-            .title(v_flex().gap(px(14.)).child(div().text_size(px(24.)).font_weight(FontWeight::MEDIUM).child("Revision history")).child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(part_number.clone())))
+            .title(v_flex().gap(noshape_ui::room(14.)).child(noshape_ui::modal_word(div().text_size(px(24.)).font_weight(FontWeight::MEDIUM), false).child("Revision history")).child(noshape_ui::modal_word(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text), true).child(part_number.clone())))
             .child(rows)
             .footer(os::modal_footer().child(os::modal_cancel(os::cancel_button("rh-close", "Close", cx))))
     });

@@ -9,6 +9,7 @@ mod dimension;
 mod drawing;
 mod empty;
 mod field;
+mod finder;
 mod form;
 mod ground;
 #[cfg(test)]
@@ -40,6 +41,7 @@ pub use dimension::*;
 pub use drawing::*;
 pub use empty::*;
 pub use field::{chip, dropdown_field, field, field_text, labelled, selection_field};
+pub use finder::*;
 pub use form::*;
 pub use ground::{Behind, behind, ground, ground_fill};
 pub use icon::{Glyph, glyph};
@@ -139,7 +141,16 @@ pub fn fields_underlined() -> bool {
     t().field.style == noshape_theme::FieldStyle::Underlined
 }
 
-/// The fill behind a table's column names, typed into the screen: the lines around them are enough where fields are filled.
+/// A table's row that Classic stripes: a line above each but the first where the stripes' grey is the card's own.
+pub fn table_row<E: Styled>(row: E, first: bool) -> E {
+    if !floating() {
+        return row;
+    }
+    let row = row.bg(gpui_kit::transparent_black());
+    if first { row } else { row.border_t(px(t().size.border)).border_color(paint(t().border.subtle)) }
+}
+
+/// The fill behind the names beside a table's values, typed into the screen: the lines around them are enough where fields are filled.
 pub fn head_fill(own: impl Into<Hsla>) -> Hsla {
     if floating() { gpui_kit::transparent_black() } else { own.into() }
 }
@@ -157,6 +168,42 @@ pub fn ink(own: impl Into<Hsla>) -> Hsla {
 /// The corner of a control that measures `own` where the theme doesn't ask for rounder ones.
 pub fn corner(own: f32) -> Pixels {
     px(own.max(t().radius.least))
+}
+
+/// Room inside a thing or beside its neighbour: the new look's step for it, `own` in Classic.
+pub fn room(own: f32) -> Pixels {
+    let step = &t().space;
+    px(match own {
+        _ if !floating() || !(2. ..=30.).contains(&own) => own,
+        _ if own < 3. => step.xxs,
+        _ if own < 6. => step.xs,
+        _ if own < 10. => step.sm,
+        _ if own < 14. => step.md,
+        _ if own < 20. => step.lg,
+        _ => step.xl,
+    })
+}
+
+/// The height of a row, a field or a button: one of the new look's, `own` in Classic. Lower and higher things keep theirs.
+pub fn item_height(own: f32) -> Pixels {
+    let size = &t().size;
+    px(match own {
+        _ if !floating() || !(23. ..37.).contains(&own) => own,
+        _ if own < 28. => size.control_small,
+        _ => size.control,
+    })
+}
+
+/// The size of a text that is no title: one of the new look's, `own` in Classic.
+pub fn text_step(own: f32) -> Pixels {
+    let size = &t().font.size;
+    px(match own {
+        _ if !floating() || own >= 17. => own,
+        _ if own < 11.5 => size.caption,
+        _ if own < 12.5 => size.label,
+        _ if own < 15. => size.body,
+        _ => size.title,
+    })
 }
 
 /// A flex row with its children centred.

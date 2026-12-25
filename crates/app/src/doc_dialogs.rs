@@ -305,6 +305,15 @@ impl WorkspaceUnits {
         let id2 = id.clone();
         // Live reads them as native selects with their value (live2's units re-records).
         noshape_app_core::ui_script::note_field(|| serde_json::json!({ "label": label, "kind": "select", "value": shown }));
+        if noshape_ui::floating() {
+            let field = os::select_field(id, options, current, move |i, _, cx| {
+                view.update(cx, |this, cx| {
+                    set(&mut this.draft, i);
+                    cx.notify();
+                })
+            });
+            return noshape_app_core::ui_script::mark(div(), || format!("field:{label}")).w(px(w)).child(field).into_any_element();
+        }
         div()
             .w(px(w))
             .map(|d| noshape_app_core::ui_script::mark(d, || format!("field:{label}")))
@@ -412,7 +421,7 @@ impl Render for WorkspaceUnits {
                     .gap(px(6.))
                     .cursor_pointer()
                     .child(crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 10., pal.text))
-                    .child(div().text_size(px(16.)).text_color(pal.text).child(titles[g]))
+                    .child(div().text_size(noshape_ui::name_size(16.)).text_color(pal.text).child(titles[g]))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         this.collapsed[g] = !this.collapsed[g];
                         cx.notify();

@@ -340,6 +340,7 @@ impl VisibilityDialog {
             .when(open, |d| d.border_2().border_color(gpui_kit::rgb(FOCUS)).pl(px(9.)))
             .map(noshape_ui::input_box)
             .text_size(px(14.))
+            .map(|d| if enabled { noshape_ui::page_select(d, width, open) } else { d })
             .text_color(if invalid { gpui_kit::rgb(ERROR) } else { pal.text })
             .when(!enabled, |d| d.opacity(0.5).cursor_not_allowed())
             .when(enabled, |d| d.cursor_pointer())
@@ -660,7 +661,7 @@ impl VisibilityDialog {
                 div()
                     .id(SharedString::from(format!("vis-chev-{id}")))
                     .cursor_pointer()
-                    .child(crate::ui::glyph(if expanded { "ui-caret-down" } else { "ui-caret-right" }, 10., pal.text))
+                    .child(crate::ui::fold_arrow(expanded, crate::ui::glyph(if expanded { "ui-caret-down" } else { "ui-caret-right" }, 10., pal.text)))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if !this.collapsed.remove(&id2) {
                             this.collapsed.insert(id2.clone());
@@ -668,7 +669,7 @@ impl VisibilityDialog {
                         cx.notify();
                     })),
             )
-            .child(div().ml(px(5.)).text_size(px(16.)).text_color(pal.text).truncate().child(crate::ui::user_text(input.name.clone())))
+            .child(div().ml(px(5.)).text_size(px(16.)).text_color(pal.text).map(noshape_ui::page_section_name).truncate().child(crate::ui::user_text(input.name.clone())))
             .when(self.uncovered_options(k), |d| {
                 d.child(div().id(SharedString::from(format!("vis-warn-{id}"))).ml(px(5.)).child(crate::assets::icon("performance-warning", 15., cx)).tooltip(crate::ui::tooltip("Some options do not have an option rule. They will always be hidden.")))
             })
@@ -751,7 +752,7 @@ impl VisibilityDialog {
                 div()
                     .id(SharedString::from(format!("vis-rchev-{key}")))
                     .cursor_pointer()
-                    .child(crate::ui::glyph(if expanded { "ui-caret-down" } else { "ui-caret-right" }, 10., pal.text))
+                    .child(crate::ui::fold_arrow(expanded, crate::ui::glyph(if expanded { "ui-caret-down" } else { "ui-caret-right" }, 10., pal.text)))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if !this.rules_collapsed.remove(&key2) {
                             this.rules_collapsed.insert(key2.clone());
@@ -912,7 +913,7 @@ impl VisibilityDialog {
                         .justify_between()
                         .border_b_1()
                         .border_color(gpui_kit::rgb(if open { TITLE } else { 0xd7d7d7 }))
-                        .map(noshape_ui::input_box)
+                        .map(|d| if noshape_ui::floating() { noshape_ui::page_select(d, 100., open).flex_1() } else { d })
                         .when(!v.visible, |d| d.opacity(0.75))
                         .child(div().truncate().child(crate::ui::user_text(name)))
                         .child(crate::ui::glyph("ui-caret-down", 9., pal.text))
@@ -1053,13 +1054,14 @@ impl Render for VisibilityDialog {
         let header = h_flex()
             .h(px(54.))
             .px(px(10.))
+            .map(noshape_ui::modal_top)
             .border_b_1()
             .border_color(os::modal_rule())
             .child(
                 h_flex()
                     .w(relative(0.75))
                     .justify_between()
-                    .child(h_flex().gap(px(8.)).child(div().text_size(px(20.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(TITLE)).child("Configuration visibility conditions")).children(more))
+                    .child(h_flex().gap(px(8.)).child(noshape_ui::modal_word(div().text_size(px(20.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(TITLE)), false).child("Configuration visibility conditions")).children(more))
                     .child(filter),
             )
             .child(div().flex_1())
@@ -1096,7 +1098,7 @@ impl Render for VisibilityDialog {
                     .border_color(gpui_kit::rgb(BORDER))
                     .map(noshape_ui::pane_head)
                     .rounded_b(noshape_ui::corner(5.))
-                    .child(div().ml(px(5.)).text_size(px(16.)).text_color(pal.text).truncate().child(names))
+                    .child(div().ml(px(5.)).text_size(px(16.)).text_color(pal.text).map(noshape_ui::page_section_name).truncate().child(names))
                     .child(div().id("vis-always-info").child(crate::assets::icon("performance-info", 15., cx)).tooltip(crate::ui::tooltip("These configuration inputs will always be visible"))),
             );
         }

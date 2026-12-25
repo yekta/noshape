@@ -66,8 +66,8 @@ impl RevisionToolsView {
             os::modal_doc_page(dialog, "Reset part number type", 590.)
                 .child(
                     os::modal_body()
-                        .child(crate::ui::alert(crate::ui::AlertKind::Warning).py(px(12.)).text_size(px(14.)).child(crate::assets::icon("warning", 18., cx)).child("This action cannot be undone."))
-                        .child(div().pt(px(6.)).text_color(pal.text).child("Resetting the part number type of a releasable object will mark all previous revisions as obsolete and re-releasable. Revision history will still be visible for any previous revisions.")),
+                        .child(crate::ui::alert(crate::ui::AlertKind::Warning).py(noshape_ui::room(12.)).text_size(noshape_ui::text_step(14.)).child(crate::assets::icon("warning", 18., cx)).child("This action cannot be undone."))
+                        .child(div().pt(noshape_ui::room(6.)).text_color(pal.text).child("Resetting the part number type of a releasable object will mark all previous revisions as obsolete and re-releasable. Revision history will still be visible for any previous revisions.")),
                 )
                 .footer(os::modal_footer().child(os::modal_ok(os::danger_button("ok", "Reset part number type", cx))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
                 .on_ok(move |_, _, cx| {
@@ -103,7 +103,7 @@ const TABLE_RULE: u32 = 0xdee2e6;
 impl Render for RevisionToolsView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
-        let label = |t: &'static str| div().pt(px(16.)).pb(px(6.)).text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(t);
+        let label = |t: &'static str| div().pt(noshape_ui::room(16.)).pb(noshape_ui::room(6.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(t);
         let can_find = self.kind.is_some() && !self.part_number.read(cx).value().trim().is_empty();
         let kinds: Vec<String> = std::iter::once(String::new()).chain(KINDS.iter().map(|k| kind_label(*k).to_string())).collect();
         let view = cx.entity();
@@ -113,10 +113,10 @@ impl Render for RevisionToolsView {
                 cx.notify();
             })
         });
-        let bullet = |t: &'static str| h_flex().pl(px(18.)).gap(px(10.)).child(div().size(px(5.)).rounded_full().bg(pal.text)).child(t);
+        let bullet = |t: &'static str| h_flex().pl(noshape_ui::room(18.)).gap(noshape_ui::room(10.)).child(div().size(px(5.)).rounded_full().bg(pal.text)).child(t);
         // A part number with no revisions: no table, no message, no Reset button (live revtools-1121).
         let table = self.found.as_ref().filter(|(_, _, rows)| !rows.is_empty()).map(|(number, kind, rows)| {
-            let cell = |w: f32, t: SharedString| div().w(px(w)).flex_none().px(px(6.)).truncate().child(t);
+            let cell = |w: f32, t: SharedString| div().w(px(w)).flex_none().px(noshape_ui::room(6.)).truncate().child(t);
             let header = h_flex().h(px(38.)).border_b_1().border_color(noshape_ui::rule(rgb(TABLE_RULE))).font_weight(noshape_ui::bold()).children(COLS.iter().map(|(t, w)| cell(*w, (*t).into())));
             let yes_no = |b: bool| SharedString::from(if b { "Yes" } else { "No" });
             let body = rows.iter().map(|r| {
@@ -132,17 +132,17 @@ impl Render for RevisionToolsView {
                     yes_no(v.re_releasable),
                     yes_no(v.re_releasable),
                 ];
-                h_flex().h(px(33.)).border_b_1().border_color(noshape_ui::rule(rgb(TABLE_RULE))).children(COLS.iter().zip(texts).map(|((_, w), t)| cell(*w, t)))
+                h_flex().h(noshape_ui::item_height(33.)).border_b_1().border_color(noshape_ui::rule(rgb(TABLE_RULE))).children(COLS.iter().zip(texts).map(|((_, w), t)| cell(*w, t)))
             });
             let can_reset = rows.iter().any(|r| !r.revision.re_releasable);
             v_flex()
                 .mt(px(36.))
-                .text_size(px(14.))
+                .text_size(noshape_ui::text_step(14.))
                 .text_color(pal.text)
                 .child(header)
                 .children(body)
                 .child(
-                    h_flex().mt(px(14.)).child(
+                    h_flex().mt(noshape_ui::room(14.)).child(
                         // Nothing left to reset: Bootstrap's disabled button, 65%
                         // opacity (the danger style's own red would stay full).
                         os::danger_button("revtools-reset", "Reset part number type", cx)
@@ -157,17 +157,17 @@ impl Render for RevisionToolsView {
             .child(
                 PreferencesView::heading("Reset part number type", None).child(
                     v_flex()
-                        .pl(px(15.))
-                        .text_size(px(14.))
+                        .pl(noshape_ui::room(15.))
+                        .text_size(noshape_ui::text_step(14.))
                         .text_color(pal.text)
-                        .child(div().pt(px(10.)).child("Part numbers are tied to the type of released object. Resetting the released object type of a part number will:"))
+                        .child(div().pt(noshape_ui::room(10.)).child("Part numbers are tied to the type of released object. Resetting the released object type of a part number will:"))
                         .child(bullet("Obsolete all previous revisions related to the previous object type and part number"))
                         .child(bullet("Allow the part number to be released again with a new object type"))
                         .child(label("Part number:"))
-                        .child(gpui_kit::base::input::input_frame(div().w(px(FIELD_W)).h(px(32.)).border_1().rounded(noshape_ui::corner(4.)).border_color(rgb(0xcccccc)).flex().items_center().map(noshape_ui::input_box).child(Input::new(&self.part_number).appearance(false).px(px(9.)))))
+                        .child(gpui_kit::base::input::input_frame(div().w(px(FIELD_W)).h(noshape_ui::item_height(32.)).border_1().rounded(noshape_ui::corner(4.)).border_color(rgb(0xcccccc)).flex().items_center().map(noshape_ui::input_box).child(Input::new(&self.part_number).appearance(false).px(noshape_ui::room(9.)))))
                         .child(label("Object type:"))
                         .child(div().w(px(FIELD_W)).child(select))
-                        .child(h_flex().mt(px(14.)).child(os::primary_button("revtools-find", "Find revisions").disabled(!can_find).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.find(cx)))))
+                        .child(h_flex().mt(noshape_ui::room(14.)).child(os::primary_button("revtools-find", "Find revisions").disabled(!can_find).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.find(cx)))))
                         .children(table),
                 ),
             )

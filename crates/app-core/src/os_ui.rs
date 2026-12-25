@@ -10,7 +10,7 @@ use crate::theme::p;
 pub type ClickHandler = std::rc::Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 use gpui_kit::component::button::Button;
 use gpui_kit::component::dialog::{Dialog, DialogClose};
-use gpui_kit::component::{Icon, h_flex};
+use gpui_kit::component::{Icon, Sizable as _, h_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use std::cell::Cell;
@@ -174,6 +174,43 @@ pub fn page_icon(data: &'static [u8], size: f32, color: impl Into<Hsla>, cx: &Ap
     }
 }
 
+/// A search field as wide as its place: the magnifier and what is typed, one for all in the new look. Classic's is `own`.
+pub fn search_field(typed: &Entity<gpui_kit::component::input::InputState>, own: impl IntoElement, cx: &App) -> AnyElement {
+    if noshape_ui::floating() { search_field_with(typed, None, cx) } else { own.into_any_element() }
+}
+
+/// The new look's [`search_field`] with `end` at its right, a [`search_more`].
+pub fn search_field_with(typed: &Entity<gpui_kit::component::input::InputState>, end: Option<Stateful<Div>>, cx: &App) -> AnyElement {
+    let t = noshape_ui::t();
+    let input = gpui_kit::component::input::Input::new(typed).appearance(false).small().text_size(px(t.font.size.body)).px(px(0.));
+    let field = noshape_ui::search_box(div()).w_full().child(crate::assets::icon("search", t.size.icon_small, cx)).child(div().flex_1().min_w_0().child(input)).children(end);
+    gpui_kit::base::input::input_frame(field).into_any_element()
+}
+
+/// The arrow in a [`search_field_with`] that opens more to search by, `on` while some of it is set.
+pub fn search_more(id: &'static str, on: bool) -> Stateful<Div> {
+    let t = noshape_ui::t();
+    let ink = if on { t.text.link } else { t.text.secondary };
+    noshape_ui::search_end(div().id(id)).child(glyph(GLYPH_CARET, 8., noshape_ui::paint(ink)))
+}
+
+/// [`noshape_ui::icon_toggle`] with one of the app's icons.
+pub fn icon_toggle(id: &'static str, icon: &'static str, on: bool, cx: &App) -> Stateful<Div> {
+    noshape_ui::icon_toggle(id, crate::assets::icon(icon, 20., cx), on)
+}
+
+/// What a button that opens a menu shows: its name or icon with `arrow` after it. `gap` is Classic's.
+pub fn opens_menu(name: impl IntoElement, gap: f32, arrow: impl IntoElement) -> Div {
+    let gap = if noshape_ui::floating() { noshape_ui::t().space.xs } else { gap };
+    div().flex().items_center().gap(px(gap)).child(name).child(arrow)
+}
+
+/// The arrow of an [`opens_menu`], the same grey on every plain button of the new look. Classic's is `own`.
+pub fn menu_caret(own: impl Into<Hsla>) -> Icon {
+    let ink = if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().text.secondary) } else { own.into() };
+    glyph(GLYPH_CARET, 8., ink)
+}
+
 /// `item` with [`page_icon`]'s icon.
 pub fn page_item(item: crate::os_menu::OsMenuItem, data: &'static [u8], size: f32, color: impl Into<Hsla>) -> crate::os_menu::OsMenuItem {
     match page_name(data) {
@@ -276,10 +313,27 @@ fn modal_with(dialog: Dialog, title: impl Into<SharedString>, width: f32, page: 
             .child(noshape_ui::modal_title(page).child(title))
             .child(div().flex_1())
             .when(help, |d| d.child(div().flex_none().mr(px(5.)).child(crate::ui::glyph("help-dot", 16., crate::theme::help_dot(0x888888)))))
-            .child(div().flex_none().child(DialogClose::new().child(
-                noshape_ui::modal_close(div().id("modal-close").map(|d| crate::ui_script::mark(d, || "button:close".into()))).child(Icon::empty().data(plain(GLYPH_MODAL_CLOSE, 16.)).size(px(16.))),
-            ))),
+            .child(modal_cross("modal-close")),
     )
+}
+
+/// A title of several `words` ([`noshape_ui::modal_word`]) for a modal `width` wide; Classic's row is `height` high.
+pub fn modal_words(width: f32, height: f32, words: impl IntoIterator<Item = AnyElement>) -> Div {
+    let (look, floating) = (&noshape_ui::t().modal, noshape_ui::floating());
+    let cross = if floating {
+        modal_cross("modal-close")
+    } else {
+        let mark = Icon::empty().data(GLYPH_CLOSE).size(px(16.));
+        div().flex_none().child(DialogClose::new().child(div().id("modal-close").size(px(look.close)).flex().items_center().justify_center().cursor_pointer().text_color(p().text_faint).child(mark)))
+    };
+    noshape_ui::modal_header().when(!floating, |d| d.w(px(width - 2.)).h(px(height))).gap(px(look.gap)).children(words).child(div().flex_1()).child(cross)
+}
+
+/// The ✕ that closes a modal.
+pub fn modal_cross(id: &'static str) -> Div {
+    div().flex_none().child(DialogClose::new().child(
+        noshape_ui::modal_close(div().id(id).map(|d| crate::ui_script::mark(d, || "button:close".into()))).child(Icon::empty().data(plain(GLYPH_MODAL_CLOSE, 16.)).size(px(16.))),
+    ))
 }
 
 pub use noshape_ui::{modal_form as modal_frame, modal_body, modal_footer};
@@ -328,6 +382,12 @@ pub fn info_box_link(id: impl Into<ElementId>, text: &str, link: &str, on_click:
 pub fn checkbox(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool) -> Stateful<Div> {
     let label: SharedString = label.into();
     crate::ui_script::mark(checkbox_with(id, label.clone().into_any_element(), on), || format!("checkbox:{label}"))
+}
+
+/// [`checkbox`] whose row carries the mark itself.
+pub fn plain_checkbox(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool) -> Stateful<Div> {
+    let label: SharedString = label.into();
+    checkbox_with(id, label.into_any_element(), on)
 }
 
 /// A feature-style dialog's checkbox parameter: its tooltip is its name (live hm1222-userflow5 s70, "Offset").

@@ -2,7 +2,7 @@
 
 use crate::{apart_across, floating, form_edge, group_box, side_button, key_fill, medium, menu_frame, modal, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{Div, Hsla, InteractiveElement, Stateful, Styled, px, relative};
+use gpui_kit::{BoxShadow, Div, Hsla, InteractiveElement, IntoElement, ParentElement as _, Pixels, Stateful, Styled, div, hsla, point, px, relative, rgb};
 use noshape_theme::{FieldStyle, TabStyle};
 
 /// The row a pane's tabs stand in: Current document | Other documents.
@@ -49,6 +49,14 @@ pub fn page_toggle(cell: Stateful<Div>, on: bool) -> Stateful<Div> {
         return cell;
     }
     cell.shadow(Vec::new()).border_color(gpui_kit::transparent_black()).when(on, |d| d.bg(paint(t.shell.rail_on)))
+}
+
+/// A toggle over a list (Search history, the tab manager). Classic's: 30x30, pressed in while `on` (live documents/118).
+pub fn icon_toggle(id: &'static str, icon: impl IntoElement, on: bool) -> Stateful<Div> {
+    let pressed = BoxShadow { color: hsla(0., 0., 0., 0.247), offset: point(px(0.), px(1.)), blur_radius: px(1.), spread_radius: px(0.), inset: true };
+    let cell = div().id(id).size(crate::item_height(30.)).flex_none().flex().items_center().justify_center().rounded(px(t().radius.control)).cursor_pointer();
+    let cell = cell.when(on, |d| d.bg(rgb(0xeaeaea)).shadow(vec![pressed]));
+    page_toggle(cell, on).when(!on, |d| d.hover(|d| d.bg(rgb(0xeaeaea)))).child(icon)
 }
 
 /// One of a few pictures to choose from, `on` when chosen.
@@ -127,6 +135,16 @@ pub fn pane_tool(cell: Stateful<Div>, on: bool, own: impl Into<Hsla>) -> Statefu
 pub fn pane_form<E: Styled>(body: E) -> E {
     let look = &t().form;
     if floating() { body.p(px(0.)).px(px(look.pad)).pb(px(look.bottom)).gap(px(look.gap)) } else { body }
+}
+
+/// The text of a small panel's settings, `own` in Classic.
+pub fn pane_text(own: f32) -> Pixels {
+    px(if floating() { t().font.size.body } else { own })
+}
+
+/// The height of a small panel's row that holds a field, `own` in Classic.
+pub fn pane_row(own: f32) -> Pixels {
+    px(if floating() { t().size.control } else { own })
 }
 
 /// A selection field a panel draws itself, `active` while it takes the next pick.
@@ -281,4 +299,9 @@ pub fn page_accept(button: Stateful<Div>) -> Stateful<Div> {
 /// The mark on [`page_accept`].
 pub fn accept_ink(own: impl Into<Hsla>) -> Hsla {
     if floating() { paint(t().form.action.accept_mark) } else { own.into() }
+}
+
+/// The room between a [`pane_side`] and the window's edge.
+pub fn pane_margin() -> f32 {
+    if floating() { t().shell.side } else { 0. }
 }
