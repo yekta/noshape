@@ -3049,8 +3049,11 @@ impl PartStudioView {
             };
             if desc { o.reverse() } else { o }
         });
-        let line = noshape_ui::rule(gpui_kit::rgb(0xaaaaaa));
+        let grid = gpui_kit::rgb(0xaaaaaa);
+        let line = noshape_ui::rule(grid);
         const COLS: [f32; 3] = [49., 199., 99.];
+        let edge = |i: usize| if i == 2 { noshape_ui::seam(grid) } else { line };
+        let side = |i: usize| px(if i == 0 { noshape_ui::side_room(6.) } else { 6. });
         let head = |i: u8, label: &'static str, cx: &mut Context<Self>| {
             let icon = (col == i).then_some(if desc { "sort-desc" } else { "sort-asc" });
             h_flex()
@@ -3058,9 +3061,9 @@ impl PartStudioView {
                 .w(px(COLS[i as usize] + 1.))
                 .h_full()
                 .border_r_1()
-                .border_color(line)
+                .border_color(edge(i as usize))
                 .cursor_pointer()
-                .child(div().flex_1().px(px(6.)).text_size(px(12.)).font_weight(noshape_ui::bold()).child(label))
+                .child(div().flex_1().pl(side(i as usize)).pr(px(6.)).text_size(px(12.)).font_weight(noshape_ui::bold()).child(label))
                 .child(div().size(px(30.)).flex().items_center().justify_center().children(icon.map(|i| crate::ui::glyph(i, 20., pal.text))))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     let (c, d) = this.ui.regen_sort;
@@ -3074,23 +3077,24 @@ impl PartStudioView {
             .enumerate()
             .map(|(k, (n, f, t, failed))| {
                 let id = f.id;
-                let cell = |w: f32| div().w(px(w + 1.)).h_full().flex().items_center().px(px(6.)).border_r_1().border_color(line);
+                let cell = |i: usize| div().w(px(COLS[i] + 1.)).h_full().flex().items_center().pl(side(i)).pr(px(6.)).border_r_1().border_color(edge(i));
                 let bar = if total > 0.0 { t / total * COLS[2] } else { 0.0 };
                 h_flex()
                     .id(SharedString::from(format!("rt-{id}")))
                     .h(px(25.6))
                     .text_size(px(12.))
                     .when(k % 2 == 0, |d| d.bg(gpui_kit::rgb(0xfafafa)))
-                    .child(cell(COLS[0]).child(n.to_string()))
+                    .map(|d| noshape_ui::table_row(d, k == 0))
+                    .child(cell(0).child(n.to_string()))
                     .child(
-                        cell(COLS[1])
+                        cell(1)
                             .pl(px(5.))
                             .gap(px(10.))
                             .when(failed, |d| d.text_color(pal.text_invalid))
                             .child(div().flex_none().opacity(0.8).child(crate::assets::icon(&feature_icon(&f.type_id), 16., cx)))
                             .child(div().flex_1().min_w_0().truncate().child(crate::ui::user_text(f.name.clone()))),
                     )
-                    .child(cell(COLS[2]).relative().child(crate::ui::regen_time_text(t)).child(div().absolute().left_0().bottom_0().h(px(5.)).w(px(bar)).bg(pal.accent)))
+                    .child(cell(2).relative().child(crate::ui::regen_time_text(t)).child(div().absolute().left_0().bottom_0().h(px(5.)).w(px(bar)).bg(pal.accent)))
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {
                         // Hovering a row highlights the feature's geometry.
                         this.ui.list_hover = h.then_some(id);
@@ -3125,7 +3129,7 @@ impl PartStudioView {
                             })),
                     ),
             )
-            .child(h_flex().h(px(35.)).bg(gpui_kit::rgb(0xf5f5f5)).border_b_1().border_color(line).child(head(0, "#", cx)).child(head(1, "Feature name", cx)).child(head(2, "Time", cx)))
+            .child(h_flex().h(px(35.)).bg(noshape_ui::table_head(gpui_kit::rgb(0xf5f5f5))).border_b_1().border_color(line).child(head(0, "#", cx)).child(head(1, "Feature name", cx)).child(head(2, "Time", cx)))
             .child(div().id("rt-rows").max_h(px(640.)).overflow_y_scroll().children(body))
             .child(
                 h_flex()

@@ -136,6 +136,20 @@ pub fn table_head(own: impl Into<Hsla>) -> Hsla {
     if floating() { paint(t().surface.control) } else { own.into() }
 }
 
+/// A table's row that Classic stripes: a line above each but the first where the stripes' grey is the card's own.
+pub fn table_row<E: Styled>(row: E, first: bool) -> E {
+    if !floating() {
+        return row;
+    }
+    let row = row.bg(gpui_kit::transparent_black());
+    if first { row } else { row.border_t(px(t().size.border)).border_color(paint(t().border.subtle)) }
+}
+
+/// The row of column names of a table inside a card, which has no frame where nothing is docked.
+pub fn table_top<E: Styled>(row: E) -> E {
+    if floating() { row.border_b(px(0.)).rounded(px(t().radius.control)) } else { row }
+}
+
 /// The fill behind the names beside a table's values, typed into the screen: the lines around them are enough where fields are filled.
 pub fn head_fill(own: impl Into<Hsla>) -> Hsla {
     if floating() { gpui_kit::transparent_black() } else { own.into() }

@@ -320,6 +320,12 @@ pub struct PatternSession {
 /// The Mirror strategy table's columns (live dom/skb1430-mirror-strategy).
 const STRATEGY_WIDTHS: [f32; 6] = [140., 80., 80., 160., 180., 140.];
 
+/// The line right of a column of the Mirror strategy table, the last one's on the dialog's edge.
+fn strategy_line(k: usize) -> Hsla {
+    let own = rgb(0xaaaaaa);
+    if k + 1 == STRATEGY_WIDTHS.len() { noshape_ui::seam(own) } else { noshape_ui::rule(own) }
+}
+
 /// A Mirror strategy row's setter: applies a change to its [`MirrorRow`].
 type SetRow = std::rc::Rc<dyn Fn(&mut AssemblyView, &dyn Fn(&mut MirrorRow))>;
 
@@ -2740,8 +2746,8 @@ impl AssemblyView {
         use noshape_model::assembly::MirrorPlacement;
         let StrategyRowSpec { key: k, name, studio, sub, row, indent, open, hover, set, toggle } = spec;
         let pal = p();
-        let grid = noshape_ui::rule(rgb(0xaaaaaa));
-        let cell = |k: usize, readonly: bool| div().w(px(STRATEGY_WIDTHS[k])).h_full().flex_none().flex().items_center().px(px(6.)).border_r_1().border_color(grid).when(readonly, |d| d.bg(rgb(0xf5f5f5))).when(!readonly, |d| d.bg(rgb(0xffffff)));
+        let grid = strategy_line(0);
+        let cell = |k: usize, readonly: bool| div().w(px(STRATEGY_WIDTHS[k])).h_full().flex_none().flex().items_center().px(px(6.)).border_r_1().border_color(strategy_line(k)).when(readonly, |d| d.bg(noshape_ui::head_fill(rgb(0xf5f5f5)))).when(!readonly, |d| d.bg(rgb(0xffffff)));
         let view = cx.entity().downgrade();
         let action = os::select_field_flat(SharedString::from(format!("ms-act-{k}")), vec!["Transform".into(), "Derived".into()], Vec::new(), usize::MAX, usize::from(row.derived), {
             let (view, set) = (view.clone(), set.clone());
@@ -2884,16 +2890,16 @@ impl AssemblyView {
         let rows = self.strategy_rows(host)?.clone();
         let pal = p();
         let doc = &self.doc.read(cx).session.doc;
-        let grid = noshape_ui::rule(rgb(0xaaaaaa));
+        let grid = strategy_line(0);
         const WIDTHS: [f32; 6] = STRATEGY_WIDTHS;
         // Live 65: a 34 px header and 35 px rows, the lines included.
         let header = h_flex().h(px(34.)).bg(noshape_ui::table_head(rgb(0xeaeaea))).border_b_1().border_color(grid).children(
             ["Instance", "Source", "Symmetry", "Mirror action", "Mirror reference", "Placement type"]
                 .iter()
                 .enumerate()
-                .map(|(k, t)| div().w(px(WIDTHS[k])).h_full().flex_none().flex().items_center().justify_center().border_r_1().border_color(grid).text_size(px(12.)).font_weight(FontWeight::SEMIBOLD).child(*t)),
+                .map(|(k, t)| div().w(px(WIDTHS[k])).h_full().flex_none().flex().items_center().justify_center().border_r_1().border_color(strategy_line(k)).text_size(px(12.)).font_weight(FontWeight::SEMIBOLD).child(*t)),
         );
-        let mut table = v_flex().border_l_1().border_color(grid).child(header);
+        let mut table = v_flex().border_l_1().border_color(strategy_line(STRATEGY_WIDTHS.len() - 1)).child(header);
         // The rows' data first (the document is borrowed), a subassembly's own parts under it when expanded (live m7).
         let tab_name = |tab: TabId| doc.tab(tab).map(|t| t.name.clone()).unwrap_or_default();
         let studio_of = |i: &noshape_model::assembly::Instance| match &i.source {
@@ -2972,11 +2978,11 @@ impl AssemblyView {
                             div()
                                 .id("ms-close")
                                 // Live 65: a thin 11 px grey X, its centre 13 px in from the right.
-                                .pr(px(2.))
                                 .flex()
                                 .items_center()
                                 .cursor_pointer()
-                                .child(crate::ui::glyph("panel-close", 22., rgb(0x999999)))
+                                .map(|d| if noshape_ui::floating() { noshape_ui::cancel_box(d, false) } else { d.pr(px(2.)) })
+                                .child(noshape_ui::cancel_sign(crate::ui::glyph("panel-close", 22., rgb(0x999999))))
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     match host {
                                         StrategyHost::Pattern => {
@@ -2998,7 +3004,7 @@ impl AssemblyView {
                 .child(
                     h_flex()
                         .h(px(45.))
-                        .px(px(6.))
+                        .px(px(noshape_ui::side_room(6.)))
                         .text_size(px(13.33))
                         .child(div().flex_1().child(status))
                         .child(
