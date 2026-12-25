@@ -1,36 +1,32 @@
-# design: current state (2026-12-25 06:52 UTC)
+# design: current state (2026-12-25 07:10 UTC)
 
-## FIRST OF ALL: the lead's orders of 06:00 and 06:46
-Clippy and tests of design-screens on ymini, then its app on spark, both sets of pictures, look at them as crops at 200 %, send
-the lead the paths in one message (with it his three orders are done: every screen at 200 %, `tools/look/ground_lines.py`,
-`mark_room`). Have the rebase ready for look-screens. Don't change any list spacing (qa's 26 px was a false alarm).
+## FIRST OF ALL: the lead's order of 07:05
+Tests of design-screens on ymini, the picture round on spark, look through each picture as crops at 200 %, light and dark, fix faults, then
+send the lead the paths **per message (1 to 5 of `/root/lead-scratch/design/to-show.md`) as soon as one group is clean**, not all at the end; with the first
+say that his three orders are done (every screen at 200 %, `tools/look/ground_lines.py`, `mark_room`). Rebase on look-screens once it lands
+and queue right after. Don't change any list spacing.
 
 ## NOW
-- design-screens = agent/design-screens = parked/design-screens **`67f632fc16`**, in noshape-wt/design-ui, on look-screens
-  **`faf5976c68`** (not on main at 06:52). Once it is: `bash /root/design-scratch/rebase9.sh` (rebases, touches the files, syntax,
+- design-screens = agent/design-screens = parked/design-screens **`5852d92a31`**, in noshape-wt/design-ui, on look-screens
+  **`faf5976c68`** (not on main at 07:06). Once it is: `bash /root/design-scratch/rebase9.sh` (rebases, touches the files, syntax,
   table.py; pushes nothing), then guard, clippy, tests, Classic compare (`pcrun.sh pc1` to `pc4`, against look's
-  `~/tmp/look/bin/s3` on spark: only read it, tell look when done). Tried at 06:49 with the whole stack on `b1e3f68935`: no
-  conflicts, guard and table.py as before; nothing overlaps with look-narrow either.
-- **Clippy was clean on `bf4adaa2e4`** (ymini, 06:46). The two commits after it (`369547c273`, `67f632fc16`) have only had syntax and
-  guard; `crates/ui/src/form.rs` changed, so theme and ui tests and clippy again.
-- Units that run on their own; don't start them again:
-  - `design-checks8` on ymini: tests running since 06:46: theme/ui/app-core/variable/assembly, then drawing, part-studio, app (these
-    three build with `67f632fc16`). checks8.out ends with CHECKS DONE; logs mactest-*.log.
-  - `design-round8` on spark waits for its slot; the app is built (06:26, from `bf4adaa2e4`): 87 scenes of l6s.txt, light and dark, into s8l/
-    and s8d/, ground lines into s8.txt; round8.out ends with ROUND DONE. New in it: Part Studio, sketch, Hole, Fillet, Revolve, Shell,
-    Chamfer, patterns, Boolean, Move face, menu, Variable Studio, dimension palette, stacked callouts, edge condition (`ds-*`, `d-*`). The scenes
-    that ended with a closed panel now stop before it closes (BOM and Named positions clicked their button twice).
-    A lost waiter: `while systemctl is-active -q <unit>; do sleep 15; done; tail <out>`.
-- **What the user hasn't seen, in DESIGN.md's order, with a proposal of five messages: `/root/lead-scratch/design/to-show.md`**; the
-  round's pictures are to be saved there under the names in its table.
-- All dialogs are read through in the code now (new look only). Look at these first in the pictures: no line under the header of Create
-  Drawing and Color; one 12 px margin (`padded`, `padded_side`, `drawing_room`) in about 35 dialogs, which are 6 to 18 px wider: check
-  that nothing is cut off. NOT in the 06:26 app, so still old in the pictures: Geometric tolerance, Weld symbol, Edge condition, Stacked
-  callouts, the custom tables' picker, the fill of a field that is typed in (callout's middle one).
+  `~/tmp/look/bin/s3` on spark: only read it, tell look when done), land.sh. Tried at 06:49 without conflicts, look-narrow doesn't overlap.
+- The lead's three items for the wait are coded: callout's middle field keeps its fill while typing (`67f632fc16`, now with a test), Mirror strategy
+  and Regeneration times (`5852d92a31`, with Performance's tables: no line along the card's edge, text 12 px in, `table_row`, `table_top`).
+- **Clippy was clean on `bf4adaa2e4`** (06:46). The three commits after it have only had syntax and guard.
+- Units that run on their own; don't start them again (a lost waiter: `while systemctl is-active -q <unit>; do sleep 15; done; tail <out>`):
+  - `design-checks8` on ymini: theme/ui/app-core/variable/assembly tests green, drawing's running, then part-studio's and the app's (with
+    `5852d92a31`). checks8.out ends with CHECKS DONE; logs mactest-*.log.
+  - `design-checks9` on ymini after it: clippy of everything, then theme, ui, app-core and assembly tests on `5852d92a31` (checks9.out).
+  - `design-app9` on spark: the app of `5852d92a31` for the pictures, a build goes before the waiting replays (scrapp.out: BUILT).
+  - `design-round8` on spark waits for its slot: 90 scenes of l6s.txt, light and dark, into s8l/ and s8d/, ground lines into s8.txt;
+    round8.out ends with ROUND DONE. If it started before app9 was built, it used the 06:26 app of `bf4adaa2e4`: the drawing dialogs of
+    `369547c273` and the tables are then still old. New at the end: `d-perf`, `d-mirror-strategy`, `ds-regen` (its click is at a fixed place, 270,167).
+- Look at these first: no line under the header of Create Drawing and Color; one 12 px margin (`padded`, `padded_side`, `drawing_room`) in
+  about 35 dialogs, which are 6 to 18 px wider: nothing cut off; Mirror strategy's ✕ and its table over the Mirror dialog.
 - To judge in the pictures: table heads (grey everywhere; an older note wanted none), hatch's rows (17 px in, its header 12), drawing
-  properties, the dimension palette (1 px padding). drw-view-replicate-annotations-dialog shows no dialog: find out why. The n- scenes'
+  properties, the dimension palette (1 px padding). Replicate annotations opens no dialog, it acts at once: no fault. The n- scenes'
   windows are 1920 px wide, not 1600.
-- The BOM hover case is settled: assembly BOM rows have no hover of their own, and the pane's test (`42d35dcfe3`) covers the closing.
 - Release list of 05:00, unchanged: `f77ced11a5`, `6740c250a8`, `4940bcc201`, `603b78c6ae`.
 
 ## STATE OF 23:52
