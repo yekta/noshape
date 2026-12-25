@@ -12,6 +12,9 @@ on:
       ref:
         description: 'Build this branch/commit from source instead of a release'
         required: false
+      update_from:
+        description: 'Install this older release on all three systems and let it update itself to the newest one (e.g. 0.4.113)'
+        required: false
       uiparity:
         description: 'ui-parity scenarios to run instead of the folder links (space-separated names)'
         required: false
@@ -26,8 +29,55 @@ env:
   NOSHAPE_NO_SETUP_PROMPT: '1'
 
 jobs:
+  # An older release updates itself to the newest through its own update card, with release.yml's scripts.
+  update:
+    name: ${{ inputs.update_from }} updates itself, ${{ matrix.name }}
+    if: inputs.update_from != ''
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux, os: ubuntu-24.04 }
+          - { name: macOS, os: macos-latest }
+          - { name: Windows, os: windows-latest }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/release
+      - name: Releases
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FROM: ${{ inputs.update_from }}
+        run: |
+          want=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          echo "WANT=${want#v}" >> "$GITHUB_ENV"; echo "PREV=${FROM#v}" >> "$GITHUB_ENV"
+          echo "${FROM#v} -> ${want#v}" >> "$GITHUB_STEP_SUMMARY"
+      - name: It updates itself (macOS, Linux)
+        if: runner.os != 'Windows'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/release/restart_unix.sh "$PREV" "$WANT"
+      - name: It updates itself (Windows, across UAC)
+        if: runner.os == 'Windows'
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m pip install -q pillow
+          & .github/release/restart_windows.ps1 -From $env:PREV -Want $env:WANT
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: update-from-${{ inputs.update_from }}-${{ runner.os }}
+          path: ${{ runner.temp }}/restart-shots
+
   desktop:
     name: ${{ matrix.name }}
+    if: inputs.update_from == ''
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
     strategy:
