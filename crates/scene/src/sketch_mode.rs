@@ -5418,6 +5418,7 @@ impl SketchEditor {
                     // A paste's copy not moved yet: white space ends Transform, the copy staying (live
                     // us201-copy-paste s66, sketch-paste-follows-pointer s12).
                     None if self.tool == Tool::Transform
+                        && !self.pasted.is_empty()
                         && self.selection == self.pasted
                         && !self.xf_center_pinned
                         && self.xf_offset == DVec2::ZERO
@@ -19963,6 +19964,20 @@ mod tests {
                 assert_eq!((ed.tool, ed.selection.len()), (Tool::Select, 0), "{tool:?}, {other}");
             }
         }
+    }
+
+    /// Live tf203-construction s40: Transform on with nothing selected, a drag from white space leaves it on.
+    #[test]
+    fn transform_with_nothing_selected_stays_on_after_a_press_on_white_space() {
+        let (mut ed, mut d) = editor(Tool::Line);
+        click(&mut ed, &mut d, v(0.0, 0.0));
+        click(&mut ed, &mut d, v(100.0 * PX, 0.0));
+        ed.cancel();
+        ed.cancel();
+        ed.set_tool(Tool::Transform);
+        assert!(ed.selection.is_empty());
+        drag(&mut ed, &mut d, v(60.0 * PX, 60.0 * PX), v(90.0 * PX, 80.0 * PX));
+        assert_eq!(ed.tool, Tool::Transform);
     }
 
     /// Live2 hm1219-sktools3-transform s56: Transform on with nothing picked, a click on a line picks it, the tool staying.
