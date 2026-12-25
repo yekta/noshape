@@ -148,7 +148,7 @@ impl MousePrefsView {
                 .border_b_1()
                 .border_color(rgb(HEADER_RULE))
                 .map(noshape_ui::page_line)
-                .text_size(px(16.))
+                .text_size(noshape_ui::name_size(16.))
                 .font_weight(FontWeight::BOLD)
                 .line_height(px(16.))
                 .child(text)
@@ -160,7 +160,7 @@ impl MousePrefsView {
         let rows = table_rows(&self.edited).into_iter().map(|(name, d3, d2)| {
             h_flex()
                 .h(px(if name == "Pan" { PAN_ROW_H } else { ROW_H }))
-                .child(div().w(px(COL_W)).h_full().pl(px(20.)).pt(px(23.)).text_size(px(16.)).font_weight(FontWeight::SEMIBOLD).line_height(px(24.)).child(name))
+                .child(div().w(px(COL_W)).h_full().pl(px(20.)).pt(px(23.)).text_size(noshape_ui::name_size(16.)).font_weight(FontWeight::SEMIBOLD).line_height(px(24.)).child(name))
                 .child(cell(d3))
                 .child(cell(d2.to_string()))
         });

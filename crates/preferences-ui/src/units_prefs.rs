@@ -211,7 +211,7 @@ impl Render for UnitsPrefsView {
                     .child(
                         h_flex()
                             // Live: 16 px (wider than the 14 px labels).
-                            .text_size(px(16.))
+                            .text_size(noshape_ui::pane_text(16.))
                             .line_height(px(24.))
                             .text_color(pal.text)
                             .child("Change the default units for all newly created documents. Units for existing documents are not changed.\u{a0}")

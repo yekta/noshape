@@ -340,7 +340,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
         let overall = h_flex()
             .items_start()
             .pt(px(9.))
-            .child(div().w(px(171.)).flex_none().pt(px(2.)).text_size(px(18.)).line_height(px(27.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(if plan.restore { "Overall restore strategy" } else { "Overall merge strategy" }))
+            .child(div().w(px(171.)).flex_none().pt(px(2.)).text_size(noshape_ui::name_size(18.)).line_height(px(27.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(if plan.restore { "Overall restore strategy" } else { "Overall merge strategy" }))
             .child(h_flex().map(|d| if floating { d.flex_1().min_w_0() } else { d.w(px(656.)) }).h(px(80.)).border_1().border_color(rgb(0xcccccc)).map(noshape_ui::page_tiles).children(cards.iter().map(|s| card(*s))));
         // The table.
         let change_cell = |c: Change, kept: Option<bool>, id: String, last: &Option<(String, i64)>| {
@@ -465,7 +465,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
         let header = table_row(h_flex(), 18.)
             .h(px(36.))
             .when(!floating, |d| d.border_t_1().border_color(rgb(RULE)))
-            .text_size(px(16.))
+            .text_size(noshape_ui::name_size(16.))
             .font_weight(FontWeight::SEMIBOLD)
             .text_color(pal.text)
             .child(div().w(px(COL_NAME)).flex_none().child(tabs_have_changes(plan.changed.len())))
@@ -481,7 +481,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
             .h(px(32.))
             .gap(px(4.))
             .when(!floating, |d| d.border_t_1().border_b_1().border_color(rgb(RULE)))
-            .text_size(px(16.))
+            .text_size(noshape_ui::name_size(16.))
             .font_weight(FontWeight::SEMIBOLD)
             .text_color(pal.text)
             .when(n_same > 0, |d| {
@@ -515,7 +515,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
             .w_full()
             .min_h(px(432.))
             .child(div().px(pad).child(overall))
-            .child(div().px(pad).pt(px(14.)).pb(px(6.)).text_size(px(18.)).line_height(px(27.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child("Tabs"))
+            .child(div().px(pad).pt(px(14.)).pb(px(6.)).text_size(noshape_ui::name_size(18.)).line_height(px(27.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child("Tabs"))
             .child(header)
             .children(rows)
             .child(same_header)

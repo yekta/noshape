@@ -146,7 +146,7 @@ impl CustomPropsView {
                 .border_color(rgb(0xdde5ec))
                 .rounded(noshape_ui::corner(4.))
                 .map(noshape_ui::page_frame)
-                .child(div().text_size(px(16.)).font_weight(FontWeight::MEDIUM).child(if f.row.is_some() { "Edit custom property" } else { "Create custom property" }))
+                .child(div().text_size(noshape_ui::name_size(16.)).font_weight(FontWeight::MEDIUM).child(if f.row.is_some() { "Edit custom property" } else { "Create custom property" }))
                 .child(row("Name", field(&f.name)))
                 .child(row("Description", field(&f.description)))
                 .child(row(

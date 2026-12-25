@@ -469,7 +469,7 @@ impl LabsPrefsView {
             // in, 13 px text on 19.5 px lines, paragraphs 10.5 px apart, 16 px
             // semibold subheadings, 5 px bullets 23.5 px apart.
             let para = |t: &str| div().mt(px(10.5)).text_size(px(13.)).line_height(px(19.5)).text_color(pal.text).child(tr(t));
-            let heading = |t: &str| div().mt(px(17.)).mb(px(-4.5)).text_size(px(16.)).line_height(px(19.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(tr(t));
+            let heading = |t: &str| div().mt(px(17.)).mb(px(-4.5)).text_size(noshape_ui::name_size(16.)).line_height(px(19.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(tr(t));
             let bullet = |t: &str, first: bool| {
                 h_flex()
                     .items_start()

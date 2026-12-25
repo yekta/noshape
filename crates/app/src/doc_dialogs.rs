@@ -412,7 +412,7 @@ impl Render for WorkspaceUnits {
                     .gap(px(6.))
                     .cursor_pointer()
                     .child(crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 10., pal.text))
-                    .child(div().text_size(px(16.)).text_color(pal.text).child(titles[g]))
+                    .child(div().text_size(noshape_ui::name_size(16.)).text_color(pal.text).child(titles[g]))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         this.collapsed[g] = !this.collapsed[g];
                         cx.notify();

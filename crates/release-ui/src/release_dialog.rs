@@ -1658,7 +1658,7 @@ impl ReleaseDialog {
                         cx.notify();
                     })),
             )
-            .child(div().text_size(px(16.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("Comments"))
+            .child(div().text_size(noshape_ui::name_size(16.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("Comments"))
             .child(v_flex().id("rel-comments").flex_1().overflow_y_scroll().children(rows))
             .child(div().map(|d| crate::ui_script::mark(d, || "field:Comment".into())).child(noshape_ui::page_input(Textarea::new(&self.comment_input), false)))
             .child(h_flex().justify_end().child(os::primary_button("rel-comment-add", "Comment").on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.add_comment(window, cx)))))
