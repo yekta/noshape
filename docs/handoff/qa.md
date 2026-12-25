@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-25 22:59)
+# QA handoff (agent qa; current state only, updated 2026-12-25 23:02)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,7 +7,14 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-25 22:59 UTC)
+## RESUME HERE (12-25 23:02 UTC)
+
+**THE 05:00 CUT (lead 23:0x; the candidate comes from main around 04:00).** New since v0.4.115: skasm b6 and b7, tooltips, uncut shadows and the 40 px title bar, live2's level lines, OCCT patch 0047 with the standoffs fix (46da86ae16), and whatever lands before.
+- **Now, on a green main (8918c6a875 or later):** sectline's two takes, b7's takes, tooltips and title bar in the app; Classic unchanged (only tooltips may differ). Done so far: sectline, loopcheck and tooltips on 89fd1dede8; title bar and shadows on 8918c6a875 (/root/green/noshape). Open: sectline and tooltips on 8918c6a875 or later; b7's takes and Classic (both queued on spark, on 89fd1dede8, see below).
+- **vibe2 is bool's until bool says its gate is through;** use spark. compat/hold-vibe2 holds my own scripts back.
+- **About 03:30: tell the lead what is red or unchecked, one line each.** If bool's gate isn't green by 04:00, the lead cuts from the last commit before bool's stack: **keep one checked build from before it** (vibe2 app main89fd1ded, spark main89fd1ded once built; both are before the stack).
+- 01:45: stop unit qa-nightly if bool's gate still runs, and tell the lead. 03:30: would the 03:45 cut timer meet the gate on vibe2?
+- Candidate: `bin/start116.sh check`, then `bin/start116.sh <sha>` (its takes and look runs go to vibe2: only when that is free).
 
 **v0.4.115 is out (22:54:15) and GO on all three systems:** installs, updates from 0.4.114 and 0.4.113, the page's sentence, exports the same (sent to the lead 22:57). The next candidate's baseline is ready (`bin/start116.sh check`). Every release from now on: `bin/updfrom.sh <new> <two versions back>` as a unit (docs/TESTS.md). compat/cut-defer is removed; compat/hold-vibe2 is set until bool's gate is through (**remove it then**, and look at 03:30 whether the 03:45 cut timer would meet the gate on vibe2).
 Afterwards restart qa-compat-loop (command below): it builds on vibe2, so not before.
