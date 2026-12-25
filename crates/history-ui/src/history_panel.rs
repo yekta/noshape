@@ -2157,11 +2157,11 @@ impl Render for HistoryPanel {
                                             .joined()
                                             .gap(noshape_ui::room(6.))
                                             .flex_none()
-                                            .child(os::list_toggle("hist-merges", "hide-merges", self.hide_merges, cx).map(|d| crate::ui_script::mark(d, || merges_tip.into())).tooltip(crate::ui::tooltip(merges_tip.trim_start_matches("button:"))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                                            .child(os::icon_toggle("hist-merges", "hide-merges", self.hide_merges, cx).map(|d| crate::ui_script::mark(d, || merges_tip.into())).tooltip(crate::ui::tooltip(merges_tip.trim_start_matches("button:"))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                                 this.hide_merges = !this.hide_merges;
                                                 cx.notify();
                                             })))
-                                            .child(os::list_toggle("hist-auto", "hide-auto-versions", self.hide_auto_versions, cx).map(|d| crate::ui_script::mark(d, || auto_tip.into())).tooltip(crate::ui::tooltip(auto_tip.trim_start_matches("button:"))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                                            .child(os::icon_toggle("hist-auto", "hide-auto-versions", self.hide_auto_versions, cx).map(|d| crate::ui_script::mark(d, || auto_tip.into())).tooltip(crate::ui::tooltip(auto_tip.trim_start_matches("button:"))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                                 this.hide_auto_versions = !this.hide_auto_versions;
                                                 cx.notify();
                                             }))),

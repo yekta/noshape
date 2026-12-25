@@ -83,7 +83,7 @@ pub fn page_toggle(cell: Stateful<Div>, on: bool) -> Stateful<Div> {
 }
 
 /// A toggle over a list (Search history, the tab manager). Classic's: 30x30, pressed in while `on` (live documents/118).
-pub fn list_toggle(id: &'static str, icon: impl IntoElement, on: bool) -> Stateful<Div> {
+pub fn icon_toggle(id: &'static str, icon: impl IntoElement, on: bool) -> Stateful<Div> {
     let pressed = BoxShadow { color: hsla(0., 0., 0., 0.247), offset: point(px(0.), px(1.)), blur_radius: px(1.), spread_radius: px(0.), inset: true };
     let cell = div().id(id).size(crate::item_height(30.)).flex_none().flex().items_center().justify_center().rounded(px(t().radius.control)).cursor_pointer();
     let cell = cell.when(on, |d| d.bg(rgb(0xeaeaea)).shadow(vec![pressed]));

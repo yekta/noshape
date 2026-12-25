@@ -195,9 +195,9 @@ pub fn search_more(id: &'static str, on: bool) -> Stateful<Div> {
     noshape_ui::search_end(div().id(id)).child(glyph(GLYPH_CARET, 8., noshape_ui::paint(ink)))
 }
 
-/// [`noshape_ui::list_toggle`] with one of the app's icons.
-pub fn list_toggle(id: &'static str, icon: &'static str, on: bool, cx: &App) -> Stateful<Div> {
-    noshape_ui::list_toggle(id, crate::assets::icon(icon, 20., cx), on)
+/// [`noshape_ui::icon_toggle`] with one of the app's icons.
+pub fn icon_toggle(id: &'static str, icon: &'static str, on: bool, cx: &App) -> Stateful<Div> {
+    noshape_ui::icon_toggle(id, crate::assets::icon(icon, 20., cx), on)
 }
 
 /// What a button that opens a menu shows: its name or icon with `arrow` after it. `gap` is Classic's.
