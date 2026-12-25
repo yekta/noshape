@@ -318,21 +318,18 @@ impl PartStudioView {
                 .enumerate()
                 .map(|(i, r)| {
                     let r2 = r.clone();
-                    h_flex()
-                        .id(SharedString::from(format!("fl-{idx}-{i}")))
-                        .when(noshape_ui::floating(), noshape_ui::list_item)
-                        .group("flrow")
-                        .h(px(23.))
-                        .px(px(6.))
-                        .text_size(px(12.))
-                        .child(div().flex_1().truncate().child(labeler(r)))
+                    let id = SharedString::from(format!("fl-{idx}-{i}"));
+                    let cross = div().id(SharedString::from(format!("fl-{idx}-x-{i}"))).cursor_pointer();
+                    let (row, cross) = if noshape_ui::floating() {
+                        (crate::os_ui::query_row(id, labeler(r)), crate::os_ui::query_x(cross))
+                    } else {
+                        let mark = crate::ui::glyph("ui-clear", 9., crate::theme::p().icon_tertiary);
+                        let row = h_flex().id(id).group("flrow").h(px(23.)).px(px(6.)).text_size(px(12.)).child(div().flex_1().truncate().child(labeler(r)));
+                        (row, cross.opacity(0.).group_hover("flrow", |d| d.opacity(1.)).child(mark))
+                    };
+                    row
                         .child(
-                            div()
-                                .id(SharedString::from(format!("fl-{idx}-x-{i}")))
-                                .opacity(0.)
-                                .group_hover("flrow", |d| d.opacity(1.))
-                                .cursor_pointer()
-                                .child(crate::ui::glyph("ui-clear", 9., crate::theme::p().icon_tertiary))
+                            cross
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     cx.stop_propagation();
                                     if let Some(s) = &mut this.ui.flatten {

@@ -130,22 +130,17 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
     };
     // The × by its box and row for the parity suite (live sec386-remove-x s10: "button:x:Section planes:0").
     let chip = |id: SharedString, label: String, bold: bool, remove: Action, x_mark: String| {
-        h_flex()
-            .id(id.clone())
-            .when(noshape_ui::floating(), noshape_ui::list_item)
-            .h(px(22.))
-            .px(px(6.))
-            .text_size(noshape_ui::pane_text(12.))
-            .text_color(pal.text)
-            .when(bold, |d| d.font_weight(noshape_ui::bold()))
-            .child(div().flex_1().min_w_0().truncate().child(label))
+        // Live (part-studio/71): the × is always shown.
+        let cross = div().id(SharedString::from(format!("{id}-x"))).cursor_pointer();
+        let (row, cross) = if noshape_ui::floating() {
+            (crate::os_ui::query_row(id, label), crate::os_ui::query_x(cross))
+        } else {
+            let row = h_flex().id(id).h(px(22.)).px(px(6.)).text_size(noshape_ui::pane_text(12.)).text_color(pal.text).child(div().flex_1().min_w_0().truncate().child(label));
+            (row, cross.child(crate::ui::glyph("ui-clear", 9., pal.icon_tertiary)))
+        };
+        row.when(bold, |d| d.font_weight(noshape_ui::bold()))
             .child(
-                div()
-                    .id(SharedString::from(format!("{id}-x")))
-                    // Live (part-studio/71): the × is always shown.
-                    .cursor_pointer()
-                    .map(|d| crate::ui_script::mark(d, move || x_mark))
-                    .child(crate::ui::glyph("ui-clear", 9., pal.icon_tertiary))
+                crate::ui_script::mark(cross, move || x_mark)
                     .on_click({
                         let a = act(remove);
                         move |e, w, cx| {

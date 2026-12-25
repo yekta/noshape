@@ -1181,24 +1181,17 @@ impl PartStudioView {
                     let r2 = r.clone();
                     // Live (dom/dialog-interference-results.txt): 24 px rows,
                     // 13.33 px #555, 6 px in, "×" 16.67 px #666 always shown.
-                    h_flex()
-                        .id(SharedString::from(format!("{id}-{i}")))
-                        .when(floating, noshape_ui::list_item)
-                        .h(px(24.))
-                        .pl(px(6.))
-                        .text_size(noshape_ui::pane_text(13.33))
-                        .text_color(gpui_kit::rgb(0x555555))
-                        .child(div().flex_1().truncate().child(labeler(r)))
+                    let row_id = SharedString::from(format!("{id}-{i}"));
+                    let cross = div().id(SharedString::from(format!("{id}-x-{i}"))).cursor_pointer();
+                    let (row, cross) = if floating {
+                        (crate::os_ui::query_row(row_id, labeler(r)), crate::os_ui::query_x(cross))
+                    } else {
+                        let row = h_flex().id(row_id).h(px(24.)).pl(px(6.)).text_size(noshape_ui::pane_text(13.33)).text_color(gpui_kit::rgb(0x555555)).child(div().flex_1().truncate().child(labeler(r)));
+                        (row, cross.w(px(20.)).flex().justify_center().text_size(px(16.67)).text_color(gpui_kit::rgb(0x666666)).child("×"))
+                    };
+                    row
                         .child(
-                            div()
-                                .id(SharedString::from(format!("{id}-x-{i}")))
-                                .w(px(20.))
-                                .flex()
-                                .justify_center()
-                                .cursor_pointer()
-                                .text_size(px(16.67))
-                                .text_color(gpui_kit::rgb(0x666666))
-                                .child("×")
+                            cross
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     cx.stop_propagation();
                                     if let Some(t) = &mut this.ui.analysis_tool {
@@ -1356,7 +1349,12 @@ impl PartStudioView {
                 // row bold and zooms to it; "No interferences" otherwise.
                 let rows = t.result.as_ref().map(|r| r.interferences.clone()).unwrap_or_default();
                 let picked = self.ui.interference_picked;
-                let row = |id: SharedString, text: String| h_flex().id(id).when(floating, noshape_ui::list_item).h(px(24.)).pl(px(6.)).pr(px(20.)).text_size(noshape_ui::pane_text(13.33)).text_color(gpui_kit::rgb(0x666666)).child(div().flex_1().truncate().child(text));
+                let row = |id: SharedString, text: String| {
+                    if floating {
+                        return crate::os_ui::result_row(id, text);
+                    }
+                    h_flex().id(id).h(px(24.)).pl(px(6.)).pr(px(20.)).text_size(noshape_ui::pane_text(13.33)).text_color(gpui_kit::rgb(0x666666)).child(div().flex_1().truncate().child(text))
+                };
                 let mut list = Vec::new();
                 if rows.is_empty() && !t.selection.is_empty() && t.result.is_some() {
                     list.push(row("at-intf-none".into(), "No interferences".into()).into_any_element());
@@ -1393,7 +1391,7 @@ impl PartStudioView {
                     );
                 }
                 body = body.child(if floating {
-                    crate::os_ui::query_box("at-intf", "Interferences", false, list).cursor_default().into_any_element()
+                    crate::os_ui::result_box("at-intf", "Interferences", false, list).cursor_default().into_any_element()
                 } else {
                     v_flex()
                         .rounded(px(noshape_ui::t().radius.small))
