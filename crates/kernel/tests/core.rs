@@ -645,6 +645,14 @@ fn a_curve_projects_onto_a_face_of_almost_no_width() {
     assert!(e.contains("projected"), "{e}");
 }
 
+/// SHELL-FOUR-NEVER-END: OCCT's section of two cylinders over faces of no
+/// width ends (OCCT patch 0046; crash957's 2 mm Shell).
+#[test]
+fn cylinders_of_no_width_intersect() {
+    let e = crash_inside_kernel(23).unwrap_err().to_string();
+    assert!(e.contains("intersected"), "{e}");
+}
+
 /// SHELL-ENDLESS-ISO-CHECK: an endless loop on a pool's worker, whose launcher
 /// waits for it without using any CPU, ends with the budget too.
 #[cfg(target_os = "linux")]
