@@ -1685,7 +1685,7 @@ fn an_arcs_end_on_a_sides_piece_stays_when_its_centre_is_carried_along() {
     }
     let at = |p: EntityId| sk.point(p).unwrap() * 1e3;
     for (p, want) in [(center, (97.75, 60.44)), (start, (75.17, 60.44)), (end, (97.75, 37.86))] {
-        assert!((at(p) - DVec2::new(want.0, want.1)).length() < 2e-2, "{:?} for {want:?}", at(p));
+        assert!((at(p) - DVec2::new(want.0, want.1)).length() < 8e-3, "{:?} for {want:?}", at(p));
     }
 }
 

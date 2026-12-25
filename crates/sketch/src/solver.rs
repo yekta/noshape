@@ -351,8 +351,9 @@ pub(crate) struct System {
     drag_target: HashMap<u32, f64>,
 }
 
-/// Weight of the parameters outside `SolveOptions::light`.
-const STILL_WEIGHT: f64 = 100.0;
+/// Weight of the parameters outside `SolveOptions::light` (at 100 an arc's held end slid 1 % of the way: live2
+/// hm1223-feel-bracket s217, 0.08 mm).
+const STILL_WEIGHT: f64 = 1e4;
 /// Weight of a held-direction line's direction ([`Owner::Held`]).
 const HELD_WEIGHT: f64 = 1e-10;
 
