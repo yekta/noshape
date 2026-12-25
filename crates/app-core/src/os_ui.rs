@@ -273,10 +273,15 @@ fn modal_with(dialog: Dialog, title: impl Into<SharedString>, width: f32, page: 
             .child(noshape_ui::modal_title(page).child(title))
             .child(div().flex_1())
             .when(help, |d| d.child(div().flex_none().mr(px(5.)).child(crate::ui::glyph("help-dot", 16., crate::theme::help_dot(0x888888)))))
-            .child(div().flex_none().child(DialogClose::new().child(
-                noshape_ui::modal_close(div().id("modal-close").map(|d| crate::ui_script::mark(d, || "button:close".into()))).child(Icon::empty().data(plain(GLYPH_MODAL_CLOSE, 16.)).size(px(16.))),
-            ))),
+            .child(modal_cross("modal-close")),
     )
+}
+
+/// The ✕ that closes a modal.
+pub fn modal_cross(id: &'static str) -> Div {
+    div().flex_none().child(DialogClose::new().child(
+        noshape_ui::modal_close(div().id(id).map(|d| crate::ui_script::mark(d, || "button:close".into()))).child(Icon::empty().data(plain(GLYPH_MODAL_CLOSE, 16.)).size(px(16.))),
+    ))
 }
 
 pub use noshape_ui::{modal_form as modal_frame, modal_body, modal_footer};

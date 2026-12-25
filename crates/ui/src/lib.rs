@@ -9,6 +9,7 @@ mod dimension;
 mod drawing;
 mod empty;
 mod field;
+mod finder;
 mod form;
 mod icon;
 #[cfg(test)]
@@ -34,6 +35,7 @@ pub use dimension::*;
 pub use drawing::*;
 pub use empty::*;
 pub use field::{chip, dropdown_field, field, field_text, labelled, selection_field};
+pub use finder::*;
 pub use form::*;
 pub use icon::{Glyph, glyph};
 pub use measure::*;
