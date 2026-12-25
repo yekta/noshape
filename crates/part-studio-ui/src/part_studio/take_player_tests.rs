@@ -206,9 +206,16 @@ impl Player {
                 }
             }
             "click" if on.get("checkbox").and_then(Value::as_str) == Some("Show constraints") => {
-                let set = on["set"].as_bool().unwrap_or(true);
                 let view = self.view.clone();
-                cx.update_window(self.window, |_, _, cx| view.update(cx, |v, _| v.sketch.as_mut().map(|e| e.set_show_constraints(set)))).unwrap();
+                cx.update_window(self.window, |_, _, cx| {
+                    view.update(cx, |v, _| {
+                        v.sketch.as_mut().map(|e| {
+                            let set = on["set"].as_bool().unwrap_or(!e.show_constraints);
+                            e.set_show_constraints(set);
+                        })
+                    })
+                })
+                .unwrap();
                 draw(cx, self.window);
             }
             "click" if matches!(on["button"].as_str(), Some("ok" | "cancel")) => {
@@ -430,6 +437,9 @@ fn plays_live_sketch_takes(cx: &mut TestAppContext) {
     RENDERING.set(std::env::var_os("NOSHAPE_TAKES_GRAPHICS").is_some());
     for name in std::fs::read_to_string(var("NOSHAPE_TAKES")).unwrap().lines().skip(i).step_by(n) {
         let (Some(take), Some(live)) = (read(dir.join(format!("{name}.json"))), read(dir.join(format!("live/{name}.json")))) else { continue };
+        // (The take's own options, else the defaults: never those the take before saved.)
+        let options = serde_json::from_value(take["config_files"]["sketch-options.json"].clone()).unwrap_or_default();
+        crate::sketch_mode::save_sketch_options(options);
         let start = take["start"].as_str().filter(|s| *s != "empty");
         let start = start.map(|s| starts[s].clone());
         let played = play(cx, start, &take, &live);
