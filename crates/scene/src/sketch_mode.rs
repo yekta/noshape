@@ -3384,7 +3384,8 @@ impl SketchEditor {
         if let Some(h) = points.iter().find(|i| self.held_point.is_some_and(|t| i.entity == Some(t))) {
             return Some(h);
         }
-        let key = |i: &Inference| (self.reach_entry(i.position, p, i.entity == Some(noshape_sketch::ORIGIN)), point_rank(i));
+        let origin = |i: &Inference| i.entity.is_some_and(|e| e == noshape_sketch::ORIGIN || is_origin(sk, e));
+        let key = |i: &Inference| (self.reach_entry(i.position, p, origin(i)), if origin(i) { 2 } else { point_rank(i) });
         let first = points.iter().copied().min_by(|x, y| key(x).0.total_cmp(&key(y).0).then(key(x).1.cmp(&key(y).1)).then(x.distance.total_cmp(&y.distance)))?;
         // Of several lone Points, the one with the greatest sketch x, then y, also in a turned view, whichever the move
         // reached first, is nearer or newer (live2 hookpick, 36 of 36 jumps; hm1219-hooksnap s327).
@@ -3666,13 +3667,14 @@ impl SketchEditor {
     }
 
     /// The points the inference lit: the one snapped to, else the lone Points it's level or plumb with (live2 hookpick f, e2 from the
-    /// left and right: the Point the last hover levelled with keeps the pick over one further right).
+    /// left and right: the Point the last hover levelled with keeps the pick over one further right; not the Origin: live2
+    /// hm1224-rimend s520).
     fn lit_points(&self, sk: &Sketch) -> Vec<EntityId> {
         if let Some(h) = self.lit_point() {
             return vec![h];
         }
         let aligned = |c: &AutoConstraint| match *c {
-            AutoConstraint::HorizontalWith(e) | AutoConstraint::VerticalWith(e) if sk.users_of_point(e).is_empty() => Some(e),
+            AutoConstraint::HorizontalWith(e) | AutoConstraint::VerticalWith(e) if e != noshape_sketch::ORIGIN && !is_origin(sk, e) && sk.users_of_point(e).is_empty() => Some(e),
             _ => None,
         };
         self.inference.iter().flat_map(|i| i.constraints.iter().filter_map(aligned)).collect()
@@ -17041,6 +17043,25 @@ mod tests {
         let mut got: Vec<_> = d.sketch.constraints().map(|c| format!("{:?}", c.kind)).map(|k| k.split([' ', '(']).next().unwrap_or_default().to_string()).collect();
         got.sort();
         assert_eq!(got, ["Coincident", "Horizontal", "Horizontal", "Vertical", "Vertical"]);
+    }
+
+    /// Live2 hm1224-rimend s520: a circle drawn to 4.4 px beside a level line's end, 7.6 px over the Origin, goes through
+    /// the end.
+    #[test]
+    fn a_circle_drawn_between_a_lines_end_and_the_origin_takes_the_end() {
+        let wpp = 0.275365e-3;
+        let (mut ed, mut d) = editor(Tool::Circle);
+        ed.world_per_px = wpp;
+        ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+        let mm = |x: f64, y: f64| v(x, y) * 1e-3;
+        let line = d.sketch.add_line(mm(-18.7248, 2.3406), mm(1.1015, 2.3406));
+        let end = d.sketch.endpoints(line).unwrap().1;
+        ed.pointer_move(&mut d, mm(1.6522, 12.2537), false, false);
+        click(&mut ed, &mut d, mm(1.6522, 12.2537));
+        ed.pointer_move(&mut d, mm(-0.12, 2.09), false, false);
+        click(&mut ed, &mut d, mm(-0.12, 2.09));
+        let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
+        assert!(kinds.iter().any(|k| matches!(k, ConstraintKind::Coincident { a, b } if *a == end || *b == end)), "{kinds:?}");
     }
 
     /// Live sketch-line-started-on-line-off-midpoint-12mm s22: an upright line walked out below an upright one joins no ends.

@@ -439,7 +439,14 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
         }
         match &e.geometry {
             Geometry::Point { pos } => {
-                let on_point = if owned.contains(&e.id) { in_point(*pos - cursor, r_point) } else { lone_in_point(*pos - cursor) };
+                // (The Origin's own point, there once something is held to it, reaches as far as the Origin does without
+                // it, below: live2 hm1224-rimend s520, 7.6 px under the pointer it isn't taken.)
+                let origin_point = ctx.origin && e.external && e.reference_only && pos.length() < 1e-12 && !owned.contains(&e.id);
+                let on_point = match ctx.screen {
+                    Some(m) if origin_point => m.box_len(*pos - cursor) < r * ORIGIN_SCREEN_REACH,
+                    _ if owned.contains(&e.id) => in_point(*pos - cursor, r_point),
+                    _ => lone_in_point(*pos - cursor),
+                };
                 if on_point {
                     let kind = if centers.contains(&e.id) { InferenceKind::Center } else { InferenceKind::Endpoint };
                     push(&mut out, kind, *pos, Some(e.id), None, vec![AutoConstraint::CoincidentPoint(e.id)], 0);
