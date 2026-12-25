@@ -22,6 +22,8 @@ c. **Error mark**: `mark_room` (row.rs), 3 px before the name in mate and patter
   If the button differs: fix the token as the ticket says.
 - Done in `df3c0d95e7`: `apply_view` calls `apply_kit_theme`; Restore and Merge use `os::held`, which pales the whole button only in Classic (new look was 1.65:1 light, 1.9:1 dark; now 4.6:1); the new look's greyed
   secondary and cancel labels are `text.faint`, danger's is text at 70 %; test `greyed_labels_can_be_read` (4:1). **Theme files changed: run theme and ui tests.**
+- **At the rebase on look-screens**: look changed the same button (`ab43729672`: `noshape_ui::off_button`, `off_label`, `off_mark` in button.rs; Classic keeps 0.4). Take look's line in merge_dialog.rs and delete `os::held`;
+  keep the token changes and the test, and check look's greyed colours against them. look also took the cards' edge line (`page-line`) out of light.toml.
 - Dark compares: pxcmp.sh on spark now saves darkMode instead of `"theme": "dark"`, so old and new players agree. qa's compare still uses the scenario's theme: tell qa once this is on main.
 
 ## NOW
