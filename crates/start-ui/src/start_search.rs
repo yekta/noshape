@@ -489,7 +489,7 @@ impl Render for AdvancedSearch {
                 .pl(px(8.))
                 .cursor_pointer()
                 .child(div().flex_1().min_w_0().truncate().when(placeholder, |d| d.italic().text_color(pal.text_faint)).child(text))
-                .child(os::glyph(os::GLYPH_CARET, 9., rgb(0x666666)))
+                .child(if noshape_ui::floating() { os::select_arrow() } else { os::glyph(os::GLYPH_CARET, 9., rgb(0x666666)) })
         };
         let types_text = if self.types.is_empty() { "All".to_string() } else { self.types.join(", ") };
         let v1 = view.clone();

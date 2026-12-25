@@ -66,8 +66,9 @@ impl Render for HistoryFilterPanel {
         let edit = self.edit.clone();
         // (The new look's letters are wider: a date and its time need more room.)
         let field_w = if noshape_ui::floating() { 190. } else { 148. };
+        let field_h = if noshape_ui::floating() { noshape_ui::t().size.control } else { 34. };
         // The new look's labels stand level with their field.
-        let label = |t: &'static str| div().w(px(100.)).flex_none().map(|d| if noshape_ui::floating() { d.h(px(34.)).flex().items_center() } else { d.pt(px(12.)) }).pl(px(4.)).text_size(px(11.)).text_color(rgb(0x666666)).child(t);
+        let label = |t: &'static str| div().w(px(100.)).flex_none().map(|d| if noshape_ui::floating() { d.h(px(field_h)).flex().items_center() } else { d.pt(px(12.)) }).pl(px(4.)).text_size(px(11.)).text_color(rgb(0x666666)).child(t);
         // Select lists hang under their field (bounds recorded on paint).
         let (tab_anchor, by_anchor): (BoundsCell, BoundsCell) = Default::default();
         let under = |a: &BoundsCell| {
@@ -82,17 +83,17 @@ impl Render for HistoryFilterPanel {
                 .relative()
                 .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                 .w(px(field_w))
-                .h(px(34.))
+                .h(px(field_h))
                 .pl(px(8.))
                 .pr(px(6.))
                 .border_b_1()
                 .border_color(rgb(0xeaeaea))
-                .map(noshape_ui::input_box)
                 .cursor_pointer()
                 .text_size(px(14.))
+                .map(|d| noshape_ui::page_select(d, field_w, false))
                 .text_color(pal.text)
                 .child(div().flex_1().min_w_0().truncate().child(text))
-                .child(os::glyph(os::GLYPH_CARET, 10., rgb(0x666666)))
+                .child(if noshape_ui::floating() { os::select_arrow() } else { os::glyph(os::GLYPH_CARET, 10., rgb(0x666666)) })
         };
         let tab_name = edit.tab.and_then(|t| self.tabs.iter().find(|x| x.0 == t)).map(|t| t.1.clone()).unwrap_or_else(|| "Any".into());
         let view = cx.entity();
@@ -162,7 +163,7 @@ impl Render for HistoryFilterPanel {
             ]);
             serde_json::json!({ "title": "Search history", "kind": "other", "tabs": [], "fields": fields, "error": null })
         });
-        let date = |f: &Entity<crate::date_time_field::DateTimeField>, tip: &'static str| div().map(|d| crate::ui_script::mark(d, || format!("field:{tip}"))).w(px(field_w)).h(px(34.)).pl(px(4.)).border_b_1().border_color(rgb(0xeaeaea)).map(noshape_ui::input_box).flex().items_center().id(tip).tooltip(crate::ui::tooltip(tip)).child(f.clone());
+        let date = |f: &Entity<crate::date_time_field::DateTimeField>, tip: &'static str| div().map(|d| crate::ui_script::mark(d, || format!("field:{tip}"))).w(px(field_w)).h(px(field_h)).pl(px(4.)).border_b_1().border_color(rgb(0xeaeaea)).map(noshape_ui::input_box).flex().items_center().id(tip).tooltip(crate::ui::tooltip(tip)).child(f.clone());
         // Live: Search is off while a date is partly typed (an invalid date-time input).
         let dates_ok = !self.dates[0].read(cx).is_partial() && !self.dates[1].read(cx).is_partial();
         v_flex()
