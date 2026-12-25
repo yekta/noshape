@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-25 21:06)
+# QA handoff (agent qa; current state only, updated 2026-12-25 21:19)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,7 +7,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-25 21:06 UTC)
+## RESUME HERE (12-25 21:19 UTC)
 
 **v0.4.115 is tagged (f8d5858479), release.yml run 51841451010 since 20:10, installers around 22:30.** The lead announces it on my result per system. By themselves:
 - unit qa-rel0115: installs and update 0.4.114 -> 0.4.115 (compat/rel-0.4.115-install.log, evidence compat/rel-0.4.115-evidence); afterwards it waits for compat/hold-vibe2 to go before its document check.
@@ -23,6 +23,15 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 **vibe2: nothing of mine there until bool's gate g3 and core's 0047 gate are through** (compat/hold-vibe2 stands). Then start unit qa-vibe2-again (command in bin/vibe2-again.sh; only the status of v0.4.114's documents is left). Later remove vibe2 ~/keep/qa/max-apps. **qa-nightly (02:00 on 12-26) uses vibe2: if the gates still run at 01:45, stop it and tell the lead.**
 
 **The loop's mend (psui, 55dce7be in the land queue):** unit qa-loopgreen waits for the first green main with it (found by its subject), builds that app on spark and plays hm1224-drw-sectline t1 and t2 (tmp-em/loopplay.log, alert "sectline on green ..."). It must finish as on v0.4.115; **if not: P1 for psui, tell the lead at once.** Then loopcheck.sh and loopfull.sh on that app, the section-end-drag take, and psui ticks DRAWING-SECTION-EDGE-LOOP.
+
+**Waits for the same green (all after qa-loopgreen, by themselves):** the loop mend is on main (c5bfe43b03, 21:10). The build ticket also plays tmp-em/after-misses.list (140 takes: the misses of v0.4.114, restC, today's new recordings)
+-> spark loop-main<sha8>/misses.txt; unit qa-aftermiss plays the rest and copies both to suites/main1224/<sha8>-{misses,aftermiss}.txt: file tickets only for what still misses there. Unit qa-loopafter: bin/loopspark.sh (loopcheck and loopfull on spark, one ticket).
+Unit qa-lookgreen: the old look of that main against v0.4.115 (rel115), three tickets -> suites/oldlook/<sha8>-{first,rest1,rest2}.txt; only tooltips may differ (lead).
+**Also queued on spark:** qa-edgeshort (keep-takes/qa1225-edgemid-short, 103 steps, on five apps; run `bin/edgeshort.sh <app>` for every candidate if it tells the versions apart), qa-loop115 (loopspark on v0.4.115), qa-baseC (restC on v0.4.113's stand-in).
+restC part 2: 7 takes, 0 match, nothing yet that v0.4.113 is known to do better (its play is qa-baseC).
+**Once v0.4.115 is out, by themselves:** qa-drwexport (PDF, DXF, DWG, pictures of the same drawing from both CLIs; every release: bin/drwexportrel.sh <new> <old>), qa-base115 (the macOS CLI to both Macs). **The next candidate: `bin/start116.sh check`, then `bin/start116.sh <sha>`**
+(baseline v0.4.115 = 9092bc31's results, the model code is the same; still missing: the CLIs and the 195 documents' states, vibe2).
+vibe2 cleaned: 83 % to 77 %.
 
 **Order (lead 20:3x):** v0.4.115's installers before everything else once they are up, then restC, the 49 older takes. The lead passed the new tickets on to psui and skasm.
 
