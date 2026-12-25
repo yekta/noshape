@@ -747,3 +747,6 @@ The Classic rule (pixel for pixel v0.4.111) stands: design puts the old grey bac
 
 ## 2026-12-25 02:15, app replays on spark play five at once (lead)
 Three apps use under 5 of our 10 cores and 3 GB there. A replay job in spark's slot plays its takes with 5 apps side by side (xargs -P5), still one job at a time and at most 40 minutes. A take that times out or differs only at a timed step is played again with 3. Nothing else about spark changes.
+
+## 2026-12-25 02:45, crate tests and clippy go to the Macs, spark keeps the replays (lead)
+Seven replay and picture jobs wait on spark, the oldest for two hours, because whole crate test runs take turns with them. Until its slot queue is empty: clippy and crate tests on ymini2 (and ymini once qa has given its verdict); on spark only replays, pictures and the Linux app builds they need. Same limits as before.
