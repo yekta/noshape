@@ -304,7 +304,7 @@ impl DrawingEditor {
         let select = |id: &'static str, label: String, w: f32, items: Vec<StyleChoice>| {
             let ed = ed.clone();
             let shown = label.clone();
-            Button::new(id).label(label).ghost().xsmall().w(px(w)).dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
+            Button::new(id).label(label).ghost().xsmall().w(px(w)).dropdown_caret(true).map(noshape_ui::line_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 for (l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, _, cx| {
@@ -324,7 +324,7 @@ impl DrawingEditor {
         let size_label = SIZES.iter().find(|s| s.0 == style.chars).map(|s| s.1).unwrap_or("2 Characters");
         let symbols = {
             let ed = ed.clone();
-            Button::new("callout-symbol").label("Ø").ghost().xsmall().w(px(45.)).dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu("callout-symbol-dd", false, move |mut m, _, _| {
+            Button::new("callout-symbol").label("Ø").ghost().xsmall().w(px(45.)).dropdown_caret(true).map(noshape_ui::line_box).os_dropdown_menu("callout-symbol-dd", false, move |mut m, _, _| {
                 for (sym, name) in SYMBOLS {
                     let e = ed.clone();
                     m = m.item(crate::os_menu::OsMenuItem::new(format!("{sym}  {name}")).on_click(move |_, window, cx| e.update(cx, |t, cx| t.callout_insert(sym, window, cx))));
@@ -375,7 +375,7 @@ impl DrawingEditor {
                             h_flex()
                                 .gap(px(2.))
                                 .child(symbols)
-                                .child(div().w(px(75.)).map(noshape_ui::input_box).child(Input::new(&inputs[HEIGHT]).appearance(!noshape_ui::floating()).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).xsmall()))
+                                .child(div().w(px(75.)).map(noshape_ui::line_field).child(Input::new(&inputs[HEIGHT]).appearance(!noshape_ui::floating()).text_size(noshape_ui::field_text(13.33)).text_color(noshape_ui::ink(gpui_kit::rgb(0x555555))).xsmall()))
                                 .child(select("callout-border", style.border.name().into(), 115., borders))
                                 .child(select("callout-size", size_label.into(), 115., sizes)),
                         ),

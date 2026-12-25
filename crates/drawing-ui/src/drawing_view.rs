@@ -2944,8 +2944,8 @@ impl DrawingEditor {
             .child({
                 // The open Sheets panel lies over the canvas (live2 shortcuts-1118: Ctrl+S leaves the sheet where it
                 // is); the closed one's sheet chips are on the canvas.
-                let canvas_el = canvas_el.h_full().min_w_0().border_t_1().border_color(noshape_ui::seam(pal.border));
-                gpui_kit::component::h_flex().flex_1().min_h_0().relative().child(canvas_el).children(sheet_bar)
+                let canvas_el = canvas_el.h_full().min_w_0().when(!noshape_ui::floating(), |d| d.border_t_1().border_color(pal.border));
+                gpui_kit::component::h_flex().flex_1().min_h_0().relative().children(noshape_ui::corner_shade()).child(canvas_el).children(sheet_bar)
             })
             .children(self.render_tool_help())
             .into_any_element()

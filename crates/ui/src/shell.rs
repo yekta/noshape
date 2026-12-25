@@ -279,6 +279,13 @@ pub fn corner_tool(cell: Stateful<Div>) -> Stateful<Div> {
     if floating() { corner_tools(cell) } else { cell.absolute().right_0().bottom_0() }
 }
 
+/// The shadow of the [`corner_tool`] of a view that clips it, for under that view: what falls below the view shows.
+pub fn corner_shade() -> Option<Div> {
+    let t = t();
+    let side = px(30. + 2. * t.space.xs);
+    floating().then(|| div().absolute().bottom_0().right(px(t.shell.side)).size(side).rounded(px(t.radius.panel)).shadow(shadow(|s| &s.panel)))
+}
+
 /// The measured values that lead the [`corner_tools`].
 pub fn corner_values(values: Div) -> Div {
     if !floating() {
