@@ -748,12 +748,9 @@ impl AssemblyView {
                         .child(
                             div()
                                 .id(SharedString::from(format!("{id}-del")))
-                                .px(px(5.))
-                                .text_size(px(16.67))
-                                .text_color(rgb(0x666666))
+                                .map(crate::os_ui::query_x)
                                 .cursor_pointer()
                                 .tooltip(crate::ui::tooltip(format!("Delete {text}")))
-                                .child("×")
                                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                                     cx.stop_propagation();
                                     if let Some(m) = &mut this.mc {
@@ -1851,12 +1848,9 @@ impl AssemblyView {
                             move || format!("{id}-x")
                         })
                         .map(|d| crate::ui_script::mark(d, || format!("button:x:{}:{}", at.0, at.1)))
-                        .px(px(5.))
-                        .text_size(px(16.67))
-                        .text_color(rgb(0x666666))
+                        .map(crate::os_ui::query_x)
                         .cursor_pointer()
                         .tooltip(crate::ui::tooltip(format!("Delete {label}")))
-                        .child("×")
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             cx.stop_propagation();
                             remove(this);
@@ -1938,8 +1932,8 @@ impl AssemblyView {
             let active = this.pattern.as_ref().is_some_and(|p| p.active == Some(field));
             // Live 63: the first direction / plane, empty once Instances is filled, is red (as the recorder reads it).
             let missing = field == 0 && value.is_none() && !active && this.pattern.as_ref().is_some_and(|p| !p.seeds.is_empty());
-            let field_box = os::query_box(id, label, active, rows);
-            let field_box = if missing { os::query_box_error(field_box) } else { field_box };
+            let picking = if missing { noshape_ui::Picking::Error } else if active { noshape_ui::Picking::Active } else { noshape_ui::Picking::No };
+            let field_box = os::query_field(id, label, None, picking, rows);
             // Live: the field ends where the button starts, both top-aligned.
             h_flex()
                 .items_start()
@@ -2234,7 +2228,7 @@ impl AssemblyView {
                 // field's error (its label's tooltip).
                 let mate_tip = (kind == PatternDialogKind::Replicate && !s.scope_refs.is_empty() && s.mate.is_none()).then(|| SharedString::from("Missing mate to be matched."));
                 let mate_err = mate_tip.is_some();
-                body = body.child(crate::ui_script::mark(div().px(noshape_ui::inset(3.)).pt(px(5.)), || "field:Mate to be matched".into()).child(os::query_box_tip("pat-mate", "Mate to be matched", mate_tip, false, mate_rows).when(mate_err, os::query_box_error)));
+                body = body.child(crate::ui_script::mark(div().px(noshape_ui::inset(3.)).pt(px(5.)), || "field:Mate to be matched".into()).child(os::query_field("pat-mate", "Mate to be matched", mate_tip, if mate_err { noshape_ui::Picking::Error } else { noshape_ui::Picking::No }, mate_rows)));
                 if kind == PatternDialogKind::Replicate {
                     // Live ("qa5 assembly" 5, help: Replicate 6–7): the match
                     // scope, then "Parts to find match in" (red while empty).
@@ -2282,7 +2276,8 @@ impl AssemblyView {
                     let active = s.active == Some(2);
                     // Live (qa5 A19): empty, the field is red (label and border).
                     let scope_tip = s.scope_refs.is_empty().then(|| SharedString::from("A target scope must be selected."));
-                    body = body.child(crate::ui_script::mark(div().px(noshape_ui::inset(3.)).pt(px(5.)), move || format!("field:{parts_field}")).child(os::query_box_tip("rep-parts", parts_field, scope_tip, active, rows).when(s.scope_refs.is_empty(), os::query_box_error).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    let picking = if s.scope_refs.is_empty() { noshape_ui::Picking::Error } else if active { noshape_ui::Picking::Active } else { noshape_ui::Picking::No };
+                    body = body.child(crate::ui_script::mark(div().px(noshape_ui::inset(3.)).pt(px(5.)), move || format!("field:{parts_field}")).child(os::query_field("rep-parts", parts_field, scope_tip, picking, rows).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(p) = &mut this.pattern {
                             p.active = Some(2);
                         }
@@ -4024,12 +4019,9 @@ impl AssemblyView {
                     .child(
                         div()
                             .id(SharedString::from(format!("rep-x-{}", id.0)))
-                            .px(px(5.))
-                            .text_size(px(16.67))
-                            .text_color(rgb(0x666666))
+                            .map(crate::os_ui::query_x)
                             .cursor_pointer()
                             .tooltip(crate::ui::tooltip(format!("Delete {n}")))
-                            .child("×")
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 cx.stop_propagation();
                                 this.toggle_replace_instance(id, cx);
@@ -4886,12 +4878,9 @@ impl AssemblyView {
                 .child(
                     div()
                         .id(SharedString::from(format!("{id}-x")))
-                        .px(px(5.))
-                        .text_size(px(16.67))
-                        .text_color(rgb(0x666666))
+                        .map(crate::os_ui::query_x)
                         .cursor_pointer()
                         .tooltip(crate::ui::tooltip(format!("Delete {label}")))
-                        .child("×")
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             cx.stop_propagation();
                             if let Some(s) = &mut this.step_edit {

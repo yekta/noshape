@@ -5202,7 +5202,7 @@ impl PartStudioView {
             let conflict = ed.conflicting.contains(&cid);
             let selected = ed.selected_constraints.contains(&cid);
             let label = format!("{name} {}", numbers.get(&cid).copied().unwrap_or(0));
-            crate::os_ui::row_states(crate::os_ui::query_row(SharedString::from(format!("cm-row-{}-{}", cid.0, indent)), label), selected)
+            crate::os_ui::row_states(crate::os_ui::result_row(SharedString::from(format!("cm-row-{}-{}", cid.0, indent)), label), selected)
                 .when(indent, |d| d.pl(px(18.)))
                 .when(conflict, |d| d.text_color(gpui_kit::rgb(0xbd3039)))
                 .on_hover(cx.listener(move |this, h: &bool, _, cx| {
@@ -5229,7 +5229,7 @@ impl PartStudioView {
                 .into_any_element()
         };
         let entity_row = |id: String, name: String, indent: bool| -> AnyElement {
-            crate::os_ui::query_row(SharedString::from(id), name).when(indent, |d| d.pl(px(18.))).text_color(gpui_kit::rgb(0x666666)).into_any_element()
+            crate::os_ui::result_row(SharedString::from(id), name).when(indent, |d| d.pl(px(18.))).text_color(gpui_kit::rgb(0x666666)).into_any_element()
         };
         if by_entity {
             let mut order: Vec<noshape_sketch::EntityId> = Vec::new();
@@ -5254,7 +5254,7 @@ impl PartStudioView {
                 }
             }
         }
-        body = body.child(div().mt(px(6.)).child(crate::os_ui::query_box("cm-list", "Entities and constraints", true, list)));
+        body = body.child(div().mt(px(6.)).child(crate::os_ui::result_box("cm-list", "Entities and constraints", true, list)));
         // With automatic selection the listed constraints are the selected ones.
         let listed: Vec<noshape_sketch::ConstraintId> = rows.iter().map(|r| r.0).filter(|c| cm.auto_select || ed.selected_constraints.contains(c)).collect();
         let none = listed.is_empty();
@@ -5283,12 +5283,12 @@ impl PartStudioView {
         let issues = data.sketch.profile_issues();
         let mut rows: Vec<AnyElement> = Vec::new();
         if issues.is_empty() {
-            rows.push(crate::os_ui::query_row("pi-none", "No loose ends found").text_color(gpui_kit::rgb(0x666666)).into_any_element());
+            rows.push(crate::os_ui::result_row("pi-none", "No loose ends found").text_color(gpui_kit::rgb(0x666666)).into_any_element());
         }
         for (i, issue) in issues.iter().enumerate() {
             let names = issue.entities.iter().map(|e| entity_name(&data.sketch, *e)).collect::<Vec<_>>().join(", ");
             rows.push(
-                crate::os_ui::row_states(crate::os_ui::query_row(SharedString::from(format!("pi-{i}")), format!("{}: {names}", issue.message)), i == focus)
+                crate::os_ui::row_states(crate::os_ui::result_row(SharedString::from(format!("pi-{i}")), format!("{}: {names}", issue.message)), i == focus)
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if let Some(ui) = this.ui_mut() {
                             ui.pi = Some(i);
@@ -5317,7 +5317,7 @@ impl PartStudioView {
             .py(px(5.))
             .px(noshape_ui::inset(5.))
             .gap(px(6.))
-            .child(crate::os_ui::query_box("pi-list", "Loose ends", false, rows))
+            .child(crate::os_ui::result_box("pi-list", "Loose ends", false, rows))
             .child(h_flex().justify_end().gap(px(4.)).child(button("pi-prev", "Previous").on_click(cx.listener(step(-1)))).child(button("pi-next", "Next").on_click(cx.listener(step(1)))));
         Some(diag_dialog("pi-dialog", "Profile inspector", cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_profile_inspector(cx))).top(px(217.)).left(noshape_ui::beside_form(172.)).child(body).child(diag_help()).into_any_element())
     }

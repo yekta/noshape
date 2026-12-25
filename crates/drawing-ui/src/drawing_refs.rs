@@ -447,7 +447,7 @@ impl DrawingEditor {
                         .child(
                             h_flex()
                                 .h(px(30.))
-                                .px(px(3.))
+                                .map(|d| noshape_ui::lined_strip(d, 3.))
                                 .gap(px(4.))
                                 .border_b_1()
                                 .border_color(noshape_ui::rule(gpui_kit::rgb(0xeaeaea)))
@@ -457,7 +457,7 @@ impl DrawingEditor {
                         .child(list),
                 )
                 .child(
-                    h_flex().h(px(46.)).px(px(5.)).justify_end().border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xeaeaea))).bg(gpui_kit::rgb(0xffffff)).child(
+                    h_flex().h(px(46.)).map(|d| if noshape_ui::floating() { d.mx(px(3.)) } else { d.px(px(5.)) }).justify_end().border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xeaeaea))).bg(gpui_kit::rgb(0xffffff)).child(
                         div()
                             .id("rm-update")
                             .map(|d| crate::ui_script::mark(d, move || format!("button:{}", if tab == 0 { "Update all" } else { "Update selected" })))
@@ -481,7 +481,7 @@ impl DrawingEditor {
                     ),
                 )
                 // Live drawing/294: a strip with the help "?" under the button.
-                .child(h_flex().h(px(22.)).justify_end().pr(px(4.)).border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xeaeaea))).bg(gpui_kit::rgb(0xffffff)).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x888888))))
+                .child(h_flex().h(px(22.)).justify_end().map(|d| if noshape_ui::floating() { d.mx(px(3.)) } else { d.pr(px(4.)) }).border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xeaeaea))).bg(gpui_kit::rgb(0xffffff)).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x888888))))
                 .into_any_element(),
         )
     }

@@ -1161,11 +1161,20 @@ pub fn tree_icon(name: &str, dim: bool, cx: &App) -> Div {
     div().w(px(20.)).flex_none().flex().items_center().justify_center().opacity(if dim { noshape_ui::faded(0.5) } else { 0.8 }).child(assets::icon(name, LIST_ICON, cx))
 }
 
+/// How far a list icon's mark ends before the icon's box does: the name keeps the same distance from it as from an icon.
+const MARK_IN: f32 = 2.;
+
+/// The yellow triangle over a list icon whose feature has a warning. Classic: live's place (part-studio 2071, 2458).
+pub fn warning_mark(cx: &App) -> Div {
+    let left = if noshape_ui::floating() { 6. } else { 9. };
+    div().absolute().left(px(left)).top(px(8.)).child(assets::icon("list-warning-overlay", 12., cx))
+}
+
 /// The mark over a list icon of a sketch that isn't fully defined. Classic: Onshape's 12 px blue disc, `at` that place.
 pub fn underdefined_mark(at: gpui_kit::Point<Pixels>, cx: &App) -> Div {
     let mark = div().absolute();
     if noshape_ui::floating() {
-        return mark.right_0().bottom_0().child(noshape_ui::open_mark());
+        return mark.right(px(MARK_IN)).bottom_0().child(noshape_ui::open_mark());
     }
     mark.left(at.x).top(at.y).child(assets::icon("list-underdefined-overlay", 12., cx))
 }
@@ -1175,7 +1184,7 @@ pub fn underdefined_mark(at: gpui_kit::Point<Pixels>, cx: &App) -> Div {
 pub fn error_mark(out: f32, cx: &App) -> Div {
     let mark = div().absolute();
     if noshape_ui::floating() {
-        return mark.right(px(-out)).bottom(px(-3.)).child(noshape_ui::error_mark());
+        return mark.right(px(MARK_IN - out)).bottom(px(-3.)).child(noshape_ui::error_mark());
     }
     mark.right(px(-4.)).bottom(px(-4.)).child(assets::icon("error", 10., cx))
 }

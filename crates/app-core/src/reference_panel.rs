@@ -115,7 +115,7 @@ impl ReferencePanel {
                     .child(
                         h_flex()
                             .h(px(30.))
-                            .px(px(3.))
+                            .map(|d| noshape_ui::lined_strip(d, 3.))
                             .border_b_1()
                             .border_color(noshape_ui::rule(rgb(0xeaeaea)))
                             // Live dialog-reference-manager: the two-tone 20 px icon, text right after it.
@@ -162,7 +162,7 @@ impl ReferencePanel {
             )
             .child(body)
             .child(
-                h_flex().h(px(46.)).px(px(5.)).justify_end().border_t_1().border_b_1().border_color(noshape_ui::rule(rgb(0xeaeaea))).child(
+                h_flex().h(px(46.)).map(|d| if noshape_ui::floating() { d.mx(px(3.)) } else { d.px(px(5.)) }).justify_end().border_t_1().border_b_1().border_color(noshape_ui::rule(rgb(0xeaeaea))).child(
                     div()
                         .id("rm-update")
                         .debug_selector(|| "rm-update".into())
@@ -181,7 +181,7 @@ impl ReferencePanel {
                         .when(enabled, |d| d.cursor_pointer().on_click(on(ReferenceAct::Update))),
                 ),
             )
-            .child(h_flex().h(px(22.)).justify_end().pr(px(4.)).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x888888))))
+            .child(h_flex().h(px(22.)).justify_end().pr(px(if noshape_ui::floating() { 3. } else { 4. })).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x888888))))
             .into_any_element()
     }
 }

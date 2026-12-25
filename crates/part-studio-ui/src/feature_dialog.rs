@@ -1538,6 +1538,7 @@ impl FeatureDialog {
             .right(px(2.))
             .h(px(24.))
             .w(px(if on { 29. } else { 20. }))
+            .map(|d| noshape_ui::beside_name(d, 24.))
             .flex()
             .items_center()
             .justify_center()

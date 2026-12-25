@@ -5597,6 +5597,7 @@ impl PartStudioView {
                 .id(SharedString::from(format!("dep-{fid}")))
                 .h(px(26.))
                 .bg(with_alpha(gpui_kit::rgb(0x000000), 0.02))
+                .map(noshape_ui::untinted)
                 .cursor_pointer()
                 .map(noshape_ui::list_item)
                 .map(|d| noshape_ui::room_beside(d, 5.))
@@ -5636,6 +5637,7 @@ impl PartStudioView {
                 .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))
                 .text_size(px(10.))
                 .text_color(with_alpha(pal.text, 0.5))
+                .map(noshape_ui::group_sign)
                 .child(if up { "▲" } else { "▼" })
                 .tooltip(crate::ui::tooltip(tip))
         };
@@ -5688,6 +5690,7 @@ impl PartStudioView {
                     .id(SharedString::from(format!("pdep-{fid}")))
                     .h(px(26.))
                     .bg(with_alpha(gpui_kit::rgb(0x000000), 0.02))
+                    .map(noshape_ui::untinted)
                     .map(noshape_ui::list_item)
                     .map(|d| noshape_ui::room_beside(d, 5.))
                     .hover(|d| d.bg(pal.row_hover))
@@ -5727,7 +5730,7 @@ impl PartStudioView {
                         }))),
                 )
                 .child(me)
-                .child(div().h(px(23.)).flex().items_center().justify_center().bg(gpui_kit::rgb(0xeeeeee)).border_t_1().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))).text_size(px(10.)).text_color(with_alpha(pal.text, 0.5)).child("▼"))
+                .child(div().h(px(23.)).flex().items_center().justify_center().bg(gpui_kit::rgb(0xeeeeee)).border_t_1().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))).text_size(px(10.)).text_color(with_alpha(pal.text, 0.5)).map(noshape_ui::group_sign).child("▼"))
                 .children(rows)
                 .into_any_element(),
         )

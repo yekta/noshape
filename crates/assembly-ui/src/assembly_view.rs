@@ -381,7 +381,7 @@ fn insert_no_match(text: &'static str) -> Div {
 /// The amber warning on a fixed (or grounded) icon's lower right while more than one part is fixed (live2 errors-1119
 /// a2-p1warn).
 fn fixed_warning_badge(selector: String, cx: &App) -> Div {
-    div().debug_selector(move || selector).absolute().left(px(9.)).top(px(8.)).child(crate::assets::icon(&icon_path("list-warning-overlay"), 12., cx))
+    crate::ui::warning_mark(cx).debug_selector(move || selector)
 }
 
 /// Live's "related-highlight" list row (live 305): #ecf0f4 with a
@@ -6967,7 +6967,7 @@ impl AssemblyView {
             .flex_none()
             // Live 610–611: no count on Other documents' category list (612:
             // shown again once a document is open).
-            .when(!(self.ui.insert_source == 1 && self.ui.insert_other_doc.as_ref().is_none_or(|d| d.graph)) && self.ui.insert_source != 2, |d| d.child(h_flex().debug_selector(|| "ins-inserted".into()).h(px(22.)).pr(px(noshape_ui::side_room(4.))).justify_end().text_size(px(13.33)).font_weight(FontWeight::SEMIBOLD).child(format!("Inserted: {inserted}"))))
+            .when(!(self.ui.insert_source == 1 && self.ui.insert_other_doc.as_ref().is_none_or(|d| d.graph)) && self.ui.insert_source != 2, |d| d.child(h_flex().debug_selector(|| "ins-inserted".into()).h(px(if noshape_ui::floating() { 28. } else { 22. })).pr(px(noshape_ui::side_room(4.))).justify_end().text_size(px(13.33)).font_weight(FontWeight::SEMIBOLD).child(format!("Inserted: {inserted}"))))
             .when(self.ui.insert_source == 1 && self.ui.insert_other_doc.is_none(), |d| d.child(div().h(px(22.))))
             .child(
                 h_flex()
@@ -7067,12 +7067,9 @@ impl AssemblyView {
                         .child(
                             div()
                                 .id(SharedString::from(format!("rel-mate-x-{slot}")))
-                                .px(px(5.))
-                                .text_size(px(16.67))
-                                .text_color(gpui_kit::rgb(0x666666))
+                                .map(crate::os_ui::query_x)
                                 .cursor_pointer()
                                 .tooltip(crate::ui::tooltip(format!("Delete {label}")))
-                                .child("×")
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     cx.stop_propagation();
                                     if let Some(r) = &mut this.relation {

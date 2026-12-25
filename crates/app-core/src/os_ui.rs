@@ -12,6 +12,7 @@ use gpui_kit::component::button::Button;
 use gpui_kit::component::dialog::{Dialog, DialogClose};
 use gpui_kit::component::{Icon, h_flex};
 use gpui_kit::prelude::FluentBuilder as _;
+use noshape_ui::Picking;
 use gpui_kit::*;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -425,26 +426,46 @@ pub fn param_row_plain(label: impl Into<SharedString>, field: impl IntoElement) 
         .child(div().flex_1().min_w_0().h(px(26.)).child(field))
 }
 
-/// A selection (query) box: white with a 1 px `#d7d7d7` outline, or
-/// `#def1fb` with a `#1651b0` outline while it takes the picks. Empty it
-/// shows `label` (12 px `#555`); with entries the label shrinks to the top.
+/// Onshape's query list: a 1 px box with its label in it (small once it holds something), then its rows
+/// ([`query_row`]). In a theme whose names stand above, the box of every other selection field.
 pub fn query_box(id: impl Into<ElementId>, label: impl Into<SharedString>, active: bool, rows: Vec<AnyElement>) -> Stateful<Div> {
     query_box_tip(id, label, None, active, rows)
-}
-
-/// Live's query field carrying the dialog's error (dom/dialog-asm-replicate-*):
-/// filled pink `#f9ebec` with a 1 px `#bd3039` border; the label stays grey.
-pub fn query_box_error(el: Stateful<Div>) -> Stateful<Div> {
-    let pal = p();
-    el.bg(pal.error_fill).border_color(pal.error)
 }
 
 /// [`query_box`] whose label's tooltip is `tip` instead of the label (live:
 /// a field in error shows the error, "Select one or more instances.").
 pub fn query_box_tip(id: impl Into<ElementId>, label: impl Into<SharedString>, tip: Option<SharedString>, active: bool, rows: Vec<AnyElement>) -> Stateful<Div> {
-    let empty = rows.is_empty();
+    query_field(id, label, tip, if active { Picking::Active } else { Picking::No }, rows)
+}
+
+/// A [`query_box`] in any state. In error, live's (dom/dialog-asm-replicate-*): filled pink `#f9ebec` with a 1 px
+/// `#bd3039` border; the label stays grey.
+pub fn query_field(id: impl Into<ElementId>, label: impl Into<SharedString>, tip: Option<SharedString>, picking: Picking, rows: Vec<AnyElement>) -> Stateful<Div> {
     let label: SharedString = label.into();
     let tip = tip.unwrap_or_else(|| label.clone());
+    if noshape_ui::floating() {
+        return named_box(id, label, tip).child(noshape_ui::picks_box("picks", picking, rows));
+    }
+    let pal = p();
+    plain_box(id, label, tip, picking == Picking::Active, rows).when(picking == Picking::Error, |d| d.bg(pal.error_fill).border_color(pal.error))
+}
+
+/// A [`query_box`] of what was found, not picked: its rows ([`result_row`]) are a list.
+pub fn result_box(id: impl Into<ElementId>, label: impl Into<SharedString>, active: bool, rows: Vec<AnyElement>) -> Stateful<Div> {
+    let label: SharedString = label.into();
+    if noshape_ui::floating() {
+        return named_box(id, label.clone(), label).child(noshape_ui::found_box(rows));
+    }
+    plain_box(id, label.clone(), label, active, rows)
+}
+
+fn named_box(id: impl Into<ElementId>, label: SharedString, tip: SharedString) -> Stateful<Div> {
+    let name = div().id("query-label").tooltip(crate::ui::tooltip(tip)).child(noshape_ui::form_label().child(label));
+    gpui_kit::component::v_flex().id(id).cursor_pointer().gap(px(noshape_ui::label_gap())).child(name)
+}
+
+fn plain_box(id: impl Into<ElementId>, label: SharedString, tip: SharedString, active: bool, rows: Vec<AnyElement>) -> Stateful<Div> {
+    let empty = rows.is_empty();
     noshape_ui::pick_list(gpui_kit::component::v_flex().id(id).min_h(px(26.)), active)
         .child(
             div()
@@ -466,7 +487,23 @@ pub fn query_box_tip(id: impl Into<ElementId>, label: impl Into<SharedString>, t
 /// Its text names entities (instances, mates, "Face of Extrude 1"): user
 /// text, never translated.
 pub fn query_row(id: impl Into<ElementId>, text: impl Into<SharedString>) -> Stateful<Div> {
+    if noshape_ui::floating() {
+        return noshape_ui::pick_chip(h_flex().id(id), false, false, false).pr(px(4.)).child(div().min_w_0().truncate().child(crate::ui::entity_text(text)));
+    }
+    result_row(id, text)
+}
+
+/// One entry of a [`result_box`].
+pub fn result_row(id: impl Into<ElementId>, text: impl Into<SharedString>) -> Stateful<Div> {
     h_flex().id(id).map(noshape_ui::list_item).h(px(24.)).pl(px(noshape_ui::field_room(6.))).pr(px(4.)).gap(px(4.)).text_size(px(13.33)).text_color(crate::theme::rgba(noshape_ui::t().modal.picks_text)).child(div().flex_1().min_w_0().truncate().child(crate::ui::entity_text(text)))
+}
+
+/// The × that takes a [`query_row`] out. Live: a 16.67 px "×" (#666), 5 px padding.
+pub fn query_x(cell: Stateful<Div>) -> Stateful<Div> {
+    if noshape_ui::floating() {
+        return noshape_ui::pick_x(cell).child(crate::ui::glyph("ui-clear", 8., p().icon_tertiary));
+    }
+    cell.px(px(5.)).text_size(px(16.67)).text_color(p().icon_tertiary).child("×")
 }
 
 /// Hover/selected styling of a plain clickable row.

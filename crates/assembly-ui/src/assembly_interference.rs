@@ -149,12 +149,9 @@ impl AssemblyView {
                     .child(
                         div()
                             .id(SharedString::from(format!("aintf-x-{}", id.0)))
-                            .px(px(5.))
-                            .text_size(px(16.67))
-                            .text_color(rgb(0x666666))
+                            .map(crate::os_ui::query_x)
                             .cursor_pointer()
                             .tooltip(crate::ui::tooltip(format!("Delete {n}")))
-                            .child("×")
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 cx.stop_propagation();
                                 this.toggle_interference_instance(id, cx);
@@ -165,11 +162,11 @@ impl AssemblyView {
             .collect();
         // Live (the Part Studio's component, behaviours 419 / analysis 81):
         // a finished check without overlaps reads "No interferences".
-        let none = (d.done && d.rows.is_empty() && !d.instances.is_empty()).then(|| crate::os_ui::query_row("aintf-none", "No interferences").text_color(rgb(0x666666)).into_any_element());
+        let none = (d.done && d.rows.is_empty() && !d.instances.is_empty()).then(|| crate::os_ui::result_row("aintf-none", "No interferences").text_color(rgb(0x666666)).into_any_element());
         let rows: Vec<AnyElement> = none
             .into_iter()
             .chain(self.interference_rows(d, cx).into_iter()            .map(|(k, label, size)| {
-                crate::os_ui::query_row(SharedString::from(format!("aintf-r-{k}")), label)
+                crate::os_ui::result_row(SharedString::from(format!("aintf-r-{k}")), label)
                     .text_color(rgb(0x666666))
                     .tooltip(crate::ui::tooltip(size))
                     .on_hover(cx.listener(move |this, on: &bool, _, cx| {
@@ -222,7 +219,7 @@ impl AssemblyView {
                 .child(div().mx(noshape_ui::inset(3.)).mt(px(5.)).mb(px(5.)).child(crate::os_ui::query_box("aintf-instances", "Instances to analyze", true, entries)))
                 .child(check("aintf-std", "Include standard content", include, |d| d.include_standard = !d.include_standard, true, cx))
                 .child(check("aintf-top", "Show top level only", top_only, |d| d.top_only = !d.top_only, false, cx))
-                .child(div().mx(noshape_ui::inset(3.)).mt(px(5.)).child(crate::os_ui::query_box("aintf-results", "Interferences", false, rows).cursor_default()))
+                .child(div().mx(noshape_ui::inset(3.)).mt(px(5.)).child(crate::os_ui::result_box("aintf-results", "Interferences", false, rows).cursor_default()))
                 .child(h_flex().h(px(22.)).px(noshape_ui::inset(4.)).justify_end().child(super::props::help_dot()))
                 .into_any_element(),
         )

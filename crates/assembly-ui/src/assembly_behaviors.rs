@@ -4125,7 +4125,7 @@ impl AssemblyView {
                 os::query_row("anim-dof-chip", chip(dof))
                     .child(
                         // Live (dom/dialog-animate): a 20 x 24 "×" span (5 px left pad), 8 x 7 px ink, #666.
-                        div().id("anim-dof-x").w(px(20.)).h(px(24.)).pl(px(5.)).flex().items_center().child(crate::ui::glyph("ui-clear", 10., crate::theme::p().icon_tertiary)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        div().id("anim-dof-x").map(|d| if noshape_ui::floating() { os::query_x(d) } else { d.w(px(20.)).h(px(24.)).pl(px(5.)).flex().items_center().child(crate::ui::glyph("ui-clear", 10., crate::theme::p().icon_tertiary)) }).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             cx.stop_propagation();
                             if let Some(a) = &mut this.anim {
                                 (a.playing, a.task, a.chosen) = (false, None, false);
@@ -4593,11 +4593,7 @@ impl AssemblyView {
                     .child(
                         div()
                             .id(SharedString::from(format!("grp-x-{}", id.0)))
-                            .px(px(5.))
-                            .text_size(px(16.67))
-                            .text_color(crate::theme::p().icon_tertiary)
-                            .cursor_pointer()
-                            .child("×")
+                            .map(|d| if noshape_ui::floating() { crate::os_ui::query_x(d) } else { d.px(px(5.)).text_size(px(16.67)).text_color(crate::theme::p().icon_tertiary).cursor_pointer().child("×") })
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.toggle_group_member(id, cx))),
                     )
                     .into_any_element()
@@ -4608,11 +4604,7 @@ impl AssemblyView {
                     .child(
                         div()
                             .id(SharedString::from(format!("grp-pat-x-{}", pid.0)))
-                            .px(px(5.))
-                            .text_size(px(16.67))
-                            .text_color(crate::theme::p().icon_tertiary)
-                            .cursor_pointer()
-                            .child("×")
+                            .map(|d| if noshape_ui::floating() { crate::os_ui::query_x(d) } else { d.px(px(5.)).text_size(px(16.67)).text_color(crate::theme::p().icon_tertiary).cursor_pointer().child("×") })
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.toggle_group_pattern(pid, cx))),
                     )
                     .into_any_element()

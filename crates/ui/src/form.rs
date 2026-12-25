@@ -466,6 +466,23 @@ pub fn line_picks<E: Styled>(field: E, active: bool) -> E {
     if floating() { field.h(px(t().size.control_small)).text_size(typed_size(0.)) } else { field }
 }
 
+/// The line between two groups of a list, with a sign in its middle that says how they belong together: where the list is
+/// a card, only the sign.
+pub fn group_sign<E: Styled>(line: E) -> E {
+    if floating() { line.bg(gpui_kit::transparent_black()).border(px(0.)).text_color(paint(t().text.secondary)) } else { line }
+}
+
+/// A line of such a list, which Classic tints.
+pub fn untinted<E: Styled>(line: E) -> E {
+    if floating() { line.bg(gpui_kit::transparent_black()) } else { line }
+}
+
+/// A strip of a card with a line at its edge, `room` px left and right: where lines keep the card's margin, the room is
+/// outside the line.
+pub fn lined_strip<E: Styled>(strip: E, room: f32) -> E {
+    if floating() { strip.mx(px(room)) } else { strip.px(px(room)) }
+}
+
 /// The [`line_box`] around a text field, which stands in its middle.
 pub fn line_field(field: Div) -> Div {
     let field = line_box(field);
@@ -678,6 +695,36 @@ pub fn pick_chip(chip: Stateful<Div>, wide: bool, error: bool, later: bool) -> S
         (false, false) => (t.accent.soft, t.text.selected),
     };
     chip.flex().items_center().min_w_0().max_w_full().when(wide, |d| d.w_full()).h(px(t.size.control_small)).pl(px(t.space.sm)).rounded(px(t.radius.small)).bg(paint(fill)).text_size(px(t.font.size.body)).text_color(paint(text))
+}
+
+/// The cross that takes a [`pick_chip`] out, to hold the sign: as high as the chip, so all of its end takes the click.
+pub fn pick_x(cell: Stateful<Div>) -> Stateful<Div> {
+    let side = px(t().size.control_small - 2. * t().size.border);
+    cell.flex_none().size(side).flex().items_center().justify_center().cursor_pointer()
+}
+
+/// A box like [`picks_box`] around what was found, a list of lines.
+pub fn found_box(lines: Vec<AnyElement>) -> Div {
+    let t = t();
+    let inner = px(t.space.xs - t.size.border);
+    div()
+        .flex()
+        .flex_col()
+        .min_h(px(t.size.control))
+        .p(inner)
+        .rounded(px(t.radius.control))
+        .border(px(t.size.border))
+        .border_color(paint(t.border.subtle))
+        .children(lines)
+}
+
+/// A button `height` high at the end of the line of a field's name that stands above the field; elsewhere it keeps its
+/// own place.
+pub fn beside_name<E: Styled>(button: E, height: f32) -> E {
+    match t().field.label {
+        FieldLabel::Inline => button,
+        FieldLabel::Stacked => button.top(px((label_line() - height) / 2.)).right_0(),
+    }
 }
 
 /// The box around a list of settings that repeat, such as a pattern's directions. `picks` while its own field takes the

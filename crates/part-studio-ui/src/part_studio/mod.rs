@@ -7385,6 +7385,8 @@ impl PartStudioView {
         // A new sketch's row has the badge and tooltip from its first free line on (live2 hm1221-userflow4 s16).
         let underdefined = self.edit.as_ref().is_some_and(|e| self.display.feature_state(e.dialog.read(cx).feature.id).is_some_and(|s| s.underdefined));
         let row = crate::ui::tree_row("editing-placeholder", true)
+            // Where the features' own rows start.
+            .when(noshape_ui::floating(), |d| d.pl(px(4.)))
             .debug_selector(|| "feature:new".into())
             .mr(px(noshape_ui::list_end()))
             .bg(pal.accent_soft)
@@ -7761,7 +7763,7 @@ impl PartStudioView {
                     // Missing selections / warnings: Onshape's 12 px yellow triangle
                     // badge on the icon's bottom right (live 2071, 2458 Refold),
                     // also on a failed feature that lost a selection (qa5 P1-18).
-                    .when(warning_badge(status, self.missing_selections(f, state, cx), rolled_back), |d| d.child(div().absolute().left(px(9.)).top(px(8.)).child(crate::assets::icon("list-warning-overlay", 12., cx))))
+                    .when(warning_badge(status, self.missing_selections(f, state, cx), rolled_back), |d| d.child(crate::ui::warning_mark(cx)))
                     .when(underdefined, |d| d.child(underdefined_badge(cx))),
             )
             .child(match self.renaming.as_ref().filter(|(rid, _, _)| *rid == f.id) {

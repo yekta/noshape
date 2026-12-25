@@ -1141,10 +1141,7 @@ impl MateDialog {
                                 .map(|d| crate::ui_script::mark(d, || format!("button:x:{label}:{row}")))
                                 .tooltip(crate::ui::tooltip(format!("Delete {text_del}")))
                                 // Live: a 16.67 px "×" (#666), 5 px padding.
-                                .px(px(5.))
-                                .text_size(px(16.67))
-                                .text_color(gpui_kit::rgb(0x666666))
-                                .child("×")
+                                .map(crate::os_ui::query_x)
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     cx.stop_propagation();
                                     this.clear_slot(field, cx);
@@ -1177,6 +1174,7 @@ impl MateDialog {
                         .absolute()
                         .top(px(1.))
                         .right(px(5.))
+                        .map(|d| noshape_ui::beside_name(d, 20.))
                         .cursor_pointer()
                         // Live: `os-param-query-list-reorder-button`, the 20 px
                         // reorder-items icon at opacity 0.5, "Reorder items".
