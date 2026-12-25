@@ -73,7 +73,7 @@ and strip buttons, segmented choices, chips and cards; not to table rows and oth
 
 **No divider next to a card** (user, 12-25). On the window's ground space alone separates: no line between cards, above a footer or under a
 top bar, and never one that touches a card or runs along its edge. A divider lives inside one card, between two groups of its content, and
-ends at the card's edge or at its padding on both sides. Bars and footers of a page of cards have the ground's own colour, and every card
+ends at the card's edge or at its padding on both sides. The card itself has no line around it, only its fill and shadow. Bars and footers of a page of cards have the ground's own colour, and every card
 keeps the same distance to the window's edge on all sides that it reaches. A line stops short of any control that sits on
 it (6 px on both sides), and runs through that control's middle; the control has a fill and an edge that show in light and dark.
 
