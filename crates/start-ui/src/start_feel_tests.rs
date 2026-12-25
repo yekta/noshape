@@ -542,3 +542,22 @@ fn a_rows_preview_is_whole(cx: &mut TestAppContext) {
     let (picture, place) = (bounds(cx, w, "doc-picture:A"), bounds(cx, w, "doc-thumb:A"));
     assert_eq!((picture.size, picture.origin), (size(px(64.), px(36.)), place.origin), "{picture:?} in {place:?}");
 }
+
+/// In the smallest window the search box gives way: the bell, help and account menus stay inside. The shortcut sheet's
+/// legend stays on the sheet (narrower still here: these key chips are plain text).
+#[gpui::test]
+fn the_menus_stay_in_the_smallest_window(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "the_menus_stay_in_the_smallest_window", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (w, view) = page(cx, "narrow");
+    VisualTestContext::from_window(w, cx).simulate_resize(size(px(900.), px(560.)));
+    draw(cx, w);
+    let menus = bounds(cx, w, "start-menus");
+    assert!(menus.right() <= px(900.), "{menus:?}");
+    cx.update_window(w, |_, window, cx| view.update(cx, |v, cx| v.toggle_shortcut_sheet(window, cx))).unwrap();
+    VisualTestContext::from_window(w, cx).simulate_resize(size(px(760.), px(560.)));
+    draw(cx, w);
+    let legend = bounds(cx, w, "shortcut-legend");
+    assert!(legend.left() >= px(19.) && legend.right() <= px(741.), "{legend:?}");
+}

@@ -7,7 +7,7 @@
 //! fixed at the bottom; a footer line with the version at the right (Onshape's
 //! copyright and Terms links are its own, rule 6 / cloud).
 
-use crate::shortcuts::{self, KeyStyle, SheetRow, Tab};
+use crate::shortcuts::{self, SheetRow, Tab};
 use crate::theme::p;
 use gpui_kit::component::scroll::ScrollableElement as _;
 use gpui_kit::component::{h_flex, v_flex};
@@ -107,25 +107,6 @@ impl Render for ShortcutsPage {
         let pal = p();
         let custom = shortcuts::current();
         let columns = COLUMNS.iter().map(|tabs| v_flex().w(relative(0.5)).flex_none().children(tabs.iter().map(|t| section(*t, &custom, cx))));
-        let chip = |style| crate::preferences_window::key_chip("example", style);
-        let floating = noshape_ui::floating();
-        let entry = |mark: AnyElement, meaning: &'static str| h_flex().flex_none().gap(px(5.)).child(mark).child(meaning);
-        let legend = h_flex()
-            .gap_x(px(14.))
-            .px(px(8.))
-            .py(px(6.))
-            .when(!floating, |d| d.border_1().border_color(pal.text))
-            // A narrow window has it in two lines.
-            .when(floating, |d| d.flex_wrap().justify_center().gap_y(px(4.)))
-            .rounded(px(noshape_ui::t().radius.control))
-            .text_size(px(14.))
-            .text_color(pal.text)
-            .child(entry(chip(KeyStyle::Customized).into_any_element(), "Customized"))
-            .child(entry(chip(KeyStyle::Default).into_any_element(), "Noshape default"))
-            .child(entry(chip(KeyStyle::Disabled).into_any_element(), "Disabled"))
-            .child(entry(crate::assets::icon("lock", 16., cx).into_any_element(), "Noshape controlled"))
-            .child(entry(crate::assets::icon("shortcut-conflict", 18., cx).into_any_element(), "Has conflict"))
-            .child(div().flex_none().child("* applies in drawing sketches"));
         v_flex()
             .size_full()
             .bg(gpui_kit::rgb(0xffffff))
@@ -150,7 +131,7 @@ impl Render for ShortcutsPage {
                     })),
             )
             // Live: the legend 10 px under the bar's top line (not centred).
-            .child(div().flex_none().h(px(72.)).pt(px(10.)).when(!noshape_ui::floating(), |d| d.border_t_1().border_color(pal.border)).flex().items_start().justify_center().child(legend))
+            .child(div().flex_none().h(px(72.)).pt(px(10.)).when(!noshape_ui::floating(), |d| d.border_t_1().border_color(pal.border)).flex().items_start().justify_center().child(noshape_app_core::shortcut_sheet::legend(cx)))
             .child(h_flex().flex_none().h(px(29.)).when(!noshape_ui::floating(), |d| d.border_t_1().border_color(crate::theme::themed(0xd0dbe5, 0x555555))).px(px(if noshape_ui::floating() { 20. } else { 240. })).justify_end().text_size(px(11.)).text_color(pal.text_muted).child(format!("({})", crate::VERSION)))
     }
 }
