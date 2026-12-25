@@ -167,8 +167,7 @@ fn the_toolbar_never_cuts_a_tool_off(cx: &mut TestAppContext) {
     cx.run_until_parked();
     let linked = cx.update(|cx| view.update(cx, |v, cx| v.linked_custom_tools(cx).is_some()));
     assert!(linked, "the linked custom features have a button");
-    // With every set collapsed they need 1105.
-    cut.extend(tools_cut_off(cx, window, 1160, "with linked custom features"));
+    cut.extend(tools_cut_off(cx, window, 1100, "with linked custom features"));
     assert!(cut.is_empty(), "{cut:#?}");
 }
 
@@ -183,9 +182,12 @@ fn tools_cut_off(cx: &mut TestAppContext, window: AnyWindowHandle, from: usize, 
         let mut shown = gpui_kit::VisualTestContext::from_window(window, cx);
         let (tools, room) = (shown.debug_bounds("tb-tools").expect("the tools"), shown.debug_bounds("tb-tools-room").expect("their room"));
         let search = shown.debug_bounds("tb-search").expect("Search tools…");
+        // A test window's text is wider than the app's font, in which the button takes 163 px.
+        let wider = search.size.width - px(163.);
+        let (room, search) = (room.right() + wider, search.right() + rail - wider);
         let end = px(width as f32 - noshape_ui::t().shell.side - noshape_ui::t().space.sm);
-        if tools.right() > room.right() + px(0.5) || search.right() + rail > end {
-            cut.push(format!("{what}, {width}: tools to {:?} of {:?}, the search to {:?} of {end:?}", tools.right(), room.right(), search.right()));
+        if tools.right() > room + px(0.5) || search > end {
+            cut.push(format!("{what}, {width}: tools to {:?} of {room:?}, the search to {search:?} of {end:?}", tools.right()));
         }
     }
     cut
