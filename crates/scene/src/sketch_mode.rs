@@ -14651,6 +14651,14 @@ fn normal_turns_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
     }
 }
 
+/// The line `p` ends and its two ends, when it is a lone line with no constraint of its own, the new one aside.
+fn bare_line(sk: &Sketch, p: EntityId) -> Option<[EntityId; 3]> {
+    let own = sk.entities().filter(|x| x.kind() == EntityKind::Line && !x.external).find_map(|x| sk.endpoints(x.id).filter(|(s, e)| *s == p || *e == p).map(|(s, e)| [x.id, s, e]))?;
+    let bare = sk.constraints().filter(|k| k.kind.entities().iter().any(|x| own.contains(x))).count() == 1
+        && !sk.entities().any(|x| x.id != own[0] && x.point_refs().iter().any(|q| own[1..].contains(q)));
+    bare.then_some(own)
+}
+
 /// A lone free line's end made coincident with what can't move (a used edge, a fixed point), or with another free line's
 /// end, or a bare line's end made the midpoint of a free line: the whole line is carried there, its length and direction
 /// kept (live maker-coincident-to-used s16: the end (40.19, 6.09) onto the used bottom line y 0 moved both ends 6.09 mm
@@ -14661,14 +14669,7 @@ fn carry_free_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
         return;
     }
     let pinned = |e: EntityId| sk.entity(e).is_some_and(|x| x.external) || sk.constraints().any(|k| k.kind == ConstraintKind::Fix { entity: e });
-    // A bare line's end: a lone line with no constraint of its own, the new one aside.
-    let line_of = |p: EntityId| sk.entities().filter(|x| x.kind() == EntityKind::Line && !x.external).find_map(|x| sk.endpoints(x.id).filter(|(s, e)| *s == p || *e == p).map(|(s, e)| [x.id, s, e]));
-    let bare = |p: EntityId| {
-        line_of(p).is_some_and(|own| {
-            sk.constraints().filter(|k| k.kind.entities().iter().any(|x| own.contains(x))).count() == 1
-                && !sk.entities().any(|x| x.id != own[0] && x.point_refs().iter().any(|q| own[1..].contains(q)))
-        })
-    };
+    let bare = |p: EntityId| bare_line(sk, p).is_some();
     let coincident = c == ConstraintTool::Coincident;
     let (end, target) = if coincident && is_point(sk, *a) && pinned(*b) {
         (*a, *b)
@@ -14677,7 +14678,7 @@ fn carry_free_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
     } else if !coincident {
         // Onto a free line's middle, a bare line goes along (live sk35-midpoint-point-line).
         let (p, l) = if is_point(sk, *a) { (*a, *b) } else { (*b, *a) };
-        let (Some([_, s, e]), Some(Curve2::Line { a: la, b: lb }), Some(at)) = (line_of(p).filter(|own| own[0] != l && bare(p)), sk.curve(l), sk.point(p)) else { return };
+        let (Some([_, s, e]), Some(Curve2::Line { a: la, b: lb }), Some(at)) = (bare_line(sk, p).filter(|own| own[0] != l), sk.curve(l), sk.point(p)) else { return };
         let shift = (la + lb) * 0.5 - at;
         for q in [s, e] {
             if let Some(x) = sk.point(q) {
@@ -14688,6 +14689,12 @@ fn carry_free_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
     } else if is_point(sk, *a) && is_point(sk, *b) && bare(*a) != bare(*b) {
         // Two free lines' ends: the bare one goes along, in either pick order (live sk35-coincident-points-ab/-ba).
         if bare(*a) { (*a, *b) } else { (*b, *a) }
+    } else if let (Some([l, ..]), Some([m, ..])) = (bare_line(sk, *a), bare_line(sk, *b))
+        && coincident
+        && l != m
+    {
+        // Both bare: the second pick's line goes along (live sk544-coincident-presel-order).
+        (*b, *a)
     } else {
         return;
     };
@@ -14935,6 +14942,23 @@ fn level_lines(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
     {
         let d = b - a;
         let _ = sk.set_point(q, a + if want.dot(d) >= 0.0 { want } else { -want } * d.length());
+        return;
+    }
+    // Two bare lines' ends: the second's line turns as a whole about the first end onto its level (live
+    // sk544-horizontal-two-points, sk546-drag-horizontal-points: (25.06, 12.18)-(35.02, 20.18) about (15.11, 8.09)).
+    if let [p, q] = *ids
+        && let (Some([l, ..]), Some([m, s, e])) = (bare_line(sk, p), bare_line(sk, q))
+        && l != m
+        && let (Some(about), Some(at)) = (sk.point(p), sk.point(q))
+        && at.distance(about) > 1e-12
+    {
+        let d = at - about;
+        let turn = DVec2::new(d.x, -d.y).normalize().rotate(if want.dot(d) >= 0.0 { want } else { -want });
+        for x in [s, e] {
+            if let Some(v) = sk.point(x) {
+                let _ = sk.set_point(x, about + turn.rotate(v - about));
+            }
+        }
         return;
     }
     for &l in ids {
@@ -27593,6 +27617,28 @@ mod tests {
         assert!(solve_after_constraint(&mut sk, c, &[p, q]));
         assert!((sk.point(p).unwrap() - mm(-9.913, 10.051)).length() < 1e-9, "the first stays");
         assert!((sk.point(q).unwrap() - mm(21.146, 10.051)).length() < 0.01e-3, "{:?}", sk.point(q));
+    }
+
+    /// Two lines tied by nothing: the second pick's line goes along with its end, turned about the first pick by
+    /// Horizontal (live sk544-horizontal-two-points), shifted by Coincident (live sk544-coincident-presel-order).
+    #[test]
+    fn a_bare_lines_end_levelled_or_joined_to_anothers_takes_its_line_along() {
+        let cases = [
+            (ConstraintTool::Horizontal, [15.11, 8.09], [25.06, 12.18, 35.02, 20.18], [25.87, 8.09, 38.12, 11.71]),
+            (ConstraintTool::Coincident, [15.11, 10.04], [20.09, 14.13, 30.04, 20.18], [15.11, 10.04, 25.06, 16.09]),
+        ];
+        for (c, end, line, after) in cases {
+            let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+            let mut sk = Sketch::new();
+            let a = sk.add_line(mm(5.16, 5.07), mm(end[0], end[1]));
+            let b = sk.add_line(mm(line[0], line[1]), mm(line[2], line[3]));
+            let ((s, e), (p, q)) = (sk.endpoints(a).unwrap(), sk.endpoints(b).unwrap());
+            assert!(apply_constraint(&mut sk, c, &[e, p]).is_ok());
+            assert!(solve_after_constraint(&mut sk, c, &[e, p]));
+            for (id, at) in [(s, mm(5.16, 5.07)), (e, mm(end[0], end[1])), (p, mm(after[0], after[1])), (q, mm(after[2], after[3]))] {
+                assert!((sk.point(id).unwrap() - at).length() < 0.02e-3, "{c:?} {:?} {at:?}", sk.point(id));
+            }
+        }
     }
 
     /// Live2 11-17 part 2b: Horizontal / Vertical on two lines, one each; both turn about their midpoints.
