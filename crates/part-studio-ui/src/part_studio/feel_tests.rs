@@ -2289,7 +2289,8 @@ fn an_edge_reaches_over_its_face_to_the_pick_squares_corner(cx: &mut TestAppCont
 /// Live2 hm1220-edgepick none-tilt / none13-tilt (lead EDGE-PIXEL-PICK): the 40 × 30 × 10 block in Top view turned 5° up
 /// (Ctrl+Up) at 5.625 px a mm, the front face a 4.9 px strip under the top face. The pointer's pixel 6 px above the
 /// front-top edge (its line 6.097 px off, 0.597 px past the pick square) lights the top face, 4 px above it the edge; 7 px
-/// below the front-bottom edge's midpoint, over the Top plane, the midpoint; 7 px below that edge at x 13, the plane.
+/// below the front-bottom edge's midpoint, over the Top plane, the midpoint where it's selected (the click took it off
+/// again in both takes), else the plane (hm1225-edgemid-face t1); 7 px below that edge at x 13, the plane.
 #[gpui::test]
 fn a_tilted_level_edge_and_its_midpoint_reach_as_live(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
@@ -2320,7 +2321,12 @@ fn a_tilted_level_edge_and_its_midpoint_reach_as_live(cx: &mut TestAppContext) {
         (along_front(0.01), along_front(0.0), v.viewport.read(cx).project(mm(20.0, 0.0, 10.0)).unwrap())
     });
     let mut wrong = Vec::new();
-    for (x, k, want) in [(20.0, -6.0, "top face"), (20.0, -4.0, "top edge"), (13.0, -6.0, "top face"), (13.0, -4.0, "top edge"), (13.0, 12.0, "Top plane"), (20.0, 12.0, "bottom midpoint")] {
+    let cells = [(20.0, -6.0, "top face"), (20.0, -4.0, "top edge"), (13.0, -6.0, "top face"), (13.0, -4.0, "top edge"), (13.0, 12.0, "Top plane"), (20.0, 12.0, "Top plane"), (20.0, 12.0, "bottom midpoint")];
+    for (i, (x, k, want)) in cells.into_iter().enumerate() {
+        if i + 1 == cells.len() {
+            let midpoint = Reference::Implicit { on: Box::new(bottom_edge.clone()), inference: noshape_model::reference::Inference::Midpoint };
+            cx.update(|cx| view.update(cx, |v, _| v.selection = vec![midpoint]));
+        }
         let at = DVec2::new(q.x.floor() - (20.0 - x) * 5.625, q.y.floor() + k).floor();
         pointer.move_to(cx, &view, DVec2::new(1500.0, 900.0).min(at + DVec2::new(300.0, 300.0)));
         pointer.move_to(cx, &view, at);
@@ -2335,6 +2341,65 @@ fn a_tilted_level_edge_and_its_midpoint_reach_as_live(cx: &mut TestAppContext) {
         };
         if got != want {
             wrong.push(format!("x {x} {k:+} px: {want}, lit {lit:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// Live2 hm1225-edgemid-face t1 (Top view, a box on a plate): beside the middle of the box's right edge over the plate, and
+/// of the plate's own over the background, a click coming from far takes the midpoint up to 4 px out, at 6 and 8 px what
+/// lies there; after resting on the middle the midpoint is taken out to 8 px.
+#[gpui::test]
+fn an_edges_midpoint_is_reached_by_way_of_its_edge(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[-40, -30], [30, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "5 mm", "operationType": "NEW" } },
+        { "type": "newSketch", "name": "Sketch 2", "plane": "Top", "shapes": [{ "corner_rectangle": [[-20, -10], [10, 14]] }] },
+        { "type": "extrude", "name": "Extrude 2", "params": { "entities": ["Sketch 2 region 0"], "endBound": "BLIND", "depth": "15 mm", "operationType": "NEW" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "edgemid-face", Some(start));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Solid).count() == 2);
+    at_scale(cx, window, 1.0);
+    let mm = |x: f64, y: f64, z: f64| glam::DVec3::new(x, y, z) * 1e-3;
+    cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+        let h = vp.size().y;
+        vp.camera.set_view(noshape_render::StandardView::Top);
+        vp.camera.target = mm(5.0, 1.0, 5.0);
+        vp.camera.distance = 1e-3 / 5.5 * h * 0.5 / (vp.camera.fov_y * 0.5).tan();
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    let mut wrong = Vec::new();
+    for (middle, outside) in [(mm(10.0, 2.0, 15.0), "face"), (mm(30.0, 0.0, 5.0), "no edge")] {
+        let q = cx.update(|cx| view.read(cx).viewport.read(cx).project(middle).unwrap()).floor();
+        for rested in [false, true] {
+            for out in [0.0, 2.0, 4.0, 6.0, 8.0] {
+                let want = if rested || out < 5.0 { "midpoint" } else { outside };
+                cx.update(|cx| view.update(cx, |v, _| {
+                    v.selection.clear();
+                    v.ui.last_click = None;
+                }));
+                pointer.move_to(cx, &view, q + DVec2::new(50.0, -70.0));
+                if rested {
+                    pointer.move_to(cx, &view, q);
+                }
+                let at = q + DVec2::new(out, 0.0);
+                pointer.move_to(cx, &view, at);
+                pointer.click(cx, &view, at);
+                let taken = cx.update(|cx| view.read(cx).selection.clone());
+                let got = match taken.as_slice() {
+                    [Reference::Implicit { .. }] => "midpoint",
+                    [Reference::Edge(_)] => "edge",
+                    [Reference::Face(_)] => "face",
+                    _ => "no edge",
+                };
+                if got != want {
+                    wrong.push(format!("{out} px out of {middle:?}, rested {rested}: {want}, took {taken:?}"));
+                }
+            }
         }
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));

@@ -4976,10 +4976,11 @@ impl PartStudioView {
         in_midpoint_window(mid, p.floor(), if lit { 8.5 } else { 7.5 }).then_some(edge)
     }
 
-    /// Off the part (the pointer over the background or a plane), the edge whose midpoint is within
+    /// Off the part (the pointer over the background or a plane), the edge whose selected midpoint is within
     /// [`MIDPOINT_OFF_PART_PX`] of the pointer's pixel on both axes, its edge out of reach (live2 hm1220-edgepick none-tilt
-    /// and use-tilt +12: 7.0 px below the bottom edge's midpoint over the Top plane the midpoint is taken; 7 px below the
-    /// edge away from it, the plane).
+    /// t1 s99-s106, t2 s73-s78: the click 7.0 px below the bottom edge's midpoint takes it off again; 7 px below the edge
+    /// away from it, the plane). One not selected is only reached by way of its edge (hm1225-edgemid-face t1: 6 and 8 px
+    /// out from far, the plane; out to 8 px after resting on it).
     fn midpoint_off_part(&self, cx: &App) -> Option<Reference> {
         if self.ui.hover_pick.as_ref().is_some_and(|t| t.kind != PickKind::Plane) {
             return None;
@@ -4995,6 +4996,7 @@ impl PartStudioView {
                 let d = (at - vp.project(self.edge_midpoint(&t.reference)?)?.round()).abs();
                 (d.x <= MIDPOINT_OFF_PART_PX && d.y <= MIDPOINT_OFF_PART_PX).then(|| (t.reference.clone(), d.length_squared()))
             })
+            .filter(|(e, _)| self.selection.iter().any(|r| matches!(r, Reference::Implicit { on, inference: noshape_model::reference::Inference::Midpoint } if **on == *e)))
             .min_by(|a, b| a.1.total_cmp(&b.1))
             .map(|(e, _)| e)
     }
@@ -6341,7 +6343,7 @@ const TOOL_MIDPOINT_WINDOW_PX: f64 = 10.0;
 /// A shown sketch curve's midpoint takes only the pick square (live pick-matrix-1203 pk-ps-line-z0 / pk-ps-arc-z0: the
 /// curve with its midpoint (-6.8, 8.1) and (4.0, -6.0) px off).
 pub(super) const SKETCH_MIDPOINT_WINDOW_PX: f64 = 5.0;
-/// How far from a part edge's midpoint, each way, the pointer off the part takes it ([`PartStudioView::midpoint_off_part`]).
+/// How far from a part edge's selected midpoint, each way, the pointer off the part takes it ([`PartStudioView::midpoint_off_part`]).
 const MIDPOINT_OFF_PART_PX: f64 = 7.0;
 
 /// Whether sketch tool `t` picks a part edge's midpoint as a point.
