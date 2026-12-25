@@ -13126,7 +13126,8 @@ fn prune_exprs(data: &mut SketchData) {
 /// Whether the pressed point, line, circle or arc can't leave its place: a point fully held; a line whose ends can't go
 /// across it both ways, though one slides along it (live ss-sketch-drag-under-defined s46: a rectangle's side from the
 /// Origin) or over a crest on one side only (live2 hm1223-arcsdrag s194); a circle's centre and radius. Not a line held
-/// at one end that could turn (live2 hm1223-defbox: from the Origin, a drag that moves nothing). `by`: how far to try.
+/// at one end that could turn (live2 hm1223-defbox: from the Origin, a drag that moves nothing), nor the middle a free
+/// polygon was drawn to (live2 hm1225-poly-drag s47). `by`: how far to try.
 fn held_in_place(sk: &Sketch, handle: DragHandle, by: f64) -> bool {
     let tries = |h: DragHandle, at: DVec2, u: DVec2, moved: &dyn Fn(&Sketch) -> f64| {
         [by, -by].into_iter().all(|d| {
@@ -13141,7 +13142,7 @@ fn held_in_place(sk: &Sketch, handle: DragHandle, by: f64) -> bool {
         !free(DVec2::X) && !free(DVec2::Y)
     };
     let id = match handle {
-        DragHandle::Point(p) => return point_held(p),
+        DragHandle::Point(p) => return !sk.free_polygon_middle(p) && point_held(p),
         DragHandle::Entity { id, .. } => id,
     };
     match sk.curve(id) {
@@ -20502,6 +20503,20 @@ mod tests {
         let end = d.sketch.point(p[2]).unwrap();
         assert!(end.distance(mm(30.0, 20.0)) < 1e-9, "the arc's end is at {} mm", end * 1e3);
         assert_eq!(ed.selection, vec![top]);
+    }
+
+    /// Live2 hm1225-poly-drag s47, hm1224-rare-poly s214: the middle a free polygon was drawn to, dragged up and right,
+    /// moves nothing and selects nothing (ours box-selected it).
+    #[test]
+    fn a_free_polygons_clicked_middle_dragged_selects_nothing() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Select);
+        ed.world_per_px = 0.275365e-3;
+        d.sketch.polygon(mm(-60.0, 35.0), mm(-40.0, 35.0), 6, false).unwrap();
+        let before = d.sketch.clone();
+        drag(&mut ed, &mut d, mm(-40.0, 35.0), mm(-36.0, 42.0));
+        assert!(ed.selection.is_empty(), "{:?}", ed.selection);
+        assert!(before.entities().eq(d.sketch.entities()), "nothing moved");
     }
 
     /// Live ss-sketch-drag-fully-defined s82 and ev1214-session-sketch-over-constrained s117: a line that can't move,

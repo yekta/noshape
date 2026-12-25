@@ -353,19 +353,28 @@ impl Sketch {
         Some(before)
     }
 
+    fn free_polygon(&self, handle: DragHandle) -> Option<PolygonParts> {
+        let centres: HashSet<EntityId> = self.constraints().filter_map(|c| match c.kind {
+            ConstraintKind::CircularPatternLink { center, .. } => Some(center),
+            _ => None,
+        }).collect();
+        centres.into_iter().filter_map(|cp| self.polygon_parts(cp)).find(|p| match handle {
+            DragHandle::Point(id) => p.points.contains(&id),
+            DragHandle::Entity { id, .. } => p.lines.contains(&id),
+        }).filter(|p| !p.pinned)
+    }
+
+    /// Whether `p` is the side's middle a polygon held by nothing else was drawn to: dragged, it moves nothing.
+    pub fn free_polygon_middle(&self, p: EntityId) -> bool {
+        self.free_polygon(DragHandle::Point(p)).is_some_and(|g| g.middles.contains(&p))
+    }
+
     /// A polygon held by nothing else, dragged to `to` (live2 hm1225-poly-drag, -drag2, two takes each). Inscribed (drawn
     /// to a side's middle): a corner takes its size and turn along about the centre, the middle drawn to moves nothing.
     /// Circumscribed (drawn to a corner): it moves whole, a corner to the pointer, a side straight out or in. The handle
     /// and where the drag then holds it, and the geometry replaced.
     pub fn place_free_polygon(&mut self, handle: DragHandle, to: DVec2) -> Option<((DragHandle, DVec2), Replaced)> {
-        let centres: HashSet<EntityId> = self.constraints().filter_map(|c| match c.kind {
-            ConstraintKind::CircularPatternLink { center, .. } => Some(center),
-            _ => None,
-        }).collect();
-        let p = centres.into_iter().filter_map(|cp| self.polygon_parts(cp)).find(|p| match handle {
-            DragHandle::Point(id) => p.points.contains(&id),
-            DragHandle::Entity { id, .. } => p.lines.contains(&id),
-        }).filter(|p| !p.pinned)?;
+        let p = self.free_polygon(handle)?;
         let c = self.point(p.cp)?;
         let still = DVec2::X;
         match handle {
