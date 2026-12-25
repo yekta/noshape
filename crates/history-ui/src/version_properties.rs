@@ -429,7 +429,7 @@ impl Render for ItemProperties {
                 .w_full()
                 .gap(px(15.))
                 .child(group(label("Name", true), noshape_ui::page_input(crate::os_ui::input_h(Input::new(&self.name), 34.).text_size(px(14.)), false).into_any_element()))
-                .child(group(label("Description", false), Textarea::new(&self.description).h(px(56.)).text_size(px(14.)).into_any_element()))
+                .child(group(label("Description", false), noshape_ui::page_input(Textarea::new(&self.description).h(px(56.)).text_size(px(14.)), false).into_any_element()))
                 .child(group(label("Category", false), gray_box(category.to_string(), true).into_any_element())),
         };
         let (can_undo, can_redo) = (self.at > 0, self.at + 1 < self.history.len());

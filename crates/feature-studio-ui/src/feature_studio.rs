@@ -1992,7 +1992,7 @@ impl FeatureStudioView {
                         this.outline = None;
                         cx.notify();
                     }))
-                    .child(div().w(px(202.)).child(crate::os_ui::input_h(Input::new(&field), 31.).text_size(px(14.))))
+                    .child(div().w(px(202.)).child(noshape_ui::page_input(crate::os_ui::input_h(Input::new(&field), 31.).text_size(px(14.)), false)))
                     .child(div().mt(px(10.)).text_size(px(11.)).line_height(px(16.)).text_color(pal.text_muted).child(count))
                     .children(empty)
                     .child(v_flex().id("fs-outline-list").mt(px(4.)).overflow_y_scroll().children(rows)),
