@@ -1,4 +1,4 @@
-# look: handoff (2026-12-25, 21:00 UTC)
+# look: handoff (2026-12-25, 21:06 UTC)
 
 Owns the icons, the 3D view's look and the view cube, and the new look of Documents, Preferences, company settings, history, releases, Feature Studio, section view, Isolate, the analysis panels, tool search, shortcuts, help
 (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`). The new look shows only with `NOSHAPE_THEME=light|dark`; Classic is to stay v0.4.111's, pixel for pixel.
@@ -19,7 +19,7 @@ Owns the icons, the 3D view's look and the view cube, and the new look of Docume
 
 **Context:** `grep -n` first, at most 40 lines cut at 160 characters, `git diff --stat` instead of the diff; a picture only when a script has shown that it changed.
 
-## NOW 1: in the land queue (vibe2)
+## NOW 1: in the land queue (vibe2); at 21:03 `4c226d73` was being checked and `af278da0` waited behind it
 
 - `4c226d73` (branch `agent/look-shadow`, queued 20:39): shadows never cut, the one 40 px title bar, Documents' icon rooms, tops and headers, and the mended test.
   Proof on ymini: 20 of 20 on a clean build; with 0.9 s frames the old test fails 3 of 3 ("an edge no longer selected", as in the queue), the new one passes 3 of 3.
@@ -37,18 +37,23 @@ settings, history, releases and Feature Studio on today's tokens: `noshape_ui::r
 `own` in Classic, so design's five sizes only change those three. The code editor keeps its own sizes. The style guard also sees dead space written with `room(`.
 - Clippy clean and 2122 crate tests passed before the merge; clippy clean after it. The last two commits (Help, points 10 to 12): clippy runs as `hn` on ymini2, then
   tests again (`t3.sh`).
-- Pictures on spark, both queued: `sk` (48 jobs, 200 %, light and dark; builds the merged tree without the last two commits as `bin/s9`), then `hc1` and `hc2` (Classic light and dark
+- Pictures on spark, three tickets queued at 21:03: `sk` (48 jobs, 200 %, light and dark; builds the merged tree without the last two commits as `bin/s9`), then `hc1` and `hc2` (Classic light and dark
   against v0.4.111, `ccmp2.py`). **The lead wants the paths of Preferences, history and releases, light and dark, after a check in crops at 200 %.**
 - Look at in the crops: table heads against their rows (side rooms 8, 10, 11 become 8 or 12), popups with a fixed `top` (history_panel.rs, release_dialog.rs:2074, prefs_export_rules.rs:195)
   under rows that are 32 now, not 28 to 36. They go onto design's `menu_gap`.
 - One wanted Classic difference: Documents' filter lists open under their field, as live, not at the pointer. Tell the lead with the pictures.
 - When landed: remove its worktree and the copies `~/agents/look-next` (spark) and `~/noshape-host/agents/look-panels` (ymini2).
 
-Waiters to start again after a compaction: `bash /root/look-scratch/wake.sh hn sk hc1 hc2` in the background (up to 2 h).
+Running in the background at 21:03 (they report by themselves; if gone: `wake.sh hn sk hc1 hc2` with a 2 h limit, the default is 30 min and stops the wait): `c3.sh hn`, `wake.sh sk`,
+`col.sh hc1`, `ks.sh hc2 5`. A stopped wait doesn't stop spark's ticket: fetch it with `col.sh <run>`, don't queue it again.
+
+**Next, in this order:** what `hn` says (mend, rerun, then `t3.sh ht ymini2 look-panels` with ui, app-core, history-ui, start-ui, release-ui, preferences-ui, feature-studio-ui, part-studio-ui,
+assembly-ui, variable-studio-ui and noshape); both lands checked as above; `sk` in crops, paths to the lead; `hc1` and `hc2` with `ccmp2.py`; then more things drawn twice: table heads
+(mouse_prefs.rs, doc_panels.rs, start_window.rs, custom_props.rs), radios (prefs_general.rs), the update card's buttons (with design's five sizes).
 
 ## Icons: STOPPED (the lead, ~19:26: the user rejected both sets)
 
-Draw none, land none. The lead waits for the user's word on a new set (`/root/lead-scratch/icons6/sheet.png`). My drawings stay on branch `agent/look-icons` (`9d842f136a`) only until then; use none of them.
+Draw none, land none. The lead's fourth set is with the user. My drawings stay on branch `agent/look-icons` (`9d842f136a`) only until then; use none of them.
 
 ## My screens and their state
 
