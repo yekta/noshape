@@ -3315,6 +3315,11 @@ impl SketchEditor {
                 best = Some(Inference { kind: InferenceKind::Quadrant, position: q, entity: None, reference: Some(c), constraints: Vec::new(), distance: (q - p).length(), priority: 1 });
             }
         }
+        // 3 point arc: its third point takes nothing from a curve beside it (live ar466-3pt-inference s49: 4.7 px off a
+        // circle's rim the arc goes through the click).
+        if self.tool == Tool::Arc3 && self.clicks.len() == 2 && best.as_ref().is_some_and(|i| i.kind == InferenceKind::OnCurve && i.constraints.len() == 1) {
+            best = None;
+        }
         // 3 point arc: snap to the exact semicircle over the ends when the pointer is within reach of it (on screen).
         if self.tool == Tool::Arc3
             && self.clicks.len() == 2
@@ -22949,6 +22954,28 @@ mod tests {
         assert!(mid && (c - mm(10.0, 0.0)).length() < 1e-9, "snapped: centre {c:?}, midpoint {mid}");
         let (c, mid) = arc(mm(10.0, 11.0));
         assert!(!mid && (c - mm(10.0, 0.0)).length() > 1e-6, "free: centre {c:?}, midpoint {mid}");
+    }
+
+    /// Live ar466-3pt-inference s49: a 3 point arc's third click 4.7 px outside a circle's rim goes through the click.
+    #[test]
+    fn a_three_point_arcs_third_click_beside_a_circle_goes_through_the_click() {
+        let q = |x: f64, y: f64| v(x, y) * LIVE_WPP;
+        let (mut ed, mut d) = editor(Tool::Line);
+        ed.world_per_px = LIVE_WPP;
+        for (tool, clicks) in [(Tool::Line, [q(40.0, 40.0), q(160.0, 40.0)].as_slice()), (Tool::Circle, &[q(240.0, 120.0), q(280.0, 120.0)]), (Tool::Arc3, &[q(162.0, 42.0), q(241.0, 42.0), q(200.0, 100.0)])] {
+            if ed.tool != tool {
+                ed.set_tool(tool);
+            }
+            for p in clicks {
+                live_walk(&mut ed, &mut d, *p);
+                click(&mut ed, &mut d, *p);
+            }
+            ed.cancel();
+            ed.cancel();
+        }
+        let a = d.sketch.entities().find(|e| e.kind() == EntityKind::Arc).map(|e| e.id).expect("an arc");
+        let off = d.sketch.curve(a).unwrap().distance(q(200.0, 100.0)) / LIVE_WPP;
+        assert!(off < 0.6, "{off} px off the click");
     }
 
     /// Live sketch-3pt-arc-reversed-sides s5: in the iso view (Top foreshortened) the third click at (10, -6) is 4 mm
