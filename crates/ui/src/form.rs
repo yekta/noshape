@@ -393,7 +393,7 @@ pub fn field_frame() -> Option<(Hsla, Hsla)> {
 }
 
 /// The box of an input whose outline or underline `field` already has: themes with filled fields fill it instead, and
-/// outline it only while its line has a colour (the keyboard's, an error's).
+/// outline it only while its line has a colour (the keyboard's, an error's). A tint of its own stays, white doesn't.
 pub fn input_box<E: Styled>(mut field: E) -> E {
     let t = t();
     if t.field.style == FieldStyle::Underlined {
@@ -401,7 +401,8 @@ pub fn input_box<E: Styled>(mut field: E) -> E {
     }
     let style = field.style();
     let line = style.border_color.filter(|line| line.s > 0.25);
-    let tinted = line.is_some() && style.background.is_some();
+    let white = gpui_kit::Fill::from(gpui_kit::rgb(0xffffff));
+    let tinted = line.is_some() && style.background.as_ref().is_some_and(|own| *own != white);
     let tight = style.padding.left.is_none();
     let joined_right = style.corner_radii.top_left.is_some() && style.corner_radii.top_right.is_none();
     let radius = px(t.radius.control);
