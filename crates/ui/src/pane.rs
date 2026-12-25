@@ -2,7 +2,7 @@
 
 use crate::{apart_across, floating, form_edge, group_box, side_button, key_fill, medium, menu_frame, modal, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{Div, Hsla, InteractiveElement, Stateful, Styled, px, relative};
+use gpui_kit::{Div, Hsla, InteractiveElement, Pixels, Stateful, Styled, px, relative};
 use noshape_theme::{FieldStyle, TabStyle};
 
 /// The row a pane's tabs stand in: Current document | Other documents.
