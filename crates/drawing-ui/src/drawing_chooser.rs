@@ -337,8 +337,8 @@ impl DrawingEditor {
         let ed = cx.entity();
         let desc = self.chooser.desc;
         h_flex()
-            .pl(px(6.))
-            .pr(px(2.))
+            .pl(px(noshape_ui::side_room(6.)))
+            .pr(px(noshape_ui::side_room(2.)))
             .pt(px(6.))
             .joined()
             .gap(px(5.))
@@ -776,7 +776,7 @@ impl DrawingEditor {
         };
         let nav = |id: &'static str, icon: &'static str, tip: &'static str| div().id(id).size(px(22.)).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.small)).cursor_pointer().hover(|d| d.bg(pal.row_hover)).child(crate::ui::glyph(icon, 14., pal.text)).tooltip(crate::ui::tooltip(tip));
         h_flex()
-            .px(px(6.))
+            .px(px(noshape_ui::side_room(6.)))
             .py(px(4.))
             .joined()
             .gap(px(4.))
@@ -843,7 +843,7 @@ impl DrawingEditor {
                 h_flex()
                     .id(SharedString::from(format!("dr-ch-rel-{i}")))
                     .min_h(px(38.))
-                    .px(px(6.))
+                    .px(px(noshape_ui::side_room(6.)))
                     .gap(px(8.))
                     .cursor_pointer()
                     .map(noshape_ui::list_item)
@@ -866,7 +866,7 @@ impl DrawingEditor {
                 h_flex()
                     .id(SharedString::from(format!("dr-ch-ov-{i}")))
                     .h(px(28.))
-                    .px(px(10.))
+                    .px(px(noshape_ui::side_room(10.)))
                     .gap(px(6.))
                     .cursor_pointer()
                     .text_size(px(13.33))
@@ -892,12 +892,13 @@ impl DrawingEditor {
     fn render_other_documents(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         let blue = gpui_kit::rgb(0x1651b0);
-        let row = |id: SharedString| h_flex().id(id).h(px(32.)).pl(px(16.)).pr(px(6.)).gap(px(6.)).cursor_pointer().text_size(px(14.)).map(noshape_ui::list_item).hover(|d| d.bg(pal.row_hover));
+        let row = |id: SharedString| h_flex().id(id).h(px(32.)).pl(px(noshape_ui::side_room(16.))).pr(px(noshape_ui::side_room(6.))).gap(px(6.)).cursor_pointer().text_size(px(14.)).map(noshape_ui::list_item).hover(|d| d.bg(pal.row_hover));
         let mut col = v_flex().flex_1().min_h_0();
         let has_text = self.chooser.url.as_ref().is_some_and(|s| !s.read(cx).value().trim().is_empty());
         col = col.child(
             h_flex()
                 .m(px(6.))
+                .mx(px(noshape_ui::side_room(6.)))
                 .child(div().flex_1().children(self.chooser.url.as_ref().map(|s| Input::new(s).small())))
                 .child(div().id("dr-ch-other-search").w(px(30.)).h(px(26.)).flex().items_center().justify_center().cursor_pointer().child(crate::ui::glyph("search", 18., if has_text { blue } else { gpui_kit::rgb(0xcccccc) })).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.search_other(cx)))),
         );
@@ -915,7 +916,7 @@ impl DrawingEditor {
         col = col.child(
             h_flex()
                 .h(px(32.))
-                .px(px(6.))
+                .px(px(noshape_ui::side_room(6.)))
                 .gap(px(4.))
                 .border_b_1()
                 .border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee)))
@@ -973,9 +974,9 @@ impl DrawingEditor {
         // (a 2 px blue underline, a dark ▼).
         let row = |label: &'static str, value: &'static str, focused: bool| {
             h_flex()
-                .h(px(28.))
-                .px(px(6.))
-                .child(div().w(px(105.)).flex_none().text_size(px(12.)).child(label))
+                .h(px(noshape_ui::line_row(28.)))
+                .px(px(noshape_ui::side_room(6.)))
+                .child(div().w(px(105.)).mr(noshape_ui::name_gap()).flex_none().text_size(px(12.)).child(label))
                 .child(
                     h_flex()
                         .flex_1()
@@ -983,6 +984,7 @@ impl DrawingEditor {
                         .px(px(4.))
                         .map(|d| if focused { d.border_b_2().border_color(gpui_kit::rgb(0x1651b0)) } else { d.border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))) })
                         .text_size(px(12.))
+                        .map(noshape_ui::line_box)
                         .text_color(gpui_kit::rgb(0xaaaaaa))
                         .child(div().flex_1().child(value))
                         .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., gpui_kit::rgb_static(if focused { 0x555555 } else { 0xaaaaaa }))),
@@ -990,7 +992,7 @@ impl DrawingEditor {
         };
         v_flex()
             .id("dr-insert-empty")
-            .w(px(247.))
+            .w(px(crate::drawing_insert::insert_view_width()))
             .flex_none()
             .bg(pal.dialog_bg)
             .map(noshape_ui::drawing_card)
@@ -998,14 +1000,14 @@ impl DrawingEditor {
             .child(
                 noshape_ui::drawing_bar(28., 6.)
                     .child(noshape_ui::drawing_title("Insert view"))
-                    .child(div().id("die-close").w(px(28.)).h(px(28.)).flex().items_center().justify_center().cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .child(div().id("die-close").w(px(28.)).h(px(28.)).flex().items_center().justify_center().cursor_pointer().map(|d| if noshape_ui::floating() { noshape_ui::drawing_cancel(d) } else { d }).child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.insert.chooser = None;
                         this.insert.panel = false;
                         cx.notify();
                     }))),
             )
             .child(
-                div().px(px(4.)).py(px(2.)).child(
+                div().px(px(noshape_ui::side_room(4.))).py(px(2.)).child(
                     h_flex()
                         .id("die-insert")
                         .h(px(26.))
@@ -1017,7 +1019,7 @@ impl DrawingEditor {
                         .text_size(px(13.33))
                         .cursor_pointer()
                         .map(|d| crate::ui_script::mark(d, || "button:Insert".into()))
-                        .map(noshape_ui::pane_button)
+                        .map(noshape_ui::line_box)
                         .child(crate::assets::icon("insert", 16., cx))
                         .child("Insert")
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.open_insert_chooser(cx))),
@@ -1026,7 +1028,7 @@ impl DrawingEditor {
             .child(row("View orientation", "Front", false))
             .child(row("View scale", "", true))
             .child(row("View simplification", "Auto", false))
-            .child(h_flex().h(px(26.)).px(px(6.)).gap(px(6.)).text_size(px(12.)).child(noshape_ui::check_frame(div().size(px(12.)).border_1().border_color(gpui_kit::rgb(0xbbbbbb)).rounded(px(2.)), false)).child("Show sketch appearances"))
+            .child(h_flex().h(px(26.)).px(px(noshape_ui::side_room(6.))).mb(px(noshape_ui::row_gap(0.))).gap(px(6.)).text_size(px(12.)).child(noshape_ui::check_frame(div().size(px(12.)).border_1().border_color(gpui_kit::rgb(0xbbbbbb)).rounded(px(2.)), false)).child("Show sketch appearances"))
             .into_any_element()
     }
 
@@ -1112,7 +1114,7 @@ impl DrawingEditor {
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
         };
-        let row_base = |id: SharedString, indent: f32| h_flex().id(id).min_h(px(22.)).pl(px(6. + indent)).pr(px(6.)).gap(px(6.)).cursor_pointer().map(noshape_ui::list_item).hover(|d| d.bg(pal.row_hover)).text_size(px(13.33));
+        let row_base = |id: SharedString, indent: f32| h_flex().id(id).min_h(px(22.)).pl(px(noshape_ui::side_room(6.) + indent)).pr(px(noshape_ui::side_room(6.))).gap(px(6.)).cursor_pointer().map(noshape_ui::list_item).hover(|d| d.bg(pal.row_hover)).text_size(px(13.33));
         let mut list = v_flex().id("dr-chooser-list").flex_1().min_h_0().overflow_y_scroll()
             // A press in the list takes the focus from the search box (live drw-insert-view-top-1to1 s2: the row's).
             .on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, window, cx| window.focus(&this.focus, cx)));
@@ -1164,8 +1166,8 @@ impl DrawingEditor {
                             .debug_selector(move || format!("dr-ch-ps-{id}"))
                             .map(|d| crate::ui_script::mark(d, move || format!("list_row:{shown}")))
                             .h(px(40.))
-                            .pl(px(2.))
-                            .pr(px(6.))
+                            .pl(px(noshape_ui::side_room(2.)))
+                            .pr(px(noshape_ui::side_room(6.)))
                             .gap(px(6.))
                             .cursor_pointer()
                             .map(noshape_ui::list_item)
@@ -1305,7 +1307,7 @@ impl DrawingEditor {
         // Live (drawing/1394, dom/d2-picker-current): 30 px `os-button os-clear`
         // toggles 35 px apart; on = `os-active` (#eaeaea pressed in under a
         // #b6b6b6 top edge, as the assembly list's ≡).
-        let mut filters = h_flex().h(px(34.)).pl(px(7.)).pr(px(6.)).joined().gap(px(5.));
+        let mut filters = h_flex().h(px(noshape_ui::setting_row(34.))).pl(px(noshape_ui::side_room(7.))).pr(px(noshape_ui::side_room(6.))).joined().gap(px(5.));
         for (i, (tip, icon)) in FILTERS.iter().enumerate() {
             if present & (1 << i) == 0 {
                 continue;
@@ -1320,7 +1322,7 @@ impl DrawingEditor {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .rounded(px(2.))
+                    .rounded(noshape_ui::corner(2.))
                     .cursor_pointer()
                     .map(|d| noshape_ui::pane_tool(d, on, gpui_kit::rgb(0xeaeaea)))
                     .when(on && !noshape_ui::floating(), |d| d.border_l_1().border_r_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xe4e4e4))).child(div().absolute().top_0().left_0().right_0().h(px(1.)).bg(gpui_kit::rgb(0xb6b6b6))))
@@ -1387,6 +1389,7 @@ impl DrawingEditor {
         let sub_tabs = h_flex()
             .border_b_1()
             .border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee)))
+            .map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(0.)))
             // (Select a BOM: assemblies only.)
             .when(!self.chooser.bom, |h| {
                 h.child(tab_btn("dr-ch-ps", "Part Studios", tab == 0).debug_selector(|| "dr-ch-ps".into()).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -1406,8 +1409,8 @@ impl DrawingEditor {
             h_flex()
                 .id("dr-ch-import")
                 .debug_selector(|| "dr-ch-import".into())
-                .h(px(24.))
-                .px(px(6.))
+                .h(px(noshape_ui::setting_row(24.)))
+                .px(px(noshape_ui::side_room(6.)))
                 .gap(px(6.))
                 .border_t_1()
                 .border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee)))
@@ -1434,7 +1437,7 @@ impl DrawingEditor {
                         // released revisions instead of its tree.
                         let released = self.chooser.other_released && !d.released.is_empty();
                         let view_released = (!d.released.is_empty()).then(|| {
-                            div().h(px(28.)).flex().items_center().px(px(7.)).child(crate::drawing_chrome::DrCheckbox::new("dr-ch-released").label("View released items").checked(released).on_click(cx.listener(|this, v: &bool, _, cx| {
+                            div().h(px(28.)).flex().items_center().px(px(noshape_ui::side_room(7.))).child(crate::drawing_chrome::DrCheckbox::new("dr-ch-released").label("View released items").checked(released).on_click(cx.listener(|this, v: &bool, _, cx| {
                                 this.chooser.other_released = *v;
                                 cx.notify();
                             })))
@@ -1444,7 +1447,7 @@ impl DrawingEditor {
                             .when(!composite, |p| p.child(sub_tabs))
                             .children(self.chooser.search.as_ref().map(|s| self.search_with_sort(s, cx)))
                             .children(view_released)
-                            .when(tab == 0 && !released && !composite, |d| d.child(filters).child(div().h(px(1.)).bg(gpui_kit::rgb(0xeeeeee))))
+                            .when(tab == 0 && !released && !composite, |d| d.child(filters).child(div().h(px(1.)).bg(noshape_ui::seam(gpui_kit::rgb(0xeeeeee)))))
                             .children(changes)
                             .child(body)
                             .when(!composite, |p| p.child(import_row(cx)))
@@ -1461,7 +1464,7 @@ impl DrawingEditor {
             let place = self.chooser.version.as_ref().map(|v| v.name.clone()).unwrap_or_else(|| "Main".into());
             let doc = self.doc.clone();
             let header = h_flex()
-                .px(px(6.))
+                .px(px(noshape_ui::side_room(6.)))
                 .py(px(4.))
                 .joined()
                 .gap(px(4.))
@@ -1490,7 +1493,7 @@ impl DrawingEditor {
                         h_flex()
                             .id(SharedString::from(format!("dr-ch-v-{i}")))
                             .h(px(28.))
-                            .px(px(10.))
+                            .px(px(noshape_ui::side_room(10.)))
                             .gap(px(6.))
                             .cursor_pointer()
                             .text_size(px(13.33))
@@ -1512,7 +1515,7 @@ impl DrawingEditor {
                 panel
                     .when(!composite, |p| p.child(sub_tabs))
                     .children(self.chooser.search.as_ref().map(|s| self.search_with_sort(s, cx)))
-                    .when(tab == 0 && !composite, |d| d.child(filters).child(div().h(px(1.)).bg(gpui_kit::rgb(0xeeeeee))))
+                    .when(tab == 0 && !composite, |d| d.child(filters).child(div().h(px(1.)).bg(noshape_ui::seam(gpui_kit::rgb(0xeeeeee)))))
                     .child(list)
                     .when(!composite, |p| p.child(import_row(cx)))
             }
@@ -1560,7 +1563,7 @@ impl DrawingEditor {
             (Some(_), _) => 0.,
             (None, true) if self.chooser.studio => 250.,
             (None, true) => 214.,
-            (None, false) => 251.,
+            (None, false) => crate::drawing_insert::insert_view_width() + 4.,
         };
         Some(
             h_flex()

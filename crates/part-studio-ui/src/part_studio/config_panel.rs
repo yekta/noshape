@@ -2972,7 +2972,7 @@ impl PartStudioView {
             .flex_none()
             .px(px(5.))
             .pt(px(6.))
-            .h(px(36.))
+            .h(px(cfg_box_title_h()))
             .justify_between()
             .child(div().debug_selector(|| "cfgbox-title".into()).text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Configurations"))
             .child(div().debug_selector(|| "cfgbox-split".into()).child(split));
@@ -2980,7 +2980,7 @@ impl PartStudioView {
         // edge, Chrome's scrollbar there once they overflow (rows x 42..220, the panel at x 40..245).
         let overflow = self.ui.cfg_box_overflow.get();
         let bar_w = gpui_kit::component::menu::NATIVE_SCROLLBAR_WIDTH;
-        let mut col = v_flex().pl(px(2.)).pr(px(5. + if overflow { bar_w } else { 0. }));
+        let mut col = v_flex().pl(noshape_ui::nudge(2.)).pr(px(5. + if overflow { bar_w } else { 0. }));
         // Visibility conditions: hidden inputs and options don't show.
         let (shown, effective) = cfg.visibility(&self.config_values);
         for (input, vis) in cfg.inputs.iter().zip(&shown) {
@@ -3048,7 +3048,7 @@ impl PartStudioView {
             let field_min = if matches!(input.kind, ConfigInputKind::Variable { .. }) { 100. } else { 0. };
             col = col.child(
                 h_flex()
-                    .min_h(px(26.))
+                    .min_h(px(noshape_ui::setting_row(26.)))
                     .child(
                         div()
                             .debug_selector(|| format!("cfgbox-label-{}", input.id))
@@ -3085,14 +3085,14 @@ impl PartStudioView {
         // Until dragged it stands as tall as with one input: more inputs scroll in it (live errors-1118: Len and a
         // List "Size", the Size row cut off).
         let visible = shown.iter().filter(|v| v.visible).count();
-        let height = self.ui.cfg_box_h.or_else(|| (visible > 1).then_some(CFG_BOX_ONE_INPUT_H));
+        let height = self.ui.cfg_box_h.or_else(|| (visible > 1).then(cfg_box_one_input_h));
         // Live (183): 19 px under the last input to the line; a row, so a pane it fits doesn't scroll for it.
-        col = col.child(div().flex_none().h(px(18.)));
+        col = col.child(div().flex_none().h(px(noshape_ui::row_gap(18.))));
         let (scroll, flag, entity) = (self.ui.cfg_box_scroll.clone(), self.ui.cfg_box_overflow.clone(), cx.entity_id());
         let pane = match height {
             Some(h) => div()
                 .relative()
-                .h(px((h - CFG_BOX_TITLE_H - 1.).max(0.)))
+                .h(px((h - cfg_box_title_h() - 1.).max(0.)))
                 .child(col.id("cfg-box-inputs").size_full().overflow_y_scroll().track_scroll(&self.ui.cfg_box_scroll))
                 .when(overflow, |d| d.child(gpui_kit::component::menu::native_scrollbar(&self.ui.cfg_box_scroll, cx)))
                 .on_drag_move(cx.listener(|this, e: &DragMoveEvent<gpui_kit::component::menu::NativeThumbDrag>, window, cx| {
@@ -3132,6 +3132,7 @@ impl PartStudioView {
                 // Live cfglabel-1120 (qa psui5): title and rows end 5 px further in than the panel's other boxes (the
                 // split button 10 px from the border, rows to x 220 in a 205 px panel); the line runs full width.
                 .pr(px(5.))
+                .mb(px(noshape_ui::row_gap(0.)))
                 .border_b_1()
                 .border_color(pal.border)
                 .child(title)
@@ -3148,8 +3149,8 @@ impl PartStudioView {
                         .on_drag(CfgBoxDrag, |_, _, _, cx| cx.new(|_| CfgBoxDrag)),
                 )
                 .on_drag_move(cx.listener(|this, e: &DragMoveEvent<CfgBoxDrag>, window, cx| {
-                    let max = (f32::from(window.viewport_size().height - e.bounds.top()) - 100.).max(37.);
-                    let h = f32::from(e.event.position.y - e.bounds.top()).round().clamp(37., max);
+                    let max = (f32::from(window.viewport_size().height - e.bounds.top()) - 100.).max(cfg_box_title_h() + 1.);
+                    let h = f32::from(e.event.position.y - e.bounds.top()).round().clamp(cfg_box_title_h() + 1., max);
                     if this.ui.cfg_box_h != Some(h) {
                         this.ui.cfg_box_h = Some(h);
                         cx.notify();
@@ -3860,8 +3861,13 @@ fn config_value_refused(input: &ConfigInput, text: &str, units: &noshape_units::
 
 /// The Configurations box's height with one input: the title row, the input's row and the space under it (live 183).
 /// The Configurations block's title row; its height with one input (live 45 px of pane under the title).
-const CFG_BOX_TITLE_H: f32 = 6. + 30.;
-const CFG_BOX_ONE_INPUT_H: f32 = CFG_BOX_TITLE_H + 26. + 18. + 1.;
+fn cfg_box_title_h() -> f32 {
+    noshape_ui::setting_row(6. + 30.)
+}
+
+fn cfg_box_one_input_h() -> f32 {
+    cfg_box_title_h() + noshape_ui::setting_row(26.) + noshape_ui::row_gap(18.) + 1.
+}
 
 /// Dragging the splitter under the feature list's Configurations block.
 #[derive(Clone)]

@@ -130,8 +130,3 @@ pub fn key_fill<E: Styled>(key: E) -> E {
     let t = t();
     key.rounded(px(t.radius.small)).bg(paint(t.state.pressed))
 }
-
-/// Keys side by side: Classic's touch, the new look's stand apart.
-pub fn key_row<E: Styled>(row: E) -> E {
-    if crate::floating() { row.gap(px(t().space.xxs)) } else { row }
-}

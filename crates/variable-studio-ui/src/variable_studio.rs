@@ -868,7 +868,7 @@ pub fn type_cell(id: impl Into<ElementId>, options: Vec<String>, current: usize,
                 .items_center()
                 .cursor_pointer()
                 .pl(px(7.))
-                .pt(px(2.))
+                .pt(noshape_ui::nudge(2.))
                 .child(div().text_size(px(14.)).text_color(pal.text).child(label))
                 .on_click(move |_, window, cx| {
                     let (options, on_select, b) = (options.clone(), on_select.clone(), bounds.get());
@@ -1616,7 +1616,7 @@ impl VariableStudioView {
                         h_flex()
                             .id("vs-collapse")
                             .joined()
-                            .gap(px(3.))
+                            .gap(px(noshape_ui::icon_gap(3.)))
                             .cursor_pointer()
                             // The fold glyph (the title beside it is its name's field).
                             .child(div().map(|d| crate::ui_script::mark(d, || collapse_mark)).child(crate::os_ui::glyph(if collapsed { crate::os_ui::GLYPH_COLLAPSED } else { crate::os_ui::GLYPH_EXPANDED }, 10., pal.text)))

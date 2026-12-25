@@ -455,6 +455,17 @@ pub fn line_box<E: Styled>(field: E) -> E {
     if floating() { field.h(px(t().size.control_small)).text_size(typed_size(0.)) } else { field }
 }
 
+/// The height of a row of a [`line_box`] and its name.
+pub fn line_row(own: f32) -> f32 {
+    let t = t();
+    if floating() { t.size.control_small + t.form.gap } else { own }
+}
+
+/// A button beside a [`line_box`], as high.
+pub fn line_height<E: Styled>(button: E) -> E {
+    if floating() { button.h(px(t().size.control_small)) } else { button }
+}
+
 /// A button or dropdown that Classic outlines: an [`input_box`] where fields are filled.
 pub fn outlined(button: Button) -> Button {
     if floating() { input_box(button.ghost()) } else { button.outline() }
@@ -487,6 +498,28 @@ pub fn lined_strip<E: Styled>(strip: E, room: f32) -> E {
 pub fn line_field(field: Div) -> Div {
     let field = line_box(field);
     if floating() { field.flex().flex_col().justify_center() } else { field }
+}
+
+/// The height of a row of one setting, name beside field: the field of a feature dialog and the room to the next.
+pub fn setting_row(own: f32) -> f32 {
+    let t = t();
+    if floating() { t.size.control + t.form.gap } else { own }
+}
+
+/// The field of a [`setting_row`]: an [`input_box`] as high as a feature dialog's.
+pub fn setting_box(field: Div) -> Div {
+    let field = input_box(field);
+    if floating() { field_middle(field.h(px(setting_height(0.)))) } else { field }
+}
+
+/// The height of a [`setting_box`].
+pub fn setting_height(own: f32) -> f32 {
+    if floating() { t().size.control } else { own }
+}
+
+/// The push that sets a text of Classic where it was measured; elsewhere it stands in its line's middle.
+pub fn nudge(own: f32) -> Pixels {
+    px(if floating() { 0. } else { own })
 }
 
 /// The size of a field's text whose size is typed into the screen.

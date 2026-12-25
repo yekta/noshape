@@ -37,7 +37,7 @@ pub use field::{chip, dropdown_field, field, field_text, labelled, selection_fie
 pub use form::*;
 pub use icon::{Glyph, glyph};
 pub use measure::*;
-pub use menu::{key_fill, key_row, menu, menu_frame, menu_item, menu_line, menu_line_height, menu_row_corner, menu_separator, select_box, select_focus, shortcut, tool_menu_row};
+pub use menu::{key_fill, menu, menu_frame, menu_item, menu_line, menu_line_height, menu_row_corner, menu_separator, select_box, select_focus, shortcut, tool_menu_row};
 pub use modal::*;
 pub use page::*;
 pub use panel::{dialog, dialog_header, panel, rail_button, toolbar, toolbar_separator};

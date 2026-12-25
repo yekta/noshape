@@ -918,10 +918,10 @@ impl VariableStudioView {
         let row = |id: &'static str, label: &'static str, st: &Entity<InputState>| {
             h_flex()
                 .id(id)
-                .h(px(28.))
+                .h(px(noshape_ui::setting_row(28.)))
                 .px(noshape_ui::inset(5.))
                 .child(div().w(px(64.)).flex_none().text_size(px(12.)).text_color(rgb(0x666666)).child(label))
-                .child(gpui_kit::base::input::input_frame(div().flex_1().min_w_0().border_b_1().border_color(rgb(0xd7d7d7)).map(noshape_ui::input_box).child(Input::new(st).appearance(false).text_size(px(13.33)))))
+                .child(gpui_kit::base::input::input_frame(div().flex_1().min_w_0().border_b_1().border_color(rgb(0xd7d7d7)).map(noshape_ui::setting_box).child(Input::new(st).appearance(false).text_size(px(13.33)))))
         };
         let mut body = v_flex().child(row("vci-name", "Name", &d.name));
         if d.variable {
@@ -1019,20 +1019,20 @@ impl VariableStudioView {
         }
         let pal = p();
         let view = cx.entity();
-        let mut col = v_flex().gap(px(2.)).px(px(4.));
+        let mut col = v_flex().gap(noshape_ui::nudge(2.)).px(px(noshape_ui::side_room(4.)));
         for input in &cfg.inputs {
             let chosen = cfg.value_of(&cfg.active, &input.id).unwrap_or_default();
             let iid = input.id.clone();
-            let label = |t: String| div().w(px(72.)).flex_none().text_size(px(11.)).text_color(pal.text_muted).child(t);
+            let label = |t: String| div().w(px(72.)).flex_none().text_size(noshape_ui::typed_label(11.)).text_color(pal.text_muted).child(t);
             let row: AnyElement = match &input.kind {
                 ConfigInputKind::List { options, .. } => {
                     let shown = options.iter().find(|o| o.id == chosen).map(|o| o.name.clone()).unwrap_or_default();
                     let (opts, v) = (options.clone(), view.clone());
                     h_flex()
                         .id(SharedString::from(format!("vcfg-box-{iid}")))
-                        .h(px(27.))
+                        .h(px(noshape_ui::setting_row(27.)))
                         .child(label(input.name.clone()))
-                        .child(h_flex().flex_1().h(px(24.)).border_b_1().border_color(rgb(0xcccccc)).map(noshape_ui::input_box).cursor_pointer().text_size(px(13.33)).text_color(pal.text).child(div().flex_1().truncate().child(shown)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
+                        .child(h_flex().flex_1().h(px(noshape_ui::setting_height(24.))).border_b_1().border_color(rgb(0xcccccc)).map(noshape_ui::input_box).cursor_pointer().text_size(px(13.33)).text_color(pal.text).child(div().flex_1().truncate().child(shown)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
                         .on_click(move |e: &ClickEvent, window, cx| {
                             let (opts, v, iid, chosen) = (opts.clone(), v.clone(), iid.clone(), chosen.clone());
                             let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, _, _| {
@@ -1066,7 +1066,7 @@ impl VariableStudioView {
                     };
                     let value = self.cfg_text(format!("box-{iid}"), chosen.clone(), (13.33, FontWeight::NORMAL, pal.text.into()), commit, cx);
                     // Right-aligned (live vs-914 "1 mm").
-                    h_flex().h(px(27.)).child(label(input.name.clone())).child(div().flex_1().flex().text_right().border_b_1().border_color(noshape_ui::rule(rgb(0xcccccc))).child(value)).into_any_element()
+                    h_flex().h(px(noshape_ui::setting_row(27.))).child(label(input.name.clone())).child(div().flex_1().flex().text_right().border_b_1().border_color(noshape_ui::rule(rgb(0xcccccc))).child(value)).into_any_element()
                 }
             };
             col = col.child(row);
@@ -1095,7 +1095,7 @@ impl VariableStudioView {
                 .bg(crate::theme::p().panel)
                 .border_r_1()
                 .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
-                .child(h_flex().h(px(36.)).px(px(4.)).child(div().flex_1().text_size(px(13.33)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child("Configurations")).child(tab))
+                .child(h_flex().h(px(noshape_ui::setting_row(36.))).px(px(noshape_ui::side_room(4.))).child(div().flex_1().text_size(px(13.33)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child("Configurations")).child(tab))
                 .child(col)
                 .into_any_element(),
         )

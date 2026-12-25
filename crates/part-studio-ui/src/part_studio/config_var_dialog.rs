@@ -247,7 +247,7 @@ impl PartStudioView {
             h_flex()
                 .id(id)
                 .map(|d| crate::ui_script::mark(d, move || format!("field:{label}")))
-                .h(px(28.))
+                .h(px(noshape_ui::setting_row(28.)))
                 .px(noshape_ui::inset(5.))
                 .child(div().w(px(64.)).flex_none().text_size(px(12.)).text_color(gpui_kit::rgb(0x666666)).child(label))
                 .child(gpui_kit::base::input::input_frame(
@@ -257,7 +257,7 @@ impl PartStudioView {
                         .border_b_1()
                         .border_color(if err.is_some() { gpui_kit::rgb(0xbd3039) } else { gpui_kit::rgb(0xd7d7d7) })
                         .when(err.is_some(), |d| d.bg(gpui_kit::rgb(0xf9ebec)))
-                        .map(noshape_ui::input_box)
+                        .map(noshape_ui::setting_box)
                         .child(Input::new(st).small().appearance(false).text_size(px(13.33))),
                 ))
                 // An empty message: the error look without a tooltip.
@@ -338,7 +338,7 @@ impl PartStudioView {
                 .when(d.editing.is_none(), |c| c.child(row("vi-name", "Name", &d.name, name_missing.then_some(""))))
                 .child(kinds)
                 .when_some(checkbox, |c, on| {
-                    c.child(div().h(px(28.)).px(noshape_ui::inset(5.)).flex().items_center().child(gpui_kit::component::checkbox::Checkbox::new("vi-checkbox-default").label("Default").checked(on).on_click(cx.listener(|this, v: &bool, _, cx| {
+                    c.child(div().h(px(noshape_ui::setting_row(28.))).px(noshape_ui::inset(5.)).flex().items_center().child(gpui_kit::component::checkbox::Checkbox::new("vi-checkbox-default").label("Default").checked(on).on_click(cx.listener(|this, v: &bool, _, cx| {
                         if let Some(d) = &mut this.ui.var_input {
                             d.checkbox = Some(*v);
                         }
