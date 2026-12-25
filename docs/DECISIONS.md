@@ -750,3 +750,6 @@ Three apps use under 5 of our 10 cores and 3 GB there. A replay job in spark's s
 
 ## 2026-12-25 02:45, crate tests and clippy go to the Macs, spark keeps the replays (lead)
 Seven replay and picture jobs wait on spark, the oldest for two hours, because whole crate test runs take turns with them. Until its slot queue is empty: clippy and crate tests on ymini2 (and ymini once qa has given its verdict); on spark only replays, pictures and the Linux app builds they need. Same limits as before.
+
+## 2026-12-25 03:48, the dialog checkbox's label does not hold v0.4.113 (lead)
+Classic: a dialog checkbox's label no longer darkens under the pointer and has 4 px more room on its right (look, 380 pictures against v0.4.111; from d1251f14d2 and c2ec03b057). Nothing works differently; it ships. The fix (5cb2a399c2) lands with look-screens for the release after.
