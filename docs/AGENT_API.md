@@ -1571,6 +1571,7 @@ Examples:
 | `construction` | boolean |  | Make the new geometry construction geometry. |
 | `sides` | integer |  | Polygon sides. |
 | `rho` | number |  | A conic's ρ (0 < ρ < 1; default 0.5), as typed in its box while drawing: its Rho dimension. |
+| `minor_radius` | string or number |  | elliptical_arc: its radius across the major axis; the start point then sets only the start's angle, taken on that ellipse. Default: the ellipse through the start point. |
 | `width` | string or number |  | A slot's width (e.g. "10 mm", an expression kept as typed): the value of its Ø dimension, as typed into it after drawing (default Ø20 mm). |
 | `start_derivative` | array of number or string |  | spline: the open spline's derivative at its start, [x, y] (per unit of its 0–1 parameter, as Onshape stores `startDerivative`; its end handle placed for it). With `end_derivative`. |
 | `end_derivative` | array of number or string |  | spline: the derivative at its end (Onshape's `endDerivative`). With `start_derivative`. |

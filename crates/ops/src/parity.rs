@@ -6119,9 +6119,8 @@ impl<'a> Translator<'a> {
                     match (e["startParam"].as_f64(), e["endParam"].as_f64()) {
                         (Some(t0), Some(t1)) if e["btType"].as_str().is_some_and(|t| t.starts_with("BTMSketchCurveSegment")) => {
                             let (t0, t1) = if sense < 0.0 { (t1, t0) } else { (t0, t1) };
-                            // The tool's third click sets the minor radius by its distance across the major axis and the
-                            // start by its angle: the click with both, live's b and its start's angle (on the axis: the
-                            // start itself).
+                            // The start's click at b across the major axis, on the ray of its angle on the ellipse; the minor
+                            // radius given beside it (a start near the axis' end would set it too roughly).
                             // (A start on the major axis can't be clicked so, its minor radius 0 there: a start 1e-7 rad
                             // along the arc, which its constraints then close up; c2-surf-intro-examples' half ellipse
                             // w1thr3UhX11c from 0 to π.)
@@ -6129,7 +6128,7 @@ impl<'a> Translator<'a> {
                             let (c0, s0) = (t0.cos(), sense * t0.sin());
                             let (k, m) = (a * c0 / s0.abs(), b * s0.signum());
                             let third = json!(at(cx + k * xd - m * yd, cy + k * yd + m * xd));
-                            Some(json!({ "tool": "elliptical_arc", "points": [at(cx, cy), pt(0.0), third, pt(t1)], "construction": construction }))
+                            Some(json!({ "tool": "elliptical_arc", "points": [at(cx, cy), pt(0.0), third, pt(t1)], "minor_radius": format!("{} mm", b * 1000.0), "construction": construction }))
                         }
                         _ => Some(json!({ "tool": "ellipse", "points": [at(cx, cy), pt(0.0), pt(std::f64::consts::FRAC_PI_2)], "construction": construction })),
                     }

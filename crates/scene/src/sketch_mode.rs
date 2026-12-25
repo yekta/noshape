@@ -1159,6 +1159,8 @@ pub struct SketchEditor {
     /// The pointer is on the offset's distance label (set by the host): its arrowheads aren't drawn (live offset-look-1121).
     pub offset_label_hovered: bool,
     pub conic_rho: f64,
+    /// The elliptical arc's radius across its major axis (set by the ops), else the ellipse goes through its start.
+    pub arc_minor: Option<f64>,
     pub text_string: String,
     pub text_height: f64,
     pub text_font: String,
@@ -2334,6 +2336,7 @@ impl SketchEditor {
             offset_face: None,
             offset_label_hovered: false,
             conic_rho: 0.5,
+            arc_minor: None,
             text_string: "Default text".into(),
             text_height: 0.01,
             text_font: last_text_style().map_or_else(|| noshape_sketch::text::SKETCH_DEFAULT_FONT.into(), |t| t.0),
@@ -7106,7 +7109,8 @@ impl SketchEditor {
                     return EditOutcome::redraw();
                 }
                 let c: Vec<Click> = std::mem::take(&mut self.clicks);
-                let Some((center, major, minor)) = construction_ellipse(c[0].pos, c[1].pos, c[2].pos) else { return EditOutcome::redraw() };
+                let Some((center, major, through)) = construction_ellipse(c[0].pos, c[1].pos, c[2].pos) else { return EditOutcome::redraw() };
+                let minor = self.arc_minor.unwrap_or(through);
                 // Counter-clockwise from the third click unless the cursor went the other way.
                 let ccw = self.center_arc_sweep >= 0.0;
                 let (s_click, e_click) = if ccw { (&c[2], &c[3]) } else { (&c[3], &c[2]) };

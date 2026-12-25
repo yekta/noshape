@@ -5293,6 +5293,21 @@ fn sketch_draw_makes_a_stored_b_spline() {
     assert_eq!(e.param.as_deref(), Some("knots"), "{e:?}");
 }
 
+/// An elliptical arc goes through its start (Onshape), or has the `minor_radius` given.
+#[test]
+fn an_elliptical_arc_goes_through_its_start_or_takes_its_minor_radius() {
+    let mut ctx = Ctx::new();
+    let s = new_sketch(&mut ctx, "elliptical-minor.noshape", "plane:top");
+    let r = call(&mut ctx, "sketch_draw", json!({ "sketch": s, "shapes": [
+        { "tool": "elliptical_arc", "points": [[0, 0], [10, 0], [6, 4], [-10, 0]] },
+        { "tool": "elliptical_arc", "points": [[30, 0], [40, 0], [36, 4], [20, 0]], "minor_radius": "4 mm" }
+    ] }));
+    let minor: Vec<f64> = r["created"].as_array().unwrap().iter().filter(|e| e["type"] == "elliptical_arc").map(|e| e["minor_radius"].as_f64().unwrap()).collect();
+    assert!(minor.len() == 2 && (minor[0] - 5.0).abs() < 1e-9 && (minor[1] - 4.0).abs() < 1e-9, "{r}");
+    let e = try_call(&mut ctx, "sketch_draw", json!({ "sketch": s, "tool": "line", "points": [[0, 20], [5, 20]], "minor_radius": 4 })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("minor_radius"), "{e:?}");
+}
+
 /// Vertical takes an elliptical arc's major axis, and Coincident makes two elliptical arcs one ellipse (Onshape: a
 /// trimmed ellipse's pieces; c2-rings-loft).
 #[test]

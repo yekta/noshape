@@ -101,10 +101,11 @@ pub fn ops() -> Vec<Op> {
                 req("sketch", s(), "Sketch feature id or name."),
                 opt("tool", json!({ "type": "string", "enum": DRAW_TOOLS.iter().map(|t| t.0).collect::<Vec<_>>() }), "Drawing tool (required without `shapes`)."),
                 opt("points", json!({ "type": "array", "items": click_point.clone() }), "The clicks, in order: [[x, y], ...] in sketch coordinates, or [[x, y, z], ...] model positions (required without `shapes`)."),
-                opt("shapes", json!({ "type": "array", "items": { "type": "object", "properties": { "tool": { "type": "string", "enum": DRAW_TOOLS.iter().map(|t| t.0).collect::<Vec<_>>() }, "points": { "type": "array", "items": click_point.clone() }, "sides": { "type": "integer", "minimum": 3, "maximum": 1000 }, "rho": { "type": "number" }, "width": { "type": ["string", "number"] }, "construction": { "type": "boolean" }, "tangent_arc_switch": { "type": "array", "items": { "type": "integer" } }, "apart": { "type": "array", "items": { "type": "integer" } }, "start_derivative": click_point.clone(), "end_derivative": click_point.clone(), "degree": { "type": "integer", "minimum": 1 }, "knots": { "type": "array", "items": { "type": "number" } }, "weights": { "type": "array", "items": { "type": "number" } }, "direction": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }, "clockwise": { "type": "boolean" } }, "required": ["tool", "points"] } }), "Many shapes in one edit, each drawn exactly as its own call would (instead of tool / points / sides / construction). Much faster for many shapes. A line's `direction` [x, y] with its two clicks at one point: a line a sketch fillet consumed, which keeps that direction. `clockwise`: its circles and arcs stored clockwise, as Onshape stores a mirror copy (their edges run clockwise; the geometry is the same)."),
+                opt("shapes", json!({ "type": "array", "items": { "type": "object", "properties": { "tool": { "type": "string", "enum": DRAW_TOOLS.iter().map(|t| t.0).collect::<Vec<_>>() }, "points": { "type": "array", "items": click_point.clone() }, "sides": { "type": "integer", "minimum": 3, "maximum": 1000 }, "rho": { "type": "number" }, "minor_radius": { "type": ["string", "number"] }, "width": { "type": ["string", "number"] }, "construction": { "type": "boolean" }, "tangent_arc_switch": { "type": "array", "items": { "type": "integer" } }, "apart": { "type": "array", "items": { "type": "integer" } }, "start_derivative": click_point.clone(), "end_derivative": click_point.clone(), "degree": { "type": "integer", "minimum": 1 }, "knots": { "type": "array", "items": { "type": "number" } }, "weights": { "type": "array", "items": { "type": "number" } }, "direction": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }, "clockwise": { "type": "boolean" } }, "required": ["tool", "points"] } }), "Many shapes in one edit, each drawn exactly as its own call would (instead of tool / points / sides / construction). Much faster for many shapes. A line's `direction` [x, y] with its two clicks at one point: a line a sketch fillet consumed, which keeps that direction. `clockwise`: its circles and arcs stored clockwise, as Onshape stores a mirror copy (their edges run clockwise; the geometry is the same)."),
                 opt("construction", json!({ "type": "boolean" }), "Make the new geometry construction geometry."),
                 opt("sides", json!({ "type": "integer", "minimum": 3, "maximum": 1000 }), "Polygon sides."),
                 opt("rho", json!({ "type": "number" }), "A conic's ρ (0 < ρ < 1; default 0.5), as typed in its box while drawing: its Rho dimension."),
+                opt("minor_radius", json!({ "type": ["string", "number"] }), "elliptical_arc: its radius across the major axis; the start point then sets only the start's angle, taken on that ellipse. Default: the ellipse through the start point."),
                 opt("width", json!({ "type": ["string", "number"] }), "A slot's width (e.g. \"10 mm\", an expression kept as typed): the value of its Ø dimension, as typed into it after drawing (default Ø20 mm)."),
                 opt("start_derivative", click_point.clone(), "spline: the open spline's derivative at its start, [x, y] (per unit of its 0–1 parameter, as Onshape stores `startDerivative`; its end handle placed for it). With `end_derivative`."),
                 opt("end_derivative", click_point.clone(), "spline: the derivative at its end (Onshape's `endDerivative`). With `start_derivative`."),
@@ -822,6 +823,7 @@ fn draw(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                 let points = obj.get("points").and_then(Value::as_array).ok_or_else(|| OpError::param(&format!("{p}points"), "required: [[x, y], ...]"))?;
                 let sides = obj.get("sides").map(|v| v.as_u64().ok_or_else(|| OpError::param(&format!("{p}sides"), "an integer"))).transpose()?;
                 let rho = obj.get("rho").filter(|v| !v.is_null()).map(|v| v.as_f64().ok_or_else(|| OpError::param(&format!("{p}rho"), "a number between 0 and 1"))).transpose()?;
+                let minor = minor_radius(obj.get("minor_radius"), tool, &units, &p)?;
                 let construction = obj.get("construction").map(|v| v.as_bool().ok_or_else(|| OpError::param(&format!("{p}construction"), "true or false"))).transpose()?.unwrap_or(false);
                 let switches = switch_list(obj.get("tangent_arc_switch"), &format!("{p}tangent_arc_switch"))?;
                 let apart = switch_list(obj.get("apart"), &format!("{p}apart"))?;
@@ -837,7 +839,7 @@ fn draw(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                     .transpose()?;
                 let clockwise = obj.get("clockwise").map(|v| v.as_bool().ok_or_else(|| OpError::param(&format!("{p}clockwise"), "true or false"))).transpose()?.unwrap_or(false);
                 let last = t.data.sketch.entities().map(|e| e.id).max();
-                draw_shape(&mut t, &units, &p, tool, points, (sides, rho), construction, (&switches, &apart), ends, knots, direction)?;
+                draw_shape(&mut t, &units, &p, tool, points, (sides, rho, minor), construction, (&switches, &apart), ends, knots, direction)?;
                 if let Some(w) = obj.get("width").filter(|v| !v.is_null()) {
                     slot_width(&mut t, &units, &vars, tool, w, &format!("{p}width"), last)?;
                 }
@@ -857,7 +859,7 @@ fn draw(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             let apart = switch_list(a.get("apart"), "apart")?;
             let rho = a.get("rho").filter(|v| !v.is_null()).map(|v| v.as_f64().ok_or_else(|| OpError::param("rho", "a number between 0 and 1"))).transpose()?;
             let last = t.data.sketch.entities().map(|e| e.id).max();
-            draw_shape(&mut t, &units, "", tool, points, (a.opt_u64("sides")?, rho), a.bool_or("construction", false)?, (&switches, &apart), ends, knots, None)?;
+            draw_shape(&mut t, &units, "", tool, points, (a.opt_u64("sides")?, rho, minor_radius(a.get("minor_radius"), tool, &units, "")?), a.bool_or("construction", false)?, (&switches, &apart), ends, knots, None)?;
             if let Some(w) = a.get("width").filter(|v| !v.is_null()) {
                 slot_width(&mut t, &units, &vars, tool, w, "width", last)?;
             }
@@ -869,6 +871,17 @@ fn draw(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let mut v = sketch_state(od, tab, id, Some(&before))?;
     only_changed_regions(&mut v, &regions);
     Ok(v.into())
+}
+
+/// An elliptical arc's own `minor_radius`, where its start isn't clicked on it.
+fn minor_radius(v: Option<&Value>, tool: &str, units: &UnitPrefs, p: &str) -> Result<Option<f64>, OpError> {
+    let Some(v) = v.filter(|v| !v.is_null()) else { return Ok(None) };
+    let param = format!("{p}minor_radius");
+    if tool != "elliptical_arc" {
+        return Err(OpError::param(&param, "the elliptical_arc tool's"));
+    }
+    let r = length_value(v, units).map_err(|e| e.with_param(param.clone()))?;
+    if r > 0.0 { Ok(Some(r)) } else { Err(OpError::param(&param, "a length above 0")) }
 }
 
 /// A drawn slot's width typed into its Ø dimension (live: the slot comes at the tool's Ø20; its value is edited after).
@@ -931,7 +944,7 @@ fn switch_list(v: Option<&Value>, param: &str) -> Result<Vec<usize>, OpError> {
 /// `sketch_draw` call does (`p`: the parameter prefix for errors).
 /// `switches`: the line tool's Shift+A before those clicks; `apart`: clicks that don't snap onto existing points.
 #[allow(clippy::too_many_arguments)]
-fn draw_shape(t: &mut SketchTarget, units: &UnitPrefs, p: &str, name: &str, points: &[Value], (sides, rho): (Option<u64>, Option<f64>), construction: bool, (switches, apart): (&[usize], &[usize]), ends: Option<(DVec2, DVec2)>, knots: Option<Knots>, direction: Option<DVec2>) -> Result<(), OpError> {
+fn draw_shape(t: &mut SketchTarget, units: &UnitPrefs, p: &str, name: &str, points: &[Value], (sides, rho, minor): (Option<u64>, Option<f64>, Option<f64>), construction: bool, (switches, apart): (&[usize], &[usize]), ends: Option<(DVec2, DVec2)>, knots: Option<Knots>, direction: Option<DVec2>) -> Result<(), OpError> {
     let tool = DRAW_TOOLS.iter().find(|x| x.0 == name).map(|x| x.1).ok_or_else(|| {
         let names: Vec<&str> = DRAW_TOOLS.iter().map(|t| t.0).collect();
         OpError::param(&format!("{p}tool"), &format!("`{name}` is not a drawing tool{}; tools: {}", crate::error::did_you_mean(name, names.iter().copied()), names.join(", ")))
@@ -983,6 +996,7 @@ fn draw_shape(t: &mut SketchTarget, units: &UnitPrefs, p: &str, name: &str, poin
     if let Some(n) = sides {
         ed.polygon_sides = n.clamp(3, 1000) as usize;
     }
+    ed.arc_minor = minor;
     // The conic's ρ, as typed in its box while drawing (live: 0 < ρ < 1; its Rho dimension).
     if let Some(r) = rho {
         if name != "conic" {
