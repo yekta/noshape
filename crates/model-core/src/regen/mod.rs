@@ -331,9 +331,6 @@ pub struct Regenerator {
     results: Vec<(RegenKey, RegenResult)>,
     /// The last result read from a [`ResultStore`] (decoded once: the preview run and the refining one both show it).
     kept: Option<(RegenKey, Arc<Context>, Vec<FeatureState>)>,
-    /// noshape's Boolean's late declines, by feature type: the like go straight to OCCT's (kept across runs: each
-    /// adds or edits a feature or two).
-    declines: Arc<noshape_kernel::DeclineMemo>,
 }
 
 /// Everything a run's result depends on (the studio, its settings and the options; preview meshes aside: a full
@@ -389,7 +386,7 @@ impl Regenerator {
     /// snapshots): it regenerates only what changed since. Not the whole runs' results (each holds a full display).
     /// The app seeds a fresh Regenerator with it when cancelled work still holds this one.
     pub fn snapshot(&self) -> Self {
-        Self { entries: self.entries.clone(), run: self.run, meshes: self.meshes.clone(), mesh_owners: self.mesh_owners.clone(), declines: self.declines.clone(), kept: self.kept.clone(), ..Default::default() }
+        Self { entries: self.entries.clone(), run: self.run, meshes: self.meshes.clone(), mesh_owners: self.mesh_owners.clone(), kept: self.kept.clone(), ..Default::default() }
     }
 
     /// How many features this Regenerator has evaluated rather than taken
@@ -436,7 +433,6 @@ impl Regenerator {
             });
         }
         let mut ctx: Arc<Context> = Arc::new(Context { legacy_face_frames: studio.legacy_face_frames, legacy_tilted_face_frames: studio.legacy_tilted_face_frames, legacy_plane_sketch_frames: studio.legacy_plane_sketch_frames, legacy_edge_directions: studio.legacy_edge_directions, legacy_pattern_seeds: studio.legacy_pattern_seeds, legacy_remove_seeds: studio.legacy_remove_seeds, legacy_moved_face_frames: studio.legacy_moved_face_frames, legacy_revolve_axes: studio.legacy_revolve_axes, legacy_cut_face_names: studio.legacy_cut_face_names, legacy_revolve_edge_directions: studio.legacy_revolve_edge_directions, ..Default::default() });
-        let declines = self.declines.clone();
         let mut states = Vec::with_capacity(studio.features.len());
         let mut live: Vec<FeatureId> = Vec::new();
         let (mut evaluated, mut cached): (Vec<FeatureId>, usize) = (Vec::new(), 0);
@@ -684,7 +680,7 @@ impl Regenerator {
                                 let mut run = || {
                                     eval_sub_features(&mut ev, &subs, units, &outer_vars)?;
                                     ev.check_bounds(specs)?;
-                                    declines.scope(&f.type_id, || eval_fn(&mut ev))
+                                    noshape_kernel::DeclineScope::default().run(|| eval_fn(&mut ev))
                                 };
                                 match &cancel {
                                     Some(c) => c.scope(run),

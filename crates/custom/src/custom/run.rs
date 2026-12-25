@@ -335,7 +335,7 @@ pub(crate) fn run_feature(ev: &mut EvalCtx, cell: &Arc<GlobalCell>, params: &[Pa
 
     // Run on a thread with a large stack (FeatureScript recursion), in the regeneration's cancel scope (the kernel's
     // cancel flag is per thread: without it a cancelled custom feature's Booleans ran to their end) and with the
-    // interpreter stopping at it too; its Booleans in the feature's place in the regeneration's declines.
+    // interpreter stopping at it too; its Booleans in the feature's own declines.
     let run = std::thread::scope(|s| {
         std::thread::Builder::new()
             .stack_size(STACK_SIZE)

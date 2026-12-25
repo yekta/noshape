@@ -1035,8 +1035,8 @@ fn cutters_whose_rims_touch_a_shaft_at_their_corners_cut_as_occt() {
 }
 
 /// A document's cuts by a pattern of cutters (cf-straight-spline, recorded): noshape's Boolean declines the first late
-/// (a seam off its line, found after OCCT's sections), so in its feature type's scope the next cut goes straight to
-/// OCCT's; OCCT's results both.
+/// (a seam off its line, found after OCCT's sections), so in the same feature the next cut goes straight to OCCT's;
+/// OCCT's results both. Another feature tries noshape's again, whatever an earlier one had declined.
 #[test]
 fn a_late_decline_sends_the_like_straight_to_occt() {
     let _ = k::set_working_scale(1000.0);
@@ -1048,13 +1048,11 @@ fn a_late_decline_sends_the_like_straight_to_occt() {
         assert!((v - c.summary.volume).abs() <= 1e-9 * c.summary.volume, "volume {v} against OCCT's {}", c.summary.volume);
         (k::last_boolean_path(), k::last_rust_decline())
     };
-    let memo = std::sync::Arc::new(k::DeclineMemo::default());
-    memo.scope("pattern", || {
+    k::DeclineScope::default().run(|| {
         assert_eq!(run(&a).1, "a seam off a ruling");
         assert_eq!(run(&b).1, "not tried (an earlier path took it)");
     });
-    // (Another feature type, or none: tried.)
-    memo.scope("another", || assert_eq!(run(&b).1, "a seam off a ruling"));
+    k::DeclineScope::default().run(|| assert_eq!(run(&b).1, "a seam off a ruling"));
 }
 
 /// Parity documents' fuses of flat sheets whose tools share edges (recorded): OCCT's route grouped the tools as apart

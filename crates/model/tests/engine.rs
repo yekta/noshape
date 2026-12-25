@@ -2539,3 +2539,28 @@ fn a_remove_pattern_of_the_only_part_has_no_merge_scope() {
     assert_eq!((st.status, st.message.as_deref(), st.faulty.clone()), (FeatureStatus::Error, Some("No merge scope selected."), vec!["booleanScope".to_string()]));
     assert!(near(total_volume(&r.context), 0.04 * 0.03 * 0.01, 1e-9), "the block as it was");
 }
+
+/// A feature comes out the same after another like it was built and deleted as in a fresh session: the late decline of
+/// noshape's Boolean in the deleted one once sent the next one's cut to OCCT's (c2-config-parts-linear-rail's 1 mm
+/// fillet, refused until the document was opened again).
+#[test]
+fn a_deleted_feature_leaves_the_next_ones_boolean_alone() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../kernel/tests/data/booleans");
+    let c = noshape_kernel::bool_corpus::load(&dir, "71dac1decbc5653c").expect("a recorded cut");
+    let solids: Vec<_> = c.objects.iter().chain(&c.tools).flat_map(|s| s.solids()).collect();
+    let brep = String::from_utf8(noshape_kernel::Shape::compound(&solids).to_brep_bytes().unwrap()).unwrap();
+    let mut t = T::new();
+    t.add("importForeign", &[("blobData", ParamValue::Text(brep))]);
+    let r = t.ok();
+    let bodies: Vec<Reference> = r.context.bodies.iter().map(|b| Reference::Body(b.id.clone())).collect();
+    assert_eq!(bodies.len(), 9);
+    let mut cut = || {
+        let f = t.add("booleanBodies", &[("operationType", en("SUBTRACTION")), ("tools", q(bodies[1..].to_vec())), ("targets", q(bodies[..1].to_vec()))]);
+        let r = t.ok();
+        t.ps.features.retain(|g| g.id != f);
+        (noshape_kernel::last_rust_decline(), r.context.bodies[0].shape.volume().unwrap())
+    };
+    let (first, again) = (cut(), cut());
+    assert_eq!(first.0, "a short section from a corner");
+    assert_eq!(first, again);
+}
