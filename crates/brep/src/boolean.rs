@@ -8094,9 +8094,9 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
         }
         sym.period(p, size).filter(|&j| j > 0)
     };
-    // (A piece whose point lies on another solid's face that no section of its edges with that solid's face could
-    // settle (below): the Boolean declines, so the other pieces' rays are skipped (a sheet metal part's glued ends:
-    // 0.57 s of rays before declining, OCCT's 1 s after).)
+    // (A piece whose point lies on another solid's face that neither a section of its edges with that solid's face nor
+    // a neighbour (below) could settle: the Boolean declines, so the other pieces' rays are skipped (a sheet metal
+    // part's glued ends: 0.57 s of rays before declining, OCCT's 1 s after).)
     const ON_ANOTHER: &str = "a piece's point on another solid's face";
     let doomed = std::sync::atomic::AtomicBool::new(false);
     let settles = |pi: usize| {
@@ -8104,6 +8104,15 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
         pieces[pi].loops.iter().flatten().any(|&(s, _)| {
             let lo = section_faces.partition_point(|x| x.0 < s);
             section_faces[lo..].iter().take_while(|x| x.0 == s).any(|&(_, g)| g != f && cx.faces[g].solid != cx.faces[f].solid && free::surface_distance(&cx.faces[g], pieces[pi].inside) <= GREY * cx.band(f, g))
+        })
+    };
+    // Whether another piece of its face shares a section edge with it (only such a neighbour can settle it).
+    let has_neighbour = |pi: usize| {
+        let f = pieces[pi].face;
+        pieces[pi].loops.iter().flatten().any(|&(s, _)| {
+            let lo = section_faces.partition_point(|x| x.0 < s);
+            section_faces[lo..].iter().take_while(|x| x.0 == s).any(|&(_, g)| cx.faces[g].solid != cx.faces[f].solid)
+                && face_pieces[f].iter().any(|&pn| pn != pi && pieces[pn].loops.iter().flatten().any(|x| x.0 == s))
         })
     };
     let state_of = |pi: usize| -> R<Vec<(usize, State)>> {
@@ -8148,7 +8157,9 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
         if let Ok(st) = beside() {
             return Ok(st);
         }
-        doomed.store(true, std::sync::atomic::Ordering::Relaxed);
+        if !has_neighbour(pi) {
+            doomed.store(true, std::sync::atomic::Ordering::Relaxed);
+        }
         r
     };
     let first = par_map_each(pieces.len(), &|pi| if later(pi).is_some() { None } else { Some(state_of(pi)) })?;
@@ -8212,8 +8223,8 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
             Some(turned(pi).map_or_else(|| state_of(pi), Ok))
         }
     })?;
-    // (Declined here: below, such a piece could take its state from a neighbour found before the others were skipped,
-    // from one skipped it couldn't, and the same Shell was refused in about 1 of 10 runs, compat-pattern outward.)
+    // (Declined here, whichever pieces were skipped: one of them has no neighbour to settle it. Where a neighbour may,
+    // none is skipped: the same Shell was refused in about 1 of 10 runs, compat-pattern outward.)
     if doomed.load(std::sync::atomic::Ordering::Relaxed) {
         return Err(Decline(ON_ANOTHER));
     }
