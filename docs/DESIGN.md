@@ -149,7 +149,8 @@ A click target never gets smaller than it is today. Text fits in all of the app'
   mixture of roundings. A set goes to the user as a picture first and lands only after that.
 - **A cut is sharp** (user, 12-25): where a gap divides a body, both sides keep sharp corners. Only a piece's own outer corners are
   round, one radius for pieces of one kind, and the gap is 1 unit all the way round.
-- **A round hole is a dark cylinder**, seen at the block's angle, not a flat dot. Every edge of the depth we would see is drawn.
+- **A hole lies inside its face** (user, 12-25): the dark bore fills the round opening in the block's front face with an even gap and never
+  runs over the block's top or side. Every edge of the depth we would see is drawn. Shell opens at the top, its depth to the right.
 - **Patterns: one dark, the rest pale,** shallow blocks with the fillet block's corners. The main thing of an icon stands on the left.
 - **One view, the fillet icon's:** the block's front faces us, its depth runs up and to the left (2 to 2.5 units), so all sit beside Fillet,
   Chamfer and Draft, which stay as they are. Round bodies on a standing axis are seen slightly from above. Not the isometric
