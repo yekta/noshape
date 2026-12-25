@@ -4409,7 +4409,7 @@ impl PartStudioView {
         let size = self.viewport.read(cx).size();
         // Nothing found: the list is one row and the dialog 83 px tall (live feel/chrome.json "select_other").
         let empty = so.hits.is_empty();
-        let (list_h, height) = if empty { (26., SELECT_OTHER_EMPTY_H) } else { (92., SELECT_OTHER_SIZE.1) };
+        let (list_h, height) = if empty { (26., SELECT_OTHER_EMPTY_H) } else { (if noshape_ui::floating() { 98. } else { 92. }, SELECT_OTHER_SIZE.1) };
         let left = (so.at.x as f32 + SELECT_OTHER_OFFSET.0).min(size.x as f32 - SELECT_OTHER_SIZE.0).max(0.);
         let top = (so.at.y as f32 + SELECT_OTHER_OFFSET.1).min(size.y as f32 - height).max(0.);
         // The runner's `{"select_other_row": text, "index": n}`: the nth row with that text (live 08:01).
@@ -5595,6 +5595,7 @@ impl PartStudioView {
                 .bg(with_alpha(gpui_kit::rgb(0x000000), 0.02))
                 .cursor_pointer()
                 .map(noshape_ui::list_item)
+                .map(|d| noshape_ui::room_beside(d, 5.))
                 .hover(|d| d.bg(pal.row_hover))
                 // Live (part-studio/685): the feature list's full-colour icons (15 px ink, .8)
                 // and its under-defined badge (12 px, 8 px in from the icon's top-left).
@@ -5684,6 +5685,7 @@ impl PartStudioView {
                     .h(px(26.))
                     .bg(with_alpha(gpui_kit::rgb(0x000000), 0.02))
                     .map(noshape_ui::list_item)
+                    .map(|d| noshape_ui::room_beside(d, 5.))
                     .hover(|d| d.bg(pal.row_hover))
                     // Live (part-studio/685): the feature list's full-colour icons (15 px ink, .8).
                 .child(div().w(px(25.)).flex().justify_center().opacity(0.8).child(crate::assets::icon(&feature_icon(&ty), crate::ui::LIST_ICON, cx)))

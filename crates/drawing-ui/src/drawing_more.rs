@@ -634,7 +634,7 @@ impl DrawingEditor {
         let pal = p();
         let adding = matches!(self.panel, Some(Panel::BrokenOut { add_point: true, .. }));
         let ed = cx.entity();
-        let tool = Button::new("dr-bo-spline").label(if adding { "Spline point" } else { "Spline" }).xsmall().map(noshape_ui::outlined_select).dropdown_caret(true).os_dropdown_menu("dr-bo-spline-dd", true, move |mut m, _, _| {
+        let tool = Button::new("dr-bo-spline").label(if adding { "Spline point" } else { "Spline" }).xsmall().map(noshape_ui::outlined).dropdown_caret(true).os_dropdown_menu("dr-bo-spline-dd", true, move |mut m, _, _| {
             for (label, on) in [("Spline", false), ("Spline point", true)] {
                 let e = ed.clone();
                 m = m.item(crate::os_menu::OsMenuItem::new(label).checked(adding == on).on_click(move |_, _, cx| {
@@ -904,7 +904,7 @@ impl DrawingEditor {
                     .collect();
                 let mut rows = vec![
                     Self::label_row("Label", Input::new(label).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).small().w(px(100.)).into_any_element()),
-                    Self::label_row("Target area", Button::new("dr-dt-area").label(AREAS[area]).small().map(noshape_ui::outlined_select).dropdown_caret(true).os_dropdown_menu("dr-dt-area-dd", true, move |m, w, cx| fill_os_menu(m, &entries, &ed, w, cx)).into_any_element()),
+                    Self::label_row("Target area", Button::new("dr-dt-area").label(AREAS[area]).small().map(noshape_ui::outlined).dropdown_caret(true).os_dropdown_menu("dr-dt-area-dd", true, move |m, w, cx| fill_os_menu(m, &entries, &ed, w, cx)).into_any_element()),
                 ];
                 match area {
                     1 => rows.push(Self::label_row("Diameter", h_flex().gap_2().child(Input::new(width).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).xsmall().w(px(70.))).child(div().text_xs().text_color(pal.text_faint).child(units)).into_any_element())),
