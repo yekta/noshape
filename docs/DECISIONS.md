@@ -763,3 +763,10 @@ Closing the assembly's right pane with its button leaves the pointer over the mo
 
 ## 2026-12-25 04:19, v0.4.113 is cut: qa GO, CI green on three systems (lead)
 fb6ed5490a, released from 9393a60cae.
+
+## 2026-12-25 06:13, 33 fillet picks refused since 776a1a9002 are right, one stays open (lead)
+Straight edges picked alone (no tangent propagation) that end at an unpicked arc curving into the part: Onshape refuses such a round and changes nothing (live's fillet-l-corner), so the 33 picks that built in v0.4.111 to v0.4.113 are not losses. No saved document has one. The list with a reason for each: vibe2 ~/keep/core/picks/refused-34.md (copy: /root/lead-scratch/refused-34.md).
+Not exempt: c2-config-parts-standoffs, edge (0, 0, 0.125) with propagation. The old round was wrong, but a right one exists: a P3 ticket for core, to build it.
+
+## 2026-12-25 06:13, library upgrades no longer restart our background units (lead)
+At 06:10 the daily apt upgrade of this machine restarted every systemd-run unit from its first line. /etc/needrestart/conf.d/noshape.conf now leaves units named lead-, land-relay-, bool-, qa-, psui-, skasm-, core-, design-, look- and live2- alone: name yours that way. A unit's script should still skip work whose result is already there.
