@@ -1,21 +1,25 @@
 # core: state
 
-Brought up to date 08:01 UTC, 12-25.
-v0.4.113 is cut, the land queue is open. The GCC 13 check on vibe2 is allowed again. A finding of qa on a release comes before everything.
-08:32:52, 12-24: I emptied ~/agents on vibe2 and spark by mistake. The lead runs the recovery: restore nothing, leave vibe2's ~/recovered-agents-1224 to qa. rmwt.sh takes one name and one host per call.
-Landed: the gentle Fill (c88e031fb4) and Move face turned over (abb7d9f9e4), both cleaned up.
+Brought up to date 08:22 UTC, 12-25.
+A finding of qa on a release comes before everything. 08:32:52, 12-24: I emptied ~/agents on vibe2 and spark by mistake. The lead runs the recovery: restore nothing, leave vibe2's ~/recovered-agents-1224 to qa. rmwt.sh takes one name and one host per call.
+ymini and ymini2: at most one ticket on each. The lead names the 17:00 candidate around 11:00.
 
-**Lead, 12-25:** the 33 refused fillet picks are exempt (DECISIONS); the 34th, standoffs' circle, is FILLET-WIDER-THAN-CHAMFER (P3, mine). Order: (1) fillet picks with the lower step limit, none that built may fail; (2) queue the
-wide chamfer's half once picks and documents show no loss; (3) core-leftpick by live's rule; then the next P1/P2 import or modelling ticket. ymini and ymini2: at most one ticket on each.
+## 1. FIRST: qa's two fillet regressions on main (b1e3f68935) against v0.4.113: both fixed and tested on main by about 11:00 UTC, no exemption, else the commit that causes one comes out
+Worktree **core-regr** (branch core-regr = parked/core-regr, ab54cab402, on 4c514b7e5a, so it lands after core-leftpick): only the two fixes and one test (`a_plates_end_beside_a_round_boss_is_rounded_onto_the_boss`). WRITTEN, NOT YET BUILT OR TESTED.
+- **neg972-before-mirror** (1 mm on the end face at (-43.6056, -8, 10): 57 faces, open mesh; 54 is right). Reproduced: v0.4.111 and DM (before the stack) 54, TI (main) and LN (core-leftpick) 57. Cause: `concave_first` ThirdUnpickedSquare (detail.rs, `concave_rounds_first`; that route before OCCT is from 39b011338c): `section_blend` sets a straight edge's section against its faces' tangents, so the concave edge between the plate's end and the R14 boss is rounded onto the boss's tangent plane, not the boss. Fix: `between_planes`: beside unpicked edges every straight edge must lie between planes, else None (OCCT's round, as before).
+- **cli-draft-hang, Fillet 4** (Error, 0.13 s -> 21.5 s; qa: not the OCCT patches). Reproduced; a sample shows it in fillet_in -> rolling_ball_blend -> sections -> tools_boolean, an OCCT Boolean without a bound. The last lines before it: "ball run-on at end 0: 49 steps, fine true, off the part Some(true), turned -0.699, 46 sections", then "ball loft: 56 sections (9 on the edge): valid false". So most likely the fine walk of d203eaf9b1 (a round past a hole rolls round and off the part). Fix: `sound` in ball_tools: a fine walk whose loft isn't valid is dropped for the long one, as before that commit. NOT YET SHOWN to bring back 0.13 s: the other loft (42 sections) is invalid as well, and only the walk's own part is checked, not the whole loft. If it doesn't, compare the debug output (NOSHAPE_BLEND_DEBUG=1) with DM's.
+- **Running: systemd unit core-rg**, ymini, /tmp/core-rg.log, script .rg.sh (copy in core-scratch/reg1225): CLI, the two documents (90 s cap), the tests, parity, shapes and times (195 documents) and 4,218 fillet picks against LN. Ends with "## RG DONE". A pick lost by `between_planes` must be looked at: was main's result right (closed, on the wall)?
+- Then: land.sh from core-regr (rebase drops 4c514b7e5a once it is on main), tell qa and the lead in 5 lines at most. Inputs: core-scratch/reg1225 (documents, r.py, n2.py), ymini tmp/core-s4/regr, ymini2 tmp/core-s4/reg.
 
-## Landing: core-leftpick with the wide round (worktree core-gentle, parked/core-leftpick 4c514b7e5a, one commit)
-- land.sh was started 08:0x, /tmp/core-land-lp.log (must say QUEUED). Tests, clippy, parity, shapes (0 of 3,118 features differ), times and chamfer picks are clean; closes FILLET-WIDER-THAN-CHAMFER.
-- Of 4,218 fillet picks 16 that were Ok are refused now (183 before). Ten checked one by one: main left at least one picked edge sharp in each, bracket03-mattie and the standoffs' top circle rounded nothing at all. The other six are the same picks with
-  the other propagation or their mirror images. Tell the lead at the land, also that ours keeps rounding both halves at wide angles where live refuses.
-- After LANDED: remove core-gentle, its host copies (spark, vibe2, ymini, ymini2: one by one after a look inside; save .ln.sh .lc.sh .nl.sh .nr.sh .why.py .why.sh .common.sh .kept-*.json to core-scratch first), branch core-leftpick, parked/core-leftpick, tmp/core-s4 LP, LN, RC and lnw, rcw on both Macs.
-- Done: the wide chamfer's half (e7e1591b, cleaned up). The lower step limit: none of the picks that built fails (the 12 untried ones too), the limit stays at 20,000. Nothing else of mine runs.
+## 2. core-leftpick with the wide round: QUEUED 08:06 as 4c514b7e5a (worktree core-gentle); not on main at 08:21
+Look once. If FAILED: fix forward from core-gentle. If landed, report in 5 lines at most: 16 picks refused now because main left a picked edge sharp; at wide angles ours rounds both halves where live refuses; standoffs' circle builds; the step limit stays 20,000. Then clean up one name at a time after a look inside: core-gentle on spark, vibe2, ymini, ymini2 (r.py, n2.py and duct2.py on the Macs load shapes.py from its src: after 1 and 3 are done), its worktree, branch core-leftpick, parked/core-leftpick, tmp/core-s4 LP, LN, RC, lnw, rcw on both Macs. Its scripts are saved in core-scratch/leftpick/scripts.
 
-## 3. FILLET-FACE-CHAIN-VERTEX is next (the duct's lip underside with propagation): live takes the collinear edge along and builds a torus and a small cylinder at the vertex of four edges; core-scratch/duct/NOTES.md, live/core/fillet-face-chain-duct-1224
+## 3. FILLET-FACE-CHAIN-VERTEX (the duct's lip underside): worktree core-vertex (branch core-vertex = parked/core-vertex, 1b383df074, on 4c514b7e5a), written, not yet built
+- LN already gives both tori: -38.3463 mm3, 23 faces against live's -38.1136, 20 (small duct, 1 mm). Missing is only the small cylinder: the second pass also rounded the knife edge at the vertex from its wrong side.
+- The change: `in_line` (four edges at a vertex: a concave pick, two convex ones in line) counts as a mixed corner, the knife edge stays out (`stands_out`), the edge in line is rounded first; in blend_section.rs `folds_back` lets the ball run straight on along the wall instead of round the arc's circle. It also holds the two fixes of 1 (drop them at the rebase).
+- Test `a_lips_underside_is_rounded_with_the_edge_in_line_beside_it` (live's five cases, small and big duct).
+- **Waiting: ticket on ymini2**, /tmp/core-v1.log, script .v1.sh (= .v2.sh; copies in core-scratch/duct/scripts-1225): CLI, duct cases, the two regression documents, tests. It gives the first answer to 1 if it gets its slot before core-rg.
+- Then the whole check as .rg.sh, but only after 1 has landed. core-scratch/duct/lv.py prints live's faces at a vertex.
 
 ## 4. Next
 - FILLET-REFUSAL-MINUTES: a bound for every tool Boolean (FILLET-FAIL-BOUND-SPEED: FILLET_WORK = 50000 in features.cpp; the saved documents' 121 builds take 7,433 at most, .lx.sh lists all picks') (blend_section.rs tools_boolean; TOOLS_WORK is gone; a bound makes them run on one thread, 3 times as long, so weigh that) from .chk0.sh's "tools work" list, well above the largest accepted, with core-scratch/ref/v2.sh and ref/syn.py; the
