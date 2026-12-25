@@ -34,13 +34,13 @@ v0.4.113 is out. **Now: main b1e3f68935 (s = b1e3f689) against v0.4.113 for the 
 | slower refusals alone, five times | extension-spring 0.06 -> 0.31, crash957 0.03 -> 0.25, screws 0.50 -> 1.17 s |
 | feature times, 4288 features (Mac) | 1 slower: cli-draft-hang Fillet 4 |
 
-**Running:** the picture compare of main b1e3f689 (no app code on main since), unit qa-look-main (bin/lookmain.sh: builds main's app on vibe2, then lookv3.sh; result suites/oldlook/b1e3f689.txt). v0.4.113's pictures: 321 of 336 at 09:09, again6.sh is taking the rest (qa-look-base113).
+**Running:** the picture compare of main **1844be5804** (29 commits with app code since b1e3f689: psui, skasm's stack, core's wide chamfer), unit qa-look-main (bin/lookmain.sh builds the app on vibe2, then lookv3.sh; result suites/oldlook/1844be58.txt). v0.4.113's 336 pictures are complete. hostv3.py runs at most two apps while vibe2's load is over 40 (the lead). No new timings on vibe2 until its two land checks are done. **The results below are b1e3f689's; core's e7e1591b4e (chamfer) came later and is only checked with the candidate.**
 
 **vibe2's slot:** look-base again5 and again6.sh, bool's two; the older takes only after the cut.
 - **72 older takes:** stopped, 13 or more have results. After the cut: `bash ~/keep/qa/againslot.sh` on vibe2 queues what is left (needs left.list), then start bin/againread.sh (unit qa-againread) -> suites/main1224/fb6ed549-again.txt.
 - qa-nextapp (main's app once the takes are through) is stopped too: the candidate's app comes from lastround.sh.
 
-**For the candidate:** `bin/start114.sh check`, then `bin/start114.sh <full sha> <CI run>` (v0.4.113 as baseline; cand1225.sh, last113.sh, lookv3.sh). At 07:08 only the look pictures were missing. ymini2's Shell pick set is rebuilt (qa-cut/qa-shells, 55 documents, 1688 picks). New takes on main since v0.4.113: suites/main1224/new-1225.list (42), not played. compat okerr against rel-0.4.113-status.jsonl (complete, 0 against v0.4.112). Since 09:09 start114.sh also starts qa-cand43-<s> (core14, slow11, never43 with 300 s, sizes) and lastround.sh plays new-1225.list first. Only the last look pictures were missing at 09:06.
+**For the candidate:** `bin/start114.sh check`, then `bin/start114.sh <full sha> <CI run>` (v0.4.113 as baseline; cand1225.sh, last113.sh, lookv3.sh). At 07:08 only the look pictures were missing. ymini2's Shell pick set is rebuilt (qa-cut/qa-shells, 55 documents, 1688 picks). New takes on main since v0.4.113: suites/main1224/new-1225.list (42), not played. compat okerr against rel-0.4.113-status.jsonl (complete, 0 against v0.4.112). Since 09:09 start114.sh also starts qa-cand43-<s> (core14, slow11, never43 with 300 s, sizes) and lastround.sh plays new-1225.list first. `check` says BASELINE ready (09:14).
 - The candidate must be built after 07:25 (0043-0046).
 - Exempt picks: 33 of core's list (DECISIONS 12-25); the 34th, the standoffs' circle, stays open.
 
