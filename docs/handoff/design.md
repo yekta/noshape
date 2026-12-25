@@ -2,6 +2,19 @@
 
 **Output rule (lead)**: at most 40 lines per command, cut to 160 characters (`| cut -c1-160 | head -40`), only the lines of a file needed.
 
+## STATE 2026-12-25 19:47 UTC (newest; wins over what follows)
+Rule (lead): look at pictures only as crops of at most 800 x 600, never whole windows. Output at most 40 lines of 160 characters.
+- **Ring `1d51eb3386`, land it first**: Classic compare through: pc1 566 same / 4 different (3 carets, 1 tooltip), pc2 340 / 0, pc3 302 / 0,
+  pc4 415 / 89: 84 are the clock in the history list; config-list-rename-row.dark step 04 differs by 16 px (not looked at, probably a caret);
+  asm-menu-update-linked-document.dark steps 01-04: the ring's app opened zoomed in further, light is the same. Open: timing or real.
+- Unit `design-pcre` waits in spark's queue: drw-custom-table-properties and asm-menu-update-linked-document three times each (`pcre.out`; own
+  hook in spark's `pxcmp.sh`, line 8, for outputs named px-re*). Same -> land from noshape-wt/design-ring, picture paths
+  (`/root/lead-scratch/design/ring/`) to the lead, word to look. Zoom different again -> find the cause first.
+- **Scale**: `63a2146fbd` passes clippy and tests in Part Studio (1440), assembly (319), drawing (257). ymini's run of the small crates didn't
+  compile: a stale build of vendor/gpui-component there (old file dates), not the code; `touch -c` the branch's changed files before each run.
+- **Merged branch** `15a0d331aa` (= `parked/design-screens`; holds both scale commits): clippy and tests run as `merga.log` (ymini, ten small
+  crates) and `mergb.log` (ymini2, Part Studio, assembly, drawing, gallery). Then the Part Studio's parts onto the five sizes.
+
 ## STATE 2026-12-25 19:06 UTC (newer than everything below)
 - Ring `1d51eb3386`: clippy and tests of all UI crates pass (app 68+7, app-core 134 at 18:58), the app builds on spark, the 200 % pictures looked at
   and right (Create open, Tab onto Create, Fillet's menu, "+", Tab manager, Extrude, feature menu); copies in `/root/lead-scratch/design/ring/`.
