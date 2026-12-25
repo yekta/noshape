@@ -2250,7 +2250,7 @@ impl Render for HistoryPanel {
                 h_flex()
                     .h(px(37.))
                     .flex_none()
-                    .pl(px(5.))
+                    .pl(px(if noshape_ui::floating() { 10. } else { 5. }))
                     .pr(px(6.))
                     .joined().gap(px(4.))
                     .child(div().flex_1().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Versions and history"))
@@ -2398,7 +2398,7 @@ impl Render for HistoryPanel {
                                     )
                                     .child(
                                         h_flex()
-                                            .px(px(12.))
+                                            .px(px(if noshape_ui::floating() { 10. } else { 12. }))
                                             .pt(px(6.))
                                             .joined()
                                             .gap(px(6.))
