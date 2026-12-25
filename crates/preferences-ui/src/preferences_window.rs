@@ -191,6 +191,7 @@ pub fn account_title_bar(cx: &App) -> AnyElement {
         .bg(pal.panel_inactive)
         .border_b_1()
         .border_color(pal.border)
+        .map(noshape_ui::page_top)
         .child(
             h_flex()
                 .w_full()

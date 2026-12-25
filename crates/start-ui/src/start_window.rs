@@ -4628,15 +4628,14 @@ impl StartView {
             .into_any_element()
     }
 
-    /// Bottom strip: 30 px, white, small `#666` text (Onshape's footer).
+    /// Bottom strip: small text (Onshape's footer), without a line of its own where the page is made of cards.
     fn render_footer(&self) -> AnyElement {
         let pal = p();
         h_flex()
             .h(px(28.))
             .flex_none()
             .px(px(20.))
-            .border_t_1()
-            .border_color(pal.border)
+            .when(!noshape_ui::floating(), |d| d.border_t_1().border_color(pal.border))
             .text_size(px(11.))
             .text_color(pal.text_muted)
             // The folder in the OS's own form, a link that opens it in Explorer / Finder / the file manager.
