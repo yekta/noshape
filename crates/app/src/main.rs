@@ -250,7 +250,7 @@ fn fill_kit_theme(cx: &mut App) {
         if noshape_ui::floating() {
             let look = noshape_ui::t();
             t.scrollbar_thumb = noshape_ui::paint(look.icon.secondary);
-            t.scrollbar_thumb_hover = noshape_ui::paint(look.icon.secondary_line);
+            t.scrollbar_thumb_hover = noshape_ui::paint(look.icon.quiet);
             // The code on the same sheet as its toolbar.
             let sheet = Some(noshape_ui::paint(look.surface.panel));
             code.style.editor_background = sheet;

@@ -907,8 +907,10 @@ tokens! {
         primary: Color,
         /// What was there before.
         secondary: Color,
-        /// The same for thin lines, which need more.
+        /// The same for thin lines: the same tone in the new look, a stronger one in Classic.
         secondary_line: Color,
+        /// One quiet glyph or bar on its own: an empty page's art, a workflow's links, a scrollbar under the pointer.
+        quiet: Color,
         accent: Color,
         success: Color,
         warning: Color,

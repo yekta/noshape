@@ -308,7 +308,7 @@ pub(crate) fn inks(ink: &str) -> Inks {
     }
     let t = noshape_ui::t();
     let hex = |c| format!("#{:08x}", u32::from(Rgba::from(noshape_ui::paint(c))));
-    Inks { page: hex(t.surface.panel), ink: hex(t.text.primary), link: hex(t.icon.secondary_line), quiet: hex(t.text.secondary), frame: hex(t.surface.panel) }
+    Inks { page: hex(t.surface.panel), ink: hex(t.text.primary), link: hex(t.icon.quiet), quiet: hex(t.text.secondary), frame: hex(t.surface.panel) }
 }
 
 /// SVG → GPUI image (BGRA): `svg` (opaque: a background rect fills it) as

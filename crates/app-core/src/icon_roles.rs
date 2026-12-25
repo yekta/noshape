@@ -19,9 +19,9 @@ const ICON_ROLES: [Role; 10] = [
     ("axis-z", |i| i.axis_z),
 ];
 
-/// The share of an ink's strength that a pale shape gets when the whole icon is one colour: blocks, and thin lines,
-/// which the same share would lose at 16 to 24 points.
-pub(crate) const PALE_ALPHAS: [(&str, u8); 2] = [("secondary", 0x42), ("secondary-line", 0x73)];
+/// The share of an ink's strength that a pale shape gets when the whole icon is one colour: blocks and thin lines
+/// alike, as an icon has two tones and never a third.
+pub(crate) const PALE_ALPHAS: [(&str, u8); 2] = [("secondary", 0x42), ("secondary-line", 0x42)];
 
 pub use noshape_scene::view_look::new_look;
 
@@ -54,17 +54,17 @@ mod tests {
         assert_eq!(themed(svg, false), br##"<path fill="#29292dff"/><path fill="none" stroke="#d1d1d1ff"/>"##);
         assert_eq!(themed(svg, true), br##"<path fill="#ededefff"/><path fill="none" stroke="#5e5e61ff"/>"##);
         assert_eq!(inked(svg, 0x1f4287), br##"<path fill="#1f4287ff"/><path fill="none" stroke="#1f428742"/>"##);
-        assert_eq!(inked(br#"<path stroke="var(--secondary-line)"/>"#, 0x1f4287), br##"<path stroke="#1f428773"/>"##);
+        assert_eq!(inked(br#"<path stroke="var(--secondary-line)"/>"#, 0x1f4287), br##"<path stroke="#1f428742"/>"##);
     }
 
     /// The primary alone says what an icon is; the secondary stays pale, but is still seen on the surface; a thin
-    /// line in it is stronger than a block, and still behind the primary.
+    /// line in it has the same tone.
     #[test]
     fn primary_leads_a_pale_secondary() {
         for (dark, surface) in [(false, 0xffffff), (true, 0x232326)] {
             let icon = tones(dark);
             let [first, block, line] = [icon.primary, icon.secondary, icon.secondary_line].map(|tone| tone.contrast(Color::rgb(surface)));
-            assert!(first >= 7.0 && (1.4..3.0).contains(&block) && line >= 1.4 * block && first >= 2.5 * line, "{first}, {block} and {line} on {surface:06x}");
+            assert!(first >= 7.0 && (1.4..3.0).contains(&block) && line == block, "{first}, {block} and {line} on {surface:06x}");
         }
     }
 }

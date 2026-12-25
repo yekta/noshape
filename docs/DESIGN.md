@@ -179,8 +179,7 @@ A click target never gets smaller than it is today. Text fits in all of the app'
 - Our own drawings on a 24-unit grid, shown at 16 to 24 points. Solid, simple silhouettes, one corner radius and one weight
   across the set, readable at 16.
 - Two tones with one meaning: **primary** is what the tool makes or changes, **secondary** is what was there before.
-  Pale lines and other thin shapes (about 3 units or less) take the darker **secondary-line** (#A6A6AB in light, #808086 in dark):
-  the block tone disappears on them.
+  Thin pale lines have the same tone as pale blocks (**secondary-line** is Classic's stronger one only).
 - Files hold roles (primary, secondary, secondary-line, accent, danger, warning, success, the three axes), never colours. A test enforces it.
 - **Drawing one.** Main edges lie 3, 6, 9, 12, 15, 18 or 21 units in: whole pixels at 16 points. Bodies fill 3 to 21; circles
   and points may reach 2 to 22. Corners are 1.5 to 3 units round outside, 1 or less inside. Tones never touch: 1 unit of
