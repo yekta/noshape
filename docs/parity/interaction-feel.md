@@ -2371,6 +2371,7 @@ Evidence: live/studios/fv-1121/ (times.json, recheck/); behaviours "studios fv-1
 | …a click on the triad | leaves the value box and the keyboard in it; left with Esc it doesn't take the keyboard back | hm1224-asm-triaddrag s20, -triad2 s32-39 | = (8cc1f951c8, ccb18bec37) |
 | …an empty click after a triad drag | the first keeps the selection, the second clears it (triad4 t2 s94 alone cleared at the first) | hm1224-asm-triad2, -triad3, -triad4, -triaddrag | = (f16f930f11) |
 | Box in an assembly, Ctrl held | takes off parts only: a selected face, edge, mate or connector stays | hm1224-asm-box3 s116, -ctrlbox2 | = (377b2bc54f) |
+| An instance's row clicked while a mate dialog is open, one connector picked | nothing is selected and no pick is added; the pick stays | hm1224-asm-dialoghover s37 (two takes) | = (assembly_ui_tests.rs) |
 | …Escape while the box is held | the box goes, the release selects nothing | hm1224-asm-box3 s143-146 | = (e66bdffd39) |
 | …a click on empty after the box | clears what the box caught, quick or slow box (no click is swallowed) | hm1225-boxout-asm4 | = |
 | Box in a sketch, then a click | swallowed only when the box began as a long press (still within 10 px at 0.5 s), else it acts at once | hm1225-boxhold2, -boxhold3 | = (41c4cfd0d3) |
