@@ -135,6 +135,12 @@ fn concave_rounds_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &sup
     if corners == MixedCorners::ThirdUnpickedSquare && !concave.iter().all(straight) {
         return Ok(None);
     }
+    // (A straight edge's section is set against its faces' tangents: beside a curved wall it's off by the wall's bend, the
+    // round's patch open along it; neg972-before-mirror's plate running into a boss.)
+    let between_planes = |e: &usize| !straight(e) || links.edge_faces[*e].iter().all(|&f| links.faces[f as usize].is_planar());
+    if beside_unpicked && !edges.iter().all(between_planes) {
+        return Ok(None);
+    }
     if mixed.is_empty() || (corners == MixedCorners::ThirdUnpickedSquare && !mixed.iter().all(|ve| square(ve))) || convex.iter().any(|e| convexity[e] == 0) {
         return Ok(None);
     }

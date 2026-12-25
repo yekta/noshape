@@ -5740,6 +5740,37 @@ fn a_picked_face_whose_tangent_edges_cant_be_rounded_rounds_its_own() {
     }
 }
 
+/// The end face of a plate running into a round boss (qa's neg972-before-mirror): its three edges are rounded, the one at
+/// the boss by a ball that touches the boss itself, not the plane tangent to it at the edge.
+#[test]
+fn a_plates_end_beside_a_round_boss_is_rounded_onto_the_boss() {
+    // (The plate on either side of its end face: the corner at the boss wide or narrow.)
+    for (y0, y1, out) in [(-0.008, 0.016, -1.0), (-0.032, -0.008, 1.0)] {
+        let mut t = T::new();
+        t.block(-0.060, y0, -0.020, y1, "4 mm");
+        let id = t.sketch(Reference::Plane(DatumPlane::Top), circle(DVec2::new(-0.020, -0.020), 0.014));
+        let region = t.regions(id)[0].clone();
+        let boss = t.extrude(region, "20 mm", "ADD");
+        t.set(boss, "symmetric", b(true));
+        let body = t.ok().context.bodies[0].clone();
+        let end = body.shape.faces().iter().position(|f| f.is_planar() && f.centroid().is_ok_and(|c| (c.y + 0.008).abs() < 1e-9)).expect("the plate's end");
+        let volume = |b: &Body| b.shape.volume().unwrap() * 1e9;
+        for propagate in [true, false] {
+            t.add("fillet", &[("entities", q(vec![Reference::Face((*body.faces[end]).clone())])), ("radius", e("1 mm")), ("tangentPropagation", b(propagate))]);
+            let round = t.ok().context.bodies[0].clone();
+            // (The ball on the boss and the end face: 15 mm from the boss's axis, 1 mm off the face.)
+            let up = 0.012 + out * 0.001;
+            let axis = DVec2::new(-0.020 - (0.015f64.powi(2) - up.powi(2)).sqrt(), -0.020 + up);
+            let on_the_boss = round.shape.faces().iter().any(|f| {
+                matches!(f.face_surface(), Ok(noshape_kernel::Surface::Cylinder { origin, radius, .. }) if (radius - 1e-3).abs() < 1e-9 && origin.truncate().distance(axis) < 1e-8)
+            });
+            let change = volume(&round) - volume(&body);
+            assert!(on_the_boss && round.shape.is_valid() && round.shape.open_edges() == Ok(0), "plate to {out}, propagation {propagate}: {} faces, {change} mm3", round.shape.faces().len());
+            t.ps.features.pop();
+        }
+    }
+}
+
 /// The edge of a lip that goes on in line as a slanted face's edge, picked alone: as live (fillet-face-chain-duct-1224),
 /// its round ends at the wall beside the lip, extended, and leaves the edge that goes on as it is.
 #[test]

@@ -2827,11 +2827,13 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
     // Fillet 3 refaced the same 4 faces again, 50 ms.)
     let mut refaced_part = None;
     let circular = !matches!(spec.section, Section::Conic(_));
-    // (A ball that rolled round and off the part leaves nothing for a corner to cut back: its whole round is cut.)
+    // (A ball that rolled round and off the part leaves nothing for a corner to cut back: its whole round is cut. Not one
+    // folded on itself: its Boolean took 21 s and more to an error, qa's cli-draft-hang and c2-config-parts-linear-rail.)
     let ends_free = |c: &ChainEdge| [c.start, c.end].map(|q| chain.iter().map(|o| near_end(o.start, q) as usize + near_end(o.end, q) as usize).sum::<usize>() == 1);
     let rolled_off = circular
         && left_ends.iter().any(|l| l.contains(&Some(true)))
-        && cut_edges.iter().zip(&left_ends).all(|(&ei, l)| chain.iter().find(|c| c.index == ei).is_some_and(|c| ends_free(c).iter().zip(l).all(|(free, l)| !free || l.is_some())));
+        && cut_edges.iter().zip(&left_ends).all(|(&ei, l)| chain.iter().find(|c| c.index == ei).is_some_and(|c| ends_free(c).iter().zip(l).all(|(free, l)| !free || l.is_some())))
+        && cuts.iter().all(|t| t.shape.is_valid());
     if ball && (!circular || (adds.is_empty() && !cuts.is_empty())) && !all_closed && !rolled_off {
         let near = |a: DVec3, b: DVec3| (a - b).length() < scale * 1e-9;
         let mut trimmed = Vec::new();
