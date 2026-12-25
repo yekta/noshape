@@ -2424,6 +2424,26 @@ impl Ctx<'_> {
             path.length(x, y) <= tol
         };
         let near = |x: f64, y: f64| near_by(x, y, tol);
+        // (A section all but tangent to an edge of one face at its end, leaving that face 2 to 20 um short of it, the edge
+        // on the other face all the way there: that end, on the section too (a spline cutter's flank edge at its rim, 10 um).)
+        let grazed = |cx: &Ctx, p: DVec3| -> Option<u32> {
+            let Path::Nurbs { c, .. } = &path else { return None };
+            let band = cx.band(fs, ft);
+            let mut close = cx.pool.within(p, 100.0 * band.min(2e-7));
+            close.sort_by(|x, y| x.1.total_cmp(&y.1));
+            close.into_iter().map(|x| x.0).find(|&w| {
+                c.param_of(cx.p(w)).1 <= band
+                    && [(fs, ft), (ft, fs)].into_iter().any(|(f, g)| {
+                        cx.faces[f].edges.iter().any(|&(e, _)| {
+                            let s = cx.edge_seg(e);
+                            let (u, d) = cx.seg_param(&s, p);
+                            // (A closed edge's one vertex: the way that is shorter.)
+                            let Some(k) = (0..2).filter(|&k| cx.edges[e].v[k] == w).min_by(|&a, &b| (u - a as f64).abs().total_cmp(&(u - b as f64).abs())) else { return false };
+                            d <= band && (0.0..=1.0).contains(&u) && (0..=16).all(|i| free::surface_distance(&cx.faces[g], cx.seg_at(&s, u + (k as f64 - u) * i as f64 / 16.0)) <= 0.5 * band)
+                        })
+                    })
+            })
+        };
         // The end of a section: the tighter of the two faces' ends, made a vertex.
         let pick = |cx: &mut Ctx, x: (f64, End), y: (f64, End), lo: bool| -> R<Option<u32>> {
             let (later, earlier) = if x.0 > y.0 { (x, y) } else { (y, x) };
@@ -2478,7 +2498,7 @@ impl Ctx<'_> {
                                     })
                                 })
                         };
-                        near.iter().filter(|x| along(x.0)).min_by(|x, y| x.1.total_cmp(&y.1)).map(|x| x.0)
+                        near.iter().filter(|x| along(x.0)).min_by(|x, y| x.1.total_cmp(&y.1)).map(|x| x.0).or_else(|| grazed(cx, p))
                     })
                 })
             };
@@ -2585,6 +2605,17 @@ impl Ctx<'_> {
                 let vlo = pick(self, x[0], y[0], true)?;
                 let vhi = pick(self, x[1], y[1], false)?;
                 let (Some(vlo), Some(vhi)) = (vlo, vhi) else { return Err(Decline("a section without ends")) };
+                // (To a vertex it grazes past its end: the curve that far too.)
+                let onto = |cx: &Ctx, t: f64, w: u32| {
+                    let Path::Nurbs { c, .. } = &path else { return t };
+                    let (off, band) = ((cx.p(w) - c.at(t)).length(), cx.band(fs, ft));
+                    if off <= 10.0 * band.max(stol) || off > 100.0 * band.min(2e-7) {
+                        return t;
+                    }
+                    let (u, d) = c.param_of(cx.p(w));
+                    if d <= band { u } else { t }
+                };
+                let (lo, hi) = (onto(self, lo, vlo), onto(self, hi, vhi));
                 let mut seg = Seg { v: [vlo, vhi], g: path.geo(lo, hi) };
                 if let Geo::Ell { faces, .. } = &mut seg.g {
                     *faces = [fs, ft];
@@ -3848,6 +3879,22 @@ impl Ctx<'_> {
             return Err(Decline("a short section from a corner"));
         }
         let (Some(fa), Some(fb)) = (face(a), face(b)) else { return Ok(secs) };
+        // (A curve at most 20 um long and 2 um from an edge is the two faces touching there: a cutter's rim tangent to a
+        // shaft at its corner, OCCT's curves 16 um along it and 0.4 um off (cf-straight-spline's 12 cutters).)
+        let (found, fine) = (!secs.is_empty(), tol.min(2e-7));
+        secs.retain(|c| {
+            let at = |k: i32| c.curve.at(c.t0 + (c.t1 - c.t0) * k as f64 / 8.0);
+            let short = (1..=8).all(|k| (at(k) - at(0)).length() <= 100.0 * fine);
+            !(short && [fa, fb].iter().any(|&f| {
+                self.faces[f].edges.iter().any(|&(e, _)| {
+                    let s = Seg { v: self.edges[e].v, g: self.edges[e].g };
+                    (0..=8).all(|k| self.seg_param(&s, at(k)).1 <= 10.0 * fine)
+                })
+            }))
+        });
+        if found && secs.is_empty() {
+            return Ok(secs);
+        }
         // (The edges' meeting points for every pair cost a small Boolean a sixth more.)
         let copied = |arg: u32| self.copies.get(arg as usize).copied().flatten().is_some();
         if !secs.is_empty() && !(copied(a.0) && copied(b.0)) {

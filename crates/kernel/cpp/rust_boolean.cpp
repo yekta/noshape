@@ -7263,6 +7263,89 @@ static std::vector<IntTools_Curve> off_shared_edges(const TopoDS_Face& fa, const
   return out;
 }
 
+// A section OCCT cut in two within 2 to 20 um of its end (its walk started again beside a cutter's corner): the piece
+// taken into the other, whose last pole goes to the piece's end, a knot put in 100 um from it first (off the faces by
+// under 0.1 um there, else left as OCCT made them). Else the cut stays a vertex on the faces' edges there.
+static void rejoin_stubs(const TopoDS_Face& fa, const TopoDS_Face& fb, std::vector<IntTools_Curve>& lines)
+{
+  constexpr double at_most = 2e-5, at_least = 2e-6, same = 2e-7;
+  const auto end_of = [](const IntTools_Curve& ic, bool last) {
+    const occ::handle<Geom_Curve> c = ic.Curve();
+    return c->Value(last ? c->LastParameter() : c->FirstParameter());
+  };
+  for (size_t i = 0; i < lines.size(); ++i)
+  {
+    const occ::handle<Geom_Curve> c = lines[i].Curve();
+    if (c.IsNull() || lines[i].FirstCurve2d().IsNull() || lines[i].SecondCurve2d().IsNull())
+      continue;
+    const double t0 = c->FirstParameter(), t1 = c->LastParameter();
+    const gp_Pnt p0 = c->Value(t0);
+    if (p0.Distance(c->Value(t1)) < at_least || p0.Distance(c->Value(t1)) > at_most || p0.Distance(c->Value(0.5 * (t0 + t1))) > at_most)
+      continue;
+    for (const bool last : {false, true})
+    {
+      const gp_Pnt q = end_of(lines[i], last), p = end_of(lines[i], !last);
+      size_t       met = 0, j = 0;
+      bool         j_last = false;
+      for (size_t k = 0; k < lines.size(); ++k)
+        for (const bool e : {false, true})
+          if (k != i && !lines[k].Curve().IsNull() && end_of(lines[k], e).Distance(q) <= same)
+          {
+            ++met;
+            j      = k;
+            j_last = e;
+          }
+      if (met != 1)
+        continue;
+      const occ::handle<Geom_BSplineCurve>   c3 = occ::down_cast<Geom_BSplineCurve>(lines[j].Curve());
+      const occ::handle<Geom2d_BSplineCurve> a2 = occ::down_cast<Geom2d_BSplineCurve>(lines[j].FirstCurve2d());
+      const occ::handle<Geom2d_BSplineCurve> b2 = occ::down_cast<Geom2d_BSplineCurve>(lines[j].SecondCurve2d());
+      if (c3.IsNull() || a2.IsNull() || b2.IsNull() || c3->IsPeriodic() || a2->IsPeriodic() || b2->IsPeriodic())
+        continue;
+      const double f = c3->FirstParameter(), l = c3->LastParameter(), end = j_last ? l : f;
+      gp_Pnt       at;
+      gp_Vec       d, ds;
+      c3->D1(end, at, d);
+      c->D1(last ? t1 : t0, at, ds);
+      if (d.Magnitude() < 1e-12 || ds.Magnitude() < 1e-12 || std::abs(d.Dot(ds)) < 0.999 * d.Magnitude() * ds.Magnitude())
+        continue;
+      // (Onward past the end, not back over it.)
+      if (gp_Vec(q, p).Dot(j_last ? d : -d) <= 0)
+        continue;
+      const double step = 1e-4 / d.Magnitude(), knot = j_last ? l - step : f + step;
+      if (step >= 0.5 * (l - f))
+        continue;
+      const auto moved2 = [&](const occ::handle<Geom2d_BSplineCurve>& of, const occ::handle<Geom2d_Curve>& stub) {
+        occ::handle<Geom2d_BSplineCurve> n = occ::down_cast<Geom2d_BSplineCurve>(of->Copy());
+        n->InsertKnot(knot);
+        const gp_Vec2d by(stub->Value(last ? t1 : t0), stub->Value(last ? t0 : t1));
+        const int      pole = j_last ? n->NbPoles() : 1;
+        n->SetPole(pole, n->Pole(pole).Translated(by));
+        return n;
+      };
+      const occ::handle<Geom_BSplineCurve> n3 = occ::down_cast<Geom_BSplineCurve>(c3->Copy());
+      n3->InsertKnot(knot);
+      n3->SetPole(j_last ? n3->NbPoles() : 1, p);
+      const occ::handle<Geom2d_BSplineCurve> na = moved2(a2, lines[i].FirstCurve2d()), nb = moved2(b2, lines[i].SecondCurve2d());
+      const occ::handle<Geom_Surface>        sa = BRep_Tool::Surface(fa), sb = BRep_Tool::Surface(fb);
+      bool                                   on = true;
+      for (int k = 0; k <= 16 && on; ++k)
+      {
+        const double   t = end + (knot - end) * k / 16.0;
+        const gp_Pnt   x = n3->Value(t);
+        const gp_Pnt2d u = na->Value(t), v = nb->Value(t);
+        on = x.Distance(sa->Value(u.X(), u.Y())) <= 1e-7 && x.Distance(sb->Value(v.X(), v.Y())) <= 1e-7;
+      }
+      if (!on)
+        continue;
+      lines[j] = IntTools_Curve(n3, na, nb, lines[j].Tolerance(), lines[j].TangentialTolerance());
+      lines.erase(lines.begin() + static_cast<std::ptrdiff_t>(i));
+      --i;
+      break;
+    }
+  }
+}
+
 static rust::String occt_sections(uint32_t a_arg, uint32_t a_face, uint32_t b_arg, uint32_t b_face, rust::Slice<const double> ends, BrepSections& out)
 {
   if (t_free == nullptr || t_free->srcs == nullptr)
@@ -7324,6 +7407,14 @@ static rust::String occt_sections(uint32_t a_arg, uint32_t a_face, uint32_t b_ar
     }
     lines = off_shared_edges(fa, fb, lines);
     t_free->ahead.emplace(swap ? std::array<uint32_t, 4>{b_arg, b_face, a_arg, a_face} : std::array<uint32_t, 4>{a_arg, a_face, b_arg, b_face}, lines);
+  }
+  try
+  {
+    rejoin_stubs(fa, fb, lines);
+  }
+  catch (const Standard_Failure&)
+  {
+    return rust::String("OCCT's section failed");
   }
   for (const IntTools_Curve& ic : lines)
   {
