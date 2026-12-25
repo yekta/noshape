@@ -159,6 +159,10 @@ A click target never gets smaller than it is today. Text fits in all of the app'
   line, never with two shifted copies of it (a copy shifted by 1 leaves 0.7 on a diagonal). Measure it before showing a set.
 - **One rounding inside an icon** (user, 12-25): a dark piece that lies inside a body has the same radius (1.1) at every corner, the back ones
   too, and the body's inner corner around it is round by radius + gap, so the gap keeps its width in the corner.
+- **Both edges of a gap turn alike** (user, 12-25): where one edge is round, the edge across from it is round too, sharp stays with sharp. An inner
+  bend has 2.1 on both edges. `corners.py` beside the set checks it.
+- **Reviewed before the user sees it:** a picture of icons goes to the user only after the script and an independent reviewer, who didn't
+  draw them, have passed it.
 - **Linear pattern is one block cut in four** through the middle of its front face, the top left piece dark (user, 12-25).
 - **Patterns: one dark, the rest pale,** shallow blocks with the fillet block's corners. The main thing of an icon stands on the left.
 - **One view, the fillet icon's:** the block's front faces us, its depth runs up and to the left (2 to 2.5 units), so all sit beside Fillet,
