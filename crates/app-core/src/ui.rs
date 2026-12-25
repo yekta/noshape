@@ -1266,7 +1266,7 @@ pub fn menu_arrow(classic: &str, size: f32, color: impl Into<Hsla>) -> Svg {
     if noshape_ui::floating() {
         let t = noshape_ui::t();
         let side = noshape_ui::arrow_size();
-        return glyph("tool-caret", side, noshape_ui::paint(t.text.secondary)).m(px((size - side) / 2.));
+        return glyph("tool-caret", side, noshape_ui::paint(t.text.secondary)).m(px((size - side).max(0.) / 2.));
     }
     glyph(classic, size, color)
 }
