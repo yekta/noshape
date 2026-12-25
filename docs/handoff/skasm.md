@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-25 15:05 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
+Updated 2026-12-25 15:16 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
 when a line here points there).
 
 ## Now
@@ -24,11 +24,16 @@ skasm-edgemid.
 
 **Where it stands (14:19):** b4 is on main (57aa462aea). b5 is green (UI 1431 of 1431; of 3,049 takes 8 changed, 5 now match, none worse),
 queued 14:22 as ca6c7575c6. The newest results of all takes: /root/tmp/skasm/b5p.
-The skasm-next worktree is free. Rebase agent/skasm-b6: its base is the
-OLD b5 (`git rebase --onto agent/skasm-b5 agent/skasm-b6~2 agent/skasm-b6`, two commits: the stepped drag and the WIP leader).
-**b6 = agent/skasm-b6 (c6ac99dbf4, on the old b5):**
-- FILLET-LEADER is written as a WIP commit, not tested: `radius_leader_over`, `is_radius` (sketch_mode.rs), `dim_line_over` (sketch.rs), one
-  rule for move, pick and press. It holds a SKDBG print at the press: take it out, add a test, play hm1224-dimfil t1 and t2.
+**In the queue (15:16):** b5 (ca6c7575c6, since 14:22); the two edgemid commits (1d24ce6183, since 14:41); the hover fix 03665fb8f1 follows
+by itself (unit skasm-mhland, above). After they land: remove worktree skasm-edgemid and vibe2 ~/agents/skasm-edgemid.
+vibe2: old test binaries and two incremental folders of skasm-next deleted (3 GB); its target (9.8 GB) stays for b6.
+**b6 = agent/skasm-b6 (868b20f4a9, rebased on ca6c7575c6), checked out in skasm-next:**
+- FILLET-LEADER is a WIP commit (`radius_leader_over`, `is_radius` in sketch_mode.rs, `dim_line_over` in sketch.rs, one rule for move, pick
+  and press) and holds a SKDBG print at the press: take it out. No test yet. **Played 15:16 (hm1224-dimfil t1): 7 of 12 presses as live.**
+  Wrong, all live value moves, ours the arc: s323, s347, s579 (our curve 5.2 px off, our nearest dimension line 7.4) and s509, s533 (curve
+  6.25, line 2.85). At s509 the leader is found (`dim_line_hover`) but the curve keeps the hover, at s533 it isn't found: a fault in
+  the hover, first to fix. At s323 our leader lies elsewhere than live's (live: 0.35 px from it): compare the
+  leader's direction and the value's place at that step before touching the reach. Run: dfrun.sh (2 min), then dfp.py.
 - The stepped drag below: all solver tests green (276).
 - ev1214-sketch-rect-r-after-corner s30 (ours adds a HORIZONTAL) and hm1218-parx s161 (live PARALLEL, ours none) both involve another
   sketch's geometry in a flipped view; the entity ours joins isn't found yet.
