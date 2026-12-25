@@ -375,7 +375,7 @@ impl DrawingEditor {
                             h_flex()
                                 .gap(px(2.))
                                 .child(symbols)
-                                .child(div().w(px(75.)).map(noshape_ui::line_field).child(Input::new(&inputs[HEIGHT]).appearance(!noshape_ui::floating()).text_size(noshape_ui::field_text(13.33)).text_color(noshape_ui::ink(gpui_kit::rgb(0x555555))).xsmall()))
+                                .child(div().w(px(75.)).map(noshape_ui::line_field).child(Input::new(&inputs[HEIGHT]).appearance(!noshape_ui::floating()).text_size(noshape_ui::typed_size(13.33)).text_color(noshape_ui::ink(gpui_kit::rgb(0x555555))).xsmall()))
                                 .child(select("callout-border", style.border.name().into(), 115., borders))
                                 .child(select("callout-size", size_label.into(), 115., sizes)),
                         ),

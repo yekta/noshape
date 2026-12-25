@@ -23,6 +23,7 @@ use crate::theme::p;
 use gpui_kit::component::input::{InputState, TextareaState};
 use gpui_kit::component::v_flex;
 use gpui_kit::*;
+use gpui_kit::prelude::FluentBuilder as _;
 use glam::DVec3;
 use noshape_model::document::{TabContent, TabId};
 use noshape_model::assembly::eval::AssemblyEvaluator;
