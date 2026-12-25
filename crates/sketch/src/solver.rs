@@ -2997,6 +2997,9 @@ impl Sketch {
         if let Some(placed) = self.lives_rectangle_drag(p, t) {
             return Some(placed);
         }
+        if let Some(foot) = self.angled_line_foot(p, t) {
+            return Some(vec![(DragHandle::Point(p), foot)]);
+        }
         // Nothing but `ok` constraints on `ids`, and their points used by `curve` alone.
         let loose = |curve: EntityId, ids: &[EntityId], ok: &dyn Fn(&ConstraintKind) -> bool| {
             !self.constraints().any(|c| !ok(&c.kind) && c.kind.entities().iter().any(|e| ids.contains(e)))
@@ -3294,6 +3297,25 @@ impl Sketch {
             self.set_point(q, at).ok()?;
         }
         Some(vec![(DragHandle::Point(p), t), (DragHandle::Point(center), c), (DragHandle::Point(far), far_to)])
+    }
+
+    /// A line's free end, its other end and its angle to a line held: the place nearest the pointer on the line's direction
+    /// (live2 hm1223-feel-hook s272).
+    fn angled_line_foot(&self, p: EntityId, t: DVec2) -> Option<DVec2> {
+        let (_, analysis) = self.cache.analysis.as_ref().filter(|(rev, _)| *rev == self.cache.revision)?;
+        let held = |id: &EntityId| analysis.states.get(id) == Some(&ConstraintState::FullyConstrained);
+        self.entities().filter(|e| e.kind() == EntityKind::Line).find_map(|e| {
+            let (a, b) = self.endpoints(e.id)?;
+            let far = if a == p { b } else if b == p { a } else { return None };
+            let angled = |c: &ConstraintKind| matches!(*c, ConstraintKind::Angle { a, b, .. } if a == e.id && held(&b) || b == e.id && held(&a));
+            if !held(&far) || held(&p) || !self.constraints().any(|c| c.driving && angled(&c.kind)) {
+                return None;
+            }
+            let (from, at) = (self.point(far)?, self.point(p)?);
+            let along = (at - from).try_normalize()?;
+            let reach = (t - from).dot(along);
+            (reach > 0.0).then_some(from + along * reach)
+        })
     }
 
     /// A line dragged by its body with an end shared with another line (live2 sketch-drags run4 c2): it keeps its
