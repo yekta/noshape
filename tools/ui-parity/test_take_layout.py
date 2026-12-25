@@ -41,3 +41,12 @@ if (got := run.take_layout(1194, 813)) != {"NOSHAPE_UI_WINDOW_WIDTH": "1440"}:
     print(f"a 1440 px window: {got}")
 if (got := run.take_layout(1292, 992)) != {"NOSHAPE_UI_LEFT_PANEL_W": "587"}:
     print(f"a 587 px list: {got}")
+# The move triad: a press goes to live's pixel, a right-click stays on ours' own handle (asm-triad-axis-menu: live's pointer
+# lay between two pixels, over the menu's last row).
+triad = [{"do": d, "on": {"triad": "x"}} for d in ("click", "rclick")]
+live = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)
+json.dump({"steps": [{"do": s, "at": [1457, 716], "state": {"assembly": {"instances": []}}} for s in triad]}, live)
+live.close()
+if (got := run.triad_as_live(triad, live.name)) != [{"do": "click", "on": {"px": [1457, 716]}}, triad[1]]:
+    print(f"the triad's presses: {got}")
+Path(live.name).unlink()

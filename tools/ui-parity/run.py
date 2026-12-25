@@ -520,14 +520,16 @@ def assembly_points_as_live(steps, live):
 def triad_as_live(steps, live):
     """The assembly's move triad where live's recorder pressed it: it aims from where the triad stood when it opened, so
     after a turn its press may miss the ring or take it elsewhere (hm1224-asm-triad3 s54, -triad5 s13, -triaddrag s88).
-    Ours goes to live's pixels (`at`, `dragPx`), not to where its own handle stands. None when nothing changes."""
+    Ours goes to live's pixels (`at`, `dragPx`), not to where its own handle stands. A right-click keeps its own handle: the
+    recording rounds the pixel, and live's pointer between two pixels lit the menu's last row (asm-triad-axis-menu). None
+    when nothing changes."""
     try:
         d = json.loads(Path(live).read_text())
     except (OSError, ValueError, TypeError):
         return None
     out = json.loads(json.dumps(steps))
     for s, l in zip(out, d.get("steps") or []):
-        if s.get("do") != (l.get("do") or {}).get("do") or not (l.get("state") or {}).get("assembly"):
+        if s.get("do") == "rclick" or s.get("do") != (l.get("do") or {}).get("do") or not (l.get("state") or {}).get("assembly"):
             continue
         keys, px = (("from", "to"), l.get("dragPx") or []) if s.get("do") == "drag" else (("on",), [l.get("at")])
         if "triad" not in (s.get(keys[0]) or {}) or len(px) < len(keys) or not all(isinstance(p, list) and len(p) >= 2 for p in px):
