@@ -180,6 +180,8 @@ tokens! {
         /// The app's name and the document's in the bar at the top.
         brand: f32,
         brand_ink: Color,
+        brand_mark: f32,
+        brand_gap: f32,
         name: f32,
         name_weight: f32,
         /// Where a notice stands, from the window's top.

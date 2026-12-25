@@ -29,6 +29,9 @@ mod pane;
 mod segmented;
 mod shell;
 mod start;
+mod title_bar;
+#[cfg(test)]
+mod title_bar_tests;
 mod toggle;
 mod tooltip;
 
@@ -54,6 +57,7 @@ pub use pane::*;
 pub use segmented::{segment, segment_track, segmented};
 pub use shell::*;
 pub use start::*;
+pub use title_bar::*;
 pub use toggle::*;
 pub use tooltip::*;
 

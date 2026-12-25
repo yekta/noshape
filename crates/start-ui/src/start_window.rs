@@ -15,7 +15,7 @@ use crate::os_menu::{OsContextMenuExt as _, OsMenu, OsMenuItem};
 use crate::os_ui::OsDropdownExt as _;
 use crate::ui::AlertKind;
 use gpui_kit::component::scroll::ScrollableElement as _;
-use gpui_kit::component::{Icon, IconName, Sizable as _, TitleBar, WindowExt as _, h_flex, v_flex};
+use gpui_kit::component::{Icon, IconName, Sizable as _, WindowExt as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use serde::{Deserialize, Serialize};
@@ -87,7 +87,7 @@ fn open_new(source: Option<Source>, cx: &mut App) {
         #[cfg(target_os = "linux")]
         window_decorations: Some(WindowDecorations::Client),
         app_id: Some("dev.noshape.noshape".into()),
-        ..TitleBar::window_options()
+        ..noshape_ui::window_options()
     };
     match crate::os_menu::open_window(options, cx, |window, cx| {
         window.set_window_title("Documents — Noshape");
@@ -2862,28 +2862,16 @@ impl StartView {
     /// the search box (390 px, with its square search button) centered.
     fn render_title_bar(&self, search_focused: bool, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
-        TitleBar::new()
-            .h(px(crate::ui::navbar_h()))
-            .bg(crate::theme::rgba(noshape_ui::t().start.bar))
-            .border_b_1()
-            .border_color(crate::theme::rgba(noshape_ui::t().start.bar_line))
+        let look = &noshape_ui::t().start;
+        noshape_ui::title_bar(|bar| bar.h(px(crate::ui::navbar_h())).bg(crate::theme::rgba(look.bar)).border_b_1().border_color(crate::theme::rgba(look.bar_line)))
             .child(
                 h_flex()
                     .w_full()
                     .h_full()
-                    .child(
-                        h_flex()
-                            .w(px(220.))
-                            .flex_none()
-                            .gap(px(5.))
-                            .pl(px(8.))
-                            // The logo goes to the documents page (live: from a Versions and history page).
-                            .id("start-logo")
-                            .debug_selector(|| "start-logo".into())
-                            .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.close_page(window, cx)))
-                            .child(crate::assets::icon("noshape-logo", 22., cx))
-                            .child(noshape_ui::brand().child("Noshape")),
-                    )
+                    // The logo goes to the documents page (live: from a Versions and history page).
+                    .child(div().w(px(220.)).flex_none().flex().child(
+                        crate::ui::logo("start-logo", cx).when(!noshape_ui::floating(), |d| d.w_full()).debug_selector(|| "start-logo".into()).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.close_page(window, cx))),
+                    ))
                     .child(
                         div().flex_1().flex().justify_center().when(noshape_ui::floating(), |d| d.min_w_0()).child(
                             h_flex()
@@ -2943,7 +2931,7 @@ impl StartView {
                     // Live documents/23: the search box is centred between the 220 px left
                     // column and a 388 px right block (x 681–1071 at 1919 px).
                     // The update banner (the app's, start_hooks) beside the account menu, inside the block's fixed width.
-                    .child(div().debug_selector(|| "start-menus".into()).w(px(388.)).flex_none().flex().justify_end().items_center().gap(px(8.)).pr(px(10.)).child(self.render_bell(cx)).child(help_menu(cx)).child(user_menu(cx))),
+                    .child(div().debug_selector(|| "start-menus".into()).w(px(388.)).flex_none().flex().justify_end().items_center().gap(px(8.)).pr(px(if noshape_ui::floating() { noshape_ui::t().space.sm } else { 10. })).child(self.render_bell(cx)).child(help_menu(cx)).child(user_menu(cx))),
             )
             .into_any_element()
     }
@@ -4837,7 +4825,8 @@ pub fn help_menu(cx: &App) -> AnyElement {
         .h(px(30.))
         .px(px(4.))
         .rounded(px(noshape_ui::t().radius.control))
-        .child(h_flex().gap(px(6.)).child(crate::assets::icon("help", 20., cx)).child(os::glyph(os::GLYPH_CARET, 8., pal.text)))
+        .map(noshape_ui::title_bar_menu)
+        .child(crate::ui::help_face(os::glyph(os::GLYPH_CARET, 8., pal.text), cx))
         .os_dropdown_menu(HELP_MENU, false, |m, _, _| crate::start_hooks::help_items(m))
         .debug_selector(|| HELP_MENU.into())
         .into_any_element()
@@ -4857,6 +4846,7 @@ fn user_menu(cx: &App) -> AnyElement {
         .h(px(30.))
         .px(px(4.))
         .rounded(px(noshape_ui::t().radius.control))
+        .map(noshape_ui::title_bar_menu)
         .child(
             h_flex()
                 .gap(px(5.))

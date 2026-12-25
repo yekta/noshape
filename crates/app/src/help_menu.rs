@@ -90,7 +90,7 @@ impl Render for GuideView {
             .bg(pal.panel)
             .map(noshape_ui::page_ground)
             .text_color(pal.text)
-            .child(gpui_kit::component::TitleBar::new().bg(pal.panel_inactive).border_b_1().border_color(pal.border).map(noshape_ui::page_top).child(div().pl(px(8.)).text_size(px(12.)).text_color(pal.text_muted).child("Help — Noshape")))
+            .child(crate::files::small_window_bar("Help", cx))
             .child(
                 v_flex()
                     .flex_1()
@@ -121,7 +121,7 @@ pub fn open_section(section: &str, cx: &mut App) {
         #[cfg(target_os = "linux")]
         window_decorations: Some(WindowDecorations::Client),
         app_id: Some("dev.noshape.noshape".into()),
-        ..gpui_kit::component::TitleBar::window_options()
+        ..noshape_ui::window_options()
     };
     let mut made = None;
     match crate::os_menu::open_window(options, cx, |window, cx| {

@@ -8,7 +8,7 @@
 
 use crate::actions::CloseWindow;
 use crate::theme::p;
-use gpui_kit::component::{TitleBar, h_flex, v_flex};
+use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
@@ -67,7 +67,7 @@ pub fn show(section: Section, cx: &mut App) {
         #[cfg(target_os = "linux")]
         window_decorations: Some(WindowDecorations::Client),
         app_id: Some("dev.noshape.noshape".into()),
-        ..TitleBar::window_options()
+        ..noshape_ui::window_options()
     };
     match crate::os_menu::open_window(options, cx, |window, cx| {
         window.set_window_title("Company settings — Noshape");
