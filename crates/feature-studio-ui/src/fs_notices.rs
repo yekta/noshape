@@ -436,6 +436,8 @@ impl Render for FsNoticesPanel {
         v_flex()
             .h(px(524.))
             .flex_none()
+            // The code keeps half of a low window in the new look.
+            .when(noshape_ui::floating(), |d| d.max_h(relative(0.5)))
             .bg(rgb(0xffffff))
             .border_t_1()
             .border_color(noshape_ui::rule(rgb(0xeaeaea)))

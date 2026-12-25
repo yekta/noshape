@@ -140,8 +140,8 @@ pub fn rail() -> Div {
     let t = t();
     let rail = div().flex().flex_col().flex_1().min_h_0().joined();
     if floating() {
-        // The card it stands on starts at the margin.
-        return rail.w(px(t.shell.rail - t.shell.side)).ml(px(t.shell.side)).pt(px(t.space.sm)).gap(px(t.space.xxs));
+        // The card it stands on starts at the margin; buttons it has no room for don't run over the tab bar.
+        return rail.overflow_hidden().w(px(t.shell.rail - t.shell.side)).ml(px(t.shell.side)).pt(px(t.space.sm)).gap(px(t.space.xxs));
     }
     let border = px(t.size.border);
     rail.w(px(t.shell.rail)).pt(px(t.space.xxs)).gap(px(t.space.xs)).bg(paint(t.shell.rail_fill)).border_color(paint(t.border.subtle)).border_r(border).border_t(border)
