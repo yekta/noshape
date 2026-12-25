@@ -3249,8 +3249,8 @@ impl PartStudioView {
                 }
                 // Near a hovered edge's midpoint the midpoint becomes (or
                 // stops being) the target without a new pick (not while
-                // Select other is open; in a sketch only with no tool or Dimension on).
-                if self.sketch.as_ref().is_none_or(|s| matches!(s.tool, crate::sketch_mode::Tool::Select | crate::sketch_mode::Tool::Dimension)) && self.ui.select_other.is_none() && self.hover.is_some() && (self.ui.midpoint_armed.is_some() || self.ui.hover_pick.as_ref().is_some_and(|t| matches!(t.kind, PickKind::Edge | PickKind::SketchCurve))) && self.update_hover(cx) {
+                // Select other is open; in a sketch only with no tool or one that takes middles on).
+                if self.sketch.as_ref().is_none_or(|s| s.tool == crate::sketch_mode::Tool::Select || behaviors::takes_edge_midpoints(s.tool)) && self.ui.select_other.is_none() && self.hover.is_some() && (self.ui.midpoint_armed.is_some() || self.ui.hover_pick.as_ref().is_some_and(|t| matches!(t.kind, PickKind::Edge | PickKind::SketchCurve))) && self.update_hover(cx) {
                     self.refresh_scene(false, cx);
                 }
                 // Hovering a manipulator arrow outlines it (Onshape).

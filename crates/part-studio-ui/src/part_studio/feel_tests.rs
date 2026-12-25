@@ -2818,12 +2818,79 @@ fn coincident_takes_a_part_edges_middle_by_where_the_click_is(cx: &mut TestAppCo
             keys(cx, "secondary-z");
         }
         let lit = coincident(cx, near, hovered);
+        if hovered && !matches!(lit, Some(Reference::Implicit { .. })) {
+            wrong.push(format!("after undo {after_undo}, edge lit {edge_lit}, {below} px below: {lit:?} lit"));
+        }
         let (joined, took): (usize, Vec<Reference>) = cx.update(|cx| {
             let d = view.read(cx).sketch_data(cx).unwrap();
             (d.sketch.constraints().count(), d.external_refs.values().cloned().collect())
         });
         if joined != 1 || !took.iter().any(|r| matches!(r, Reference::Implicit { .. })) {
             wrong.push(format!("after undo {after_undo}, hovered {hovered}, edge lit {edge_lit}, {below} px below: {joined} constraints with {took:?}, lit {lit:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// Qa's plays of hm1223-edgemid t2 s392 in the app: the hover of a short jump comes before its move, or the pointer goes
+/// along the edge with the pick the same all the way: the middle lights in its window and the edge out of it, under each
+/// tool that takes middles.
+#[gpui::test]
+fn a_part_edges_middle_lights_as_the_pointer_slides_along_the_edge(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[-20, 0], [20, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "5 mm", "operationType": "NEW" } },
+    ] });
+    use crate::sketch_mode::{ConstraintTool, Tool};
+    let (window, view) = part_studio_from(cx, "edge-middle-slide", Some(start));
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid) && !view.read(cx).ui_busy());
+    let vp = cx.update(|cx| view.read(cx).viewport.clone());
+    vp.update(cx, |vp, cx| {
+        let size = vp.size();
+        vp.camera.set_view(noshape_render::StandardView::Top);
+        vp.camera.fit_sphere(glam::DVec3::new(0.0, 0.015, 0.005), 0.060, size.x / size.y);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    let at = |cx: &mut TestAppContext, x: f64, y: f64| cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(x, y, 0.005)).unwrap());
+    let face = at(cx, 0.003, 0.006);
+    pointer.move_to(cx, &view, face);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selection = v.hover.clone().into_iter().collect();
+        v.start_feature("sketch", w, cx);
+    })).unwrap();
+    draw(cx, window);
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    let middle = at(cx, 0.0, 0.0);
+    let mut wrong = Vec::new();
+    for tool in [Tool::Constraint(ConstraintTool::Coincident), Tool::Constraint(ConstraintTool::Midpoint), Tool::Dimension] {
+        pointer.move_to(cx, &view, face);
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(tool, w, cx))).unwrap();
+        draw(cx, window);
+        for (px, lights) in [(-24.0, false), (-13.0, false), (-6.0, true), (0.0, true), (8.0, true), (13.0, false), (6.0, true)] {
+            pointer.move_to(cx, &view, middle + DVec2::new(px, 0.0));
+            let hover = cx.update(|cx| view.read(cx).hover.clone());
+            let right = if lights { matches!(hover, Some(Reference::Implicit { .. })) } else { matches!(hover, Some(Reference::Edge(_))) };
+            if !right {
+                wrong.push(format!("{tool:?}, {px} px along: {hover:?}"));
+            }
+        }
+        // A jump within the 40 px the last pick read: the viewport says its hover before the move itself.
+        pointer.move_to(cx, &view, middle + DVec2::new(13.0, 0.0));
+        let edge = cx.update(|cx| view.read(cx).hover.clone()).unwrap();
+        let id = cx.update(|cx| view.read(cx).built.as_ref().unwrap().picks.ids_for(&edge).first().copied());
+        pointer.move_to(cx, &view, middle + DVec2::new(-25.0, -30.0));
+        vp.update(cx, |_, cx| {
+            cx.emit(ViewportEvent::Hover(id));
+            cx.emit(ViewportEvent::PointerMove { position: middle + DVec2::new(-6.0, 0.0), modifiers: Modifiers::default() });
+        });
+        cx.run_until_parked();
+        let hover = cx.update(|cx| view.read(cx).hover.clone());
+        if !matches!(hover, Some(Reference::Implicit { .. })) {
+            wrong.push(format!("{tool:?}, the hover before its move: {hover:?}"));
         }
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
