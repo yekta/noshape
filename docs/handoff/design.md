@@ -1,4 +1,4 @@
-# design: current state (2026-12-25 04:09 UTC)
+# design: current state (2026-12-25 04:27 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-screens; agent/design-corners below it),
@@ -14,29 +14,30 @@ a. **No divider next to a card**: the panes at the right edge are cards (`pane_s
 b. **The check**: `tools/look/ground_lines.py <pictures>` (+ test_ground_lines.py, 3 pass). Run on app pictures by hand or by round7.sh, not by cargo or the land queue.
 c. **Error mark**: `mark_room` (row.rs), 3 px before the name in mate and pattern rows.
 
-## CLASSIC-DARK-RESTORE-LABEL: closed by qa 04:06, Classic never changed for a user (0 px differ with dark mode saved; the scripted player left the kit's colours light)
-- The player's fix alone: `f390f15a6a` (worktree design-player, agent/design-player), QUEUED for main 04:05; the same change is in design-screens and falls away at the rebase. Remove the worktree once it is on main.
-- Dark check for the 05:00 cut: rel112 against mainfb6ed549 on vibe2, 12 scenes, no dark colour changed. The "Move" checkbox's label under the pointer: known, look's `5cb2a399c2`. Scripts darkcut.sh, darkcut2.sh,
-  dcbox.py; pictures vibe2 and spark ~/tmp/design/dc, here dc2/ (delete when the cut is out).
-- **FIX FIRST (mine, from `a3531bfaf2`; ships in v0.4.113, the lead's ruling in DECISIONS.md; qa knows)**: closing the BOM with its button leaves the part now under the resting pointer unlit; v0.4.112 lights it at once
-  (asm-bom-panel, step 02; pointer at 1434, 517 on the 1920 screen, on Part 1). Cause read in the code (`.occlude()` on the assembly's right strip, assembly_view.rs), not proven. The lead's order, which goes before psui's
-  proposal to unblock the strip:
-  1. Keep the strip blocking clicks and hover to the model. 2. When a right-hand pane opens or closes, work the model's hover out again at the pointer's place, without a mouse move; for every pane on that strip; check
-  whether the Part Studio's strip needs the same. 3. Tests: close the BOM with its button, mouse still: the part under the pointer is lit; open a pane over a lit part: it goes dark.
-  4. Live: psui has asked live2 (end of /root/lead-scratch/relay/live2-c153-0750.md) and sends me the answer; don't ask twice. If Onshape waits for the next mouse move, so do we, and only the test changes.
-  psui, from the code: the assembly's BOM rows have no hover at all, so nothing there can stay lit.
-  qa played it in both apps (vibe2): the outline comes back with the first mouse move, from then on the pictures are identical.
-- **Then (qa, ticket follows)**: Classic, light: the Versions panel's changed features (`ver-show-more-changes`, steps 02, 04, 06) stand about 26 px apart, about 24 in v0.4.112; cause unknown. history-ui is look's: agree with look
-  who fixes it, and check whether look-screens or design-screens still has it.
-- When `f390f15a6a` is on main: tell look that dark runs need only `"theme": "dark"` in builds from then on; its Classic compares set dark in their own way, and the lead wants one way.
-- Done: `apply_view` calls `apply_kit_theme`; Restore and Merge use look's `off_button` (my `os::held` is gone, `os::dimmed` is built on it), Classic keeps 0.4. Greyed secondary and cancel labels are `text.faint`,
-  danger's is text at 70 %.
-- `fc23402946`: rows, fields and hand-drawn buttons with a label (29 places) faded to 40 % (about 2.6:1); now `noshape_ui::greyed(own)` (new token `opacity.label` 0.64), `off_main` for hand-drawn main buttons
-  (Properties' Apply, the strategy's Update). Icons without a label keep `faded`. Test `greyed_labels_can_be_read`: 4:1 for buttons and for text on a panel, a dialog and the window; calculated lowest 4.32 light, 5.1 dark.
-  **Theme files changed: run theme and ui tests.**
-- Dark compares save darkMode in the scenario's preferences.json (pxcmp.sh, darkcut.sh) and set NOSHAPE_NO_UPDATES=1.
+## Pane hover (the lead's order of 04:11; first of all)
+- **The lead's order**: when a right-hand pane opens or closes, the hover is worked out again at the pointer's place without a mouse move; the strip stays blocking. "If Onshape waits for the next mouse move, we do too, and only the test changes."
+- **What the code does on purpose**: `Viewport::on_hover_change` (app-core/src/viewport.rs, `covered`, `hover_waits_at`) lights nothing after a click or key uncovered the graphics until the pointer moves. Recorded in live for modals and menus (workflows 16, 17, 29), NOT for panes. Both studios share it, so both strips behave alike.
+- **Waiting for live2**: psui asked at 04:11 (end of /root/lead-scratch/relay/live2-c153-0750.md); no answer at 04:28. Don't ask twice.
+  - Live waits: keep the code, land the tests below as they are.
+  - Live lights at once: drop `covered` for a pane that closed (ask for the hover at the pointer's place), turn the test's "nothing lit under the still pointer" round, land.
+- **Tests, not yet green**: worktree design-panehover (from main; agent/design-panehover = parked/design-panehover `b4785fa139`), one per studio, `a_pane_of_the_strip_darkens_the_part_and_closed_lights_it_at_the_first_move`, every button of each strip. They run on ymini since 04:25 (task `bacb5b777`, log /root/design-scratch/panehover1.log). Don't land before they pass.
+
+## Closed since the last handoff
+- Player fix on main (`e8f4473913`), its worktree removed. look knows; its Classic compares keep dark in the preferences, because v0.4.111 doesn't have the fix.
+- CLASSIC-CHANGES-LIST-SPACING: not a change in the app (TICKETS.md, `6da62643f4`). Builds before look's `831d697edb` drew list rows 24 px apart in scripted pictures only, 26 in the app. So a scripted Classic compare against v0.4.112 or older shows this in every feature, part and instance list: harmless. Compare against s3 or main's app.
+- The dark check of the cut and CLASSIC-DARK-RESTORE-LABEL: done.
 
 ## NOW
+- **design-screens is now `93cfc0007f`** (32 commits, parked, clean), on look-screens **`9a7f9628a3`** (look's newest). Where a line below says `7e3c311e95` / `5cb2a399c2`, read these. Once look-screens is on main: `git rebase --onto origin/main 9a7f9628a3`. Guard and table checked after the rebase; clippy and tests not yet (new test: `what_makes_room_for_cards_does_nothing_in_classic`, never run).
+- qa's verdict is GO and v0.4.113 is tagged: ymini may be used again. Its queue was empty while ymini2's was 3 deep.
+- Pictures: all 67 LIGHT ones are in s6l/ (app of 7e3c311e95); the dark ones wait in spark's queue (unit design-round7, waiter `bg29edx0k`). `lc.py <out> <cols> <s6l|s6d> <name:l,t,r,b>…` makes 200 % crops of one mode in a grid.
+- **Seen in the light crops, to fix in the new look only (nothing coded)**:
+  1. Assembly list (asm-config-add-input, y 148): the divider under the Configuration row touches the "Filter by name" field, and the row is 2 px under the configurations button.
+  2. Change configuration (asm-menu-change-configuration): the dropdown ends 17 px before the button above it; its label "Size" stands 3 px lower than the value.
+  3. Part Studio's Configurations panel (n-config-list-rename-row; config_panel.rs:1468): the filter field touches the tabs above; the assembly's (assembly_config.rs:1058) has 12 px.
+  4. The configuration table's head is white in the assembly, grey in the Part Studio.
+  5. Geometric tolerance (drw-geometric-tolerance-dialog, x 174, y 240): the symbol dropdown shows an empty upright box, perhaps a sign its font lacks. Check against Classic.
+  The other `line on the ground` reports looked at so far (table grids, a tooltip's side) are no faults. Not looked at yet: all other scenes, and everything in dark.
 - **design-screens `7e3c311e95`** (31 commits) stands on look-screens `5cb2a399c2`. look adds one more small commit (Feature Studio's search pane, the merge dialog's title). Once look-screens is on main:
   `git rebase --onto origin/main 5cb2a399c2` (or look's newer head), then table.py, guard, clippy, tests, Classic compare, land. rerere holds the solved conflicts; agent/design-screens-old = before the rebase.
 - Checked on `fc23402946` (one toggle.rs commit of look's before): clippy of everything clean; tests green for theme, ui, app-core, history, release, start, preferences, drawing, assembly, variable and feature studio.
