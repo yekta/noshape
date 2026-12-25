@@ -2910,7 +2910,10 @@ impl SketchEditor {
         // direction to infer from (the arc is tangent by construction).
         // (A spline's third point on aligns with none before it: live sketch-hover-spline-states s7; a conic's never do,
         // level with the Origin only: live2 hm1224-rare-drag s52, hm1224-rare-level s73.)
-        let anchor = if self.tangent_mode || self.tool == Tool::Conic || (self.tool == Tool::Spline && self.clicks.len() >= 2) { None } else { self.anchor_pos(sk) };
+        // (Nor its second with a free first one; with a line's end the first lies on it does: live2 hm1225-spllevel, 21 cells.)
+        let on_point = |c: &Click| c.inference.as_ref().is_some_and(|i| i.constraints.iter().any(|c| matches!(c, AutoConstraint::CoincidentPoint(_))));
+        let spline_alone = self.tool == Tool::Spline && (self.clicks.len() >= 2 || self.clicks.first().is_some_and(|c| !on_point(c)));
+        let anchor = if self.tangent_mode || self.tool == Tool::Conic || spline_alone { None } else { self.anchor_pos(sk) };
         let anchor_point = self.chain_end.or_else(|| self.line_start_point());
         // Live (behaviours "every other tool step", 11-13): only Line, Midpoint line and Inscribed polygon align with
         // their own first click; a 3 point arc's end takes no H/V through its start. The Tangent arc tool's start (a
@@ -29991,6 +29994,32 @@ mod tests {
         }
     }
 
+    /// Live2 hm1225-spllevel (21 cells, two takes, px): a spline's second point 60 px beside or above its free first one stays
+    /// where it was clicked; from a line's end it is level or plumb with that end, up to 6 px off.
+    #[test]
+    fn a_splines_second_point_is_level_with_a_lines_end_but_not_with_its_own_free_first_point() {
+        const WPP: f64 = 0.275365e-3;
+        for (dx, dy) in [(60.0, 0.0), (60.0, 1.0), (60.0, 2.0), (60.0, 4.0), (60.0, 6.0), (0.0, 60.0), (3.0, 60.0)] {
+            for on_end in [false, true] {
+                let (mut ed, mut d) = editor(Tool::Spline);
+                ed.screen_map = Some((DVec2::ZERO, v(WPP, 0.0), v(0.0, -WPP)));
+                ed.world_per_px = WPP;
+                let start = v(100.0, 80.0) * WPP;
+                if on_end {
+                    d.sketch.add_line(v(40.0, 140.0) * WPP, start);
+                }
+                click(&mut ed, &mut d, start);
+                let second = start + v(dx, dy) * WPP;
+                click(&mut ed, &mut d, second);
+                let at = ed.clicks[1].pos;
+                let want = if !on_end { second } else if dy > dx { v(start.x, second.y) } else { v(second.x, start.y) };
+                assert!(at.distance(want) < 1e-9, "({dx}, {dy}) on a line's end {on_end}: {:?} px off", (at - want) / WPP);
+                let ties = ed.clicks[1].inference.as_ref().map_or(0, |i| i.constraints.len());
+                assert_eq!(ties, usize::from(on_end), "({dx}, {dy}) on a line's end {on_end}");
+            }
+        }
+    }
+
     /// Live drag16-sk-spline-end s14-15: a spline drawn with the tool through (0, 10) (plumb over the Origin), (15, 20),
     /// (30, 10), its end dragged to (40, 0), let go just off level with the Origin: it lands on that level with a
     /// HORIZONTAL, its end derivatives exactly as drawn.
@@ -31929,14 +31958,17 @@ mod tests {
         assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { a, b: Some(_) } if a == fit[1])), "the middle point's VERTICAL");
     }
 
-    /// Live sketch-used-click-spline s9-s12: a spline point clicked a few px off level with the previous one lands
-    /// level and the two points take one HORIZONTAL (ours aligned it with none).
+    /// Live sketch-used-click-spline s9-s13: with its first point on a line's end, a spline's second one clicked a few px
+    /// off level with it lands level and takes one HORIZONTAL (ours aligned it with none).
     #[test]
     fn a_spline_point_placed_level_with_the_previous_one_is_horizontal_to_it() {
         let (mut ed, mut d) = editor(Tool::Spline);
-        click(&mut ed, &mut d, v(-0.02, 0.01));
-        click(&mut ed, &mut d, v(0.0, 0.01 + 2.0 * PX));
-        click(&mut ed, &mut d, v(0.01, 0.03));
+        let line = d.sketch.add_line(v(0.0, 0.0), v(0.04, 0.0));
+        let (_, end) = d.sketch.endpoints(line).unwrap();
+        for p in [v(0.04, 0.0), v(0.047, 2.0 * PX), v(0.05, 0.01)] {
+            ed.pointer_move(&mut d, p, false, false);
+            click(&mut ed, &mut d, p);
+        }
         ed.escape_commit(&mut d).expect("Esc commits the spline");
         let fit = d.sketch.entities().find_map(|e| match &e.geometry {
             noshape_sketch::Geometry::FitSpline { points, .. } => Some(points.clone()),
@@ -31945,8 +31977,12 @@ mod tests {
         let fit = fit.expect("a fit spline");
         let y = |p: EntityId| d.sketch.point(p).expect("a point").y;
         assert!((y(fit[1]) - y(fit[0])).abs() < 1e-9, "placed level");
-        let level = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Horizontal { a, b: Some(b) } if (a, b) == (fit[0], fit[1]) || (a, b) == (fit[1], fit[0]))).count();
-        assert_eq!(level, 1, "one HORIZONTAL between the first two points: {:?}", d.sketch.constraints().map(|c| c.kind.clone()).collect::<Vec<_>>());
+        let level: Vec<_> = d.sketch.constraints().filter_map(|c| match c.kind {
+            ConstraintKind::Horizontal { a, b: Some(b) } => Some((a, b)),
+            _ => None,
+        }).collect();
+        let first = [fit[0], end];
+        assert!(matches!(level[..], [(a, b)] if (a == fit[1] && first.contains(&b)) || (b == fit[1] && first.contains(&a))), "one HORIZONTAL with the line's end: {level:?}");
     }
 
     /// Live ev1214-sketch-chamfer-tool-hover-arc-spline-circle s24 (three points beside an arc, TANGENT to nothing) and
