@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-25 08:15)
+# QA handoff (agent qa; current state only, updated 2026-12-25 09:03)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,37 +7,40 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-25 08:15 UTC)
-v0.4.113 is out and its smoke was GO on all three systems. **Now: the checks of main b1e3f68935 (s = b1e3f689) against v0.4.113 for the 17:00 release; the lead names the candidate around 11:00** (expected in it: skasm's stack of 19, psui's triad, core-reach, look-screens, bool-endless). Anything worse than v0.4.113 goes to the lead at once. Paths under /root/qa-scratch.
+## RESUME HERE (12-25 09:03 UTC)
+v0.4.113 is out. **Now: main b1e3f68935 (s = b1e3f689) against v0.4.113 for the 17:00 release; the lead names the candidate around 11:00** (expected in it: skasm's stack, psui's triad, core-reach, look-screens, bool-endless). Alerts /tmp/lead/qa-alerts are read up to line 2989 (never grep them by "09:": every day is in there). Waiter: bin/wait5.sh, armed 08:59.
 
-**OCCT 0043-0046 were installed everywhere at 07:25** (old files: *.pre0043). v0.4.113 is only ever its released app and CLIs.
-- macOS CLI of main (ymini qa-bisect/cli, ymini2 qa-cut/cli): **with** 0043-0046; built twice, the same code and UUID (only symbol times and the signature differ), so its results hold.
-- Linux CLI vibe2 ~/keep/qa/clis/b1e3f689: built again 08:12 **with** them; the one of 07:05 **without** is b1e3f689-lib0042.
+**OCCT 0043-0046 were installed everywhere at 07:25** (old files: *.pre0043). macOS CLI of main: with them. Linux CLIs, vibe2 ~/keep/qa/clis: b1e3f689 with, b1e3f689-lib0042 without, fb6ed549 = v0.4.113.
 
-**Results so far (main against v0.4.113)**
+**First: do the Shells of c2-config-parts-sprockets really get slower? (the lead: it holds the release if real)** never43 (one run each, busy ymini2, compat/b1e3f689-never43.txt), four 1 mm Shells outwards, Error in v0.4.113: 45 -> 260 s, 20 -> over 300 s, 114 -> over 300 s, 57 -> 108 s. So far it does NOT repeat:
+- vibe2, face (0, 0, 1.4), CPU: v0.4.113 96.3 s, main without the patches 96.8 s, with them 97.7 s (41-43 s wall). No perf on vibe2 (paranoid 4), so CPU time instead of instructions.
+- vibe2, face (-7.0811, 17.0954, 0): v0.4.113 70.8 s, without the patches 76.1 s, with them still running. ymini2, the same face, twice in turns: v0.4.113 52.1 and 68.4 s, main 47.2 and 46.9 s.
+- Running: qa-spro (ymini2, all four, twice; compat/b1e3f689-spro.raw), qa-sprolib2 (vibe2, all four, three CLIs; compat/sprolib2.raw), qa-endcli (builds bool-endless 6139acf9 for Linux and macOS, then the four; compat/endcli-6139acf9-*.log, sprolib2-end.raw, 6139acf9-spro.raw). Each writes an alert.
+- Then: tell the lead and bool and file the ticket (none yet). If the patches are to blame: take them out one at a time, OSD_ThreadPool (libTKernel.a) first; no fix by 11:00 = the lead puts .pre0043 back.
+
+**Second: core's fix of the slow refusals and the slit, 75ae248b2a (branch parked/core-regr; ab54cab402 and 9ef11a0a6d are dropped).** Unit qa-corecli-75ae248b runs bin/refix.sh (compat/refix-75ae248b-{slow,dh,picks}.txt, shellbody/fil-75ae248b.txt), bin/slow3.sh (six refusals alone on ymini, five times: -slow3.txt) and bin/sizes.sh (compat/75ae248b-sizes.txt). For the next sha: `bin/refix.sh <full sha>`, or bin/corecli.sh <sha> <core's worktree on ymini2> when core has built it there (it checks the source against the sha).
+- So far: cli-draft-segv 2 mm good (0.35-0.42 s against 2.1 s, busy); **c2-config-parts-linear-rail 2 mm with propagation still over 100 s** (v0.4.113 1.7 s), told core 09:01. The lead: linear-rail and screws are skipped until core's next commit.
+- The lead's order: linear-rail ends, Fillet 4 of cli-draft-hang, neg972 without open edges, the slower refusals, the 61 newly Ok picks (how many are lost; that's fine if v0.4.113 refused them too and it's quick). Watch the 37 newly Ok at 2 and 0.5 mm too (compat/b1e3f689-sizes.txt). All right = tell core it may queue; anything wrong = core and the lead at once.
+- Limit (DECISIONS): an Error in both versions may take 0.3 s longer. extension-spring and crash957 pass; config-parts-screws, linear-rail 0.5 and 2 mm, draft-segv 2 mm and Fillet 4 must come back. Tickets FILLET-DRAFT-HANG-SPEED, FILLET-SLIT-NEG972.
+
+**Results (main b1e3f689 against v0.4.113)**
 | check | result |
 |---|---|
-| Ok to Error, 195 documents (Linux, lib0042) | 0; compat/b1e3f689-okerr.txt |
-| private documents (Linux, lib0042) | all the same; hat8 14.3 -> 16.5 s on a loaded host: time it again when calm |
-| 42 single fillets (Mac) | 0 worse, 0 not measured |
-| 2450 picks (Mac) | 6 Ok before and not now, all exempt (store/exempt33.json); 61 fillets and 1 Shell newly Ok, 23 fillets with another body |
-| bodies of those 84 fillets (bin/filbodies.sh, filcheck.py; shellbody/fil-b1e3f689.txt, v0.4.113's: fil-r0113.txt) | closed, no overlap, but for **neg972** (below). The new Shell (cf-transform-pattern (-56.5983, -60.6661, 12.4381) inwards) still needs bodycheck.py |
-| 4 fillets left out for time (over 60 s in v0.4.113) | Error in both, equally slow |
-| feature times, 253 documents, 4288 features (Mac) | FSOKERR 0; **1 feature slower: cli-draft-hang Fillet 4** (below); 0 not measured |
+| Ok to Error, 195 documents (Linux, lib0042) | 0 |
+| shapes, 257 documents with the 5 private ones (new libraries) | 0 differences, 0 lost |
+| Boundary surfaces | clean, 16 public; the private documents have none |
+| private documents' states (lib0042) | the same; hat8 14.3 -> 16.5 s on a loaded host: time it again when calm |
+| 2450 picks at 1 mm (Mac) | 6 Ok before and not now, all exempt; 61 fillets and 1 Shell newly Ok, 23 fillets with another body; the lead's 2 s rule: nothing worse |
+| 43 picks never tried before | no Ok to Error; the sprocket Shells above. **Once more on the candidate** (`bin/sizes.sh <sha> never43 300`) |
+| 322 refused fillets at 2 and 0.5 mm | 0 worse, 0 hang, 37 newly Ok, 8 other bodies, all 45 closed |
+| 42 single fillets | 0 worse; the three open ones are the same in v0.4.113 (FILLET-OPEN-BODIES-0113) |
+| bodies of the 84 changed fillets | only neg972 open; the new Shell (cf-transform-pattern) is right |
+| slower refusals alone, five times | extension-spring 0.06 -> 0.31, crash957 0.03 -> 0.25, screws 0.50 -> 1.17 s |
+| feature times, 4288 features (Mac) | 1 slower: cli-draft-hang Fillet 4 |
 
-**Worse than v0.4.113, told to the lead and core at 08:13 (tickets FILLET-DRAFT-HANG-SPEED, FILLET-SLIT-NEG972):**
-1. cli-draft-hang, Part Studio 1, "Fillet 4" (Error in both): 0.13 -> 21.5 s, document 9.1 -> 30.5 s. Open: core's code or the patches? vibe2 ~/tmp/qa/neg/dh-rel.txt (v0.4.113) and dh-old42.txt (main without the patches) are timing it; slow in old42 too = core's code. Tell both.
-2. neg972-before-mirror, 1 mm on the face (-43.6056, -8, 10): a slit 0.01-0.04 mm wide in the mesh, 19 open edges, v0.4.113 none; the same with lib0042, so core's code (bin/openedges.py).
+**Not done:** the picture compare. v0.4.113's pictures are being taken (qa-look-base113; vibe2 ~/keep/qa/look-0.4.113, 269 of 336 runs at 09:02; again5.sh runs, again6.sh is left); main's come with the candidate.
 
-**Still running (alerts /tmp/lead/qa-alerts, read up to line 2976, the 08:13 line "fil-left-r0113"; waiter bin/wait5.sh armed 08:14)**
-| what | where | result |
-|---|---|---|
-| shapes, public, and the private walk | qa-shapes-b1e3f689; ymini2, vibe2's slot | compat/b1e3f689-shapes-final.txt |
-| Boundary surfaces | qa-patches-b1e3f689 waits for the shapes; the private part runs in the slot by itself | compat/b1e3f689-patches.txt; private: vibe2 ~/keep/qa/patchpriv.out and .done (add it by hand: its own ticket is stopped) |
-| the 17 picks that looked slower, alone, in turns | qa-fslow-b1e3f689; ymini's slot | macpicks/fslow-b1e3f689-a.sum, -b.sum |
-| v0.4.113's pictures, light and dark | qa-look-base113 (bin/lookv3.sh base); vibe2's slot | vibe2 ~/keep/qa/look-0.4.113 (336 runs when done) |
-
-**vibe2's slot, the lead's order of 08:08:** (1) private walk, then patches.py (they use my look tickets run2 and run5, both = look-base/first.sh, which skips what is done), (2) bool's two, (3) look-base parts 2-6 (again2..6.sh), (4) the older takes only after the cut. Part 1 of look-base is done.
+**vibe2's slot:** look-base again5 and again6.sh, bool's two; the older takes only after the cut.
 - **72 older takes:** stopped, 13 or more have results. After the cut: `bash ~/keep/qa/againslot.sh` on vibe2 queues what is left (needs left.list), then start bin/againread.sh (unit qa-againread) -> suites/main1224/fb6ed549-again.txt.
 - qa-nextapp (main's app once the takes are through) is stopped too: the candidate's app comes from lastround.sh.
 
