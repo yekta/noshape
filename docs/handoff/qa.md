@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-25 21:19)
+# QA handoff (agent qa; current state only, updated 2026-12-25 21:36)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,7 +7,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-25 21:19 UTC)
+## RESUME HERE (12-25 21:36 UTC)
 
 **v0.4.115 is tagged (f8d5858479), release.yml run 51841451010 since 20:10, installers around 22:30.** The lead announces it on my result per system. By themselves:
 - unit qa-rel0115: installs and update 0.4.114 -> 0.4.115 (compat/rel-0.4.115-install.log, evidence compat/rel-0.4.115-evidence); afterwards it waits for compat/hold-vibe2 to go before its document check.
@@ -32,6 +32,9 @@ restC part 2: 7 takes, 0 match, nothing yet that v0.4.113 is known to do better 
 **Once v0.4.115 is out, by themselves:** qa-drwexport (PDF, DXF, DWG, pictures of the same drawing from both CLIs; every release: bin/drwexportrel.sh <new> <old>), qa-base115 (the macOS CLI to both Macs). **The next candidate: `bin/start116.sh check`, then `bin/start116.sh <sha>`**
 (baseline v0.4.115 = 9092bc31's results, the model code is the same; still missing: the CLIs and the 195 documents' states, vibe2).
 vibe2 cleaned: 83 % to 77 %.
+Unit qa-shapegreen: the first green with skasm's 21:10 batch gets a macOS CLI (ymini) and the 252 public documents' shapes are compared with v0.4.115 on ymini2 (`walks.sh 0.4.115 <sha> public`; the sketch solver changed, kernel and brep did not).
+The 45 changed fillets at 2 and 0.5 mm: volumes right (filvol, 0 wrong). Alerts read up to line 3104 of /tmp/lead/qa-alerts; the waiter is bin/wait5.sh.
+**Commands (lead 21:2x):** in Bash calls never `rm` with a variable in the path: full paths written out, one rm for all; fixed scratch names instead of mktemp.
 
 **Order (lead 20:3x):** v0.4.115's installers before everything else once they are up, then restC, the 49 older takes. The lead passed the new tickets on to psui and skasm.
 
