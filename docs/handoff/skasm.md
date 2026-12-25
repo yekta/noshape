@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-25 14:02 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
+Updated 2026-12-25 14:19 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
 when a line here points there).
 
 ## Now
@@ -10,28 +10,23 @@ ticket on each Mac; queue b4 when its UI suite and the 3,049 takes are green; sc
 command, grep for the lines and read 60 at most; end the turn at 180k with the handoff landed. vibe2's incremental cache of skasm-next was
 cleared (disk 84 %): delete copies no longer needed.
 
-**FIRST, hm1223-edgemid (holds v0.4.114; the lead, 13:37 on), state at 14:02:** t2 s392, Coincident on the point (7, 9), then a click 6 px
-from the middle of the part's lower edge (hovered 0.6 s) takes the whole edge on 9092bc31ff, 10 of 10 with the app alone;
-v0.4.113's sketch code takes the middle. Same states up to s391; as the first click of a sketch both hit (qa).
-- **NOT explained, NOT reproduced in a test.** On 9092bc31ff's click code with the hover back, all hit: my five undone
-  sequences (whole edge, middle, Dimension, two pairs; no hidden entity left after any undo), and the take's own steps 57 to
-  392 (view flipped with n, the real line and arc, trips to the toolbar, waits; middle lit before the click). That probe is kept in
-  /root/tmp/skasm/feel_probe.rs (`skprobe_edgemid_take`, env SKFLIP; run em7.sh). Never run on v0.4.113.
-- **What did miss in a test:** a click before the hover is back, in a fresh sketch: nothing is taken. A second, separate fault.
-- **Fixes, branch agent/skasm-c114 on 9092bc31ff:** e2168e9deb (in the candidate 7d4b83038b): Coincident, Midpoint and Dimension
-  look for the middle within 10 px at the click's own place when the hover is late or shows the edge (`part_edge_middle_at`,
-  sketch.rs); 54 midpoint / coincident tests green. 8f1e103103 on top, NOT in the candidate: the same over the edge's unseen copy;
-  whole UI suite running on vibe2 (unit skasm-em8, /root/tmp/skasm/em8.log). Neither is shown to cure the app's miss.
-- **Decides:** qa's plays of 7d4b83038b on spark, its bisect builds and its picture of what is lit before s392. If the pictures show
-  another sketch's line or the middle lit, the fix doesn't cover it. If a build is named: revert cfbb9d04a1 / 74312e2f8e, then b21cc0c296.
-- **After it:** queue both for main as their own land (the lead: once the suite is green; b4 was already being checked then). Then
-  the other click sites that read the lit item (batch after b4). Worktree skasm-v113 (v0.4.113 with the first test) and vibe2
-  ~/agents/skasm-v113 go when no longer needed.
+**hm1223-edgemid (state 14:19):** e2168e9deb is in v0.4.114's candidate 7d4b83038b; qa's 6 plays (t1, t2) take the middle at s392,
+where 9092bc31ff's app missed 10 of 10. The release takes only that commit.
+- **Main:** f7004da198 (= e2168e9deb) and 7198c348bc (= 8f1e103103, the same over the edge's unseen copy; no miss behind it) on
+  agent/skasm-edgemid, worktree skasm-edgemid. Unit skasm-landem queues them by itself once the UI suite (skasm-em8, em8.log) is
+  green and b5's precheck is over: read /root/tmp/skasm/landem.log. "nothing queued" there = the suite was red: that first.
+- **Not explained (the lead: a P1 ticket, EDGEMID-APP-MISS in docs/TICKETS.md; don't look further until qa's word):** why the app missed.
+  My tests hit on 9092bc31ff's click code too, so they prove nothing about it; the check is qa's take on spark. qa sends what
+  the app's hover holds before the click, and plays d5e3896995. The probe with the take's own steps: /root/tmp/skasm/feel_probe.rs
+  (`skprobe_edgemid_take`, SKFLIP=1, em7.sh). A late hover missing the middle was a second fault, seen only in a test.
+- **After it (the lead, the batch after b4):** the other sketch tools' clicks that take only what is lit; fix those where live goes by
+  position, a take for each. live2 records hm1225-nohover (PICK-WITHOUT-HOVER, 28 cells, two takes; relay 13:23).
 
-**Where it stands (14:02):** b4 is in the land queue (93658206, queued 13:29): UI suite 1430 of 1430; of 3,049 takes 35 changed, 29 now
-match, none worse. b5 (agent/skasm-b5, ac99280416, rebased on b4) waits in ymini's queue (unit skasm-s55, /root/tmp/skasm/s55.log, output
-b5p; compare with b4p: `cmpdir.py b4p b5p x5.lst`, then cmp1.py on the changed ones); green: queue.
-**b6 = agent/skasm-b6 (c6ac99dbf4, on b5; skasm-next has agent/skasm-c114 checked out now):**
+**Where it stands (14:19):** b4 is on main (57aa462aea). b5 is green (UI 1431 of 1431; of 3,049 takes 8 changed, 5 now match, none worse),
+rebased on main (ca6c7575c6) and being queued by unit skasm-landb5 (/root/tmp/skasm/landb5.log). The newest results of all takes: /root/tmp/skasm/b5p.
+The skasm-next worktree is on agent/skasm-b5: don't switch it before landb5.log says END. Then rebase agent/skasm-b6: its base is the
+OLD b5 (`git rebase --onto agent/skasm-b5 agent/skasm-b6~2 agent/skasm-b6`, two commits: the stepped drag and the WIP leader).
+**b6 = agent/skasm-b6 (c6ac99dbf4, on the old b5):**
 - FILLET-LEADER is written as a WIP commit, not tested: `radius_leader_over`, `is_radius` (sketch_mode.rs), `dim_line_over` (sketch.rs), one
   rule for move, pick and press. It holds a SKDBG print at the press: take it out, add a test, play hm1224-dimfil t1 and t2.
 - The stepped drag below: all solver tests green (276).
