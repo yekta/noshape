@@ -5771,27 +5771,100 @@ fn a_plates_end_beside_a_round_boss_is_rounded_onto_the_boss() {
     }
 }
 
-/// The edge of a lip that goes on in line as a slanted face's edge, picked alone: as live (fillet-face-chain-duct-1224),
-/// its round ends at the wall beside the lip, extended, and leaves the edge that goes on as it is.
-#[test]
-fn a_lips_round_stops_where_its_edge_goes_on_in_line_with_another_face() {
-    let outline = |points: &[(f64, f64)]| {
+/// A duct with a lip (live's fillet-face-chain-duct-1224), its side and front outlines in mm: the edge of the lip's
+/// underside on the end face goes on in line as a slanted face's.
+fn duct_with_a_lip(side: &[Point], front: &[Point]) -> T {
+    extruded_both_ways(&[(DatumPlane::Right, side, "NEW", "1400 mm"), (DatumPlane::Front, front, "INTERSECT", "1400 mm")])
+}
+
+/// A plane, the outline on it in mm, the operation and the depth.
+type Outline<'a> = (DatumPlane, &'a [Point], &'a str, &'a str);
+type Point = (f64, f64);
+
+fn extruded_both_ways(outlines: &[Outline]) -> T {
+    let mut t = T::new();
+    for &(plane, points, operation, depth) in outlines {
         let mut sk = noshape_sketch::Sketch::new();
         let at: Vec<DVec2> = points.iter().map(|p| DVec2::new(p.0, p.1) * 1e-3).collect();
         for i in 0..at.len() {
             sk.add_line(at[i], at[(i + 1) % at.len()]);
         }
-        sk
-    };
-    let mut t = T::new();
-    let side = outline(&[(-20.0, 0.0), (20.0, 0.0), (20.0, 16.0), (62.0, 50.0), (72.0, 50.0), (67.0, 70.0), (46.0, 70.0), (-20.0, 16.0)]);
-    let front = outline(&[(0.0, 0.0), (-40.0, 0.0), (-40.0, 16.0), (-90.0, 50.0), (-90.0, 70.0), (0.0, 70.0)]);
-    for (plane, sketch, operation) in [(DatumPlane::Right, side, "NEW"), (DatumPlane::Front, front, "INTERSECT")] {
-        let id = t.sketch(Reference::Plane(plane), sketch);
+        let id = t.sketch(Reference::Plane(plane), sk);
         let region = t.regions(id)[0].clone();
-        let x = t.extrude(region, "1400 mm", operation);
+        let x = t.extrude(region, depth, operation);
         t.set(x, "symmetric", b(true));
     }
+    t
+}
+
+/// The slanted face of a rib between a base and a wall: its long edges' rounds end on the two rounds at its feet, and the
+/// base and the wall go on past them uncut.
+#[test]
+fn a_ribs_slanted_face_is_rounded_without_cutting_into_the_base_past_it() {
+    let bracket = [(0.0, 0.0), (50.0, 0.0), (50.0, 8.0), (8.0, 8.0), (8.0, 60.0), (0.0, 60.0)];
+    let mut t = extruded_both_ways(&[(DatumPlane::Right, &bracket, "NEW", "80 mm"), (DatumPlane::Right, &[(8.0, 8.0), (30.0, 8.0), (8.0, 40.0)], "ADD", "5 mm")]);
+    let body = t.ok().context.bodies[0].clone();
+    let slanted = body.shape.faces().iter().position(|f| f.centroid().is_ok_and(|c| c.distance(DVec3::new(0.0, 0.019, 0.024)) < 1e-6)).expect("the rib's slanted face");
+    t.add("fillet", &[("entities", q(vec![Reference::Face((*body.faces[slanted]).clone())])), ("radius", e("1 mm")), ("tangentPropagation", b(true))]);
+    let r = t.ok();
+    let round = &r.context.bodies[0].shape;
+    for x in [-0.00245, 0.00245] {
+        for at in [DVec3::new(x, 0.04, 0.00795), DVec3::new(x, 0.00795, 0.05)] {
+            assert_eq!(round.classify_point(at, 1e-9).unwrap(), noshape_kernel::PointClass::Inside, "cut at {at}");
+        }
+    }
+}
+
+const SMALL_DUCT: ([Point; 8], [Point; 6]) = (
+    [(-20.0, 0.0), (20.0, 0.0), (20.0, 16.0), (62.0, 50.0), (72.0, 50.0), (67.0, 70.0), (46.0, 70.0), (-20.0, 16.0)],
+    [(0.0, 0.0), (-40.0, 0.0), (-40.0, 16.0), (-90.0, 50.0), (-90.0, 70.0), (0.0, 70.0)],
+);
+
+/// The lip's underside with tangent propagation: its four edges and the one going on in line are rounded. At the vertex
+/// of four edges the ball rolls round the inner edge's round (a torus) and straight on along the wall below it (a small
+/// cylinder), up to the round of the edge in line. The inner edge and the edge in line alone the same.
+#[test]
+fn a_lips_underside_is_rounded_with_the_edge_in_line_beside_it() {
+    let big = (
+        [(-120.0, 0.0), (120.0, 0.0), (120.0, 95.0), (410.0, 330.0), (455.0, 330.0), (432.0, 445.0), (305.0, 445.0), (-120.0, 95.0)],
+        [(0.0, 0.0), (-250.0, 0.0), (-250.0, 95.0), (-610.0, 330.0), (-610.0, 445.0), (0.0, 445.0)],
+    );
+    // (The duct, the whole face or two edges picked, radius in mm: live's faces; the change in mm³ integrated from live's
+    // surfaces, whose areas are ours: live's own figure is off by 1e-6 of the part.)
+    let cases = [(SMALL_DUCT, true, 1.0, 20, -38.3675), (SMALL_DUCT, false, 1.0, 17, -2.7084), (big, true, 1.0, 20, -226.8), (big, true, 5.0, 20, -5675.62), (big, false, 1.0, 17, -12.375)];
+    let mut wrong = Vec::new();
+    for ((side, front), whole, r, faces, change) in cases {
+        let mut t = duct_with_a_lip(&side, &front);
+        let body = t.ok().context.bodies[0].clone();
+        // (The end face's x, the inner edge's y, the underside's z.)
+        let [x, y, z] = [front[3].0, side[3].0, side[3].1].map(|v| v * 1e-3);
+        let picks = if whole {
+            let under = body.shape.faces().iter().position(|f| f.centroid().is_ok_and(|c| (c.z - z).abs() < 1e-9)).expect("the lip's underside");
+            vec![Reference::Face((*body.faces[under]).clone())]
+        } else {
+            // (The slanted edge starts on the back's plane.)
+            let (low, high) = (side[7], side[6]);
+            let back = (low.0 + (high.0 - low.0) * (z * 1e3 - low.1) / (high.1 - low.1)) * 1e-3;
+            vec![edge_near(&body, DVec3::new(x / 2.0, y, z)), edge_near(&body, DVec3::new(x, (back + y) / 2.0, z))]
+        };
+        t.add("fillet", &[("entities", q(picks)), ("radius", e(&format!("{r} mm"))), ("tangentPropagation", b(true))]);
+        let res = t.regen();
+        let round = &res.context.bodies[0];
+        let volume = |b: &Body| b.shape.volume().unwrap() * 1e9;
+        let ours = (round.shape.faces().len(), volume(round) - volume(&body));
+        let tori = round.shape.faces().iter().filter(|f| matches!(f.face_surface(), Ok(noshape_kernel::Surface::Torus { major_radius, .. }) if (major_radius - 2e-3 * r).abs() < 1e-9)).count();
+        if res.display.features.last().unwrap().status == FeatureStatus::Error || ours.0 != faces || (ours.1 - change).abs() > 5e-4 * change.abs() || tori != if whole { 2 } else { 1 } {
+            wrong.push(format!("end at {x}, whole face {whole}, {r} mm: {ours:?}, {tori} tori, right {:?}", (faces, change)));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// The edge of a lip that goes on in line as a slanted face's edge, picked alone: as live (fillet-face-chain-duct-1224),
+/// its round ends at the wall beside the lip, extended, and leaves the edge that goes on as it is.
+#[test]
+fn a_lips_round_stops_where_its_edge_goes_on_in_line_with_another_face() {
+    let mut t = duct_with_a_lip(&SMALL_DUCT.0, &SMALL_DUCT.1);
     let body = t.ok().context.bodies[0].clone();
     let volume = |b: &Body| b.shape.volume().unwrap() * 1e9;
     let edge = edge_near(&body, DVec3::new(-0.09, 0.067, 0.05));

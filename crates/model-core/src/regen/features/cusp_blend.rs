@@ -45,7 +45,7 @@ fn away(e: &Shape, v: DVec3, tol: f64) -> Option<DVec3> {
 
 /// Convex (Some(true)), concave (Some(false)) or smooth (None): a point off the edge along the difference of its faces'
 /// normals is outside a convex edge's material, inside a concave one's.
-fn convexity(shape: &Shape, faces: &[Shape], fs: &[u32], e: &Shape, eps: f64) -> Option<bool> {
+pub(super) fn convexity(shape: &Shape, faces: &[Shape], fs: &[u32], e: &Shape, eps: f64) -> Option<bool> {
     let [a, b] = fs else { return None };
     let p = mid(e)?;
     let (na, nb) = (faces[*a as usize].normal_at_point(p).ok()?, faces[*b as usize].normal_at_point(p).ok()?);

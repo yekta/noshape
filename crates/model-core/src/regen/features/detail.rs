@@ -103,7 +103,8 @@ impl MixedCorners {
 /// 40.115 mm², live conic-fillet-corners-1201), not caps where the tools crossed. False (the body as it was) where
 /// either pass fails, None where there's no such corner.
 /// At corners whose third edge isn't picked, the convex rounds roll round the concave ones and off the part along that
-/// edge's side (live fillet-face-chain-duct-1224's face; an L-bracket's inner face).
+/// edge's side (live fillet-face-chain-duct-1224's face; an L-bracket's inner face). There too where two convex picks in
+/// line end at a concave one, the fourth edge not picked.
 fn concave_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &super::blend_section::BlendSpec, corners: MixedCorners) -> FResult<Option<bool>> {
     super::blend_section::with_tools_work(corners.work(), || concave_rounds_first(ev, bi, edges, spec, corners))
 }
@@ -114,18 +115,25 @@ fn concave_rounds_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &sup
     let Some(links) = TangentLinks::new(shape) else { return Ok(None) };
     let convexity: BTreeMap<usize, i32> = edges.iter().map(|&e| (e, links.convexity(e))).collect();
     let beside_unpicked = corners != MixedCorners::Picked;
+    // (Four edges at a vertex: a concave pick and two convex ones in line.)
+    let in_line = |ve: &[u32]| {
+        let of = |sign: i32| ve.iter().map(|&e| e as usize).filter(|e| convexity.get(e) == Some(&sign)).collect::<Vec<_>>();
+        let (convex, concave) = (of(1), of(-1));
+        ve.len() == 4 && concave.len() == 1 && convex.len() == 2 && links.share_a_face(convex[0], convex[1]) && links.neighbours(convex[0]).contains(&convex[1])
+    };
     let mixed: Vec<&Vec<u32>> = links
         .vertex_edges
         .iter()
         .filter(|ve| {
             let picked: Vec<i32> = ve.iter().filter_map(|e| convexity.get(&(*e as usize)).copied()).collect();
             ve.len() == 3 && picked.len() == if beside_unpicked { 2 } else { 3 } && picked.contains(&1) && picked.contains(&-1)
+                || beside_unpicked && in_line(ve)
         })
         .collect();
     let square = |ve: &[u32]| {
         let Some(&c) = ve.iter().find(|e| convexity.get(&(**e as usize)) == Some(&-1)) else { return false };
         let Ok(k::Curve::Line { direction, .. }) = links.edges[c as usize].edge_info().map(|i| i.curve) else { return false };
-        let mut others = ve.iter().filter(|e| **e != c).map(|&e| &links.edge_faces[e as usize]);
+        let mut others = ve.iter().filter(|e| **e != c && (ve.len() == 3 || convexity.contains_key(&(**e as usize)))).map(|&e| &links.edge_faces[e as usize]);
         let (Some(a), Some(b)) = (others.next(), others.next()) else { return false };
         a.iter().filter(|f| b.contains(f)).any(|&f| matches!(links.faces[f as usize].face_surface(), Ok(k::Surface::Plane(p)) if p.normal.normalize().cross(direction.normalize()).length() < 1e-6))
     };
@@ -178,7 +186,11 @@ fn concave_rounds_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &sup
     let ends = |e: usize| now_edges[e].endpoints().map(|(a, b)| [a, b]).unwrap_or([DVec3::NAN; 2]);
     let meet = |e: usize, o: usize| ends(o).iter().any(|a| ends(e).iter().any(|b| a.distance(*b) < tol));
     let new = |e: usize| middle(e).and_then(|p| k::make_vertex(p).ok()).is_some_and(|v| links.edges.iter().all(|o| k::distance(&v, o).is_ok_and(|d| d.distance > tol)));
-    let mut left: Vec<usize> = chain.into_iter().filter(|&e| picked.contains(&e) || (picked.iter().any(|&o| meet(e, o)) && new(e))).collect();
+    // (Where two picks are in line the concave round stands out past the second one's face: not the edge between the two,
+    // which folds back along the new arc.)
+    let in_line_at: Vec<DVec3> = links.vertex_edges.iter().zip(&links.vertices).filter(|(ve, _)| in_line(ve)).filter_map(|(_, v)| v.vertex_point().ok()).collect();
+    let stands_out = |e: usize| ends(e).iter().any(|a| in_line_at.iter().any(|b| a.distance(*b) < tol));
+    let mut left: Vec<usize> = chain.into_iter().filter(|&e| picked.contains(&e) || (picked.iter().any(|&o| meet(e, o)) && new(e) && !stands_out(e))).collect();
     let mut runs = Vec::new();
     while let Some(first) = left.pop() {
         let mut run = vec![first];
@@ -186,9 +198,13 @@ fn concave_rounds_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &sup
             run.push(left.remove(i));
         }
         let Some(middles) = run.iter().map(|&e| middle(e)).collect::<Option<Vec<DVec3>>>() else { return restore(ev) };
-        runs.push(middles);
+        runs.push((run.iter().any(|&e| new(e)), middles));
     }
-    for run in runs {
+    // (Such a second pick before the arc beside it: its round ends in the part, the arc's cuts it off.)
+    if !in_line_at.is_empty() {
+        runs.sort_by_key(|(over_round, _)| *over_round);
+    }
+    for (_, run) in runs {
         let Some(edges) = edges_at(&ev.ctx.bodies[bi].shape, &run, tol)? else { return restore(ev) };
         if super::blend_section::section_blend(ev, bi, &edges, &spec).is_err() || ev.ctx.bodies.len() != bodies {
             return restore(ev);

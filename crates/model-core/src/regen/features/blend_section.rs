@@ -419,7 +419,12 @@ fn boundary_middle(face: &Shape) -> Option<DVec3> {
 }
 
 fn frame_at(body: &Shape, faces: [&Shape; 2], p: DVec3, tangent: DVec3, scale: f64) -> FResult<Frame> {
-    let d = scale * 1e-4;
+    // (Shorter steps where the part is narrower than one there: a 1 mm round's edges on a 1 m duct.)
+    let step = |d: f64| frame_by_steps(body, faces, p, tangent, d);
+    step(scale * 1e-4).or_else(|_| step(scale * 1e-5)).or_else(|_| step(scale * 1e-6))
+}
+
+fn frame_by_steps(body: &Shape, faces: [&Shape; 2], p: DVec3, tangent: DVec3, d: f64) -> FResult<Frame> {
     let mut u = [DVec3::ZERO; 2];
     let mut m = [DVec3::ZERO; 2];
     for i in 0..2 {
@@ -2669,6 +2674,34 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             Ok(walls_past(shape, &faces, &ef, c.index, p, out, scale).into_iter().filter(|w| square_to(*w)).map(|w| (&faces[w], p)).collect())
         };
         let (walls0, walls1) = (walls_at(true, e0)?, walls_at(false, e1)?);
+        // Running on into a tangent neighbour: the section carries on until it leaves the part (a chamfer's prism, G7),
+        // not a fixed distance.
+        let off_the_part = |end: DVec3, out: DVec3, ext: f64, fr: &Frame, side1_first: bool| -> FResult<f64> {
+            let bb = shape.bounding_box(false)?;
+            let limit = (bb.max - bb.min).length() + ext;
+            let mut e = ext;
+            while e < limit {
+                let (f, _, _) = section_face(end + out * e, fr, spec, side1_first)?;
+                if k::distance(&f, shape)?.distance > scale * 1e-9 && shape.classify_point(f.centroid()?, scale * 1e-9)? == k::PointClass::Outside {
+                    return Ok(e);
+                }
+                e *= 1.5;
+            }
+            Ok(limit)
+        };
+        // A free end where an edge left out folds back along this one: a concave round's arc on an end face, the wall it
+        // comes off cut away behind it. The ball rolls straight on along that wall, not round the arc's circle (live
+        // fillet-face-chain-duct-1224's small cylinder beside the torus).
+        let folds_back = |is_start: bool| -> FResult<bool> {
+            if !spec.over_rounds || !(if is_start { free_start(ci) } else { free_end(ci) }) {
+                return Ok(false);
+            }
+            let (p, back) = if is_start { (c.start, tangent_dir(c, true)?) } else { (c.end, -tangent_dir(c, false)?) };
+            let Some((e, _)) = tangent_next_edge(shape, p, back, c.index) else { return Ok(false) };
+            // (Not at the foot of the wall: there the part goes on past the arc.)
+            let convex = || super::cusp_blend::convexity(shape, &faces, &ef[e], &shape.edges()[e], scale * 1e-6) == Some(true);
+            Ok(chain.iter().all(|o| o.index != e) && convex())
+        };
         let (tool, names, convex) = match &info.curve {
             k::Curve::Line { .. } => {
                 let d = (c.end - c.start).normalize();
@@ -2683,9 +2716,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                         fr.extent[k] = fi.vertices().iter().filter_map(|v| v.vertex_point().ok()).map(line_dist).fold(0.0, f64::max);
                     }
                 }
-                // Running on into a tangent neighbour: the section carries on until it
-                // leaves the part (a chamfer's prism, G7), not a fixed distance.
-                // (Or, where it stops at a wall, past what the wall's slant leaves of it.)
+                // (Where it stops at a wall: past what the wall's slant leaves of it.)
                 let reach = |end: DVec3, out: DVec3, ext: f64, walls: &[(&Shape, DVec3)]| -> FResult<f64> {
                     if ext <= 0.0 || !spec.run_on {
                         return Ok(ext);
@@ -2693,17 +2724,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                     if !walls.is_empty() {
                         return Ok(6.0 * ext);
                     }
-                    let bb = shape.bounding_box(false)?;
-                    let limit = (bb.max - bb.min).length() + ext;
-                    let mut e = ext;
-                    while e < limit {
-                        let (f, _, _) = section_face(end + out * e, &fr, spec, side1_first)?;
-                        if k::distance(&f, shape)?.distance > scale * 1e-9 && shape.classify_point(f.centroid()?, scale * 1e-9)? == k::PointClass::Outside {
-                            return Ok(e);
-                        }
-                        e *= 1.5;
-                    }
-                    Ok(limit)
+                    off_the_part(end, out, ext, &fr, side1_first)
                 };
                 let (e0, e1) = (reach(c.start + d * a, -d, e0, &walls0)?, reach(c.start + d * b, d, e1, &walls1)?);
                 let p0 = c.start + d * (a - e0);
@@ -2740,7 +2761,8 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 // Angles along the chain direction.
                 let span = (info.last_param - info.first_param).abs();
                 let (f0, f1) = (a / c.length, b / c.length);
-                let (g0, g1) = (e0 / radius, e1 / radius);
+                let (back0, back1) = (folds_back(true)?, folds_back(false)?);
+                let (g0, g1) = (if back0 { 0.0 } else { e0 / radius }, if back1 { 0.0 } else { e1 / radius });
                 let mut ax = axis.normalize();
                 if !c.forward {
                     ax = -ax;
@@ -2754,6 +2776,16 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                 let rot = |v: DVec3| glam::DQuat::from_axis_angle(ax, back) * v;
                 let fr0 = Frame { u: [rot(fr.u[0]), rot(fr.u[1])], m: [rot(fr.m[0]), rot(fr.m[1])], extent: fr.extent, air: fr.air };
                 let (face, edges3, convex) = section_face(p0, &fr0, spec, side1_first)?;
+                for is_start in [true, false].into_iter().filter(|s| convex && if *s { back0 } else { back1 }) {
+                    let (p, out) = if is_start { (c.start, -tangent_dir(c, true)?) } else { (c.end, tangent_dir(c, false)?) };
+                    let turn = glam::DQuat::from_axis_angle(ax, if is_start { -0.5 } else { 0.5 } * (f1 - f0) * span);
+                    let fr = Frame { u: fr.u.map(|v| turn * v), m: fr.m.map(|v| turn * v), extent: fr.extent, air: fr.air };
+                    let (face, edges3, _) = section_face(p, &fr, spec, side1_first)?;
+                    let tool = k::extrude(&face, out * off_the_part(p, out, r_ext, &fr, side1_first)?)?;
+                    let names = tool_names(feature, &tool, &face, &edges3[1], &ename);
+                    cuts.push(NamedShape::new(tool.shape, names));
+                    cut_edges.push(chain[ci].index);
+                }
                 let mut angle = (f1 - f0) * span + g0 + g1;
                 // A closed circle (live K3: a conic on a Ø20 boss's top edge) is
                 // blended all round; an arc never runs on past a full turn.
@@ -4068,7 +4100,7 @@ fn ball_edge(c: &ChainEdge, faces: [usize; 2], ff: [&Shape; 2], scale: f64) -> F
     let mut u = [DVec3::ZERO; 2];
     for k in 0..2 {
         let Some((uk, mk)) = into_face(ff[k], p, tangent, step)? else {
-            return Err(fail("could not orient a face at the edge"));
+            return Err(fail("could not tell which side of the edge a face lies on"));
         };
         (u[k], m[k]) = (uk, mk);
     }
