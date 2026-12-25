@@ -76,6 +76,7 @@ fn gutter_metrics(cx: &App) -> super::CodeGutterMetrics {
         fold_width: FOLD_ICON_HITBOX_WIDTH,
         text_gap: px(0.),
         active_background: None,
+        band_to_edge: false,
     })
 }
 
@@ -3175,6 +3176,8 @@ impl<M: InputModeKind> Element for TextElement<M> {
         let origin = bounds.origin;
 
         let invisible_top_padding = prepaint.last_layout.visible_top;
+        // NOSHAPE PATCH: `CodeGutterMetrics::band_to_edge`.
+        let band_past = if gutter_metrics(cx).band_to_edge { editor_paddings.right } else { px(0.) };
         let active_line_color = editor_style
             .editor_active_line
             .map(|color| if disabled { color.opacity(0.5) } else { color });
@@ -3202,7 +3205,7 @@ impl<M: InputModeKind> Element for TextElement<M> {
                 if is_active {
                     if let Some(bg_color) = active_line_color {
                         window.paint_quad(fill(
-                            Bounds::new(p, size(bounds.size.width, height)),
+                            Bounds::new(p, size(bounds.size.width + band_past, height)),
                             bg_color,
                         ));
                     }
