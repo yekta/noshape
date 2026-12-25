@@ -2878,7 +2878,7 @@ fn a_thin_wire_and_a_thin_walled_box_are_refused_early() {
         let r = shell_solid(part, open, mm, ShellSide::Inside, ShellMethod::Auto);
         let ways = last_shell_ways();
         assert!(r.as_ref().is_err_and(|e| e.to_string().contains("the walls fill the part")), "{name}: {:?} by {ways}", r.map(|r| vol(&r.shape) * 1e9));
-        assert!(if before { !ways.contains("slabs") } else { ways.ends_with("slabs") }, "{name}: seen only after {ways}");
+        assert!(if before { !ways.contains("offset") } else { ways.ends_with("slabs") }, "{name}: seen only after {ways}");
     }
 }
 
