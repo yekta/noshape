@@ -1,30 +1,34 @@
-# live handoff (2026-12-25 16:47 UTC): RESUME HERE
+# live handoff (2026-12-25 19:18 UTC): RESUME HERE
 
 There is one live agent now (thread name "live (live2)"). This file: what is done today and what comes next. How to run the lanes, the
 rules in force and settled questions: docs/handoff/live2.md. Older text of this file: docs/handoff/archive/live.md.
 Requests come in only by /root/lead-scratch/relay/live2-c153-0750.md (live/REQUESTS.md stays closed for live, lead 19:15).
 
-## Order (lead, 12-25 ~11:15)
-Go on with the relay file in its order, synthetic sketches only. At most 40 lines per command; waits in the background with the turn ended.
-Tabs: delete only a tab my own void take created and named in its file. Kept in the REST scratch document: "live2 corners t1", "live2 corners t2" (never delete), "live2 L corner ...", "live2 uvflat ...", "live2 floor t1/t2", "live2 tilt try/t1 to t6", "live2 wide round t1/t2", "live2 blade t1/t2". In L4's document "start hole-plate Copy 1" (e20ed0eebb3f1ecaaa7a1625) and perhaps "Part 1 Drawing 1 (4)" are left: the drawing can't be told from the four that stay.
+## Order (lead, 12-25 19:15)
+Keep both lanes busy: lowpath (skasm builds the real level rule on it), spllevel t1/t2, the rare-edit pair; read and land each as it finishes. Then breakdrag, mate connector drags, then by age. Synthetic sketches only. At most 40 lines per command, cut to 160 characters; waits in the background with the turn ended; hand off at 180k.
+Tabs: delete only a tab my own void take created and named in its file. Kept in the REST scratch document: "live2 corners t1", "live2 corners t2" (never delete), "live2 L corner ...", "live2 uvflat ...", "live2 floor t1/t2", "live2 tilt try/t1 to t6", "live2 wide round t1/t2", "live2 blade t1/t2", "live2 narrow rims t1/t2". In L4's document "start hole-plate Copy 1" (e20ed0eebb3f1ecaaa7a1625) and perhaps "Part 1 Drawing 1 (4)" are left: the drawing can't be told from the four that stay.
 After a drag that may do nothing, never send Ctrl+Z blindly. A declined call: skip that one action, name it, carry on. Queue finished takes to land as they come.
 
-## On the lanes (16:44; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
-- **L4:** hm1225-nohover t1 (running), t2: skasm 13:22, what a pick takes when the pointer jumps and presses before anything lights.
-  Then hm1225-rare-edit t1, t2: skasm, the sketch chamfer in an edited sketch. Requeued: the toolbar button is called "Sketch chamfer" after its first use, the seed's 2nd and 3rd chamfer step now say so. Keep it on L4.
-- **L2:** hm1225-drw-breakdrag t1 (running, the last one: L2 is empty after it). My own list, no request: a break view's lines dragged (tool open; each line; along itself; across the other), then the view, then 6 undos with a shot each.
-- **Recorded, not read:** hm1225-drw-balloondrag t1 (134 steps, none failed; own list: balloons dragged by number and arrow, along, off and onto another edge, level with a second one, view dragged, 6 undos) and hm1224-thinmass t1 (203 steps, none failed; psui). balloondrag and breakdrag are written by c433/drwballoon.py; no t2 is queued: read t1 first, then queue t2.
+## On the lanes (19:16; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
+- **L2:** hm1225-lowpath t1 (running), t2; hm1225-spllevel t1, t2; hm1225-drw-breakdrag t2; hm1225-asm-mcdrag t1.
+- **L4:** hm1225-rare-edit t2 (running), hm1225-nohover-a t2. Empty after that: write more.
+- **Recorded, not landed:** hm1225-lowgrid2 t1/t2 (land together with lowpath), rare-edit t1, nohover-a t1, breakdrag t1 (read, see below).
 
-## Next, open requests in this order (relay file read to its end, line 3599, 16:44)
-1. **skasm 16:29, LEVEL-ACROSS-LOW (hm1225-lowgrid, for the release after v0.4.114; NOT written yet, fits L2):** relay line 3586 has the grid. Constraint icons OFF all the time; uprights drawn DOWN, ending level with the Origin and away from it sideways; the level line 12 mm to each side, by a jump. Upright 80: 12, 15, 20, 25, 32 mm above the lower end; 40: 11, 12, 13, 14; 20: 5, 8, 11, 15; the 40 one zoomed in about twice: 5, 7, 10, 15; the 40 one at 15 mm with the level line 4 and 30 mm to each side. Per cell HORIZONTAL or PERPENDICULAR. Two takes, one line of result. Start from hm1225-lowicons (landed; l24/c432/lowwide2.py).
-   Known, icons off: 40 mm upright 5.09 and 10.05 HORIZONTAL, 15.01, 22.17 and 30.15 PERPENDICULAR; 15 mm upright 5.09 HORIZONTAL. Open: a screen distance (36 to 54 px) or a share of the length (0.34 to 0.375).
-2. **core 16:36, both rims of a narrow chamfer (NOT written yet; REST is enough):** (A) block 40 x 40 x 10, through hole radius 6, top rim chamfered 0.5 equal distance; (B) cylinder radius 6.5, 10 high, top rim chamfered 0.5. On each a fillet on the chamfer's FACE, alone, dialog defaults (tangent propagation, Allow edge overflow on): radius 0.5, 0.8, 0.9, 1, 2 mm. Per fillet: Ok or ERROR, volume before and after, new faces' types and areas, radii of the circles left on the top face and the cylinder. Question: does live refuse from about 0.854 mm or make one round of the two?
-   Build on core/round-wider-chamfer-1225's script (guard in front, 600 to 700 ms pauses, one REST script at a time, say the number of calls in the relay first when over about 20, stop at the first 429 or 503). Synthetic, REST scratch document.
-3. **skasm 13:22, PICK-WITHOUT-HOVER:** when nohover t1 is done `python3 c433/nhr.py hm1225-nohover--t1` (written, not tried on a take yet): per cell where the point went (MIDDLE, END, EDGE), new constraint, real rest, what was lit at the press. Cells co|dim-SPOT-a|b|c|d: a jump and press at once, b 50 ms rest, c hover first, d another edge lit before. Confirm a surprise by pixels too.
-4. **psui, thin strip (hm1224-thinmass t1):** what are Part 2's volume and box (Mass properties) after the cut that by our geometry leaves one part? Request at relay line 2766.
-5. **skasm, rare-edit:** when both takes are in, land that pair, then delete the outputs of hm1224-rare-edit--t1 and --t2 by exact name.
-6. balloondrag and breakdrag: read t1, queue t2, behaviours.md, land. After that mate connector drags.
+## Next, open requests in this order (relay file read to line 3650, 19:16)
+1. **skasm, LEVEL-ACROSS-LOW.** The rule that fits all 36 cells of lowgrid and lowgrid2 (relay 18:44): PERPENDICULAR when a step of the pointer's GLIDE from the upright's lower end to the level line's start lies more than 7 px above the end (7.1 yes, 7.0 no) while within about 7 px beside the upright; else HORIZONTAL. Crossing the upright on the way to the second click doesn't matter. hm1225-lowpath (c433/lowpath.py, 13 cells) tests it: predicted glide-y20 P, glide-y8 H, jump H, up P, down H, up-jump P, b0/b6 P, b9/b12 H, mid open. Read with `python3 c433/lgr.py TAKE`; check the jumps were one move; post the rule, add it to the LEVEL-ACROSS-LOW entry in behaviours.md, land both pairs.
+2. **skasm 18:39, SPLINE-SECOND-LEVEL (hm1225-spllevel, c433/spllevel.py, 21 cells):** a spline's second point 0, 1, 2, 3, 4, 6 px off level, first point free or on a line's end; 2 and 4 px also by a jump. Per cell: constraint or none, where the point lies.
+3. **skasm, rare-edit:** both takes in and 0 failed: land the pair, then delete the outputs of hm1224-rare-edit--t1 and --t2 by exact name.
+4. **nohover-a:** t2 in: land the pair, then delete hm1225-nohover--t1 (void half) by exact name. The answer is posted (18:46).
+5. **breakdrag (own list):** t1 read: with the tool open a drag does nothing; line 0 by -15 px and line 1 by +15 px move that line, the view narrows by about 15 px round its middle; along itself (0, +20 px) about 1 px, still an undo step; line 0 dragged 90 px past line 1 is accepted and the view gets wider than unbroken; while held only an orange ghost line moves; hovering one line lights the grips on both; the view drag moves all; one undo step per drag. Compare t2 (`c433/pairpx.py`), tell psui, behaviours.md, land.
+6. **mcdrag (own list, c433/mcdrag.py, 118 steps):** read t1, queue t2.
 - Offered, not asked for: core the words of FILLET-FACE-FOOT-LOOP case (b)'s error; skasm distances under 7.4 px inside an ellipse. bool, qa, design: nothing open.
+
+## Answered since 16:47 (all in the relay; nothing left to do)
+- **core, narrow chamfer's two rims (17:12, REST, two runs, core/narrow-chamfer-rims-1225):** radius 0.5, 0.8, 0.85 OK as two separate rounds with a cone strip between; 0.86, 0.9, 1, 2 ERROR on both parts, body unchanged; never one round of the two.
+- **psui, thin strip (17:15, hm1224-thinmass):** Part 1 is the 50 x 1 x 15 strip (750 mm3), Part 2 the ring under the hole's rounded rim, 604.219 mm3 and 1291.167 mm2, box 14 x 14 x 15.
+- **skasm, PICK-WITHOUT-HOVER (18:46):** a press right after a jump takes what a hovered click takes; another lit edge is never picked; Dimension at 0 and 5.5 px takes the MIDDLE.
+- **psui, callout balloons dragged (17:55).** On main and cleaned: balloondrag, nohover-b, lowgrid (its t1 output stays until the level rule is final: c433/lgsim.py reads it).
+- **Recorder:** an ordinary click or hover GLIDES in even steps of at most 10 px; `jump: true` is one move. `n` on a view that is already normal turns it over (x mirrored).
 
 ## Answered since 14:28
 - psui: the hole callout (all six pairs alike in every pixel, 15:20: its rule can land), the cutting line (14:53; the old note had END and MIDDLE swapped, corrected), a slow box in a Part Studio, the pin slot's 0 end, EDGE-MIDDLE (16:15: about 9 px, less to the right and below).
