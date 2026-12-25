@@ -352,7 +352,7 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   Onshape's error.
 
 ## lead 12-20 11:5x: live's STEP import makes exactly-analytic B-spline faces analytic and merges their split halves; owner core
-- [ ] P2 **IMPORT-ANALYTIC (core)** (lead 12-20 11:5x, after #27 Fillet 3 speed). Live's STEP import (Parasolid) turns
+- [x] (fixed 12-20 by 37a0b70370: 13 faces, one torus) P2 **IMPORT-ANALYTIC (core)** (lead 12-20 11:5x, after #27 Fillet 3 speed). Live's STEP import (Parasolid) turns
   B-spline faces that are exactly a plane, cylinder, cone, sphere or torus (within tolerance) into that surface, and
   merges the split halves into one face. First case (bool): fuzz 2ada6f: ours keeps 2 rational B-spline halves of
   31.405 mm² each, live has one torus JFu of 63.376 mm² (14 faces vs live 13, same volume). Saved docs imported
@@ -368,7 +368,8 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
 ## core 12-19 05:5x: a failing chamfer runs op_chamfer 4× (cli-draft-hang's Chamfer 3, 242 ms); owner core
 - [ ] P2 **CHAMFER-FAIL-RETRIES (core)** (lead ruling on CHAMFER3-SMOOTH-CHECK-SPEED). cli-draft-hang (a qa fuzz doc, no live copy):
   Chamfer 3 fails "Distance of chamfer on face too large." after 4 op_chamfer calls (blend.scaled 147 ms, blend.checked.retry 106 ms, 9 retries;
-  NOSHAPE_KERNEL_PROFILE=1). A chamfer that fails should fail once, not try every scale and retry.
+  NOSHAPE_KERNEL_PROFILE=1). A chamfer that fails should fail once, not try every scale and retry. A plain case (12-25, v0.4.111): a 40 x 30 x 10
+  plate with 6 mm rounded corners, its top rim chamfered 7 mm: 337 ms to the error (parked/core-widechamfer).
 
 ## qa 12-19 06:1x: cli-suppress-segv Fillet 5 38 -> 2401 ms with core's 1d20689cbf, a Fillet that fails either way; owner core
 - [x] **P0 FILLET5-SUPPRESS-SEGV-SPEED (core)** (closed qa 12-19 10:4x: cb49ef73a5 on ymini vs v0.4.104: Fillet 5 39 -> 634 ms, doc 1130 -> 1748 ms, every other feature within 23 ms; the rest is parity (parent 263615d0bb with the same 3 sharp edges 2423 ms, DECISIONS 5110cf25b7, compat/speed-parity.txt), open as P2 FILLET-FAIL-BOUND-SPEED) (qa; the 05:00 cut's speed hold, cut skipped; lead 06:2x: P0, stays open while
@@ -411,7 +412,7 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   Shell 1/2, cli-fillet2-segv Shell 2/3. The 17:00 candidate stays b7c866ef42 (without 93095f96e9).
 
 ## bool 12-18 09:5x: live splits a face whose loops touch at a point on import, ours keeps one face; owner core
-- [ ] P2 **IMPORT-SPLIT-TOUCHING-LOOPS (core)** (lead 12-18 09:5x). Shell corpus 1b21da33 (synthetic): live's import has
+- [x] (fixed 12-18 by 7699947428: 1b21da33 imports with 42 faces) P2 **IMPORT-SPLIT-TOUCHING-LOOPS (core)** (lead 12-18 09:5x). Shell corpus 1b21da33 (synthetic): live's import has
   42 faces, ours 41. Its step ring's inner and outer loops touch at (14,-20) and (26,-20). Live makes that ring two
   faces (1.4283 mm² each, 2 edges apiece); we keep one face of 2.8549 mm² with both loops. Seed: live's Shell result
   /root/bool-scratch/live-steps/34128-result.step (onshape-research/live/bool/shell-fuzz-1217 "34128 case B": every
