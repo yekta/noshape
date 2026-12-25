@@ -1,6 +1,6 @@
 # core: state
 
-Brought up to date 19:31 UTC, 12-25. The lead's order (19:18): chain vertex (3) to a landable state, then work jumps (3a), then foot loop (3b); core-regr first as soon as bool says its part is on main; tell the lead when 0047 is ready for all five places.
+Brought up to date 19:45 UTC, 12-25. The lead's order (19:18): chain vertex (3) to a landable state, then work jumps (3a), then foot loop (3b); core-regr first as soon as bool says its part is on main; tell the lead when 0047 is ready for all five places.
 **The cleanup took tmp/core-s4 on both Macs (over their caps, 19:21) and core-vertex's target on ymini2.** What I need again lives in ~/noshape-host/core-keep (not touched by the cleanup): ymini2 q252 (195 documents), ymini docs (221, with cf-straight-spline). The scripts of 1 and 1a still name tmp/core-s4: change the path, rebuild the baselines.
 A finding of qa on a release comes before everything. 08:32:52, 12-24: I emptied ~/agents on vibe2 and spark by mistake. The lead runs the recovery: restore nothing, leave vibe2's ~/recovered-agents-1224 to qa. rmwt.sh takes one name and one host per call.
 ymini and ymini2: at most one ticket on each.
@@ -33,11 +33,11 @@ Measured with the first version (Edge only), s6.log: spline test 97 of 100 refus
 - **Picks DONE (s8.log, 16:26)**: 4,188 in 195 documents, none Ok before is lost, one result differs: c2-loft-paths-guides' edge (29.8283, -349.1823, 11.53) with propagation, HANG (over the run's time limit) without 0047, Error with it, the pick that usually swaps between the two.
 - kbin-n on vibe2: both race tests pass (gate/build.out).
 - **Parity and times DONE (s9.log, 17:02)**: the SCORE rows are the same line for line, the detail lines too but for random custom-feature ids; 7 model lines missing in the diff are in both logs with the same counts. 195 documents, 3,118 features, 0 status changes; 116.2 s before, 106.0 s with 0047. Two called slower, probably noise (single times overlap): cf-surface-pattern Surface Pattern 3, c2-sm-rocker-enclosure-sm Extrude 3. Unit `core-s10` (ymini2, after core-v5) times both and the standoffs in turns: p47/s10.log. g++-13 (vibe2): build 0.
-- **The gate has no result yet: part bool b stopped three times at vibe2's load limit (17:16, 18:08, 18:36), tries again by itself below load 30, ten times per part.**
+- **The gate runs again since 19:44 (unit core-gate47, now gate/gate2.sh, log gate.log)**, on the lead's order of 19:4x: guard at load 60 instead of 40, nice 15, the host's memory limits as before, qa's tickets off vibe2, bool's g3 and the land queue beside it. The build isn't repeated, a part that ended with rc 0 is never run again; stopped at the limit it tries again below 45, up to 40 times. No part has finished yet (bool b was stopped four times at the old limit). Judge it by geometry, not time. **When "GATE47 END" is there: read verdict and shells, then tell the lead: it installs.**
 - s10.log (17:56, in turns): the two "slower" ones were noise.
 - unit `core-gate47` (vibe2; p47/gate/gate.sh, log gate.log, build in build.out): builds kbin-b (/opt/occt) and kbin-n (0047) and compiles with g++-13, then bool's gate, 10 slot tickets (bool, parity, heavy, knurls for b and n each, then verdict and shells for both; part-*.out). Files on vibe2: ~/tmp/core/g47. The slot had 13 waiting at 16:14.
 Still to do:
-1. unit `core-late47` builds ymini's and spark's library once v0.4.114 is published (looks every 2 minutes). Then: libs47/{ymini,spark}.out want "P47 OK"; copy the two libraries (ymini agents/core-stand47/lib, spark ~/keep/core/p47/lib) to p47/ymini and p47/spark, add them to SUMS, **tell the lead: all five are ready, only libTKTopAlgo.a, and that the installed OCCT crashed in the test run**.
+1. **The libraries for all five places are ready** (19:33): core-scratch/p47/{vibe,vibe2,ymini,ymini2,spark}/libTKTopAlgo.a, checksums in p47/SUMS (checked). They stay there until the gate is through; the lead knows.
 2. clippy (land.sh's own precheck does it).
 3. Lead installs, land, close the ticket in docs/TICKETS.md, clean up: worktree, branches, ymini2 agents/core-stand and tmp/core-s4/pf, ymini agents/core-stand47, spark ~/keep/core/p47, vibe2 ~/tmp/core/g47 and agents/core-stand.
 
