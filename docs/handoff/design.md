@@ -1,4 +1,4 @@
-# design: current state (2026-12-25 07:35 UTC)
+# design: current state (2026-12-25 07:42 UTC)
 
 ## FIRST OF ALL: the lead's order of 07:05
 Tests of design-screens on ymini, the picture round on spark, look through each picture as crops at 200 %, light and dark, fix faults, then
@@ -17,13 +17,16 @@ and queue right after. Don't change any list spacing.
   and Regeneration times (`66c0ffbd4d`, with Performance's tables: no line along the card's edge, text 12 px in, `table_row`, `table_top`).
 - **Clippy was clean on `bf4adaa2e4`** (06:46). What came after it and the rebase have only had syntax and guard.
 - Units that run on their own; don't start them again (a lost waiter: `while systemctl is-active -q <unit>; do sleep 15; done; tail <out>`):
-  - `design-checks8` on ymini: theme/ui/app-core/variable/assembly tests green, drawing's running, then part-studio's and the app's (with
+  - `design-checks8` on ymini: theme/ui/app-core/variable/assembly and drawing tests green, part-studio's running, then the app's (with
     `5852d92a31`). checks8.out ends with CHECKS DONE; logs mactest-*.log.
   - `design-checks9` on ymini after it: clippy of everything, then theme, ui, app-core and assembly tests on `a2e1596b7f` (checks9.out).
   - The pictures' app on spark is of `5852d92a31` (built 07:21, before the rebase).
-  - `design-round8` on spark waits for its slot: 90 scenes of l6s.txt, light and dark, into s8l/ and s8d/, ground lines into s8.txt;
-    round8.out ends with ROUND DONE. If it started before app9 was built, it used the 06:26 app of `bf4adaa2e4`: the drawing dialogs of
-    `369547c273` and the tables are then still old. New at the end: `d-perf`, `d-mirror-strategy`, `ds-regen` (its click is at a fixed place, 270,167).
+  - **`design-round8` is done (07:37): 90 scenes in /root/design-scratch/s8l/ and s8d/, NOT looked at yet.** App of `5852d92a31` (before the rebase:
+    Measure's row and the picked split tool are old in it). s8l/n-hist25-branch-edit-merge.png is cut short on spark too: take it again.
+    Next: overviews with `sheet.py` for scenes that show no dialog, then crops with `lc.py`, in the order of to-show.md's five messages, each group's
+    paths to the lead as soon as it is clean. `d-perf`, `d-mirror-strategy`, `ds-regen` are new: check that they show their table.
+  - Ground lines of the round: s8.txt, 164 lines, not gone through; the first ones are the BOM table's own lines (a table on the ground, x 875-1296)
+    and short verticals (x 275, y 119-147; x 1309, y 906-934): sort by scene and place, look at one crop of each kind.
 - Look at these first: no line under the header of Create Drawing and Color; one 12 px margin (`padded`, `padded_side`, `drawing_room`) in
   about 35 dialogs, which are 6 to 18 px wider: nothing cut off; Mirror strategy's ✕ and its table over the Mirror dialog.
 - To judge in the pictures: table heads (grey everywhere; an older note wanted none), hatch's rows (17 px in, its header 12), drawing
