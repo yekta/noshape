@@ -94,6 +94,13 @@ component never brings a number of its own, and none is left to the UI library's
 - Joined parts (a split button's two halves) round only the outer corners, by the step of the whole.
 - Tests hold it: each wrapper's radius equals its item's plus the room, each item's step matches its height, and the guard refuses a typed-in radius.
 
+**One focus ring** (user, 12-25). It is a wrapper too: 2 px of `border.focus` around the item, its rounding the item's plus the ring, drawn by one
+component as a real outline. Never a shadow with a spread (its corners keep the item's rounding), never a border typed in by a screen.
+It shows only when the keyboard moved the focus. After a click a button shows its pressed fill while its menu is open, and no ring.
+A field one types in shows its focus on its own 1 px edge, which has the field's rounding.
+
+**A menu stands 4 px from what opened it**, its edge in line with the button's edge; it never covers or touches the button.
+
 **Items come in five sizes** (user, 12-25). The same steps set the height, rounding, side room, text and icon size together, in the theme's
 `[size]`. A component picks a step; it never has a height of its own, and there is no height between two steps.
 
