@@ -5,56 +5,46 @@ when a line here points there).
 
 ## Now
 
-**The lead's orders in force (13:16 and 13:2x, 12-25):** the ~190 differing takes by cause, the biggest first; at most one
-ticket on each Mac; queue b4 when its UI suite and the 3,049 takes are green; scripts print counts, at most 40 lines per
-command, grep for the lines and read 60 at most; end the turn at 180k with the handoff landed. vibe2's incremental cache of skasm-next was
-cleared (disk 84 %): delete copies no longer needed.
+**State 12-25 16:35.** Orders in force: the lead's of 16:3x (this order of work: hm1224-lowlevel, b6, sketch clicks that only take
+what is lit, then the differing takes by cause, the biggest first); at most one ticket per Mac, at most 40 lines per command, hand
+off at 180k and end the turn.
 
-**hm1223-edgemid (state 15:05):** e2168e9deb is in v0.4.114's candidate. For main: 2d4c96c083 and 1d24ce6183 queued 14:41 from worktree
-skasm-edgemid.
-- **The hover (EDGEMID-APP-MISS):** 03665fb8f1 (agent/skasm-midhover, also on agent/skasm-edgemid): the pointer's move measures the middle's
-  window again under every tool that takes middles, not only Select and Dimension (mod.rs, `update_hover` at PointerMove). The
-  viewport says a hover it can answer from its last pick (40 px each way) before the move, so the window was measured from the
-  old place. New test `a_part_edges_middle_lights_as_the_pointer_slides_along_the_edge` fails without it (the slide; the hover sent before its move).
-  The order is forced in the test: the test window didn't give it by real picks. qa's hover dump at s392 on a build with it is the proof.
-  Unit skasm-mhland (mhland.log): UI suite on ymini, then land.sh from skasm-edgemid. "nothing queued" = red: that first.
-- CapStart is right there: `n` on a face already square to the view turns to its other side, so that edge is in front.
-- **After it (the lead, the batch after b4):** the other sketch tools' clicks that take only what is lit; fix those where live goes by
-  position, a take for each. live2 records hm1225-nohover (PICK-WITHOUT-HOVER, 28 cells, two takes; relay 13:23).
+**On main:** b5 (its last commit 6916478908, was ca6c7575c6; UI 1431 ok, of 3,049 takes 8 changed, 5 now match, none worse) and the
+three edgemid commits: c72283d667, 30145f538d (clicks) and d9d680b61d (the hover lights the middle; UI 1434 ok). Nothing of mine is
+queued. EDGEMID-APP-MISS stays open until qa's hover dump at s392 on a build with d9d680b61d shows the middle lit.
 
-**Where it stands (14:19):** b4 is on main (57aa462aea). b5 is green (UI 1431 of 1431; of 3,049 takes 8 changed, 5 now match, none worse),
-queued 14:22 as ca6c7575c6. The newest results of all takes: /root/tmp/skasm/b5p.
-**In the queue (15:16):** b5 (ca6c7575c6, since 14:22); the two edgemid commits (1d24ce6183, since 14:41); the hover fix 03665fb8f1 follows
-by itself (unit skasm-mhland, above). After they land: remove worktree skasm-edgemid and vibe2 ~/agents/skasm-edgemid.
-vibe2: old test binaries and two incremental folders of skasm-next deleted (3 GB); its target (9.8 GB) stays for b6.
-**b6 = agent/skasm-b6 (868b20f4a9, rebased on ca6c7575c6), checked out in skasm-next:**
-- FILLET-LEADER is a WIP commit (`radius_leader_over`, `is_radius` in sketch_mode.rs, `dim_line_over` in sketch.rs, one rule for move, pick
-  and press) and holds a SKDBG print at the press: take it out. No test yet. **Played 15:16 (hm1224-dimfil t1): 7 of 12 presses as live.**
-  Wrong, all live value moves, ours the arc: s323, s347, s579 (our curve 5.2 px off, our nearest dimension line 7.4) and s509, s533 (curve
-  6.25, line 2.85). At s509 the leader is found (`dim_line_hover`) but the curve keeps the hover, at s533 it isn't found: a fault in
-  the hover, first to fix. At s323 our leader lies elsewhere than live's (live: 0.35 px from it): compare the
-  leader's direction and the value's place at that step before touching the reach. Run: dfrun.sh (2 min), then dfp.py.
-- The stepped drag below: all solver tests green (276).
-- ev1214-sketch-rect-r-after-corner s30 (ours adds a HORIZONTAL) and hm1218-parx s161 (live PARALLEL, ours none) both involve another
-  sketch's geometry in a flipped view; the entity ours joins isn't found yet.
-- `Sketch::drag` (solver.rs) walks in steps (`drag_in_steps`, `smooth_arc_joints`, `is_cusp`) when a line's smooth joint with an arc
-  turned into a cusp. The editor solves every step from the press, so past the arc's radius the nearest solution was the mirrored
-  arc (fillet inside out). Test a_fillets_end_dragged_across_its_own_corner_keeps_the_arc_inside (onshape_ux.rs). Run
-  skasm-k2 (all solver tests, vibe2) was going: /root/tmp/skasm/k2.log. Check it, also the time per drag of a big filleted sketch.
-- **Next in b6, FILLET-LEADER** (hm1224-dimfil, 12 presses, behaviours.md line 55227, t1 = t2). The order that fits all 12: a
-  point in its square (8 px) > the value's text and left of it > the leader when nearer than the curve (0.35 px against 4.1 wins) >
-  the curve. A press on a RADIUS leader moves the VALUE (a linear dimension's lines box-select: DIM-EXTENSION-LINE-DRAG).
-  Ours asks for a dimension's line only when no curve is in reach: sketch.rs `on_dim` (~2544, `hov.is_none()`), press at
-  ~2650 (`pressed_label_by_line`). s509 (left of the text) also drags our arc: compare where our text lies. Open: s417 with
-  the corner at (7.46, 7.96) px, ours took the arc. Table: /root/tmp/skasm/fil.py, before / after: filo.py.
-- **Next in b6, PICK-BY-POSITION** (the lead, 13:2x; next release, b4 doesn't wait for it): a click must take what is under the
-  pointer, not what happens to be lit. `mid_lit` (sketch.rs ~2751) reads `self.hover`; with a late hover the click takes the unseen
-  copy of the edge picked before. Same pattern to check: ~2633, 2701 (Use), 2711, 2780, 2800, 2832 to 2838. One rule for
-  highlight and pick; a test that clicks without a hover. FIRST live: PICK-WITHOUT-HOVER asked in the relay 13:2x
-  (no take has it: jump.py). The pattern with no sketch open belongs to psui: tell psui if seen.
-- **LINE-UNDER-LINE-VERTICAL answered** (relay 13:21, hm1225-lineunder t1 = t2, landing): a pointer that MOVES there in steps gives the
-  VERTICAL, second line's end to the first's end, never the starts; a jump gives none; resting makes no difference. Replaces
-  the reading "only with a constraint on the first line". For dim-cutoff-showcons s24 (`line_ends`, sketch_mode.rs ~6558).
+**b6 = agent/skasm-b6, checked out in skasm-next, HEAD f063b988af, not queued, still on the old b5 (rebase on main first):**
+- 6b03ac14be: a fillet's end or corner dragged further than its radius (solver tests green 12-25).
+- f3f2e99320 WIP, the VALUE BOX (hm1224-dimfil), two SKDBG prints in sketch.rs to take out. The leader rule of 868b20f4a9 is dropped
+  (kept on agent/skasm-b6-leader-wip): all the "leader" presses lie inside the value's own box. What is in: the leader runs to the
+  arc's middle when the value lies on the centre (`radial_dim`); in `dim_label_yields`, level with the text (off.y < 9.9 px) only a
+  curve nearer than 5 px wins, and no end. UI label/hover_matrix/dim tests green (371), 9 of 12 presses as live in both takes. Wrong:
+  s323, s347, s579, all at (-9.7, +9.7) px from the value's middle, the arc 5.2 px off: the arc still moves, though 5.2 > 5. The
+  prints say why: `SKDBG yield` and `SKDBG press` in b6s/part*.log.
+- f063b988af, LEVEL-ACROSS-LOW (qa's hm1224-lowlevel s107, s133, s259): "Show constraints" decides (live2 hm1225-lowicons, t1 = t2;
+  lowlevel's first sketch has it on, its second and crossway off). An upright drawn down to the Origin's level: on = HORIZONTAL at
+  every height, off = HORIZONTAL at 5 and 10 mm, PERPENDICULAR at 15, 22, 30 of 40. `InferenceContext::constraints_shown`, share 0.36
+  of the upright (0.34 to 0.375 fits; 36 to 54 px on screen fits as well). Asked live2 16:29 for the grid hm1225-lowgrid (relay).
+  The solver test is written, NOT yet seen green; crossway's twelve are in the test above it.
+- **Running by itself:** unit skasm-b6y1 on ymini (solver inference tests, scene tests, 81 related takes with the prints): result in
+  /root/tmp/skasm/b6y1.log, takes in /root/tmp/skasm/b6s/. Look there first. `python3 /root/tmp/skasm/dfp.py` counts the dimfil
+  presses (reads dbg/: copy b6s's two dimfil files there); lv.py / lvall.py list level lines across uprights in live's takes.
+- Before queuing: the whole UI suite, the player over all takes against b5p (cmpdir.py), clippy.
+
+**Next, in this order:**
+1. lowlevel: tests green and lowlevel, lowicons, crossway, crosslevel as live. 2. b6 as above; then LINE-UNDER-LINE-VERTICAL
+   (hm1225-lineunder t1 = t2, on main: a pointer that moves there gives VERTICAL joining the lines' ENDS, a jump none).
+3. **DRAG-HOLD-CLICK (P1), answered by live2 (relay 12:38):** the click after a geometry drag acts in 42 of 49 cells, the drops look
+   like a fault of live's: let it act. In `sketch_mode.rs` drop `self.after_box = Some(BoxClick::Any)` in the Geometry release (~8616)
+   and turn round the test of hm1223-dragclick3 (~28275). dragclick2 and -3 swallow it in all their cells, so play all takes with and
+   without the change; own commit.
+4. Sketch clicks that only take what is lit: sketch.rs ~2633, 2701 to 2705 (Use), 2711, 2780, 2800, 2832 to 2838. One rule for
+   highlight and pick, a take each, a test that clicks without a hover. live2's hm1225-nohover (28 cells) isn't on main yet.
+5. The differing takes by cause: ev1214-sketch-rect-r-after-corner s30 (ours adds a second HORIZONTAL, view flipped), hm1218-parx s161
+   (live PARALLEL to another sketch's line, flipped view, ours none), ss-sketch-mid-constraint-dim-edits s134/s139 (unread).
+
+**Clean up:** worktree skasm-edgemid with vibe2 ~/agents/skasm-edgemid (3.5 GB; all landed, look before deleting), branches -b5,
+-edgemid, -midhover, later -b6-leader-wip; ymini ~/noshape-host/skasm-keep b6s, mb6, b4p, mb4, mb5.
 
 **Causes read 13:16 to 13:24:** spline arm drags (hm1218-armdrag2-*): ticket SPLINE-ARM-DRAG-RESHAPE, listed, no fit. hm1224-ellclick
 s274: the recorder writes a clockwise elliptical arc mirrored (as hm1217-ellarc-below), no target. hm1224-rimup s50 to s150: a circle's exact 0
@@ -73,7 +63,7 @@ Scripts: dl.py DIR TAKE A B only = the steps that differ, only what changed; ell
 **2. LANDED: b3**, on main (3fc942519e, 858d184d18, 6a3d8a28fb, 3211691306). Worktree skasm-par, its branch and its copies on vibe2 and ymini are gone.
 In the app still: sn187, tc586 s31, s53.
 
-**3. b4 = 28eea0ec14** (agent/skasm-b4, worktree skasm-next, on the undo fix and b3), four commits of its own, not queued:
+**3. b4 = 28eea0ec14** (agent/skasm-b4, worktree skasm-next, on the undo fix and b3), four commits of its own, LANDED (57aa462aea):
 - 644e4e1e56 a centre point arc's end takes no curve of another sketch (tc586 s77); e63d6a8f71 Horizontal/Vertical/Coincident between two bare lines' ends takes the
   second line along (sk544, sk546); f586384489 a Spline's (and Bezier's) point takes no tangent, parallel or square (ev1214-sketch-chamfer/-fillet-tool-hover-arc-
   spline-circle s24); 28eea0ec14 a pattern's dragged copy or centre keeps the grab's offset and goes in 0.1 mm steps, the centre within 7 px of the Origin's
@@ -144,7 +134,7 @@ In the app still: sn187, tc586 s31, s53.
 - **Asked 06:1x: PARALLEL-N-LINES** (which of three lines stays; one take can't tell).
 
 **6. live2's answers and what I asked (relay, 01:15):**
-- LEVEL-ACROSS-LOW, first take: after a hover HORIZONTAL in all seven cells, by a jump PERPENDICULAR from 15 mm above the end on. It
+- LEVEL-ACROSS-LOW, first take (OUTDATED: it was "Show constraints", see Now): after a hover HORIZONTAL in all seven cells, by a jump PERPENDICULAR from 15 mm above the end on. It
   contradicts hm1224-crossway t1 and t2 (after a hover, PERPENDICULAR). The level line is 12 mm to each side against 10: I asked
   for both widths. 90762c0fec stays, it matches crossway; look again with the answer.
 - LINE-UP-FROM-RIM, first take: from a rim's rightmost point straight up is TANGENT, never VERTICAL (ours). Code it with t2.
