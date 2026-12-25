@@ -2530,30 +2530,33 @@ fn a_hidden_selected_faces_outline_shows_through_the_part(cx: &mut TestAppContex
     assert!(n0 == 0 && n1 >= 40 && same, "orange px round the hidden back edge: {n0} before, {n1} selected (live: its line through the top); the top's fill {t0:?} → {t1:?} (live: unchanged)");
 }
 
-/// Qa FEEL-HOVER-DISC-AFTER-COMMIT (workflows-1123 03 steps 12-14): Enter commits the dialog with the pointer still on an
-/// edge's midpoint; live lights nothing there until the pointer moves (ours kept the midpoint's pale disc).
+/// Nothing lit until the pointer moves, as live (workflows-1123 03 steps 12-14, qa FEEL-HOVER-DISC-AFTER-COMMIT): Enter
+/// commits the dialog with the pointer still on an edge's midpoint, or 6 px off the part below one (qa sm-hem-edge 06:
+/// v0.4.113 lit that midpoint).
 #[gpui::test]
 fn nothing_lights_under_the_still_pointer_after_enter(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
-    let m = matrix_studio(cx, "hover-held-after-enter");
-    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_feature("fillet", w, cx))).unwrap();
-    draw(cx, m.window);
-    let p = m.exact(cx, EDGE);
-    approach(cx, &m, p);
-    m.pointer.click(cx, &m.view, p);
-    let mid = m.exact(cx, MID);
-    approach(cx, &m, mid);
-    let before = cx.update(|cx| m.view.read(cx).hover.clone());
-    assert!(before.is_some(), "the midpoint lit before Enter");
-    gpui_kit::VisualTestContext::from_window(m.window, cx).simulate_keystrokes("enter");
-    wait_until(cx, m.window, |cx| m.view.read(cx).edit.is_none() && !m.view.read(cx).ui_busy());
-    for _ in 0..4 {
-        m.pointer.frames(cx, &m.view);
+    for (name, middle, below) in [("hover-held-after-enter", MID, 0.0), ("hover-held-off-part", OUTLINE, 6.0)] {
+        let m = matrix_studio(cx, name);
+        cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_feature("fillet", w, cx))).unwrap();
+        draw(cx, m.window);
+        let p = m.exact(cx, EDGE);
+        approach(cx, &m, p);
+        m.pointer.click(cx, &m.view, p);
+        let mid = m.exact(cx, middle);
+        approach(cx, &m, mid + DVec2::new(0.0, below));
+        let before = cx.update(|cx| m.view.read(cx).hover.clone());
+        assert!(before.is_some() || below > 0.0, "the midpoint lit before Enter");
+        gpui_kit::VisualTestContext::from_window(m.window, cx).simulate_keystrokes("enter");
+        wait_until(cx, m.window, |cx| m.view.read(cx).edit.is_none() && !m.view.read(cx).ui_busy());
+        for _ in 0..4 {
+            m.pointer.frames(cx, &m.view);
+        }
+        let after = cx.update(|cx| m.view.read(cx).hover.clone());
+        assert!(after.is_none(), "{name}: lit under the still pointer after Enter: {after:?}");
+        approach(cx, &m, mid + DVec2::new(0.0, -3.0));
+        assert!(cx.update(|cx| m.view.read(cx).hover.is_some()), "{name}: nothing lit once the pointer moved");
     }
-    let after = cx.update(|cx| m.view.read(cx).hover.clone());
-    assert!(after.is_none(), "lit under the still pointer after Enter: {after:?}");
-    approach(cx, &m, mid + DVec2::new(0.0, -3.0));
-    assert!(cx.update(|cx| m.view.read(cx).hover.is_some()), "nothing lit once the pointer moved");
 }
 
 // Extrude 1 edited (live manip-feel-1122 edit-body-shade, qa FEEL-EDIT-BODY-SHADE): the top under the end cap reads live's
