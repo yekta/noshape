@@ -570,7 +570,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
     let side = |name: String, color: u32, units: String| {
         v_flex()
             .w(px(197.))
-            .child(div().text_size(px(18.)).font_weight(FontWeight::SEMIBOLD).text_color(rgb(color)).child(crate::ui::user_text(name)))
+            .child(div().text_size(noshape_ui::name_size(18.)).font_weight(FontWeight::SEMIBOLD).text_color(rgb(color)).child(crate::ui::user_text(name)))
             .child(div().text_size(px(12.)).text_color(rgb(0x595959)).child(units))
     };
     // Live cp-920/921: base | marker | target columns, 29 px rows. Changed:
@@ -918,7 +918,7 @@ fn dialog_column(f: &FeatureCompare, base: bool, cx: &App) -> AnyElement {
         .w(px(197.))
         .flex_none()
         .gap(px(3.))
-        .child(div().h(px(35.)).px(px(6.)).flex().items_center().border_b_1().border_color(noshape_ui::rule(rgb(0xd7d7d7))).text_size(px(15.)).text_color(pal.text).child(crate::ui::user_text(name)))
+        .child(div().h(px(35.)).px(px(6.)).flex().items_center().border_b_1().border_color(noshape_ui::rule(rgb(0xd7d7d7))).text_size(noshape_ui::name_size(15.)).text_color(pal.text).child(crate::ui::user_text(name)))
         .children(rows)
         .into_any_element()
 }
