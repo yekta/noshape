@@ -1,32 +1,35 @@
-# design: current state (2026-12-25 23:13 UTC)
+# design: current state (2026-12-25 23:29 UTC)
 
 **Output rule (lead)**: at most 40 lines per command, cut to 160 characters (`| cut -c1-160 | head -40`), only the lines of a file needed.
 
-## STATE 2026-12-25 23:13 UTC (newest; wins over what follows)
-**Lead's order (after 22:52)**: "The ring (fcf67287) is being checked in the land queue since 22:52. Next: the sizes (theme + ui + popups first, then the
-screens in small lands), library popups on our menu, the Create menu, right-click menus. For each finished screen light + dark pictures at 200 %, checked by
-you, paths to me. Icons are look's. 40 lines of output at most per command; don't end a turn only because something is queued." Tables: 28 = sm, 30 to 37 = md.
-- **Ring**: `fcf6728779`, in checks (batch of 3) at 23:11. `land.sh --status` shows only the worktree it is run in: run it in noshape-wt/design-ring, once. Landed:
-  5 lines to the lead (`/root/lead-scratch/design/ring/`), a word to look (menus and rings are central; I touched preferences_window.rs and history-ui's merge dialog).
-- **First land of the sizes**: `agent/design-scale` = noshape-wt/design-theme `a3e04a7174`, ONE commit on the ring: theme, ui, vendor, gallery, ui-test-support, app-core
-  whole, app's main.rs and the few lines of assembly_panels, feature_dialog, measure_panel, menus, sketch that call what changed. Guard passes; style_guard.txt's
-  app-core row rises by 2 colours and 1 radius (marks moved there from the screens, whose rows fall with their lands). NOT compiled yet: that is the job
-  `land1` on ymini (clippy, then the tests of ten crates) from the copy `frozen1/design-ui` with `cx1.sh`. Green + compare read + ring on main: rebase if needed, land.sh.
-- **Screens**: noshape-wt/design-ui = `parked/design-screens` `c1c1bf5dda` (the ring as it lands is merged in; tag design-screens-before2 = before). It holds all of the
-  first land. Next lands: `git checkout <c1c1bf5dda> -- crates/<crate>` on top of the first land, crate by crate, with their rows of style_guard.txt.
-- **Clippy** of all UI crates + app at `29ab64dcdc`: clean. New since, in `99b3e9b445`, not compiled yet: dropdowns stood 0 px from their field, now 4 px, and open above it
-  where there is no room (os_select, `popup_anchor`, `popup_under`, date field, configuration dialogs, tolerances, assembly lists, tab manager's sort); the tab bar's "+"
-  had a fill 8 px high while its menu was open (the ring's commit has this fault too), now 32; number fields in the assembly's pattern dialogs 28 (were 26); Hatch's
-  Pattern in line with Scale and Angle. Tests: `a_button_beside_the_tabs_is_as_tall_as_they_are` (ui), `a_dropdowns_list_stands_4_px_from_its_field` (Part Studio).
-- **The 38 x 38 box of the size tests** was the 2 px focus ring around a 32 px button: right as it is, the ruler skips rings now.
-- **Running / waiting, don't start again**: `tst2` on ymini2 (ui, app-core, then `every_box_of tooltip tip_` of three screens; its folder was updated by hand to `99b3e9b445`),
-  `land1` on ymini (both are background tasks, 2 h). After land1: clippy of design-ui again and `a_dropdowns_list every_box_of` of the Part Studio (I took that ticket
-  back for land1). Units `design-s1`..`s4`: Classic compare cbase / ring2 (ring2 = `a0f5f1dc29`) in spark's queue; caret, clock, tooltip-delay differences are known.
-- **Pictures at 200 %** (`a0f5f1dc29`, 21 scenes, here in `/root/design-scratch/hd3/{light,dark}`, whole windows of 3840 x 2000), looked at as crops: tool menu, Create, right-click
-  menus of a feature, a tab and an instance, "+" menu, feature list, Extrude, Fillet, Hole, assembly list, toolbar are right, but for what is listed as put right above.
-  Not looked at: r-create-tab, r-face-menu, r-config, r-vars (its dialog doesn't open), the lower halves of dialogs, most of the second theme. Not sent to the lead yet: retake the
-  scenes with a dropdown, "+", pattern and hatch from a new app build first, then copy light + dark to /root/lead-scratch/design/ and send the paths.
-- **OPEN, found last**: the tooltip "Part is fixed" stays on top of the instance's right-click menu (r-asm-menu, light): a tooltip must go when a menu opens.
+## STATE 2026-12-25 23:29 UTC (newest; wins over what follows)
+**Lead's order (after 23:14)**: "the ring is still in its check; the first size land (a3e04a7174) follows once clippy, tests and the Classic compare are clean. Meanwhile go on
+with the next steps, don't wait: screens onto the five sizes in small lands, library popups on our menu, the Create menu, right-click menus. Before you send me any picture, look
+at it at 200 % yourself for rounding (concentric, one value per size), cut shadows, uneven gaps, items off the size scale, and dividers touching cards: the user is angry about
+uneven rounding, so nothing goes out unchecked. Then send me light + dark. At most 40 lines of output per command, crops <= 800x600, run independent parts in parallel, don't end a
+turn only because something is queued." Tables: 28 = sm, 30 to 37 = md. Icons are look's.
+- **Ring** `fcf6728779`: in checks since 22:52 (batch of 3; still at 23:28). One look with `land.sh --status` in noshape-wt/design-ring. Landed: 5 lines to the lead
+  (`/root/lead-scratch/design/ring/`), a word to look (menus and rings are central; I touched preferences_window.rs and history-ui's merge dialog).
+- **First land of the sizes**: `agent/design-scale` = noshape-wt/design-theme `a3e04a7174`, one commit on the ring (theme, ui, vendor, gallery, ui-test-support, app-core, main.rs, a few
+  callers). Not compiled yet: job `land1` on ymini, copy `frozen1/design-ui`, `cx1.sh`. Green + compare read + ring on main: rebase if needed, land.sh.
+- **Screens**: noshape-wt/design-ui = `parked/design-screens` `185b98e10a`, holds all of the first land. Next lands: `git checkout 185b98e10a -- crates/<crate>` on top of the
+  first land, crate by crate, with their rows of style_guard.txt. The new parts of vendor, ui, app-core and main.rs (next point) go with the first of them.
+- **New in design-ui since `a3e04a7174`, NOT compiled or tested yet**: (a) one tooltip: the UI library's plain ones take ours in the new look (`Theme::tip`, `plain_tip_look`,
+  `os_menu::plain_tip`) and none is drawn over an open menu, the assembly's row flyout neither, there in Classic too (the "Part is fixed" fault); (b) menus stay 4 px inside the window
+  (`window_room`, gpui's `Anchored::edge_room`; a long right-click menu touched the top edge); (c) `pane_split` has no line of its own: split buttons are 32, were 34; (d) the
+  Part Studio's Configurations box ended 10 px short of the filter field; (e) pick rows of Draft and Flatten 28; the Variable Studio's two split buttons on md.
+  Tests: `a_plain_tooltip_of_the_library_is_our_tooltip`, "a screen's split button" (ui), `no_tooltip_stands_over_a_right_click_menu` (assembly),
+  `a_right_click_menu_stays_off_the_windows_edges` (Part Studio).
+- **What is left by typed heights** (`cv/left.py`): in Part Studio, assembly and drawing nearly all that's listed is text lines, dialog feet that a shared part
+  draws, or marks over the 3D view. Variable Studio (33 listed before (e), import and insert dialogs) is really open; history and release are look's.
+- **Running / waiting, don't start again**: `tst2` on ymini2 (ui, app-core, then `every_box_of tooltip tip_` of three screens; its folder was updated by hand to `185b98e10a`),
+  `land1` on ymini (background tasks, 2 h). Unit `design-app` (log `ringapp.log`, out `ringapp.out`): app of `61b1426beb` (with (a), without (b) to (d)) built on spark into `~/tmp/design/ring2`.
+  Units `design-s1`..`s4`: Classic compare cbase / ring2 in spark's queue; those that start after the build compare the newer app. Known: caret, clock, tooltip-delay differences.
+  After land1: clippy of design-ui and `a_dropdowns_list every_box_of a_right_click_menu_stays` of the Part Studio on ymini (nothing queued for it).
+- **Pictures at 200 %**: `l200.txt` on spark has 29 scenes now (new: r-mate, r-material, r-part-menu, r-sketch, r-sk-look, r-table, r-instance-tip, r-draft; in `sv/` here, not
+  tried yet). Next: `ringapp.sh` again for `185b98e10a`, `hidpi.sh` on spark through ~/bin/slot, look at crops in BOTH themes, then copy light + dark to
+  /root/lead-scratch/design/ and send the paths. NOTHING of the scale has been sent to the lead yet. The old set (`hd3/`, `a0f5f1dc29`) seen as crops, mostly one theme: tool menu,
+  Create, menus of a feature, a tab, an instance and a face, "+" menu, feature list, Extrude, Fillet, Hole, assembly list, toolbar, Configurations box; faults found are fixed above.
 - look's agent/look-split lands on main as one commit: where we meet take look's side, except popup_bar, inset, seam, centred_title (mine).
 
 ### Lead's order 19:07 UTC (after the ring is landed; icons are look's: don't touch the drawings)
