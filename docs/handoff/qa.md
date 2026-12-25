@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-25 06:14)
+# QA handoff (agent qa; current state only, updated 2026-12-25 06:44)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,8 +7,8 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-25 06:14 UTC)
-**v0.4.113 is tagged (04:19) after my GO** (fb6ed5490a; release branch 9393a60cae). The installers are expected about 06:45. Paths under /root/qa-scratch. Anything worse than v0.4.112: the lead at once, even now.
+## RESUME HERE (12-25 06:44 UTC)
+**v0.4.113 is out** (published 06:38, announced by the lead). Fresh install and in-app update from v0.4.112 checked on Linux, macOS and Windows: evidence compat/rel-0.4.113-evidence. Paths under /root/qa-scratch.
 
 **The lead's order while the installers build (04:2x). On vibe2 stay at two apps: bool runs a gate there.**
 1. **Look 3: done 04:43**, light: 59 takes, 0 not measured, 300 pictures the same; the only real one (sh124-peek2) is "player corrected in 831d697edb". With that all 168 takes are compared in light, nothing real against v0.4.112 but the version number and profiler times. Clicks through planes 18 of 18. **Next is 2.**
@@ -20,7 +20,10 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 
 **34 fillet picks** (vibe2 ~/keep/core/picks/refused-34.md, refused on main since 776a1a9002): 33 are exempt (DECISIONS 12-25), not named in the next check; a refused pick that isn't on the list is. The 34th, the standoffs' circle, stays open (core's P3).
 
-**The lead's order (06:1x):** 1. fresh install and in-app update from v0.4.112 on Linux, macOS, Windows: one line per system, before everything else. 2. The 72 older takes wait behind the T2 nightly; nothing beside it on vibe2 (load 47). 3. Then the checks for the 17:00 release on the current main, takes and pictures first; the lead names the candidate around 11:00.
+**The lead's order (06:4x):**
+1. **The 72 older takes: run since 06:42** on vibe2 beside the T2 nightly, without the slot: four apps, nice 15, stops itself at load 40 or under 10 GB free and goes on when calm (~/keep/qa/againfree.sh; free.log and load.log in ~/agents/qa-parity/takes-fb6ed549-again). bin/againread.sh scores them (alert "qa cut older takes"). Takes that timed out at load over 24 are played again.
+2. **Then the checks for the 17:00 release on the current main**, takes and pictures first; the lead names the candidate around 11:00. qa-nextapp builds the app of main's newest green once the takes are through (compat/next-main, vibe2 ~/keep/qa/apps/main<sha8>). New takes: suites/main1224/new-1225.list (42). Eight kernel or model changes of core since v0.4.113 (fillets, helix start, Fill, Move face), two of psui.
+3. **Disk on vibe2:** 17 GB cleared 06:43, 77 %.
 
 **When the installers are out:** install and in-app update from v0.4.112 on Linux, macOS and Windows (qa-rel0113 does it by itself); **tell the lead the result for each system**, the announcement waits for it.
 - Known and let through: six slower Shell refusals (DECISIONS 23:05), the dialog checkbox's label, the BOM outline that only comes back with the next mouse move (played in both apps). The "list at 26 px instead of 24" of the verdict was a false alarm: only the player drew 24 before 831d697edb (look 2 and 3 show it wherever a long feature or instance list is seen: ignore it).
