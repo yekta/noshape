@@ -5,18 +5,44 @@ when a line here points there).
 
 ## Now
 
-**The lead's orders in force (12:1x, 12-25):** queue b4 once its two runs are green, then the differing takes by cause, the cause with the most first. b3 and b4
-go into the release after v0.4.114 (17:00), no deadline. On spark no slot job over 40 minutes, 5 apps side by side. At most 40 lines per command, waits
-in the background with the turn ended, handoff at 180k (measured: 229k at 12:1x, so stop earlier).
+**The lead's orders in force (13:16 and 13:2x, 12-25):** the ~190 differing takes by cause, the biggest first; at most one
+ticket on each Mac; queue b4 when its UI suite and the 3,049 takes are green; scripts print counts, at most 40 lines per
+command, grep for the lines and read 60 at most; end the turn at 180k with the handoff landed. vibe2's incremental cache of skasm-next was
+cleared (disk 84 %): delete copies no longer needed.
 
-**Where it stands:** b3 landed 12:21. b4 waits for one ymini run (skasm-s52, queued, qa's candidate goes first): green, then rebase and land.sh. b5 is
-stacked on b4 and needs its own ymini run after that. Causes sorted: Offset, 3 point arc, the missing VERTICAL (waits for live2), clicks under Show constraints, tool
-state. Not explained: the four spline arm drags and the singles under "Not read yet" (section 4).
+**Where it stands (13:25):** b4 waits for one ymini run (skasm-s52, still in the queue; log /root/tmp/skasm/s52.log, output b4p). b5
+(agent/skasm-b5, 1190cd42eb, on b4) waits for the run after it: whole UI suite, player over all takes against b4p, clippy.
+**b6 = agent/skasm-b6 (79a0535df0, checked out in skasm-next, on b5), NOT tested yet:**
+- `Sketch::drag` (solver.rs) walks in steps (`drag_in_steps`, `smooth_arc_joints`, `is_cusp`) when a line's smooth joint with an arc
+  turned into a cusp. The editor solves every step from the press, so past the arc's radius the nearest solution was the mirrored
+  arc (fillet inside out). Test a_fillets_end_dragged_across_its_own_corner_keeps_the_arc_inside (onshape_ux.rs). Run
+  skasm-k2 (all solver tests, vibe2) was going: /root/tmp/skasm/k2.log. Check it, also the time per drag of a big filleted sketch.
+- **Next in b6, FILLET-LEADER** (hm1224-dimfil, 12 presses, behaviours.md line 55227, t1 = t2). The order that fits all 12: a
+  point in its square (8 px) > the value's text and left of it > the leader when nearer than the curve (0.35 px against 4.1 wins) >
+  the curve. A press on a RADIUS leader moves the VALUE (a linear dimension's lines box-select: DIM-EXTENSION-LINE-DRAG).
+  Ours asks for a dimension's line only when no curve is in reach: sketch.rs `on_dim` (~2544, `hov.is_none()`), press at
+  ~2650 (`pressed_label_by_line`). s509 (left of the text) also drags our arc: compare where our text lies. Open: s417 with
+  the corner at (7.46, 7.96) px, ours took the arc. Table: /root/tmp/skasm/fil.py, before / after: filo.py.
+- **Next in b6, PICK-BY-POSITION** (the lead, 13:2x; next release, b4 doesn't wait for it): a click must take what is under the
+  pointer, not what happens to be lit. `mid_lit` (sketch.rs ~2751) reads `self.hover`; with a late hover the click takes the unseen
+  copy of the edge picked before. Same pattern to check: ~2633, 2701 (Use), 2711, 2780, 2800, 2832 to 2838. One rule for
+  highlight and pick; a test that clicks without a hover. FIRST live: PICK-WITHOUT-HOVER asked in the relay 13:2x
+  (no take has it: jump.py). The pattern with no sketch open belongs to psui: tell psui if seen.
+- **LINE-UNDER-LINE-VERTICAL answered** (relay 13:21, hm1225-lineunder t1 = t2, landing): a pointer that MOVES there in steps gives the
+  VERTICAL, second line's end to the first's end, never the starts; a jump gives none; resting makes no difference. Replaces
+  the reading "only with a constraint on the first line". For dim-cutoff-showcons s24 (`line_ends`, sketch_mode.rs ~6558).
 
-**What filled the context (337k at 12:4x, 310k of it in half an hour):** no whole takes or logs. It was some 60 commands in one turn, many with two or three outputs of
-30 to 100 lines each: source ranges of 60 to 130 lines at up to 230 columns (sketch_mode.rs, sketch.rs, equations.rs, tools.rs), step lists with the whole geometry (st.py), and
-this handoff printed twice. So: at most 40 lines per COMMAND, all its parts together; source by function name, 40 lines at 160 columns; scripts print counts and the one
-difference; st.py only for one or two steps; end the turn after each cause.
+**hm1223-edgemid t2 s392 (v0.4.114, qa):** the player can't judge it (stops at the Extrude, s39; picks no part edges). The code
+that decides the click is the same in v0.4.113 and 9092bc31ff; a late hover fits, inferred, not measured. qa plays both versions in
+turns on spark since 13:23 and says if only the candidate misses. qa and the lead know.
+
+**Causes read 13:16 to 13:24:** spline arm drags (hm1218-armdrag2-*): ticket SPLINE-ARM-DRAG-RESHAPE, listed, no fit. hm1224-ellclick
+s274: the recorder writes a clockwise elliptical arc mirrored (as hm1217-ellarc-below), no target. hm1224-rimup s50 to s150: a circle's exact 0
+degree point, no target. sp154-equal-arcs s45, sp188-horizontal-ends s35: listed. ev1214-sketch-rect-r-after-corner s30 (ours adds
+HORIZONTAL), hm1218-parx s161 (live PARALLEL, ours none), ss-sketch-mid-constraint-dim-edits s139 (value 39 / 36 mm): not worked out yet.
+Scripts: dl.py DIR TAKE A B only = the steps that differ, only what changed; ella.py, jump.py, k1.sh FILTER / k2.sh = solver tests.
+
+**What fills the context:** source ranges and long greps (178k in ten minutes at 13:16). grep for the line, read 60 at most, counts only.
 
 **0. DONE: the undo regression.** On main 12:07: 6074498b53 (fix), 407fdeba74 (tests). It is in v0.4.114's candidate; qa replayed five undo-redo takes in the app, 5 of 5,
 238 of 238 states (both tile-over-*-line-tool takes, redo at s39 included). The revert isn't needed (branch deleted).
