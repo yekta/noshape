@@ -2018,6 +2018,16 @@ impl Viewport {
         }
     }
 
+    /// A press while the hover's pick is still under way (right after a jump of the pointer) takes what lies there, never
+    /// what was lit before (live2 hm1225-nohover-a/-b): that is lit first. `pick`: what lies there, `None` not known yet.
+    fn hover_at_press(&mut self, pick: Option<Option<u32>>, cx: &mut Context<Self>) {
+        if self.hover_settled() || !self.pointer_inside {
+            return;
+        }
+        self.set_hover(pick.flatten(), cx);
+        self.hover_unconfirmed |= pick.is_none();
+    }
+
     fn set_hover(&mut self, id: Option<u32>, cx: &mut Context<Self>) {
         // The old scene's id stands for something else in the new one (Fillet started on an edge lit the edge beside it
         // while a slow renderer's frames were out).
@@ -3054,6 +3064,10 @@ impl Viewport {
             MouseButton::Left if (self.tool_captures_left && !(self.ctrl_boxes && (e.modifiers.control || e.modifiers.platform))) || self.manipulator_at(p) || (!e.modifiers.control && self.press_on_capture_pick(p)) => {
                 self.drag = Drag::Tool;
                 self.tool_press_still = true;
+                // (A sketch's tools look for themselves.)
+                if !self.pick_on_move {
+                    self.hover_at_press(self.pick_at(p), cx);
+                }
                 cx.emit(ViewportEvent::ToolDown { position: p, modifiers: e.modifiers, click_count: e.click_count });
             }
             MouseButton::Left | MouseButton::Right | MouseButton::Middle => {
@@ -3356,6 +3370,9 @@ impl Viewport {
     /// A click's pick, emitted once every older click's is (a double-click's second click, answered before its first
     /// was asked again after a frame, selected the face again: live dc411-face-click-dbl).
     fn answer_click(&mut self, order: u64, pick: Option<u32>, position: DVec2, modifiers: Modifiers, click_count: usize, cx: &mut Context<Self>) {
+        if position == self.last_pos {
+            self.hover_at_press(Some(pick), cx);
+        }
         let at = self.held_clicks.partition_point(|c| c.0 < order);
         self.held_clicks.insert(at, (order, pick, position, modifiers, click_count));
         while self.held_clicks.first().is_some_and(|c| c.0 == self.click_orders.1) {

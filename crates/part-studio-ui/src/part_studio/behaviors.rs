@@ -2000,6 +2000,7 @@ impl PartStudioView {
                 return;
             }
             // A mate connector field takes the inference point under the pointer (inference.rs).
+            self.infer_at_click(&target.reference, cx);
             let inferred = self.inferred_origin(&target.reference);
             // Corner's and Bend relief's box takes a sheet metal part's thin side face as the joint's edge, its definition
             // entity (live 11-18 sm-rip-1118: a rip's side face goes in as "Edge of Sheet metal model 1").

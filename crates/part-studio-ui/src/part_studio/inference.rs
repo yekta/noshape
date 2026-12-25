@@ -108,6 +108,18 @@ impl PartStudioView {
         true
     }
 
+    /// A click before `entity`'s points came (right after a jump of the pointer): they are looked up now, so it picks what
+    /// the same click picks later.
+    pub(super) fn infer_at_click(&mut self, entity: &Reference, cx: &App) {
+        let Some(ctx) = self.context.clone().filter(|_| self.inference_applies(cx)) else { return };
+        let address = Arc::as_ptr(&ctx) as usize;
+        let units = self.doc.read(cx).session.doc.settings.units;
+        let Some(i) = self.ui.inference.as_mut().filter(|i| i.on == *entity && i.context == address && i.points.is_none()) else { return };
+        i.points = Some(inference_candidates(&ctx, None, entity, &units));
+        self.ui.inference_task = None;
+        self.choose_inference(cx);
+    }
+
     /// Whether a mark sits on the Origin: its disc covers the Origin's glyph, which goes (live mc-infer-1122 r6
     /// ps-frontc).
     pub(super) fn origin_marked(&self, cx: &App) -> bool {

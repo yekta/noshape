@@ -3806,3 +3806,65 @@ fn a_pane_of_the_strip_darkens_the_part_and_closed_lights_it_at_the_first_move(c
         assert_eq!(lit(cx), (true, true), "{id}: the first move lights the part");
     }
 }
+
+/// Live2 hm1225-nohover-a and -b: a press right after a jump of the pointer takes what lies there, never what was lit
+/// before: the part under it is dragged, a mate dialog's connector is the one a hovered click there picks.
+#[gpui::test]
+fn a_press_right_after_a_jump_takes_what_lies_there(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let path = document(cx, "press-after-a-jump", |ctx| {
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 2" }));
+        call(ctx, "assembly_set_state", json!({ "instances": ["Part 1 <1>", "Part 2 <1>"], "fixed": false }));
+    });
+    let (window, view) = open_from_top(cx, &path, 2);
+    let centre = |cx: &mut TestAppContext, name: &str| {
+        let (lo, hi) = screen_box(cx, &view, name);
+        (lo + hi) * 0.5
+    };
+    // No frame between the move and what follows.
+    let jump = |cx: &mut TestAppContext, to: DVec2| {
+        let w = at_window(cx, &view, to);
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(w, None, Modifiers::default());
+        assert!(!cx.update(|cx| view.read(cx).viewport.read(cx).hover_settled()), "{to:?}: pressed before the hover is back");
+    };
+    let (one, two) = (centre(cx, "Part 1 <1>"), centre(cx, "Part 2 <1>"));
+    move_to(cx, window, &view, one);
+    jump(cx, two);
+    let by = DVec2::new(0.0, 80.0);
+    let w = at_window(cx, &view, two);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_down(w, MouseButton::Left, Modifiers::default());
+    for k in 1..=8 {
+        let p = at_window(cx, &view, two + by * (f64::from(k) / 8.0));
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(p, Some(MouseButton::Left), Modifiers::default());
+        frames(cx, window, &view);
+    }
+    let w = at_window(cx, &view, two + by);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_up(w, MouseButton::Left, Modifiers::default());
+    settle(cx, window, &view);
+    wait_until(cx, window, &view, |v, _| v.drag.is_none());
+    let moved = [centre(cx, "Part 1 <1>") - one, centre(cx, "Part 2 <1>") - two];
+    assert!(moved[0].length() < 0.5 && (moved[1] - by).length() < 0.5, "the part pressed is dragged, the one lit before stays: {moved:?}");
+
+    let (lo, hi) = screen_box(cx, &view, "Part 2 <1>");
+    let on = |x: f64, y: f64| lo + (hi - lo) * DVec2::new(x, y);
+    // (Its top face, its upright left edge, its level upper edge, a corner.)
+    for (what, to) in [("face", on(0.3, 0.4)), ("upright edge", on(0.0, 0.7)), ("level edge", on(0.7, 0.0)), ("corner", on(1.0, 1.0))] {
+        let [hovered, jumped] = [true, false].map(|hovered| {
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_mate(noshape_model::assembly::MateType::Fastened, w, cx))).unwrap();
+            settle(cx, window, &view);
+            let start = centre(cx, "Part 1 <1>") + DVec2::new(5.0, 3.0);
+            move_to(cx, window, &view, start);
+            if hovered { move_to(cx, window, &view, to) } else { jump(cx, to) }
+            let w = at_window(cx, &view, to);
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(w, Modifiers::default());
+            settle(cx, window, &view);
+            let took = cx.update(|cx| view.read(cx).mate.as_ref().unwrap().dialog.read(cx).field(0).cloned());
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.close_mate(w, cx))).unwrap();
+            settle(cx, window, &view);
+            took
+        });
+        assert!(hovered.is_some(), "{what}: a hovered click picks a connector");
+        assert_eq!(jumped, hovered, "{what}: after a jump");
+    }
+}
