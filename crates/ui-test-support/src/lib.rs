@@ -20,7 +20,10 @@ pub fn run_in_each_theme(module: &str, test: &str, set_dark: fn(bool)) -> Option
     }
     let name = format!("{}::{test}", module.split_once("::").map_or(module, |m| m.1));
     Some(["light", "dark"].map(|theme| {
-        let run = std::process::Command::new(std::env::current_exe().unwrap()).args([&name, "--exact", "--nocapture"]).env(THEME, theme).output().unwrap();
+        let mut run = std::process::Command::new(std::env::current_exe().unwrap());
+        // (Its folders never inside this process's, where the Documents page of a test beside this one lists them.)
+        run.args([&name, "--exact", "--nocapture"]).env(THEME, theme).env_remove("NOSHAPE_CONFIG_DIR").env_remove("NOSHAPE_DOCUMENTS_DIR");
+        let run = run.output().unwrap();
         let said = String::from_utf8_lossy(&run.stdout).into_owned();
         assert!(run.status.success() && said.contains("1 passed"), "{theme}: {said}{}", String::from_utf8_lossy(&run.stderr));
         said
@@ -126,4 +129,25 @@ fn few_malloc_arenas() {
 /// Whether `dir` is outside the user's ~/.config (a UI test binary's settings directory must be).
 pub fn is_not_the_users(dir: &std::path::Path) -> bool {
     std::env::var_os("HOME").is_none_or(|h| !dir.starts_with(std::path::PathBuf::from(h).join(".config")))
+}
+
+#[cfg(test)]
+mod tests {
+    const FOLDERS: [&str; 2] = ["NOSHAPE_CONFIG_DIR", "NOSHAPE_DOCUMENTS_DIR"];
+
+    #[test]
+    fn a_themes_process_keeps_its_folders_out_of_the_others() {
+        let own = FOLDERS.map(|var| std::env::var(var).unwrap());
+        let Some(said) = super::run_in_each_theme(module_path!(), "a_themes_process_keeps_its_folders_out_of_the_others", |_| {}) else {
+            println!("folders {} {}", own[0], own[1]);
+            return;
+        };
+        for said in said {
+            let line = said.lines().find_map(|l| l.split_once("folders ")).expect("its folders").1;
+            assert_eq!(line.split(' ').count(), 2, "{line}");
+            for theirs in line.split(' ') {
+                assert!(own.iter().all(|own| !std::path::Path::new(theirs).starts_with(own)), "{theirs} in {own:?}");
+            }
+        }
+    }
 }
