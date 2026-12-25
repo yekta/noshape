@@ -19,6 +19,16 @@ use noshape_model::custom::Severity;
 use noshape_model::document::TabId;
 use std::collections::{HashMap, HashSet};
 
+/// How much further in than Classic's the text stands: the lines run to the card's edges, over no padding of its own.
+fn edge() -> f32 {
+    if noshape_ui::floating() { noshape_ui::t().space.sm } else { 0. }
+}
+
+/// A row's room to the card's edges.
+fn row_room() -> Div {
+    v_flex().when(noshape_ui::floating(), |d| d.px(px(noshape_ui::t().space.xs)))
+}
+
 /// Icon of a notice: red ☒ error, ⚠ warning, ⓘ info.
 pub(crate) fn notice_icon(error: bool, info: bool) -> &'static str {
     if error {
@@ -195,7 +205,7 @@ impl FsNoticesPanel {
         h_flex()
             .id(SharedString::from(format!("fsn-h-{id}")))
             .h(px(41.))
-            .px(px(4.))
+            .px(px(4. + edge()))
             .joined()
             .gap(px(6.))
             .cursor_pointer()
@@ -336,7 +346,7 @@ impl Render for FsNoticesPanel {
             if shown.is_empty() {
                 continue;
             }
-            let mut body = v_flex();
+            let mut body = row_room();
             if !self.collapsed.contains(&tab) {
                 for (i, n) in shown.into_iter().enumerate() {
                     let (line, col) = (n.line, n.column);
@@ -376,10 +386,10 @@ impl Render for FsNoticesPanel {
             let mut body = v_flex();
             if !self.collapsed.contains(&key) {
                 for (i, e) in g.entries.into_iter().filter(|e| text_ok(&e.message)).enumerate() {
-                    body = body.child(self.monitor_item(format!("fst-{studio}-{i}"), e, cx));
+                    body = body.child(row_room().child(self.monitor_item(format!("fst-{studio}-{i}"), e, cx)));
                 }
                 if !g.output.is_empty() {
-                    body = body.child(v_flex().border_t_1().border_color(noshape_ui::rule(rgb(0xeaeaea))).pl(px(24.)).pr(px(8.)).py(px(8.)).font_family("monospace").text_size(px(13.33)).children(g.output.lines().map(|l| div().whitespace_nowrap().text_color(pal.text).child(l.to_string())).collect::<Vec<_>>()));
+                    body = body.child(v_flex().border_t_1().border_color(noshape_ui::rule(rgb(0xeaeaea))).pl(px(24. + edge())).pr(px(4. + edge().max(4.))).py(px(8.)).font_family("monospace").text_size(px(13.33)).children(g.output.lines().map(|l| div().whitespace_nowrap().text_color(pal.text).child(l.to_string())).collect::<Vec<_>>()));
                 }
             }
             sections.push(v_flex().border_b_1().border_color(noshape_ui::rule(rgb(0xeaeaea))).child(head).child(body).into_any_element());
@@ -398,7 +408,7 @@ impl Render for FsNoticesPanel {
             // "Result:" line.
             let (entries, printed) = if open && part_studio { noshape_model::custom::run::monitor(&self.doc.read(cx).session.doc, tab) } else { Default::default() };
             let entries: Vec<_> = entries.into_iter().filter(|e| text_ok(&e.message)).collect();
-            let mut body = v_flex();
+            let mut body = row_room();
             for (i, e) in entries.into_iter().enumerate() {
                 body = body.child(self.monitor_item(format!("fsm-{tab}-{i}"), e, cx));
             }
@@ -407,8 +417,8 @@ impl Render for FsNoticesPanel {
                 v_flex()
                     .border_t_1()
                     .border_color(noshape_ui::rule(rgb(0xeaeaea)))
-                    .pl(px(24.))
-                    .pr(px(8.))
+                    .pl(px(24. + edge()))
+                    .pr(px(4. + edge().max(4.)))
                     .py(px(8.))
                     // Live 75: the console font (`"monospace"` does not resolve here).
                     .font_family(cx.theme().mono_font_family.clone())
@@ -425,13 +435,13 @@ impl Render for FsNoticesPanel {
             .border_t_1()
             .border_color(noshape_ui::rule(rgb(0xeaeaea)))
             // (The window's margin under its card too.)
-            .when(noshape_ui::floating(), |d| noshape_ui::studio_sheet(d.border_t_0()).mb(px(noshape_ui::t().shell.side)))
+            .when(noshape_ui::floating(), |d| noshape_ui::studio_sheet(d.border_t_0()).p(px(0.)).mb(px(noshape_ui::t().shell.side)))
             .child(
                 h_flex()
                     .h(px(41.))
                     .flex_none()
-                    .pl(px(4.))
-                    .pr(px(8.))
+                    .pl(px(4. + edge()))
+                    .pr(px(if noshape_ui::floating() { 4. + edge() } else { 8. }))
                     .joined()
                     .gap(px(6.))
                     .border_b_1()

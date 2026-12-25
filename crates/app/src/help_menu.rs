@@ -7,6 +7,7 @@ use crate::os_menu::{OsMenu, OsMenuItem};
 use crate::theme::p;
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::v_flex;
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
 /// Every row, in live's order, then ours after a divider.
@@ -87,10 +88,17 @@ impl Render for GuideView {
         v_flex()
             .size_full()
             .bg(pal.panel)
+            .map(noshape_ui::page_ground)
             .text_color(pal.text)
-            .child(gpui_kit::component::TitleBar::new().bg(pal.panel_inactive).border_b_1().border_color(pal.border).child(div().pl(px(8.)).text_size(px(12.)).text_color(pal.text_muted).child("Help — Noshape")))
-            .child(div().id("guide-text").flex_1().min_h_0().overflow_y_scroll().p(px(16.)).child(crate::doc_panels::markdown(text).w_full()))
-            .children(whole)
+            .child(gpui_kit::component::TitleBar::new().bg(pal.panel_inactive).border_b_1().border_color(pal.border).map(noshape_ui::page_top).child(div().pl(px(8.)).text_size(px(12.)).text_color(pal.text_muted).child("Help — Noshape")))
+            .child(
+                v_flex()
+                    .flex_1()
+                    .min_h_0()
+                    .map(noshape_ui::page_alone)
+                    .child(div().id("guide-text").flex_1().min_h_0().overflow_y_scroll().p(px(16.)).child(crate::doc_panels::markdown(text).w_full()))
+                    .children(whole),
+            )
     }
 }
 

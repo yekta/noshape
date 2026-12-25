@@ -6,6 +6,7 @@
 use crate::theme::p;
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::{h_flex, v_flex};
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use noshape_scene::system_info as si;
 use std::time::Duration;
@@ -124,10 +125,11 @@ impl Render for SystemCheckPage {
         v_flex()
             .size_full()
             .bg(gpui_kit::rgb(0xffffff))
+            .map(noshape_ui::page_ground)
             .text_color(pal.text)
-            .child(gpui_kit::component::TitleBar::new().bg(pal.panel_inactive).border_b_1().border_color(pal.border).child(div().pl(px(8.)).text_size(px(12.)).text_color(pal.text_muted).child("System check — Noshape")))
+            .child(gpui_kit::component::TitleBar::new().bg(pal.panel_inactive).border_b_1().border_color(pal.border).map(noshape_ui::page_top).child(div().pl(px(8.)).text_size(px(12.)).text_color(pal.text_muted).child("System check — Noshape")))
             .child(
-                div().id("system-check").flex_1().min_h_0().overflow_y_scroll().child(
+                div().id("system-check").flex_1().min_h_0().map(noshape_ui::page_alone).overflow_y_scroll().child(
                     v_flex().max_w(px(720.)).px(px(32.)).py(px(24.)).gap(px(4.)).child(div().pb(px(12.)).text_size(px(22.)).font_weight(FontWeight::SEMIBOLD).child("System check")).children(rows),
                 ),
             )
