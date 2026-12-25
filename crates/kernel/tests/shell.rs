@@ -1365,7 +1365,8 @@ fn an_outward_shell_opens_a_holes_whole_wall() {
 
 /// motor-mount-jack outward, the round face at (0, -11.7571, 25) mm removed: Linux ran 30 s into "no solid" where the
 /// Mac had OCCT's offset (32192.330, 14589.336 and 6894.206 mm³). A rim marched on a cylinder and a cone, and a
-/// circle that crosses its surfaces' seams.
+/// circle that crosses its surfaces' seams. (The part as Linux makes it, the tube's seam 45 degrees from the opened bore:
+/// at 2 mm the bore's opening is wider than that, and the wall's seam goes elsewhere.)
 #[test]
 fn a_motor_mounts_round_face_opened_outward() {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
