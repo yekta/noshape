@@ -665,6 +665,14 @@ pub fn search_toggle(cell: Stateful<Div>, on: bool, icon: impl IntoElement) -> S
     cell.child(icon)
 }
 
+/// A button inside a [`search_box`], at its right.
+pub fn search_end(cell: Stateful<Div>) -> Stateful<Div> {
+    let t = t();
+    let hover = paint(t.state.hover);
+    let side = px(t.search.height - 2. * t.search.right);
+    cell.flex().flex_none().items_center().justify_center().size(side).rounded(px(t.radius.small)).cursor_pointer().hover(move |d| d.bg(hover))
+}
+
 /// Where the search is typed.
 pub fn search_input(input: Div) -> Div {
     let t = t();

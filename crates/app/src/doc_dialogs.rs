@@ -305,6 +305,15 @@ impl WorkspaceUnits {
         let id2 = id.clone();
         // Live reads them as native selects with their value (live2's units re-records).
         noshape_app_core::ui_script::note_field(|| serde_json::json!({ "label": label, "kind": "select", "value": shown }));
+        if noshape_ui::floating() {
+            let field = os::select_field(id, options, current, move |i, _, cx| {
+                view.update(cx, |this, cx| {
+                    set(&mut this.draft, i);
+                    cx.notify();
+                })
+            });
+            return noshape_app_core::ui_script::mark(div(), || format!("field:{label}")).w(px(w)).child(field).into_any_element();
+        }
         div()
             .w(px(w))
             .map(|d| noshape_app_core::ui_script::mark(d, || format!("field:{label}")))

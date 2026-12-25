@@ -441,7 +441,7 @@ impl Render for ImportPanel {
         let rows = self.rows(cx);
         let mut list = v_flex().id("fsimp-rows").flex_1().min_h_0().overflow_y_scroll();
         if rows.is_empty() {
-            list = list.child(noshape_ui::empty_line(div().px(px(10.)).py(px(8.)).text_size(px(12.)).font_weight(noshape_ui::bold()).text_color(pal.text)).child(format!("No {} available.", self.kind.label().to_lowercase())));
+            list = list.child(noshape_ui::empty_list_line(div().px(px(10.)).py(px(8.)).text_size(px(12.)).font_weight(noshape_ui::bold()).text_color(pal.text)).child(format!("No {} available.", self.kind.label().to_lowercase())));
         }
         // As live's recorder reads the panel (the Insert Variable Studio picker's): the document tabs, then the kinds;
         // the search box by its placeholder, a row per element.

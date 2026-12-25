@@ -5,6 +5,7 @@ use crate::os_ui as os;
 use crate::theme::p;
 use crate::ui::TipExt as _;
 use gpui_kit::component::Disableable as _;
+use gpui_kit::component::input::InputState;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -58,6 +59,20 @@ impl HistoryFilterPanel {
         self.tabs = tabs;
         cx.notify();
     }
+}
+
+/// The new look's Search history field: its arrow opens `filter` under it.
+pub fn history_search(id: &'static str, typed: &Entity<InputState>, filter: &Entity<HistoryFilterPanel>, toggle: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static, cx: &App) -> Div {
+    let t = noshape_ui::t();
+    let (open, set) = (filter.read(cx).is_open(), filter.read(cx).applied().is_active());
+    let more = os::search_more(id, set || open).map(|d| crate::ui_script::mark(d, || "button:Search history filter".into())).on_click(toggle);
+    let under = px(t.search.height + t.space.xs);
+    div()
+        .flex_1()
+        .min_w_0()
+        .relative()
+        .child(crate::ui_script::mark(div(), || "field:Search history".into()).child(os::search_field_with(typed, Some(more), cx)))
+        .when(open, |d| d.child(deferred(div().absolute().top(under).right_0().child(filter.clone())).with_priority(2)))
 }
 
 impl Render for HistoryFilterPanel {

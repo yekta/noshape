@@ -416,7 +416,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
                 .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                 .child(crate::assets::icon(strategy_icon(eff, r), 24., cx))
                 .child(div().flex_1().truncate().child(strategy_label(eff, &plan)))
-                .child(crate::ui::glyph("ui-caret-down", 10., pal.text))
+                .child(crate::ui::menu_arrow("ui-caret-down", 10., pal.text))
                 .on_click(move |_, window, cx| {
                     if refused {
                         return;

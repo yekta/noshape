@@ -26,6 +26,14 @@ pub fn empty_line<E: Styled>(line: E) -> E {
     empty_text(line).font_weight(FontWeight::NORMAL).not_italic()
 }
 
+/// An [`empty_line`] in a list of files or documents: as far from the edges in each.
+pub fn empty_list_line<E: Styled>(line: E) -> E {
+    if !floating() {
+        return line;
+    }
+    empty_line(line).px(px(t().space.md)).py(px(t().space.sm))
+}
+
 /// The room above the picture of an empty panel, where Classic has `classic`.
 pub fn empty_top(classic: f32) -> f32 {
     if floating() { t().space.xl * 2. } else { classic }

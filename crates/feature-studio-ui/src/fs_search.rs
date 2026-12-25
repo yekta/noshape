@@ -400,14 +400,12 @@ impl Render for FsSearchPane {
             .flex_none()
             .h(px(30.))
             .px(px(8.))
-            .gap(px(4.))
             .rounded(noshape_ui::corner(5.25))
             .border_1()
             .border_color(rgb(0xaaaaaa))
             .cursor_pointer()
             .map(noshape_ui::pane_button)
-            .child(os::page_icon(mode_glyph, 20., pal.text, cx))
-            .child(os::glyph(os::GLYPH_CARET, 8., pal.text))
+            .child(os::opens_menu(os::page_icon(mode_glyph, 20., pal.text, cx), 4., os::menu_caret(pal.text)))
             .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                 let b = mode_anchor.get();

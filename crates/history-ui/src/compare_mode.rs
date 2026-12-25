@@ -764,7 +764,20 @@ fn config_section(doc: &Entity<DocModel>, a: &noshape_model::partstudio::PartStu
                     .gap(px(6.))
                     .text_size(px(12.))
                     .child(div().flex_none().text_color(pal.text_muted).child(crate::ui::user_text(input.name.clone())))
-                    .child(h_flex().w(px(110.)).h(px(24.)).border_b_1().border_color(rgb(0xcccccc)).map(noshape_ui::input_box).cursor_pointer().text_size(px(13.)).text_color(pal.text).child(div().flex_1().truncate().child(label)).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 7., rgb(0x666666))))
+                    .child(
+                        h_flex()
+                            .id("value")
+                            .w(px(110.))
+                            .h(px(24.))
+                            .border_b_1()
+                            .border_color(rgb(0xcccccc))
+                            .cursor_pointer()
+                            .text_size(px(13.))
+                            .text_color(pal.text)
+                            .map(|d| noshape_ui::page_select(d, 110., false))
+                            .child(div().flex_1().min_w_0().truncate().child(label))
+                            .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 7., rgb(0x666666))),
+                    )
                     .on_click(move |e: &ClickEvent, window, cx| {
                         let (d, iid, opts, chosen) = (d.clone(), iid.clone(), opts.clone(), chosen.clone());
                         let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, _, _| {

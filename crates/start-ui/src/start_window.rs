@@ -2050,17 +2050,17 @@ impl StartView {
         let query = search.read(cx).value().trim().to_lowercase();
         let mut col = v_flex().joined().gap(px(2.)).child(
             // Live documents/24: the field 20 px into the box, italic placeholder.
-            div()
-                .mx(px(15.))
-                .mt(px(20.))
-                .mb(px(5.))
-                .h(px(30.))
-                .rounded(px(noshape_ui::t().radius.control))
-                .border_1()
-                .border_color(rgb(0xaaaaaa))
-                .bg(rgb(0xffffff))
-                .map(noshape_ui::input_box)
-                .child(Input::new(search).appearance(false).h(px(28.)).text_size(px(14.)).pl(px(9.))),
+            div().mx(px(15.)).mt(px(20.)).mb(px(5.)).child(os::search_field(
+                search,
+                div()
+                    .h(px(30.))
+                    .rounded(px(noshape_ui::t().radius.control))
+                    .border_1()
+                    .border_color(rgb(0xaaaaaa))
+                    .bg(rgb(0xffffff))
+                    .child(Input::new(search).appearance(false).h(px(28.)).text_size(px(14.)).pl(px(9.))),
+                cx,
+            )),
         );
         if labels.labels.is_empty() {
             col = col.child(div().pt(px(6.)).pb(px(34.)).text_center().text_size(px(14.)).text_color(pal.text).child("You have no labels yet"));
@@ -2345,45 +2345,50 @@ impl StartView {
             (Some(_), Some(d)) => {
                 let filter_tabs: Vec<(noshape_model::document::TabId, String)> = d.tabs.iter().map(|(t, n, _)| (*t, n.clone())).collect();
                 let filter = self.history_filter.read(cx).applied().clone();
+                let toggle_filter = cx.listener(move |t, _: &ClickEvent, _, cx| {
+                    let tabs = filter_tabs.clone();
+                    t.history_filter.update(cx, |f, cx| f.toggle(tabs, cx));
+                });
                 v_flex()
                 .size_full()
                 // Live documents/116: the name, "Search history" with its 🔍,
                 // the Hide merges / Hide automatic versions toggles.
                 .child(name_row(d.name.clone()))
                 .child(
-                    h_flex()
-                        .mx(px(12.))
-                        .mt(px(8.))
-                        .h(px(30.))
-                        .relative()
-                        .child(
-                            h_flex()
-                                .flex_1()
-                                .h_full()
-                                .border_1()
-                                .border_color(rgb(0xaaaaaa))
-                                .rounded_l(noshape_ui::corner(4.))
-                                .map(noshape_ui::input_box)
-                                .child(div().flex_1().child(Input::new(&self.history_search).appearance(false).cleanable(true).text_size(px(14.)).h(px(28.)).px(px(6.))))
-                                // ▾: the filter panel (live documents/117).
-                                .child(
-                                    div()
-                                        .id("vh-filter-caret")
-                                        .w(px(24.))
-                                        .h_full()
-                                        .flex()
-                                        .items_center()
-                                        .justify_center()
-                                        .cursor_pointer()
-                                        .child(os::glyph(os::GLYPH_CARET, 10., if filter.is_active() { pal.accent } else { pal.text }))
-                                        .on_click(cx.listener(move |t, _: &ClickEvent, _, cx| {
-                                            let tabs = filter_tabs.clone();
-                                            t.history_filter.update(cx, |f, cx| f.toggle(tabs, cx));
-                                        })),
-                                ),
-                        )
-                        .child(div().size(px(30.)).flex().items_center().justify_center().border_1().border_l_0().border_color(rgb(0xaaaaaa)).rounded_r(px(noshape_ui::t().radius.popup)).map(noshape_ui::pane_button).child(crate::assets::icon("search", 20., cx)))
-                        .when(self.history_filter.read(cx).is_open(), |d| d.child(deferred(div().absolute().top(px(31.)).right(px(0.)).child(self.history_filter.clone())).with_priority(2))),
+                    if noshape_ui::floating() {
+                        h_flex().mx(px(12.)).mt(px(8.)).child(crate::history_filter_panel::history_search("vh-filter-caret", &self.history_search, &self.history_filter, toggle_filter, cx))
+                    } else {
+                        h_flex()
+                            .mx(px(12.))
+                            .mt(px(8.))
+                            .h(px(30.))
+                            .relative()
+                            .child(
+                                h_flex()
+                                    .flex_1()
+                                    .h_full()
+                                    .border_1()
+                                    .border_color(rgb(0xaaaaaa))
+                                    .rounded_l(noshape_ui::corner(4.))
+                                    .map(noshape_ui::input_box)
+                                    .child(div().flex_1().child(Input::new(&self.history_search).appearance(false).cleanable(true).text_size(px(14.)).h(px(28.)).px(px(6.))))
+                                    // ▾: the filter panel (live documents/117).
+                                    .child(
+                                        div()
+                                            .id("vh-filter-caret")
+                                            .w(px(24.))
+                                            .h_full()
+                                            .flex()
+                                            .items_center()
+                                            .justify_center()
+                                            .cursor_pointer()
+                                            .child(os::glyph(os::GLYPH_CARET, 10., if filter.is_active() { pal.accent } else { pal.text }))
+                                            .on_click(toggle_filter),
+                                    ),
+                            )
+                            .child(div().size(px(30.)).flex().items_center().justify_center().border_1().border_l_0().border_color(rgb(0xaaaaaa)).rounded_r(px(noshape_ui::t().radius.popup)).map(noshape_ui::pane_button).child(crate::assets::icon("search", 20., cx)))
+                            .when(self.history_filter.read(cx).is_open(), |d| d.child(deferred(div().absolute().top(px(31.)).right(px(0.)).child(self.history_filter.clone())).with_priority(2)))
+                    },
                 )
                 .child({
                     let toggle = |id: &'static str, icon: &'static str, on: bool, tip: &'static str, cx: &mut Context<Self>| {
@@ -2992,7 +2997,7 @@ impl StartView {
                 this.create_press = true;
                 window.focus(&this.create_focus, cx);
             }))
-            .child(h_flex().gap(px(6.)).text_size(px(14.)).child("Create").child(os::glyph(os::GLYPH_CARET, 8., crate::theme::rgba(noshape_ui::t().start.create.text))))
+            .child(os::opens_menu("Create", 6., os::glyph(os::GLYPH_CARET, 8., crate::theme::rgba(noshape_ui::t().start.create.text))).text_size(px(14.)))
             .os_dropdown_menu("create-dd", false, move |menu, _, _| {
                 // Onshape (live documents/41): Document…, Folder… | Import
                 // files…, Import from ▸ (cloud drives, not offered locally),
@@ -4856,8 +4861,7 @@ fn user_menu(cx: &App) -> AnyElement {
             h_flex()
                 .gap(px(5.))
                 .child(crate::assets::icon("user-avatar", 22., cx))
-                .child(div().text_size(px(14.)).text_color(pal.text).max_w(px(150.)).truncate().child(crate::ui::user_text(name)))
-                .child(os::glyph(os::GLYPH_CARET, 8., pal.text)),
+                .child(os::opens_menu(div().text_size(px(14.)).text_color(pal.text).max_w(px(150.)).truncate().child(crate::ui::user_text(name)), 5., os::menu_caret(pal.text))),
         )
         .os_dropdown_menu("user-menu-dd", false, move |m, _, _| {
             // Live (Professional, live rel-settings): My account · <company> company settings · View support tickets ·

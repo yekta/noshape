@@ -177,13 +177,34 @@ pub fn page_icon(data: &'static [u8], size: f32, color: impl Into<Hsla>, cx: &Ap
 
 /// A search field as wide as its place: the magnifier and what is typed, one for all in the new look. Classic's is `own`.
 pub fn search_field(typed: &Entity<gpui_kit::component::input::InputState>, own: impl IntoElement, cx: &App) -> AnyElement {
-    if !noshape_ui::floating() {
-        return own.into_any_element();
-    }
+    if noshape_ui::floating() { search_field_with(typed, None, cx) } else { own.into_any_element() }
+}
+
+/// The new look's [`search_field`] with `end` at its right, a [`search_more`].
+pub fn search_field_with(typed: &Entity<gpui_kit::component::input::InputState>, end: Option<Stateful<Div>>, cx: &App) -> AnyElement {
     let t = noshape_ui::t();
     let input = gpui_kit::component::input::Input::new(typed).appearance(false).small().text_size(px(t.font.size.body)).px(px(0.));
-    let field = noshape_ui::search_box(div()).w_full().child(crate::assets::icon("search", t.size.icon_small, cx)).child(div().flex_1().min_w_0().child(input));
+    let field = noshape_ui::search_box(div()).w_full().child(crate::assets::icon("search", t.size.icon_small, cx)).child(div().flex_1().min_w_0().child(input)).children(end);
     gpui_kit::base::input::input_frame(field).into_any_element()
+}
+
+/// The arrow in a [`search_field_with`] that opens more to search by, `on` while some of it is set.
+pub fn search_more(id: &'static str, on: bool) -> Stateful<Div> {
+    let t = noshape_ui::t();
+    let ink = if on { t.text.link } else { t.text.secondary };
+    noshape_ui::search_end(div().id(id)).child(glyph(GLYPH_CARET, 8., noshape_ui::paint(ink)))
+}
+
+/// What a button that opens a menu shows: its name or icon with `arrow` after it. `gap` is Classic's.
+pub fn opens_menu(name: impl IntoElement, gap: f32, arrow: impl IntoElement) -> Div {
+    let gap = if noshape_ui::floating() { noshape_ui::t().space.xs } else { gap };
+    div().flex().items_center().gap(px(gap)).child(name).child(arrow)
+}
+
+/// The arrow of an [`opens_menu`], the same grey on every plain button of the new look. Classic's is `own`.
+pub fn menu_caret(own: impl Into<Hsla>) -> Icon {
+    let ink = if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().text.secondary) } else { own.into() };
+    glyph(GLYPH_CARET, 8., ink)
 }
 
 /// `item` with [`page_icon`]'s icon.

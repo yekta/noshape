@@ -372,15 +372,13 @@ impl HistoryPanel {
             .flex()
             .items_center()
             .justify_center()
-            .gap(px(3.))
             .rounded(px(noshape_ui::t().radius.control))
             .border_1()
             .border_color(if open { pal.accent } else { rgba(0x00000000) })
             .cursor_pointer()
             .when(!open, |d| d.hover(|d| d.bg(rgb(0xeaeaea))))
             .tooltip(crate::ui::tooltip("Filter branches"))
-            .child(crate::ui::glyph(if on { "filter-solid" } else { "filter" }, 20., ink))
-            .child(os::glyph(os::GLYPH_CARET, 8., ink))
+            .child(os::opens_menu(crate::ui::glyph(if on { "filter-solid" } else { "filter" }, 20., ink), 3., os::glyph(os::GLYPH_CARET, 8., ink)))
             .on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
                 // The press that just closed it (outside the menu) doesn't reopen it.
                 if t.branch_menu_closed_at.take().is_some_and(|at| at.elapsed() < std::time::Duration::from_millis(700)) {
@@ -2132,37 +2130,43 @@ impl Render for HistoryPanel {
                                             .px(px(10.))
                                             .pt(px(6.))
                                             .flex_none()
-                                            .child(
-                                                div()
-                                                    .flex_1()
-                                                    .relative()
-                                                    .h(px(30.))
-                                                    .flex()
-                                                    .items_center()
-                                                    .border_1()
-                                                    .border_color(rgb(0xaaaaaa))
-                                                    .rounded_l(px(noshape_ui::t().radius.popup))
-                                                    .map(noshape_ui::input_box)
-                                                    .child(div().flex_1().map(|d| crate::ui_script::mark(d, || "field:Search history".into())).child(Input::new(&self.search).appearance(false).text_size(px(14.)).pl(px(12.))))
-                                                    .child(
-                                                        div()
-                                                            .id("hist-filter-caret")
-                                                            .map(|d| crate::ui_script::mark(d, || "button:Search history filter".into()))
-                                                            .w(px(24.))
-                                                            .h_full()
-                                                            .flex()
-                                                            .items_center()
-                                                            .justify_center()
-                                                            .cursor_pointer()
-                                                            .child(os::glyph(os::GLYPH_CARET, 10., pal.text))
-                                                            .on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
-                                                                let tabs = t.doc.read(cx).session.doc.tabs.iter().map(|t| (t.id, t.name.clone())).collect();
-                                                                t.filter.update(cx, |f, cx| f.toggle(tabs, cx));
-                                                            })),
-                                                    )
-                                                    .when(self.filter.read(cx).is_open(), |d| d.child(deferred(div().absolute().top(px(29.)).right(px(-1.)).child(self.filter.clone())).with_priority(2))),
-                                            )
-                                            .child(div().size(px(30.)).flex().items_center().justify_center().border_1().border_l_0().border_color(rgb(0xaaaaaa)).rounded_r(noshape_ui::corner(4.)).map(noshape_ui::pane_button).child(crate::assets::icon("search", 20., cx)))
+                                            .map(|d| {
+                                                let toggle_filter = cx.listener(|t: &mut Self, _: &ClickEvent, _, cx| {
+                                                    let tabs = t.doc.read(cx).session.doc.tabs.iter().map(|t| (t.id, t.name.clone())).collect();
+                                                    t.filter.update(cx, |f, cx| f.toggle(tabs, cx));
+                                                });
+                                                if noshape_ui::floating() {
+                                                    return d.child(crate::history_filter_panel::history_search("hist-filter-caret", &self.search, &self.filter, toggle_filter, cx));
+                                                }
+                                                d.child(
+                                                    div()
+                                                        .flex_1()
+                                                        .relative()
+                                                        .h(px(30.))
+                                                        .flex()
+                                                        .items_center()
+                                                        .border_1()
+                                                        .border_color(rgb(0xaaaaaa))
+                                                        .rounded_l(px(noshape_ui::t().radius.popup))
+                                                        .map(noshape_ui::input_box)
+                                                        .child(div().flex_1().map(|d| crate::ui_script::mark(d, || "field:Search history".into())).child(Input::new(&self.search).appearance(false).text_size(px(14.)).pl(px(12.))))
+                                                        .child(
+                                                            div()
+                                                                .id("hist-filter-caret")
+                                                                .map(|d| crate::ui_script::mark(d, || "button:Search history filter".into()))
+                                                                .w(px(24.))
+                                                                .h_full()
+                                                                .flex()
+                                                                .items_center()
+                                                                .justify_center()
+                                                                .cursor_pointer()
+                                                                .child(os::glyph(os::GLYPH_CARET, 10., pal.text))
+                                                                .on_click(toggle_filter),
+                                                        )
+                                                        .when(self.filter.read(cx).is_open(), |d| d.child(deferred(div().absolute().top(px(29.)).right(px(-1.)).child(self.filter.clone())).with_priority(2))),
+                                                )
+                                                .child(div().size(px(30.)).flex().items_center().justify_center().border_1().border_l_0().border_color(rgb(0xaaaaaa)).rounded_r(noshape_ui::corner(4.)).map(noshape_ui::pane_button).child(crate::assets::icon("search", 20., cx)))
+                                            })
                                             // Live hist-filter-1122: the box narrows from 330 to 276 px for the 43 x 28
                                             // button, 13 px right of the magnifier.
                                             .when(branch_button, |d| d.pr(px(8.)).child(self.render_branch_button(cx)))

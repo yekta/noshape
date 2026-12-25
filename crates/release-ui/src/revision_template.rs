@@ -213,7 +213,7 @@ impl Render for TemplateEditor {
         let menu_view = cx.entity();
         let add = div().ml(px(20.)).id("rt-add-column").tooltip(crate::ui::tooltip("Add columns to the template")).child(
             Button::new("rt-add-column-btn")
-                .child(h_flex().gap(px(4.)).text_size(px(13.)).child("Add column").child(crate::ui::menu_arrow("drawing-tool-caret", 10., pal.text)))
+                .child(crate::os_ui::opens_menu("Add column", 4., crate::ui::menu_arrow("drawing-tool-caret", 10., pal.text)).text_size(px(13.)))
                 .h(px(22.))
                 .px(px(10.))
                 .rounded(px(noshape_ui::t().radius.control))
