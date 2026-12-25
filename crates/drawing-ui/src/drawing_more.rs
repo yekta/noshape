@@ -401,13 +401,34 @@ impl DrawingEditor {
         self.built.as_ref().map(|b| &b.resolved).filter(|s| s.views.len() == self.current_sheet().views.len()).unwrap_or(self.current_sheet())
     }
 
+    /// The cutting line of section view `view` as drawn in its parent (sheet mm).
+    pub fn drawn_cut_line(&self, view: ViewId) -> Option<Vec<[f64; 2]>> {
+        let sheet = self.drawn_sheet();
+        let cut = noshape_model::drawing::views::section_cut(sheet, view)?;
+        Some(noshape_model::drawing::build::cut_line_points(&cut, &self.placement(sheet.parent_of(view)?)?))
+    }
+
+    /// The points of `view`'s cutting line in its parent's coordinates, a section's ends where they are drawn.
+    pub fn drawn_section_points(&self, view: ViewId) -> Option<Vec<[f64; 2]>> {
+        let sheet = self.drawn_sheet();
+        let mut pts = sheet.section_points(view)?;
+        if !matches!(sheet.view(view)?.kind, ViewKind::Section { .. }) {
+            return Some(pts);
+        }
+        let pl = self.placement(sheet.parent_of(view)?)?;
+        let (line, n) = (self.drawn_cut_line(view)?, pts.len());
+        for e in [0, n - 1] {
+            pts[e] = pl.to_view(line[e]);
+        }
+        Some(pts)
+    }
+
     /// Index of the cutting line point of section view `view` near sheet point `s`.
     pub fn section_point_at(&self, view: ViewId, s: [f64; 2]) -> Option<usize> {
         let sheet = self.drawn_sheet();
         let pl = self.placement(sheet.parent_of(view)?)?;
         let tol = self.tol_mm(8.0);
-        sheet
-            .section_points(view)?
+        self.drawn_section_points(view)?
             .iter()
             .enumerate()
             .map(|(i, p)| (i, len(sub(pl.to_sheet(*p), s))))

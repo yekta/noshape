@@ -3201,6 +3201,31 @@ fn a_cutting_line_hovered_frames_its_section_blue_and_its_body_does_not_drag(cx:
     assert_eq!((lit, tan, blue.len(), ink), (0, 4, 1, 0), "the parent selected, the pointer over it: the cutting line's grips alone");
     lit_at(cx, window, &editor, [5.0, 5.0]);
     assert_eq!(looks(cx).1, 0, "the pointer away: no grips");
+    // Live hm1224-drw-sectline, -sectiondrag (two takes alike each): an arrow dragged by its shaft moves nothing and
+    // selects the line; the line's end slides along it and stays there; dragged across it stays, with no undo step.
+    let line = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).drawn_cut_line(section)).expect("the cutting line");
+    let px_mm = cx.update(|cx| editor.read(cx).tol_mm(1.0));
+    let l = line(cx);
+    let (e, o) = (l[0], l[1]);
+    let u = [(e[0] - o[0]).signum() * ((e[0] - o[0]).abs() > 1e-6) as i32 as f64, (e[1] - o[1]).signum() * ((e[1] - o[1]).abs() > 1e-6) as i32 as f64];
+    let tip = cx.update(|cx| {
+        let e2 = editor.read(cx);
+        let b = e2.built.as_ref().expect("built");
+        let near = |t: &&noshape_model::drawing::sheet::Text2| b.picks.get(t.pick as usize) == Some(&PickTarget::SectionLine(section));
+        b.geometry.texts.iter().filter(near).map(|t| t.pos).min_by(|p, q| (p[0] - e[0]).hypot(p[1] - e[1]).total_cmp(&(q[0] - e[0]).hypot(q[1] - e[1]))).expect("a letter")
+    });
+    let shaft = [e[0] + (tip[0] - e[0]) * 0.6, e[1] + (tip[1] - e[1]) * 0.6];
+    drag_sheet(cx, window, &editor, shaft, [shaft[0] - 30.0 * px_mm, shaft[1] + 20.0 * px_mm], |_| {});
+    assert_eq!((line(cx), cx.update(|cx| editor.read(cx).selection.clone())), (l.clone(), vec![Sel::CutLine(section)]), "the arrow dragged: the line stays, selected");
+    let drawing_now = |cx: &mut TestAppContext| cx.update(|cx| format!("{:?}", editor.read(cx).current_sheet()));
+    let whole = drawing_now(cx);
+    drag_sheet(cx, window, &editor, e, [e[0] + u[1].abs() * 40.0 * px_mm, e[1] + u[0].abs() * 40.0 * px_mm], |_| {});
+    assert_eq!(drawing_now(cx), whole, "dragged across: nothing changes");
+    drag_sheet(cx, window, &editor, e, [e[0] + u[0] * 40.0 * px_mm, e[1] + u[1] * 40.0 * px_mm], |_| {});
+    let m = line(cx);
+    let along = (m[0][0] - e[0]) * u[0] + (m[0][1] - e[1]) * u[1];
+    assert!((along - 40.0 * px_mm).abs() < 2.0 * px_mm, "pulled 40 px further out it stays there: {along} mm");
+    assert!((m[1][0] - o[0]).hypot(m[1][1] - o[1]) < 1e-6, "the other end stays");
 }
 
 /// Live dr463-balloon-second-pick s17-s22: with the BOM table placed, a callout on the pin's edge in the pin-block
@@ -4429,6 +4454,39 @@ fn a_selected_views_label_stays_black(cx: &mut TestAppContext) {
         e.circle_pick = detail;
     }));
     assert_eq!(marks(cx), (0, 2), "picked by its circle: its grips");
+}
+
+/// Live hm1225-drw-detail3 (two takes alike): a detail's circle pressed on its rim and dragged moves nothing and ends up
+/// selected; live asbv-10: with the circle selected its centre grip moves it.
+#[gpui::test]
+fn a_detail_circle_is_moved_by_its_centre_grip_only(cx: &mut TestAppContext) {
+    use noshape_model::drawing::ViewKind;
+    SUGGESTED.set(true);
+    SETUP.set(Some(|ctx, dw| {
+        let g = call(ctx, "drawing_get", json!({ "drawing": dw }));
+        let front = g["views"].as_array().and_then(|v| v.iter().find(|v| v["orientation"] == "front").cloned()).expect("Front");
+        call(ctx, "drawing_detail_view", json!({ "drawing": dw, "parent": front["id"], "center": front["position"], "radius": 8, "position": [300, 200] }));
+    }));
+    let (window, editor) = drawing(cx, "feel-detail-circle-drag");
+    draw(cx, window);
+    let circle = |cx: &mut TestAppContext| cx.update(|cx| {
+        let v = editor.read(cx).current_sheet().views.iter().find(|v| matches!(v.kind, ViewKind::Detail { .. })).cloned().expect("the detail");
+        let ViewKind::Detail { center, radius, .. } = v.kind else { unreachable!() };
+        (v.id, center, radius)
+    });
+    let before = circle(cx);
+    let (c, r) = cx.update(|cx| editor.read(cx).detail_grip(before.0).map(|(c, r, _)| (c, r))).expect("the circle drawn");
+    let h = r * std::f64::consts::FRAC_1_SQRT_2;
+    let rim = [c[0] - h, c[1] + h];
+    lit_at(cx, window, &editor, rim);
+    assert_eq!(cx.update(|cx| { let e = editor.read(cx); e.detail_circle_of(e.hover) }), Some(before.0), "the rim is lit");
+    drag_sheet(cx, window, &editor, rim, [rim[0] - 12.0, rim[1] + 7.0], |_| {});
+    assert_eq!(circle(cx), before, "dragged by its rim: nothing moves");
+    let (sel, by) = cx.update(|cx| (editor.read(cx).selection.clone(), editor.read(cx).circle_pick));
+    assert_eq!((sel, by), (vec![Sel::View(before.0)], Some(before.0)), "the circle selected");
+    drag_sheet(cx, window, &editor, c, [c[0] + 5.0, c[1]], |_| {});
+    let after = circle(cx);
+    assert!(after.1[0] > before.1[0] && after.2 == before.2, "dragged by its centre grip it moves: {before:?} -> {after:?}");
 }
 
 /// Live workflows-1123 09 s6: the Detail view tool lights the edge under the pointer until the centre is placed; then

@@ -1462,14 +1462,17 @@ fn editing_cutting_line_points() {
     assert_eq!(moved[0], [0.005, -0.04], "first leg stays vertical");
     assert_eq!(moved[2], [0.038, 0.02], "jog stays horizontal");
     assert_eq!(moved[3], line[3]);
-    // A straight line's end moves freely (an angular section).
-    let tilted = views::move_cut_point(&[[0.0, -0.04], [0.0, 0.04]], 1, [0.02, 0.04], true);
+    // A level or upright line's end slides along it (live hm1224-drw-sectline), an angular one's moves freely.
+    let slid = views::move_cut_point(&[[0.0, -0.04], [0.0, 0.04]], 1, [0.02, 0.05], true);
+    assert_eq!(slid[0], [0.0, -0.04]);
+    assert!(slid[1][0].abs() < 1e-12 && (slid[1][1] - 0.05).abs() < 1e-12, "{slid:?}");
+    let tilted = views::move_cut_point(&[[0.0, -0.04], [0.01, 0.04]], 1, [0.02, 0.04], true);
     assert_eq!(tilted, vec![[0.0, -0.04], [0.02, 0.04]]);
     let (doc, mut drawing) = demo();
     let sources = regenerate_sources(&doc, &drawing);
     let cache = ViewCache::new();
     let pts = drawing.sheets[0].section_points(ViewId(5)).unwrap();
-    assert!(drawing.sheets[0].set_section_points(ViewId(5), views::move_cut_point(&pts, 1, [0.01, 0.04], true)));
+    assert!(drawing.sheets[0].set_section_points(ViewId(5), vec![pts[0], [0.01, 0.04]]));
     let g = compute_view(&drawing, &drawing.sheets[0], ViewId(5), &sources, &cache, false);
     assert!(g.error.is_none() && !g.section_segments.is_empty(), "{:?}", g.error);
     let built = render_sheet(&drawing, 0, &sources, &cache, false).unwrap();

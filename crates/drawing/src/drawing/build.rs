@@ -590,6 +590,34 @@ pub fn break_line_points(s0: [f64; 2], s1: [f64; 2], nrm: [f64; 2], style: Break
     }
 }
 
+/// A section's cutting line as drawn in its parent (sheet mm): both end legs run 0.25 in past the view's farthest corner
+/// along them (live qa4-r5-s11.dxf, drw2-k: exactly 6.35 mm / 0.25 in; a slanted leg, drw-aligned-section-cut-only.dxf);
+/// a partial section's line, and one with a dragged end, stay as placed.
+pub fn cut_line_points(cut: &views::SectionCut, ppl: &ViewPlacement) -> Vec<[f64; 2]> {
+    let mut pts: Vec<[f64; 2]> = cut.points.iter().map(|p| ppl.to_sheet(*p)).collect();
+    let n = pts.len();
+    if cut.placed {
+        return pts;
+    }
+    for (e, i) in [(0, 1), (n - 1, n - 2)] {
+        let d = [pts[e][0] - pts[i][0], pts[e][1] - pts[i][1]];
+        let l = (d[0] * d[0] + d[1] * d[1]).sqrt();
+        if l < 1e-9 {
+            continue;
+        }
+        let u = [d[0] / l, d[1] / l];
+        let reach = [[ppl.min[0], ppl.min[1]], [ppl.max[0], ppl.min[1]], [ppl.max[0], ppl.max[1]], [ppl.min[0], ppl.max[1]]]
+            .iter()
+            .map(|c| (c[0] - pts[i][0]) * u[0] + (c[1] - pts[i][1]) * u[1])
+            .fold(f64::NEG_INFINITY, f64::max);
+        if reach > 0.0 {
+            let t = reach + CUT_OVERSHOOT;
+            pts[e] = [pts[i][0] + u[0] * t, pts[i][1] + u[1] * t];
+        }
+    }
+    pts
+}
+
 /// `frame_of`: the views' frames (breaks inherited from a parent).
 pub fn placement_of(sheet: &Sheet, id: ViewId, g: &ViewGeometry, frame_of: &dyn Fn(ViewId) -> Option<views::ViewFrame>) -> Option<ViewPlacement> {
     let v = sheet.view(id)?;
@@ -2798,27 +2826,8 @@ pub fn assemble_sheet(drawing: &Drawing, si: usize, views: &HashMap<ViewId, Arc<
             ViewKind::Section { parent, label, .. } | ViewKind::AlignedSection { parent, label, .. } => {
                 if let (Some(ppl), Some(cut)) = (place(*parent), views::section_cut(sheet, v.id)) {
                     let pick = picks.id(PickTarget::SectionLine(v.id));
-                    let mut pts: Vec<[f64; 2]> = cut.points.iter().map(|p| ppl.to_sheet(*p)).collect();
-                    // Both end legs run 0.25 in past the view's farthest corner along them (live qa4-r5-s11.dxf,
-                    // drw2-k: exactly 6.35 mm / 0.25 in; a slanted leg, drw-aligned-section-cut-only.dxf); a partial
-                    // section's line stays as placed.
+                    let pts = cut_line_points(&cut, &ppl);
                     let n = pts.len();
-                    for (e, i) in [(0, 1), (n - 1, n - 2)].into_iter().filter(|_| !cut.partial) {
-                        let d = [pts[e][0] - pts[i][0], pts[e][1] - pts[i][1]];
-                        let l = (d[0] * d[0] + d[1] * d[1]).sqrt();
-                        if l < 1e-9 {
-                            continue;
-                        }
-                        let u = [d[0] / l, d[1] / l];
-                        let reach = [[ppl.min[0], ppl.min[1]], [ppl.max[0], ppl.min[1]], [ppl.max[0], ppl.max[1]], [ppl.min[0], ppl.max[1]]]
-                            .iter()
-                            .map(|c| (c[0] - pts[i][0]) * u[0] + (c[1] - pts[i][1]) * u[1])
-                            .fold(f64::NEG_INFINITY, f64::max);
-                        if reach > 0.0 {
-                            let t = reach + CUT_OVERSHOOT;
-                            pts[e] = [pts[i][0] + u[0] * t, pts[i][1] + u[1] * t];
-                        }
-                    }
                     // Drawing properties › Views › Section views: the cutting
                     // line's pen and colour, its arrowheads and label.
                     let vtab = &drawing.props.view_tab;

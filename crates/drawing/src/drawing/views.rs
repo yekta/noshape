@@ -919,6 +919,8 @@ pub struct SectionCut {
     pub toward_view: [f64; 2],
     /// Partial section (see [`super::DrawingView::partial`]).
     pub partial: bool,
+    /// The line's ends are drawn where they are placed (a partial section, or an end was dragged).
+    pub placed: bool,
     /// "Show cut geometry only" and "Section depth" (Blind, meters, or Up
     /// to entity: the point, resolved with the model).
     pub cut_only: bool,
@@ -949,7 +951,7 @@ pub fn section_cut(sheet: &Sheet, id: ViewId) -> Option<SectionCut> {
     let n = [-e[1] / l, e[0] / l];
     let s = side_of(sheet, id, parent, n) * if v.flip { -1.0 } else { 1.0 };
     let section = matches!(v.kind, ViewKind::Section { .. });
-    Some(SectionCut { points, p0, p1, toward_view: [n[0] * s, n[1] * s], partial: v.partial && section, cut_only: v.cut_only, depth: v.section_depth.filter(|d| *d > 0.0), depth_ref: v.section_depth_ref.clone(), depth_offset: v.section_depth_offset.unwrap_or(0.0), exclude: v.exclude_from_cut.clone() })
+    Some(SectionCut { points, p0, p1, toward_view: [n[0] * s, n[1] * s], partial: v.partial && section, placed: (v.partial || v.cut_ends) && section, cut_only: v.cut_only, depth: v.section_depth.filter(|d| *d > 0.0), depth_ref: v.section_depth_ref.clone(), depth_offset: v.section_depth_offset.unwrap_or(0.0), exclude: v.exclude_from_cut.clone() })
 }
 
 /// Section lines placed through a model point follow it (live request
@@ -1266,6 +1268,17 @@ pub fn source_origin(sources: &Sources, key: &SourceKey, part: Option<&BodyId>, 
 pub fn move_cut_point(points: &[[f64; 2]], i: usize, p: [f64; 2], keep_ortho: bool) -> Vec<[f64; 2]> {
     let mut out = points.to_vec();
     if i >= out.len() {
+        return out;
+    }
+    // The end of a level or upright line slides along it (live hm1224-drw-sectline).
+    if let ([a, b], true) = (points, keep_ortho)
+        && ((a[0] - b[0]).abs() < 1e-12 || (a[1] - b[1]).abs() < 1e-12)
+    {
+        let q = points[1 - i];
+        let l = (points[i][0] - q[0]).hypot(points[i][1] - q[1]).max(1e-12);
+        let u = [(points[i][0] - q[0]) / l, (points[i][1] - q[1]) / l];
+        let t = ((p[0] - q[0]) * u[0] + (p[1] - q[1]) * u[1]).max(1e-4);
+        out[i] = [q[0] + u[0] * t, q[1] + u[1] * t];
         return out;
     }
     let d = [p[0] - points[i][0], p[1] - points[i][1]];

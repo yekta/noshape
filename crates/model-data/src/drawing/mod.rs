@@ -506,6 +506,10 @@ pub struct DrawingView {
     /// the cutting line (its ends are not extended past the model).
     #[serde(default)]
     pub partial: bool,
+    /// Section views: an end of the cutting line was dragged, so both ends are drawn where they are, not past the parent
+    /// view (live hm1224-drw-sectline).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub cut_ends: bool,
     /// Section views: the model point the cutting line was placed through
     /// (its first click, on a snap) and where it was (parent view
     /// coordinates); the line follows it (live request 1625).
@@ -868,6 +872,7 @@ impl Default for DrawingView {
             breaks: Vec::new(),
             explode: None,
             partial: false,
+            cut_ends: false,
             cut_anchor: None,
             cut_lost: false,
             sync_breaks: None,

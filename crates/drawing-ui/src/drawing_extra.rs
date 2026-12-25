@@ -1556,6 +1556,14 @@ impl DrawingEditor {
     }
 
     pub fn extra_start_drag(&mut self, pick: Option<u32>, start: [f64; 2]) -> Option<Drag> {
+        // The centre grip of a detail circle selected by its circle (live asbv-10).
+        if let Some(v) = self.circle_pick.filter(|v| self.selection.contains(&Sel::View(*v)))
+            && let Some((c, _, _)) = self.detail_grip(v)
+            && (c[0] - start[0]).hypot(c[1] - start[1]) < self.tol_mm(noshape_scene::drawing_tools::GRIPSIZE_PX)
+            && let Some(ViewKind::Detail { center, .. }) = self.current_sheet().view(v).map(|x| &x.kind)
+        {
+            return Some(Drag::MoveDetailCircle { view: v, start, orig: *center });
+        }
         // A snap point of a selected auxiliary view's reference indicator.
         let aux = self.aux_dot_views().into_iter().find_map(|v| Some((v, self.aux_grip_at(v, start)?)));
         if let Some((view, grip)) = aux {
@@ -1633,10 +1641,14 @@ impl DrawingEditor {
                 if let Some(index) = self.section_point_at(v, start) {
                     self.selection = vec![Sel::View(v)];
                     self.cut_drag = Some((v, drawn.view(v).is_some_and(|x| x.cut_lost), drawn.section_points(v).unwrap_or_default()));
-                    return Some(Drag::MoveSectionPoint { view: v, index, orig: drawn.section_points(v)? });
+                    return Some(Drag::MoveSectionPoint { view: v, index, orig: self.drawn_section_points(v)? });
                 }
-                // The line's body: the press selects the parent view and nothing moves (live2 drw-tools-1119).
-                if let Some(p) = sheet.parent_of(v) {
+                // An arrow or its letter: nothing moves, the line is selected (live hm1224-drw-sectline). The line's body:
+                // the press selects the parent view and nothing moves (live2 drw-tools-1119).
+                let on_line = self.drawn_cut_line(v).is_some_and(|l| l.windows(2).any(|w| views::dist_to_segment(start, w[0], w[1]) < self.tol_mm(6.0)));
+                if !on_line {
+                    self.selection = vec![Sel::CutLine(v)];
+                } else if let Some(p) = sheet.parent_of(v) {
                     self.selection = vec![Sel::View(p)];
                 }
                 Some(Drag::None)
@@ -1647,8 +1659,9 @@ impl DrawingEditor {
             }
             PickTarget::DetailCircle(v) => {
                 self.selection = vec![Sel::View(v)];
-                // Live asbv-8/9/10: the grip on the circle resizes it, the rest
-                // moves it.
+                self.circle_pick = Some(v);
+                // Live asbv-8/9: the grip on the circle resizes it; pressed elsewhere on the rim it is selected and nothing
+                // moves (live hm1225-drw-detail3).
                 if self.detail_grip(v).is_some_and(|(_, _, g)| (g[0] - start[0]).hypot(g[1] - start[1]) < self.tol_mm(noshape_scene::drawing_tools::GRIPSIZE_PX)) {
                     return Some(Drag::ResizeDetailCircle { view: v });
                 }
@@ -1658,10 +1671,7 @@ impl DrawingEditor {
                 {
                     return Some(Drag::MoveDetailLabel { view: v, start, orig: o });
                 }
-                match sheet.view(v)?.kind {
-                    ViewKind::Detail { center, .. } => Some(Drag::MoveDetailCircle { view: v, start, orig: center }),
-                    _ => None,
-                }
+                Some(Drag::None)
             }
             _ => None,
         }
@@ -1894,7 +1904,17 @@ impl DrawingEditor {
                 let Some(ppl) = self.placement(parent) else { return };
                 let p = self.snap_at(c).filter(|s| s.view == parent).map(|s| s.p).unwrap_or_else(|| ppl.to_view(c));
                 let ortho = matches!(sheet.view(*view).map(|v| &v.kind), Some(ViewKind::Section { .. }));
-                sheet.set_section_points(*view, views::move_cut_point(orig, *index, p, ortho));
+                let moved = views::move_cut_point(orig, *index, p, ortho);
+                let same = ortho && ppl.len_to_sheet(moved.iter().zip(orig).map(|(a, b)| len(sub(*a, *b))).fold(0.0, f64::max)) < self.tol_mm(0.5);
+                // Dragged across, a straight line's end stays, without an undo step (live hm1224-drw-sectiondrag).
+                if same {
+                    self.set_preview(None, cx);
+                    return;
+                }
+                sheet.set_section_points(*view, moved);
+                if let Some(v) = sheet.view_mut(*view).filter(|_| ortho && (*index == 0 || *index + 1 == orig.len())) {
+                    v.cut_ends = true;
+                }
             }
             Drag::MoveDetailCircle { view, start, orig } => {
                 let Some(parent) = sheet.parent_of(*view) else { return };
