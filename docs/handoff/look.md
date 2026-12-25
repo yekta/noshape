@@ -1,9 +1,10 @@
-# look: handoff (2026-12-25, 19:32 UTC)
+# look: handoff (2026-12-25, 19:44 UTC)
 
 Owns the icons, the 3D view's look and the view cube, and the new look of Documents, Preferences, company settings, history, releases, Feature Studio, section view, Isolate, the analysis panels, tool search, shortcuts, help
 (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`). The new look shows only with `NOSHAPE_THEME=light|dark`; Classic is to stay v0.4.111's, pixel for pixel.
 
 **Lead's orders that hold (25 Dec):**
+- **Newest (~19:42): pictures only as crops of at most 800 x 600, never whole 200 % windows or whole sheets; at most 40 lines of output per command** (334k after 25 minutes).
 - 13:54: after the compaction read a picture only when a script has shown that it changed (`ccmp2.py`, `keep.py`); then crops of the changed place.
 - 13:24: one message with the paths once Compare, the narrow windows and look-panels are checked at 200 %, light and dark.
 - Every page at 200 %, light and dark, all four edges and every line, before a picture goes out; rule "No divider next to a card" (docs/DESIGN.md). Pictures are whole windows. Look at crops, not at whole pictures.
@@ -31,10 +32,18 @@ Owns the icons, the 3D view's look and the view cube, and the new look of Docume
 ## NOW 2: things drawn twice, my screens ready for the five sizes (the lead, ~19:30: don't wait for design's scale)
 
 "Finish the list of things drawn twice, and prepare your screens with today's theme tokens: Preferences, company settings, history, releases and Feature Studio."
-List with its state: `/root/lead-scratch/design/drawn-twice-look.md`. On branch `agent/look-panels`, four new commits: one history filter panel (app-core
-`history_filter_panel.rs`), `ui::fold_arrow`, page names and "nothing here" lines, `os_ui::search_field`. The style guard passes; **clippy waits on ymini2** (unit `look-hf2`
--> `hf.finished`: app-core, history, start, ui, feature-studio-ui, noshape; release-ui still to be checked). Not seen in a picture yet: Classic must stay as v0.4.111
-(one wanted difference: Documents' filter lists open under their field, as live, not at the pointer; tell the lead with the pictures).
+List with its state: `/root/lead-scratch/design/drawn-twice-look.md`. On branch `agent/look-panels` (worktree clean), seven new commits: a measured number's line,
+one history filter panel (app-core `history_filter_panel.rs`), `ui::fold_arrow`, page names and "nothing here" lines, `os_ui::search_field`, choice fields on
+`page_select`, three rooms as theme steps. The style guard passes. **Clippy waits on ymini2**: unit `look-hf2` -> `hf.finished` (app-core, history, start, ui,
+feature-studio-ui, noshape; **release-ui has to be checked too**, before landing). Its copy there was brought up to the newest commit by hand while it waited.
+Not seen in a picture yet; Classic must stay as v0.4.111 (one wanted difference: Documents' filter lists open under their field, as live, not at the pointer;
+tell the lead with the pictures).
+
+Left: search fields of Documents and history (button at the right), labels' lists, start_search.rs, fs_search.rs; select boxes of compare_mode, merge_dialog,
+numbering_prefs, doc_dialogs; text buttons with an arrow. The new look's own typed 10 px rooms (history_panel.rs 3, compare_mode.rs, start_window.rs 3) and 15
+(company_settings.rs) line up with rows beside them: change them together with design's scale, with crops.
+
+Waiters to start again after a compaction: `bash /root/look-scratch/wake.sh prove hf sk` in the background (up to 2 h).
 
 ## Icons: STOPPED (the lead, ~19:26: the user rejected the new set too)
 
