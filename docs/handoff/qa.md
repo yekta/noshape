@@ -17,7 +17,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 4. **The 72 older takes**, two wide: `touch /root/qa-scratch/compat/again-go` starts them (unit qa-again113).
 
 **When the installers are out:** install and in-app update from v0.4.112 on Linux, macOS and Windows (qa-rel0113 does it by itself); **tell the lead the result for each system**, the announcement waits for it.
-- Known and let through: six slower Shell refusals (DECISIONS 23:05), the dialog checkbox's label, the BOM outline that only comes back with the next mouse move (played in both apps), the Versions panel's list at 26 px a line (CLASSIC-CHANGES-LIST-SPACING, design's next release).
+- Known and let through: six slower Shell refusals (DECISIONS 23:05), the dialog checkbox's label, the BOM outline that only comes back with the next mouse move (played in both apps). The "list at 26 px instead of 24" of the verdict was a false alarm: only the player drew 24 before 831d697edb (look 2 and 3 show it wherever a long feature or instance list is seen: ignore it).
 
 **What runs, and how to read it** (alerts /tmp/lead/qa-alerts, read up to line 2952; waiter `bash /root/qa-scratch/bin/wait5.sh`)
 | what | where, log | result |
