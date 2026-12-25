@@ -76,7 +76,7 @@ a take worse, take that one commit out or fix it.
 - 54f982f93f a trimmed mirrored line hands its end's Symmetric to the point on it (ses-arcprofile s151, both takes)
 - c9ee67d9cf a conic's ends level with each other only are not Horizontal (rare-drag s52, rare-level s73)
 - 129b78e6a6 a line and an edge-on plane read "Perp line and plane angle" in a sketch (ses-editlate s97, both takes)
-- (02:03 to 02:20, tests not run yet:)
+- (02:03 to 02:15, tests not run yet:)
 - 878f55acdb a direction held from the way there never beats a curve under a line's end (live2 hm1219-hooksnap s460)
 - 8ea4e09d4c the slot drag's test sizes its slot, as the recording's (2690429a28)
 - 0191c1eb1e a dimensioned angle's free end stops nearest the pointer on its line (live2 hm1223-feel-hook s272)
@@ -85,6 +85,7 @@ a take worse, take that one commit out or fix it.
 - f3ec3273ca an end dropped on a rim lands where a click there does (live ev1213-sketch-drag-line-end-1p5-outside-circle-rim)
 - 5ad8073619 what a drag holds stays put, not 1 % along (live2 hm1223-feel-bracket s217)
 - a5a9b3bd4f a dimension's value covers a curve up to 14 px below its middle (live2 hm1224-dimown4 s487)
+- f6e576f1d9 a level line with an end on a slanted one goes all the way with the pointer (live2 hm1221-userflow4 s331)
 - s15 (02:05, ymini2, batch up to 3b12004b2b): crate tests green but the two new tests a_level_slots_side_... (its test lacked the slot's
   width, fixed) and an_angled_lines_end_... (fixed by angled_line_foot); its app tests run after. **s16 (ymini2, after s15)** runs the
   crate tests and clippy of whatever agent/skasm-ell is then: s16.log TREE, TESTS, CLIPPY, END. If the still-weight commit (100 to 1e4)
@@ -120,14 +121,13 @@ a take worse, take that one commit out or fix it.
 - one take each, not looked into: ev1213-sketch-circle-rim-on-line-endpoint s17 (live TANGENT, ours COINCIDENT with the end),
   sketch-mirror-box-select s16 (same), ev1213-sketch-line-from-circle-rim-upward s17, te150g-p2 s21, sn152-on-line s25,
   sk28-trim-drag-through-undo s24 (likely the crossway rule), cq173-trim-construction s47.
-- Looked into 02:03 to 02:20, not targets: the ellipse rim drags (el466-*, rare-drag s31, pg164-ell-drag-rim): live adds each pointer
+- Looked into 02:03 to 02:15, not targets: the ellipse rim drags (el466-*, rare-drag s31, pg164-ell-drag-rim): live adds each pointer
   step to the nearest point of the ellipse, so it overshoots by the replay's step size; with fine moves it ends where ours does.
   sktools2-point s153 and a pointer exactly on a circle's 0 deg quadrant (ev1213-sketch-circle-centre-on-other-circle-rim,
   -drag-line-end-onto-circle-rim): live's seam there. hm1217-ellarc-below: the recording's points are wrong (settled 12-17).
   hms1215-none-f s124: another sketch's circle (the app). all5.res was a loaded run: of its 82 takes worse than before, first7
   has all but about ten matching; take the list from all7.res. A geometry difference's first number is not the real one:
   geo.py RES DIR lists what really differs, gd.py DIR TAKE STEP shows before / live / ours.
-- Still to look at: userflow4 s331 (a level line dragged by its body stops 0.16 mm short of the pointer, both takes).
 - Not targets: sketch-offset-circle-inward s10 (two newer takes place the default), hm1224-rare-drag s31, s35, s39 (live's scale 1.5009, 1.5563, 1.5613, through the pointer 1.4541, 1.5547, 1.5558; overshoot depends on
   live's moves), dimown-radius and -diameter (live's dialog lay over those clicks), rim590-touch-*, om400-circle-on-line and
   bk471-* (read a step late), unwake2-chain2 / -chain3 (one setup). DIMFIL matches to 0.0001 mm: done.
