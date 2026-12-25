@@ -926,7 +926,7 @@ impl DrawingEditor {
         let ink = gpui_kit::rgb(0x333333);
         let field_ink = gpui_kit::rgb(0x555555);
         let line = gpui_kit::rgb(0xdddddd);
-        let label = |w: f32, t: &'static str| div().w(px(w)).flex_none().pl(px(5.)).pt(px(7.)).text_size(px(12.)).text_color(ink).child(t);
+        let label = |w: f32, t: &'static str| div().w(px(w)).flex_none().pl(noshape_ui::inset(5.)).pt(px(7.)).text_size(px(12.)).text_color(ink).child(t);
         let info_row = |t: &'static str, body: AnyElement| h_flex().items_start().min_h(px(25.)).child(label(76., t)).child(div().flex_1().min_w_0().pl(px(5.)).pt(px(7.)).text_size(px(12.)).text_color(ink).child(body)).into_any_element();
         let row = |t: &'static str, body: AnyElement| h_flex().items_start().min_h(px(26.)).child(label(136., t)).child(crate::ui_script::mark(div().w(px(120.)).flex_none().mt(px(1.)), || format!("field:{t}")).child(body)).into_any_element();
         let text = |s: String| div().truncate().child(s).into_any_element();
@@ -1402,15 +1402,15 @@ impl DrawingEditor {
                 .top(px(DIALOG_TOP))
                 // Beside the Sheets panel when it is open (it opened under it).
                 .left(px(self.dialog_left()))
-                .w(px(295.))
                 .bg(pal.dialog_bg)
+                .map(|d| noshape_ui::drawing_room(d, 295., 3.))
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
+                    noshape_ui::padded_header(noshape_ui::drawing_header(), 3.)
                         .child(noshape_ui::drawing_title("View properties"))
                         .child(div().id("vp-ok").map(|d| noshape_ui::drawing_accept(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_view_props(cx))))
                         .child(div().id("vp-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

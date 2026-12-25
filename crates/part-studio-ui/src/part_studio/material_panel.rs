@@ -541,11 +541,11 @@ impl PartStudioView {
                     ),
             );
             if lib_open {
-                body = body.child(v_flex().mx(px(3.)).border_1().border_color(gpui_kit::rgb(0x767676)).bg(gpui_kit::rgb(0xffffff)).map(noshape_ui::page_menu).children(lib_items));
+                body = body.child(v_flex().mx(px(noshape_ui::padded_side(3., 5.))).border_1().border_color(gpui_kit::rgb(0x767676)).bg(gpui_kit::rgb(0xffffff)).map(noshape_ui::page_menu).children(lib_items));
             }
             // The picker: "- None -" or the material, a caret. Open, it becomes
             // the search field (live assign-material-03: 34 px, blue border).
-            body = body.child(div().pl(px(2.)).pr(px(4.)).pt(px(2.)).pb(px(1.)).child(if list_open {
+            body = body.child(div().pl(px(noshape_ui::padded_side(2., 5.))).pr(px(noshape_ui::padded_side(4., 5.))).pt(px(2.)).pb(px(1.)).child(if list_open {
                 // ui-select keys: ↑/↓ move the active row, Enter picks it, Esc
                 // closes the list; the search input's ✕ (type=search) clears.
                 let s2 = search.clone();
@@ -686,12 +686,12 @@ impl PartStudioView {
                     .collect();
                 // The list fits its rows, up to 200 px (live assign-material-04).
                 let h = (n as f32 * 44. + 8.).min(200.);
-                body = body.child(div().pl(px(3.)).pr(px(3.)).child(div().id("mat-list").h(px(h)).py(px(4.)).rounded(noshape_ui::corner(5.)).border_1().border_color(gpui_kit::rgb(0xd7d7d7)).map(noshape_ui::page_frame).bg(gpui_kit::rgb(0xffffff)).overflow_y_scroll().children(rows)));
+                body = body.child(div().px(px(noshape_ui::padded_side(3., 5.))).child(div().id("mat-list").h(px(h)).py(px(4.)).rounded(noshape_ui::corner(5.)).border_1().border_color(gpui_kit::rgb(0xd7d7d7)).map(noshape_ui::page_frame).bg(gpui_kit::rgb(0xffffff)).overflow_y_scroll().children(rows)));
             }
             match &picked {
                 // Live (assign-material-03): hidden while the list is open.
                 None if list_open => {}
-                None => body = body.child(div().h(px(22.)).pl(px(2.)).flex().items_center().text_size(px(12.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("No material assigned")),
+                None => body = body.child(div().h(px(22.)).pl(px(noshape_ui::padded_side(2., 5.))).flex().items_center().text_size(px(12.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("No material assigned")),
                 Some(e) => {
                     for (i, v) in units.values(e).into_iter().enumerate() {
                         // (Clicked as fields by live material-library-property-fields.)

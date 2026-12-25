@@ -945,7 +945,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                 v_flex()
                     .h(px(581.))
                     .child(header)
-                    .child(h_flex().flex_none().border_b_1().border_color(noshape_ui::rule(rgb(0xeeeeee))).map(noshape_ui::page_tabs).child(tab("ivs-current", "Current document", !other, state.clone())).child(tab("ivs-other", "Other documents", other, state.clone())))
+                    .child(h_flex().flex_none().border_b_1().border_color(noshape_ui::rule(rgb(0xeeeeee))).map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(0.))).child(tab("ivs-current", "Current document", !other, state.clone())).child(tab("ivs-other", "Other documents", other, state.clone())))
                     .when(!other, |d| d.child(document_row).child(search_row))
                     .when(other && state.borrow().document.is_none(), |d| d.child(url_row))
                     .child(

@@ -338,7 +338,7 @@ impl DrawingEditor {
         };
         // "Location precision" on one line (it wrapped at 70 px, walk 10-28).
         // Live drw-hole-table-properties: the label at 8 px, its field from 47 (Order) or right-aligned (precision, 85 px).
-        let row = |label: &'static str, body: AnyElement| h_flex().h(px(28.)).pl(px(8.)).pr(px(5.)).justify_between().child(div().flex_none().text_size(px(12.)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(px(28.)).pl(px(noshape_ui::padded_side(8., 4.))).pr(px(noshape_ui::padded_side(5., 4.))).justify_between().child(div().flex_none().text_size(px(12.)).child(label)).child(body).into_any_element();
         let precisions: Vec<(String, bool, Set)> = PRECISIONS.iter().map(|&(l, p)| (l.to_string(), d.precision == p, std::rc::Rc::new(move |d: &mut HoleTableDlg| d.precision = p) as Set)).collect();
         let precision_label = PRECISIONS.iter().find(|(_, p)| *p == d.precision).map(|(l, _)| l.to_string()).unwrap_or_default();
         // Sheet ▾ (live drawing-hole-table-dialog): a placed table moves to
@@ -459,9 +459,9 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(200.))
                 .pb(px(8.))
                 .bg(pal.dialog_bg)
+                .map(|d| noshape_ui::drawing_room(d, 200., 4.))
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
                 .text_size(px(12.))
@@ -469,16 +469,13 @@ impl DrawingEditor {
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    h_flex()
-                        .h(px(28.))
-                        .pl(px(11.))
+                    noshape_ui::padded_header(noshape_ui::drawing_bar(28., 11.), 4.)
                         // With no view picked the title is invalid: red, its tooltip the rule (live2 drw-hole-table-empty-tips s3).
                         .child(
                             div()
                                 .id("hole-table-title")
                                 .flex_1()
-                                .text_size(px(13.))
-                                .font_weight(FontWeight::MEDIUM)
+                                .when(!noshape_ui::floating(), |d| d.text_size(px(13.)).font_weight(FontWeight::MEDIUM))
                                 .when(view_name.is_none(), |d| d.text_color(pal.error).tooltip(crate::ui::tooltip("All views in a hole table must be of a common singular part")))
                                 .child("Hole table"),
                         )
@@ -505,7 +502,7 @@ impl DrawingEditor {
                         }))),
                 )
                 .child(
-                    h_flex().px(px(8.)).h(px(26.)).gap(px(6.)).child(crate::drawing_chrome::DrCheckbox::new("hole-table-loc").label("Show location data").checked(show).on_click(cx.listener(|this, on: &bool, _, cx| {
+                    h_flex().px(px(noshape_ui::padded_side(8., 4.))).h(px(26.)).gap(px(6.)).child(crate::drawing_chrome::DrCheckbox::new("hole-table-loc").label("Show location data").checked(show).on_click(cx.listener(|this, on: &bool, _, cx| {
                         if let Some(d) = &mut this.hole_dlg {
                             d.show_location = *on;
                         }
@@ -514,7 +511,7 @@ impl DrawingEditor {
                 )
                 .when(show, |v| v.child(row("Location precision", select("hole-table-precision", precision_label, 85., precisions).into_any_element())))
                 .when(!show, |v| {
-                    v.child(h_flex().px(px(8.)).h(px(26.)).gap(px(6.)).child(crate::drawing_chrome::DrCheckbox::new("hole-table-collapse").label("Collapse tags").checked(d.collapse_tags).on_click(cx.listener(|this, on: &bool, _, cx| {
+                    v.child(h_flex().px(px(noshape_ui::padded_side(8., 4.))).h(px(26.)).gap(px(6.)).child(crate::drawing_chrome::DrCheckbox::new("hole-table-collapse").label("Collapse tags").checked(d.collapse_tags).on_click(cx.listener(|this, on: &bool, _, cx| {
                         if let Some(d) = &mut this.hole_dlg {
                             d.collapse_tags = *on;
                         }
@@ -524,8 +521,8 @@ impl DrawingEditor {
                 .child(views_box)
                 .child(row("Sheet", sheet_select))
                 .child(row("Order", select("hole-table-order", if d.bottom_to_top { "Bottom to top".into() } else { "Top to bottom".into() }, 148., orders).into_any_element()))
-                .child(div().px(px(9.)).pt(px(6.)).text_size(px(12.)).child("Select fixed corner"))
-                .child(h_flex().pl(px(12.)).pt(px(6.)).gap(px(24.)).children(corners))
+                .child(div().px(px(noshape_ui::padded_side(9., 4.))).pt(px(6.)).text_size(px(12.)).child("Select fixed corner"))
+                .child(h_flex().pl(px(noshape_ui::padded_side(12., 4.))).pt(px(6.)).gap(px(24.)).children(corners))
                 .into_any_element(),
         )
     }

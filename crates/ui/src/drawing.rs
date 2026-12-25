@@ -1,4 +1,4 @@
-use crate::{accept_box, cancel_box, fields_underlined, floating, form_header, input_box, layers, paint, shadow, t};
+use crate::{accept_box, cancel_box, fields_underlined, floating, form_header, input_box, layers, padded, paint, shadow, side_room, t};
 use gpui_kit::{Div, FontWeight, IntoElement, ParentElement as _, Stateful, Styled, div, px, transparent_black};
 use noshape_theme::Color;
 
@@ -33,6 +33,12 @@ pub fn drawing_bar_more(height: f32) -> f32 {
 pub fn drawing_title(name: impl IntoElement) -> Div {
     let name = div().flex_1().child(name);
     if floating() { name } else { name.text_size(px(t().drawing_dialog.text)).font_weight(FontWeight::MEDIUM) }
+}
+
+/// A drawing's dialog, `width` px where its settings have `own` px beside and under them: what the look adds makes it larger.
+pub fn drawing_room<E: Styled>(card: E, width: f32, own: f32) -> E {
+    let card = padded(card, width, own);
+    if floating() { card.pb(px(side_room(own) - own)) } else { card }
 }
 
 /// ✓ of a view's or an annotation's dialog.

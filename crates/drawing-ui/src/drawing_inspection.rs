@@ -418,21 +418,21 @@ impl DrawingEditor {
             }
             m
         });
-        let row = |label: &'static str, body: AnyElement| h_flex().h(px(30.)).px(px(6.)).child(div().w(px(90.)).text_size(px(12.)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(px(30.)).px(noshape_ui::inset(6.)).child(div().w(px(90.)).text_size(px(12.)).child(label)).child(body).into_any_element();
         let mut body = v_flex().p(px(3.));
         let mut text: Vec<String> = vec![(if reorder.is_some() { "Reorder inspection items" } else { "Inspection item" }).into()];
         let mut options = 0..0;
         if let Some(st) = reorder.as_ref() {
             // Live (live2 drw-inspection-reorder): the instruction, then Number: (empty until typed).
             const HINT: &str = "Enter new inspection item identifier and then select the item to renumber";
-            body = body.child(div().px(px(6.)).py(px(4.)).text_size(px(12.)).child(HINT)).child(row("Number:", Input::new(st).small().into_any_element()));
+            body = body.child(div().px(noshape_ui::inset(6.)).py(px(4.)).text_size(px(12.)).child(HINT)).child(row("Number:", Input::new(st).small().into_any_element()));
             text.extend([HINT.into(), "Number:".into()]);
             let v = st.read(cx).value().to_string();
             if !v.is_empty() {
                 text.push(v);
             }
         } else {
-            body = body.child(h_flex().map(noshape_ui::page_tabs).child(tab("insp-manual", "Manual", !automatic, false, cx)).child(tab("insp-auto", "Automatic", automatic, true, cx)));
+            body = body.child(h_flex().map(|d| noshape_ui::tabs_at(d, 0.)).child(tab("insp-manual", "Manual", !automatic, false, cx)).child(tab("insp-auto", "Automatic", automatic, true, cx)));
             text.extend(["Manual".into(), "Automatic".into()]);
             // Number in both modes (live behaviours D6: Automatic adds Scope and Preview), and when editing an item:
             // its value in a small grey box sized to it (live drw-inspection-item 6).
@@ -442,7 +442,7 @@ impl DrawingEditor {
                 body = body.child(
                     h_flex()
                         .h(px(26.))
-                        .px(px(5.))
+                        .px(noshape_ui::inset(5.))
                         .gap(px(3.))
                         .child(div().text_size(px(12.)).child("Number:"))
                         .child(div().w(px(w)).bg(gpui_kit::rgb(0xefefef)).child(Input::new(st).appearance(false).text_size(px(12.)).xsmall())),
@@ -481,7 +481,7 @@ impl DrawingEditor {
                     m
                 });
                 body = body.child(row("Scope:", scope_btn.into_any_element())).child(
-                    div().px(px(6.)).py(px(4.)).child(Button::new("insp-preview").label("Preview").map(noshape_ui::outlined).small().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.inspection_preview(cx)))),
+                    div().px(noshape_ui::inset(6.)).py(px(4.)).child(Button::new("insp-preview").label("Preview").map(noshape_ui::outlined).small().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.inspection_preview(cx)))),
                 );
                 text.push("Scope:".into());
                 text.extend(labels.map(String::from));
@@ -501,15 +501,15 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(420.))
                 .bg(pal.dialog_bg)
+                .map(|d| noshape_ui::drawing_room(d, 420., 3.))
                 .map(noshape_ui::drawing_card)
                 .text_color(pal.text)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
+                    noshape_ui::padded_header(noshape_ui::drawing_header(), 3.)
                         .child(noshape_ui::drawing_title(if reorder.is_some() { "Reorder inspection items" } else { "Inspection item" }))
                         // ✓ pale until an item is placed, then ✕ (live drw-inspection-item 6 / 7).
                         .child(

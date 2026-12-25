@@ -3130,7 +3130,7 @@ impl PartStudioView {
             .child(
                 h_flex()
                     .h(px(31.))
-                    .px(px(6.))
+                    .px(px(noshape_ui::side_room(6.)))
                     .bg(gpui_kit::rgb(0xeeeeee))
                     .map(noshape_ui::page_foot)
                     .text_size(px(11.))
@@ -4483,7 +4483,7 @@ impl PartStudioView {
                 .text_color(pal.text)
                 .child(
                     noshape_ui::form_header()
-                        .child(div().flex_1().pl(px(3.)).child("Select other"))
+                        .child(div().flex_1().pl(noshape_ui::inset(3.)).child("Select other"))
                         .child(div().id("so-close").map(|d| noshape_ui::cancel_box(d, false)).child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(close)),
                 )
                 .child(

@@ -375,7 +375,7 @@ impl DrawingEditor {
                 .absolute()
                 .left(px(at[0] as f32))
                 .top(px(at[1] as f32))
-                .w(px(223.))
+                .w(px(noshape_ui::roomy_width(223., 4.)))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
                 .text_color(gpui_kit::rgb(0x333333))
@@ -387,7 +387,7 @@ impl DrawingEditor {
                     t.cancel_move_sheet(cx);
                     cx.notify();
                 }, ("ms-ok", "ms-close"), cx))
-                .child(h_flex().h(px(27.)).pl(px(10.)).pr(px(4.)).justify_between().child(div().pt(px(6.)).child("Sheet")).child(sheet))
+                .child(h_flex().h(px(27.)).pl(px(noshape_ui::side_room(10.))).pr(px(noshape_ui::side_room(4.))).justify_between().child(div().pt(px(6.)).child("Sheet")).child(sheet))
                 .into_any_element(),
         )
     }
@@ -442,8 +442,8 @@ impl DrawingEditor {
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(Self::dialog_header("Table properties", true, |t, cx| t.close_table_props(true, cx), |t, cx| t.close_table_props(false, cx), ("tp-ok", "tp-close"), cx))
-                .child(div().pl(px(11.)).pt(px(14.)).h(px(34.)).text_size(px(13.33)).child("Select fixed corner"))
-                .child(h_flex().pl(px(16.)).pt(px(6.)).gap(px(24.)).children(corners))
+                .child(div().pl(px(noshape_ui::side_room(11.))).pt(px(14.)).h(px(34.)).text_size(px(13.33)).child("Select fixed corner"))
+                .child(h_flex().pl(px(noshape_ui::side_room(16.))).pt(px(6.)).gap(px(24.)).children(corners))
                 .into_any_element(),
         )
     }
