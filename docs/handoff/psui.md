@@ -37,24 +37,26 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-25 00:00)
+## NOW (12-25 00:45)
 
 - **Lead 23:3x:** the v0.4.113 candidate is named (fb6ed5490a), main is open. Land in this order, each once its tests and replays are green, one land at a time: (1) Ctrl box,
   leader, run.py; (2) the triad; (3) the edge reach (10 x 10 px square). Tests and replays on spark or ymini2; vibe2 only for the land queue. The Windows fix is on main.
 - **Lead 12-25 00:0x:** the land queue on vibe2 is held until about 03:00 (qa's takes). Queue as usual, but fetch first and use today's main's land.sh (it skips clippy on vibe2);
-  run clippy on spark or ymini2 before that. Psui-uf3's (assembly-ui, drawing-ui, app; with the triad): spark `~/tmp/psui/clip.out`, ends CLIP-DONE.
+  run clippy on spark or ymini2 before that. **Psui-uf3's clippy is clean** (00:12, all four commits).
 - **psui-uf3, branch psui-ctrlbox, rebased on 5a64f4d866 and squashed:** 45763aebee (Ctrl box), 00e36ec75c (leader), 754262bbef (run.py), and the triad on top. None queued.
   The triad now also has live2's answers (relay 22:56, 23:31; first takes, hm1224-asm-triad3, -4, -5): after an arrow or ring drag the first click elsewhere changes nothing
   (empty space, or another part's face while the box is open), the second empty one clears; a plane square's drag as the ball's; a ring dragged again counts on from the first
   start (`triad_drag_goes_on`). **Land (1) alone:** a branch at 754262bbef (its assembly tests passed in the red run, all
   but the two triad ones; drawing-ui 254 passed at 20:48), after the replays of box3, emptydrag2 and leaderdrag2.
 - **Second full assembly-ui run (23:57): 309 passed, only the two triad tests red.** So (1) needs just its replays. In both tests a number typed after the SECOND drag and Enter has
-  no effect: the box and the part keep the drag's value (12 typed: still 1.3 mm; 30 typed: still 10 deg). Neither test types after a first drag, so it isn't known whether the
-  second drag matters. Look first at `apply_manip_value` (assembly_panels.rs ~2484: returns early while `self.drag` is set) and at whether the text reaches the box at all
-  (`simulate_input`; compare an older test that types into this box). May be a real fault, not the tests.
+  no effect: the box and the part keep the drag's value. The box is focused with all selected at that moment (the tests check it), so the cause is after that. A trace is in the
+  worktree, NOT committed: two `eprintln!("DBG …")` in assembly_panels.rs (events of the box; what `apply_manip_value` solved); take them out before anything is committed
+  or landed. Its run on spark: `~/tmp/psui/dbg.out` (both tests, ends DBG-DONE).
 - **Running on spark:** crep.sh, started 23:58: `~/tmp/psui/crep.out` (BUILT, one slot ticket, REPS, CREP-DONE), results `s-crep/*.txt`; its app holds the triad commit too, whose typing
   fault doesn't touch box3, emptydrag2 or leaderdrag2. **When those three (t1, t2) match: land 754262bbef alone.** Never sync psui-uf3 while tests run there: the sync deletes tri.log.
-- **Edge reach:** render, app-core and part-studio-ui (1423) all green on spark; its replays wait in the slot (`~/tmp/psui/edge.out`, EDGE-DONE).
+- **Edge reach:** render, app-core and part-studio-ui (1423) green on spark. Replay of reach2-hole t1: the old app misses several picks (Extrude's face for an edge, or none), the
+  new one exactly ONE of all the cells: s256, the click at (946, 503), ours the edge, live the face (rd2.py lists such steps; the other differences are the Chamfer width, live
+  "1 mm" ours "5 mm", in both apps). -over t1 is running: `~/tmp/psui/edge.out`, EDGE-DONE. If -over has no more than that, the square stays 11 x 11 only if no smaller one does better.
 - After landing: tick TAKE-ASM-EMPTYDRAG-CTRL, TAKE-ASM-BOX-CTRL, TAKE-DRW-LEADER-SELECT, TAKE-ASM-TRIAD-FIELD; rows in the feel matrix with their takes. Replay
   hm1224-asm-ctrlbox2, -triad3, -triad4, -triad5 when they are on main.
 - **Not coded, waits for triad3 t2:** a number typed while an arrow is held stays in the box and is never applied during that drag (Enter puts the drag's value back).
@@ -65,8 +67,11 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - **Before / after over every pick, reach and edge take:** spark `~/tmp/psui/pd.out` (pd-sp.sh, starts after EDGE-DONE, 3 tickets of 85 min, ends PD-DONE): a TEMP app
   (papp, pickdiff.patch, never in git) picks by both rules and writes `s-pd/diff/<take>` where they differ. 1125 first takes; one without a file there is unaffected.
   Replay only those with a file, old app against new; none that matches may stop. If the window changes after edge.out, run it again.
-- **Drawing dimension drag, settled (relay 23:31, hm1224-drw-dimdrag2, two takes):** only the text and an arrow move a dimension, never its line or extension lines, also when
-  selected; the text moves from 8 px on, 3 and 6 px do nothing; Escape while held: nothing moves. Ours: from more than 4 px (`drag_threshold_px`). To code after the three lands.
+- **Drawing dimension drag: coded, NOT queued** (psui-spark, branch psui-dimdrag, 5b6f685b3d on d05a158454; hm1224-drw-dimdrag2 t1, t2 are on main): only the text (from 8 px) or an
+  arrow moves it (`BuiltSheet::on_dimension_handle`), by its other lines `Drag::HeldDimension`: nothing moves or is lit, the release clears the selection; Esc while held puts it
+  back at once, the release selects it (from live's pictures). Test `a_dimension_moves_by_its_text_or_an_arrow_only`. Clippy and the full tests of drawing-ui, drawing, scene: spark
+  `~/tmp/psui/dd.out`, ends DD-DONE. Then replay hm1224-drw-dimdrag2 t1, t2 and the older dimension drag takes, and land it after (1).
+- live2 00:14: section view drags, first take only (relay); wait for t2.
 - **Small, new (live2 22:20, both ctrlbox takes):** a click on empty canvas clears a selected mate and part, but NOT a selected mate connector (Space clears
   all). Ours clears it: `click_select`, `None if !additive => clear_selection()`. After the second takes, next release.
 - **spark's uf lists** (uf5 6 of 18, uf10 6 of 9, uf6, uf9, uf8 none): `rm ~/tmp/psui/sq.stop`, then sq90.sh detached with uf5 uf10 uf6 uf9 uf8, but only after crep is
