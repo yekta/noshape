@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-25 12:47)
+# QA handoff (agent qa; current state only, updated 2026-12-25 13:25)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,27 +7,32 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-25 12:47 UTC)
-**The 17:00 release is v0.4.114 = release/v0.4.114, 9092bc31ff24ec9209e69540848bea821e83da42** (s = 9092bc31): main d5e3896995 + skasm's undo fix; it stays the candidate. CI 51779614579. Baseline v0.4.113. **The lead needs GO or NO by 16:30 and anything red at once** (message_agent; background turns don't reach it). Nothing is red so far.
-Alerts /tmp/lead/qa-alerts, read up to line 3066 (`tail -n +3067`). Waiter: `bash /root/qa-scratch/bin/wait5.sh` in the background, one at a time (b1zlhc8p0 is armed).
+## RESUME HERE (12-25 13:25 UTC)
+**The 17:00 release is v0.4.114 = release/v0.4.114, 9092bc31ff24ec9209e69540848bea821e83da42** (s = 9092bc31): main d5e3896995 + skasm's undo fix; it stays the candidate. CI 51779614579. Baseline v0.4.113. **The lead needs GO or NO by 16:30 and anything red at once** (message_agent; background turns don't reach it). Nothing is red so far; **one take is open (next paragraph)**.
+Alerts /tmp/lead/qa-alerts, read up to line 3071 (`tail -n +3072`). Waiter: `bash /root/qa-scratch/bin/wait5.sh` in the background, one at a time.
 
-**Still needed for a GO (lead 12:46):** Windows' three test jobs (everything else in CI is green), Ok to Error on Linux (vibe2), and on spark the 49 takes whose code changed plus at least 60 of the 80 new ones, nothing worse. The rest of the new takes, the 72 older ones, look and the 25 picks of p1b may run on; give the counts.
+**Open: hm1223-edgemid--t2, step 392** (Coincident, the sketch point first, then a click 5.5 px beside a part edge's middle). Live and v0.4.113 move the point to the middle (0.1377, 0.1377), the candidate went to the edge (6.7464, 0.1377), once, on spark (251 instead of 253 of 270 states). The reach (10 px) and the click's `mid_lit` are the same code in both; sketch_mode.rs changed a lot. Lead 13:20: skasm plays t1 and t2 with the take player (no app, no load) on both versions and sends me the result; I play both versions in turns on spark, three times each, **before the other takes**. The player right and spark missing in both or in neither: no regression. The player wrong, or only the candidate missing on spark: red, owner skasm, tell the lead and skasm at once; a fix has to be named by about 14:30.
+Running since 13:23 on spark: ~/agents/qa-parity/takes-9092bc31-edgemid/turn.sh (12 plays to step 396, main479a8b79 stands in for v0.4.113: only printing and tests differ). `bash /root/qa-scratch/bin/edgemid.sh` waits for them and prints each play's point (qa-scratch/tmp-em/res/sum.txt). One of my own mistakes: requeue.py ended touched1's running part at 13:21; its 6 finished takes are kept, the other 8 are queued again (part1b.list), requeue.py is mended.
+
+**Still needed for a GO (lead 12:46):** Windows Test 1 (everything else in CI is green), and on spark the 49 takes whose code changed plus at least 60 of the 80 new ones, nothing worse. The rest of the new takes, the 72 older ones, look and the 25 picks of p1b may run on; give the counts.
 
 **Through, all pass:**
 - Undo/redo takes 5 of 5, 238 of 238 states. 12 documents reopened in the app the same. Plane clicks 18 of 18.
+- Ok to Error on Linux: 0 of 195 documents, network folder 7 of 7, hat15 against v0.4.43 as in v0.4.113.
+- The 43 picks never tried in one version: 0 worse. Quick Shells on Linux: 1477 measured, 0 worse than v0.4.113 (three fail only on Linux, in both: SHELL-LINUX-REFUSES-JACK).
 - Ok to Error on the Mac: 0 of 253 documents; 4,288 features none slower; 12 timing rows ok. Private documents all the same (hat8 12.04 -> 12.27 s, so it needn't be timed again).
 - **Shells: all 1688** (lead's 1024 included) 0 worse, 0 other bodies, 2 newly Ok (cf-transform-pattern, bodies right), nothing out of time only here. The slow ones in turns: loftmir-loft 2 mm 30.44 -> 28.90 s, extension spring 1 mm 39.48 -> 39.53, sprockets 2 mm 12.46 -> 12.37, refused in both.
 - Fillets: the 85 as on core's own CLI, neg972 closed; core14, slow11, 42 single ones 0 worse; Fillet 4 172 -> 128 ms. In turns, 7 pairs: crash957 0.03 -> 0.25 s (limit +0.3), linear-rail 2 mm 0.46 -> 0.56, screws 0.50 -> 0.68, valve-config 0.64 -> 0.64. 2450 picks at 1 mm: 11 Ok before and not now, **all exempt** (store/exempt33.json). On vibe2: the 322 at 2 and 0.5 mm 0 worse, 35 newly Ok, 8 other bodies; p1 85 of 110, 0 worse (25 had no document there; they pass on the Mac).
 - Volume check (lead 12:19), bin/filvol.py, runs in filbodies.sh: expected change from the sharp edges a round took away. Flags the five exempt picks (c2-loft-paths-guides +225.7 mm³, -10.5 expected), none of the candidate's 82 bodies. Not run yet on the 8 other bodies and 35 newly Ok of the 322. The missing round is core's ticket FILLET-FACE-FOOT-LOOP.
-- Takes, first spark ticket (10 of touched2): 0 worse than v0.4.113 (fb6ed549-touched2.txt), 4 further or matching now.
+- Takes touched2 (21): 15 as v0.4.113, 5 better, 1 open (above).
 
 **Running units (suffix -9092bc31), results under /root/qa-scratch:**
-- **spark:** qa-takes, qa-takes2 -> suites/main1224/9092bc31-{touched2,touched1,new1225b}.txt. Order: touched2 part 2 (from 12:42), touched1 x2 (to about 14:00), new1225b x4 (to about 16:20; about 176 steps a minute). ~/keep/qa/requeue.py there reorders my own waiting tickets. Compare the misses with v0.4.113's (fb6ed549-touched1/2.txt, -49.txt).
-- **ymini:** qa-st0: the 77 Shells that looked slower under load, both versions in turns, longest first, 58 min at most, waits for the build slot (ticket 1798202337.31277) -> compat/9092bc31-st0.raw and .raw2; only ymini's times count (lead 12:46), so ymini2's half was given back. qa-mac: only MACDIFF is left, it waits for the Linux half on vibe2.
-- **ymini2:** qa-late (nothing to repeat), the 43 picks (compat/9092bc31-never43.txt), qa-shapes (compat/9092bc31-shapes-final.txt).
-- **vibe2, one slot, in this order:** quick Shells (p3, from 12:37), compat-remote.sh (qa-cand: **Ok to Error on Linux**), look 2-6 (qa-oldlook -> suites/oldlook/9092bc31.txt; judge each new difference by its commit), bool's ball-part.sh, qa-again (72 older takes), p1b (25 picks). My finished runs there were deleted 12:46 (82 -> 77 %).
+- **spark:** the 12 edgemid plays, then touched1 (part1b, part 2), then new1225b x4 -> suites/main1224/9092bc31-{touched1,new1225b}.txt. ~/keep/qa/requeue.py there reorders my own waiting tickets. Compare the misses with v0.4.113's (fb6ed549-touched1/2.txt, -49.txt).
+- **ymini:** qa-st0: the 77 Shells (with four sprocket ones 81) that looked slower under load, both versions in turns, longest first, 58 min at most, waits for the build slot (ticket 1798202337.31277) -> compat/9092bc31-st0.raw and .raw2; only ymini's times count (lead 12:46), so ymini2's half was given back. qa-mac: only MACDIFF is left, it waits for the Linux half on vibe2.
+- **ymini2:** qa-shapes (compat/9092bc31-shapes-final.txt, waits for the build slot), then Boundary surfaces (qa-patches).
+- **vibe2, one slot, in this order:** look 2-6 from 13:18 (qa-oldlook -> suites/oldlook/9092bc31.txt; judge each new difference by its commit), bool's ball-part.sh, maclin/lc.sh (MACDIFF), p1b (25 picks), walkpriv (shapes of the private documents), qa-again (72 older takes, last).
 - Verdict: `bin/cand1225.sh verdict 9092bc31ff24ec9209e69540848bea821e83da42`. Leave the exempt picks out; name what isn't measured.
-- Next command if nothing has fired: `date -u; tail -n +3067 /tmp/lead/qa-alerts; systemctl list-units 'qa-*9092bc31*'`.
+- Next command if nothing has fired: `date -u; tail -n +3072 /tmp/lead/qa-alerts; systemctl list-units 'qa-*9092bc31*'`.
 
 **Known, not faults:** pictures doc-help-menu 04, fs-profile-total-badge 14 and 16, docs-import-modal-options dark 06-12 (clock, measured times, or v0.4.113 differs from itself); sm-hem-edge 06 is as live (psui's 1d5c8f90b4). 1844be5804's compare: 10 real, all these, 1665 the same, plane clicks 18 of 18.
 ymini2 qa-cut is a link to qa-cut-keep (mac-prune.sh skips links).
