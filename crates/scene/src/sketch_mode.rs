@@ -5130,16 +5130,19 @@ impl SketchEditor {
                 let end = self.extend_end.take().unwrap_or(EntityId(0));
                 // An end reaching a curve selects that curve alone (live te150-ext-twice s45, sk553-extend-two-click s40: its
                 // length in the status bar), as does the click on another curve the end doesn't reach (live hm1219-sktools-extend
-                // s151, s165, extend2 s144; not extend2 t1 s130); one ending in empty space leaves nothing selected (live
-                // hm1219-sktools-extend3 E2, E5, t1 = t2).
-                let from = self.extend_from.take();
+                // s151, s165, extend2 s144; not extend2 t1 s130) and on the line itself (live te151-ext-reopen s35); one ending in
+                // empty space leaves nothing selected (live hm1219-sktools-extend3 E2, E5, t1 = t2).
+                let line = self.extend_from.take().filter(|l| {
+                    let off = |at: DVec2| data.sketch.distance_to(*l, at).unwrap_or(f64::MAX);
+                    off(q) < 1e-9 && off(p) <= self.world_per_px * CURVE_REACH_PX
+                });
                 if data.sketch.set_point(end, q).is_err() {
                     return EditOutcome::redraw();
                 }
                 if let Some(c) = on {
                     let _ = data.sketch.add_constraint(ConstraintKind::Coincident { a: end, b: c });
                 }
-                self.selection = on.or(hovered.filter(|c| Some(*c) != from)).filter(|c| !is_point(&data.sketch, *c)).into_iter().collect();
+                self.selection = on.or(hovered).filter(|c| !is_point(&data.sketch, *c)).or(line).into_iter().collect();
                 data.sketch.solve();
                 prune_exprs(data);
                 EditOutcome::changed()
@@ -21807,6 +21810,15 @@ mod tests {
         assert!((data.sketch.curve(l2).unwrap().end_point() - v(0.04, 0.10)).length() < 1e-9, "extended into empty space");
         assert_eq!((ed.extend_from, ed.selection.clone()), (None, vec![]), "nothing selected");
         assert_eq!(ed.shown_extend_line(), None);
+        // Live te151-ext-reopen s35: shortened by a click on the line itself, it stays selected.
+        click(&mut ed, &mut data, v(0.04 - 2.0 * PX, 0.10));
+        click(&mut ed, &mut data, v(0.03, 0.10 + 2.0 * PX));
+        assert!((data.sketch.curve(l2).unwrap().end_point() - v(0.03, 0.10)).length() < 1e-9, "shortened");
+        assert_eq!((ed.extend_from, ed.selection.clone()), (None, vec![l2]), "the line itself");
+        // By its end too, the end lit (the take's own click, in a tilted view).
+        click(&mut ed, &mut data, v(0.03 - 8.0 * PX, 0.10));
+        click(&mut ed, &mut data, v(0.03 - 3.0 * PX, 0.10));
+        assert_eq!((ed.extend_from, ed.selection.clone()), (None, vec![l2]), "the line itself, by its end");
     }
 
     #[test]
