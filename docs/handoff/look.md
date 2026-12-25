@@ -1,4 +1,4 @@
-# look: handoff (2026-12-25, 11:45 UTC)
+# look: handoff (2026-12-25, 13:15 UTC)
 
 Owns the icons, the 3D view's look and the view cube, and the new look of Documents, Preferences, company settings, history, releases, Feature Studio, section view, Isolate, the analysis panels, tool search, shortcuts, help
 (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`). The new look shows only with `NOSHAPE_THEME=light|dark`; Classic is to stay v0.4.111's, pixel for pixel.
@@ -13,45 +13,47 @@ Owns the icons, the 3D view's look and the view cube, and the new look of Docume
 - `bin/s3` on spark (= `5cb2a399c2`): design's Classic compare reads it; leave it until design says it is done.
 - Never wait for the lead; end the turn at 180k. Read crops of what is suspect, never whole pictures (sessions reached 331k and 246k).
 
-## Done: look-screens is on main (`e38c0a655d`, 10:56), in the 17:00 release
+## Done: look-screens (`e38c0a655d`) and look-narrow (`eef78eec2b`, 12:41) are on main, both in the 17:00 release
 
-start-ui's tests ran 20 times green on ymini. Its worktree and its copies on spark, vibe2, ymini and ymini2 are removed.
+look-narrow's clippy and tests were clean on all its crates. Not compared with v0.4.111 yet: the workflow window in Classic (in the code everything changed there sits behind `floating()`); run `ns` below does it, a difference is fixed on top.
+**To remove now:** the worktree `look-next` with its copies `~/agents/look-next` on spark and `~/noshape-host/agents/look-next` on ymini and ymini2 (look first that nothing runs in them), the tags `look-s1`, `look-narrow-old`, `look-panels-old`. `b16.sh` builds look-next: change its path to look-panels and its binary to `s7` first.
 
-## NOW 1: look-narrow (worktree `look-next`, branch `agent/look-narrow`, `b7838465c5`, 13 commits): rebased on main `6a50257001` at 11:12, no conflicts, NOT queued yet
+## NOW 1: pictures, run `ns` on spark (unit `look-chain6`, waits)
 
-New look only: windows of 900 x 560, whole icons in the bars, the shared gaps and dropdowns, release settings, workflow labels, the readable blue row of a comparison. Tag `look-narrow-old` = before the rebase.
-- Style guard passes. Unit `look-la` (ymini2, `la.finished` 11:22): ui, theme, app-core, start-ui, preferences-ui, variable-studio-ui, release-ui, history-ui, feature-studio-ui: **clippy 0, tests 0**.
-- Unit `look-lb` (ymini, waits in its queue): part-studio-ui, assembly-ui, noshape: `lb.log`, `lb.finished`. **No result yet.** Before the rebase the same crates' checks were clean.
-- `s6` on spark was built from the rebased source (11:16). Unit `look-chain6` plays `ns` with it, no result at 11:43 (`ns.finished`; pictures in `win/ns/`):
-  - `u-min/{light,dark}`: `s-tb-sketch`, `s-tb-asm` (no arrow or icon cut in the toolbars), `s-ver-filter-types`, `s-ver-restore-confirm`: judge as crops at 200 %.
-  - `u12/{light,dark}/s-ver-compare-no-differences/04.png`: the blue row readable in dark, then **show-compare**: `python3 keep.py doc-versions-tabs <from> /root/lead-scratch/design/show-compare-{light,dark}.png`; path to the lead.
-  - `clu1` (v0.4.111) against `clu2` (`s6`), `classic-{light,dark}/s-rel-workflow-px`: the workflow window, opened by a click at 1270,120 because v0.4.111 has no mark on that menu entry. `python3 ccmp2.py ns` writes `ns.cmp`.
-- Classic (`nk.cmp`, 154 pictures of the changed scenes, before the rebase): nothing of ours differs (temp folder's name, version number, a 7 px clock digit). The only page not compared is the workflow window above.
-- **When lb and ns are clean:** `systemd-run --unit=look-land -E HOME=/root -E PATH="$PATH" bash /root/look-scratch/land1.sh look-next lnarrow`; read `lnarrow.finished` for QUEUED, then **tell design at once** (id in roster.md, agent_status first;
-  over 200k: through the lead): design-screens builds on it.
+The lead put qa's release checks first (`/root/lead-scratch/spark/lead-qa-first2.sh`): all other tickets lie in `~/.slot-aside-qa` and come back by themselves. Never move them by hand. **No picture was retaken yet**; show-compare is still the one from 24 Dec 22:49.
+38 jobs with `s6` (= look-narrow as it landed), result `ns.finished`, pictures in `win/ns/`. Wait with `wake.sh pc ns` in the background.
+- `u-min/{light,dark}`: `s-tb-sketch`, `s-tb-asm` (no arrow or icon cut), `s-ver-filter-types`, `s-ver-restore-confirm`: crops at 200 %. In dark also help, system check, tool search, Preferences.
+- `u12/{light,dark}/s-ver-compare-no-differences/04.png`: the blue row readable in dark, then `python3 keep.py doc-versions-tabs <from> /root/lead-scratch/design/show-compare-{light,dark}.png`.
+- `u12/{light,dark}`, the next screens: `s-tool-search-fil`, `s-win-help`, `s-win-syscheck`, `lk-prefs`, `lk-prefs3`, `s-prefs-page`, `s-rel-obsolete`, `s-ver-create-version-named`, `s-ver-merge-dialog`, `s-ver-restore-confirm`. What NOW 2 lists as fixed still shows its old state in them.
+- `clu1` (v0.4.111) against `clu2`, `classic-{light,dark}/s-rel-workflow-px`: `python3 ccmp2.py ns` writes `ns.cmp`.
+- **Then one message to the lead with the paths** of Compare and the narrow windows (lead's order, 11:45).
 
-## NOW 2: section view, Isolate and the analysis panels (worktree `look-panels`, branch `agent/look-panels`, `d3741caa00`)
+## NOW 2: look-panels (worktree and branch of that name, `c6c099b99f`, 6 commits on design's `765735adf4`)
 
-One commit on design's `b873646cb8` (design-screens), because it uses the shared parts there; it lands after design-screens (rebase then). Never seen in a picture yet.
-- What was wrong: Isolate cut off "Select transparent geometry", gaps down to 1 px in the section view, fields of three heights, the draft panel ran out of the window's bottom.
-- Now like the approved Mate dialog: 244 px wide (`dialog_width`), fields by `os_ui::query_box`, settings as switches (`panel_check`, `panel_box` in analysis_tools.rs), number fields 32 high (`QuantitySpec::tall()`), `pane_text`, `pane_row`, `group_label` in crates/ui.
-  Also Flatten and the assembly's Interference detection. Classic's branches kept; compare them with v0.4.111 before it lands (scenes `s-analysis-*`, `s-section-view-*`, `s-part-row-isolate-panel`, `chk21-isolate`, `chk21-section-front-plane`).
-- Unit `look-pa` on ymini2: clippy and tests of ui, app-core, part-studio-ui, assembly-ui, on a clone of look-next's build folder; no result yet (`pa.log`, `pa.finished`).
-- Style guard (`guard/p` in look-panels): mine pass; it stops at crates/app size 611 (610 allowed) and drawing-ui radius 96 (95), crates this commit doesn't change except for the lowered counts in `style_guard.txt`.
-- Then: build it on spark as a binary of its own, play the scenes above in the new look, light and dark, 1600 x 1000 and 900 x 560; crops at 200 %.
+It lands after design-screens (rebase on main then; design rebased onto look-narrow and lands once its checks are clean). New look only, no picture yet of any of it:
+- Section view, Isolate, the analysis panels, Draft, Flatten in the Mate dialog's layout (`dialog_width`, `group_label`, `pane_text`, `pane_row`, `QuantitySpec::tall()`, `panel_check`); picks and results are design's shared rows (`query_row`, `query_x`, `result_box`, `result_row`). The assembly's Interference panel is design's own.
+- System check: even gaps between the rows. Preferences' header reads "My account > Preferences" with a chevron, like the company settings'.
+- Release dialog: its buttons all have the control height (they were 30, 32 and 34). History: the open workspace's name stands under the versions' (it was 4 px to the right).
+- Merge and restore dialogs: one margin (`modal.pad`), tiles as wide as the dialog with their text centred, the table's rows as list rows without lines.
+- **Checks:** tests of ui, app-core, part-studio-ui, assembly-ui, preferences-ui, noshape passed at 13:02 (`pb.finished`) on `2af7bca3cd`; clippy then found one unused variable, removed since. **Not compiled since `2af7bca3cd`:** unit `look-pc` on ymini2 runs clippy on those crates and release-ui, history-ui with the newest source (`pc.log`, `pc.finished`; at 13:10 it waited behind core-regr). Then: tests of app-core, release-ui, history-ui, preferences-ui, noshape.
+- Style guard (`guard/p`) passes.
+- **Then:** build it on spark as `s7`; play `s-analysis-*`, `s-section-view-*`, `s-part-row-isolate-panel`, `chk21-isolate`, `chk21-section-front-plane`, `s-win-syscheck`, `s-prefs-page`, `s-rel-obsolete`, `s-ver-merge-dialog`, `s-ver-restore-confirm` in light and dark at 1600 x 1000 and 900 x 560; crops at 200 %; the same scenes in Classic against v0.4.111 (dark must be really dark).
 
 ## My screens and their state
 
 | Screen | State |
 |---|---|
-| Documents, shortcuts, custom properties, numbering, Feature Studio and its search, release settings, workflow, history | on main or in look-narrow; pictures clean at 200 % and shown to the user or taken by the lead |
-| Compare | on main, the blue row in look-narrow; picture to be replaced (NOW 1) |
-| Section view, Isolate, analysis panels (draft, thickness, curvature, deviation, interference, connection, zebra, reflection, dihedral, flatten) | NOW 2 |
-| Tool search (command palette) | restyled, on main; no new-look picture judged at 200 %: scene `s-tool-search-fil` |
-| Help window, system check, About | restyled, on main; help looked clean in a small overview at 900 x 560 (`s-win-help`), not judged at 200 %, not shown |
-| Release dialog | on main; `show-release` is from 24 Dec 22:49, take it again (`s-rel-obsolete`, `s-rel-view-workflow` before the menu) |
-| Preferences | on main; `show-prefs`, `show-prefs-dialog`, `show-prefs-keys` are from 24 Dec 15:47, take them again |
-| Empty history, Create version, restore and merge dialogs | on main; `show-history-empty` is from 24 Dec 22:02, the dialogs not shown |
+| Documents, shortcuts, custom properties, numbering, Feature Studio and its search, release settings, workflow, history | on main; pictures clean at 200 % and shown to the user or taken by the lead |
+| Compare | on main with the readable blue row; picture to be replaced (NOW 1) |
+| Section view, Isolate, analysis panels (draft, thickness, curvature, deviation, interference, connection, zebra, reflection, dihedral, flatten) | NOW 2, no picture yet |
+| Tool search (command palette) | restyled, on main; no new-look picture judged at 200 %: `s-tool-search-fil` in `ns` |
+| Help window | clean in the crops I looked at at 200 % (900 x 560, light); not shown yet |
+| System check | fix in NOW 2; picture after `s7` |
+| About | restyled, on main; no scene yet, not judged |
+| Release dialog | clean at 200 % (900 x 560) but for the buttons' height, fixed in NOW 2; `show-release` is from 24 Dec 22:49, take it again with `s7` |
+| Preferences | top of the page clean at 200 %; header changed in NOW 2; `show-prefs`, `show-prefs-dialog`, `show-prefs-keys` are from 24 Dec 15:47, take them again with `s7` |
+| Merge and restore dialogs | rebuilt in NOW 2, no picture yet |
+| Empty history, Create version | on main; `show-history-empty` is from 24 Dec 22:02, Create version not judged (`ns` has it) |
 | Icons, 3D view, view cube | on main; nothing open but the list below |
 
 In that order after NOW 2.
@@ -60,7 +62,7 @@ For design (its list): the Custom tables panel is still square and flush with th
 
 A run can play first in another's ticket: its name in `v3/first-<other run>` (copied to spark), then `np.sh <run>` fetches it.
 
-**Then:** when look-narrow has landed, remove `~/agents/look-next` on the hosts and the worktree, the tags `look-s1` and `look-narrow-old`; `~/tmp/look` on spark only once design is done with `bin/s3`.
+`~/tmp/look` on spark goes only once design is done with `bin/s3`.
 
 - Toolbars: `toolbar_room` and `toolbar_set_gap` (shell.rs) give the fit the new look's own widths; test `the_toolbar_never_cuts_a_tool_off` (500 to 2000 px, with linked custom features too).
 - **The style guard binary knows its worktree from when it was compiled**: `CARGO_MANIFEST_DIR=$PWD rustc --edition 2024 --test tests/style_guard.rs -o /root/look-scratch/guard/n` in that worktree's crates/app first. On `8226090b3c` it passes.
@@ -70,7 +72,7 @@ A run can play first in another's ticket: its name in `v3/first-<other run>` (co
 **Two traps.** Never stop a compile: a killed one left stale objects and drew a red part (check the pixel at 940,470 of `lk-show/01.png`, light about 167,169,171). And rb.sh keeps file times: `touch -c` files edited while
 a run of the same worktree was building, or the next run compiles the old ones.
 
-**How to run, `/root/look-scratch`:** `b16.sh` builds look-next on spark as `s6` (touches the changed files first, refuses a build that is the same as before); `ks.sh <run> [apps]` shoots `v3/jobs-<run>.txt` there in one ticket into `win/<run>/` and survives a dropped connection; `col.sh <run>` only fetches; a run without `done` was
+**How to run, `/root/look-scratch`:** `c3.sh <name> <host> <worktree> <crates>` is clippy alone; `syncq.sh <worktree> <mac> [commits]` hands the newest source to a run that still waits in a Mac's queue. `b16.sh` builds look-next on spark as `s6` (touches the changed files first, refuses a build that is the same as before); `ks.sh <run> [apps]` shoots `v3/jobs-<run>.txt` there in one ticket into `win/<run>/` and survives a dropped connection; `col.sh <run>` only fetches; a run without `done` was
 cut off: run the missing jobs. `ccmp2.py <run>` writes `<run>.cmp` (second box leaves the update bar out). `sheet11.py <out> u11 <scene/nn> x y w h…` light above dark at 200 %, `pairs.py`, `small.py` overviews. design's `ground_lines.py` lists lines on the ground (dimmed studios,
 dialogs' own edges, key caps are harmless). `r3.sh <after> <name> <host> <worktree> <crates>` is clippy and tests once `<after>.finished` is there (`go.finished` is); it never falls back to vibe2. `v3/sc` holds the scenes, `v3/host/job.sh` one window; names ending in `-min` run at 900 x 560.
 Start everything detached: `systemd-run --unit=look-<x> -E HOME=/root -E PATH="$PATH" bash …`. land.sh takes over 10 minutes at times.
@@ -99,7 +101,7 @@ The style guard runs here in seconds: `cd crates/app; LOWER_STYLE_GUARD=1 CARGO_
 
 ## Worktrees
 
-- look-next (branch `agent/look-narrow`) and look-panels (branch `agent/look-panels`), both above; look-notes only for this file: `git checkout --detach origin/main` there, commit it by name (never `-a`), land. Three is the limit.
+- look-panels (branch `agent/look-panels`), look-next (landed, to be removed); look-notes only for this file: `git checkout --detach origin/main` there, commit it by name (never `-a`), land. Three is the limit.
 - `agent/look-window` stays in git for its pictures-only commits (the shadow, the `NOSHAPE_PICTURES` switch); never to land.
 - `agent/look-revert` (`1211020d21`) takes back the first 21 commits; only for a failure that can't be fixed.
 
