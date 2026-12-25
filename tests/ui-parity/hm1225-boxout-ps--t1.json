@@ -1,0 +1,806 @@
+{
+ "name": "hm1225-boxout-ps--t1",
+ "about": "outside a sketch: one thing selected, a box across the lowest corner (on-) or over nothing (off-): quick, still for 600 ms first, or 6 px in the first 500 ms; then a click on empty 1.2 s later, then a second one",
+ "source": "live2 (lead 12-23 14:4x): natural sketch sessions, synthetic",
+ "area": "part-studio",
+ "start": "block",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c432/js/selsamp.js",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     12,
+     18,
+     10
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     12,
+     18,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "on-quick-before"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 600
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c432/js/selsamp.js",
+   "quick": true
+  },
+  {
+   "do": "drag",
+   "burst": true,
+   "hold_ms": 420,
+   "lead_ms": 60,
+   "move_ms": 300,
+   "moves": 15,
+   "quick": true,
+   "from": {
+    "vertex": [
+     40,
+     0,
+     0
+    ],
+    "dpx": [
+     40,
+     30
+    ]
+   },
+   "to": {
+    "vertex": [
+     40,
+     0,
+     0
+    ],
+    "dpx": [
+     -20,
+     -30
+    ]
+   },
+   "then_click": {
+    "on": {
+     "empty": true
+    },
+    "after_ms": 1200
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c432/js/selsamp.js",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "on-quick"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "on-quick-2nd"
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     12,
+     18,
+     10
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     12,
+     18,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "on-wait600-before"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 600
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c432/js/selsamp.js",
+   "quick": true
+  },
+  {
+   "do": "drag",
+   "burst": true,
+   "hold_ms": 960,
+   "lead_ms": 600,
+   "move_ms": 300,
+   "moves": 15,
+   "quick": true,
+   "from": {
+    "vertex": [
+     40,
+     0,
+     0
+    ],
+    "dpx": [
+     40,
+     30
+    ]
+   },
+   "to": {
+    "vertex": [
+     40,
+     0,
+     0
+    ],
+    "dpx": [
+     -20,
+     -30
+    ]
+   },
+   "then_click": {
+    "on": {
+     "empty": true
+    },
+    "after_ms": 1200
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c432/js/selsamp.js",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "on-wait600"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "on-wait600-2nd"
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     12,
+     18,
+     10
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     12,
+     18,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "on-slow6-before"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 600
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c432/js/selsamp.js",
+   "quick": true
+  },
+  {
+   "do": "drag",
+   "burst": true,
+   "hold_ms": 5060,
+   "lead_ms": 0,
+   "move_ms": 5000,
+   "moves": 60,
+   "quick": true,
+   "from": {
+    "vertex": [
+     40,
+     0,
+     0
+    ],
+    "dpx": [
+     40,
+     30
+    ]
+   },
+   "to": {
+    "vertex": [
+     40,
+     0,
+     0
+    ],
+    "dpx": [
+     -20,
+     -30
+    ]
+   },
+   "then_click": {
+    "on": {
+     "empty": true
+    },
+    "after_ms": 1200
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c432/js/selsamp.js",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "on-slow6"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "on-slow6-2nd"
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     12,
+     18,
+     10
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     12,
+     18,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "off-quick-before"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 600
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c432/js/selsamp.js",
+   "quick": true
+  },
+  {
+   "do": "drag",
+   "burst": true,
+   "hold_ms": 420,
+   "lead_ms": 60,
+   "move_ms": 300,
+   "moves": 15,
+   "quick": true,
+   "from": {
+    "sketch_point": [
+     103.9503,
+     -93.7618
+    ]
+   },
+   "to": {
+    "sketch_point": [
+     87.4284,
+     -77.2399
+    ]
+   },
+   "then_click": {
+    "on": {
+     "empty": true
+    },
+    "after_ms": 1200
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c432/js/selsamp.js",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "off-quick"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "off-quick-2nd"
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     12,
+     18,
+     10
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     12,
+     18,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "off-wait600-before"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 600
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c432/js/selsamp.js",
+   "quick": true
+  },
+  {
+   "do": "drag",
+   "burst": true,
+   "hold_ms": 960,
+   "lead_ms": 600,
+   "move_ms": 300,
+   "moves": 15,
+   "quick": true,
+   "from": {
+    "sketch_point": [
+     103.9503,
+     -93.7618
+    ]
+   },
+   "to": {
+    "sketch_point": [
+     87.4284,
+     -77.2399
+    ]
+   },
+   "then_click": {
+    "on": {
+     "empty": true
+    },
+    "after_ms": 1200
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c432/js/selsamp.js",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "off-wait600"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "off-wait600-2nd"
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     12,
+     18,
+     10
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     12,
+     18,
+     10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "off-slow6-before"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 600
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c432/js/selsamp.js",
+   "quick": true
+  },
+  {
+   "do": "drag",
+   "burst": true,
+   "hold_ms": 5060,
+   "lead_ms": 0,
+   "move_ms": 5000,
+   "moves": 60,
+   "quick": true,
+   "from": {
+    "sketch_point": [
+     103.9503,
+     -93.7618
+    ]
+   },
+   "to": {
+    "sketch_point": [
+     87.4284,
+     -77.2399
+    ]
+   },
+   "then_click": {
+    "on": {
+     "empty": true
+    },
+    "after_ms": 1200
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c432/js/selsamp.js",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300
+  },
+  {
+   "do": "shot",
+   "name": "off-slow6"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "off-slow6-2nd"
+  }
+ ]
+}
