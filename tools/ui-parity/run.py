@@ -2530,6 +2530,30 @@ def fs_version_line(state, scenario, is_live):
     return sub(state)
 
 
+def held_drawing_positions(steps, ours_steps):
+    """While a drag is held in a drawing live's document still has every view and annotation where it was before (it
+    writes them on release); ours reads where they are drawn. Ours takes live's there while live's haven't changed
+    (hm1224-drw-viewdrag2, -sectiondrag); the release compares them."""
+    def places(st):
+        d = (st or {}).get("drawing")
+        return {(k, i, x.get("name") if k == "views" else x.get("kind")): x["position"] for k in ("views", "annotations") for i, x in enumerate(d.get(k) or []) if isinstance(x, dict) and x.get("position")} if isinstance(d, dict) else {}
+    held, before = False, {}
+    for s in steps:
+        do = s.get("do") or {}
+        now = places(s.get("state"))
+        if do.get("do") in ("drag", "release"):
+            held = do.get("do") == "drag" and bool(do.get("hold"))
+        if not held:
+            before = now or before
+            continue
+        before = before or now
+        o = ours_steps.get(s.get("step")) or {}
+        if not now or now != before or places(o.get("state")).keys() != now.keys():
+            continue
+        for (k, i, _), at in now.items():
+            o["state"]["drawing"][k][i]["position"] = at
+
+
 def compare(live, ours, whole_document=True):
     """(matched steps, total steps, first difference or None). `whole_document`: the scenario starts on a whole
     document or a page (README "Documents, tabs and preferences"); otherwise live's runner works in a lane copy whose
@@ -2542,6 +2566,7 @@ def compare(live, ours, whole_document=True):
         pairs = []
     clipboard_free = not copies(live)
     ours_steps = {s.get("step"): s for s in ours.get("steps", [])}
+    held_drawing_positions(live.get("steps", []), ours_steps)
     # Live still loading: a menu click that changed nothing in live but close the menu, followed by a wait for its
     # result (the pasted tab of doc-tab-menu-copy-paste shows ~1 s later); ours, done at once, is compared after the
     # wait.
