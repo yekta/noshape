@@ -896,6 +896,11 @@ pub fn fit_tool_menu(menu: gpui_kit::component::menu::PopupMenu, window: &Window
     menu.scrollable(true).native_scrollbar(true).tool_list(true).row_inset(noshape_ui::apart(1.)).max_h(window.viewport_size().height * 0.75)
 }
 
+/// [`fit_tool_menu`] of a split tool's arrow: from the tool's left edge in the new look, the arrow's own in Classic.
+pub fn fit_split_menu(menu: gpui_kit::component::menu::PopupMenu, window: &Window) -> gpui_kit::component::menu::PopupMenu {
+    fit_tool_menu(menu, window).shift_x(px(if noshape_ui::floating() { -TOOL_CELL } else { 0. }))
+}
+
 /// The drawing toolbar's caret cell: live drawing/08 shows a filled 8 x 4 px blue
 /// triangle (`#2767ae`) there instead of the Part Studio's dark chevron.
 pub fn tool_caret_blue(id: impl Into<ElementId>, _: &App) -> Button {

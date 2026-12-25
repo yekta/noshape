@@ -3149,12 +3149,12 @@ impl StartView {
         // 2 px #3e94ff ring, while its menu is open and after Esc closes it
         // (the focus comes back) until Tab or a press elsewhere moves the
         // focus; hover #769fcc too. Not themed.
-        let lit = crate::os_ui::dropdown_open("create-dd", cx) || self.create_focus.is_focused(window);
+        let (open, focused) = (crate::os_ui::dropdown_open("create-dd", cx), self.create_focus.is_focused(window));
         let create = div()
             .id("create")
             .map(|d| crate::ui_script::mark(d, || "button:Create".into()))
             .track_focus(&self.create_focus)
-            .map(|d| noshape_ui::start_create(d, lit))
+            .map(|d| noshape_ui::start_create(d, &self.create_focus, open, focused))
             .on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, window, cx| {
                 this.create_press = true;
                 window.focus(&this.create_focus, cx);
