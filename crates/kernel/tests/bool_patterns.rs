@@ -1012,14 +1012,36 @@ fn a_face_of_revolution_and_tori_on_its_axis_meet_in_circles() {
     assert!((v - c.summary.volume).abs() <= 1e-7 * r.shape.area().unwrap(), "volume {v} against OCCT's {}", c.summary.volume);
 }
 
-/// A document's cuts by a pattern of 8 cutters (recorded, parity): noshape's Boolean declines the first late (a short
-/// section from a cutter's corner, found after OCCT's sections), so in its feature type's scope the next cut goes
-/// straight to OCCT's; OCCT's results both.
+/// A shaft's cuts by spline cutters whose rims touch it at their corners (cf-straight-spline, 8 and 12 cutters,
+/// recorded): OCCT's sections there in pieces up to 16 um long beside each corner, a vertex on the cutter's edge at
+/// each or a decline; ours, every cutter's corner one vertex, faces, edges and volume as OCCT's.
+#[test]
+fn cutters_whose_rims_touch_a_shaft_at_their_corners_cut_as_occt() {
+    let _ = k::set_working_scale(1000.0);
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/booleans");
+    for name in ["71dac1decbc5653c", "f901b748bdc19fac", "1abdab7d91d58819"] {
+        let c = k::bool_corpus::load(&dir, name).expect("a case");
+        k::set_rust_boolean_only(true);
+        let r = k::boolean(c.op, &c.objects, &c.tools, &c.opts);
+        let why = k::last_rust_decline();
+        k::set_rust_boolean_only(false);
+        let r = r.unwrap_or_else(|e| panic!("{name}: noshape's Boolean declined: {why} ({e})"));
+        assert!(r.shape.is_valid(), "{name}");
+        let counts = [k::ShapeType::Face, k::ShapeType::Edge, k::ShapeType::Vertex].map(|t| r.shape.count(t));
+        assert_eq!(counts, [c.summary.faces, c.summary.edges, c.summary.vertices], "{name}");
+        let v = r.shape.volume().unwrap();
+        assert!((v - c.summary.volume).abs() <= 1e-6 * c.summary.volume, "{name}: volume {v} against OCCT's {}", c.summary.volume);
+    }
+}
+
+/// A document's cuts by a pattern of cutters (cf-straight-spline, recorded): noshape's Boolean declines the first late
+/// (a seam off its line, found after OCCT's sections), so in its feature type's scope the next cut goes straight to
+/// OCCT's; OCCT's results both.
 #[test]
 fn a_late_decline_sends_the_like_straight_to_occt() {
     let _ = k::set_working_scale(1000.0);
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/booleans");
-    let (a, b) = (k::bool_corpus::load(&dir, "71dac1decbc5653c").expect("a case"), k::bool_corpus::load(&dir, "f901b748bdc19fac").expect("a case"));
+    let (a, b) = (k::bool_corpus::load(&dir, "951b506a4120e56c").expect("a case"), k::bool_corpus::load(&dir, "b47c832e5fd5a8e0").expect("a case"));
     let run = |c: &k::bool_corpus::Case| {
         let r = k::boolean(c.op, &c.objects, &c.tools, &c.opts).expect("the cut");
         let v = r.shape.volume().unwrap();
@@ -1028,11 +1050,11 @@ fn a_late_decline_sends_the_like_straight_to_occt() {
     };
     let memo = std::sync::Arc::new(k::DeclineMemo::default());
     memo.scope("pattern", || {
-        assert_eq!(run(&a).1, "a short section from a corner");
+        assert_eq!(run(&a).1, "a seam off a ruling");
         assert_eq!(run(&b).1, "not tried (an earlier path took it)");
     });
     // (Another feature type, or none: tried.)
-    memo.scope("another", || assert_eq!(run(&b).1, "a short section from a corner"));
+    memo.scope("another", || assert_eq!(run(&b).1, "a seam off a ruling"));
 }
 
 /// Parity documents' fuses of flat sheets whose tools share edges (recorded): OCCT's route grouped the tools as apart
@@ -2161,8 +2183,7 @@ fn an_inside_out_tool_declined_first() {
 }
 
 /// A part cut by 12 copies of a filleted tool (parity56 1abdab7d, recorded): its tools' tori and spheres taken as
-/// copies of one another made ours give 123 edges where OCCT gives 117; found as copies only by their cylinders,
-/// cones, extrusions and revolutions, the result is OCCT's (ours declines it).
+/// copies of one another made ours give 123 edges where OCCT gives 117 (a vertex 16 um from each tool's corner).
 #[test]
 fn copies_of_a_filleted_tool_cut_as_occt() {
     let _ = k::set_working_scale(1000.0);
