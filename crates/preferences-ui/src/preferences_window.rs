@@ -17,7 +17,7 @@ use crate::shortcuts::{self, Entry, KeyStyle, Recorded, Tab};
 use crate::theme::p;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::scroll::ScrollableElement as _;
-use gpui_kit::component::{Icon, IconName, TitleBar, WindowExt as _, h_flex, v_flex};
+use gpui_kit::component::{Icon, IconName, WindowExt as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use serde::{Deserialize, Serialize};
@@ -152,7 +152,7 @@ pub fn show(page: Page, cx: &mut App) {
         #[cfg(target_os = "linux")]
         window_decorations: Some(WindowDecorations::Client),
         app_id: Some("dev.noshape.noshape".into()),
-        ..TitleBar::window_options()
+        ..noshape_ui::window_options()
     };
     match crate::os_menu::open_window(options, cx, |window, cx| {
         window.set_window_title("My account — Noshape");
@@ -186,17 +186,12 @@ pub fn forget_if(id: WindowId, cx: &mut App) -> bool {
 /// The account pages' title bar: the logo, and the user at the right.
 pub fn account_title_bar(cx: &App) -> AnyElement {
     let pal = p();
-    TitleBar::new()
-        .h(px(crate::ui::navbar_h()))
-        .bg(pal.panel_inactive)
-        .border_b_1()
-        .border_color(pal.border)
-        .map(noshape_ui::page_top)
+    noshape_ui::title_bar(|bar| bar.h(px(crate::ui::navbar_h())).bg(pal.panel_inactive).border_b_1().border_color(pal.border))
         .child(
             h_flex()
                 .w_full()
                 .h_full()
-                .child(h_flex().gap(px(5.)).pl(px(8.)).child(crate::assets::icon("noshape-logo", 22., cx)).child(noshape_ui::brand().when(!noshape_ui::floating(), |d| d.font_weight(FontWeight::LIGHT)).child("Noshape")))
+                .child(crate::ui::logo("account-logo", cx).when(!noshape_ui::floating(), |d| d.font_weight(FontWeight::LIGHT)))
                 .child(div().flex_1())
                 .child(
                     h_flex()

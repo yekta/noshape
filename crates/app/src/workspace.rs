@@ -11,7 +11,7 @@ use crate::os_ui as os;
 use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use crate::os_ui::OsDropdownExt as _;
-use gpui_kit::component::{TitleBar, h_flex, v_flex};
+use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use crate::os_menu::OsContextMenuExt as _;
 use gpui_kit::*;
@@ -1024,10 +1024,7 @@ impl Workspace {
         // The current branch (Onshape shows the workspace name, e.g. "Main").
         let branch_name = doc.session.shown_workspace_name();
         let protected = doc.session.is_protected();
-        TitleBar::new()
-            .h(px(crate::ui::navbar_h()))
-            .bg(noshape_ui::ground_fill(noshape_ui::paint(noshape_ui::t().shell.navbar_fill)))
-            .border_b_0()
+        noshape_ui::title_bar(|bar| bar.h(px(crate::ui::navbar_h())).bg(noshape_ui::paint(noshape_ui::t().shell.navbar_fill)).border_b_0())
             .child(
                 h_flex()
                     .id("navbar")
@@ -1047,34 +1044,16 @@ impl Workspace {
                         }
                     }))
                     .child(
-                        // Onshape: the logo block ends at x 139, the logo 14 px in
-                        // (the title bar already pads 12 px on the left).
-                        h_flex()
-                            .id("navbar-logo")
+                        self.render_logo(cx)
                             .track_focus(&self.logo_focus)
-                            // A focused link: the browser's focus ring (a 2 px
-                            // border kept transparent otherwise, offset so the
-                            // logo doesn't move).
-                            .ml(px(-2.))
-                            .rounded(px(noshape_ui::t().radius.control))
-                            .border_2()
-                            .border_color(transparent_black())
-                            .focus(|s| s.border_color(gpui_kit::rgb(0x1651b0)))
                             .on_key_down(|ev: &KeyDownEvent, _, cx| {
                                 if ev.keystroke.key == "enter" {
                                     crate::files::show_start_window(cx);
                                 }
                             })
-                            .flex_none()
-                            // Live (part-studio/181): the ☰ ink starts at x 147.
-                            .w(px(125.))
-                            .gap(px(10.))
                             .cursor_pointer()
                             // Onshape: the logo goes to the documents page.
-                            .on_click(|_, _, cx| crate::files::show_start_window(cx))
-                            .child(crate::assets::icon("noshape-logo", 24., cx))
-                            // The wordmark: #4a4a4a, white in dark mode (live dk-921).
-                            .child(noshape_ui::brand().font_weight(FontWeight::NORMAL).when(!noshape_ui::floating(), |d| d.text_color(crate::theme::themed(0x4a4a4a, 0xffffff))).child("Noshape")),
+                            .on_click(|_, _, cx| crate::files::show_start_window(cx)),
                     )
                     .child(self.render_doc_menu(cx))
                     .child(match self.renaming_doc.as_ref() {
@@ -1130,7 +1109,7 @@ impl Workspace {
                     // Live (navigation/301): a version shows its name ("V1", #999) in the
                     // branch's place and no banner (its view-only bar is in the toolbar row).
                     // A protected workspace: a lock before its name (live wp-929).
-                    .when(protected && viewing_version.is_none(), |d| d.child(div().flex_none().mt(px(6.)).child(crate::assets::icon("lock", 14., cx))))
+                    .when(protected && viewing_version.is_none(), |d| d.child(div().flex_none().when(!noshape_ui::floating(), |d| d.mt(px(6.))).child(crate::assets::icon("lock", 14., cx))))
                     .child({
                         // Version and workspace names are the user's; a history entry keeps the workspace's. Its
                         // tooltip is the name; a click does nothing (live ws-1118 h1 / h2).
@@ -1143,6 +1122,28 @@ impl Workspace {
                     .child(self.render_help_menu(cx)),
             )
             .into_any_element()
+    }
+
+    fn render_logo(&self, cx: &App) -> Stateful<Div> {
+        if noshape_ui::floating() {
+            return crate::ui::logo("navbar-logo", cx);
+        }
+        // Onshape: the logo block ends at x 139, the logo 14 px in (the title bar already pads 12 px on the left).
+        h_flex()
+            .id("navbar-logo")
+            // A focused link: the browser's focus ring (a 2 px border kept transparent otherwise, offset so the logo doesn't move).
+            .ml(px(-2.))
+            .rounded(px(noshape_ui::t().radius.control))
+            .border_2()
+            .border_color(transparent_black())
+            .focus(|s| s.border_color(gpui_kit::rgb(0x1651b0)))
+            .flex_none()
+            // Live (part-studio/181): the ☰ ink starts at x 147.
+            .w(px(125.))
+            .gap(px(10.))
+            .child(crate::assets::icon("noshape-logo", 24., cx))
+            // The wordmark: #4a4a4a, white in dark mode (live dk-921).
+            .child(noshape_ui::brand().font_weight(FontWeight::NORMAL).text_color(crate::theme::themed(0x4a4a4a, 0xffffff)).child("Noshape"))
     }
 
     /// The active Part Studio's or Assembly's selection-count cursor number.
@@ -1177,10 +1178,11 @@ impl Workspace {
             .custom(navbar_variant(cx))
             .map(|d| noshape_app_core::ui_script::mark(d, || "button:Help".into()))
             // Live (part-studio/00): a filled dark "?" disc and a solid caret.
-            .child(h_flex().gap(px(6.)).child(crate::assets::icon("help", 20., cx)).child(crate::ui::glyph("ui-caret-down", 9., pal.text)))
+            .child(crate::ui::help_face(crate::ui::glyph("ui-caret-down", 9., pal.text), cx))
             .h(px(crate::ui::navbar_h()))
             .px(px(6.))
             .rounded(px(0.))
+            .map(noshape_ui::title_bar_menu)
             .os_dropdown_menu("help-menu-dd", false, |menu, _, _| crate::help_menu::items(menu))
             .into_any_element()
     }
@@ -1202,13 +1204,14 @@ impl Workspace {
         Button::new("doc-menu")
             .custom(navbar_variant(cx))
             // Live: the ☰ ink spans y 13–27.
-            .child(div().mt(px(1.)).child(crate::assets::icon("menu", 20., cx)))
+            .child(div().when(!noshape_ui::floating(), |d| d.mt(px(1.))).child(crate::assets::icon("menu", 20., cx)))
             .tooltip("Document menu")
             .map(|d| noshape_app_core::ui_script::mark(d, || "button:Document menu".into()))
             .w(px(32.))
             .h(px(crate::ui::navbar_h()))
             .p_0()
             .rounded(px(0.))
+            .map(noshape_ui::title_bar_button)
             .on_click(move |e, window, cx| {
                 use crate::doc_dialogs as dd;
                 use crate::os_menu::OsMenuItem as I;

@@ -14,6 +14,15 @@ use gpui_kit::*;
 pub fn navbar_h() -> f32 {
     noshape_ui::t().shell.navbar
 }
+/// The logo and the name at the start of a window's title bar.
+pub fn logo(id: &'static str, cx: &App) -> Stateful<Div> {
+    noshape_ui::logo(id, |size| assets::icon("noshape-logo", size, cx))
+}
+/// The "?" of a title bar's Help menu with its arrow (Classic's windows have their `own`).
+pub fn help_face(own: impl IntoElement, cx: &App) -> Div {
+    let arrow = if noshape_ui::floating() { crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., p().text).into_any_element() } else { own.into_any_element() };
+    h_flex().gap(px(noshape_ui::icon_gap(6.))).child(assets::icon("help", 20., cx)).child(arrow)
+}
 /// Feature / sketch / assembly / drawing toolbar (§3.2).
 pub fn toolbar_h() -> f32 {
     noshape_ui::t().shell.toolbar

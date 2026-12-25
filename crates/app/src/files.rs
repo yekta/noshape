@@ -82,14 +82,24 @@ struct DocLoading {
 }
 
 impl Render for DocLoading {
-    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let shown = self.since.elapsed() >= noshape_app_core::display_cache::LOADING_DELAY;
         gpui_kit::component::v_flex()
             .size_full()
             .bg(noshape_ui::paint(noshape_ui::t().progress.page))
-            .child(TitleBar::new().h(px(crate::ui::navbar_h())).when(noshape_ui::floating(), |bar| bar.bg(noshape_ui::paint(noshape_ui::t().shell.navbar_fill)).border_b(px(0.))))
+            .child(noshape_ui::title_bar(|bar| bar.h(px(crate::ui::navbar_h()))).when(noshape_ui::floating(), |bar| bar.child(crate::ui::logo("navbar-logo", cx))))
             .child(div().flex_1().relative().when(shown, |d| d.child(noshape_app_core::display_cache::loading_overlay(self.step))))
     }
+}
+
+/// The title bar of a window that shows one page: the logo as in every window, in Classic the page's name.
+pub(crate) fn small_window_bar(name: &str, cx: &App) -> TitleBar {
+    let pal = crate::theme::p();
+    let bar = noshape_ui::title_bar(|bar| bar.bg(pal.panel_inactive).border_b_1().border_color(pal.border));
+    if noshape_ui::floating() {
+        return bar.child(crate::ui::logo("window-logo", cx));
+    }
+    bar.child(div().pl(px(8.)).text_size(px(12.)).text_color(pal.text_muted).child(format!("{name} — Noshape")))
 }
 
 /// What to do with a document's workspace once its window has it (an open still loading runs it then).
@@ -312,7 +322,7 @@ pub fn open_tab_window(doc: Entity<doc_model::DocModel>, tab: noshape_model::doc
         #[cfg(target_os = "linux")]
         window_decorations: Some(WindowDecorations::Client),
         app_id: Some("dev.noshape.noshape".into()),
-        ..TitleBar::window_options()
+        ..noshape_ui::window_options()
     };
     let title = format!("{} — Noshape", doc.read(cx).session.name());
     crate::os_menu::open_window(options, cx, move |window, cx| {
@@ -331,7 +341,7 @@ fn document_window_options(cx: &App) -> WindowOptions {
         #[cfg(target_os = "linux")]
         window_decorations: Some(WindowDecorations::Client),
         app_id: Some("dev.noshape.noshape".into()),
-        ..TitleBar::window_options()
+        ..noshape_ui::window_options()
     }
 }
 

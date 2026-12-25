@@ -63,7 +63,7 @@ pub fn open(window: &mut Window, cx: &mut App) {
         #[cfg(target_os = "linux")]
         window_decorations: Some(WindowDecorations::Client),
         app_id: Some("dev.noshape.noshape".into()),
-        ..gpui_kit::component::TitleBar::window_options()
+        ..noshape_ui::window_options()
     };
     match crate::os_menu::open_window(options, cx, |window, cx| {
         window.set_window_title("System check — Noshape");
@@ -127,7 +127,7 @@ impl Render for SystemCheckPage {
             .bg(gpui_kit::rgb(0xffffff))
             .map(noshape_ui::page_ground)
             .text_color(pal.text)
-            .child(gpui_kit::component::TitleBar::new().bg(pal.panel_inactive).border_b_1().border_color(pal.border).map(noshape_ui::page_top).child(div().pl(px(8.)).text_size(px(12.)).text_color(pal.text_muted).child("System check — Noshape")))
+            .child(crate::files::small_window_bar("System check", cx))
             .child(
                 div().id("system-check").flex_1().min_h_0().map(noshape_ui::page_alone).overflow_y_scroll().child(
                     v_flex().max_w(px(720.)).px(px(32.)).py(px(24.)).gap(px(4.)).child(div().pb(px(12.)).text_size(px(22.)).font_weight(FontWeight::SEMIBOLD).child("System check")).children(rows),

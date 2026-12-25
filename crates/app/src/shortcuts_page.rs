@@ -49,7 +49,7 @@ pub fn show(opener: Option<Size<Pixels>>, cx: &mut App) {
         #[cfg(target_os = "linux")]
         window_decorations: Some(WindowDecorations::Client),
         app_id: Some("dev.noshape.noshape".into()),
-        ..gpui_kit::component::TitleBar::window_options()
+        ..noshape_ui::window_options()
     };
     match crate::os_menu::open_window(options, cx, |window, cx| {
         window.set_window_title("Keyboard shortcuts — Noshape");
@@ -113,7 +113,7 @@ impl Render for ShortcutsPage {
             .map(noshape_ui::page_ground)
             .text_color(pal.text)
             // The window's own bar (moving, closing); live is a browser popup.
-            .child(gpui_kit::component::TitleBar::new().bg(pal.panel_inactive).border_b_1().border_color(pal.border).map(noshape_ui::page_top).child(div().pl(px(8.)).text_size(px(12.)).text_color(pal.text_muted).child("Keyboard shortcuts — Noshape")))
+            .child(crate::files::small_window_bar("Keyboard shortcuts", cx))
             .child(div().flex_none().h(px(45.)).px(px(if noshape_ui::floating() { 20. } else { 10. })).flex().items_center().text_size(px(19.)).text_color(crate::theme::themed(0x555555, 0xd7d7d7)).child(div().relative().top(px(3.)).child("Keyboard shortcuts")))
             // Chrome's scrollbar on the page's right edge (live: the columns are half of what is left).
             .child(
