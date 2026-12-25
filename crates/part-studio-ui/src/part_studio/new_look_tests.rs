@@ -65,15 +65,19 @@ fn shown_at(cx: &mut TestAppContext, m: &Matrix, at: DVec2, act: impl FnOnce(&mu
     m.pointer.settle(cx, &m.view);
     cx.update(|cx| vp.update(cx, |v, cx| (v.record_frames(true), v.request_frame(cx))));
     m.pointer.settle(cx, &m.view);
+    // (A frame can still be on its way after these: a loaded software GPU takes longer than that for one.)
+    let drawn = |cx: &mut TestAppContext| {
+        let t = std::time::Instant::now();
+        while cx.update(|cx| vp.read(cx).frame_pending()) && waiting(t) {
+            m.pointer.frames(cx, &m.view);
+        }
+    };
+    drawn(cx);
     act(cx);
     for _ in 0..6 {
         m.pointer.frames(cx, &m.view);
     }
-    // (The last frame can still be on its way: a loaded software GPU takes longer than that for it.)
-    let t = std::time::Instant::now();
-    while cx.update(|cx| vp.read(cx).frame_pending()) && waiting(t) {
-        m.pointer.frames(cx, &m.view);
-    }
+    drawn(cx);
     let frames = cx.update(|cx| vp.read(cx).recorded_frames());
     cx.update(|cx| vp.update(cx, |v, _| v.record_frames(false)));
     let mut seen: Vec<[u8; 3]> = Vec::new();
