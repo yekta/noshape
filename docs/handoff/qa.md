@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-25 19:45)
+# QA handoff (agent qa; current state only, updated 2026-12-25 20:28)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,15 +7,22 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-25 19:45 UTC)
+## RESUME HERE (12-25 20:28 UTC)
 
-**Done:** v0.4.114 install and in-app update GO on all three systems (announced; keep compat/rel-0.4.114-evidence until v0.4.115 is checked, then only shots and jobs.txt). v0.4.115 (f8d5858479) **GO sent 19:31** on the lead's four points (compat/rel115-plays.txt, rel115b-plays.txt); the lead tags when its CI is green. Sheet switching by double click, played after the GO: 0 loops, 35 of 35 pictures the same as v0.4.114 (spark ~/agents/qa-parity/cand115c.txt); **not yet told to the lead**.
+**v0.4.115 is tagged (f8d5858479), release.yml run 51841451010 since 20:10, installers around 22:30.** The lead announces it on my result per system. By themselves:
+- unit qa-rel0115: installs and update 0.4.114 -> 0.4.115 (compat/rel-0.4.115-install.log, evidence compat/rel-0.4.115-evidence); afterwards it waits for compat/hold-vibe2 to go before its document check.
+- unit qa-upd113-115: update 0.4.113 -> 0.4.115 by qa-os.yml once it is the newest release (compat/upd-0.4.113-0.4.115.log). The trial against v0.4.114 was GO, 3 of 3.
+- unit qa-relpage: the page's text against the tag's RELEASE_NOTES.md and the files' names (compat/relpage-0.4.115.log). **The tag's notes lack the sentence about dragging each end once** (told the lead 20:1x, who is to edit the page: a text difference is then expected; check that the sentence is there).
+- Every release from now on: `bin/updfrom.sh <new> <two versions back>` as a unit (docs/TESTS.md).
+- Then trim compat/rel-0.4.114-evidence to its screenshots and jobs.txt.
 
-**1. The 45 section and detail takes on rel115**, playing on spark since 19:44 in edgemid's ticket (edge8.sh there is swapped, the real one is edge8-real.sh). Unit qa-takes115 scores them (suites/main1224/f34b40f3-rel115.txt, alert). The alert "edgemid t2 on three versions: SWAPPED" only means that ticket ended. The v0.4.114 baseline (f34b40f3-base115) is half cancelled, see 4: check a take that misses against v0.4.114's app on spark (main9092bc31, same way) before calling it worse. A real difference: tell the lead at once, it still stops v0.4.115 until its installers are out.
-**2. The update from 0.4.113** (qa-os.yml's `update_from`, on main): trial against v0.4.114 is run 51838466657 (unit qa-upd113-114, compat/upd-0.4.113-0.4.114.log). Unit qa-upd113-115 starts the real one by itself once v0.4.115 is the newest release (compat/upd-0.4.113-0.4.115.log). Both end in "GO/NO-GO n of 3 systems" and an alert.
-**3. v0.4.115's install and update from 0.4.114:** unit qa-rel0115, by itself (compat/rel-0.4.115-install.log). Send the lead the result per system, with 2.
-**4. vibe2: nothing of mine may queue there until bool's gate g3 and core's 0047 gate are through** (lead 19:4x: my takes stopped core's gate). Cancelled: base115 part 2, older takes parts 3 to 6, v0.4.114's document status check (relstatus). base115 part 1 was left to end. When both gates are through: `systemd-run -q --unit qa-vibe2-again -E HOME=/root -E PATH=$PATH /usr/bin/bash /root/qa-scratch/bin/vibe2-again.sh` queues all of it again, scores it and removes compat/hold-vibe2 (the file that also makes qa-rel0115 wait before its own status check). ~/keep/qa/max-apps = 2 there caps my tickets at two apps. **qa-nightly (02:00) also uses vibe2: if the gates are still running at 01:45, stop that unit and tell the lead.**
-**5. Then:** edgemid t2 to s392 (runs in the takes' later ticket on spark: takes-9092bc31-edgemid/edge8-swapped.log, pictures after8), the section-end-drag take, restC (14 takes, first114.py), the older takes.
+**Done:** the 45 section and detail takes on v0.4.115 (35 match, the rest as in v0.4.114; sectline only plays to the end on v0.4.115, because of the loop), sheet switching (same in both), b6 0f18f2f710 in the app (lowlevel's seven steps and edgemid as live), the misses filed one row per cause (70e768c22f).
+
+**On spark:** unit qa-b6 waits for restC's two parts (part 2 plays since 20:23, part 1 in the rel115 takes' ticket) -> suites/main1224/7d4b8303-restC.txt; then `python3 bin/first114.py` (FURTHER = worse). Unit qa-older: 49 older takes on main9092bc31 -> suites/main1224/9092bc31-older.txt. Then v0.4.113's older takes (againslot.sh, bin/againread.sh) if still wanted.
+
+**vibe2: nothing of mine there until bool's gate g3 and core's 0047 gate are through** (compat/hold-vibe2 stands). Then start unit qa-vibe2-again (command in bin/vibe2-again.sh; only the status of v0.4.114's documents is left). Later remove vibe2 ~/keep/qa/max-apps. **qa-nightly (02:00 on 12-26) uses vibe2: if the gates still run at 01:45, stop it and tell the lead.**
+
+**When main has the loop's mend:** loopcheck.sh and loopfull.sh, hm1224-drw-sectline on main's app, the section-end-drag take.
 
 **v0.4.114's verdict:** 49 changed takes 0 worse. 80 new: 64 measured, 12 as live, 43 the same or v0.4.113 earlier, 7 explained, **2 worse, accepted by the lead (DECISIONS 12-25 16:26): hm1224-lowlevel t1 and t2** (s107, s133: a level line across an upright one gets PERPENDICULAR, live HORIZONTAL; skasm has it first for the next release). hm1224-crossway t1 and t2 match live. `python3 bin/count114.py` calls a cut play that is the same "better": take first114's word.
 
