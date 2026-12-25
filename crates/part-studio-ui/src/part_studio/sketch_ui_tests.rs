@@ -18135,6 +18135,24 @@ fn rect_with_width(cx: &mut TestAppContext, name: &str) -> RectWithWidth {
     RectWithWidth { window, view, width, corner, at, press }
 }
 
+/// Live sc183-fillet-drag-arc s37: the pointer jumps onto geometry where a dimension's line ends, before any pick came:
+/// the dimension doesn't light, so a press there takes the geometry.
+#[gpui::test]
+fn a_dimensions_line_gives_way_to_geometry_not_lit_yet(cx: &mut TestAppContext) {
+    let RectWithWidth { window, view, width, .. } = rect_with_width(cx, "dim-line-over-corner");
+    let lit = |cx: &mut TestAppContext, position: DVec2| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            vp.update(cx, |vp, _| vp.place_pointer(position));
+            v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position, modifiers: Modifiers::default() }, w, cx);
+        })).unwrap();
+        cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover_constraint)
+    };
+    let (corner, line) = (on_screen(cx, &view, DVec2::new(0.09, 0.008)), on_screen(cx, &view, DVec2::new(0.09, 0.003)));
+    assert_eq!(lit(cx, line), Some(width), "on the extension line");
+    assert_eq!(lit(cx, corner + DVec2::new(0., 1.)), None, "on the corner it starts from");
+}
+
 /// Live2 label-over-curve-1211: the pointer comes onto the corner inside the width's label: the label keeps the hover,
 /// the corner never lights; a dimension's extension line lit on the move still gives way to the corner.
 #[gpui::test]

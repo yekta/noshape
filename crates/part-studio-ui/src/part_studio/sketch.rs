@@ -2551,12 +2551,14 @@ impl PartStudioView {
                     let glyph_left = lit.filter(|c| on_glyph.is_none() && on_margin.is_none() && self.ui.glyph_boxes.iter().any(|b| b.0 == *c));
                     let mut hov = if on_row || on_margin.is_some() { None } else { self.hovered_sketch_entity(cx) };
                     // A dimension's own lines hover it, with no tool on, unless the sketch's geometry is under the
-                    // pointer (live sk-hover-matrix-1123 DL / DE).
+                    // pointer, lit yet or not (live sk-hover-matrix-1123 DL / DE; sc183-fillet-drag-arc s37: a fillet's
+                    // arc dragged by its middle, where the leader ends).
                     let pressing = self.sketch.as_ref().is_some_and(|ed| ed.pressing());
                     let on_dim = (on_glyph.is_none() && !on_row && hov.is_none() && self.ui_ref().is_none_or(|u| u.label_hover.is_none()))
                         .then(|| self.sketch.as_ref().filter(|ed| ed.tool == Tool::Select && !pressing).zip(self.sketch_data(cx)))
                         .flatten()
-                        .and_then(|(ed, data)| ed.dimension_line_at(&data, &self.doc.read(cx).session.doc.settings.units, p, DIM_LINE_REACH_PX));
+                        .and_then(|(ed, data)| ed.dimension_line_at(&data, &self.doc.read(cx).session.doc.settings.units, p, DIM_LINE_REACH_PX))
+                        .filter(|_| self.sketch_pick_at(p, cx).is_none());
                     let was_dim = if pressing { None } else { self.ui_mut().and_then(|u| std::mem::replace(&mut u.dim_line_hover, on_dim)) };
                     if on_row || on_dim.is_some() {
                         self.hover = None;
