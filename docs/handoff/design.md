@@ -29,6 +29,11 @@ at 200 % checked by you, paths to me. Icons: don't touch. Don't end a turn only 
 - **Pictures at 200 %**: `hidpi.sh` (first ticket of mine to get spark) takes 21 scenes of l200.txt into spark `~/tmp/design/hd/{light,dark}`: the ten r-* and new ones
   (dropdown, part, fillet, hole, asm, asm-pattern, asm-menu, drawing, hatch, vars, config). Fetch, look at crops of at most 800 x 600 (`two.py`): tool menu
   has our rounding and md rows? right-click menus? overflow in dialogs with a fixed height? a 34 cell in a 35 row? Then the clean ones to /root/lead-scratch/design/.
+- **From look (22:1x)**: (a) the code editor lay on the fields' grey (vendor input.rs, `FrameColors`): fixed in design-ui `2640c0b4da`, not compiled, not in
+  the running jobs (`a0f5f1dc29`). (b) look's panels land on main by themselves as one commit (agent/look-split), with 14 small overlaps with design-screens. When
+  I rebase: take look's side, except popup_bar, inset, seam and centred_title: put mine back there. side_room, name_size and pane_margin are mine word for word.
+  So look needs no rebase onto my branch any more.
+- The app at `a0f5f1dc29` is built (22:08): the merge compiles.
 - **Next**: results of the above; land the scale; the screens crate by crate; report with picture paths; tell look when it can move (release-ui and start-ui menu
   rows, history's `row_h()`). Create menu: flat icons are done, look at the picture.
 - **Left out on purpose**: dialog tabs of 44 to 46, marks over the 3D view, swatches, tooltips of mates (assembly_flyout), the drawing's ruler, text lines under 24.
