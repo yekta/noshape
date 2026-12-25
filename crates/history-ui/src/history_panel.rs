@@ -154,10 +154,6 @@ impl BranchFilter {
     }
 }
 
-/// A popup anchor: a field's bounds from the last paint.
-
-
-/// Tab types of the filter panel, in Onshape's order (kind, icon, tooltip).
 /// The toggles under "Search history" (live documents/118–119): 30x30,
 /// radius 3; on = `#eaeaea` with an inset 0 1 1 shadow, off = clear.
 fn filter_toggle(id: &'static str, icon: &'static str, on: bool, cx: &App) -> Stateful<Div> {
