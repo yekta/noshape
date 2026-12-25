@@ -24,6 +24,11 @@ fn edge() -> f32 {
     if noshape_ui::floating() { noshape_ui::t().space.sm } else { 0. }
 }
 
+/// The text of a studio that says nothing, and of an empty console.
+fn idle_ink() -> Rgba {
+    if noshape_ui::floating() { p().text_faint } else { rgb(0xaaaaaa) }
+}
+
 /// A row's room to the card's edges.
 fn row_room() -> Div {
     v_flex().when(noshape_ui::floating(), |d| d.px(px(noshape_ui::t().space.xs)))
@@ -199,7 +204,7 @@ impl FsNoticesPanel {
     fn header(&self, id: TabId, icon: &'static str, name: String, gray: bool, monitor: bool, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         let open = !self.collapsed.contains(&id);
-        let text = rgb(if gray { 0xaaaaaa } else { 0x666666 });
+        let text = if gray { idle_ink() } else { rgb(0x666666) };
         let doc = self.doc.clone();
         let mark = format!("button:Monitor:{name}");
         h_flex()
@@ -424,7 +429,7 @@ impl Render for FsNoticesPanel {
                     .font_family(cx.theme().mono_font_family.clone())
                     .text_size(px(13.33))
                     .children(printed.lines().map(|l| div().whitespace_nowrap().text_color(pal.text).child(l.to_string())).collect::<Vec<_>>())
-                    .child(div().text_color(rgb(0xaaaaaa)).child(text))
+                    .child(div().text_color(idle_ink()).child(text))
             });
             sections.push(v_flex().border_b_1().border_color(noshape_ui::rule(rgb(0xeaeaea))).child(head).child(body).children(result).into_any_element());
         }

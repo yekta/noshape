@@ -2626,7 +2626,7 @@ impl Render for ReleaseDialog {
                 .child(undo_btn("rel-redo", "redo", "Redo", can_redo, cx).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.undo(true, window, cx))));
             // Live2 errors-1118: Save draft waits for a change.
             let changed = can_undo;
-            left = left.child(os::secondary_button("rel-draft", "Save draft", cx).when(!changed, |d| d.opacity(0.5)).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+            left = left.child(noshape_ui::off_button(os::secondary_button("rel-draft", "Save draft", cx), !changed, 0.5).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                 if this.at > 0 && this.save_draft(cx) {
                     close(window, cx);
                 }

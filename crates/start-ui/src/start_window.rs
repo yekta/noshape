@@ -2332,7 +2332,7 @@ impl StartView {
                                 .border_color(rgb(0xaaaaaa))
                                 .text_size(px(12.25))
                                 .text_color(rgb(0x999999))
-                                .when(!any_kind, |d| d.opacity(0.4))
+                                .map(|d| noshape_ui::off_label(d, !any_kind, 0.4))
                                 .when(any_kind, |d| d.cursor_pointer().text_color(pal.text))
                                 .map(noshape_ui::pane_button)
                                 .child("Clear")
@@ -2857,7 +2857,7 @@ impl StartView {
                 .justify_end()
                 .child(div().id("props-undo-w").when(!changed_any, |d| d.opacity(0.25)).map(|d| crate::ui_script::mark(d, || "button:Properties › Undo".into())).child(crate::ui::icon_button("props-undo", "undo", 30., false, cx)).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.props_undo(false, window, cx))))
                 .child(div().id("props-redo-w").when(!can_redo, |d| d.opacity(0.25)).map(|d| crate::ui_script::mark(d, || "button:Properties › Redo".into())).child(crate::ui::icon_button("props-redo", "redo", 30., false, cx)).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.props_undo(true, window, cx))))
-                .child(os::primary_button("props-apply", "Apply").map(|d| crate::ui_script::mark(d, || "button:Properties › Apply".into())).when(!changed, |b| b.opacity(0.5)).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+                .child(os::primary_button("props-apply", "Apply").map(|d| crate::ui_script::mark(d, || "button:Properties › Apply".into())).map(|b| noshape_ui::off_button(b, !changed, 0.5)).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                     if changed {
                         this.apply_props(window, cx);
                     }

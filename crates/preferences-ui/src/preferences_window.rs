@@ -933,14 +933,14 @@ impl PreferencesView {
                     .map(|d| crate::ui_script::mark(d, || "button:Keyboard shortcuts › Reset to default".into()))
                     .gap(px(6.))
                     .text_size(px(14.))
-                    .text_color(pal.text_faint)
-                    .when(!can_reset, |d| d.opacity(0.6))
+                    .text_color(if noshape_ui::floating() { pal.text } else { pal.text_faint })
+                    .map(|d| noshape_ui::off_label(d, !can_reset, 0.6))
                     .child("Reset to default")
                     // Live (studios 2336): only the ↺ reacts, filling the field with the default; Confirm applies it.
                     .child(
                         div()
                             .id("kb-edit-reset-icon")
-                            .child(crate::assets::icon("shortcut-reset", 18., cx))
+                            .child(noshape_ui::off_mark(div().child(crate::assets::icon("shortcut-reset", 18., cx)), !can_reset))
                             .when(can_reset, |d| d.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.reset_in_popup(entry, cx)))),
                     ),
             ));

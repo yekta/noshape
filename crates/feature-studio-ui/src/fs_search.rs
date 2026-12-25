@@ -484,7 +484,7 @@ impl Render for FsSearchPane {
                 .pr(px(8.))
                 .gap(px(8.))
                 .child(div().flex_1().child(field(&self.replace)))
-                .child(primary("fss-replace", label).opacity(if empty { 0.4 } else { 1. }).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                .child(noshape_ui::off_button(primary("fss-replace", label), empty, 0.4).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if !empty {
                         this.replace_all(cx);
                     }

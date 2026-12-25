@@ -147,7 +147,7 @@ impl Render for RevisionToolsView {
                         // opacity (the danger style's own red would stay full).
                         os::danger_button("revtools-reset", "Reset part number type", cx)
                             .disabled(!can_reset)
-                            .when(!can_reset, |b| b.opacity(0.65))
+                            .when(!can_reset && !noshape_ui::floating(), |b| b.opacity(0.65))
                             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.confirm_reset(window, cx))),
                     ),
                 )

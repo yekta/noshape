@@ -515,7 +515,7 @@ impl HistoryPanel {
                                     .border_color(rgb(0xaaaaaa))
                                     .text_size(px(12.25))
                                     .text_color(rgb(0x999999))
-                                    .when(!any_kind, |d| d.opacity(0.4))
+                                    .map(|d| noshape_ui::off_label(d, !any_kind, 0.4))
                                     .when(any_kind, |d| d.cursor_pointer().text_color(pal.text))
                                     .map(noshape_ui::pane_button)
                                     .child("Clear")
@@ -1226,7 +1226,7 @@ fn open_publish_dialog(doc: Entity<DocModel>, id: Option<noshape_store::VersionI
                     .child(div().size(px(16.)).flex_none().child(crate::assets::icon("help-faint", 16., cx)))
                     .child(div().flex_1())
                     // Live's disabled primary is the blue at 40 % (162,185,223); `on_ok` ignores it.
-                    .child(os::modal_ok(div().when(!ready, |d| d.opacity(0.4)).child(os::primary_button("ok", "Publish custom features and tables"))))
+                    .child(os::modal_ok(div().child(noshape_ui::off_button(os::primary_button("ok", "Publish custom features and tables"), !ready, 0.4))))
                     .child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))),
             )
             .on_ok(move |_, _, cx| {
