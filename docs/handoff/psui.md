@@ -57,6 +57,14 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - **Next:** mend what they show, run again, `git diff --name-only origin/main...HEAD | xargs -r touch -c`, land.sh as a unit, then tell the lead in
   five lines at most, with the bench's frame time. If the sweep's frame is over 16 ms, find what else is rebuilt.
 
+**State at 17:37 (newer than the lines above):** psui-undo, branch psui-tips: one commit and four `fixup!` (autosquash before landing). It compiles.
+- ymini, tpb.log: history (its sweep too), start, variable, feature and release pass; assembly 317 of 319, drawing 257 of 258. The three are mended, not run yet: a press no longer ends a tooltip while it is
+  held (div.rs, `check_is_hovered_during_prepaint`; the flyout of a clicked mate row stayed away); the instance sweep hovered the row's own icon, which has another tooltip; the drawing's tools had no name for the test (`debug_selector`).
+- Running by themselves: psui-tpa (ymini2: app-core, ui, part-studio-ui, then the 200-feature bench). **Its source was synced while it compiled: its tests have the press as before the mend, the bench has the mend; run part-studio-ui and app-core once more before landing.**
+  psui-tpc (ymini, after tpb's end: assembly, drawing, history, start, clippy over the workspace). Read: `bash /root/psui-scratch/endw.sh tpa` (tpb, tpc).
+- Then: all green and the bench under 16 ms, rebase, autosquash, matrix rows not doubled, land.sh as a unit, five lines to the lead.
+- psui-daterow landed (e9c56afe). spark is open again since 17:12; r1.sh waits there behind other tickets.
+
 **Then the list, as of 16:59:**
 
 Order from the lead (15:48): a failed land first; then the flange ticket, edge reach, the Midpoint replay with the triad menus, HELD-POSITION. spark is with the release until about 17:45. At most 40 lines a command, one ticket on each Mac, end the turn at 180k, report only a land or a failure.
