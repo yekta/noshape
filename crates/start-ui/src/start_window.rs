@@ -429,10 +429,7 @@ pub struct StartView {
     history_hide_auto: bool,
     /// Its Search history ▾ panel: open, the filter applied and the one
     /// being edited, the two date fields.
-    history_filter_open: bool,
-    history_filter: noshape_ops::history_filter::HistoryFilter,
-    history_filter_edit: noshape_ops::history_filter::HistoryFilter,
-    history_dates: [Entity<crate::date_time_field::DateTimeField>; 2],
+    history_filter: Entity<crate::history_filter_panel::HistoryFilterPanel>,
     /// The "Folders" section of "Owned by me" is expanded.
     /// A document's name being renamed inline in its row (row menu › Rename; live: no modal).
     renaming: Option<(PathBuf, Entity<InputState>, Subscription)>,
@@ -512,11 +509,8 @@ impl StartView {
         let search = cx.new(|cx| InputState::new(window, cx).select_on_focus(false).revert_on_escape(false).placeholder("Search documents"));
         let label_search = cx.new(|cx| InputState::new(window, cx).select_on_focus(false).revert_on_escape(false).placeholder("Search labels"));
         let history_search = cx.new(|cx| InputState::new(window, cx).select_on_focus(false).revert_on_escape(false).placeholder("Search history"));
-        // Live: native date-time inputs (live2 2405 (c)).
-        let history_dates = [cx.new(crate::date_time_field::DateTimeField::new), cx.new(crate::date_time_field::DateTimeField::new)];
-        for d in &history_dates {
-            cx.observe(d, |_, _, cx| cx.notify()).detach();
-        }
+        let history_filter = cx.new(crate::history_filter_panel::HistoryFilterPanel::new);
+        cx.observe(&history_filter, |_, _, cx| cx.notify()).detach();
         let col_search = cx.new(|cx| InputState::new(window, cx).select_on_focus(false).revert_on_escape(false).placeholder("Search..."));
         let subs = vec![
             cx.subscribe(&col_search, |_, _, ev: &InputEvent, cx| {
@@ -653,10 +647,7 @@ impl StartView {
             history_search: history_search.clone(),
             history_hide_merges: true,
             history_hide_auto: true,
-            history_filter_open: false,
-            history_filter: Default::default(),
-            history_filter_edit: Default::default(),
-            history_dates,
+            history_filter,
             folders_open: prefs.folders_open,
             renaming: None,
             rows_clip: Default::default(),
@@ -2217,165 +2208,6 @@ impl StartView {
             .into_any_element()
     }
 
-    /// Search history ▾ (live documents/117, dom/documents-history-search-filter):
-    /// 260 px, Tab (Any or a tab), Tab types (Part Studio, Assembly,
-    /// Drawing, Feature Studio, File) with Clear, Modified by (Any / Only me /
-    /// Not me), Date modified from / to; Reset | Search. It filters the
-    /// changes listed (and the rows that have one).
-    fn render_history_filter(&self, tabs: &[(noshape_model::document::TabId, String, &'static str)], cx: &mut Context<Self>) -> AnyElement {
-        use noshape_ops::history_filter::{HistoryFilter, ModifiedBy};
-        const KINDS: [(&str, &str, &str); 5] = [("partstudio", "part-studio", "Part Studio"), ("assembly", "assembly", "Assembly"), ("drawing", "drawing", "Drawing"), ("featurestudio", "feature-studio", "Feature Studio"), ("file", "file", "File")];
-        let pal = p();
-        let edit = self.history_filter_edit.clone();
-        let label = |t: &'static str| div().w(px(100.)).flex_none().pt(px(12.)).pl(px(4.)).text_size(px(11.)).text_color(rgb(0x666666)).child(t);
-        let field = |id: &'static str, text: String| {
-            h_flex()
-                .id(id)
-                .w(px(148.))
-                .h(px(34.))
-                .pl(px(8.))
-                .pr(px(6.))
-                .border_b_1()
-                .border_color(noshape_ui::rule(rgb(0xeaeaea)))
-                .cursor_pointer()
-                .text_size(px(14.))
-                .child(div().flex_1().min_w_0().truncate().child(text))
-                .child(os::glyph(os::GLYPH_CARET, 10., rgb(0x666666)))
-        };
-        let view = cx.entity();
-        let tab_name = edit.tab.and_then(|t| tabs.iter().find(|x| x.0 == t)).map(|x| x.1.clone()).unwrap_or_else(|| "Any".into());
-        let tab_list: Vec<(noshape_model::document::TabId, String)> = tabs.iter().map(|(t, n, _)| (*t, n.clone())).collect();
-        let tab_select = field("vh-f-tab", tab_name).on_click(move |e: &ClickEvent, window, cx| {
-            let (view, tabs) = (view.clone(), tab_list.clone());
-            let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, _, _| {
-                m = m.select_list(148.);
-                let v = view.clone();
-                m = m.item(crate::os_menu::OsMenuItem::new("Any").on_click(move |_, _, cx| v.update(cx, |t, cx| {
-                    t.history_filter_edit.tab = None;
-                    cx.notify();
-                })));
-                for (id, name) in &tabs {
-                    let (v, id) = (view.clone(), *id);
-                    m = m.item(crate::os_menu::OsMenuItem::new(name.clone()).on_click(move |_, _, cx| v.update(cx, |t, cx| {
-                        t.history_filter_edit.tab = Some(id);
-                        cx.notify();
-                    })));
-                }
-                m
-            });
-            crate::os_menu::open(e.position(), menu, window, cx);
-        });
-        let view = cx.entity();
-        let by_select = field("vh-f-by", edit.by.label().into()).on_click(move |e: &ClickEvent, window, cx| {
-            let view = view.clone();
-            let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, _, _| {
-                m = m.select_list(148.);
-                for by in ModifiedBy::ALL {
-                    let v = view.clone();
-                    m = m.item(crate::os_menu::OsMenuItem::new(by.label()).on_click(move |_, _, cx| v.update(cx, |t, cx| {
-                        t.history_filter_edit.by = by;
-                        cx.notify();
-                    })));
-                }
-                m
-            });
-            crate::os_menu::open(e.position(), menu, window, cx);
-        });
-        let mut types = h_flex().w(px(148.)).flex_wrap().joined().gap(px(6.)).pl(px(3.)).pt(px(4.));
-        for (kind, icon, tip) in KINDS {
-            let on = edit.kinds.contains(&kind);
-            types = types.child(crate::ui::icon_button(SharedString::from(format!("vh-f-kind-{kind}")), icon, 30., on, cx).tooltip(tip).on_click(cx.listener(move |t, _: &ClickEvent, _, cx| {
-                let kinds = &mut t.history_filter_edit.kinds;
-                if let Some(i) = kinds.iter().position(|k| *k == kind) {
-                    kinds.remove(i);
-                } else {
-                    kinds.push(kind);
-                }
-                cx.notify();
-            })));
-        }
-        let any_kind = !edit.kinds.is_empty();
-        let date = |f: &Entity<crate::date_time_field::DateTimeField>, tip: &'static str| div().id(tip).w(px(148.)).h(px(34.)).pl(px(4.)).border_b_1().border_color(noshape_ui::rule(rgb(0xeaeaea))).flex().items_center().tooltip(crate::ui::tooltip(tip)).child(f.clone());
-        // Live: Search is off while a date is partly typed.
-        let dates_ok = self.history_dates.iter().all(|d| !d.read(cx).is_partial());
-        v_flex()
-            .id("vh-filter-panel")
-            .occlude()
-            .w(px(260.))
-            .bg(pal.panel)
-            .border_1()
-            .border_color(rgb(0xd7d7d7))
-            .rounded(px(noshape_ui::t().radius.popup))
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }])
-            .map(noshape_ui::page_card)
-            .px(px(5.))
-            .text_color(pal.text)
-            .on_mouse_down_out(cx.listener(|t, _: &MouseDownEvent, _, cx| {
-                if !crate::os_menu::is_open(cx) {
-                    t.history_filter_open = false;
-                    cx.notify();
-                }
-            }))
-            .child(h_flex().h(px(36.)).items_start().child(label("Tab")).child(tab_select))
-            .child(
-                h_flex().mt(px(14.)).items_start().child(label("Tab types")).child(
-                    v_flex().w(px(148.)).child(types).child(
-                        h_flex().justify_end().pt(px(3.)).child(
-                            div()
-                                .id("vh-f-clear")
-                                .h(px(27.))
-                                .px(px(7.))
-                                .flex()
-                                .items_center()
-                                .rounded(noshape_ui::corner(3.5))
-                                .border_1()
-                                .border_color(rgb(0xaaaaaa))
-                                .text_size(px(12.25))
-                                .text_color(rgb(0x999999))
-                                .map(|d| noshape_ui::off_label(d, !any_kind, 0.4))
-                                .when(any_kind, |d| d.cursor_pointer().text_color(pal.text))
-                                .map(noshape_ui::pane_button)
-                                .child("Clear")
-                                .on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
-                                    t.history_filter_edit.kinds.clear();
-                                    cx.notify();
-                                })),
-                        ),
-                    ),
-                ),
-            )
-            .child(h_flex().mt(px(14.)).h(px(36.)).items_start().child(label("Modified by")).child(by_select))
-            .child(h_flex().mt(px(14.)).items_start().child(label("Date modified")).child(v_flex().gap(px(14.)).child(date(&self.history_dates[0], "Start date")).child(date(&self.history_dates[1], "End date"))))
-            .child(
-                h_flex()
-                    .justify_end()
-                    .joined()
-                    .gap(px(4.))
-                    .pt(px(14.))
-                    .pb(px(10.))
-                    .pr(px(5.))
-                    .child(os::secondary_button("vh-f-reset", "Reset", cx).on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
-                        t.history_filter_edit = HistoryFilter::default();
-                        t.history_filter = HistoryFilter::default();
-                        for d in t.history_dates.clone() {
-                            d.update(cx, |d, cx| d.clear(cx));
-                        }
-                        cx.notify();
-                    })))
-                    .child(os::primary_button("vh-f-search", "Search").disabled(!dates_ok).on_click(cx.listener(move |t, _: &ClickEvent, _, cx| {
-                        if !dates_ok {
-                            return;
-                        }
-                        t.history_filter_edit.from = t.history_dates[0].read(cx).millis();
-                        t.history_filter_edit.to = t.history_dates[1].read(cx).millis();
-                        t.history_filter = t.history_filter_edit.clone();
-                        t.history_filter_open = false;
-                        cx.notify();
-                    }))),
-            )
-            .into_any_element()
-    }
-
     /// The open right panel: Details (name, thumbnail, Owner, Document
     /// description, Created by, Last modified by) or Versions and history.
     fn render_doc_panel(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
@@ -2511,7 +2343,8 @@ impl StartView {
                 .child(section("Last modified by", vec![who(&d.modified_by), lib::format_onshape_time(d.modified)]))
                 .into_any_element(),
             (Some(_), Some(d)) => {
-                let d_tabs = d.tabs.clone();
+                let filter_tabs: Vec<(noshape_model::document::TabId, String)> = d.tabs.iter().map(|(t, n, _)| (*t, n.clone())).collect();
+                let filter = self.history_filter.read(cx).applied().clone();
                 v_flex()
                 .size_full()
                 // Live documents/116: the name, "Search history" with its 🔍,
@@ -2542,15 +2375,15 @@ impl StartView {
                                         .items_center()
                                         .justify_center()
                                         .cursor_pointer()
-                                        .child(os::glyph(os::GLYPH_CARET, 10., if self.history_filter.is_active() { pal.accent } else { pal.text }))
-                                        .on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
-                                            t.history_filter_open = !t.history_filter_open;
-                                            cx.notify();
+                                        .child(os::glyph(os::GLYPH_CARET, 10., if filter.is_active() { pal.accent } else { pal.text }))
+                                        .on_click(cx.listener(move |t, _: &ClickEvent, _, cx| {
+                                            let tabs = filter_tabs.clone();
+                                            t.history_filter.update(cx, |f, cx| f.toggle(tabs, cx));
                                         })),
                                 ),
                         )
                         .child(div().size(px(30.)).flex().items_center().justify_center().border_1().border_l_0().border_color(rgb(0xaaaaaa)).rounded_r(px(noshape_ui::t().radius.popup)).map(noshape_ui::pane_button).child(crate::assets::icon("search", 20., cx)))
-                        .when(self.history_filter_open, |d| d.child(deferred(div().absolute().top(px(31.)).right(px(0.)).child(self.render_history_filter(&d_tabs, cx))).with_priority(2))),
+                        .when(self.history_filter.read(cx).is_open(), |d| d.child(deferred(div().absolute().top(px(31.)).right(px(0.)).child(self.history_filter.clone())).with_priority(2))),
                 )
                 .child({
                     let toggle = |id: &'static str, icon: &'static str, on: bool, tip: &'static str, cx: &mut Context<Self>| {
@@ -2606,17 +2439,17 @@ impl StartView {
                         .iter()
                         .filter(|r| needle.is_empty() || r.name.to_lowercase().contains(&needle) || r.description.to_lowercase().contains(&needle))
                         // A filtered history shows the rows with a change that passes.
-                        .filter(|r| !self.history_filter.is_active() || r.changes.iter().any(|c| history_change_matches(&self.history_filter, c, &d.tabs)))
+                        .filter(|r| !filter.is_active() || r.changes.iter().any(|c| history_change_matches(&filter, c, &d.tabs)))
                         .map(|r| {
                             let mut r = r.clone();
                             if self.history_hide_merges {
                                 r.changes.retain(|c| !c.merge);
                             }
-                            if self.history_filter.is_active() {
-                                r.changes.retain(|c| history_change_matches(&self.history_filter, c, &d.tabs));
+                            if filter.is_active() {
+                                r.changes.retain(|c| history_change_matches(&filter, c, &d.tabs));
                             }
                             // A filtered list has other row numbers.
-                            if !needle.is_empty() || self.history_filter.is_active() {
+                            if !needle.is_empty() || filter.is_active() {
                                 r.from = None;
                             }
                             r

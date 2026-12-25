@@ -3,6 +3,7 @@
 //! viewing of any point in history — Onshape's version graph, fully local.
 
 use crate::doc_model::{DocEvent, DocModel};
+use crate::history_filter_panel::HistoryFilterPanel;
 use crate::os_ui as os;
 use crate::theme::p;
 use gpui_kit::component::WindowExt as _;
@@ -154,13 +155,9 @@ impl BranchFilter {
 }
 
 /// A popup anchor: a field's bounds from the last paint.
-type BoundsCell = Rc<std::cell::Cell<Bounds<Pixels>>>;
 
-use noshape_ops::history_filter::{HistoryFilter, ModifiedBy};
 
 /// Tab types of the filter panel, in Onshape's order (kind, icon, tooltip).
-const FILTER_KINDS: [(&str, &str, &str); 5] = [("partstudio", "part-studio", "Part Studio"), ("assembly", "assembly", "Assembly"), ("drawing", "drawing", "Drawing"), ("featurestudio", "feature-studio", "Feature Studio"), ("file", "file", "File")];
-
 /// The toggles under "Search history" (live documents/118–119): 30x30,
 /// radius 3; on = `#eaeaea` with an inset 0 1 1 shadow, off = clear.
 fn filter_toggle(id: &'static str, icon: &'static str, on: bool, cx: &App) -> Stateful<Div> {
@@ -241,19 +238,12 @@ pub struct HistoryPanel {
     /// both on by default): hide merges, hide automatic versions.
     hide_merges: bool,
     hide_auto_versions: bool,
-    /// The search ▾ filter panel (live documents/117): open, the fields
-    /// being edited, and the filter its Search button applied.
-    filter_open: bool,
-    /// When a press outside closed the filter panel: the caret's click of that same press keeps it closed.
-    filter_closed_at: Option<std::time::Instant>,
-    filter_edit: HistoryFilter,
-    filter: HistoryFilter,
+    /// The search ▾ filter panel (live documents/117).
+    filter: Entity<HistoryFilterPanel>,
     /// The Filter branches button's choice (view state, not saved), its menu open, and when a press outside closed it.
     branch_filter: BranchFilter,
     branch_menu_open: bool,
     branch_menu_closed_at: Option<std::time::Instant>,
-    date_from: Entity<crate::date_time_field::DateTimeField>,
-    date_to: Entity<crate::date_time_field::DateTimeField>,
     /// Tabs each microversion changed (store diffs, for the Tab filters).
     changed_tabs: HashMap<MicroversionId, Vec<TabId>>,
     /// The rows last drawn, as the ui-parity state lists them (`ui_rows`).
@@ -302,10 +292,8 @@ impl HistoryPanel {
             }),
         ];
         // Live: native date-time inputs (live2 2405 (c)).
-        let date_from = cx.new(crate::date_time_field::DateTimeField::new);
-        let date_to = cx.new(crate::date_time_field::DateTimeField::new);
-        subs.push(cx.observe(&date_from, |_, _, cx| cx.notify()));
-        subs.push(cx.observe(&date_to, |_, _, cx| cx.notify()));
+        let filter = cx.new(HistoryFilterPanel::new);
+        subs.push(cx.observe(&filter, |_, _, cx| cx.notify()));
         Self {
             doc,
             page: None,
@@ -322,15 +310,10 @@ impl HistoryPanel {
             more_changes: HashMap::new(),
             hide_merges: true,
             hide_auto_versions: true,
-            filter_open: false,
-            filter_closed_at: None,
-            filter_edit: HistoryFilter::default(),
-            filter: HistoryFilter::default(),
+            filter,
             branch_filter: BranchFilter::All,
             branch_menu_open: false,
             branch_menu_closed_at: None,
-            date_from,
-            date_to,
             changed_tabs: HashMap::new(),
             ui_drawn: Default::default(),
             rows_clip: Default::default(),
@@ -355,207 +338,10 @@ impl HistoryPanel {
 
     /// Does a microversion pass the applied filter?
     fn change_matches(&mut self, m: &noshape_store::MicroversionInfo, cx: &App) -> bool {
-        let f = self.filter.clone();
+        let f = self.filter.read(cx).applied();
         let session = &self.doc.read(cx).session;
         let cache = &mut self.changed_tabs;
         f.matches(m, &session.doc, || cache.entry(m.id).or_insert_with(|| noshape_ops::history_filter::changed_tabs(&session.store, m)).clone())
-    }
-
-    /// Read the panel's date fields (each a whole date and time, or none).
-    fn read_dates(&mut self, cx: &App) {
-        self.filter_edit.from = self.date_from.read(cx).millis();
-        self.filter_edit.to = self.date_to.read(cx).millis();
-    }
-
-    /// The search ▾ panel (live documents/117, dom/documents-history-search-filter):
-    /// 260 px, white, 1 px `#d7d7d7`, radius 4, shadow 0 6 12 .2; 100 px label
-    /// column (11 px `#666`), 148 px fields; Reset | Search.
-    fn render_filter_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
-        let doc = self.doc.read(cx).session.doc.clone();
-        let edit = self.filter_edit.clone();
-        // (The new look's letters are wider: a date and its time need more room.)
-        let field_w = if noshape_ui::floating() { 190. } else { 148. };
-        // The new look's labels stand level with their field.
-        let label = |t: &'static str| div().w(px(100.)).flex_none().map(|d| if noshape_ui::floating() { d.h(px(34.)).flex().items_center() } else { d.pt(px(12.)) }).pl(px(4.)).text_size(px(11.)).text_color(rgb(0x666666)).child(t);
-        // Select lists hang under their field (bounds recorded on paint).
-        let (tab_anchor, by_anchor): (BoundsCell, BoundsCell) = Default::default();
-        let under = |a: &BoundsCell| {
-            let b = a.get();
-            point(b.left(), b.bottom())
-        };
-        let select = |id: &'static str, name: &'static str, text: String, anchor: &BoundsCell| {
-            let probe = anchor.clone();
-            h_flex()
-                .id(id)
-                .map(|d| crate::ui_script::mark(d, || format!("field:{name}")))
-                .relative()
-                .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
-                .w(px(field_w))
-                .h(px(34.))
-                .pl(px(8.))
-                .pr(px(6.))
-                .border_b_1()
-                .border_color(rgb(0xeaeaea))
-                .map(noshape_ui::input_box)
-                .cursor_pointer()
-                .text_size(px(14.))
-                .text_color(pal.text)
-                .child(div().flex_1().min_w_0().truncate().child(text))
-                .child(os::glyph(os::GLYPH_CARET, 10., rgb(0x666666)))
-        };
-        let tab_name = edit.tab.and_then(|t| doc.tab(t)).map(|t| t.name.clone()).unwrap_or_else(|| "Any".into());
-        let view = cx.entity();
-        let tabs: Vec<(TabId, String)> = doc.tabs.iter().map(|t| (t.id, t.name.clone())).collect();
-        let ta = tab_anchor.clone();
-        // The chosen tab's name is its tooltip (live ver-filter-tab: a long name is truncated in the box).
-        let tab_select = select("hist-f-tab", "Tab", tab_name.clone(), &tab_anchor)
-            .when(edit.tab.is_some(), |d| d.tooltip(crate::ui::user_tooltip(tab_name.clone())))
-            .on_click(move |_: &ClickEvent, window, cx| {
-            let (view, tabs) = (view.clone(), tabs.clone());
-            let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, _, _| {
-                m = m.select_list(field_w);
-                let v = view.clone();
-                m = m.item(crate::os_menu::OsMenuItem::new("Any").on_click(move |_, _, cx| v.update(cx, |t, cx| {
-                    t.filter_edit.tab = None;
-                    cx.notify();
-                })));
-                for (id, name) in &tabs {
-                    let (v, id) = (view.clone(), *id);
-                    m = m.item(crate::os_menu::OsMenuItem::new(name.clone()).on_click(move |_, _, cx| v.update(cx, |t, cx| {
-                        t.filter_edit.tab = Some(id);
-                        cx.notify();
-                    })));
-                }
-                m
-            });
-            crate::os_menu::open(under(&ta), menu, window, cx);
-        });
-        let view = cx.entity();
-        let ba = by_anchor.clone();
-        let by_select = select("hist-f-by", "Modified by", edit.by.label().into(), &by_anchor).on_click(move |_: &ClickEvent, window, cx| {
-            let view = view.clone();
-            let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, _, _| {
-                m = m.select_list(field_w);
-                for by in ModifiedBy::ALL {
-                    let v = view.clone();
-                    m = m.item(crate::os_menu::OsMenuItem::new(by.label()).on_click(move |_, _, cx| v.update(cx, |t, cx| {
-                        t.filter_edit.by = by;
-                        cx.notify();
-                    })));
-                }
-                m
-            });
-            crate::os_menu::open(under(&ba), menu, window, cx);
-        });
-        let mut types = h_flex().joined().w(px(field_w)).flex_wrap().gap(px(6.)).pl(px(3.)).pt(px(if noshape_ui::floating() { 2. } else { 4. }));
-        for (kind, icon, tip) in FILTER_KINDS {
-            let on = edit.kinds.contains(&kind);
-            types = types.child(crate::ui::icon_button(SharedString::from(format!("hist-f-kind-{kind}")), icon, 30., on, cx).tooltip(tip).map(|d| crate::ui_script::mark(d, || format!("button:Tab types:{tip}"))).on_click(cx.listener(move |t, _: &ClickEvent, _, cx| {
-                if let Some(i) = t.filter_edit.kinds.iter().position(|k| *k == kind) {
-                    t.filter_edit.kinds.remove(i);
-                } else {
-                    t.filter_edit.kinds.push(kind);
-                }
-                cx.notify();
-            })));
-        }
-        let any_kind = !edit.kinds.is_empty();
-        crate::ui_script::note_dialog(|| {
-            let kinds: Vec<&str> = FILTER_KINDS.iter().filter(|k| edit.kinds.contains(&k.0)).map(|k| k.2).collect();
-            let fields = serde_json::json!([
-                { "label": "Tab", "kind": "enum", "text": tab_name },
-                { "label": "Tab types", "kind": "list", "items": kinds },
-                { "label": "Modified by", "kind": "enum", "text": edit.by.label() },
-                { "label": "Start date", "kind": "string", "text": self.date_from.read(cx).text() },
-                { "label": "End date", "kind": "string", "text": self.date_to.read(cx).text() },
-            ]);
-            serde_json::json!({ "title": "Search history", "kind": "other", "tabs": [], "fields": fields, "error": null })
-        });
-        let date = |f: &Entity<crate::date_time_field::DateTimeField>, tip: &'static str| div().map(|d| crate::ui_script::mark(d, || format!("field:{tip}"))).w(px(field_w)).h(px(34.)).pl(px(4.)).border_b_1().border_color(rgb(0xeaeaea)).map(noshape_ui::input_box).flex().items_center().id(tip).tooltip(crate::ui::tooltip(tip)).child(f.clone());
-        // Live: Search is off while a date is partly typed (an invalid date-time input).
-        let dates_ok = !self.date_from.read(cx).is_partial() && !self.date_to.read(cx).is_partial();
-        v_flex()
-            .id("hist-filter-panel")
-            .occlude()
-            .w(px(112. + field_w))
-            .bg(pal.panel)
-            .border_1()
-            .border_color(rgb(0xd7d7d7))
-            .rounded(px(noshape_ui::t().radius.popup))
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }])
-            .map(noshape_ui::page_card)
-            .px(px(5.))
-            .when(noshape_ui::floating(), |d| d.py(px(noshape_ui::t().space.sm)))
-            .text_color(pal.text)
-            .on_mouse_down_out(cx.listener(|t, _: &MouseDownEvent, _, cx| {
-                if !crate::os_menu::is_open(cx) {
-                    t.filter_open = false;
-                    t.filter_closed_at = Some(std::time::Instant::now());
-                    cx.notify();
-                }
-            }))
-            .child(h_flex().h(px(36.)).items_start().child(label("Tab")).child(tab_select))
-            .child(
-                h_flex()
-                    .mt(px(14.))
-                    .items_start()
-                    .child(label("Tab types"))
-                    .child(
-                        v_flex().w(px(field_w)).child(types).child(
-                            h_flex().justify_end().pt(px(3.)).child(
-                                div()
-                                    .id("hist-f-clear")
-                                    .map(|d| crate::ui_script::mark(d, || "button:Clear".into()))
-                                    .h(px(27.))
-                                    .px(px(7.))
-                                    .flex()
-                                    .items_center()
-                                    .rounded(noshape_ui::corner(3.5))
-                                    .border_1()
-                                    .border_color(rgb(0xaaaaaa))
-                                    .text_size(px(12.25))
-                                    .text_color(rgb(0x999999))
-                                    .map(|d| noshape_ui::off_label(d, !any_kind, 0.4))
-                                    .when(any_kind, |d| d.cursor_pointer().text_color(pal.text))
-                                    .map(noshape_ui::pane_button)
-                                    .child("Clear")
-                                    .on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
-                                        t.filter_edit.kinds.clear();
-                                        cx.notify();
-                                    })),
-                            ),
-                        ),
-                    ),
-            )
-            .child(h_flex().mt(px(14.)).h(px(36.)).items_start().child(label("Modified by")).child(by_select))
-            .child(h_flex().mt(px(14.)).items_start().child(label("Date modified")).child(v_flex().gap(px(14.)).child(date(&self.date_from, "Start date")).child(date(&self.date_to, "End date"))))
-            .child(
-                h_flex()
-                    .justify_end()
-                    .joined()
-                    .gap(px(4.))
-                    .pt(px(14.))
-                    .pb(px(10.))
-                    .pr(px(5.))
-                    .child(os::secondary_button("hist-f-reset", "Reset", cx).on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
-                        t.filter_edit = HistoryFilter::default();
-                        t.filter = HistoryFilter::default();
-                        t.date_from.update(cx, |s, cx| s.clear(cx));
-                        t.date_to.update(cx, |s, cx| s.clear(cx));
-                        cx.notify();
-                    })))
-                    .child(os::primary_button("hist-f-search", "Search").disabled(!dates_ok).on_click(cx.listener(move |t, _: &ClickEvent, _, cx| {
-                        if !dates_ok {
-                            return;
-                        }
-                        t.read_dates(cx);
-                        t.filter = t.filter_edit.clone();
-                        t.filter_open = false;
-                        cx.notify();
-                    }))),
-            )
-            .into_any_element()
     }
 
     fn close_branch_menu(&mut self) {
@@ -1424,7 +1210,7 @@ impl Render for HistoryPanel {
         // Lay out rows (with open "Show changes…" lists) to place the graph.
         let mut placed: Vec<Placed> = Vec::new();
         let mut y = 0.;
-        let filtering = self.filter.is_active();
+        let filtering = self.filter.read(cx).applied().is_active();
         let hide_merges = self.hide_merges;
         // The toggles' tooltips (and names) say what a click does (live: "Hide merges", then "Show merges").
         let merges_tip = if self.hide_merges { "button:Hide merges" } else { "button:Show merges" };
@@ -2370,15 +2156,11 @@ impl Render for HistoryPanel {
                                                             .cursor_pointer()
                                                             .child(os::glyph(os::GLYPH_CARET, 10., pal.text))
                                                             .on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
-                                                                // The press that just closed it (outside the panel) doesn't reopen it.
-                                                                if t.filter_closed_at.take().is_some_and(|at| at.elapsed() < std::time::Duration::from_millis(700)) {
-                                                                    return;
-                                                                }
-                                                                t.filter_open = !t.filter_open;
-                                                                cx.notify();
+                                                                let tabs = t.doc.read(cx).session.doc.tabs.iter().map(|t| (t.id, t.name.clone())).collect();
+                                                                t.filter.update(cx, |f, cx| f.toggle(tabs, cx));
                                                             })),
                                                     )
-                                                    .when(self.filter_open, |d| d.child(deferred(div().absolute().top(px(29.)).right(px(-1.)).child(self.render_filter_panel(cx))).with_priority(2))),
+                                                    .when(self.filter.read(cx).is_open(), |d| d.child(deferred(div().absolute().top(px(29.)).right(px(-1.)).child(self.filter.clone())).with_priority(2))),
                                             )
                                             .child(div().size(px(30.)).flex().items_center().justify_center().border_1().border_l_0().border_color(rgb(0xaaaaaa)).rounded_r(noshape_ui::corner(4.)).map(noshape_ui::pane_button).child(crate::assets::icon("search", 20., cx)))
                                             // Live hist-filter-1122: the box narrows from 330 to 276 px for the 43 x 28
