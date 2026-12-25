@@ -6537,6 +6537,102 @@ static bool apart_from_round(const TopoDS_Face& fa, const TopoDS_Face& fb)
   return false;
 }
 
+// A plane against a ruled B-spline side with one of its rails in the plane, clear of the plane's face (a wedge swept about
+// a quarter tube's axis against the tube's flat sides: OCCT's intersection finds nothing there, bool-corpus's bent-tube
+// cuts). Along a ruling the distance goes evenly from one rail to the other: beside the rail in the plane, the section is
+// the ruling where the other rail crosses it, one at most where its poles change sides once. False for anything else.
+static bool plane_ruled_sections(const TopoDS_Face& fa, const TopoDS_Face& fb, std::vector<IntTools_Curve>& out)
+{
+  const occ::handle<Geom_Plane> pa = occ::down_cast<Geom_Plane>(BRep_Tool::Surface(fa)), pb = occ::down_cast<Geom_Plane>(BRep_Tool::Surface(fb));
+  if (pa.IsNull() == pb.IsNull())
+    return false;
+  const bool                 p_first = !pa.IsNull();
+  const TopoDS_Face &        fp = p_first ? fa : fb, &fr = p_first ? fb : fa;
+  occ::handle<Geom_Surface>  base = BRep_Tool::Surface(fr);
+  while (const occ::handle<Geom_RectangularTrimmedSurface> t = occ::down_cast<Geom_RectangularTrimmedSurface>(base))
+    base = t->BasisSurface();
+  const occ::handle<Geom_BSplineSurface> S = occ::down_cast<Geom_BSplineSurface>(base);
+  if (S.IsNull() || S->IsURational() || S->IsVRational() || S->IsUPeriodic() || S->IsVPeriodic())
+    return false;
+  const bool across_u = S->UDegree() == 1 && S->NbUPoles() == 2;
+  if (!across_u && !(S->VDegree() == 1 && S->NbVPoles() == 2))
+    return false;
+  const gp_Pln P = (p_first ? pa : pb)->Pln();
+  const gp_XYZ n = P.Axis().Direction().XYZ();
+  const double d = n.Dot(P.Location().XYZ()), in_plane = 1e-8, clear = 10 * Precision::Confusion();
+  const int    count = across_u ? S->NbVPoles() : S->NbUPoles();
+  auto         pole  = [&](int rail, int i) { return across_u ? S->Pole(rail, i) : S->Pole(i, rail); };
+  auto         flat  = [&](int rail) {
+    for (int i = 1; i <= count; ++i)
+      if (std::abs(n.Dot(pole(rail, i).XYZ()) - d) > in_plane)
+        return false;
+    return true;
+  };
+  const int rail = flat(1) ? 1 : flat(2) ? 2 : 0;
+  if (rail == 0 || flat(3 - rail))
+    return false;
+  Bnd_Box face_box, rail_box;
+  BRepBndLib::AddOptimal(fp, face_box, false, true);
+  for (int i = 1; i <= count; ++i)
+    rail_box.Add(pole(rail, i));
+  if (face_box.IsVoid() || face_box.Distance(rail_box) <= clear)
+    return false;
+  int    changes = 0;
+  double before  = 0;
+  for (int i = 1; i <= count; ++i)
+  {
+    const double g = n.Dot(pole(3 - rail, i).XYZ()) - d;
+    if (std::abs(g) <= in_plane)
+      return false;
+    changes += before * g < 0 ? 1 : 0;
+    before = g;
+  }
+  if (changes > 1)
+    return false;
+  if (changes == 0)
+    return true;
+  double u0, u1, v0, v1, a0, a1, b0, b1;
+  S->Bounds(u0, u1, v0, v1);
+  BRepTools::UVBounds(fr, a0, a1, b0, b1);
+  // (`c`: across the rulings; `w`: along them.)
+  const double c0 = across_u ? v0 : u0, c1 = across_u ? v1 : u1, w0 = across_u ? std::max(u0, a0) : std::max(v0, b0), w1 = across_u ? std::min(u1, a1) : std::min(v1, b1);
+  auto         at    = [&](double w, double c) { return across_u ? S->Value(w, c) : S->Value(c, w); };
+  const double other = rail == 1 ? (across_u ? u1 : v1) : (across_u ? u0 : v0);
+  auto         side  = [&](double c) { return n.Dot(at(other, c).XYZ()) - d; };
+  double       lo = c0, hi = c1;
+  const bool   low = side(lo) < 0;
+  for (int it = 0; it < 200 && hi - lo > 1e-16 * (1 + std::abs(hi)); ++it)
+  {
+    const double mid                    = 0.5 * (lo + hi);
+    ((side(mid) < 0) == low ? lo : hi) = mid;
+  }
+  const double c = 0.5 * (lo + hi), f0 = across_u ? b0 : a0, f1 = across_u ? b1 : a1, edge = 1e-6 * (c1 - c0);
+  if (std::abs(c - f0) <= edge || std::abs(c - f1) <= edge)
+    return false;
+  if (c < f0 || c > f1)
+    return true;
+  const gp_Pnt x0 = at(w0, c), x1 = at(w1, c);
+  const double len = x0.Distance(x1);
+  if (len <= clear)
+    return false;
+  // (Each curve by the length along the line.)
+  auto between = [&](const gp_Pnt2d& p, const gp_Pnt2d& q) -> occ::handle<Geom2d_Curve> {
+    NCollection_Array1<gp_Pnt2d> poles(1, 2);
+    NCollection_Array1<double>   knots(1, 2);
+    NCollection_Array1<int>      mults(1, 2);
+    poles(1) = p, poles(2) = q, knots(1) = 0, knots(2) = len, mults(1) = mults(2) = 2;
+    return new Geom2d_BSplineCurve(poles, knots, mults, 1);
+  };
+  double pu0, pv0, pu1, pv1;
+  ElSLib::Parameters(P, x0, pu0, pv0);
+  ElSLib::Parameters(P, x1, pu1, pv1);
+  const occ::handle<Geom2d_Curve> on_p = between(gp_Pnt2d(pu0, pv0), gp_Pnt2d(pu1, pv1));
+  const occ::handle<Geom2d_Curve> on_r = across_u ? between(gp_Pnt2d(w0, c), gp_Pnt2d(w1, c)) : between(gp_Pnt2d(c, w0), gp_Pnt2d(c, w1));
+  const occ::handle<Geom_Curve>   line = new Geom_TrimmedCurve(new Geom_Line(x0, gp_Dir(gp_Vec(x0, x1))), 0, len);
+  out.emplace_back(line, p_first ? on_p : on_r, p_first ? on_r : on_p, Precision::Confusion());
+  return true;
+}
+
 // Our Boolean's own sections: own_sections, else a face resting on a plane, faces meeting only in a slab or apart by
 // their hulls (not OCCT's hook: its pave filler takes those cases' curves untried).
 static bool boolean_sections(const TopoDS_Face& fa, const TopoDS_Face& fb, std::vector<IntTools_Curve>& out, ExactBoxes& exact)
@@ -6551,6 +6647,9 @@ static bool boolean_sections(const TopoDS_Face& fa, const TopoDS_Face& fb, std::
   catch (const Standard_Failure&)
   {
   }
+  out.clear();
+  if (plane_ruled_sections(fa, fb, out))
+    return true;
   out.clear();
   if (analytic_freeform_sections(fa, fb, out))
     return true;
