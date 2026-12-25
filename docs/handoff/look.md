@@ -1,4 +1,4 @@
-# look: handoff (2026-12-25, 13:55 UTC)
+# look: handoff (2026-12-25, 16:45 UTC)
 
 Owns the icons, the 3D view's look and the view cube, and the new look of Documents, Preferences, company settings, history, releases, Feature Studio, section view, Isolate, the analysis panels, tool search, shortcuts, help
 (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`). The new look shows only with `NOSHAPE_THEME=light|dark`; Classic is to stay v0.4.111's, pixel for pixel.
@@ -15,48 +15,60 @@ Owns the icons, the 3D view's look and the view cube, and the new look of Docume
 - `bin/s3` on spark (= `5cb2a399c2`): design's Classic compare reads it; leave it until design says it is done.
 - Never wait for the lead; end the turn at 180k. Read crops of what is suspect, never whole pictures (sessions reached 331k and 246k).
 
-**What filled the context from 13:24 to 13:54 (72k to 234k):** no picture was read. About 255,000 characters of command output did it: whole stretches of Rust read at up to 260 characters a line (version dialogs, both tool searches and their tests, the dialogs with large titles), the
-list of every shared helper in crates/ui (21,000 alone), this file (14,000) and two full diffs after scripted edits. From now on: `grep -n` first, then at most 40 lines cut at 160 characters; `git diff --stat` instead of the diff.
+**Context:** `grep -n` first, at most 40 lines cut at 160 characters, `git diff --stat` instead of the diff; a picture only when a script has shown that it changed.
 
-## Done: look-screens (`e38c0a655d`) and look-narrow (`eef78eec2b`) are on main
+## NOW 1: two jobs from the user (lead, 16:36 and later), before everything else
 
-Worktree look-next, its copies on both Macs and the three old tags are removed. **On spark `~/agents/look-next` stays: the picture ticket builds look-panels' source there** (same path, so only what changed compiles); remove it once look-panels has landed.
+Rules on main (`ec2c9b350f`, docs/DESIGN.md): "A shadow is never cut", "Rounding is a scale", "One thing is drawn by one component", "Items come in five sizes" (the last two: `git fetch`, then read them; not read yet).
 
-## NOW 1: look-panels (`1bf20c02fb`, 10 commits on design's `765735adf4`), not queued to land
+**A. Cut shadows. Worktree `/root/projects/noshape-wt/look-shadow`, branch `agent/look-shadow` on main `ec2c9b350f`, one commit `08df3ea893`. Not compiled yet, not queued.**
+- Cause: a studio's 3D view is an opaque picture that starts exactly 8 px below the toolbar's card (slot 54, card 46) and is painted after it, so the shadow ends there (243 at once instead of 239). The drawing's sheet, the list's and the side panel's right edge: the same. `notice_row` (the bar over the
+  toolbar) also painted the ground over the shadow.
+- Fix: a layer under everything. `Window::paint_behind` (patch in `vendor/gpui-pre/src/{scene,window}.rs`: `push_behind`/`pop_behind`, replayed with cached views; what is inside gets orders below `FRONT`). `crates/ui/src/ground.rs`: `ground()` (the one ground, first child of the window), `behind(content)` (a view's picture),
+  `ground_fill(own)` (a fill between cards: clear in the new look, `own` in Classic). Used in `viewport.rs`, `drawing_view.rs`, `workspace.rs` (root and title bar), `shell.rs` (tab bar, `notice_row`: no fill, no second shadow), `assembly_view.rs`, `part_studio/mod.rs` (the area no longer clips its dialogs' shadows, only the marks'
+  layer is clipped), `feature_studio.rs`. Classic: the relative order is unchanged, so no pixel should differ; compare before landing.
+- Checks written: `ground_tests.rs` (`a_view_lies_under_the_shadows_of_the_cards`, light and dark; uses the new `painted_shadows()`), and `tools/ui-parity/shadow_edges.py <light|dark> <pictures>`: reads pixels on all four sides, ends with 1 at a jump of 2 levels or more to the bare ground along 40 px. On the old show pictures
+  it finds the user's cut (below, y 106, 4 levels light, 2 dark) in 25 of 37 light and 24 of 37 dark ones.
+- Running: unit `look-sa` on ymini, clippy of ui, app-core, part-studio-ui, assembly-ui, drawing-ui, feature-studio-ui -> `sa.finished`. `noshape` (workspace.rs) isn't in it. Then tests of ui, app-core and noshape (with `t3.sh`; crate names need the `noshape-` prefix, the app is `noshape`).
+- Still to look at: dialogs in the drawing's canvas (still `overflow_hidden`, so their shadow can end at the strip); cards in scrolling areas; Documents, Preferences, company settings (their page card is painted last, no cut found by reading); `border_t_1` on the drawing's canvas; the document window while it loads (`files.rs:87`).
+- Then an app build on spark for pictures (light and dark; Part Studio, assembly, drawing, Variable and Feature Studio, Documents, Preferences, a dialog, a popover), `shadow_edges.py` over all of them, Classic against v0.4.111, land at once. Pictures at 200 % of a few places to the lead with the paths.
+- In shell.rs only fills and clipping: design changes the radii there.
 
-New look only, Classic's branches kept. It lands after design-screens, which was not on main at 13:32: then rebase on main, land. In it:
-- Section view, Isolate, the analysis panels, Draft, Flatten in the Mate dialog's layout; system check's even rows; Preferences' header; the release dialog's button heights; merge and restore dialogs.
-- Tool search in Part Studio and assembly (`crates/ui/src/finder.rs`): one ground, one margin, `pane_margin()` off the window's edge, no line between the list and the text. About (`about.rs`, `compact`): as tall as its text, the version under the name.
-- Titles that dialogs drew themselves: `os_ui::modal_words`, `os_ui::modal_cross`, `noshape_ui::modal_word`, `modal_top` (versions, publish, merge, workspace protection, revision history, release candidate, add items, configuration IDs, input propagation, visibility
-  conditions, Properties, Instance properties, FeatureScript notices).
-- New tests: `the_new_looks_about_is_as_tall_as_its_text`, `the_tool_search_keeps_the_cards_margin`.
+**B. One title bar in crates/ui for all windows, 40 px high (nothing written yet).** With A in one go; pictures of both windows' top at 200 %, light and dark, with the shadow ones.
+- Today by hand: `crates/app/src/workspace.rs` `render_title_bar` (about line 1015; "navbar-logo": logo 24, gap 10, 125 wide, `ml(-2)`, focus ring 2 px, Enter and click open Documents, menu's ink at x 147), `crates/start-ui/src/start_window.rs` `render_title_bar` (about line 3024; "start-logo": 220 wide, logo 22, gap 5, `pl(8)`,
+  `noshape_ui::brand()`; the menus' block 388 wide), `crates/app/src/files.rs:90` (the loading document's bar). Look for others with `grep -rn "TitleBar::new()" crates`.
+- Wanted: logo 22 and 5 px as on the Documents page (the user says that one is right), the same x in every window; `shell.navbar` 52 -> 40 (light.toml; `navbar_h()`; check what hangs from it: the bell's panel, menus, toolbar's top); everything on the middle line: logo, name, menu, document name, search field (32), buttons at the right,
+  the Mac's window buttons (now about y 16 with the logo at 26: their position in the window options), Windows' and Linux's window buttons too. The room to the first card stays even with the sides. Focus ring, click and hit areas stay. New look only, Classic pixel for pixel.
 
-**Checks:** clippy clean on eight crates at `c6c099b99f` (`pc.finished`). Tests of app-core, release-ui, history-ui, preferences-ui and noshape passed at 13:32 (`pd.finished`); the source was sent as that run started, so its last small commit may not be in it. Style guard passes.
-**Running:** unit `look-pe2` on ymini2: clippy on all ten changed crates, tests of ui, part-studio-ui, assembly-ui, feature-studio-ui, variable-studio-ui -> `pe.finished` (no output yet at 13:54). The tool search's new test has not run yet.
+**C. The list for the lead (not started):** what my screens draw by hand that another screen draws too (search fields, headers, dropdown buttons, empty states), with file and line, most visible first; fix those in my screens on the way.
 
-## NOW 2: the pictures, one ticket on spark (unit `look-chain6`, waits behind qa's until about 16:20)
+**D. When design's scales are on main** (rounding xs, sm, md, lg, xl and the computed "+"; sizes xs 20, sm 28, md 32, lg 40, xl 48; until then the existing 32): move Documents, Preferences, company settings, history, releases and Feature Studio to them.
 
-The ticket `ns` lies in `~/.slot-aside-qa` and comes back by itself; never move it by hand. No new picture was taken yet. In the ticket, in this order:
-1. `jobs-ns.txt`, 14 jobs with `s6`: Compare (`u12`), narrow windows (`u-min`: s-tb-sketch, s-tb-asm, s-ver-filter-types, s-ver-restore-confirm), the workflow window in Classic (`clu1` against `clu2`) -> `ns.finished`, `win/ns`.
-2. `before-pn` builds look-panels as `bin/s7` (its output: `pn.before`). `sy7.sh` sends the newest source and lists; run it again after every commit, until the ticket starts.
-3. `jobs-pn.txt`, 258 jobs with `s7`: 33 scenes in light and dark (`p7`), most also at 900 x 560 (`p7-min`), then Classic against v0.4.111 (`clu1`, `clu2`) -> `pn.finished`, `win/pn` (unit `look-colpn` fetches it).
-The ticket ends after 1150 s: what is cut off are the last Classic pictures; run those again in a ticket of their own.
-- Then: `python3 ccmp2.py ns` and `ccmp2.py pn` (Classic; dark must be really dark); crops at 200 % of the new look's; Compare with `python3 keep.py doc-versions-tabs win/ns/u12/{light,dark}/s-ver-compare-no-differences/04.png /root/lead-scratch/design/show-compare-{light,dark}.png`; the others as show-<screen>-{light,dark}.png; the message to the lead.
+## NOW 2: look-panels (12 commits on design's `8b46724fd7`), not queued to land
+
+New look only, Classic's branches kept. It lands after design-screens (not on main at 16:42; design leaves `8b46724fd7` as it is and says so if a rebase rewrites it). In it: section view, Isolate, analysis panels, tool search (`finder.rs`), About, system check, merge and restore, dialogs' titles (`modal_words`, `modal_cross`, `modal_word`,
+`modal_top`), Compare's version names and the large headings of Preferences, merge, Where used, custom properties and release comments in the title size (`name_size`).
+**Checks on this base:** clippy clean on all ten crates (14:12); tests of ui, app-core, history-ui, release-ui, preferences-ui and noshape passed (14:30). part-studio-ui, assembly-ui, feature-studio-ui and variable-studio-ui passed before the rebase; run them once design-screens is on main. Style guard passes.
+Then: Classic against v0.4.111 from the pictures, land.sh. Afterwards remove its worktree and the copies `~/agents/look-next` (spark) and `~/noshape-host/agents/look-panels` (ymini2).
+
+## NOW 3: its pictures, one ticket on spark (unit `look-chain6`), still behind qa's at 16:42
+
+The ticket `ns` lies in `~/.slot-aside-qa` and comes back by itself; never move it by hand. `jobs-ns.txt` (12 jobs with `s6`: narrow windows, Classic workflow), then `before-pn` builds look-panels as `bin/s7`, then `jobs-pn.txt` (278 jobs: Compare four ways, Preferences, Where used, the panels and dialogs in light and dark, most also at
+900 x 560, then Classic `clu1` against `clu2`). `sy7.sh` sends the newest source and lists; run it after every commit while the ticket waits. A ticket ends after 1150 s: rerun what was cut off. Unit `look-colpn` fetches; `wake.sh ns pn` waits at most 2 h ("nothing after 2 h" means start it again).
+Then `ccmp2.py ns` and `pn` for Classic, `shadow_edges.py` and crops at 200 % for the new look, Compare as show-compare-{light,dark}.png, the others as show-<screen>-{light,dark}.png, one message to the lead with the paths. These pictures still have the cut shadow; if the ticket hasn't started when A is good, put A's commit into its source first.
 
 ## My screens and their state
 
 | Screen | State |
 |---|---|
 | Documents, shortcuts, custom properties, numbering, Feature Studio and its search, release settings, workflow, history | on main; pictures shown or taken by the lead |
-| Compare | on main with the readable blue row; picture to be taken again (NOW 2) |
-| Section view, Isolate, analysis panels, tool search, About, system check, merge and restore, workspace protection, publish, version Properties, configuration dialogs, revision history, release candidate | in look-panels; no picture yet (NOW 2) |
+| Compare | on main with the readable blue row; picture to be taken again (NOW 3) |
+| Section view, Isolate, analysis panels, tool search, About, system check, merge and restore, workspace protection, publish, version Properties, configuration dialogs, revision history, release candidate | in look-panels; no picture yet (NOW 3) |
 | Release dialog, Preferences | small changes in look-panels; `show-release`, `show-prefs`, `show-prefs-dialog`, `show-prefs-keys` to be taken again with `s7` |
 | Help window | clean in crops at 200 % (900 x 560, light); not shown yet |
 | Create version | title changed in look-panels; not judged |
 | Empty history | on main; `show-history-empty` is from 24 Dec 22:02 |
 | Icons, 3D view, view cube | on main; nothing open but the list below |
-
-Not done: Compare's document names are still 18 px (`compare_mode.rs`), left so that its picture shows main.
 
 For design (its list): the Custom tables panel is still square and flush with the window's right edge; Measure's row at the card's edge and dropdowns without a fill (in the note).
 
@@ -101,7 +113,7 @@ The style guard runs here in seconds: `cd crates/app; LOWER_STYLE_GUARD=1 CARGO_
 
 ## Worktrees
 
-- look-panels (branch `agent/look-panels`); look-notes only for this file: `git checkout --detach origin/main` there, commit it by name (never `-a`), land. Three is the limit.
+- look-shadow (`agent/look-shadow`), look-panels (`agent/look-panels`); look-notes only for this file: `git checkout --detach origin/main` there, commit it by name (never `-a`), land. Three is the limit.
 - `agent/look-window` stays in git for its pictures-only commits (the shadow, the `NOSHAPE_PICTURES` switch); never to land.
 - `agent/look-revert` (`1211020d21`) takes back the first 21 commits; only for a failure that can't be fixed.
 
