@@ -1195,7 +1195,7 @@ fn the_origins_hidden_point_is_not_an_undo_step(cx: &mut TestAppContext) {
         d.glyph_offsets.insert("1:2".into(), [0.01, 0.0]);
     });
     assert!(!history.checkpoint(&moved));
-    assert_eq!(history.undo(&moved), Some(hidden));
+    assert_eq!(history.undo(&moved), Some(f), "without the hidden point");
     assert_eq!(history.redo(), Some(line), "the line without the tile's move");
 }
 
@@ -13624,6 +13624,34 @@ fn a_level_line_end_dragged_near_a_model_corner_lands_on_it(cx: &mut TestAppCont
     });
     assert!(off < 1e-6, "on the corner: {off} m off");
     assert!(held, "held at the corner by the model's point");
+}
+
+/// Live2 hm1218-snapprio s2505: a line drawn from a model corner and undone, or its first click there escaped, leaves no
+/// hidden point at the corner (it took a pointer 8 px off, where the corner itself reaches 7.5).
+#[gpui::test]
+fn a_line_from_a_model_corner_undone_or_escaped_leaves_no_point(cx: &mut TestAppContext) {
+    let (window, view, _edge, _pick, a, b) = sketch_on_top_face(cx, "corner-line-undone", Tool::Line);
+    let along = (b - a).normalize();
+    let inward = {
+        let n = along.perp();
+        if (block_centre(cx, &view) - a).dot(n) > 0.0 { n } else { -n }
+    };
+    let wpp = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().world_per_px);
+    let hidden = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.entities().filter(|e| e.reference_only).count());
+    let none = hidden(cx);
+    let (corner, end) = (on_screen(cx, &view, a), on_screen(cx, &view, a + along * 60.0 * wpp + inward * 40.0 * wpp));
+    click(cx, window, &view, (corner.x, corner.y));
+    assert_eq!(hidden(cx), none + 1, "the first click on the corner");
+    keys(cx, window, &["escape"]);
+    assert_eq!(hidden(cx), none, "escaped");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Line, w, cx))).unwrap();
+    for s in [corner, end] {
+        click(cx, window, &view, (s.x, s.y));
+    }
+    assert_eq!(hidden(cx), none + 1, "the line's");
+    keys(cx, window, &["escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.draft_undo(false, w, cx))).unwrap();
+    assert_eq!(hidden(cx), none, "undone");
 }
 
 /// Live ev1213-face-sketch-line-start-2p5-off-model-corner: near a model corner of the sketch's face the edge taken is

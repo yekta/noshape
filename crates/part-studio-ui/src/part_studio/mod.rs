@@ -348,8 +348,12 @@ impl DraftHistory {
         // A sketch's hidden stand-ins (the Origin's point, made when a first
         // click snaps to it) aren't a step: nothing shows (live: Undo stays
         // off after a line's first click on the origin).
+        // Nor does undoing the next step keep one: it would snap as a point of the sketch (live2 hm1218-snapprio s2505).
+        if only_hidden_added(&self.last, current) {
+            return false;
+        }
         // A constraint glyph tile dropped somewhere else isn't a step either (live sk-hover-combined-1201 4).
-        if only_hidden_added(&self.last, current) || only_glyphs_moved(&self.last, current) {
+        if only_glyphs_moved(&self.last, current) {
             self.last = current.clone();
             return false;
         }

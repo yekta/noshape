@@ -3562,6 +3562,8 @@ impl PartStudioView {
             self.viewport.update(cx, |v, _| v.say_hover_again());
         }
         if cancelled && mid_shape {
+            // (The hidden point of a first click on a model corner goes with the shape.)
+            self.with_sketch(cx, |_, data| crate::sketch_mode::prune_reference_only(data));
             self.hold_sketch_hover(self.viewport.read(cx).pointer_position());
             self.ui.sketch_hover_held_by_esc = true;
         } else if had_tool && self.sketch.as_ref().is_some_and(|s| s.tool == Tool::Select) {
