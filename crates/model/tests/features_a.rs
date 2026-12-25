@@ -5771,6 +5771,65 @@ fn a_plates_end_beside_a_round_boss_is_rounded_onto_the_boss() {
     }
 }
 
+/// A lofted blade on a lofted foot, 1.8° between their flat sides, 22° at the back arc, the front arc concave (1.2°).
+/// The blade's flat side picked with tangent propagation rounds the top loop and the foot's convex run, sides and back,
+/// and leaves the front arc sharp, as live (fillet-foot-loop-1225); so do the top edge and the foot edge alone.
+#[test]
+fn a_blades_side_is_rounded_with_its_almost_flat_foot_edge() {
+    let mut t = T::new();
+    // (Front and back arc centres' y, radius and height, mm.)
+    let mut slot = |y0: f64, y1: f64, r: f64, z: f64| {
+        let plane = if z == 0.0 {
+            Reference::Plane(DatumPlane::Top)
+        } else {
+            let pl = t.add("cPlane", &[("entities", q(vec![Reference::Plane(DatumPlane::Top)])), ("cplaneType", en("OFFSET")), ("offset", e(&format!("{} mm", z.abs()))), ("oppositeDirection", b(z < 0.0))]);
+            Reference::FeaturePlane(pl)
+        };
+        let v = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+        let mut sk = noshape_sketch::Sketch::new();
+        sk.add_line(v(r, y0), v(r, y1));
+        sk.add_arc(v(0.0, y1), v(r, y1), v(-r, y1));
+        sk.add_line(v(-r, y1), v(-r, y0));
+        sk.add_arc(v(0.0, y0), v(-r, y0), v(r, y0));
+        let s = t.sketch(plane, sk);
+        t.regions(s)[0].clone()
+    };
+    let (low, foot, top) = (slot(-26.3, 29.0, 5.6, -20.0), slot(-26.0, 26.0, 5.5, 0.0), slot(-28.4, -9.3, 3.2, 63.5));
+    let item = |r: &Reference| {
+        let mut v = ParamValues::default();
+        v.set("sheetProfileEntities", q(vec![r.clone()]));
+        v
+    };
+    t.add("loft", &[("sheetProfilesArray", ParamValue::Array(vec![item(&low), item(&foot)]))]);
+    t.add("loft", &[("sheetProfilesArray", ParamValue::Array(vec![item(&foot), item(&top)])), ("operationType", en("ADD")), ("defaultScope", b(true))]);
+    let body = t.ok().context.bodies[0].clone();
+    let areas = |b: &Body| b.shape.faces().iter().map(|f| f.area().unwrap() * 1e6).collect::<Vec<_>>();
+    assert_eq!(areas(&body).len(), 10);
+    let side = body.shape.faces().iter().position(|f| f.is_planar() && f.centroid().is_ok_and(|c| c.x > 1e-3 && c.z > 0.0)).expect("the blade's side");
+    let side = Reference::Face((*body.faces[side]).clone());
+    let (top, foot) = (edge_near(&body, DVec3::new(0.0032, -0.01885, 0.0635)), edge_near(&body, DVec3::new(0.0055, 0.0, 0.0)));
+    let (over, under) = ([30.077, 30.077, 10.1678, 14.0489], [1.623, 1.623, 4.5995]);
+    let mut wrong = Vec::new();
+    for (name, pick, rounds) in [("side", side, [&over[..], &under[..]].concat()), ("top", top, over.to_vec()), ("foot", foot, under.to_vec())] {
+        t.add("fillet", &[("entities", q(vec![pick])), ("radius", e("1 mm")), ("tangentPropagation", b(true))]);
+        let r = t.regen();
+        let failed = r.display.features.last().unwrap().status == FeatureStatus::Error;
+        let round = &r.context.bodies[0];
+        // (Live has a sliver of 0.0004 mm² at each end of the back arc.)
+        let new: Vec<f64> = areas(round).into_iter().filter(|a| (1e-3..60.0).contains(a)).collect();
+        let front_arc = round.shape.edges().iter().any(|e| {
+            let i = e.edge_info().unwrap();
+            i.start.z.abs() < 1e-7 && i.end.z.abs() < 1e-7 && (i.length * 1e3 - 17.206).abs() < 0.1 && i.start.y < -0.025
+        });
+        let missing = rounds.iter().filter(|&&a| !new.iter().any(|n| (n - a).abs() < 0.01 * a)).count();
+        if failed || new.len() != rounds.len() || missing > 0 || !front_arc {
+            wrong.push(format!("{name}: failed {failed}, new faces {new:.4?}, live's {rounds:?}, the front arc sharp {front_arc}, {:.4} mm3", (round.shape.volume().unwrap() - body.shape.volume().unwrap()) * 1e9));
+        }
+        t.ps.features.pop();
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 /// The edge of a lip that goes on in line as a slanted face's edge, picked alone: as live (fillet-face-chain-duct-1224),
 /// its round ends at the wall beside the lip, extended, and leaves the edge that goes on as it is.
 #[test]

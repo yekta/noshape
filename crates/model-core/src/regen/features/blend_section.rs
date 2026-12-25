@@ -3699,7 +3699,7 @@ fn rolling_ball_by(origin: DVec3, normal: DVec3, sup: &[Support; 2], rad: Radii,
     let e1 = t.any_orthonormal_vector();
     let e2 = t.cross(e1);
     let mut c = guess - t * (guess - origin).dot(t);
-    for _ in 0..60 {
+    for step in 0..60 {
         // (c - foot) · n = r on both, c = origin + a e1 + b e2 (each foot's tangent plane).
         let row = |(f, n): (DVec3, DVec3), r: f64| (n.dot(e1), n.dot(e2), r + (f - origin).dot(n));
         let ((a0, b0, r0), (a1, b1, r1)) = (row(sup[0].foot_by(c, held)?, rad[0]), row(sup[1].foot_by(c, held)?, rad[1]));
@@ -3714,7 +3714,9 @@ fn rolling_ball_by(origin: DVec3, normal: DVec3, sup: &[Support; 2], rad: Radii,
         let next = if held && (next - c).length() > most { c + (next - c) * (most / (next - c).length()) } else { next };
         let moved = (next - c).length();
         c = next;
-        if moved < rad[0].max(rad[1]) * 1e-12 {
+        // (Faces almost in line multiply the feet's rounding by 1/sin of their angle: at c2-loft-paths-guides' foot, 1.9°
+        // between its walls, the steps never got under 1e-12.)
+        if moved < most * if step < 12 { 1e-12 } else { 1e-9 } {
             return Ok((c, [sup[0].foot_by(c, held)?.0, sup[1].foot_by(c, held)?.0]));
         }
     }
