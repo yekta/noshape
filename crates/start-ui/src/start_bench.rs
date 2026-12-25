@@ -41,6 +41,7 @@ fn page(cx: &mut TestAppContext) -> (AnyWindowHandle, Entity<StartView>) {
             description: format!("Revision {} of the mounting bracket", i % 7),
             workspace: "Main".into(),
             thumbnail: None,
+            thumbnail_small: None,
             recent_rank: (i < 20).then_some(i),
             broken: false,
             trashed: false,

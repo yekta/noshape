@@ -25,6 +25,8 @@ pub struct DocEntry {
     /// The workspace it opens in (the row's "⚲ Main" chip).
     pub workspace: String,
     pub thumbnail: Option<Arc<RenderImage>>,
+    /// Half as large, for rows and cards: drawn four times smaller, `thumbnail` has jagged edges.
+    pub thumbnail_small: Option<Arc<RenderImage>>,
     /// Position in the recent list.
     pub recent_rank: Option<usize>,
     /// Could not be read as a noshape document.
@@ -37,6 +39,24 @@ impl DocEntry {
     pub fn folder(&self) -> &Path {
         self.path.parent().unwrap_or(Path::new(""))
     }
+}
+
+/// A decoded thumbnail at half its size, smoothed.
+pub fn small_thumbnail(full: &RenderImage) -> Option<Arc<RenderImage>> {
+    let size = full.size(0);
+    let (w, h) = (u32::try_from(size.width.0).ok()?, u32::try_from(size.height.0).ok()?);
+    let whole = image::RgbaImage::from_raw(w, h, full.as_bytes(0)?.to_vec())?;
+    // Its pixels are opaque or all zero, so the average is right as it is; colours then stand without their share of alpha.
+    let mut half = image::imageops::resize(&whole, w / 2, h / 2, image::imageops::FilterType::Triangle);
+    for px in half.as_chunks_mut::<4>().0 {
+        let alpha = u32::from(px[3]);
+        if alpha > 0 {
+            for c in &mut px[..3] {
+                *c = (u32::from(*c) * 255 / alpha).min(255) as u8;
+            }
+        }
+    }
+    Some(Arc::new(RenderImage::new(vec![image::Frame::new(half)])))
 }
 
 /// A document's PNG thumbnail as a GPUI image (the white background transparent, as Onshape's rows).

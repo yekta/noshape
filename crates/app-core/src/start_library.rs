@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::SystemTime;
 
-pub use crate::library::{DocEntry, EXT, decode_thumbnail};
+pub use crate::library::{DocEntry, EXT, decode_thumbnail, small_thumbnail};
 pub use noshape_ops::doc_library::*;
 
 #[derive(Clone)]
@@ -26,6 +26,7 @@ struct Cached {
     description: String,
     workspace: String,
     thumbnail: Option<Arc<RenderImage>>,
+    thumbnail_small: Option<Arc<RenderImage>>,
     broken: bool,
 }
 
@@ -127,8 +128,8 @@ impl Library {
                 Some(c) if c.stamp == stamp => c.clone(),
                 prev => {
                     let c = read_entry(&path, stamp, md.modified().ok());
-                    if let Some(img) = prev.and_then(|p| p.thumbnail.clone()) {
-                        dropped.push(img);
+                    if let Some(p) = prev {
+                        dropped.extend(p.thumbnail.iter().chain(&p.thumbnail_small).cloned());
                     }
                     c
                 }
@@ -142,6 +143,7 @@ impl Library {
                 description: cached.description.clone(),
                 workspace: cached.workspace.clone(),
                 thumbnail: cached.thumbnail.clone(),
+                thumbnail_small: cached.thumbnail_small.clone(),
                 recent_rank: recent.iter().position(|r| *r == path),
                 broken: cached.broken,
                 trashed: trash.contains(&path),
@@ -151,10 +153,9 @@ impl Library {
         }
         // Files that disappeared.
         for (p, c) in &old {
-            if !fresh.contains_key(p)
-                && let Some(img) = &c.thumbnail {
-                    dropped.push(img.clone());
-                }
+            if !fresh.contains_key(p) {
+                dropped.extend(c.thumbnail.iter().chain(&c.thumbnail_small).cloned());
+            }
         }
         *self.cache.lock() = fresh;
         ScanResult { docs, dirs, dropped }
@@ -226,21 +227,26 @@ fn read_entry(path: &Path, stamp: (Option<SystemTime>, Option<SystemTime>, u64),
     let stem = path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
     let fallback_ms = file_mtime.map(to_ms).unwrap_or(0);
     match read_meta(path) {
-        Ok(meta) => Cached {
-            stamp,
-            name: meta.name,
-            modified: if meta.modified > 0 { meta.modified } else { fallback_ms },
-            created: meta.created,
-            modified_by: meta.modified_by,
-            owner: meta.owner,
-            description: meta.description,
-            workspace: meta.workspace,
-            thumbnail: meta.thumbnail.as_deref().and_then(decode_thumbnail),
-            broken: false,
-        },
+        Ok(meta) => {
+            let thumbnail = meta.thumbnail.as_deref().and_then(decode_thumbnail);
+            let thumbnail_small = thumbnail.as_deref().filter(|_| noshape_ui::floating()).and_then(small_thumbnail);
+            Cached {
+                stamp,
+                name: meta.name,
+                modified: if meta.modified > 0 { meta.modified } else { fallback_ms },
+                created: meta.created,
+                modified_by: meta.modified_by,
+                owner: meta.owner,
+                description: meta.description,
+                workspace: meta.workspace,
+                thumbnail,
+                thumbnail_small,
+                broken: false,
+            }
+        }
         Err(e) => {
             log::warn!("cannot read {}: {e}", path.display());
-            Cached { stamp, name: stem, modified: fallback_ms, created: 0, modified_by: String::new(), owner: String::new(), description: String::new(), workspace: String::new(), thumbnail: None, broken: true }
+            Cached { stamp, name: stem, modified: fallback_ms, created: 0, modified_by: String::new(), owner: String::new(), description: String::new(), workspace: String::new(), thumbnail: None, thumbnail_small: None, broken: true }
         }
     }
 }

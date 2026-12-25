@@ -3822,6 +3822,11 @@ impl StartView {
         // without one show the gray document glyph.
         let base = div().w(px(w)).h(px(h)).flex_none().overflow_hidden();
         match &d.thumbnail {
+            // Whole, on the row's or the card's own ground.
+            Some(img) if noshape_ui::floating() => {
+                let img = d.thumbnail_small.as_ref().unwrap_or(img);
+                base.child(gpui_kit::img(img.clone()).w(px(w)).h(px(h)).object_fit(ObjectFit::Contain)).into_any_element()
+            }
             Some(img) => base.child(gpui_kit::img(img.clone()).size_full()).into_any_element(),
             None => {
                 let size = if big { 40. } else { 22. };
@@ -5852,7 +5857,7 @@ mod tests {
         super::feel_tests::register_test_hooks();
         let dir = std::env::temp_dir().join(format!("noshape-start-pins-{}", std::process::id()));
         let docs: Vec<DocEntry> = (0..5)
-            .map(|i| DocEntry { path: dir.join(format!("Doc {i}.noshape")), name: format!("Doc {i}"), modified: 1_760_000_000_000 + i * 60_000, created: 0, modified_by: "me".into(), owner: "me".into(), description: "d".into(), workspace: "Main".into(), thumbnail: None, recent_rank: None, broken: false, trashed: false })
+            .map(|i| DocEntry { path: dir.join(format!("Doc {i}.noshape")), name: format!("Doc {i}"), modified: 1_760_000_000_000 + i * 60_000, created: 0, modified_by: "me".into(), owner: "me".into(), description: "d".into(), workspace: "Main".into(), thumbnail: None, thumbnail_small: None, recent_rank: None, broken: false, trashed: false })
             .collect();
         let mut view = None;
         let (window, _) = cx
