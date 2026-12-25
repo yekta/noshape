@@ -1,6 +1,6 @@
 # core: state
 
-Brought up to date 03:12 UTC, 12-25.
+Brought up to date 03:45 UTC, 12-25.
 **Lead 01:45: ymini2 is open again, ONE ticket of mine at a time; ymini not yet (qa times Shells there).** Order: the fillet stack's picks and shapes, queue it; then CHAMFER-FAIL-RETRIES.
 Runs waiting on spark that fit on ymini2 may move there. The land queue on vibe2 is held until the lead opens it (queue as usual, with today's land.sh; clippy on spark before it, as land.sh
 skips it now). vibe2 only for the land queue until qa's verdict on v0.4.113 (a GCC 13 check there waits too). A finding of qa on the release comes before everything.
@@ -9,7 +9,7 @@ skips it now). vibe2 only for the land queue until qa's verdict on v0.4.113 (a G
 ## Running now
 - ymini2, unit core-chain7: core-gaparc's .fz.sh (/tmp/core-fz.log: features_a with the tries' steps, model-core, clippy, on fac5d6b631), and only if green /tmp/core-chain7.log: the stack built, parity, picks (.r3.sh), shapes, times (.chk0.sh TI;
   "## STACK DONE"), then the wide chamfer's .cpx.sh a and b ("## CHAIN7 DONE"). One ticket at a time.
-- spark: core-gentle's .lp.sh (/tmp/core-lp.log): prints in none_left why the left-out edge isn't noticed (debug print uncommitted in core-gentle).
+- .fz.sh was green (03:17), the stack's build, parity and picks are running. Nothing of mine on spark.
 - Land queue on vibe2: the gentle Fill c002fe7069 and Move face bc3b547cdd, both held.
 
 ## 1. The fillet stack: branch core-stack = parked/core-stack fac5d6b631 (three WIPs on top of five commits on 2f67e5c52c), in core-gaparc, no C++
@@ -43,11 +43,10 @@ answer, about 70 ms; (b) features.cpp op_chamfer: no retries a hair smaller wher
 spark, 02:13: kernel 776, model-core 165, model 867 passed, no clippy warning. Left: .cpx.sh a and b on ymini2 (chain7.sh; WC-cm1.5/4/12.txt, WC-diff.txt in tmp/core-s4/shp): keep (b) only if no pick over all documents is lost, else (a) alone;
 then times and parity, g++-13 if (b) stays, a real commit message with measured numbers, close the ticket, land.
 
-## 4. A picked edge left sharp without a word: core-leftpick = parked/core-leftpick b44596cdd0 (WIP), in core-gentle, on the stack's old head (part of FILLET-FACE-CHAIN-VERTEX's rest)
-Synthetic duct, both edges in line at 1 mm, or either with propagation: Ok, 13 faces, -1.9721 mm3, only the slanted edge rounded. Live refuses these picks; each alone is -1.9732 / -2.0782 in live, so both should give about -4.05.
-`none_left` (blend_section.rs) now stands at every way out of `sections` and, with `one_after_another` (detail.rs), after OCCT's result. **It still doesn't fire** (spark, 02:13), although the picked edge's volume isn't cut.
-The result comes right after "run on: 2 tools, 2 pieces kept", so from that branch's blend_direct. Next: print in none_left the middles, and the edges near (-0.09, 0.067, 0.05) m with their distances: either the edge is
-no longer there exactly (then what is?), or the test is wrong. Then asserts in a_lips_round_stops_where..., the count over all documents (core-scratch/duct/lo.sh; needs core-tight5 free), the usual round, no saved Ok -> Error (else a ScopeRule).
+## 4. Two edges in line on different faces: core-leftpick = parked/core-leftpick 0cf5b75b88 (WIP), in core-gentle, on the stack's old head e55af3137b (part of FILLET-FACE-CHAIN-VERTEX's rest)
+A lip's edge going on in line as a slanted face's edge, both picked (or one with propagation): live refuses; ours gave the lip's round the slanted face's section (they shared a ball that touches only the slanted face; the edge wasn't left sharp).
+Now an error where no ball touches all the faces at such a junction (blend_section.rs `junction`), and where OCCT leaves a picked edge sharp (`left_sharp`, detail.rs). spark, 03:44: its test and features_a (190) pass.
+Left: rebase onto the stack once that is queued, squash the WIPs, count over all documents (picks, shapes) which Ok turn into an error: none in a saved document, else a ScopeRule; parity, times, clippy; land after the stack.
 
 ## 5. Next
 - FILLET-REFUSAL-MINUTES: a bound for every tool Boolean (blend_section.rs tools_boolean; TOOLS_WORK is gone; a bound makes them run on one thread, 3 times as long, so weigh that) from .chk0.sh's "tools work" list, well above the largest accepted, with core-scratch/ref/v2.sh and ref/syn.py; the
