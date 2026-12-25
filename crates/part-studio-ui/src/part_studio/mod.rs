@@ -4711,7 +4711,9 @@ impl PartStudioView {
                 }
                 let expanded = gap + items.iter().map(|it| if it[0] == "sketch" { 85. } else if it.len() > 1 { 52. } else { 34. }).sum::<f32>();
                 let tools: usize = items.iter().map(Vec::len).sum();
-                (expanded, gap + if tools > 1 { 52. } else { 34. })
+                // The first set never collapses (the new look counts it so).
+                let shut = if gi == 0 && noshape_ui::floating() { expanded } else { gap + if tools > 1 { 52. } else { 34. } };
+                (expanded, shut)
             })
             .collect();
         let fixed = 70. + if search_hidden { 0. } else { crate::ui::search_tools_w() } + 7.;
