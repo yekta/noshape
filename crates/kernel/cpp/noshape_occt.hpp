@@ -249,8 +249,8 @@ inline void mark_spent()
   if (std::atomic<bool>* const s = t_spent)
     s->store(true, std::memory_order_relaxed);
 }
-// A bound by work, not time: the break hook's and the progress indicator's checks on this thread (a build run
-// serially makes as many on any machine, at any load). Past `limit` they say stop.
+// A bound by work, not time: the break hook's and the progress indicator's checks (a build makes as many on any machine,
+// at any load, all threads counted). Past `limit` they say stop.
 struct WorkBudget
 {
   uint64_t              limit = 0;

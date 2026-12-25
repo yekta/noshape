@@ -1757,10 +1757,9 @@ thread_local! {
     static TOOLS_LEFT: std::cell::Cell<u64> = const { std::cell::Cell::new(u64::MAX) };
 }
 
-/// The steps of work a ball's round that rolled round and off the part may take (a rail's edge at 1 mm: 1.5 to 11.6k, not
-/// the same from run to run, once past 15k; at 2 mm it comes to an error after 5.8 million, 50 s of
-/// c2-config-parts-linear-rail).
-const ROLLED_OFF_WORK: u64 = 40_000;
+/// The steps of work a ball's round that rolled round and off the part may take (the largest that came out took 59k, a
+/// rail's edge at 1 mm; at 2 mm it comes to an error after 5.8 million, 50 s of c2-config-parts-linear-rail).
+const ROLLED_OFF_WORK: u64 = 200_000;
 
 /// The steps of work left as they were, but for those used since.
 struct ToolsBound {
