@@ -2,49 +2,42 @@
 
 **Output rule (lead)**: at most 40 lines per command, cut to 160 characters (`| cut -c1-160 | head -40`), only the lines of a file needed.
 
-## NOW: one scale, one ring, one menu (the user, through the lead, 12-25). Rules in docs/DESIGN.md
+## NOW: one ring, one menu, one scale (the user, through the lead, 12-25). Rules in docs/DESIGN.md
 "Rounding is a scale", "One focus ring", "A menu stands 4 px from what opened it", "Items come in five sizes", "One thing is drawn by one
-component". Order: **the ring, the menu's place and Create land first**, then the scale in small lands (crates/theme and crates/ui first, so
-look can move its screens), then my screens. Classic pixel for pixel. Report when points 1 to 3 of the scale are on main, five lines at most.
-look has the title bar (40 px), the cut shadows and its own screens: keep out of the fills and clipping in shell.rs.
+component". Order (lead, 12-25 17:1x): A lands first, then B in small lands (crates/theme and crates/ui first), then my screens. Picture paths
+(200 %, light and dark: toolbar with its menu open, Create open, Tab onto Create, right-click menu, feature list, Extrude, tab bar) to the lead
+after A and again after B. Classic pixel for pixel. Output of commands: 40 lines, 160 characters.
 
-### A. Ring, menu's place, Create, selected cells: branch `agent/design-ring` (noshape-wt/design-ring, two commits, `c256bcdf9a`), WRITTEN, NOT COMPILED YET
-The first clippy (all UI crates) waits for ymini's slot: log `/root/design-scratch/ring1.log`, started as `bash /root/design-scratch/cx.sh ymini
-ring1 '…'` from the frozen copy (`bash freezer.sh` copies design-ring's clean commit there; a waiting run gets a newer one with the rsync to
-`ymini:noshape-host/agents/design-ui/src/`). Checked so far: only syntax (`syn.sh`) and the guard (2 passed).
-- vendor: gpui-pre `Window::focus_came_by_key()` and `Window::click_bounds()` (the clicked element's drawn shape while its click listeners run);
-  gpui-base `FlipPopups` (a popup without room stands above its button); gpui-component `Theme::floating` (set in main.rs `fill_kit_theme`): ring
-  2 px, by key only, a field's focus on its own line, popover gap 4 px. False = Classic = the library's own 3 px ring at 50 %.
-- crates/ui focus.rs: `focus_ring`, `ring_around`, `shadow_ring`, `shadow_underline` (Classic's), `cell_frame` / `cell_frame_in(color)` (a selected
-  table cell; the closure is Classic's), `cell_editor(cell, on, classic)` (the cell being typed in); all read the item's own corners: call them last.
-  lib.rs re-exports `scoped` and `shipped` for the other crates' tests.
-- os_menu.rs: `open_anchored` (and so `open`) puts a menu by the clicked button in the new look whatever point the caller gives (elements up to
-  80 px high; a right-click keeps the pointer); `open_under` / `open_over` for a known button. So feature studio, history, search, view cube and
-  the "⋮" menus need no change. `ui::fit_split_menu`: a split tool's menu from the group's left edge; drawing `open_tool_menu` too.
-- Selected cells converted: config_panel, sheet_metal_panel, assembly_bom, assembly_config, assembly_positions, variable_studio;
-  preferences_window's key field has a 1 px line in the new look. NOT converted: variable_config 534 (`.focus(border_2)` on a row),
-  start_window `folder_drop_style`.
-- style_guard has a kind "ring" (`border_2()`, a spread that isn't 0); its first counts are today's (they include Classic's arms and round marks).
-- Tests written, never run: crates/ui/src/focus_tests.rs (concentric, by key only, Classic none), start_feel_tests.rs
-  `create_and_its_menu_in_light/dark` (4 px, in line, no ring after a click, pressed fill, ring after Esc).
-Next: clippy, then ui, theme, app-core, start-ui, part-studio-ui, assembly-ui, drawing-ui, variable-studio-ui, app tests and vendor's popover ones;
-a test for a menu flipped above; Classic compare; land; pictures "Create open, light and dark, 200 %" and "Tab onto Create".
+### A. Ring, menu's place, Create: `agent/design-ring` (noshape-wt/design-ring) `c256bcdf9a`, NOT COMPILED YET. What it holds: this file at `3c14b00228`
+- Building since 17:14 on spark: unit `design-ringapp` (`ringapp.sh`, `ringapp.log/.out`), app -> spark `~/tmp/design/ring`. Builds there start
+  after the slot job that runs (qa's, at most until 17:48).
+- Clippy over all UI crates on ymini (`ring1.log`): its ticket was set aside by the lead's `mac-first.sh` (slotq.aside) and comes back by itself.
+- When it compiles: tests of ui, theme, app-core, start-ui, part-studio-ui, assembly-ui, drawing-ui, variable-studio-ui, preferences-ui,
+  history-ui, feature-studio-ui, app (frozen copy: `freezer.sh`, `cx.sh ymini <log> '<cmd>'`), the vendored popover/positioner tests; a test for a
+  menu flipped above and one for a split tool's menu; commit 1 loses its "(in work)"; land.
+- Classic compare: `baseapp.sh` builds main's app where the branch starts -> spark `~/tmp/design/ringbase` (run it once ring is BUILT and nothing
+  else syncs to spark's design-ui). The four waiting tickets `design-pc1`..`pc4` now compare ringbase with ring (`pxcmp.sh` changed on spark, the old
+  one is `pxcmp.old.sh`); without both apps they say NO APPS.
+- Pictures: the waiting ticket `design-round12` now runs `hidpi.sh`: the scenes of `l200.txt` (`sv200/`) at 200 % with the ring app -> spark
+  `~/tmp/design/hd/{light,dark}/<scene>.png` (old one: `survey4.old.sh`). Never tried yet. Still open: how many Tabs reach Create (r-create-tab
+  presses 3), and Fillet's open menu: r-tool-hover shows where its arrow is, then a click by `px`.
+- Tell look after the land: menus and rings are central (view cube, feature studio, history need nothing); I touched preferences-ui
+  (`preferences_window.rs` 870, three prefs with `open_under`) and history-ui's merge dialog.
 
-### B. The scale: not started, only read. Plan
-1. crates/theme: steps xs, sm, md, lg, xl with height (20, 28, 32, 40, 48), rounding (4, 6, 8, 12, 16), side room, text and icon size; "+"
-   computed. In light.toml a component's key becomes a reference to a step or a sum (`"radius.md + menu.inset"`: parse.rs needs the sum), Classic's
-   files keep their numbers; a test refuses a typed number for a height or radius key in light/dark. Every own number goes: list.row 30, menu.row
-   28, size.row 30, control-small 26, rail-button 34, tab 36, start.create 34, nav label 30, title 40, form header 52, foot 36/26, tooltip 28,
-   dimension 28/36, keys 18, and the radii (shell.tab, list, menu, row, tooltip, small, control, least, popup, panel). Uses in crates: radius.small
-   96, control 253, popup 37, panel 18; size.control 25, control_small 10, row 9. More text steps are fine, more heights are not.
-2. Every popup of the UI library takes our menu: md rows, 4 px room, md+ box (its 4 and 5: crates/app/src/main.rs:179-180; rows in
-   vendor/gpui-component/src/menu/popup_menu.rs 1279 and 1536 to 1580). A global from the app, as `CodeGutterMetrics`.
-3. Wrappers concentric: menus, lists, segmented, tab bar, rail, toolbar (32 + 2 x 8 = 48, rounding 16), chip fields, cards.
-4. Tests: wrapper = item + room; every item in the gallery measures a step; style_guard refuses typed-in radii and item heights on new-look
-   screens (its count may only fall). Long menus scroll in a small window. Click areas never get smaller.
-5. Then my screens (Part Studio, dialogs, drawing, assembly). Pictures at 200 %, light and dark: toolbar with its menu open, dropdown,
-   right-click menu, feature list, Extrude, tab bar.
-Every new colour role needs its row in classic.txt (`cv/table.py <tree>`). parked/design-screens goes in with this: rebase it on these lands.
+### B. The scale: `agent/design-scale` (noshape-wt/design-theme, on top of design-ring) `b1f54c7b85`, pushed, NOT COMPILED YET
+Theme and ui tests plus clippy wait for ymini2 (`/root/design-scratch/scale1.log`).
+- Done: `[radius]` xs to xl and full; `[size.xs]`..`[size.xl]` with height, radius, side, text, icon (Classic has values of its own, unused);
+  sums in theme files (`"radius.md + menu.inset"`, parse.rs); every height and radius in light.toml is a step or a sum; three theme tests
+  (sums, no typed number, wrappers = item + room). Toolbar and rail 48, cards 16, menus and dropdowns 12, rows, tabs, rail buttons 32, tab bar 56, form header 48.
+- crates/ui: `around_items(frame, room)` (the room counts the line and the rows' drawn gap), `menu_frame_ends`, `popup_menu_look`; the edge strips and
+  corner tools 8 + 4 = 12; key chips xs; picks 28 + 2 x 2 = 32; the rail's buttons stand 4 apart (click pitch still 36).
+- app-core `os_menu.rs`: one row height (`heights()`), a menu taller than the window scrolls.
+- The UI library's popups take our menu: `Theme::menu: Option<MenuLook>` (vendored theme/mod.rs, popup_menu.rs, popover_style), set in
+  `fill_kit_theme`, which also gives it radius 8 and 12. Cargo.toml's patch note still lacks `Theme::menu`.
+- A row is 32 to click and 30 drawn (the user's 2 px between fills); menus make up for it so the room is equal on all sides.
+- To do: compile and test; a gallery test that measures every item; the old names small/control/popup/panel and control-small/row go as screens
+  move to steps; rows in cards (`row.side` 4 against the card's 16: needs 8, look at pictures first); typed 26/28 in ui's appearance.rs, dimension.rs,
+  section.rs; page.rs's key cap (look's file) should be xs; guard counts lowered; then my screens with parked/design-screens.
 
 ## design-screens: ready to land but for the Classic compare
 `parked/design-screens` = noshape-wt/design-ui, **`8b46724fd7`**, 54 commits, tree clean, on main as of 13:15 UTC (look-screens and look-narrow are on main).
