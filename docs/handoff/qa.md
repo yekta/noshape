@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-25 00:29)
+# QA handoff (agent qa; current state only, updated 2026-12-25 01:16)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,31 +7,33 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-25 00:29 UTC)
-**The candidate for v0.4.113 is `fb6ed5490a` (fb6ed5490afc7f9ce46b77849f9049cba0c07396), cut 05:00, baseline v0.4.112 (9dae17cfa8). All checks run since 23:37.** Paths under /root/qa-scratch. Release branch release/v0.4.113 = 9393a60cae: only the version number, Cargo.lock and the notes on top, so CI run **51687465098** counts for the candidate although cand1225.sh will say "CI tested '9393a60c'"; say so in the verdict.
-- **Times for the lead:** the 49 takes done or something red: at once. A take of the newest commits missing: by **03:30**. Verdict by **04:30**.
-- **The land queue on vibe2 is held by the lead until I report the 49 takes.** Everything on vibe2 is mine; at most six apps in all, four when the load passes 16 or a take times out.
-- The lead's export fix isn't in this release: no check with two PDFs tonight. compat-pattern's now-and-then refusal (SHELL-PATTERN-SOMETIMES-REFUSED, P1 bool, both versions alike, only with 12 threads) doesn't hold it.
-- A machine that restarted on its own: tell the lead at once.
+## RESUME HERE (12-25 01:16 UTC)
+**The candidate for v0.4.113 is `fb6ed5490a` (fb6ed5490afc7f9ce46b77849f9049cba0c07396), cut 05:00, baseline v0.4.112 (9dae17cfa8).** Paths under /root/qa-scratch. Release branch release/v0.4.113 = 9393a60cae: only the version number, Cargo.lock and the notes on top, so CI run **51687465098** counts for the candidate although cand1225.sh will say "CI tested '9393a60c'"; say so in the verdict.
+- **Times for the lead:** the 49 takes done (then the lead releases the held land queue of vibe2) or something red: at once. A take of the newest commits missing: by **03:30**. Verdict by **04:30**.
+- **CI:** one red job, macOS Test 2: only featurescript `building_large_arrays_is_linear`, 3.12 s against its limit of 3.0 s, code unchanged since v0.4.112. Agreed with the lead: not the candidate; a watcher of the lead's reruns it when the run ends and it is the only red one. It must be green for the GO. Windows was still testing at 01:14.
+- At most six apps on vibe2, four when the load passes 16 or a take times out. A machine that restarted on its own: the lead at once.
+- Not in this release: the lead's export fix (no check with two PDFs), compat-pattern's now-and-then refusal (SHELL-PATTERN-SOMETIMES-REFUSED; bool's fix is for the next one).
 
-**What runs, and how to read it**
+**What runs, and how to read it** (alerts /tmp/lead/qa-alerts, read up to line 2929; waiter `bash /root/qa-scratch/bin/wait5.sh`, run_in_background, timeout 7200000)
 | what | where, log | result |
 |---|---|---|
-| the 49 takes: part 1 (7) played; then ~/keep/qa/q113c.sh: the other 21 newest, five wide; the 21 second takes, four wide, beside the main windows' look, two wide; the rest of the look | vibe2, beside the slot; ~/keep/qa/q113c.log; done files in ~/agents/qa-parity/takes-fb6ed549-touched{1,2} and look-fb6ed549 | suites/main1224/fb6ed549-touched1.txt, -touched2.txt, suites/oldlook/fb6ed549.txt, alerts; `bin/lastdiff.py suites/main1224/ae5faece.txt <it>` shows only what changed |
-| in the slot: private documents (since 00:28), then compat (195 documents, network drive) | vibe2 | compat/fb6ed549-priv.txt, compat/fb6ed549.txt, alerts |
-| by themselves after the 49: reopen (qa-reopen-fb6ed549), skasm's last 6 takes on v0.4.112 (qa-on112b), then the 72 older takes (qa-again113) | vibe2 slot | compat/fb6ed549-reopenapp.txt, suites/main1224/ae5faece-on112.txt ("better" there = ours got worse since v0.4.112: tell the lead, write it into TAKE-SKETCH-ELLIPSE, -SESSIONS, ASM-BOX-CTRL), fb6ed549-again.txt |
-| all 1,688 Shell picks (384 at 00:28, about until 02:00), then the ones out of time alone (qa-late), then the changed states 10 times each with 12 threads (qa-flaky, lead's order), then the slower-looking fillets alone (qa-fslow) | ymini2 | macpicks/changed-, late-, flaky-fb6ed549.{txt,sum}, fslow-fb6ed549-b.sum |
-| timing rows, 253 documents' features, MACDIFF (qa-mac), shapes and knurls (qa-shapes), Boundary surfaces (qa-patches) | ymini, ymini2 | compat/cand1223-fb6ed549.log lists what is still missing |
+| the 21 second takes, four wide since 01:13 (about until 02:05); the main windows' look beside them, two wide; then the rest of the look | vibe2 ~/keep/qa/q113d.sh, log ~/keep/qa/q113c.log | suites/main1224/fb6ed549-touched2.txt, suites/oldlook/fb6ed549.txt, alerts |
+| then by itself: every differing take of the 49 on v0.4.112's app (qa-diff112), first the --t1 ones | vibe2 | suites/main1224/fb6ed549-on112.txt; the alert's last words compare the candidate **against v0.4.112**: "worse" = the lead at once (take, step, what differs), without waiting for the rest |
+| after the 49 in the slot: reopen (qa-reopen-fb6ed549), skasm's last 6 takes on v0.4.112 (qa-on112b), then the 72 older takes (qa-again113) | vibe2 | compat/fb6ed549-reopenapp.txt, suites/main1224/ae5faece-on112.txt ("better" there = ours got worse since v0.4.112; write it into TAKE-SKETCH-ELLIPSE, -SESSIONS, ASM-BOX-CTRL), fb6ed549-again.txt |
+| Shell picks out of time, alone (qa-late), shapes and knurls (qa-shapes), then the changed states 10 times each with 12 threads (qa-flaky), then the slower-looking fillets alone (qa-fslow), Boundary surfaces (qa-patches) | ymini2's slot; since 00:27 behind other agents' builds. The lead was asked at 01:15 to put `1798159275.49047` and `1798159347.51340` first | macpicks/late-, flaky-fb6ed549.{txt,sum}, fslow-fb6ed549-b.sum, compat/walks-fb6ed549.log, fb6ed549-shapes-final.txt, -knurls.txt, -patches.txt |
+| timing rows (8 of 12 ok, the largest cli-fillet2-segv +17 %), then 253 documents' features and MACDIFF (qa-mac) | ymini's slot, `1798160251.44363`, the same request | compat/abmac-rest-fb6ed549.txt, compat/featspeed/fb6ed549.txt, compat/mac/fb6ed549*.txt |
+| what is still missing, in one line | | tail compat/cand1223-fb6ed549.log |
 
-**Read so far, nothing red:**
-- 42 single fillets: 0 worse. The first 16 Shells by body: the same as v0.4.112. britatap's Shell: the same time.
-- Fillet picks (compat/fb6ed549-picks.txt): 2,465 picks, no fillet worse; "4 Ok before and not now" are Shells that v0.4.112 refuses too and that ran out of 120 s on the busy Mac (sprockets, screws), 23 picks not measured (documents stopped at 400 s: linear-rail, sprockets, screws), 471 slower-looking because ymini2 was at load 20 to 38: qa-fslow times the 164 fillets alone.
-- Shell picks: "WORSE ... HANG" in c2-config-parts-sprockets and c2-rib-wrap are refusals in v0.4.112 too, at 33 to 120 s; the same load. qa-late decides. **For bool, by name in the verdict** if they are only as slow as before.
-- If a pick that was always Ok sometimes fails now (qa-flaky): the lead at once.
+**Done, all green**
+- 1,688 Shell picks: 0 worse, 0 other bodies, the 6 expected newly Ok, bodies checked. First 16 Shells by body as v0.4.112. britatap's Shell the same time.
+- 195 documents: Ok to Error 0; only cli-suppress-stall differs (Shell 6 Error -> Ok, expected). Network drive 7 of 7. Private documents all the same (hat15 against 0.4.43 differs as always).
+- 42 single fillets 0 worse; fillet picks 2,465, no fillet worse. Its "4 Ok before and not now" are Shells that v0.4.112 refuses too and that ran out of 120 s on the busy Mac (sprockets, screws): by name for bool if qa-late and qa-fslow show them as slow as before. **Not measured there:** 23 picks (documents stopped at 400 s: linear-rail, sprockets, screws).
+- Plane clicks 18 of 18.
+- **The 28 newest takes: 13 match, 15 differ, none timed out** (suites/main1224/fb6ed549-touched1.txt; cd458-fillet-arc-end-drag and both cd463- takes match). The 15: hm1219-pointpick t1, -boxhist-pp1 t1, -pp2 t1 (the point on a circle's centre at s842/845; they don't hold the release if v0.4.112 differs there too), -boxhist-n0, -n1, -n2 t1 (s171, one selected instead of none), hm1223-edgemid t1 (s350), -edgemid2 t1 (s68), hm1224-ses-slotplate t1 (s108), -slotplate2 t1 (s161) (a tooltip's second line shows, live only has its title there), hm1224-crossway t1 (s76, HORIZONTAL instead of PERPENDICULAR), -dimown-diameter t1 (s556), -dimown-radius t1 (s234), -dimown4 t1 (s139) (one constraint too many), sc17-edge-preselect-insert-ok (the recorder). None is worse than on ae5faece97, but 27 were never measured there: only v0.4.112's side decides. Then file those without a ticket by owner.
 
 **The verdict's list** (at most 5 lines and the lists; red goes to the lead at once, without waiting for the verdict):
 1. Error -> Ok and Ok -> Error by name, bodies checked. Ok -> Error only for a Shell that removes under 0.1 % of the part (DECISIONS 88e8c865e1). Expected newly Ok: the six picks and cli-suppress-stall Shell 6.
-2. Takes: real differences only; read cd458-fillet-arc-end-drag and the two cd463- takes first (426c0b09ad may have broken them), hm1223-edgemid s178 (0552bf3bc5 fixes it). Known: sc17-edge-preselect-insert-ok (the recorder), hm1219-pointpick and -boxhist-pp1 s842 (live2's retake).
+2. Takes: only what is worse than v0.4.112 (fb6ed549-on112.txt).
 3. **What was not measured, by name.** A take of the newest commits still missing: tell the lead by **03:30**.
 4. Look: Classic unchanged pixel for pixel, also with look-paper; then close CLASSIC-LOOK-1224.
 5. Is bool's loft fix in (`tree && !t_slab_free_form` in crates/kernel/cpp/shell.cpp), design's Classic fix, look-paper (479a8b793f and 6d6969a8ea are; checked 23:37). Private documents and features, times, reopen, the CI run of all three systems.
@@ -46,7 +48,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 **After the release:** install and update smoke on three systems (a rel0113.sh like rel0112.sh); the compat loop again (`systemd-run -q --unit qa-compat-loop -p WorkingDirectory=/root/qa-scratch -E HOME=/root -E PATH=$PATH /usr/bin/bash bin/compat-loop3.sh`); the assemblies in vibe2 ~/qa-par/models missing in ~/qa-par/assemblies.log, plus asm-robot-relations, asm-linear-relations, asm-pattern-std, asm-hinge-live; the exchange suite, the export score, qa-parity1222 (its script still uses spark); cleanup of my own things by exact name (vibe2 ~/tmp/qa, old CLIs in ~/keep/qa/clis, ~/agents/qa-parity/takes-*; ymini2 qa-cut leftovers).
 **Kept data:** vibe2 ~/keep/qa (picks, reopen, compat-v0443, clis, apps, look-0.4.112, pylib, pdf, calm.sh), second copies in /root/qa-scratch/keep-copy; also vibe2 ~/qa, ~/qa-rel, ~/qa-speed, ~/lead-private; ymini qa-keep (read-only).
 **Proofs kept, "the part unchanged but right"** (the picked part is a disc exactly as thick as the wall, opened at its flat top): cli-72L-died 1 mm, draft-pool-hang-2133 2 mm, draft-pool-hang-b184 2 mm. motor-mount-jack 1 mm (0, 0, 113.494) is a closed hollow and right.
-- Waiter: `bash /root/qa-scratch/bin/wait5.sh` (run_in_background, timeout 7200000; re-arm after each fire); alerts /tmp/lead/qa-alerts, read up to line 2923.
+- Waiter: `bash /root/qa-scratch/bin/wait5.sh` (run_in_background, timeout 7200000; re-arm after each fire); alerts /tmp/lead/qa-alerts, read up to line 2929.
 
 **0. Old look, clicks, Boundary surfaces: how they work**
 - **Clicks through a plane** (suites/oldlook/planeclick.py, runs inside bin/oldlook.sh on spark): 18 of 18 on v0.4.111 and on main 30263e8bd8 (12-23 23:20). look's fix is on main as **e47f4488b8** (19:48; 46cb4d5224 was its id before the rebase). c29aee5811, which is older, had 6 WRONG, so the check finds the fault. No script looks for either id.
