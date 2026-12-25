@@ -1814,22 +1814,21 @@ fn a_tangent_arcs_drags_keep_the_line_level_and_its_free_end() {
     }
 }
 
-/// Live dt157-aligned-rect-drag s25: an aligned rectangle's corner next to the one on the Origin dragged: the rectangle
-/// turns, the Origin's other neighbour goes to its foot on the turned side.
-#[test]
-fn a_rectangles_corner_beside_the_origin_turns_it_with_the_other_neighbour_at_its_foot() {
-    let mm = |x: f64, y: f64| v(x, y) * 1e-3;
-    let corners = [(0.0, 0.0), (20.1017, 10.0508), (13.0523, 24.1495), (-7.0494, 14.0987)];
+/// An aligned rectangle (corners in mm), its first corner on the Origin when it's there, and its lines' ends.
+fn aligned_rectangle(corners: [(f64, f64); 4]) -> (Sketch, Vec<(EntityId, EntityId)>) {
+    let mm = |(x, y): (f64, f64)| v(x, y) * 1e-3;
     let mut sk = Sketch::new();
-    let origin = sk.add_point(mm(0.0, 0.0));
+    let origin = sk.add_point(v(0.0, 0.0));
     sk.add_constraint(ConstraintKind::Fix { entity: origin }).unwrap();
-    let lines: Vec<EntityId> = (0..4).map(|i| sk.add_line(mm(corners[i].0, corners[i].1), mm(corners[(i + 1) % 4].0, corners[(i + 1) % 4].1))).collect();
+    let lines: Vec<EntityId> = (0..4).map(|i| sk.add_line(mm(corners[i]), mm(corners[(i + 1) % 4]))).collect();
     let ends: Vec<_> = lines.iter().map(|l| sk.endpoints(*l).unwrap()).collect();
     for i in 0..4 {
         sk.add_constraint(ConstraintKind::Coincident { a: ends[i].1, b: ends[(i + 1) % 4].0 }).unwrap();
     }
+    if corners[0] == (0.0, 0.0) {
+        sk.add_constraint(ConstraintKind::Coincident { a: ends[0].0, b: origin }).unwrap();
+    }
     for kind in [
-        ConstraintKind::Coincident { a: ends[0].0, b: origin },
         ConstraintKind::Parallel { a: lines[0], b: lines[2] },
         ConstraintKind::Parallel { a: lines[1], b: lines[3] },
         ConstraintKind::Perpendicular { a: lines[0], b: lines[1] },
@@ -1837,16 +1836,40 @@ fn a_rectangles_corner_beside_the_origin_turns_it_with_the_other_neighbour_at_it
         sk.add_constraint(kind).unwrap();
     }
     assert!(sk.solve().is_solved());
-    for p in [ends[0].1, ends[1].0] {
+    (sk, ends)
+}
+
+/// Either line's end at `corner` dragged to `to` puts the corners at `want` (mm).
+fn corner_dragged(corners: [(f64, f64); 4], corner: usize, to: (f64, f64), want: [(f64, f64); 4]) {
+    let (sk, ends) = aligned_rectangle(corners);
+    for p in [ends[(corner + 3) % 4].1, ends[corner].0] {
         let mut sk = sk.clone();
-        let handles = [(DragHandle::Point(p), mm(25.0582, 5.0943))];
+        let handles = [(DragHandle::Point(p), v(to.0, to.1) * 1e-3)];
         assert!(sk.begin_drag(&handles));
         assert!(sk.drag(&handles).drag_solved);
-        for (q, w) in [(ends[0].0, (0.0, 0.0)), (ends[0].1, (25.0582, 5.0943)), (ends[1].1, (22.026, 20.0096)), (ends[2].1, (-3.0322, 14.9154))] {
-            let at = sk.point(q).unwrap() * 1e3;
+        for (q, w) in ends.iter().zip(want) {
+            let at = sk.point(q.0).unwrap() * 1e3;
             assert!((at - v(w.0, w.1)).length() < 1e-3, "{at}, live {w:?}");
         }
     }
+}
+
+/// Live dt157-aligned-rect-drag s25: an aligned rectangle's corner next to the one on the Origin dragged: the rectangle
+/// turns, the Origin's other neighbour goes to its foot on the turned side.
+#[test]
+fn a_rectangles_corner_beside_the_origin_turns_it_with_the_other_neighbour_at_its_foot() {
+    let corners = [(0.0, 0.0), (20.1017, 10.0508), (13.0523, 24.1495), (-7.0494, 14.0987)];
+    corner_dragged(corners, 1, (25.0582, 5.0943), [(0.0, 0.0), (25.0582, 5.0943), (22.026, 20.0096), (-3.0322, 14.9154)]);
+}
+
+/// Live dt157-aligned-rect-drag-c s28 and -free s28: the corner across from the Origin, or any corner of a free
+/// rectangle, dragged: the sides keep their directions and the corner across stays.
+#[test]
+fn a_tilted_rectangles_corner_keeps_its_sides_directions_and_the_corner_across() {
+    let corners = [(0.0, 0.0), (20.1017, 10.0508), (13.0523, 24.1495), (-7.0494, 14.0987)];
+    corner_dragged(corners, 2, (20.1017, 20.2393), [(0.0, 0.0), (24.1771, 12.0885), (20.1017, 20.2393), (-4.0754, 8.1508)]);
+    let free = [(-29.7394, -19.964), (-9.9131, -9.7755), (-16.9936, 4.0028), (-36.8199, -6.1857)];
+    corner_dragged(free, 1, (-4.9566, -14.732), [(-26.6889, -25.9001), (-4.9566, -14.732), (-15.0876, 4.9823), (-36.8199, -6.1857)]);
 }
 
 /// Live hm1219-hooksnap s629: a hook of two uprights, two arcs about one centre and the level line between their ends;

@@ -2994,7 +2994,7 @@ impl Sketch {
         if let Some(placed) = self.lives_tangent_arc_drag(p, t) {
             return Some(placed);
         }
-        if let Some(placed) = self.lives_rectangle_turn(p, t) {
+        if let Some(placed) = self.lives_rectangle_drag(p, t) {
             return Some(placed);
         }
         // Nothing but `ok` constraints on `ids`, and their points used by `curve` alone.
@@ -3051,10 +3051,12 @@ impl Sketch {
         None
     }
 
-    /// A rectangle of four lines at any angle, a corner held (on the Origin), a corner next to it dragged to `t`: the
+    /// A rectangle of four lines at any angle, a corner dragged to `t`. The corner next to it held (on the Origin): the
     /// rectangle turns, and the held corner's other neighbour goes to its foot on the turned side, the far corner
-    /// following (live dt157-aligned-rect-drag s25: the width 15.76 mm, turned 15.1 deg, is 15.22).
-    fn lives_rectangle_turn(&self, p: EntityId, t: DVec2) -> Option<Vec<(DragHandle, DVec2)>> {
+    /// following (live dt157-aligned-rect-drag s25: the width 15.76 mm, turned 15.1 deg, is 15.22). Neither neighbour
+    /// held: the sides keep their directions and the corner across stays, on the Origin or not (live
+    /// dt157-aligned-rect-drag-c s28 and -free s28).
+    fn lives_rectangle_drag(&self, p: EntityId, t: DVec2) -> Option<Vec<(DragHandle, DVec2)>> {
         let corner = |p: EntityId| {
             let mut ids = self.coincident_class(p);
             ids.push(p);
@@ -3077,22 +3079,16 @@ impl Sketch {
         if held(&at_p) {
             return None;
         }
-        // The side to the held corner, and round from there.
-        let (side, h, across) = match (held(&corner(q)), held(&corner(r))) {
-            (true, false) => (first, q, second),
-            (false, true) => (second, r, first),
-            _ => return None,
-        };
-        let at_h = corner(h);
-        let (next, d) = beside(&at_h, side)?;
-        let at_d = corner(d);
-        let (last, far) = beside(&at_d, next)?;
+        // Round from the dragged corner: its neighbours q and r, the far corner between them.
+        let (at_q, at_r) = (corner(q), corner(r));
+        let (third, far) = beside(&at_q, first)?;
         let at_far = corner(far);
-        if held(&at_d) || held(&at_far) || beside(&at_far, last)?.0 != across {
+        let (last, back) = beside(&at_far, third)?;
+        if !at_r.contains(&back) || beside(&at_r, second)?.0 != last {
             return None;
         }
-        let lines = [side, across, last, next];
-        let points: Vec<EntityId> = [at_p, at_h, at_d, at_far].concat();
+        let lines = [first, second, last, third];
+        let points: Vec<EntityId> = [&at_p[..], &at_q, &at_r, &at_far].concat();
         // Only the rectangle's own constraints, nothing else on its corners.
         let own = |k: &ConstraintKind| match *k {
             ConstraintKind::Coincident { a, b } if points.contains(&a) && points.contains(&b) => true,
@@ -3104,12 +3100,23 @@ impl Sketch {
         if square != 3 || shared || !self.constraints().all(|c| own(&c.kind)) {
             return None;
         }
-        let (h0, d0, p0) = (self.point(h)?, self.point(d)?, self.point(p)?);
-        if (p0 - h0).dot(d0 - h0).abs() > 1e-6 * (p0 - h0).length() * (d0 - h0).length() {
+        let (p0, q0, r0, far0) = (self.point(p)?, self.point(q)?, self.point(r)?, self.point(far)?);
+        if (q0 - p0).dot(r0 - p0).abs() > 1e-6 * (q0 - p0).length() * (r0 - p0).length() {
             return None;
         }
-        let n = (t - h0).try_normalize()?.perp();
-        Some(vec![(DragHandle::Point(p), t), (DragHandle::Point(d), h0 + n * n.dot(d0 - h0))])
+        // The far corner's foot on the side turned about the held neighbour.
+        let turned = |h0: DVec2| (t - h0).try_normalize().map(|side| (DragHandle::Point(far), h0 + side.perp() * side.perp().dot(far0 - h0)));
+        match (held(&at_q), held(&at_r), held(&at_far)) {
+            (true, false, false) => Some(vec![(DragHandle::Point(p), t), turned(q0)?]),
+            (false, true, false) => Some(vec![(DragHandle::Point(p), t), turned(r0)?]),
+            (false, false, _) => {
+                let along = |to: DVec2| far0 + (t - far0).project_onto_normalized((to - far0).normalize_or_zero());
+                let (q1, r1) = (along(q0), along(r0));
+                let flat = (q1 - far0).length().min((r1 - far0).length()) < 1e-9;
+                (!flat).then(|| vec![(DragHandle::Point(p), t), (DragHandle::Point(q), q1), (DragHandle::Point(r), r1), (DragHandle::Point(far), far0)])
+            }
+            _ => None,
+        }
     }
 
     /// [`Self::lives_tangent_arc_drag`] for a point dragged with others that hold neither the line nor its arc (live
