@@ -1,4 +1,4 @@
-use crate::{Glyph, glyph, layers, line, paint, shadow, t};
+use crate::{Glyph, glyph, ground_fill, layers, line, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{AnyElement, Div, FontWeight, InteractiveElement as _, IntoElement, ParentElement, Pixels, ScrollHandle, Stateful, Styled, canvas, div, fill, linear_color_stop, linear_gradient, px};
 use noshape_theme::{NoticeTone, PanelStyle};
@@ -175,7 +175,7 @@ pub fn notice_row(bar: impl IntoElement) -> Div {
     if !floating() {
         return row.bg(paint(t.surface.panel)).child(bar);
     }
-    row.bg(paint(t.surface.app)).child(toolbar_slot(div()).flex_1().min_w_0().child(toolbar_card().justify_center().child(bar)))
+    row.child(toolbar_slot(div()).flex_1().min_w_0().child(toolbar_card().justify_center().shadow(Vec::new()).child(bar)))
 }
 
 /// The strip of buttons at the window's left, which open its panels.
@@ -387,7 +387,7 @@ pub fn view_shade() -> Option<Div> {
 /// The document's tabs under the 3D view.
 pub fn tab_bar() -> Div {
     let t = t();
-    line(t.shell.tab.gap).joined().relative().w_full().min_w_0().flex_none().h(px(t.shell.tabs)).bg(paint(t.shell.tabs_fill))
+    line(t.shell.tab.gap).joined().relative().w_full().min_w_0().flex_none().h(px(t.shell.tabs)).bg(ground_fill(paint(t.shell.tabs_fill)))
 }
 
 /// One of the document's tabs; `on` is the one shown.

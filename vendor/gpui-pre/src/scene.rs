@@ -36,6 +36,9 @@ pub type PathVertex_ScaledPixels = PathVertex<ScaledPixels>;
 #[expect(missing_docs)]
 pub type DrawOrder = u32;
 
+/// NOSHAPE PATCH (agent look): the orders from here on are what stands in front of [`Scene::push_behind`]'s.
+const FRONT: DrawOrder = 1 << 30;
+
 /// A boolean stored as a `u32` so that GPU-facing structs contain no
 /// compiler-inserted padding bytes, which would be undefined behavior to
 /// reinterpret as `&[u8]` when writing instance buffers. Guaranteed to be
@@ -56,6 +59,8 @@ pub struct Scene {
     pub(crate) paint_operations: Vec<PaintOperation>,
     primitive_bounds: BoundsTree<ScaledPixels>,
     layer_stack: Vec<DrawOrder>,
+    behind_bounds: BoundsTree<ScaledPixels>,
+    behind: usize,
     pub shadows: Vec<Shadow>,
     pub quads: Vec<Quad>,
     pub paths: Vec<Path<ScaledPixels>>,
@@ -72,6 +77,8 @@ impl Scene {
         self.paint_operations.clear();
         self.primitive_bounds.clear();
         self.layer_stack.clear();
+        self.behind_bounds.clear();
+        self.behind = 0;
         self.paths.clear();
         self.shadows.clear();
         self.quads.clear();
@@ -86,8 +93,24 @@ impl Scene {
         self.paint_operations.len()
     }
 
+    /// NOSHAPE PATCH (agent look): until [`Self::pop_behind`], what is inserted lies under everything inserted
+    /// outside of it, before or after: the window's ground and a view's picture, under the shadows of the cards.
+    pub fn push_behind(&mut self) {
+        self.behind += 1;
+        self.paint_operations.push(PaintOperation::StartBehind);
+    }
+
+    pub fn pop_behind(&mut self) {
+        self.behind = self.behind.saturating_sub(1);
+        self.paint_operations.push(PaintOperation::EndBehind);
+    }
+
+    fn next_order(&mut self, bounds: Bounds<ScaledPixels>) -> DrawOrder {
+        if self.behind > 0 { self.behind_bounds.insert(bounds) } else { FRONT + self.primitive_bounds.insert(bounds) }
+    }
+
     pub fn push_layer(&mut self, bounds: Bounds<ScaledPixels>) {
-        let order = self.primitive_bounds.insert(bounds);
+        let order = self.next_order(bounds);
         self.layer_stack.push(order);
         self.paint_operations
             .push(PaintOperation::StartLayer(bounds));
@@ -108,11 +131,10 @@ impl Scene {
             return;
         }
 
-        let order = self
-            .layer_stack
-            .last()
-            .copied()
-            .unwrap_or_else(|| self.primitive_bounds.insert(clipped_bounds));
+        let order = match self.layer_stack.last() {
+            Some(order) => *order,
+            None => self.next_order(clipped_bounds),
+        };
         match &mut primitive {
             Primitive::Shadow(shadow) => {
                 shadow.order = order;
@@ -154,7 +176,8 @@ impl Scene {
 
     pub fn replay(&mut self, range: Range<usize>, prev_scene: &Scene) {
         // NOSHAPE PATCH (agent qa4): see `replay_keeping_orders`.
-        if self.layer_stack.is_empty() && replay_keeps_orders() {
+        let behind = |op: &PaintOperation| matches!(op, PaintOperation::StartBehind | PaintOperation::EndBehind);
+        if self.layer_stack.is_empty() && self.behind == 0 && replay_keeps_orders() && !prev_scene.paint_operations[range.clone()].iter().any(behind) {
             self.replay_keeping_orders(range, prev_scene);
             return;
         }
@@ -163,6 +186,8 @@ impl Scene {
                 PaintOperation::Primitive(primitive) => self.insert_primitive(primitive.clone()),
                 PaintOperation::StartLayer(bounds) => self.push_layer(*bounds),
                 PaintOperation::EndLayer => self.pop_layer(),
+                PaintOperation::StartBehind => self.push_behind(),
+                PaintOperation::EndBehind => self.pop_behind(),
             }
         }
     }
@@ -221,11 +246,11 @@ impl Scene {
             self.paint_operations.extend(operations.iter().filter_map(|op| match op {
                 PaintOperation::StartLayer(bounds) => Some(PaintOperation::StartLayer(*bounds)),
                 PaintOperation::EndLayer => Some(PaintOperation::EndLayer),
-                PaintOperation::Primitive(_) => None,
+                PaintOperation::Primitive(_) | PaintOperation::StartBehind | PaintOperation::EndBehind => None,
             }));
             return;
         };
-        let base = self.primitive_bounds.max_intersecting(&union) + 1;
+        let base = FRONT + self.primitive_bounds.max_intersecting(&union) + 1;
         let shift = |order: DrawOrder| order - min_order + base;
         for operation in operations {
             match operation {
@@ -270,9 +295,10 @@ impl Scene {
                 }
                 PaintOperation::StartLayer(bounds) => self.paint_operations.push(PaintOperation::StartLayer(*bounds)),
                 PaintOperation::EndLayer => self.paint_operations.push(PaintOperation::EndLayer),
+                PaintOperation::StartBehind | PaintOperation::EndBehind => {}
             }
         }
-        self.primitive_bounds.insert_with_order(union, shift(max_order));
+        self.primitive_bounds.insert_with_order(union, shift(max_order) - FRONT);
     }
 
     pub fn finish(&mut self) {
@@ -347,6 +373,8 @@ pub(crate) enum PaintOperation {
     Primitive(Primitive),
     StartLayer(Bounds<ScaledPixels>),
     EndLayer,
+    StartBehind,
+    EndBehind,
 }
 
 #[derive(Clone)]

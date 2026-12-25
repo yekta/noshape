@@ -223,3 +223,29 @@ fn section_view_and_flatten_open(cx: &mut TestAppContext) {
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_flatten(w, cx))).unwrap();
     draw(cx, window);
 }
+
+/// A view's picture, painted at the back of an app window.
+struct Picture;
+
+impl Render for Picture {
+    fn render(&mut self, _: &mut Window, _: &mut gpui_kit::Context<Self>) -> impl IntoElement {
+        div().size_full().child(noshape_ui::behind(div().absolute().inset_0().bg(gpui_kit::red())))
+    }
+}
+
+/// The window's root once covered the 3D view with its own fill.
+#[gpui::test]
+fn nothing_covers_a_picture_at_the_back(cx: &mut TestAppContext) {
+    if !in_theme("nothing_covers_a_picture_at_the_back") {
+        return;
+    }
+    cx.update(gpui_kit::init);
+    let (window, _) = cx.update(|cx| crate::os_menu::open_window(gpui_kit::WindowOptions::default(), cx, |_, cx| cx.new(|_| Picture))).unwrap();
+    cx.run_until_parked();
+    let quads = cx.update_window(window, |_, w, _| w.painted_quads()).unwrap();
+    let at = quads.iter().position(|q| q.background == gpui_kit::red().into()).expect("the picture is painted");
+    let picture = &quads[at];
+    assert!(quads.iter().any(|q| q.order < picture.order), "the ground lies under it");
+    let over: Vec<_> = quads.iter().filter(|q| q.order > picture.order && !q.background.is_transparent() && q.bounds.size.height > picture.bounds.size.height / 2.).collect();
+    assert!(over.is_empty(), "{over:?}");
+}

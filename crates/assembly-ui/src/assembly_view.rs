@@ -8516,7 +8516,7 @@ impl Render for AssemblyView {
                             .flex_1()
                             .h_full()
                             .relative()
-                            .bg(pal.app_bg)
+                            .bg(noshape_ui::ground_fill(pal.app_bg))
                             .on_drag_move(cx.listener(|this, e: &DragMoveEvent<crate::ui::PanelMove>, _, cx| {
                                 this.ui.panels.drag(e, cx);
                                 cx.notify();

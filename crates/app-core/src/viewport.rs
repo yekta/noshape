@@ -3937,7 +3937,7 @@ impl Render for Viewport {
             .size_full()
             .relative()
             .overflow_hidden()
-            .bg(crate::theme::p().app_bg)
+            .bg(noshape_ui::ground_fill(crate::theme::p().app_bg))
             .child(
                 canvas(
                     move |bounds, window, cx| {
@@ -3962,7 +3962,11 @@ impl Render for Viewport {
                         let entity = cx.entity();
                         move |bounds, hitbox: Hitbox, window: &mut Window, _cx: &mut App| {
                             // The frame texture, if frames stay on the GPU.
-                            window.paint_external_texture(bounds, texture_id);
+                            if noshape_ui::floating() {
+                                window.paint_behind(|window| window.paint_external_texture(bounds, texture_id));
+                            } else {
+                                window.paint_external_texture(bounds, texture_id);
+                            }
                             // Touchscreen: raw touches that start on this
                             // viewport (nothing in front of it) are claimed
                             // from gpui's portable recognizer.
@@ -4015,7 +4019,7 @@ impl Render for Viewport {
                 .absolute()
                 .size_full(),
             )
-            .children(image.map(|img| gpui_kit::img(img).absolute().top_0().left_0().size_full()))
+            .children(image.map(|img| noshape_ui::behind(gpui_kit::img(img).absolute().top_0().left_0().size_full())))
             .children(box_rect.map(|(a, b, style)| box_overlay(a, b, style)))
             .on_mouse_down(MouseButton::Left, cx.listener(Self::on_mouse_down))
             .on_mouse_down(MouseButton::Right, cx.listener(Self::on_mouse_down))

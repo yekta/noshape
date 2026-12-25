@@ -3008,6 +3008,12 @@ impl Window {
         self.rendered_frame.scene.quads.clone()
     }
 
+    /// NOSHAPE PATCH (agent look): the shadows in the most recently rendered frame's scene.
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn painted_shadows(&self) -> Vec<crate::Shadow> {
+        self.rendered_frame.scene.shadows.clone()
+    }
+
     /// Returns the underlines in the most recently rendered frame's scene.
     #[cfg(any(test, feature = "test-support"))]
     pub fn painted_underlines(&self) -> Vec<Underline> {
@@ -4731,6 +4737,17 @@ impl Window {
             self.next_frame.scene.pop_layer();
         }
 
+        result
+    }
+
+    /// NOSHAPE PATCH (agent look): what `f` paints lies under everything the window paints outside of it, in any
+    /// order: the ground, and a picture as large as its view, which would else cover the shadows of the cards
+    /// painted before it.
+    pub fn paint_behind<R>(&mut self, f: impl FnOnce(&mut Self) -> R) -> R {
+        self.invalidator.debug_assert_paint();
+        self.next_frame.scene.push_behind();
+        let result = f(self);
+        self.next_frame.scene.pop_behind();
         result
     }
 
