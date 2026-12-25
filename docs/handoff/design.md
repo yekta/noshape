@@ -8,24 +8,22 @@ component". Order (lead, 12-25 17:1x): A lands first, then B in small lands (cra
 (200 %, light and dark: toolbar with its menu open, Create open, Tab onto Create, right-click menu, feature list, Extrude, tab bar) to the lead
 after A and again after B. Classic pixel for pixel. Output of commands: 40 lines, 160 characters.
 
-### A. Ring, menu's place, Create: `agent/design-ring` (noshape-wt/design-ring) `53d8c7191f`. What it holds: this file at `3c14b00228`
-- The app builds on spark (`7e8bd629c0` -> `~/tmp/design/ring`), clippy clean on all UI crates but the last test edits. All UI crates' tests ran on
-  ymini at `4387003ea3` (`ringt.log`): everything passed but 3 new tests (the ring counted as 4 strips; Create stood on half a pixel: now 203
-  wide). Their fixes run as `ringt2.log` on ymini. When it's green: Classic compare, pictures, land.
-- `give.sh "<message>"` commits, pushes, freezes and gives the newest commit to the runs waiting on ymini and spark.
-- Main's app for the compare: unit `design-baseapp` waits on spark (`baseapp.log`). Don't sync the ring to spark's design-ui before it's through;
-  it touches the ring's changed files afterwards, so the next freeze counts as newer.
-- Before landing: a test for a menu flipped above and one for a split tool's menu; commit 1 loses its "(in work)".
-- Classic compare: the four waiting tickets `design-pc1`..`pc4` compare ringbase with ring (`pxcmp.sh` changed on spark, the old one is
-  `pxcmp.old.sh`); without both apps they say NO APPS and must be queued again.
-- Pictures: `design-pc1` takes them first, or unit `design-hidpi`, whichever comes first, with `hidpi.sh`: the scenes of `l200.txt` (`sv200/`) at 200 % with the ring app -> spark
-  `~/tmp/design/hd/{light,dark}/<scene>.png` (old one: `survey4.old.sh`). The first try had no starts.json (fixed). Still open: how many Tabs reach Create (r-create-tab
-  presses 3), and Fillet's open menu: r-tool-hover shows where its arrow is, then a click by `px`.
+### A. Ring, menu's place, Create: `agent/design-ring` (noshape-wt/design-ring) `1d51eb3386`, one commit on main. What it holds: this file at `3c14b00228`
+- An earlier state passed clippy and all UI crates' tests on ymini but three new tests, all three fixed since. New since then: the "+" and the Tab
+  manager button take the tabs' shape (`tab_bar_button`, `rail_foot_button`; the "+" drew a grey block of the whole bar), a test for a menu
+  under and above its button (start_feel_tests.rs), Create 203 wide. These are not compiled yet: `ringt2.log` (ymini, waiting, has this commit).
+- Seen at 200 %, light and dark: Create open is right (4 px, in line, no ring), the ring is concentric. Unit `design-ringapp` builds this commit ->
+  spark `~/tmp/design/ring2` and then takes the pictures of `l200.txt` again (`hidpi.sh`; ten scenes with Tab onto Create, Fillet's menu, the
+  Tab manager) -> spark `~/tmp/design/hd/{light,dark}`, a copy in `/root/design-scratch/hd/`.
+- Classic compare of main (`ringbase`) and the ring at `53d8c7191f` (`ring`): `design-pc1`..`pc4` run since 18:39 -> `pc1.out`..`pc4.out`. Leave those two
+  apps alone until all four are through.
+- Then: look at the pictures, land (background), whole-window pictures to `/root/lead-scratch/design/` and their paths to the lead.
 - Tell look after the land: menus and rings are central (view cube, feature studio, history need nothing); I touched preferences-ui
   (`preferences_window.rs` 870, three prefs with `open_under`) and history-ui's merge dialog.
 
-### B. The scale: `agent/design-scale` (noshape-wt/design-theme, on top of design-ring) `a16f3034b5`, pushed, not compiled yet (one library error fixed)
-Clippy and theme/ui tests wait for ymini2; rebase it on the ring's last commit (`/root/design-scratch/scale1.log`).
+### B. The scale: `agent/design-scale` (noshape-wt/design-theme, one commit on design-ring) `1d51eb3386`, pushed
+Clippy clean (theme, ui, app-core, app) and the theme and ui tests pass on ymini2 (before the rebase, but for the ring's test fixed since). Next: all UI
+crates' tests, the app on spark, pictures, Classic compare.
 - Done: `[radius]` xs to xl and full; `[size.xs]`..`[size.xl]` with height, radius, side, text, icon (Classic has values of its own, unused);
   sums in theme files (`"radius.md + menu.inset"`, parse.rs); every height and radius in light.toml is a step or a sum; three theme tests
   (sums, no typed number, wrappers = item + room). Toolbar and rail 48, cards 16, menus and dropdowns 12, rows, tabs, rail buttons 32, tab bar 56, form header 48.
