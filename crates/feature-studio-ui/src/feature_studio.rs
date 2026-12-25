@@ -1305,7 +1305,7 @@ impl FeatureStudioView {
             cx.notify();
             return;
         }
-        let panel = cx.new(|cx| crate::fs_import::ImportPanel::new(self.doc.clone(), self.tab, window, cx));
+        let panel = cx.new(|cx| crate::fs_import::ImportPanel::new(self.doc.clone(), self.tab, self.import_anchor.clone(), window, cx));
         let sub = cx.subscribe_in(&panel, window, |this: &mut Self, _, ev: &crate::fs_import::ImportEvent, window, cx| match ev {
             crate::fs_import::ImportEvent::Insert(line) => {
                 if this.read_only(cx) {

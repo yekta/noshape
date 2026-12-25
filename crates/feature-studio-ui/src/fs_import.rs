@@ -22,6 +22,7 @@ use gpui_kit::*;
 use noshape_model::document::{Document, TabContent, TabId};
 use noshape_store::MicroversionId;
 use std::path::PathBuf;
+use std::rc::Rc;
 
 const BLUE: u32 = 0x1651b0;
 const LINE: u32 = 0xeeeeee;
@@ -106,20 +107,22 @@ pub struct ImportPanel {
     evaluator: std::sync::Arc<parking_lot::Mutex<noshape_model::assembly::eval::AssemblyEvaluator>>,
     /// The panel holding the keyboard after a click in it (live fs-import-pick: focus on the panel, not the code).
     pub(crate) focus: FocusHandle,
+    /// The Import button the panel hangs under.
+    anchor: Rc<std::cell::Cell<Bounds<Pixels>>>,
     _subs: Vec<Subscription>,
 }
 
 impl EventEmitter<ImportEvent> for ImportPanel {}
 
 impl ImportPanel {
-    pub fn new(doc: Entity<DocModel>, studio: TabId, window: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub fn new(doc: Entity<DocModel>, studio: TabId, anchor: Rc<std::cell::Cell<Bounds<Pixels>>>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let search = cx.new(|cx| InputState::new(window, cx).placeholder(Kind::PartStudios.placeholder()));
         let subs = vec![cx.subscribe(&search, |_, _, ev: &InputEvent, cx| {
             if matches!(ev, InputEvent::Change) {
                 cx.notify();
             }
         })];
-        Self { focus: cx.focus_handle(), doc, studio, other: false, kind: Kind::PartStudios, search, graph: false, current_version: None, current_snapshot: None, docs: None, other_doc: None, thumbs: Default::default(), thumbs_for: None, evaluator: Default::default(), _subs: subs }
+        Self { focus: cx.focus_handle(), anchor, doc, studio, other: false, kind: Kind::PartStudios, search, graph: false, current_version: None, current_snapshot: None, docs: None, other_doc: None, thumbs: Default::default(), thumbs_for: None, evaluator: Default::default(), _subs: subs }
     }
 
     fn set_kind(&mut self, kind: Kind, window: &mut Window, cx: &mut Context<Self>) {
@@ -249,7 +252,7 @@ impl ImportPanel {
 }
 
 impl Render for ImportPanel {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
         let blue = rgb(BLUE);
         let tab = |id: &'static str, label: &'static str, on: bool, w: f32, h: f32| {
@@ -315,7 +318,9 @@ impl Render for ImportPanel {
                 t.ensure_documents(cx);
                 cx.notify();
             })));
-        let mut body = v_flex().w(px(300.)).h(px(530.)).bg(pal.panel).border_1().border_color(rgb(0xd7d7d7)).shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }]).map(noshape_ui::page_card).child(header).child(sources);
+        // The new look ends the panel above the window's lower edge.
+        let low = window.viewport_size().height - self.anchor.get().bottom() - px(noshape_ui::t().shell.side);
+        let mut body = v_flex().w(px(300.)).h(px(530.)).when(noshape_ui::floating(), |d| d.max_h(low)).bg(pal.panel).border_1().border_color(rgb(0xd7d7d7)).shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }]).map(noshape_ui::page_card).child(header).child(sources);
 
         // Other documents without a document chosen: the document list.
         if self.other && self.other_doc.is_none() {

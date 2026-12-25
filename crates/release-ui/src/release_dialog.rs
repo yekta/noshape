@@ -2469,7 +2469,7 @@ impl Render for ReleaseDialog {
         // Live (release.json 1_resize): the list / form split drags (ns-resize).
         let list = div()
             .relative()
-            .h(px(RC_SIZE.with(|c| c.get()).1))
+            .h(px(rc_list_h(window)))
             .flex_none()
             .child(div().absolute().top_0().bottom_0().left(px(col_item())).w(px(1.)).bg(gpui_kit::rgb(GRID)))
             .child(div().id("rel-col-split").absolute().top_0().bottom_0().left(px(col_item() - 3.)).w(px(6.)).cursor(CursorStyle::ResizeLeftRight).on_drag(RcResize::Column, |d, _, _, cx| cx.new(|_| *d)).on_drag_move(|e: &DragMoveEvent<RcResize>, window, cx| {
@@ -3044,6 +3044,8 @@ fn release_modal(dialog: gpui_kit::component::dialog::Dialog) -> gpui_kit::compo
 /// with a 319 px list at every window width (live rel-1121b dlg-widths).
 const RC_DEFAULT: (f32, f32) = (1092., 319.);
 const RC_MIN: (f32, f32) = (680., 80.);
+/// The room above, below and around the list: margins, title, column heads, form and buttons.
+const RC_AROUND_LIST: f32 = 417.;
 thread_local! {
     static RC_SIZE: std::cell::Cell<(f32, f32)> = const { std::cell::Cell::new(RC_DEFAULT) };
 }
@@ -3064,8 +3066,18 @@ impl Render for RcResize {
     }
 }
 
+/// The list's height. Until it is dragged, the new look keeps the form and its buttons in a low window.
+fn rc_list_h(window: &Window) -> f32 {
+    let h = RC_SIZE.with(|c| c.get()).1;
+    if !noshape_ui::floating() || h != RC_DEFAULT.1 {
+        return h;
+    }
+    h.min((f32::from(window.viewport_size().height) - RC_AROUND_LIST).max(RC_MIN.1))
+}
+
 fn rc_resize_list(dy: f32, window: &mut Window) {
-    let (w, h) = RC_SIZE.with(|c| c.get());
+    let w = RC_SIZE.with(|c| c.get()).0;
+    let h = rc_list_h(window);
     let max = (f32::from(window.viewport_size().height) - 360.).max(RC_MIN.1);
     let h2 = (h + dy).round().clamp(RC_MIN.1, max);
     if h2 != h {
