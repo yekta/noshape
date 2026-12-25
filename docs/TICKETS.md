@@ -359,6 +359,7 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   on ymini2 (12-25): v0.4.113 1309 to 2096 billion instructions (mean 1702), main with OCCT 0043-0046 1310 to 2242 (1720), bool-endless 1294 to 2103 (1692); 17 to 181 s, by the cores
   it got. Find what its threads leave out or do twice.
 - [ ] P2 **T2-SPHERES-CURVED-CUT-DECLINED (bool)** OURS declines, OCCT's result is used. kernel `bool_patterns::spheres_cut_from_a_curved_part_as_its_points_say`: "a piece shorter than its
+- [x] P2 **T2-SPHERES-CURVED-CUT-DECLINED (bool)** (fixed 12-25: since 0a0b9a49a9 a step of our point search could go a whole turn round a sphere near its pole; a coarse section's refit then swung 0.28 mm off the faces and was dropped) OURS declines, OCCT's result is used. kernel `bool_patterns::spheres_cut_from_a_curved_part_as_its_points_say`: "a piece shorter than its
   vertices' distance". In the app the feature stays Ok but differs from live: cf-surface-pattern's Surface Pattern 3 129/386/259 faces/edges/vertices, live 131/387/258 (the same in
   qa's runs of 12-08, 12-10 and 12-22, so not new).
 - [x] P2 **T2-GPF-SHELL3-VOLUME (bool)** **Closed 12-22: no material is missing. The floor's edges lie up to 26 µm off their planes, so the same solid measures 53628.3 to 53641.1 mm³ by where it is measured from; the exact volumes change nothing. Pinned to 53628.55 ± 0.5.** OURS, against our own older result (v0.4.91's), not live. kernel `shell::cli_shell_gpf_shell3_on_the_merged_cylinder`: valid, 53628.5536 mm³ for the
