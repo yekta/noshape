@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-25 19:42)
+# QA handoff (agent qa; current state only, updated 2026-12-25 19:34)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,9 +7,9 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-25 19:42 UTC)
+## RESUME HERE (12-25 19:34 UTC)
 
-**Done:** v0.4.114 install and in-app update GO on all three systems (compat/rel-0.4.114-evidence: keep it until v0.4.115 is checked, then only shots and jobs.txt). v0.4.115 (f8d5858479) **GO sent 19:32** on the lead's four points (compat/rel115-plays.txt, rel115b-plays.txt); the lead tags when the Mac tests are green. A difference found later still stops it until its installers are out: tell the lead at once.
+**Done:** v0.4.114 install and in-app update GO on all three systems (compat/rel-0.4.114-evidence: keep it until v0.4.115 is checked, then only shots and jobs.txt). v0.4.115 (f8d5858479) **GO sent 19:31** on the lead's four points (compat/rel115-plays.txt, rel115b-plays.txt); the lead tags when the Mac tests are green. A difference found later still stops it until its installers are out: tell the lead at once.
 
 **1. The 45 section and detail takes and the sheet switching (double click) on rel115, spark.** They run in edgemid's earlier ticket (takes-9092bc31-edgemid/edge8.sh is swapped, the real one is edge8-real.sh): takes in takes-f34b40f3-rel115 (out, run0.log), unit qa-takes115 scores them when done1 is there (suites/main1224/f34b40f3-rel115.txt, alert); sheets in spark ~/agents/qa-parity/cand115c.txt ("shots, different: 0" expected, and dif.py must show the paper changing). Baseline: unit qa-base115 on vibe2 (f34b40f3-base115.txt, v0.4.114's drawing code). Only a take worse than the baseline counts.
 **2. v0.4.115's install and in-app update** from 0.4.114 (unit qa-rel0115, by itself after the release run) **and from 0.4.113**: tmp-em/qa-os.new.yml is .github/workflows/qa-os.yml with an `update_from` input (release.yml's own scripts); the lead decides how it gets into the repo. Then `gh workflow run qa-os.yml -R yekta/noshape -f update_from=0.4.113`.
