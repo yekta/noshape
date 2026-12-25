@@ -37,22 +37,26 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-25 11:57)
+## NOW (12-25 12:59)
 
-**11:57 update (first):** order from the lead 11:45: what returns from the runs, the click after a box, the letter, the parallel-mate drag, edge reach. One ticket of mine per Mac.
+**12:59 update (first):** order from the lead 11:45: what returns from the runs, the click after a box, the letter, the parallel-mate drag, edge reach. One ticket of mine per Mac.
 - **ymini2:** psui-box4 (box4.log: SCENE, UI, CLIPPY, END; queued 12:41) tests psui-boxclick, now squashed and on main 8bb6c9d5bf: d353ebfea2, 17e4aa4a34. All rc 0: land it from psui-handoff as a unit.
   box3 failed only two old scene tests that explained hm1219-boxhist and pointpick-glyph by what the box added; those presses were held 2.3 s and fit the long-press rule (9 px gone kept, 12 px acts), tests rewritten.
   Then rebase psui-burst onto it (its base is the old 572e8f02da: `git rebase --onto psui-boxclick 572e8f02da psui-burst`).
 - **ymini:** psui-let (let.log: DOCS, ONE, TEST with scene, OPS in full, CLIPPY). It tests e3c6df8c00; since then **c139d7fac2** on psui-letter: a detail circle's centre, not selected, moves nothing
-  (detail3 s95-100; ours dragged Front). Not compiled: run `cargo test -p noshape-drawing-ui detail_circle` and its clippy before landing the branch.
+  (detail3 s95-100; ours dragged Front); and **cdd0df15dd**: the line's END dragged leaves nothing selected, held or after (sectiondrag s40-45, sectline s20/33/59, two takes each). Neither is compiled:
+  full `cargo test -p noshape-drawing-ui` and its clippy (one ticket on ymini after let) before landing the branch. Open: the line's MIDDLE dragged reads an edge of Top (state, two takes), the parent view
+  in drw-tools-1119 cm-3 (pixels), "nothing" in live2's note; ours selects the parent. Asked live2 at 12:56, change nothing before the answer. The end pulled INTO the view (sectline s46) also reads an edge.
+- **psui-callout** (branch on psui-letter, **b6a9c36660**, not compiled): HOLE-CALLOUT-BOTTOM-FACE. live2 12:50, first take: the leader and shelf stay, the text's up turns to the viewer (`text_up` in
+  hole_callout.rs with its test). Land it only after live2's second take, and check what live2 sees from behind (does it turn round in its plane too?). Test and clippy `-p noshape-part-studio-ui`.
 - **psui-fl8** (fl8.log, takes the first Mac that box4 or let leaves): psui-uf3, branch psui-flushdrag + **450611bad1**. The cause of ctrlbox2 s23: live NEVER turns a part under a Parallel or Planar mate
   while a move alone reaches the pointer (ctrlbox2 t1/t2, drag16-asm-parallel/-planar, behaviours.md:50684, 51276); ours turned it 13 deg. (The older note "a Parallel mate lets the part turn" was wrong.) Solver:
   `moved_only` (shared with drag_free_group) and `drag_moves_only`, tried first in solve_dragged_only. fl8: ONE, TWO, PROBES (live's drag probes, compare "N match" with main's), TEST, MODEL, CLIPPY.
 - **q9 on spark** (napp, built before some fixes): copies in /root/psui-scratch/q9r, all differences with `alld9.py <takes>`. Midpoint edgemidp t1 AND t2 s73, edgemid2 t1/t2 s108: still MIDPOINT, live two picks.
-  sectiondrag s43: the line END dragged leaves ours selected, live nothing (3 takes agree with the middle; not coded). detail3 s62: the circle after a rim press reads EDGE in live, VIEW in ours (reader).
-  edgemid2 t1 s68: tooltip "Midpoint (shift+m)" + "Con..." in ours only. triad5 s13 0.17/0.22 (napp lacks nothing known: look). sectline t1/t2 hit the 586 s limit: play again with 3 apps. Held-only differences: ignore.
+  detail3 s62: the circle after a rim press reads EDGE in live, VIEW in ours (reader).
+  edgemid2 t1 s68: tooltip "Midpoint (shift+m)" + "Con..." in ours only. triad5 s13/s51/s59: settled, no fault: live's triad centre lies 2 px off the click on that round face (the same in 5 takes), and with that centre our ring_snap gives live's 100, 55 and free 17.7 deg. sectline t1/t2 hit the 586 s limit: play again with 3 apps. Held-only differences: ignore.
 - **psui-burst** (on top of psui-boxclick, 1 commit, not compiled): ui_script.rs plays live2's `burst` drags with the click after them. Test and clippy `-p noshape` (crates/app), land after the box fix, then replay hm1225-boxhold2/3 (live2 is landing them).
-- spark: bapp is built (BB-DONE); q9 (22 takes on napp) runs since 11:26; pd3 has 639 takes left, 30 differing (11:13); q10 waits. ymini: fl7.log and let.log still wait for their ticket.
+- spark plays only qa's v0.4.114 takes until about 16:30; q9 (rest), q10 (69 takes on bapp) and pd3 (625 left, 30 differing) wait there and start by themselves. Their local waits end after 2 h: arm them again (waitq.sh).
 - Order after that: psui-letter (let.log), psui-flushdrag (fl7.log), edge reach. The lead (11:2x): all for the next release, test properly, no hurry for 17:00.
 
 
