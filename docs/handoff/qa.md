@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-25 20:28)
+# QA handoff (agent qa; current state only, updated 2026-12-25 21:06)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,7 +7,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-25 20:28 UTC)
+## RESUME HERE (12-25 21:06 UTC)
 
 **v0.4.115 is tagged (f8d5858479), release.yml run 51841451010 since 20:10, installers around 22:30.** The lead announces it on my result per system. By themselves:
 - unit qa-rel0115: installs and update 0.4.114 -> 0.4.115 (compat/rel-0.4.115-install.log, evidence compat/rel-0.4.115-evidence); afterwards it waits for compat/hold-vibe2 to go before its document check.
@@ -22,7 +22,9 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 
 **vibe2: nothing of mine there until bool's gate g3 and core's 0047 gate are through** (compat/hold-vibe2 stands). Then start unit qa-vibe2-again (command in bin/vibe2-again.sh; only the status of v0.4.114's documents is left). Later remove vibe2 ~/keep/qa/max-apps. **qa-nightly (02:00 on 12-26) uses vibe2: if the gates still run at 01:45, stop it and tell the lead.**
 
-**When main has the loop's mend:** loopcheck.sh and loopfull.sh, hm1224-drw-sectline on main's app, the section-end-drag take.
+**The loop's mend (psui, 55dce7be in the land queue):** unit qa-loopgreen waits for the first green main with it (found by its subject), builds that app on spark and plays hm1224-drw-sectline t1 and t2 (tmp-em/loopplay.log, alert "sectline on green ..."). It must finish as on v0.4.115; **if not: P1 for psui, tell the lead at once.** Then loopcheck.sh and loopfull.sh on that app, the section-end-drag take, and psui ticks DRAWING-SECTION-EDGE-LOOP.
+
+**Order (lead 20:3x):** v0.4.115's installers before everything else once they are up, then restC, the 49 older takes. The lead passed the new tickets on to psui and skasm.
 
 **v0.4.114's verdict:** 49 changed takes 0 worse. 80 new: 64 measured, 12 as live, 43 the same or v0.4.113 earlier, 7 explained, **2 worse, accepted by the lead (DECISIONS 12-25 16:26): hm1224-lowlevel t1 and t2** (s107, s133: a level line across an upright one gets PERPENDICULAR, live HORIZONTAL; skasm has it first for the next release). hm1224-crossway t1 and t2 match live. `python3 bin/count114.py` calls a cut play that is the same "better": take first114's word.
 
