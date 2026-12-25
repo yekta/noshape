@@ -482,6 +482,30 @@ fn a_dragged_free_instance_takes_the_whole_move_from_the_press(cx: &mut TestAppC
     assert!((moved - DVec2::new(100.0, 0.0)).length() < 0.5, "a 100 px drag moves the part 100 px: {moved:?}");
 }
 
+/// Live hm1224-asm-ctrlbox2 s23 (two takes alike): a part with a Parallel mate to a fixed one goes with the pointer, not turned.
+#[gpui::test]
+fn a_dragged_part_with_a_parallel_mate_goes_with_the_pointer(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let path = document(cx, "drag-parallel", |ctx| {
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 2" }));
+        let top = |ctx: &mut Ctx, i: &str| call(ctx, "assembly_entities", json!({ "instance": i, "kind": "faces", "normal": [0, 0, 1] }))["faces"][0]["id"].clone();
+        let (a, b) = (top(ctx, "Part 2 <1>"), top(ctx, "Part 1 <1>"));
+        call(ctx, "assembly_mate", json!({ "type": "parallel", "a": { "instance": "Part 2 <1>", "entity": a }, "b": { "instance": "Part 1 <1>", "entity": b } }));
+    });
+    let (window, view) = open_from_top(cx, &path, 2);
+    let centre = |cx: &mut TestAppContext| {
+        let (lo, hi) = screen_box(cx, &view, "Part 2 <1>");
+        (lo + hi) * 0.5
+    };
+    let from = centre(cx);
+    let press = from + DVec2::new(12.0, 9.0);
+    drag(cx, window, &view, press, press + DVec2::new(100.0, 20.0));
+    wait_until(cx, window, &view, |v, _| v.drag.is_none());
+    let moved = centre(cx) - from;
+    assert!((moved - DVec2::new(100.0, 20.0)).length() < 1.0, "the part moves with the pointer: {moved:?}");
+}
+
 /// Live hm1224-asm-multidrag: a free part dragged takes the other selected parts along by the same move, itself selected
 /// or not (s36, s53), in one undo step; a selected fixed one stays (s9).
 #[gpui::test]

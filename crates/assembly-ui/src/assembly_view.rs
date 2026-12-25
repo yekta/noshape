@@ -3880,8 +3880,6 @@ impl AssemblyView {
                     self.ui.manip_selected = manip;
                     self.refresh_scene(false, cx);
                     if manip.is_some() {
-                        // (The value box keeps the keyboard: live hm1224-asm-triaddrag s20.)
-                        self.refocus_manip_value(window, cx);
                         return;
                     }
                 }
@@ -4277,6 +4275,8 @@ impl AssemblyView {
                     // A click on a triad handle selects it (right-click it for its menu).
                     self.ui.manip_selected = Some(h);
                     self.refresh_scene(false, cx);
+                    // (The value box keeps the keyboard: live hm1224-asm-triaddrag s20.)
+                    self.refocus_manip_value(window, cx);
                     cx.notify();
                     return;
                 }
