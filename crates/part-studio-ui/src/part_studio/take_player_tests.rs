@@ -190,13 +190,12 @@ impl Player {
                 if matches!(key, "n" | "f" | "shift+7" | "shift+5") {
                     return Ok(());
                 }
-                let k = key.replace("mod+y", "ctrl-y").replace("mod+", "secondary-").replace("ctrl+", "secondary-").replace("shift+", "shift-").replace("alt+", "alt-").to_lowercase();
-                let k = match k.strip_prefix("arrow") {
-                    Some(d) => d.to_string(),
-                    None => k,
-                };
-                gpui_kit::Keystroke::parse(&k).map_err(|_| format!("key {key}"))?;
+                let k = key.replace("mod+y", "ctrl-y").replace("mod+", "secondary-").to_lowercase();
+                let k = k.replace("control+", "secondary-").replace("ctrl+", "secondary-").replace("shift+", "shift-").replace("alt+", "alt-").replace("arrow", "");
+                let up = gpui_kit::Keystroke::parse(&k).map_err(|_| format!("key {key}"))?;
                 keys(cx, self.window, &[&k]);
+                // (A focused button takes Enter on the key's release.)
+                gpui_kit::VisualTestContext::from_window(self.window, cx).simulate_event(gpui_kit::KeyUpEvent { keystroke: up });
             }
             "type" => {
                 let text = s["text"].as_str().ok_or("type")?;
