@@ -16,8 +16,12 @@ c. **Error mark**: `mark_room` (row.rs), 3 px before the name in mate and patter
 
 ## CLASSIC-DARK-RESTORE-LABEL: closed by qa 04:06, Classic never changed for a user (0 px differ with dark mode saved; the scripted player left the kit's colours light)
 - The player's fix alone: `f390f15a6a` (worktree design-player, agent/design-player), QUEUED for main 04:05; the same change is in design-screens and falls away at the rebase. Remove the worktree once it is on main.
-- Dark check for the 05:00 cut, sent to lead and qa 04:09: rel112 against mainfb6ed549 on vibe2, 12 scenes, no dark colour changed; two small differences (the "Move" checkbox's label under the pointer, known; an orange outline
-  left on a part after the BOM closes, only in v0.4.112). Scripts darkcut.sh, darkcut2.sh, dcbox.py; pictures vibe2 and spark ~/tmp/design/dc, here dc2/ (delete when the cut is out).
+- Dark check for the 05:00 cut: rel112 against mainfb6ed549 on vibe2, 12 scenes, no dark colour changed. The "Move" checkbox's label under the pointer: known, look's `5cb2a399c2`. Scripts darkcut.sh, darkcut2.sh,
+  dcbox.py; pictures vibe2 and spark ~/tmp/design/dc, here dc2/ (delete when the cut is out).
+- **FIX FIRST (mine, from `a3531bfaf2`, in the candidate, not in v0.4.112)**: the assembly's right strip has `.occlude()` (assembly_view.rs, "Its clicks and hover never reach the model"). Closing the BOM with its button leaves
+  the part now under the resting pointer unlit; v0.4.112 lights it at once (asm-bom-panel, step 02, light or dark). Cause read in the code, not proven. Take the hover up again when a panel closes, without letting the strip's
+  own clicks and hover through; add a test; look at the Part Studio's strip too. psui (asked 04:12) checks what live does; lead and qa have the correction (I had first called it an improvement).
+- When `f390f15a6a` is on main: tell look that dark runs need only `"theme": "dark"` in builds from then on; its Classic compares set dark in their own way, and the lead wants one way.
 - Done: `apply_view` calls `apply_kit_theme`; Restore and Merge use look's `off_button` (my `os::held` is gone, `os::dimmed` is built on it), Classic keeps 0.4. Greyed secondary and cancel labels are `text.faint`,
   danger's is text at 70 %.
 - `fc23402946`: rows, fields and hand-drawn buttons with a label (29 places) faded to 40 % (about 2.6:1); now `noshape_ui::greyed(own)` (new token `opacity.label` 0.64), `off_main` for hand-drawn main buttons
