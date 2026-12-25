@@ -2897,6 +2897,32 @@ fn a_thin_wire_and_a_thin_walled_box_are_refused_early() {
     }
 }
 
+/// A plate 20 mm thick with a hole and a free-form end, two sides opened: 20 mm walls are an error, no point is deeper than
+/// 10 mm (a jack like it came back damaged as Ok). 9 mm walls leave a hollow 2 mm high, which stays Ok.
+#[test]
+fn a_part_thinner_than_the_wall_everywhere_is_refused_and_a_small_hollow_stays() {
+    set_working_scale(1000.0).unwrap();
+    let mm = 1e-3;
+    let end: Vec<DVec3> = [(0.0, 0.0), (10.0, 1.0), (20.0, -0.75), (30.0, 0.0)].map(|(x, y)| DVec3::new(x, 60.0 + y, 0.0) * mm).to_vec();
+    let at = |x: f64, y: f64| DVec3::new(x, y, 0.0) * mm;
+    let sides = [(at(30.0, 60.0), at(30.0, 0.0)), (at(30.0, 0.0), at(0.0, 0.0)), (at(0.0, 0.0), at(0.0, 60.0))];
+    let mut edges = vec![make_interpolated_spline(&end, &[], false).unwrap()];
+    edges.extend(sides.map(|(a, b)| make_line(a, b).unwrap()));
+    let plate = extrude(&make_face_from_wire(&make_wire(&edges).unwrap(), true).unwrap(), DVec3::Z * 20.0 * mm).unwrap().shape;
+    let part = cut(&plate, &cyl_z(6.0 * mm, 8.0 * mm, -mm, 2.0 * mm, 22.0 * mm)).unwrap().shape;
+    let open = faces_where(&part, |c| c.y.abs() < 1e-9 || (c.x - 30.0 * mm).abs() < 1e-9);
+    assert_eq!(open.len(), 2);
+
+    let r = shell_solid(&part, &open, 20.0 * mm, ShellSide::Inside, ShellMethod::Auto);
+    assert!(r.as_ref().is_err_and(|e| e.to_string().contains("the walls fill the part")), "{:?} by {}", r.map(|r| vol(&r.shape) * 1e9), last_shell_ways());
+
+    let r = shell_solid(&part, &open, 9.0 * mm, ShellSide::Inside, ShellMethod::Auto);
+    let r = r.unwrap_or_else(|e| panic!("the small hollow: {e} by {}", last_shell_ways())).shape;
+    // (Every point more than 9 mm from the faces that stay, counted on a 0.02 mm grid.)
+    let taken = (vol(&part) - vol(&r)) * 1e9;
+    assert!(r.is_valid() && (1889.0..1893.0).contains(&taken), "{taken} mm3 taken by {}", last_shell_ways());
+}
+
 /// A shallow recess counts as no wall before anything is built: a cavity may pass it by, so only what was built tells. A
 /// block as thin without one is told at once.
 #[test]
