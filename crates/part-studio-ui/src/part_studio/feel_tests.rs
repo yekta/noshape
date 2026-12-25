@@ -2904,6 +2904,117 @@ fn coincident_takes_a_part_edges_middle_by_where_the_click_is(cx: &mut TestAppCo
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
+/// Live2 hm1225-nohover-a and -b (28 cells, two takes): a press right after a jump takes what a hovered click there takes,
+/// by where the pointer is, never the other edge lit until then. Each pick once hovered and once at once after the jump.
+#[gpui::test]
+fn a_press_right_after_a_jump_takes_what_lies_there(cx: &mut TestAppContext) {
+    use crate::sketch_mode::{ConstraintTool, Tool};
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[-20, 5], [20, 35]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "5 mm", "operationType": "NEW" } },
+        { "type": "newSketch", "name": "Sketch 2", "plane": "Top", "shapes": [{ "line": [[-30, -10], [-10, -10]] }] },
+    ] });
+    // (On the block's right edge, upright on screen, its level upper edge, its lower right corner, its top face, the lower
+    // edge's middle, the other sketch's line, its end, the Origin; mm.)
+    let (edge, level, corner, face, middle) = ((20.0, 26.0), (10.0, 35.0), (20.0, 5.0), (8.0, 20.0), (0.0, 5.0));
+    let (line, end, origin) = ((-24.0, -10.0), (-10.0, -10.0), (0.0, 0.0));
+    let coincident = Tool::Constraint(ConstraintTool::Coincident);
+    let cases = [
+        (Tool::Use, edge),
+        (Tool::Use, level),
+        (Tool::Use, face),
+        (Tool::Use, line),
+        (Tool::Offset, edge),
+        (Tool::Offset, level),
+        (Tool::Offset, face),
+        (Tool::Dimension, edge),
+        (Tool::Dimension, level),
+        (Tool::Dimension, corner),
+        (Tool::Dimension, middle),
+        (Tool::Dimension, line),
+        (Tool::Dimension, origin),
+        (coincident, corner),
+        (coincident, end),
+        (Tool::Select, edge),
+        (Tool::Select, level),
+        (Tool::Select, corner),
+        (Tool::Select, end),
+        (Tool::Select, line),
+        (Tool::Select, origin),
+    ];
+    let (window, view) = part_studio_from(cx, "press-after-a-jump", Some(start));
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid) && !view.read(cx).ui_busy());
+    let vp = cx.update(|cx| view.read(cx).viewport.clone());
+    vp.update(cx, |vp, cx| {
+        let size = vp.size();
+        vp.camera.set_view(noshape_render::StandardView::Top);
+        vp.camera.fit_sphere(glam::DVec3::new(0.0, 0.010, 0.005), 0.060, size.x / size.y);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    let at = |cx: &mut TestAppContext, (x, y): (f64, f64)| {
+        let z = if y >= 5.0 { 5.0 } else { 0.0 };
+        cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(x, y, z) * 1e-3).unwrap())
+    };
+    let top = at(cx, face);
+    pointer.move_to(cx, &view, top);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selection = v.hover.clone().into_iter().collect();
+        v.start_feature("sketch", w, cx);
+    })).unwrap();
+    draw(cx, window);
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    pointer.settle(cx, &view);
+    let mut wrong = Vec::new();
+    for (tool, place) in cases {
+        let took: Vec<(Vec<String>, Vec<Reference>, usize)> = [true, false].map(|hovered| {
+            let steps = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.entities().count());
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(tool, w, cx))).unwrap();
+            draw(cx, window);
+            let (left, to) = (at(cx, (-20.0, 14.0)), at(cx, place));
+            pointer.move_to(cx, &view, left);
+            assert!(cx.update(|cx| matches!(view.read(cx).hover, Some(Reference::Edge(_)))), "{tool:?}: the left edge lit");
+            if hovered {
+                pointer.move_to(cx, &view, to);
+            } else {
+                let win = pointer.window_point(cx, to);
+                gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(win, None, Modifiers::default());
+                assert!(!cx.update(|cx| view.read(cx).viewport.read(cx).hover_settled()), "{tool:?} {place:?}: pressed before the hover is back");
+            }
+            pointer.click(cx, &view, to);
+            let got = cx.update(|cx| {
+                let v = view.read(cx);
+                let (d, ed) = (v.sketch_data(cx).unwrap(), v.sketch.as_ref().unwrap());
+                let mut refs: Vec<String> = d.external_refs.values().map(|r| format!("{r:?}")).collect();
+                refs.sort();
+                (refs, ed.model_selection.clone(), d.sketch.entities().count())
+            });
+            for _ in 0..3 {
+                gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+                draw(cx, window);
+            }
+            for _ in 0..4 {
+                if cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.entities().count()) != steps {
+                    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("secondary-z");
+                    draw(cx, window);
+                }
+            }
+            cx.update_window(window, |_, _, cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().model_selection.clear())).unwrap();
+            pointer.frames(cx, &view);
+            got
+        }).into();
+        let nothing = took[0].0.is_empty() && took[0].1.is_empty();
+        if took[0] != took[1] || nothing {
+            let short = |t: &(Vec<String>, Vec<Reference>, usize)| (t.0.iter().map(|r| r.chars().rev().take(60).collect::<String>().chars().rev().collect()).collect::<Vec<String>>(), t.1.len(), t.2);
+            wrong.push(format!("{tool:?} at {place:?}: hovered {:?}, after a jump {:?}, alike {}", short(&took[0]), short(&took[1]), took[0].0 == took[1].0));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 /// Qa's plays of hm1223-edgemid t2 s392 in the app: the hover of a short jump comes before its move, or the pointer goes
 /// along the edge with the pick the same all the way: the middle lights in its window and the edge out of it, under each
 /// tool that takes middles.

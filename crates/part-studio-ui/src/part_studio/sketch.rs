@@ -295,6 +295,7 @@ const OTF_BOX_TEXT_PX: f64 = PREVIEW_TEXT_PX * 14.0 / 13.0;
 const OTF_BOX_FILL_ALPHA: f32 = 0.8;
 /// A point of another shown sketch, picked by a Select click in a sketch (a shown sketch point's ~10 px hover disc).
 const OTHER_SKETCH_POINT_REACH_PX: f64 = 5.0;
+const OTHER_SKETCH_CURVE_REACH_PX: f64 = 6.0;
 /// A constraint glyph's box and icon colours (live bundle tokens, live-exploration §1.9): white, hovered #fcda7f,
 /// selected #fab601; blue tints for external references; red boxes with white icons for conflicts. No outline. Selected
 /// wins over hovered.
@@ -2627,6 +2628,7 @@ impl PartStudioView {
             ViewportEvent::ToolDown { position, modifiers, click_count } => {
                 self.close_dim_menu(cx);
                 self.ui.sketch_pressed_at = Some(*position);
+                self.hover_by_place(*position, vp, cx);
                 let transform = self.sketch.as_ref().is_some_and(|ed| ed.tool == crate::sketch_mode::Tool::Transform && !ed.selection.is_empty());
                 let on_handle = || {
                     let (Some(ed), Some(d), Some(q)) = (self.sketch.as_ref(), self.sketch_data(cx), to_plane(self, *position, cx)) else { return false };
@@ -4334,17 +4336,7 @@ impl PartStudioView {
         let vp = self.vp().read(cx);
         let at = |p: [f32; 3]| vp.project(DVec3::new(p[0] as f64, p[1] as f64, p[2] as f64)).map(|s| (s - position).length());
         // A point behind a part isn't taken (qa mmq-17, live s-circle#9: Sketch 1's point under Part 1's edge, the edge).
-        let tol = vp.camera.world_per_pixel(vp.size().y) * 2.0;
-        let seen = |p: [f32; 3]| {
-            let q = DVec3::new(f64::from(p[0]), f64::from(p[1]), f64::from(p[2]));
-            let Some(s) = vp.project(q) else { return false };
-            let (o, d) = vp.ray(s);
-            let depth = (q - o).dot(d.normalize_or_zero());
-            noshape_model::interaction::entities_along_ray(&self.display, o, d, 0.0, &|_| false, 8)
-                .into_iter()
-                .find(|h| matches!(h.reference, Reference::Face(_)))
-                .is_none_or(|h| h.depth >= depth - tol)
-        };
+        let seen = |p: [f32; 3]| self.seen_at(DVec3::new(f64::from(p[0]), f64::from(p[1]), f64::from(p[2])), vp);
         self.display
             .sketches
             .iter()
@@ -4373,6 +4365,110 @@ impl PartStudioView {
         let Some(ed) = &self.sketch else { return false };
         let (Some(v), Some(o)) = (self.model_vertex_on_screen(r, cx), self.vp().read(cx).project(ed.frame.origin)) else { return false };
         v.distance(o) <= 2.0
+    }
+
+    /// A press before the hover is back (a jump, a slow machine): the hover becomes what lies at the press, as a hovered
+    /// click there takes, never what lit where the pointer was (live2 hm1225-nohover-a and -b, 28 cells, two takes). A
+    /// drawing tool goes by the cursor already; a lit glyph or value keeps the press.
+    fn hover_by_place(&mut self, position: DVec2, vp: &Entity<Viewport>, cx: &App) {
+        let Some(ed) = &self.sketch else { return };
+        let held = self.ui.sketch_hover_held_at.is_some_and(|at| at.distance(position) <= 0.5);
+        let overlay = ed.hover_constraint.is_some() || ed.pressed_label.is_some() || ed.pressed_glyph.is_some();
+        if vp.read(cx).hover_settled() || ed.tool.draws() || held || overlay {
+            return;
+        }
+        let known = vp.read(cx).pick_under_pointer().map(|id| self.sketch_hover_id(id, cx));
+        let under = match known {
+            Some(id) => id.and_then(|id| self.built.as_ref()?.picks.get(id).map(|t| t.reference.clone())),
+            None => self.reference_at(position, cx),
+        };
+        let under = match self.dimension_plane(under.as_ref(), vp, cx) {
+            Some(plane) => plane.map(|p| p.0),
+            None => under,
+        };
+        let use_face = self.sketch.as_ref().is_some_and(|s| s.tool == Tool::Use) && matches!(under, Some(Reference::Face(_)));
+        self.hover = under.filter(|r| !self.parallel_to_sketch_plane(r) && (use_face || !self.is_own_sketch_plane(r, cx)));
+    }
+
+    /// What lies at `position`, without the GPU: the open sketch's entity in reach, another sketch's point, the Origin, a
+    /// model vertex, an edge, another sketch's curve, the open sketch's region, a face, a plane.
+    fn reference_at(&self, position: DVec2, cx: &App) -> Option<Reference> {
+        let ed = self.sketch.as_ref()?;
+        let vp = self.vp().read(cx);
+        let (o, d) = vp.ray(position);
+        let q = ed.plane_point(o, d);
+        let own = |e: noshape_sketch::EntityId| Reference::SketchEntity { sketch: ed.feature, entity: e.0 };
+        let entity = q.filter(|_| ed.tool != Tool::Intersection).and_then(|q| self.sketch_pick_at(q, cx));
+        let region = || {
+            let id = self.sketch_region_pick_at(q.filter(|_| ed.tool != Tool::Intersection)?)?;
+            self.built.as_ref()?.picks.get(id).map(|t| t.reference.clone())
+        };
+        let plane = || noshape_model::interaction::planes_along_ray(&self.display, o, d, 0.0).into_iter().next().map(|h| h.reference);
+        entity
+            .map(own)
+            .or_else(|| self.other_sketch_point_at(position, cx))
+            .or_else(|| self.origin_at(position, cx))
+            .or_else(|| self.model_vertex_at(position, cx))
+            .or_else(|| self.model_edge_at(position, cx))
+            .or_else(|| self.other_sketch_curve_at(position, cx))
+            .or_else(region)
+            .or_else(|| self.model_face_at(position, cx))
+            .or_else(plane)
+    }
+
+    /// Whether nothing of a part lies in front of `at` on screen.
+    fn seen_at(&self, at: DVec3, vp: &Viewport) -> bool {
+        let Some(s) = vp.project(at) else { return false };
+        let tol = vp.camera.world_per_pixel(vp.size().y) * 2.0;
+        let (o, d) = vp.ray(s);
+        let depth = (at - o).dot(d.normalize_or_zero());
+        let hits = noshape_model::interaction::entities_along_ray(&self.display, o, d, 0.0, &|_| false, 8);
+        hits.into_iter().find(|h| matches!(h.reference, Reference::Face(_))).is_none_or(|h| h.depth >= depth - tol)
+    }
+
+    /// The shown Origin, where its glyph covers `position`.
+    fn origin_at(&self, position: DVec2, cx: &App) -> Option<Reference> {
+        let vp = self.vp().read(cx);
+        self.built.as_ref().filter(|b| b.picks.has_origin())?;
+        let on = vp.project(DVec3::ZERO)?.distance(position) <= super::behaviors::ORIGIN_COVER_PX;
+        (on && self.seen_at(DVec3::ZERO, vp)).then_some(Reference::Origin)
+    }
+
+    /// The nearest model vertex in whose pick square `position` is, none in front of it.
+    fn model_vertex_at(&self, position: DVec2, cx: &App) -> Option<Reference> {
+        let vp = self.vp().read(cx);
+        let shown = self.display.bodies.iter().filter(|b| !b.hidden);
+        shown
+            .flat_map(|b| b.mesh.vertices.iter().zip(&b.vertex_refs))
+            .filter_map(|(v, r)| {
+                let at = DVec3::new(f64::from(v[0]), f64::from(v[1]), f64::from(v[2]));
+                let on = vp.project(at).filter(|on| crate::viewport::in_vertex_square(position, *on, 1.0))?;
+                self.seen_at(at, vp).then(|| (on.distance(position), r))
+            })
+            .min_by(|a, b| a.0.total_cmp(&b.0))
+            .map(|x| x.1.clone())
+    }
+
+    /// The nearest curve of another shown sketch within an edge's reach of `position`, nothing in front of it.
+    fn other_sketch_curve_at(&self, position: DVec2, cx: &App) -> Option<Reference> {
+        let open = self.sketch.as_ref()?.feature;
+        let vp = self.vp().read(cx);
+        let world = |p: &[f32; 3]| DVec3::new(f64::from(p[0]), f64::from(p[1]), f64::from(p[2]));
+        let near = |points: &[[f32; 3]]| {
+            let spans = points.windows(2).filter_map(|w| {
+                let (a, b) = (world(&w[0]), world(&w[1]));
+                let (p, q) = (vp.project(a)?, vp.project(b)?);
+                let t = ((position - p).dot(q - p) / (q - p).length_squared().max(1e-12)).clamp(0.0, 1.0);
+                Some(((p + (q - p) * t).distance(position), a + (b - a) * t))
+            });
+            spans.min_by(|a, b| a.0.total_cmp(&b.0)).filter(|n| n.0 <= OTHER_SKETCH_CURVE_REACH_PX)
+        };
+        let shown = self.display.sketches.iter().filter(|s| !s.hidden && s.feature != open);
+        shown
+            .flat_map(|s| s.curves.iter().filter(|c| !c.external && !c.handle).filter_map(move |c| Some((near(&c.points)?, s.feature, c.entity))))
+            .filter(|((_, at), ..)| self.seen_at(*at, vp))
+            .min_by(|a, b| a.0.0.total_cmp(&b.0.0))
+            .map(|(_, sketch, entity)| Reference::SketchEntity { sketch, entity })
     }
 
     /// The nearest model face under `position`.
