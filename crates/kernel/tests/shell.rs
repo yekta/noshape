@@ -1558,7 +1558,7 @@ fn shellhang_shell5_strip_probe() {
 
 /// The fuzz Shell corpus (SHELL_CORPUS=<dir> of <case>.brep + <case>.txt: "face <n>" lines from 0, then "shell
 /// thickness <t> outward <0|1> method <m>"): each case's volume, faces, time, path, edges, vertices and history digest,
-/// one line per case, on 4 threads (tools/bool/gate-host.py's Shell check: ours against NOSHAPE_BOOL_RUST=0). SHELL_RESULTS=<dir>
+/// one line per case, on 4 threads (or SHELL_THREADS; tools/bool/gate-host.py's Shell check: ours against NOSHAPE_BOOL_RUST=0). SHELL_RESULTS=<dir>
 /// also writes each result there.
 #[test]
 #[ignore = "T2: corpus probe"]
@@ -1568,7 +1568,7 @@ fn shell_corpus_probe() {
     cases.sort();
     let next = std::sync::atomic::AtomicUsize::new(0);
     std::thread::scope(|s| {
-        for _ in 0..4 {
+        for _ in 0..std::env::var("SHELL_THREADS").ok().and_then(|n| n.parse().ok()).unwrap_or(4) {
             s.spawn(|| loop {
                 let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                 let Some(txt) = cases.get(i) else { break };
@@ -2281,6 +2281,23 @@ fn a_countersinks_offset_wall_keeps_its_seam_on_the_holes() {
     assert!(r.is_valid());
     assert_eq!((r.count(ShapeType::Face), r.count(ShapeType::Edge), r.count(ShapeType::Vertex)), (43, 103, 61));
     assert!((vol(&r) * 1e9 - 26985.69).abs() < 0.01, "{} mm³", vol(&r) * 1e9);
+}
+
+/// compat-pattern's part shelled 1 mm outward from its side: Ok in 9 of 10 runs on 12 threads, else refused. Whether
+/// our Boolean's fuse of the slabs declined hung on which of its pieces was looked at first, and unify threw on that
+/// fuse. The same body whichever comes first.
+#[test]
+fn an_outward_shell_is_the_same_whichever_thread_ends_first() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
+    let s = read_brep(&dir.join("compat-pattern-input.brep")).unwrap();
+    for backwards in [false, true] {
+        noshape_brep::set_backwards(backwards);
+        let r = shell_solid(&s, &[s.faces()[21].clone()], 1e-3, ShellSide::Outside, ShellMethod::Auto);
+        noshape_brep::set_backwards(false);
+        let r = r.unwrap_or_else(|e| panic!("backwards {backwards}: {e}")).shape;
+        let v = vol(&r) * 1e9;
+        assert!(r.is_valid() && r.count(ShapeType::Face) == 43 && (v - 11562.252).abs() < 0.01, "backwards {backwards}: {} faces, {v} mm3", r.count(ShapeType::Face));
+    }
 }
 
 /// Sweep seed 1223's part (tests/data/shell/seed1223-ours-input.brep, NOSHAPE_DUMP_OPS: metres), shelled 1.5 mm in
