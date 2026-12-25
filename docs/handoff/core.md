@@ -1,20 +1,18 @@
 # core: state
 
-Brought up to date 02:54 UTC, 12-25.
+Brought up to date 03:12 UTC, 12-25.
 **Lead 01:45: ymini2 is open again, ONE ticket of mine at a time; ymini not yet (qa times Shells there).** Order: the fillet stack's picks and shapes, queue it; then CHAMFER-FAIL-RETRIES.
 Runs waiting on spark that fit on ymini2 may move there. The land queue on vibe2 is held until the lead opens it (queue as usual, with today's land.sh; clippy on spark before it, as land.sh
 skips it now). vibe2 only for the land queue until qa's verdict on v0.4.113 (a GCC 13 check there waits too). A finding of qa on the release comes before everything.
 08:32:52, 12-24: I emptied ~/agents on vibe2 and spark by mistake. The lead runs the recovery: restore nothing, leave vibe2's ~/recovered-agents-1224 to qa. rmwt.sh takes one name and one host per call.
 
 ## Running now
-- ymini2: core-gaparc's .fy.sh (/tmp/core-fy.log; fifth in the queue at 02:53): features_a with NOSHAPE_WORK_TRACE, the steps of every fillet.try listed (is the 60,000 for RollsOff far above the largest accepted?), then the new test
-  without `!propagate` (it should fail, or it proves nothing), then features_a on the final code.
+- ymini2, unit core-chain7: core-gaparc's .fz.sh (/tmp/core-fz.log: features_a with the tries' steps, model-core, clippy, on fac5d6b631), and only if green /tmp/core-chain7.log: the stack built, parity, picks (.r3.sh), shapes, times (.chk0.sh TI;
+  "## STACK DONE"), then the wide chamfer's .cpx.sh a and b ("## CHAIN7 DONE"). One ticket at a time.
 - spark: core-gentle's .lp.sh (/tmp/core-lp.log): prints in none_left why the left-out edge isn't noticed (debug print uncommitted in core-gentle).
-- Nothing else: core-chain4 is done; core-chain6 was stopped in its first step, as the code changed. **Next: core-scratch/duct/chain7.sh** (systemd-run as unit core-chain7, log /tmp/core-chain7.log): the stack built, parity, picks, shapes, times,
-  then the wide chamfer's .cpx.sh a and b (renamed from .cp.sh in core-tight5). Start it once .fy.sh is read and the step bounds are set; one ticket at a time.
 - Land queue on vibe2: the gentle Fill c002fe7069 and Move face bc3b547cdd, both held.
 
-## 1. The fillet stack: branch core-stack = parked/core-stack 0c7697d4bb (two WIPs on top of five commits on 2f67e5c52c), in core-gaparc, no C++
+## 1. The fillet stack: branch core-stack = parked/core-stack fac5d6b631 (three WIPs on top of five commits on 2f67e5c52c), in core-gaparc, no C++
 1 HELIX-START-ANGLE. 2 RAIL-EDGE-FILLET-ALONE at 1 mm. 3 FILLET-TIGHT-CORNER. 4 FILLET-RUN-ON-OVERCUT + FILLET-L-CORNER. 5 the bracket's corner on one side.
 - **ccb654239f on ymini2 (02:44):** parity no difference (3 lines a print artefact). Picks, both halves: **34 "Ok before, Error now", all judged right** (chino's loss is gone; list core-scratch/duct/new/worse.txt: straight edges between
   two concave arcs picked alone, which live refuses, the 7 known, standoffs' circle), 121 Error -> Ok. spark: features_a 191, model-core, clippy rc 0 with one warning in our test (a type too complex), fixed since.
@@ -22,12 +20,12 @@ skips it now). vibe2 only for the land queue until qa's verdict on v0.4.113 (a G
   boolean-intersect-offset, surfaces-lofts-projected, martinl.
 - **Slower picks, timed alone in turns, main -> ccb654239f:** cli-draft-segv edge (-20,37.4345,0.4345) 0.40 -> 2.26 s: a round's ball ran on along the new cone support without ever leaving the part; now dropped there. c2-rib-wrap face (2.4684,-16.4921,40.2491)
   0.15 -> 1.05: the square-corner try lofted a round along 9 edges; now only where the concave picks are straight. c2-config-parts-screws face (1.3799,0.7967,3.9472) 0.001 -> 1.4: the RollsOff try (detail.rs, 60,000 steps, about 22 us each)
-  before the same error: **lower its bound** to a few times the largest accepted one in /tmp/core-fy.log. cli-delete-crash: no difference (machine load), as most "slower?" lines. The first two fixes (0c7697d4bb) are not measured yet:
+  before the same error; now only between planes and cylinders, 15,000 steps (largest accepted in the tests: 3,612). cli-delete-crash: no difference (machine load), as most "slower?" lines. None of the three fixes is measured yet:
   duct/dbg9.py does it (scp to ymini2 tmp/core-s4/why, `python3 dbg9.py ~/noshape-host/tmp/core-s4`), once TI is built again.
 - "Never tried" in the picks: cf-wave-spring, c2-config-parts-nuts, -screws, -standoffs, c2-surf-workshop-loft, c2-loft-paths-guides: .miss2.sh <docs> with DM/TI in place of DB/DK.
 - .chk0.sh also lists MakeFillet's work (builds, spent, the largest unspent): for FILLET-FAIL-BOUND-SPEED (FILLET_WORK = 50000 in features.cpp).
-- The new test a_face_beside_an_inner_round_is_rounded_with_propagation has asserts now; drop it if .fy.sh shows it passes without `!propagate`.
-- Then: fold both WIP commits in with a real message and measured numbers, fetch, rebase, take one of the two RAIL-EDGE-FILLET-ALONE rows out of TICKETS.md, look for other doubled rows, land.sh, sha to the lead (if a saved document changes shape, name it and say which is right).
+- The test for chino's case is dropped: it passed without `!propagate` too. The picks (exercise-chino face (10.5298,0,0.15), propagation) are what checks it.
+- Then: fold the WIP commits in with a real message and measured numbers, fetch, rebase, take one of the two RAIL-EDGE-FILLET-ALONE rows out of TICKETS.md, look for other doubled rows, land.sh, sha to the lead (if a saved document changes shape, name it and say which is right).
   After the land remove core-gaparc and its host copies, branches core-tightcorner, core-runon, core-tight5, core-fil3 and their parked copies, vibe2 ~/tmp/core/ref, ymini tmp/core-s4/{hang,hangq,meas,negk,TC}, ymini2 tmp/core-s4/why.
 
 ## 2. The gentle Fill (FILL-G0-LAYOUT, a part): c002fe7069, queued; parked/core-gentle
