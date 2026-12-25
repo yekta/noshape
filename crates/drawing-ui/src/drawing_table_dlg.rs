@@ -464,7 +464,7 @@ impl DrawingEditor {
             // Inserting a BOM: its source (live workflows-1123 10 s1).
             let focused = if editing { id == if bom { "table-dlg-template" } else { "table-dlg-order" } } else { bom && id == "table-dlg-source" };
             let value = div().min_w_0().overflow_hidden().whitespace_nowrap().text_size(px(13.33)).child(label.clone());
-            Button::new(id).accessibility_label(label).child(value).ghost().small().w(px(w)).h(px(25.)).dropdown_caret(true).text_color(gpui_kit::rgb(0x333333)).rounded(px(0.)).map(|b| if focused { b.border_b_2().border_color(pal.accent) } else { b.border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd))) }).os_dropdown_menu(SharedString::from(format!("{id}-dd")), as_select, move |mut m, _, _| {
+            Button::new(id).accessibility_label(label).child(value).ghost().small().w(px(w)).h(px(25.)).dropdown_caret(true).text_color(gpui_kit::rgb(0x333333)).rounded(px(0.)).map(|b| if focused { b.border_b_2().border_color(pal.accent) } else { b.border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd))) }).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), as_select, move |mut m, _, _| {
                 for (l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, _, cx| {

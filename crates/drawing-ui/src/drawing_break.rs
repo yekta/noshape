@@ -160,7 +160,7 @@ impl DrawingEditor {
         let style = d.style;
         let ed = cx.entity();
         let shown = STYLES.iter().find(|s| s.1 == style).map(|s| s.0).unwrap_or("Zig zag");
-        let styles = Button::new("brk-style").label(STYLES.iter().find(|s| s.1 == style).map(|s| s.0).unwrap_or("Zig zag")).ghost().small().w(px(130.)).dropdown_caret(true).os_dropdown_menu("brk-style-dd", true, move |mut m, _, _| {
+        let styles = Button::new("brk-style").label(STYLES.iter().find(|s| s.1 == style).map(|s| s.0).unwrap_or("Zig zag")).ghost().small().w(px(130.)).dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu("brk-style-dd", true, move |mut m, _, _| {
             for (n, st) in STYLES {
                 let e = ed.clone();
                 m = m.item(crate::os_menu::OsMenuItem::new(n).checked(st == style).on_click(move |_, _, cx| {

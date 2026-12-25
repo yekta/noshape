@@ -507,6 +507,7 @@ impl DrawingEditor {
                 .border_color(noshape_ui::rule(gpui_kit::rgb(RULE)))
                 .dropdown_caret(true)
                 .child(div().text_size(px(12.)).text_color(ink).child(pat))
+                .map(noshape_ui::input_box)
                 .os_dropdown_menu("hd-pattern-dd", true, move |mut m, _, _| {
                     // 2 px wider than the field, 30 px rows, 1 px under it, at most 341 px tall, then it scrolls; low in the
                     // window it opens above the field (live2 hatch-list-1118).

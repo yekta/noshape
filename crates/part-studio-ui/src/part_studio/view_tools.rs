@@ -517,7 +517,7 @@ impl PartStudioView {
         }
         let props = crate::named_views_dialog::Props { views, picked: self.named_view_picked.clone(), taken: self.named_view_taken };
         let dialog = crate::named_views_dialog::render(props, &st, "ps-named-views", &cx.entity(), Self::on_named_views_action, cx);
-        Some(div().absolute().top(px(3.)).left(px(0.)).child(dialog).into_any_element())
+        Some(noshape_ui::form_placed(div().absolute(), 0., 3.).child(dialog).into_any_element())
     }
 
     /// The Named views dialog's buttons and list ([`crate::named_views_dialog`]).

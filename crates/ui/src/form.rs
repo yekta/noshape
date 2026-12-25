@@ -14,7 +14,7 @@ pub fn form(frame: Stateful<Div>) -> Stateful<Div> {
 pub fn form_edge<E: Styled>(frame: E) -> E {
     let t = t();
     let frame = frame.shadow(layers(&t.form.shadow));
-    if floating() { frame.rounded(px(t.form.radius)) } else { frame }
+    if floating() { frame.rounded(px(t.form.radius)).border_color(gpui_kit::transparent_black()) } else { frame }
 }
 
 /// [`form_edge`] for a narrow dialog whose rows run to its edges at `width`: themes with room beside the settings add
@@ -127,6 +127,11 @@ pub fn form_left(own: f32) -> f32 {
 /// How wide a [`narrow_form`]'s row is: `own`, or the whole room where all settings are equally wide.
 pub fn row_width(own: f32) -> gpui_kit::DefiniteLength {
     if floating() { gpui_kit::relative(1.) } else { px(own).into() }
+}
+
+/// Around a [`row_width`] row with an icon at its end: it takes the room the icon leaves.
+pub fn beside_icon(row: Div) -> Div {
+    if floating() { row.flex_1().min_w_0() } else { row }
 }
 
 /// Where a feature dialog opens in the graphics area.
@@ -389,6 +394,17 @@ pub fn input_box<E: Styled>(mut field: E) -> E {
 /// An [`input_box`] in a row of them: all as high, with text of one size.
 pub fn line_box<E: Styled>(field: E) -> E {
     let field = input_box(field);
+    if floating() { field.h(px(t().size.control_small)).text_size(typed_size(0.)) } else { field }
+}
+
+/// A dropdown that Classic draws as an outlined button: an [`input_box`] where fields are filled.
+pub fn outlined_select(button: Button) -> Button {
+    if floating() { input_box(button.ghost()) } else { button.outline() }
+}
+
+/// [`crate::pane_picks`] in a column of [`line_box`]es.
+pub fn line_picks<E: Styled>(field: E, active: bool) -> E {
+    let field = crate::pane_picks(field, active);
     if floating() { field.h(px(t().size.control_small)).text_size(typed_size(0.)) } else { field }
 }
 

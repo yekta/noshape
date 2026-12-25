@@ -316,6 +316,12 @@ pub fn list_panel() -> Div {
     if side_panel_open() { list.rounded_l(radius) } else { list.border_l(px(t.size.border)) }
 }
 
+/// A group of fields at the top of the [`list_panel`], with room between them and around the line that ends it.
+pub fn list_group(group: Div) -> Div {
+    let t = t();
+    if floating() { group.gap(px(t.space.xs)).pb(px(t.space.sm)).mb(px(t.space.sm)) } else { group }
+}
+
 /// What a row of the [`list_panel`] keeps free at its end; in a list with room of its own, nothing.
 pub fn list_end() -> f32 {
     if floating() { 0. } else { 5. }

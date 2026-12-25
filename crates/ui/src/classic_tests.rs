@@ -284,6 +284,9 @@ fn what_makes_room_for_cards_does_nothing_in_classic() {
     themes(|_| {
         assert!(!round() && !room() && view_shade().is_none() && corner_shade().is_none());
         assert_eq!((list_end(), pane_margin()), (5., 0.));
+        assert!(list_group(div()).style().margin.bottom.is_none() && list_group(div()).style().gap.height.is_none());
+        assert_eq!(pane_top(div(), 30.).style().size.height, Some(px(30.).into()));
+        assert_eq!(table_head(gpui_kit::rgb(0xeaeaea)), gpui_kit::rgb(0xeaeaea).into());
         assert_eq!(field().style().size.height, Some(px(26.).into()));
         assert_eq!(line_box(div()).style().size.height, None);
     });

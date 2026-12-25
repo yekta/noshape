@@ -15,6 +15,11 @@ pub fn page_tabs<E: Styled + InteractiveElement>(row: E) -> E {
     row.joined().w_auto().mx(px(t.space.sm)).my(px(t.space.xs)).p(line).gap_0().border_0().rounded(px(t.radius.control)).bg(paint(t.segment.track))
 }
 
+/// The top of a pane, `own` high in Classic: it grows with the [`page_tabs`] in it, so what follows keeps off them.
+pub fn pane_top<E: Styled>(top: E, own: f32) -> E {
+    if floating() { top.min_h(px(own)) } else { top.h(px(own)) }
+}
+
 /// [`page_tabs`] in a dialog whose settings start `side` from its rows' ends.
 pub fn tabs_at<E: Styled + InteractiveElement>(row: E, side: f32) -> E {
     let row = page_tabs(row);

@@ -941,6 +941,7 @@ impl DrawingEditor {
             // The value at 13.33 px, clipped without an ellipsis (live 1448: "Best performan"); a label would take the button's 11 px.
             let b = Button::new(id).accessibility_label(current.clone()).child(div().min_w_0().overflow_hidden().whitespace_nowrap().text_size(px(13.33)).child(current)).ghost().xsmall().w_full().h(px(25.)).rounded(px(0.)).border_b_1().border_color(line).text_color(field_ink).dropdown_caret(true);
             let b = if lit && id == "vp-orient" { b.border_b_2().border_color(gpui_kit::rgb(FIRST_FIELD_LIT)) } else { b };
+            let b = noshape_ui::input_box(b);
             if !enabled {
                 return div().opacity(noshape_ui::greyed(0.5)).child(b).into_any_element();
             }

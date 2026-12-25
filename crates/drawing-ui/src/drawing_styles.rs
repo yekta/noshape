@@ -407,7 +407,7 @@ impl DrawingEditor {
             .collect();
         let arrow_picker = {
             let ed = ed.clone();
-            Button::new("st-arrow-type").ghost().small().dropdown_caret(true).child(div().text_size(px(12.)).text_color(ink).child(format!("—{}", glyph(cur_type)))).os_dropdown_menu("st-arrow-type-dd", true, move |mut m, _, _| {
+            Button::new("st-arrow-type").ghost().small().dropdown_caret(true).child(div().text_size(px(12.)).text_color(ink).child(format!("—{}", glyph(cur_type)))).map(noshape_ui::input_box).os_dropdown_menu("st-arrow-type-dd", true, move |mut m, _, _| {
                 for (l, on, f) in &arrow_types {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, _, cx| e.update(cx, |t, cx| t.edit_styles(f.clone(), cx))));

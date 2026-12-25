@@ -313,7 +313,7 @@ impl DrawingEditor {
         let select = |id: &'static str, items: [(&'static str, bool); 2], set: fn(&mut RevisionDlg, usize)| {
             let ed = ed.clone();
             let label = items.iter().find(|i| i.1).map(|i| i.0).unwrap_or(items[0].0);
-            Button::new(id).label(label).ghost().small().w(px(130.)).dropdown_caret(true).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
+            Button::new(id).label(label).ghost().small().w(px(130.)).dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 for (i, (l, on)) in items.into_iter().enumerate() {
                     let e = ed.clone();
                     m = m.item(crate::os_menu::OsMenuItem::new(l).checked(on).on_click(move |_, _, cx| {
@@ -333,7 +333,7 @@ impl DrawingEditor {
         let rows_now = d.visible_rows;
         let rows = {
             let ed = ed.clone();
-            Button::new("rev-rows").label(rows_now.to_string()).ghost().small().w(px(130.)).dropdown_caret(true).os_dropdown_menu("rev-rows-dd", true, move |mut m, _, _| {
+            Button::new("rev-rows").label(rows_now.to_string()).ghost().small().w(px(130.)).dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu("rev-rows-dd", true, move |mut m, _, _| {
                 for n in 1..=100u32 {
                     let e = ed.clone();
                     m = m.item(crate::os_menu::OsMenuItem::new(n.to_string()).checked(n == rows_now).on_click(move |_, _, cx| {

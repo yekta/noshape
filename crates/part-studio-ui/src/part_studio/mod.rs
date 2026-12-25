@@ -8580,7 +8580,7 @@ impl PartStudioView {
         self.viewport.update(cx, |vp, cx| vp.set_plane_labels(fills, cx));
         // Graphics preferences (Camera and render options), in the dialog place.
         if let Some((d, _)) = &self.ui.graphics_dialog {
-            out.push(div().absolute().top(px(3.)).left(px(0.)).child(d.clone()).into_any_element());
+            out.push(noshape_ui::form_placed(div().absolute(), 0., 3.).child(d.clone()).into_any_element());
         }
         out
     }
@@ -8625,7 +8625,7 @@ impl PartStudioView {
         if let Some(state) = &self.print {
             out.push(crate::print_setup::frame(&state.setup, &self.viewport, cx));
             let panel = crate::print_setup::panel(state, &cx.entity(), Self::on_print_action);
-            out.push(div().absolute().top(px(3.)).left(px(0.)).child(panel).into_any_element());
+            out.push(noshape_ui::form_placed(div().absolute(), 0., 3.).child(panel).into_any_element());
         }
         // Message toast: the next waiting notice once the slot is empty (live dx/toast-stack-1125).
         self.toasts.pump(&mut self.message);
