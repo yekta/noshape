@@ -1122,40 +1122,23 @@ fn version_dialog_title(lead: &str, name: &str) -> AnyElement {
 }
 
 fn version_dialog_title_w(lead: &str, name: &str, width: f32) -> AnyElement {
+    os::modal_words(width, 48., title_words(lead, name)).into_any_element()
+}
+
+fn title_words(lead: &str, name: &str) -> Vec<AnyElement> {
     let pal = p();
-    h_flex()
-        .w(px(width - 2.))
-        .h(px(48.))
-        .pl(px(10.))
-        .pr(px(12.))
-        .gap(px(6.))
-        .border_b_1()
-        .border_color(os::modal_rule())
-        .child(div().text_size(px(18.)).font_weight(FontWeight::NORMAL).text_color(pal.text_muted).child(lead.to_string()))
-        .child(div().text_size(px(18.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(crate::ui::user_text(name.to_string())))
-        .child(div().flex_1())
-        .child(div().flex_none().child(gpui_kit::component::dialog::DialogClose::new().child(div().id("modal-close").size(px(22.)).flex().items_center().justify_center().cursor_pointer().text_color(pal.text_faint).child(gpui_kit::component::Icon::empty().data(os::GLYPH_CLOSE).size(px(16.))))))
-        .into_any_element()
+    vec![
+        noshape_ui::modal_word(div().text_size(px(18.)).font_weight(FontWeight::NORMAL).text_color(pal.text_muted), true).child(lead.to_string()).into_any_element(),
+        noshape_ui::modal_word(div().text_size(px(18.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text), false).child(crate::ui::user_text(name.to_string())).into_any_element(),
+    ]
 }
 
 /// "Create version in **noshape mm test** Main": gray 18 px lead-in, the
 /// document 500, the workspace 16 px gray.
 fn version_dialog_title_in(doc_name: &str, workspace: &str) -> AnyElement {
-    let pal = p();
-    h_flex()
-        .w(px(948.))
-        .h(px(48.))
-        .pl(px(10.))
-        .pr(px(12.))
-        .gap(px(6.))
-        .border_b_1()
-        .border_color(os::modal_rule())
-        .child(div().text_size(px(18.)).font_weight(FontWeight::NORMAL).text_color(pal.text_muted).child("Create version in"))
-        .child(div().text_size(px(18.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(crate::ui::user_text(doc_name.to_string())))
-        .child(div().text_size(px(16.)).font_weight(FontWeight::NORMAL).text_color(pal.text_muted).child(crate::ui::user_text(workspace.to_string())))
-        .child(div().flex_1())
-        .child(div().flex_none().child(gpui_kit::component::dialog::DialogClose::new().child(div().id("modal-close").size(px(22.)).flex().items_center().justify_center().cursor_pointer().text_color(pal.text_faint).child(gpui_kit::component::Icon::empty().data(os::GLYPH_CLOSE).size(px(16.))))))
-        .into_any_element()
+    let mut words = title_words("Create version in", doc_name);
+    words.push(noshape_ui::modal_word(div().text_size(px(16.)).font_weight(FontWeight::NORMAL).text_color(p().text_muted), true).child(crate::ui::user_text(workspace.to_string())).into_any_element());
+    os::modal_words(950., 48., words).into_any_element()
 }
 
 /// "☐ Publish custom features and tables  *Allow searches…*  ?" (live dom

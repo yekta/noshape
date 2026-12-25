@@ -277,6 +277,18 @@ fn modal_with(dialog: Dialog, title: impl Into<SharedString>, width: f32, page: 
     )
 }
 
+/// A title of several `words` ([`noshape_ui::modal_word`]) for a modal `width` wide; Classic's row is `height` high.
+pub fn modal_words(width: f32, height: f32, words: impl IntoIterator<Item = AnyElement>) -> Div {
+    let (look, floating) = (&noshape_ui::t().modal, noshape_ui::floating());
+    let cross = if floating {
+        modal_cross("modal-close")
+    } else {
+        let mark = Icon::empty().data(GLYPH_CLOSE).size(px(16.));
+        div().flex_none().child(DialogClose::new().child(div().id("modal-close").size(px(look.close)).flex().items_center().justify_center().cursor_pointer().text_color(p().text_faint).child(mark)))
+    };
+    noshape_ui::modal_header().when(!floating, |d| d.w(px(width - 2.)).h(px(height))).gap(px(look.gap)).children(words).child(div().flex_1()).child(cross)
+}
+
 /// The ✕ that closes a modal.
 pub fn modal_cross(id: &'static str) -> Div {
     div().flex_none().child(DialogClose::new().child(

@@ -1492,6 +1492,9 @@ fn parts_list(m: &Multi, dirty: bool, form: impl IntoElement, cx: &mut Context<M
 
 /// The 57 px Bootstrap modal header with a 24 px / 500 title.
 pub fn modal_header(title: &'static str, width: f32) -> Div {
+    if noshape_ui::floating() {
+        return noshape_ui::modal_header().child(noshape_ui::modal_title(false).child(title));
+    }
     h_flex()
         .w(px(width - 2.))
         .h(px(57.))
@@ -1504,12 +1507,8 @@ pub fn modal_header(title: &'static str, width: f32) -> Div {
 /// [`modal_header`] without its rule and 8 px shorter (the title where it was): the body draws the rule, so what it
 /// shows can start right at it (the kit puts 8 px between title and body; several parts' list, live q2962).
 fn modal_header_ruled_by_body(title: &'static str, width: f32) -> Div {
-    h_flex()
-        .w(px(width - 2.))
-        .h(px(49.))
-        .pt(px(8.))
-        .px(px(10.))
-        .child(div().text_size(px(24.)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x333333)).child(title))
+    let height = if noshape_ui::floating() { noshape_ui::t().modal.header - 8. } else { 49. };
+    modal_header(title, width).border_0().h(px(height)).pt(px(8.))
 }
 
 pub fn bootstrap_modal(dialog: gpui_kit::component::dialog::Dialog, title: &'static str, width: f32, top: f32) -> gpui_kit::component::dialog::Dialog {

@@ -34,6 +34,16 @@ pub fn modal_title(page: bool) -> Div {
     div().text_size(px(look.title)).text_color(paint(ink)).font_weight(FontWeight(heavy)).whitespace_nowrap()
 }
 
+/// A word of a title that has several, `lead` before the names it leads to; styled as the screen has it in Classic.
+pub fn modal_word<E: Styled>(word: E, lead: bool) -> E {
+    if !floating() {
+        return word;
+    }
+    let look = &t().modal;
+    let (ink, heavy) = if lead { (t().text.secondary, t().font.weight.regular) } else { (look.ink, look.weight) };
+    word.text_size(px(look.title)).text_color(paint(ink)).font_weight(FontWeight(heavy))
+}
+
 /// Its ✕.
 pub fn modal_close(cell: Stateful<Div>) -> Stateful<Div> {
     let look = &t().modal;

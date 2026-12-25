@@ -260,23 +260,14 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
         let pad = px(if floating { noshape_ui::t().modal.pad } else { 10. });
         let table_row = |row: Div, own: f32| if floating { noshape_ui::list_item(row).pl(pad) } else { row.pl(px(own)) };
         let name_size = if floating { noshape_ui::t().font.size.title } else { 18. };
-        let title = h_flex()
-            .w(px(W - 2.))
-            .h(px(47.))
-            .pl(pad)
-            .pr(px(12.))
-            .gap(px(6.))
-            .border_b_1()
-            .border_color(os::modal_rule())
-            // Live: 400 14px `#333`, the chips 500 18px.
-            .text_size(px(14.))
-            .text_color(pal.text)
-            .child(if plan.restore { "Restoring changes into" } else { "Merging changes into" })
-            .child(chip(&plan.target, plan.target_lane, name_size))
-            .child("from")
-            .child(source_chip(&plan, name_size))
-            .child(div().flex_1())
-            .child(div().flex_none().child(gpui_kit::component::dialog::DialogClose::new().child(div().id("modal-close").size(px(22.)).flex().items_center().justify_center().cursor_pointer().text_color(pal.text_faint).child(gpui_kit::component::Icon::empty().data(os::GLYPH_CLOSE).size(px(16.))))));
+        let words = [
+            (if plan.restore { "Restoring changes into" } else { "Merging changes into" }).into_any_element(),
+            chip(&plan.target, plan.target_lane, name_size).into_any_element(),
+            "from".into_any_element(),
+            source_chip(&plan, name_size).into_any_element(),
+        ];
+        // Live: 400 14px `#333`, the chips 500 18px.
+        let title = os::modal_words(W, 47., words).text_size(px(14.)).text_color(pal.text);
         // Overall merge strategy: Keep · Merge changes (when a tab can merge) · Replace.
         let mut cards: Vec<Strategy> = vec![Strategy::Keep];
         if merge_offered {
