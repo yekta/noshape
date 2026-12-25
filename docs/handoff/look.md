@@ -1,4 +1,4 @@
-# look: handoff (2026-12-25, 09:02 UTC)
+# look: handoff (2026-12-25, 09:33 UTC)
 
 Owns the icons, the 3D view's look and the view cube, and the new look of Documents, Preferences, company settings, history, releases, Feature Studio, shortcuts, help (docs/DESIGN.md; briefs in
 `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`). The new look shows only with `NOSHAPE_THEME=light|dark`; Classic is to stay v0.4.111's, pixel for pixel.
@@ -12,58 +12,53 @@ Owns the icons, the 3D view's look and the view cube, and the new look of Docume
 - `bin/s3` on spark (= `5cb2a399c2`): design's Classic compare reads it; leave it until design says it is done.
 - Never wait for the lead; end the turn at 180k. Read crops of what is suspect, never whole pictures (this session reached 331k).
 
-## NOW 1: look-screens: in the land queue (`7c55fa4864`, worktree `look-screens` = `parked/look-screens`; 43 commits)
+## NOW 1: look-screens (`071660ff54`, worktree `look-screens`; 44 commits): fixed, to be queued by 10:15 for 17:00
 
-Queued 07:33; at 09:00 CHECKING in a batch of 1 since 08:58, not on main. It shared a batch with skasm's 24 sketch fixes, where one test failed; the lead puts that down to skasm. **If it comes back failed for that, queue it again unchanged**; any other failure is
-the next task. design-screens stands on this commit. Status: run `land.sh --status` in that worktree (it only shows its own).
+It failed at 09:24 on `ctrl_a_takes_every_row_…` (start-ui). The cause was mine, not the load: `run_in_each_theme` (ui-test-support) starts the test program again, and the child made its documents folder inside its
+parent's, where a Documents test running beside it listed it as a row. `071660ff54` gives the child folders of its own; test `a_themes_process_keeps_its_folders_out_of_the_others`.
+- Unit `look-rep`: start-ui's tests 20 times, both crates' clippy and the support crate's tests, on ymini (waits for its slot): `/root/look-scratch/rep.log`, `rep.finished`.
+- Unit `look-landscr` queues look-screens once those are green, at 09:55 at the latest; never after a red run. Result: `lscr.finished` ("QUEUED"). **Check first that it is queued.** design-screens stands on this branch.
+- If the runs turn red after the 09:55 queueing: fix, then `land1.sh look-screens lscr` again.
 
-## NOW 2: look-narrow (worktree `look-next`, branch `agent/look-narrow` = `parked/look-narrow`, `cf36fd5209`, on `7c55fa4864`; new look only)
+## NOW 2: look-narrow (worktree `look-next`, branch `agent/look-narrow`, `ba2c669b2b`, on `7c55fa4864`; new look only)
 
 | Commit | What |
 |---|---|
 | up to `590a8cd010` | windows of 900 x 560: toolbars, panes, dialogs, legend, Documents' menus |
-| `664578ff55` | the left bar shows whole icons only: `rail()` wraps, the second column lies out of sight and out of reach; test `a_low_rail_shows_whole_buttons_only` |
-| `fadb494453` | shared: `icon_gap` (6 px to the eye; `[tool] icon-room`), key chips 8 and 4 px apart, `split_arrow`, `split_box`, `os_ui::split_glyph`, `arrow_size`, `os_ui::select_arrow`, select height = `size.control` (32), `close_mark` (one cross); DESIGN.md says so; test `a_split_buttons_arrow_is_centred` |
-| `c156d8890a` | release settings (the lead's five points), workflow window without its inner line and with the normal cross |
-| `1bb70a68f4` | an arrow has no negative margin (it narrowed the whole button); "Search tools…" leaves out its keys in the smallest Feature Studio toolbar (`search_tools_box`); workflow page's corners |
-| `1420da72ea`, `cf36fd5209` | `GLYPH_CLOSE` is the same cross; `menu_arrow` without a negative margin |
+| `664578ff55` | the left bar shows whole icons only (`rail()`) |
+| `fadb494453`, `1420da72ea`, `cf36fd5209` | shared (for design): one 6 px gap between icon and name, key chips, centred split arrows, one dropdown (32 high), one closing cross, no negative margins |
+| `c156d8890a`, `1bb70a68f4` | release settings (the lead's five points), the workflow window without a line inside its card, the smallest Feature Studio toolbar |
+| `ba2c669b2b` | the workflow's labels in the middle of their arrows, 8 px clear of the line; toolbars leave out the sets that don't fit whole (`toolbar_sets` in shell.rs: Part Studio, sketch, assembly; the toolbar test now starts at 500 px); custom properties' columns, the settings page's chart and the release dialog's buttons stay inside a narrow window; the history filter's labels stand level |
 
 "Line 4 , Column 1" keeps its space: live writes it so (`behaviours.md:2128`).
 
-**Checks:**
-- ckl (start-ui, app-core, noshape at `590a8cd010`): clippy 0, tests 0.
-- ckp (theme, ui, app-core, release-ui, preferences-ui, feature-studio-ui, variable-studio-ui at `c156d8890a`): clippy 0; one test failed, `the_toolbar_fits_the_smallest_window`, meant to be mended by `1bb70a68f4`.
-- **Running at 09:00, no result yet:** `ckv` (ymini: app-core, feature-studio-ui, release-ui at `1bb70a68f4`) and `ckt` (ymini2: part-studio-ui, assembly-ui, noshape; its files were copied at about `c156d8890a`). Results in `/root/look-scratch/<name>.finished`, `clippy exit 0` and `tests exit 0` are good.
-- **Not checked by anything yet:** `1420da72ea` and `cf36fd5209` (both in app-core), beyond the first one building on spark.
-- Style guard passed at `1bb70a68f4`'s code.
-- App `s6` on spark (`97aad04b0f785cb8`) was started from `1420da72ea`; `cf36fd5209` changes no size in use here.
+**Checks:** clippy 0 and all tests 0 for app-core and ui (`cf36fd5209`), feature-studio-ui (`1bb70a68f4`), ui, release-ui, history-ui (`ba2c669b2b`), start-ui (`590a8cd010`). Running on ymini2 with `ba2c669b2b`'s files: `ckt` (part-studio-ui, assembly-ui, noshape).
+Not run again since the shared fixes: preferences-ui and variable-studio-ui passed at `c156d8890a`. Style guard passes at `ba2c669b2b`.
 
-**Pictures of `no` (08:40, `/root/look-scratch/win/no/`), fetched, not judged:**
-- `u-min/dark`: the 26 narrow scenes; `u-min/light`: `s-win-shortcuts`, `s-company`. `u12`: Section view light and dark. Judge crops at 200 %: the left bar with the search pane open (`s-fs-search-pane/03`: whole icons only), legend, Documents' menus. The left bar in light at 900 x 560 has to be shot again (nn is older than the fix).
-- They may have been taken with the build before `1420da72ea` (build and run both ended 08:40).
-- Classic against v0.4.111: 42 pictures, 23 differ, all listed boxes at the very bottom (y 973 to 992). In the two I cropped it is the version number, "(0.4.111)" against "(0.0.0-dev)". In `s-company` the box starts at x 321, and what differs at its left end I haven't looked at.
+**Pictures:** app `s6` on spark is `81f81e7355a52a2d` (`ba2c669b2b`). Unit `look-chain5` plays `nr` (new look: workflow, release settings, custom properties, history, compare; narrow: filter, company, release dialog, toolbars, light and dark) and then `nk` (Classic
+of the same scenes, v0.4.111 against `s6`, result `nk.cmp`). At 09:32 `nr` was waiting behind a job of psui's.
+- `no` (narrow, dark) judged: its faults are what `ba2c669b2b` mends; to confirm in `nr`.
+- Classic: `kc` 428 pictures, nothing of ours differs (clock, text cursors, the player's own row distance and dark editor, one picture taken before the 3D view settled); `s-company`'s box is the temp folder's name.
 
-**Left before look-narrow is queued:**
-1. ckv and ckt green; then app-core once more at the last commit.
-2. `no` judged as above; the left end of `s-company`'s Classic difference.
-3. look-screens on main; `git fetch`, rebase, style guard (`guard/n` is look-next's, `guard/g` look-screens').
-4. `systemd-run --unit=look-land -E HOME=/root -E PATH="$PATH" bash /root/look-scratch/land1.sh look-next lnarrow`; the sha to design, the narrow pictures' paths to the lead.
+**Left:**
+1. ckt green, `nr` judged as crops at 200 %, `nk` compared.
+2. Save with `keep.py` and send the lead the paths: `show-workflow`, `show-release-settings` (both asked for again), then `show-history`, `show-compare`.
+3. look-screens on main; rebase look-narrow (`git fetch`; it still stands on `7c55fa4864`), style guard (`guard/n` in look-next, `guard/g` in look-screens), then
+   `systemd-run --unit=look-land -E HOME=/root -E PATH="$PATH" bash /root/look-scratch/land1.sh look-next lnarrow`; the sha to design.
 
-**Still queued on spark (unit look-chain4):** u5 (menus of history, with `s6`), kc (Classic, v0.4.111 against `s6`), after nv (v0.4.111 narrow). Measure's faults (a row at the card's edge in the Part Studio, dropdowns without a fill) are design's, in the note.
+For design (its list): the Custom tables panel is still square and flush with the window's right edge; Measure's row at the card's edge and dropdowns without a fill (in the note).
 
 ## Pictures
 
-In `/root/lead-scratch/design/` (`show-<name>-light.png`, `-dark.png`), looked at as crops at 200 %, light and dark, paths sent:
-- approved or shown: `show-shortcuts`, `show-docs`, `show-custom-properties`, `show-numbering` (saved again 08:3x with the shared dropdown);
-- with the lead: `show-release-settings`, `show-feature-studio-search`, `show-feature-studio`, `show-workflow`. The search pane's cross got the shared drawing after its picture.
-- Older: `show-history`, `show-compare`. Newer shots are in `win/np/u12/{light,dark}/s-ver-version-menu/03` and `s-ver-compare-no-differences/04`: the crops I saw were clean but for history's thinner cross, mended in `1420da72ea`; shoot them again, then save with `keep.py`.
-- Light, 900 x 560, `win/nn/u-min/light/`: `s-fs-notices-monitor-dropdown/02`, `s-fs-import-other-documents/03`, `s-rel-rc-edit-props/03` clean; the others seen as an overview only.
+In `/root/lead-scratch/design/` (`show-<name>-light.png`, `-dark.png`), looked at as crops at 200 %, light and dark:
+- shown to the user: `show-shortcuts`, `show-docs`, `show-custom-properties`, `show-numbering`, `show-feature-studio`, `show-feature-studio-search`;
+- to be replaced: `show-workflow`, `show-release-settings`, `show-history`, `show-compare` (above).
 
 A run can play first in another's ticket: its name in `v3/first-<other run>` (copied to spark), then `np.sh <run>` fetches it.
 
 **Then:** when landed, remove `~/tmp/look` and `~/agents/look-*` on vibe2 and spark, the copies on ymini and ymini2, the tag `look-s1`, the worktrees look-next and look-screens. Compare job.sh with the player's dark: done, both stay (above).
 
-- Toolbars: `toolbar_room` and `toolbar_set_gap` (shell.rs) give the fit the new look's own widths; test `the_toolbar_never_cuts_a_tool_off` (1100 to 2000 px, with linked custom features too).
+- Toolbars: `toolbar_room` and `toolbar_set_gap` (shell.rs) give the fit the new look's own widths; test `the_toolbar_never_cuts_a_tool_off` (500 to 2000 px, with linked custom features too).
 - **The style guard binary knows its worktree from when it was compiled**: `CARGO_MANIFEST_DIR=$PWD rustc --edition 2024 --test tests/style_guard.rs -o /root/look-scratch/guard/g` in that worktree's crates/app first. On `8226090b3c` it passes.
 
 **GitHub performance:** green on all systems after the 17:00 release of 24 Dec.
