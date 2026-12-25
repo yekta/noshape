@@ -222,7 +222,7 @@ impl Render for CustomPropsView {
             h_flex().h(px(32.)).px(px(8.)).gap(px(8.)).border_b_1().border_color(rgb(0x333333)).map(noshape_ui::page_line).child(head("Name", 200.)).child(head("Type", 90.)).child(head("Applies to", 200.)).child(head("State", 80.)).child(head("Description", 260.)).when(noshape_ui::floating(), |d| d.child(div().w(px(ACTIONS_W)).flex_none())),
         );
         if self.list.is_empty() {
-            table = table.child(noshape_ui::empty_line(div().p(px(10.)).when(noshape_ui::floating(), |d| d.px(px(8.))).text_size(px(14.)).text_color(pal.text_muted)).child("No custom properties. Create one to add it to Properties dialogs."));
+            table = table.child(noshape_ui::empty_line(div().p(px(10.)).when(noshape_ui::floating(), |d| d.px(px(noshape_ui::t().space.sm))).text_size(px(14.)).text_color(pal.text_muted)).child("No custom properties. Create one to add it to Properties dialogs."));
         }
         for (i, q) in self.list.iter().enumerate() {
             let cell = |s: String, w: f32| div().w(px(w)).map(|d| column(d, w)).truncate().text_size(px(14.)).child(s);

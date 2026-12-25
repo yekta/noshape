@@ -114,7 +114,7 @@ impl Render for ShortcutsPage {
             .text_color(pal.text)
             // The window's own bar (moving, closing); live is a browser popup.
             .child(gpui_kit::component::TitleBar::new().bg(pal.panel_inactive).border_b_1().border_color(pal.border).map(noshape_ui::page_top).child(div().pl(px(8.)).text_size(px(12.)).text_color(pal.text_muted).child("Keyboard shortcuts — Noshape")))
-            .child(div().flex_none().h(px(45.)).px(px(if noshape_ui::floating() { 20. } else { 10. })).flex().items_center().text_size(px(19.)).text_color(crate::theme::themed(0x555555, 0xd7d7d7)).map(noshape_ui::page_section_name).child(div().relative().top(px(3.)).child("Keyboard shortcuts")))
+            .child(div().flex_none().h(px(45.)).px(px(if noshape_ui::floating() { noshape_ui::t().space.lg } else { 10. })).flex().items_center().text_size(px(19.)).text_color(crate::theme::themed(0x555555, 0xd7d7d7)).map(noshape_ui::page_section_name).child(div().relative().top(px(3.)).child("Keyboard shortcuts")))
             // Chrome's scrollbar on the page's right edge (live: the columns are half of what is left).
             .child(
                 div()
@@ -132,7 +132,7 @@ impl Render for ShortcutsPage {
             )
             // Live: the legend 10 px under the bar's top line (not centred).
             .child(div().flex_none().h(px(72.)).pt(px(10.)).when(!noshape_ui::floating(), |d| d.border_t_1().border_color(pal.border)).flex().items_start().justify_center().child(noshape_app_core::shortcut_sheet::legend(cx)))
-            .child(h_flex().flex_none().h(px(29.)).when(!noshape_ui::floating(), |d| d.border_t_1().border_color(crate::theme::themed(0xd0dbe5, 0x555555))).px(px(if noshape_ui::floating() { 20. } else { 240. })).justify_end().text_size(px(11.)).text_color(pal.text_muted).child(format!("({})", crate::VERSION)))
+            .child(h_flex().flex_none().h(px(29.)).when(!noshape_ui::floating(), |d| d.border_t_1().border_color(crate::theme::themed(0xd0dbe5, 0x555555))).px(px(if noshape_ui::floating() { noshape_ui::t().space.lg } else { 240. })).justify_end().text_size(px(11.)).text_color(pal.text_muted).child(format!("({})", crate::VERSION)))
     }
 }
 
