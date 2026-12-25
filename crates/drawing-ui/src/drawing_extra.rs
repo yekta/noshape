@@ -124,7 +124,7 @@ fn sheets_row(id: impl Into<SharedString>, fill: SheetsFill) -> Stateful<Div> {
 /// version, then a line per configuration input.
 fn reference_card(name: &str, version: Option<&str>, in_progress: bool, config: &[(String, String)], cx: &App) -> Div {
     let head = h_flex()
-        .h(px(25.))
+        .h(noshape_ui::md(25.))
         .pl(px(4.))
         .pr(px(11.))
         .pb(px(2.))
@@ -135,9 +135,9 @@ fn reference_card(name: &str, version: Option<&str>, in_progress: bool, config: 
         .when_some(version, |d, v| {
             d.child(h_flex().gap(px(3.)).text_color(rgb(0x333333)).child(crate::assets::icon("version", 12., cx)).child(crate::ui::user_text(v.to_string())))
         });
-    let labels = v_flex().children(config.iter().map(|(k, _)| h_flex().h(px(26.)).child(crate::ui::user_text(k.clone()))));
+    let labels = v_flex().children(config.iter().map(|(k, _)| h_flex().h(noshape_ui::md(26.)).child(crate::ui::user_text(k.clone()))));
     let values = v_flex().flex_1().min_w(px(62.)).children(config.iter().enumerate().map(|(i, (_, v))| {
-        h_flex().h(px(26.)).border_b_1().border_color(noshape_ui::rule(rgb(0xcccccc))).debug_selector(move || format!("ref-card-value-{i}")).child(crate::ui::user_text(v.clone()))
+        h_flex().h(noshape_ui::md(26.)).border_b_1().border_color(noshape_ui::rule(rgb(0xcccccc))).debug_selector(move || format!("ref-card-value-{i}")).child(crate::ui::user_text(v.clone()))
     }));
     v_flex()
         .debug_selector(|| "ref-card".into())
@@ -674,7 +674,7 @@ impl DrawingEditor {
                     .id("dr-sheets-toggle")
                     .occlude()
                     .w(px(33.))
-                    .h(px(34.))
+                    .h(noshape_ui::md(34.))
                     .ml(px(-1.))
                     .flex()
                     .items_center()
@@ -788,7 +788,7 @@ impl DrawingEditor {
                     _ => format!("{} ({})", s.name, i + 1 - model_before(i)),
                 }))
                 .when(s.imported.as_ref().is_some_and(|m| m.locked), |d| d.text_color(rgb(0x666666)))
-                .when(active, |d| d.child(div().absolute().left(px(3.)).top(px(1.)).h(px(24.)).w(px(4.)).bg(blue)))
+                .when(active, |d| d.child(div().absolute().left(px(3.)).top(px(1.)).h(noshape_ui::md(24.)).w(px(4.)).bg(blue)))
                 // Live: a click selects the row (Ctrl+click adds), a
                 // double-click makes the sheet active.
                 .on_click(cx.listener(move |this, e: &ClickEvent, window, cx| {
@@ -1061,7 +1061,7 @@ impl DrawingEditor {
             .child(
                 h_flex()
                     .relative()
-                    .h(px(37.))
+                    .h(noshape_ui::lg(37.))
                     .flex_none()
                     .justify_center()
                     .child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(blue).map(noshape_ui::centred_title).child(format!("Sheets ({})", self.drawing.sheets.len())))
@@ -1072,7 +1072,7 @@ impl DrawingEditor {
                             .absolute()
                             .right(px(2.))
                             .top(px(4.))
-                            .size(px(29.))
+                            .size(noshape_ui::sm(29.))
                             .flex()
                             .items_center()
                             .justify_center()
@@ -1085,7 +1085,7 @@ impl DrawingEditor {
                     ),
             )
             .child(div().h(px(2.)).flex_none().bg(noshape_ui::seam(blue)))
-            .child(h_flex().h(px(29.)).flex_none().bg(rgb(0xffffff)).border_b_1().border_color(noshape_ui::rule(rgb(0xdbdbdb))).map(noshape_ui::page_tabs).child(tab("dr-sort-sheet", "Sort by sheet", !by_ref, cx)).child(tab("dr-sort-ref", "Sort by reference", by_ref, cx)))
+            .child(h_flex().h(noshape_ui::md(29.)).flex_none().bg(rgb(0xffffff)).border_b_1().border_color(noshape_ui::rule(rgb(0xdbdbdb))).map(noshape_ui::page_tabs).child(tab("dr-sort-sheet", "Sort by sheet", !by_ref, cx)).child(tab("dr-sort-ref", "Sort by reference", by_ref, cx)))
             .child(div().relative().flex().flex_col().flex_1().min_h_0().child(list).child(strip));
         // Over the canvas's left: the sheet stays where it is (live2 shortcuts-1118 Ctrl+S).
         panel.into_any_element()
@@ -2249,13 +2249,13 @@ impl DrawingEditor {
             }))
             .child(
                 h_flex()
-                    .h(px(28.))
+                    .h(noshape_ui::md(28.))
                     .pl(px(11.))
                     .border_b_1()
                     .border_color(noshape_ui::rule(rgb(0xd3d7d9)))
                     .map(noshape_ui::list_header)
                     .child(noshape_ui::header_name(div(), 0., 13., FontWeight::MEDIUM).child("Rename"))
-                    .child(div().id("row-rename-ok").w(px(28.)).h(px(27.)).flex().items_center().justify_center().bg(rgb(0x009500)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_row_rename(true, cx))))
+                    .child(div().id("row-rename-ok").w(px(28.)).h(noshape_ui::md(27.)).flex().items_center().justify_center().bg(rgb(0x009500)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_row_rename(true, cx))))
                     .child(div().id("row-rename-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_row_rename(false, cx)))),
             )
             .child(div().p(px(4.)).child(Input::new(st).small()));

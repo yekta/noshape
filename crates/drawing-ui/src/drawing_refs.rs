@@ -263,7 +263,7 @@ impl DrawingEditor {
                 .id(id)
                 .map(|d| crate::ui_script::mark(d, || format!("button:{label}")))
                 .flex_1()
-                .h(px(32.))
+                .h(noshape_ui::md(32.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -284,7 +284,7 @@ impl DrawingEditor {
             let own = d.path.is_none();
             list = list.child(
                 h_flex()
-                    .h(px(40.))
+                    .h(noshape_ui::lg(40.))
                     .my(px(2.))
                     .when(tab == 1, |r| {
                         r.child(div().w(px(19.)).pl(px(4.)).map(|e| runner_marks(e, "checkbox:", &d.name, own)).child(crate::drawing_chrome::DrCheckbox::new(("rm-check", i)).native().checked(checked).on_click(cx.listener(move |this, v: &bool, _, cx| {
@@ -298,7 +298,7 @@ impl DrawingEditor {
                             cx.notify();
                         }))))
                     })
-                    .child(div().w(px(70.)).h(px(40.)).px(px(2.)).flex_none().flex().items_center().justify_center().child(match d.thumbnail.clone() {
+                    .child(div().w(px(70.)).h(noshape_ui::lg(40.)).px(px(2.)).flex_none().flex().items_center().justify_center().child(match d.thumbnail.clone() {
                         Some(img) => gpui_kit::img(img).w(px(66.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
                         None => crate::assets::icon("document", 32., cx).into_any_element(),
                     }))
@@ -396,7 +396,7 @@ impl DrawingEditor {
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
                     h_flex()
-                        .h(px(29.))
+                        .h(noshape_ui::md(29.))
                         .bg(gpui_kit::rgb(0xffffff))
                         .border_b_1()
                         .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))
@@ -406,7 +406,7 @@ impl DrawingEditor {
                         .child(
                             div()
                                 .id("rm-close")
-                                .size(px(28.))
+                                .size(noshape_ui::sm(28.))
                                 .flex()
                                 .items_center()
                                 .justify_center()
@@ -446,7 +446,7 @@ impl DrawingEditor {
                         .pt(px(6.))
                         .child(
                             h_flex()
-                                .h(px(30.))
+                                .h(noshape_ui::md(30.))
                                 .map(|d| noshape_ui::lined_strip(d, 3.))
                                 .gap(px(4.))
                                 .border_b_1()
@@ -457,7 +457,7 @@ impl DrawingEditor {
                         .child(list),
                 )
                 .child(
-                    h_flex().h(px(46.)).map(|d| if noshape_ui::floating() { d.mx(px(3.)) } else { d.px(px(5.)) }).justify_end().border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xeaeaea))).bg(gpui_kit::rgb(0xffffff)).child(
+                    h_flex().h(noshape_ui::xl(46.)).map(|d| if noshape_ui::floating() { d.mx(px(3.)) } else { d.px(px(5.)) }).justify_end().border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xeaeaea))).bg(gpui_kit::rgb(0xffffff)).child(
                         div()
                             .id("rm-update")
                             .map(|d| crate::ui_script::mark(d, move || format!("button:{}", if tab == 0 { "Update all" } else { "Update selected" })))

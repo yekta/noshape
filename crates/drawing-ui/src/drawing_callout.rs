@@ -256,7 +256,7 @@ impl DrawingEditor {
         // A property button: icon + caret, a list of tokens.
         let prop = |id: &'static str, icon: AnyElement, tip: &'static str, enabled: bool, items: Vec<(&'static str, String)>| {
             let ed = ed.clone();
-            let btn = Button::new(id).ghost().xsmall().w(px(45.)).h(px(30.)).dropdown_caret(true).child(icon).tooltip(tip);
+            let btn = Button::new(id).ghost().xsmall().w(px(45.)).h(noshape_ui::md(30.)).dropdown_caret(true).child(icon).tooltip(tip);
             let btn = btn.when(!enabled, |b| b.opacity(noshape_ui::faded(0.4)));
             if !enabled {
                 return btn.into_any_element();
@@ -610,7 +610,7 @@ impl DrawingEditor {
                     h_flex()
                         .gap(px(12.))
                         .px(px(14.))
-                        .h(px(32.))
+                        .h(noshape_ui::md(32.))
                         .bg(gpui_kit::rgb(0xfff3c4))
                         .border_1()
                         .border_color(gpui_kit::rgb(0xe8c547))

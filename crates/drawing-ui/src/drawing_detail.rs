@@ -483,7 +483,7 @@ impl DrawingEditor {
         let row = |label: &'static str, body: AnyElement| h_flex().h(px(26.)).pl(noshape_ui::inset(5.)).child(div().flex_1().text_size(px(12.)).child(label)).child(body).into_any_element();
         let field = |w: f32| div().w(px(w)).h(px(26.)).flex_none().bg(crate::drawing_view::panel_ground()).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).map(noshape_ui::input_box);
         let check = |id: &'static str, label: &'static str, on: bool, off: bool, f: fn(&mut DetailDlg, bool), cx: &mut Context<Self>| {
-            div().h(px(26.)).flex().items_center().pl(px(7.)).child(crate::drawing_chrome::DrCheckbox::new(id).label(label).checked(on).disabled(off).on_click(cx.listener(move |this, v: &bool, _, cx| {
+            div().h(noshape_ui::md(26.)).flex().items_center().pl(px(7.)).child(crate::drawing_chrome::DrCheckbox::new(id).label(label).checked(on).disabled(off).on_click(cx.listener(move |this, v: &bool, _, cx| {
                 if let Some(d) = &mut this.detail_dlg {
                     f(d, *v);
                 }
@@ -593,11 +593,11 @@ impl DrawingEditor {
                         .map(|d| noshape_ui::pane_picks(d, !chip))
                         .text_size(px(12.))
                         .text_color(gpui_kit::rgb(0x616b73))
-                        .when(!chip, |f| f.h(px(26.)).flex().items_center().child(field_text))
+                        .when(!chip, |f| f.h(noshape_ui::md(26.)).flex().items_center().child(field_text))
                         .when(chip, |f| {
                             f.py(px(3.)).child(div().child(field_text)).child(
                                 h_flex()
-                                    .h(px(22.)).map(noshape_ui::pane_pick)
+                                    .h(noshape_ui::md(22.)).map(noshape_ui::pane_pick)
                                     .child(div().flex_1().text_size(px(14.)).text_color(pal.text).child("Profile"))
                                     // × drops the profile: the field asks for a closed profile to pick, no shape pressed
                                     // (live2 drw-detail-id-profile-tips s16: "Select closed profile", no tool).

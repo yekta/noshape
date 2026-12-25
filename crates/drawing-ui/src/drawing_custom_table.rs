@@ -425,7 +425,7 @@ impl DrawingEditor {
         };
         let studios = self.drawing_studios(d.studio.filter(|_| d.external.is_none()), cx);
         let studio_name = d.external.clone().or_else(|| d.studio.and_then(|s| studios.iter().find(|x| x.0 == s)).map(|s| s.1.clone()));
-        let row = |label: &'static str, body: AnyElement| h_flex().min_h(px(28.)).px(px(8.)).child(div().w(px(90.)).flex_none().text_size(px(12.)).child(label)).child(div().flex_1().min_w_0().child(body)).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().min_h(noshape_ui::sm(28.)).px(px(8.)).child(div().w(px(90.)).flex_none().text_size(px(12.)).child(label)).child(div().flex_1().min_w_0().child(body)).into_any_element();
         // A select: label ▾ with a natural-width list (live custom-tables-02).
         type Set = std::rc::Rc<dyn Fn(&mut DrawingEditor, &mut Context<DrawingEditor>)>;
         // (Marked as the runner picks a select by what it shows: `{"dropdown": "Top to bottom"}`.)
@@ -466,7 +466,7 @@ impl DrawingEditor {
                 div()
                     .id(("ct-corner", i))
                     .debug_selector(move || format!("ct-corner-{i}"))
-                    .size(px(26.))
+                    .size(noshape_ui::sm(26.))
                     .relative()
                     .flex()
                     .items_center()
@@ -661,7 +661,7 @@ impl DrawingEditor {
             .child(
                 h_flex()
                     .mt(px(4.))
-                    .min_h(px(28.))
+                    .min_h(noshape_ui::sm(28.))
                     .px(px(8.))
                     .child(div().w(px(68.)).flex_none().text_size(px(12.)).child("Order"))
                     .child(div().flex_1().min_w_0().child(select("ct-order", if d.bottom_to_top { "Bottom to top".into() } else { "Top to bottom".into() }, orders))),
@@ -763,13 +763,13 @@ impl DrawingEditor {
             .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .child(
                 h_flex()
-                    .h(px(30.))
+                    .h(noshape_ui::md(30.))
                     .pl(px(8.))
                     .border_b_1()
                     .border_color(noshape_ui::seam(gpui_kit::rgb(0xdddddd)))
                     .map(noshape_ui::list_header)
                     .child(noshape_ui::header_name(div(), 0., 13., FontWeight::MEDIUM).child(title))
-                    .child(div().id("ct-pick-close").w(px(28.)).h(px(28.)).flex().items_center().justify_center().opacity(0.5).map(noshape_ui::page_cancel_box).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., ink))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .child(div().id("ct-pick-close").w(px(28.)).h(noshape_ui::sm(28.)).flex().items_center().justify_center().opacity(0.5).map(noshape_ui::page_cancel_box).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., ink))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(d) = &mut this.custom_tables.dlg {
                             d.picker = None;
                         }

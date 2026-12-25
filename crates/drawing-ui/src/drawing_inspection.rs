@@ -318,7 +318,7 @@ impl DrawingEditor {
                 .id(id)
                 .map(|d| crate::ui_script::mark(d, || format!("tab:{label}")))
                 .flex_1()
-                .h(px(29.))
+                .h(noshape_ui::md(29.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -378,7 +378,7 @@ impl DrawingEditor {
                 h_flex()
                     .id(id)
                     .w(px(164.))
-                    .h(px(24.))
+                    .h(noshape_ui::md(24.))
                     .pl(px(5.))
                     .pr(px(4.))
                     .justify_between()
@@ -418,7 +418,7 @@ impl DrawingEditor {
             }
             m
         });
-        let row = |label: &'static str, body: AnyElement| h_flex().h(px(30.)).px(noshape_ui::inset(6.)).child(div().w(px(90.)).text_size(px(12.)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(30.)).px(noshape_ui::inset(6.)).child(div().w(px(90.)).text_size(px(12.)).child(label)).child(body).into_any_element();
         let mut body = v_flex().p(px(3.));
         let mut text: Vec<String> = vec![(if reorder.is_some() { "Reorder inspection items" } else { "Inspection item" }).into()];
         let mut options = 0..0;
@@ -441,7 +441,7 @@ impl DrawingEditor {
                 let w = 8. * v.chars().count().max(1) as f32 + 6.;
                 body = body.child(
                     h_flex()
-                        .h(px(26.))
+                        .h(noshape_ui::md(26.))
                         .px(noshape_ui::inset(5.))
                         .gap(px(3.))
                         .child(div().text_size(px(12.)).child("Number:"))

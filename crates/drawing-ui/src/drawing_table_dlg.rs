@@ -519,15 +519,15 @@ impl DrawingEditor {
         ];
         let sel_w = if editing { 208. } else { 120. };
         // Live b-ok-panel: labels at 9 px, values at 85 (selects 4 px further left), text rows 25 px, select rows 28.
-        let row = |label: &'static str, body: AnyElement| h_flex().h(px(26.)).pl(px(noshape_ui::side_room(9.))).pr(px(noshape_ui::side_room(6.))).child(div().w(px(76.)).flex_none().whitespace_nowrap().text_size(px(11.)).child(label)).child(body).into_any_element();
-        let srow = |label: &'static str, body: AnyElement| h_flex().h(px(28.)).pl(px(9.)).pr(px(6.)).child(div().w(px(72.)).flex_none().whitespace_nowrap().text_size(px(11.)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::sm(26.)).pl(px(noshape_ui::side_room(9.))).pr(px(noshape_ui::side_room(6.))).child(div().w(px(76.)).flex_none().whitespace_nowrap().text_size(px(11.)).child(label)).child(body).into_any_element();
+        let srow = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::sm(28.)).pl(px(9.)).pr(px(6.)).child(div().w(px(72.)).flex_none().whitespace_nowrap().text_size(px(11.)).child(label)).child(body).into_any_element();
         let corner = d.corner;
         let corner_btn = |k: TableCorner, i: usize, cx: &mut Context<Self>| {
             let on = corner == k;
             let (top, left) = (matches!(k, TableCorner::TopLeft | TableCorner::TopRight), matches!(k, TableCorner::TopLeft | TableCorner::BottomLeft));
             div()
                 .id(("table-corner", i))
-                .size(px(24.))
+                .size(noshape_ui::sm(24.))
                 .relative()
                 .cursor_pointer()
                 .border_1()

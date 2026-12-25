@@ -5695,7 +5695,7 @@ impl AssemblyView {
             col = col.child(
                 h_flex()
                     .id(SharedString::from(format!("mimp-{}-{k}", id.0)))
-                    .h(px(22.))
+                    .h(noshape_ui::md(22.))
                     .pl(px(32.))
                     .gap_1p5()
                     .rounded_sm()
@@ -6391,7 +6391,7 @@ impl AssemblyView {
         head.push(
             // Live assembly/10: like the Part Studio's "Features (n)" row.
             h_flex()
-                .h(px(30.))
+                .h(noshape_ui::md(30.))
                 .flex_none()
                 .pl(px(4.))
                 .pr(px(6.))
@@ -6401,7 +6401,7 @@ impl AssemblyView {
                     h_flex()
                         .gap_1()
                         // New folder (around the selection, or empty).
-                        .child(Button::new("asm-new-folder").child(crate::assets::icon("new-folder", 20., cx)).ghost().w(px(24.)).h(px(24.)).p_0().tooltip("Create new folder").on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                        .child(Button::new("asm-new-folder").child(crate::assets::icon("new-folder", 20., cx)).ghost().w(px(24.)).h(noshape_ui::md(24.)).p_0().tooltip("Create new folder").on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                             let ids = this.selected.clone();
                             this.folder_from_instances(ids, window, cx);
                         }))),
@@ -6424,7 +6424,7 @@ impl AssemblyView {
             .text_color(pal.text)
             .child(
                 h_flex()
-                    .h(px(28.))
+                    .h(noshape_ui::md(28.))
                     .flex_none()
                     .pl(px(6.))
                     // Live `ns-dialog-header`: white, 1 px `#d7d7d7` under it.
@@ -6437,7 +6437,7 @@ impl AssemblyView {
                     .child(div().flex_1().truncate().child(title.to_string()))
                     // Live (dom dialog-animate): an 11 px #333 × at opacity .5; the icon
                     // itself carries .58, so .86 here.
-                    .child(Button::new(id).ghost().child(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333))).opacity(noshape_ui::whole(0.86)).w(px(28.)).h(px(28.)).p_0().rounded(noshape_ui::corner(0.)).on_click(close)),
+                    .child(Button::new(id).ghost().child(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333))).opacity(noshape_ui::whole(0.86)).w(px(28.)).h(noshape_ui::md(28.)).p_0().rounded(noshape_ui::corner(0.)).on_click(close)),
             )
             .child(body)
     }
@@ -6547,7 +6547,7 @@ impl AssemblyView {
             )
             .child(
                 h_flex()
-                    .h(px(35.))
+                    .h(noshape_ui::md(35.))
                     .px(px(5.))
                     .joined().gap(px(3.))
                     .child(type_select)
@@ -6581,7 +6581,7 @@ impl AssemblyView {
                         div()
                             .id("mate-hud-ok")
                             .map(|d| crate::ui_script::mark(d, || "button:Commit current mate and start a new mate".into()))
-                            .size(px(28.))
+                            .size(noshape_ui::sm(28.))
                             .flex()
                             .items_center()
                             .justify_center()
@@ -6597,7 +6597,7 @@ impl AssemblyView {
                     .child(
                         div()
                             .id("mate-hud-cancel")
-                            .size(px(28.))
+                            .size(noshape_ui::sm(28.))
                             .flex()
                             .items_center()
                             .justify_center()
@@ -6636,13 +6636,13 @@ impl AssemblyView {
                 .debug_selector(move || selector)
                 .map(|d| crate::ui_script::mark(d, move || format!("list_row:{row_name}")))
                 .flex_none()
-                .h(px(40.))
+                .h(noshape_ui::lg(40.))
                 .pl(px(4. + indent))
                 .cursor_pointer()
                 .map(noshape_ui::list_item)
                 .when(lit, |d| d.hover(|d| d.bg(pal.row_hover)))
                 .child(div().w(px(14.)).h_full().flex_none().flex().items_center().children(expander))
-                .child(div().w(px(70.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
+                .child(div().w(px(70.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
                     Some(img) => gpui_kit::img(img).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
                     None => crate::assets::icon(&icon_path(icon), 28., cx).into_any_element(),
                 }))
@@ -6808,7 +6808,7 @@ impl AssemblyView {
         let group_line = noshape_ui::seam(gpui_kit::rgb(0xeeeeee));
         let mut head = v_flex().flex_none().child(
             h_flex()
-                .h(px(54.))
+                .h(noshape_ui::xl(54.))
                 .border_b_1()
                 .border_color(group_line)
                 .map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(0.))).child(dtab("ins-src-cur", "Current document", source == 0, 100., 54., cx, |u| u.insert_source = 0))
@@ -6838,7 +6838,7 @@ impl AssemblyView {
             head = head
                 .child(
                     h_flex()
-                        .h(px(40.))
+                        .h(noshape_ui::lg(40.))
                         .px(px(noshape_ui::side_room(6.)))
                         .joined()
                         .gap(px(6.))
@@ -6860,7 +6860,7 @@ impl AssemblyView {
                 )
                 .child(
                     h_flex()
-                        .h(px(32.))
+                        .h(noshape_ui::md(32.))
                         .border_b_1()
                         .border_color(group_line)
                         .map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(0.)))
@@ -6906,7 +6906,7 @@ impl AssemblyView {
                 if picking {
                     head = head.child(
                         h_flex()
-                            .h(px(42.))
+                            .h(noshape_ui::lg(42.))
                             .pt(px(6.))
                             .px(px(noshape_ui::side_room(6.)))
                             .pb(px(6.))
@@ -6934,7 +6934,7 @@ impl AssemblyView {
                 } else {
                 head = head.child(
                     h_flex()
-                        .h(px(42.))
+                        .h(noshape_ui::lg(42.))
                         .pt(px(6.))
                         .px(px(noshape_ui::side_room(6.)))
                         .pb(px(6.))
@@ -6995,7 +6995,7 @@ impl AssemblyView {
             .when(self.ui.insert_source == 1 && self.ui.insert_other_doc.is_none(), |d| d.child(div().h(px(22.))))
             .child(
                 h_flex()
-                    .h(px(28.))
+                    .h(noshape_ui::md(28.))
                     .px(px(noshape_ui::side_room(5.)))
                     .gap(px(3.))
                     .bg(gpui_kit::rgb(0xeeeeee))
@@ -7248,9 +7248,9 @@ impl AssemblyView {
             .border_color(pal.border)
             .map(noshape_ui::pane_side)
             .child(
-                div().h(px(30.)).flex_none().pt(px(4.)).child(
+                div().h(noshape_ui::md(30.)).flex_none().pt(px(4.)).child(
                     div()
-                        .h(px(26.))
+                        .h(noshape_ui::md(26.))
                         .flex()
                         .items_center()
                         .justify_center()
@@ -7283,7 +7283,7 @@ impl AssemblyView {
             )
             .child(
                 h_flex()
-                    .h(px(40.))
+                    .h(noshape_ui::lg(40.))
                     .flex_none()
                     .px(px(10.))
                     .bg(gpui_kit::rgb(0xeeeeee))
@@ -7735,7 +7735,7 @@ impl AssemblyView {
             .open(open)
             .child(h_flex().gap(px(4.)).child(crate::assets::icon("view-cube", 20., cx)).child(crate::ui::glyph("camera-caret", 12., gpui_kit::rgb(0x333333))))
             .w(px(44.))
-            .h(px(28.))
+            .h(noshape_ui::md(28.))
             .p_0()
             .rounded(px(noshape_ui::t().radius.control))
             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {

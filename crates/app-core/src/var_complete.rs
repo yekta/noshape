@@ -430,7 +430,7 @@ impl VarCompletion {
                     .child(
                         v_flex()
                             .id("var-complete-rows")
-                            .max_h(px(ROW_H * VISIBLE_ROWS as f32))
+                            .max_h(noshape_ui::md(ROW_H) * VISIBLE_ROWS as f32)
                             .overflow_y_scroll()
                             .track_scroll(&self.scroll)
                             .children(rows)

@@ -331,7 +331,7 @@ impl DrawingEditor {
         let slot_box = |row: usize, slot: usize, input: &Entity<InputState>, w: f32, cx: &mut Context<Self>| {
             div()
                 .w(px(w))
-                .h(px(24.))
+                .h(noshape_ui::md(24.))
                 .border_b_1()
                 .border_color(noshape_ui::rule(gpui_kit::rgb(0x999999)))
                 .map(|slot_box| noshape_ui::tolerance_slot(slot_box, focus == (row, slot)))
@@ -348,10 +348,10 @@ impl DrawingEditor {
                 .child(Input::new(input).text_size(px(21.)).appearance(false).small().text_color(gpui_kit::rgb(0x555555)).px(px(0.)))
         };
         // A 69 x 34 cell: 1 px `#ccc`, radius 4, the slot 6 px in.
-        let cell = |row: usize, slot: usize, input: &Entity<InputState>, cx: &mut Context<Self>| div().w(px(69.)).h(px(34.)).flex_none().px(px(6.)).pt(px(2.)).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(noshape_ui::corner(4.)).bg(crate::drawing_view::panel_ground()).map(noshape_ui::tolerance_frame).child(slot_box(row, slot, input, 55., cx));
+        let cell = |row: usize, slot: usize, input: &Entity<InputState>, cx: &mut Context<Self>| div().w(px(69.)).h(noshape_ui::md(34.)).flex_none().px(px(6.)).pt(px(2.)).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(noshape_ui::corner(4.)).bg(crate::drawing_view::panel_ground()).map(noshape_ui::tolerance_frame).child(slot_box(row, slot, input, 55., cx));
         // Label columns as live: Prefix 87, Type 67, Tolerance 239, Datums 245, Suffix.
         let label_row = h_flex().h(px(20.)).mt(px(3.)).text_size(px(14.)).child(div().w(px(87.)).child("Prefix")).child(div().w(px(67.)).child("Type")).child(div().w(px(239.)).child("Tolerance")).child(div().w(px(245.)).child("Datums")).child(div().child("Suffix"));
-        let sep = || div().w(px(1.)).h(px(34.)).mx(px(8.)).flex_none().bg(gpui_kit::rgb(0xdddddd));
+        let sep = || div().w(px(1.)).h(noshape_ui::md(34.)).mx(px(8.)).flex_none().bg(gpui_kit::rgb(0xdddddd));
         let mut frame_rows = v_flex().joined().mt(px(6.)).gap(px(6.));
         for (ri, (symbol, inputs)) in rows.iter().enumerate() {
             // Type: the 14 types; rows after the first start with Composite.
@@ -437,7 +437,7 @@ impl DrawingEditor {
                         let active = focus.0 == ri && (BEFORE..=AFTER).contains(&focus.1);
                         h_flex()
                             .w(px(221.))
-                            .h(px(34.))
+                            .h(noshape_ui::md(34.))
                             .flex_none()
                             .px(px(6.))
                             .pt(px(2.))

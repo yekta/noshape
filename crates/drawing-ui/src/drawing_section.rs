@@ -350,7 +350,7 @@ impl DrawingEditor {
             div()
                 .id(id)
                 .map(|d| crate::ui_script::mark(d, || format!("tab:{label}")))
-                .h(px(26.))
+                .h(noshape_ui::md(26.))
                 .px(px(7.))
                 .flex()
                 .items_center()
@@ -455,7 +455,7 @@ impl DrawingEditor {
                         .child(
                             h_flex()
                                 .mt(px(5.))
-                                .h(px(30.))
+                                .h(noshape_ui::md(30.))
                                 .child(
                                     // The cutting line pick (active until the line is placed; click to pick again).
                                     div()
@@ -515,7 +515,7 @@ impl DrawingEditor {
                             let field = d.angle_input.as_ref().map(|x| x.0.clone()).filter(|_| angle_on);
                             e.child(
                                 h_flex()
-                                    .h(px(30.))
+                                    .h(noshape_ui::md(30.))
                                     .px(noshape_ui::inset(4.))
                                     .joined()
                                     .gap(px(6.))
@@ -561,7 +561,7 @@ impl DrawingEditor {
                             )
                         })
                         .when(of_section, |e| {
-                            e.child(div().h(px(26.)).flex().items_center().px(noshape_ui::inset(4.)).child(crate::drawing_chrome::DrCheckbox::new("ds-cut-from").label("Cut from section").checked(d.cut_from).on_click(cx.listener(|this, v: &bool, _, cx| {
+                            e.child(div().h(noshape_ui::md(26.)).flex().items_center().px(noshape_ui::inset(4.)).child(crate::drawing_chrome::DrCheckbox::new("ds-cut-from").label("Cut from section").checked(d.cut_from).on_click(cx.listener(|this, v: &bool, _, cx| {
                                 if let Some(d) = &mut this.section_dlg {
                                     d.cut_from = *v;
                                 }
@@ -571,7 +571,7 @@ impl DrawingEditor {
                         })
                         // Live (behaviours "Section view, Vertical"): Section depth
                         // goes once the cut has a jog.
-                        .when(!jogged && !d.cut_only, |e| e.child(div().h(px(26.)).flex().items_center().px(noshape_ui::inset(4.)).child(crate::drawing_chrome::DrCheckbox::new("ds-depth").label("Section depth").checked(d.depth.is_some()).on_click(cx.listener(|this, v: &bool, w, cx| this.toggle_section_depth(*v, w, cx))))))
+                        .when(!jogged && !d.cut_only, |e| e.child(div().h(noshape_ui::md(26.)).flex().items_center().px(noshape_ui::inset(4.)).child(crate::drawing_chrome::DrCheckbox::new("ds-depth").label("Section depth").checked(d.depth.is_some()).on_click(cx.listener(|this, v: &bool, w, cx| this.toggle_section_depth(*v, w, cx))))))
                         .when(d.depth.is_some() && !jogged, |e| {
                             let up_to = d.up_to;
                             // Live request 1737: an End type select [Up to entity | Blind].
@@ -609,7 +609,7 @@ impl DrawingEditor {
                                 ),
                             )
                         })
-                        .when_some(d.depth.as_ref().map(|x| x.0.clone()).filter(|_| !d.up_to), |e, st| e.child(h_flex().h(px(30.)).px(px(6.)).gap(px(6.)).child(div().text_size(px(12.)).text_color(pal.text_muted).child("Depth")).child(div().flex_1().child(Input::new(&st).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).small()))))
+                        .when_some(d.depth.as_ref().map(|x| x.0.clone()).filter(|_| !d.up_to), |e, st| e.child(h_flex().h(noshape_ui::md(30.)).px(px(6.)).gap(px(6.)).child(div().text_size(px(12.)).text_color(pal.text_muted).child("Depth")).child(div().flex_1().child(Input::new(&st).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).small()))))
                         .when(d.depth.is_some() && d.up_to, |e| {
                             // Live: the field reads "Depth of section cut", a pick a "Point" chip.
                             let label = if d.depth_ref.is_some() { "Point" } else { "Depth of section cut" };
@@ -620,7 +620,7 @@ impl DrawingEditor {
                                     .tooltip(crate::ui::tooltip("Up to geometry"))
                                     .mx(px(6.))
                                     .my(px(3.))
-                                    .h(px(26.))
+                                    .h(noshape_ui::md(26.))
                                     .px(px(6.))
                                     .flex()
                                     .items_center()
@@ -642,7 +642,7 @@ impl DrawingEditor {
                             .child({
                                 let flip = d.offset_flip;
                                 h_flex()
-                                    .h(px(30.))
+                                    .h(noshape_ui::md(30.))
                                     .px(noshape_ui::inset(4.))
                                     .joined()
                                     .gap(px(6.))
@@ -674,7 +674,7 @@ impl DrawingEditor {
                             })
                         })
                         .when(assembly, |e| {
-                            e.child(div().h(px(26.)).flex().items_center().px(noshape_ui::inset(4.)).child(crate::drawing_chrome::DrCheckbox::new("ds-exclude-on").label("Exclude from cut").checked(d.exclude_on).on_click(cx.listener(|this, v: &bool, _, cx| {
+                            e.child(div().h(noshape_ui::md(26.)).flex().items_center().px(noshape_ui::inset(4.)).child(crate::drawing_chrome::DrCheckbox::new("ds-exclude-on").label("Exclude from cut").checked(d.exclude_on).on_click(cx.listener(|this, v: &bool, _, cx| {
                                 if let Some(d) = &mut this.section_dlg {
                                     // Ticked, its Excluded parts field takes the clicks; unticked, nothing is excluded.
                                     d.exclude_on = *v;
@@ -695,7 +695,7 @@ impl DrawingEditor {
                                     .id("ds-exclude")
                                     .mx(px(6.))
                                     .my(px(3.))
-                                    .h(px(26.))
+                                    .h(noshape_ui::md(26.))
                                     .px(px(6.))
                                     .flex()
                                     .items_center()

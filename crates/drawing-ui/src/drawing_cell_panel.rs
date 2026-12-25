@@ -144,7 +144,7 @@ impl DrawingEditor {
             div()
                 .id(id)
                 .w(px(45.))
-                .h(px(30.))
+                .h(noshape_ui::md(30.))
                 .p(px(1.))
                 .flex()
                 .items_center()
@@ -152,7 +152,7 @@ impl DrawingEditor {
                 .opacity(if enabled { noshape_ui::whole(0.95) } else { noshape_ui::faded(0.3) })
                 .when(enabled, |d| d.cursor_pointer().hover(|d| d.bg(pal.row_hover)))
                 .tooltip(crate::ui::tooltip(tip))
-                .child(div().size(px(28.)).flex().items_center().justify_center().child(crate::assets::icon(icon, 20., cx)))
+                .child(div().size(noshape_ui::sm(28.)).flex().items_center().justify_center().child(crate::assets::icon(icon, 20., cx)))
                 .child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::ink(gpui_kit::rgb(0x000000))))
         };
         let table_op = |label: &'static str, f: TableEdit, shift: Option<(usize, usize)>| {
@@ -240,9 +240,9 @@ impl DrawingEditor {
         let override_box = || div().pl(px(6.)).pr(px(4.)).text_size(px(12.)).child(crate::drawing_chrome::DrCheckbox::new("cp-override").native().label("Override").checked(false).disabled(true));
         let cell_text = if single { self.cell_text(cs.table, r0, c0) } else { String::new() };
         let row1 = if bom {
-            h_flex().h(px(30.)).pl(px(1.)).gap(px(2.)).child(size_cols).child(size_rows).child(div().flex_1().min_w_0().pl(px(8.)).overflow_hidden().whitespace_nowrap().text_size(px(13.33)).child(cell_text)).child(override_box())
-        } else if sizes_only { h_flex().h(px(30.)).pl(px(1.)).joined().gap(px(2.)).child(size_cols).child(size_rows) } else { h_flex()
-            .h(px(30.))
+            h_flex().h(noshape_ui::md(30.)).pl(px(1.)).gap(px(2.)).child(size_cols).child(size_rows).child(div().flex_1().min_w_0().pl(px(8.)).overflow_hidden().whitespace_nowrap().text_size(px(13.33)).child(cell_text)).child(override_box())
+        } else if sizes_only { h_flex().h(noshape_ui::md(30.)).pl(px(1.)).joined().gap(px(2.)).child(size_cols).child(size_rows) } else { h_flex()
+            .h(noshape_ui::md(30.))
             .pl(px(1.))
             .joined().gap(px(2.))
             .child(icon_btn("cp-row-above", "cell-insert-row-above", "Insert row above", false, true, cx).on_click(table_op("Insert row above", std::rc::Rc::new(move |t: &mut Table| t.insert_row(r0)), Some((1, 0)))))
@@ -369,7 +369,7 @@ impl DrawingEditor {
         let valign_icon = valigns.iter().find(|v| v.0 == first.valign).map(|v| v.2).unwrap_or("note-valign-middle");
         let valign: Vec<(String, bool, FormatEdit)> = valigns.iter().map(|&(v, l, _)| (l.to_string(), first.valign == v, std::rc::Rc::new(move |f: &mut CellFormat| f.valign = v) as FormatEdit)).collect();
         let row2 = h_flex()
-            .h(px(30.))
+            .h(noshape_ui::md(30.))
             .ml(px(-1.))
             .gap(px(1.))
             .child(font_box.os_dropdown_menu("cp-font-dd", true, fmt_menu(fonts)))

@@ -222,7 +222,7 @@ impl DrawingEditor {
         let popup = |id: &'static str, icon: &'static str, tip: &'static str, enabled: bool, cx: &App| {
             crate::ui_script::mark(div().id(id).debug_selector(move || id.to_string()), move || format!("button:{tip}"))
                 .w(px(45.))
-                .h(px(30.))
+                .h(noshape_ui::md(30.))
                 .p(px(1.))
                 .flex()
                 .items_center()
@@ -230,7 +230,7 @@ impl DrawingEditor {
                 .opacity(if enabled { noshape_ui::whole(0.95) } else { noshape_ui::faded(0.3) })
                 .when(enabled, |d| d.cursor_pointer().hover(|d| d.bg(pal.row_hover)))
                 .tooltip(crate::ui::tooltip(tip))
-                .child(div().size(px(28.)).flex().items_center().justify_center().child(crate::assets::icon(icon, 20., cx)))
+                .child(div().size(noshape_ui::sm(28.)).flex().items_center().justify_center().child(crate::assets::icon(icon, 20., cx)))
                 .child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::ink(gpui_kit::rgb(0x000000))))
         };
         // Popup buttons open a menu under them; the Font / Flag selects open a
@@ -284,7 +284,7 @@ impl DrawingEditor {
             .child(div().flex_1().overflow_hidden().whitespace_nowrap().child(font_label))
             .child(crate::ui::menu_arrow("ui-select-caret", 8., gpui_kit::rgb(0x777777)));
         let row1 = h_flex()
-            .h(px(30.))
+            .h(noshape_ui::md(30.))
             .ml(px(-1.))
             .gap(px(1.))
             .child(with_menu(font_box, "note-font", true, true, fonts))
@@ -322,7 +322,7 @@ impl DrawingEditor {
             entry("Top to bottom", None, !st.bottom_to_top, std::rc::Rc::new(|s: &mut NoteStyle| s.bottom_to_top = false)),
         ];
         let row2 = h_flex()
-            .h(px(30.))
+            .h(noshape_ui::md(30.))
             .pl(px(1.))
             .gap(px(2.))
             .child(if shx {
@@ -388,7 +388,7 @@ impl DrawingEditor {
             .id("note-symbol")
             .debug_selector(|| "note-symbol".into())
             .w(px(45.))
-            .h(px(30.))
+            .h(noshape_ui::md(30.))
             .p(px(1.))
             .flex()
             .items_center()
@@ -397,7 +397,7 @@ impl DrawingEditor {
             .cursor_pointer()
             .hover(|d| d.bg(pal.row_hover))
             .tooltip(crate::ui::tooltip("Insert symbol"))
-            .child(div().size(px(28.)).flex().items_center().justify_center().text_size(px(17.)).text_color(gpui_kit::rgb(0x333333)).child("Ø"))
+            .child(div().size(noshape_ui::sm(28.)).flex().items_center().justify_center().text_size(px(17.)).text_color(gpui_kit::rgb(0x333333)).child("Ø"))
             .child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::ink(gpui_kit::rgb(0x000000))));
         // Text format / Date time format: for the property at the caret (a
         // field shown as its value, or a typed token).
@@ -434,7 +434,7 @@ impl DrawingEditor {
         let tf_btn = popup("note-tf", "note-text-format", "Text format", tf_on, cx);
         let df_btn = popup("note-df", "note-date", "Date time format", is_date, cx);
         let row3 = h_flex()
-            .h(px(30.))
+            .h(noshape_ui::md(30.))
             .pl(px(1.))
             .gap(px(2.))
             .child(symbol_btn.os_dropdown_menu("note-symbol-dd", false, insert_menu(symbols, false)))
@@ -569,7 +569,7 @@ impl DrawingEditor {
         let shape_sel = flag_select("note-flag-shape", 166., shape_label);
         let size_sel = flag_select("note-flag-size", 105., size_name(st.flag_chars));
         let row4 = h_flex()
-            .h(px(28.))
+            .h(noshape_ui::md(28.))
             .child(div().w(px(85.)).pl(px(4.)).text_size(px(12.)).when(item.is_none(), |d| d.opacity(noshape_ui::greyed(0.5))).child(flag_box))
             .child(div().w(px(14.)))
             .child(with_menu(shape_sel, "note-flag-shape", flag_on, true, shapes))

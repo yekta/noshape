@@ -379,7 +379,7 @@ impl AssemblyView {
     /// blur (Enter does nothing); a click makes it a field.
     fn std_length_box(&mut self, current: String, disabled: bool, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
-        let base = div().id("std-length").w(px(146.)).h(px(26.)).flex_none().flex().items_center().pl(px(2.)).pr(px(20.)).border_b_1().text_size(px(12.));
+        let base = div().id("std-length").w(px(146.)).h(noshape_ui::md(26.)).flex_none().flex().items_center().pl(px(2.)).pr(px(20.)).border_b_1().text_size(px(12.));
         if let Some((input, _)) = &self.ui.std.length_edit {
             // Focused: the bottom border rgb(22, 81, 176).
             let field = gpui_kit::component::input::Input::new(input).xsmall().appearance(false).text_size(px(12.));

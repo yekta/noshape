@@ -251,7 +251,7 @@ impl DrawingEditor {
                         .id("crop-spline-more")
                         .map(|d| crate::ui_script::mark(d, || "dropdown:Spline".to_string()))
                         .w(px(12.))
-                        .h(px(30.))
+                        .h(noshape_ui::md(30.))
                         .flex()
                         .items_center()
                         .justify_center()
@@ -300,7 +300,7 @@ impl DrawingEditor {
         let field = if pending {
             field.py(px(3.)).child(div().child("Edit closed profile")).child(
                 h_flex()
-                    .h(px(22.)).map(noshape_ui::pane_pick)
+                    .h(noshape_ui::md(22.)).map(noshape_ui::pane_pick)
                     .child(div().flex_1().text_size(px(14.)).text_color(pal.text).child("Profile"))
                     .child(div().id("crop-profile-clear").px(px(4.)).cursor_pointer().text_color(gpui_kit::rgb(0x999999)).child("×").on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(d) = &mut this.crop_dlg {
@@ -312,7 +312,7 @@ impl DrawingEditor {
                     }))),
             )
         } else {
-            field.h(px(26.)).flex().items_center().child(if shape == NO_SHAPE { "Select closed profile" } else { "Create closed profile" })
+            field.h(noshape_ui::md(26.)).flex().items_center().child(if shape == NO_SHAPE { "Select closed profile" } else { "Create closed profile" })
         };
         let menu_open = self.crop_dlg.as_ref().and_then(|d| d.menu.as_ref()).is_some_and(|m| crate::os_menu::is_open_menu(m, cx));
         crate::ui_script::note_dialog(|| {

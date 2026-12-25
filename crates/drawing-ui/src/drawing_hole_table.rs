@@ -338,7 +338,7 @@ impl DrawingEditor {
         };
         // "Location precision" on one line (it wrapped at 70 px, walk 10-28).
         // Live drw-hole-table-properties: the label at 8 px, its field from 47 (Order) or right-aligned (precision, 85 px).
-        let row = |label: &'static str, body: AnyElement| h_flex().h(px(28.)).pl(px(noshape_ui::padded_side(8., 4.))).pr(px(noshape_ui::padded_side(5., 4.))).justify_between().child(div().flex_none().text_size(px(12.)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::sm(28.)).pl(px(noshape_ui::padded_side(8., 4.))).pr(px(noshape_ui::padded_side(5., 4.))).justify_between().child(div().flex_none().text_size(px(12.)).child(label)).child(body).into_any_element();
         let precisions: Vec<(String, bool, Set)> = PRECISIONS.iter().map(|&(l, p)| (l.to_string(), d.precision == p, std::rc::Rc::new(move |d: &mut HoleTableDlg| d.precision = p) as Set)).collect();
         let precision_label = PRECISIONS.iter().find(|(_, p)| *p == d.precision).map(|(l, _)| l.to_string()).unwrap_or_default();
         // Sheet ▾ (live drawing-hole-table-dialog): a placed table moves to
@@ -392,7 +392,7 @@ impl DrawingEditor {
             // `#e6e6e6`, `#ccc` with a 2 px blue bottom rule.
             div()
                 .id(("hole-table-corner", i))
-                .size(px(26.))
+                .size(noshape_ui::sm(26.))
                 .p(px(2.))
                 .relative()
                 .cursor_pointer()
@@ -502,7 +502,7 @@ impl DrawingEditor {
                         }))),
                 )
                 .child(
-                    h_flex().px(px(noshape_ui::padded_side(8., 4.))).h(px(26.)).gap(px(6.)).child(crate::drawing_chrome::DrCheckbox::new("hole-table-loc").label("Show location data").checked(show).on_click(cx.listener(|this, on: &bool, _, cx| {
+                    h_flex().px(px(noshape_ui::padded_side(8., 4.))).h(noshape_ui::sm(26.)).gap(px(6.)).child(crate::drawing_chrome::DrCheckbox::new("hole-table-loc").label("Show location data").checked(show).on_click(cx.listener(|this, on: &bool, _, cx| {
                         if let Some(d) = &mut this.hole_dlg {
                             d.show_location = *on;
                         }
@@ -511,7 +511,7 @@ impl DrawingEditor {
                 )
                 .when(show, |v| v.child(row("Location precision", select("hole-table-precision", precision_label, 85., precisions).into_any_element())))
                 .when(!show, |v| {
-                    v.child(h_flex().px(px(noshape_ui::padded_side(8., 4.))).h(px(26.)).gap(px(6.)).child(crate::drawing_chrome::DrCheckbox::new("hole-table-collapse").label("Collapse tags").checked(d.collapse_tags).on_click(cx.listener(|this, on: &bool, _, cx| {
+                    v.child(h_flex().px(px(noshape_ui::padded_side(8., 4.))).h(noshape_ui::sm(26.)).gap(px(6.)).child(crate::drawing_chrome::DrCheckbox::new("hole-table-collapse").label("Collapse tags").checked(d.collapse_tags).on_click(cx.listener(|this, on: &bool, _, cx| {
                         if let Some(d) = &mut this.hole_dlg {
                             d.collapse_tags = *on;
                         }
@@ -536,7 +536,7 @@ impl DrawingEditor {
         let (ink, muted, faint, line, blue_bg) = (gpui_kit::rgb(0x333333), gpui_kit::rgb(0x555555), gpui_kit::rgb(0xaaaaaa), gpui_kit::rgb(0xd3d7d9), gpui_kit::rgb(0xdbf1fa));
         let tip = "Select views of a common singular part";
         let Some(name) = view_name else {
-            return div().id("hole-table-views").tooltip(crate::ui::tooltip(tip)).mx(px(4.)).my(px(2.)).px(px(8.)).h(px(26.)).flex().items_center().border_1().border_color(pal.accent).bg(blue_bg).map(|d| noshape_ui::pane_picks(d, true)).text_size(px(13.)).text_color(muted).child("Views").into_any_element();
+            return div().id("hole-table-views").tooltip(crate::ui::tooltip(tip)).mx(px(4.)).my(px(2.)).px(px(8.)).h(noshape_ui::sm(26.)).flex().items_center().border_1().border_color(pal.accent).bg(blue_bg).map(|d| noshape_ui::pane_picks(d, true)).text_size(px(13.)).text_color(muted).child("Views").into_any_element();
         };
         let show = d.show_location;
         let busy = d.picking || d.x_picking || d.y_picking || d.adding_view;
@@ -548,7 +548,7 @@ impl DrawingEditor {
                 .mr(px(6.))
                 .mb(px(4.))
                 .px(px(6.))
-                .min_h(px(25.))
+                .min_h(noshape_ui::sm(25.))
                 .flex()
                 .flex_col()
                 .justify_center()
@@ -564,7 +564,7 @@ impl DrawingEditor {
         let view_row = h_flex()
             .id("hole-table-views")
             .tooltip(crate::ui::tooltip(tip))
-            .h(px(26.))
+            .h(noshape_ui::sm(26.))
             .px(px(4.))
             .joined()
             .gap(px(2.))
@@ -675,7 +675,7 @@ impl DrawingEditor {
             group = group
                 .child(
                     h_flex()
-                        .h(px(26.))
+                        .h(noshape_ui::sm(26.))
                         .px(px(4.))
                         .gap(px(2.))
                         .child(crate::ui::glyph("chevron-down", 14., ink))

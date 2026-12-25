@@ -151,7 +151,7 @@ impl DrawingEditor {
             div()
                 .id(id)
                 .map(|d| crate::ui_script::mark(d, || format!("tab:{label}")))
-                .h(px(26.))
+                .h(noshape_ui::md(26.))
                 .px(px(9.))
                 .flex()
                 .items_center()
@@ -171,7 +171,7 @@ impl DrawingEditor {
                 }))
         };
         let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut CentermarkDlg, bool), cx: &mut Context<Self>| {
-            div().h(px(26.)).px(noshape_ui::inset(4.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(id).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
+            div().h(noshape_ui::md(26.)).px(noshape_ui::inset(4.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(id).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
                 if let Some(d) = &mut this.centermark_dlg {
                     f(d, *v);
                 }
@@ -203,7 +203,7 @@ impl DrawingEditor {
         // Entities to include: a chip per circle (live 2146).
         let mut field = v_flex().mx(noshape_ui::inset(4.)).my(px(3.)).p(px(3.)).border_1().border_color(pal.accent).bg(gpui_kit::rgb(0xe8f1fb)).map(|d| noshape_ui::pane_picks(d, true)).text_size(px(12.)).child("Entities to include");
         for i in 0..d.picks.len() {
-            field = field.child(h_flex().h(px(22.)).gap(px(6.)).map(noshape_ui::pane_pick).child(format!("Circle/ellipse/arc {}", i + 1)).child(div().id(("cm-x", i)).cursor_pointer().child("×").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+            field = field.child(h_flex().h(noshape_ui::md(22.)).gap(px(6.)).map(noshape_ui::pane_pick).child(format!("Circle/ellipse/arc {}", i + 1)).child(div().id(("cm-x", i)).cursor_pointer().child("×").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                 if let Some(d) = &mut this.centermark_dlg
                     && i < d.picks.len()
                 {

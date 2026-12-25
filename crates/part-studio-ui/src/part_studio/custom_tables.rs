@@ -257,7 +257,7 @@ impl PartStudioView {
         let (view, copied) = (cx.entity(), t.title.clone());
         let header = h_flex()
             .id(("ct-section", index))
-            .h(px(35.))
+            .h(noshape_ui::md(35.))
             .px(px(6.))
             .joined()
             .gap(px(4.))
@@ -307,7 +307,7 @@ impl PartStudioView {
         let key = format!("custom-table-{}", t.title);
         let widths: Vec<f32> = t.columns.iter().map(|c| crate::ui::col_w(&key, &c.id, 140.)).collect();
         let cell = |w: f32, content: AnyElement| div().w(px(w)).h_full().flex_none().border_r_1().border_b_1().border_color(grid).child(content);
-        let head = h_flex().h(px(34.)).bg(gpui_kit::rgb(0xeaeaea)).border_l_1().border_color(grid).children(t.columns.iter().zip(&widths).map(|(c, w)| {
+        let head = h_flex().h(noshape_ui::md(34.)).bg(gpui_kit::rgb(0xeaeaea)).border_l_1().border_color(grid).children(t.columns.iter().zip(&widths).map(|(c, w)| {
             cell(*w, div().size_full().flex().items_center().justify_center().px(px(3.)).text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(div().truncate().child(crate::ui::user_text(c.name.clone()))).into_any_element())
                 .relative()
                 .child(crate::ui::col_grip(&key, &c.id, 140.))
@@ -317,7 +317,7 @@ impl PartStudioView {
             // Multi-line cells (the Hole table's callouts) make the row taller.
             let mut r = h_flex()
                 .id(SharedString::from(format!("ct-row-{index}-{ri}")))
-                .min_h(px(35.))
+                .min_h(noshape_ui::md(35.))
                 .border_l_1()
                 .border_color(grid)
                 .on_hover(cx.listener(move |this, h: &bool, _, cx| {

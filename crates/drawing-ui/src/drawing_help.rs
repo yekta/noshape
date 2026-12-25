@@ -442,7 +442,7 @@ impl DrawingEditor {
         let h = help(tip)?;
         let name = tip.split(" (").next().unwrap_or(tip);
         let border = gpui_kit::rgb(0xc9cccf);
-        let title = div().h(px(25.)).px(px(8.)).flex().items_center().bg(gpui_kit::rgb(0xcfdbe5)).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xebebeb))).font_weight(noshape_ui::bold()).map(noshape_ui::help_name).child(name);
+        let title = div().h(noshape_ui::md(25.)).px(px(8.)).flex().items_center().bg(gpui_kit::rgb(0xcfdbe5)).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xebebeb))).font_weight(noshape_ui::bold()).map(noshape_ui::help_name).child(name);
         let steps = h.steps.iter().enumerate().map(|(i, s)| h_flex().w_full().items_start().child(div().w(px(24.)).flex_none().flex().justify_end().pr(px(4.)).child(format!("{}.", i + 1))).child(div().flex_1().min_w_0().whitespace_normal().child(*s)));
         let body = v_flex().w_full().px(px(8.)).py(px(6.)).line_height(px(17.)).whitespace_normal().when(!h.intro.is_empty(), |d| d.child(h.intro)).children(steps);
         Some(

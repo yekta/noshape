@@ -365,7 +365,7 @@ impl AssemblyView {
                 .child(
                     h_flex()
                         .w(noshape_ui::row_width(194.))
-                        .h(px(26.))
+                        .h(noshape_ui::md(26.))
                         .child(div().w(px(96.)).flex_none().pl(px(5.)).text_size(px(12.)).text_color(rgb(0x666666)).child("Unsuppressed if"))
                         .child(div().w(px(98.)).flex_grow(1.).border_b_1().border_color(rgb(0x1651b0)).child(field)),
                 )
@@ -989,7 +989,7 @@ impl AssemblyView {
         let pal = p();
         let label = origin.chip(|id| self.assembly(cx).and_then(|a| a.connector(id).map(|c| c.name.clone())));
         let chip = label.map(|label| h_flex()
-            .h(px(24.))
+            .h(noshape_ui::md(24.))
             .pl(px(6.))
             .pr(px(5.))
             .text_size(px(13.33))

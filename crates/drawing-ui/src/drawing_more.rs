@@ -656,7 +656,7 @@ impl DrawingEditor {
             m
         });
         let field = div()
-            .h(px(24.))
+            .h(noshape_ui::md(24.))
             .px(px(6.))
             .flex()
             .items_center()
@@ -746,7 +746,7 @@ impl DrawingEditor {
     fn broken_out_depth_field(picked: bool, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         h_flex()
-            .h(px(24.))
+            .h(noshape_ui::md(24.))
             .px(px(6.))
             .gap(px(4.))
             .text_xs()
@@ -824,7 +824,7 @@ impl DrawingEditor {
             .child(Self::broken_out_mode(up, true, cx))
             .when(up, |d| d.child(Self::broken_out_depth_field(false, cx)).child(crate::drawing_chrome::DrCheckbox::new("dr-bo-start-offset").label("Offset").checked(false)))
             // Blind: its Depth box, filled once the profile closes.
-            .when(!up, |d| d.child(div().h(px(24.)).px(px(6.)).flex().items_center().text_xs().border_1().border_color(gpui_kit::rgb(0xd3d7d9)).map(noshape_ui::line_box).text_color(pal.text_faint).child("Depth")))
+            .when(!up, |d| d.child(div().h(noshape_ui::md(24.)).px(px(6.)).flex().items_center().text_xs().border_1().border_color(gpui_kit::rgb(0xd3d7d9)).map(noshape_ui::line_box).text_color(pal.text_faint).child("Depth")))
             .into_any_element()
     }
 
@@ -866,7 +866,7 @@ impl DrawingEditor {
                 if assembly {
                     let field = div()
                         .id("dr-bo-exclude")
-                        .h(px(24.))
+                        .h(noshape_ui::md(24.))
                         .px(px(6.))
                         .flex()
                         .items_center()

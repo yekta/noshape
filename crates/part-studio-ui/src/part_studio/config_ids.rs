@@ -117,7 +117,7 @@ impl Render for FsIdsDialog {
         let errors = id_error(&new_id).is_some() || self.options.iter().any(|(_, _, st)| id_error(&st.read(cx).value()).is_some());
         // A duplicate only disables the button (live 10-20 n: no message).
         let can_confirm = self.duplicate(cx).is_none() && (id_change || option_change) && !errors;
-        let cell = |w: f32| h_flex().w(px(w)).h(px(34.)).flex_none().px(px(4.)).border_r_1().border_b_1().border_color(grid).text_size(px(14.)).text_color(pal.text);
+        let cell = |w: f32| h_flex().w(px(w)).h(noshape_ui::md(34.)).flex_none().px(px(4.)).border_r_1().border_b_1().border_color(grid).text_size(px(14.)).text_color(pal.text);
         let head = |w: f32, t: &str| cell(w).bg(gpui_kit::rgb(0xeaeaea)).justify_center().font_weight(noshape_ui::bold()).child(t.to_string());
         // An id cell: editable; while invalid only its tooltip says why (live
         // 10-20 n: no red text or border).

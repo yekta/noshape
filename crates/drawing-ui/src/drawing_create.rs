@@ -269,7 +269,7 @@ impl CreateDrawingDialog {
         list = list.child(
             h_flex()
                 .flex_none()
-                .h(px(30.))
+                .h(noshape_ui::md(30.))
                 .px(px(10.))
                 .text_size(px(14.))
                 .font_weight(FontWeight::SEMIBOLD)
@@ -290,7 +290,7 @@ impl CreateDrawingDialog {
                     h_flex()
                         .id(SharedString::from(format!("cd-dwt-{i}")))
                         .flex_none()
-                        .h(px(30.))
+                        .h(noshape_ui::md(30.))
                         .px(px(10.))
                         .text_size(px(14.))
                         .cursor_pointer()
@@ -321,7 +321,7 @@ impl CreateDrawingDialog {
                 h_flex()
                     .id(SharedString::from(format!("cd-row-{i}")))
                     .flex_none()
-                    .h(px(30.))
+                    .h(noshape_ui::md(30.))
                     .px(px(10.))
                     .text_size(px(14.))
                     .cursor_pointer()
@@ -354,7 +354,7 @@ impl CreateDrawingDialog {
                         col = col.child(
                             crate::ui_script::mark(h_flex(), move || format!("button:{label}"))
                                 .id(SharedString::from(format!("cd-src-{i}")))
-                                .h(px(32.))
+                                .h(noshape_ui::md(32.))
                                 .gap(px(6.))
                                 .pl(px(6.))
                                 .cursor_pointer()
@@ -385,7 +385,7 @@ impl CreateDrawingDialog {
                     .h_full()
                     .min_h_0()
                     .pl_3()
-                    .child(h_flex().h(px(42.)).flex_none().border_b_1().border_color(pal.border).map(|d| noshape_ui::tabs_of(d, 0., 320.)).child(std_tab("All", cur, cx)).child(std_tab("ANSI", cur, cx)).child(std_tab("ISO", cur, cx)).child(std_tab("JIS", cur, cx)))
+                    .child(h_flex().h(noshape_ui::lg(42.)).flex_none().border_b_1().border_color(pal.border).map(|d| noshape_ui::tabs_of(d, 0., 320.)).child(std_tab("All", cur, cx)).child(std_tab("ANSI", cur, cx)).child(std_tab("ISO", cur, cx)).child(std_tab("JIS", cur, cx)))
                     .child(list)
                     .when(self.source_filter == RECENT, |e| {
                         e.child(div().flex_none().py(px(6.)).child(crate::drawing_chrome::DrCheckbox::new("cd-show-builtin").label("Show Noshape drawing templates").checked(self.show_builtin).on_click(cx.listener(|this, v: &bool, _, cx| {
@@ -405,7 +405,7 @@ impl CreateDrawingDialog {
         let pal = p();
         let ct = self.ct;
         let label = |w: f32, text: &'static str| div().w(px(w)).flex_none().text_right().text_size(px(14.)).line_height(px(22.)).text_color(gpui_kit::rgb(0x333333)).child(text);
-        let row = |w: f32, text: &'static str, body: AnyElement| h_flex().min_h(px(35.)).gap(px(16.)).items_center().child(label(w, text)).child(body);
+        let row = |w: f32, text: &'static str, body: AnyElement| h_flex().min_h(noshape_ui::md(35.)).gap(px(16.)).items_center().child(label(w, text)).child(body);
         let choice = |id: String, text: &'static str, on: bool, cx: &mut Context<Self>, f: Box<dyn Fn(&mut CustomTemplate)>| {
             let name = format!("button:{id}");
             crate::ui_script::mark(div(), move || name)
@@ -505,7 +505,7 @@ impl CreateDrawingDialog {
             .child(row(133., "Units", drop("cd-units", CUSTOM_UNITS.iter().map(|(_, n)| n.to_string()).collect(), units, |t, i| t.units = CUSTOM_UNITS[i].0).into_any_element()))
             .child(
                 h_flex()
-                    .min_h(px(45.))
+                    .min_h(noshape_ui::xl(45.))
                     .gap(px(16.))
                     .items_center()
                     .child(div().w(px(133.)).flex_none().text_right().text_size(px(14.)).line_height(px(22.)).text_color(gpui_kit::rgb(0x333333)).child("Decimal").child(div().child("separator")))
@@ -651,7 +651,7 @@ impl Render for CreateDrawingDialog {
                     .text_color(pal.text)
                     .child(
                         h_flex()
-                            .h(px(54.))
+                            .h(noshape_ui::xl(54.))
                             .px(px(noshape_ui::side_room(10.)))
                             .gap_2()
                             .border_b_1()
@@ -680,7 +680,7 @@ impl Render for CreateDrawingDialog {
                     .when(suggested, |d| d.child(crate::ui_script::mark_message(div().px(px(noshape_ui::side_room(15.))).pb_2().text_size(px(12.)).text_color(pal.text_muted), || "Suggested views provide only necessary views when MBD data is present.".into()).child("Suggested views provide only necessary views when MBD data is present.")))
                     .child(
                         h_flex()
-                            .h(px(56.))
+                            .h(noshape_ui::xl(56.))
                             .px(px(noshape_ui::side_room(15.)))
                             .joined()
                             .gap_2()

@@ -257,7 +257,7 @@ impl AssemblyView {
         let view = cx.entity();
         // Column widths: live's grips (`ui::col_grip`, 140 px until dragged).
         let col_w = |c: &BomColumn| crate::ui::col_w("bom", &format!("{c:?}"), COL_W);
-        let cell = |w: f32| div().w(px(w)).h(px(ROW_H)).flex_none().flex().items_center().px(px(noshape_ui::padded_side(3., 8.))).border_r_1().border_b_1().border_color(border).text_size(px(14.));
+        let cell = |w: f32| div().w(px(w)).h(noshape_ui::md(ROW_H)).flex_none().flex().items_center().px(px(noshape_ui::padded_side(3., 8.))).border_r_1().border_b_1().border_color(border).text_size(px(14.));
 
         // Header row: BOM type ▾ | Add column ▾ ⋯.
         let v = view.clone();
@@ -265,14 +265,14 @@ impl AssemblyView {
         let type_select = crate::os_ui::select_field("bom-type", BomType::ALL.iter().map(|t| t.label().to_string()).collect(), type_ix, move |i, _, cx| {
             v.update(cx, |this, cx| this.edit_bom("BOM type", cx, |b| b.bom_type = BomType::ALL[i]));
         })
-        .h(px(26.))
+        .h(noshape_ui::sm(26.))
         .w(px(120.))
         .pl(px(12.));
         let add_bounds: Rc<Cell<Bounds<Pixels>>> = Default::default();
         let more_bounds: Rc<Cell<Bounds<Pixels>>> = Default::default();
         let (ab, mb) = (add_bounds.clone(), more_bounds.clone());
         let header = h_flex()
-            .h(px(35.))
+            .h(noshape_ui::md(35.))
             .flex_none()
             .px(px(noshape_ui::side_room(6.)))
             .joined()
@@ -316,7 +316,7 @@ impl AssemblyView {
                     .relative()
                     .ml(px(4.))
                     .w(px(25.))
-                    .h(px(22.))
+                    .h(noshape_ui::sm(22.))
                     .flex()
                     .items_center()
                     .justify_center()
@@ -490,7 +490,7 @@ impl AssemblyView {
             .child(
                 div().pt(px(4.)).child(
                     div()
-                        .h(px(26.))
+                        .h(noshape_ui::sm(26.))
                         .flex()
                         .items_center()
                         .justify_center()
@@ -508,7 +508,7 @@ impl AssemblyView {
             .child(v_flex().id("bom-table").flex_1().min_h_0().overflow_scroll().child(v_flex().items_start().map(|d| noshape_ui::pane_tables(d, 0.)).child(head).child(rows)))
             .child(
                 h_flex()
-                    .h(px(40.))
+                    .h(noshape_ui::lg(40.))
                     .flex_none()
                     .bg(rgb(0xeeeeee))
                     .border_t_1()

@@ -234,7 +234,7 @@ impl DrawingEditor {
             .map(|e| {
                 if profile {
                     e.py(px(3.)).child(div().text_size(px(10.)).text_color(gpui_kit::rgb(0x5c6670)).child("Edit closed profile")).child(
-                        h_flex().h(px(22.)).text_size(px(13.)).child(div().flex_1().child("Profile")).child(div().id("rr-profile-x").px(px(4.)).text_color(gpui_kit::rgb(0x9a9a9a)).cursor_pointer().child("×").on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        h_flex().h(noshape_ui::md(22.)).text_size(px(13.)).child(div().flex_1().child("Profile")).child(div().id("rr-profile-x").px(px(4.)).text_color(gpui_kit::rgb(0x9a9a9a)).cursor_pointer().child("×").on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             match &mut this.replicate_dlg {
                                 Some(ReplicateDlg::Create { center, rect, .. }) => (*center, *rect) = (None, None),
                                 Some(ReplicateDlg::Place { at, .. }) => *at = None,
@@ -244,7 +244,7 @@ impl DrawingEditor {
                         }))),
                     )
                 } else {
-                    e.h(px(25.)).flex().items_center().text_size(px(11.)).text_color(gpui_kit::rgb(0x5c6670)).child(prompt)
+                    e.h(noshape_ui::md(25.)).flex().items_center().text_size(px(11.)).text_color(gpui_kit::rgb(0x5c6670)).child(prompt)
                 }
             });
         Some(

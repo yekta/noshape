@@ -144,7 +144,7 @@ impl DrawingEditor {
             div()
                 .id(id)
                 .map(|d| crate::ui_script::mark(d, || format!("tab:{label}")))
-                .h(px(26.))
+                .h(noshape_ui::md(26.))
                 .px(px(9.))
                 .flex()
                 .items_center()

@@ -886,7 +886,7 @@ impl PartStudioView {
                     })
                 })
                 .w(px(w))
-                .h(px(34.))
+                .h(noshape_ui::md(34.))
                 .flex_none()
                 .flex()
                 .items_center()
@@ -913,7 +913,7 @@ impl PartStudioView {
                 .child(
                     h_flex()
                         .id(id)
-                        .h(px(37.))
+                        .h(noshape_ui::lg(37.))
                         .flex_none()
                         .px(px(6.))
                         .items_center()
@@ -989,7 +989,7 @@ impl PartStudioView {
                 return div()
                     .id(SharedString::from(format!("sm-edit-cell-{row}-{col}")))
                     .w(px(140.))
-                    .h(px(34.))
+                    .h(noshape_ui::md(34.))
                     .flex_none()
                     .flex()
                     .items_center()
@@ -1083,7 +1083,7 @@ impl PartStudioView {
         let select_cell = |text: &'static str, open: bool, boxed: String| {
             div()
                 .w(px(140.))
-                .h(px(34.))
+                .h(noshape_ui::md(34.))
                 .flex_none()
                 .flex()
                 .items_center()
@@ -1312,7 +1312,7 @@ impl PartStudioView {
             )
             // Live (4): the main window's Measure and Analysis tools sit at
             // the flat view's bottom right.
-            .child(div().flex_1().min_h(px(SPLIT_MIN_BOTTOM)).relative().child(fv).children(flat_labels).child(h_flex().occlude().absolute().bottom_0().right_0().h(px(30.)).px(px(5.)).gap(px(5.)).children(self.eval_buttons("flat", false, cx))))
+            .child(div().flex_1().min_h(px(SPLIT_MIN_BOTTOM)).relative().child(fv).children(flat_labels).child(h_flex().occlude().absolute().bottom_0().right_0().h(noshape_ui::md(30.)).px(px(5.)).gap(px(5.)).children(self.eval_buttons("flat", false, cx))))
             .into_any_element()
     }
 }

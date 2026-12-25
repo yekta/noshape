@@ -152,7 +152,7 @@ impl DrawingEditor {
                 .id(id)
                 .map(|d| crate::ui_script::mark(d, || format!("tab:{label}")))
                 .px(px(10.))
-                .h(px(26.))
+                .h(noshape_ui::md(26.))
                 .flex()
                 .items_center()
                 .text_size(px(12.))
@@ -193,7 +193,7 @@ impl DrawingEditor {
             .child(
                 h_flex()
                     .gap(px(6.))
-                    .child(div().size(px(28.)).bg(rgba(color)).border_1().border_color(gpui_kit::rgb(0x999999)).map(|d| noshape_ui::page_swatch(d, rgb_hex(color))))
+                    .child(div().size(noshape_ui::sm(28.)).bg(rgba(color)).border_1().border_color(gpui_kit::rgb(0x999999)).map(|d| noshape_ui::page_swatch(d, rgb_hex(color))))
                     .child(div().text_size(px(12.)).child("Hex"))
                     .child(div().w(px(80.)).child(Input::new(&d.hex).xsmall().text_size(px(13.)).text_color(noshape_ui::ink(gpui_kit::rgb(0x000000))).pl(px(2.))))
                     .child(div().text_size(px(12.)).child("R"))
@@ -238,7 +238,7 @@ impl DrawingEditor {
                         .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.25), offset: point(px(0.), px(6.)), blur_radius: px(18.), spread_radius: px(0.), inset: false }])
                         .map(noshape_ui::page_modal)
                         .text_color(pal.text)
-                        .child(h_flex().h(px(36.)).px(px(noshape_ui::side_room(10.))).border_b_1().border_color(noshape_ui::seam(pal.border)).child(div().flex_1().text_size(px(15.)).child("Color")))
+                        .child(h_flex().h(noshape_ui::md(36.)).px(px(noshape_ui::side_room(10.))).border_b_1().border_color(noshape_ui::seam(pal.border)).child(div().flex_1().text_size(px(15.)).child("Color")))
                         .child(h_flex().px(px(6.)).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee))).map(|d| noshape_ui::tabs_at(d, 12.)).child(tab("cd-tab-pal", "Palette", !mixer, false, cx)).child(tab("cd-tab-mix", "Mixer", mixer, true, cx)))
                         .child(body)
                         .child(

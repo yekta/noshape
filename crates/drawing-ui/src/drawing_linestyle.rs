@@ -132,7 +132,7 @@ impl DrawingEditor {
             (n.to_string(), d.color == c, std::rc::Rc::new(move |d: &mut LinestyleDlg| d.color = c) as Set)
         }).collect();
         let c = d.color.unwrap_or([0, 0, 0]);
-        let swatch = div().size(px(18.)).border_1().border_color(gpui_kit::rgb(0x999999)).bg(gpui_kit::rgb(crate::drawing_color::rgb_hex(c))).map(|d| noshape_ui::page_swatch(d, crate::drawing_color::rgb_hex(c)));
+        let swatch = div().size(noshape_ui::xs(18.)).border_1().border_color(gpui_kit::rgb(0x999999)).bg(gpui_kit::rgb(crate::drawing_color::rgb_hex(c))).map(|d| noshape_ui::page_swatch(d, crate::drawing_color::rgb_hex(c)));
         let chips: Vec<AnyElement> = d.edges.iter().enumerate().map(|(i, _)| {
             h_flex().id(("ls-edge", i)).h(px(22.)).px(px(4.)).gap(px(4.)).bg(gpui_kit::rgb(0xeeeeee)).rounded(px(noshape_ui::t().radius.small)).text_size(px(12.))
                 .child(format!("{view_name} : entity"))
@@ -145,7 +145,7 @@ impl DrawingEditor {
                 .into_any_element()
         }).collect();
         let empty = chips.is_empty();
-        let row = |label: &'static str, body: AnyElement| h_flex().h(px(30.)).px(px(10.)).child(div().w(px(80.)).text_size(px(12.)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(30.)).px(px(10.)).child(div().w(px(80.)).text_size(px(12.)).child(label)).child(body).into_any_element();
         let solid = d.pattern == LinePattern::Solid;
         crate::ui_script::note_dialog(|| {
             let mut text = crate::drawing_panels::PanelText::default();

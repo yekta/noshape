@@ -1221,9 +1221,9 @@ impl Render for MateDialog {
             let axis_row = |icon: &'static str, st: &Entity<crate::quantity_field::QuantityInput>, n: usize, cx: &App| {
                 h_flex()
                     .w(noshape_ui::row_width(194.))
-                    .h(px(29.))
-                    .child(div().size(px(26.)).flex_none().flex().items_center().justify_center().child(crate::assets::icon(icon, 26., cx)))
-                    .child(crate::ui_script::mark(div().w(px(168.)).flex_grow(1.).h(px(26.)).child(st.clone()), move || format!("field:#{n}")))
+                    .h(noshape_ui::md(29.))
+                    .child(div().size(noshape_ui::sm(26.)).flex_none().flex().items_center().justify_center().child(crate::assets::icon(icon, 26., cx)))
+                    .child(crate::ui_script::mark(div().w(px(168.)).flex_grow(1.).h(noshape_ui::md(26.)).child(st.clone()), move || format!("field:#{n}")))
             };
             let mut n = 0;
             if ox {
@@ -1272,9 +1272,9 @@ impl Render for MateDialog {
                     });
                 let angle = h_flex()
                     .w(noshape_ui::row_width(194.))
-                    .h(px(26.))
+                    .h(noshape_ui::md(26.))
                     .child(div().w(px(86.)).flex_none().h_full().pl(px(5.)).pt(px(7.)).text_size(px(12.)).text_color(gpui_kit::rgb(0x666666)).child("Rotation angle"))
-                    .child(crate::ui_script::mark(div().w(px(108.)).flex_grow(1.).h(px(26.)).child(self.offsets[3].clone()), || "field:Rotation angle".into()));
+                    .child(crate::ui_script::mark(div().w(px(108.)).flex_grow(1.).h(noshape_ui::md(26.)).child(self.offsets[3].clone()), || "field:Rotation angle".into()));
                 // The runner names the unlabelled select by the axis it shows (live asm-fastened-rotate-z-90-ok).
                 offset_rows = offset_rows.child(crate::ui_script::mark(div().py(px(1.5)).child(select), move || format!("dropdown:{label}"))).child(self.cfg_param(noshape_model::assembly::config::param::ROTATION, angle, cx));
             }
@@ -1312,7 +1312,7 @@ impl Render for MateDialog {
                     .id(SharedString::from(format!("mate-limit-{key}-{max}")))
                     // Live: a 194 x 29 row, the field ends 26 px before the dialog's edge.
                     .w(noshape_ui::row_width(194.))
-                    .h(px(29.))
+                    .h(noshape_ui::md(29.))
                     // Crossed, the field's tooltip is the error (live2 errors-1119 a5).
                     .tooltip(crate::ui::tooltip(tip))
                     .child(crate::assets::icon(&icon_path(icon), 26., cx))
@@ -1361,7 +1361,7 @@ impl Render for MateDialog {
             div()
                 .id(id)
                 .debug_selector(move || id.into())
-                .size(px(26.))
+                .size(noshape_ui::sm(26.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -1494,7 +1494,7 @@ impl Render for MateDialog {
                                     div()
                                         .id("mate-animate")
                                         .debug_selector(|| "mate-animate".into())
-                                        .size(px(26.))
+                                        .size(noshape_ui::sm(26.))
                                         .flex()
                                         .items_center()
                                         .justify_center()

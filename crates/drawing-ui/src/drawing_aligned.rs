@@ -333,7 +333,7 @@ impl DrawingEditor {
                                     .id("da-exclude")
                                     .mx(px(4.))
                                     .my(px(3.))
-                                    .h(px(24.))
+                                    .h(noshape_ui::md(24.))
                                     .px(px(6.))
                                     .flex()
                                     .items_center()
@@ -353,7 +353,7 @@ impl DrawingEditor {
                         })
                         // Cut from section: the parent is a section view.
                         .when(section_parent, |e| {
-                            e.child(div().h(px(30.)).px(px(4.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("da-cut-from").native().label("Cut from section").checked(cut_from).on_click(cx.listener(|this, v: &bool, _, cx| {
+                            e.child(div().h(noshape_ui::md(30.)).px(px(4.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("da-cut-from").native().label("Cut from section").checked(cut_from).on_click(cx.listener(|this, v: &bool, _, cx| {
                                 if let Some(d) = &mut this.aligned_dlg {
                                     d.cut_from = *v;
                                 }
@@ -361,7 +361,7 @@ impl DrawingEditor {
                             }))))
                         })
                         .child(
-                            div().h(px(30.)).px(px(4.)).flex().items_center().child(
+                            div().h(noshape_ui::md(30.)).px(px(4.)).flex().items_center().child(
                                 crate::drawing_chrome::DrCheckbox::new("da-cut-only").native().label("Show cut geometry only").checked(check_on).on_click(cx.listener(|this, v: &bool, _, cx| {
                                     if let Some(d) = &mut this.aligned_dlg {
                                         d.cut_only = *v;

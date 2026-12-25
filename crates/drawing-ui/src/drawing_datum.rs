@@ -397,7 +397,7 @@ impl DrawingEditor {
     fn target_distance(&self, st: &Entity<InputState>, row: usize, i: usize, cur: Option<u8>, cx: &mut Context<Self>) -> AnyElement {
         h_flex()
             .flex_1()
-            .h(px(25.))
+            .h(noshape_ui::md(25.))
             .child(
                 div()
                     .flex_1()
@@ -468,7 +468,7 @@ impl DrawingEditor {
                 .map(|d| crate::ui_script::mark(d, || format!("tab:{name}")))
                 // Live 508: each tab its text plus an even share of the rest (Datum 112 px, Datum target 150).
                 .flex_grow(1.)
-                .h(px(28.))
+                .h(noshape_ui::md(28.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -490,7 +490,7 @@ impl DrawingEditor {
                 }))
                 .into_any_element()
         }));
-        let row = |label: &'static str, body: AnyElement| h_flex().h(px(40.)).px(px(8.)).gap(px(6.)).child(div().w(px(72.)).text_size(px(12.)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::lg(40.)).px(px(8.)).gap(px(6.)).child(div().w(px(72.)).text_size(px(12.)).child(label)).child(body).into_any_element();
         type Act = std::rc::Rc<dyn Fn(&mut DatumDlg)>;
         type OnToggle = Box<dyn Fn(&mut DrawingEditor, &mut Window, &mut Context<DrawingEditor>)>;
         let icon_menu = |id: &'static str, glyph: String, items: Vec<(String, String, bool, Act)>| -> AnyElement {
@@ -510,7 +510,7 @@ impl DrawingEditor {
             // tooltip, the field has none.
             let empty = d.label_text.is_empty();
             body = body.child(
-                h_flex().h(px(30.)).px(px(8.)).gap(px(6.)).child(div().text_size(px(12.)).child("Label")).child(
+                h_flex().h(noshape_ui::md(30.)).px(px(8.)).gap(px(6.)).child(div().text_size(px(12.)).child("Label")).child(
                     div()
                         .id("dt-label")
                         .debug_selector(|| "dt-label".into())
@@ -595,7 +595,7 @@ impl DrawingEditor {
                     h_flex()
                         .id(("dt-row", k))
                         .mt(px(3.))
-                        .h(px(26.))
+                        .h(noshape_ui::md(26.))
                         .joined()
                         .gap(px(4.))
                         .cursor_pointer()
@@ -737,7 +737,7 @@ impl DrawingEditor {
                                         cx.notify();
                                     })))
                                 })
-                                .child(h_flex().mt(px(2.)).h(px(26.)).gap(px(6.)).child(div().text_size(px(12.)).child("Distance:")).child(self.target_distance(&r.x, k, 0, opts.precisions[0], cx)))
+                                .child(h_flex().mt(px(2.)).h(noshape_ui::md(26.)).gap(px(6.)).child(div().text_size(px(12.)).child("Distance:")).child(self.target_distance(&r.x, k, 0, opts.precisions[0], cx)))
                                 .child(h_flex().pt(px(2.)).pb(px(1.)).gap(px(4.)).child(crate::ui::caret(true)).child(div().text_size(px(12.)).child("Y position")))
                                 // Setting one direction hides the other (live 1699, as
                                 // the hole table's).
@@ -750,7 +750,7 @@ impl DrawingEditor {
                                         cx.notify();
                                     })))
                                 })
-                                .child(h_flex().mt(px(2.)).h(px(26.)).gap(px(6.)).child(div().text_size(px(12.)).child("Distance:")).child(self.target_distance(&r.y, k, 1, opts.precisions[1], cx)))
+                                .child(h_flex().mt(px(2.)).h(noshape_ui::md(26.)).gap(px(6.)).child(div().text_size(px(12.)).child("Distance:")).child(self.target_distance(&r.y, k, 1, opts.precisions[1], cx)))
                                 .child(h_flex().pt(px(2.)).child(flip(("dt-flipx", k), "X", opts.flip_x, true, cx)).child(flip(("dt-flipy", k), "Y", opts.flip_y, false, cx)))
                             })
                             .when(opts.angular, |e| {
@@ -779,8 +779,8 @@ impl DrawingEditor {
                                     )
                                 };
                                 e.when(invalid, |e| e.child(div().text_size(px(11.)).text_color(gpui_kit::rgb(0xd0021b)).child("Invalid origin selected. Angle datum target origin must be an arc or circle center.")))
-                                    .child(h_flex().mt(px(5.)).h(px(26.)).gap(px(6.)).child(div().text_size(px(12.)).child("Diameter distance:")).child(self.target_distance(&r.x, k, 0, opts.precisions[0], cx)))
-                                    .child(h_flex().mt(px(2.)).h(px(26.)).child(crate::drawing_chrome::DrCheckbox::new(("dt-radial", k)).label("Radial lines").checked(opts.radial_lines).on_click(cx.listener(move |this, v: &bool, _, cx| {
+                                    .child(h_flex().mt(px(5.)).h(noshape_ui::md(26.)).gap(px(6.)).child(div().text_size(px(12.)).child("Diameter distance:")).child(self.target_distance(&r.x, k, 0, opts.precisions[0], cx)))
+                                    .child(h_flex().mt(px(2.)).h(noshape_ui::md(26.)).child(crate::drawing_chrome::DrCheckbox::new(("dt-radial", k)).label("Radial lines").checked(opts.radial_lines).on_click(cx.listener(move |this, v: &bool, _, cx| {
                                         let v = *v;
                                         if let Some(r) = this.datum_dlg.as_mut().and_then(|d| d.rows.get_mut(k)) {
                                             r.ann.target.get_or_insert_with(Default::default).radial_lines = v;
@@ -794,7 +794,7 @@ impl DrawingEditor {
                                         }
                                         cx.notify();
                                     })))
-                                    .child(h_flex().mt(px(2.)).h(px(26.)).gap(px(6.)).child(div().text_size(px(12.)).child("Angle:")).child(self.target_distance(&r.y, k, 1, opts.precisions[1], cx)))
+                                    .child(h_flex().mt(px(2.)).h(noshape_ui::md(26.)).gap(px(6.)).child(div().text_size(px(12.)).child("Angle:")).child(self.target_distance(&r.y, k, 1, opts.precisions[1], cx)))
                                     // An underlined field (emptied: a grey 1, no error; its DOM's "This field cannot be empty" is never
                                     // shown, live drw-datum-empty-field s22-23) and its Opposite direction button
                                     // (FlipInstancesDirection), on with an origin and two or more instances (a34-1699 10 / 14).
@@ -802,7 +802,7 @@ impl DrawingEditor {
                                         let rev_on = has_origin && opts.instances > 1;
                                         h_flex()
                                             .mt(px(2.))
-                                            .h(px(26.))
+                                            .h(noshape_ui::md(26.))
                                             .gap(px(6.))
                                             .child(div().text_size(px(12.)).child("Instance count:"))
                                             .child(
@@ -934,7 +934,7 @@ impl DrawingEditor {
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
                     h_flex()
-                        .h(px(30.))
+                        .h(noshape_ui::md(30.))
                         .pl(px(11.))
                         .map(noshape_ui::list_header)
                         .map(|d| noshape_ui::padded_header(d, 8.))

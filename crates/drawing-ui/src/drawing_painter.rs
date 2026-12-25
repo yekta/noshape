@@ -55,7 +55,7 @@ impl DrawingEditor {
         let st = self.painter?;
         let pal = p();
         let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut PaintOptions, bool), cx: &mut Context<Self>| {
-            div().h(px(26.)).px(px(6.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(id).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
+            div().h(noshape_ui::md(26.)).px(px(6.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(id).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
                 if let Some(p) = &mut this.painter {
                     f(&mut p.options, *v);
                 }

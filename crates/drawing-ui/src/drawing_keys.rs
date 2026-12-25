@@ -251,7 +251,7 @@ impl DrawingEditor {
             row = row.child(
                 div()
                     .id(SharedString::from(format!("dr-mini-{name}")))
-                    .size(px(30.))
+                    .size(noshape_ui::md(30.))
                     .m(px(2.))
                     .flex()
                     .items_center()

@@ -346,7 +346,7 @@ impl DrawingEditor {
         let editing = d.edit.is_some();
         let picked = d.sections.as_ref().is_some_and(|l| !l.is_empty());
         let none = pattern == NO_PATTERN;
-        let row = |label: &'static str, body: AnyElement| h_flex().h(px(34.)).pl(noshape_ui::inset(5.)).child(div().w(px(56.)).text_size(px(11.5)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(34.)).pl(noshape_ui::inset(5.)).child(div().w(px(56.)).text_size(px(11.5)).child(label)).child(body).into_any_element();
         // Profile tools (live: circle ▾, rectangle ▾, spline, polygon).
         let cur = match &self.tool {
             Tool::Sketch { tool, .. } => Some(*tool),
@@ -383,7 +383,7 @@ impl DrawingEditor {
             .map(|(i, _)| {
                 crate::ui_script::mark(h_flex(), move || format!("list_row:Hatch {}", i + 1))
                     .id(("hd-profile", i))
-                    .h(px(20.))
+                    .h(noshape_ui::xs(20.))
                     .text_size(px(13.))
                     .child(div().flex_1().child(format!("Hatch {}", i + 1)))
                     .when(!editing, |r| r.child(div().id(("hd-profile-x", i)).tooltip(crate::ui::tooltip(format!("Delete hatch {}", i + 1))).px(px(4.)).text_color(gpui_kit::rgb(0x9a9a9a)).cursor_pointer().child("×").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -420,7 +420,7 @@ impl DrawingEditor {
                 .map(|(i, name)| {
                     h_flex()
                         .id(("hd-section", i))
-                        .h(px(20.))
+                        .h(noshape_ui::xs(20.))
                         .text_size(px(13.))
                         .child(div().flex_1().child(name.clone()))
                         .child(div().id(("hd-section-x", i)).px(px(4.)).text_color(gpui_kit::rgb(0x9a9a9a)).cursor_pointer().child("×").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -467,7 +467,7 @@ impl DrawingEditor {
                 // (Live's runner finds it by its tooltip too: live2 drw-hatch-*-patterns.)
                 .map(|d| crate::ui_script::mark(d, || format!("button:{name} patterns")))
                 .flex_1()
-                .h(px(26.))
+                .h(noshape_ui::md(26.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -576,7 +576,7 @@ impl DrawingEditor {
         let swatch = {
             let ed = ed.clone();
             let current = d.color;
-            div().id("hd-color").size(px(22.)).bg(if drawing_color { gpui_kit::rgb(0x000000) } else { swatch_color }).map(|d| noshape_ui::page_swatch(d, if drawing_color { 0 } else { crate::drawing_color::rgb_hex(c) })).when(drawing_color, |e| e.cursor_not_allowed()).when(!drawing_color, |e| {
+            div().id("hd-color").size(noshape_ui::sm(22.)).bg(if drawing_color { gpui_kit::rgb(0x000000) } else { swatch_color }).map(|d| noshape_ui::page_swatch(d, if drawing_color { 0 } else { crate::drawing_color::rgb_hex(c) })).when(drawing_color, |e| e.cursor_not_allowed()).when(!drawing_color, |e| {
                 e.cursor_pointer().on_click(move |ev, window, cx| {
                     let ed = ed.clone();
                     let entries: Vec<MenuEntry> = crate::drawing_drawprops::COLORS
@@ -588,7 +588,7 @@ impl DrawingEditor {
             })
         };
         let color = h_flex()
-            .h(px(34.))
+            .h(noshape_ui::md(34.))
             .pl(noshape_ui::inset(5.))
             .gap(px(8.))
             .child(div().w(px(48.)).text_size(px(11.5)).child("Color"))

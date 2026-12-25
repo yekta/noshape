@@ -228,7 +228,7 @@ impl DrawingEditor {
         };
         let row = |label: &'static str, body: AnyElement, extra: Option<AnyElement>| {
             h_flex()
-                .h(px(28.))
+                .h(noshape_ui::md(28.))
                 .child(div().w(px(85.)).flex_none().pl(noshape_ui::inset(5.)).text_size(px(12.)).text_color(pal.text).child(label))
                 .child(div().flex_1().min_w_0().child(body))
                 .child(div().w(px(26.)).ml(px(2.)).flex_none().children(extra))
@@ -388,7 +388,7 @@ impl DrawingEditor {
         ref_items.push(("Unassigned".into(), unassigned, set_ref(true)));
         let link = Some(match reference {
             None => div()
-                .size(px(26.))
+                .size(noshape_ui::sm(26.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -400,7 +400,7 @@ impl DrawingEditor {
                 .ghost()
                 .small()
                 .w(px(26.))
-                .h(px(26.))
+                .h(noshape_ui::md(26.))
                 .p_0()
                 .child(crate::assets::icon(&crate::assets::icon_path("link"), 16., cx))
                 .tooltip("Switch to reference")

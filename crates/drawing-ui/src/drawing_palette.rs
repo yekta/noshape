@@ -801,7 +801,7 @@ impl DrawingEditor {
                 .into_any_element();
             h_flex()
                 .gap(px(2.))
-                .h(px(32.))
+                .h(noshape_ui::md(32.))
                 .child(crate::ui_script::mark(field(&d.prefix, Some(80.), 30.), || "field:Prefix".into()))
                 .child(crate::ui_script::mark(value_combo, || "field:Quantity".into()))
                 // Live drawing-hole-callout-panel: "Tolerance: <type>".
@@ -858,7 +858,7 @@ impl DrawingEditor {
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.edit_palette(move |d| d.cur.format.dual_fmt.show_unit = Some(!shown), cx)));
             Some(
                 h_flex()
-                    .h(px(34.))
+                    .h(noshape_ui::md(34.))
                     .pl(px(70.))
                     .gap(px(2.))
                     .bg(gpui_kit::rgb(0xf0f0f0))

@@ -112,7 +112,7 @@ impl DrawingEditor {
                 // Live drawing/530: as Table properties' corner buttons.
                 div()
                     .id(("tt-corner", i))
-                    .size(px(26.))
+                    .size(noshape_ui::sm(26.))
                     .p(px(2.))
                     .relative()
                     .cursor_pointer()
@@ -179,19 +179,19 @@ impl DrawingEditor {
                 .child(div().h(px(4.)))
                 .child(row("Rows", &d.rows))
                 .child(row("Columns", &d.cols))
-                .child(div().pl(px(noshape_ui::padded_side(9., 6.))).h(px(26.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("tt-title").label("Title row").checked(title_row).on_click(cx.listener(|this, v: &bool, _, cx| {
+                .child(div().pl(px(noshape_ui::padded_side(9., 6.))).h(noshape_ui::sm(26.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("tt-title").label("Title row").checked(title_row).on_click(cx.listener(|this, v: &bool, _, cx| {
                     if let Some(d) = &mut this.table_tool {
                         d.title_row = *v;
                     }
                     cx.notify();
                 }))))
-                .child(div().pl(px(noshape_ui::padded_side(9., 6.))).h(px(26.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("tt-header").label("Header row").checked(header_row).on_click(cx.listener(|this, v: &bool, _, cx| {
+                .child(div().pl(px(noshape_ui::padded_side(9., 6.))).h(noshape_ui::sm(26.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("tt-header").label("Header row").checked(header_row).on_click(cx.listener(|this, v: &bool, _, cx| {
                     if let Some(d) = &mut this.table_tool {
                         d.header_row = *v;
                     }
                     cx.notify();
                 }))))
-                .child(div().pl(px(noshape_ui::padded_side(11., 6.))).pt(px(4.)).h(px(24.)).text_size(px(12.)).child("Select fixed corner"))
+                .child(div().pl(px(noshape_ui::padded_side(11., 6.))).pt(px(4.)).h(noshape_ui::sm(24.)).text_size(px(12.)).child("Select fixed corner"))
                 .child(h_flex().pl(px(noshape_ui::padded_side(16., 6.))).pt(px(6.)).gap(px(24.)).children(corners))
                 .into_any_element(),
         )

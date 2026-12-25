@@ -164,7 +164,7 @@ impl AssemblyView {
                 div().px(noshape_ui::inset(3.)).pt(px(5.)).child(
                     h_flex()
                         .id("arefl-env")
-                        .min_h(px(26.))
+                        .min_h(noshape_ui::md(26.))
                         .px(px(6.))
                         .gap(px(6.))
                         .rounded(px(noshape_ui::t().radius.small))
@@ -184,7 +184,7 @@ impl AssemblyView {
                         // Live: the 26 px column right of the 194 px row (icon at 443).
                         div()
                             .id("arefl-opposite")
-                            .size(px(26.))
+                            .size(noshape_ui::sm(26.))
                             .flex()
                             .items_center()
                             .justify_center()
@@ -233,7 +233,7 @@ impl AssemblyView {
             div()
                 .id(SharedString::from(format!("arefl-tab-{i}")))
                 .flex_1()
-                .h(px(44.))
+                .h(noshape_ui::lg(44.))
                 .px(px(8.))
                 .flex()
                 .items_center()
@@ -267,7 +267,7 @@ impl AssemblyView {
             2 => {
                 let view = cx.entity();
                 let names: Vec<&'static str> = environment_maps::NAMES.iter().copied().filter(|n| query.is_empty() || n.to_lowercase().contains(&query)).collect();
-                let image_row = h_flex().h(px(28.)).gap_2().text_size(px(13.)).child(div().w(px(48.)).text_color(pal.text_muted).child("Image")).child(
+                let image_row = h_flex().h(noshape_ui::md(28.)).gap_2().text_size(px(13.)).child(div().w(px(48.)).text_color(pal.text_muted).child("Image")).child(
                     div().flex_1().border_b_1().border_color(noshape_ui::rule(rgb(0xd7d7d7))).child(
                         Button::new("arefl-image")
                             .ghost()
@@ -306,7 +306,7 @@ impl AssemblyView {
                     body = body.child(
                         h_flex()
                             .id(SharedString::from(format!("arefl-doc-{i}")))
-                            .h(px(26.))
+                            .h(noshape_ui::md(26.))
                             .px(px(6.))
                             .gap_2()
                             .text_size(px(13.))
@@ -333,14 +333,14 @@ impl AssemblyView {
                 .map(noshape_ui::form_edge)
                 .child(
                     h_flex()
-                        .h(px(29.))
+                        .h(noshape_ui::md(29.))
                         .pl(px(6.))
                         .map(noshape_ui::list_header)
                         .child(noshape_ui::header_name(div(), 0., 13., FontWeight::MEDIUM).text_color(pal.text).child("Select image"))
                         .child(
                             div()
                                 .id("arefl-picker-close")
-                                .size(px(28.))
+                                .size(noshape_ui::sm(28.))
                                 .flex()
                                 .items_center()
                                 .justify_center()

@@ -118,7 +118,7 @@ impl DrawingEditor {
             div()
                 .id(id)
                 .map(|d| crate::ui_script::mark(d, || format!("tab:{label}")))
-                .h(px(26.))
+                .h(noshape_ui::md(26.))
                 .px(px(8.))
                 .flex()
                 .items_center()
@@ -170,7 +170,7 @@ impl DrawingEditor {
                                 .child(
                                     div()
                                         .flex_1()
-                                        .h(px(26.))
+                                        .h(noshape_ui::md(26.))
                                         .px(px(6.))
                                         .flex()
                                         .items_center()
@@ -207,7 +207,7 @@ impl DrawingEditor {
                             b.child(
                                 h_flex()
                                     .mt(px(2.))
-                                    .h(px(22.))
+                                    .h(noshape_ui::md(22.))
                                     .px(px(6.))
                                     .gap(px(6.))
                                     .text_size(px(12.))
@@ -222,7 +222,7 @@ impl DrawingEditor {
                                     }))),
                             )
                         })
-                        .child(div().h(px(26.)).flex().items_center().px(px(4.)).child(crate::drawing_chrome::DrCheckbox::new("auxe-show").label("Show view reference indicator").checked(show).on_click(cx.listener(|this, v: &bool, _, cx| {
+                        .child(div().h(noshape_ui::md(26.)).flex().items_center().px(px(4.)).child(crate::drawing_chrome::DrCheckbox::new("auxe-show").label("Show view reference indicator").checked(show).on_click(cx.listener(|this, v: &bool, _, cx| {
                             if let Some((_, d)) = &mut this.aux_edit {
                                 d.show_ref = *v;
                             }
@@ -242,7 +242,7 @@ impl DrawingEditor {
             div()
                 .id(id)
                 .map(|d| crate::ui_script::mark(d, || format!("tab:{label}")))
-                .h(px(26.))
+                .h(noshape_ui::md(26.))
                 .px(px(8.))
                 .flex()
                 .items_center()
@@ -315,7 +315,7 @@ impl DrawingEditor {
                                 .child(
                                     div()
                                         .flex_1()
-                                        .h(px(26.))
+                                        .h(noshape_ui::md(26.))
                                         .px(px(6.))
                                         .flex()
                                         .items_center()
@@ -369,7 +369,7 @@ impl DrawingEditor {
                                     ),
                             )
                         })
-                        .child(div().h(px(26.)).flex().items_center().px(px(4.)).child(crate::drawing_chrome::DrCheckbox::new("aux-show-ref").label("Show view reference indicator").checked(show).on_click(cx.listener(|this, v: &bool, _, cx| {
+                        .child(div().h(noshape_ui::md(26.)).flex().items_center().px(px(4.)).child(crate::drawing_chrome::DrCheckbox::new("aux-show-ref").label("Show view reference indicator").checked(show).on_click(cx.listener(|this, v: &bool, _, cx| {
                             if let Some(d) = &mut this.aux_dlg {
                                 d.show_ref = *v;
                             }

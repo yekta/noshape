@@ -483,7 +483,7 @@ impl AssemblyView {
         self.ui.np_count = asm.named_positions.len();
         let border = noshape_ui::rule(rgb(0xaaaaaa));
         let head_bg = rgb(0xeaeaea);
-        let cell = |w: f32| div().w(px(w)).h(px(34.)).flex_none().flex().items_center().px(px(6.)).border_r_1().border_b_1().border_color(border).text_size(px(14.));
+        let cell = |w: f32| div().w(px(w)).h(noshape_ui::md(34.)).flex_none().flex().items_center().px(px(6.)).border_r_1().border_b_1().border_color(border).text_size(px(14.));
         let drivers = asm.position_drivers.clone();
         let subs = asm.position_subs.clone();
         let two_level = !drivers.is_empty() || !subs.is_empty();
@@ -599,7 +599,7 @@ impl AssemblyView {
             .child(
                 div().pt(px(4.)).child(
                     div()
-                        .h(px(26.))
+                        .h(noshape_ui::sm(26.))
                         .flex()
                         .items_center()
                         .justify_center()
@@ -655,7 +655,7 @@ impl AssemblyView {
             )
             .child(
                 h_flex()
-                    .h(px(40.))
+                    .h(noshape_ui::lg(40.))
                     .flex_none()
                     .bg(rgb(0xeeeeee))
                     .border_t_1()
@@ -736,7 +736,7 @@ impl AssemblyView {
             list = list.child(
                 h_flex()
                     .id(SharedString::from(format!("npd-m-{}", m.0)))
-                    .h(px(24.))
+                    .h(noshape_ui::sm(24.))
                     .pl(px(6.))
                     .pr(px(5.))
                     .text_size(px(13.33))
@@ -778,7 +778,7 @@ impl AssemblyView {
                     list = list.child(
                         h_flex()
                             .id(SharedString::from(format!("npd-dof-{}-{ix}", m.0)))
-                            .h(px(27.))
+                            .h(noshape_ui::sm(27.))
                             .pl(px(20.))
                             .gap(px(4.))
                             .cursor_pointer()
@@ -849,7 +849,7 @@ pub fn yellow_banner(text: String, done: impl Fn(&ClickEvent, &mut Window, &mut 
     h_flex()
         .id("yellow-banner")
         .occlude()
-        .h(px(28.))
+        .h(noshape_ui::sm(28.))
         .pl(px(10.))
         .pr(px(3.))
         .pt(px(3.))
