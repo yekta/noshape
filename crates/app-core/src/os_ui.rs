@@ -219,11 +219,7 @@ pub fn primary_button(id: impl Into<ElementId>, label: impl Into<SharedString>) 
 
 /// [`primary_button`] that can't do its work yet when `off`; a click on it still arrives.
 pub fn dimmed(button: Button, off: bool) -> Button {
-    match (off, noshape_ui::floating()) {
-        (false, _) => button,
-        (true, true) => noshape_ui::quiet_button(button),
-        (true, false) => button.opacity(noshape_ui::t().opacity.disabled),
-    }
+    noshape_ui::off_button(button, off, noshape_ui::t().opacity.disabled)
 }
 
 /// A button that deletes ("Delete forever").
