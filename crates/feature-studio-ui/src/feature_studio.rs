@@ -1076,7 +1076,7 @@ impl FeatureStudioView {
                         .min_w(px(53.))
                         .bg(bg)
                         .rounded(px(noshape_ui::t().radius.control))
-                        .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.25), offset: point(px(0.), px(1.)), blur_radius: px(3.), spread_radius: px(0.), inset: false }])
+                        .when(!noshape_ui::floating(), |d| d.shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.25), offset: point(px(0.), px(1.)), blur_radius: px(3.), spread_radius: px(0.), inset: false }]))
                         .child(
                             h_flex()
                                 .h(px(20.))
