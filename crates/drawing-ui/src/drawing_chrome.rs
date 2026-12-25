@@ -133,7 +133,7 @@ impl RenderOnce for DrCheckbox {
             .gap(px(if self.native { 6. } else { 9. }))
             .text_size(px(self.label_style.map_or(12., |s| s.0)))
             .text_color(self.label_style.map_or(pal.text, |s| gpui_kit::rgb(s.1)))
-            .when(self.disabled, |d| d.opacity(noshape_ui::faded(0.5)))
+            .when(self.disabled, |d| d.opacity(noshape_ui::greyed(0.5)))
             .when(handler.is_some(), |d| d.cursor_pointer())
             .child(if self.native { crate::os_ui::checkbox_box(checked) } else { custom_box() })
             .children(label)

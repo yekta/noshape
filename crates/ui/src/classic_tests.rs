@@ -220,10 +220,11 @@ fn a_screens_own_buttons_take_the_look() {
 /// What fades keeps its own strength in Classic; the new look has one for what can't be used and one for what stands back.
 #[test]
 fn one_strength_for_what_fades() {
-    themes(|_| assert_eq!([faded(0.25), muted(0.5), whole(0.86)], [0.25, 0.5, 0.86]));
+    themes(|_| assert_eq!([faded(0.25), greyed(0.4), muted(0.5), whole(0.86)], [0.25, 0.4, 0.5, 0.86]));
     for theme in ["light", "dark"] {
         noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
-            assert_eq!([faded(0.25), whole(0.86)], [faded(0.5), 1.]);
+            assert_eq!([faded(0.25), greyed(0.25), whole(0.86)], [faded(0.5), greyed(0.5), 1.]);
+            assert!(faded(0.25) < greyed(0.25));
             assert!(faded(0.25) < muted(0.5) && muted(0.5) < whole(0.86));
         });
     }

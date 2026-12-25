@@ -341,7 +341,7 @@ impl VisibilityDialog {
             .map(noshape_ui::input_box)
             .text_size(px(14.))
             .text_color(if invalid { gpui_kit::rgb(ERROR) } else { pal.text })
-            .when(!enabled, |d| d.opacity(noshape_ui::faded(0.5)).cursor_not_allowed())
+            .when(!enabled, |d| d.opacity(noshape_ui::greyed(0.5)).cursor_not_allowed())
             .when(enabled, |d| d.cursor_pointer())
             .child(div().flex_1().min_w_0().truncate().child(label))
             .child(crate::ui::glyph("ui-caret-down", 9., pal.text))
@@ -438,7 +438,7 @@ impl VisibilityDialog {
             .map(noshape_ui::pane_button)
             .text_size(px(13.))
             .text_color(pal.text)
-            .when(!enabled, |d| d.opacity(noshape_ui::faded(0.5)).cursor_not_allowed())
+            .when(!enabled, |d| d.opacity(noshape_ui::greyed(0.5)).cursor_not_allowed())
             .when(enabled, |d| {
                 d.cursor_pointer().hover(|d| d.bg(gpui_kit::rgb(0xeaeaea))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     act(this);

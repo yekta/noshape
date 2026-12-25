@@ -123,6 +123,12 @@ pub fn off_label<E: Styled>(label: E, off: bool, classic: f32) -> E {
     }
 }
 
+/// A main button a screen draws itself, that has nothing to do while `off` (see [`off_button`]).
+pub fn off_main<E: Styled>(button: E, off: bool, classic: f32) -> E {
+    let button = if off && crate::floating() { button.bg(paint(t().button.off)) } else { button };
+    off_label(button, off, classic)
+}
+
 /// The box, switch or icon in an [`off_label`], paler than its text; Classic dims the whole.
 pub fn off_mark<E: Styled>(mark: E, off: bool) -> E {
     if off && crate::floating() { mark.opacity(t().opacity.disabled) } else { mark }

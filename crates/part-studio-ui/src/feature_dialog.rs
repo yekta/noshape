@@ -3839,7 +3839,7 @@ impl FeatureDialog {
                             .tooltip(crate::ui::tooltip(crate::i18n::spec(s.label)))
                             .tooltip_show_delay(crate::ui::ROW_TIP_DELAY)
                             .min_w_0()
-                            .when(self.read_only, |d| d.opacity(noshape_ui::faded(0.5)))
+                            .when(self.read_only, |d| d.opacity(noshape_ui::greyed(0.5)))
                             .child(Self::tab_stop_element(cb, &focus, Focus::Box))
                             // Right-click > Convert to expression (e.g. `#Length > 3`),
                             // and Unconfigure when configured (live psb 10-21 g).

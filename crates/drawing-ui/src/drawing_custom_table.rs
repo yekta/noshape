@@ -509,7 +509,7 @@ impl DrawingEditor {
                 .border_color(gpui_kit::rgb(0xcccccc))
                 .bg(crate::drawing_view::panel_ground())
                 .text_size(px(14.))
-                .when(!enabled, |b| b.opacity(noshape_ui::faded(0.4)))
+                .when(!enabled, |b| b.opacity(noshape_ui::greyed(0.4)))
                 .when(enabled, |b| b.cursor_pointer().hover(|b| b.bg(p().panel_hover)))
                 .when(pressed && !noshape_ui::floating(), |b| b.bg(gpui_kit::rgb(0xe6e6e6)).child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(p().accent)))
                 .map(noshape_ui::pane_button)

@@ -949,6 +949,8 @@ tokens! {
 tokens! {
     Opacity {
         disabled: f32,
+        /// Text, or a control with a label, that can't be used: it can still be read.
+        label: f32,
         muted: f32,
         /// An item being dragged.
         ghost: f32,
