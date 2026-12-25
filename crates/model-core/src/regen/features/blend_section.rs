@@ -3699,7 +3699,7 @@ fn rolling_ball_by(origin: DVec3, normal: DVec3, sup: &[Support; 2], rad: Radii,
     let e1 = t.any_orthonormal_vector();
     let e2 = t.cross(e1);
     let mut c = guess - t * (guess - origin).dot(t);
-    for step in 0..60 {
+    for _ in 0..60 {
         // (c - foot) · n = r on both, c = origin + a e1 + b e2 (each foot's tangent plane).
         let row = |(f, n): (DVec3, DVec3), r: f64| (n.dot(e1), n.dot(e2), r + (f - origin).dot(n));
         let ((a0, b0, r0), (a1, b1, r1)) = (row(sup[0].foot_by(c, held)?, rad[0]), row(sup[1].foot_by(c, held)?, rad[1]));
@@ -3714,9 +3714,7 @@ fn rolling_ball_by(origin: DVec3, normal: DVec3, sup: &[Support; 2], rad: Radii,
         let next = if held && (next - c).length() > most { c + (next - c) * (most / (next - c).length()) } else { next };
         let moved = (next - c).length();
         c = next;
-        // (Faces almost in line multiply the feet's rounding by 1/sin of their angle: at c2-loft-paths-guides' foot, 1.9°
-        // between its walls, the steps never got under 1e-12.)
-        if moved < most * if step < 12 { 1e-12 } else { 1e-9 } {
+        if moved < most * 1e-12 {
             return Ok((c, [sup[0].foot_by(c, held)?.0, sup[1].foot_by(c, held)?.0]));
         }
     }
@@ -4437,7 +4435,7 @@ fn crease_sections(seam: &(Shape, f64, f64), [from, to]: [&(DVec3, [DVec3; 2]); 
             let slope = (off(phi + 1e-7)? - f) / 1e-7;
             phi -= f / slope;
         }
-        Err(fail("no rolling ball fits"))
+        Err(fail("no rolling ball fits on the edge between two faces"))
     };
     let n = (((to.0 - from.0).length() / (0.25 * r)).ceil() as usize).clamp(2, 40);
     let (mut secs, mut starts) = (Vec::new(), Vec::new());
@@ -5456,7 +5454,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             let mut on = e.faces;
             let offs = carried.unwrap_or([e.sup[0].off_face(centre), e.sup[1].off_face(centre)]);
             if carried.is_some() && offs[0] == offs[1] {
-                return Err(fail("no rolling ball fits"));
+                return Err(fail("no rolling ball fits: it leaves both faces at once"));
             }
             if offs[0] != offs[1] && plane.is_none() {
                 let j = if offs[0] { 0 } else { 1 };
@@ -5479,7 +5477,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                         sup_k = Some(sup);
                     }
                     None if carried.is_some() => {
-                        return Err(fail("no rolling ball fits"));
+                        return Err(fail("no rolling ball fits on the face beside"));
                     }
                     None => {}
                 }
