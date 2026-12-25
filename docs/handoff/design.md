@@ -2,10 +2,9 @@
 
 ## NOW: the build with the lead's points is made, look at its pictures
 parked/design-screens = noshape-wt/design-ui, **`5a7707122d`**, 51 commits on look-narrow's **`ba2c669b2b`** (branch `design-before-narrow` = the
-old stack on look-screens; look-narrow itself is at `0829018487` now). At 10:27 two units of the commit before, **`a5a43ece88`**, still waited for
-their host's slot (spark's queue was psui, mine, look, skasm; ymini's was psui-uf3 first), nothing of them has run yet:
-- `design-round12` (`round12.out`): the 19 scenes of `l12s.txt`, light and dark, into `s12l` and `s12d`, with the app of `a5a43ece88` on spark (`~/tmp/design/app`).
-- `design-checks12` (`checks12.out`): clippy, then the tests of theme, ui, app-core, variable-studio, assembly / drawing / part-studio / app on ymini, from the frozen copy.
+old stack on look-screens; look-narrow itself is at `0829018487` now). Two units of the commit before, **`a5a43ece88`**:
+- `design-round12` DONE 10:32, all 38 pictures there, **none looked at yet**: the 19 scenes of `l12s.txt`, light and dark, into `s12l` and `s12d`, with the app of `a5a43ece88` on spark (`~/tmp/design/app`).
+- `design-checks12` (`checks12.out`), still open at 10:33 (its end is awaited by a background waiter): clippy, then the tests of theme, ui, app-core, variable-studio, assembly / drawing / part-studio / app on ymini, from the frozen copy.
 
 **`5a7707122d` is NOT compiled and not guarded yet** (syntax clean only); new look only, found in group 5's pictures of the last build:
 - Drawing's Insert view (empty and full) and "Select a part or assembly" (= the Create Drawing picture): 12 px margins, 26 px fields in 34 px rows, both tab rows as
