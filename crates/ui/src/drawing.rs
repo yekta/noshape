@@ -117,5 +117,5 @@ pub fn sheet_name<E: Styled>(chip: E) -> E {
         return chip;
     }
     let t = t();
-    chip.top(px(t.space.xxs)).left(px(t.shell.gap + t.space.xxs)).px(px(t.space.sm)).rounded(px(t.radius.control)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
+    chip.top(px(t.space.xxs)).left(px(t.shell.gap + t.space.xxs)).px(px(t.space.sm)).rounded(px(t.size.xs.radius)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
 }
