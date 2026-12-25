@@ -5,9 +5,9 @@ when a line here points there).
 
 ## Now
 
-**State 12-25 19:04.** Orders in force: the lead's of about 18:19: b6's full check, b7, hm1224-lowlevel's rule against qa's table (both
-sides right), then the differing takes by cause, most frequent first; **report when b6 is on main, five lines at most.** At most one
-ticket per Mac, at most 40 lines per command cut to 160 characters, hand off at 180k and end the turn.
+**State 12-25 19:44.** Orders in force: the lead's of 19:15: b6 on main and the report (five lines at most, message_agent), b8, sketch-trim-drag
+with b6 and b7 on one idle host, then the differing takes by cause. At most 40 lines of output per command cut to 160 characters, source files only
+in the ranges needed, hand off at 180k and end the turn. If b6 fails again with the link error: tell the lead at once.
 
 **On main:** b5 (6916478908), edgemid (c72283d667, 30145f538d, d9d680b61d). EDGEMID-APP-MISS stays open until qa's hover dump at s392 on
 a build with d9d680b61d shows the middle lit.
@@ -25,35 +25,39 @@ job there went through at 18:58, so not b6): queued again about 19:06 (unit skas
   the second click, wakes nothing. hm1225-lowpath (true jumps, detours, 6/9/12 px beside) is to confirm it: wait for it, then replace
   the share in inference.rs (`constraints_shown`, `a.y > la.y * 0.36`) by the woken upright, with qa's seven steps and crossway as tests.
 
-**b7 = agent/skasm-b7, HEAD d7e7e369f8, on b6's old b70e54c588, NOT queued.** One fix per commit, nine:
-- 4f01e7ae6c DRAG-HOLD-CLICK: the click after a drag that moved geometry acts. hm1219-splhandle t1/t2 differ at the swallowed click: known.
-- 92e7b848a3 LINE-UNDER-LINE-VERTICAL: a line drawn under the last one takes VERTICAL between the ends when the pointer walked there (two
-  moves or more). Not an upright line below an upright one (sketch-line-started-on-line-off-midpoint-3mm, -12mm s22: b7's first run
-  got them worse; both match now).
-- db69caddac a free polygon dragged. d7e7e369f8 its clicked middle dragged selects nothing (it box-selected).
-- cc2ae7a340 the Origin's reach. 7c5f09a9da a centre point arc's start isn't level with its own free centre.
-- 745b068747 an ellipse's radius isn't level or plumb with a line's end lit before (hm1224-rare-snap s127, both takes match; 59 ellipse
-  takes, none worse). 643a1aff1f a point exactly 8 px off is picked (hm1224-dimfil: both takes match in full, 355 of 355).
-- First full run (before the last four changes): suites green, 13 better, 4 worse (b7q-first.cmp): splhandle, the two above, and
-  sketch-trim-drag, which fails at another step on every host (8, 12, 16; an old take without move counts): not judged; play it a few
-  times on one idle host with b6 and b7 before b7 lands.
-- **Running by itself since 19:04:** unit skasm-chain7, ymini: all suites, then 3,087 takes -> b7y.log, b7q.res, **b7q.cmp** (against b5p.res).
-- Then, after b6 is on main: check out agent/skasm-b7 in skasm-next, rebase on main, scene tests, land.
+**b7 = the nine commits up to d7e7e369f8, NOT queued.** Its full run (ymini, 19:39): solver 79 + 277, scene 695, UI 1,439 passed; 3,087 takes: better 14,
+worse 8: hm1219-splhandle t1 (known), sketch-trim-drag (below) and hm1218-patclick a, d, f (six takes; cause: 643a1aff1f's 8 px square counted a rectangle's
+corner exactly 8 px BELOW the pointer, so the upright sides weren't picked). Live's square is half-open: 8 px left (dimfil s417) in, 8 px below out.
+Fixed in the fixup commit 9f4f1edee4 on agent/skasm-b8 (test `a_point_8_px_left_of_the_pointer_is_in_its_square_8_px_below_it_isnt`).
 
-**b8 = agent/skasm-b8, checked out in worktree skasm-edgemid (same commit as b7, nothing in it yet): sketch clicks that take what is lit.**
-live2 answered (relay 18:46, hm1225-nohover-a/-b, 28 cells, two takes): a press right after a jump takes the same as a hovered click in
-every cell, worked out from where the pointer is; another edge lit just before is never picked. Middle at 0 and 5.5 px, edge at 9 px,
-end at 0 and 5 px. Plan: ONE rule at the top of the ToolDown handler in part-studio-ui sketch.rs: when `viewport.hover_settled()` is false,
-set `self.hover` from the position (other_sketch_point_at, a model vertex by position, the edge's middle for tools that take it,
-model_edge_at, the Origin, model_face_at; a plane already lit stays when nothing else is there), then the code as it is. Sites it covers:
-~2647 region, 2703 Ctrl press, 2715 Use, 2794 Offset on a face, 2814 Offset / Dimension on edge and plane, 2844 to 2852 Select. Tests: GPU UI
-tests (`gpu_pointer`) that light another edge, jump and press at once: Use, Offset, Dimension, Select on edge, vertex, middle. Then the
-nohover takes once they are on main. Tell psui if the pattern exists with no sketch open.
+**b8 = agent/skasm-b8 in worktree skasm-edgemid, HEAD 4d667e10d2, on b7:**
+- 9f4f1edee4, fixup for b7's 643a1aff1f: goes into b7 (rebase --autosquash), not b8.
+- 6c05db3159, hm1224-lowlevel's real rule (relay 19:18, hm1225-lowpath t1): `InferenceContext::passed` = the lines woken when the line's start was clicked
+  (`passed_to_start`); a level line across an upright one drawn downward is PERPENDICULAR only if that was passed, no height or share. With Show constraints
+  on and the upright ending level with the Origin: HORIZONTAL (kept). It replaces b6's 0.36. The first run without the Show constraints clause: of 73 takes
+  (low.lst) only lowlevel t1/t2 s81 and lowicons t1/t2 s189 wrong, both that clause; te150g-p2 was open before. hm1224-lowlevel s325 (P, low on a 15 mm
+  upright, t1 = t2) may still differ. Put hm1225-lowpath t1/t2 into the list once they are on main.
+- 4d667e10d2, WIP: `hover_by_place` / `reference_at` in part_studio/sketch.rs, called at the top of ToolDown when `hover_settled()` is false (not for drawing
+  tools, a held hover, a lit glyph or value). Test `a_press_right_after_a_jump_takes_what_lies_there` (17 picks, each hovered and right after a jump, then
+  Use on the edge once more). Without the rule three Use picks go wrong. With it only the first case fails, Use on the edge: after the jump the whole
+  face's loop. Suspected: the view still moving after the sketch opens (the settle added didn't cure it). A temporary line `eprintln!("DBG …")` shows
+  pointer, known pick, edge and animating: read it in u7.txt, then TAKE IT OUT.
+- The four hm1225-lowgrid json files untracked in that worktree are origin/main's: delete them (by name) before the rebase.
 
-**Asked live2:** SPLINE-SECOND-LEVEL (relay 18:39; hm1225-spllevel, 21 cells, behind lowpath): hm1224-rare-level s205: ours levels a spline's
-second point with its own free first point 5 px off, live doesn't; with the first point on a line's end live does (sketch-used-click-spline).
+**Running at the hand-off (/root/tmp/skasm):** go1.sh (u7.sh = the jump test → u7.log, u7.txt; then dbg7.sh over low.lst, patclick, dimfil → dbg.res),
+go2.sh (solver → s7.log, scene → t8.txt), both on vibe2; unit skasm-trim5 (ymini, after the tickets before it: sketch-trim-drag five times each with b6's
+and b7's player → trim5.txt, trim5/; then run trim5c.sh, which compares them; trim5.log's own comparison is empty). Watcher for b6 in the land queue.
 
-**Next:** b6 on main and the report; b7; lowpath's rule; b8; spllevel; then the takes below.
+**Tell psui (not sent: psui was at 171k and working):** with no sketch a click makes its own pick, so it goes by place; only app code in part_studio/mod.rs
+~3444 (`match &self.hover`, a lit midpoint) takes what is lit. By reading, a fast move clears the lit item, so probably no fault: a check for psui, not a ticket.
+
+**Next:** b6 on main and the report; then b7 (in skasm-next: agent/skasm-b7, fixup in, rebase on main, scene tests, patclick and dimfil in the player, land);
+b8's test, then its full run (suites + sel7.lst); SPLINE-SECOND-LEVEL (hm1225-spllevel, asked, see the relay).
+
+**Differing takes, read 19:20:** of the 148 with b6, 28 (24 recordings) weren't noted before. No new cause to fix: 4 match with b7, the rest are in known.txt, under
+0.1 mm, or single oddities. Unexplained: rim592-mirror-vs-b590 s67 (live TANGENT, ours none), tc586b-rim-offset-from-line s15 (radius 9.618 / 9.982), both clicked
+by screen pixel. The three TAKE-SKETCH tickets are closed on main (d0a0888e42).
+
 The differing takes: 148 of 3,049 with b6 (b6q.res). Judged since: hm1218-parx s161 (matched in the app: the player's), skdim18-circle-rims-normal
    s19 (live's record is mid-change), hm1225-spline-chord s278 (7.5 px, on the edge of a reach), hm1225-poly-drag2 s69 (0.05 mm), tc583 s37 and
    sk36-trim-dimensioned-line s16 (one old take each): no targets. Older notes, with b5: 152 of 3,049, 121 recordings. **Correction: "0.0001 mm (rounding)" was wrong.** A geometry that
