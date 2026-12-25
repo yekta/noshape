@@ -9361,9 +9361,10 @@ fn dim_label_hit(cid: noshape_sketch::ConstraintId) -> u64 {
     DIM_LABEL_HIT | cid.0 as u64
 }
 
-/// The plate a dimension's value lies on, its middle and half size from the text box's: the text and about 6 px round it.
+/// The plate a dimension's value lies on, its middle and half size from the text box's: the text and about 6 px round it
+/// (below it 14 px and less than 14.5 from the middle: live2 hm1224-dimown4, two takes).
 fn dim_label_plate(middle: DVec2, half: DVec2) -> (DVec2, DVec2) {
-    (middle + DVec2::new(0.0, 1.5), DVec2::new(half.x + 0.5, 12.0))
+    (middle + DVec2::new(0.0, 1.875), DVec2::new(half.x + 0.5, 12.375))
 }
 
 /// The dimension a label id is for.

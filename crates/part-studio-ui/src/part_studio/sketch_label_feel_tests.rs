@@ -577,6 +577,8 @@ fn a_dimensions_value_gives_way_to_a_line_past_its_plate(cx: &mut TestAppContext
         (-8., false, (0., -14.), false),
         (13., false, (0., 13.), false),
         (18., false, (0., 15.), true),
+        (14., false, (0., 10.), false),
+        (14.5, false, (0., 10.), true),
         (16.5, false, (0., 10.), false),
         (17.5, false, (0., 10.), false),
         (-side - 2., true, (-side, 0.), true),
