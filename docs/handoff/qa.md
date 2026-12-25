@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-25 11:08)
+# QA handoff (agent qa; current state only, updated 2026-12-25 11:46)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,28 +7,27 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-25 11:08 UTC)
-v0.4.113 is out. **Now: main b1e3f68935 (s = b1e3f689) against v0.4.113 for the 17:00 release; the lead names the candidate by 12:00** (expected in it: skasm's stack, psui's triad, core-reach, look-screens, bool-endless). Alerts /tmp/lead/qa-alerts are read up to line 3003 (never grep them by "09:": every day is in there). Waiter: bin/wait5.sh, armed 10:30.
+## RESUME HERE (12-25 11:46 UTC)
+**The 17:00 release is v0.4.114 = release/v0.4.114, 9092bc31ff24ec9209e69540848bea821e83da42** (s = 9092bc31): main d5e3896995 + skasm's undo fix. CI 51779614579. **The lead needs GO or NO by 16:30, and anything red at once** (message_agent; background turns don't reach it).
+Everything was started at 11:44 with `LOOKOF=5e201da0 bin/start114.sh <sha> 51779614579`. Alerts /tmp/lead/qa-alerts, read up to line 3026 (`tail -n +3027`). Waiter: `bash /root/qa-scratch/bin/wait5.sh` in the background, once at a time. Baseline: v0.4.113 (ready).
 
-**OCCT 0043-0046 were installed everywhere at 07:25** (old files: *.pre0043). macOS CLI of main: with them. Linux CLIs, vibe2 ~/keep/qa/clis: b1e3f689 with, b1e3f689-lib0042 without, fb6ed549 = v0.4.113.
+**The lead's order, and where each result lands** (under /root/qa-scratch):
+1. The five ev1211-tile-over-*-undo-redo takes (skasm's fix): suites/main1224/9092bc31-undo.txt (qa-takes-9092bc31, once the app is built).
+2. core's fillets: qa-candfil-9092bc31 (bin/candfil.sh, waits for the macOS CLI): linear-rail 2 mm compat/refix-9092bc31-rail.txt, crash957 and the slow refusals -slow3.txt, Fillet 4 -dh.txt, neg972 and the 61 picks -picks.txt. qa-cand43: 322 + 14 + 11 + 43 picks. Expected as on core's CLI (label core1344, 11:06-11:10): linear-rail 0.62 -> 0.72 s, crash957 0.04 -> 0.34 (passes, time it once more in turns), Fillet 4 0.19 -> 0.14, neg972 closed, 2 rib-wrap picks no longer Ok (Error in v0.4.113 too), 322 picks 0 worse and 35 newly Ok.
+3. Ok to Error and shapes of all documents: qa-cand-, qa-shapes-, qa-priv-9092bc31 (private ones on vibe2 only).
+4. Feature times: qa-mac-9092bc31 on ymini (britatap, 4288 features, MACDIFF). hat8 again when vibe2 is calm.
+5. The old look, light and dark: compared on 5e201da096, taken over by bin/lookof.sh (only core's modelling and the undo fix came after it, no picture changes). qa-lookrest (bin/lookrest.sh): part 3 plays first, parts 1, 2, 4, 5, 6 go behind the undo takes; result suites/oldlook/5e201da0.txt -> 9092bc31.txt. **look-screens changed many shared parts: judge every new difference by its commit, meant or not.**
+6. Sketch takes: 80 in suites/main1224/new-1225b.list -> 9092bc31-new1225b.txt, then touched1, touched2, again (bin/lastround.sh).
+7. Shell picks: qa-picks-9092bc31 on ymini2 -> macpicks/changed-9092bc31.txt, shellbody/chg-9092bc31.txt; qa-slowtwo-9092bc31 then times the two slow refusals three times in turns, limit 300 s -> compat/9092bc31-slowtwo.txt.
+   On 5e201da096, stopped after 442 of 1688 picks: c2-extension-spring 1 mm outwards Error 87 s -> over 120 s, c2-config-parts-sprockets 2 mm outwards 76 -> 126 s. bool: they vary by up to 40 % in v0.4.113 too. Only slowtwo decides. The first 16 Shells by body were the same as v0.4.113's.
+- Verdict: `bin/cand1225.sh verdict 9092bc31ff24ec9209e69540848bea821e83da42`. Leave the exempt picks out (store/exempt33.json).
+- vibe2 builds of this sha skip the build slot (compat/cut-first, lead: this version only). **macOS CLI: at 11:45 waiting on ymini behind psui (2), look and core**; all Mac checks wait for it. mac-first.sh is the lead's.
+- Runs on 5e201da096 but the old look are stopped. A Mac timing script without env.sh takes only the timing lock (railfirst, slow3, refix); featspeed, abymini and latepicks still take a build ticket, so that no build runs beside them.
+- Next command if nothing has fired: `date -u; tail -n +3027 /tmp/lead/qa-alerts; systemctl list-units 'qa-*9092bc31*'`.
 
-**The lead (12-25, 11:0x): the commit comes between 11:45 and 12:00.** In it: look-screens (main 5e201da096, tests green), core's fillet fix (6c1f6dd688, in its land check since 11:04), skasm's undo fix (f0743dec1d, b606675ce3: a must; main's first Ctrl+Z does nothing after a line started on the Origin and Escape).
-Running since 11:00-11:06, all units:
-1. qa-corerun: core's fix on core's own CLI (label core1344: built 13:44 Mac time, before the last rebase and one collapsed `if`; `bin/corerun.sh`). linear-rail 2 mm alone passes: medians 0.62 -> 0.72 s. The candidate's build repeats all of it: `bin/refix.sh <sha>`, `bin/slow3.sh <sha>` (start114.sh runs only the sizes part).
-2. On main 5e201da096 (kernel of 580aa28237): qa-clis-, qa-picks-, qa-mac-5e201da0 (bin/last113.sh) and qa-takesb-5e201da0 (bin/apptakes.sh: 80 takes, suites/main1224/new-1225b.list).
-3. **qa-look-main2: the old look once more, v0.4.113 against 5e201da096, light and dark** (the lead: the biggest risk for the old look, look-screens changed many shared parts) -> suites/oldlook/5e201da0.txt. Every new difference: which commit, meant or not. The fillet and undo commits change no pictures.
-4. **When the undo fix is in: first the ev1211-tile-over-*-undo-redo takes** (all five: suites/main1224/undo.list), `bin/apptakes.sh <sha> undo suites/main1224/undo.list 1`.
+**Known, not faults:** pictures doc-help-menu 04, fs-profile-total-badge 14 and 16, docs-import-modal-options dark 06-12 (clock, measured times, or v0.4.113 differs from itself); sm-hem-edge 06 is as live (psui's 1d5c8f90b4). 1844be5804's compare: 10 real, all these, 1665 the same, plane clicks 18 of 18.
+**Tickets** FILLET-DRAFT-HANG-SPEED and FILLET-SLIT-NEG972: core's fix is on main (d5e3896995); close both when 2. passes. ymini2 qa-cut is a link to qa-cut-keep (put back 10:59; mac-prune.sh skips links now).
 
-**Pictures of 1844be5804: judged and told to the lead (11:05).** doc-help-menu 04, fs-profile-total-badge 14 and 16: no commit, clock and measured times. sm-hem-edge 06: psui's c65077c3ff, meant for the marker; the lead asks psui whether nothing lit there is right (pictures: vibe2 ~/keep/qa/hem-pair/{before,after}.{light,dark}.png). Parts 1-5 of 6 done, no other real difference; qa-look-main ends with part 6.
-ymini2's link agents/qa-cut -> qa-cut-keep had vanished (10:59); put back, mac-prune.sh skips links now.
-
-**Sprocket Shells: bool's now** (it counts instructions on ymini2 for v0.4.113, main and bool-endless, tells the lead and files a ticket if one is needed). It looks like the busy machines, not 0043-0046. qa-spro, qa-sprolib2 and qa-endcli are stopped; nothing of mine is left to run.
-
-**First: core's next commit** (branch parked/core-regr; it sends the full sha and its worktree on ymini2). Then `bin/corecli.sh <full sha> <worktree>` as unit qa-corecli-<s> takes core's own CLI, or `bin/refix.sh <full sha>` builds one. Results: compat/refix-<s>-{slow3,dh,picks,slow}.txt, shellbody/fil-<s>.txt, compat/<s>-{core14,slow11,sizes}.txt.
-- **core sends it once linear-rail 2 mm is under 0.76 s** (fewer sections on the ball's way off the part, 15,000 Boolean steps). corecli.sh times that pick first (bin/railfirst.sh, own alert, tell core the number), then the rest, then bin/fixdiff.py lists every body that differs from 75ae248b's (compat/<s>-fixdiff.txt): check those for open edges. linear-rail 1 mm must still build. The 12 lost picks: FILLET-BESIDE-CURVED-WALL (P3, core); clamp-hms (0, 0, 24.2797) at 2 mm is lost the same way.
-- The lead's order: linear-rail 2 mm, Fillet 4, neg972, screws alone, the 61 newly Ok picks. An Error in both versions may take 0.3 s longer. All right = tell core it may queue; anything wrong = core and the lead at once.
-- **75ae248b2a (reported 09:11): only c2-config-parts-linear-rail 2 mm with propagation is wrong**, over 60 s against 0.46 s. Alone, median of five: Fillet 4 0.127 -> 0.102 s, screws 0.50 -> 0.69, crash957 0.03 -> 0.25, extension-spring 0.07 -> 0.07, linear-rail 0.5 mm 0.56 -> 0.38, draft-segv 2 mm 0.19 -> 0.17. neg972 closed. 59 of the 61 still Ok (c2-rib-wrap's two fail in v0.4.113 too). 2 and 0.5 mm: 0 worse, 35 newly Ok. core's 12 refused picks (shellbody/core14.list) all fail in v0.4.113 as well, quickly: no block.
-- Tickets FILLET-DRAFT-HANG-SPEED and FILLET-SLIT-NEG972 close when the fix is on main.
 
 **Results (main b1e3f689 against v0.4.113)**
 | check | result |
