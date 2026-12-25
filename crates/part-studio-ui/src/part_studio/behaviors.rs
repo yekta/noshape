@@ -229,6 +229,8 @@ pub struct UiState {
     pub sketch_hover_held_at: Option<DVec2>,
     /// Where the sketch's last press was, until its release.
     pub sketch_pressed_at: Option<DVec2>,
+    /// The hover is what `hover_by_place` found at the press, until its release.
+    pub hover_of_press: bool,
     /// What stays lit while the hover is held.
     pub sketch_hover_kept: Option<noshape_sketch::EntityId>,
     /// The hold is an Esc's that ended a chain mid-shape: only a real move ends it (a move in place doesn't).
@@ -1031,6 +1033,7 @@ impl UiState {
             sketch_hover_held_at: None,
             sketch_hover_kept: None,
             sketch_pressed_at: None,
+            hover_of_press: false,
             sketch_hover_held_by_esc: false,
             sketch_hover_spent: None,
             not_solved_closed_at: None,

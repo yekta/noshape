@@ -445,3 +445,21 @@ fn plays_live_sketch_takes(cx: &mut TestAppContext) {
         std::fs::write(out.join(format!("{name}.json")), played.to_string()).unwrap();
     }
 }
+
+/// A press before the hover is back lights what it takes only until its release: left lit, that line's glyphs would take
+/// the next quick click beside it. Two level lines, one clicked, the other Shift+clicked after a jump: both selected.
+#[gpui::test]
+fn a_quick_click_beside_the_line_just_clicked_takes_its_own_line(cx: &mut TestAppContext) {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/ui-parity");
+    let read = |f: &str| -> Value { serde_json::from_str(&std::fs::read_to_string(dir.join(f)).unwrap()).unwrap() };
+    // The recording's steps for its fifth and sixth lines alone.
+    let part = |mut take: Value| {
+        let steps = take["steps"].as_array().unwrap();
+        take["steps"] = steps.iter().enumerate().filter(|(i, _)| matches!(i + 1, 1..=8 | 57..=80 | 180..=188)).map(|x| x.1.clone()).collect();
+        take
+    };
+    let (take, live) = (part(read("hm1219-sktools4-equal--t1.json")), part(read("live/hm1219-sktools4-equal--t1.json")));
+    let played = play(cx, None, &take, &live);
+    let last = played["steps"].as_array().and_then(|s| s.last()).unwrap();
+    assert_eq!(last["state"]["selection"]["count"], 2, "{last}");
+}

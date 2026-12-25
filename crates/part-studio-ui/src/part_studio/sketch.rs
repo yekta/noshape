@@ -3041,6 +3041,13 @@ impl PartStudioView {
                     let moved = dragged.filter(|_| pressed_at.is_some_and(|at| at.distance(*position) > 3.0));
                     self.hold_sketch_hover(*position);
                     self.keep_sketch_hover(moved);
+                } else if std::mem::take(&mut self.ui.hover_of_press) && !self.viewport.read(cx).hover_settled() {
+                    // What the press found by place is its own: left lit, its glyphs would take the next quick click
+                    // beside it (live2 hm1219-sktools4-equal s188).
+                    self.hover = None;
+                    if let Some(ed) = &mut self.sketch {
+                        ed.hover = None;
+                    }
                 }
                 // A fillet / chamfer made by a drag's release opens its box (live sketch-tools-1123).
                 self.sync_dim_edit(window, cx);
@@ -4371,6 +4378,7 @@ impl PartStudioView {
     /// click there takes, never what lit where the pointer was (live2 hm1225-nohover-a and -b, 28 cells, two takes). A
     /// drawing tool goes by the cursor already; a lit glyph or value keeps the press.
     fn hover_by_place(&mut self, position: DVec2, vp: &Entity<Viewport>, cx: &App) {
+        self.ui.hover_of_press = false;
         let Some(ed) = &self.sketch else { return };
         let held = self.ui.sketch_hover_held_at.is_some_and(|at| at.distance(position) <= 0.5);
         let overlay = ed.hover_constraint.is_some() || ed.pressed_label.is_some() || ed.pressed_glyph.is_some();
@@ -4388,6 +4396,7 @@ impl PartStudioView {
         };
         let use_face = self.sketch.as_ref().is_some_and(|s| s.tool == Tool::Use) && matches!(under, Some(Reference::Face(_)));
         self.hover = under.filter(|r| !self.parallel_to_sketch_plane(r) && (use_face || !self.is_own_sketch_plane(r, cx)));
+        self.ui.hover_of_press = true;
     }
 
     /// What lies at `position`, without the GPU: the open sketch's entity in reach, another sketch's point, the Origin, a
