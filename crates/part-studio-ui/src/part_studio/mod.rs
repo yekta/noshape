@@ -2761,6 +2761,9 @@ impl PartStudioView {
             e.history.dragging = true;
         }
         self.dispatch_viewport_event(vp, ev, window, cx);
+        if let Some((sel, dialog)) = &before_box {
+            self.ui.click_off = self.sketch.is_none() && dialog.is_none() && *sel != self.selection && vp.read(cx).press_began_long();
+        }
         // Nor the focus: a dialog's toggle or field keeps it (live cp227-drag-on s32, lp226-type-then-drag s32).
         if let Some((sel, Some((params, left, tabbed, focused)))) = before_box
             && let Some(e) = &self.edit
@@ -3386,6 +3389,8 @@ impl PartStudioView {
                     self.section_pick(&t.reference, window, cx);
                 }
             }
+            // Live2 hm1225-boxout-ps (two takes alike): as in a sketch.
+            ViewportEvent::Click { .. } if std::mem::take(&mut self.ui.click_off) && self.edit.is_none() => {}
             ViewportEvent::Click { pick, position, modifiers } => {
                 if self.ui.measure_pinned {
                     self.ui.measure_keyboard_left = true;

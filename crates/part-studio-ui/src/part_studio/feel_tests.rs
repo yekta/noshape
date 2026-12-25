@@ -1021,6 +1021,78 @@ fn a_box_drag_lights_nothing_and_selects_at_release(cx: &mut TestAppContext) {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+/// Live2 hm1225-boxout-ps (two takes alike), outside a sketch with a face selected: a box begun as a long press adds what
+/// it takes and the next click does nothing, the second clears; after a quick box the first clears, as after a slow one
+/// that takes nothing.
+#[gpui::test]
+fn a_part_studio_box_begun_as_a_long_press_takes_the_next_click(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view, _top, _) = block_part(cx, "box-long-press");
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let (lo, hi) = cx.update(|cx| {
+        let v = view.read(cx);
+        let b = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).unwrap();
+        let vp = v.viewport.read(cx);
+        let s: Vec<DVec2> = b.mesh.positions.iter().filter_map(|q| vp.project(glam::DVec3::new(q[0] as f64, q[1] as f64, q[2] as f64))).collect();
+        (s.iter().fold(DVec2::splat(f64::MAX), |m, p| m.min(*p)), s.iter().fold(DVec2::splat(f64::MIN), |m, p| m.max(*p)))
+    });
+    let pointer = Pointer::new(cx, window, &view);
+    let clock = std::rc::Rc::new(std::cell::Cell::new(cx.update(|cx| pointer.vp.read(cx).now())));
+    let c = clock.clone();
+    cx.update(|cx| pointer.vp.update(cx, |vp, _| vp.set_clock(move || c.get())));
+    let later = |ms: u64| clock.set(clock.get() + std::time::Duration::from_millis(ms));
+    let lit = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).hover.clone());
+    let picked = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).selection.len());
+    pointer.move_to(cx, &view, (lo + hi) * 0.5);
+    let face = lit(cx).expect("the part's middle lights");
+    // A box's start beside the part, its way across the part or away from it.
+    let (start, across) = [(DVec2::new(lo.x - 40.0, lo.y - 40.0), hi), (DVec2::new(hi.x + 40.0, lo.y - 40.0), DVec2::new(lo.x, hi.y)), (DVec2::new(lo.x - 40.0, hi.y + 40.0), DVec2::new(hi.x, lo.y)), (DVec2::new(hi.x + 40.0, hi.y + 40.0), lo)]
+        .into_iter()
+        .find(|(s, _)| {
+            pointer.move_to(cx, &view, *s);
+            lit(cx).is_none()
+        })
+        .expect("a spot beside the part where nothing lights");
+    let into = across + (across - start).normalize() * 40.0;
+    let away = start + (start - across).normalize() * 30.0;
+    let mut wrong = Vec::new();
+    // (Where it is 450 ms after the press, where it is let go; whether the box takes something, and the next click.)
+    for (gone, to, takes, long) in [(8.0, into, true, true), (0.0, into, true, true), (16.0, into, true, false), (8.0, away, false, false)] {
+        cx.update(|cx| view.update(cx, |v, _| v.selection = vec![face.clone()]));
+        later(2000);
+        pointer.move_to(cx, &view, start);
+        let dir = (to - start).normalize();
+        let down = pointer.window_point(cx, start);
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_down(down, gpui_kit::MouseButton::Left, Modifiers::default());
+        for (ms, at) in [(200, start + dir * gone * 0.5), (250, start + dir * gone), (300, (start + to) * 0.5), (100, to)] {
+            later(ms);
+            let at = pointer.window_point(cx, at);
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(at, Some(gpui_kit::MouseButton::Left), Modifiers::default());
+            pointer.frames(cx, &view);
+        }
+        let up = pointer.window_point(cx, to);
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_up(up, gpui_kit::MouseButton::Left, Modifiers::default());
+        pointer.settle(cx, &view);
+        let boxed = picked(cx);
+        if (boxed > 1) != takes {
+            wrong.push(format!("{gone} px to {to}: {boxed} selected by the box"));
+        }
+        later(2000);
+        pointer.click(cx, &view, start);
+        let first = picked(cx);
+        if first != if long { boxed } else { 0 } {
+            wrong.push(format!("{gone} px to {to}: {boxed} selected, {first} after the first click"));
+        }
+        later(2000);
+        pointer.click(cx, &view, start);
+        if picked(cx) != 0 {
+            wrong.push(format!("{gone} px to {to}: {} after the second click", picked(cx)));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 /// Live feel-box-drag-over-front-plane (B472): a box dragged from empty space (lower right) to over the Front plane, held,
 /// lights and selects nothing; released, it still selects nothing.
 #[gpui::test]

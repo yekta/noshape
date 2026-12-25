@@ -523,6 +523,8 @@ pub struct Viewport {
     /// first pixel and still opens the menu on release within 4 px and 1 s). None before any press (a view's tests
     /// that send their own events hold nothing).
     press_at: Option<Instant>,
+    /// The left press held now, or the last one.
+    press_hold: Option<noshape_scene::sketch_mode::PressHold>,
     /// A tool's left press no move has dragged yet: moves within its first [`LEFT_DRAG_TIME`] keep it a press.
     tool_press_still: bool,
     /// The clock the press rules (a drag's 50 ms, the menu's hold, a double middle release) and camera animations
@@ -936,6 +938,7 @@ impl Viewport {
             drag: Drag::None,
             press_pos: DVec2::ZERO,
             press_at: None,
+            press_hold: None,
             tool_press_still: false,
             clock: Rc::new(Instant::now),
             exec: cx.background_executor().clone(),
@@ -1183,6 +1186,11 @@ impl Viewport {
     /// The left press being released was held long enough to select nothing (`long_press_cancels`).
     pub fn long_pressed(&self) -> bool {
         self.long_press_cancels.is_some_and(|d| self.release_held(MouseButton::Left) >= d)
+    }
+
+    /// The last left press was a long one: still by its start half a second in, whatever it did after.
+    pub fn press_began_long(&self) -> bool {
+        self.press_hold.is_some_and(|h| h.is_long())
     }
 
     pub fn box_drag(&self) -> bool {
@@ -3028,6 +3036,7 @@ impl Viewport {
         // Whether it pressed on empty space, as the pick there says now (the cache moves on with the pointer).
         self.press_empty = self.pick_at(p).map(|x| x.is_none());
         self.press_at = Some((self.clock)());
+        self.press_hold = (e.button == MouseButton::Left).then(|| noshape_scene::sketch_mode::PressHold::new(p, (self.clock)()));
         self.press_travel = 0.0;
         self.box_waits_from = None;
         self.box_pick_pending = false;
@@ -3131,6 +3140,9 @@ impl Viewport {
                 self.end_nav(cx);
                 return;
             }
+        }
+        if let Some(h) = self.press_hold.as_mut().filter(|_| self.buttons.any()) {
+            h.moved(p, (self.clock)());
         }
         self.press_travel = self.press_travel.max(p.distance(self.press_pos));
         self.press_path = (self.press_path.0 + p.distance(self.press_path.1), p);
@@ -3303,6 +3315,9 @@ impl Viewport {
             Drag::Pending(MouseButton::Left) => self.click_at(p, e.modifiers, e.click_count, cx),
             Drag::Pending(MouseButton::Right) if menu => self.context_menu_at(p, e.position, cx),
             Drag::Box => {
+                if let Some(h) = &mut self.press_hold {
+                    h.moved(p, (self.clock)());
+                }
                 self.set_hover(None, cx);
                 if let Some((a, b, crossing)) = self.box_rect.take() {
                     let held = !self.box_by_pick && !self.zoom_window;
@@ -3600,6 +3615,7 @@ impl Viewport {
                     }
                 }
                 A::BoxStart { a, b } | A::Box { a, b } => {
+                    self.press_hold = None;
                     // Onshape's two-finger box always selects what lies inside.
                     self.box_rect = Some((a / s, b / s, false));
                     cx.notify();

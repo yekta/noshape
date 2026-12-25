@@ -340,6 +340,8 @@ pub struct UiState {
     pub dblclick_through_drawn: Vec<FeatureId>,
     /// Last viewport click (double-click detection).
     pub last_click: Option<(Reference, Instant)>,
+    /// A box begun as a long press took something: the next click does nothing.
+    pub click_off: bool,
     /// Focus of the feature list (rollback bar arrow keys).
     pub list_focus: FocusHandle,
     /// The feature list's scroll position and size (qa4: rows out of view
@@ -1077,6 +1079,7 @@ impl UiState {
             part_anchor: None,
             feature_pick_at: 0,
             last_click: None,
+            click_off: false,
             list_focus: cx.focus_handle(),
             list_scroll: ScrollHandle::new(),
             list_autoscroll: 0.0,
