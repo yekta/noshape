@@ -37,11 +37,18 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-25 11:00)
+## NOW (12-25 11:57)
 
-**11:45 update (first):**
-- sm-hem-edge 06 is settled (qa and lead told): nothing lights after a dialog's Enter until the pointer moves (live workflows-1123 03 s12-14); v0.4.113 lit a midpoint there, 1d5c8f90b4 ended it. Test case added (572e8f02da, in psui-boxclick).
-- psui-handoff / **psui-boxclick**: ad8f8406f8 + fixup 2dcb2925a8 (test: finds an empty place that isn't on a plane) + 572e8f02da. live2's boxhold2 and boxhold3 second takes agree: box2 failed only in the test (no empty place near the box: everything there lights); a second fixup searches the open canvas and names what lit. LAND IT when /root/psui-scratch/box3.log (unit psui-box3, ymini2, queued 11:41) says ONE / TEST / CLIPPY rc 0: it runs the full noshape-scene and noshape-part-studio-ui tests. Autosquash the fixups first, then rebase psui-burst onto it.
+**11:57 update (first):** order from the lead 11:45: what returns from the runs, the click after a box, the letter, the parallel-mate drag, edge reach. One ticket of mine per Mac.
+- **ymini2:** psui-box3 (box3.log: ONE, TEST, CLIPPY, END). Green: autosquash the two fixups into ad8f8406f8, land psui-boxclick (live2 t2 agrees, 11:16).
+- **ymini:** psui-let (let.log: DOCS, ONE, TEST with scene, OPS in full, CLIPPY). It tests e3c6df8c00; since then **c139d7fac2** on psui-letter: a detail circle's centre, not selected, moves nothing
+  (detail3 s95-100; ours dragged Front). Not compiled: run `cargo test -p noshape-drawing-ui detail_circle` and its clippy before landing the branch.
+- **psui-fl8** (fl8.log, takes the first Mac that box3 or let leaves): psui-uf3, branch psui-flushdrag + **450611bad1**. The cause of ctrlbox2 s23: live NEVER turns a part under a Parallel or Planar mate
+  while a move alone reaches the pointer (ctrlbox2 t1/t2, drag16-asm-parallel/-planar, behaviours.md:50684, 51276); ours turned it 13 deg. (The older note "a Parallel mate lets the part turn" was wrong.) Solver:
+  `moved_only` (shared with drag_free_group) and `drag_moves_only`, tried first in solve_dragged_only. fl8: ONE, TWO, PROBES (live's drag probes, compare "N match" with main's), TEST, MODEL, CLIPPY.
+- **q9 on spark** (napp, built before some fixes): copies in /root/psui-scratch/q9r, all differences with `alld9.py <takes>`. Midpoint edgemidp t1 AND t2 s73, edgemid2 t1/t2 s108: still MIDPOINT, live two picks.
+  sectiondrag s43: the line END dragged leaves ours selected, live nothing (3 takes agree with the middle; not coded). detail3 s62: the circle after a rim press reads EDGE in live, VIEW in ours (reader).
+  edgemid2 t1 s68: tooltip "Midpoint (shift+m)" + "Con..." in ours only. triad5 s13 0.17/0.22 (napp lacks nothing known: look). sectline t1/t2 hit the 586 s limit: play again with 3 apps. Held-only differences: ignore.
 - **psui-burst** (on top of psui-boxclick, 1 commit, not compiled): ui_script.rs plays live2's `burst` drags with the click after them. Test and clippy `-p noshape` (crates/app), land after the box fix, then replay hm1225-boxhold2/3 (live2 is landing them).
 - spark: bapp is built (BB-DONE); q9 (22 takes on napp) runs since 11:26; pd3 has 639 takes left, 30 differing (11:13); q10 waits. ymini: fl7.log and let.log still wait for their ticket.
 - Order after that: psui-letter (let.log), psui-flushdrag (fl7.log), edge reach. The lead (11:2x): all for the next release, test properly, no hurry for 17:00.
