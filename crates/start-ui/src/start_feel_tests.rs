@@ -521,3 +521,24 @@ fn a_rows_thumbnail_pops_up_large_above_it(cx: &mut TestAppContext) {
     assert!(pop.bottom() < thumb.top() && thumb.top() - pop.bottom() <= px(10.), "just above the icon: {pop:?} {thumb:?}");
     assert!((pop.center().x - thumb.center().x).abs() < px(1.), "centred on it: {pop:?} {thumb:?}");
 }
+
+/// A 4:3 preview shows whole in its flatter place on a row: the picture is as tall as the place, not cut off by it.
+#[gpui::test]
+fn a_rows_preview_is_whole(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "a_rows_preview_is_whole", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let (w, view) = page(cx, "whole-preview");
+    let gray_8x6 = b"\x89PNG\x0d\x0a\x1a\x0a\x00\x00\x00\x0dIHDR\x00\x00\x00\x08\x00\x00\x00\x06\x08\x00\x00\x00\x00\xdbn\x80'\x00\x00\x00\x10IDATx\xdac\x8cb\x80\x00&\x06\x12\x18\x00\x14\x1c\x00f>g?\xb3\x00\x00\x00\x00IEND\xaeB`\x82";
+    let preview = crate::start_library::decode_thumbnail(gray_8x6).unwrap();
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            v.docs[0].thumbnail = Some(preview);
+            v.refresh_body(cx);
+        })
+    });
+    draw(cx, w);
+    draw(cx, w);
+    let (picture, place) = (bounds(cx, w, "doc-picture:A"), bounds(cx, w, "doc-thumb:A"));
+    assert_eq!((picture.size, picture.origin), (size(px(64.), px(36.)), place.origin), "{picture:?} in {place:?}");
+}
