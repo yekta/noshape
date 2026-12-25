@@ -1,54 +1,54 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-25 08:37 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
+Updated 2026-12-25 10:44 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
 when a line here points there).
 
 ## Now
 
-**The lead's orders in force (06:45, 12-25):** the stack of 19 on main by about 11:00, for the 17:00 release; the batch after it; b3 after that as its
-own stack. Both Macs are open (ymini before ymini2, one ticket at a time each). On spark no slot job over 40 minutes, 5 apps side by side
-(DECISIONS 02:16); no app takes that only repeat the player.
+**The lead's orders in force (10:4x, 12-25):** release candidate by 12:00 at the latest; b3 only if it is queued by 11:15, else after it. Both Macs are open
+(ymini before ymini2, one ticket each). On spark no slot job over 40 minutes, 5 apps side by side; vibe2 only the land queue until qa's verdict.
 
-**1. The stack of 19 LANDED 07:57 (d008838589, 18 before it).** Once the batch is on main too: docs/TICKETS.md (landed hashes, ticks), and the
-relay to qa and psui that the player is on main.
+**1. LANDED: the stack of 19 (07:57, d008838589) and the batch of 25 (10:27, 4d28c912f7 to 6af0befe74, the ellipse fix last).** qa and psui are told
+(relay, 10:40). To do: docs/TICKETS.md (landed hashes, ticks: CONSTRAINTS, ELLIPSE, SESSIONS).
+- The batch's player over all 3,049 takes (all9.res, ymini2, 09:48): 2,861 match (all7: 2,767 of 3,022); 105 better, 17 worse. **None of the 17 is the
+  batch's fault.** 15 (ev1214-sketch-trim-*, sketch-dim-escape*, -dimension-escape, -other-unit, -drag-dimensioned-rectangle) were recorded with Show constraints
+  on: its icons took live's clicks. The old player leaked that setting between takes, the new one starts with it off. Played on spark: on 15 of 15 match, off
+  none. The two ev1211-tile-over-*-undo-redo need b3's Ctrl+Y.
 
-**2. Batch of 24: FAILED in the queue twice over; the fix is in test and queues itself (unit skasm-s37, s37.log).** Worktree skasm-next, branch
-agent/skasm-ell = 139b32fdff: the 24 rebased on main (the landed stack's old copies gone) and one more commit. Not in the lead's 17:00 train unless on main by about 11:00.
-- Failure 1, ops parity::lives_ellipse_mirror_and_handle_constraints_translate (3.03 mm, MINOR_DIAMETER). Cause: the batch's first commit (2dd1217ebf, an
-  elliptical arc goes through its start). The translator (crates/ops/src/parity.rs, "third") clicked the start at b across the major axis, which gave the minor
-  radius under the old rule only. NOT the drag weight (d2090df13b): that try was wrong and is dropped.
-- Fix 139b32fdff: sketch_draw takes `minor_radius` for an elliptical_arc (SketchEditor::arc_minor), the translator passes live's b; test
-  an_elliptical_arc_goes_through_its_start_or_takes_its_minor_radius in e2e.rs. NOT PROVEN yet when this was written.
-- Failure 2, a rebase conflict in crates/scene/src/sketch_mode.rs at 08:28 with a change being checked (look-screens 7c55fa48, bool-races 6139acf9).
-- s37 does: AGENT_API.md made on vibe2 and copied back, all ops tests, TESTED; waits until those two have landed or failed; rebases on main; land.sh; END.
-  "END rebase conflict, by hand": rebase agent/skasm-ell on origin/main by hand, land.sh from skasm-next. "END ops failed": read s37ops.txt. If it can't be
-  fixed by about 10:15, take 2dd1217ebf and 139b32fdff out and queue the rest. Solver (353) and scene (692) tests passed on the batch without 139b32fdff.
-- The batch's player over all takes hasn't run yet (s22 played 27 only, stopped): it is part of s36 below (all9).
-The 24 commits: `git log origin/main..agent/skasm-ell`.
+**2. b3: agent/skasm-b3 = 2e5101abca, four commits on d3cb11c91b (= landed 6af0befe74)** (worktree skasm-par):
+- the player redoes with Ctrl+Y on a Mac; a second line's VERTICAL only when the first has a constraint (sn187 s23); a circle's radius where two circles of
+  another sketch touch (tc586 s31, s53); `config_files` with Show constraints on in those 15 takes (test files only, added after s39 took its copy).
+- **s39 (ymini, running since about 10:35, s39.log, s39.txt, ~/noshape-host/skasm-keep/b3.log there):** solver, scene, UI tests, clippy, player over all takes
+  (b3p) -> END. Read: `cd /root/tmp/skasm; python3 cmpres.py all9.res b3p.res`. Its copy lacks the 15 settings, so those 15 still differ there: expected.
+- Tests and clippy green, nothing else worse: `git rebase origin/main` (drops the landed copies), `git diff --stat origin/main...HEAD`, touch -c, land.sh from
+  skasm-par in a unit (as s38.sh), queued by 11:15 for this release.
 
-**3. New batch b3: agent/skasm-b3 = f96d77e9f4, three commits on 139b32fdff** (worktree skasm-par), its own stack after the batch:
-- b658943e8a the player redoes with Ctrl+Y on a Mac; 9ccd84f0ce a second line takes the VERTICAL only when the first already has a constraint (sn187 s23);
-  f96d77e9f4 a circle's radius where two circles of another sketch touch (tc586 s31, s53).
-- Taken out: 163b5e4d93 (no VERTICAL for a line walked to, JUMP_PX): its first full check (s31: UI 1,425 passed, clippy 0) failed the scene test
-  a_line_drawn_the_same_way_over_the_last_ones_points_takes_one_vertical and made about 23 takes worse.
-- 38 takes worse than all7 in that run (w38.lst, 2,845 of 3,049 match): the others are 12 ev1214-sketch-trim-* (ours trims at the click, live and all7 a step
-  later), sketch-dim(ension)-escape s9, ev1211-tile-over-* s36. Batch, b3 or the player's timing: s36 tells.
-- **s36 (ymini2, one ticket, s36.log):** w38 one by one with the batch's player (wa) and old b3's (wb), all takes with the batch's (all9); FIRSTREAD; then new
-  b3's solver, scene, UI tests, clippy, player (b3p); END. It ran on b3 before the last rebase (with the dropped weight try under it). Compare with
-  `python3 cmpres.py all7.res all9.res`. Worse because of a batch commit: fix forward or take it out. b3 green and nothing worse: rebase, land.sh from skasm-par.
-- Spline's chord with a Tangent: wait for live2's hm1225-spline-chord (two takes).
+**3. b4: agent/skasm-b4 = 1b01ce2081 on main** (worktree skasm-next), two commits:
+- 9f91ef22bf a centre point arc's end takes no curve of another sketch (tc586 s77); 1b01ce2081 Horizontal/Vertical between the ends of two bare lines turns the
+  second pick's line about the first end, Coincident shifts it whole (sk544-horizontal-two-points, sk546, sk544-coincident-presel-order), each with a test.
+- **s42 (spark, waits for cargo's lock, s42.log):** noshape-scene's tests. Never compiled before that. Then UI tests and the player before it is queued.
+- **s41 (spark, slot, playing since 10:36, s41.log, so-d9.res):** 159 takes that still differ, played with Show constraints on. A match there means the take
+  was recorded with it on: add `config_files` to it (as in b3's last commit), only where the icon explains the difference.
 
-**3b. Next batch b4 (no branch yet), from:** b4a.py (a centre point arc's end takes no curve of another sketch, tc586 s77, with a test; not run);
+**4. Next, in this order:**
+- **DRAG-HOLD-CLICK (P1, asked live2 in the relay 10:42):** ours swallows the click after EVERY geometry drag (`self.after_box = Some(BoxClick::Any)`,
+  sketch_mode.rs ~8560). Live acts on it in all nine quick drags (hm1217-escsel-sk, -dragst-sk, -dragst-skj) and ignores it only after slow or tiny ones
+  (dragclick3, splhandle): most likely live2's box rule (ignored when the pointer is still within about 10 px in x and y half a second after the press). Don't
+  build before live2's cells. psui builds the box side and leaves the drag's line to me. The player compares only the sketch, so it never showed this.
+- The player: `Control+z` in 5 takes and `Control+ArrowUp` in 18 isn't understood (take_player_tests.rs ~193 replaces mod+ and ctrl+ only): that explains
+  sk550-trim-escape-undo s41, -wide-escape-undo s41, sk553-trim-drag-slow-zoom s46.
+- sk550-trim-b-top s37: live's click at (18, 7) does nothing with Show constraints on (an icon?), ours trims.
+- live2 answered SPLINE-CHORD-DIRECTION (10:17): a Spline's point takes no direction at all (no TANGENT, PARALLEL, PERPENDICULAR), only points, level and plumb;
+  the Line takes PARALLEL and PERPENDICULAR up to 3 px off. Check ours. Three parallel lines and poly-drag2's second take still come.
 - hm1218-snapprio t1/t2: 799 of 807, s1822 fixed; left s1914, s2335, s2543, s2683, s3045, s3783, s3843, s3851 (what each does: /root/tmp/skasm/snapprio-notes.md);
-- the 880 takes that start from a document, all played now (ns.res; `df.py ns 3 TAKE` shows the differences): 820 match. Real ones first: sk544-coincident-presel-order
-  s36 (live moves line B whole, ours its end), sk544-/sk546- horizontal points s35, hm1217-escsel-sk s78, hm1217-dragst-sk, sk550-trim-*, sk547-line-tool-hover-line
-  s15. The player picks no model edges or faces: feel-on-edges, tilefast, us566, of468, ev1213-face, dov357 count in the app only.
+- the 880 takes that start from a document, all played now (ns.res; `df.py ns 3 TAKE` shows the differences): 820 match. Left: sk547-line-tool-hover-line s15,
+  dimdraw s542, rimend s520 (sk544/sk546 are in b4, escsel and dragst are DRAG-HOLD-CLICK). The player picks no model edges or faces: feel-on-edges, tilefast, us566, of468, ev1213-face, dov357 count in the app only.
 - 78 open takes with b3 (n1.res): 22 match. Not targets: cc184-parallel-line-ellipse s28 (the player glides over the quadrant live jumps past),
   skdim18 s13, sk35-coincident-points-ba s16 and sk28-fillet-four-corners s24 (live missed the quick second click or Enter), mistake-sketch-mirror-no-line*
   (live picks a plane seen edge on; the app shows), centreother s77 (another sketch's centre; the app). Open: tc586 s77 (b4a.py),
   sketch-mirror-box-select s16 (a circle tangent to a line's extension, 1.9 px), te150g-p2 s21, ta1218-vert-f26 (one cell of 40).
 
-**4. qa's three tickets:**
+**5. qa's three tickets:**
 - CONSTRAINTS: sp154r s38 matches in the app now. vperp2 s429 should be fixed by b1089b6834 (in the app list). ptcircref2 s185: open.
 - SESSIONS: arcprofile s102 (08099d41e4) and editlate s97 (89a7114a5c) should be fixed (in the app list). editlate2 s164 is no target: live's
   own sketch stops responding there (a new line and a drag do nothing).
@@ -56,7 +56,7 @@ The 24 commits: `git log origin/main..agent/skasm-ell`.
 
 - **Asked 06:1x: PARALLEL-N-LINES** (which of three lines stays; one take can't tell).
 
-**5. live2's answers and what I asked (relay, 01:15):**
+**6. live2's answers and what I asked (relay, 01:15):**
 - LEVEL-ACROSS-LOW, first take: after a hover HORIZONTAL in all seven cells, by a jump PERPENDICULAR from 15 mm above the end on. It
   contradicts hm1224-crossway t1 and t2 (after a hover, PERPENDICULAR). The level line is 12 mm to each side against 10: I asked
   for both widths. 90762c0fec stays, it matches crossway; look again with the answer.
@@ -65,7 +65,7 @@ The 24 commits: `git log origin/main..agent/skasm-ell`.
   the curve lights up to 7 px, the value from 7.5 px on. RIM-AT-LINE-END is being recorded.
 - Read and left: ta1218-vert-f26, sn152-on-line (0.36 mm in a turned view), te150g-p2, sketch-mirror-box-select.
 
-**6. Still open:**
+**7. Still open:**
 - perppoint s323, s403, s483: asked live2 (SQUARE-OR-PLUMB, 01:37): the place further right on the screen, or which side the view is
   from. ev1213-sketch-circle-rim-on-line-endpoint s17: asked (RIM-ON-LINE-END). sp154-equal-arcs s45 (live r 14.003, ours 14.616) and
   sp188-horizontal-ends s35: one take each, no solver step I tried gives live's numbers: listed, not fitted.
@@ -89,15 +89,15 @@ The 24 commits: `git log origin/main..agent/skasm-ell`.
   edge-on picked by Dimension: the player has no plane picks, the app shows). DIMFIL matches to 0.0001 mm: done.
 - The rest by cause: /root/skasm-scratch/takes-by-cause.txt. A difference of the player's counts only once the app shows it.
 
-**5. Waiting for live2** (relay file /root/lead-scratch/relay/live2-c153-0750.md): ELLIPSE-CLICKS, LEVEL-ACROSS-LOW, FILLET-GAP,
+**8. Waiting for live2** (relay file /root/lead-scratch/relay/live2-c153-0750.md): ELLIPSE-CLICKS, LEVEL-ACROSS-LOW, FILLET-GAP,
 DIM-EDGE-ON-PLANE. The third takes are in (21:06): chainarc = t1 (from s174 t1 = t2), rare-drag s126 = t2, ibjoin-3 = t2,
 feel-flange = t2, patseed-d and -d3 = t1.
 
-**6. After that:** tell qa and psui through the relay that the player is on main, with the landed shas; psui may ask how to
+**9. After that:** tell qa and psui through the relay that the player is on main, with the landed shas; psui may ask how to
 play edgemid* (the player picks no part edges: the app). Tickets to add or close once replayed: POINT-TOOL-LINGER,
 LINES-APART-ORDER, FIX-WITH-PLANE, DIM-EXTENSION-LINE-DRAG, ASM-MATE-DRAG-433.
 
-**7. Clean up after use:** agent/skasm-basep and spark playb, base7, app-74, bis; vibe2 ~/tmp/skasm (playe, play3, play4, play5, epp-*, nt, nt-out, va-out, va-g, all1 to all5,
+**10. Clean up after use (also: ymini ~/noshape-host/skasm-keep; ymini2 wa, wb, all9, mbatch, mb3; spark so, so-*, so5/so6):** agent/skasm-basep and spark playb, base7, app-74, bis; vibe2 ~/tmp/skasm (playe, play3, play4, play5, epp-*, nt, nt-out, va-out, va-g, all1 to all5,
 all4-old, app-71 to app-73, g1-*, ab0, ab1, snp, dr); spark app-69, app-70, app-base, ~/tmp/skasm/tk, plb, pl, pa1;
 skasm-open's copies on ymini and spark; branches agent/skasm-undo, -l1 to -l3, -rim, -mate, -all; worktree skasm-next once
 landed. /root/skasm-scratch/shellcorpus stays: one of the last copies of the Shell corpus.
