@@ -115,6 +115,21 @@ impl Player {
     /// Where live's pointer went for this step: the whole pixel and the exact one it aimed at.
     fn target(&self, cx: &mut TestAppContext, on: &Value, live: &Value) -> Option<((f64, f64), (f64, f64))> {
         let floor = |p: (f64, f64)| (p.0.floor(), p.1.floor());
+        let spot = |place: &dyn Fn(&PartStudioView) -> Option<glam::DVec3>| {
+            cx.update(|cx| {
+                let v = self.view.read(cx);
+                let vp = v.viewport.read(cx);
+                let (q, o) = (vp.project(place(v)?)?, vp.origin());
+                Some((q.x + f64::from(f32::from(o.x)) - self.shift.0, q.y + f64::from(f32::from(o.y)) - self.shift.1))
+            })
+        };
+        // An older take of a point in space wrote its pixel rounded; the pointer went to the whole one below.
+        let rounded = |p: &(f64, f64)| p.0.fract() == 0.0 && p.1.fract() == 0.0;
+        if let Some((at, w)) = pair(&live["at"]).filter(|p| live["atExact"].is_null() && rounded(p)).zip(vec3(&on["world"]))
+            && let Some(q) = spot(&|_| Some(w * 1e-3)).filter(|q| (q.0 - at.0).abs() < 0.6 && (q.1 - at.1).abs() < 0.6)
+        {
+            return Some((floor(q), q));
+        }
         if let Some(p) = pair(&live["atExact"]).or_else(|| pair(&live["at"])) {
             return Some((floor(p), p));
         }
@@ -122,13 +137,7 @@ impl Player {
             return Some((floor(p), p));
         }
         let p = pair(&on["sketch_point"])?;
-        let q = cx.update(|cx| {
-            let v = self.view.read(cx);
-            let vp = v.viewport.read(cx);
-            let q = vp.project(v.sketch.as_ref()?.frame.to_world(DVec2::new(p.0, p.1) * 1e-3))?;
-            let o = vp.origin();
-            Some((q.x + f64::from(f32::from(o.x)) - self.shift.0, q.y + f64::from(f32::from(o.y)) - self.shift.1))
-        })?;
+        let q = spot(&|v| Some(v.sketch.as_ref()?.frame.to_world(DVec2::new(p.0, p.1) * 1e-3)))?;
         let d = pair(&on["dpx"]).unwrap_or_default();
         let q = (q.0 + d.0, q.1 + d.1);
         let at = if self.round { (q.0.round(), q.1.round()) } else { floor(q) };
