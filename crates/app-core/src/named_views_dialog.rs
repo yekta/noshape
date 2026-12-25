@@ -137,8 +137,9 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
                         .border_color(pal.accent)
                         .map(|d| crate::ui_script::mark(d, || "field:New view name".into()))
                         .map(noshape_ui::input_box)
-                        .child(crate::ui::input_with_placeholder(input, "New view name", cx).appearance(false).small().text_size(px(13.33)).pl(px(3.)))
-                        .child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(pal.accent)),
+                        .when(floating, |d| d.top_0().h(px(30.)).pt_0().flex().flex_col().justify_center())
+                        .child(crate::ui::input_with_placeholder(input, "New view name", cx).appearance(false).small().text_size(if floating { noshape_ui::typed_size(13.) } else { px(13.33) }).pl(px(3.)))
+                        .when(!floating, |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(pal.accent))),
                 )
                 .child(square("nv-add", crate::ui::glyph("add-button", 20., add_color).into_any_element(), add_border).tooltip(crate::ui::tooltip("Add view")).on_click(act(Action::Add))),
         )

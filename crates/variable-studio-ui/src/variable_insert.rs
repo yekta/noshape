@@ -588,8 +588,10 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                 .justify_center()
                 .text_size(px(12.))
                 .cursor_pointer()
-                .when(on, |d| d.text_color(rgb(0x1651b0)).font_weight(FontWeight::MEDIUM).child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(rgb(0x1651b0))))
+                .when(on, |d| d.text_color(rgb(0x1651b0)).font_weight(FontWeight::MEDIUM))
+                .when(on && !noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(rgb(0x1651b0))))
                 .when(!on, |d| d.text_color(pal.text))
+                .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(move |_, window, _| {
                     st.borrow_mut().other = id == "ivs-other";
@@ -944,7 +946,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                 v_flex()
                     .h(px(581.))
                     .child(header)
-                    .child(h_flex().flex_none().border_b_1().border_color(noshape_ui::rule(rgb(0xeeeeee))).child(tab("ivs-current", "Current document", !other, state.clone())).child(tab("ivs-other", "Other documents", other, state.clone())))
+                    .child(h_flex().flex_none().border_b_1().border_color(noshape_ui::rule(rgb(0xeeeeee))).map(noshape_ui::page_tabs).child(tab("ivs-current", "Current document", !other, state.clone())).child(tab("ivs-other", "Other documents", other, state.clone())))
                     .when(!other, |d| d.child(document_row).child(search_row))
                     .when(other && state.borrow().document.is_none(), |d| d.child(url_row))
                     .child(
