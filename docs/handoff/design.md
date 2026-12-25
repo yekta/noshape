@@ -29,6 +29,12 @@ at 200 % checked by you, paths to me. Icons: don't touch. Don't end a turn only 
 - **Pictures at 200 %**: `hidpi.sh` (first ticket of mine to get spark) takes 21 scenes of l200.txt into spark `~/tmp/design/hd/{light,dark}`: the ten r-* and new ones
   (dropdown, part, fillet, hole, asm, asm-pattern, asm-menu, drawing, hatch, vars, config). Fetch, look at crops of at most 800 x 600 (`two.py`): tool menu
   has our rounding and md rows? right-click menus? overflow in dialogs with a fixed height? a 34 cell in a 35 row? Then the clean ones to /root/lead-scratch/design/.
+- **NEWEST (22:51 UTC), wins over the lines around it**: retakes clean (34 the same, 0 different); the ring is QUEUED since 22:37 (look at land.sh --status once; then the
+  report to the lead and look). `tst.log` (`a0f5f1dc29`): all eleven UI crates pass but the rulers of Part Studio and assembly. Worked off in design-ui `29ab64dcdc`: one-line
+  tooltips are 28 high (were 27.5), a 17 px check mark is no item, the ruler tests give the library's menus our look as the app does (rows lit by the keyboard had 6 there).
+  OPEN: a box 38 x 38 with rounding 11 at 1115,761 after a right-click on the view's bottom right corner, in both: probably an open menu without
+  a row (40 less its line); find out what paints it. Now at `29ab64dcdc`: `tst2.log` (ymini2: ui, app-core and the three rulers), `clp.log` (ymini, clippy, updated by hand
+  while it waited). cbase and ring2 (`a0f5f1dc29`) are built on spark; pictures and compare (s1 to s4) wait in its queue.
 - **From look (22:1x)**: (a) the code editor lay on the fields' grey (vendor input.rs, `FrameColors`): fixed in design-ui `2640c0b4da`, not compiled, not in
   the running jobs (`a0f5f1dc29`). (b) look's panels land on main by themselves as one commit (agent/look-split), with 14 small overlaps with design-screens. When
   I rebase: take look's side, except popup_bar, inset, seam and centred_title: put mine back there. side_room, name_size and pane_margin are mine word for word.
