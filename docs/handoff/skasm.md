@@ -1,80 +1,105 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-25 06:04 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
+Updated 2026-12-25 07:35 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
 when a line here points there).
 
 ## Now
 
-**The lead's orders in force (06:00, 12-25):** queue the stack the moment the player over all takes finds nothing against it. Queue the next
-batch as soon as its crate tests are green (they are); add nothing more to it, start a new one. Both Macs are open (ymini before ymini2, one
-ticket at a time each). On spark no slot job over 40 minutes, 5 apps side by side (DECISIONS 02:16); no app takes that only repeat the player.
+**The lead's orders in force (06:45, 12-25):** the stack of 19 on main by about 11:00, for the 17:00 release; the batch after it; b3 after that as its
+own stack. Both Macs are open (ymini before ymini2, one ticket at a time each). On spark no slot job over 40 minutes, 5 apps side by side
+(DECISIONS 02:16); no app takes that only repeat the player.
 
-**1. The stack: agent/skasm-next = c0d750a46c, 19 commits on 69c7a51044, one fix each.** NOT landed; merges cleanly with 62d4280487.
-docs/TICKETS.md still names older hashes: put the landed ones there. Crate tests (2,451), clippy, app script tests and the 40 app takes are
-green. Missing: the player over all takes (s21). Land it from the worktree skasm-par (skasm-next builds for s21 and s22).
-- 4ff6d9cb28 skasm: before a line's first click a line's end the pointer lights in passing wakes (live2 ev1215-sketch-line2-midpoint-wake)
-- 90762c0fec skasm: a level line drawn across one drawn downward is Perpendicular either way, and above the middle of one ending level with the Origin (live2 hm1224-crossway)
-- 1bfa51b933 skasm: a centre point arc's end clicked near the Origin or a point off its circle takes neither (live ac476-arc-end-origin-1..3, cparc-end-1121)
-- 6988186223 skasm: Enter with a line and then a corner picked for Sketch fillet rounds the corner (live2 hm1221-skfillet-boxclick s308)
-- 19b301f4c2 skasm: Sketch fillet of two lines never lengthens them: when the arc would miss one, both stay picked and Enter makes nothing (live2 hm1219-sktools-fillet s240)
-- b1089b6834 skasm: a level or plumb line's end takes a curve ahead within a point's reach only, not 8.2 px off (live2 hm1218-vperp2 s429)
-- a80a8cc6e1 skasm: an ellipse goes through its third click; one clicked beyond the major axis' end is refused with live's words (live2 hm1224-rare-snap s127, rare-level s55)
-- 89a7114a5c skasm: with a line square to it picked, a plane seen edge on is the Dimension tool's second pick (live2 hm1224-ses-editlate s97)
-- 08099d41e4 skasm: the script runner finds a toolbar button named with its key (live2 hm1224-ses-arcprofile s102)
-- 89e928bbdc skasm: a spline handle's tip levels 7.5 px above the Origin in the app too, not only without a view (live sp154r-handle-drag s38)
-- 5001566784 skasm: Equal on an arc and a circle keeps the one further left, as with two circles (live cg573-place-curves s64)
-- 993c9ab200 skasm: a chain's square line ends plumb with a point or the Origin before level with one (live2 hm1224-perplevel, hm1224-perppoint)
-- 1206099431 skasm: the take player plays a sketch's ok and cancel, and the next sketch after them
-- ced989565d skasm: Shift keeps a 3 point arc's third click off the half circle (live2 hm1224-dimown4 s139, 20 arcs)
-- 1c0dc1561f skasm: a line's midpoint less than 0.4 px from a point's vertical or level is taken (live2 hm1224-ses-slotplate s180)
-- 5a3a338803 skasm: a line's end dropped on a point brings its line there as it was, the point's own geometry unmoved (live2 hms1215-none-g-line_end s65)
-- c8eabf7686 skasm: Split cuts an arc by its middle too, where clicked (live2 arcmidsplit, hm1219-sktools2-split s152)
-- 04b28e621e skasm: Equal and Horizontal on several lines keep each line's held start; Equal takes the shortest's length (live ev1214-sketch-three-lines-selected-toolbar-equal, -horizontal)
-- c0d750a46c skasm: under Trim a selected construction curve stays selected as the pointer crosses it, so a click on it only unselects it (live cq173-trim-construction s46-47)
-- Open beside them: Parallel on three lines (live keeps the third, one take only: not fitted).
+**1. The stack: agent/skasm-next = c0714d56, 19 commits. QUEUED 07:23** (worktree skasm-par). Once landed, put the landed hashes into
+docs/TICKETS.md. The player over 3,022 takes: 2,767 match, none worse because of the stack. 88 had matched in an earlier run: played one by one
+each with its own settings folder (pl1.sh), 76 of them match (the stack's player keeps the sketch options of the take before; the batch's doesn't),
+9 differ in steps no earlier run reached, 2 are Cmd+Shift+Z (Redo on a Mac, not with Ctrl on Linux, as Onshape), sketch-trim-drag varies.
+- a18ba7f62b skasm: before a line's first click a line's end the pointer lights in passing wakes (live2 ev1215-sketch-line2-midpoint-wake)
+- f9b9cc9a0d skasm: a level line drawn across one drawn downward is Perpendicular either way, and above the middle of one ending level with the Origin (live2 hm1224-crossway)
+- 18abfba1ea skasm: a centre point arc's end clicked near the Origin or a point off its circle takes neither (live ac476-arc-end-origin-1..3, cparc-end-1121)
+- bfa38fe90b skasm: Enter with a line and then a corner picked for Sketch fillet rounds the corner (live2 hm1221-skfillet-boxclick s308)
+- 400fbfd190 skasm: Sketch fillet of two lines never lengthens them: when the arc would miss one, both stay picked and Enter makes nothing (live2 hm1219-sktools-fillet s240)
+- a6cf855ed1 skasm: a level or plumb line's end takes a curve ahead within a point's reach only, not 8.2 px off (live2 hm1218-vperp2 s429)
+- 5dbf75e88a skasm: an ellipse goes through its third click; one clicked beyond the major axis' end is refused with live's words (live2 hm1224-rare-snap s127, rare-level s55)
+- edfd437f14 skasm: with a line square to it picked, a plane seen edge on is the Dimension tool's second pick (live2 hm1224-ses-editlate s97)
+- ed9b2688ae skasm: the script runner finds a toolbar button named with its key (live2 hm1224-ses-arcprofile s102)
+- 7815c92cec skasm: a spline handle's tip levels 7.5 px above the Origin in the app too, not only without a view (live sp154r-handle-drag s38)
+- d20a8dd646 skasm: Equal on an arc and a circle keeps the one further left, as with two circles (live cg573-place-curves s64)
+- 2cb5163e93 skasm: a chain's square line ends plumb with a point or the Origin before level with one (live2 hm1224-perplevel, hm1224-perppoint)
+- 4e9d4e2ff3 skasm: the take player plays a sketch's ok and cancel, and the next sketch after them
+- f40b306497 skasm: Shift keeps a 3 point arc's third click off the half circle (live2 hm1224-dimown4 s139, 20 arcs)
+- f2fb8e0582 skasm: a line's midpoint less than 0.4 px from a point's vertical or level is taken (live2 hm1224-ses-slotplate s180)
+- 14ba9f90ba skasm: a line's end dropped on a point brings its line there as it was, the point's own geometry unmoved (live2 hms1215-none-g-line_end s65)
+- bb8f9f2bf4 skasm: Split cuts an arc by its middle too, where clicked (live2 arcmidsplit, hm1219-sktools2-split s152)
+- 9dc17b610b skasm: Equal and Horizontal on several lines keep each line's held start; Equal takes the shortest's length (live ev1214-sketch-three-lines-selected-toolbar-equal, -horizontal)
+- c0714d569f skasm: under Trim a selected construction curve stays selected as the pointer crosses it, so a click on it only unselects it (live cq173-trim-construction s46-47)
 
-**2. What runs where (scripts and logs in /root/tmp/skasm, units skasm-<name>):**
-- **s21 (ymini2): the player over all 3,022 takes** with the stack (all7), then the baseline (agent/skasm-basep) over those that differ
-  (base7). At END s21.log lists each take the stack changed. Only one worse than base7 counts; sk28-trim-drag-through-undo s24 first,
-  sketch-trim-drag and sketch-undo-trim played alone (they depend on the load).
-- **s22 (ymini2, after s21): builds the batch's tip aa379434df** and plays 3,049 takes (all8, with live2's 27 new ones): NEW, WORSE than all7.
-- **s25 (spark): the batch at aa379434df: all crate tests green (06:02),** clippy runs. At 12e48079b4: 2,464 passed, clippy 0.
-- **s26 (spark): 78 takes still open in the player with the batch** (n1.lst, n1.res): the start of the batch after it.
-- **s12 (spark's slot): p8.lst, now only the 25 takes the player can't judge** (another sketch's or part's geometry picked), p8.res.
-  p8.full.lst holds the first 100.
-- The player picks nothing on the GPU and no planes seen edge on: tc583, tc586, rim592-mirror, hm1218-parx s161, sketch-used-*,
-  hms1215-none-f s124, feel-flange s190, sf468-fillet-then-dims* s44 count only in the app.
+**2. Batch: agent/skasm-ell = be460596, 24 commits on the stack. QUEUED 07:35** (worktree skasm-next). s22 (ymini2) builds agent/skasm-p-ell (the
+old aa379434df plus the Mac's redo) and plays 3,049 takes (all8): s22.log at END lists NEW and WORSE than all7. A worse take: fix forward or take
+that commit out.
+- f16f930f11 psui: the move triad's value box has the keyboard while an arrow or ring is held, an arrow dragged again counts on, an empty click after keeps the selection, rings show no minus, a picked part's triad lies on its axes (live hm1224-asm-triaddrag, -triad2)
+- d6071857db psui: an empty click in an assembly keeps a selected mate connector (live hm1224-asm-ctrlbox2, two takes alike)
+- e66bdffd39 psui: Escape while a select box is held in an assembly takes the box away, the release selects nothing (live hm1224-asm-box3 s143-146)
+- 8cc1f951c8 psui: a click on the triad leaves its value box, and one left with Esc doesn't take the keyboard back (live hm1224-asm-triaddrag s20, -triad2 s32-s39)
+- ccb18bec37 psui: a click on the triad leaves the keyboard in its value box (live hm1224-asm-triaddrag s20, two takes); replays of triad3, triad5 press the arrow where the moved part has it
+- 62065d9ac3 core: handoff (the wide chamfer's half is queued, core-leftpick and the wide round in their whole check)
+- e7e1591b4e core: a chamfer too wide for its faces says so sooner
+- 163ee0c9dd skasm: before a line's first click a line's end the pointer lights in passing wakes (live2 ev1215-sketch-line2-midpoint-wake)
+- 4b269dae34 skasm: a level line drawn across one drawn downward is Perpendicular either way, and above the middle of one ending level with the Origin (live2 hm1224-crossway)
+- 326dc3439a skasm: a centre point arc's end clicked near the Origin or a point off its circle takes neither (live ac476-arc-end-origin-1..3, cparc-end-1121)
+- a8e2af2dbd skasm: Enter with a line and then a corner picked for Sketch fillet rounds the corner (live2 hm1221-skfillet-boxclick s308)
+- f6a257ad7c skasm: Sketch fillet of two lines never lengthens them: when the arc would miss one, both stay picked and Enter makes nothing (live2 hm1219-sktools-fillet s240)
+- cbee8d88fd skasm: a level or plumb line's end takes a curve ahead within a point's reach only, not 8.2 px off (live2 hm1218-vperp2 s429)
+- b4efbf4003 skasm: an ellipse goes through its third click; one clicked beyond the major axis' end is refused with live's words (live2 hm1224-rare-snap s127, rare-level s55)
+- 4ce3d46ac7 skasm: with a line square to it picked, a plane seen edge on is the Dimension tool's second pick (live2 hm1224-ses-editlate s97)
+- e51e71b7fa skasm: the script runner finds a toolbar button named with its key (live2 hm1224-ses-arcprofile s102)
+- 40fe9273ab skasm: a spline handle's tip levels 7.5 px above the Origin in the app too, not only without a view (live sp154r-handle-drag s38)
+- 4ec14e6a5d skasm: Equal on an arc and a circle keeps the one further left, as with two circles (live cg573-place-curves s64)
+- 72d8fb4702 skasm: a chain's square line ends plumb with a point or the Origin before level with one (live2 hm1224-perplevel, hm1224-perppoint)
+- 1cb4a2f166 skasm: the take player plays a sketch's ok and cancel, and the next sketch after them
+- a07f088702 skasm: Shift keeps a 3 point arc's third click off the half circle (live2 hm1224-dimown4 s139, 20 arcs)
+- 06223eed1d skasm: a line's midpoint less than 0.4 px from a point's vertical or level is taken (live2 hm1224-ses-slotplate s180)
+- 6be3d24607 skasm: a line's end dropped on a point brings its line there as it was, the point's own geometry unmoved (live2 hms1215-none-g-line_end s65)
+- 718810c597 skasm: Split cuts an arc by its middle too, where clicked (live2 arcmidsplit, hm1219-sktools2-split s152)
+- fe040752de skasm: Equal and Horizontal on several lines keep each line's held start; Equal takes the shortest's length (live ev1214-sketch-three-lines-selected-toolbar-equal, -horizontal)
+- 2fdf851d74 skasm: under Trim a selected construction curve stays selected as the pointer crosses it, so a click on it only unselects it (live cq173-trim-construction s46-47)
+- b3bcb0b30f skasm: the ellipse's radii take a point or a line's end, not a line or its middle; an elliptical arc goes through its start (live2 hm1224-ellclick)
+- 60e5c4755d skasm: a tilted rectangle's dragged corner keeps the sides' directions and the corner across (live dt157-aligned-rect-drag-c s28, -free s28)
+- 8488bba9c5 skasm: the take player opens each take with its own Show constraints and unticks a ticked box
+- edf8396cdf skasm: a side of a slot round a level or plumb line drags the slot across itself only (live2 hm1224-ses-slotplate2 s205, two takes)
+- ac7ae31740 skasm: a circle or arc sized through another curve (equal, patterned, a slot's other cap) moves by its rim (live2 hm1224-ses-slotplate2 s215, s235, two takes)
+- ac922d4131 skasm: a test for an angled line's end dragged off its direction (live2 hm1223-feel-hook s272)
+- c364b082d9 skasm: a trimmed mirrored line hands its end's Symmetric to the point on it (live2 hm1224-ses-arcprofile)
+- 0542fc13e2 skasm: a conic's ends level with each other only are not Horizontal (live2 hm1224-rare-drag, hm1224-rare-level)
+- 3d2b9da0bf skasm: a line and an edge-on plane read "Perp line and plane angle" in a sketch (live2 hm1224-ses-editlate)
+- 4442acfb63 skasm: a direction held from the way there never beats a curve under a line's end (live2 hm1219-hooksnap s460)
+- 383da9ddc5 skasm: the slot drag's test sizes its slot, as the recording's (2690429a28)
+- 8096215073 skasm: a dimensioned angle's free end stops nearest the pointer on its line (live2 hm1223-feel-hook s272)
+- 87eb1d00e3 skasm: a circle centred plumb over a line's end is tangent there, not on the end (live2 hm1224-rimend)
+- 07e97bef17 skasm: a point on a rim as near to two of its chords goes by the first round it (live ev1213-sketch-circle-centre-4-off, -2p2-right-2-up)
+- 59447b69fb skasm: an end dropped on a rim lands where a click there does (live ev1213-sketch-drag-line-end-1p5-outside-circle-rim)
+- 37d6468431 skasm: what a drag holds stays put, not 1 % along (live2 hm1223-feel-bracket s217)
+- 8d3f63ec90 skasm: a dimension's value covers a curve up to 14 px below its middle (live2 hm1224-dimown4 s487)
+- cd6cf74ff4 skasm: a level line with an end on a slanted one goes all the way with the pointer (live2 hm1221-userflow4 s331)
+- 5a5e1db9ba skasm: two sketch tests at the scale and centre live recorded (a rim dropped 6 px off, a circle 1 px beside plumb over a line's end)
+- b064b22941 skasm: a line from a model corner undone or escaped leaves no hidden point there, which snapped 8 px off instead of a line's midpoint
+- 871d069547 skasm: a drag's still parameters weigh 1000, so that a side can still close to a point
+- f5232235ed skasm: with Show constraints on, no icons at the Origin for points level or plumb with it, so they no longer take a click on a line there
+- 33009aeb28 skasm: a chain's line level with a hovered Point ends square or plumb, whichever place is further right on the screen, where the two lie 1 px apart (live2 hm1225-sqplumb, hm1224-perppoint)
+- be4605962e skasm: a line started on a circle's or arc's rim takes its tangent there, before level and upright (live2 hm1224-rimup)
 
-**3. Next batch, agent/skasm-ell = aa379434df, 24 commits on top of the stack; closed, nothing more goes in:**
-- 71411896d2 ellipse clicks (live2 hm1224-ellclick): the 2nd and 3rd click take a point or a line's end, never a line or its middle.
-- a337a87fb4 a tilted rectangle's dragged corner keeps the sides' directions and the corner across (dt157-aligned-rect-drag-c, -free).
-- 4c57cc95b0 the take player opens each take with its own Show constraints (four cd458 / cd463 fillet drags differed by that alone).
-- 2690429a28 a side of a level slot drags the slot across itself only (hm1224-ses-slotplate2 s205).
-- 3070280dd5 a circle or arc sized through another curve moves by its rim (slotplate2 s215, s235).
-- 3b12004b2b the test an_angled_lines_end_stops_nearest_the_pointer (feel-hook s272, two takes: live stops at the
-  foot, 46.61 mm along; ours 48.75). If it passes, the cause is in the rest of that sketch, not in the angle.
-- 54f982f93f a trimmed mirrored line hands its end's Symmetric to the point on it (ses-arcprofile s151, both takes)
-- c9ee67d9cf a conic's ends level with each other only are not Horizontal (rare-drag s52, rare-level s73)
-- 129b78e6a6 a line and an edge-on plane read "Perp line and plane angle" in a sketch (ses-editlate s97, both takes)
-- (02:03 to 02:15, tests not run yet:)
-- 878f55acdb a direction held from the way there never beats a curve under a line's end (live2 hm1219-hooksnap s460)
-- 8ea4e09d4c the slot drag's test sizes its slot, as the recording's (2690429a28)
-- 0191c1eb1e a dimensioned angle's free end stops nearest the pointer on its line (live2 hm1223-feel-hook s272)
-- fb285959b7 a circle centred plumb over a line's end is tangent there, not on the end (live2 hm1224-rimend)
-- dcc50ec282 a point on a rim as near to two of its chords goes by the first round it (live ev1213-sketch-circle-centre-4-off, -2p2-right-2-up)
-- f3ec3273ca an end dropped on a rim lands where a click there does (live ev1213-sketch-drag-line-end-1p5-outside-circle-rim)
-- 5ad8073619 what a drag holds stays put, not 1 % along (live2 hm1223-feel-bracket s217)
-- a5a9b3bd4f a dimension's value covers a curve up to 14 px below its middle (live2 hm1224-dimown4 s487)
-- f6e576f1d9 a level line with an end on a slanted one goes all the way with the pointer (live2 hm1221-userflow4 s331)
-- e8e43c91ae two tests set to what live recorded (a circle's centre 1 px beside plumb over a line's end: COINCIDENT there; the drop on a rim)
-- 6e795f8ec4 a line started on a model corner and undone (or its first click escaped) leaves no hidden point there: it took a pointer 8 px
-  off, the crowded corner's s2505 and s2523
-- 1b5d982625 the still weight 1000, not 1e4 (at 1e4 a filleted rectangle's top line stayed 1 nm long instead of closing); goes with 5ad8073619
-- 12e48079b4 with Show constraints on, no icons at the Origin for points level or plumb with it: they took a click on a line there
-- Clippy (s8) of the stack and the batch up to 3b12004b2b: 0, at 01:50.
-- 3d94ca0e39 a chain's line level with a hovered Point ends square or plumb, whichever place is further right (hm1225-sqplumb, perppoint)
-- aa379434df a line started on a rim takes its tangent there, before level and upright (hm1224-rimup; the jump 2 px above level stays open)
-- Once the stack is queued: rebase the batch on it and queue it.
+**3. New batch: agent/skasm-b3 on be460596** (worktree skasm-par), lands as its own stack after the player, its crate tests (sketch, scene,
+part-studio-ui) and clippy:
+- 172c5d16a7 skasm: the take player redoes with Ctrl+Y on a Mac too
+- c764ad2060 skasm: a second line over the first's points takes the VERTICAL only when the first already has a constraint (live sn187-intersection s23, 74 lines compared)
+- 49cd3c5cce skasm: a circle's radius clicked where two circles of another sketch touch is tangent to the one not round its centre (live tc586 s31, s53)
+- Not committed yet: a spline's chord takes no Tangent, Perpendicular or Parallel from a curve (ev1214-sketch-chamfer-tool-hover-arc-spline-circle
+  s24: ours moved the arc); a second line under the first takes the VERTICAL only when the pointer jumped there (JUMP_PX). In all recordings a
+  jump gives it (21 of 24 second lines, 29 of 31 later ones), a pointer that walked or rested there first never does (0 of 23). A replay's rested jump
+  and a plain one look the same to the editor, so later lines stay without one (showcons s24: open, no user can do it).
+- 78 open takes with b3 (n1.res): 22 match. Not targets: cc184-parallel-line-ellipse s28 (the player glides over the quadrant live jumps past),
+  skdim18 s13, sk35-coincident-points-ba s16 and sk28-fillet-four-corners s24 (live missed the quick second click or Enter), mistake-sketch-mirror-no-line*
+  (live picks a plane seen edge on; the app shows), centreother s77 (another sketch's centre; the app). Open: tc586 s77 (one COINCIDENT too many),
+  sketch-mirror-box-select s16 (a circle tangent to a line's extension, 1.9 px), te150g-p2 s21, ta1218-vert-f26 (one cell of 40).
 
 **4. qa's three tickets:**
 - CONSTRAINTS: sp154r s38 matches in the app now. vperp2 s429 should be fixed by b1089b6834 (in the app list). ptcircref2 s185: open.
