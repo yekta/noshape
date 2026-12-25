@@ -1,6 +1,6 @@
 # core: state
 
-Brought up to date 07:15 UTC, 12-25.
+Brought up to date 08:01 UTC, 12-25.
 v0.4.113 is cut, the land queue is open. The GCC 13 check on vibe2 is allowed again. A finding of qa on a release comes before everything.
 08:32:52, 12-24: I emptied ~/agents on vibe2 and spark by mistake. The lead runs the recovery: restore nothing, leave vibe2's ~/recovered-agents-1224 to qa. rmwt.sh takes one name and one host per call.
 Landed: the gentle Fill (c88e031fb4) and Move face turned over (abb7d9f9e4), both cleaned up.
@@ -8,19 +8,12 @@ Landed: the gentle Fill (c88e031fb4) and Move face turned over (abb7d9f9e4), bot
 **Lead, 12-25:** the 33 refused fillet picks are exempt (DECISIONS); the 34th, standoffs' circle, is FILLET-WIDER-THAN-CHAMFER (P3, mine). Order: (1) fillet picks with the lower step limit, none that built may fail; (2) queue the
 wide chamfer's half once picks and documents show no loss; (3) core-leftpick by live's rule; then the next P1/P2 import or modelling ticket. ymini and ymini2: at most one ticket on each.
 
-## Running now (systemd units on this machine)
-- **core-n-nl4**, ymini2, /tmp/core-nl.log: core-leftpick's whole check (.nl.sh = .nr.sh tests, all green, then .ln.sh: parity against TI, fillet picks against .kept-fillet.json, shapes, times). Ends with "## LN DONE".
-- **core-r-m3**, ymini, /tmp/core-m3.log: the 12 fillet picks the kept run never tried (c2-surf-workshop-loft, cf-wave-spring), main before the lower step limit (DM) against RC. Ends with "## M3 DONE".
-
-## 1. The step limit and the wide chamfer's half
-- The wide chamfer's half is QUEUED as ae183fde (core-reach): chamfer picks at 1.5, 4, 12 mm none lost, shapes 0 of 3,118 features differ, times fine. After LANDED remove core-reach, parked/core-reach, its host copies (spark, ymini, ymini2) and tmp/core-s4 RC.
-- Lower step limit: 4,218 fillet picks, none that built fails; four that hung for minutes now end in an error. Open: the 12 picks of core-r-m3. A WORSE there: raise MixedCorners::ThirdUnpicked (detail.rs, 20,000) just enough.
-
-## 2. core-leftpick = parked/core-leftpick, in core-gentle (with FILLET-WIDER-THAN-CHAMFER's round on it): tests green, whole check running
-- Live's rule (live/core/line-edges-tilt-1225) decides in `junction` only (`meet_in_line`); at wide angles ours still rounds both halves where live refuses (AGENTS.md: refusals aren't targets). `left_sharp` counts the edges at a pick before and after (a touching part has its own edge there).
-- The wide round: `coaxial_round` + `past_narrow` (blend_section.rs), live's six cases as a test. A ball that ends within 0.0004 mm of the rim meets the rim itself; else the tool runs on 0.01 mm out of the part.
-- In the whole check: cli-suppress-stall Fillet 10, knifehandle Fillet 2 and britatap Fillet 1 must stay as they are, no pick lost, times. Then .lc.sh (chamfer picks 1.5 and 4 mm against the kept ones). The kept chamfer results are from before the landed stack: c2-duct-multipart's lip face and cli-delete-crash's two picks differ from them on main too.
-- Then: rebase (drop 5f95adf5dd once core-reach is on main), two commits, close FILLET-WIDER-THAN-CHAMFER, clippy, land; remove core-gentle with its host copies (spark, vibe2, ymini, ymini2) one by one after a look inside, tmp/core-s4 LP, LN.
+## Landing: core-leftpick with the wide round (worktree core-gentle, parked/core-leftpick 4c514b7e5a, one commit)
+- land.sh was started 08:0x, /tmp/core-land-lp.log (must say QUEUED). Tests, clippy, parity, shapes (0 of 3,118 features differ), times and chamfer picks are clean; closes FILLET-WIDER-THAN-CHAMFER.
+- Of 4,218 fillet picks 16 that were Ok are refused now (183 before). Ten checked one by one: main left at least one picked edge sharp in each, bracket03-mattie and the standoffs' top circle rounded nothing at all. The other six are the same picks with
+  the other propagation or their mirror images. Tell the lead at the land, also that ours keeps rounding both halves at wide angles where live refuses.
+- After LANDED: remove core-gentle, its host copies (spark, vibe2, ymini, ymini2: one by one after a look inside; save .ln.sh .lc.sh .nl.sh .nr.sh .why.py .why.sh .common.sh .kept-*.json to core-scratch first), branch core-leftpick, parked/core-leftpick, tmp/core-s4 LP, LN, RC and lnw, rcw on both Macs.
+- Done: the wide chamfer's half (e7e1591b, cleaned up). The lower step limit: none of the picks that built fails (the 12 untried ones too), the limit stays at 20,000. Nothing else of mine runs.
 
 ## 3. FILLET-FACE-CHAIN-VERTEX is next (the duct's lip underside with propagation): live takes the collinear edge along and builds a torus and a small cylinder at the vertex of four edges; core-scratch/duct/NOTES.md, live/core/fillet-face-chain-duct-1224
 
