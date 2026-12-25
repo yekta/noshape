@@ -466,7 +466,7 @@ impl DrawingEditor {
                 // Live 2132: Scope ▾ (Drawing · Current sheet · Views) + Preview.
                 let labels = ["Drawing", "Current sheet", "Views"];
                 let ed3 = ed.clone();
-                let scope_btn = Button::new("insp-scope").label(labels[scope as usize]).ghost().small().w(px(120.)).dropdown_caret(true).os_dropdown_menu("insp-scope-dd", true, move |mut m, _, _| {
+                let scope_btn = Button::new("insp-scope").label(labels[scope as usize]).ghost().small().w(px(120.)).dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu("insp-scope-dd", true, move |mut m, _, _| {
                     for (i, l) in labels.iter().enumerate() {
                         let e = ed3.clone();
                         m = m.item(crate::os_menu::OsMenuItem::new(*l).checked(i as u8 == scope).on_click(move |_, _, cx| {

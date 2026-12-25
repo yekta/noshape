@@ -131,7 +131,12 @@ pub fn fields_underlined() -> bool {
     t().field.style == noshape_theme::FieldStyle::Underlined
 }
 
-/// The fill behind a table's column names, typed into the screen: the lines around them are enough where fields are filled.
+/// The fill behind a table's column names, typed into the screen.
+pub fn table_head(own: impl Into<Hsla>) -> Hsla {
+    if floating() { paint(t().surface.control) } else { own.into() }
+}
+
+/// The fill behind the names beside a table's values, typed into the screen: the lines around them are enough where fields are filled.
 pub fn head_fill(own: impl Into<Hsla>) -> Hsla {
     if floating() { gpui_kit::transparent_black() } else { own.into() }
 }

@@ -400,7 +400,7 @@ impl DrawingEditor {
         let current = self.measure_unit.unwrap_or(own);
         let unit = labels[current].clone();
         let ed = cx.entity();
-        let units = Button::new("measure-unit").label(unit.clone()).ghost().small().w_full().dropdown_caret(true).tooltip("Units").os_dropdown_menu("measure-unit-dd", true, move |mut m, _, _| {
+        let units = Button::new("measure-unit").label(unit.clone()).ghost().small().w_full().dropdown_caret(true).tooltip("Units").map(noshape_ui::input_box).os_dropdown_menu("measure-unit-dd", true, move |mut m, _, _| {
             for (i, l) in labels.iter().enumerate() {
                 let e = ed.clone();
                 m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(i == current).on_click(move |_, _, cx| {

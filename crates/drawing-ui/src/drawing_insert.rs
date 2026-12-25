@@ -272,6 +272,7 @@ impl DrawingEditor {
                 .border_b_1()
                 .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))
                 .rounded(px(0.))
+                .map(noshape_ui::input_box)
                 .os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut menu, _, _| {
                     for (i, (label, checked, f)) in items.iter().enumerate() {
                         let (e, f) = (ed.clone(), f.clone());

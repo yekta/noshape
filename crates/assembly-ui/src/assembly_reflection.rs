@@ -179,7 +179,7 @@ impl AssemblyView {
             )
             .child(
                 h_flex()
-                    .child(div().child(crate::os_ui::param_row_plain("Rotation angle", rotation)))
+                    .child(noshape_ui::beside_icon(div()).child(crate::os_ui::param_row_plain("Rotation angle", rotation)))
                     .child(
                         // Live: the 26 px column right of the 194 px row (icon at 443).
                         div()

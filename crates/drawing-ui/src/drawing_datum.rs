@@ -627,7 +627,7 @@ impl DrawingEditor {
                     let mode_btn = {
                         let ed = ed.clone();
                         // Live's Wt dropdown: 13.33 px, #555 (as the hole table's).
-                        Button::new(("dt-mode", k)).ghost().xsmall().w_full().accessibility_label(mode_name).child(div().text_size(px(13.33)).child(mode_name)).text_color(gpui_kit::rgb(0x555555)).dropdown_caret(true).os_dropdown_menu(SharedString::from(format!("dt-mode-dd-{k}")), true, move |mut m, _, _| {
+                        Button::new(("dt-mode", k)).ghost().xsmall().w_full().accessibility_label(mode_name).child(div().text_size(px(13.33)).child(mode_name)).text_color(gpui_kit::rgb(0x555555)).dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("dt-mode-dd-{k}")), true, move |mut m, _, _| {
                             for (l, on, v) in &modes {
                                 let (e, v) = (ed.clone(), *v);
                                 m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, window, cx| {
@@ -878,7 +878,7 @@ impl DrawingEditor {
                     .rounded(px(2.))
                     .border_1()
                     .border_color(gpui_kit::rgb(0x1b5faa))
-                    .map(noshape_ui::page_menu)
+                    .when(noshape_ui::floating(), |d| d.mx(px(8.)).border_0())
                     .child(list)
                     .when(overflow, |e| e.child(gpui_kit::component::menu::native_scrollbar(&d.scroll, cx)))
                     .on_drag_move(cx.listener(|this, e: &DragMoveEvent<gpui_kit::component::menu::NativeThumbDrag>, window, cx| {

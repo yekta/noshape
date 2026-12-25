@@ -529,7 +529,7 @@ impl PartStudioView {
                 .pl(px(5.))
                 .when(!noshape_ui::floating(), |d| d.child(div().h(px(1.)).ml(px(-5.)).flex_none().bg(gpui_kit::rgb(0xcccccc))))
                 .child(
-                    div().h(px(30.)).flex_none().pt(px(4.)).relative().child(if configured {
+                    noshape_ui::pane_top(div(), 30.).flex_none().pt(px(4.)).relative().child(if configured {
                         // Configured Part Studio (live 182): two tabs.
                         let on = self.ui.cfg_properties_tab;
                         let tab = |id: &'static str, label: &'static str, active: bool, props: bool| {

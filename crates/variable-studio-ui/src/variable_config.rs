@@ -488,7 +488,7 @@ impl VariableStudioView {
         let cell = |w: f32| h_flex().w(px(w)).flex_none().h(px(ROW_H)).px(px(6.)).border_r_1().border_b_1().border_color(noshape_ui::rule(rgb(GRID)));
         // Header: "Name" over both rows, each column "#L1" over "Value" /
         // "Description" (help config-configured-values-01).
-        let head_cell = |w: f32, h: f32| h_flex().w(px(w)).h(px(h)).flex_none().px(px(6.)).justify_center().bg(noshape_ui::head_fill(rgb(0xeaeaea))).border_r_1().border_b_1().border_color(noshape_ui::rule(rgb(GRID))).text_size(px(13.33)).font_weight(noshape_ui::bold()).text_color(pal.text);
+        let head_cell = |w: f32, h: f32| h_flex().w(px(w)).h(px(h)).flex_none().px(px(6.)).justify_center().bg(noshape_ui::table_head(rgb(0xeaeaea))).border_r_1().border_b_1().border_color(noshape_ui::rule(rgb(GRID))).text_size(px(13.33)).font_weight(noshape_ui::bold()).text_color(pal.text);
         let head_h = if columns.is_empty() { ROW_H } else { 2. * ROW_H };
         let head = h_flex().child(head_cell(NAME_W, head_h).child(if checkbox { "Value" } else { "Name" })).children(columns.iter().map(|c| {
             v_flex().child(head_cell(COL_W, ROW_H).child(format!("#{}", c.variable))).child(head_cell(COL_W, ROW_H).child(if c.field == VsField::Value { "Value" } else { "Description" }))
@@ -1181,7 +1181,7 @@ impl Render for IdsDialog {
             serde_json::json!({ "kind": "modal", "title": title, "fields": fields, "buttons": [ok, "Cancel"] })
         });
         let cell = |w: f32| h_flex().w(px(w)).h(px(34.)).flex_none().px(px(4.)).border_r_1().border_b_1().border_color(grid).text_size(px(14.)).text_color(pal.text);
-        let head = |w: f32, t: &str| cell(w).bg(noshape_ui::head_fill(rgb(0xeaeaea))).justify_center().font_weight(noshape_ui::bold()).child(t.to_string());
+        let head = |w: f32, t: &str| cell(w).bg(noshape_ui::table_head(rgb(0xeaeaea))).justify_center().font_weight(noshape_ui::bold()).child(t.to_string());
         // Invalid: pink (the Input ID's cell also says why on hover).
         let id_cell = |st: &Entity<InputState>, tip: bool, cx: &App| {
             let err = vsc::id_error(&st.read(cx).value());

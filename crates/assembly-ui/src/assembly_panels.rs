@@ -2068,7 +2068,7 @@ impl AssemblyView {
             body.child(div().px(noshape_ui::inset(3.)).pt(px(5.)).child(axis_box(this, ids[0], axis, "Direction", n, cx)))
                 .child(div().h(px(5.)))
                 .child(if n == 1 { configurable(this, "pat-cfg-distance2", distance, length_row("Distance", distance, n, cx).into_any_element(), noshape_model::assembly::config::param::DISTANCE_2, cx) } else { length_row("Distance", distance, n, cx).into_any_element() })
-                .child(h_flex().child(if n == 1 { configurable(this, "pat-cfg-count2", count, count_row, noshape_model::assembly::config::param::COUNT_2, cx) } else { count_row }).child(toggle(ids[1], icon, opposite, cx, flip)))
+                .child(h_flex().child(noshape_ui::beside_icon(div()).child(if n == 1 { configurable(this, "pat-cfg-count2", count, count_row, noshape_model::assembly::config::param::COUNT_2, cx) } else { count_row })).child(toggle(ids[1], icon, opposite, cx, flip)))
                 .child(os::param_checkbox(ids[2], "Equal spacing", equal).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(p) = &mut this.pattern {
                         p.note_toggle();
@@ -2118,7 +2118,7 @@ impl AssemblyView {
                 body = body
                     .child(div().h(px(5.)))
                     .child(configurable(self, pc, &s.distance, length_row(if circular { "Angle" } else { "Distance" }, &s.distance, 0, cx).into_any_element(), pd, cx))
-                    .child(h_flex().child(configurable(self, "pat-cfg-count", &s.count, count_row, noshape_model::assembly::config::param::COUNT, cx)).child(toggle("pat-opp", flip, opposite, cx, |this| {
+                    .child(h_flex().child(noshape_ui::beside_icon(div()).child(configurable(self, "pat-cfg-count", &s.count, count_row, noshape_model::assembly::config::param::COUNT, cx))).child(toggle("pat-opp", flip, opposite, cx, |this| {
                         if let Some(p) = &mut this.pattern {
                             p.note_toggle();
                         p.opposite = !p.opposite;
@@ -2297,7 +2297,7 @@ impl AssemblyView {
         // dom/dialog-asm-*): over the last row when that is a checkbox,
         // else under an os-help-button-row-spacer (22 px with our 2 px pb).
         let help_over_last = matches!(kind, PatternDialogKind::Circular) || (kind == PatternDialogKind::Linear && !s.second);
-        body = body.relative().when(!help_over_last, |d| d.child(div().h(px(20.)))).child(div().absolute().right(px(4.)).bottom(px(4.)).child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))));
+        body = body.relative().when(!help_over_last || noshape_ui::floating(), |d| d.child(div().h(px(20.)))).child(div().absolute().right(px(4.)).bottom(px(4.)).child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))));
         let close = |this: &mut Self, cx: &mut Context<Self>| {
             if this.pattern.take().is_some_and(|p| !p.cfg_pending.is_empty()) {
                 // Its Configure goes with it, and the toast that said so (live asm-pattern-field-configure).
@@ -2887,7 +2887,7 @@ impl AssemblyView {
         let grid = noshape_ui::rule(rgb(0xaaaaaa));
         const WIDTHS: [f32; 6] = STRATEGY_WIDTHS;
         // Live 65: a 34 px header and 35 px rows, the lines included.
-        let header = h_flex().h(px(34.)).bg(noshape_ui::head_fill(rgb(0xeaeaea))).border_b_1().border_color(grid).children(
+        let header = h_flex().h(px(34.)).bg(noshape_ui::table_head(rgb(0xeaeaea))).border_b_1().border_color(grid).children(
             ["Instance", "Source", "Symmetry", "Mirror action", "Mirror reference", "Placement type"]
                 .iter()
                 .enumerate()
@@ -3221,7 +3221,7 @@ impl AssemblyView {
                 v_flex()
                     .flex_1()
                     .items_center()
-                    .child(h_flex().mt(px(2.)).w_full().h(px(34.)).justify_center().bg(noshape_ui::head_fill(rgb(0xeaeaea))).border_l_1().border_b_1().border_color(noshape_ui::rule(rgb(0xaaaaaa))).child(add_button("ex-add-top", cx)))
+                    .child(h_flex().mt(px(2.)).w_full().h(px(34.)).justify_center().bg(noshape_ui::table_head(rgb(0xeaeaea))).border_l_1().border_b_1().border_color(noshape_ui::rule(rgb(0xaaaaaa))).child(add_button("ex-add-top", cx)))
                     // Live assembly/800: the illustration is 148x149 px of ink at 1489,243.
                     .child(div().mt(px(noshape_ui::empty_top(92.))).child(crate::ui::empty_art("exploded-views-empty", crate::assets::icon("exploded-views-empty", 170., cx))))
                     .child(
@@ -3256,9 +3256,9 @@ impl AssemblyView {
                         .map(|d| crate::ui_script::mark(d, || format!("panel_row:{name}")))
                         .h(px(crate::ui::row_h()))
                         .border_l(px(5.))
-                        .border_color(if active { blue.into() } else { gpui_kit::transparent_black() })
+                        .border_color(if active && !noshape_ui::floating() { blue.into() } else { gpui_kit::transparent_black() })
                         // Live 819: the view in explode mode shows only blue text and the bar.
-                        .when(row_sel && !active, |d| d.bg(pal.accent_soft))
+                        .when(if noshape_ui::floating() { row_sel || active } else { row_sel && !active }, |d| d.bg(pal.accent_soft))
                         .when(!row_sel && !active, |d| d.hover(|d| d.bg(pal.row_hover)))
                         .map(noshape_ui::list_item)
                         .child(
@@ -3747,7 +3747,7 @@ impl AssemblyView {
                         })
                     });
                     // Live 06 s22: the underline 27 px in from the dialog's right edge (the label gives way), 3 px above the row's middle.
-                    body = body.child(h_flex().h(px(30.)).px(px(5.)).gap(px(6.)).child(div().flex_1().min_w_0().truncate().text_size(px(12.)).text_color(pal.text_muted).child(crate::ui::user_text(inp.name.clone()))).child(div().flex_none().w(px(153.)).mr(px(14.)).relative().top(px(-3.)).child(select)));
+                    body = body.child(h_flex().h(px(30.)).px(noshape_ui::inset(5.)).gap(px(6.)).child(div().flex_1().min_w_0().truncate().text_size(px(12.)).text_color(pal.text_muted).child(crate::ui::user_text(inp.name.clone()))).child(div().flex_none().w(px(153.)).mr(noshape_ui::inset(14.)).relative().top(noshape_ui::inset(-3.)).child(select)));
                 }
                 ConfigInputKind::Checkbox { .. } => {
                     let cur = effective.0.get(&inp.id).is_some_and(|v| v == "true");
@@ -3787,7 +3787,7 @@ impl AssemblyView {
                 .id(id)
                 .flex_none()
                 .h(px(40.))
-                .pl(px(4. + indent))
+                .pl(px(noshape_ui::side_room(4.) + indent))
                 .child(div().w(px(70.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
                     Some(img) => gpui_kit::img(img).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
                     None => crate::assets::icon(&icon_path(icon), 28., cx).into_any_element(),
@@ -3798,7 +3798,7 @@ impl AssemblyView {
         let mut list = v_flex().id("cfg-list").flex_1().min_h_0().overflow_y_scroll().child(
             h_flex()
                 .h(px(40.))
-                .px(px(6.))
+                .px(px(noshape_ui::side_room(6.)))
                 .child(
                     v_flex()
                         .flex_1()
@@ -3814,7 +3814,7 @@ impl AssemblyView {
                 .id("cfg-caret")
                 .debug_selector(|| "cfg-caret".into())
                 .absolute()
-                .left(px(3.))
+                .left(px(noshape_ui::side_room(3.)))
                 .top(px(13.))
                 .cursor_pointer()
                 .child(crate::ui::glyph(if collapsed { "expander-right" } else { "expander-down" }, 14., pal.icon_tertiary))
@@ -3829,11 +3829,11 @@ impl AssemblyView {
                     .relative()
                     .child(caret)
                     .children(cfg_button)
-                    .child(div().w(px(4.))),
+                    .child(div().w(px(noshape_ui::side_room(4.)))),
             );
         }
         let generate = generate_shown.then(|| {
-            div().pl(px(48.)).py(px(4.)).child(
+            div().pl(px(noshape_ui::side_room(4.) + 44.)).py(px(4.)).child(
                 div()
                     .id("cfg-generate")
                     .debug_selector(|| "cfg-generate".into())
@@ -3861,7 +3861,7 @@ impl AssemblyView {
             )
         });
         if !collapsed {
-            list = list.child(div().pl(px(40.)).pr(px(8.)).child(body)).children(generate);
+            list = list.child(div().pl(px(noshape_ui::side_room(4.) + 36.)).pr(px(noshape_ui::side_room(8.))).child(body)).children(generate);
         }
         if let Some(e) = entry.as_ref().filter(|_| !collapsed) {
             for (k, part) in e.parts.iter().enumerate() {

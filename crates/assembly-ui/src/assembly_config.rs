@@ -621,7 +621,7 @@ impl AssemblyView {
             return section.into_any_element();
         }
         let cell = |w: f32| div().w(px(w)).h(px(ROW_H)).flex_none().px(px(3.)).flex().items_center().border_r_1().border_b_1().border_color(grid).text_size(px(14.));
-        let head = |w: f32| cell(w).bg(noshape_ui::head_fill(rgb(0xeaeaea))).justify_center().font_weight(noshape_ui::bold());
+        let head = |w: f32| cell(w).bg(noshape_ui::table_head(rgb(0xeaeaea))).justify_center().font_weight(noshape_ui::bold());
         // Column widths: live's grips (`ui::col_grip`), per input table.
         let table = format!("asm-config-{iid}");
         let name_w = crate::ui::col_w(&table, "name", NAME_W);
@@ -1186,7 +1186,7 @@ impl AssemblyView {
         let grid = noshape_ui::rule(rgb(0xaaaaaa));
         let name = self.doc.read(cx).session.doc.tab(self.tab).map(|t| t.name.clone()).unwrap_or_default();
         let cell = |w: f32| div().w(px(w)).h(px(34.)).flex_none().px(px(3.)).flex().items_center().border_r_1().border_b_1().border_color(grid).text_size(px(14.));
-        let mut col = v_flex().pt(px(6.)).child(h_flex().border_l_1().border_t_1().border_color(grid).child(cell(180.).bg(noshape_ui::head_fill(rgb(0xeaeaea))).justify_center().font_weight(noshape_ui::bold()).child("Configuration")).child(cell(180.).bg(noshape_ui::head_fill(rgb(0xeaeaea))).justify_center().font_weight(noshape_ui::bold()).child("Name")));
+        let mut col = v_flex().pt(px(6.)).child(h_flex().border_l_1().border_t_1().border_color(grid).child(cell(180.).bg(noshape_ui::table_head(rgb(0xeaeaea))).justify_center().font_weight(noshape_ui::bold()).child("Configuration")).child(cell(180.).bg(noshape_ui::table_head(rgb(0xeaeaea))).justify_center().font_weight(noshape_ui::bold()).child("Name")));
         if let Some(ConfigInput { kind: ConfigInputKind::List { options, .. }, .. }) = cfg.inputs.first() {
             for o in options {
                 col = col.child(h_flex().border_l_1().border_color(grid).child(cell(180.).child(crate::ui::user_text(o.name.clone()))).child(cell(180.).child(crate::ui::user_text(name.clone()))));
@@ -1249,6 +1249,7 @@ impl AssemblyView {
             .pb(px(6.))
             .border_b_1()
             .border_color(pal.border)
+            .map(noshape_ui::list_group)
             .child(h_flex().h(px(30.)).justify_between().child(div().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Configurations")).child(split));
         // Visibility conditions: hidden inputs and options don't show.
         let (shown, effective) = cfg.inputs_only().visibility(&self.ui.config_values);
