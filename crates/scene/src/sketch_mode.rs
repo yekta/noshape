@@ -3226,6 +3226,8 @@ impl SketchEditor {
             && let Some(b) = best.as_ref().filter(|b| !b.targets().any(|x| x == t))
             && let Some(on) = all.iter().find(|i| i.priority <= b.priority && i.targets().any(|x| x == t))
             && !(tangent_line(b) && perpendicular(on) && !tangent_line(on))
+            // (A direction never holds over a curve: live2 hm1219-hooksnap s460, square to a line crossed on the way.)
+            && !(b.kind == InferenceKind::OnCurve && is_direction_line(on))
         {
             best = Some(on.clone());
         }
@@ -32382,6 +32384,25 @@ mod tests {
         assert!(on && !level && at.distance(mm(32.0984, 39.1647)) < 1e-6, "{on} {level} {at:?}");
         let (on, level, _) = end(31.5558 + 5.0 * px);
         assert!(on && level, "5 px: {on} {level}");
+    }
+
+    /// Live2 hm1219-hooksnap s460 (t1 = t2): that line drawn over two uprights on its way, in 2 mm steps, ends on the circle
+    /// too, not square to the last upright.
+    #[test]
+    fn a_level_line_square_to_one_it_crossed_ends_on_the_circle_alone() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Line);
+        ed.world_per_px = 0.189643e-3;
+        let c = d.sketch.add_circle(mm(40.2033, 45.0222), 10e-3);
+        d.sketch.add_line(mm(-4.9566, 60.1673), mm(-4.9566, 20.2393));
+        d.sketch.add_line(mm(5.2319, 20.2393), mm(5.2319, 60.1673));
+        click(&mut ed, &mut d, mm(-24.8432, 40.0002));
+        for i in 1..=29 {
+            ed.pointer_move(&mut d, mm(-24.8432 + 2.0 * f64::from(i), 40.0002), false, false);
+        }
+        click(&mut ed, &mut d, mm(33.1875, 40.0002));
+        let kinds: Vec<_> = d.sketch.constraints().map(|k| k.kind.clone()).collect();
+        assert!(matches!(kinds[..], [ConstraintKind::Coincident { a, b }] if a == c || b == c), "{kinds:?}");
     }
 
     /// Live sk28-trim-click-drag-undo s30: a line (0,0)-(40,0) trimmed at (30,0) back to the vertical through (20,±10)
