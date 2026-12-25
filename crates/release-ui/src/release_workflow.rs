@@ -279,14 +279,14 @@ pub(crate) struct Inks {
     pub frame: String,
 }
 
-/// The [`Inks`] of the theme, with Classic's `ink`.
+/// The [`Inks`] of the theme, with Classic's `ink`. (The new look's page is the card itself: no frame shows.)
 pub(crate) fn inks(ink: &str) -> Inks {
     if !noshape_ui::floating() {
         return Inks { page: "#ffffff".into(), ink: ink.into(), link: "#cccccc".into(), quiet: "#555555".into(), frame: "#d7d7d7".into() };
     }
     let t = noshape_ui::t();
     let hex = |c| format!("#{:08x}", u32::from(Rgba::from(noshape_ui::paint(c))));
-    Inks { page: hex(t.surface.panel), ink: hex(t.text.primary), link: hex(t.icon.secondary_line), quiet: hex(t.text.secondary), frame: hex(t.border.subtle) }
+    Inks { page: hex(t.surface.panel), ink: hex(t.text.primary), link: hex(t.icon.secondary_line), quiet: hex(t.text.secondary), frame: hex(t.surface.panel) }
 }
 
 /// SVG → GPUI image (BGRA): `svg` (opaque: a background rect fills it) as
@@ -419,7 +419,12 @@ impl super::ReleaseDialog {
             )
             // featherlight-close-icon: 25 px, top right, "✕" (Arial), white
             // 30 % behind it; hover #d7d7d7 and bold.
-            .child(
+            .child(if noshape_ui::floating() {
+                let near = px(noshape_ui::t().space.xs);
+                noshape_ui::modal_close(div().id("wkfl-close").absolute().top(near).right(near))
+                    .child(crate::os_ui::glyph(crate::os_ui::GLYPH_MODAL_CLOSE, 16., noshape_ui::paint(noshape_ui::t().modal.close_mark)))
+                    .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.toggle_workflow(window, cx)))
+            } else {
                 div()
                     .id("wkfl-close")
                     .absolute()
@@ -430,15 +435,15 @@ impl super::ReleaseDialog {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .when(!noshape_ui::floating(), |d| d.bg(hsla(0., 0., 1., 0.3)))
+                    .bg(hsla(0., 0., 1., 0.3))
                     .text_size(px(14.))
                     .font_family("Arial")
-                    .text_color(noshape_ui::ink(gpui_kit::rgb(0x000000)))
+                    .text_color(gpui_kit::rgb(0x000000))
                     .cursor_pointer()
                     .hover(move |d| d.bg(close_hover).font_weight(noshape_ui::bold()))
                     .child("✕")
-                    .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.toggle_workflow(window, cx))),
-            );
+                    .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.toggle_workflow(window, cx)))
+            });
         Some(
             deferred(
                 anchored().position(point(px(0.), px(0.))).child(
