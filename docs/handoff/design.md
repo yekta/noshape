@@ -1,20 +1,31 @@
 # design: current state (2026-12-25 09:34 UTC)
 
 ## NOW: the build with the lead's points is made, look at its pictures
-parked/design-screens = noshape-wt/design-ui, **`a5a43ece88`**, 50 commits on look-narrow's **`ba2c669b2b`** (branch `design-before-narrow` = the
-old stack on look-screens). Guard green, syntax clean. Three units run from it, one after the other's result where needed:
-- `design-app` (`scrapp.out`): DONE 09:44, the app of `a5a43ece88` is on spark (`~/tmp/design/app`).
-- `design-round12` (`round12.out`), running at 09:55: the 19 scenes of `l12s.txt`, light and dark, into `s12l` and `s12d`.
-- `design-checks12` (`checks12.out`), running at 09:55: clippy, then the tests of theme, ui, app-core, variable-studio, assembly / drawing / part-studio / app on ymini.
-**Checks and builds sync from a frozen copy** (`/root/design-scratch/frozen/design-ui`; `freeze.sh` copies design-ui's commit there, `frozen/HEAD` says
-which): design-ui may be edited meanwhile. Run `freeze.sh` only while none of these units runs. (checks11's part-studio and app never compiled: I had
-edited the tree it synced from.)
+parked/design-screens = noshape-wt/design-ui, **`5a7707122d`**, 51 commits on look-narrow's **`ba2c669b2b`** (branch `design-before-narrow` = the
+old stack on look-screens; look-narrow itself is at `0829018487` now). At 10:27 two units of the commit before, **`a5a43ece88`**, still waited for
+their host's slot (spark's queue was psui, mine, look, skasm; ymini's was psui-uf3 first), nothing of them has run yet:
+- `design-round12` (`round12.out`): the 19 scenes of `l12s.txt`, light and dark, into `s12l` and `s12d`, with the app of `a5a43ece88` on spark (`~/tmp/design/app`).
+- `design-checks12` (`checks12.out`): clippy, then the tests of theme, ui, app-core, variable-studio, assembly / drawing / part-studio / app on ymini, from the frozen copy.
+
+**`5a7707122d` is NOT compiled and not guarded yet** (syntax clean only); new look only, found in group 5's pictures of the last build:
+- Drawing's Insert view (empty and full) and "Select a part or assembly" (= the Create Drawing picture): 12 px margins, 26 px fields in 34 px rows, both tab rows as
+  segments, no line under the filters, a filled close button, like the assembly's Insert. `insert_view_width()` in drawing_insert.rs.
+- Variable input (Part Studio and Variable Studio): 32 px fields in 40 px rows; the Configurations box over the feature list: 32 px dropdown clear of the split button
+  and the line, 8 px under the line; the Variable Studio's box the same; its arrow 6 px from the name, the type column's text level with the others.
+- New in ui/form.rs: `setting_row`, `setting_box`, `setting_height`, `nudge`, `line_row`, `line_height`. `key_row` removed.
+Judged and fine: d-vs, n-config-panel-more-menu, n-config-list-rename-row, d-perf, d-mirror-strategy, ds-regen, n-doc-file-txt-viewer, n-hist25-branch-edit-merge
+(apart from the above). drw-view-replicate-annotations-dialog shows no dialog.
+
+**Next:** (1) guard, `cv/table.py`; once checks12 is through, `freeze.sh`, then clippy and the same tests again of `5a7707122d`; (2) look at round12's
+pictures against the points below, mend; (3) one build with everything, retake `l12s.txt` plus d-vs, config-variable-input-dialog-fields, n-config-panel-more-menu,
+drw-chooser-sort, drw-insert-view-orientation-left; (4) `put.py` (reads s10l/s10d, point it at s12l/s12d), then groups 1 to 3 to the lead in one message;
+(5) rebase once look-screens is on main (queued as `3d6255d0`).
 
 **The lead's points, all in `a5a43ece88`, none seen in a picture yet:**
 1. Marks in the feature list, assembly tree and Dependencies stand 2 px further in (`MARK_IN`, `warning_mark` in app-core's ui.rs): 6 px to the name;
    the icons themselves had 7 px already, all names keep one edge.
 2. The 1 px was the row of the feature being edited ("Sketch 5"), not of a selected one: it starts where the others do now (new look only).
-3. Search tools: look-narrow's key chips (my `key_row` is unused in app-core now: remove it from crates/ui's menu.rs if nothing uses it).
+3. Search tools: look-narrow's key chips (my `key_row` is gone).
 4. The line across the boss in show-part: KEEP. Extrude 2 is selected there, not hovered, and live draws a selected face's outline through what is in
    front of it (psui/sel-see-through-1122, scene/builder.rs). A hovered row draws no hidden edges in live nor in ours (psb-manip-s8-4b, hv-b-row-hover).
 5. One selection box: `query_field`/`query_box`/`query_row`/`query_x` (os_ui.rs) give the assembly's dialogs the Part Studio's name above, 32 px box and
