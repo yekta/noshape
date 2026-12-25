@@ -3751,7 +3751,7 @@ pub fn box_overlay(a: DVec2, b: DVec2, style: BoxStyle) -> Div {
     let (a, b) = (a.as_vec2(), b.as_vec2());
     let (x0, y0, x1, y1) = (a.x.min(b.x), a.y.min(b.y), a.x.max(b.x), a.y.max(b.y));
     let (w, h) = (x1 - x0, y1 - y0);
-    let mut out = div().absolute().left(px(x0)).top(px(y0)).w(px(w)).h(px(h)).bg(rgb(color).opacity(0.2));
+    let mut out = div().absolute().left(px(x0)).top(px(y0)).w(px(w)).h(px(h)).bg(rgb(color).opacity(noshape_ui::faded(0.2)));
     // The loop a → (b.x, a.y) → b → (a.x, b.y) → a in box coordinates. The
     // line covers the pixel row or column just inside each side; the
     // sides along x own the corners.

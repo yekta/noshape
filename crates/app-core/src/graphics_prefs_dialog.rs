@@ -404,7 +404,7 @@ impl Render for GraphicsPrefsDialog {
             div()
                 .id(id)
                 .flex_1()
-                .h(px(26.))
+                .h(noshape_ui::sm(26.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -455,11 +455,11 @@ impl Render for GraphicsPrefsDialog {
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.cancel(cx))),
                     ),
             )
-            .child(h_flex().w_full().mb(px(4.)).map(noshape_ui::page_tabs).child(tab("gp-tab-general", "General", false, cx)).child(tab("gp-tab-sketch", "Sketch", true, cx)))
+            .child(h_flex().w_full().mb(px(4.)).map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(0.))).child(tab("gp-tab-general", "General", false, cx)).child(tab("gp-tab-sketch", "Sketch", true, cx)))
             .child(div().id("gp-body").flex_1().overflow_y_scroll().child(body))
             .child(
                 h_flex()
-                    .h(px(34.))
+                    .h(noshape_ui::md(34.))
                     .flex_none()
                     .px(px(6.))
                     .gap(px(8.))

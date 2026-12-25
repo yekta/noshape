@@ -318,7 +318,7 @@ impl OsSelect {
             .into_any_element()
     }
 
-    fn render_list(&self, cx: &mut Context<Self>) -> AnyElement {
+    fn render_list(&self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let look = &noshape_ui::t().list;
         let m = self.matches();
         // Typed text matching nothing: no list, the text kept (live ap467-feature-then-fillet s26).
@@ -331,7 +331,11 @@ impl OsSelect {
             let rows: Vec<String> = m.iter().map(|(i, _)| self.items[*i].1.to_string()).collect();
             crate::ui_script::note_list(Some(serde_json::json!({ "kind": "dropdown", "rows": rows, "highlighted": hl, "disabled": [] })));
         }
-        let width = self.bounds.get().size.width.max(px(120.));
+        let field = self.bounds.get();
+        let width = field.size.width.max(px(120.));
+        // No room under the field: the list opens above it. Classic lets it slide up over the field.
+        let tall = px((m.len() as f32 * if self.pictures.is_empty() { look.row } else { 40. } + look.top + look.bottom + 2.).min(LIST_MAX_H)) + noshape_ui::menu_gap(0.);
+        let over = noshape_ui::floating() && field.bottom() + tall > window.viewport_size().height && field.top() > tall;
         let probe = self.list_bounds.clone();
         let pictured = !self.pictures.is_empty();
         let rows = m.into_iter().enumerate().map(|(row, (i, range))| {
@@ -364,9 +368,10 @@ impl OsSelect {
         let (scroll, flag) = (self.scroll.clone(), self.list_overflow.clone());
         let bar_w = gpui_kit::component::menu::NATIVE_SCROLLBAR_WIDTH;
         deferred(
-            anchored().snap_to_window_with_margin(px(4.)).child(
+            anchored().map(|a| if over { a.anchor(Anchor::BottomLeft).offset(point(px(0.), -(field.size.height + noshape_ui::menu_gap(0.) * 2.))) } else { a }).snap_to_window_with_margin(px(4.)).child(
                 noshape_ui::dropdown_list()
                     .id("os-select-list")
+                    .debug_selector(|| "os-select-list".into())
                     .occlude()
                     .w(width)
                     .font_family(cx.theme().font_family.clone())
@@ -456,7 +461,7 @@ impl Render for OsSelect {
                         }),
                 )
                 // The list hangs from here, over the rows below.
-                .child(crate::ui::popup_anchor().child(self.render_list(cx)))
+                .child(crate::ui::popup_anchor().child(self.render_list(window, cx)))
                 // The closed field's Tab stop, after the search box's, so a Tab moves on from here.
                 .children(self.focus.as_ref().map(|f| div().size_0().track_focus(f)))
                 .into_any_element(),

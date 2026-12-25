@@ -1,8 +1,8 @@
 //! Pieces of a studio's side panes that a screen lays out itself: laid over its own look, they leave Classic as it is.
 
-use crate::{apart_across, floating, form_edge, group_box, side_button, key_fill, medium, menu_frame, modal, paint, shadow, t};
+use crate::{apart_across, button_scale, floating, form_edge, group_box, side_button, key_fill, medium, menu_frame, modal, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{Div, Hsla, InteractiveElement, Stateful, Styled, px, relative};
+use gpui_kit::{Div, Hsla, InteractiveElement, Pixels, Stateful, Styled, px, relative};
 use noshape_theme::{FieldStyle, TabStyle};
 
 /// The row a pane's tabs stand in: Current document | Other documents.
@@ -13,6 +13,37 @@ pub fn page_tabs<E: Styled + InteractiveElement>(row: E) -> E {
     }
     let line = px(t.space.xxs);
     row.joined().w_auto().mx(px(t.space.sm)).my(px(t.space.xs)).p(line).gap_0().border_0().rounded(px(t.radius.control)).bg(paint(t.segment.track))
+}
+
+/// The top of a pane, `own` high in Classic: it grows with the [`page_tabs`] in it, so what follows keeps off them.
+pub fn pane_top<E: Styled>(top: E, own: f32) -> E {
+    if floating() { top.min_h(px(own)) } else { top.h(px(own)) }
+}
+
+/// [`page_tabs`] in a dialog whose settings start `side` from its rows' ends.
+pub fn tabs_at<E: Styled + InteractiveElement>(row: E, side: f32) -> E {
+    let row = page_tabs(row);
+    if floating() { row.mx(px(side)) } else { row }
+}
+
+/// [`tabs_at`] in a wide dialog, only as wide as `width`.
+pub fn tabs_of<E: Styled + InteractiveElement>(row: E, side: f32, width: f32) -> E {
+    if floating() { tabs_at(row, side).w(px(width)) } else { row }
+}
+
+/// A [`pane_tab`] among settings, as wide as its text.
+pub fn pane_choice(tab: Stateful<Div>, on: bool) -> Stateful<Div> {
+    if floating() { pane_tab(tab, on).mr_0().flex_none().px(px(t().space.md)) } else { tab }
+}
+
+/// The row of [`pane_choice`]s that Classic sets apart, as wide as they are.
+pub fn choices(row: Div) -> Div {
+    if floating() { row.joined().w_auto().mt(px(t().space.sm)).p(px(t().space.xxs)).gap_0().border_0().rounded(px(t().radius.control)).bg(paint(t().segment.track)) } else { row }
+}
+
+/// The size of a letter that stands for a style: B, I.
+pub fn letter_size(own: f32) -> Pixels {
+    px(if floating() { t().font.size.title } else { own })
 }
 
 /// One of the tabs in [`page_tabs`].
@@ -48,7 +79,7 @@ pub fn page_toggle(cell: Stateful<Div>, on: bool) -> Stateful<Div> {
     if t.form.tabs == TabStyle::Underlined {
         return cell;
     }
-    cell.shadow(Vec::new()).border_color(gpui_kit::transparent_black()).when(on, |d| d.bg(paint(t.shell.rail_on)))
+    button_scale(cell).shadow(Vec::new()).border_color(gpui_kit::transparent_black()).when(on, |d| d.bg(paint(t.shell.rail_on)))
 }
 
 /// One of a few pictures to choose from, `on` when chosen.
@@ -72,7 +103,17 @@ pub fn pane_button<E: Styled>(mut button: E) -> E {
     let line = style.border_color.filter(|line| line.s > 0.25);
     let plain = style.background.as_ref().and_then(|fill| fill.color().and_then(|fill| fill.as_solid())).is_none_or(|fill| fill.s < 0.25);
     let button = if plain { button.bg(paint(t.button.secondary)) } else { button };
-    button.border_color(line.unwrap_or_else(gpui_kit::transparent_black))
+    button_scale(button).border_color(line.unwrap_or_else(gpui_kit::transparent_black))
+}
+
+/// The handle of a folded panel at the left edge of the work area: a card whose left side is the edge.
+pub fn edge_handle<E: Styled>(handle: E) -> E {
+    if !floating() {
+        return handle;
+    }
+    let t = t();
+    let corner = px(t.radius.control);
+    handle.border_0().rounded_tr(corner).rounded_br(corner).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
 }
 
 /// A screen's own main button, whose colour under the pointer is `hover` in Classic, where it has one.
@@ -83,7 +124,7 @@ pub fn page_primary(button: Stateful<Div>, enabled: bool, hover: Option<Hsla>) -
     let t = t();
     let (fill, text) = if enabled { (t.action.fill, t.action.text) } else { (t.button.off, t.button.off_text) };
     let hover = paint(t.action.hover);
-    button.rounded(px(t.radius.control)).bg(paint(fill)).text_color(paint(text)).opacity(1.).when(enabled, |d| d.hover(move |d| d.bg(hover)))
+    button_scale(button.rounded(px(t.radius.control))).bg(paint(fill)).text_color(paint(text)).opacity(1.).when(enabled, |d| d.hover(move |d| d.bg(hover)))
 }
 
 /// A main button's fill, its fill under the pointer and its text while there is nothing for it to do; `own` in Classic.
@@ -101,7 +142,7 @@ pub fn page_danger(button: Stateful<Div>, enabled: bool) -> Stateful<Div> {
     let (fill, hover) = (t.danger.fill, paint(t.button.danger_hover.over(t.danger.fill)));
     let fill = if enabled { fill } else { fill.with_alpha(t.opacity.disabled).over(t.surface.panel) };
     let text = if enabled { t.text.on_accent } else { t.button.danger_off_text };
-    button.rounded(px(t.radius.control)).bg(paint(fill)).text_color(paint(text)).opacity(1.).when(enabled, |d| d.hover(move |d| d.bg(hover)))
+    button_scale(button.rounded(px(t.radius.control))).bg(paint(fill)).text_color(paint(text)).opacity(1.).when(enabled, |d| d.hover(move |d| d.bg(hover)))
 }
 
 /// An option of a list drawn as the system's own select: under the pointer, and where it is the chosen one (`on`), in
@@ -134,6 +175,15 @@ pub fn pane_picks<E: Styled>(field: E, active: bool) -> E {
     if floating() { group_box(field, active, active, false) } else { field }
 }
 
+/// A pick listed in a [`pane_picks`].
+pub fn pane_pick<E: Styled>(pick: E) -> E {
+    if !floating() {
+        return pick;
+    }
+    let t = t();
+    pick.px(px(t.space.sm)).rounded(px(t.radius.small)).bg(paint(t.accent.soft)).text_color(paint(t.text.selected))
+}
+
 /// The small switch beside a panel's field, such as Opposite direction.
 pub fn pane_flip(button: Stateful<Div>, on: bool) -> Stateful<Div> {
     if floating() { side_button(button, on, false) } else { button }
@@ -145,7 +195,26 @@ pub fn pane_line(line: Stateful<Div>, on: bool, free: bool, own: [impl Into<Hsla
     let own = own.map(Into::into);
     let [chosen, hover] = if floating() { [t().state.selected, t().row.hover].map(paint) } else { own };
     let line = if floating() { line.border_color(gpui_kit::transparent_black()) } else { line };
-    crate::list_item(line).when(on, |d| d.bg(chosen)).when(free && !on, |d| d.hover(move |d| d.bg(hover)))
+    crate::list_item(crate::row_scale(line)).when(on, |d| d.bg(chosen)).when(free && !on, |d| d.hover(move |d| d.bg(hover)))
+}
+
+/// A split button a screen draws itself, around its two [`pane_half`]s.
+pub fn pane_split<E: Styled>(frame: E) -> E {
+    let frame = pane_button(frame);
+    if floating() { frame.rounded(px(t().radius.control)) } else { frame }
+}
+
+/// The name (`first`) or the arrow of a [`pane_split`], `own` under the pointer in Classic: its fill ends round where the
+/// button does.
+pub fn pane_half(half: Stateful<Div>, first: bool, own: impl Into<Hsla>) -> Stateful<Div> {
+    if !floating() {
+        let own = own.into();
+        return half.hover(move |d| d.bg(own));
+    }
+    let t = t();
+    let (hover, end) = (paint(t.button.secondary_hover.over(t.button.secondary)), px(t.radius.control - t.size.border));
+    let half = if first { half.rounded_l(end) } else { half.rounded_r(end) };
+    half.hover(move |d| d.bg(hover))
 }
 
 /// The button beside [`page_primary`].
@@ -163,6 +232,15 @@ pub fn on_accent(own: impl Into<Hsla>) -> Hsla {
     if floating() { paint(t().text.on_accent) } else { own.into() }
 }
 
+/// The name that follows the pointer while something is dragged.
+pub fn drag_pill(pill: Div) -> Div {
+    if !floating() {
+        return pill;
+    }
+    let t = t();
+    pill.rounded(px(t.radius.control)).bg(paint(t.action.fill)).text_color(paint(t.text.on_accent)).font_weight(crate::bold()).border_color(gpui_kit::transparent_black()).shadow(shadow(|s| &s.popup))
+}
+
 /// A colour to choose or to change, `hex` as the drawing or the part gets it: Classic dark shows some in a colour of
 /// its own. An outline stays only where it means something (the chosen colour's).
 pub fn page_swatch<E: Styled>(mut swatch: E, hex: u32) -> E {
@@ -178,6 +256,15 @@ pub fn page_swatch<E: Styled>(mut swatch: E, hex: u32) -> E {
 /// A menu or list of choices with a screen's own box: its lines are [`crate::list_item`]s.
 pub fn page_menu<E: Styled + InteractiveElement>(frame: E) -> E {
     if floating() { menu_frame(frame).px_0().border(px(t().size.border)) } else { frame }
+}
+
+/// A push button that is an item of a [`page_menu`].
+pub fn menu_button(button: crate::Button) -> crate::Button {
+    if !floating() {
+        return button;
+    }
+    let t = t();
+    button.w_auto().h(px(t.menu.row)).mx(px(t.menu.inset - t.size.border)).rounded(px(t.menu.corner)).text_size(px(t.menu.text))
 }
 
 /// A box over a screen that isn't a list: a calendar, a filter panel, a preview.
@@ -212,9 +299,40 @@ pub fn page_banner<E: Styled>(bar: E) -> E {
     page_card(bar).border_t_0().rounded_t(px(0.)).bg(paint(t.surface.panel)).text_color(paint(t.text.primary))
 }
 
+/// The bar that takes the toolbar's place while something is edited: on the toolbar's card, without a line of its own.
+pub fn toolbar_banner<E: Styled>(bar: E) -> E {
+    if !floating() {
+        return bar;
+    }
+    let t = t();
+    bar.pt(px(0.)).items_center().bg(paint(t.surface.panel)).text_color(paint(t.text.primary))
+}
+
+/// Where a [`toolbar_banner`] stands in its toolbar.
+pub fn toolbar_middle<E: Styled>(place: E) -> E {
+    if floating() { place.bottom_0().items_center() } else { place }
+}
+
 /// A small dialog over the graphics area.
 pub fn page_dialog<E: Styled>(frame: E) -> E {
     if floating() { form_edge(frame) } else { frame }
+}
+
+/// A small card beside the feature list whose settings Classic sets flush with its edge, at a height of its own.
+pub fn page_flyout<E: Styled>(card: E) -> E {
+    let card = form_edge(card);
+    if floating() { card.h_auto().pb(px(t().space.sm)) } else { card }
+}
+
+/// The settings of a [`page_flyout`], one under the other.
+pub fn flyout_body(body: Div) -> Div {
+    let form = &t().form;
+    if floating() { body.px(px(form.pad)).gap(px(form.gap)) } else { body }
+}
+
+/// A setting of a [`flyout_body`]; Classic makes it `own` px wide.
+pub fn flyout_row(row: Div, own: f32) -> Div {
+    if floating() { row.w_full() } else { row.w(px(own)) }
 }
 
 /// A dialog in the middle of the window.
@@ -242,7 +360,11 @@ pub fn pane_error<E: Styled>(line: E) -> E {
 
 /// A key named in a screen's text.
 pub fn key_chip<E: Styled>(key: E) -> E {
-    if floating() { key_fill(key).border_color(gpui_kit::transparent_black()) } else { key }
+    if !floating() {
+        return key;
+    }
+    let height = px(t().size.xs.height);
+    key_fill(key).flex().items_center().justify_center().h(height).min_w(height).py(px(0.)).border_color(gpui_kit::transparent_black())
 }
 
 /// The bar over a pane's table or section: its name and its buttons.
@@ -251,12 +373,72 @@ pub fn pane_head<E: Styled>(bar: E) -> E {
         return bar;
     }
     let line = px(t().size.border);
-    bar.bg(gpui_kit::transparent_black()).border(px(0.)).border_b(line).border_color(paint(t().border.subtle))
+    bar.bg(gpui_kit::transparent_black()).shadow(Vec::new()).border(px(0.)).border_b(line).border_color(paint(t().border.subtle))
+}
+
+/// A panel along the window's right edge: a card with the other cards' margin, without a line.
+pub fn pane_side<E: Styled>(panel: E) -> E {
+    if !floating() {
+        return panel;
+    }
+    pane_round(panel).bg(paint(t().surface.panel)).border_color(gpui_kit::transparent_black()).mr(px(pane_margin())).shadow(shadow(|s| &s.panel))
+}
+
+/// What stands in a [`pane_side`] with a ground of its own, round where the pane is.
+pub fn pane_round<E: Styled>(panel: E) -> E {
+    if floating() { panel.rounded(px(t().radius.panel)) } else { panel }
+}
+
+/// The room between a [`pane_side`] and the window's edge.
+pub fn pane_margin() -> f32 {
+    if floating() { t().shell.side } else { 0. }
+}
+
+/// A dialog beside a [`pane_side`], as far from it as the dialogs at the left are from the list.
+pub fn beside_pane<E: Styled>(dialog: E) -> E {
+    if floating() { dialog.top(px(0.)).right(px(t().shell.gap)) } else { dialog }
 }
 
 /// A pane's name standing alone: no underline, as there is no other tab beside it.
 pub fn page_title<E: Styled>(title: E) -> E {
-    if floating() { title.border_color(gpui_kit::transparent_black()) } else { title }
+    if floating() { title.border_color(gpui_kit::transparent_black()).text_color(paint(t().text.primary)) } else { title }
+}
+
+/// The name of a list that Classic sets larger than the other panels'.
+pub fn centred_title(name: Div) -> Div {
+    if floating() { name.text_size(px(t().font.size.title)).text_color(paint(t().text.primary)) } else { name }
+}
+
+/// A tool in the corner of a panel's title, which Classic draws as a small card by `own`.
+pub fn pane_card_tool(cell: Stateful<Div>, own: impl FnOnce(Stateful<Div>) -> Stateful<Div>) -> Stateful<Div> {
+    if !floating() {
+        return own(cell);
+    }
+    let hover = paint(t().state.hover);
+    cell.rounded(px(t().radius.control)).hover(move |d| d.bg(hover))
+}
+
+/// [`page_title`] of a pane that centres it in Classic: at the left like the other panes' names.
+pub fn pane_name<E: Styled>(title: E) -> E {
+    if floating() { page_title(title).justify_start().px(px(t().space.md)) } else { title }
+}
+
+/// The name on a tool's help card, which has a band of its own in Classic.
+pub fn help_name<E: Styled>(name: E) -> E {
+    if !floating() {
+        return name;
+    }
+    let t = t();
+    name.border_0().bg(gpui_kit::transparent_black()).pt(px(t.space.sm)).h_auto().text_color(paint(t.text.primary))
+}
+
+/// What a pane waits for, in a quiet box; a coloured notice in Classic.
+pub fn pane_hint<E: Styled>(note: E) -> E {
+    if !floating() {
+        return note;
+    }
+    let t = t();
+    note.p(px(t.space.md)).rounded(px(t.radius.control)).border_color(gpui_kit::transparent_black()).bg(paint(t.button.secondary)).text_color(paint(t.text.secondary))
 }
 
 /// The bar of buttons at a pane's bottom.
@@ -265,7 +447,14 @@ pub fn page_foot<E: Styled>(bar: E) -> E {
         return bar;
     }
     let line = px(t().size.border);
-    bar.bg(gpui_kit::transparent_black()).border(px(0.)).border_t(line).border_color(paint(t().border.subtle))
+    bar.bg(gpui_kit::transparent_black()).shadow(Vec::new()).border(px(0.)).border_t(line).border_color(paint(t().border.subtle))
+}
+
+/// The tables of a side panel, `left` px from its edge already: with the panel's margin on both sides. Classic's reach
+/// its edges.
+pub fn pane_tables<E: Styled>(tables: E, left: f32) -> E {
+    let pad = t().form.pad;
+    if floating() { tables.pl(px(pad - left)).pr(px(pad)) } else { tables }
 }
 
 /// A page's own ✓ button in the colours of a dialog's.
@@ -281,4 +470,38 @@ pub fn page_accept(button: Stateful<Div>) -> Stateful<Div> {
 /// The mark on [`page_accept`].
 pub fn accept_ink(own: impl Into<Hsla>) -> Hsla {
     if floating() { paint(t().form.action.accept_mark) } else { own.into() }
+}
+
+/// The field a name in a list or on a tab turns into while it is renamed.
+pub fn rename_box<E: Styled>(field: E) -> E {
+    if floating() { field.rounded(px(t().radius.small)).border_color(paint(t().border.focus)) } else { field }
+}
+
+/// A short word or number set off beside a name, such as a part's state.
+pub fn tag<E: Styled>(word: E) -> E {
+    if !floating() {
+        return word;
+    }
+    let t = t();
+    word.px(px(t.space.xs + 2.)).rounded(px(t.radius.small)).bg(paint(t.button.secondary)).text_color(paint(t.text.secondary))
+}
+
+/// The cell of a table while its value is typed: its outline says enough.
+pub fn cell_edit<E: Styled>(cell: E) -> E {
+    if floating() { cell.shadow(Vec::new()).border_color(paint(t().border.focus)) } else { cell }
+}
+
+/// A value shown beside the pointer.
+pub fn pointer_note<E: Styled>(note: E) -> E {
+    if floating() { page_card(note).rounded(px(t().radius.small)).px(px(t().space.sm)) } else { note }
+}
+
+/// Where a dragged thing can be let go.
+pub fn drop_zone<E: Styled>(zone: E) -> E {
+    if floating() { zone.rounded(px(t().radius.control)) } else { zone }
+}
+
+/// A picture of a choice in a form.
+pub fn preview_tile<E: Styled>(tile: E) -> E {
+    if floating() { tile.rounded(px(t().radius.control)).border_color(paint(t().border.subtle)) } else { tile }
 }

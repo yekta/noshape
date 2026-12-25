@@ -959,11 +959,15 @@ impl PopupMenu {
         })
     }
 
+    /// Whether the room above and below the items is a row of its own, a tool list's 1 px and [`crate::theme::MenuLook`]'s.
+    fn inset_rows(&self, cx: &App) -> bool {
+        self.tool_list || cx.theme().menu.is_some()
+    }
+
     fn set_selected_index(&mut self, ix: usize, cx: &mut Context<Self>) {
         if self.selected_index != Some(ix) {
             self.selected_index = Some(ix);
-            // A tool list's first child is its top inset row.
-            self.scroll_handle.scroll_to_item(ix + self.tool_list as usize);
+            self.scroll_handle.scroll_to_item(ix + self.inset_rows(cx) as usize);
             cx.notify();
         }
     }
@@ -1280,6 +1284,9 @@ impl PopupMenu {
             Size::Small => (px(20.), options.radius.half()),
             _ => (px(26.), options.radius),
         };
+        let look = cx.theme().menu.as_ref();
+        let (item_height, radius, row_inset) = look.map_or((item_height, radius, self.row_inset), |look| (look.row, look.row_radius, look.row_inset));
+        let framed = look.is_some();
 
         let this = MenuItemElement::new(ix)
             .relative()
@@ -1288,8 +1295,8 @@ impl PopupMenu {
             .px(INNER_PADDING)
             // NOSHAPE PATCH: a toolbar dropdown's row (live2 feel/shadows "Toolbar dropdown list box model"): a 1 px
             // margin inside the border, 6 px padding (the left's 5 more in the row's icon cell).
-            .when(self.tool_list, |this| this.mx(px(1.)).pl(px(1.)).pr(px(6.)))
-            .shape_inset(px(0.), self.row_inset)
+            .when(self.tool_list, |this| this.when(!framed, |this| this.mx(px(1.))).pl(px(1.)).pr(px(6.)))
+            .shape_inset(px(0.), row_inset)
             .rounded(radius)
             .items_center()
             .selected(selected)
@@ -1530,6 +1537,9 @@ impl Render for PopupMenu {
             .any(|item| item.has_left_icon(self.check_side));
 
         let max_width = self.max_width();
+        let look = cx.theme().menu.clone();
+        let room = look.as_ref().map(|look| (look.room - px(1.), look.row_inset));
+        let inset_rows = self.inset_rows(cx);
         let options = RenderOptions {
             has_left_icon,
             check_side: self.check_side,
@@ -1561,6 +1571,9 @@ impl Render for PopupMenu {
                     // Its min width (live's 180 px) is the box's, border included.
                     .when_some(self.min_width, |this, min_width| this.min_w(min_width))
             })
+            .when_some(look, |this, look| {
+                this.border_1().border_color(look.line).rounded(look.radius).shadow(look.shadow.to_vec())
+            })
             .text_color(cx.theme().popover_foreground)
             .relative()
             .when(self.shift_x != px(0.), |this| this.left(self.shift_x))
@@ -1574,6 +1587,7 @@ impl Render for PopupMenu {
                     // gap away: padding on the scroll container counted as
                     // 2 px of overflow and a two-row list scrolled, qa4 F31.)
                     .when(self.tool_list, |this| this.p_0().gap_y(px(1.)))
+                    .when_some(room, |this, (room, _)| this.px(room).py_0().gap_y_0())
                     .min_w(rems(8.))
                     .when_some(self.min_width.filter(|_| !self.tool_list), |this, min_width| this.min_w(min_width))
                     .max_w(max_width)
@@ -1592,7 +1606,8 @@ impl Render for PopupMenu {
                             // Ignore last separator
                             .filter(|(ix, item)| !(*ix + 1 == items_count && item.is_separator()))
                             .map(|(ix, item)| self.render_item(ix, item, options, window, cx));
-                        if self.tool_list { this.child(div().flex_none()).children(rows).child(div().flex_none()) } else { this.children(rows) }
+                        let end = || div().flex_none().when_some(room, |this, (room, inset)| this.h(room - inset));
+                        if inset_rows { this.child(end()).children(rows).child(end()) } else { this.children(rows) }
                     })
                     .on_prepaint(move |bounds, window, cx| {
                         let changed = view.update(cx, |r, _| {

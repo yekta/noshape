@@ -350,7 +350,7 @@ impl VarCompletion {
     /// The list above its field, left edges lined up (live2 ev1213-material-variable-tab-type-length-variable: the
     /// Material panel's Variable field, at the bottom of the window).
     pub fn render_above(&self, variables: &BTreeMap<String, noshape_units::Quantity>, units: &noshape_units::UnitPrefs, on_pick: impl Fn(usize, &mut Window, &mut App) + 'static) -> AnyElement {
-        div().absolute().left_0().right_0().top_0().h_0().child(self.list(variables, units, on_pick, Anchor::BottomLeft)).into_any_element()
+        div().absolute().left_0().right_0().top_0().mt(-noshape_ui::menu_gap(0.)).h_0().child(self.list(variables, units, on_pick, Anchor::BottomLeft)).into_any_element()
     }
 
     /// The list under its field, right edges lined up (live ac-menu: a dialog's number field, `dropdown-menu-end`).
@@ -380,7 +380,7 @@ impl VarCompletion {
                 .when(i == 0, |d| d.rounded_t(px(MENU_RADIUS - 1.)))
                 .when(i == last, |d| d.rounded_b(px(MENU_RADIUS - 1.)))
                 .when(Some(i) == highlighted, |d| d.bg(active))
-                .map(|d| noshape_ui::apart_down(d, 0.))
+                .map(noshape_ui::menu_row)
                 .when(Some(i) != highlighted, |d| d.hover(|d| d.bg(pal.row_hover)))
                 .cursor_pointer()
                 .text_size(px(14.))
@@ -430,7 +430,7 @@ impl VarCompletion {
                     .child(
                         v_flex()
                             .id("var-complete-rows")
-                            .max_h(px(ROW_H * VISIBLE_ROWS as f32))
+                            .max_h(noshape_ui::md(ROW_H) * VISIBLE_ROWS as f32)
                             .overflow_y_scroll()
                             .track_scroll(&self.scroll)
                             .children(rows)

@@ -115,7 +115,7 @@ on-shadow = [{ y = 1, blur = 2, color = "black / 20%" }, { y = 4, blur = 16, col
 shadow = [{ y = 1, blur = 3, color = "black / 35%" }, { y = 8, blur = 24, color = "black / 40%" }]
 
 [form]
-shadow = [{ y = 1, blur = 3, color = "black / 35%" }, { y = 8, blur = 24, color = "black / 40%" }]
+shadow = [{ spread = 1, color = "white / 9%" }, { y = 1, blur = 3, color = "black / 35%" }, { y = 8, blur = 24, color = "black / 40%" }]
 
 [form.action]
 cancel-hover = "grey.700"
@@ -143,7 +143,6 @@ pill-shadow = [{ y = 1, blur = 3, color = "black / 35%" }, { y = 8, blur = 24, c
 shadow = [{ y = 1, blur = 2, color = "black / 40%" }, { y = 4, blur = 12, color = "black / 40%" }]
 
 [view3d]
-sheet-surround = "grey.850"
 origin = "grey.200"
 unshaded-face = "#161618"
 
@@ -270,3 +269,6 @@ edge = "#35566c"
 fill = "#47252a"
 ink = "#ff9ca3"
 edge = "#7a3a41"
+
+[drawing-dialog]
+shadow = [{ spread = 1, color = "white / 9%" }, { y = 1, blur = 3, color = "black / 35%" }, { y = 8, blur = 24, color = "black / 40%" }]

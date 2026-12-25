@@ -484,6 +484,7 @@ impl gpui_kit::Render for QuantityInput {
             .map(|q| noshape_units::format_quantity(q, &self.units).replace('°', " deg"))
             .filter(|c| c.replace(' ', "") != self.committed.trim().replace(' ', ""));
         let tsize = px(self.spec.text_px);
+        let side = if self.spec.canvas { px(3.) } else { noshape_ui::value_side(3.) };
         let st_click = self.state.clone();
         // Live: an unfocused box shows its name and value, "Offset Z distance: 0 mm" (hm1222-userflow5 s75).
         let tip = self.spec.label.as_ref().filter(|_| !focused && !invalid).map(|l| format!("{l}: {}", shown.as_deref().unwrap_or(&self.committed)).trim_end().to_string());
@@ -501,14 +502,14 @@ impl gpui_kit::Render for QuantityInput {
             // Live: the focused field has a 2 px blue underline (a 1 px
             // border plus a 1 px line above it).
             .when(focused && !invalid && !self.spec.canvas, |d| d.border_color(pal.accent).when(noshape_ui::fields_underlined(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(pal.accent))))
-            .child(div().w_full().when(shown.is_some(), |d| d.opacity(0.)).child(Input::new(&self.state).small().appearance(false).text_size(tsize).px(px(3.)).text_align(TextAlign::Right)))
+            .child(div().w_full().when(shown.is_some(), |d| d.opacity(0.)).child(Input::new(&self.state).small().appearance(false).text_size(tsize).px(side).text_align(TextAlign::Right)))
             .when_some(shown, |d, c| {
                 d.child(
                     div()
                         .id("qty-shown")
                         .absolute()
                         .inset_0()
-                        .px(px(3.))
+                        .px(side)
                         .flex()
                         .items_center()
                         .justify_end()
@@ -532,7 +533,7 @@ impl gpui_kit::Render for QuantityInput {
         // The canvas box: the field framed on all sides instead of underlined.
         let field = if canvas {
             // Live: 75 x 26 px with the border.
-            noshape_ui::handle_field(field, focused, invalid).h(px(26.)).flex().items_center()
+            noshape_ui::handle_field(field, focused, invalid).flex().items_center()
         } else {
             field.px(px(0.)).shape_inset(px(0.), noshape_ui::apart(0.)).map(noshape_ui::input_box)
         };

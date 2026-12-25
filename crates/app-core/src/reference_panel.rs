@@ -115,7 +115,8 @@ impl ReferencePanel {
                     .child(
                         h_flex()
                             .h(px(30.))
-                            .px(px(3.))
+                            .map(|d| noshape_ui::lined_strip(d, 3.))
+                            .gap(px(noshape_ui::icon_gap(0.)))
                             .border_b_1()
                             .border_color(noshape_ui::rule(rgb(0xeaeaea)))
                             // Live dialog-reference-manager: the two-tone 20 px icon, text right after it.
@@ -129,19 +130,19 @@ impl ReferencePanel {
         let update = if tab == 0 { "Update all" } else { "Update selected" };
         let close = act.clone();
         v_flex()
-            .w(px(330.))
+            .map(|d| noshape_ui::padded(d, 330., 3.))
             .h(noshape_ui::form_height(404.))
             .bg(pal.dialog_bg)
             .map(noshape_ui::form_edge)
             .child(
-                noshape_ui::form_header()
+                noshape_ui::padded_header(noshape_ui::form_header(), 3.)
                     .child(div().flex_1().child("Reference manager"))
                     .child(
                         div()
                             .id("rm-close")
                             .debug_selector(|| "rm-close".into())
                             .map(|d| noshape_ui::cancel_box(d, false))
-                            .opacity(0.5)
+                            .when(!noshape_ui::floating(), |d| d.opacity(0.5))
                             .cursor_pointer()
                             // Bootstrap `btn-close` (live 111: an 11 px ✕).
                             .child(noshape_ui::cancel_sign(glyph(GLYPH_CLOSE, 20., rgb(0x000000))))
@@ -156,13 +157,13 @@ impl ReferencePanel {
                     .bg(rgb(0xffffff))
                     .border_b_1()
                     .border_color(noshape_ui::rule(rgb(0xeeeeee)))
-                    .map(noshape_ui::page_tabs)
+                    .map(|d| noshape_ui::tabs_at(d, 3.))
                     .child(tab_button("rm-tab-latest", "Update to latest", 0))
                     .child(tab_button("rm-tab-selective", "Selective update", 1)),
             )
             .child(body)
             .child(
-                h_flex().h(px(46.)).px(px(5.)).justify_end().border_t_1().border_b_1().border_color(noshape_ui::rule(rgb(0xeaeaea))).child(
+                h_flex().h(px(46.)).map(|d| if noshape_ui::floating() { d.mx(px(3.)) } else { d.px(px(5.)) }).justify_end().border_t_1().border_b_1().border_color(noshape_ui::rule(rgb(0xeaeaea))).child(
                     div()
                         .id("rm-update")
                         .debug_selector(|| "rm-update".into())
@@ -181,7 +182,7 @@ impl ReferencePanel {
                         .when(enabled, |d| d.cursor_pointer().on_click(on(ReferenceAct::Update))),
                 ),
             )
-            .child(h_flex().h(px(22.)).justify_end().pr(px(4.)).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x888888))))
+            .child(h_flex().h(px(22.)).justify_end().pr(px(if noshape_ui::floating() { 3. } else { 4. })).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x888888))))
             .into_any_element()
     }
 }
@@ -221,7 +222,7 @@ fn row<F: Fn(&ClickEvent, &mut Window, &mut App) + 'static>(i: usize, r: Referen
                 .min_w_0()
                 .pl(px(4.))
                 .child(div().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).text_color(rgb(0x333333)).truncate().child(crate::ui::user_text(r.name)))
-                .child(div().text_size(px(12.)).opacity(0.5).text_color(rgb(0x333333)).truncate().child(format!("{} ⇨ {}", r.current, r.to))),
+                .child(div().text_size(px(12.)).opacity(noshape_ui::muted(0.5)).text_color(rgb(0x333333)).truncate().child(format!("{} ⇨ {}", r.current, r.to))),
         )
         .when(selective, |d| {
             d.child(
