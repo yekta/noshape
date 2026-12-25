@@ -2363,6 +2363,26 @@ Evidence: live/studios/fv-1121/ (times.json, recheck/); behaviours "studios fv-1
 | Version graph node hover / click | a tooltip with the branch name ("Main"), its row not tinted; a click does nothing | the row's "Open version …" and tint; a click opened it | history_feel_tests `a_graph_nodes_tooltip_is_its_branch` | = (studios 11-21) |
 | Version graph row hover / click | tinted rgb(222,241,251), "Open version V2"; a click opens it | the same | history panel tests | = |
 
+### feel-1225 (drags, boxes and clicks in assemblies, drawings and sketches; live2's hm1223 to hm1225 takes, two each) [psui]
+
+| Item | Live | Take | Status |
+|---|---|---|---|
+| Move triad: an arrow or ring held | its value box has the keyboard; a second drag of the same arrow counts on; a ring shows no minus | hm1224-asm-triad3, -triaddrag | = (f16f930f11) |
+| …a click on the triad | leaves the value box and the keyboard in it; left with Esc it doesn't take the keyboard back | hm1224-asm-triaddrag s20, -triad2 s32-39 | = (8cc1f951c8, ccb18bec37) |
+| …an empty click after a triad drag | the first keeps the selection, the second clears it (triad4 t2 s94 alone cleared at the first) | hm1224-asm-triad2, -triad3, -triad4, -triaddrag | = (f16f930f11) |
+| Box in an assembly, Ctrl held | takes off parts only: a selected face, edge, mate or connector stays | hm1224-asm-box3 s116, -ctrlbox2 | = (377b2bc54f) |
+| …Escape while the box is held | the box goes, the release selects nothing | hm1224-asm-box3 s143-146 | = (e66bdffd39) |
+| …a click on empty after the box | clears what the box caught, quick or slow box (no click is swallowed) | hm1225-boxout-asm4 | = |
+| Box in a sketch, then a click | swallowed only when the box began as a long press (still within 10 px at 0.5 s), else it acts at once | hm1225-boxhold2, -boxhold3 | = (41c4cfd0d3) |
+| An edge's middle, coming on in small steps | the midpoint is kept to 8 px, gone at 9; a jump beside it lights the whole edge until the next move | hm1225-edgemid-move, -edgemid-face | = (1d5c8f90b4, c65077c3ff) |
+| …with Dimension, Coincident or Midpoint | taken up to 10 px from the middle, no longer at 10.5 | hm1223-edgemid s178 | = (0552bf3bc5); Midpoint over the Origin makes the constraint at once in ours: open |
+| Drawing dimension dragged | by its text (from 8 px) or an arrow only; by its lines nothing moves; Esc while held puts it back | hm1224-drw-dimdrag2 | = (8016e8a512) |
+| Note's leader: its end dragged / pressed beside the text | the end moves, orange while held / the bend moves sideways, nothing selected after | hm1224-drw-leaderdrag2 | = (3cc30f3923, 8169165caf) |
+| Cutting line: its end / its arrow dragged | the end slides along the line and stays there / the line is selected | hm1224-drw-sectline, -sectiondrag | = (0a03936549) |
+| Detail circle | moves by its centre grip only | hm1225-drw-detail3 | = (0a03936549) |
+| Undo in a drawing | leaves nothing selected | hm1224-drw-sectiondrag s64, -sectline s49, -viewdrag2 s23 | = (db884d280a) |
+| Dimension's first edge after the click | stays orange (55 px of the line in both takes; the state reader misses it behind the dimension's glyphs) | hm1224-drw-box s15 | = |
+
 ## Fix queue (biggest feel impact first)
 1. ~~Sketch click vs drag 5 px; inferences (parallel, perpendicular, H 7 / V 6, alignment after a rest); arc colour;
    Ctrl+click~~ (psui 11-13).
