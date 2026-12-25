@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-25 15:18)
+# QA handoff (agent qa; current state only, updated 2026-12-25 16:34)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,17 +7,27 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-25 15:18 UTC)
-**v0.4.114's candidate is 158b1f9468** (158b1f946861cfec3704e66725e065c7d6f23eea, release/v0.4.114, CI 51799554329; at 15:17 only the three Windows test jobs were left). It is 7d4b83038b with one `mut` less in feel_tests.rs, and that is 9092bc31ff plus three files in part-studio-ui. Plays on 7d4b83038b (spark's app main7d4b8303) and results on 9092bc31ff count; no rerun of documents, shapes, times, fillets or Shells. Baseline v0.4.113; on spark main479a8b79 stands in for it (name it in the verdict).
-Alerts /tmp/lead/qa-alerts, read up to line 3079 (`tail -n +3080`). Waiter: `bash /root/qa-scratch/bin/wait5.sh` in the background, one at a time. Anything red goes to the lead at once by message_agent.
+## RESUME HERE (12-25 16:34 UTC)
+**Next step: read the last results, send the lead GO or NO by message_agent, 17:45 at the latest; the lead then tags.** Candidate **158b1f9468** (158b1f946861cfec3704e66725e065c7d6f23eea, release/v0.4.114), CI 51799554329 green on all systems. It is 7d4b83038b with one `mut` less in feel_tests.rs; that is 9092bc31ff plus three files in part-studio-ui (behaviors.rs, feel_tests.rs, sketch.rs). Plays on 7d4b83038b and results on 9092bc31ff count, so documents, shapes, times, fillets and Shells weren't run again. Baseline v0.4.113; on spark main479a8b79 stands in for it (name both facts in the verdict).
+Alerts /tmp/lead/qa-alerts, read up to line 3089 (`tail -n +3090`). Waiter: `bash /root/qa-scratch/bin/wait5.sh` in the background, one at a time (one is armed). Everything at a glance: `bash /root/qa-scratch/bin/now114.sh 3090`.
 
-**The GO goes to the lead by message_agent, who then tags.** It needs: CI green, undo takes (done, 5 of 5 as live), edgemid (done, 8 of 8 hit, alone and under load), takes near middles, the 49 changed takes, 60 of the 80 new ones, nothing worse. restC (14 new) and the 72 older takes don't hold it. Counts: `python3 bin/count114.py`; at 15:17 31 of 49 changed (0 worse), 23 of 80 new, 16 of them miss and need v0.4.113's play to compare.
-**spark's queue, in this order:** mid7 part 2 (since 15:15), restA (12 changed), base1 (7 misses on main479a8b79), restB (32 new), base2 (the other 9 misses on main479a8b79); then a base3 with the misses of mid7 part 2 and restB. Units qa-final7d, qa-base1, qa-base2. Prefill `takes-7d4b8303-<tag>/src` from takes-9092bc31-touched1/src first. Nine set-aside tickets (look 1, psui 3, design 5) return by the lead's script 10 min after my queue is empty; if one gets the slot earlier, let it run and tell the lead.
-**The misses (lead 15:19: wait for the full verdict, 17:45 at the latest):** `python3 bin/first114.py` sorts them: explained by a ticket or handoff (tmp-ef/explained.txt), else compared with v0.4.113's play stopped after the first difference (bin/cutcmp.py shortens a run's own copy). base1 on spark and takes-fb6ed549-cmp2 on vibe2 (unit qa-cmp2) hold the same 11; base2 is for the later misses. Same step and value = not worse; v0.4.113 further = play the rest; worse = the lead at once.
-**vibe2:** bool's two jobs, then maclin/lc.sh, p1b (25 picks), walkpriv, patches of the private documents, look4-6 (unit qa-lookwait-9092bc31), again x6 (older takes).
+**The verdict so far**
+- Undo takes 5 of 5 as live; edgemid 8 of 8 hit, alone and under load.
+- The 49 changed takes: all measured, 0 worse, 27 as live, 9 better, 13 the same.
+- The 80 new takes: 31 measured: 6 as live; 2 worse, accepted by the lead; the other 23 explained, the same or better.
+- **Worse, accepted by the lead (DECISIONS 12-25 16:26): hm1224-lowlevel t1 and t2**, s107 and s133: a level line across an upright one gets PERPENDICULAR, live HORIZONTAL (v0.4.113 HORIZONTAL at s107; not played to s133). The line lands in the same place. skasm has it first for the next release.
+- **hm1224-crossway t1 and t2: done, both match live, 187 of 187** (9092bc31-touched1.txt and -touched2.txt; v0.4.113 47 of 187; inference.rs unchanged since). The lead's ruling rests on this. No play is open.
+- Explained, no comparison: the list in tmp-ef/explained.txt (feel-hook t1 t2 s240, triad4 t2 s94, ses-arcprofile t1 s102, drw-sectline2 t1 s17, asm-bomclose t1 s2 = the test's fault).
+- Shapes 257 documents 0 differences, knurls 7 of 7, 16 Boundary surfaces clean, macOS against Linux 0 differences in 191 documents.
+**What restB still has to show:** the last 32 new takes, on spark since 16:24; with them 63 of 80, the lead asked for 60. Nothing may be worse than v0.4.113.
+- Results: suites/main1224/7d4b8303-restB.txt, alert "qa cut takes 7d4b8303 restB"; live before that in tmp-ef/live-spark.txt.
+- Each unexplained miss goes by itself (unit qa-base2fill, log tmp-ef/base2fill.log) into base2: v0.4.113's play cut after the first difference, on spark right after restB -> suites/main1224/7d4b8303-base2.txt, alert "... base2". hm1225-asm-bomclose t1 may stand in that list as a placeholder. Misses that came too late for base2: a base3 the same way (bin/cutcmp.py on the run's own copy).
+- `python3 bin/first114.py`: "same" and "v0.4.113 earlier" = not worse; "to compare" = play missing; **FURTHER = worse: the lead at once**, with the step and what the user notices. `python3 bin/count114.py` gives the counts (it calls lowlevel WORSE: accepted; a cut play that is the same counts as "better" there, so take first114's word for the new takes).
+**Don't hold it, name them in the verdict:** 14 new takes (restC) and the 3 others not played, look parts 4-6 and p1b's 25 picks (vibe2, running or queued), the private documents' surface patches, the 72 older takes. The two 16:24 alerts "candidate at the limit" and "11 Ok before and not now" are the exempt picks and the plane clicks (18 of 18), not faults.
+**spark's nine set-aside tickets** (look 1, psui 3, design 5) return by the lead's script 10 min after my queue is empty; if one gets the slot earlier, let it run and tell the lead.
 
 **Release smoke v0.4.113 -> v0.4.114:** unit qa-rel0114 (bin/rel0114.sh) waits for release.yml's run of tag v0.4.114 and reads its install checks and in-app update jobs on all three systems -> compat/rel-0.4.114-install.log and -evidence, alert "qa cut release smoke v0.4.114"; then the v0.4.114 baseline on vibe2.
-**compat/cut-defer** makes the 15:45 and 16:50 cut timers skip this release; remove it after the release. **After the release** on spark (tmp-em/after-release.md): restC, edgemid t2 on maind5e38969, main9092bc31 and main479a8b79 (did v0.4.113 light the middle?), a short take for the miss.
+**compat/cut-defer** makes the 15:45, 16:50, 03:45 and 04:50 cut timers skip; remove it after the release. **After the release** the list is tmp-em/after-release.md: restC, edgemid t2 on three apps, a short take for that miss, v0.4.113's full play of lowlevel.
 
 **Passed (9092bc31ff, carries over):**
 - CI green on all systems. Undo/redo 5 of 5. 12 documents reopened the same. Plane clicks 18 of 18.
@@ -26,11 +36,10 @@ Alerts /tmp/lead/qa-alerts, read up to line 3079 (`tail -n +3080`). Waiter: `bas
 - Linux: 1477 quick Shells, 0 worse. Fillets 0 worse; 2450 picks: 11 Ok before and not now, all exempt (store/exempt33.json).
 - Takes touched2: 15 as v0.4.113, 5 better, edgemid t2 open. touched1: 2 better, 4 the same.
 - Look parts 1-3 of 6: 8 real differences, all known (below).
-**Still open, state them in the verdict:** shapes and knurls (ymini2, qa-shapes), Boundary surfaces (qa-patches), MACDIFF (qa-mac), look 4-6, p1b. Verdict form: `bin/cand1225.sh verdict <sha>`.
+Verdict by hand (a message to the lead), not by `bin/cand1225.sh verdict`.
 
 **Known, not faults:** pictures doc-help-menu 04, fs-profile-total-badge 14 and 16, docs-import-modal-options dark 06-12 (clock, measured times, or v0.4.113 differs from itself); sm-hem-edge 06 is as live (psui's 1d5c8f90b4). 1844be5804's compare: 10 real, all these, 1665 the same, plane clicks 18 of 18.
 ymini2 qa-cut is a link to qa-cut-keep (mac-prune.sh skips links).
-
 
 **Results (main b1e3f689 against v0.4.113)**
 | check | result |
