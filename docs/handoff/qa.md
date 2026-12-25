@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-25 19:14)
+# QA handoff (agent qa; current state only, updated 2026-12-25 19:42)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,27 +7,15 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-25 19:14 UTC)
-The lead's rule from now on: at most 40 lines of output per command, cut to 160 characters. Alerts /tmp/lead/qa-alerts read up to line 3096 (`tail -n +3097`). Waiter: `bash /root/qa-scratch/bin/wait5.sh` in the background, one at a time (one is armed).
+## RESUME HERE (12-25 19:42 UTC)
 
-**1. First, as soon as the installers are out: v0.4.114's install and in-app update 0.4.113 -> 0.4.114 on Mac, Windows and Linux.** Release run 51819694128 (Linux and Windows built; the Mac's build takes over 2 h, ready about 19:20-19:40). Unit qa-rel0114 does it: compat/rel-0.4.114-install.log (line "RELSMOKE-3OS GO/NO-GO"), pictures in -evidence, alert "qa cut release smoke v0.4.114"; then its baseline on vibe2. GO = the run a success, Check and Restart into passed on all three systems, each restart job 0.4.113 -> 0.4.114, pictures from each. Send the lead the result for each system; it comes before everything else. The page's text is done (the lead's notes/v0.4.114-page.md). Unit qa-rel0115 waits for v0.4.115's run (0.4.114 -> 0.4.115).
+**Done:** v0.4.114 install and in-app update GO on all three systems (compat/rel-0.4.114-evidence: keep it until v0.4.115 is checked, then only shots and jobs.txt). v0.4.115 (f8d5858479) **GO sent 19:32** on the lead's four points (compat/rel115-plays.txt, rel115b-plays.txt); the lead tags when the Mac tests are green. A difference found later still stops it until its installers are out: tell the lead at once.
 
-**2. v0.4.115 (release/v0.4.115, f8d5858479 = v0.4.114 + psui's loop mend 2b01b34c8a): GO or HOLD with evidence to the lead before it tags; CI green about 20:30.** Started on spark 19:12 as one ticket (SLOT_FIRST allowed by the lead for this one): unit qa-cand115 builds the app (spark ~/keep/qa/apps/rel115, log ~/agents/qa-parity/build-rel115.log) and plays bin/cand115.py -> **compat/rel115-plays.txt**, alert "qa cut v0.4.115 plays"; details per case on spark ~/agents/qa-parity/cand115/new and /old (result.txt, log, state.json, shots, the saved document). Lines read: ok or LOOP, computes in all, computes later than 2 s after the action, saved versions, the views' places.
-GO needs, on rel115:
-- d113, d114 (documents saved while looping) and placed (view deleted and placed again): no LOOP, Section with a place (not MISSING) from "opened" on, each drag and each undo one saved version more (= the drag was taken where the line was dropped), the same in the reopen+ cases.
-- fresh, follow: the same for a line placed on Top's / Front's left edge; after Extrude 1 goes from 10 to 20 mm (a version more) the drawing settles; in `follow` the drag at the edge's new middle gives a version more and the one at the old middle none. How the section view grew: `drawing get` with vibe2's CLI 9092bc31 on fresh's saved document (section bounds 40 x 20).
-- free (a line not on an edge), detail, broken, multi (four sheets): the same computes, versions and pictures as main9092bc31 (= v0.4.114's drawing code) in /old: compare shots by script, never look at them.
-- "open <doc>, 7 pairs in turns": not 20 % and 0.1 s slower than v0.4.114.
-- NOT MEASURED is never a pass. A step "not shown" is my script's mistake, not the app's: the model change and the sheet change were mended at 19:14 while the app was building; the trial on v0.4.114 is vibe2 ~/agents/qa-parity/loop/t115/l675.txt (multi) and l676.txt (trial).
-If the ticket ran out of time (40 min): the app is kept, queue it again (it skips the build).
-**After the GO, or before if there is time:** the 45 section and detail takes (tmp-em/drw-cut.list, 1391 steps) on rel115 on spark; I told the lead they go in restC's two tickets (not set up yet: restC plays main7d4b8303 as it stands). Baseline on v0.4.114's app: unit qa-base115, vibe2 takes-f34b40f3-base115 -> suites/main1224/f34b40f3-base115.txt. Then a drawing export and the start of the app. loopcheck.sh / loopfull.sh are vibe2's versions of the loop checks, for main's candidates.
+**1. The 45 section and detail takes and the sheet switching (double click) on rel115, spark.** They run in edgemid's earlier ticket (takes-9092bc31-edgemid/edge8.sh is swapped, the real one is edge8-real.sh): takes in takes-f34b40f3-rel115 (out, run0.log), unit qa-takes115 scores them when done1 is there (suites/main1224/f34b40f3-rel115.txt, alert); sheets in spark ~/agents/qa-parity/cand115c.txt ("shots, different: 0" expected, and dif.py must show the paper changing). Baseline: unit qa-base115 on vibe2 (f34b40f3-base115.txt, v0.4.114's drawing code). Only a take worse than the baseline counts.
+**2. v0.4.115's install and in-app update** from 0.4.114 (unit qa-rel0115, by itself after the release run) **and from 0.4.113**: tmp-em/qa-os.new.yml is .github/workflows/qa-os.yml with an `update_from` input (release.yml's own scripts); the lead decides how it gets into the repo. Then `gh workflow run qa-os.yml -R yekta/noshape -f update_from=0.4.113`.
+**3. Then:** edgemid t2 to s392 (runs in the takes' ticket on spark, log takes-9092bc31-edgemid/edge8-swapped.log, pictures after8), restC (14 takes, first114.py), the older takes.
 
-**3. Sent and done:** the ways out of a looping document (delete the section view in the Sheets panel; restoring costs more) are on the release page and in the ticket DRAWING-SECTION-EDGE-LOOP. Loop tools and the saved documents: vibe2 ~/keep/qa/loop (docs/, docs/d115; second copy /root/qa-scratch/loop). A looping app takes three to six cores.
-
-**4. Behind that:** spark: qa-edge8 (edgemid t2 to s392 on three versions -> takes-9092bc31-edgemid/after8: did v0.4.113 light the middle? If yes, tell the lead), qa-restC (14 new takes; `python3 bin/first114.py`: FURTHER = worse, only lowlevel is known). vibe2: the 72 older takes, parts 1, 3-6 queued again (unit qa-again-9092bc31 waits for done1-6; unit qa-requeue1 puts them behind the baseline), then v0.4.113's (`bash ~/keep/qa/againslot.sh`, unit qa-againread).
-After that: tmp-em/after-release.md (a short take for the edgemid miss; remove compat/cut-defer, which makes the cut timers skip), tickets for the new takes that miss in both versions, restart qa-compat-loop.
-
-**The next candidate: check the old look first.** It must be the same in every pixel apart from tooltips (400 ms before the first, then at once, no fades). The new look gets one scale for sizes and rounding, a 40 px title bar, one focus ring, menus 4 px from their button.
+vibe2: at most 2 of my apps (~/keep/qa/max-apps = 2, read by uishards-part.sh) until bool's gate g3 and core's 0047 gate are through; delete that file afterwards.
 
 **v0.4.114's verdict:** 49 changed takes 0 worse. 80 new: 64 measured, 12 as live, 43 the same or v0.4.113 earlier, 7 explained, **2 worse, accepted by the lead (DECISIONS 12-25 16:26): hm1224-lowlevel t1 and t2** (s107, s133: a level line across an upright one gets PERPENDICULAR, live HORIZONTAL; skasm has it first for the next release). hm1224-crossway t1 and t2 match live. `python3 bin/count114.py` calls a cut play that is the same "better": take first114's word.
 
