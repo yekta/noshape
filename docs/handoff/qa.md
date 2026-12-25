@@ -24,11 +24,13 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 1. **The 72 older takes: run since 06:42** on vibe2 beside the T2 nightly, without the slot: four apps, nice 15, stops itself at load 40 or under 10 GB free and goes on when calm (~/keep/qa/againfree.sh; free.log and load.log in ~/agents/qa-parity/takes-fb6ed549-again). bin/againread.sh scores them (alert "qa cut older takes"). Takes that timed out at load over 24 are played again.
 2. **Then the checks for the 17:00 release on the current main**, takes and pictures first; the lead names the candidate around 11:00. qa-nextapp builds the app of main's newest green once the takes are through (compat/next-main, vibe2 ~/keep/qa/apps/main<sha8>). New takes: suites/main1224/new-1225.list (42). Eight kernel or model changes of core since v0.4.113 (fillets, helix start, Fill, Move face), two of psui.
 3. **Disk on vibe2:** 17 GB cleared 06:43, 77 %.
+4. **v0.4.113's baseline** (qa-rel0113 -> bin/relstatus.sh) has waited for vibe2's slot since 06:41, behind the T2 nightly (up to 10:32), but gives up after three hours, waiting included (09:41): then start relstatus.sh 0.4.113 again. okerr against v0.4.112 comes after it.
+5. After the release: the compat loop again, and the cleanup of my own scratch by exact name (vibe2 ~/keep/qa/del1.sh <src|cli|app> <name>).
 
 **When the installers are out:** install and in-app update from v0.4.112 on Linux, macOS and Windows (qa-rel0113 does it by itself); **tell the lead the result for each system**, the announcement waits for it.
 - Known and let through: six slower Shell refusals (DECISIONS 23:05), the dialog checkbox's label, the BOM outline that only comes back with the next mouse move (played in both apps). The "list at 26 px instead of 24" of the verdict was a false alarm: only the player drew 24 before 831d697edb (look 2 and 3 show it wherever a long feature or instance list is seen: ignore it).
 
-**What runs, and how to read it** (alerts /tmp/lead/qa-alerts, read up to line 2952; waiter `bash /root/qa-scratch/bin/wait5.sh`)
+**What runs, and how to read it** (alerts /tmp/lead/qa-alerts, read up to the 06:40 release smoke line; waiter `bash /root/qa-scratch/bin/wait5.sh` in the background, armed 06:41)
 | what | where, log | result |
 |---|---|---|
 | install and in-app update smoke on three systems, then v0.4.113's baseline (unit qa-rel0113, bin/rel0113.sh; waits for the tag's release.yml run) | GitHub, vibe2 | compat/rel-0.4.113-install.log: "RELSMOKE-3OS GO:", "REL0113-DONE" |
