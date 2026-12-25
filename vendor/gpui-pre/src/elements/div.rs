@@ -52,29 +52,23 @@ type StackSafe<T> = T;
 const DRAG_THRESHOLD: f64 = 2.;
 // NOSHAPE PATCH: Onshape's Bootstrap tooltips show after 400 ms (live feel/chrome.json "tooltips").
 const DEFAULT_TOOLTIP_SHOW_DELAY: Duration = Duration::from_millis(400);
-// NOSHAPE PATCH: while a tooltip shows, or just after it went (live: gone ~200 ms after the pointer left), the next
-// element's default tooltip shows at once (live "warm_switch").
-const TOOLTIP_WARM_WINDOW: Duration = Duration::from_millis(200);
-
-// NOSHAPE PATCH: Onshape's Bootstrap tooltips fade out over 0.15 s when the pointer leaves (live chrome-gaps 11-16:
-// the node gone 165-200 ms after); a non-hoverable tooltip is painted fading meanwhile.
-const TOOLTIP_FADE_OUT: Duration = Duration::from_millis(150);
+// NOSHAPE PATCH (docs/DESIGN.md "Tooltips"): while a tooltip shows, and this long after it went, the next element's
+// shows at once.
+const TOOLTIP_WARM_WINDOW: Duration = Duration::from_millis(300);
 
 thread_local! {
     static TOOLTIP_GONE_AT: Cell<Option<scheduler::Instant>> = const { Cell::new(None) };
-    static TOOLTIP_FADING: Cell<Option<(EntityId, scheduler::Instant)>> = const { Cell::new(None) };
 }
 
-/// NOSHAPE PATCH: the opacity of a tooltip view fading out (`None`: not fading).
-pub(crate) fn tooltip_fade_opacity(view: EntityId, now: scheduler::Instant) -> Option<f32> {
-    let (id, since) = TOOLTIP_FADING.with(|f| f.get())?;
-    (id == view).then(|| 1.0 - (now.saturating_duration_since(since).as_secs_f32() / TOOLTIP_FADE_OUT.as_secs_f32()).min(1.0))
+/// NOSHAPE PATCH: the tooltip on screen went.
+pub(crate) fn note_tooltip_gone(cx: &App) {
+    TOOLTIP_GONE_AT.with(|t| t.set(Some(cx.background_executor().now())));
 }
 
 /// (The executor's clock: tests drive it.)
 fn tooltip_warm(window: &Window, cx: &App) -> bool {
     let now = cx.background_executor().now();
-    window.rendered_frame.tooltip_requests.iter().any(Option::is_some) || TOOLTIP_GONE_AT.with(|t| t.get().is_some_and(|t| now.saturating_duration_since(t) < TOOLTIP_WARM_WINDOW))
+    window.tooltip_shown() || TOOLTIP_GONE_AT.with(|t| t.get().is_some_and(|t| now.saturating_duration_since(t) < TOOLTIP_WARM_WINDOW))
 }
 const HOVERABLE_TOOLTIP_HIDE_DELAY: Duration = Duration::from_millis(500);
 
@@ -2466,6 +2460,11 @@ impl Interactivity {
                     }
                     if let Some(active_tooltip) = element_state.active_tooltip.as_ref() {
                         if self.tooltip_builder.is_some() {
+                            // NOSHAPE PATCH: an element that moved away from under the resting pointer shows none.
+                            let held = element_state.long_press_tooltip_active.as_ref().is_some_and(|a| a.get());
+                            if !held && !window.hit_area(bounds).contains(&window.mouse_position()) {
+                                drop_left_tooltip(active_tooltip);
+                            }
                             self.tooltip_id = set_tooltip_on_window(active_tooltip, window);
                         } else {
                             // If there is no longer a tooltip builder, remove the active tooltip.
@@ -3316,14 +3315,14 @@ impl Interactivity {
                 let build_tooltip: Rc<dyn Fn(&mut Window, &mut App) -> Option<(AnyView, bool)>> = Rc::new(move |window: &mut Window, cx: &mut App| {
                     Some(((tooltip_builder.build)(window, cx), tooltip_is_hoverable))
                 });
-                // Use bounds instead of testing hitbox since this is called during prepaint.
+                // Use bounds instead of testing hitbox since this is called during prepaint. NOSHAPE PATCH: a press
+                // doesn't end it ([`TooltipPressGate`] does, at the release).
                 let stays = self.tooltip_stays_on_click;
                 let check_is_hovered_during_prepaint: Rc<dyn Fn(&Window) -> bool> = Rc::new({
-                    let pending_mouse_down = pending_mouse_down.clone();
                     let source_bounds = hitbox.bounds;
                     move |window: &Window| {
                         !window.last_input_was_keyboard()
-                            && (stays || pending_mouse_down.borrow().is_none())
+                            && !window.pointer_out()
                             && source_bounds.contains(&window.mouse_position())
                     }
                 });
@@ -3825,8 +3824,6 @@ pub(crate) enum ActiveTooltip {
     /// before hiding it.
     WaitingForHide {
         tooltip: AnyTooltip,
-        // NOSHAPE PATCH: false while a non-hoverable tooltip fades out.
-        is_hoverable: bool,
         _task: Task<()>,
     },
 }
@@ -3851,11 +3848,19 @@ pub(crate) fn clear_active_tooltip_if_not_hoverable(
         None => false,
         Some(ActiveTooltip::WaitingForShow { .. }) => false,
         Some(ActiveTooltip::Visible { is_hoverable, .. }) => !is_hoverable,
-        Some(ActiveTooltip::WaitingForHide { is_hoverable, .. }) => !is_hoverable,
+        Some(ActiveTooltip::WaitingForHide { .. }) => false,
     };
     if should_clear {
         active_tooltip.borrow_mut().take();
         window.refresh();
+    }
+}
+
+/// NOSHAPE PATCH: takes a tooltip that goes with the pointer (not a hoverable one).
+fn drop_left_tooltip(active_tooltip: &Rc<RefCell<Option<ActiveTooltip>>>) {
+    let mut active = active_tooltip.borrow_mut();
+    if matches!(active.as_ref(), Some(ActiveTooltip::Visible { is_hoverable: false, .. })) {
+        active.take();
     }
 }
 
@@ -4012,6 +4017,7 @@ pub(crate) fn register_tooltip_mouse_handlers(
                         &build_tooltip,
                         &check_is_hovered_during_prepaint,
                         Some(long_press_tooltip_active.clone()),
+                        None,
                         window,
                         cx,
                     ) {
@@ -4074,6 +4080,7 @@ fn handle_tooltip_mouse_move(
         CancelShow,
         ScheduleShow,
         CheckVisible,
+        Leave,
     }
 
     let action = match active_tooltip.borrow().as_ref() {
@@ -4099,7 +4106,8 @@ fn handle_tooltip_mouse_move(
                 && (!*is_hoverable
                     || !tooltip_id.is_some_and(|tooltip_id| tooltip_id.is_hovered(window)))
             {
-                Action::CheckVisible
+                // NOSHAPE PATCH: an element something else now covers is left too (its bounds still hold the pointer).
+                if *is_hoverable || !check_is_hovered_during_prepaint(window) { Action::CheckVisible } else { Action::Leave }
             } else {
                 Action::None
             }
@@ -4125,6 +4133,11 @@ fn handle_tooltip_mouse_move(
         Action::ScheduleShow => {
             // NOSHAPE PATCH: a shorter delay too (live2 asm-feel 13:05 (1): the next mate or instance row's tip, 110 ms cold, at once).
             let show_delay = if show_delay <= DEFAULT_TOOLTIP_SHOW_DELAY && tooltip_warm(window, cx) { Duration::ZERO } else { show_delay };
+            // In the same frame as the hover. (A view can't ask for a frame while one is drawn.)
+            if show_delay.is_zero() && window.invalidator.not_drawing() {
+                show_tooltip(active_tooltip, build_tooltip, check_is_hovered_during_prepaint, None, Some(current_view), window, cx);
+                return;
+            }
             let delayed_show_task = window.spawn(cx, {
                 let weak_active_tooltip = Rc::downgrade(active_tooltip);
                 let build_tooltip = build_tooltip.clone();
@@ -4135,11 +4148,17 @@ fn handle_tooltip_mouse_move(
                         return;
                     };
                     cx.update(|window, cx| {
+                        // NOSHAPE PATCH: the pointer may have left without a move the element saw.
+                        if !check_is_hovered_during_prepaint(window) {
+                            active_tooltip.borrow_mut().take();
+                            return;
+                        }
                         show_tooltip(
                             &active_tooltip,
                             &build_tooltip,
                             &check_is_hovered_during_prepaint,
                             None,
+                            Some(current_view),
                             window,
                             cx,
                         );
@@ -4154,6 +4173,10 @@ fn handle_tooltip_mouse_move(
                 });
         }
         Action::CheckVisible => cx.notify(current_view),
+        Action::Leave => {
+            drop_left_tooltip(active_tooltip);
+            cx.notify(current_view);
+        }
     }
 }
 
@@ -4162,6 +4185,8 @@ fn show_tooltip(
     build_tooltip: &Rc<dyn Fn(&mut Window, &mut App) -> Option<(AnyView, bool)>>,
     check_is_hovered_during_prepaint: &Rc<dyn Fn(&Window) -> bool>,
     long_press_tooltip_active: Option<Rc<Cell<bool>>>,
+    // NOSHAPE PATCH: the element's view, drawn anew alone (none: the whole window).
+    current_view: Option<EntityId>,
     window: &mut Window,
     cx: &mut App,
 ) -> bool {
@@ -4172,6 +4197,7 @@ fn show_tooltip(
             tooltip: AnyTooltip {
                 view,
                 mouse_position: window.mouse_position(),
+                is_hoverable: tooltip_is_hoverable,
                 check_visible_and_update: Rc::new(move |tooltip_bounds, window, cx| {
                     if long_press_tooltip_active
                         .as_ref()
@@ -4197,7 +4223,10 @@ fn show_tooltip(
     });
     let did_show = new_tooltip.is_some();
     *active_tooltip.borrow_mut() = new_tooltip;
-    window.refresh();
+    match current_view {
+        Some(view) => cx.notify(view),
+        None => window.refresh(),
+    }
     did_show
 }
 
@@ -4216,9 +4245,9 @@ fn handle_tooltip_check_visible_and_update(
     // borrows.
     enum Action {
         None,
-        Hide(AnyTooltip),
+        Hide,
         ScheduleHide(AnyTooltip),
-        CancelHide(AnyTooltip, bool),
+        CancelHide(AnyTooltip),
     }
 
     let is_hovered = check_is_hovered(window)
@@ -4231,13 +4260,13 @@ fn handle_tooltip_check_visible_and_update(
                 if tooltip_is_hoverable {
                     Action::ScheduleHide(tooltip.clone())
                 } else {
-                    Action::Hide(tooltip.clone())
+                    Action::Hide
                 }
             }
         }
-        Some(ActiveTooltip::WaitingForHide { tooltip, is_hoverable, .. }) => {
+        Some(ActiveTooltip::WaitingForHide { tooltip, .. }) => {
             if is_hovered {
-                Action::CancelHide(tooltip.clone(), *is_hoverable)
+                Action::CancelHide(tooltip.clone())
             } else {
                 Action::None
             }
@@ -4247,25 +4276,8 @@ fn handle_tooltip_check_visible_and_update(
 
     match action {
         Action::None => {}
-        Action::Hide(tooltip) => {
-            let now = cx.background_executor().now();
-            TOOLTIP_GONE_AT.with(|t| t.set(Some(now)));
-            // NOSHAPE PATCH: it fades out, then goes.
-            TOOLTIP_FADING.with(|f| f.set(Some((tooltip.view.entity_id(), now))));
-            let fade = window.spawn(cx, {
-                let weak_active_tooltip = Rc::downgrade(active_tooltip);
-                async move |cx| {
-                    cx.background_executor().timer(TOOLTIP_FADE_OUT).await;
-                    let Some(active_tooltip) = weak_active_tooltip.upgrade() else {
-                        return;
-                    };
-                    if active_tooltip.borrow_mut().take().is_some() {
-                        cx.update(|window, _cx| window.refresh()).ok();
-                    }
-                }
-            });
-            active_tooltip.borrow_mut().replace(ActiveTooltip::WaitingForHide { tooltip, is_hoverable: false, _task: fade });
-            window.refresh();
+        Action::Hide => {
+            active_tooltip.borrow_mut().take();
         }
         Action::ScheduleHide(tooltip) => {
             let delayed_hide_task = window.spawn(cx, {
@@ -4286,21 +4298,20 @@ fn handle_tooltip_check_visible_and_update(
                 .borrow_mut()
                 .replace(ActiveTooltip::WaitingForHide {
                     tooltip,
-                    is_hoverable: true,
                     _task: delayed_hide_task,
                 });
         }
-        Action::CancelHide(tooltip, is_hoverable) => {
+        Action::CancelHide(tooltip) => {
             // Cancel waiting to hide tooltip when it becomes hovered.
-            TOOLTIP_FADING.with(|f| f.set(None));
             active_tooltip.borrow_mut().replace(ActiveTooltip::Visible {
                 tooltip,
-                is_hoverable,
+                is_hoverable: true,
             });
         }
     }
 
-    active_tooltip.borrow().is_some()
+    // NOSHAPE PATCH: not one waiting to show (a cached view's request from the visit before).
+    matches!(active_tooltip.borrow().as_ref(), Some(ActiveTooltip::Visible { .. } | ActiveTooltip::WaitingForHide { .. }))
 }
 
 #[derive(Default)]
@@ -5433,10 +5444,6 @@ mod tests {
             })
             .unwrap();
 
-        // NOSHAPE PATCH: it fades out first (live: 150 ms), then goes.
-        assert!(matches!(active_tooltip.borrow().as_ref(), Some(ActiveTooltip::WaitingForHide { is_hoverable: false, .. })));
-        test_app.dispatcher.advance_clock(TOOLTIP_FADE_OUT);
-        test_app.run_until_parked();
         assert!(active_tooltip.borrow().is_none());
     }
 

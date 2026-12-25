@@ -6765,3 +6765,28 @@ fn an_explode_steps_flip_turns_it_round_and_is_kept(cx: &mut TestAppContext) {
     })
     .unwrap();
 }
+
+/// docs/DESIGN.md "Tooltips" over twelve instance rows.
+#[gpui::test]
+fn a_sweep_over_the_instances_leaves_only_the_resting_ones_tooltip(cx: &mut TestAppContext) {
+    let path = pattern_document(cx, "tip-sweep");
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_open", json!({ "path": path.to_str().unwrap() }));
+    for _ in 2..=12 {
+        call(&mut ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
+    }
+    drop(ctx);
+    let (window, _) = open_assembly(cx, &path);
+    draw(cx, window);
+    let stops: Vec<_> = (1..=12).map(|n| format!("Part 1 <{n}>")).map(|name| {
+        // (Left of the row's icons, which have tooltips of their own.)
+        let at = row_at(cx, window, &name);
+        (gpui_kit::point(at.x - px(80.), at.y), name)
+    }).collect();
+    let read = |_: &mut TestAppContext| {
+        let shown = crate::ui_script::shown_tooltip();
+        crate::ui_script::clear_tooltip();
+        shown
+    };
+    noshape_ui_test_support::tips::sweep(cx, window, &stops, gpui_kit::point(px(900.), px(500.)), &read);
+}

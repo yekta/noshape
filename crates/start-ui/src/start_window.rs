@@ -5724,7 +5724,7 @@ impl Render for ThumbPopover {
         .w(arrow * 2.)
         .h(arrow + px(1.));
         let content = div().relative().w(w).h(h + arrow).child(body).child(tip);
-        anchored().position(at).snap_to_window().child(content.with_animation("thumb-fade", Animation::new(crate::ui::TOOLTIP_FADE_IN), |c, t| c.opacity(t)))
+        anchored().position(at).snap_to_window().child(content)
     }
 }
 

@@ -1,16 +1,13 @@
 //! A mate row's flyout (live2 asm-feel 11-17 (1), errors-1119 lo): the row's tooltip, right of the list and centred on
 //! the row, 228 px wide or as wide as its title: the mate's name and state bold over `#D0DBE5`, then its parameters
-//! read-only as in its dialog, a value grey on its field's line (only the type while they are all at their defaults). It fades in from about 110 ms after the pointer arrives; the next row's replaces it
-//! at once (a warm tooltip).
+//! read-only as in its dialog, a value grey on its field's line (only the type while they are all at their defaults). The next row's replaces it at once (a warm tooltip).
 
 use gpui_kit::component::ActiveTheme as _;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
-/// How long after the pointer arrives the flyout starts to show, and how long its fade takes (live: ~110 ms, fully
-/// shown by ~270 ms).
-const SHOW_DELAY: std::time::Duration = std::time::Duration::from_millis(110);
-const FADE: std::time::Duration = std::time::Duration::from_millis(150);
+/// How long after the pointer arrives live's flyout starts to show.
+const LIVE_SHOW_DELAY: std::time::Duration = std::time::Duration::from_millis(110);
 const WIDTH: f32 = 228.;
 const HEAD_H: f32 = 26.;
 const ROW_H: f32 = 26.;
@@ -83,8 +80,7 @@ impl Render for MateFlyout {
             .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(1.)), blur_radius: px(2.), spread_radius: px(0.), inset: false }])
             .map(noshape_ui::tip_edge)
             .child(div().min_h(px(HEAD_H)).py(px((HEAD_H - HEAD_LINE) / 2.)).px(px(PAD)).flex().items_center().whitespace_normal().bg(gpui_kit::rgb(0xd0dbe5)).font_weight(noshape_ui::bold()).map(|d| noshape_ui::tip_top(d, self.rows.is_empty())).line_height(px(HEAD_LINE)).child(crate::ui::user_text(self.head.clone())))
-            .children(body)
-            .with_animation("mate-flyout-fade", Animation::new(FADE), |c, t| c.opacity(t));
+            .children(body);
         // (Bold runs ~6 % wider than the regular face text_width measures.)
         let head_lines = (crate::ui::text_width(window, &self.head, 12.) * 1.06 / (MAX_W - 2. * PAD)).ceil().max(1.) as usize;
         let a = self.anchor;
@@ -109,7 +105,7 @@ pub fn with_mate_flyout(row: Stateful<Div>, head: String, rows: Vec<FlyRow>, not
             let (head, rows, note, anchor) = (head.clone().into(), rows.clone(), note.clone(), anchor.get());
             cx.new(|_| MateFlyout { head, rows, anchor, note }).into()
         })
-        .tooltip_show_delay(SHOW_DELAY)
+        .tooltip_show_delay(crate::ui::tip_delay(LIVE_SHOW_DELAY))
         // A clicked row shows its tooltip again by the still pointer (live asm418-two-rows-menu s9: "Part 2 <1>").
         .tooltip_after_press()
 }

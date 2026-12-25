@@ -1946,7 +1946,7 @@ impl Render for HistoryPanel {
                     // 2.27 s with its description under the title (live2 doc-feel-1119 L31).
                     .map(|d| match r.kind {
                         RowKind::Workspace(_) => d.tip(format!("Open workspace {}", r.name), crate::ui::TipSide::Right),
-                        RowKind::Version => crate::ui::with_described_side_tooltip(d, format!("Open version {}", r.name), (!r.description.trim().is_empty()).then(|| r.description.clone().into()), crate::ui::VERSION_TIP_DELAY),
+                        RowKind::Version => crate::ui::with_described_side_tooltip(d, format!("Open version {}", r.name), (!r.description.trim().is_empty()).then(|| r.description.clone().into()), crate::ui::LIVE_VERSION_TIP),
                         _ => d.tip(format!("Open version {}", r.name), crate::ui::TipSide::Right),
                     })
                     .child(graph_column(&r.key, (lane_x(r.lane), 8.), lane_name(r.lane), node_hover(r.key.clone())))

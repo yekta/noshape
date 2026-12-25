@@ -175,6 +175,14 @@ impl List {
     }
 
     /// The pointer onto a row from the graphics, then `ms` of the clock.
+    /// [`List::hover`] with no tooltip shown just before (the next one would show at once).
+    fn cold_hover(&self, cx: &mut TestAppContext, row: &str, ms: u64) {
+        let away = self.canvas(cx);
+        self.event(cx, MouseMoveEvent { position: away, pressed_button: None, modifiers: NONE });
+        self.wait(cx, 400);
+        self.hover(cx, row, ms);
+    }
+
     fn hover(&self, cx: &mut TestAppContext, row: &str, ms: u64) {
         let (from, at) = (self.canvas(cx), self.at(cx, row));
         self.event(cx, MouseMoveEvent { position: from, pressed_button: None, modifiers: NONE });
@@ -362,7 +370,7 @@ fn rows() -> Vec<Row> {
             expect(l.editing(cx), Some("Extrude 1".to_string()), "editing")
         } },
         Row { id: "double-click / a quick one shows the name-only tip, a shown one goes", live: "pointer on the row ~50 ms, then a double-click: no hover tip; as the dialog opens a name-only tip 'Name [Type]' beside the row, fully shown 0.3-1.2 s later, staying; the tip already up (1.2 s lead): gone as the dialog opens, nothing back (live row-tip-dblclick-1124)", gap: false, check: |l, cx| {
-            l.hover(cx, "feature:Extrude 1", 50);
+            l.cold_hover(cx, "feature:Extrude 1", 50);
             l.double_click(cx, "feature:Extrude 1");
             crate::ui_script::clear_tooltip();
             l.wait(cx, 1350);
@@ -1593,11 +1601,11 @@ fn rows() -> Vec<Row> {
             let after = l.bounds(cx, &eye).is_some();
             expect((open, after), (false, true), "(the eye drawn while the menu is open, after it closes)")
         } },
-        Row { id: "hover / the tooltip from 80 ms", live: "fades in from 65–100 ms, opaque at 166–209 ms (live list-1118, 3 runs; ours: shown at 80 ms, a 130 ms fade)", gap: false, check: |l, cx| {
-            l.hover(cx, "feature:Extrude 1", 50);
+        Row { id: "hover / the tooltip after 400 ms", live: "own rule (docs/DESIGN.md Tooltips); live from 65–100 ms", gap: false, check: |l, cx| {
+            l.cold_hover(cx, "feature:Extrude 1", 390);
             let early = crate::ui_script::shown_tooltip();
-            l.wait(cx, 70);
-            expect((early, crate::ui_script::shown_tooltip().is_some()), (None, true), "at 50 ms, at 120 ms")
+            l.wait(cx, 20);
+            expect((early, crate::ui_script::shown_tooltip().is_some()), (None, true), "at 390 ms, at 410 ms")
         } },
         Row { id: "hover / the geometry lit 100 ms after, cleared 100 ms after leaving", live: "featureHoverIn / featureHoverOut debounced 100 ms", gap: false, check: |l, cx| {
             l.hover(cx, "feature:Extrude 1", 60);
@@ -2000,7 +2008,7 @@ fn rows() -> Vec<Row> {
             expect(l.selected(cx), names(&[]), "selected")
         } },
         Row { id: "edit / a quick double-click shows the row's name tip", live: "Extrude 1 double-clicked, the pointer still: its dialog opens and the name tip 'Extrude 1' shows beside the row (live workflow 10 step 1, qa FEEL-ROW-HOVER-IN-OWN-DIALOG; row-tip-dblclick-1124: never by the pointer)", gap: false, check: |l, cx| {
-            l.hover(cx, "feature:Extrude 1", 50);
+            l.cold_hover(cx, "feature:Extrude 1", 50);
             l.double_click(cx, "feature:Extrude 1");
             crate::ui_script::clear_tooltip();
             l.wait(cx, 600);

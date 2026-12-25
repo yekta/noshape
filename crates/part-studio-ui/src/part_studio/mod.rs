@@ -7893,15 +7893,15 @@ impl PartStudioView {
                     this.ui.rollback_drop_row = None;
                     cx.notify();
                 }
-                // (Entering another row lets it go too: the held row's leave can be lost while its dialog opens.)
-                if *h {
-                    this.ui.row_hover_since = Some((id, cx.background_executor().now()));
-                }
                 // Let go once the pointer has stayed off it a moment: one passing over a row boundary and back keeps it
+                // (entering another row lets it go too: the held row's leave can be lost while its dialog opens)
                 // (live fl47-reorder-above-input s18: Sketch 2 dropped under the pointer, still no tooltip).
                 if this.ui.row_tip_held == Some(id) && *h {
                     this.ui.row_tip_release = None;
                 } else if this.ui.row_tip_held.is_some_and(|r| (r == id) != *h) {
+                    if this.ui.row_name_tip.take().is_some() {
+                        cx.notify();
+                    }
                     this.ui.row_tip_release = Some(cx.spawn(async move |this, cx| {
                         cx.background_executor().timer(ROW_TIP_RELEASE).await;
                         let _ = this.update(cx, |this, cx| {
@@ -7928,7 +7928,7 @@ impl PartStudioView {
                 });
                 this.ui.list_hover_next = Some((new, task));
             }))
-            .on_mouse_down(MouseButton::Left, cx.listener(move |this, ev: &MouseDownEvent, _, cx| {
+            .on_mouse_down(MouseButton::Left, cx.listener(move |this, ev: &MouseDownEvent, window, cx| {
                 // A double-click drops the row's tooltip till the pointer leaves (live row-tip-dblclick-1124: a shown
                 // one goes as the dialog opens); a quick one, before it showed, gets the name-only tip once the dialog
                 // is open. A single click keeps it coming (live workflow 07, a click in Features to pattern).
@@ -7938,9 +7938,7 @@ impl PartStudioView {
                     cx.notify();
                     return;
                 }
-                let now = cx.background_executor().now();
-                let early = this.ui.row_hover_since.is_some_and(|(r, t)| r == id && now.saturating_duration_since(t) < crate::ui::ROW_TIP_DELAY);
-                this.ui.row_early_press = early.then_some(id);
+                this.ui.row_early_press = (!window.tooltip_shown()).then_some(id);
             }))
             .on_click(cx.listener(move |this, ev: &ClickEvent, window, cx| {
                 // A click that closed a right-click menu does nothing else (live ui-parity feature-row-mod-click-toggle),

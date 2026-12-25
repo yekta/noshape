@@ -14,7 +14,7 @@ struct Tips;
 
 impl Render for Tips {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        let button = |id: &'static str, x: f32| div().id(id).absolute().left(px(x)).top(px(20.)).w(px(100.)).h(px(30.)).tooltip(crate::ui::tooltip(id)).tooltip_show_delay(crate::ui::TOOLBAR_TIP_DELAY);
+        let button = |id: &'static str, x: f32| div().id(id).absolute().left(px(x)).top(px(20.)).w(px(100.)).h(px(30.)).tooltip(crate::ui::tooltip(id)).tooltip_show_delay(crate::ui::tip_delay(crate::ui::LIVE_TOOLBAR_TIP));
         div().size_full().relative().child(button("First", 20.)).child(button("Second", 120.))
     }
 }
@@ -107,10 +107,11 @@ fn dropped(x: f32, y: f32) -> (f32, f32) {
 
 fn rows() -> Vec<Row> {
     vec![
-        Row { id: "tooltip / a toolbar tool's shows at once", live: "15-45 ms after the pointer arrives (drift-1120; 400 ms on 11-13)", gap: false, check: |c, cx| {
+        Row { id: "tooltip / the first after 400 ms", live: "15-45 ms after the pointer arrives (drift-1120); ours, docs/DESIGN.md \"Tooltips\": 400 ms", gap: false, check: |c, cx| {
             c.hover_first(cx);
-            let shown = c.wait(cx, 40);
-            expect(shown.as_deref(), Some("First"), "40 ms after arriving")
+            let early = c.wait(cx, 390);
+            let shown = c.wait(cx, 20);
+            expect((early.as_deref(), shown.as_deref()), (None, Some("First")), "(390, 410 ms after arriving)")
         } },
         Row { id: "tooltip / warm switch to the next button", live: "while one shows, the next button's appears at once (~60 ms), no 400 ms wait", gap: false, check: |c, cx| {
             c.hover_first(cx);
@@ -123,26 +124,23 @@ fn rows() -> Vec<Row> {
             }
             Ok(())
         } },
-        Row { id: "tooltip / cold again after a pause", live: "gone ~200 ms after the pointer left; back on a tool, shown at once again (30 ms, drift-1120; 400 ms on 11-13)", gap: false, check: |c, cx| {
+        Row { id: "tooltip / cold again after a pause", live: "gone ~200 ms after the pointer left; back on a tool, shown at once again (30 ms, drift-1120); ours after 400 ms again", gap: false, check: |c, cx| {
             c.hover_first(cx);
             let _ = c.wait(cx, 450);
             c.move_to(cx, 300., 200.);
             let _ = c.wait(cx, 400);
             crate::ui_script::clear_tooltip();
             c.move_to(cx, 160., 35.);
-            let back = c.wait(cx, 40);
-            expect(back.as_deref(), Some("Second"), "40 ms after coming back")
+            let early = c.wait(cx, 390);
+            let back = c.wait(cx, 20);
+            expect((early.as_deref(), back.as_deref()), (None, Some("Second")), "(390, 410 ms after coming back)")
         } },
-        Row { id: "tooltip / fades out", live: "Bootstrap's 0.15 s fade after the pointer leaves (the node gone 165-200 ms after; chrome-gaps 11-16)", gap: false, check: |c, cx| {
+        Row { id: "tooltip / gone at once", live: "Bootstrap's 0.15 s fade after the pointer leaves (chrome-gaps 11-16); ours without one (docs/DESIGN.md \"Tooltips\")", gap: false, check: |c, cx| {
             c.hover_first(cx);
             let _ = c.wait(cx, 450);
+            crate::ui_script::clear_tooltip();
             c.move_to(cx, 300., 200.);
-            crate::ui_script::clear_tooltip();
-            let fading = c.wait(cx, 100);
-            let _ = c.wait(cx, 60);
-            crate::ui_script::clear_tooltip();
-            let gone = c.wait(cx, 30);
-            expect((fading.as_deref(), gone.as_deref()), (Some("First"), None), "(drawn 100 ms after leaving, drawn 160-190 ms after)")
+            expect(c.wait(cx, 0), None, "the frame after leaving")
         } },
         Row { id: "tooltip / a click or the wheel closes it", live: "closes on click (buttons, links, inputs, dropdowns), double-click, wheel, drag start", gap: false, check: |c, cx| {
             let mut gone = Vec::new();
@@ -161,9 +159,6 @@ fn rows() -> Vec<Row> {
                 gone.push(c.wait(cx, 30).is_none());
             }
             expect(gone, vec![true, true], "gone after a click, after the wheel")
-        } },
-        Row { id: "tooltip / fades in", live: "~150 ms (Bootstrap's fade; on screen 110 ms after the pointer arrives, drift-1120)", gap: false, check: |_, _| {
-            near(crate::ui::TOOLTIP_FADE_IN.as_millis() as f32, 150., "ms")
         } },
         Row { id: "tooltip / a drag's start closes it", live: "closes on drag start", gap: false, check: |c, cx| {
             c.hover_first(cx);
@@ -199,7 +194,7 @@ fn rows() -> Vec<Row> {
             expect(((moved.0 - before.0).round(), (moved.1 - before.1).round(), other == moved), (120., 37., true), "moved by, the other tab's dialog at the same place")
         } },
         Row { id: "tooltip / longer help after 2.15 s", live: "the description 2.09-2.15 s after the title, about 2.2 s after the pointer's last move (live2 ev1214-timing-view-tooltip-hover-dialog, per-frame; drift-1120 1.77-1.90 s, 11-13 2.25-2.5 s)", gap: false, check: |_, _| {
-            let (title, at) = (crate::ui::TOOLTIP_EXPAND_DELAY.as_millis() as f32, (crate::ui::TOOLBAR_TIP_DELAY + crate::ui::TOOLTIP_EXPAND_DELAY).as_millis() as f32);
+            let (title, at) = (crate::ui::TOOLTIP_EXPAND_DELAY.as_millis() as f32, (crate::ui::LIVE_TOOLBAR_TIP + crate::ui::TOOLTIP_EXPAND_DELAY).as_millis() as f32);
             if (2090. ..=2150.).contains(&title) && (2100. ..=2300.).contains(&at) { Ok(()) } else { Err(format!("ours {title} ms after the title, {at} after arriving; live 2090-2150, about 2200")) }
         } },
         Row { id: "tooltip / under its tool, centred; 400 px expanded; stays while hovered", live: "Extrude's 3 px under the button, centred on it; expanded 400 px wide, centred, same top, clamped at the page edge only if needed; still shown after 12 s (live2 tooltips-1118)", gap: false, check: |c, cx| {
@@ -265,18 +260,18 @@ fn rows() -> Vec<Row> {
             away(cx);
             step(cx, 600);
             gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(tool.center(), None, NONE);
-            step(cx, 300);
+            step(cx, 450);
             let short = at(cx, "rich-tooltip").map(|b| f32::from(b.size.width));
             away(cx);
             step(cx, 1000);
             gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(tool.center(), None, NONE);
             step(cx, 800);
             let back = at(cx, "rich-tooltip").map(|b| f32::from(b.size.width));
-            step(cx, 1400);
+            step(cx, 1900);
             let later = at(cx, "rich-tooltip").map(|b| f32::from(b.size.width));
             cx.update_window(window, |_, w, _| w.remove_window()).unwrap();
             let row = (short.is_some_and(|w| w < 399.), back.is_some_and(|w| w < 399.), later.is_some_and(|w| (w - 400.).abs() < 1.));
-            if row == (true, true, true) { Ok(()) } else { Err(format!("(short at 300 ms, short back at 800 ms, 400 px at 2.2 s) {row:?}: {short:?}, {back:?}, {later:?}")) }
+            if row == (true, true, true) { Ok(()) } else { Err(format!("(short at 450 ms, short back at 800 ms, 400 px at 2.7 s) {row:?}: {short:?}, {back:?}, {later:?}")) }
         } },
         Row { id: "tooltip / kept while pressed, gone at the release", live: "Linear pattern's tooltip stays through an 80 or 600 ms press and is gone the first frame after the release, no fade, the pointer still on the tool (live dialog-tip-1119 B)", gap: false, check: |c, cx| {
             let (window, _view) = part_studio_from(cx, "chrome-tool-tip-click", None);
@@ -462,4 +457,28 @@ fn the_chrome_matrix_matches_live(cx: &mut TestAppContext) {
     let matched = report.iter().filter(|l| l.starts_with('=')).count();
     eprintln!("chrome matrix: {matched} / {} rows match live\n{}", report.len(), report.join("\n"));
     assert!(moved.is_empty(), "rows whose status moved (update interaction-feel.md and the row's gap): {moved:?}");
+}
+
+/// docs/DESIGN.md "Tooltips" over twelve feature rows and over the toolbar's tools.
+#[gpui::test]
+fn a_sweep_over_the_list_or_the_toolbar_leaves_only_the_resting_ones_tooltip(cx: &mut TestAppContext) {
+    let plane = |n: u32| serde_json::json!({ "type": "cPlane", "name": format!("Plane {n}"), "params": { "entities": ["plane:top"], "cplaneType": "OFFSET", "offset": format!("{} mm", n * 10) } });
+    let doc = serde_json::json!({ "units": "mm", "features": (1..=12).map(plane).collect::<Vec<_>>() });
+    let (window, view) = part_studio_from(cx, "tip-sweep", Some(doc));
+    // (Room for every row above the parts.)
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(gpui_kit::size(px(1400.), px(1200.)));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    let place = |cx: &mut TestAppContext, sel: String| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(Box::leak(sel.into_boxed_str())).map(|b| b.center());
+    let off = point(px(700.), px(500.));
+    let rows: Vec<_> = (1..=12).map(|n| (place(cx, format!("feature:Plane {n}")).expect("its row"), format!("Plane {n}"))).collect();
+    let name = |_: &mut TestAppContext| {
+        let shown = crate::ui_script::shown_tooltip();
+        crate::ui_script::clear_tooltip();
+        shown.map(|t| t.split(" [").next().unwrap_or_default().to_string())
+    };
+    noshape_ui_test_support::tips::sweep(cx, window, &rows, off, &name);
+    let tools: Vec<_> = ["tt-sketch", "tt-extrude", "tt-revolve", "tt-sweep", "tt-loft", "tt-fillet", "tt-chamfer", "tt-draft", "tt-shell"].iter().filter_map(|t| Some((place(cx, t.to_string())?, t.to_string()))).collect();
+    assert!(tools.len() > 4, "the toolbar's tools: {tools:?}");
+    noshape_ui_test_support::tips::sweep(cx, window, &tools, off, &noshape_ui_test_support::tips::by_place(window, "rich-tooltip", &tools));
 }

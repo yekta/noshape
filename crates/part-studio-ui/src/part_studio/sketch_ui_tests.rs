@@ -12375,6 +12375,8 @@ mod measure_matrix;
 mod nav;
 #[path = "chrome_feel_tests.rs"]
 mod chrome;
+#[path = "list_bench_tests.rs"]
+mod list_bench;
 #[path = "toolbar_highlight_tests.rs"]
 mod toolbar_highlight;
 #[path = "sm_feel_tests.rs"]
@@ -13975,15 +13977,15 @@ fn the_config_filter_help_expands_two_seconds_after_the_box_comes_under_the_poin
     let button = at(cx, "cfg-configure").expect("Configure Part Studio").center();
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(button, gpui_kit::Modifiers::default());
     let shown = |cx: &mut TestAppContext| at(cx, "rich-tooltip").map(|b| f32::from(b.size.width));
-    step(cx, 300);
+    step(cx, 450);
     let short = shown(cx).is_some_and(|w| w < 200.);
     step(cx, 800);
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_input("Large");
     step(cx, 400);
     let before = shown(cx).is_some_and(|w| w < 200.);
-    step(cx, 600);
+    step(cx, 750);
     let after = shown(cx);
-    assert_eq!((short, before, after), (true, true, Some(400.)), "(the short tip at 0.3 s, still short at 1.5 s, the supported filters at 2.1 s)");
+    assert_eq!((short, before, after), (true, true, Some(400.)), "(the short tip at 0.45 s, still short at 1.65 s, the supported filters at 2.4 s)");
 }
 
 /// Live2 config.json (tableKeys): in the Configurations table, Enter on an edited value commits it and moves the

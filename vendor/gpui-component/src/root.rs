@@ -5,7 +5,6 @@ use crate::{
     native_menu::FallbackMenuOverlay,
     notification::{Notification, NotificationList},
     sheet::Sheet,
-    tooltip::render_tooltip,
     touch_selection::WindowTouchSelectionOverlay,
     window_border,
 };
@@ -27,7 +26,6 @@ pub(crate) struct WindowState {
     pub(crate) active_dialogs: Vec<ActiveDialog>,
     pub(super) focused_input: Option<AnyInputState>,
     pub notification: Entity<NotificationList>,
-    pub(crate) tooltip_overlay: Entity<gpui_base::TooltipOverlay>,
     pub(crate) native_menu_overlay: Entity<FallbackMenuOverlay>,
     touch_selection_overlay: Entity<WindowTouchSelectionOverlay>,
     sheet_size: Option<DefiniteLength>,
@@ -76,8 +74,6 @@ impl WindowState {
             active_dialogs: Vec::new(),
             focused_input: None,
             notification: cx.new(|cx| NotificationList::new(window, cx)),
-            tooltip_overlay: cx
-                .new(|_| gpui_base::TooltipOverlay::new().render_with(render_tooltip)),
             native_menu_overlay: cx.new(|_| FallbackMenuOverlay::new()),
             touch_selection_overlay: cx.new(|cx| WindowTouchSelectionOverlay::new(window, cx)),
             sheet_size: None,
@@ -416,15 +412,6 @@ impl WindowState {
         cx.notify();
     }
 
-    /// Get the tooltip overlay entity for this window.
-    pub(crate) fn tooltip_overlay(
-        window: &Window,
-        cx: &App,
-    ) -> Option<Entity<gpui_base::TooltipOverlay>> {
-        let root = Self::entity(window, cx)?;
-        Some(root.read(cx).tooltip_overlay.clone())
-    }
-
     /// Get the fallback native-menu overlay entity for this window.
     pub(crate) fn native_menu_overlay(
         window: &Window,
@@ -469,7 +456,6 @@ impl Render for WindowState {
             .inset_0()
             .child(WindowStateLayers { root: cx.entity() })
             .child(self.touch_selection_overlay.clone())
-            .child(self.tooltip_overlay.clone())
             .child(self.native_menu_overlay.clone())
     }
 }

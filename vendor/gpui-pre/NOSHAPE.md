@@ -9,8 +9,12 @@ a compile error:
   Gaussian sigma, as CSS defines. Upstream passes the radius as the sigma, which draws every shadow twice as soft.
   Callers write live's CSS values as they are (`0 5px 10px` is `blur_radius: px(10.)`), never halved. Pinned by
   app-core `ui::tests::box_shadow_blur_is_css`.
-- **Tooltips fade out over 150 ms** (`TOOLTIP_FADE_OUT`, elements/div.rs; `prepaint_tooltip` returns its opacity,
-  window.rs). Pinned by the chrome feel row "tooltip / fades out".
+- **Tooltips follow docs/DESIGN.md "Tooltips"** (elements/div.rs, `prepaint_tooltip` in window.rs): 400 ms before the
+  first; while one shows and 300 ms after, the next in the same frame as the hover; gone at once, no fade. Every
+  tooltip request is checked every frame, not only up to the first visible one: rows passed while a tooltip was warm
+  used to show one after another once the pointer rested. The component library's managed tooltips use gpui's own too
+  (vendor/gpui-component/src/tooltip.rs), so there is one rule and never two at once. Pinned by the
+  tests on `noshape_ui_test_support::tips::sweep` (chrome_feel_tests and each studio's).
 - **A pressed element keeps its tooltip until the release** (`TooltipPressGate`, elements/div.rs): the press keeps
   it, the release (or a drag's start) clears it at once, and it stays away until the pointer leaves the element, even
   when that element is drawn anew (`Window::tooltip_released_on`, keyed by the element's id: a toolbar button re-keyed

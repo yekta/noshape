@@ -11,9 +11,10 @@ use std::time::Duration;
 
 /// From the pointer resting on a tool to its help (live 3.05–3.24 s).
 pub const HELP_DELAY: Duration = Duration::from_millis(3100);
-/// From the pointer resting on a tool to its title tooltip (live2 toolbar-help-1118: 0.45–0.69 s, median 0.47 s). Ours
-/// read later (qa DRW-TOOLBAR-TOOLTIP-DELAY) by the kit's fade starting at 0 opacity, one more frame, now gone.
-pub const TIP_DELAY: Duration = Duration::from_millis(450);
+/// From the pointer resting on a tool to its title tooltip (live2 toolbar-help-1118: 0.45–0.69 s, median 0.47 s).
+pub fn tip_delay() -> Duration {
+    crate::ui::tip_delay(Duration::from_millis(450))
+}
 const WIDTH: f32 = 400.;
 
 /// A tool's help: its first paragraph, then numbered steps.
@@ -378,7 +379,7 @@ pub fn help(tip: &str) -> Option<&'static ToolHelp> {
 /// The toolbar tool under the pointer and whether its help shows yet.
 pub struct HelpHover {
     pub tip: &'static str,
-    /// Its title tooltip shows ([`TIP_DELAY`]).
+    /// Its title tooltip shows ([`tip_delay`]).
     pub tip_shown: bool,
     /// Its help popover shows ([`HELP_DELAY`]).
     pub shown: bool,
@@ -399,7 +400,7 @@ impl DrawingEditor {
             return;
         }
         let timer = cx.spawn_in(window, async move |this, cx| {
-            cx.background_executor().timer(TIP_DELAY).await;
+            cx.background_executor().timer(tip_delay()).await;
             // Redrawn now: the tooltip is read as the editor draws, which the kit's tooltip alone doesn't start (qa
             // DRW-TOOLBAR-TOOLTIP-DELAY: read at 0.59–0.69 s, the next unrelated frame).
             let _ = this.update(cx, |this, cx| {
@@ -411,12 +412,11 @@ impl DrawingEditor {
             if help(tip).is_none() {
                 return;
             }
-            cx.background_executor().timer(HELP_DELAY - TIP_DELAY).await;
-            let _ = this.update_in(cx, |this, window, cx| {
+            cx.background_executor().timer(HELP_DELAY - tip_delay()).await;
+            let _ = this.update_in(cx, |this, _, cx| {
                 if let Some(h) = this.help_hover.as_mut().filter(|h| h.tip == tip) {
                     h.shown = true;
-                    // The popover takes the title tooltip's place (live: it covers it).
-                    gpui_kit::component::tooltip::hide_tooltip(window, cx);
+                    // (The popover takes the title tooltip's place, as live's covers it: the toolbar drops it.)
                     cx.notify();
                 }
             });

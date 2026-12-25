@@ -370,7 +370,6 @@ pub struct UiState {
     /// below Extrude 2, straight on to Extrude 2 none in 4.8 s; -above-input-tooltip-dwell-stay and the fl47 retake
     /// 08f2977e s18: the dropped row under the pointer shows its own; -reenter: after a move elsewhere, shown).
     pub row_tip_target_held: Option<(noshape_model::reference::FeatureId, Vec<noshape_model::reference::FeatureId>)>,
-    pub row_hover_since: Option<(noshape_model::reference::FeatureId, std::time::Instant)>,
     /// The hold's release, once the pointer has stayed off the held row `ROW_TIP_RELEASE`.
     pub row_tip_release: Option<Task<()>>,
     pub row_early_press: Option<noshape_model::reference::FeatureId>,
@@ -1091,7 +1090,6 @@ impl UiState {
             row_tip_held: None,
             row_tip_target_held: None,
             row_tip_release: None,
-            row_hover_since: None,
             row_early_press: None,
             row_name_tip: None,
             rollback_drop_dg: None,

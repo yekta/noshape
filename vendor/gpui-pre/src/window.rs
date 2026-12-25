@@ -3831,7 +3831,7 @@ impl Window {
 
     fn draw_roots(&mut self, cx: &mut App) {
         self.invalidator.set_phase(DrawPhase::Prepaint);
-        self.tooltip_bounds.take();
+        let had_tooltip = self.tooltip_bounds.take().is_some();
 
         self.a11y.sync_active_flag();
         if self.a11y.is_active() {
@@ -3903,6 +3903,9 @@ impl Window {
         } else {
             tooltip_element = self.prepaint_tooltip(cx);
         }
+        if had_tooltip && tooltip_element.is_none() {
+            crate::elements::note_tooltip_gone(cx);
+        }
 
         self.mouse_hit_test = if self.pointer_out { HitTest::default() } else { self.next_frame.hit_test(self.mouse_position) };
 
@@ -3923,9 +3926,8 @@ impl Window {
             prompt_element.paint(self, cx);
         } else if let Some(mut drag_element) = active_drag_element {
             drag_element.paint(self, cx);
-        } else if let Some((mut tooltip_element, opacity)) = tooltip_element {
-            // NOSHAPE PATCH: a tooltip fading out (`div::tooltip_fade_opacity`).
-            self.with_element_opacity(opacity, |window| tooltip_element.paint(window, cx));
+        } else if let Some(mut tooltip_element) = tooltip_element {
+            tooltip_element.paint(self, cx);
         }
 
         #[cfg(any(feature = "inspector", debug_assertions))]
@@ -3968,7 +3970,9 @@ impl Window {
         }
     }
 
-    fn prepaint_tooltip(&mut self, cx: &mut App) -> Option<(AnyElement, Option<f32>)> {
+    fn prepaint_tooltip(&mut self, cx: &mut App) -> Option<AnyElement> {
+        // NOSHAPE PATCH: every request is checked, also behind the one shown, so none left earlier shows after it.
+        let mut shown = None;
         // Use indexing instead of iteration to avoid borrowing self for the duration of the loop.
         for tooltip_request_index in (0..self.next_frame.tooltip_requests.len()).rev() {
             let Some(Some(tooltip_request)) = self
@@ -3980,10 +3984,12 @@ impl Window {
                 log::error!("Unexpectedly absent TooltipRequest");
                 continue;
             };
-            let opacity = crate::elements::tooltip_fade_opacity(tooltip_request.tooltip.view.entity_id(), cx.background_executor().now());
-            if opacity.is_some() {
-                // (No view is rendering here: the next frame redraws the window.)
-                self.on_next_frame(|window, _| window.refresh());
+            // One behind the one shown, or left: checked without a layout, so its view isn't drawn.
+            if shown.is_some() || !tooltip_request.tooltip.is_hoverable {
+                let is_visible = (tooltip_request.tooltip.check_visible_and_update)(Bounds::default(), self, cx);
+                if !is_visible || shown.is_some() {
+                    continue;
+                }
             }
             let mut element = tooltip_request.tooltip.view.clone().into_any_element();
             let mouse_position = tooltip_request.tooltip.mouse_position;
@@ -4028,18 +4034,24 @@ impl Window {
             if !is_visible {
                 continue;
             }
-
-            self.with_absolute_element_offset(tooltip_bounds.origin, |window| {
-                element.prepaint(window, cx)
-            });
-
-            self.tooltip_bounds = Some(TooltipBounds {
-                id: tooltip_request.id,
-                bounds: tooltip_bounds,
-            });
-            return Some((element, opacity));
+            shown = Some((element, tooltip_request.id, tooltip_bounds));
         }
-        None
+        let (mut element, id, bounds) = shown?;
+        self.with_absolute_element_offset(bounds.origin, |window| {
+            element.prepaint(window, cx)
+        });
+        self.tooltip_bounds = Some(TooltipBounds { id, bounds });
+        Some(element)
+    }
+
+    /// NOSHAPE PATCH: whether a tooltip is on screen.
+    pub fn tooltip_shown(&self) -> bool {
+        self.tooltip_bounds.is_some()
+    }
+
+    /// NOSHAPE PATCH: see `pointer_out`.
+    pub(crate) fn pointer_out(&self) -> bool {
+        self.pointer_out
     }
 
     fn prepaint_deferred_draws(&mut self, cx: &mut App) {
@@ -5971,6 +5983,9 @@ impl Window {
                 self.modifiers = mouse_exited.modifiers;
                 self.pointer_out = true;
                 self.pointer_rests = false;
+                if self.tooltip_shown() {
+                    self.refresh();
+                }
                 PlatformInput::MouseExited(mouse_exited)
             }
             PlatformInput::ModifiersChanged(modifiers_changed) => {

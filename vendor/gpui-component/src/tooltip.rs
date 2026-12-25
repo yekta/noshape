@@ -1,26 +1,21 @@
-use crate::root::WindowState;
 use std::{cell::Cell, rc::Rc, time::Duration};
 
 use gpui::{
-    Action, AnyElement, AnyView, App, AppContext, Bounds, Context, ElementId, IntoElement,
-    MouseButton, ParentElement, Pixels, Render, SharedString, StatefulInteractiveElement,
-    StyleRefinement, Styled, Window, div, prelude::FluentBuilder, px,
+    Action, AnyElement, AnyView, App, AppContext, Bounds, Context, InteractiveElement, IntoElement,
+    ParentElement, Pixels, Render, SharedString, StatefulInteractiveElement,
+    StyleRefinement, Styled, Window, div, prelude::FluentBuilder,
 };
 pub use gpui_base::TooltipDefaults;
-use gpui_base::{
-    Tooltip as BaseTooltip, TooltipOverlay as BaseTooltipOverlay,
-    TooltipRequest as BaseTooltipRequest, TooltipTransition as BaseTooltipTransition,
-};
+use gpui_base::{Tooltip as BaseTooltip, TooltipPositioner};
 
 use crate::{
     ActiveTheme, Placement, StyledExt,
-    animation::{EffectTransition, ease_in_out_cubic, ease_out_cubic},
     kbd::Kbd,
     text::Text,
 };
 
 pub(crate) fn init(_cx: &mut App) {
-    // No app-level init needed — TooltipOverlay is per-window via Root.
+    // No app-level init needed: gpui draws the tooltips.
 }
 
 // ── Tooltip view (unchanged API) ────────────────────────────────────────────
@@ -144,54 +139,6 @@ impl Render for Tooltip {
     }
 }
 
-// ── Managed tooltip system ──────────────────────────────────────────────────
-
-/// Duration of the slide-down enter animation.
-const ENTER_DURATION: Duration = Duration::from_millis(150);
-/// Duration of the position-slide animation when switching tooltips.
-const SLIDE_DURATION: Duration = Duration::from_millis(200);
-pub(crate) fn render_tooltip(
-    content_view: AnyView,
-    transition: BaseTooltipTransition,
-    _: &mut Window,
-    _: &mut App,
-) -> AnyElement {
-    div().child(content_view).map(|element| match transition {
-        BaseTooltipTransition::Switch {
-            epoch,
-            previous,
-            current,
-        } => {
-            let same_row = (current.origin.y - previous.origin.y).abs() < px(10.);
-            if !same_row {
-                return element.into_any_element();
-            }
-            let dx = current.center().x - previous.center().x;
-            EffectTransition::new(SLIDE_DURATION)
-                .ease(ease_in_out_cubic)
-                .slide_x(-dx, px(0.))
-                .apply(
-                    element,
-                    ElementId::NamedInteger("tooltip-slide".into(), epoch as u64),
-                )
-                .into_any_element()
-        }
-        // From 0.25, not 0: the first frame after the delay already shows it (a frame of 0 opacity added one frame,
-        // ~130 ms on a software-GL display, to every tooltip's onset: qa DRW-TOOLBAR-TOOLTIP-DELAY).
-        BaseTooltipTransition::Enter { epoch } => EffectTransition::new(ENTER_DURATION)
-            .ease(ease_out_cubic)
-            .slide_y(px(4.), px(0.))
-            .fade(0.25, 1.0)
-            .apply(
-                element,
-                ElementId::NamedInteger("tooltip-enter".into(), epoch as u64),
-            )
-            .into_any_element(),
-    })
-}
-
-// ── Extension trait for managed tooltips ─────────────────────────────────────
-
 // ── Shared tooltip state for components ─────────────────────────────────────
 
 /// Shared tooltip state that components (Button, Switch, Checkbox, Radio, etc.)
@@ -229,17 +176,28 @@ impl ComponentTooltip {
     }
 }
 
-/// Hides the window's shown tooltip at once (noshape: a drawing tool's help popover takes its place).
-pub fn hide_tooltip(window: &Window, cx: &mut App) {
-    if let Some(overlay) = WindowState::tooltip_overlay(window, cx) {
-        overlay.update(cx, |overlay, cx| overlay.hide(cx));
+/// The component tooltip placed by its element's bounds (noshape: gpui's own tooltip draws it, so every tooltip of the
+/// app follows one rule: docs/DESIGN.md "Tooltips").
+struct PlacedByTrigger {
+    view: AnyView,
+    trigger_bounds: Bounds<Pixels>,
+    placement: Option<Placement>,
+}
+
+impl Render for PlacedByTrigger {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().child(
+            TooltipPositioner::new(self.trigger_bounds)
+                .when_some(self.placement, |this, placement| this.placement(placement))
+                .child(div().debug_selector(|| "kit-tooltip".into()).child(self.view.clone())),
+        )
     }
 }
 
 // ── Internal managed tooltip trait ──────────────────────────────────────────
 
 pub(crate) trait ManagedTooltipExt:
-    StatefulInteractiveElement + crate::ElementExt + Sized
+    StatefulInteractiveElement + crate::ElementExt + FluentBuilder + Sized
 {
     fn managed_tooltip(
         self,
@@ -262,51 +220,19 @@ pub(crate) trait ManagedTooltipExt:
         show_delay: Option<Duration>,
         build_tooltip: impl Fn(&mut Window, &mut App) -> AnyView + 'static,
     ) -> Self {
-        let build_tooltip = Rc::new(build_tooltip);
         let trigger_bounds_cell: Rc<Cell<Bounds<Pixels>>> = Rc::new(Cell::new(Bounds::default()));
         let bounds_writer = trigger_bounds_cell.clone();
 
         self.on_prepaint(move |bounds, _, _| {
             bounds_writer.set(bounds);
         })
-        .on_hover({
-            let trigger_bounds_cell = trigger_bounds_cell.clone();
-            let build_tooltip = build_tooltip.clone();
-            move |hovered, window, cx| {
-                if let Some(overlay) = WindowState::tooltip_overlay(window, cx) {
-                    if *hovered {
-                        let bounds = trigger_bounds_cell.get();
-                        overlay.update(cx, |o: &mut BaseTooltipOverlay, cx| {
-                            let build = build_tooltip.clone();
-                            let request = BaseTooltipRequest::new(bounds, move |window, cx| {
-                                build(window, cx)
-                            });
-                            let request = match preferred_placement {
-                                Some(placement) => request.with_placement(placement),
-                                None => request,
-                            };
-                            let request = match show_delay {
-                                Some(delay) => request.with_show_delay(delay),
-                                None => request,
-                            };
-                            o.request_show(request, window, cx);
-                        });
-                    } else {
-                        overlay.update(cx, |o: &mut BaseTooltipOverlay, cx| {
-                            o.request_hide(window, cx);
-                        });
-                    }
-                }
-            }
+        .tooltip(move |window, cx| {
+            let view = build_tooltip(window, cx);
+            let trigger_bounds = trigger_bounds_cell.get();
+            cx.new(|_| PlacedByTrigger { view, trigger_bounds, placement: preferred_placement }).into()
         })
-        .on_mouse_down(MouseButton::Left, move |_, window, cx| {
-            if let Some(overlay) = WindowState::tooltip_overlay(window, cx) {
-                overlay.update(cx, |overlay, cx| {
-                    overlay.hide(cx);
-                });
-            }
-        })
+        .when_some(show_delay, |this, delay| this.tooltip_show_delay(delay))
     }
 }
 
-impl<E: StatefulInteractiveElement + crate::ElementExt> ManagedTooltipExt for E {}
+impl<E: StatefulInteractiveElement + crate::ElementExt + FluentBuilder> ManagedTooltipExt for E {}

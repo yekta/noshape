@@ -1497,24 +1497,24 @@ fn a_toolbar_tools_help_shows_after_3_s_under_the_toolbar(cx: &mut TestAppContex
     let (window, editor) = drawing(cx, "feel-tool-help");
     let shown = |cx: &mut TestAppContext| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("tool-help");
     cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.tool_hover("Projected view (p)", true, w, cx))).unwrap();
-    // Its title tooltip at 450 ms (live 0.45–0.69 s, median 0.47), read with the help's text as live's recorder does.
+    // Its title tooltip at 400 ms (docs/DESIGN.md "Tooltips"; live 0.45–0.69 s, median 0.47), read with the help's text as live's recorder does.
     let read = |cx: &mut TestAppContext| {
         crate::ui_script::clear_tooltip();
         cx.update_window(window, |_, w, _| w.refresh()).unwrap();
         draw(cx, window);
         crate::ui_script::shown_tooltip()
     };
-    cx.executor().advance_clock(std::time::Duration::from_millis(440));
-    assert_eq!(read(cx), None, "no tooltip at 440 ms");
+    cx.executor().advance_clock(std::time::Duration::from_millis(390));
+    assert_eq!(read(cx), None, "no tooltip at 390 ms");
     // The editor redraws when it shows (read on its next frame, not on some later one).
     let notified = std::rc::Rc::new(std::cell::Cell::new(false));
     let seen = notified.clone();
     let _watch = cx.update(|cx| cx.observe(&editor, move |_, _| seen.set(true)));
     cx.executor().advance_clock(std::time::Duration::from_millis(20));
     cx.run_until_parked();
-    assert!(notified.get(), "redrawn at 450 ms");
-    assert!(read(cx).is_some_and(|t| t.starts_with("Projected view (p) / Projected view (p) ")), "the tooltip at 460 ms");
-    cx.executor().advance_clock(std::time::Duration::from_millis(2440));
+    assert!(notified.get(), "redrawn at 400 ms");
+    assert!(read(cx).is_some_and(|t| t.starts_with("Projected view (p) / Projected view (p) ")), "the tooltip at 410 ms");
+    cx.executor().advance_clock(std::time::Duration::from_millis(2490));
     draw(cx, window);
     assert!(shown(cx).is_none(), "not yet at 2.9 s");
     cx.executor().advance_clock(std::time::Duration::from_millis(300));
@@ -1532,6 +1532,19 @@ fn a_toolbar_tools_help_shows_after_3_s_under_the_toolbar(cx: &mut TestAppContex
     cx.executor().advance_clock(std::time::Duration::from_millis(4000));
     draw(cx, window);
     assert!(shown(cx).is_none(), "Undo has none");
+}
+
+/// docs/DESIGN.md "Tooltips" over the drawing's toolbar.
+#[gpui::test]
+fn a_sweep_over_the_toolbar_leaves_only_the_resting_ones_tooltip(cx: &mut TestAppContext) {
+    let (window, _editor) = drawing(cx, "tip-sweep");
+    // (Wide enough for every group's own tools.)
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(gpui_kit::size(px(2000.), px(1000.)));
+    draw(cx, window);
+    let place = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).map(|b| (b.center(), id.to_string()));
+    let tools: Vec<_> = ["dr-insert", "dr-proj", "dr-aux", "dr-sect", "dr-detail", "dr-break", "dr-crop", "dr-dim", "dr-ord", "dr-note", "dr-balloon", "dr-table"].iter().filter_map(|t| place(t)).collect();
+    assert!(tools.len() > 4, "the toolbar's tools: {tools:?}");
+    noshape_ui_test_support::tips::sweep(cx, window, &tools, gpui_kit::point(px(600.), px(500.)), &noshape_ui_test_support::tips::by_place(window, "kit-tooltip", &tools));
 }
 
 /// The pressed boundary shape clicked again before anything is drawn un-presses it, as Esc: the panel asks for a

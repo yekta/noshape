@@ -3469,6 +3469,9 @@ pub struct AnyTooltip {
     /// updates its state accordingly. This is needed atop the hovered element's mouse move handler
     /// to handle the case where the element is not painted (e.g. via use of `visible_on_hover`).
     pub check_visible_and_update: Rc<dyn Fn(Bounds<Pixels>, &mut Window, &mut App) -> bool>,
+
+    /// NOSHAPE PATCH: whether the pointer may go onto it: only then does the check need its bounds.
+    pub is_hoverable: bool,
 }
 
 /// Whether a keystroke should prefer character input or key bindings.

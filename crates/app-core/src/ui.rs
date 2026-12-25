@@ -258,7 +258,7 @@ impl Render for MenuAwareTip {
         if shown {
             crate::ui_script::note_tooltip(&self.1);
         }
-        div().when(shown, |d| d.child(div().child(self.0.clone()).with_animation("tooltip-fade", Animation::new(TOOLTIP_FADE_IN), |c, t| c.opacity(t))))
+        div().when(shown, |d| d.child(self.0.clone()))
     }
 }
 
@@ -304,8 +304,6 @@ pub struct RichTooltip {
     expanded: bool,
     /// The tool's bounds: the tooltip is centered under it.
     anchor: Bounds<Pixels>,
-    /// The title-only box's width, measured on its first frame (drawn hidden until then).
-    width: std::rc::Rc<std::cell::Cell<Option<Pixels>>>,
     /// The title beside the element, not under it (a text box's: live workflows-1123 06 s2, "Filter inputs" at the
     /// box's right end); the expanded tooltip still goes under it.
     beside: bool,
@@ -317,7 +315,7 @@ pub struct RichTooltip {
 const VERSION_TIP_W: f32 = 300.;
 
 impl Render for RichTooltip {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         // Live's recorder reads the whole tooltip, title then description once expanded (fs-co-complete-off; tt409-short-hover
         // s2: the title alone before).
         if crate::ui_script::active() {
@@ -337,30 +335,19 @@ impl Render for RichTooltip {
                 None => d.child(tool_description(&self.description)),
             })
         });
-        let measured = self.width.clone();
-        let w = if self.expanded { Some(px(look.width)) } else { self.width.get() };
         let content = noshape_ui::tip()
             .debug_selector(|| "rich-tooltip".into())
             .relative()
             .font_family(cx.theme().font_family.clone())
             .when(self.expanded, |d| d.w(px(look.width)))
             .child(title)
-            .children(body)
-            .child(canvas(move |b, window, _| {
-                if measured.get() != Some(b.size.width) {
-                    measured.set(Some(b.size.width));
-                    window.request_animation_frame();
-                }
-            }, |_, _, _, _| {}).absolute().top_0().left_0().size_full())
-            .when(w.is_none(), |c| c.opacity(0.));
+            .children(body);
         // Live (tooltips-1118): centred on the tool, its top 3 px under it, kept inside the page only when it would
         // leave it (a fixed 400 px centering strip snapped to the window put a left tool's short tip ~185 px off).
         let a = self.anchor;
-        let win = window.viewport_size().width;
-        let x = w.map_or(a.left(), |w| (a.center().x - w * 0.5).min(win - w - px(2.)).max(px(2.)));
-        let at = if self.beside && !self.expanded { point(a.right() + px(3.), a.center().y - px(look.height * 0.5)) } else { point(x, a.bottom() + px(3.)) };
+        let placed = if self.beside && !self.expanded { anchored().position(point(a.right() + px(3.), a.center().y - px(look.height * 0.5))) } else { anchored().anchor(Anchor::TopCenter).position(point(a.center().x, a.bottom() + px(3.))) };
         // Never drawn over an open context menu (QA3: a stale tooltip covered its items).
-        div().when(!crate::os_menu::is_open(cx), |d| d.child(anchored().position(at).snap_to_window().child(content)))
+        div().when(!crate::os_menu::is_open(cx), |d| d.child(placed.snap_to_window_with_margin(TIP_MARGIN).child(content)))
     }
 }
 
@@ -456,14 +443,14 @@ pub fn rich_tooltip(title: impl Into<SharedString>, description: impl Into<Share
                 })
                 .detach();
             }
-            RichTooltip { title: title.clone(), description: description.clone(), expanded: left.is_zero(), anchor, width: Default::default(), beside: false, body: None }
+            RichTooltip { title: title.clone(), description: description.clone(), expanded: left.is_zero(), anchor, beside: false, body: None }
         });
         view.into()
     }
 }
 
 /// A text box's help (live workflows-1123 06 s2-s4, the Configurations panel's "Filter inputs"): the title beside the
-/// box at once ([`HELP_TIP_DELAY`]), then [`HELP_EXPAND_DELAY`] later the expanded tooltip under it, centred, `body`
+/// box at once ([`LIVE_HELP_TIP`]), then [`HELP_EXPAND_DELAY`] later the expanded tooltip under it, centred, `body`
 /// under the title band.
 /// `text` is the body's words, for the parity recorder. The view shown is kept in `held` for [`held_help`].
 pub fn help_tooltip(title: impl Into<SharedString>, text: impl Into<SharedString>, body: impl Fn() -> AnyElement + 'static, anchor: std::rc::Rc<std::cell::Cell<Bounds<Pixels>>>, held: HeldHelp) -> impl Fn(&mut Window, &mut App) -> AnyView + 'static {
@@ -480,7 +467,7 @@ pub fn help_tooltip(title: impl Into<SharedString>, text: impl Into<SharedString
                 });
             })
             .detach();
-            RichTooltip { title: title.clone(), description: text.clone(), expanded: false, anchor, width: Default::default(), beside: true, body: Some(body) }
+            RichTooltip { title: title.clone(), description: text.clone(), expanded: false, anchor, beside: true, body: Some(body) }
         });
         *held.borrow_mut() = Some(tip.clone());
         tip.into()
@@ -488,7 +475,7 @@ pub fn help_tooltip(title: impl Into<SharedString>, text: impl Into<SharedString
 }
 
 /// A text box's help title shows as the pointer arrives (live asm config-filter-help-1123: "at once")…
-pub const HELP_TIP_DELAY: std::time::Duration = std::time::Duration::ZERO;
+pub const LIVE_HELP_TIP: std::time::Duration = std::time::Duration::ZERO;
 /// …and moves under the box, expanded, 1.97 s after it (the same capture).
 const HELP_EXPAND_DELAY: std::time::Duration = std::time::Duration::from_millis(1970);
 
@@ -526,9 +513,6 @@ pub struct PlacedTooltip {
     side: TipSide,
     /// The element's bounds.
     anchor: Bounds<Pixels>,
-    /// The box's width, measured on the first frame (drawn hidden): a
-    /// centered or left-side box can only be placed once it is known.
-    width: std::rc::Rc<std::cell::Cell<Option<Pixels>>>,
     /// Hidden after a press on the element, until the pointer leaves it.
     pressed: std::rc::Rc<std::cell::Cell<bool>>,
     /// Onshape's `data-bs-expanded-content`: a second, italic block shown
@@ -536,8 +520,6 @@ pub struct PlacedTooltip {
     expanded: Option<(SharedString, bool)>,
     /// The text is user-authored (a list row's name): no translation.
     user: bool,
-    /// Fades in over this long once shown, from this opacity (a feature row's, live feel/list-1118).
-    fade: Option<(std::time::Duration, f32)>,
     /// The expanded block upright, not italic (a version's description).
     upright: bool,
     /// The replays' `state.tooltip` reads it (not a live input's native title, which live's recorder never sees).
@@ -547,31 +529,34 @@ pub struct PlacedTooltip {
     live: Option<LiveTipText>,
 }
 
-/// A feature list row's tooltip: shown 80 ms after the pointer arrives, fully by ~200 ms (live feel/list-1118, three runs:
-/// fading in from 65–100 ms, opaque at 166–209; 11-13's "from 160, full by 390" was a slower lane). Its fade starts a
-/// fifth in: from nothing, its first frame drew nothing, and on a slow lane the tip showed 150–167 ms after the row
-/// lit (live recheck 11-18).
 /// A menu row's side tooltip unfolds sooner (live fs-ps-ws-feature-tooltip: unfolded within a 1.5 s hover).
 const SIDE_TIP_EXPAND_DELAY: std::time::Duration = std::time::Duration::from_millis(1500);
 /// A toolbar tooltip's longer help unfolds this long after it shows (live2 ev1214-timing-view-tooltip-hover-dialog, a
 /// per-frame sampler: 2.09-2.15 s after the title, about 2.2 s after the pointer's last move; drift-1120's 1.77-1.90 s
 /// after arriving was read off screenshots).
 pub const TOOLTIP_EXPAND_DELAY: std::time::Duration = std::time::Duration::from_millis(2150);
-/// A toolbar tooltip shows as the pointer arrives, cold or warm (live drift-1120: 15-45 ms, was 400 ms on 11-13).
-pub const TOOLBAR_TIP_DELAY: std::time::Duration = std::time::Duration::from_millis(20);
-pub const ROW_TIP_DELAY: std::time::Duration = std::time::Duration::from_millis(80);
-const ROW_TIP_FADE: (std::time::Duration, f32) = (std::time::Duration::from_millis(110), 0.2);
-/// Tooltips fade in (live feel/chrome.json "tooltips": fully shown 470-545 ms after the pointer arrives, the 400 ms
-/// delay and ~150 ms of Bootstrap's fade).
-pub const TOOLTIP_FADE_IN: std::time::Duration = std::time::Duration::from_millis(150);
+/// How long the pointer rests on an item before its tooltip, every one's (docs/DESIGN.md "Tooltips"); the next item's
+/// shows at once meanwhile.
+pub const TIP_DELAY: std::time::Duration = std::time::Duration::from_millis(400);
+
+/// [`TIP_DELAY`]; a parity run keeps `live`'s own, so its steps read what live's do.
+pub fn tip_delay(live: std::time::Duration) -> std::time::Duration {
+    if crate::ui_script::active() { live } else { TIP_DELAY }
+}
+
+/// Live's toolbar tooltip (drift-1120: 15-45 ms after the pointer arrives, cold or warm).
+pub const LIVE_TOOLBAR_TIP: std::time::Duration = std::time::Duration::from_millis(20);
+/// Live's feature list row (feel/list-1118, three runs: from 65-100 ms).
+pub const LIVE_ROW_TIP: std::time::Duration = std::time::Duration::from_millis(80);
+/// How far a tooltip stays inside the window's sides.
+const TIP_MARGIN: Edges<Pixels> = Edges { top: px(0.), right: px(2.), bottom: px(0.), left: px(2.) };
 
 impl Render for PlacedTooltip {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         // Noted only when drawn: not under an open right-click menu (a menu row's own, with its expanded text,
         // is), nor while pressed; the expanded text after the title once shown (live fs-ps-ws-feature-tooltip).
         if let Some(text) = self.live.as_ref().map(|f| f(cx)).filter(|t| *t != self.text) {
             self.text = text;
-            self.width.set(None);
         }
         let pressed = self.pressed.get() || pressed_tip_is(&self.text);
         if !pressed {
@@ -586,7 +571,6 @@ impl Render for PlacedTooltip {
         }
         let a = self.anchor;
         let h = px(noshape_ui::t().tooltip.height);
-        let measured = self.width.clone();
         let extra = self.expanded.as_ref().filter(|(_, shown)| *shown).map(|(text, _)| noshape_ui::tip_body().when(!self.upright, |d| d.italic()).child(text.clone()));
         // Live (errors-1118 tip-chamfer-full): a text longer than the tooltip's width wraps.
         let title = noshape_ui::tip_name(extra.is_none()).map(|d| if self.user { d.child(user_text(self.text.clone())) } else { d.child(html_spaces(&self.text)) });
@@ -596,38 +580,18 @@ impl Render for PlacedTooltip {
             // A version's described tooltip is 300 px wide, title band and description alike (live2 recheck-1119).
             .when(self.upright && extra.is_some(), |d| d.w(px(VERSION_TIP_W)))
             .child(title)
-            .children(extra)
-            .child(canvas(move |b, window, _| {
-                if measured.get() != Some(b.size.width) {
-                    measured.set(Some(b.size.width));
-                    // (`refresh` is ignored while drawing.)
-                    window.request_animation_frame();
-                }
-            }, |_, _, _, _| {}).absolute().top_0().left_0().size_full());
+            .children(extra);
         // A version's tip grown into its description stays centred on the row (live2 versions-1119: its top 13 px up).
         let grown = self.upright && self.expanded.as_ref().is_some_and(|(_, shown)| *shown);
         let mid_y = a.center().y - h * if grown { 1.0 } else { 0.5 };
-        // Placed from the measured width (a fixed-width centering strip got
-        // flipped to the far side by `anchored` near the window's edge: the
-        // bottom-right tools' tooltips showed 600 px to their left).
-        let win = window.viewport_size().width;
-        let w = self.width.get();
-        let clamp_x = |x: Pixels, w: Pixels| x.min(win - w - px(2.)).max(px(2.));
-        let at = match (self.side, w) {
-            (TipSide::Right, _) => point(a.right() + px(3.) + if self.user { noshape_ui::list_tip_gap() } else { px(0.) }, mid_y),
-            (TipSide::Left, Some(w)) => point(clamp_x(a.left() - px(2.) - w, w), mid_y),
-            (TipSide::Above, Some(w)) => point(clamp_x(a.center().x - w * 0.5, w), a.top() - px(4.) - h),
+        let placed = match self.side {
+            TipSide::Right => anchored().position(point(a.right() + px(3.) + if self.user { noshape_ui::list_tip_gap() } else { px(0.) }, mid_y)).snap_to_window(),
+            TipSide::Left => anchored().anchor(Anchor::TopRight).position(point(a.left() - px(2.), mid_y)).snap_to_window_with_margin(TIP_MARGIN),
+            TipSide::Above => anchored().anchor(Anchor::TopCenter).position(point(a.center().x, a.top() - px(4.) - h)).snap_to_window_with_margin(TIP_MARGIN),
             // (Live cov-1120 R8: 3 px under the rollback bar's 7 px line, centred in its 26 px row.)
-            (TipSide::Below, Some(w)) => point(clamp_x(a.center().x - w * 0.5, w), a.center().y + px(6.5)),
-            (_, None) => point(px(0.), mid_y),
+            TipSide::Below => anchored().anchor(Anchor::TopCenter).position(point(a.center().x, a.center().y + px(6.5))).snap_to_window_with_margin(TIP_MARGIN),
         };
-        let hidden = self.side != TipSide::Right && w.is_none();
-        let content = content.when(hidden, |c| c.opacity(0.));
-        let content = match self.fade {
-            Some((fade, from)) => content.with_animation("tooltip-fade", Animation::new(fade), move |c, t| c.opacity(from + (1. - from) * t)).into_any_element(),
-            None => content.into_any_element(),
-        };
-        div().when(!crate::os_menu::is_open(cx) && !pressed, |d| d.child(anchored().position(at).snap_to_window().child(content)))
+        div().when(!crate::os_menu::is_open(cx) && !pressed, |d| d.child(placed.child(content)))
     }
 }
 
@@ -674,7 +638,7 @@ pub fn with_dialog_title_tooltip(el: Stateful<Div>, text: impl Into<SharedString
         .child(canvas(move |b, _, _| a2.set(b), |_, _, _, _| {}).absolute().top(px(-2.)).left_0().right(px(28.)).h(px(26.)))
         .tooltip(move |_, cx| {
             let (text, anchor) = (text.clone(), anchor.get());
-            cx.new(|_| PlacedTooltip { text, side: TipSide::Right, anchor, width: Default::default(), pressed: Default::default(), expanded: None, user: false, fade: Some((TOOLTIP_FADE_IN, 0.)), upright: false, recorded: true, live: None }).into()
+            cx.new(|_| PlacedTooltip { text, side: TipSide::Right, anchor, pressed: Default::default(), expanded: None, user: false, upright: false, recorded: true, live: None }).into()
         })
 }
 
@@ -782,7 +746,7 @@ fn tip_with_noted(el: Stateful<Div>, text: SharedString, side: TipSide, user: bo
         .when(press != OnPress::Hide, |d| d.tooltip_stays_on_click())
         .tooltip(move |_, cx| {
             let (text, anchor, pressed) = (text.clone(), anchor.get(), pressed.clone());
-            cx.new(|_| PlacedTooltip { text, side, anchor, width: Default::default(), pressed, expanded: None, user, fade: Some((TOOLTIP_FADE_IN, 0.)), upright: false, recorded, live: None }).into()
+            cx.new(|_| PlacedTooltip { text, side, anchor, pressed, expanded: None, user, upright: false, recorded, live: None }).into()
         })
 }
 
@@ -819,19 +783,18 @@ pub fn with_side_tooltip_expanded(row: Stateful<Div>, text: impl Into<SharedStri
                     });
                 })
                 .detach();
-                PlacedTooltip { text, side: TipSide::Right, anchor, width: Default::default(), pressed: Default::default(), expanded: Some((extra, false)), user: false, fade: Some((TOOLTIP_FADE_IN, 0.)), upright: false, recorded: true, live: None }
+                PlacedTooltip { text, side: TipSide::Right, anchor, pressed: Default::default(), expanded: Some((extra, false)), user: false, upright: false, recorded: true, live: None }
             })
             .into()
         })
 }
 
 /// A version row's tooltip, in two stages (live2 versions-1119): "Open version V1" on one line beside the row 130 ms
-/// after the pointer arrives, fading in until ~495 ms; at ~2.3 s it grows into the version's description (upright, on
+/// after the pointer arrives; at ~2.3 s it grows into the version's description (upright, on
 /// white) under the title. Without a description it stays one line.
-pub const VERSION_TIP_DELAY: std::time::Duration = std::time::Duration::from_millis(130);
+pub const LIVE_VERSION_TIP: std::time::Duration = std::time::Duration::from_millis(130);
 /// When the version tooltip's description unfolds, after it shows (live2 versions-1119: ~2.3 s after the hover).
 pub const VERSION_TIP_EXPAND: std::time::Duration = std::time::Duration::from_millis(2170);
-const VERSION_TIP_FADE: std::time::Duration = std::time::Duration::from_millis(365);
 
 pub fn with_described_side_tooltip(row: Stateful<Div>, text: impl Into<SharedString>, description: Option<SharedString>, delay: std::time::Duration) -> Stateful<Div> {
     let text: SharedString = text.into();
@@ -854,11 +817,11 @@ pub fn with_described_side_tooltip(row: Stateful<Div>, text: impl Into<SharedStr
                     })
                     .detach();
                 }
-                PlacedTooltip { text, side: TipSide::Right, anchor, width: Default::default(), pressed: Default::default(), expanded, user: false, fade: Some((VERSION_TIP_FADE, 0.)), upright: true, recorded: true, live: None }
+                PlacedTooltip { text, side: TipSide::Right, anchor, pressed: Default::default(), expanded, user: false, upright: true, recorded: true, live: None }
             })
             .into()
         })
-        .tooltip_show_delay(delay)
+        .tooltip_show_delay(tip_delay(delay))
 }
 
 /// [`with_user_side_tooltip`] whose text and place are worked out when the
@@ -870,9 +833,9 @@ pub fn with_lazy_side_tooltip(row: Stateful<Div>, anchor: impl Fn() -> Bounds<Pi
     row.tooltip(move |_, cx| {
         let (shown, anchor) = (text(cx), anchor());
         let live = Some(text.clone());
-        cx.new(|_| PlacedTooltip { text: shown, side: TipSide::Right, anchor, width: Default::default(), pressed: Default::default(), expanded: None, user: true, fade: Some(ROW_TIP_FADE), upright: false, recorded: true, live }).into()
+        cx.new(|_| PlacedTooltip { text: shown, side: TipSide::Right, anchor, pressed: Default::default(), expanded: None, user: true, upright: false, recorded: true, live }).into()
     })
-    .tooltip_show_delay(ROW_TIP_DELAY)
+    .tooltip_show_delay(tip_delay(LIVE_ROW_TIP))
     // (A press doesn't hold it back: live workflow 10, a double-click opening Extrude 1's dialog leaves its name shown.)
     .tooltip_after_press()
 }
@@ -880,7 +843,7 @@ pub fn with_lazy_side_tooltip(row: Stateful<Div>, anchor: impl Fn() -> Bounds<Pi
 /// A feature row's name-only tip ("Block [Extrude]"), beside the row where its tooltip goes: a quick double-click's,
 /// shown once the dialog opens (live row-tip-dblclick-1124: fully shown 0.3-1.2 s later). The caller holds it.
 pub fn row_name_tip(text: SharedString, anchor: Bounds<Pixels>, cx: &mut App) -> AnyView {
-    cx.new(|_| PlacedTooltip { text, side: TipSide::Right, anchor, width: Default::default(), pressed: Default::default(), expanded: None, user: true, fade: Some((std::time::Duration::from_millis(300), 0.)), upright: false, recorded: true, live: None }).into()
+    cx.new(|_| PlacedTooltip { text, side: TipSide::Right, anchor, pressed: Default::default(), expanded: None, user: true, upright: false, recorded: true, live: None }).into()
 }
 
 /// A square icon button with no fill at rest (§4.1):
@@ -968,7 +931,7 @@ pub fn with_tool_tooltip(id: impl Into<ElementId>, title: impl Into<SharedString
     let name = title.split(" (").next().unwrap_or_default().to_string();
     match crate::tool_text::sketch_description(&name) {
         Some(d) => with_rich_tooltip(id, title, d, el),
-        None => div().id(id).flex_none().tooltip(tooltip(title)).tooltip_show_delay(TOOLBAR_TIP_DELAY).child(el).into_any_element(),
+        None => div().id(id).flex_none().tooltip(tooltip(title)).tooltip_show_delay(tip_delay(LIVE_TOOLBAR_TIP)).child(el).into_any_element(),
     }
 }
 
@@ -987,7 +950,7 @@ pub fn with_rich_tooltip(id: impl Into<ElementId>, title: impl Into<SharedString
         .flex_none()
         .relative()
         .tooltip(rich_tooltip(title, description, anchor))
-        .tooltip_show_delay(TOOLBAR_TIP_DELAY)
+        .tooltip_show_delay(tip_delay(LIVE_TOOLBAR_TIP))
         .child(el)
         .child(canvas(move |b, _, _| a2.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
         .into_any_element()

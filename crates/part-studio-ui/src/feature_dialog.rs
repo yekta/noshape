@@ -3836,7 +3836,7 @@ impl FeatureDialog {
                             // Its label as its tooltip, over the box and the label, at once (live tip296-delete-face:
                             // 60-85 ms, Extrude's Symmetric too).
                             .tooltip(crate::ui::tooltip(crate::i18n::spec(s.label)))
-                            .tooltip_show_delay(crate::ui::ROW_TIP_DELAY)
+                            .tooltip_show_delay(crate::ui::tip_delay(crate::ui::LIVE_ROW_TIP))
                             .min_w_0()
                             .when(self.read_only, |d| d.opacity(0.5))
                             .child(Self::tab_stop_element(cb, &focus, Focus::Box))

@@ -99,7 +99,7 @@ fn click(cx: &mut TestAppContext, window: AnyWindowHandle, at: Point<gpui_kit::P
     draw(cx, window);
 }
 
-/// Live2 feel/studios.json versionsPanel: a version row tooltips "Open version V1" on one line at 130 ms, grown into its
+/// Live2 feel/studios.json versionsPanel: a version row tooltips "Open version V1" on one line, grown into its
 /// description at ~2.3 s and still centred on the row (live2 versions-1119); a single click on its name opens it
 /// (a double click too); a click in the graph column opens nothing; "Show changes…" lists its changes without opening
 /// the row; a click on Main goes back to the workspace.
@@ -111,10 +111,10 @@ fn version_rows_open_on_a_click_of_their_name_and_the_graph_column_opens_nothing
     let name = point(v1.origin.x + px(160.), v1.origin.y + px(15.));
     crate::ui_script::clear_tooltip();
     VisualTestContext::from_window(window, cx).simulate_mouse_move(name, None, Modifiers::default());
-    cx.executor().advance_clock(std::time::Duration::from_millis(100));
+    cx.executor().advance_clock(std::time::Duration::from_millis(390));
     draw(cx, window);
-    assert_eq!(crate::ui_script::shown_tooltip(), None, "not yet at 100 ms (live2 versions-1119: 130 ms)");
-    cx.executor().advance_clock(std::time::Duration::from_millis(60));
+    assert_eq!(crate::ui_script::shown_tooltip(), None, "not yet at 390 ms (docs/DESIGN.md \"Tooltips\"; live2 versions-1119: 130 ms)");
+    cx.executor().advance_clock(std::time::Duration::from_millis(20));
     draw(cx, window);
     assert_eq!(crate::ui_script::shown_tooltip().as_deref(), Some("Open version V1"), "the one-line tip first");
     // Beside the panel's right edge (the row's), not under the pointer (qa HISTFEEL-CHANGE-TOOLTIP).
@@ -627,4 +627,20 @@ fn opening_a_version_leaves_nothing_to_undo(cx: &mut TestAppContext) {
     click(cx, window, point(main.origin.x + px(160.), main.origin.y + px(15.)), 1);
     assert_eq!(cx.update(|cx| doc.read(cx).session.viewing_version()), None);
     assert!(!undo(cx), "still off in Main");
+}
+
+/// docs/DESIGN.md "Tooltips" over the version rows.
+#[gpui::test]
+fn a_sweep_over_the_versions_leaves_only_the_resting_ones_tooltip(cx: &mut TestAppContext) {
+    let (window, _, _) = panel(cx, "tip-sweep");
+    let stops: Vec<_> = ["V2", "V1"].iter().map(|v| {
+        let b = bounds(cx, window, if *v == "V1" { "hist-row V1" } else { "hist-row V2" });
+        (point(b.origin.x + px(160.), b.origin.y + px(15.)), format!("Open version {v}"))
+    }).collect();
+    let read = |_: &mut TestAppContext| {
+        let shown = crate::ui_script::shown_tooltip();
+        crate::ui_script::clear_tooltip();
+        shown
+    };
+    noshape_ui_test_support::tips::sweep(cx, window, &stops, point(px(900.), px(700.)), &read);
 }
