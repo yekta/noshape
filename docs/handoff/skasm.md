@@ -52,8 +52,11 @@ agent/skasm-ell (the next batch, see 3): `git checkout agent/skasm-next` before 
 - **s6 (spark, after s14): the baseline.** The same player on the code before the stack (agent/skasm-basep), over every take that differs in
   all7 or first7: base7.res. **Only a take worse there than here counts against the stack**: compare by take, first step and field.
 - **s12 (spark, after s6): 100 short takes the player sees differ, in app-74** (p8.lst, p8.res): what differs there too is real.
-- **s3 (spark, after s12): the debug build** for the crowded corner (dbg.py patches skasm-par and takes it back; s3.log, SNAPDBG lines).
-- s14, s6, s12 and s3 use the worktree skasm-par, s6 and s3 switch its branch: don't touch it until s3's END. The jobs: rounds.inc
+- **s17 (ymini2, after s16; replaces s3): the debug run** for the crowded corner (dbg.py patches skasm-next and s17 takes it back;
+  s17.log, SNAPDBG lines): don't touch skasm-next until its END. Only the block's corner (40, 30) beside a line's midpoint is off, by 2 px.
+- App takes on spark run 5 apps at once (bis2.sh, DECISIONS 02:16); one that times out or differs only at a timed step again with 3
+  (`bis2.sh LIST 3`).
+- s14, s6 and s12 use the worktree skasm-par, s6 switches its branch: don't touch it until s12's END. The jobs: rounds.inc
   (takes, plays), bis2.sh and pl2.sh on spark: use these for every list from now on.
 - **The first 188 takes (first7.res): 172 match, 11 marked worse, none shown to be the stack's.** tc583, tc586, rim592-mirror, parx s161
   draw a second sketch over the first and take the first one's geometry: that needs the GPU's picks, which the player hasn't
@@ -130,7 +133,9 @@ a take worse, take that one commit out or fix it.
   geo.py RES DIR lists what really differs, gd.py DIR TAKE STEP shows before / live / ours.
 - Not targets: sketch-offset-circle-inward s10 (two newer takes place the default), hm1224-rare-drag s31, s35, s39 (live's scale 1.5009, 1.5563, 1.5613, through the pointer 1.4541, 1.5547, 1.5558; overshoot depends on
   live's moves), dimown-radius and -diameter (live's dialog lay over those clicks), rim590-touch-*, om400-circle-on-line and
-  bk471-* (read a step late), unwake2-chain2 / -chain3 (one setup). DIMFIL matches to 0.0001 mm: done.
+  bk471-* (read a step late), unwake2-chain2 / -chain3 (one setup), sktools-fillet s292 (a line and arc already filleted, picked
+  again: live lays a second identical arc on the first, ours refuses), feel-flange s190 and sf468-fillet-then-dims* s44 (Front seen
+  edge-on picked by Dimension: the player has no plane picks, the app shows). DIMFIL matches to 0.0001 mm: done.
 - The rest by cause: /root/skasm-scratch/takes-by-cause.txt. A difference of the player's counts only once the app shows it.
 
 **5. Waiting for live2** (relay file /root/lead-scratch/relay/live2-c153-0750.md): ELLIPSE-CLICKS, LEVEL-ACROSS-LOW, FILLET-GAP,
