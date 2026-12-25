@@ -1,7 +1,7 @@
 use crate::{Button, Glyph, apart_both, apart_down, field, floating, glyph, layers, line, medium, paint, shadow, t};
 use gpui_kit::component::button::{ButtonCustomVariant, ButtonVariants as _};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{AnyElement, BoxShadow, Div, ElementId, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Point, Stateful, StatefulInteractiveElement as _, Styled, div, point, px, relative};
+use gpui_kit::{AnyElement, BoxShadow, Div, ElementId, FontWeight, Hsla, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Point, Stateful, StatefulInteractiveElement as _, Styled, div, point, px, relative};
 use noshape_theme::{Color, FieldLabel, FieldStyle, MarkStyle, TabStyle};
 
 /// A feature dialog's frame.
@@ -201,7 +201,7 @@ pub fn form_cancel(id: impl Into<ElementId>, icon: impl FnOnce() -> AnyElement) 
     form_action(id, icon, Glyph::Close, paint(look.cancel_mark), [look.cancel, look.cancel_hover, look.cancel_pressed].map(paint))
 }
 
-fn form_action(id: impl Into<ElementId>, icon: impl FnOnce() -> AnyElement, sign: Glyph, mark: gpui_kit::Hsla, [fill, hover, pressed]: [gpui_kit::Hsla; 3]) -> Button {
+fn form_action(id: impl Into<ElementId>, icon: impl FnOnce() -> AnyElement, sign: Glyph, mark: Hsla, [fill, hover, pressed]: [Hsla; 3]) -> Button {
     let t = t();
     let look = &t.form.action;
     Button::new(id)
@@ -370,6 +370,11 @@ pub fn value_box(value: Stateful<Div>, focused: bool, error: bool) -> Stateful<D
     let filled = t().field.style == FieldStyle::Filled;
     let value = field_box(value, focused, error, true);
     value.when(filled, |d| d.flex().flex_col().justify_center().h(px(t().size.control)).px(px(t().space.sm)))
+}
+
+/// The fill and line of a text field that draws its own frame; `None`: the text field's own.
+pub fn field_frame() -> Option<(Hsla, Hsla)> {
+    floating().then(|| (paint(t().surface.control), gpui_kit::transparent_black()))
 }
 
 /// The box of an input whose outline or underline `field` already has: themes with filled fields fill it instead, and

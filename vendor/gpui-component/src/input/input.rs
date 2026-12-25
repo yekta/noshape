@@ -94,6 +94,12 @@ fn exposes_accessibility_value(masked: bool, content_type: Option<InputContentTy
         )
 }
 
+/// NOSHAPE PATCH: the fill and line of framed inputs, instead of the theme's.
+#[derive(Clone, Copy, Default)]
+pub struct FrameColors(pub Option<(Hsla, Hsla)>);
+
+impl gpui::Global for FrameColors {}
+
 /// Returns `(background, foreground)` colors for input-like components.
 pub(crate) fn input_style(disabled: bool, cx: &App) -> (Hsla, Hsla) {
     if disabled {
@@ -819,11 +825,11 @@ impl RenderOnce for Input {
                 this.when_some(self.height, |this, height| this.h(height))
             })
             .when(self.appearance, |this| {
+                let own = cx.try_global::<FrameColors>().and_then(|own| own.0);
+                let (bg, line) = own.unwrap_or((bg, cx.theme().input));
                 this.bg(bg)
                     .rounded(cx.theme().radius)
-                    .when(self.bordered, |this| {
-                        this.border_1().border_color(cx.theme().input)
-                    })
+                    .when(self.bordered, |this| this.border_1().border_color(line))
             })
             .items_center()
             .gap(gap_x)

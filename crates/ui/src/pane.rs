@@ -298,7 +298,18 @@ pub fn page_dialog<E: Styled>(frame: E) -> E {
 /// A small card beside the feature list whose settings Classic sets flush with its edge, at a height of its own.
 pub fn page_flyout<E: Styled>(card: E) -> E {
     let card = form_edge(card);
-    if floating() { card.h_auto().p(px(t().space.xs)) } else { card }
+    if floating() { card.h_auto().pb(px(t().space.sm)) } else { card }
+}
+
+/// The settings of a [`page_flyout`], one under the other.
+pub fn flyout_body(body: Div) -> Div {
+    let form = &t().form;
+    if floating() { body.px(px(form.pad)).gap(px(form.gap)) } else { body }
+}
+
+/// A setting of a [`flyout_body`]; Classic makes it `own` px wide.
+pub fn flyout_row(row: Div, own: f32) -> Div {
+    if floating() { row.w_full() } else { row.w(px(own)) }
 }
 
 /// A dialog in the middle of the window.
