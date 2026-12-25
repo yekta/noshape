@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-25 06:44)
+# QA handoff (agent qa; current state only, updated 2026-12-25 08:15)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,36 +7,47 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-25 06:44 UTC)
-**v0.4.113 is out** (published 06:38, announced by the lead). Fresh install and in-app update from v0.4.112 checked on Linux, macOS and Windows: evidence compat/rel-0.4.113-evidence. Paths under /root/qa-scratch.
+## RESUME HERE (12-25 08:15 UTC)
+v0.4.113 is out and its smoke was GO on all three systems. **Now: the checks of main b1e3f68935 (s = b1e3f689) against v0.4.113 for the 17:00 release; the lead names the candidate around 11:00** (expected in it: skasm's stack of 19, psui's triad, core-reach, look-screens, bool-endless). Anything worse than v0.4.113 goes to the lead at once. Paths under /root/qa-scratch.
 
-**The lead's order while the installers build (04:2x). On vibe2 stay at two apps: bool runs a gate there.**
-1. **Look 3: done 04:43**, light: 59 takes, 0 not measured, 300 pictures the same; the only real one (sh124-peek2) is "player corrected in 831d697edb". With that all 168 takes are compared in light, nothing real against v0.4.112 but the version number and profiler times. Clicks through planes 18 of 18. **Next is 2.**
-2. **Dark mode: done 06:02**, 164 takes, 0 not measured, nothing real: the 15 pictures that differ are in takes that differ in light too, for the same known reasons (version number, profiler times, specks, the player's row spacing before 831d697edb). CLASSIC-LOOK-1224 closed.
-3. **The 60 picks: done 04:51.** They are 43 different picks (17 counted twice); 42 Shells were already measured alone or in the Mac's Shell run, the Fillet on c2-config-parts-screws was played now. All 43 give the same status and bodies as v0.4.112; two that hit the limit there (sprockets) are refused in 18 s in both when alone. New for bool: c2-rib-wrap's refusals take 23-33 s (in SHELL-REFUSAL-OVER-A-MINUTE).
-4. **The 72 older takes: queued 06:10** in vibe2's slot, six tickets, two apps wide, behind the T2 nightly (it holds the slot since 05:32, up to 5 h). bin/againread.sh (unit qa-againread) scores them: suites/main1224/fb6ed549-again.txt, alert "qa cut older takes". A part ends after 1,620 s; play what it didn't reach again.
+**OCCT 0043-0046 were installed everywhere at 07:25** (old files: *.pre0043). v0.4.113 is only ever its released app and CLIs.
+- macOS CLI of main (ymini qa-bisect/cli, ymini2 qa-cut/cli): **with** 0043-0046; built twice, the same code and UUID (only symbol times and the signature differ), so its results hold.
+- Linux CLI vibe2 ~/keep/qa/clis/b1e3f689: built again 08:12 **with** them; the one of 07:05 **without** is b1e3f689-lib0042.
 
-**06:10:53: apt's daily upgrade restarted all units of this machine from their first line** (not a reboot). qa-rel0113 waits for the release run again, qa-nightly is armed for 02:00. qa-takes-fb6ed549 had queued finished takes again: stopped, its tickets taken out.
+**Results so far (main against v0.4.113)**
+| check | result |
+|---|---|
+| Ok to Error, 195 documents (Linux, lib0042) | 0; compat/b1e3f689-okerr.txt |
+| private documents (Linux, lib0042) | all the same; hat8 14.3 -> 16.5 s on a loaded host: time it again when calm |
+| 42 single fillets (Mac) | 0 worse, 0 not measured |
+| 2450 picks (Mac) | 6 Ok before and not now, all exempt (store/exempt33.json); 61 fillets and 1 Shell newly Ok, 23 fillets with another body |
+| bodies of those 84 fillets (bin/filbodies.sh, filcheck.py; shellbody/fil-b1e3f689.txt, v0.4.113's: fil-r0113.txt) | closed, no overlap, but for **neg972** (below). The new Shell (cf-transform-pattern (-56.5983, -60.6661, 12.4381) inwards) still needs bodycheck.py |
+| 4 fillets left out for time (over 60 s in v0.4.113) | Error in both, equally slow |
+| feature times, 253 documents, 4288 features (Mac) | FSOKERR 0; **1 feature slower: cli-draft-hang Fillet 4** (below); 0 not measured |
 
-**34 fillet picks** (vibe2 ~/keep/core/picks/refused-34.md, refused on main since 776a1a9002): 33 are exempt (DECISIONS 12-25), not named in the next check; a refused pick that isn't on the list is. The 34th, the standoffs' circle, stays open (core's P3).
+**Worse than v0.4.113, told to the lead and core at 08:13 (tickets FILLET-DRAFT-HANG-SPEED, FILLET-SLIT-NEG972):**
+1. cli-draft-hang, Part Studio 1, "Fillet 4" (Error in both): 0.13 -> 21.5 s, document 9.1 -> 30.5 s. Open: core's code or the patches? vibe2 ~/tmp/qa/neg/dh-rel.txt (v0.4.113) and dh-old42.txt (main without the patches) are timing it; slow in old42 too = core's code. Tell both.
+2. neg972-before-mirror, 1 mm on the face (-43.6056, -8, 10): a slit 0.01-0.04 mm wide in the mesh, 19 open edges, v0.4.113 none; the same with lib0042, so core's code (bin/openedges.py).
 
-**The lead's order (06:4x):**
-1. **The 72 older takes: run since 06:42** on vibe2 beside the T2 nightly, without the slot: four apps, nice 15, stops itself at load 40 or under 10 GB free and goes on when calm (~/keep/qa/againfree.sh; free.log and load.log in ~/agents/qa-parity/takes-fb6ed549-again). bin/againread.sh scores them (alert "qa cut older takes"). Takes that timed out at load over 24 are played again.
-2. **Then the checks for the 17:00 release on the current main**, takes and pictures first; the lead names the candidate around 11:00. qa-nextapp builds the app of main's newest green once the takes are through (compat/next-main, vibe2 ~/keep/qa/apps/main<sha8>). New takes: suites/main1224/new-1225.list (42). Eight kernel or model changes of core since v0.4.113 (fillets, helix start, Fill, Move face), two of psui.
-3. **Disk on vibe2:** 17 GB cleared 06:43, 77 %.
-4. **v0.4.113's baseline** (qa-rel0113 -> bin/relstatus.sh) has waited for vibe2's slot since 06:41, behind the T2 nightly (up to 10:32), but gives up after three hours, waiting included (09:41): then start relstatus.sh 0.4.113 again. okerr against v0.4.112 comes after it.
-5. After the release: the compat loop again, and the cleanup of my own scratch by exact name (vibe2 ~/keep/qa/del1.sh <src|cli|app> <name>).
-
-**When the installers are out:** install and in-app update from v0.4.112 on Linux, macOS and Windows (qa-rel0113 does it by itself); **tell the lead the result for each system**, the announcement waits for it.
-- Known and let through: six slower Shell refusals (DECISIONS 23:05), the dialog checkbox's label, the BOM outline that only comes back with the next mouse move (played in both apps). The "list at 26 px instead of 24" of the verdict was a false alarm: only the player drew 24 before 831d697edb (look 2 and 3 show it wherever a long feature or instance list is seen: ignore it).
-
-**What runs, and how to read it** (alerts /tmp/lead/qa-alerts, read up to the 06:40 release smoke line; waiter `bash /root/qa-scratch/bin/wait5.sh` in the background, armed 06:41)
-| what | where, log | result |
+**Still running (alerts /tmp/lead/qa-alerts, read up to line 2976, the 08:13 line "fil-left-r0113"; waiter bin/wait5.sh armed 08:14)**
+| what | where | result |
 |---|---|---|
-| install and in-app update smoke on three systems, then v0.4.113's baseline (unit qa-rel0113, bin/rel0113.sh; waits for the tag's release.yml run) | GitHub, vibe2 | compat/rel-0.4.113-install.log: "RELSMOKE-3OS GO:", "REL0113-DONE" |
-| the 72 older takes (qa-again113), last, only after the go file | vibe2's slot | suites/main1224/fb6ed549-again.txt |
+| shapes, public, and the private walk | qa-shapes-b1e3f689; ymini2, vibe2's slot | compat/b1e3f689-shapes-final.txt |
+| Boundary surfaces | qa-patches-b1e3f689 waits for the shapes; the private part runs in the slot by itself | compat/b1e3f689-patches.txt; private: vibe2 ~/keep/qa/patchpriv.out and .done (add it by hand: its own ticket is stopped) |
+| the 17 picks that looked slower, alone, in turns | qa-fslow-b1e3f689; ymini's slot | macpicks/fslow-b1e3f689-a.sum, -b.sum |
+| v0.4.113's pictures, light and dark | qa-look-base113 (bin/lookv3.sh base); vibe2's slot | vibe2 ~/keep/qa/look-0.4.113 (336 runs when done) |
 
-**Measured for the verdict**
+**vibe2's slot, the lead's order of 08:08:** (1) private walk, then patches.py (they use my look tickets run2 and run5, both = look-base/first.sh, which skips what is done), (2) bool's two, (3) look-base parts 2-6 (again2..6.sh), (4) the older takes only after the cut. Part 1 of look-base is done.
+- **72 older takes:** stopped, 13 or more have results. After the cut: `bash ~/keep/qa/againslot.sh` on vibe2 queues what is left (needs left.list), then start bin/againread.sh (unit qa-againread) -> suites/main1224/fb6ed549-again.txt.
+- qa-nextapp (main's app once the takes are through) is stopped too: the candidate's app comes from lastround.sh.
+
+**For the candidate:** `bin/start114.sh check`, then `bin/start114.sh <full sha> <CI run>` (v0.4.113 as baseline; cand1225.sh, last113.sh, lookv3.sh). At 07:08 only the look pictures were missing. ymini2's Shell pick set is rebuilt (qa-cut/qa-shells, 55 documents, 1688 picks). New takes on main since v0.4.113: suites/main1224/new-1225.list (42), not played. compat okerr against rel-0.4.113-status.jsonl (complete, 0 against v0.4.112).
+- The candidate must be built after 07:25 (0043-0046).
+- Exempt picks: 33 of core's list (DECISIONS 12-25); the 34th, the standoffs' circle, stays open.
+
+**After the release:** the older takes, the compat loop (qa-compat-loop, bin/compat-loop3.sh), my own scratch by exact name (vibe2 ~/keep/qa/del1.sh <src|cli|app> <name>; ~/tmp/qa/neg; ymini2 qa-shells/alone/fil-*).
+
+**Measured for v0.4.113's verdict**
 - The 49 newest takes: 22 match, 27 differ; 26 of those on v0.4.112 (suites/main1224/fb6ed549-on112.txt, -on112b.txt): 19 miss at the same step, 7 later in the candidate, 0 worse. skasm's 12 the same as v0.4.112. Tickets TAKES-1225-SELECT and -TOOLTIP (psui), -SKETCH (skasm).
 - 244 Shells alone: only the six are slower. Screws refusal five times: not slower. Knurls 7 of 7, reopen 12 of 12, 16 Boundary surfaces clean, shapes 257 documents alike, 4,288 features none slower.
 - Not measured yet: the 72 older takes, tonight's nightly speed run (stopped 04:46 for bool's gate; it had run at load 10-54 beside look 3, so no SCORE row for 12-25; the unit is armed for tomorrow 02:00).
