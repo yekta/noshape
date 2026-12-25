@@ -1,76 +1,60 @@
-# look: handoff (2026-12-25, 01:59 UTC)
+# look: handoff (2026-12-25, 06:00 UTC)
 
-Owns the icons, the 3D view's look and the view cube (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt`
-and `prompt-look.txt`). Everything shows only with `NOSHAPE_THEME=light|dark`; Classic is unchanged.
-
-**On main:** the icons, the 3D look, the view cube, the performance fixes, Preferences, the lead's review points, and since 21:11 look-paper (`1671213497`, `6d6969a8ea`): a dark view prints and downloads in the light
-theme's colours, the test that hovered and selected show at once, arrows and checks in the icons' line. For the 05:00 release the lead has `/root/lead-scratch/design/look-shas-0500.txt` (38 commits, all on main).
-
-**Hold (lead, 01:20): until qa's release checks on the Macs are done, start nothing new on ymini or ymini2.** Nothing of mine waits or runs there; the checks run on spark instead.
+Owns the icons, the 3D view's look and the view cube, and the new look of Documents, Preferences, company settings, history, releases, Feature Studio, shortcuts, help (docs/DESIGN.md; briefs in
+`/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`). The new look shows only with `NOSHAPE_THEME=light|dark`; Classic is to stay v0.4.111's, pixel for pixel.
 
 **Lead's orders that hold (25 Dec):**
-- **Documents is approved** (`show-docs-{light,dark}.png`; the quiet pill in dark stays), so SLOT_FIRST is over: ordinary tickets only. Next: shortcuts dialog and company settings (pictures there, see below), Classic compare, the remaining checks, then queue
-  look-screens. The land queue is held until qa's last recordings are through: it can wait there.
-- Every page of mine at 200 %, light and dark, before a picture goes out: rule "No divider next to a card" in docs/DESIGN.md. Pictures are whole windows: `keep.py` refuses others.
-- vibe2 only for the land queue until qa's verdict on the release. spark: one job at a time, in its queue; if it stops answering, start nothing and tell the lead. ymini2: qa's release checks go first. Never wait for the lead. End the turn at 180k.
+- Queue look-screens once the arrow fix, ka2 and kb's three scenes are done; send its commit (design rebases on it). If each build always gives its own picture of those scenes, it is a real change: tell the lead.
+- Every page at 200 %, light and dark, all four edges and every line, before a picture goes out; rule "No divider next to a card" (docs/DESIGN.md). Pictures are whole windows. Look at crops, not at whole pictures.
+- In every narrow pane, at the smallest width, fields and buttons stay inside; send the paths after.
+- spark (the user's machine): replays, pictures and the builds they need, one job at a time in its queue, 5 apps, at most 40 min; if it stops answering, start nothing and tell the lead. Checks on ymini and ymini2, never the same twice. vibe2 only for the land queue.
+- `bin/s3` on spark (= `5cb2a399c2`): design's Classic compare reads it; leave it until design says it is done.
+- Never wait for the lead; end the turn at 180k.
 
-## NOW: look-screens (worktree `look-screens`, branch `agent/look-screens` = `parked/look-screens`, `6760028bea`, 32 commits, rebased on main at 01:58; not on main)
+## NOW 1: look-screens (worktree `look-screens` = `parked/look-screens`, `faf5976c68`; not on main; merged cleanly with main at 05:41)
 
-Land it once ka and kb are clean and ck14, ck15 and ck16 are green; no deadline. design rebases on it after: tell it then the split tool's hard right edge when picked (`split_tool`, button.rs), the line above Parts (8 px room left,
-13 right), the assembly toolbar's fit sums, the lower style_guard counts.
+On top of `9a7f9628a3` (design-screens stands on that one):
+- `a408d0edf2`: Classic's split tool and held buttons. ka3 showed the arrow half darker than its tool in dark (also in v0.4.113; the lead knows: no release of its own). From the code, light too: the arrow pointed at was paler, held tools and secondary buttons
+  darker. New token `tool.arrow`; Classic light's `state.pressed` is `#eaeaea`; tests `a_split_tools_halves_keep_their_fills`, `a_held_button_keeps_its_fill`. In Classic light the arrow is a step darker than its tool (`#d7d7d7`), as in v0.4.111: the lead asked for equal
+  halves in light and dark, the test holds each theme to its own old value (told).
+- `52d8cc5cba`: text fields without a hard line (`page_input`; `modal_input` for all dialogs). `faf5976c68`: the clippy line in the new test.
 
-New since 01:25: the arrow under Folders (`start_split_line`, `start_split_button` in ui/src/start.rs: 15 px high so that a 1 px line meets its middle, the line stops 6 px short; click area unchanged); a hovered or picked document's picture tile gives way to its
-card's or row's colour (`start_picture(picture, group, on)`); company settings' pages start at one left edge, the revision table's line has the same room on both sides; the rule about controls on a line in docs/DESIGN.md. No other screen has a handle on a divider.
+**Compared with v0.4.111 so far:** ka2 (60 pictures) identical. ka3 (160, dark) nothing but the arrow. ks (101, dark) and kb (286): the arrow, test folder paths, clock times, carets, the recorder's rows (24 px, now 26 as the app itself always drew: `831d697edb`), and kb's three scenes below.
+No picture was "NOT DARK". A dark compare against v0.4.111 needs dark in the scenario's preferences.json (job.sh does it): the player's fix `e8f4473913` isn't in v0.4.111.
 
-Since 24 Dec 23:35: Documents, Preferences, company settings, shortcuts, help, system check on the window's ground with one card (`page_top`, `page_alone`); notices' lines to the card's edges; the current line's band; previews whole and without a
-light rim (`decode_thumbnail`, `small_thumbnail`; gpui makes an image at least as tall as its own proportions ask for unless `aspect_ratio` is set); the shortcuts dialog; custom properties' table.
+**Running (06:00); each writes `/root/look-scratch/<name>.finished`:**
 
-| Screen | State |
-|---|---|
-| Isolate: panel, slider, Make transparent | done; seen in the s0 pictures |
-| Tool search | done; seen |
-| Analysis panels (curvature, draft, thickness, zebra, deviation, interference, connection, mass, measure) | done; the angle labels' ink in dark mended after s0, not seen again |
-| Section panel | design's, done |
-| Feature Studio | done, seen in u1; code with a notice comes with u3 |
-| History, compare, merge, protection | the panel as a card is clean in u1; Compare's bar now stands on the toolbar's card (`toolbar_notice`, `notice_row` in shell.rs; version and protection bars too), its units no longer cut off: judge in u2 |
-| Releases, drafts, Company settings (numbering schemes) | numbering schemes opens; mended after u1: clean in u2 but the workflow popup (u3): Approvers' help icon (was an empty box), workflow diagrams in the theme's colours (were white in dark), Preferences' headings, one left edge |
-| Empty, error, loading | done; the empty history is clean and copied (`show-history-empty-{light,dark}.png`) |
-| Printing: 3D view | light colours in every new theme (on main) |
-| Printing: drawing | takes no colour from the theme; test `a_drawing_prints_the_same_in_every_theme`, parts' colours equal in light and dark (theme test) |
+| Name | Where | Question | Good answer |
+|---|---|---|---|
+| ckp | done | theme and ui with the arrow fix | 41 tests passed; clippy failed on one line, mended in `faf5976c68` |
+| ckq | ymini2 | app-core, noshape, feature-studio-ui, history-ui, start-ui with the filled fields | `clippy exit 0`, `tests exit 0` (its log can still name the `.last()` line only if noshape-ui's tests are linted: they aren't) |
+| cks | ymini2, after ckq | theme and ui at `faf5976c68` | the same |
+| kr | spark | kb's three scenes, three plays per build (`v1`-`v3` = v0.4.111, `n1`-`n3` = s3, 3 apps): section-view-include-tab step 4 dark (the hint "Select a plane…"), ver-compare-feature step 3 and ver-compare-entries step 4 (the part's edges and contact shadow) | the plays of one build differ among themselves, or v and n show the same: timing. If every v differs from every n in the same way: real, tell the lead. ccmp2.py reads only clu1/clu2: compare `win/kr/{v,n}{1,2,3}/…` by hand |
+| kf | spark | today's fixes, app `s5` (`310efd69aad2bad6`, built from `52d8cc5cba`): Classic against v0.4.111 for five scenes, new look `u12` light and dark, `u-min` at 900 x 560 | `ccmp2.py kf`: the split arrow (ver-panel-open-close, fs-import-panel) equal again. In `win/kf/u12`: the fields of the search pane and the module outline without a line |
+| u4 | spark (chain3) | analysis labels in dark, snippets, workflow diagrams, compare, PDF tab; app s4 | at 200 %; then u5 (41 more menus and dialogs) and kc (the same in Classic, `ccmp2.py kc`) follow by themselves |
+| nv | spark | v0.4.111 at 900 x 560, ten scenes | only to see which narrow faults are old |
+| ckr | ymini | look-narrow, see NOW 2 | `clippy exit 0`, `tests exit 0` |
 
-- **The panel as a card (lead's wish, 20:35):** `ui/src/shell.rs`: `side_panel(panel, width)` beside the left bar, `side_body(root)`, `set_side_panel_open` (once, in workspace.rs; `list_panel`, `toolbar_slot`, `studio_sheet` follow it), `compare_pane`.
-  Create version is a dialog and there is no Comments panel, so neither needed it.
-- **Tests:** `every_page_of_company_settings_opens_in_every_theme` (release-ui; the crash in Numbering schemes was a second `.hover()`), `a_drawing_prints_the_same_in_every_theme` (drawing-ui), `parts_have_the_same_colours_in_dark` (theme).
-  A test that needs the new look starts itself per theme with `noshape_ui_test_support::run_in_each_theme`.
-- `python3 /root/look-scratch/unmapped.py [part of a path]` lists typed-in colours that no theme maps. What it still shows in assemblies and drawings is design's; black ones are shadows.
+`wake.sh <names>` in the background returns at the first unseen one. In spark's queue before mine at 05:52: design, skasm, psui.
 
-**What runs, all on spark, started 01:59** (`systemctl is-active look-chain3 look-cks`; `ssh spark '~/bin/slot --status'`; the pictures wait in the slot queue, the checks in the build queue, one lock for both). Each writes `/root/look-scratch/<name>.finished` when done;
-`wake.sh <names>` in the background waits for the first unseen one. If spark stops answering (`doesn't answer` in a result), chain3 stops by itself: tell the lead.
+**Left before look-screens is queued:** 1. ckq and cks green. 2. kr read. 3. kf's Classic half clean. 4. `git fetch`, rebase if main moved, style guard. 5. `systemd-run --unit=look-land -E HOME=/root -E PATH="$PATH" bash /root/look-scratch/land1.sh look-screens lscreens`; then the sha
+to the lead, with one line: kb found one more of the checkbox's kind, the split arrow, and the held buttons came from the code. 6. To design: the sha; two unfilled fields on lines it is changing (`file_tab_view.rs` search_row, `toolbar_customize.rs` search); Measure's
+"Reference coordinate system" row touches the card's left edge (`win/nw/u-min/light/s-chk21-measure-edges/14.png`); the split tool's hard right edge when picked, the line above Parts (8 px room left, 13 right), the assembly toolbar's fit sums, the lower style_guard counts.
 
-`chain3.sh`, pictures, one ticket of at most 20 minutes after the other, with the binaries that are there (`s2` = `1993514aae`, look-screens before the rebase; `v111` = v0.4.111), results in `win/<run>/`:
+## NOW 2: look-narrow (worktree `look-next`, branch `agent/look-narrow` = `parked/look-narrow`, on `52d8cc5cba`; after look-screens)
 
-| Run | Question | How to read |
-|---|---|---|
-| ka, kb | is Classic pixel for pixel as v0.4.111? (106 windows, `clu1` before, `clu2` after) | `python3 ccmp.py ka`, `ccmp.py kb`: lists each picture that differs with its box, or "missing"; 0 differ = clean. A difference can be another agent's work since v0.4.111: look at the box, then `git log v0.4.111..origin/main` for that file |
-| u4 | new look, light and dark: analysis labels in dark, snippets, search pane, workflow diagrams, compare without differences, PDF tab | look at them at 200 %; `ccmp.py u4` for the PDF tab in Classic |
-| u5 | new look: 41 more menus and dialogs, light and dark | contact sheets (`sheet.py`), then 200 % where something looks off |
-| kc | the same menus and dialogs in Classic against v0.4.111 (82 windows) | `ccmp.py kc` |
+nw (26 scenes, light, 900 x 560, `win/nw/u-min/light/`) showed: Documents' help and account menu outside the window; Feature Studio's toolbar cut after Monitor; its notices over all the code; its find field narrower than the filter; the left bar's icons over the
+tab bar; the shortcuts window's legend cut at both ends. All mended for the new look only, not seen yet: search box shrinks; `ToolbarFit::icons_only` (last step: icons at the right, "4:1", no greyed Co-complete); panes at most half the window; `rail()` cuts; the legend wraps.
+Tests `the_toolbar_fits_the_smallest_window`, `the_search_panes_row_fits_its_card` (900 px too): ckr. The toolbar's sum is an estimate: if that test fails, take more names away.
+Then: build it (copy `b15.sh`, other worktree and name `s6`), shoot nw's scenes again with it, light and dark, check the legend in Classic (its entries are grouped now, same distances), send the lead the paths, land.
+Not judged yet: the release dialogs at that size (columns and buttons cut below: do they scroll?), the Import popup at the window's lower edge, the custom tables panel at the right edge.
 
-A run cut off at 20 minutes has no `done` in its `.finished`: run the missing jobs again (`jobs-<run>.txt` in `v3/`, `kk.sh <run>`).
+## Pictures
 
-`cks.sh`, checks of the rebased source, one after the other (`t1.sh`, `r3.sh`); green = `clippy exit 0` and `tests exit 0`:
-- **ck14:** clippy of ui, part-studio-ui, assembly-ui; part-studio-ui's `new_look` tests: does the toolbar cut a tool off (failed in ck13 on the test's own widths, mended in "the toolbar's test measures Search tools…")?
-- **ck15:** ui, theme, start-ui, with the new test `a_rows_preview_is_whole`.
-- **ck16:** app-core, release-ui, history-ui, feature-studio-ui, preferences-ui, noshape. ck12 had these tests green before the rebase, and one clippy error, since mended.
-Don't rsync or build look-screens on spark while they run. Files edited meanwhile: `touch -c` them.
+Clean, saved 05:46 in `/root/lead-scratch/design/`, light and dark: `show-shortcuts`, `show-custom-properties`, `show-release-settings`, `show-numbering`, `show-docs`; the lead is looking at them.
+Left: `show-feature-studio` and the search pane from kf's `u12`; `show-history`, `show-compare` from u4 and u5. Save with `keep.py`; when job.sh's `windows` list is empty, measure the window's edges in the picture (company settings is a window of its own, 1280 x 900, over Documents).
 
-**Pictures clean and saved in `/root/lead-scratch/design/` (light and dark):** `show-docs`, `show-shortcuts`, `show-release-settings`, `show-numbering`, `show-custom-properties`. The last four are new since the lead's approval of Documents: name them in the next report.
-
-**Then:** 1. Judge ka, kb and the checks as they come; mend, commit, run only what failed again. 2. Style guard, `git fetch`, rebase if main moved, `land1.sh look-screens lscreens` detached (it may wait in the held queue); tell design and the lead the sha.
-3. u4, u5, kc; what they show goes in a commit of its own if look-screens is already queued. 4. Re-save `show-feature-studio`, `show-history`, `show-compare` with `keep.py` (from u4 and u5). 5. When landed, remove `~/tmp/look` and `~/agents/look-*` on vibe2 and
-spark, the copies on ymini and ymini2, the tag `look-s1`, the worktrees look-next and look-screens.
-
-A picture round of an edited look-screens: `u8j.sh <run>` as a unit builds and shoots in one ticket, but takes SLOT_FIRST: drop that word from it first.
+**Then:** when landed, remove `~/tmp/look` and `~/agents/look-*` on vibe2 and spark, the copies on ymini and ymini2, the tag `look-s1`, the worktrees look-next and look-screens. Compare job.sh with the player's dark: done, both stay (above).
 
 - Toolbars: `toolbar_room` and `toolbar_set_gap` (shell.rs) give the fit the new look's own widths; test `the_toolbar_never_cuts_a_tool_off` (1100 to 2000 px, with linked custom features too).
 - **The style guard binary knows its worktree from when it was compiled**: `CARGO_MANIFEST_DIR=$PWD rustc --edition 2024 --test tests/style_guard.rs -o /root/look-scratch/guard/g` in that worktree's crates/app first. On `8226090b3c` it passes.
@@ -80,10 +64,10 @@ A picture round of an edited look-screens: `u8j.sh <run>` as a unit builds and s
 **Two traps.** Never stop a compile: a killed one left stale objects and drew a red part (check the pixel at 940,470 of `lk-show/01.png`, light about 167,169,171). And rb.sh keeps file times: `touch -c` files edited while
 a run of the same worktree was building, or the next run compiles the old ones.
 
-**How to run, `/root/look-scratch`:** `vb2.sh <bin>` builds look-screens as checked out on vibe2 into `~/tmp/look/bin/<bin>`; `v7.sh <run>` shoots `v3/jobs-<run>.txt` there (3 apps, one ticket of 1150 s, app `s2`) into `win/<run>`
-(on spark: `sp.sh <bin> <run>`, build and pictures one after the other). `v3/sc` holds the scenes, `v3/host/job.sh` one window. Pages are 992 px tall on a 1000 px display: crop them. `flange.noshape` with `flange.xdo` is the app without a script.
-`wake.sh <name>...` waits for the first unseen `<name>.finished`; `landed.sh <sha> <worktree> <name>` writes one when a land is on main or failed; `r3.sh <after> <name> <host> <worktree> <crates>` is clippy and tests once `<after>.finished` is there
-(`now.finished` is). land.sh takes over 10 minutes at times: only detached. A run waiting for a slot was synced when it started: rsync later commits into its copy as rb.sh does, before it starts.
+**How to run, `/root/look-scratch`:** `b15.sh` builds look-screens on spark as `s5` (touches the changed files first, refuses a build that is the same as before); `kk.sh <run>` shoots `v3/jobs-<run>.txt` there in one ticket into `win/<run>/` (`kk3.sh`: 3 apps); a run without `done` was
+cut off: run the missing jobs. `ccmp2.py <run>` writes `<run>.cmp` (second box leaves the update bar out). `sheet11.py <out> u11 <scene/nn> x y w h…` light above dark at 200 %, `pairs.py`, `small.py` overviews. design's `ground_lines.py` lists lines on the ground (dimmed studios,
+dialogs' own edges, key caps are harmless). `r3.sh <after> <name> <host> <worktree> <crates>` is clippy and tests once `<after>.finished` is there (`go.finished` is). `v3/sc` holds the scenes, `v3/host/job.sh` one window; names ending in `-min` run at 900 x 560.
+Start everything detached: `systemd-run --unit=look-<x> -E HOME=/root -E PATH="$PATH" bash …`. land.sh takes over 10 minutes at times.
 
 ## What still shows the old look in my area (read in the code, 13:20)
 
@@ -109,7 +93,7 @@ The style guard runs here in seconds: `cd crates/app; LOWER_STYLE_GUARD=1 CARGO_
 
 ## Worktrees
 
-- look-screens (code, above) and look-notes (only for this file): `git checkout --detach origin/main` in look-notes, commit it by name (never `-a`: `f81dbc1b89` put design's handoff back to an older version that way), land, back to `pics/u4`.
+- look-screens and look-next (branch `agent/look-narrow`), both above; look-notes only for this file: `git checkout --detach origin/main` there, commit it by name (never `-a`), land. Three is the limit.
 - `agent/look-window` stays in git for its pictures-only commits (the shadow, the `NOSHAPE_PICTURES` switch); never to land.
 - `agent/look-revert` (`1211020d21`) takes back the first 21 commits; only for a failure that can't be fixed.
 
