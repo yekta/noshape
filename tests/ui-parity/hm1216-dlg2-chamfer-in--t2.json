@@ -2,6 +2,7 @@
  "name": "hm1216-dlg2-chamfer-in--t2",
  "about": "block: 40 x 30 x 10 box on Top at the origin (iso view). 3D hover in feature dialog fields, part 2 (lead 12-16 P0 matrix). Chamfer, Entities to chamfer: hover face/edge/vertex, pick the top-front edge, hover it (selected), the face, the vertex (refused), the preview chamfer (20,0.5,9.5; default 1 mm); empty; Escape. Hovers jump + 0 px repeat (DECISIONS 8bd7d52ec3); hlog (preselection|selection) + shot after each. Live (2 takes alike): with nothing picked the top face (JHK), the top-front edge (JHV) and the vertex all preselect; the vertex (refused) gives the right-front vertical edge (JHF). After the edge is picked, hovering it shows no preselection (|JHV); the top face still preselects (JHK); the vertex again gives edge JHF; over the preview the picked edge JHV preselects (unlike Fillet, the preview hover hits the edge); empty clears.",
  "start": "block",
+ "remembered": {"chamfer": {"length:Millimeter": {"width": "1 mm"}}},
  "steps": [
   {
    "do": "click",
