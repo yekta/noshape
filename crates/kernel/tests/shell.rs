@@ -2872,8 +2872,10 @@ fn a_thin_wire_and_a_thin_walled_box_are_refused_early() {
     let end = faces_where(&wire, |c| c.distance(coil[0]) < 0.01 * mm);
     let block = bx([0.0; 3], [60.0 * mm, 40.0 * mm, 20.0 * mm]);
     let thin = shell_solid(&block, &faces_where(&block, |c| (c.y - 40.0 * mm).abs() < 1e-9), 0.1 * mm, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
-    let rim = faces_where(&thin, |c| (c.y - 40.0 * mm).abs() < 1e-9);
-    for (name, part, open, before) in [("wire", &wire, &end, true), ("thin box", &thin, &rim, false)] {
+    // (A rib one and a half walls thick is all that stands a wall's depth behind the bottom.)
+    let ribbed = fuse(&thin, &bx([29.25 * mm, 0.05 * mm, 0.05 * mm], [30.75 * mm, 39.0 * mm, 19.95 * mm])).unwrap().shape;
+    let bottom = faces_where(&ribbed, |c| c.z.abs() < 1e-9);
+    for (name, part, open, before) in [("wire", &wire, &end, true), ("thin box", &ribbed, &bottom, false)] {
         assert_eq!(open.len(), 1, "{name}");
         let r = shell_solid(part, open, mm, ShellSide::Inside, ShellMethod::Auto);
         let ways = last_shell_ways();
