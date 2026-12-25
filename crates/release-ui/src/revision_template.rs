@@ -68,13 +68,13 @@ fn column_box(name: &str, caps: bool) -> Div {
     let text = if caps { name.to_uppercase() } else { name.to_string() };
     div()
         .relative()
-        .w(px(BOX_W))
+        .map(|d| if noshape_ui::floating() { d.min_w(px(BOX_W)) } else { d.w(px(BOX_W)) })
         .h(px(BOX_H))
         .flex_none()
         .flex()
         .items_center()
         .justify_center()
-        .px(px(5.))
+        .px(px(if noshape_ui::floating() { noshape_ui::t().space.sm } else { 5. }))
         .bg(rgb(0xeeeeee))
         .border_1()
         .border_color(rgb(0x333333))
@@ -94,13 +94,22 @@ fn columns_strip(t: &RevisionTemplate) -> Div {
     h_flex().children(t.columns.iter().map(|c| column_box(c, t.all_caps)))
 }
 
+fn edit_look(button: Button) -> Button {
+    let t = noshape_ui::t();
+    let button = button.rounded(px(t.radius.control));
+    if noshape_ui::floating() {
+        return button.h(px(t.button.height)).px(px(t.button.padding)).child(div().text_size(px(t.font.size.body)).font_weight(FontWeight(t.button.weight)).child("Edit"));
+    }
+    button.child(div().text_size(px(12.)).child("Edit")).h(px(24.)).px(px(8.))
+}
+
 /// The "Revision table template" block of the section: its label with the
 /// (?) hint, then the list (Name | Columns) with the template's row and
 /// its [Edit] button. `on_saved` gets the template the editor saved.
 pub fn template_list(t: &RevisionTemplate, on_saved: OnSaved, cx: &App) -> AnyElement {
     let pal = p();
     let label = h_flex()
-        .items_end()
+        .when(!noshape_ui::floating(), |d| d.items_end())
         .gap(px(4.))
         .child(div().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Revision table template"))
         .child(div().id("rt-template-help").child(crate::assets::icon("help-gray", 20., cx)).tooltip(crate::ui::tooltip("Edit the template for the revision table in a Drawing.")));
@@ -125,16 +134,13 @@ pub fn template_list(t: &RevisionTemplate, on_saved: OnSaved, cx: &App) -> AnyEl
         .text_size(px(14.))
         .text_color(pal.text)
         .child(div().w(px(name_w)).pr(px(15.)).min_w_0().truncate().child(crate::ui::user_text(t.name.clone())))
-        .child(div().w(px(cols_w)).overflow_hidden().child(columns_strip(t)))
+        .child(div().map(|d| if noshape_ui::floating() { d.min_w(px(cols_w)) } else { d.w(px(cols_w)) }).overflow_hidden().child(columns_strip(t)))
         .child(
             Button::new("rt-template-edit")
                 // (By its text, as live's runner finds it: rel-revtable-template.)
                 .map(|d| crate::ui_script::mark(d, || "button:Edit".into()))
                 .primary()
-                .child(div().text_size(px(12.)).child("Edit"))
-                .h(px(24.))
-                .px(px(8.))
-                .rounded(px(noshape_ui::t().radius.control))
+                .map(edit_look)
                 .on_click(move |_, window, cx| open_editor(template.clone(), on_saved.clone(), window, cx)),
         );
     v_flex().pt(px(14.)).child(label).child(v_flex().map(|d| if noshape_ui::floating() { d.w_full() } else { d.w(px(1000.)) }).mt(px(8.)).mb(px(25.)).child(header).child(row)).into_any_element()
