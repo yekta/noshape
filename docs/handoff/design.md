@@ -3,9 +3,9 @@
 ## NOW: the build with the lead's points is made, look at its pictures
 parked/design-screens = noshape-wt/design-ui, **`a5a43ece88`**, 50 commits on look-narrow's **`ba2c669b2b`** (branch `design-before-narrow` = the
 old stack on look-screens). Guard green, syntax clean. Three units run from it, one after the other's result where needed:
-- `design-app` (`scrapp.out`): the app on spark (`~/tmp/design/app`).
-- `design-round12` (`round12.out`): waits for that app, then the 19 scenes of `l12s.txt`, light and dark, into `s12l` and `s12d`.
-- `design-checks12` (`checks12.out`): clippy, then the tests of theme, ui, app-core, variable-studio, assembly / drawing / part-studio / app on ymini.
+- `design-app` (`scrapp.out`): DONE 09:44, the app of `a5a43ece88` is on spark (`~/tmp/design/app`).
+- `design-round12` (`round12.out`), running at 09:55: the 19 scenes of `l12s.txt`, light and dark, into `s12l` and `s12d`.
+- `design-checks12` (`checks12.out`), running at 09:55: clippy, then the tests of theme, ui, app-core, variable-studio, assembly / drawing / part-studio / app on ymini.
 **Checks and builds sync from a frozen copy** (`/root/design-scratch/frozen/design-ui`; `freeze.sh` copies design-ui's commit there, `frozen/HEAD` says
 which): design-ui may be edited meanwhile. Run `freeze.sh` only while none of these units runs. (checks11's part-studio and app never compiled: I had
 edited the tree it synced from.)
