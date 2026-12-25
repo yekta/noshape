@@ -233,6 +233,9 @@ pub enum Sel {
     /// A section view's cutting line, selected on its own by a click on its body (live2 drw-tools-1119
     /// centermark-sel: the line, arrows and grips tan, its anchor light blue; the view not framed).
     CutLine(ViewId),
+    /// A detail view's circle in its parent, selected on its own: the detail view only framed light blue (live
+    /// hm1225-drw-detaillink).
+    DetailCircle(ViewId),
     /// A hole table's tag axis (its own menu: Hole table properties, flips).
     HoleAxis(u64),
     /// A single format line (`build::PickTarget::FormatLine`).
@@ -325,7 +328,7 @@ pub enum Drag {
     LeaderBend { id: u64, leader: usize, start: [f64; 2], orig: Annotation },
     /// A cutting line held, a dimension held by one of its lines, or its drag given up with Esc: nothing moves until the
     /// release, which leaves `select` selected (live hm1224-drw-dimdrag2, hm1225-drw-sectmid).
-    Held { select: Option<Sel> },
+    Held { select: Option<Sel>, add: bool },
     /// A leader pressed on its line: nothing moves, the release selects it.
     LeaderLine { id: u64, leader: usize },
     /// A leader's node dragged (help A5).

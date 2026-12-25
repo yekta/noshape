@@ -455,6 +455,12 @@ impl DrawingEditor {
                 // Live's recorder can't read an annotation's selection (a clicked callout records []: live2's batch
                 // 9 and 10 recordings), so neither side records one.
                 Sel::Annotation(_) => {}
+                // (Lines on the parent, read as its edges: live hm1225-drw-sectmid, hm1225-drw-detail3 s62.)
+                Sel::CutLine(id) | Sel::DetailCircle(id) => {
+                    if let Some(p) = sheet.parent_of(*id) {
+                        selection.push(("EDGE".into(), self.ui_view_name(p)));
+                    }
+                }
                 _ => {}
             }
         }

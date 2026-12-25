@@ -1304,11 +1304,11 @@ impl SheetPick<'_> {
     }
 }
 
-/// The views a Delete of `sel` removes (a label's, an indicator's or a cutting line's is its view's: live u-944).
+/// The views a Delete of `sel` removes (a label's, an indicator's, a cutting line's or a detail circle's is its view's: live u-944).
 pub fn deleted_views(sel: &[super::Sel]) -> Vec<ViewId> {
     use super::Sel;
     sel.iter().filter_map(|x| match x {
-        Sel::View(v) | Sel::ViewLabel(v) | Sel::AuxIndicator(v) | Sel::CutLine(v) => Some(*v),
+        Sel::View(v) | Sel::ViewLabel(v) | Sel::AuxIndicator(v) | Sel::CutLine(v) | Sel::DetailCircle(v) => Some(*v),
         _ => None,
     }).collect()
 }
@@ -1332,7 +1332,7 @@ pub fn delete_selection(s: &mut Sheet, sel: &[super::Sel]) {
     for x in sel {
         match x {
             // A label's Delete is its view's (live u-944: the view menu).
-            Sel::View(v) | Sel::ViewLabel(v) | Sel::AuxIndicator(v) | Sel::CutLine(v) => s.remove_view(*v),
+            Sel::View(v) | Sel::ViewLabel(v) | Sel::AuxIndicator(v) | Sel::CutLine(v) | Sel::DetailCircle(v) => s.remove_view(*v),
             // Callouts grouped with the annotation go with it.
             // A datum from the model is hidden, not removed (MBD status › Show).
             Sel::Annotation(a) if s.annotations.iter().any(|n| n.id == *a && n.model.is_some()) => {

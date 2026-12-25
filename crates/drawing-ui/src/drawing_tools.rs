@@ -167,7 +167,7 @@ impl DrawingEditor {
         if let Drag::MoveAnnotation { orig, .. } = &self.drag
             && orig.kind.is_dimension()
         {
-            self.drag = Drag::Held { select: Some(Sel::Annotation(orig.id)) };
+            self.drag = Drag::Held { select: Some(Sel::Annotation(orig.id)), add: false };
             self.overlay = Overlay::default();
             self.drag_grab = None;
             self.infer_lines.clear();
@@ -2202,8 +2202,11 @@ impl DrawingEditor {
                 }
             }
             Drag::LeaderLine { id, leader } => self.select_leader(id, leader, cx),
-            Drag::Held { select } => {
-                self.selection = select.into_iter().collect();
+            Drag::Held { select, add } => {
+                if !add {
+                    self.selection.clear();
+                }
+                self.selection.extend(select.filter(|s| !self.selection.contains(s)));
                 self.redraw(cx);
             }
             Drag::Pending { button: Button::Right, pick, .. } => self.open_context_menu(pick, e.position, window, cx),
@@ -2425,7 +2428,6 @@ impl DrawingEditor {
     fn select_click(&mut self, pick: Option<u32>, m: Modifiers, cx: &mut Context<Self>) {
         let armed = std::mem::take(&mut self.copy_armed);
         self.click_still = Some(self.cursor);
-        self.circle_pick = self.detail_circle_of(pick);
         if self.linestyle_click(cx) || self.hide_edges_click(cx) || self.section_edit_click(cx) || self.replicate_click(cx) {
             return;
         }
@@ -2512,7 +2514,7 @@ impl DrawingEditor {
                     });
                 }
             }
-            Sel::Break(..) | Sel::Sketch(_) | Sel::Hatch(_) | Sel::Image(_) | Sel::AutoCentermark(..) | Sel::ViewLabel(_) | Sel::AuxIndicator(_) | Sel::CutLine(_) | Sel::HoleAxis(_) | Sel::FormatLine(_) => {}
+            Sel::Break(..) | Sel::Sketch(_) | Sel::Hatch(_) | Sel::Image(_) | Sel::AutoCentermark(..) | Sel::ViewLabel(_) | Sel::AuxIndicator(_) | Sel::CutLine(_) | Sel::DetailCircle(_) | Sel::HoleAxis(_) | Sel::FormatLine(_) => {}
         }
     }
 
@@ -2578,7 +2580,7 @@ impl DrawingEditor {
             && b.resolved.annotations.iter().any(|a| a.id == id && a.kind.is_dimension())
             && !b.on_dimension_handle(id, start, self.pk().tol_mm(noshape_scene::drawing_tools::SELECT_TEXT_REACH_PX))
         {
-            return Drag::Held { select: None };
+            return Drag::Held { select: None, add: false };
         }
         if fresh {
             self.selection = vec![sel];
@@ -2604,7 +2606,7 @@ impl DrawingEditor {
             },
             Sel::ViewLabel(v) => self.label_drag(v, start),
             // Dragging the indicator's line (off its dots) does nothing (live u-914).
-            Sel::Table(_) | Sel::Break(..) | Sel::Hatch(_) | Sel::AutoCentermark(..) | Sel::AuxIndicator(_) | Sel::CutLine(_) | Sel::HoleAxis(_) | Sel::FormatLine(_) | Sel::View(_) | Sel::Edge(..) => Drag::None,
+            Sel::Table(_) | Sel::Break(..) | Sel::Hatch(_) | Sel::AutoCentermark(..) | Sel::AuxIndicator(_) | Sel::CutLine(_) | Sel::DetailCircle(_) | Sel::HoleAxis(_) | Sel::FormatLine(_) | Sel::View(_) | Sel::Edge(..) => Drag::None,
         }
     }
 
@@ -2751,7 +2753,6 @@ impl DrawingEditor {
             Some(Sel::Table(t)) => Some(t),
             _ => None,
         });
-        self.circle_pick = self.detail_circle_of(pick);
         let entries = self.context_menu_entries(pick, cx);
         // The pointer is on the menu now: the canvas hover drops, so a selected leader shows orange, not tan (live2
         // drw-leader-add-node s10); a rebuild under the menu or the palette it opens hovers nothing there
@@ -3142,7 +3143,7 @@ impl DrawingEditor {
             return out;
         }
         match sel {
-            Some(Sel::View(id) | Sel::Edge(id, _) | Sel::CutLine(id)) => out = self.onshape_view_entries(id, cx),
+            Some(Sel::View(id) | Sel::Edge(id, _) | Sel::CutLine(id) | Sel::DetailCircle(id)) => out = self.onshape_view_entries(id, cx),
             Some(Sel::AuxIndicator(id)) => return Self::aux_indicator_entries(id, crate::drawing_props::paste_entry(cx)),
             // A hole table's tag axis (help drawing_hole_table): Hole table
             // properties, Flip X direction, Flip Y direction | Clear

@@ -1557,9 +1557,9 @@ impl DrawingEditor {
 
     pub fn extra_start_drag(&mut self, pick: Option<u32>, start: [f64; 2]) -> Option<Drag> {
         // The centre grip of a detail circle selected by its circle (live asbv-10).
-        if let Some(v) = self.circle_pick.filter(|v| self.selection.contains(&Sel::View(*v)))
-            && let Some((c, _, _)) = self.detail_grip(v)
-            && (c[0] - start[0]).hypot(c[1] - start[1]) < self.tol_mm(noshape_scene::drawing_tools::GRIPSIZE_PX)
+        let reach = self.tol_mm(noshape_scene::drawing_tools::GRIPSIZE_PX);
+        let on_centre = |v: &ViewId| self.detail_grip(*v).is_some_and(|(c, _, _)| (c[0] - start[0]).hypot(c[1] - start[1]) < reach);
+        if let Some(v) = self.selected_detail_circles().into_iter().find(on_centre)
             && let Some(ViewKind::Detail { center, .. }) = self.current_sheet().view(v).map(|x| &x.kind)
         {
             return Some(Drag::MoveDetailCircle { view: v, start, orig: *center });
@@ -1658,27 +1658,28 @@ impl DrawingEditor {
                 // An arrow or the line's body: nothing moves, the release selects the line (live hm1224-drw-sectline,
                 // hm1225-drw-sectmid, two takes alike each).
                 self.selection.clear();
-                Some(Drag::Held { select: Some(Sel::CutLine(v)) })
+                Some(Drag::Held { select: Some(Sel::CutLine(v)), add: false })
             }
             PickTarget::AuxIndicator(v) => {
                 let grip = self.aux_grip_at(v, start)?;
                 Some(Drag::AuxIndicator { view: v, grip, orig: sheet.view(v)?.aux_ref.clone()? })
             }
             PickTarget::DetailCircle(v) => {
-                self.selection = vec![Sel::View(v)];
-                self.circle_pick = Some(v);
-                // Live asbv-8/9: the grip on the circle resizes it; pressed elsewhere on the rim it is selected and nothing
-                // moves (live hm1225-drw-detail3).
+                // Live asbv-8/9: the grip on the circle resizes it.
                 if self.detail_grip(v).is_some_and(|(_, _, g)| (g[0] - start[0]).hypot(g[1] - start[1]) < self.tol_mm(noshape_scene::drawing_tools::GRIPSIZE_PX)) {
+                    self.selection = vec![Sel::DetailCircle(v)];
                     return Some(Drag::ResizeDetailCircle { view: v });
                 }
                 // The label on its leader (Add leader) drags on its own.
                 if let (Some(o), Some((c, _, _))) = (sheet.view(v)?.detail_label_at, self.detail_grip_any(v))
                     && (c[0] + o[0] - start[0]).hypot(c[1] + o[1] - start[1]) < self.tol_mm(14.0)
                 {
+                    self.selection = vec![Sel::DetailCircle(v)];
                     return Some(Drag::MoveDetailLabel { view: v, start, orig: o });
                 }
-                Some(Drag::None)
+                // Elsewhere on the rim nothing moves; the release selects the circle beside what was selected (live
+                // hm1225-drw-detail3, hm1225-drw-detaillink).
+                Some(Drag::Held { select: Some(Sel::DetailCircle(v)), add: true })
             }
             _ => None,
         }

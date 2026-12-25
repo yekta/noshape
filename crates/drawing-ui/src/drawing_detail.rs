@@ -240,10 +240,11 @@ impl DrawingEditor {
         self.detail_grip_any(v)
     }
 
-    /// A selected or hovered detail view's circle (live asbv-7/8/14/15):
-    /// dashed, light blue #90CEF1 while the view is selected and tan #CCB292
-    /// on hover, with the resize arrows beside the grip, the grip an orange
-    /// dot and the centre a blue one.
+    /// The detail views whose circle is selected.
+    pub fn selected_detail_circles(&self) -> Vec<ViewId> {
+        self.selection.iter().filter_map(|s| if let Sel::DetailCircle(v) = s { Some(*v) } else { None }).collect()
+    }
+
     /// The detail view whose circle in the parent pick `pick` is.
     pub fn detail_circle_of(&self, pick: Option<u32>) -> Option<ViewId> {
         match self.built.as_ref()?.picks.get(pick? as usize)? {
@@ -253,7 +254,7 @@ impl DrawingEditor {
     }
 
     /// The detail views whose circle and leader in the parent are drawn light blue: hovered by their body, edges or label,
-    /// or selected other than by the circle (live asbv-14/15, qa workflows-1123 09 s16-21).
+    /// or selected, their circle not (live asbv-14/15, qa workflows-1123 09 s16-21).
     pub fn detail_marks_lit(&self) -> Vec<ViewId> {
         if !matches!(self.tool, Tool::Select) {
             return Vec::new();
@@ -263,21 +264,23 @@ impl DrawingEditor {
             .views
             .iter()
             .filter(|v| matches!(v.kind, noshape_model::drawing::ViewKind::Detail { .. }))
-            .filter(|v| self.circle_pick != Some(v.id) && (shown == Some(v.id) || self.selection.contains(&Sel::View(v.id))))
+            .filter(|v| !self.selection.contains(&Sel::DetailCircle(v.id)) && (shown == Some(v.id) || self.selection.contains(&Sel::View(v.id))))
             .map(|v| v.id)
             .collect()
     }
 
+    /// A selected or hovered detail circle's marks (live asbv-7/8/14/15): dashed, with the resize arrows beside the grip, a
+    /// dot on the grip and one in the centre.
     pub fn detail_circle_overlay(&self, o: &mut crate::drawing_scene::Overlay) {
         // The circle itself hovered or picked: its grips (live asbv-7/8); the view picked by its body: light blue, no grips.
         let hovered = self.detail_circle_of(self.hover);
         for v in self.current_sheet().views.iter().filter(|v| matches!(v.kind, noshape_model::drawing::ViewKind::Detail { .. })) {
-            let selected = self.selection.contains(&Sel::View(v.id)) && self.circle_pick == Some(v.id);
+            let selected = self.selection.contains(&Sel::DetailCircle(v.id));
             if !selected && hovered != Some(v.id) {
                 continue;
             }
             let Some((c, r, g)) = self.detail_grip(v.id) else { continue };
-            let color = if selected { sheet_marks().related.rgb8() } else { sheet_marks().hover.rgb8() };
+            let color = if selected { sheet_marks().selected.rgb8() } else { sheet_marks().hover.rgb8() };
             let at = |a: f64| [c[0] + r * a.cos(), c[1] + r * a.sin()];
             let n = 64;
             // Live draws the circle itself dashed: the gaps hide the solid one.

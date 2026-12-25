@@ -584,8 +584,6 @@ pub struct DrawingEditor {
     pub frame_menu: Option<WeakEntity<crate::os_menu::OsMenu>>,
     /// The table a right-click menu was opened on (hovered while the menu is up).
     pub menu_table: Option<u64>,
-    /// The detail view last picked by its circle in the parent (its grips show while selected) rather than by its body.
-    pub circle_pick: Option<ViewId>,
     /// The callout just placed with the Callout tool and the pointer where the click was.
     pub placed_callout: Option<(u64, [f64; 2])>,
     /// The Sheets panel's reference row under the pointer (its key): live's hover popup of its name and version.
@@ -912,7 +910,6 @@ impl DrawingEditor {
             menu_at: [0.0; 2],
             frame_menu: None,
             menu_table: None,
-            circle_pick: None,
             placed_callout: None,
             sheets_ref_hover: None,
             sheets_ref_menu_at: None,
@@ -1089,7 +1086,7 @@ impl DrawingEditor {
             Sel::Hatch(h) => sheet.sketch.hatches.iter().any(|x| x.id == *h),
             Sel::Image(i) => sheet.images.iter().any(|x| x.id == *i),
             Sel::AutoCentermark(v, c) => sheet.view(*v).is_some_and(|v| !v.deleted_centermarks.contains(c)),
-            Sel::ViewLabel(v) | Sel::AuxIndicator(v) | Sel::CutLine(v) => sheet.view(*v).is_some(),
+            Sel::ViewLabel(v) | Sel::AuxIndicator(v) | Sel::CutLine(v) | Sel::DetailCircle(v) => sheet.view(*v).is_some(),
             Sel::FormatLine(k) => !sheet.format_edit(*k).is_some_and(|e| e.deleted),
         });
         self.ensure_sources(false, cx);
@@ -2212,12 +2209,13 @@ impl DrawingEditor {
             // Just clicked inside a view (pointer unmoved) shows its selection frame; on one of its edges, the hover frame
             // (live drw-edge-view-hover-matrix e1, ui-parity view vs view_edge clicks).
             Sel::View(v) if select && !((self.view_props.is_some() || self.click_still.is_some()) && self.selection.contains(&Sel::View(v))) => Some(v),
-            Sel::Edge(v, _) | Sel::CutLine(v) if select && !(self.view_props.is_some() && self.selection.contains(&Sel::View(v))) => Some(v),
+            Sel::Edge(v, _) | Sel::CutLine(v) | Sel::DetailCircle(v) if select && !(self.view_props.is_some() && self.selection.contains(&Sel::View(v))) => Some(v),
             Sel::View(v) if projecting && lit != Some(v) && !self.selection.contains(&Sel::View(v)) => Some(v),
             _ => None,
         });
-        // A hovered cutting line frames its section view light blue (live2 drw-tools-1119 sl.png).
-        let colour = if select && self.hovered_cut_line().is_some() { sheet_marks().related.hex() } else { sheet_marks().hover.hex() };
+        // A hovered cutting line or detail circle frames its view light blue (live2 drw-tools-1119 sl.png,
+        // hm1225-drw-detaillink).
+        let colour = if select && (self.hovered_cut_line().is_some() || self.detail_circle_of(self.hover).is_some()) { sheet_marks().related.hex() } else { sheet_marks().hover.hex() };
         // A dragged view: the selected look's frame (live drw-drag-feel-1122 V).
         let dragged = self.dragged_views();
         let hovered = hovered.filter(|v| !dragged.contains(v));
@@ -2229,8 +2227,9 @@ impl DrawingEditor {
             {
                 frames.push((*v, sheet_marks().selected.hex()));
             }
-            // A selected cutting line keeps its section framed as hovered (live2 hm1225-drw-sectmid, two takes alike).
-            if let Sel::CutLine(v) = s
+            // A selected cutting line or detail circle keeps its view framed as hovered (live2 hm1225-drw-sectmid,
+            // hm1225-drw-detaillink).
+            if let Sel::CutLine(v) | Sel::DetailCircle(v) = s
                 && !frames.iter().any(|f| f.0 == *v)
             {
                 frames.push((*v, sheet_marks().related.hex()));

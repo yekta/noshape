@@ -4503,7 +4503,7 @@ fn a_selected_views_label_stays_black(cx: &mut TestAppContext) {
     assert_eq!(marks(cx), (1, 0), "selected by its body: blue, no grips");
     cx.update(|cx| editor.update(cx, |e, _| {
         let detail = e.current_sheet().views.iter().find(|v| matches!(v.kind, noshape_model::drawing::ViewKind::Detail { .. })).map(|v| v.id);
-        e.circle_pick = detail;
+        e.selection = detail.map(Sel::DetailCircle).into_iter().collect();
     }));
     assert_eq!(marks(cx), (0, 2), "picked by its circle: its grips");
 }
@@ -4538,10 +4538,40 @@ fn a_detail_circle_is_moved_by_its_centre_grip_only(cx: &mut TestAppContext) {
     let rim = [c[0] - h, c[1] + h];
     lit_at(cx, window, &editor, rim);
     assert_eq!(cx.update(|cx| { let e = editor.read(cx); e.detail_circle_of(e.hover) }), Some(before.0), "the rim is lit");
-    drag_sheet(cx, window, &editor, rim, [rim[0] - 12.0, rim[1] + 7.0], |_| {});
+    // While held nothing is lit; the release selects the circle, its view framed light blue beside it (live
+    // hm1225-drw-detail3 s61, s79, hm1225-drw-detaillink, two takes alike).
+    let shown = |cx: &mut TestAppContext| cx.update(|cx| {
+        let e = editor.read(cx);
+        (e.selection.clone(), e.view_frames(), e.hover.is_some())
+    });
+    let related = crate::drawing_view::sheet_marks().related.hex();
+    let chosen = crate::drawing_view::sheet_marks().selected.hex();
+    let linked = vec![(before.0, related)];
+    assert_eq!(cx.update(|cx| editor.read(cx).view_frames()), linked, "the circle hovered: its view framed light blue");
+    let away = [rim[0] - 12.0, rim[1] + 7.0];
+    drag_sheet(cx, window, &editor, rim, away, |cx| assert_eq!(shown(cx), (vec![], vec![], false), "held: nothing lit"));
+    lit_at(cx, window, &editor, [5.0, 5.0]);
     assert_eq!(circle(cx), before, "dragged by its rim: nothing moves");
-    let (sel, by) = cx.update(|cx| (editor.read(cx).selection.clone(), editor.read(cx).circle_pick));
-    assert_eq!((sel, by), (vec![Sel::View(before.0)], Some(before.0)), "the circle selected");
+    let circled = vec![Sel::DetailCircle(before.0)];
+    assert_eq!(shown(cx), (circled.clone(), linked.clone(), false), "the circle selected");
+    // A click does the same; with the view selected before, both are.
+    cx.update(|cx| editor.update(cx, |e, _| e.selection.clear()));
+    assert_eq!(click_at(cx, window, &editor, rim, Modifiers::default()), circled, "a click on the rim");
+    let both = vec![Sel::View(before.0), Sel::DetailCircle(before.0)];
+    cx.update(|cx| editor.update(cx, |e, _| e.selection = vec![Sel::View(before.0)]));
+    drag_sheet(cx, window, &editor, rim, away, |cx| assert_eq!(shown(cx).0, vec![Sel::View(before.0)], "held: the view stays selected"));
+    lit_at(cx, window, &editor, [5.0, 5.0]);
+    assert_eq!(shown(cx), (both, vec![(before.0, chosen)], false), "the view and its circle");
+    // The circle's Delete is its view's, one undo step.
+    cx.update(|cx| editor.update(cx, |e, cx| {
+        e.selection = circled.clone();
+        e.delete_selection(cx);
+        assert!(e.current_sheet().view(before.0).is_none(), "the detail view goes with its circle");
+        e.doc.update(cx, |d, cx| d.undo(cx));
+    }));
+    draw(cx, window);
+    assert_eq!(circle(cx), before, "one undo brings it back");
+    cx.update(|cx| editor.update(cx, |e, _| e.selection = circled.clone()));
     drag_sheet(cx, window, &editor, c, [c[0] + 5.0, c[1]], |_| {});
     let after = circle(cx);
     assert!(after.1[0] > before.1[0] && after.2 == before.2, "dragged by its centre grip it moves: {before:?} -> {after:?}");
@@ -5781,21 +5811,23 @@ fn a_cutting_line_tied_to_an_edge_is_computed_once_and_stays_where_it_is_dropped
     });
     let whole = shown(cx);
     let l = line(cx, &editor);
-    let left = if l[0][0] < l[1][0] { 0 } else { 1 };
-    // (The section isn't level with its parent here: where the line ends in the part, from the parent's left.)
+    // Along the line: `k` its axis on the sheet, `low` its lower end there.
+    let k = usize::from((l[0][1] - l[1][1]).abs() > (l[0][0] - l[1][0]).abs());
+    let low = usize::from(l[1][k] < l[0][k]);
     let parent = cx.update(|cx| {
         let e = editor.read(cx);
         let pl = e.placement(e.current_sheet().parent_of(section).expect("a parent")).expect("placed");
         (pl.min, pl.max)
     });
-    let cut_off = (parent.1[0] - parent.0[0]) * 0.3;
-    let to = [parent.0[0] + cut_off, l[left][1]];
+    let cut_off = (parent.1[k] - parent.0[k]) * 0.3;
+    let mut to = l[low];
+    to[k] = parent.0[k] + cut_off;
     let held = std::cell::RefCell::new(None);
-    drag_sheet(cx, window, &editor, l[left], to, |cx| *held.borrow_mut() = Some(shown(cx)));
+    drag_sheet(cx, window, &editor, l[low], to, |cx| *held.borrow_mut() = Some(shown(cx)));
     at_rest(cx, window, &editor, "an end pulled in");
     assert_eq!(held.borrow().map(|h| (h.0, h.1)), Some((whole.0, whole.1)), "held: the section as it was");
     let strip = shown(cx);
-    assert!((strip.0[0] - whole.0[0] - cut_off).abs() < 2.0 * px_mm && (strip.1[0] - whole.1[0]).abs() < 1e-3, "{to:?}: {strip:?} of {whole:?}");
+    assert!((strip.0[k] - whole.0[k] - cut_off).abs() < 2.0 * px_mm && (strip.1[k] - whole.1[k]).abs() < 1e-3, "{l:?} to {to:?} in {parent:?}: {strip:?} of {whole:?}");
     assert!((strip.2[0] - (strip.0[0] + strip.1[0]) / 2.0).abs() < 1e-6, "the label under it: {strip:?}");
     cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
     draw(cx, window);
@@ -5892,7 +5924,7 @@ fn details_broken_out_sections_and_dimensions_are_computed_once(cx: &mut TestApp
         cx.update(|cx| editor.read(cx).detail_circle_of(editor.read(cx).hover) == Some(detail))
     });
     click_at(cx, window, &editor, clear.expect("the circle lights somewhere"), Modifiers::default());
-    assert_eq!(cx.update(|cx| editor.read(cx).circle_pick), Some(detail), "the circle's click");
+    assert_eq!(cx.update(|cx| editor.read(cx).selection.clone()), vec![Sel::DetailCircle(detail)], "the circle's click");
     drag_sheet(cx, window, &editor, c, [c[0] + 5.0, c[1]], |_| {});
     at_rest(cx, window, &editor, "the detail's circle dragged");
     let after = cx.update(|cx| editor.read(cx).detail_grip(detail).map(|(c, _, _)| c)).expect("the circle drawn");
