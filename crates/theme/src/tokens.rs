@@ -550,6 +550,8 @@ tokens! {
         on_hover: Color,
         /// The same for a sketch tool with an arrow.
         sketch_on_hover: Color,
+        /// Of a split tool's arrow while the pointer is on either half.
+        arrow: Color,
         pressed: ToolPressed,
         /// Corners of an icon button outside the toolbar.
         page_radius: f32,

@@ -78,6 +78,49 @@ fn an_icon_button_that_is_on_keeps_the_hover_of_the_others(cx: &mut TestAppConte
     });
 }
 
+/// The fill seen `x` px from the element's left, with the pointer there and the button up or down.
+fn seen(cx: &mut VisualTestContext, x: f32, held: bool) -> Option<Background> {
+    let bounds = cx.debug_bounds("it").unwrap();
+    let at = point(bounds.left() + px(x), bounds.center().y);
+    cx.simulate_mouse_move(at, None, Modifiers::default());
+    if held {
+        cx.simulate_mouse_down(at, gpui::MouseButton::Left, Modifiers::default());
+    }
+    cx.update(|window, _| window.refresh());
+    cx.run_until_parked();
+    let fill = cx.filled_shapes().into_iter().filter(|(shape, _)| shape.contains(&at)).map(|(_, fill)| fill).last();
+    if held {
+        cx.simulate_mouse_up(at, gpui::MouseButton::Left, Modifiers::default());
+    }
+    fill
+}
+
+/// The arrow of a split tool is a step darker than its tool in light, the same in dark, whichever half is pointed at.
+#[gpui::test]
+fn a_split_tools_halves_keep_their_fills(cx: &mut TestAppContext) {
+    let split = || tool_group("fillet", split_tool_button("tool", div(), State::Idle), tool_caret("arrow", div(), State::Idle)).into_any_element();
+    in_classic(cx, split, |cx, dark| {
+        let (tool, arrow) = if dark { (0x666666, 0x666666) } else { (0xeaeaea, 0xd7d7d7) };
+        let wide = f32::from(cx.debug_bounds("it").unwrap().size.width);
+        let side = t().size.control + t().size.icon / 2.;
+        assert!(side < wide, "the arrow stands beside its tool");
+        assert_eq!(seen(cx, 5., false), Some(hex(tool)), "the tool pointed at, dark: {dark}");
+        let halves = |cx: &mut VisualTestContext| cx.filled_shapes().into_iter().map(|(_, fill)| fill).collect::<Vec<_>>();
+        assert!(halves(cx).contains(&hex(arrow)), "its arrow then, dark: {dark}");
+        assert!(!halves(cx).contains(&hex(0x555555)), "dark: {dark}");
+        assert_eq!(seen(cx, side, false), Some(hex(arrow)), "the arrow pointed at, dark: {dark}");
+        assert_eq!(seen(cx, side, true), Some(hex(arrow)), "the arrow held, dark: {dark}");
+    });
+}
+
+/// A button held down is no darker than one pointed at in light.
+#[gpui::test]
+fn a_held_button_keeps_its_fill(cx: &mut TestAppContext) {
+    let held = |cx: &mut VisualTestContext, dark: bool| assert_eq!(seen(cx, 8., true), Some(hex(if dark { 0x555555 } else { 0xeaeaea })), "dark: {dark}");
+    in_classic(cx, || tool_button("tool", div(), None, State::Idle).into_any_element(), held);
+    in_classic(cx, || button("second", "Update", Kind::Secondary, State::Idle).into_any_element(), held);
+}
+
 #[test]
 fn outlines_that_differ_from_their_neighbours() {
     themes(|dark| {
