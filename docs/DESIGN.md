@@ -142,6 +142,12 @@ A click target never gets smaller than it is today. Text fits in all of the app'
   shape that fills the icon, with soft corners; the changed part is one bold dark shape laid over it, with an even thin gap in the
   background's colour around it. Every feature icon (Part Studio, sheet metal, assembly) is built that way: big pale body, one bold
   dark piece, no thin outlines, no small bits. The tones are the mockup's too (secondary about #D1D1D1 in light, #5E5E61 in dark).
+- **Feature icons are real solids** (user, 12-25; Shapr3D's new icons are the lesson, never the source: our own shapes, none
+  traced). Fillet, chamfer and draft stay as they are. Every other feature icon is a solid body built from 3D shapes and projected
+  by a script, all from the same isometric angle, so each edge and circle is in true perspective; flat signs seen from the front
+  (a square with a disc, four tiles) are out. The one dark piece sits on or in the body in the same perspective: the wall of a shell,
+  the web of a rib, the skin of a loft, the section a revolve turned. An arrow is cut out of the piece, not added beside it. In a pattern the
+  picked body is dark and in front, its copies pale. At most three pieces and one gap width; it must read at 16 points.
 - Our own drawings on a 24-unit grid, shown at 16 to 24 points. Solid, simple silhouettes, one corner radius and one weight
   across the set, readable at 16.
 - Two tones with one meaning: **primary** is what the tool makes or changes, **secondary** is what was there before.
@@ -153,8 +159,7 @@ A click target never gets smaller than it is today. Text fits in all of the app'
   nothing between them. Things and features are filled shapes; actions and plain glyphs (undo, search, eye) are lines 2 units
   wide with round ends. A cube is a part, a rhombus lying below it the sketch or plane it stands on.
 - **Features** show the body in secondary and, in place on it, the face or shape they make in primary: a fillet is a block
-  with one round corner. Patterns have a secondary seed and primary copies, in a row with an arrow or in a ring. Deleting is
-  an x beside the thing. Two tools that are neighbours must differ in silhouette at 16 points, not in a detail.
+  with one round corner. Deleting is an x beside the thing. Two tools that are neighbours must differ in silhouette at 16 points, not in a detail.
 - **Sketch tools** are wires: what is drawn is a primary line, the points one clicks dots on it, what it refers to secondary.
 - Its tones are fills, never shading. The secondary tone is pale and needs no 3:1; as a one-colour mask it keeps the
   same distance from the primary as on a panel.
