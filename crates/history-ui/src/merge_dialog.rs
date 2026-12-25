@@ -255,6 +255,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
             Strategy::Replace => r.t.theirs != Change::None || r.t.ours != Change::None,
         });
         let can_merge = updates && !plan.protected_with_changes && (!plan.up_to_date || plan.changed.iter().any(|r| effective(r) == Strategy::Replace));
+        let name_size = if noshape_ui::floating() { noshape_ui::t().font.size.title } else { 18. };
         let title = h_flex()
             .w(px(W - 2.))
             .h(px(47.))
@@ -267,9 +268,9 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
             .text_size(px(14.))
             .text_color(pal.text)
             .child(if plan.restore { "Restoring changes into" } else { "Merging changes into" })
-            .child(chip(&plan.target, plan.target_lane, 18.))
+            .child(chip(&plan.target, plan.target_lane, name_size))
             .child("from")
-            .child(source_chip(&plan, 18.))
+            .child(source_chip(&plan, name_size))
             .child(div().flex_1())
             .child(div().flex_none().child(gpui_kit::component::dialog::DialogClose::new().child(div().id("modal-close").size(px(22.)).flex().items_center().justify_center().cursor_pointer().text_color(pal.text_faint).child(gpui_kit::component::Icon::empty().data(os::GLYPH_CLOSE).size(px(16.))))));
         // Overall merge strategy: Keep · Merge changes (when a tab can merge) · Replace.
