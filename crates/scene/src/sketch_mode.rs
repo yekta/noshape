@@ -19073,6 +19073,35 @@ mod tests {
         }
     }
 
+    /// Live2 hm1224-rimup (t1 = t2; Top): a line from a circle's rightmost point up, or from its topmost point level, its
+    /// end 0 to 4 px beside, hovered first or by a jump: COINCIDENT and TANGENT, never VERTICAL or HORIZONTAL (but the
+    /// level one by a jump, 2 px above, HORIZONTAL there: open).
+    #[test]
+    fn a_line_from_a_circles_rim_along_its_tangent_is_tangent_not_upright_or_level_as_live2_rimup() {
+        let wpp = 0.275365e-3;
+        let at = |(x, y): (f64, f64)| v((x + 0.5 - 1082.5) * wpp, (519.5 - y) * wpp);
+        let (centre, right, top) = ((748.0, 255.0), (767.0, 255.0), (748.0, 236.0));
+        let up = [0.0, 1.0, 2.0, 4.0, -1.0, -2.0, -4.0].map(|x| (right, (767.0 + x, 219.0)));
+        let level = [0.0, 2.0, -2.0].map(|y| (top, (784.0, 236.0 + y)));
+        for ((start, end), hovered) in up.into_iter().chain(level).flat_map(|c| [(c, true), (c, false)]).filter(|&((_, end), hovered)| hovered || end != (784.0, 234.0)) {
+            let (mut ed, mut d) = editor(Tool::Circle);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            click(&mut ed, &mut d, at(centre));
+            click(&mut ed, &mut d, at(right));
+            ed.set_tool(Tool::Line);
+            for q in [start, end].map(at) {
+                let from = ed.cursor.unwrap_or(q);
+                for k in if hovered { 1..=8 } else { 8..=8 } {
+                    ed.pointer_move(&mut d, from.lerp(q, f64::from(k) / 8.0), false, false);
+                }
+                click(&mut ed, &mut d, q);
+            }
+            let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
+            assert!(matches!(kinds[..], [ConstraintKind::Coincident { .. }, ConstraintKind::Tangent { .. }]), "{start:?} {end:?} {hovered}: {kinds:?}");
+        }
+    }
+
     /// Live2 hm1225-sqplumb (t1 = t2) and hm1224-perppoint s323 (Top): the chain's third line ends level with a hovered
     /// Point, its square place 1 px from the one plumb with the point two back: the place further right on the screen,
     /// from behind too.

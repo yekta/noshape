@@ -897,6 +897,22 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     push(&mut out, InferenceKind::Parallel, proj_on(u), Some(w), Some(a), vec![AutoConstraint::ParallelTo(w)], 2);
                 }
             }
+            // Started on a circle's or arc's rim: its tangent there, before level and upright (live2 hm1224-rimup, up from a
+            // circle's rightmost point and level from its topmost, the pointer up to 4 px beside, hovered and by a jump).
+            for e in sk.entities().filter(|e| !excluded(sk, ctx, e.id) && starts_on(e.id)) {
+                let Some(Curve2::Circle { center, .. } | Curve2::Arc { center, .. }) = sk.curve(e.id) else { continue };
+                if ctx.anchor_point.is_some_and(|ap| e.endpoints().is_some_and(|(s, e)| s == ap || e == ap)) {
+                    continue;
+                }
+                let u = (center - a).perp().normalize_or_zero();
+                if !along(u) {
+                    continue;
+                }
+                if u.x.abs() < AXIS_SLOP || u.y.abs() < AXIS_SLOP {
+                    out.retain(|i| !matches!(i.constraints[..], [AutoConstraint::HorizontalLine | AutoConstraint::VerticalLine]));
+                }
+                push(&mut out, InferenceKind::Tangent, a + u * d.dot(u), Some(e.id), Some(a), vec![AutoConstraint::TangentTo(e.id)], 2);
+            }
             for e in sk.entities() {
                 if ctx.woken.contains(&e.id) || excluded(sk, ctx, e.id) {
                     continue;
