@@ -1,4 +1,4 @@
-# design: current state (2026-12-25 07:42 UTC)
+# design: current state (2026-12-25 07:39 UTC)
 
 ## FIRST OF ALL: the lead's order of 07:05
 Tests of design-screens on ymini, the picture round on spark, look through each picture as crops at 200 %, light and dark, fix faults, then
