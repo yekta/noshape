@@ -5,6 +5,9 @@
 ## STATE 2026-12-25 19:53 UTC (newest; wins over what follows)
 Nothing landed since 19:47. Still waiting, not started: `design-pcre` (spark's queue, the ring's last compare), `merga` (first in ymini's queue) and
 `mergb` (first in ymini2's); both logs are empty until then. They test `15a0d331aa`, WITHOUT the step below.
+- **19:56**: `merga` failed to compile: `measure.rs` called `m()` under a local `m` (in `2c07481c40`, my mistake). Fixed in both branches:
+  design-scale, and design-ui `d5e0722eb6`. `mergb` (ymini2) has the old tree and will fail the same way: ignore it. `stepa.log` (ymini) runs clippy
+  of all UI crates and the tests of the small ones and Part Studio at `d5e0722eb6`, the new step included; assembly and drawing tests come after.
 - **New step, `f66462cd2a` on noshape-wt/design-ui (= `parked/design-screens`), syntax checked only: NOT compiled, no test run, not seen.**
   - crates/ui: `xs/sm/md/lg/xl(own)` = a step's height, `own` in Classic; `on_scale(item, steps)` puts an item a screen measured itself on the
     nearest step (height, square width, rounded corners; joined corners stay square; lower than 20 or over 1.1 x the last step: left alone).
