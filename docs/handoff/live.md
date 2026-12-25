@@ -1,4 +1,4 @@
-# live handoff (2026-12-25 23:31 UTC): RESUME HERE
+# live handoff (2026-12-25 23:57 UTC): RESUME HERE
 
 There is one live agent now (thread name "live (live2)"). This file: what is done today and what comes next. How to run the lanes, the
 rules in force and settled questions: docs/handoff/live2.md. Older text of this file: docs/handoff/archive/live.md.
@@ -9,27 +9,28 @@ Read sectcut t2 and projplace t2, then the Tag take and its second. All lanes bu
 Tabs: delete only a tab my own void take created and named in its file. Kept in the REST scratch document: "live2 corners t1", "live2 corners t2" (never delete), "live2 L corner ...", "live2 uvflat ...", "live2 floor t1/t2", "live2 tilt try/t1 to t6", "live2 wide round t1/t2", "live2 blade t1/t2", "live2 narrow rims t1/t2". In L4's document "start hole-plate Copy 1" (e20ed0eebb3f1ecaaa7a1625) and perhaps "Part 1 Drawing 1 (4)" are left: the drawing can't be told from the four that stay.
 After a drag that may do nothing, never send Ctrl+Z blindly. A declined call: skip that one action, name it, carry on. Queue finished takes to land as they come.
 
-## On the lanes (23:31; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
-- **L2:** levelpull t1 (ending), holdclick t1, dragcancel t1, holdcancel t1 (the three about the click after a held drag), edgebox2 t1 t2, levelpull t2, breakdrag t2, asm-mcdrag t1, six old assembly takes again (two each, ASM-TAKES-1223), drw-sectend t1, 27 old sketch takes again, one each (hm1225-re-OLDNAME--t1, c433/rerec2.py, rerec3.py), slottiles2 t2 among them, drw-sectend t2, dragcancel, holdclick and holdcancel t2.
-- **L4:** raddrag t1 (running), datumdrag t1, centerdrag t1, re-sketch-mirror-box-select t1, orddrag t2, symdrag t1, linedrag t1.
+## On the lanes (23:57; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
+- **L2:** holdclick t1 done; holdstart t1 (running), dragcancel t1, edgebox2 t1 t2, levelpull t2, breakdrag t2, asm-mcdrag t1, six old assembly takes again (two each, ASM-TAKES-1223), drw-sectend t1, 14 old sketch takes again (13 more on L4), one each (hm1225-re-OLDNAME--t1, c433/rerec2.py, rerec3.py), slottiles2 t2 among them, drw-sectend t2, dragcancel, holdclick and holdstart t2 at the end. (holdcancel was dropped, dragcancel covers it.)
+- **L4:** raddrag2 t1 (running; replaces raddrag, whose drags missed the text), corner-inside t1, datumdrag t1, centerdrag t1, re-sketch-mirror-box-select t1, orddrag t2, symdrag t1, linedrag t1, corner-inside t2.
 - Waiters: `bash c430/wj.sh TAKE...` in the background (a session restart ends them, the lanes go on). A drawing step that reads state costs 16 s.
 - Readers: `python3 c433/drwcmp.py NAME` (states of a pair, sketches and dialogs too), `c433/pairpx.py NAME` (their pictures), `c433/recmp.py OLDNAME` (hm1225-re-OLDNAME--t1 against the old recording on main), `c432/skcmp.py NAME` (a sketch pair), `c433/ebread.py tN` (reads hm1225-edgebox: change the name in it to edgebox2), c433/js/tiles.js (live's own list of constraint tiles, for a js step).
 - **Starts with an assembly** (two-blocks, pin-block, config-blocks ...) open the ASSEMBLY unless the seed has `"studioOnly": true`. That voided three Tag takes.
 - Two hovers less than 1 px apart don't count as new to live; without a tool Escape doesn't clear a selection, a click on empty does.
 
 ## In the land queue
-4665dd5f (queued 22:39, 4 commits, last title "live2: Tag with two flat sketches says Select a single sketch feature"): projplace, projfine, circretake, tag-two-sketches, two takes each, and the ticket note. When on main: `python3 c431/clean.py hm1225-drw-projplace--t1 ...` for all eight.
+b1123806 (queued 23:45): "live2: a thin strip's two parts with their volumes and areas". When on main: `python3 c431/clean.py hm1224-thinmass--t1 hm1224-thinmass--t2`. The four pairs of 22:39 are on main and cleaned.
 
-## Next, in this order (relay read to its end at 23:31; the last request by others is skasm 21:55)
-0. **The click after a held drag (lead 23:2x, tell skasm and psui the rule):** seen in levelpull: line's end held 1 s, undone, Cancel; then the click on the Top plane does nothing, the one after it acts. c433/holdclick.py: point, line, dimension value x 0.2, 0.5, 1, 2 s (and let go as a step of its own), then a click on line C (shot -1) and on D (shot -2), all in one sketch, controls first. c433/holdcancel.py: the same drags undone and cancelled, shot HOLD-plane shows whether the plane click after THAT cell acted (state.message "Select a sketch plane" = swallowed). c433/dragcancel.py: held or not, undone or not, Cancel or OK.
+## Next, in this order (relay read to its end at 23:57; the last request by others is skasm 23:50)
+0. **The click after a drag in a sketch (lead 23:2x):** holdclick t1: 15 of 15 (point, line, dimension value; held 0.2 to 2 s and as separate steps) lose exactly the next canvas click; posted 23:5x as one take. holdstart (c433/holdstart.py, reader c433/holdread.py) decides whether a quick START keeps the click, as the known selection box rule says; dragcancel covers Undo, Cancel and the green tick. Then post the rule to skasm and psui, t2s, behaviours.md next to "A selection box that starts slowly", land.
+0b. **CORNER-INSIDE (skasm 23:50, c433/cornerin.py):** selection count and what is lit 3 to 7 px inside and 5 to 7 px outside an L's corner; no tool, Sketch fillet, Sketch chamfer; both takes on L4.
 1. **levelpull (skasm 21:52, seed c433/levelpull.py, reader c433/lpread.py, pictures c433/ltrace.py):** the tied line slides along its own direction, its far end stays, all slopes, plumb and lone point (c433/beh-levelpull.md). Open: in t1 the second pull went 29 px for a pointer's 22, the third (down) dropped on y = 0 and the lines went down with it; two void tries didn't do that. t2 decides.
 2. **edgebox2 (skasm 21:54, seed c433/edgebox2.py):** what is lit and what the click takes, 3 to 7 px inside the edges x = 0 and y = 0, with Dimension and without a tool. First look (edgebox t1, posted 22:50): between 5.1 and 5.6 px.
 3. **orddrag:** t1 read and posted (23:17); compare t2, append c433/beh-orddrag.md, land.
 4. **slottiles2 t2 (skasm 21:55, answered from t1):** confirm the same tiles light, write the rule (relay 22:16) into behaviours.md, land the pair.
-5. **breakdrag:** compare t2, tell psui, append c433/beh-breakdrag.md to behaviours.md, land. **thinmass:** final, posted, in behaviours.md; committed as f7d95d8615 on live2-cov, queue it when 4665dd5f is through.
+5. **breakdrag:** compare t2, tell psui, append c433/beh-breakdrag.md to behaviours.md, land.
 6. **sectend t1:** an end pulled 260 px out stopped 74 px outside the part: the limit; then t2, tell psui.
 7. **The hm1225-re- takes:** recmp.py; where the new one agrees with the old, tell skasm "confirmed"; where not, queue --t2 and land the new pair.
-8. **mcdrag, raddrag, datumdrag, centerdrag:** read t1, queue t2. **ASM-TAKES-1223:** land the new pairs where the old one is wrong, say so in the ticket.
+8. **mcdrag, raddrag2 (texts' positions, level snap at 4/8/12/20 px), datumdrag, centerdrag:** read t1, queue t2. **ASM-TAKES-1223:** land the new pairs where the old one is wrong, say so in the ticket.
 - Offered, not asked for: core the words of FILLET-FACE-FOOT-LOOP case (b)'s error; skasm distances under 7.4 px inside an ellipse. bool, qa, design: nothing open.
 
 ## Answered since 21:50 (relay, behaviours.md; two takes alike each)
