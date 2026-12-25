@@ -100,6 +100,11 @@ Neither a parallel layout nor the kernel's ccache (tried: 47.6 -> 46.9 min) chan
 shipped profile's dependencies would, which needs main to build that profile (a nightly release dry run on main
 saving it, ~3 GB of cache).
 
+**Every release's install and update check** (lead, 12-25): release.yml installs the new version on macOS, Windows and
+Linux and updates the last release to it inside the app. Once it is published, qa also runs qa-os.yml with
+`update_from=<two versions back>`: that version is installed from its own release and updates itself to the newest one
+on all three systems.
+
 ## T0 smoke
 
 - Builds the app (`-p noshape`) and the CLI.
