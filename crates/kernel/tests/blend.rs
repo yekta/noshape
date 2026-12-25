@@ -2192,7 +2192,11 @@ fn kept_ends_hold_a_vertex_through_a_unify() {
     let upright = edges_where(&split, |i| i.start.y.abs() < 1e-9 && i.end.y.abs() < 1e-9 && (i.end.z - i.start.z).abs() > 1e-9);
     assert_eq!(upright.len(), 4);
     assert_eq!(mark_kept_ends(&split, &upright).unwrap(), 4);
-    let kept = unify_same_domain(&split).unwrap().shape;
-    assert!(kept.is_valid());
-    assert_eq!((kept.faces().len(), kept.edges().len(), kept.count(ShapeType::Vertex)), (6, 14, 10));
+    // (Also once kept on disk and read back, as in a document reopened: KNIFE-KEPT-EDGE.)
+    let reopened = Shape::from_bin_bytes(&split.to_bin_bytes(false).unwrap()).unwrap();
+    for split in [split, reopened] {
+        let kept = unify_same_domain(&split).unwrap().shape;
+        assert!(kept.is_valid());
+        assert_eq!((kept.faces().len(), kept.edges().len(), kept.count(ShapeType::Vertex)), (6, 14, 10));
+    }
 }

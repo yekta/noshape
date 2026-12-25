@@ -945,6 +945,45 @@ std::unique_ptr<OcShape> brep_from_bytes(rust::Slice<const uint8_t> bytes)
   return wrap(s);
 }
 
+namespace
+{
+constexpr std::string_view KEPT_MARKS = "NSKEPT01";
+
+// The edges' kept marks, which BinTools leaves out, after its bytes: one byte an edge (MapShapes order), then the word.
+// (Reopened from the kept results, c2-hunting-knife's lofted handle had lost the vertices at its guides' ends.)
+std::string kept_marks(const TopoDS_Shape& s)
+{
+  ShapeIMap edges;
+  TopExp::MapShapes(s, TopAbs_EDGE, edges);
+  std::string marks;
+  for (int i = 1; i <= edges.Extent(); ++i)
+    marks.push_back(static_cast<char>((kept_edge(edges(i)) ? 1 : 0) | (kept_ends(edges(i)) ? 2 : 0)));
+  if (marks.find_first_not_of('\0') == std::string::npos)
+    return {};
+  return marks.append(KEPT_MARKS);
+}
+
+void read_kept_marks(const TopoDS_Shape& s, std::string_view bytes)
+{
+  if (bytes.size() < KEPT_MARKS.size() || bytes.substr(bytes.size() - KEPT_MARKS.size()) != KEPT_MARKS)
+    return;
+  bytes.remove_suffix(KEPT_MARKS.size());
+  ShapeIMap edges;
+  TopExp::MapShapes(s, TopAbs_EDGE, edges);
+  const auto n = static_cast<size_t>(edges.Extent());
+  if (bytes.size() < n)
+    return;
+  const std::string_view marks = bytes.substr(bytes.size() - n);
+  for (size_t i = 0; i < n; ++i)
+  {
+    if (marks[i] & 1)
+      mark_kept_edge(edges(static_cast<int>(i) + 1));
+    if (marks[i] & 2)
+      mark_kept_ends(edges(static_cast<int>(i) + 1));
+  }
+}
+} // namespace
+
 rust::Vec<uint8_t> bin_to_bytes(const OcShape& s, bool with_triangles)
 {
   require_non_null(s.shape, "shape");
@@ -954,7 +993,7 @@ rust::Vec<uint8_t> bin_to_bytes(const OcShape& s, bool with_triangles)
     std::lock_guard<std::shared_mutex> lock(mesh_mutex());
     BinTools::Write(s.shape, os, with_triangles, false, BinTools_FormatVersion_CURRENT);
   }
-  const std::string  str = os.str();
+  const std::string  str = os.str() + kept_marks(s.shape);
   rust::Vec<uint8_t> v;
   v.reserve(str.size());
   for (char c : str)
@@ -970,6 +1009,7 @@ std::unique_ptr<OcShape> bin_from_bytes(rust::Slice<const uint8_t> bytes)
   BinTools::Read(s, is);
   if (s.IsNull())
     fail_io("could not parse binary BREP data");
+  read_kept_marks(s, str);
   return wrap(s);
 }
 
