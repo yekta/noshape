@@ -2,6 +2,7 @@
  "name": "ev1214-sketch-trim-left-part-approached-in-small-moves",
  "about": "Sketch on Top, n: line (20,18)-(20,-8), Escape, Escape; line (10,5)-(30,5), Escape, Escape (tool off; a cross at (20,5)); Trim tool; pointer from (7,9) to (11,5) in 8 small hovers (120 ms each), rest 0.8 s on (11,5) (hover shown?), click; Escape; undo, redo. Live: vertical-first cross. The pointer path (7,9)->(11,5) in 8 hovers: live hover ['1','2'] only at (10,6) (by the line's start), then [] at (10.5,5.5), (11,5) (rest 0.8 s) and on the click. Nothing trimmed; no undo step (the next undo removes the horizontal line).",
  "area": "psui",
+ "config_files": {"sketch-options.json": {"show_constraints": true, "show_expressions": false, "show_errors": true, "auto_normal_view": false}},
  "start": "empty",
  "steps": [
   {

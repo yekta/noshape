@@ -2,6 +2,7 @@
  "name": "ev1214-sketch-trim-hovered-top-segment-click-then-bottom",
  "about": "Sketch on Top, n: line (20,18)-(20,-8), Escape, Escape; line (10,5)-(30,5), Escape, Escape (tool off; a cross at (20,5)); Trim tool; hover the vertical line's top part (20,12) 0.8 s, click it (shot); hover the bottom part (20,0) 0.8 s, click it (shot); Escape; undo, undo, redo, redo. Live: hover + click on the vertical line's top part trims it: the vertical becomes (20.1,5.09)-(20.1,-7.85) with a COINCIDENT at the crossing (one undo step). A hover + click on its remaining bottom part then changes nothing. Undo 1 restores the full vertical, undo 2 removes the horizontal line; redo, redo reapply.",
  "area": "psui",
+ "config_files": {"sketch-options.json": {"show_constraints": true, "show_expressions": false, "show_errors": true, "auto_normal_view": false}},
  "start": "empty",
  "steps": [
   {

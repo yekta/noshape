@@ -2,6 +2,7 @@
  "name": "ev1214-sketch-trim-hovered-left-segment-click",
  "about": "Sketch on Top, n: line (20,18)-(20,-8), Escape, Escape; line (10,5)-(30,5), Escape, Escape (tool off; a cross at (20,5)); Trim tool; hover the left part (13,5) 0.8 s, click it (trimmed to the crossing?) (shot); hover the right part (27,5), pointer away; Escape; undo, redo. Live: hovering the horizontal line's left part (13,5) 0.8 s then clicking it trims NOTHING (both lines unchanged; the next undo removes the horizontal line, so no trim step). Hovering its right part after lights 319 px (1150-1197 x 495-506: the right segment only).",
  "area": "psui",
+ "config_files": {"sketch-options.json": {"show_constraints": true, "show_expressions": false, "show_errors": true, "auto_normal_view": false}},
  "start": "empty",
  "steps": [
   {

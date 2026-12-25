@@ -2,6 +2,7 @@
  "name": "ev1214-sketch-trim-one-segment-of-a-cross-then-hover",
  "about": "Sketch on Top, n: line (20,18)-(20,-8), Escape, Escape; line (10,5)-(30,5), Escape, Escape (tool off; a cross at (20,5)); Trim tool; click the left part (13,5) (trimmed to the crossing?); hover (0.8 s each) the horizontal line's left part (13,5), right part (27,5), the vertical line's top part (20,12), bottom part (20,0), pointer away; Escape; undo, redo. Live: a Trim click at (13,5) straight after turning Trim on (no hover first) trims NOTHING (both lines unchanged, no undo step: the next undo removes the horizontal line). Hovers after it: left part 747 px, right part 319, vertical top 374, bottom 947. Retaken with a hover before the click (ev1214-sketch-trim-hovered-*).",
  "area": "psui",
+ "config_files": {"sketch-options.json": {"show_constraints": true, "show_expressions": false, "show_errors": true, "auto_normal_view": false}},
  "start": "empty",
  "steps": [
   {
