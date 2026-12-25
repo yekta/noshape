@@ -1349,6 +1349,37 @@ fn two_fused_cylinders_hollowed_outward_shell() {
     assert_eq!(r.count(ShapeType::Face), 12);
 }
 
+/// Outward with a hole's whole wall removed: the walls stop at the hole's own cylinder, a flat ring at each end (box
+/// 44 x 44 x 9 less the plate, both with the Ø16 hole).
+#[test]
+fn an_outward_shell_opens_a_holes_whole_wall() {
+    let s = cut(&bx([0.0; 3], [40.0, 40.0, 5.0]), &cyl_z(20.0, 20.0, -1.0, 8.0, 7.0)).unwrap().shape;
+    let hole: Vec<Shape> = s.faces().into_iter().filter(|f| matches!(f.face_surface(), Ok(Surface::Cylinder { .. }))).collect();
+    let want = 44.0 * 44.0 * 9.0 - 40.0 * 40.0 * 5.0 - std::f64::consts::PI * 64.0 * 4.0;
+    for m in [ShellMethod::Quadrics, ShellMethod::Auto] {
+        let (r, v) = shelled(&s, &hole, 2.0, ShellSide::Outside, m).expect("the shell");
+        assert!(close(v, want), "{m:?}: {v}, {want} by hand");
+        assert_eq!(r.count(ShapeType::Face), 14, "{m:?}");
+    }
+}
+
+/// motor-mount-jack outward, the round face at (0, -11.7571, 25) mm removed: Linux ran 30 s into "no solid" where the
+/// Mac had OCCT's offset (32192.330, 14589.336 and 6894.206 mm³). A rim marched on a cylinder and a cone, and a
+/// circle that crosses its surfaces' seams.
+#[test]
+fn a_motor_mounts_round_face_opened_outward() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
+    let s = read_brep(&dir.join("motor-mount-jack-input.brep")).unwrap();
+    set_working_scale(1000.0).unwrap();
+    let rm = [s.faces()[11].clone()];
+    for (t, want) in [(2.0, 32192.33), (1.0, 14589.34), (0.5, 6894.21)] {
+        let (r, v) = shelled(&s, &rm, t * 1e-3, ShellSide::Outside, ShellMethod::Quadrics).expect("the shell");
+        let v = v * 1e9;
+        assert!((v - want).abs() < 0.05, "{t} mm: {v} mm³, {want} by OCCT's offset");
+        assert_eq!(r.count(ShapeType::Face), 32, "{t} mm");
+    }
+}
+
 /// shell-hang's Shell 3 (live 1761: 177929.974087 mm³, 42 faces, one shell, no face meeting itself).
 #[test]
 #[ignore = "T2: probe"]
