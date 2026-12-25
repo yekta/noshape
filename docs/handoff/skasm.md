@@ -5,28 +5,25 @@ when a line here points there).
 
 ## Now
 
-**State 12-25 21:17.** Orders in force: the lead's of 21:1x: b8 lands when the missing 1,271 takes are played, no take is worse
+**State 12-25 21:27.** Orders in force: the lead's of 21:1x: b8 lands when the missing 1,271 takes are played, no take is worse
 than on main without a named reason, and SKETCH-FILLET-GAP-ESCAPE is in with its test; the player must fail loudly when it plays
 fewer takes than its list; then the 961 takes first played today, biggest cause first. At most 40 lines per command, hand off at 180k.
 
 **On main:** b6 (41dbad6934 to 0f18f2f710; qa saw all seven lowlevel steps match in the app, EDGEMID-APP-MISS closed) and b7
 (2618e957, live2's final rule for the level line across an upright in place of the 0.36 share, tests for crossway and lowlevel).
 
-**b8 = agent/skasm-b8 in worktree skasm-edgemid, NOT queued.** Commits 42e24c7220 (upright edges by position), 8a01b11d8c (a press
-before the hover is back goes by place), 819dd674cf (SKETCH-FILLET-GAP-ESCAPE, scene 696 + 11 green). UNCOMMITTED on top, one commit each:
-1. sketch.rs, behaviors.rs `hover_of_press`: what `hover_by_place` lit goes out at the release (left lit, its glyph tile took the next
-   quick click: hm1219-sktools4-equal s188, -tangent, sktools-mirror t2 s150), with the test
-   `a_quick_click_beside_the_line_just_clicked_takes_its_own_line` in take_player_tests.rs. With drawing on these five match without it.
-2. take_player_tests.rs: a start's files are found (`files_dir`), a missing take panics instead of being skipped.
-3. sketch_mode.rs `in_pixel_square`: a point 8 px to the RIGHT of the pointer counts too (hm1223-polyscan s137, wrong also with drawing
-   on: the construction circle was taken for the corner); below still doesn't. Checked against patclick and dimfil in fix9.
+**b8 = agent/skasm-b8 in worktree skasm-edgemid, tip e8ac6c9970, NOT queued, all committed.** 42e24c7220 (upright edges by position),
+8a01b11d8c (a press before the hover is back goes by place), 819dd674cf (SKETCH-FILLET-GAP-ESCAPE), a18c42f9c3 (a point 8 px to the
+right counts too), 301f221e77 (what a press lit goes out at its release, with its test), e8ac6c9970 (player: start files, a missing
+take fails the run). Green 21:24: scene 696 + 11, both UI tests, the 7 worse takes and the 21 takes behind the 8 px rule.
 
-**Running at the hand-off (/root/tmp/skasm, vibe2):** unit skasm-fix8 (the two UI tests, then the 7 worse takes without drawing:
-fix8.log), then skasm-fix9 (scene tests, then patclick, dimfil, polyscan, equal: fix9.log). **When both are green:** commit the three,
-start `b9y.sh` in a unit (ymini: builds, plays all 4,076 into b9q, then selg.lst, 35 takes, with drawing on into b9g; b9y.log ends with
-"END ok, 4076 of 4076" or INCOMPLETE; b9q.cmp is against b7q.res), and the full UI suite with u7.sh. Then rebase on main and land.sh from
-skasm-edgemid. Tell psui when it is on main: its `hover_at_press` (branch psui-jump, viewport.rs) leaves sketches out on purpose, so
-the two don't overlap, and it takes b8's jump test as its pattern.
+**Running at the hand-off: unit skasm-go9 (go9.log):** the click test without its fix (it MUST fail; if it passes, the test is worth
+nothing: rewrite it), then b9y.sh on ymini (all 4,076 into b9q, then 35 takes with drawing on into b9g; b9y.log ends with "END ok, 4076 of
+4076" or INCOMPLETE; b9q.cmp is against b7q.res) beside the full UI suite on vibe2 (u7.log, u7.txt). go9 changes sketch.rs for its first
+step and puts it back: before landing, `git status` must be clean. **Then:** nothing worse without a named reason and the suite green:
+rebase on main, land.sh in a unit from skasm-edgemid, report. Tell psui when it is on main: its `hover_at_press` (branch psui-jump,
+viewport.rs) leaves sketches out on purpose, so the two don't overlap, and it takes b8's jump test as its pattern.
+vibe2's agents/skasm-edgemid (13 GB) is what go9 builds in and compares from: remove it by exact name once go9 has ended and b8 landed.
 The earlier run (b8q, 20:44) is NOT whole: 2,805 of 4,076, the player died on takes that start from a file.
 
 **The 961 takes first played today** (notsel.lst): 683 played, 643 match (399 of all stop early at a step the player can't do), 40 differ.
