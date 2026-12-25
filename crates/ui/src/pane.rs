@@ -423,6 +423,13 @@ pub fn page_foot<E: Styled>(bar: E) -> E {
     bar.bg(gpui_kit::transparent_black()).shadow(Vec::new()).border(px(0.)).border_t(line).border_color(paint(t().border.subtle))
 }
 
+/// The tables of a side panel, `left` px from its edge already: with the panel's margin on both sides. Classic's reach
+/// its edges.
+pub fn pane_tables<E: Styled>(tables: E, left: f32) -> E {
+    let pad = t().form.pad;
+    if floating() { tables.pl(px(pad - left)).pr(px(pad)) } else { tables }
+}
+
 /// A page's own ✓ button in the colours of a dialog's.
 pub fn page_accept(button: Stateful<Div>) -> Stateful<Div> {
     if !floating() {

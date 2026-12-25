@@ -758,7 +758,7 @@ impl AssemblyView {
                 }
                 if columns.is_empty() {
                     section = section.child(
-                        div().pt(px(5.)).pr(px(5.)).child(
+                        div().pt(px(5.)).pr(noshape_ui::inset(5.)).child(
                             v_flex()
                                 .p(px(14.))
                                 .rounded(noshape_ui::corner(5.25))
@@ -1080,7 +1080,7 @@ impl AssemblyView {
             };
             let kinds = [("cfg-filter-list", "list"), ("cfg-filter-checkbox", "checkbox"), ("cfg-filter-variable", "configuration variable")];
             // (44 px with a 30 px box, as the Part Studio's: live workflow 24 s20.)
-            let mut row = h_flex().joined().h(px(44.)).gap(px(6.)).px(px(4.)).child(crate::ui::glyph("filter", 16., pal.text)).child(filter_el);
+            let mut row = h_flex().joined().h(px(44.)).gap(px(6.)).px(noshape_ui::inset(4.)).child(crate::ui::glyph("filter", 16., pal.text)).child(filter_el);
             for (k, (icon, what)) in kinds.into_iter().enumerate() {
                 let only = self.ui.cfg_only_kinds[k];
                 row = row.child(
@@ -1164,7 +1164,7 @@ impl AssemblyView {
             .bg(rgb(0xffffff))
             .text_color(rgb(0x333333))
             .child(div().pt(px(4.)).child(title))
-            .child(v_flex().id("acfg-body").flex_1().min_h_0().overflow_y_scroll().child(body))
+            .child(v_flex().id("acfg-body").map(|d| noshape_ui::pane_tables(d, 0.)).flex_1().min_h_0().overflow_y_scroll().child(body))
             .child(
                 h_flex()
                     .h(px(40.))

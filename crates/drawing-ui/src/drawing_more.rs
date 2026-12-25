@@ -657,13 +657,14 @@ impl DrawingEditor {
             .text_xs()
             .border_1()
             .border_color(if closed { gpui_kit::rgb(0xd3d7d9) } else { pal.accent })
-            .when(!closed, |d| d.bg(gpui_kit::rgb(0xdbf1fa)).child("Create closed profile")).map(|d| noshape_ui::line_picks(d, !closed))
+            .when(!closed, |d| d.bg(gpui_kit::rgb(0xdbf1fa)).child("Create closed profile")).map(|d| if closed { noshape_ui::line_box(d) } else { noshape_ui::line_picks(d, true) })
             .when(closed, |d| {
                 d.child(div().text_color(pal.text_faint).child("Edit closed profile")).child(
                     h_flex()
                         .px(px(4.))
                         .gap(px(4.))
                         .bg(gpui_kit::rgb(0xe4e4e4))
+                        .map(noshape_ui::pane_pick)
                         .child("Profile")
                         // × drops the profile: drawn again from the start.
                         .child(div().id("dr-bo-profile-x").cursor_pointer().child("×").on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -748,7 +749,7 @@ impl DrawingEditor {
             .when(!picked, |d| d.text_color(pal.text_faint).child("Depth of section cut"))
             .when(picked, |d| {
                 d.child(
-                    h_flex().px(px(4.)).gap(px(4.)).bg(gpui_kit::rgb(0xe4e4e4)).child("Point").child(div().id("dr-bo-depth-x").cursor_pointer().child("×").on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    h_flex().px(px(4.)).gap(px(4.)).bg(gpui_kit::rgb(0xe4e4e4)).map(noshape_ui::pane_pick).child("Point").child(div().id("dr-bo-depth-x").cursor_pointer().child("×").on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(Panel::BrokenOut { depth_ref, .. }) = &mut this.panel {
                             *depth_ref = None;
                         }

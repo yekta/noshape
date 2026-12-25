@@ -612,7 +612,7 @@ impl DrawingEditor {
                 .left(px(self.dialog_left()))
                 // Live: 295 px with the table's properties, 210 inserting.
                 .w(px(noshape_ui::roomy_width(if editing { 295. } else { 210. }, 4.)))
-                .pb(px(6.))
+                .pb(px(noshape_ui::side_room(6.)))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
@@ -759,7 +759,7 @@ impl DrawingEditor {
                 .child(srow("Order", select("table-dlg-order", if d.bottom_to_top { "Bottom to top".into() } else { "Top to bottom".into() }, sel_w, orders).into_any_element()))
                 .child(div().pl(px(noshape_ui::side_room(10.))).pt(px(if editing { 10. } else { 4. })).text_size(px(11.)).child("Select fixed corner"))
                 // Live: properties' corners 72 px apart from 28 px in (b-ok-panel); inserting 52 apart.
-                .child(h_flex().pl(px(if editing { 28. } else { 16. })).pt(px(4.)).gap(px(if editing { 48. } else { 28. })).children(corners))
+                .child(h_flex().pl(px(noshape_ui::side_room(if editing { 28. } else { 16. }))).pt(px(4.)).gap(px(if editing { 48. } else { 28. })).children(corners))
                 .into_any_element(),
         )
     }

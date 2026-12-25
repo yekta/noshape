@@ -303,7 +303,7 @@ impl PartStudioView {
                 .map(noshape_ui::beside_pane)
                 .bg(gpui_kit::rgb(0xffffff))
                 .shadow_md()
-                .map(|d| noshape_ui::narrow_popup(d, 220.))
+                .map(noshape_ui::input_popup)
                 .text_color(pal.text)
                 // Enter commits; Esc leaves the dialog open (live).
                 // Esc closes it, also from its fields (live ui-parity config-variable-edit-definition).

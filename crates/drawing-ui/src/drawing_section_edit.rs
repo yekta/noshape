@@ -342,7 +342,7 @@ impl DrawingEditor {
         let ed = cx.entity();
         // (Marked by their tooltips: live's runner aims at them by pixel, ours by name: `ours_on`.)
         let square = |id: &'static str, on: bool, tip: &'static str| {
-            div().id(id).map(move |d| crate::ui_script::mark(d, move || format!("button:{tip}"))).size(px(26.)).flex().items_center().justify_center().border_1().border_color(gpui_kit::rgb(0xd3d7d9)).map(noshape_ui::pane_button).when(on, |d| d.bg(gpui_kit::rgb(0xcfdbe5))).cursor_pointer().tooltip(crate::ui::tooltip(tip))
+            div().id(id).map(move |d| crate::ui_script::mark(d, move || format!("button:{tip}"))).size(px(26.)).flex().items_center().justify_center().rounded(noshape_ui::corner(0.)).border_1().border_color(gpui_kit::rgb(0xd3d7d9)).map(noshape_ui::pane_button).when(on, |d| d.bg(gpui_kit::rgb(0xcfdbe5))).cursor_pointer().tooltip(crate::ui::tooltip(tip))
         };
         Some(
             v_flex()
@@ -371,7 +371,7 @@ impl DrawingEditor {
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
                 .map(|d| noshape_ui::padded(d, 200., 10.))
-                .pb(px(6.))
+                .pb(px(noshape_ui::side_room(6.)))
                 .bg(pal.dialog_bg)
                 .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
                 .map(noshape_ui::page_dialog)
@@ -404,7 +404,7 @@ impl DrawingEditor {
                                 .flex()
                                 .items_center()
                                 .justify_center()
-                                .rounded(px(noshape_ui::t().radius.small))
+                                .rounded(noshape_ui::corner(noshape_ui::t().radius.small))
                                 .border_1()
                                 .border_color(gpui_kit::rgb(0x9aa5af))
                                 .bg(gpui_kit::rgb(0xcfdbe5))

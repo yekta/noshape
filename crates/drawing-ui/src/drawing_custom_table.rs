@@ -618,7 +618,7 @@ impl DrawingEditor {
             .top(px(DIALOG_TOP))
             .left(px(self.dialog_left()))
             .map(|d| noshape_ui::padded(d, if editing { 300. } else { 210. }, 8.))
-            .pb(px(6.))
+            .pb(px(noshape_ui::side_room(6.)))
             .bg(pal.dialog_bg)
             .map(noshape_ui::drawing_card)
             .text_color(ink)
@@ -667,7 +667,7 @@ impl DrawingEditor {
                     .child(div().flex_1().min_w_0().child(select("ct-order", if d.bottom_to_top { "Bottom to top".into() } else { "Top to bottom".into() }, orders))),
             )
             .child(div().px(px(8.)).pt(px(6.)).text_size(px(11.)).child("Select fixed corner"))
-            .child(h_flex().pl(px(15.)).pt(px(5.)).gap(px(26.)).children(corners));
+            .child(h_flex().pl(px(noshape_ui::padded_side(15., 8.))).pt(px(5.)).gap(px(26.)).children(corners));
         // The pickers sit beside the dialog.
         let picker = d.picker.clone().filter(|pk| *pk != Picker::Studio).map(|pk| self.render_custom_picker(pk, &mine, &ws, cx));
         Some(div().absolute().top_0().left_0().child(dlg).children(picker).into_any_element())

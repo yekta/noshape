@@ -978,7 +978,7 @@ impl VariableStudioView {
                 .right(px(10.))
                 .bg(crate::theme::p().panel)
                 .shadow_md()
-                .map(|d| noshape_ui::narrow_popup(d, 220.))
+                .map(noshape_ui::input_popup)
                 .text_color(pal.text)
                 .on_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| {
                     if e.keystroke.key == "enter" {

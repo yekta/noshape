@@ -69,6 +69,11 @@ pub fn studio_sheet<E: Styled>(sheet: E) -> E {
     sheet.ml(px(left)).mr(px(t.shell.side)).p(px(t.space.xs)).bg(paint(t.surface.panel)).rounded(px(t.radius.panel)).shadow(shadow(|s| &s.panel))
 }
 
+/// The room of a page's own [`toolbar_card`], where no studio gives it one.
+pub fn page_toolbar(bar: impl IntoElement) -> AnyElement {
+    if floating() { toolbar_slot(div()).child(bar).into_any_element() } else { bar.into_any_element() }
+}
+
 /// Whether the toolbar runs over the [`rail`] too, which then starts below it (nothing stands between them).
 pub fn set_toolbar_over_rail(over: bool) {
     OVER_RAIL.with(|c| c.set(over && floating()));

@@ -1495,11 +1495,11 @@ impl PartStudioView {
         // body has 5 px padding).
         // Live (183): a 44 px row; 15 px funnel 10 px in, a 30 px box from
         // x 39, the three toggles 36 px apart, ⋯ 3 px from the edge.
-        let mut col = v_flex().mx(px(-5.)).mt(px(-5.)).child(
+        let mut col = v_flex().mx(px(-5.)).mt(px(-5.)).map(|d| noshape_ui::pane_tables(d, 6.)).child(
             h_flex()
                 .h(px(44.))
-                .pl(px(8.))
-                .pr(px(3.))
+                .pl(noshape_ui::inset(8.))
+                .pr(noshape_ui::inset(3.))
                 .child({
                     // Live 1712: the funnel ("Filter configuration inputs")
                     // lists the filter commands; one puts its prefix in the box.
@@ -1627,7 +1627,7 @@ impl PartStudioView {
         if usages.is_empty() {
             self.ui.cfg_note.push(NO_FEATURES_CONFIGURED);
             return section.child(
-                div().pt(px(5.)).pr(px(5.)).child(
+                div().pt(px(5.)).pr(noshape_ui::inset(5.)).child(
                     v_flex()
                         .p(px(14.))
                         .rounded(noshape_ui::corner(5.25))
@@ -2606,6 +2606,7 @@ impl PartStudioView {
             // Live 600: the empty state.
             return v_flex()
                 .mx(px(-5.))
+                .map(|d| noshape_ui::pane_tables(d, 6.))
                 .children(excluded_note)
                 .child(header)
                 .child(
@@ -2773,6 +2774,7 @@ impl PartStudioView {
         }
         v_flex()
             .mx(px(-5.))
+            .map(|d| noshape_ui::pane_tables(d, 6.))
             .children(excluded_note)
             .child(header)
             .child(

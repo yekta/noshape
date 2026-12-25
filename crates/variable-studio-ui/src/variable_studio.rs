@@ -1023,6 +1023,7 @@ impl VariableStudioView {
                     .when(!self.help_open, |b| b.border_l_0())
                     .bg(rgb(0xffffff))
                     .border_color(if self.help_open { pal.accent } else { rgb(RULE) })
+                    .map(noshape_ui::pane_button)
                     // ▴: the popover opens upward (live document/12, 42).
                     .child(h_flex().gap(px(4.)).child(crate::assets::icon("help", 20., cx)).child(os::glyph(os::GLYPH_CARET_UP, 7., pal.text)))
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -1883,13 +1884,14 @@ impl VariableStudioView {
                     cx.propagate();
                 }
             }))
-            .bg(rgb(0xffffff))
-            .child(crate::ui::toolbar().child(crate::ui::undo_redo(&self.doc, cx)))
+            .bg(if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().surface.app) } else { rgb(0xffffff).into() })
+            .child(noshape_ui::page_toolbar(crate::ui::toolbar().child(crate::ui::undo_redo(&self.doc, cx))))
             .child(
                 h_flex()
                     .flex_1()
                     .min_h_0()
                     .items_start()
+                    .map(noshape_ui::studio_sheet)
                     .children(config_box)
                     .child(
                         v_flex()

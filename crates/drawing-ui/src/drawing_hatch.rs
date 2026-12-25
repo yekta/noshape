@@ -346,7 +346,7 @@ impl DrawingEditor {
         let editing = d.edit.is_some();
         let picked = d.sections.as_ref().is_some_and(|l| !l.is_empty());
         let none = pattern == NO_PATTERN;
-        let row = |label: &'static str, body: AnyElement| h_flex().h(px(34.)).pl(px(5.)).child(div().w(px(56.)).text_size(px(11.5)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(px(34.)).pl(noshape_ui::inset(5.)).child(div().w(px(56.)).text_size(px(11.5)).child(label)).child(body).into_any_element();
         // Profile tools (live: circle ▾, rectangle ▾, spline, polygon).
         let cur = match &self.tool {
             Tool::Sketch { tool, .. } => Some(*tool),
@@ -589,7 +589,7 @@ impl DrawingEditor {
         };
         let color = h_flex()
             .h(px(34.))
-            .pl(px(5.))
+            .pl(noshape_ui::inset(5.))
             .gap(px(8.))
             .child(div().w(px(48.)).text_size(px(11.5)).child("Color"))
             .child(swatch)
@@ -628,7 +628,7 @@ impl DrawingEditor {
             )
             .w(px(150.))
             .h(px(100.))
-            .ml(px(45.))
+            .ml(px(noshape_ui::padded_side(45., 59.)))
         };
         let ok_disabled = if section_mode { !picked } else { d.profiles.is_empty() };
         let show_style = !section_mode || picked;
@@ -662,7 +662,7 @@ impl DrawingEditor {
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
                 .map(|d| noshape_ui::padded(d, 268., 9.))
-                .pb(px(9.))
+                .pb(px(noshape_ui::side_room(9.)))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
@@ -698,7 +698,7 @@ impl DrawingEditor {
                     e.child(tabs)
                         .child(div().px(px(9.)).child(row("Pattern", pattern_btn)))
                         .when(!general && !none, |e| e.child(div().px(px(9.)).child(row("Scale", combo("hd-scale", "Scale", &d.scale, scales)))).child(div().px(px(9.)).child(row("Angle", combo("hd-angle", "Angle", &d.angle, angles)))))
-                        .when(!none, |e| e.child(div().px(px(9.)).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xe0e0e0))).child(color)))
+                        .when(!none, |e| e.child(noshape_ui::padded_last(div(), 9.).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xe0e0e0))).child(color)))
                         .child(div().pt(px(4.)).child(preview))
                 })
                 .into_any_element(),

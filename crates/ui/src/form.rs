@@ -49,6 +49,16 @@ pub fn narrow_popup<E: Styled>(frame: E, width: f32) -> E {
     if floating() { narrow_form(frame, width) } else { frame.w(px(width)) }
 }
 
+/// The [`narrow_popup`] of a configuration's input: room for the five kinds of a variable, and as much under the last
+/// field as beside it.
+pub fn input_popup<E: Styled>(frame: E) -> E {
+    if !floating() {
+        return narrow_popup(frame, 220.);
+    }
+    let t = t();
+    narrow_popup(frame, 244.).pb(px(t.form.pad - t.space.xxs))
+}
+
 /// The [`form_header`] of a [`narrow_form`], from edge to edge.
 pub fn narrow_header() -> Div {
     let header = form_header();
@@ -66,6 +76,11 @@ pub fn padded<E: Styled>(frame: E, width: f32, own: f32) -> E {
 /// Beside a row of a [`padded`] dialog of `pad` px that has `own` there in Classic, in line with the rest.
 pub fn padded_side(own: f32, pad: f32) -> f32 {
     if floating() { pad } else { own }
+}
+
+/// The last row of a group in a [`padded`] dialog: its line ends in line with the settings, not at the dialog's edge.
+pub fn padded_last(row: Div, own: f32) -> Div {
+    if floating() { row.mx(px(own)) } else { row.px(px(own)) }
 }
 
 /// The header of a [`padded`] dialog with the same `own`.
@@ -103,6 +118,7 @@ pub fn list_header(header: Div) -> Div {
         .h(px(look.height))
         .pl(px(look.left))
         .pr(px(look.right))
+        .gap(px(look.gap))
         .border_color(paint(look.line))
         .bg(paint(look.fill))
         .text_size(px(look.size))
