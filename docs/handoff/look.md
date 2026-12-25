@@ -1,4 +1,4 @@
-# look: handoff (2026-12-25, 19:26 UTC)
+# look: handoff (2026-12-25, 19:32 UTC)
 
 Owns the icons, the 3D view's look and the view cube, and the new look of Documents, Preferences, company settings, history, releases, Feature Studio, section view, Isolate, the analysis panels, tool search, shortcuts, help
 (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`). The new look shows only with `NOSHAPE_THEME=light|dark`; Classic is to stay v0.4.111's, pixel for pixel.
@@ -23,13 +23,18 @@ Owns the icons, the 3D view's look and the view cube, and the new look of Docume
   bar; Documents' icon rooms, tops and headers. The lead: this matters most to the user.
 - Failed: `new_look_tests::hovered_and_selected_show_at_once` ("an edge no longer selected", one colour seen). Read from the code, NOT reproduced: the test gave the
   last frame 0.6 s, the land host draws in software. Fourth commit `cf629e9b24`: it waits until no frame is pending. **Before landing: that test 20 times in a row**
-  (the lead), and once with a frame made slow, old test against new, to prove the cause. Unit `look-sg` waits on ymini -> `/root/look-scratch/sg.finished`.
+  (the lead), then old test against new with frames slowed to 0.9 s, to prove the cause; **if the old one doesn't fail then, the cause is another: don't land, find it**
+  (the lead). Both in `/root/look-scratch/prove.sh`, unit `look-prove` on ymini -> `prove.finished` ("RESULT …" lines); `look-sg` before it only builds and runs once.
+  Holds: `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` in worktree look-shadow. Don't edit that worktree while `prove` waits or runs.
 - When landed: remove worktree look-shadow and `~/noshape-host/agents/look-shadow` on ymini. Mac window buttons not seen on a real Mac.
 
-## NOW 2: my screens onto the five sizes and the rounding scale, once design's scale is on main
+## NOW 2: things drawn twice, my screens ready for the five sizes (the lead, ~19:30: don't wait for design's scale)
 
-List of things drawn twice: `/root/lead-scratch/design/drawn-twice-look.md`. The history filter panel can be done before (start_window.rs `render_history_filter`,
-history_panel.rs `render_filter_panel`: history's is the newer one, it has the new look's widths and rooms).
+"Finish the list of things drawn twice, and prepare your screens with today's theme tokens: Preferences, company settings, history, releases and Feature Studio."
+List with its state: `/root/lead-scratch/design/drawn-twice-look.md`. On branch `agent/look-panels`, four new commits: one history filter panel (app-core
+`history_filter_panel.rs`), `ui::fold_arrow`, page names and "nothing here" lines, `os_ui::search_field`. The style guard passes; **clippy waits on ymini2** (unit `look-hf2`
+-> `hf.finished`: app-core, history, start, ui, feature-studio-ui, noshape; release-ui still to be checked). Not seen in a picture yet: Classic must stay as v0.4.111
+(one wanted difference: Documents' filter lists open under their field, as live, not at the pointer; tell the lead with the pictures).
 
 ## Icons: STOPPED (the lead, ~19:26: the user rejected the new set too)
 
