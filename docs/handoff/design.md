@@ -9,9 +9,10 @@ component". Order (lead, 12-25 17:1x): A lands first, then B in small lands (cra
 after A and again after B. Classic pixel for pixel. Output of commands: 40 lines, 160 characters.
 
 ### A. Ring, menu's place, Create: `agent/design-ring` (noshape-wt/design-ring) `1d51eb3386`, one commit on main. What it holds: this file at `3c14b00228`
-- An earlier state passed clippy and all UI crates' tests on ymini but three new tests, all three fixed since. New since then: the "+" and the Tab
-  manager button take the tabs' shape (`tab_bar_button`, `rail_foot_button`; the "+" drew a grey block of the whole bar), a test for a menu
-  under and above its button (start_feel_tests.rs), Create 203 wide. These are not compiled yet: `ringt2.log` (ymini, waiting, has this commit).
+- `1d51eb3386` passes clippy and all tests of theme, ui and start-ui on ymini (18:50; with the new test of a menu under and above its button). All other
+  UI crates' tests passed at `4387003ea3`. New since then and not compiled yet: in crates/app the "+" and the Tab manager button take the tabs'
+  shape (`tab_bar_button`, `rail_foot_button`; the "+" drew a grey block of the whole bar). Clippy and tests of app and app-core wait on ymini
+  (`ringa.log`).
 - Seen at 200 %, light and dark: Create open is right (4 px, in line, no ring), the ring is concentric. Unit `design-ringapp` builds this commit ->
   spark `~/tmp/design/ring2` and then takes the pictures of `l200.txt` again (`hidpi.sh`; ten scenes with Tab onto Create, Fillet's menu, the
   Tab manager) -> spark `~/tmp/design/hd/{light,dark}`, a copy in `/root/design-scratch/hd/`.
