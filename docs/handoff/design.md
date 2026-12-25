@@ -20,7 +20,7 @@ c. **Error mark**: `mark_room` (row.rs), 3 px before the name in mate and patter
 - **Waiting for live2**: psui asked at 04:11 (end of /root/lead-scratch/relay/live2-c153-0750.md); no answer at 04:28. Don't ask twice.
   - Live waits: keep the code, land the tests below as they are.
   - Live lights at once: drop `covered` for a pane that closed (ask for the hover at the pointer's place), turn the test's "nothing lit under the still pointer" round, land.
-- **Tests, not yet green**: worktree design-panehover (from main; agent/design-panehover = parked/design-panehover `b4785fa139`), one per studio, `a_pane_of_the_strip_darkens_the_part_and_closed_lights_it_at_the_first_move`, every button of each strip. They run on ymini since 04:25 (task `bacb5b777`, log /root/design-scratch/panehover1.log). Don't land before they pass.
+- **Tests, green in both studios (ymini, 04:40)**: worktree design-panehover (from main; agent/design-panehover = parked/design-panehover `881fba1e85`), `a_pane_of_the_strip_darkens_the_part_and_closed_lights_it_at_the_first_move`, every button of each strip. They hold today's behaviour (nothing lit until the pointer moves). Only live2's answer is missing: hm1225-asm-bomclose, two takes, announced 04:30 in the same relay file. The assembly's strip is in the FRONT layer: tests that need it open with `open_from_top_on(.., true, ..)`.
 
 ## Closed since the last handoff
 - Player fix on main (`e8f4473913`), its worktree removed. look knows; its Classic compares keep dark in the preferences, because v0.4.111 doesn't have the fix.
