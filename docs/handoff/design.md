@@ -1,32 +1,37 @@
-# design: current state (2026-12-25 19:53 UTC)
+# design: current state (2026-12-25 20:38 UTC)
 
 **Output rule (lead)**: at most 40 lines per command, cut to 160 characters (`| cut -c1-160 | head -40`), only the lines of a file needed.
 
-## STATE 2026-12-25 19:53 UTC (newest; wins over what follows)
-Nothing landed since 19:47. Still waiting, not started: `design-pcre` (spark's queue, the ring's last compare), `merga` (first in ymini's queue) and
-`mergb` (first in ymini2's); both logs are empty until then. They test `15a0d331aa`, WITHOUT the step below.
-- **19:56**: `merga` failed to compile: `measure.rs` called `m()` under a local `m` (in `2c07481c40`, my mistake). Fixed in both branches:
-  design-scale, and design-ui `d5e0722eb6`. `mergb` (ymini2) has the old tree and will fail the same way: ignore it. `stepa.log` (ymini) runs clippy
-  of all UI crates and the tests of the small ones and Part Studio at `d5e0722eb6`, the new step included; assembly and drawing tests come after.
-- **New step, `f66462cd2a` on noshape-wt/design-ui (= `parked/design-screens`), syntax checked only: NOT compiled, no test run, not seen.**
-  - crates/ui: `xs/sm/md/lg/xl(own)` = a step's height, `own` in Classic; `on_scale(item, steps)` puts an item a screen measured itself on the
-    nearest step (height, square width, rounded corners; joined corners stay square; lower than 20 or over 1.1 x the last step: left alone).
-    Used inside `pane_button`, `page_primary`, `page_danger`, `page_toggle`, `input_box` (sm or md; content kept in the middle by top room) and
-    `pane_line` (md, lg, xl). So 103 buttons, 169 inputs and 96 rows of ALL screens change, look's too: tell look when it lands.
-  - history_panel.rs (look's file, tell look): `ROW_H`/`CHANGE_H` are now `row_h()`/`change_h()` (48 and 32 in the new look), as its rows are
-    placed by those numbers and `pane_line` now sets the height.
-  - part-studio-ui: 178 typed-in heights moved by `cv/steps.py` by rule (icon buttons xs/sm/md; rows 24..36 md, 37..44 lg, higher xl), and 15
-    by hand in feature_dialog.rs. Look for: rows whose box has a fixed height (popovers, dialogs) now overflowing; text rows grown for nothing.
-  - new_look_tests.rs `every_box_of_the_part_studio_stands_on_the_scale`: opens every feature's dialog, light and dark, and lists each filled or
-    outlined box (also under the pointer in six dialogs) off the steps, with the nearest name and place. It WILL fail at first: its list is the
-    work list. Two test-only helpers in vendor/gpui-pre test_context.rs: `pointer_areas`, `named_areas`.
-  - step_tests.rs: five more items (a screen's button, small button, main button, row, row of two lines).
-- **Next**: compile and test it (freeze design-ui first; one ticket per Mac, so after merga/mergb), fix what the list shows, lower the counts in
-  crates/app/tests/style_guard.txt (kind "height" fell), then pictures as crops and the Classic compare.
-- `python3 /root/design-scratch/cv/left.py <tree> <crate> [file]` lists what still has a height of its own (assembly-ui, drawing-ui next).
-- Left out on purpose: tables (config_panel, custom_tables, sheet_metal_panel, config_ids, input_propagation, behaviors' regeneration times):
-  DESIGN.md says table rows are sm 28, they are 34 to 36 today and hold fields and buttons, and "click areas never get smaller".
-  **decision needed: tables one edits in: sm 28 as written, or md 32?** Also left: dialog tabs of 44 to 46, marks over the 3D view.
+## STATE 2026-12-25 20:38 UTC (newest; wins over what follows)
+Nothing landed since 19:47. Everything new is on noshape-wt/design-ui = `parked/design-screens`, head `0e74c6bc40`, clean and pushed.
+- **Tested**: `stepa` (ymini, `d5e0722eb6`): clippy of all UI crates without a warning in our code; tests of theme, app-core, app, start, preferences,
+  history, release, feature and variable studio pass; Part Studio 1440 pass. Two tests failed, both new: the Part Studio's ruler test (its list is
+  worked off below, not run again yet) and `every_item_has_one_of_the_five_heights` (it lacked `gpui_kit::init`, added). Assembly and drawing: not run.
+- **Three commits since, syntax checked only:**
+  - `9a2c5e2852`: about 400 heights of assembly-ui, drawing-ui and the Part Studio's tables on the steps (`cv/steps.py`). Tables: rows up to 28 are sm,
+    30 to 37 md (my choice, the lead hasn't answered; tell the lead). A 34 cell in a 35 row are now both 32: look whether a cell covers its line.
+  - `84c6cfc513`: form tabs (sm items, 2 px room, lines of a wrapped row 2 apart), switches 20 high, key caps 20, the tools at the bottom right 32
+    (bar 40), the camera button's rounding, an empty array field 32. The ruler is now `noshape_ui_test_support::ruler::Ruler` (accepts a fill 2 px lower than
+    its step, as list fills stand apart); new tests `every_box_of_the_{assembly,drawing}_stands_on_the_scale` also click every tool in the bar.
+    They will fail at first: their lists (`OFF h … r … w …`) are the work lists.
+  - `0e74c6bc40`: `menu_row` and `menu_button` in crates/ui: the rows of every hand-made menu (md, 4 px room, line included); `list_item` puts its row on
+    the step by itself. Touches look's release-ui (6 rows, numbering_prefs) and start-ui (1 row): tell look when it lands. history's branch menu still uses
+    `pane_line` in a menu (5 px beside, not 4): look's.
+  - **Not committed: none.** The guard's counts are lowered (app-core 140, assembly 66, drawing 115, part-studio 146, variable-studio 67).
+- **Running, all on the frozen copy at `84c6cfc513`** (so without `0e74c6bc40`), logs in /root/design-scratch, empty at 20:37 (queued):
+  `stepb.log` (ymini2: ui, theme, app-core, then all assembly and drawing tests), `stepc.log` (ymini: the ruler, clippy, all Part Studio tests).
+- **On spark**: unit `design-app3` builds the app of `84c6cfc513` into `~/tmp/design/ring2` (waits in the build queue; `ringapp.log`, `app3.out`). My old
+  `hidpi.sh` ticket in the replay queue then takes the 200 % pictures of l200.txt with it, as it sees a newer app; without one it ends at once.
+  They land in spark `~/tmp/design/hd/{light,dark}`; unit `design-ringapp` holds that ticket. `design-pcre` (the ring's last compare) waits behind it.
+- **Next**: (1) `pcre.out`: clean or only a caret, clock or tooltip -> land design-ring. (2) stepb/stepc: fix, work off the lists, freeze `0e74c6bc40` or later
+  and run again. (3) Add to the Part Studio's ruler test: `measure_tools` (the tool menus) and right-click menus. (4) Pictures as crops of at most 800 x 600:
+  tool menu, dropdown, right-click, feature list, Extrude, tab bar, tables, dialogs with a fixed height; then the Classic compare; land theme + ui first.
+- The lead's four points: (1) library popups take our menu (`Theme::menu`), not seen in a picture yet; (2) the Create menu's flat icons done; (3) the edge
+  measured in line; (4) the row's fill under the menu is the folder tile's resting fill (look's), not a hover.
+- **Left out on purpose**: dialog tabs of 44 to 46, marks over the 3D view, swatches, tooltips of mates (assembly_flyout), the drawing's ruler, text lines under 24.
+- `python3 /root/design-scratch/cv/left.py <tree> <crate> [file]` lists what still has a height of its own.
+- Helpers from `f66462cd2a`: `xs/sm/md/lg/xl(own)` = a step's height, `own` in Classic; `on_scale(item, steps)`; `pane_button`, `page_primary`, `page_danger`,
+  `page_toggle`, `input_box` and `pane_line` use it, so buttons, fields and rows of ALL screens change (tell look). history_panel.rs has `row_h()`/`change_h()`.
 
 ## STATE 2026-12-25 19:47 UTC (newer than what follows)
 Rule (lead): look at pictures only as crops of at most 800 x 600, never whole windows. Output at most 40 lines of 160 characters.
