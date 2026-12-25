@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-25 09:03)
+# QA handoff (agent qa; current state only, updated 2026-12-25 09:11)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,21 +7,17 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-25 09:03 UTC)
-v0.4.113 is out. **Now: main b1e3f68935 (s = b1e3f689) against v0.4.113 for the 17:00 release; the lead names the candidate around 11:00** (expected in it: skasm's stack, psui's triad, core-reach, look-screens, bool-endless). Alerts /tmp/lead/qa-alerts are read up to line 2989 (never grep them by "09:": every day is in there). Waiter: bin/wait5.sh, armed 08:59.
+## RESUME HERE (12-25 09:11 UTC)
+v0.4.113 is out. **Now: main b1e3f68935 (s = b1e3f689) against v0.4.113 for the 17:00 release; the lead names the candidate around 11:00** (expected in it: skasm's stack, psui's triad, core-reach, look-screens, bool-endless). Alerts /tmp/lead/qa-alerts are read up to line 2997 (never grep them by "09:": every day is in there). Waiter: bin/wait5.sh, armed 09:10.
 
 **OCCT 0043-0046 were installed everywhere at 07:25** (old files: *.pre0043). macOS CLI of main: with them. Linux CLIs, vibe2 ~/keep/qa/clis: b1e3f689 with, b1e3f689-lib0042 without, fb6ed549 = v0.4.113.
 
-**First: do the Shells of c2-config-parts-sprockets really get slower? (the lead: it holds the release if real)** never43 (one run each, busy ymini2, compat/b1e3f689-never43.txt), four 1 mm Shells outwards, Error in v0.4.113: 45 -> 260 s, 20 -> over 300 s, 114 -> over 300 s, 57 -> 108 s. So far it does NOT repeat:
-- vibe2, face (0, 0, 1.4), CPU: v0.4.113 96.3 s, main without the patches 96.8 s, with them 97.7 s (41-43 s wall). No perf on vibe2 (paranoid 4), so CPU time instead of instructions.
-- vibe2, face (-7.0811, 17.0954, 0): v0.4.113 70.8 s, without the patches 76.1 s, with them still running. ymini2, the same face, twice in turns: v0.4.113 52.1 and 68.4 s, main 47.2 and 46.9 s.
-- Running: qa-spro (ymini2, all four, twice; compat/b1e3f689-spro.raw), qa-sprolib2 (vibe2, all four, three CLIs; compat/sprolib2.raw), qa-endcli (builds bool-endless 6139acf9 for Linux and macOS, then the four; compat/endcli-6139acf9-*.log, sprolib2-end.raw, 6139acf9-spro.raw). Each writes an alert.
-- Then: tell the lead and bool and file the ticket (none yet). If the patches are to blame: take them out one at a time, OSD_ThreadPool (libTKernel.a) first; no fix by 11:00 = the lead puts .pre0043 back.
+**Sprocket Shells: bool's now** (it counts instructions on ymini2 for v0.4.113, main and bool-endless, tells the lead and files a ticket if one is needed). It looks like the busy machines, not 0043-0046. qa-spro, qa-sprolib2 and qa-endcli are stopped; nothing of mine is left to run.
 
-**Second: core's fix of the slow refusals and the slit, 75ae248b2a (branch parked/core-regr; ab54cab402 and 9ef11a0a6d are dropped).** Unit qa-corecli-75ae248b runs bin/refix.sh (compat/refix-75ae248b-{slow,dh,picks}.txt, shellbody/fil-75ae248b.txt), bin/slow3.sh (six refusals alone on ymini, five times: -slow3.txt) and bin/sizes.sh (compat/75ae248b-sizes.txt). For the next sha: `bin/refix.sh <full sha>`, or bin/corecli.sh <sha> <core's worktree on ymini2> when core has built it there (it checks the source against the sha).
-- So far: cli-draft-segv 2 mm good (0.35-0.42 s against 2.1 s, busy); **c2-config-parts-linear-rail 2 mm with propagation still over 100 s** (v0.4.113 1.7 s), told core 09:01. The lead: linear-rail and screws are skipped until core's next commit.
-- The lead's order: linear-rail ends, Fillet 4 of cli-draft-hang, neg972 without open edges, the slower refusals, the 61 newly Ok picks (how many are lost; that's fine if v0.4.113 refused them too and it's quick). Watch the 37 newly Ok at 2 and 0.5 mm too (compat/b1e3f689-sizes.txt). All right = tell core it may queue; anything wrong = core and the lead at once.
-- Limit (DECISIONS): an Error in both versions may take 0.3 s longer. extension-spring and crash957 pass; config-parts-screws, linear-rail 0.5 and 2 mm, draft-segv 2 mm and Fillet 4 must come back. Tickets FILLET-DRAFT-HANG-SPEED, FILLET-SLIT-NEG972.
+**First: core's next commit** (branch parked/core-regr; it sends the full sha and its worktree on ymini2). Then `bin/corecli.sh <full sha> <worktree>` as unit qa-corecli-<s> takes core's own CLI, or `bin/refix.sh <full sha>` builds one. Results: compat/refix-<s>-{slow3,dh,picks,slow}.txt, shellbody/fil-<s>.txt, compat/<s>-{core14,slow11,sizes}.txt.
+- The lead's order: linear-rail 2 mm, Fillet 4, neg972, screws alone, the 61 newly Ok picks. An Error in both versions may take 0.3 s longer. All right = tell core it may queue; anything wrong = core and the lead at once.
+- **75ae248b2a (reported 09:11): only c2-config-parts-linear-rail 2 mm with propagation is wrong**, over 60 s against 0.46 s. Alone, median of five: Fillet 4 0.127 -> 0.102 s, screws 0.50 -> 0.69, crash957 0.03 -> 0.25, extension-spring 0.07 -> 0.07, linear-rail 0.5 mm 0.56 -> 0.38, draft-segv 2 mm 0.19 -> 0.17. neg972 closed. 59 of the 61 still Ok (c2-rib-wrap's two fail in v0.4.113 too). 2 and 0.5 mm: 0 worse, 35 newly Ok. core's 12 refused picks (shellbody/core14.list) all fail in v0.4.113 as well, quickly: no block.
+- Tickets FILLET-DRAFT-HANG-SPEED and FILLET-SLIT-NEG972 close when the fix is on main.
 
 **Results (main b1e3f689 against v0.4.113)**
 | check | result |
@@ -38,13 +34,13 @@ v0.4.113 is out. **Now: main b1e3f68935 (s = b1e3f689) against v0.4.113 for the 
 | slower refusals alone, five times | extension-spring 0.06 -> 0.31, crash957 0.03 -> 0.25, screws 0.50 -> 1.17 s |
 | feature times, 4288 features (Mac) | 1 slower: cli-draft-hang Fillet 4 |
 
-**Not done:** the picture compare. v0.4.113's pictures are being taken (qa-look-base113; vibe2 ~/keep/qa/look-0.4.113, 269 of 336 runs at 09:02; again5.sh runs, again6.sh is left); main's come with the candidate.
+**Running:** the picture compare of main b1e3f689 (no app code on main since), unit qa-look-main (bin/lookmain.sh: builds main's app on vibe2, then lookv3.sh; result suites/oldlook/b1e3f689.txt). v0.4.113's pictures: 321 of 336 at 09:09, again6.sh is taking the rest (qa-look-base113).
 
 **vibe2's slot:** look-base again5 and again6.sh, bool's two; the older takes only after the cut.
 - **72 older takes:** stopped, 13 or more have results. After the cut: `bash ~/keep/qa/againslot.sh` on vibe2 queues what is left (needs left.list), then start bin/againread.sh (unit qa-againread) -> suites/main1224/fb6ed549-again.txt.
 - qa-nextapp (main's app once the takes are through) is stopped too: the candidate's app comes from lastround.sh.
 
-**For the candidate:** `bin/start114.sh check`, then `bin/start114.sh <full sha> <CI run>` (v0.4.113 as baseline; cand1225.sh, last113.sh, lookv3.sh). At 07:08 only the look pictures were missing. ymini2's Shell pick set is rebuilt (qa-cut/qa-shells, 55 documents, 1688 picks). New takes on main since v0.4.113: suites/main1224/new-1225.list (42), not played. compat okerr against rel-0.4.113-status.jsonl (complete, 0 against v0.4.112).
+**For the candidate:** `bin/start114.sh check`, then `bin/start114.sh <full sha> <CI run>` (v0.4.113 as baseline; cand1225.sh, last113.sh, lookv3.sh). At 07:08 only the look pictures were missing. ymini2's Shell pick set is rebuilt (qa-cut/qa-shells, 55 documents, 1688 picks). New takes on main since v0.4.113: suites/main1224/new-1225.list (42), not played. compat okerr against rel-0.4.113-status.jsonl (complete, 0 against v0.4.112). Since 09:09 start114.sh also starts qa-cand43-<s> (core14, slow11, never43 with 300 s, sizes) and lastround.sh plays new-1225.list first. Only the last look pictures were missing at 09:06.
 - The candidate must be built after 07:25 (0043-0046).
 - Exempt picks: 33 of core's list (DECISIONS 12-25); the 34th, the standoffs' circle, stays open.
 
