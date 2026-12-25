@@ -870,11 +870,13 @@ fn qa_plate_shell_path() {
 
 /// The shell corpus's cases (~/agents/bool-corpora/shellcorpus on the vibe hosts: cases/<name>.brep + .txt as
 /// NOSHAPE_DUMP_OPS writes them; those listed in its `taken`, else all), each shelled with and without the direct walls,
-/// best of 3: one line each way.
+/// best of 3: one line each way. The run without them is a process of its own: its settings hold for a whole process, and
+/// the nightly's other Shells beside it failed by them.
 /// `tools/tiers/perf.sh -p noshape-kernel --test all -- shell::shell_corpus_time --ignored --nocapture --test-threads=1`
 #[test]
 #[ignore = "T2 bench: needs ~/agents/bool-corpora/shellcorpus"]
 fn shell_corpus_time() {
+    const SLABS: &str = "NOSHAPE_TEST_SHELL_SLABS";
     let dir = std::path::PathBuf::from(format!("{}/agents/bool-corpora/shellcorpus", std::env::var("HOME").unwrap_or_default()));
     let names: Vec<String> = match std::fs::read_to_string(dir.join("taken")) {
         Ok(t) => t.lines().map(str::to_string).filter(|l| !l.is_empty()).collect(),
@@ -885,17 +887,7 @@ fn shell_corpus_time() {
             v
         }
     };
-    let run = |direct: bool| {
-        // SAFETY: the bench is single-threaded (--test-threads=1); the kernel reads these per call.
-        unsafe {
-            if direct {
-                std::env::remove_var("NOSHAPE_SHELL_NO_QUADRICS");
-                std::env::remove_var("NOSHAPE_SHELL_NO_PLANES");
-            } else {
-                std::env::set_var("NOSHAPE_SHELL_NO_QUADRICS", "1");
-                std::env::set_var("NOSHAPE_SHELL_NO_PLANES", "1");
-            }
-        }
+    let run = || {
         let (mut total, mut vols) = (0.0, Vec::new());
         for n in &names {
             let body = read_brep(&dir.join(format!("cases/{n}.brep"))).unwrap();
@@ -917,14 +909,22 @@ fn shell_corpus_time() {
         }
         (total, vols)
     };
-    let (slab_ms, slab_v) = run(false);
-    let (direct_ms, direct_v) = run(true);
-    let same = slab_v.iter().zip(&direct_v).all(|(a, b)| (a - b).abs() <= 1e-9 * a.abs().max(1e-12));
-    println!("shell corpus: {} cases taken; slabs {slab_ms:.1} ms, direct {direct_ms:.1} ms (best of 3 each); volumes {}", names.len(), if same { "the same" } else { "DIFFER" });
-    unsafe {
-        std::env::remove_var("NOSHAPE_SHELL_NO_QUADRICS");
-        std::env::remove_var("NOSHAPE_SHELL_NO_PLANES");
+    let (ms, vols) = run();
+    if std::env::var_os(SLABS).is_some() {
+        println!("{SLABS} {ms} {}", vols.iter().map(f64::to_string).collect::<Vec<_>>().join(" "));
+        return;
     }
+    let out = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["shell::shell_corpus_time", "--exact", "--ignored", "--nocapture"])
+        .envs([(SLABS, "1"), ("NOSHAPE_SHELL_NO_QUADRICS", "1"), ("NOSHAPE_SHELL_NO_PLANES", "1")])
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{}: {}", out.status, String::from_utf8_lossy(&out.stderr));
+    let text = String::from_utf8_lossy(&out.stdout);
+    let line = text.lines().find_map(|l| l.split_once(SLABS)).expect("the slabs' line").1;
+    let slabs: Vec<f64> = line.split_whitespace().map(|x| x.parse().unwrap()).collect();
+    let same = slabs.len() == vols.len() + 1 && slabs[1..].iter().zip(&vols).all(|(a, b)| (a - b).abs() <= 1e-9 * a.abs().max(1e-12) || a.is_nan() && b.is_nan());
+    println!("shell corpus: {} cases taken; slabs {:.1} ms, direct {ms:.1} ms (best of 3 each); volumes {}", names.len(), slabs[0], if same { "the same" } else { "DIFFER" });
 }
 
 /// Parasolid refuses to shell a solid with a void, a box or a cylinder void in a plain block alike (live 1757: "Could

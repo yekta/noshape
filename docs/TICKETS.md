@@ -344,7 +344,7 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
 - [ ] P3 **SHELL-MARCH-SHARED-FOOT (bool, 12-24)** No fault today, a trap: shell.cpp's parallel loop over march_edge hands every thread the same `quad::Surf`s, whose `sas`, `hint` and `nearest` change at each read. The loop never reads those three; a change there that does would race. Give each thread its own (as `own_surfaces` does) or take the three out of the struct.
 - [ ] P3 **T2-BOOL-CORPUS-RECORDINGS (bool)** OURS against old recordings (mostly OCCT's), not live. The same test on spark: 273 of 1838 cases differ, 251 of them in
   face history only; 22 in geometry, two of those invalid (the row above). The rest needs new recordings before the test says anything. Its full run was on spark only.
-- [ ] P3 **T2-SCREW-THREAD-OCCT-REFERENCE (bool)** the REFERENCE fails, ours is right (qa's first report, a P1 "inside out", was wrong). kernel
+- [x] P3 **T2-SCREW-THREAD-OCCT-REFERENCE (bool)** **Fixed 12-25: the test accepts the refusal.** the REFERENCE fails, ours is right (qa's first report, a P1 "inside out", was wrong). kernel
   `bool_patterns::a_screws_thread_cut_as_fast_as_occts`: our cut succeeds; the OCCT run it is timed against (`timed(false)`) is refused since 7617d940a1, rightly: OCCT's cut is
   8.648e-8 m³, live's 8.5195e-8. c2-config-parts-screws matches live 63 of 63 (12-22). The test should accept the refusal.
 - [x] (core 12-23) P3 **T2-STD-ORACLE-FAULTY-FIELDS (core)** Sweep, Boolean and Shell settled 12-23: live marks what ours marks (live/errors-1123/shell.md, boolean.md; a5c39e7d6d), std's error names less, the tests don't

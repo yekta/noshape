@@ -54,6 +54,23 @@ fn z_frame(o: DVec3) -> k::Plane {
     k::Plane::new(o, DVec3::Z, DVec3::X)
 }
 
+/// Whether this is the process to run test `name` in: one of its own with `envs` set, started here otherwise. A setting
+/// holds for a whole process, so the tests side by side with it in this one would get it too.
+fn alone(name: &str, envs: &[(&str, &str)]) -> bool {
+    const ALONE: &str = "NOSHAPE_TEST_ALONE";
+    if std::env::var(ALONE).is_ok_and(|n| n == name) {
+        return true;
+    }
+    let status = std::process::Command::new(std::env::current_exe().unwrap())
+        .args([name, "--exact", "--include-ignored", "--nocapture"])
+        .env(ALONE, name)
+        .envs(envs.iter().copied())
+        .status()
+        .unwrap();
+    assert!(status.success(), "{name} in a process of its own: {status}");
+    false
+}
+
 /// 24 through holes on a circle in a plate.
 #[test]
 #[ignore = "T2: timed pattern Booleans"]
@@ -155,14 +172,9 @@ fn crossing_helical_grooves() {
 #[test]
 #[ignore = "T2: timed pattern Booleans (minutes)"]
 fn the_b94_diamond_knurl() {
-    // (OCCT's pave filler grows ~4–8 GB on it: past the default budget on a small machine.) Its steps too (perf.sh
-    // can't set the environment; read at the kernel's first call: run it alone).
-    // SAFETY: read by each Boolean of this thread; these tests run one at a time (--test-threads=1).
-    unsafe {
-        std::env::set_var("NOSHAPE_BOOLEAN_MEMORY_MB", "16000");
-        if std::env::var_os("NOSHAPE_KERNEL_PROFILE").is_none() {
-            std::env::set_var("NOSHAPE_KERNEL_PROFILE", "1");
-        }
+    // (OCCT's pave filler grows ~4–8 GB on it: past the default budget on a small machine.) Its steps too.
+    if !alone("bool_patterns::the_b94_diamond_knurl", &[("NOSHAPE_BOOLEAN_MEMORY_MB", "16000"), ("NOSHAPE_KERNEL_PROFILE", "1")]) {
+        return;
     }
     // At the model's working scale (millimetres), as the feature runs.
     let _ = k::set_working_scale(1000.0);
@@ -741,9 +753,8 @@ fn clips_a_few_micrometres_apart() {
 #[test]
 #[ignore = "T2: the knurl's cut both ways (minutes)"]
 fn the_b94_knurl_by_noshapes_boolean() {
-    // SAFETY: read by each Boolean of this thread; these tests run one at a time (--test-threads=1).
-    unsafe {
-        std::env::set_var("NOSHAPE_BOOLEAN_MEMORY_MB", "16000");
+    if !alone("bool_patterns::the_b94_knurl_by_noshapes_boolean", &[("NOSHAPE_BOOLEAN_MEMORY_MB", "16000")]) {
+        return;
     }
     let _ = k::set_working_scale(1000.0);
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/patterns");
@@ -751,10 +762,10 @@ fn the_b94_knurl_by_noshapes_boolean() {
     let ours = k::boolean(c.op, &c.objects, &c.tools, &c.opts).unwrap();
     assert_eq!(k::last_boolean_path(), "rust", "declined: {}", k::last_rust_decline());
     k::set_rust_boolean(Some(false));
-    // SAFETY: as above.
+    // SAFETY: this process runs only this test (`alone`).
     unsafe { std::env::set_var("NOSHAPE_BOOL_NO_SCALE", "1") };
     let occt = k::boolean(c.op, &c.objects, &c.tools, &c.opts);
-    // SAFETY: as above.
+    // SAFETY: this process runs only this test (`alone`).
     unsafe { std::env::remove_var("NOSHAPE_BOOL_NO_SCALE") };
     k::set_rust_boolean(None);
     let occt = occt.unwrap();
@@ -1095,6 +1106,7 @@ fn a_gears_tooth_gaps_cut_as_fast_as_occts() {
 /// 0.4 mm wide B-spline flat's edge; OCCT's sections there are 0.6 and 4 mm loose and brought onto both faces point
 /// by point. Ours, live's volume (8.5195e-8 m3; OCCT's own cut 8.648e-8, 30 faces), and no slower than OCCT's: each
 /// point's step past the flat's edge is stopped on it (OCCT's projection searched the whole flat each time: 3.5 s).
+/// OCCT's cut may be refused ("a face of the result came out inside out"): only its time counts here.
 #[test]
 #[ignore = "T2: timed against OCCT"]
 fn a_screws_thread_cut_as_fast_as_occts() {
@@ -1107,10 +1119,11 @@ fn a_screws_thread_cut_as_fast_as_occts() {
         let r = k::boolean(c.op, &c.objects, &c.tools, &c.opts);
         let (ms, path) = (t.elapsed().as_secs_f64() * 1e3, k::last_boolean_path());
         k::set_rust_boolean(None);
-        (r.expect("the cut"), ms, path)
+        (r, ms, path)
     };
     let _ = timed(true);
     let (ours, ms, path) = timed(true);
+    let ours = ours.expect("our cut");
     let (_, occt_ms, _) = timed(false);
     assert_eq!(path, "rust");
     let v = ours.shape.volume().unwrap();
