@@ -4896,7 +4896,7 @@ impl PartStudioView {
                     });
                 })
                 // Live: a flat select (white, a #d7d7d7 line under it, 26 px).
-                .h(px(26.))
+                .h(noshape_ui::md(26.))
                 .rounded(px(0.))
                 .border_0()
                 .border_b_1()
@@ -5117,7 +5117,7 @@ impl PartStudioView {
                 .id(SharedString::from(id))
                 // Live: six to a row, 37 px apart.
                 .w(px(34.))
-                .h(px(37.))
+                .h(noshape_ui::lg(37.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -5136,7 +5136,7 @@ impl PartStudioView {
         body = body.child(
             h_flex()
                 .id("cm-filters")
-                .h(px(30.))
+                .h(noshape_ui::md(30.))
                 .justify_between()
                 .cursor_pointer()
                 .border_b_1()
@@ -5204,7 +5204,7 @@ impl PartStudioView {
             div()
                 .id(id)
                 .flex_1()
-                .h(px(28.))
+                .h(noshape_ui::md(28.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -5344,7 +5344,7 @@ impl PartStudioView {
                 cx.notify();
             }
         };
-        let button = |id: &'static str, label: &'static str| crate::os_ui::primary_button(id, label).disabled(n == 0).when(n == 0 && !noshape_ui::floating(), |b| b.opacity(0.45)).h(px(28.)).px(px(8.));
+        let button = |id: &'static str, label: &'static str| crate::os_ui::primary_button(id, label).disabled(n == 0).when(n == 0 && !noshape_ui::floating(), |b| b.opacity(0.45)).h(noshape_ui::md(28.)).px(px(8.));
         let body = v_flex()
             .py(px(5.))
             .px(noshape_ui::inset(5.))
@@ -6815,7 +6815,7 @@ impl PartStudioView {
                     .absolute()
                     .bottom_0()
                     .right(px(120.))
-                    .h(px(30.))
+                    .h(noshape_ui::md(30.))
                     .gap(px(12.))
                     .items_center()
                     .text_size(px(13.))
@@ -7153,7 +7153,7 @@ impl PartStudioView {
                 && *ee == id
             {
                 let invalid = Self::typed_degree(st, cx).is_none();
-                let button = |id: &'static str| div().id(id).ml(px(4.)).size(px(22.)).flex().items_center().justify_center().rounded(noshape_ui::corner(4.));
+                let button = |id: &'static str| div().id(id).ml(px(4.)).size(noshape_ui::sm(22.)).flex().items_center().justify_center().rounded(noshape_ui::corner(4.));
                 out.push(
                     div()
                         .absolute()
@@ -7789,7 +7789,7 @@ impl PartStudioView {
                         .child(div().h(px(13.)).flex().items_center().justify_center().bg(white).border_1().border_color(edge).text_size(px(9.33)).text_color(p().text).child("◻◻◻"))
                         .child(
                             h_flex()
-                                .h(px(34.))
+                                .h(noshape_ui::md(34.))
                                 .items_start()
                                 .bg(white)
                                 .border_1()
@@ -7803,7 +7803,7 @@ impl PartStudioView {
                                         .debug_selector(|| "sketch-otf-ok".into())
                                         .mt(px(5.))
                                         .ml(px(4.))
-                                        .size(px(22.))
+                                        .size(noshape_ui::sm(22.))
                                         .flex()
                                         .items_center()
                                         .justify_center()
@@ -7824,7 +7824,7 @@ impl PartStudioView {
                                         .debug_selector(|| "sketch-otf-cancel".into())
                                         .mt(px(5.))
                                         .ml(px(4.))
-                                        .size(px(22.))
+                                        .size(noshape_ui::sm(22.))
                                         .flex()
                                         .items_center()
                                         .justify_center()
@@ -7876,7 +7876,7 @@ impl PartStudioView {
                     .absolute()
                     .left(px(x - est_w * 0.5))
                     .top(px(y - 12.0))
-                    .h(px(24.))
+                    .h(noshape_ui::md(24.))
                     .px(px(5.))
                     .flex()
                     .items_center()
@@ -8039,7 +8039,7 @@ impl PartStudioView {
                             .debug_selector(|| "sk-offset-field".into())
                             .relative()
                             .map(noshape_ui::offset_field)
-                            .child(Input::new(&st).xsmall().appearance(false).text_size(px(13.33)).text_align(TextAlign::Right).px(noshape_ui::value_side(3.)).h(px(24.)))
+                            .child(Input::new(&st).xsmall().appearance(false).text_size(px(13.33)).text_align(TextAlign::Right).px(noshape_ui::value_side(3.)).h(noshape_ui::md(24.)))
                             .when(!noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(1.)).bg(p().accent))),
                         offset_invalid,
                     )))

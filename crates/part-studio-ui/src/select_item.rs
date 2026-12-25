@@ -750,7 +750,7 @@ impl SelectItemPanel {
             h_flex()
                 .id(id)
                 .map(|d| crate::ui_script::mark(d, || format!("list_row:{label}")))
-                .h(px(40.))
+                .h(noshape_ui::lg(40.))
                 .flex_none()
                 .pl(px(indent))
                 .when(on, |d| d.bg(noshape_ui::chosen(gpui_kit::rgb(0xb2ddf6))))
@@ -759,7 +759,7 @@ impl SelectItemPanel {
                 .when(!on, |d| d.hover(|d| d.bg(gpui_kit::rgb(0xdef1fb))))
                 .cursor_pointer()
                 .children(expander)
-                .child(div().w(px(70.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(picture))
+                .child(div().w(px(70.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(picture))
                 .child(div().flex_1().min_w_0().pl(px(4.)).truncate().text_size(px(13.33)).font_weight(FontWeight::LIGHT).text_color(p().text).child(crate::ui::user_text(name.clone())))
                 .tooltip(crate::ui::user_tooltip(name))
         };
@@ -925,7 +925,7 @@ impl SelectItemPanel {
         let mut out = vec![
             h_flex()
                 .id(SharedString::from(format!("sel-fs-{}", s.tab)))
-                .h(px(40.))
+                .h(noshape_ui::lg(40.))
                 .flex_none()
                 .cursor_pointer()
                 .child(
@@ -974,7 +974,7 @@ impl SelectItemPanel {
                 h_flex()
                     .id(SharedString::from(format!("sel-feature-{type_id}")))
                     .map(|d| crate::ui_script::mark(d, || format!("list_row:{name}")))
-                    .h(px(40.))
+                    .h(noshape_ui::lg(40.))
                     .flex_none()
                     .pl(px(80.))
                     .gap(px(14.))
@@ -1014,7 +1014,7 @@ impl SelectItemPanel {
         let items: Vec<(SharedString, SharedString)> = items.into_iter().map(|(i, l)| (SharedString::from(i), SharedString::from(l))).collect();
         select.update(cx, |s, _| s.set_items(items, current.to_string()));
         h_flex()
-            .h(px(32.))
+            .h(noshape_ui::md(32.))
             .px(px(6.))
             .gap(px(6.))
             .child(div().w(px(56.)).flex_none().text_size(px(12.)).text_color(gpui_kit::rgb(0x666666)).child(label))
@@ -1097,7 +1097,7 @@ impl SelectItemPanel {
             }
         };
         let query = search.read(cx).value().trim().to_lowercase();
-        let search_box = h_flex().h(px(38.)).flex_none().px(px(6.)).pt(px(4.)).child(
+        let search_box = h_flex().h(noshape_ui::lg(38.)).flex_none().px(px(6.)).pt(px(4.)).child(
             div()
                 .flex_1()
                 .relative()
@@ -1154,7 +1154,7 @@ impl SelectItemPanel {
                 list = list.child(
                     v_flex()
                         .id(("sel-frame-hit", i))
-                        .h(px(55.))
+                        .h(noshape_ui::xl(55.))
                         .flex_none()
                         .justify_center()
                         .px(px(10.))
@@ -1278,7 +1278,7 @@ impl SelectItemPanel {
             }
         };
         let query = search.read(cx).value().to_string();
-        let search_box = h_flex().h(px(38.)).flex_none().px(px(6.)).pt(px(4.)).child(
+        let search_box = h_flex().h(noshape_ui::lg(38.)).flex_none().px(px(6.)).pt(px(4.)).child(
             div()
                 .flex_1()
                 .relative()
@@ -1321,7 +1321,7 @@ impl SelectItemPanel {
                 list = list.child(
                     h_flex()
                         .id(("sel-frame-hit", i))
-                        .h(px(55.))
+                        .h(noshape_ui::xl(55.))
                         .flex_none()
                         .px(px(10.))
                         .gap(px(14.))
@@ -1438,7 +1438,7 @@ impl SelectItemPanel {
             self.lib_image_thumb = Some((chosen, render_image(buf)));
         }
         let row = |label: &'static str, control: AnyElement| {
-            h_flex().h(px(30.)).px(px(6.)).gap(px(6.)).child(div().w(px(56.)).flex_none().text_size(px(12.)).text_color(gpui_kit::rgb(0x666666)).child(label)).child(div().flex_1().child(control))
+            h_flex().h(noshape_ui::md(30.)).px(px(6.)).gap(px(6.)).child(div().w(px(56.)).flex_none().text_size(px(12.)).text_color(gpui_kit::rgb(0x666666)).child(label)).child(div().flex_1().child(control))
         };
         let fixed = |value: &'static str| {
             h_flex()
@@ -1494,7 +1494,7 @@ impl SelectItemPanel {
         let rows = hits.iter().map(|h| LibraryRow { name: h.name.clone(), root: h.root.clone(), crumbs: h.crumbs.clone(), thumb: self.hit_picture(&h.at), icon: "image" }).collect();
         let count = hits.len();
         let results = library_results("sel-image-results", &query, rows, (self.lib_hit, 33., 200.), cx, move |this, i, cx| this.jump_image(hits[i].clone(), cx));
-        let search_box = self.library_keys(h_flex(), count, |this| this.lib_image_search_closed = true, cx).h(px(42.)).flex_none().px(px(6.)).pt(px(4.)).pb(px(8.)).child(
+        let search_box = self.library_keys(h_flex(), count, |this| this.lib_image_search_closed = true, cx).h(noshape_ui::lg(42.)).flex_none().px(px(6.)).pt(px(4.)).pb(px(8.)).child(
             div()
                 .debug_selector(|| "sel-lib-image-search".into())
                 .flex_1()
@@ -1690,7 +1690,7 @@ impl SelectItemPanel {
         // library's root folder and the document's crumbs grey and italic under it (the crumbs cut from the left); the
         // first row active.
         let hits = if self.form_search_closed { Vec::new() } else { self.form_hits(&query) };
-        let search_box = self.library_keys(h_flex(), hits.len(), |this| this.form_search_closed = true, cx).h(px(38.)).flex_none().px(px(6.)).pt(px(4.)).child(
+        let search_box = self.library_keys(h_flex(), hits.len(), |this| this.form_search_closed = true, cx).h(noshape_ui::lg(38.)).flex_none().px(px(6.)).pt(px(4.)).child(
             div()
                 .flex_1()
                 .relative()
@@ -1867,7 +1867,7 @@ impl SelectItemPanel {
             s.set_pictures(pictures);
         });
         let form_row = h_flex()
-            .h(px(30.))
+            .h(noshape_ui::md(30.))
             .px(px(6.))
             .gap(px(6.))
             .child(div().w(px(56.)).flex_none().text_size(px(12.)).text_color(gpui_kit::rgb(0x666666)).child("Form"))
@@ -1948,13 +1948,13 @@ impl SelectItemPanel {
                         }
                     };
                     sel.update(cx, |s, _| s.set_items(items, current.clone()));
-                    h_flex().h(px(28.)).child(label(name.clone())).child(div().flex_1().child(sel)).into_any_element()
+                    h_flex().h(noshape_ui::md(28.)).child(label(name.clone())).child(div().flex_1().child(sel)).into_any_element()
                 }
                 ConfigInputKind::Checkbox { .. } => {
                     let on = current == "true";
                     let (key2, iid, base_vals) = (key.to_string(), input.id.clone(), editing.clone());
                     crate::ui::os_checkbox(SharedString::from(format!("sel-cfg-cb-{key}-{}", input.id)), name.clone(), on)
-                        .h(px(27.))
+                        .h(noshape_ui::md(27.))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             this.cfg_edit.entry(key2.clone()).or_insert_with(|| base_vals.clone()).0.insert(iid.clone(), (!on).to_string());
                             cx.notify();
@@ -1992,7 +1992,7 @@ impl SelectItemPanel {
         let key2 = key.to_string();
         // Live 407: the chips of what the Derived takes sit right of Generate (#d0dbe5, #333, a soft shadow).
         let chips = taken.into_iter().map(|n| {
-            div().h(px(29.)).px(px(6.)).flex().items_center().rounded(px(noshape_ui::t().radius.control)).bg(gpui_kit::rgb(0xd0dbe5)).shadow_sm().text_size(px(12.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x333333)).child(crate::ui::user_text(n))
+            div().h(noshape_ui::md(29.)).px(px(6.)).flex().items_center().rounded(px(noshape_ui::t().radius.control)).bg(gpui_kit::rgb(0xd0dbe5)).shadow_sm().text_size(px(12.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x333333)).child(crate::ui::user_text(n))
         });
         col.child(
             h_flex().gap(px(8.)).pt(px(2.)).pb(px(2.)).child(
@@ -2057,7 +2057,7 @@ impl SelectItemPanel {
         };
         let back_tip = self.doc_query.clone().map(|q| format!("Results for \"{q}\"")).or_else(|| self.category.map(|c| self.filters()[c].0.to_string())).unwrap_or_else(|| "Go to document filters".into());
         h_flex()
-            .h(px(40.))
+            .h(noshape_ui::lg(40.))
             .flex_none()
             .p(px(2.))
             .pl(px(if other { 2. } else { 6. }))
@@ -2135,7 +2135,7 @@ impl SelectItemPanel {
         };
         let mut col = v_flex().id("sel-graph").flex_1().min_h_0().overflow_y_scroll().child(
             h_flex()
-                .h(px(40.))
+                .h(noshape_ui::lg(40.))
                 .flex_none()
                 .pl(px(6.))
                 .gap(px(4.))
@@ -2153,7 +2153,7 @@ impl SelectItemPanel {
         col = col.child(
             h_flex()
                 .id("sel-v-main")
-                .h(px(36.))
+                .h(noshape_ui::md(36.))
                 .flex_none()
                 .when(main_on && main_pickable, |r| r.bg(noshape_ui::chosen(gpui_kit::rgb(0xb2ddf6))))
                 .when(main_pickable, |r| r.cursor_pointer())
@@ -2176,7 +2176,7 @@ impl SelectItemPanel {
             col = col.child(
                 h_flex()
                     .id(SharedString::from(format!("sel-v-{i}")))
-                    .h(px(36.))
+                    .h(noshape_ui::md(36.))
                     .flex_none()
                     .cursor_pointer()
                     .when(on, |r| r.bg(noshape_ui::chosen(gpui_kit::rgb(0xb2ddf6))))
@@ -2213,11 +2213,11 @@ impl SelectItemPanel {
         };
         let col = v_flex().flex_1().min_h_0().child(
             h_flex()
-                .h(px(39.))
+                .h(noshape_ui::lg(39.))
                 .flex_none()
                 .pt(px(6.))
                 .px(px(6.))
-                .child(div().id("sel-doc-filters").w(px(32.)).h(px(30.)).flex_none().flex().items_center().justify_center().child(crate::ui::glyph("filter", 20., blue)).tooltip(crate::ui::tooltip("Show advanced search options")))
+                .child(div().id("sel-doc-filters").w(px(32.)).h(noshape_ui::md(30.)).flex_none().flex().items_center().justify_center().child(crate::ui::glyph("filter", 20., blue)).tooltip(crate::ui::tooltip("Show advanced search options")))
                 .child(
                     div()
                         .id("sel-doc-url")
@@ -2262,7 +2262,7 @@ impl SelectItemPanel {
                     h_flex()
                         .id(SharedString::from(format!("sel-filter-{i}")))
                         .map(|d| crate::ui_script::mark(d, || format!("list_row:{label}")))
-                        .h(px(32.))
+                        .h(noshape_ui::md(32.))
                         .pl(px(6.))
                         .gap(px(6.))
                         .cursor_pointer()
@@ -2290,7 +2290,7 @@ impl SelectItemPanel {
         };
         let col = col.child(
             h_flex()
-                .h(px(40.))
+                .h(noshape_ui::lg(40.))
                 .flex_none()
                 .p(px(2.))
                 .joined()
@@ -2326,20 +2326,20 @@ impl SelectItemPanel {
                     list = list.child(
                         h_flex()
                             .id(SharedString::from(format!("sel-dir-{i}")))
-                            .h(px(50.))
+                            .h(noshape_ui::xl(50.))
                             .flex_none()
                             .px(px(2.))
                             .map(noshape_ui::list_item)
                             .hover(|d| d.bg(gpui_kit::rgb(0xdef1fb)))
                             .tooltip(crate::ui::user_tooltip(name.clone()))
-                            .child(div().w(px(74.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(crate::ui::glyph("folder", 28., gpui_kit::rgb(0x666666))))
+                            .child(div().w(px(74.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(crate::ui::glyph("folder", 28., gpui_kit::rgb(0x666666))))
                             .child(div().flex_1().min_w_0().truncate().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).child(crate::ui::user_text(name))),
                     );
                 }
             }
         }
         if docs.is_empty() && self.docs.as_ref().is_some_and(|d| !d.is_empty()) {
-            list = list.child(noshape_ui::empty_line(div().pl(px(10.)).h(px(28.)).flex().items_center().text_size(px(12.)).font_weight(FontWeight::SEMIBOLD)).child("No documents found"));
+            list = list.child(noshape_ui::empty_line(div().pl(px(10.)).h(noshape_ui::md(28.)).flex().items_center().text_size(px(12.)).font_weight(FontWeight::SEMIBOLD)).child("No documents found"));
         }
         for (i, d) in docs.into_iter().enumerate() {
             let (version, has) = self.doc_info.get(&d.path).cloned().unwrap_or_default();
@@ -2352,7 +2352,7 @@ impl SelectItemPanel {
             list = list.child(
                 h_flex()
                     .id(SharedString::from(format!("sel-doc-{i}")))
-                    .h(px(50.))
+                    .h(noshape_ui::xl(50.))
                     .flex_none()
                     .px(px(2.))
                     .cursor_pointer()
@@ -2360,7 +2360,7 @@ impl SelectItemPanel {
                     .map(noshape_ui::list_item)
                     .hover(|r| r.bg(gpui_kit::rgb(0xdef1fb)))
                     .tooltip(crate::ui::tooltip(tip))
-                    .child(div().w(px(74.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(thumb))
+                    .child(div().w(px(74.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(thumb))
                     .child(
                         v_flex()
                             .flex_1()
@@ -2422,7 +2422,7 @@ fn library_results(id: &'static str, query: &str, rows: Vec<LibraryRow>, (at, to
                 h_flex()
                     .id((id, i))
                     .debug_selector(move || format!("{id}-{i}"))
-                    .h(px(55.))
+                    .h(noshape_ui::xl(55.))
                     .flex_none()
                     .px(px(10.))
                     .gap(px(10.))
@@ -2430,7 +2430,7 @@ fn library_results(id: &'static str, query: &str, rows: Vec<LibraryRow>, (at, to
                     .when(active, |d| d.bg(gpui_kit::rgb(0x1651b0)).child(div().absolute().debug_selector(move || format!("{id}-active-{i}"))))
                     .map(noshape_ui::list_item)
                     .when(!active, |d| d.hover(|d| d.bg(gpui_kit::rgb(0xdef1fb))))
-                    .child(div().w(px(70.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
+                    .child(div().w(px(70.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
                         Some(t) => gpui_kit::img(t).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
                         None => crate::assets::icon(icon, 20., cx),
                     }))
@@ -2509,7 +2509,7 @@ fn level_row(label: &'static str, shown: &str, select: Entity<crate::os_select::
     if shown.chars().count() as f32 * 7.2 + 30. > 226. {
         return v_flex().px(px(6.)).pt(px(4.)).child(label).child(div().w_full().child(select)).into_any_element();
     }
-    h_flex().h(px(30.)).px(px(6.)).gap(px(6.)).child(label).child(div().flex_1().min_w_0().child(select)).into_any_element()
+    h_flex().h(noshape_ui::md(30.)).px(px(6.)).gap(px(6.)).child(label).child(div().flex_1().min_w_0().child(select)).into_any_element()
 }
 
 /// Whether `body` of the studio `tab` is among the parts the panel's value picks.
@@ -2535,7 +2535,7 @@ fn source_of(base: &str) -> String {
 fn nav(id: &'static str, icon: &'static str, tip: String) -> Stateful<Div> {
     div()
         .id(id)
-        .size(px(30.))
+        .size(noshape_ui::md(30.))
         .flex()
         .flex_none()
         .items_center()
@@ -2621,7 +2621,7 @@ impl Render for SelectItemPanel {
             } else {
                 // The placeholder is italic grey (live 482), drawn over the field.
                 body = body.child(
-                    h_flex().h(px(42.)).flex_none().pt(px(6.)).px(px(6.)).child(
+                    h_flex().h(noshape_ui::lg(42.)).flex_none().pt(px(6.)).px(px(6.)).child(
                         div()
                             .flex_1()
                             .relative()
@@ -2801,7 +2801,7 @@ impl Render for SelectItemPanel {
             .when(features, |d| {
                 d.child(
                     h_flex()
-                        .h(px(23.))
+                        .h(noshape_ui::md(23.))
                         .flex_none()
                         .px(px(noshape_ui::padded_side(4., 6.)))
                         .border_t_1()
@@ -2815,7 +2815,7 @@ impl Render for SelectItemPanel {
                 d.child(
                     h_flex()
                         .id("sel-import-file")
-                        .h(px(23.))
+                        .h(noshape_ui::md(23.))
                         .flex_none()
                         .p(px(3.))
                         .gap(px(noshape_ui::icon_gap(2.)))

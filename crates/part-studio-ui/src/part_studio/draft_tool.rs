@@ -239,7 +239,7 @@ impl PartStudioView {
             v_flex()
                 .id(SharedString::from(format!("dr-field-{idx}")))
                 .flex_1()
-                .min_h(px(28.))
+                .min_h(noshape_ui::md(28.))
                 .rounded(px(noshape_ui::t().radius.small))
                 .border_1()
                 .border_color(if active { pal.accent } else { gpui_kit::rgb(0xd7d7d7) })
@@ -284,7 +284,7 @@ impl PartStudioView {
                                 })),
                         ),
                 )
-                .child(h_flex().h(px(26.)).gap_2().text_size(px(12.)).child(div().text_color(pal.text_muted).child("Minimum draft angle")).child(div().flex_1().child(d.angle_input.clone())))
+                .child(h_flex().h(noshape_ui::md(26.)).gap_2().text_size(px(12.)).child(div().text_color(pal.text_muted).child("Minimum draft angle")).child(div().flex_1().child(d.angle_input.clone())))
                 .child(field(1, "Entities to check", d.parts.clone(), cx))
                 .child(super::analysis_tools::marked_check("Show undercut regions", Checkbox::new("dr-undercut").label("Show undercut regions").checked(d.undercut).on_click(cx.listener(|this, v: &bool, _, cx| {
                     if let Some(d) = &mut this.ui.draft {

@@ -1406,7 +1406,7 @@ impl FeatureDialog {
             this.set_tolerance(&k, Some(nt), cx);
         }, cx);
         for (name, sel) in [("Precision", prec), ("Tolerance type", kind)] {
-            col = col.child(div().id(SharedString::from(format!("{key}-{name}"))).h(px(28.)).tooltip(crate::ui::tooltip(name)).child(sel));
+            col = col.child(div().id(SharedString::from(format!("{key}-{name}"))).h(noshape_ui::md(28.)).tooltip(crate::ui::tooltip(name)).child(sel));
         }
         // Values of Symmetrical / Deviation / Limits.
         for (slot, label) in t.value_labels() {
@@ -1437,7 +1437,7 @@ impl FeatureDialog {
             };
             col = col.child(
                 h_flex()
-                    .h(px(28.))
+                    .h(noshape_ui::md(28.))
                     .child(div().px(px(5.)).flex_none().text_size(px(12.)).text_color(pal.text_muted).child(label))
                     .child(div().flex_1().min_w_0().child(Input::new(&st).text_size(px(13.33)).xsmall())),
             );
@@ -1482,7 +1482,7 @@ impl FeatureDialog {
                     .text_color(pal.text)
                     .opacity(noshape_ui::muted(0.5))
                     .children(lines.iter().map(|l| div().child(*l)));
-                col = col.child(h_flex().h(px(22.)).child(label).child(div().flex_1().min_w_0().child(sel)));
+                col = col.child(h_flex().h(noshape_ui::md(22.)).child(label).child(div().flex_1().min_w_0().child(sel)));
             }
         }
         // Live: div.quantity-tolerance-indent.node-indent-line-end (20 px): a
@@ -1566,7 +1566,7 @@ impl FeatureDialog {
         let drag = PickDrag { path: path.to_string(), index, label: SharedString::from(label.to_string()), array, offset: Point::default() };
         v_flex()
             .id(SharedString::from(format!("grip-{path}-{index}")))
-            .size(px(20.))
+            .size(noshape_ui::xs(20.))
             .flex_none()
             .items_center()
             .justify_center()
@@ -2692,7 +2692,7 @@ impl FeatureDialog {
             div()
                 .id(id)
                 .w(px(w))
-                .h(px(26.))
+                .h(noshape_ui::md(26.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -2744,7 +2744,7 @@ impl FeatureDialog {
             let converted = (quantity && err.is_none()).then(|| c.converted(st, &self.units, &self.variables, window, cx)).flatten();
             h_flex()
                 .id(SharedString::from(format!("cv-row-{label}")))
-                .h(px(26.))
+                .h(noshape_ui::md(26.))
                 .w(noshape_ui::row_width(194.))
                 .child(div().flex_none().pl(noshape_ui::inset(5.)).pr(px(5.)).text_size(px(12.)).text_color(gpui_kit::rgb(0x666666)).child(label))
                 .child(gpui_kit::base::input::input_frame(
@@ -3448,7 +3448,7 @@ impl FeatureDialog {
         let button = |id: String, icon: &'static str, tip: &'static str, cx: &mut Context<Self>| {
             div()
                 .id(SharedString::from(id))
-                .size(px(26.))
+                .size(noshape_ui::md(26.))
                 .flex_none()
                 .flex()
                 .items_center()
@@ -3474,7 +3474,7 @@ impl FeatureDialog {
             let cur = matches!(this.get_value(&fpath), Some(ParamValue::Bool(true)));
             this.set_value(&fpath, ParamValue::Bool(!cur), cx);
         }));
-        let mut row = h_flex().ml(px(-2.)).h(px(28.)).items_end().child(Self::tab_stop_element(flip_btn, &flip_focus, Focus::Underline));
+        let mut row = h_flex().ml(px(-2.)).h(noshape_ui::md(28.)).items_end().child(Self::tab_stop_element(flip_btn, &flip_focus, Focus::Underline));
         if let Some(a) = axis {
             let apath = match prefix {
                 None => a.id.to_string(),
@@ -3980,7 +3980,7 @@ impl FeatureDialog {
                                 .child(div().mx(px(-2.)).px(px(5.)).pt(px(7.)).text_size(px(12.)).line_height(px(16.)).text_color(pal.text_muted).child(crate::ui::spec_text(s.label)))
                                 // Live: label 23 px + the select's 25 px box (48; the
                                 // 26 px select overflows it by 1).
-                                .child(row.min_h(px(25.)).h(px(25.)).child(dd).children(flips))
+                                .child(row.min_h(noshape_ui::md(25.)).h(noshape_ui::md(25.)).child(dd).children(flips))
                                 .into_any_element(),
                         );
                     }
@@ -4183,7 +4183,7 @@ impl FeatureDialog {
                                     .id(SharedString::from(format!("chipmc-{path}-{row}")))
                                     .map(|d| crate::ui_script::mark(d, || format!("button:mc:{}:{row}", crate::i18n::spec(s.label))))
                                     .w(px(20.))
-                                    .h(px(24.))
+                                    .h(noshape_ui::sm(24.))
                                     .flex()
                                     .items_center()
                                     .justify_center()
@@ -4202,7 +4202,7 @@ impl FeatureDialog {
                                     // a 20 px cell, 5 px padding, 5 px in): the ink 12 px from
                                     // the field's border (extrude-03, sketch/01).
                                     .w(px(20.))
-                                    .h(px(24.))
+                                    .h(noshape_ui::sm(24.))
                                     .mr(px(1.))
                                     .flex()
                                     .items_center()
@@ -4532,7 +4532,7 @@ impl FeatureDialog {
                             div()
                                 .id(SharedString::from(format!("dqe-{path}-{k}")))
                                 .debug_selector(|| format!("dqe-{path}-{k}"))
-                                .size(px(20.))
+                                .size(noshape_ui::xs(20.))
                                 .flex_none()
                                 .flex()
                                 .items_center()
@@ -4563,7 +4563,7 @@ impl FeatureDialog {
                         }
                         let row = h_flex()
                             .id(SharedString::from(format!("dq-{path}-{k}")))
-                            .h(px(24.))
+                            .h(noshape_ui::sm(24.))
                             .pl(px(6.))
                             .pr(px(4.))
                             .text_size(px(13.33))
@@ -4611,7 +4611,7 @@ impl FeatureDialog {
                                     // a 20 px cell, 5 px padding, 5 px in): the ink 12 px from
                                     // the field's border (extrude-03, sketch/01).
                                     .w(px(20.))
-                                    .h(px(24.))
+                                    .h(noshape_ui::sm(24.))
                                     .mr(px(1.))
                                     .flex()
                                     .items_center()
@@ -4692,7 +4692,7 @@ impl FeatureDialog {
                         let p_cs = path.to_string();
                         div()
                             .id(SharedString::from(format!("cs-{path}")))
-                            .size(px(26.))
+                            .size(noshape_ui::md(26.))
                             .flex_none()
                             .flex()
                             .items_center()

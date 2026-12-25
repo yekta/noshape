@@ -429,6 +429,16 @@ pub fn choice_arrow() -> Option<Pixels> {
     floating().then(|| px(t().space.sm + t().space.xxs))
 }
 
+/// A box on the scale whose content, laid out for its own height, stays in the middle.
+fn on_step_middle<E: Styled>(mut field: E) -> E {
+    let own = crate::own_height(&mut field);
+    let mut field = crate::button_scale(field);
+    let more = crate::own_height(&mut field).zip(own).map_or(0., |(now, own)| now - own);
+    let style = field.style();
+    let middle = style.display == Some(gpui_kit::Display::Flex) || style.padding.top.is_some();
+    if middle || more <= 0. { field } else { field.pt(px(more / 2.)) }
+}
+
 /// The box of an input whose outline or underline `field` already has: themes with filled fields fill it instead, and
 /// outline it only while its line has a colour (the keyboard's, an error's). A tint of its own stays, white doesn't.
 pub fn input_box<E: Styled>(mut field: E) -> E {
@@ -444,6 +454,7 @@ pub fn input_box<E: Styled>(mut field: E) -> E {
     let joined_right = style.corner_radii.top_left.is_some() && style.corner_radii.top_right.is_none();
     let radius = px(t.radius.control);
     let field = if joined_right { field.rounded_l(radius) } else { field.rounded(radius) };
+    let field = on_step_middle(field);
     let field = if tinted { field } else { field.bg(paint(t.surface.control)) };
     let field = if tight { field.px(px(t.space.xs)) } else { field };
     field.border(px(t.size.border)).border_color(line.unwrap_or_else(gpui_kit::transparent_black))

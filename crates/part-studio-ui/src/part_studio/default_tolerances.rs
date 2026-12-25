@@ -191,7 +191,7 @@ impl PartStudioView {
         let types = div()
             .id("insp-types")
             .relative()
-            .h(px(26.))
+            .h(noshape_ui::md(26.))
             .px(px(6.))
             .flex()
             .items_center()
@@ -232,7 +232,7 @@ impl PartStudioView {
                             .map(noshape_ui::page_menu)
                             .children(CHARACTERISTIC_TYPES.iter().map(|t| {
                                 let t: &'static str = t;
-                                crate::os_ui::checkbox(SharedString::from(format!("insp-type-{t}")), t, ticked.contains(&t)).h(px(32.)).text_size(px(14.)).text_color(pal.text).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                                crate::os_ui::checkbox(SharedString::from(format!("insp-type-{t}")), t, ticked.contains(&t)).h(noshape_ui::md(32.)).text_size(px(14.)).text_color(pal.text).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     let list = &mut this.ui.insp.types;
                                     if let Some(i) = list.iter().position(|x| *x == t) {
                                         list.remove(i);
@@ -258,7 +258,7 @@ impl PartStudioView {
         }));
         let reset = div()
             .id("insp-reset-filters")
-            .size(px(26.))
+            .size(noshape_ui::sm(26.))
             .flex()
             .items_center()
             .justify_center()
@@ -343,7 +343,7 @@ impl PartStudioView {
             let bounds: std::rc::Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
             let probe = bounds.clone();
             h_flex()
-                .h(px(32.))
+                .h(noshape_ui::md(32.))
                 .px(px(noshape_ui::side_room(10.)))
                 .joined()
                 .gap(px(8.))
@@ -447,7 +447,7 @@ impl PartStudioView {
                 .text_color(pal.text)
                 .child(
                     h_flex()
-                        .h(px(30.))
+                        .h(noshape_ui::md(30.))
                         .pl(px(6.))
                         .border_b_1()
                         .border_color(noshape_ui::rule(rgb(0xd7d7d7)))
@@ -458,7 +458,7 @@ impl PartStudioView {
                 .child(h_flex().px(px(4.)).map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(4.))).child(tab_button(0, "Current", "document", cx)).child(tab_button(1, "Other", "documents", cx)).child(tab_button(2, "Default", "tolerances", cx)))
                 .child(body)
                 .child(
-                    h_flex().h(px(48.)).justify_center().child(crate::os_ui::secondary_button("dtol-select", "Select", cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    h_flex().h(noshape_ui::xl(48.)).justify_center().child(crate::os_ui::secondary_button("dtol-select", "Select", cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.ui.insp.picker = false;
                         cx.notify();
                     }))),

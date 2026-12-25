@@ -1181,7 +1181,7 @@ impl PartStudioView {
                     // 13.33 px #555, 6 px in, "×" 16.67 px #666 always shown.
                     h_flex()
                         .id(SharedString::from(format!("{id}-{i}")))
-                        .h(px(24.))
+                        .h(noshape_ui::md(24.))
                         .pl(px(6.))
                         .text_size(px(13.33))
                         .text_color(gpui_kit::rgb(0x555555))
@@ -1213,9 +1213,9 @@ impl PartStudioView {
             let empty = rows.is_empty();
             v_flex()
                 .id(id)
-                .min_h(px(26.))
+                .min_h(noshape_ui::md(26.))
                 // Live: the empty caption (6 + 13.33 + 5) overflows its 24 px box rather than growing the field.
-                .when(empty, |d| d.h(px(26.)).overflow_hidden())
+                .when(empty, |d| d.h(noshape_ui::md(26.)).overflow_hidden())
                 .rounded(px(noshape_ui::t().radius.small))
                 .border_1()
                 .border_color(if active { pal.accent } else { gpui_kit::rgb(0xd7d7d7) })
@@ -1241,7 +1241,7 @@ impl PartStudioView {
                 div()
                     .id(label)
                     .flex_1()
-                    .h(px(26.))
+                    .h(noshape_ui::md(26.))
                     .flex()
                     .items_center()
                     .justify_center()
@@ -1274,7 +1274,7 @@ impl PartStudioView {
             for (label, v) in [("Max", hi), ("Min", lo)] {
                 body = body.child(
                     h_flex()
-                        .h(px(26.))
+                        .h(noshape_ui::md(26.))
                         .text_size(px(12.))
                         .child(div().w(px(28.)).text_color(pal.text_muted).child(label))
                         .child(h_flex().flex_1().h(px(22.)).justify_end().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))).text_size(px(13.33)).text_color(pal.text).child(v)),
@@ -1337,7 +1337,7 @@ impl PartStudioView {
                 // row bold and zooms to it; "No interferences" otherwise.
                 let rows = t.result.as_ref().map(|r| r.interferences.clone()).unwrap_or_default();
                 let picked = self.ui.interference_picked;
-                let row = |id: SharedString, text: String| h_flex().id(id).h(px(24.)).pl(px(6.)).pr(px(20.)).text_size(px(13.33)).text_color(gpui_kit::rgb(0x666666)).child(div().flex_1().truncate().child(text));
+                let row = |id: SharedString, text: String| h_flex().id(id).h(noshape_ui::md(24.)).pl(px(6.)).pr(px(20.)).text_size(px(13.33)).text_color(gpui_kit::rgb(0x666666)).child(div().flex_1().truncate().child(text));
                 let mut list = v_flex()
                     .rounded(px(noshape_ui::t().radius.small))
                     .border_1()
@@ -1386,7 +1386,7 @@ impl PartStudioView {
                 for i in 0..5 {
                     let on = o.show_class[i];
                     let mut row = h_flex()
-                        .h(px(26.))
+                        .h(noshape_ui::md(26.))
                         .gap(px(6.))
                         .text_size(px(12.))
                         .child(gpui_kit::component::checkbox::Checkbox::new(SharedString::from(format!("at-class-{i}"))).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
@@ -1396,7 +1396,7 @@ impl PartStudioView {
                             this.refresh_scene(false, cx);
                             cx.notify();
                         })))
-                        .child(div().w(px(32.)).h(px(24.)).flex().items_center().justify_center().child(crate::assets::icon(icons[i], 24., cx)))
+                        .child(div().w(px(32.)).h(noshape_ui::md(24.)).flex().items_center().justify_center().child(crate::assets::icon(icons[i], 24., cx)))
                         .child(div().w(px(if i == 0 { 100. } else { 22. })).text_color(if i == 0 { pal.text } else { pal.text_muted }).child(names[i]));
                     if let Some(st) = i.checked_sub(2).and_then(|k| t.tolerance_inputs.get(k)) {
                         row = row.child(div().flex_1().child(st.clone()));
@@ -1417,7 +1417,7 @@ impl PartStudioView {
                 if let Some(st) = t.tolerance_inputs.first() {
                     body = body.child(
                         h_flex()
-                            .h(px(26.))
+                            .h(noshape_ui::md(26.))
                             .gap_2()
                             .text_size(px(12.))
                             .child(div().text_color(pal.text_muted).child("Stripe count"))
@@ -1457,7 +1457,7 @@ impl PartStudioView {
                 if let Some(st) = t.tolerance_inputs.first() {
                     body = body.child(
                         h_flex()
-                            .h(px(26.))
+                            .h(noshape_ui::md(26.))
                             .gap_2()
                             .text_size(px(12.))
                             .child(div().text_color(pal.text_muted).child("Rotation angle"))
@@ -1496,22 +1496,22 @@ impl PartStudioView {
                 let muted = gpui_kit::rgb(0x666666);
                 let readout = |label: &'static str, value: String| {
                     h_flex()
-                        .h(px(26.))
+                        .h(noshape_ui::md(26.))
                         .text_size(px(12.))
                         .child(div().w(px(29.)).flex_none().text_color(muted).child(label))
-                        .child(div().flex_1().h(px(24.)).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))).flex().items_center().justify_end().pr(px(3.)).text_size(px(13.33)).text_color(muted).child(value))
+                        .child(div().flex_1().h(noshape_ui::md(24.)).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))).flex().items_center().justify_end().pr(px(3.)).text_size(px(13.33)).text_color(muted).child(value))
                 };
                 if let Some((sel, _)) = &t.units {
                     sel.update(cx, |s, _| s.set_items(vec![("RADIAN".into(), "Radians".into()), ("DEGREE".into(), "Degrees".into())], if o.radians { "RADIAN" } else { "DEGREE" }));
-                    body = body.child(h_flex().mt(px(5.)).h(px(28.)).text_size(px(12.)).child(div().w(px(29.)).flex_none().text_color(muted).child("Units")).child(div().w(px(156.)).child(sel.clone())));
+                    body = body.child(h_flex().mt(px(5.)).h(noshape_ui::md(28.)).text_size(px(12.)).child(div().w(px(29.)).flex_none().text_color(muted).child("Units")).child(div().w(px(156.)).child(sel.clone())));
                 }
-                body = body.child(readout("Max", hi)).child(readout("Min", lo)).child(h_flex().h(px(27.)).child(check("at-thr", "Enable threshold display", o.threshold, |o, v| o.threshold = v, cx)));
+                body = body.child(readout("Max", hi)).child(readout("Min", lo)).child(h_flex().h(noshape_ui::md(27.)).child(check("at-thr", "Enable threshold display", o.threshold, |o, v| o.threshold = v, cx)));
                 if o.threshold {
                     for (i, (icon, label)) in [("dihedral-high", "High threshold"), ("dihedral-low", "Low threshold")].into_iter().enumerate() {
                         let Some(st) = t.tolerance_inputs.get(i) else { continue };
                         body = body.child(
                             h_flex()
-                                .h(px(36.))
+                                .h(noshape_ui::md(36.))
                                 .gap(px(5.))
                                 .text_size(px(12.))
                                 .child(crate::assets::icon(icon, 26., cx))
@@ -1574,7 +1574,7 @@ impl PartStudioView {
                         d.child(
                             div()
                                 .id("at-accept")
-                                .size(px(28.))
+                                .size(noshape_ui::sm(28.))
                                 .flex()
                                 .items_center()
                                 .justify_center()
@@ -1616,7 +1616,7 @@ impl PartStudioView {
                         d.child(
                             div()
                                 .id("at-refresh")
-                                .size(px(26.))
+                                .size(noshape_ui::sm(26.))
                                 .p(px(3.))
                                 .rounded(px(noshape_ui::t().radius.control))
                                 .cursor_pointer()

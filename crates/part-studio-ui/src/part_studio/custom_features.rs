@@ -253,7 +253,7 @@ impl PartStudioView {
                                 // Right-click › Remove (lead's live check 11-09), as on the face.
                                 let row = h_flex()
                                     .id(SharedString::from(format!("my-custom-{rid}")))
-                                    .h(px(32.))
+                                    .h(noshape_ui::md(32.))
                                     .flex_1()
                                     .gap(px(4.))
                                     .child(div().w(px(30.)).flex_none().flex().items_center().justify_center().child(crate::ui::initials_icon(&name)))

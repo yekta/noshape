@@ -34,6 +34,11 @@ fn items() -> Vec<Item> {
         ("empty selection", s.md.height, selection_field("picks-in", "Pick faces", false, false, vec![]).into_any_element()),
         ("choice", s.md.height, segmented("choice-in", choices(), 0, |_, _, _| {}).into_any_element()),
         ("menu item", s.md.height, menu_item("menu-in", None, "Rename", "", false, idle).into_any_element()),
+        ("a screen's button", s.md.height, pane_button(div().h(px(30.)).rounded(px(3.))).child("Import").into_any_element()),
+        ("a screen's small button", s.sm.height, pane_button(div().h(px(22.)).rounded(px(3.))).child("Edit").into_any_element()),
+        ("a screen's main button", s.md.height, page_primary(cell("primary-in").h(px(34.)), true, None).child("Create").into_any_element()),
+        ("a screen's list row", s.md.height, pane_line(cell("line-in").h(px(24.)), false, true, [paint(t().text.primary); 2]).child("Top").into_any_element()),
+        ("a screen's row of two lines", s.lg.height, pane_line(cell("two-in").h(px(42.)), false, true, [paint(t().text.primary); 2]).child("Top").into_any_element()),
         ("list row", s.md.height, row("row-in", 0, idle).child("Extrude 1").into_any_element()),
     ]
 }

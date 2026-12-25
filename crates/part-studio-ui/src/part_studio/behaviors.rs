@@ -2908,7 +2908,7 @@ impl PartStudioView {
                 .child(
                     h_flex()
                         .w(noshape_ui::row_width(194.))
-                        .h(px(26.))
+                        .h(noshape_ui::md(26.))
                         .child(div().w(px(96.)).flex_none().pl(px(5.)).text_size(px(12.)).text_color(gpui_kit::rgb(0x666666)).child("Unsuppressed if"))
                         .child(div().relative().w(px(98.)).flex_grow(1.).border_b_1().border_color(gpui_kit::rgb(0x1651b0)).child(field).children(completion)),
                 )
@@ -2990,7 +2990,7 @@ impl PartStudioView {
         };
         let play = div()
             .id("pr-regen")
-            .size(px(18.))
+            .size(noshape_ui::xs(18.))
             .flex_none()
             .mr(px(19.))
             .child(crate::assets::icon("regen-play", 18., cx))
@@ -3002,7 +3002,7 @@ impl PartStudioView {
             .id("paused-banner")
             .occlude()
             .w(px(343.))
-            .h(px(28.))
+            .h(noshape_ui::md(28.))
             .flex_none()
             .pl(px(10.))
             .pr(px(11.))
@@ -3067,7 +3067,7 @@ impl PartStudioView {
                 .border_color(edge(i as usize))
                 .cursor_pointer()
                 .child(div().flex_1().pl(side(i as usize)).pr(px(6.)).text_size(px(12.)).font_weight(noshape_ui::bold()).child(label))
-                .child(div().size(px(30.)).flex().items_center().justify_center().children(icon.map(|i| crate::ui::glyph(i, 20., pal.text))))
+                .child(div().size(noshape_ui::md(30.)).flex().items_center().justify_center().children(icon.map(|i| crate::ui::glyph(i, 20., pal.text))))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     let (c, d) = this.ui.regen_sort;
                     // Time starts slowest first; # and the name ascending.
@@ -4435,7 +4435,7 @@ impl PartStudioView {
                     .map(|d| crate::ui_script::mark(d, move || mark))
                     .id(SharedString::from(format!("so-{i}")))
                     .flex_none()
-                    .h(px(24.))
+                    .h(noshape_ui::md(24.))
                     .pl(px(6.))
                     .pr(px(20.))
                     .when(i % 2 == 1, |d| d.bg(gpui_kit::rgba(0xffffff59)))
@@ -4458,7 +4458,7 @@ impl PartStudioView {
             rows.push(
                 h_flex()
                     .id("so-none")
-                    .h(px(24.))
+                    .h(noshape_ui::md(24.))
                     .pl(px(6.))
                     .text_size(px(13.33))
                     .text_color(pal.text)
@@ -4507,7 +4507,7 @@ impl PartStudioView {
                         .child(v_flex().id("so-rows").size_full().overflow_y_scroll().track_scroll(&so.scroll).children(rows)),
                 )
                 // Live: 6 px under the list, the help row: its "?" 14 px, 4 px from the right.
-                .child(h_flex().h(px(28.)).flex_none().items_start().justify_end().pt(px(10.)).pr(px(noshape_ui::side_room(4.))).child(crate::ui::glyph("help-dot", 14., crate::theme::help_dot(0xa0a0a0))))
+                .child(h_flex().h(noshape_ui::md(28.)).flex_none().items_start().justify_end().pt(px(10.)).pr(px(noshape_ui::side_room(4.))).child(crate::ui::glyph("help-dot", 14., crate::theme::help_dot(0xa0a0a0))))
                 .into_any_element(),
         )
     }
@@ -5182,7 +5182,7 @@ impl PartStudioView {
         let btn = |id: SharedString, icon: SharedString, cx: &App| {
             div()
                 .id(id)
-                .size(px(30.))
+                .size(noshape_ui::md(30.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -5598,7 +5598,7 @@ impl PartStudioView {
         let row = |(fid, n, ty): (FeatureId, String, String), cx: &mut Context<Self>| {
             h_flex()
                 .id(SharedString::from(format!("dep-{fid}")))
-                .h(px(26.))
+                .h(noshape_ui::md(26.))
                 .bg(with_alpha(gpui_kit::rgb(0x000000), 0.02))
                 .map(noshape_ui::untinted)
                 .cursor_pointer()
@@ -5657,7 +5657,7 @@ impl PartStudioView {
                 .map(noshape_ui::list_form)
                 .child(
                     h_flex()
-                        .h(px(29.))
+                        .h(noshape_ui::md(29.))
                         .px(px(6.))
                         .justify_between()
                         .border_b_1()
@@ -5691,7 +5691,7 @@ impl PartStudioView {
             .map(|(fid, n, ty)| {
                 h_flex()
                     .id(SharedString::from(format!("pdep-{fid}")))
-                    .h(px(26.))
+                    .h(noshape_ui::md(26.))
                     .bg(with_alpha(gpui_kit::rgb(0x000000), 0.02))
                     .map(noshape_ui::untinted)
                     .map(noshape_ui::list_item)
@@ -5707,7 +5707,7 @@ impl PartStudioView {
                     .into_any_element()
             })
             .collect();
-        let me = h_flex().h(px(26.)).child(div().w(px(25.)).flex().justify_center().child(crate::assets::icon(if matches!(r, Reference::Origin) { "origin" } else { "plane" }, 15., cx))).child(div().px(px(6.)).text_size(px(12.)).text_color(pal.text).child(crate::ui::user_text(name.clone())));
+        let me = h_flex().h(noshape_ui::md(26.)).child(div().w(px(25.)).flex().justify_center().child(crate::assets::icon(if matches!(r, Reference::Origin) { "origin" } else { "plane" }, 15., cx))).child(div().px(px(6.)).text_size(px(12.)).text_color(pal.text).child(crate::ui::user_text(name.clone())));
         Some(
             v_flex()
                 .id("plane-dependencies")
@@ -5718,7 +5718,7 @@ impl PartStudioView {
                 .map(noshape_ui::list_form)
                 .child(
                     h_flex()
-                        .h(px(29.))
+                        .h(noshape_ui::md(29.))
                         .px(px(6.))
                         .justify_between()
                         .border_b_1()

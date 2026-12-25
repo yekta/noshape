@@ -354,7 +354,7 @@ impl PartStudioView {
             v_flex()
                 .id(SharedString::from(format!("fl-field-{idx}")))
                 .flex_1()
-                .min_h(px(28.))
+                .min_h(noshape_ui::md(28.))
                 .rounded(px(noshape_ui::t().radius.small))
                 .border_1()
                 .border_color(if active { pal.accent } else { gpui_kit::rgb(0xd7d7d7) })
@@ -400,7 +400,7 @@ impl PartStudioView {
                 this.redraw_flatten(cx);
             }))
         };
-        let number = |label: &'static str, st: &Entity<QuantityInput>| h_flex().h(px(26.)).gap_2().text_size(px(12.)).child(div().text_color(pal.text_muted).child(label)).child(div().flex_1().child(st.clone()));
+        let number = |label: &'static str, st: &Entity<QuantityInput>| h_flex().h(noshape_ui::md(26.)).gap_2().text_size(px(12.)).child(div().text_color(pal.text_muted).child(label)).child(div().flex_1().child(st.clone()));
         let inputs: Vec<Entity<QuantityInput>> = s.inputs.iter().map(|(st, _)| st.clone()).collect();
         let (faces, rips) = (s.faces.clone(), s.rips.clone());
         let origin: Vec<Reference> = s.origin.iter().cloned().collect();
@@ -434,7 +434,7 @@ impl PartStudioView {
             let v = view.clone();
             body = body
                 .child(
-                    h_flex().h(px(26.)).gap_2().text_size(px(12.)).child(div().text_color(pal.text_muted).child("Export format")).child(div().flex_1().child(Button::new("fl-format").ghost().xsmall().w_full().child(h_flex().w_full().child(div().flex_1().child(EXPORT_FORMATS[format])).child(crate::ui::menu_arrow("drawing-tool-caret", 12., gpui_kit::rgb(0x333333)))).dropdown_menu(move |mut m, _, _| {
+                    h_flex().h(noshape_ui::md(26.)).gap_2().text_size(px(12.)).child(div().text_color(pal.text_muted).child("Export format")).child(div().flex_1().child(Button::new("fl-format").ghost().xsmall().w_full().child(h_flex().w_full().child(div().flex_1().child(EXPORT_FORMATS[format])).child(crate::ui::menu_arrow("drawing-tool-caret", 12., gpui_kit::rgb(0x333333)))).dropdown_menu(move |mut m, _, _| {
                         for (i, name) in EXPORT_FORMATS.iter().enumerate() {
                             let v = v.clone();
                             m = m.item(PopupMenuItem::new(*name).checked(i == format).on_click(move |_, _, cx| {

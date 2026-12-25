@@ -192,3 +192,73 @@ fn tools_cut_off(cx: &mut TestAppContext, window: AnyWindowHandle, from: usize, 
     }
     cut
 }
+
+/// A box drawn off the scale: its height, rounding and width, and what has the same place.
+type OffScale = std::collections::BTreeMap<(i32, i32, i32), Vec<String>>;
+
+/// Adds every filled or outlined box of an item's height whose height isn't one of the five, or whose rounding isn't its height's.
+fn measure_boxes(cx: &mut TestAppContext, window: AnyWindowHandle, what: &str, off: &mut OffScale) {
+    let (scale, quads) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads())).unwrap();
+    let names = gpui_kit::VisualTestContext::from_window(window, cx).named_areas();
+    let size = &noshape_ui::t().size;
+    let steps = [&size.xs, &size.sm, &size.md, &size.lg, &size.xl].map(|s| (s.height, s.radius));
+    for q in quads {
+        let [width, height] = [q.bounds.size.width.0 / scale, q.bounds.size.height.0 / scale];
+        let drawn = !q.background.is_transparent() || (q.border_color.a > 0. && q.border_widths.top.0 > 0.);
+        if !drawn || width < 16. || !(17. ..=58.).contains(&height) {
+            continue;
+        }
+        let radius = [q.corner_radii.top_left, q.corner_radii.top_right, q.corner_radii.bottom_left].iter().fold(0f32, |a, r| a.max(r.0 / scale));
+        let round = radius == 0. || radius >= height / 2.;
+        if steps.iter().any(|(h, r)| (h - height).abs() < 0.1 && (round || (r - radius).abs() < 0.1)) {
+            continue;
+        }
+        let place = q.bounds.map(|v| px(v.0 / scale));
+        let far = |b: &Bounds<gpui_kit::Pixels>| {
+            f32::from((b.origin.x - place.origin.x).abs() + (b.origin.y - place.origin.y).abs() + (b.size.height - place.size.height).abs() + (b.size.width - place.size.width).abs())
+        };
+        let near = names.iter().min_by(|a, b| far(&a.1).total_cmp(&far(&b.1))).map(|(n, b)| format!("{n}~{:.0}", far(b))).unwrap_or_default();
+        let key = [height, radius, width].map(|v| (v * 10.).round() as i32);
+        let at = format!("{what} {near} at {:.0},{:.0}", f32::from(place.origin.x), f32::from(place.origin.y));
+        let seen = off.entry((key[0], key[1], key[2])).or_default();
+        if seen.len() < 4 && !seen.contains(&at) {
+            seen.push(at);
+        }
+    }
+}
+
+/// Moves the pointer onto everything in `area` that is an item's height and measures what is drawn there.
+fn measure_hovered(cx: &mut TestAppContext, window: AnyWindowHandle, what: &str, off: &mut OffScale) {
+    let mut areas = gpui_kit::VisualTestContext::from_window(window, cx).pointer_areas();
+    areas.retain(|a| (17. ..=58.).contains(&f32::from(a.size.height)) && a.size.width > px(16.));
+    areas.dedup();
+    for a in areas {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(a.center(), None, Modifiers::default());
+        draw(cx, window);
+        measure_boxes(cx, window, what, off);
+    }
+}
+
+#[gpui::test]
+fn every_box_of_the_part_studio_stands_on_the_scale(cx: &mut TestAppContext) {
+    if !in_theme("every_box_of_the_part_studio_stands_on_the_scale") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-scale");
+    let mut off = OffScale::new();
+    draw(cx, window);
+    measure_hovered(cx, window, "the window", &mut off);
+    for ty in noshape_model::features::all().filter(|f| f.id != "sketch") {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature(ty.id, w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        draw(cx, window);
+        measure_boxes(cx, window, ty.id, &mut off);
+        if ["extrude", "hole", "fillet", "circularPattern", "mateConnector", "sheetMetalStart"].contains(&ty.id) {
+            measure_hovered(cx, window, ty.id, &mut off);
+        }
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    }
+    let off: Vec<String> = off.into_iter().map(|((h, r, w), at)| format!("OFF h {} r {} w {}: {}", h as f32 / 10., r as f32 / 10., w as f32 / 10., at.join(" | "))).collect();
+    assert!(off.is_empty(), "\n{}", off.join("\n"));
+}

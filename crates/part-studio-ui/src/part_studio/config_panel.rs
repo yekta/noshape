@@ -538,7 +538,7 @@ impl PartStudioView {
                             div()
                                 .id(id)
                                 .flex_grow(1.)
-                                .h(px(26.))
+                                .h(noshape_ui::md(26.))
                                 .flex()
                                 .items_center()
                                 .justify_center()
@@ -556,7 +556,7 @@ impl PartStudioView {
                         h_flex().map(noshape_ui::page_tabs).child(tab("cfg-tab-configs", "Configurations", !on, false)).child(tab("cfg-tab-props", "Configured properties", on, true)).into_any_element()
                     } else {
                         div()
-                            .h(px(26.))
+                            .h(noshape_ui::md(26.))
                             .flex()
                             .items_center()
                             .justify_center()
@@ -577,7 +577,7 @@ impl PartStudioView {
                 .child(v_flex().id("right-panel-body").flex_1().p(px(5.)).gap_2().overflow_y_scroll().restrict_scroll_to_axis().track_scroll(&self.ui.ct.panel_scroll).child(div().absolute().size_0().track_focus(&self.panel_row_focus)).child(body))
                 .child(
                     h_flex()
-                        .h(px(40.))
+                        .h(noshape_ui::lg(40.))
                         .flex_none()
                         .px(px(10.))
                         .justify_end()
@@ -1330,7 +1330,7 @@ impl PartStudioView {
         let main = div()
             .id("cfg-configure")
             .debug_selector(|| "cfg-configure".into())
-            .h(px(32.))
+            .h(noshape_ui::md(32.))
             .px(px(10.))
             .flex()
             .items_center()
@@ -1346,7 +1346,7 @@ impl PartStudioView {
             .id("cfg-configure-more")
             .map(|d| crate::ui_script::mark(d, || "caret:Add configuration input".into()))
             .w(px(24.))
-            .h(px(32.))
+            .h(noshape_ui::md(32.))
             .flex()
             .items_center()
             .justify_center()
@@ -1475,7 +1475,7 @@ impl PartStudioView {
             toggles = toggles.child(
                 div()
                     .id(SharedString::from(format!("cfg-kind-{k}")))
-                    .size(px(26.))
+                    .size(noshape_ui::sm(26.))
                     .flex()
                     .items_center()
                     .justify_center()
@@ -1563,7 +1563,7 @@ impl PartStudioView {
                     let (v1, v2) = (cx.entity(), cx.entity());
                     let all_folded = studio_inputs.iter().all(|id| self.ui.cfg_folded.contains(id));
                     let ids = studio_inputs.clone();
-                    div().id("cfg-panel-more").map(|d| crate::ui_script::mark(d, || "config_more:".into())).ml(px(6.)).size(px(26.)).flex().items_center().justify_center().cursor_pointer().child(crate::assets::icon("more", 20., cx)).on_click(move |e: &ClickEvent, window, cx| {
+                    div().id("cfg-panel-more").map(|d| crate::ui_script::mark(d, || "config_more:".into())).ml(px(6.)).size(noshape_ui::sm(26.)).flex().items_center().justify_center().cursor_pointer().child(crate::assets::icon("more", 20., cx)).on_click(move |e: &ClickEvent, window, cx| {
                         let (v1, v2, ids) = (v1.clone(), v2.clone(), ids.clone());
                         let menu = crate::os_menu::OsMenu::build(window, cx, move |m, _, _| {
                             let (v1, v2, ids) = (v1.clone(), v2.clone(), ids.clone());
@@ -2920,7 +2920,7 @@ impl PartStudioView {
                 div()
                     .id("cfgbox-panel")
                     .w(px(35.))
-                    .h(px(28.))
+                    .h(noshape_ui::md(28.))
                     .flex()
                     .items_center()
                     .justify_center()
@@ -2936,7 +2936,7 @@ impl PartStudioView {
                 div()
                     .id("cfgbox-more")
                     .w(px(20.))
-                    .h(px(28.))
+                    .h(noshape_ui::md(28.))
                     .flex()
                     .items_center()
                     .justify_center()
@@ -3422,7 +3422,7 @@ impl PartStudioView {
                 .id(id)
                 // The ui-parity driver's `{"button": tooltip}`.
                 .map(|d| crate::ui_script::mark(d, move || format!("button:{tip}")))
-                .size(px(30.))
+                .size(noshape_ui::md(30.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -3449,7 +3449,7 @@ impl PartStudioView {
         let dim_caret = div()
             .id("insp-dim-more")
             .w(px(14.))
-            .h(px(30.))
+            .h(noshape_ui::md(30.))
             .flex()
             .items_center()
             .justify_center()
@@ -3478,7 +3478,7 @@ impl PartStudioView {
             .relative()
             .ml(px(-7.))
             .mr(px(-6.))
-            .h(px(46.))
+            .h(noshape_ui::xl(46.))
             .pt(px(11.))
             .items_start()
             // The scrolling panel body clips the band at x 1207 (live 1206);
@@ -3508,7 +3508,7 @@ impl PartStudioView {
         let view = cx.entity();
         let main = div()
             .id("cfg-add-input")
-            .h(px(28.))
+            .h(noshape_ui::md(28.))
             .px(px(10.))
             .flex()
             .items_center()
@@ -3525,7 +3525,7 @@ impl PartStudioView {
             .id("cfg-add-input-more")
             .map(|d| crate::ui_script::mark(d, || "caret:Add configuration input".into()))
             .w(px(22.))
-            .h(px(28.))
+            .h(noshape_ui::md(28.))
             .flex()
             .items_center()
             .justify_center()

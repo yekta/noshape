@@ -1,6 +1,6 @@
 //! Pieces of a studio's side panes that a screen lays out itself: laid over its own look, they leave Classic as it is.
 
-use crate::{apart_across, floating, form_edge, group_box, side_button, key_fill, medium, menu_frame, modal, paint, shadow, t};
+use crate::{apart_across, button_scale, floating, form_edge, group_box, side_button, key_fill, medium, menu_frame, modal, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{Div, Hsla, InteractiveElement, Pixels, Stateful, Styled, px, relative};
 use noshape_theme::{FieldStyle, TabStyle};
@@ -79,7 +79,7 @@ pub fn page_toggle(cell: Stateful<Div>, on: bool) -> Stateful<Div> {
     if t.form.tabs == TabStyle::Underlined {
         return cell;
     }
-    cell.shadow(Vec::new()).border_color(gpui_kit::transparent_black()).when(on, |d| d.bg(paint(t.shell.rail_on)))
+    button_scale(cell).shadow(Vec::new()).border_color(gpui_kit::transparent_black()).when(on, |d| d.bg(paint(t.shell.rail_on)))
 }
 
 /// One of a few pictures to choose from, `on` when chosen.
@@ -103,7 +103,7 @@ pub fn pane_button<E: Styled>(mut button: E) -> E {
     let line = style.border_color.filter(|line| line.s > 0.25);
     let plain = style.background.as_ref().and_then(|fill| fill.color().and_then(|fill| fill.as_solid())).is_none_or(|fill| fill.s < 0.25);
     let button = if plain { button.bg(paint(t.button.secondary)) } else { button };
-    button.border_color(line.unwrap_or_else(gpui_kit::transparent_black))
+    button_scale(button).border_color(line.unwrap_or_else(gpui_kit::transparent_black))
 }
 
 /// The handle of a folded panel at the left edge of the work area: a card whose left side is the edge.
@@ -124,7 +124,7 @@ pub fn page_primary(button: Stateful<Div>, enabled: bool, hover: Option<Hsla>) -
     let t = t();
     let (fill, text) = if enabled { (t.action.fill, t.action.text) } else { (t.button.off, t.button.off_text) };
     let hover = paint(t.action.hover);
-    button.rounded(px(t.radius.control)).bg(paint(fill)).text_color(paint(text)).opacity(1.).when(enabled, |d| d.hover(move |d| d.bg(hover)))
+    button_scale(button.rounded(px(t.radius.control))).bg(paint(fill)).text_color(paint(text)).opacity(1.).when(enabled, |d| d.hover(move |d| d.bg(hover)))
 }
 
 /// A main button's fill, its fill under the pointer and its text while there is nothing for it to do; `own` in Classic.
@@ -142,7 +142,7 @@ pub fn page_danger(button: Stateful<Div>, enabled: bool) -> Stateful<Div> {
     let (fill, hover) = (t.danger.fill, paint(t.button.danger_hover.over(t.danger.fill)));
     let fill = if enabled { fill } else { fill.with_alpha(t.opacity.disabled).over(t.surface.panel) };
     let text = if enabled { t.text.on_accent } else { t.button.danger_off_text };
-    button.rounded(px(t.radius.control)).bg(paint(fill)).text_color(paint(text)).opacity(1.).when(enabled, |d| d.hover(move |d| d.bg(hover)))
+    button_scale(button.rounded(px(t.radius.control))).bg(paint(fill)).text_color(paint(text)).opacity(1.).when(enabled, |d| d.hover(move |d| d.bg(hover)))
 }
 
 /// An option of a list drawn as the system's own select: under the pointer, and where it is the chosen one (`on`), in
@@ -195,7 +195,7 @@ pub fn pane_line(line: Stateful<Div>, on: bool, free: bool, own: [impl Into<Hsla
     let own = own.map(Into::into);
     let [chosen, hover] = if floating() { [t().state.selected, t().row.hover].map(paint) } else { own };
     let line = if floating() { line.border_color(gpui_kit::transparent_black()) } else { line };
-    crate::list_item(line).when(on, |d| d.bg(chosen)).when(free && !on, |d| d.hover(move |d| d.bg(hover)))
+    crate::list_item(crate::row_scale(line)).when(on, |d| d.bg(chosen)).when(free && !on, |d| d.hover(move |d| d.bg(hover)))
 }
 
 /// A split button a screen draws itself, around its two [`pane_half`]s.

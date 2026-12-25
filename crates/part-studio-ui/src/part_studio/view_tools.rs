@@ -273,11 +273,11 @@ impl PartStudioView {
                         ),
                 )
                 .when(recents && nothing, |d| {
-                    d.child(div().debug_selector(|| "tool-search-start".into()).h(px(42.)).flex().items_center().justify_center().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Start typing to search tools"))
+                    d.child(div().debug_selector(|| "tool-search-start".into()).h(noshape_ui::lg(42.)).flex().items_center().justify_center().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Start typing to search tools"))
                 })
                 .children(suggestions.filter(|_| !self.palette_query.trim().is_empty()))
                 .when(!self.palette_query.trim().is_empty() && nothing, |d| {
-                    d.child(noshape_ui::empty_line(div().h(px(42.)).flex().items_center().justify_center().text_size(px(14.)).text_color(pal.text)).child("No items match your search"))
+                    d.child(noshape_ui::empty_line(div().h(noshape_ui::lg(42.)).flex().items_center().justify_center().text_size(px(14.)).text_color(pal.text)).child("No items match your search"))
                 })
                 .when(!nothing, |d| d.child(
                     h_flex()
@@ -298,7 +298,7 @@ impl PartStudioView {
                 ))
                 .child(
                     h_flex()
-                        .h(px(34.))
+                        .h(noshape_ui::md(34.))
                         .px(px(5.))
                         .gap(px(2.))
                         .bg(gpui_kit::rgb(0xeeeeee))

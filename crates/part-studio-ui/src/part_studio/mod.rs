@@ -4923,7 +4923,7 @@ impl PartStudioView {
                 cx.notify();
             }));
         let bar = h_flex()
-            .h(px(28.))
+            .h(noshape_ui::md(28.))
             .w(px(352.))
             .pt(px(3.))
             .pr(px(3.))
@@ -5835,7 +5835,7 @@ impl PartStudioView {
             div()
                 .id(id)
                 .w(px(30.))
-                .h(px(26.))
+                .h(noshape_ui::md(26.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -5891,7 +5891,7 @@ impl PartStudioView {
         }));
         head.push(
             h_flex()
-                .h(px(30.))
+                .h(noshape_ui::md(30.))
                 .flex_none()
                 .pl(px(4.))
                 .pr(px(15.))
@@ -6238,7 +6238,7 @@ impl PartStudioView {
                 // Live: a white input with a 1 px rgb(22,81,176) border, 13.33 px.
                 Some(st) => div()
                     .flex_1()
-                    .h(px(24.))
+                    .h(noshape_ui::md(24.))
                     .mr(px(-3.))
                     .flex()
                     .items_center()
@@ -7779,7 +7779,7 @@ impl PartStudioView {
                 // before the name to the list's right edge (over the row's right padding).
                 Some((_, st, _)) => div()
                     .flex_1()
-                    .h(px(24.))
+                    .h(noshape_ui::md(24.))
                     .ml(px(-5.))
                     .mr(px(-16.))
                     .border_1()

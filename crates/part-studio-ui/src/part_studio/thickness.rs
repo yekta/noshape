@@ -503,7 +503,7 @@ impl PartStudioView {
             div()
                 .id(SharedString::from(format!("cb-tick-{i}")))
                 .w(px(3.))
-                .h(px(30.))
+                .h(noshape_ui::md(30.))
                 .bg(gpui_kit::rgb(0x333333))
                 .cursor(CursorStyle::ResizeLeftRight)
                 .on_mouse_down(MouseButton::Left, cx.listener(move |this, ev: &MouseDownEvent, _, cx| {
@@ -525,7 +525,7 @@ impl PartStudioView {
                 h_flex()
                     .id(SharedString::from(format!("cb-map-{bar:?}")))
                     .w(px(BAR))
-                    .h(px(22.))
+                    .h(noshape_ui::md(22.))
                     .children(segments)
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {
                         if let Some(b) = this.bar_ui_mut(bar) {

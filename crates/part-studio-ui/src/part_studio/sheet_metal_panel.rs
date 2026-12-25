@@ -429,7 +429,7 @@ impl PartStudioView {
                 h_flex()
                     .id(SharedString::from(format!("sm-so-{i}")))
                     .flex_none()
-                    .h(px(24.))
+                    .h(noshape_ui::md(24.))
                     .pl(px(6.))
                     .pr(px(20.))
                     .cursor_pointer()
@@ -470,7 +470,7 @@ impl PartStudioView {
                     .child(div().id("sm-so-close").map(|d| noshape_ui::cancel_box(d, false)).child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(close)),
             )
             .child(div().h(px(92.)).flex_none().border_1().border_color(pal.border).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::framed_inset).child(v_flex().id("sm-so-rows").size_full().overflow_y_scroll().children(rows)))
-            .child(h_flex().h(px(28.)).flex_none().items_start().justify_end().pt(px(10.)).pr(px(noshape_ui::side_room(4.))).child(crate::ui::glyph("help-dot", 14., crate::theme::help_dot(0xa0a0a0))));
+            .child(h_flex().h(noshape_ui::md(28.)).flex_none().items_start().justify_end().pt(px(10.)).pr(px(noshape_ui::side_room(4.))).child(crate::ui::glyph("help-dot", 14., crate::theme::help_dot(0xa0a0a0))));
         Some(deferred(anchored().position(at).snap_to_window_with_margin(px(8.)).child(popup)).with_priority(2).into_any_element())
     }
 
@@ -778,7 +778,7 @@ impl PartStudioView {
         // 10 px after the label).
         let view = cx.entity();
         let context_row = h_flex()
-            .h(px(37.))
+            .h(noshape_ui::lg(37.))
             .flex_none()
             .pt(px(4.))
             .items_start()
@@ -798,7 +798,7 @@ impl PartStudioView {
                         cx.notify();
                     })
                 })
-                .h(px(28.))
+                .h(noshape_ui::md(28.))
                 .w(px(220.))
                 .ml(px(10.))
                 .into_any_element()

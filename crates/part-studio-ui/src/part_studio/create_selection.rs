@@ -319,7 +319,7 @@ impl PartStudioView {
             div()
                 .id(label)
                 .flex_1()
-                .h(px(25.))
+                .h(noshape_ui::md(25.))
                 .relative()
                 .flex()
                 .items_center()
@@ -347,7 +347,7 @@ impl PartStudioView {
                 let r3 = r.clone();
                 h_flex()
                     .id(SharedString::from(format!("cs-seed-{i}")))
-                    .h(px(23.))
+                    .h(noshape_ui::md(23.))
                     .pl(px(6.))
                     .pr(px(4.))
                     .text_size(px(13.33))
@@ -387,7 +387,7 @@ impl PartStudioView {
             .track_focus(&cs.focus)
             .mx(noshape_ui::inset(3.))
             .mt(px(5.))
-            .min_h(px(26.))
+            .min_h(noshape_ui::md(26.))
             .max_h(px(160.))
             .overflow_y_scroll()
             .rounded(px(noshape_ui::t().radius.small))
@@ -406,7 +406,7 @@ impl PartStudioView {
         let patterns = cs.patterns;
         let checkbox = h_flex()
             .id("cs-patterns")
-            .h(px(27.))
+            .h(noshape_ui::md(27.))
             // Live 54b: 6 px under the Selection field.
             .mt(px(6.))
             .px(px(4.))
@@ -506,11 +506,11 @@ impl PartStudioView {
                 .child(field)
                 .child(checkbox)
                 .child(div().h(px(21.)).px(noshape_ui::inset(3.)).text_size(px(12.)).line_height(px(21.)).child(result))
-                .child(h_flex().h(px(27.)).px(noshape_ui::inset(3.)).justify_center().child(add))
+                .child(h_flex().h(noshape_ui::md(27.)).px(noshape_ui::inset(3.)).justify_center().child(add))
                 .child(
                     // ? help row (live 54b: 27 px, the ? centred 15.5 px down).
                     h_flex()
-                        .h(px(27.))
+                        .h(noshape_ui::md(27.))
                         .pt(px(4.))
                         .pr(px(4.))
                         .justify_end()
@@ -555,7 +555,7 @@ impl PartStudioView {
             .child(
                 h_flex()
                     .id("cs-kind")
-                    .h(px(26.))
+                    .h(noshape_ui::md(26.))
                     .pl(px(6.))
                     .bg(gpui_kit::rgb(0xffffff))
                     .border_b_1()

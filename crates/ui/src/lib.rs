@@ -57,9 +57,9 @@ pub use start::*;
 pub use toggle::*;
 pub use tooltip::*;
 
-use gpui_kit::{BoxShadow, Div, FontWeight, Hsla, Pixels, Styled, div, point, px};
+use gpui_kit::{AbsoluteLength, BoxShadow, DefiniteLength, Div, FontWeight, Hsla, Length, Pixels, Styled, div, point, px};
 pub use noshape_theme::{scoped, shipped};
-use noshape_theme::{Color, Shadow, ShadowLayer, Theme};
+use noshape_theme::{Color, Shadow, ShadowLayer, Step, Theme};
 
 /// The theme in effect; its light sibling inside `gpui_kit::with_light_colors`.
 pub fn t() -> &'static Theme {
@@ -197,6 +197,89 @@ pub fn ink(own: impl Into<Hsla>) -> Hsla {
 /// The corner of a control that measures `own` where the theme doesn't ask for rounder ones.
 pub fn corner(own: f32) -> Pixels {
     px(own.max(t().radius.least))
+}
+
+fn tall(step: f32, own: f32) -> Pixels {
+    px(if floating() { step } else { own })
+}
+
+/// A key, a badge or a small mark: xs high, `own` in Classic.
+pub fn xs(own: f32) -> Pixels {
+    tall(t().size.xs.height, own)
+}
+
+/// A chip, a table's row or a small button in a field or row: sm high, `own` in Classic.
+pub fn sm(own: f32) -> Pixels {
+    tall(t().size.sm.height, own)
+}
+
+/// A button, field, list row, tab or tool: md high, `own` in Classic.
+pub fn md(own: f32) -> Pixels {
+    tall(t().size.md.height, own)
+}
+
+/// A row of two lines or with a picture, a section's header: lg high, `own` in Classic.
+pub fn lg(own: f32) -> Pixels {
+    tall(t().size.lg.height, own)
+}
+
+/// A dialog's header or a large row: xl high, `own` in Classic.
+pub fn xl(own: f32) -> Pixels {
+    tall(t().size.xl.height, own)
+}
+
+/// The height a screen gave `item` itself.
+pub(crate) fn own_height<E: Styled>(item: &mut E) -> Option<f32> {
+    let style = item.style();
+    points(style.size.height).or(points(style.min_size.height))
+}
+
+fn points(length: Option<Length>) -> Option<f32> {
+    match length {
+        Some(Length::Definite(DefiniteLength::Absolute(AbsoluteLength::Pixels(p)))) => Some(f32::from(p)),
+        _ => None,
+    }
+}
+
+/// An item a screen measured itself, on the step nearest its own height. One without a height, lower than any item
+/// or higher than the steps stays as it is, and so do corners joined to another item.
+pub fn on_scale<E: Styled>(mut item: E, steps: &[&Step]) -> E {
+    let Some(own) = own_height(&mut item).filter(|_| floating()) else { return item };
+    if own < t().size.xs.height || steps.last().is_none_or(|most| own > 1.1 * most.height) {
+        return item;
+    }
+    let off = |s: &&&Step| (s.height - own).abs();
+    let Some(step) = steps.iter().min_by(|a, b| off(a).total_cmp(&off(b))) else { return item };
+    let style = item.style();
+    let height = Some(px(step.height).into());
+    if points(style.size.width) == Some(own) {
+        style.size.width = height;
+    }
+    if style.size.height.is_some() {
+        style.size.height = height;
+    }
+    if style.min_size.height.is_some() {
+        style.min_size.height = height;
+    }
+    let radii = &mut style.corner_radii;
+    for corner in [&mut radii.top_left, &mut radii.top_right, &mut radii.bottom_left, &mut radii.bottom_right] {
+        if corner.is_some_and(|c| c != AbsoluteLength::Pixels(px(0.))) {
+            *corner = Some(px(step.radius).into());
+        }
+    }
+    item
+}
+
+/// [`on_scale`] for a push button: small ones stand in a field or a row.
+pub(crate) fn button_scale<E: Styled>(button: E) -> E {
+    let size = &t().size;
+    on_scale(button, &[&size.sm, &size.md])
+}
+
+/// [`on_scale`] for a row of a list with one line, with two or with a picture. A taller one holds more than an item.
+pub(crate) fn row_scale<E: Styled>(row: E) -> E {
+    let size = &t().size;
+    on_scale(row, &[&size.md, &size.lg, &size.xl])
 }
 
 /// The opacity of something that can't be used, faded to `own` in Classic.

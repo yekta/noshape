@@ -215,7 +215,7 @@ impl PartStudioView {
                 });
                 crate::os_menu::open(e.position(), menu, window, cx);
             });
-        let mut toolbar = h_flex().h(px(41.)).flex_none().gap(px(1.)).relative().child(selector).child(more);
+        let mut toolbar = h_flex().h(noshape_ui::lg(41.)).flex_none().gap(px(1.)).relative().child(selector).child(more);
         if self.ui.ct.list_open {
             // Its rows as live's recorder reads the open list (the headings left out).
             let rows: Vec<String> = mine.iter().chain(ws.iter()).map(|t| t.display.to_string()).collect();
@@ -533,11 +533,11 @@ impl PartStudioView {
                             cx.notify();
                         }))),
                 )
-                .child(h_flex().h(px(32.)).flex_none().map(|d| noshape_ui::tabs_at(d, 6.)).child(tab("cta-current", "Current document", !other, cx)).child(tab("cta-other", "Other documents", other, cx)))
+                .child(h_flex().h(noshape_ui::md(32.)).flex_none().map(|d| noshape_ui::tabs_at(d, 6.)).child(tab("cta-current", "Current document", !other, cx)).child(tab("cta-other", "Other documents", other, cx)))
                 .child(v_flex().flex_1().min_h_0().child(body))
                 .child(
                     h_flex()
-                        .h(px(23.))
+                        .h(noshape_ui::md(23.))
                         .flex_none()
                         .px(px(noshape_ui::padded_side(4., 6.)))
                         .border_t_1()
@@ -570,7 +570,7 @@ impl PartStudioView {
                     list = list.child(
                         h_flex()
                             .id(("cta-cat", i))
-                            .h(px(32.))
+                            .h(noshape_ui::md(32.))
                             .px(px(14.))
                             .gap(px(6.))
                             .cursor_pointer()
@@ -591,7 +591,7 @@ impl PartStudioView {
                 list = list.child(
                     h_flex()
                         .id("cta-cat-back")
-                        .h(px(32.))
+                        .h(noshape_ui::md(32.))
                         .px(px(6.))
                         .gap(px(6.))
                         .cursor_pointer()
@@ -615,7 +615,7 @@ impl PartStudioView {
                     list = list.child(
                         h_flex()
                             .id(("cta-doc", i))
-                            .h(px(36.))
+                            .h(noshape_ui::md(36.))
                             .px(px(8.))
                             .gap(px(6.))
                             .cursor_pointer()
@@ -664,7 +664,7 @@ impl PartStudioView {
                 .child(crate::ui::glyph(icon, 20., pal.text))
         };
         let header = h_flex()
-            .h(px(40.))
+            .h(noshape_ui::lg(40.))
             .flex_none()
             .p(px(2.))
             .pl(px(if other { 2. } else { 6. }))
@@ -673,7 +673,7 @@ impl PartStudioView {
             .border_t_1()
             .border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee)))
             .when(other, |h| {
-                h.child(div().id("cta-home").size(px(30.)).flex().items_center().justify_center().cursor_pointer().child(crate::os_ui::page_icon(crate::os_ui::GLYPH_HOME, 20., pal.text, cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                h.child(div().id("cta-home").size(noshape_ui::md(30.)).flex().items_center().justify_center().cursor_pointer().child(crate::os_ui::page_icon(crate::os_ui::GLYPH_HOME, 20., pal.text, cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     if let Some(a) = this.ui.ct.add.as_mut() {
                         a.doc = None;
                         a.category = None;
@@ -681,7 +681,7 @@ impl PartStudioView {
                     }
                     cx.notify();
                 })))
-                .child(div().id("cta-back").size(px(30.)).flex().items_center().justify_center().cursor_pointer().child(crate::os_ui::page_icon(crate::os_ui::GLYPH_BACK, 16., pal.text, cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                .child(div().id("cta-back").size(noshape_ui::md(30.)).flex().items_center().justify_center().cursor_pointer().child(crate::os_ui::page_icon(crate::os_ui::GLYPH_BACK, 16., pal.text, cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     if let Some(a) = this.ui.ct.add.as_mut() {
                         a.doc = None;
                         a.graph = false;
@@ -700,14 +700,14 @@ impl PartStudioView {
         let mut col = v_flex().flex_1().min_h_0().child(header);
         if graph {
             // Legend, then Main (italic grey, hollow, not selectable) and the versions.
-            col = col.child(h_flex().h(px(30.)).px(px(6.)).gap(px(10.)).text_size(px(12.)).child("○ Workspace").child("● Version"));
-            col = col.child(h_flex().h(px(36.)).child(div().w(px(140.)).flex().justify_center().child(div().size(px(13.)).rounded_full().border_2().border_color(blue).bg(crate::theme::p().panel))).child(div().text_size(px(13.33)).italic().text_color(gpui_kit::rgb(0x888888)).child("Main")));
+            col = col.child(h_flex().h(noshape_ui::md(30.)).px(px(6.)).gap(px(10.)).text_size(px(12.)).child("○ Workspace").child("● Version"));
+            col = col.child(h_flex().h(noshape_ui::md(36.)).child(div().w(px(140.)).flex().justify_center().child(div().size(px(13.)).rounded_full().border_2().border_color(blue).bg(crate::theme::p().panel))).child(div().text_size(px(13.33)).italic().text_color(gpui_kit::rgb(0x888888)).child("Main")));
             for (i, v) in d.versions.iter().enumerate() {
                 let on = d.version == Some(i);
                 col = col.child(
                     h_flex()
                         .id(("cta-version", i))
-                        .h(px(36.))
+                        .h(noshape_ui::md(36.))
                         .cursor_pointer()
                         .when(on, |r| r.bg(gpui_kit::rgb(0xb8dcf8)))
                         .map(noshape_ui::list_item)
@@ -760,7 +760,7 @@ impl PartStudioView {
             rows = rows.child(
                 h_flex()
                     .id(("cta-fs", fi))
-                    .h(px(40.))
+                    .h(noshape_ui::lg(40.))
                     .px(px(4.))
                     .gap(px(8.))
                     .cursor_pointer()
@@ -785,7 +785,7 @@ impl PartStudioView {
                 rows = rows.child(
                     h_flex()
                         .id(SharedString::from(format!("cta-table-{fi}-{ti}")))
-                        .h(px(40.))
+                        .h(noshape_ui::lg(40.))
                         .pl(px(78.))
                         .gap(px(14.))
                         .cursor_pointer()

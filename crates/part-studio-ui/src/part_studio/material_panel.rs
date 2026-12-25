@@ -424,13 +424,13 @@ impl PartStudioView {
         let can_apply = if variable { false } else if custom { !custom_fields[0].read(cx).value().trim().is_empty() } else { picked.is_some() };
         let label = |t: &str| div().flex_none().whitespace_nowrap().pl(px(5.)).pt(px(7.)).text_size(px(12.)).line_height(px(16.)).text_color(gpui_kit::rgb(0x666666)).child(t.to_string());
         // Live (assign-material-05): the name left, the numbers right-aligned.
-        let ro_value = |v: String, right: bool| div().flex_1().h(px(26.)).pt(px(5.)).px(px(3.)).flex().when(right, |d| d.justify_end()).text_size(px(13.33)).text_color(gpui_kit::rgb(0x666666)).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))).child(v);
+        let ro_value = |v: String, right: bool| div().flex_1().h(noshape_ui::md(26.)).pt(px(5.)).px(px(3.)).flex().when(right, |d| d.justify_end()).text_size(px(13.33)).text_color(gpui_kit::rgb(0x666666)).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))).child(v);
         // 0 Library, 1 Custom, 2 Variable (live: 93 x 32 each).
         let tab = |id: &'static str, on: bool, which: u8, cx: &mut Context<Self>| {
             let name = ["Library", "Custom", "Variable"][usize::from(which)];
             crate::ui_script::mark(div().id(id).debug_selector(move || id.to_string()), move || format!("tab:{name}"))
                 .flex_1()
-                .h(px(32.))
+                .h(noshape_ui::md(32.))
                 .relative()
                 .flex()
                 .items_center()
@@ -664,7 +664,7 @@ impl PartStudioView {
                         // Live: 44 px rows, 20 px in, #555; the active one #b2ddf6.
                         let row_name = name.clone();
                         crate::ui_script::mark(v_flex().id(SharedString::from(format!("mat-row-{i}"))), move || format!("list_row:{row_name}"))
-                            .h(px(44.))
+                            .h(noshape_ui::lg(44.))
                             .flex_none()
                             .justify_center()
                             .px(px(20.))
