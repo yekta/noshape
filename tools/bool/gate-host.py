@@ -93,6 +93,13 @@ SLAB_VERTEX_OFF_PLANE = (
     "10798.734704 mm3 exact (3cca316c, its Common with the slabs: 89/199/106 vs 89/199/108, 10773.412446 mm3 "
     "exact; lead 12-01 21:0x); a public stand-in captured in live would replace it"
 )
+# (One document's cuts by copies of a filleted tool, ours since 12-25: the counts, validity and volume (within 1e-6) as OCCT's,
+# the history's corners or edges elsewhere. Measured on both bodies: how far from each corner its edges' curves end, and how
+# far each edge runs off its faces at 41 points.)
+CORNERS = ("12-25: a cut by {} copies of a filleted tool: {} corners apart, where ours' edges all end within 0.001 um of the "
+           "corner, OCCT's up to {} um from its own")
+EDGE = ("12-25: a cut by {} copies of a filleted tool: the corners the same, a section edge's middle 5 to 8 um apart; "
+        "the worst edge off its faces {}")
 REPLAY_EXCEPTIONS = {
     "58c61d5ddca8047a": "lead 11-25: a pattern's < 16 copies fused at once, apart too: 65 faces where they reach in, the "
                         "trimmed fuse's 56; its feature's unify gives 56, the volume the same "
@@ -105,6 +112,26 @@ REPLAY_EXCEPTIONS = {
                         "the two halves' coplanar faces into one (26 faces), OCCT keeps them apart (28; its +X half "
                         "1362.607 mm2, the mirror 1362.610, edges equal); live merges them (live/bool/"
                         "mirror-union-tilted-plane-1201: a drafted block mirrored and unioned, one face across x=0)",
+    "0932bf41e582a797": CORNERS.format(20, 5, 11.8),
+    "0d60a4979ee36f7d": CORNERS.format(32, 8, 4.8),
+    "189304b4bc9824e5": EDGE.format(32, "0.008 um in ours, 2.7 in OCCT's"),
+    "1abdab7d91d58819": CORNERS.format(12, 6, 10.9),
+    "2eafe30c0162a096": CORNERS.format(8, 2, 7.1),
+    "5a30f33e2471265e": CORNERS.format(8, 2, 9.9),
+    "61f76eae15680433": CORNERS.format(20, 5, 7.6),
+    "71dac1decbc5653c": CORNERS.format(8, 2, 9.4),
+    "79092be751244076": CORNERS.format(32, 8, 4.8),
+    "79a5c590e1679636": EDGE.format(32, "0.008 um in ours, 2.7 in OCCT's"),
+    "8330018909322b1b": CORNERS.format(12, 6, 12.7),
+    "8d7ab36399448d21": CORNERS.format(12, 6, 10.9),
+    "900cb22e944dc226": CORNERS.format(20, 5, 11.8),
+    "b1ccf1f3c2651931": CORNERS.format(20, 5, 5.5),
+    "cda2e0f15ff36997": EDGE.format(20, "3.3 um in ours, 3.4 in OCCT's: a tie"),
+    "f901b748bdc19fac": CORNERS.format(8, 2, 6.7),
+    "f99bea1e52066044": CORNERS.format(12, 3, 8.4),
+    "990256f0cd39b8eb": "12-25: cf-surface-pattern's cut by 85 spheres: ours valid (61/209/140, 4.262722e-5 m3), OCCT's invalid "
+                        "(19/136/123, 4.531423e-5); 2000 points classed against the part and the spheres agree with ours "
+                        "(bool_patterns::spheres_cut_from_a_curved_part_as_its_points_say)",
 }
 # (A case is named by its file: a recorded one by its 16-digit hash, a hand-made one (kall's k25x2) any way.)
 NAME = r"[\w.-]+"
