@@ -378,7 +378,7 @@ impl Render for ImportPanel {
                     .flex_1()
                     .min_w_0()
                     .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(FontWeight::MEDIUM).line_height(px(18.)).text_color(pal.text).child(crate::ui::user_text(name)))
-                    .child(h_flex().gap(noshape_ui::room(3.)).opacity(0.5).text_size(noshape_ui::text_step(14.)).line_height(px(18.)).child(crate::ui::glyph("branch", 10., pal.text)).child(place)),
+                    .child(h_flex().gap(px(noshape_ui::icon_gap(3.))).opacity(0.5).text_size(noshape_ui::text_step(14.)).line_height(px(18.)).child(crate::ui::glyph("branch", 10., pal.text)).child(place)),
             )
             .when(!self.other, |d| d.child(square("fsimp-version", "version", "Create version…", false, cx).on_click(move |_, window, cx| crate::feature_studio_hooks::create_version(doc.clone(), window, cx))))
             .child(square("fsimp-graph", "version-graph", "Version graph", self.graph, cx).on_click(cx.listener(|t, _: &ClickEvent, _, cx| {

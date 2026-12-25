@@ -196,7 +196,7 @@ pub fn account_title_bar(cx: &App) -> AnyElement {
                 .child(
                     h_flex()
                         .pr(noshape_ui::room(14.))
-                        .gap(noshape_ui::room(5.))
+                        .gap(px(noshape_ui::icon_gap(5.)))
                         .child(crate::assets::icon("user-avatar", 22., cx))
                         .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).max_w(px(180.)).truncate().child(crate::ui::user_text(noshape_store::local_user_name()))),
                 ),

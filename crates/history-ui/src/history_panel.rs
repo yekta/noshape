@@ -2009,7 +2009,7 @@ impl Render for HistoryPanel {
                         .debug_selector(|| "hist-page-title".into())
                         .h(px(76.))
                         .flex_none()
-                        .gap(noshape_ui::room(6.))
+                        .gap(px(noshape_ui::icon_gap(6.)))
                         .border_b_1()
                         .border_color(noshape_ui::rule(rgb(0xcccccc)))
                         .child(crate::assets::icon("document", 30., cx))
