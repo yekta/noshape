@@ -4380,6 +4380,7 @@ impl PartStudioView {
     /// drawing tool goes by the cursor already; a lit glyph or value keeps the press.
     fn hover_by_place(&mut self, position: DVec2, vp: &Entity<Viewport>, cx: &App) {
         self.ui.hover_of_press = false;
+        self.margin_gives_way(position, vp, cx);
         let Some(ed) = &self.sketch else { return };
         let held = self.ui.sketch_hover_held_at.is_some_and(|at| at.distance(position) <= 0.5);
         let overlay = ed.hover_constraint.is_some() || ed.pressed_label.is_some() || ed.pressed_glyph.is_some();
@@ -4406,6 +4407,24 @@ impl PartStudioView {
             ed.hover_region = region.filter(|r| r.0 == ed.feature).map(|r| r.1);
         }
         self.ui.hover_of_press = true;
+    }
+
+    /// A press on a tile's clear margin before the hover is back goes to the geometry the margin gives way to, as when
+    /// hovered (live ea167-q s28, sp154c-tangent-arcs s40).
+    fn margin_gives_way(&mut self, position: DVec2, vp: &Entity<Viewport>, cx: &App) {
+        let Some((glyph, ..)) = self.sketch.as_ref().filter(|ed| !ed.tool.draws()).and_then(|ed| ed.pressed_glyph) else { return };
+        if vp.read(cx).hover_settled() || self.ui.glyph_tile == Some(glyph) {
+            return;
+        }
+        let under = self.reference_at(position, cx).and_then(|r| self.built.as_ref()?.picks.ids_for(&r).first().copied());
+        if !self.glyph_yields_to(glyph, under, cx) {
+            return;
+        }
+        if let Some(ed) = &mut self.sketch {
+            ed.pressed_glyph = None;
+            ed.pressed_glyph_at = None;
+            ed.hover_constraint = None;
+        }
     }
 
     /// With no tool, the middle of the part edge or another sketch's line `r` where `position` is in its window, as when
