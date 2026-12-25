@@ -1,34 +1,27 @@
-# live handoff (2026-12-25 01:22 UTC): RESUME HERE
+# live handoff (2026-12-25 02:49 UTC): RESUME HERE
 
 There is one live agent now (thread name "live (live2)"). This file: what is done today and what comes next. How to run the lanes, the
 rules in force and settled questions: docs/handoff/live2.md. Older text of this file: docs/handoff/archive/live.md.
 Requests come in only by /root/lead-scratch/relay/live2-c153-0750.md (live/REQUESTS.md stays closed for live, lead 19:15).
 
-## Order (lead, 12-24 ~23:04)
-psui's request 5 and drawing drags, then skasm's open points, then the rest below. Core and bool have nothing open.
-A declined call: skip that one action, name it in the next report, carry on. Never wait. Kept on purpose in the REST scratch document: the tabs "live2 corners t1", "live2 corners t2" (never delete them), "live2 L corner ..." and "live2 uvflat ...".
+## Order (lead, 12-25 ~02:46)
+The rebuilt detail view and hole table takes, then skasm's two seeds (SQUARE-OR-PLUMB, RIM-ON-LINE-END), then the rest in the relay's order. Core, bool and qa have nothing open.
+After a drag that may do nothing, never send Ctrl+Z blindly: check the undo step first (nudge a view before each case, so that a stray undo takes only the nudge). Queue finished takes to land as they come.
+A declined call: skip that one action, name it in the next report, carry on. Never wait. Kept on purpose in the REST scratch document: the tabs "live2 corners t1", "live2 corners t2" (never delete them), "live2 L corner ...", "live2 uvflat ..." and "live2 floor t1/t2".
 
 ## Next (both lanes record by themselves; order in l24/c420/L2.q and L4.q; l24 = /root/live2-scratch/l24)
-- **L4 (01:22):** drw-sectline t1 (running: a second run by mistake; the first full run is kept as t2), drw-sectline2 t1, drw-detail2 t1, drw-table2 t1, drw-sectiondrag t2, drw-detail2 t2, drw-table2 t2, ses-editlate5 t2, edgemid2 (two), thinmass t1, drw-sectline2 t2.
-- **L2 (01:22):** rimend t1 (running, ~45 min), lowwide t1, lowlevel t2, rimup t2, rimend t2, rare-onto t1, rare-edit t2, rare-onto t2, rare-poly (two), rare-level t1, asm-dialoghover (two), rare-snap t1, lowwide t2.
-- **psui, drawing drags** (readers `python3 c431/dsay.py TAKE`, `python3 c431/secl.py TAKE` = ink extents of the section line, the section and its label):
-  - sectiondrag t1 and sectline's first run read and told. The line's ends move along the line; an end pulled into the part cuts the section off there. Sectline's letter, label and top cases are VOID in both runs (Ctrl+Z after the arrow, which makes no undo step, took the section away): sectline2 repeats them.
-  - detail2 (a small detail in a clear spot) replaces detaildrag, table2 replaces tabledrag (told: a table follows when dragged by its top right corner; a detail's circle on the parent can't be dragged). Then delete the detaildrag t1, tabledrag t1 and drw-dimdrag t2 dumps by name.
-  - When the second takes are in: compare, behaviours.md, land, tell psui.
-- **psui, the triad (request 5): settled**, told, in behaviours.md ("The move triad after a drag"). One state differs between the takes: the first empty click after dragging the ball.
-- **skasm:**
-  - lowlevel t1 told (LEVEL-ACROSS-LOW, FILLET-GAP, DIM-EDGE-ON-PLANE), reader `python3 c431/low.py t2`.
-  - lowwide (c431/lowwide.py) answers skasm's question of 01:15: is it the level line's half width that turns PERPENDICULAR into HORIZONTAL? Cells: y 22 with 8, 10, 11, 12, 14 mm to each side; y 20 with 10, 12; 10 and 12 across uprights ending 7 mm above the Origin's level; hover and jump.
-  - rimup t1 told, rimend t1 to read: `python3 c431/rim.py TAKE`. In rimup 8 of the 14 upright cells come out tilted; t2 tells if the same ones do.
-- **EDGE-MIDDLE (psui, P2):** hm1224-edgemid2 (c431/midd.py). **Thin strip (P3):** hm1224-thinmass t1 (Part 2's volume and box).
-- **ses-editlate5** replaces editlate3 and 4 (the vertical constraint's icon lay over the value). **perppoint** case c only if skasm asks.
+- **L4 (02:49):** hm1225-edgemid-move t1 (running), hm1225-drw-detail3 t1, hm1225-drw-table3 t1, drw-sectline2 t2, edgemid-move t2, drw-sectiondrag t2, detail3 t2, table3 t2, ses-editlate5 t2, edgemid2 (two), thinmass t1.
+- **L2 (02:49):** hm1225-lowicons t1 (running), hm1225-sqplumb (two), hm1225-rimline (two), lowicons t2, lowlevel t2, rimend t2, rare-onto t1, rare-edit t2, rare-onto t2, rare-poly (two), rare-level t1, asm-dialoghover (two), rare-snap t1.
+- **psui, drawing drags** (readers `python3 c431/dsay.py TAKE`, `c431/secl.py TAKE`, `c432/bb.py TAKE` = boxes of changed pixels): the detail view and its circle on the parent told from detail2 t1; detail3 (c432/drwn.py) repeats it with label, second rim place, centre and parent; table3 has nine places of a hole table. sectline2 t1 told (letter, label, Top). When both takes are in: compare, behaviours.md, land, tell psui; then delete the dumps of detail2 t1, detaildrag t1, tabledrag t1, drw-dimdrag t2 by name.
+- **psui, an edge's midpoint:** edgemid-face settled (t1 = t2, told, in behaviours.md). edgemid-move (c432/midmove.py) answers: does one more px turn the lit edge into the midpoint's mark alone, and where the midpoint lets go. Readers `c432/emf.py`, `c432/emp.py` (pixels; the state calls a midpoint kind EDGE). Then EDGE-MIDDLE hm1224-edgemid2 and hm1224-thinmass t1 (Part 2's volume and box).
+- **skasm:** `python3 c431/rim.py TAKE` reads sqplumb, rimline, rimend, rimup; `python3 c432/lowt.py TAKE` reads lowicons, lowlevel, lowwide.
+  - lowicons: is it the hover or the constraint icons that turn PERPENDICULAR into HORIZONTAL (LEVEL-ACROSS-LOW)? "Show constraints" was on in only one of the sketches before. Also the 8 mm cell that drew no line.
+  - rimup settled (t1 = t2, told, in behaviours.md). rimend t1 told, t2 to compare.
 - Then new two-take recordings: balloons, mate connector and slider / pin slot / parallel limits under a drag, break lines.
-- **Seeds:** "mods" is a STRING ('shift'); a list fails every click. "mod" is Ctrl here. In a take's jsonl the step number is the seed's index + 1. The first 3 point arc of a sketch
-  may not draw: put a spare one first. The assembly canvas ends at y 961. In drawings a Ctrl+Z after a drag that made no undo step takes back the step before it: leave it out there, or nudge a view first.
+- **Seeds:** "mods" is a STRING ('shift'); a list fails every click. "mod" is Ctrl here. In a take's jsonl the step number is the seed's index + 1. The first 3 point arc of a sketch may not draw: put a spare one first. The assembly canvas ends at y 961. "Show constraints" is per sketch: on in all cells of a comparison or in none.
 
 ## Queued to land
-cc8d5c54 "live2: the move triad after a drag ..." (asm-triad3, 4, 5, two takes each); it carries "a dimension's value lights from 7.5 px off the curve below it" (dimreach). Once on main: `python3 c431/clean.py NAME--tN ...` removes a landed take's recording and shots.
-Landed since 22:56: reach2-hole / -over, asm-ctrlbox2, drw-dimdrag2, ellclick.
+4e2ab7a399 (five commits): the triad after a drag (asm-triad3, 4, 5), a dimension's value lights from 7.5 px (dimreach), edgemid-face, rimup, drw-sectline. Once on main: `python3 c431/clean.py NAME--tN ...` removes a landed take's recording and shots (all of them two takes).
 
 ## Done today (names hm1224-..., two takes each unless said; rules in /root/onshape-research/live/behaviours.md, last entries)
 - **psui, told:** drw-viewdrag, drw-viewdrag2 (by an edge), asm-treedrag, asm-multidrag2 (both free), asm-multidrag4 (one fixed), drw-box, asm-box3 (Escape takes the box off, the release selects nothing), drw-leaderdrag2, asm-emptydrag2.
