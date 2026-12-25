@@ -100,6 +100,7 @@
 #include <Geom_Conic.hxx>
 #include <Geom_TrimmedCurve.hxx>
 #include <Geom_BoundedSurface.hxx>
+#include <Geom2d_Circle.hxx>
 #include <Geom2d_Line.hxx>
 #include <GeomLib.hxx>
 #include <GC_MakeArcOfCircle.hxx>
@@ -6619,6 +6620,193 @@ occ::handle<Geom_BSplineSurface> linear_extension(const occ::handle<Geom_BSpline
   return s;
 }
 
+// A closed cylinder or cone face whose seam runs through one of its holes (an opening grown past it by the wall: motor-
+// mount-jack 2 mm outward, its opened bore 45 degrees from the tube's seam): the seam and the two rim circles it ends on
+// turned to the middle of the widest gap between the holes. `out` is `in` with such faces made again, `hh` what became
+// what. False where there is none, or one that can't be turned.
+bool clear_seams(const TopoDS_Shape& in, TopoDS_Shape& out, HHist& hh)
+{
+  BRep_Builder bld;
+  ShapeAncMap  ve, ef;
+  TopExp::MapShapesAndUniqueAncestors(in, TopAbs_VERTEX, TopAbs_EDGE, ve);
+  TopExp::MapShapesAndUniqueAncestors(in, TopAbs_EDGE, TopAbs_FACE, ef);
+  BRepTools_ReShape re;
+  bool              any = false;
+  const double      turn = 2 * M_PI;
+  for (TopExp_Explorer fx(in, TopAbs_FACE); fx.More(); fx.Next())
+  {
+    const TopoDS_Face         F = TopoDS::Face(fx.Current().Oriented(TopAbs_FORWARD));
+    const BRepAdaptor_Surface as(F);
+    if (as.GetType() != GeomAbs_Cylinder && as.GetType() != GeomAbs_Cone)
+      continue;
+    TopoDS_Edge              seam;
+    std::vector<TopoDS_Edge> rims;
+    std::vector<TopoDS_Wire> holes;
+    bool                     plain = true;
+    for (TopoDS_Iterator w(F, false); w.More() && plain; w.Next())
+    {
+      if (w.Value().ShapeType() != TopAbs_WIRE)
+        continue;
+      bool outer = false;
+      for (TopoDS_Iterator e(w.Value(), false); e.More() && !outer; e.Next())
+        outer = BRep_Tool::IsClosed(TopoDS::Edge(e.Value()), F);
+      if (!outer)
+      {
+        holes.push_back(TopoDS::Wire(w.Value()));
+        continue;
+      }
+      plain = seam.IsNull();
+      for (TopoDS_Iterator e(w.Value(), false); e.More() && plain; e.Next())
+      {
+        const TopoDS_Edge E = TopoDS::Edge(e.Value().Oriented(TopAbs_FORWARD));
+        if (!BRep_Tool::IsClosed(E, F))
+          rims.push_back(E);
+        else if (seam.IsNull())
+          seam = E;
+        else
+          plain = seam.IsSame(E);
+      }
+    }
+    if (!plain || seam.IsNull() || rims.size() != 2 || holes.empty())
+      continue;
+    double                          s0, s1, r0, r1;
+    const occ::handle<Geom2d_Curve> cf = BRep_Tool::CurveOnSurface(seam, F, s0, s1);
+    const occ::handle<Geom2d_Curve> cr = BRep_Tool::CurveOnSurface(TopoDS::Edge(seam.Reversed()), F, r0, r1);
+    if (cf.IsNull() || cr.IsNull() || std::abs(cf->Value(s0).X() - cf->Value(s1).X()) > 1e-9 || std::abs(std::abs(cf->Value(s0).X() - cr->Value(s0).X()) - turn) > 1e-9)
+      continue;
+    const double u0 = std::min(cf->Value(s0).X(), cr->Value(s0).X());
+
+    // The holes' spans in u, from the seam.
+    std::vector<std::array<double, 2>> spans;
+    bool                               crossed = false;
+    for (const TopoDS_Wire& w : holes)
+    {
+      double lo = 1e300, hi = -1e300;
+      for (TopoDS_Iterator e(w, false); e.More() && plain; e.Next())
+      {
+        double                          a, b;
+        const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(TopoDS::Edge(e.Value()), F, a, b);
+        if ((plain = !c.IsNull()))
+          for (int k = 0; k <= 128; ++k)
+          {
+            const double u = c->Value(a + (b - a) * k / 128).X() - u0;
+            lo = std::min(lo, u), hi = std::max(hi, u);
+          }
+      }
+      if (!plain || hi - lo >= turn)
+      {
+        plain = false;
+        break;
+      }
+      const double m = std::floor(lo / turn) * turn;
+      crossed        = crossed || hi - m > turn;
+      spans.push_back({lo - m, hi - m});
+      if (hi - m > turn)
+        spans.push_back({0, hi - m - turn});
+    }
+    if (!plain || !crossed)
+      continue;
+    std::sort(spans.begin(), spans.end());
+    double best = 0, by = 0, end = spans[0][1];
+    for (size_t k = 1; k <= spans.size(); ++k)
+    {
+      const double next = k < spans.size() ? spans[k][0] : spans[0][0] + turn;
+      if (next - end > best)
+        best = next - end, by = 0.5 * (next + end);
+      if (k < spans.size())
+        end = std::max(end, spans[k][1]);
+    }
+    if (best < 1e-3)
+      continue;
+    by = std::fmod(by, turn);
+
+    // The rim circles from their new corners: the same curves on both their faces, another part of them.
+    struct Turned
+    {
+      TopoDS_Edge   e;
+      TopoDS_Vertex was, now;
+    };
+    std::vector<Turned> made;
+    for (const TopoDS_Edge& C : rims)
+    {
+      double                          a, b, f0, f1;
+      const TopoDS_Vertex             V  = TopExp::FirstVertex(C);
+      const occ::handle<Geom_Curve>   c3 = BRep_Tool::Curve(C, a, b);
+      const occ::handle<Geom2d_Curve> c2 = BRep_Tool::CurveOnSurface(C, F, f0, f1);
+      if (V.IsNull() || !V.IsSame(TopExp::LastVertex(C)) || !ve.Contains(V) || ve.FindFromKey(V).Extent() != 2 || ef.FindFromKey(C).Extent() != 2 || c3.IsNull()
+          || occ::down_cast<Geom_Circle>(c3).IsNull() || occ::down_cast<Geom2d_Line>(c2).IsNull() || std::abs(b - a - turn) > 1e-9 || std::abs(f0 - a) + std::abs(f1 - b) > 1e-9)
+        break;
+      const gp_Dir2d way = occ::down_cast<Geom2d_Line>(c2)->Direction();
+      if (std::abs(way.Y()) > 1e-9)
+        break;
+      const TopoDS_Face G = TopoDS::Face(ef.FindFromKey(C).First().IsSame(F) ? ef.FindFromKey(C).Last() : ef.FindFromKey(C).First());
+      double            g0, g1;
+      const occ::handle<Geom2d_Curve> cg = BRep_Tool::CurveOnSurface(C, G, g0, g1);
+      if (BRepAdaptor_Surface(G).GetType() != GeomAbs_Plane || (!cg.IsNull() && occ::down_cast<Geom2d_Circle>(cg).IsNull()))
+        break;
+      const double  t = a + (way.X() > 0 ? by : turn - by);
+      Turned        n;
+      n.was = V;
+      bld.MakeVertex(n.now, c3->Value(t), BRep_Tool::Tolerance(V));
+      n.e = TopoDS::Edge(C.EmptyCopied());
+      bld.Add(n.e, n.now.Oriented(TopAbs_FORWARD));
+      bld.Add(n.e, n.now.Oriented(TopAbs_REVERSED));
+      bld.Range(n.e, t, t + turn);
+      made.push_back(n);
+    }
+    if (made.size() != 2)
+      continue;
+    const TopoDS_Vertex va = TopExp::FirstVertex(seam), vb = TopExp::LastVertex(seam);
+    const int           ia = made[0].was.IsSame(va) ? 0 : 1;
+    if (!made[(size_t)ia].was.IsSame(va) || !made[(size_t)(1 - ia)].was.IsSame(vb) || va.IsSame(vb))
+      continue;
+    double                        l0, l1;
+    const gp_Ax3                  ax = as.GetType() == GeomAbs_Cylinder ? as.Cylinder().Position() : as.Cone().Position();
+    const occ::handle<Geom_Curve> l3 = BRep_Tool::Curve(seam, l0, l1);
+    if (l3.IsNull())
+      continue;
+    TopoDS_Edge ns;
+    bld.MakeEdge(ns, occ::down_cast<Geom_Curve>(l3->Rotated(ax.Axis(), ax.Direct() ? by : -by)), BRep_Tool::Tolerance(seam));
+    const gp_Vec2d side(by, 0);
+    bld.UpdateEdge(ns, occ::down_cast<Geom2d_Curve>(cf->Translated(side)), occ::down_cast<Geom2d_Curve>(cr->Translated(side)), F, BRep_Tool::Tolerance(seam));
+    bld.Range(ns, l0, l1);
+    bld.Add(ns, made[(size_t)ia].now.Oriented(TopAbs_FORWARD));
+    bld.Add(ns, made[(size_t)(1 - ia)].now.Oriented(TopAbs_REVERSED));
+
+    // Each hole by whole turns between the seam's two sides.
+    for (const TopoDS_Wire& w : holes)
+    {
+      double lo = 1e300;
+      for (TopoDS_Iterator e(w, false); e.More(); e.Next())
+      {
+        double                          a, b;
+        const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(TopoDS::Edge(e.Value()), F, a, b);
+        for (int k = 0; k <= 128; ++k)
+          lo = std::min(lo, c->Value(a + (b - a) * k / 128).X());
+      }
+      const double m = std::floor((lo - u0 - by) / turn) * turn;
+      for (TopoDS_Iterator e(w, false); e.More() && m != 0; e.Next())
+      {
+        double            a, b;
+        const TopoDS_Edge E = TopoDS::Edge(e.Value().Oriented(TopAbs_FORWARD));
+        bld.UpdateEdge(E, occ::down_cast<Geom2d_Curve>(BRep_Tool::CurveOnSurface(E, F, a, b)->Translated(gp_Vec2d(-m, 0))), F, BRep_Tool::Tolerance(E));
+        bld.Range(E, F, a, b);
+      }
+    }
+    re.Replace(seam, ns);
+    for (size_t k = 0; k < 2; ++k)
+      re.Replace(rims[k], made[k].e);
+    any = true;
+    if (std::getenv("NOSHAPE_SHELL_DEBUG") != nullptr)
+      std::fprintf(stderr, "quadrics: a seam in a hole turned by %.4f, the gap there %.4f\n", by, best);
+  }
+  if (!any)
+    return false;
+  out = re.Apply(in);
+  hh  = re.History();
+  return !out.IsNull() && out.ShapeType() == TopAbs_SOLID;
+}
+
 } // namespace quad
 
 namespace {
@@ -12310,6 +12498,24 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       lap("repair");
     }
   }
+  HHist h3;
+  if (!wan->IsValid() && h2.IsNull())
+  {
+    TopoDS_Shape clear;
+    if (quad::clear_seams(wall, clear, h3))
+    {
+      wall = clear;
+      wan  = checked(wall);
+      SourceMap moved;
+      for (SourceMap::Iterator it(sources); it.More(); it.Next())
+        for (ShapeList::Iterator m(h3->Modified(it.Key())); m.More(); m.Next())
+          moved.Bind(m.Value(), it.Value());
+      for (SourceMap::Iterator it(moved); it.More(); it.Next())
+        sources.Bind(it.Key(), it.Value());
+    }
+    else
+      h3.Nullify();
+  }
   if (!wan->IsValid())
   {
     if (const char* dir = std::getenv("NOSHAPE_SHELL_DUMP"))
@@ -12585,7 +12791,7 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   if (!run_corners.empty())
     lap("runs");
   out.result  = wall;
-  out.history = shell_history(solid, wall, {h, h2, hu}, {}, sources, removed);
+  out.history = shell_history(solid, wall, {h, h2, h3, hu}, {}, sources, removed);
   lap("history");
   return true;
 }
