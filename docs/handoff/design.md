@@ -1,26 +1,28 @@
-# design: current state (2026-12-25 01:24 UTC)
+# design: current state (2026-12-25 01:50 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-screens; agent/design-corners below it), design-handoff
 (agent/classic-land), design-theme (detached, only for this file). Scratch: /root/design-scratch. Data to keep on spark goes to ~/keep/design.
 
-## FIRST OF ALL: the lead's three orders of 00:25, repeated 01:20 (coded, not yet compiled or seen; tell the lead when they are done)
-**Nothing new of mine on either Mac until the lead says qa's release checks there are done; spark for small jobs.**
-All in `6c51924398` (parked/design-screens; guard and syntax pass, Classic meant to be unchanged):
-a. **No divider next to a card.** Found in the pictures and mended: the panes docked at the right edge (Configurations, BOM, positions, exploded views, Variable table, the Part Studio's right
-   panels, code panel) were square, with a line, against the window's edge and the dialog: now cards (`pane_side`, `pane_round` in `right_resizable`, `pane_margin`, `beside_pane` for the Variable input
-   dialog). The 3D view and the drawing's canvas cut the shadows of toolbar, list and rail off: `view_shade()` draws them over. The Part Studio list's rows and its line end at the padding
-   on both sides (`list_end`). A drawing's sheet name is a small card (`sheet_name`). Left: the drawing's Measure button's shadow is cut at the canvas's bottom (overflow_hidden).
-   Not looked at yet at 200 %: the dialogs of the new screens, Repair panel, mass panel, sheet metal flat view, custom tables panel.
-b. **The check**: `tools/look/ground_lines.py <pictures>` (+ test_ground_lines.py, 3 pass): thin grey lines on the ground, or along a dark card; 72 pictures in 6 s; finds exactly the
-   panes above in the old pictures. It is a check of app pictures, not run by cargo or the land queue; round6.sh runs it.
-c. **Error mark**: `mark_room` (row.rs) on the icons of mate and pattern rows: 3 px before the name in the new look, all names of the list still on one edge.
+## FIRST OF ALL: the lead's three orders (coded; tell the lead, with the pictures' paths, once they are seen)
+**Hosts (lead, after 01:40): ymini2 is open again, one ticket at a time; ymini not yet; spark for small jobs through its queue.**
+All in parked/design-screens `7f0e61e68a` (guard and syntax pass, not compiled, no tests; Classic meant to be unchanged):
+a. **No divider next to a card**: the panes at the right edge are cards (`pane_side`, `pane_round`, `pane_margin`, `beside_pane`); `view_shade()` draws the cards' shadows over the 3D view and the
+   canvas; `list_end`; `sheet_name`. New in `7f0e61e68a`: `corner_shade()` (the drawing's Measure button's shadow below the canvas; Part Studio and assembly never cut theirs), a drawing's canvas without
+   its 1 px top line in the new look (dialogs level with the rail), `form.left` 10 -> 8 in light.toml (**theme file: run theme and ui tests before landing**), `line_box`, `line_field`,
+   `field_text` (form.rs; the callout's bottom row, the tolerance dialog's Upper / Lower text).
+b. **The check**: `tools/look/ground_lines.py <pictures>` (+ test_ground_lines.py, 3 pass). Run on app pictures by hand or by round7.sh, not by cargo or the land queue.
+c. **Error mark**: `mark_room` (row.rs), 3 px before the name in mate and pattern rows.
 
 ## NOW
-- **Running, don't start again**: unit `design-round6` on spark (`/root/design-scratch/round6.sh`, output round6.out): clippy of `6c51924398`; if clean the app, 29 scenes light and dark into
-  s6l/ and s6d/, then ground_lines.py into s6.txt. "CLIPPY FAILED": `probs.py`, mend, run the unit once more. noshape-ui failed every time so far, so crates above it may show new errors.
-- Then: look at s6l/s6d as crops at 200 %, tell the lead, then tests of theme, ui and the UI crates (spark, small parts), rebase on look-screens, Classic compare (`pcrun.sh pc1`, `pc2`), land.
-- Old pictures (19:58) of drawings show a help card with Classic's blue title and white dialogs in dark: see whether s6d still does.
+- **Running, don't start again**: unit `design-round7` (`/root/design-scratch/round7.sh`, output round7.out): clippy on ymini2 (its waiting tree has `7f0e61e68a`'s files), then the app on spark,
+  the 29 scenes of l6s.txt light and dark into s6l/ and s6d/, ground_lines.py into s6.txt. "CLIPPY FAILED": `probs.py allcheck.log`, mend, commit, push, run the unit once more.
+- **Pictures**: many scenes open a 1920 px window and were cut at 1600 until now: the right edge was never seen in them. survey4.sh on spark now has a 1920x1000 screen (1600 px scenes: see
+  what is right of them). In svl/ and svd/ the files of 19:57 to 20:00 are stale (blue help card, white dialogs in dark): judge only from s6l/ and s6d/.
+- `S6=1 python3 crop.py <out> <l> <t> <r> <b> <name>...` in the scratch folder: 200 % crops, light and dark side by side, from s6l/ and s6d/.
+- Not looked at yet at 200 %: the dialogs of the new screens, Repair panel, mass panel, sheet metal flat view, custom tables panel. Look for fields of unequal height or text size in one row
+  (as the callout's) and fix them with `line_box` / `line_field`.
+- Then: the paths to the lead; tests of theme, ui and the UI crates in small parts; rebase on look-screens (not on main yet at 01:46), Classic compare (`pcrun.sh pc1`, `pc2`), land.
 
 ## STATE OF 23:52 (3. and 4. below are done as said above)
 
