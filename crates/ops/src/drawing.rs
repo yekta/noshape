@@ -149,9 +149,10 @@ impl SheetModel {
         let cache = view_cache();
         let mut geoms = HashMap::new();
         if let Some(s) = drawing.sheets.get(sheet) {
-            views::compute_sheet_views(&drawing, s, &sources, &cache, true);
+            let s = views::resolved_sheet(&drawing, s, &sources);
+            views::compute_sheet_views(&drawing, &s, &sources, &cache, true);
             for v in &s.views {
-                if let Some(g) = views::view_key(&drawing, s, v.id, &sources, true).and_then(|k| cache.get(k)) {
+                if let Some(g) = views::view_key(&drawing, &s, v.id, &sources, true).and_then(|k| cache.get(k)) {
                     geoms.insert(v.id, g);
                 }
             }

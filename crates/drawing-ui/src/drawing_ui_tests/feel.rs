@@ -5660,3 +5660,183 @@ fn low_corners(drawing: &Value) -> ([f64; 2], [f64; 2]) {
     };
     drawing["views"].as_array().into_iter().flatten().find_map(corners).expect("a view with a level bottom edge")
 }
+
+/// Nothing to compute at rest: none in 2 s without input, and a refresh finds every view where the last one was put.
+fn at_rest(cx: &mut TestAppContext, window: AnyWindowHandle, editor: &Entity<DrawingEditor>, when: &str) {
+    real_sheet(cx, window, editor);
+    let computes = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).computes);
+    let before = computes(cx);
+    for _ in 0..20 {
+        cx.executor().advance_clock(std::time::Duration::from_millis(100));
+        draw(cx, window);
+    }
+    cx.update(|cx| editor.update(cx, |e, cx| e.refresh(cx)));
+    draw(cx, window);
+    assert_eq!(computes(cx), before, "{when}: views computed without input");
+    cx.update(|cx| {
+        let e = editor.read(cx);
+        let views: Vec<_> = e.current_sheet().real_views().map(|v| v.id).collect();
+        assert!(!e.ui_busy() && !views.is_empty() && views.iter().all(|v| e.geoms.contains_key(v)), "{when}: every view is there");
+    });
+}
+
+/// `editor`'s document in a second window.
+fn reopened(cx: &mut TestAppContext, editor: &Entity<DrawingEditor>) -> (AnyWindowHandle, Entity<DrawingEditor>) {
+    noshape_ops::drawing::drop_cached_views();
+    let path = cx.update(|cx| editor.read(cx).doc.read(cx).session.path.clone());
+    let (window, editor) = open_drawing(cx, &path);
+    real_sheet(cx, window, &editor);
+    (window, editor)
+}
+
+/// qa DRAWING-SECTION-EDGE-LOOP (hm1224-drw-sectline): a cutting line placed on a model edge, its ends dragged: the
+/// line stays where it is dropped, also in the document opened again, and the views are computed once.
+#[gpui::test]
+fn a_cutting_line_tied_to_an_edge_is_computed_once_and_stays_where_it_is_dropped(cx: &mut TestAppContext) {
+    use noshape_model::drawing::views::EdgeGeom;
+    use noshape_model::drawing::ViewKind;
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "feel-cut-line-edge");
+    real_sheet(cx, window, &editor);
+    let (middle, mid, right) = cx.update(|cx| {
+        let e = editor.read(cx);
+        let v = e.current_sheet().views.iter().find(|v| matches!(v.kind, ViewKind::Base { .. })).map(|v| v.id).expect("a base view");
+        let pl = e.placement(v).expect("placed");
+        let g = e.geoms.get(&v).cloned().expect("geometry");
+        let m = g.model_edges.iter().find_map(|me| match me.geom {
+            EdgeGeom::Line { a, b } if (a[1] - b[1]).abs() < 1e-9 => Some(pl.to_sheet([(a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0])),
+            _ => None,
+        });
+        ((pl.min[1] + pl.max[1]) / 2.0, m.expect("a horizontal edge"), pl.max[0])
+    });
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Section { parent: None, p0: None, line: None, partial: false, jogs: vec![] }, cx)));
+    draw(cx, window);
+    click_at(cx, window, &editor, mid, Modifiers::default());
+    click_at(cx, window, &editor, [right + 60.0, middle], Modifiers::default());
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Select, cx)));
+    draw(cx, window);
+    let section = cx.update(|cx| editor.read(cx).current_sheet().views.iter().find(|v| v.cut_anchor.is_some()).map(|v| v.id)).expect("a section whose line is tied to the edge");
+    let line = |cx: &mut TestAppContext, e: &Entity<DrawingEditor>| cx.update(|cx| e.read(cx).drawn_cut_line(section)).expect("the cutting line");
+    let off = |a: &[[f64; 2]], b: &[[f64; 2]]| a.iter().zip(b).map(|(a, b)| (a[0] - b[0]).hypot(a[1] - b[1])).fold(0.0, f64::max);
+    at_rest(cx, window, &editor, "placed");
+    let px_mm = cx.update(|cx| editor.read(cx).tol_mm(1.0));
+    for end in [0, 1] {
+        let l = line(cx, &editor);
+        let (e, o) = (l[end], l[1 - end]);
+        let len = (e[0] - o[0]).hypot(e[1] - o[1]);
+        let u = [(e[0] - o[0]) / len, (e[1] - o[1]) / len];
+        let mut dropped = l.clone();
+        dropped[end] = [e[0] + u[0] * 40.0 * px_mm, e[1] + u[1] * 40.0 * px_mm];
+        drag_sheet(cx, window, &editor, e, dropped[end], |_| {});
+        at_rest(cx, window, &editor, "an end dragged");
+        let m = line(cx, &editor);
+        assert!(off(&m, &dropped) < 2.0 * px_mm, "end {end} dropped at {dropped:?} is drawn at {m:?}");
+        cx.update(|cx| {
+            let e = editor.read(cx);
+            let (stored, drawn) = (e.drawing_sheet().section_points(section).unwrap(), e.drawn_sheet().section_points(section).unwrap());
+            assert!(off(&stored, &drawn) < 1e-9, "stored where it is drawn: {stored:?} {drawn:?}");
+        });
+        cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
+        draw(cx, window);
+        at_rest(cx, window, &editor, "the drag undone");
+        assert!(off(&line(cx, &editor), &l) < 1e-6, "undone: the line is back");
+        drag_sheet(cx, window, &editor, e, dropped[end], |_| {});
+        click_at(cx, window, &editor, [5.0, 5.0], Modifiers::default());
+        at_rest(cx, window, &editor, "dragged again, a click elsewhere");
+        assert!(off(&line(cx, &editor), &m) < 1e-6, "the line stays");
+    }
+    let l = line(cx, &editor);
+    let (w2, again) = reopened(cx, &editor);
+    at_rest(cx, w2, &again, "opened again");
+    assert!(off(&line(cx, &again), &l) < 1e-6, "opened again: the line where it was");
+    // Its point moved 3 mm since the line was placed: the line and the views follow it, without end either.
+    let shift = cx.update(|cx| editor.update(cx, |e, cx| {
+        e.edit("Test", cx, |d| {
+            let v = d.sheets[0].view_mut(section).expect("the section");
+            v.cut_anchor.as_mut().expect("tied").1[0] -= 0.003;
+        });
+        let parent = e.current_sheet().parent_of(section).expect("a parent");
+        e.placement(parent).expect("placed").len_to_sheet(0.003)
+    }));
+    draw(cx, window);
+    at_rest(cx, window, &editor, "its point moved");
+    let moved = line(cx, &editor);
+    assert!((moved[0][0] - l[0][0] - shift).abs() < 1e-6, "the line follows its point: {l:?} {moved:?}");
+    let (w3, again) = reopened(cx, &editor);
+    at_rest(cx, w3, &again, "its point moved, opened again");
+    assert!(off(&line(cx, &again), &moved) < 1e-6, "opened again: the line where it was");
+}
+
+/// qa's document saved by v0.4.114 while its views were computed without end (a cutting line tied to an edge, dragged).
+#[gpui::test]
+fn a_document_saved_while_its_views_looped_opens_at_rest(cx: &mut TestAppContext) {
+    cx.update(gpui_kit::init);
+    crate::drawing_hooks::register_for_tests();
+    let dir = noshape_ui_test_support::test_dir("noshape-drawing-ui-section-line-loop");
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("drawing.noshape");
+    std::fs::copy(concat!(env!("CARGO_MANIFEST_DIR"), "/../ops/tests/fixtures/section-line-loop.noshape"), &path).unwrap();
+    let (window, editor) = open_drawing(cx, &path);
+    at_rest(cx, window, &editor, "opened");
+    let (stored, drawn) = cx.update(|cx| {
+        let e = editor.read(cx);
+        let v = e.drawing_sheet().views.iter().find(|v| v.cut_anchor.is_some()).expect("a line tied to an edge").id;
+        (e.drawing_sheet().section_points(v).unwrap(), e.drawn_sheet().section_points(v).unwrap())
+    });
+    assert_ne!(stored, drawn, "the line stands off where it is stored");
+}
+
+/// Detail circles, broken-out sections and dimensions tied to edges: nothing is computed at rest.
+#[gpui::test]
+fn details_broken_out_sections_and_dimensions_are_computed_once(cx: &mut TestAppContext) {
+    use noshape_model::drawing::ViewKind;
+    SUGGESTED.set(true);
+    DIMENSIONED.set(true);
+    SETUP.set(Some(|ctx, dw| {
+        let g = call(ctx, "drawing_get", json!({ "drawing": dw }));
+        let named = |n: &str| g["views"].as_array().and_then(|v| v.iter().find(|v| v["orientation"] == n).cloned()).unwrap_or_else(|| panic!("no {n} view"));
+        let (front, top) = (named("front"), named("top"));
+        call(ctx, "drawing_detail_view", json!({ "drawing": dw, "parent": front["id"], "center": front["position"], "radius": 8, "position": [300, 200] }));
+        let c = [top["position"][0].as_f64().unwrap(), top["position"][1].as_f64().unwrap()];
+        call(ctx, "drawing_broken_out_section", json!({ "drawing": dw, "points": [[c[0] - 5.0, c[1] - 3.0], [c[0] + 5.0, c[1] - 3.0], [c[0], c[1] + 3.0]], "depth": "3 mm" }));
+    }));
+    let (window, editor) = drawing(cx, "feel-at-rest");
+    DIMENSIONED.set(false);
+    at_rest(cx, window, &editor, "opened");
+    let detail = cx.update(|cx| editor.read(cx).current_sheet().views.iter().find(|v| matches!(v.kind, ViewKind::Detail { .. })).map(|v| v.id)).expect("the detail");
+    let (c, r) = cx.update(|cx| editor.read(cx).detail_grip(detail).map(|(c, r, _)| (c, r))).expect("the circle drawn");
+    let h = r * std::f64::consts::FRAC_1_SQRT_2;
+    click_at(cx, window, &editor, [c[0] - h, c[1] + h], Modifiers::default());
+    drag_sheet(cx, window, &editor, c, [c[0] + 5.0, c[1]], |_| {});
+    at_rest(cx, window, &editor, "the detail's circle dragged");
+    let after = cx.update(|cx| editor.read(cx).detail_grip(detail).map(|(c, _, _)| c)).expect("the circle drawn");
+    assert!(after[0] > c[0] + 3.0, "the circle moved: {c:?} {after:?}");
+    cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
+    draw(cx, window);
+    at_rest(cx, window, &editor, "undone");
+    let (w2, again) = reopened(cx, &editor);
+    at_rest(cx, w2, &again, "opened again");
+}
+
+/// Views that aren't found after they were computed are not computed again and again: what was made is shown.
+#[gpui::test]
+fn views_not_found_after_their_computation_are_not_computed_again(cx: &mut TestAppContext) {
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "feel-lost-views");
+    real_sheet(cx, window, &editor);
+    let empty = || std::sync::Arc::new(noshape_model::drawing::views::ViewCache::new());
+    let before = cx.update(|cx| editor.update(cx, |e, cx| {
+        let n = e.computes;
+        e.cache = empty();
+        e.refresh(cx);
+        // The running computation keeps the cache it started with.
+        e.cache = empty();
+        n
+    }));
+    draw(cx, window);
+    let (n, views, geoms) = cx.update(|cx| {
+        let e = editor.read(cx);
+        (e.computes - before, e.current_sheet().real_views().count(), e.geoms.len())
+    });
+    assert_eq!((n, geoms), (2, views), "once quick, once exact, every view shown");
+}
