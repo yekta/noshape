@@ -39,10 +39,11 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## NOW (12-25 11:00)
 
-**11:20 update (first):**
+**11:45 update (first):**
 - sm-hem-edge 06 is settled (qa and lead told): nothing lights after a dialog's Enter until the pointer moves (live workflows-1123 03 s12-14); v0.4.113 lit a midpoint there, 1d5c8f90b4 ended it. Test case added (572e8f02da, in psui-boxclick).
-- psui-handoff / **psui-boxclick**: ad8f8406f8 + fixup 2dcb2925a8 (test: finds an empty place that isn't on a plane) + 572e8f02da. live2's boxhold2 and boxhold3 second takes agree: LAND IT when /root/psui-scratch/box2.log says ONE / TEST / CLIPPY rc 0 (unit psui-box2, ymini2). Before landing: autosquash the fixup, and run the full noshape-scene tests, which box1 and box2 did NOT run (cargo stopped at part-studio-ui).
+- psui-handoff / **psui-boxclick**: ad8f8406f8 + fixup 2dcb2925a8 (test: finds an empty place that isn't on a plane) + 572e8f02da. live2's boxhold2 and boxhold3 second takes agree: box2 failed only in the test (no empty place near the box: everything there lights); a second fixup searches the open canvas and names what lit. LAND IT when /root/psui-scratch/box3.log (unit psui-box3, ymini2, queued 11:41) says ONE / TEST / CLIPPY rc 0: it runs the full noshape-scene and noshape-part-studio-ui tests. Autosquash the fixups first, then rebase psui-burst onto it.
 - **psui-burst** (on top of psui-boxclick, 1 commit, not compiled): ui_script.rs plays live2's `burst` drags with the click after them. Test and clippy `-p noshape` (crates/app), land after the box fix, then replay hm1225-boxhold2/3 (live2 is landing them).
+- spark: bapp is built (BB-DONE); q9 (22 takes on napp) runs since 11:26; pd3 has 639 takes left, 30 differing (11:13); q10 waits. ymini: fl7.log and let.log still wait for their ticket.
 - Order after that: psui-letter (let.log), psui-flushdrag (fl7.log), edge reach. The lead (11:2x): all for the next release, test properly, no hurry for 17:00.
 
 
