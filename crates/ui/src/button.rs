@@ -191,7 +191,10 @@ pub fn sketch_split_tool_button(id: impl Into<ElementId>, icon: impl IntoElement
 
 fn split_tool(id: impl Into<ElementId>, icon: impl IntoElement, state: State, on_hover: Color) -> Button {
     let t = t();
-    tool_with(id, state, on_hover).w(px(t.size.control)).rounded(px(0.)).rounded_l(px(t.radius.control)).child(icon_of(icon, state))
+    let tool = tool_with(id, state, on_hover).w(px(t.size.control)).rounded(px(0.)).rounded_l(px(t.radius.control));
+    // A picked tool is a whole shape of its own; its arrow has no fill to join.
+    let tool = if crate::floating() && state == State::On { tool.rounded(px(t.radius.control)) } else { tool };
+    tool.child(icon_of(icon, state))
 }
 
 /// The arrow beside a split tool.
