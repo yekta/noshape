@@ -4413,7 +4413,7 @@ impl PartStudioView {
             let pts: Vec<DVec2> = pl.iter().filter_map(|q| vp.project(DVec3::new(f64::from(q[0]), f64::from(q[1]), f64::from(q[2])))).collect();
             let (lo, hi) = (pts.iter().copied().reduce(DVec2::min)?, pts.iter().copied().reduce(DVec2::max)?);
             let d = hi - lo;
-            if d.length() < 2.0 || d.x <= 0.0 {
+            if d.length() < 2.0 {
                 return None;
             }
             let seg = |a: DVec2, b: DVec2| {
