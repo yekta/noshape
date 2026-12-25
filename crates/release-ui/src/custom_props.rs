@@ -206,18 +206,26 @@ fn button(id: &'static str, label: &'static str, primary: bool) -> Stateful<Div>
         .child(label)
 }
 
+/// The room for a row's "Edit" and "Delete".
+const ACTIONS_W: f32 = 90.;
+
+/// A column of the table: in the new look the long ones give way in a narrow window, so the last ones stay inside.
+fn column(cell: gpui_kit::Div, width: f32) -> gpui_kit::Div {
+    if noshape_ui::floating() && width >= 200. { cell.flex_initial().min_w_0() } else { cell.flex_none() }
+}
+
 impl Render for CustomPropsView {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
-        let head = |t: &'static str, w: f32| div().w(px(w)).flex_none().text_size(px(13.)).font_weight(FontWeight::SEMIBOLD).child(t);
+        let head = |t: &'static str, w: f32| div().w(px(w)).map(|d| column(d, w)).text_size(px(13.)).font_weight(FontWeight::SEMIBOLD).child(t);
         let mut table = v_flex().child(
-            h_flex().h(px(32.)).px(px(8.)).gap(px(8.)).border_b_1().border_color(rgb(0x333333)).map(noshape_ui::page_line).child(head("Name", 200.)).child(head("Type", 90.)).child(head("Applies to", 200.)).child(head("State", 80.)).child(head("Description", 260.)),
+            h_flex().h(px(32.)).px(px(8.)).gap(px(8.)).border_b_1().border_color(rgb(0x333333)).map(noshape_ui::page_line).child(head("Name", 200.)).child(head("Type", 90.)).child(head("Applies to", 200.)).child(head("State", 80.)).child(head("Description", 260.)).when(noshape_ui::floating(), |d| d.child(div().w(px(ACTIONS_W)).flex_none())),
         );
         if self.list.is_empty() {
             table = table.child(noshape_ui::empty_line(div().p(px(10.)).when(noshape_ui::floating(), |d| d.px(px(8.))).text_size(px(14.)).text_color(pal.text_muted)).child("No custom properties. Create one to add it to Properties dialogs."));
         }
         for (i, q) in self.list.iter().enumerate() {
-            let cell = |s: String, w: f32| div().w(px(w)).flex_none().truncate().text_size(px(14.)).child(s);
+            let cell = |s: String, w: f32| div().w(px(w)).map(|d| column(d, w)).truncate().text_size(px(14.)).child(s);
             table = table.child(
                 h_flex()
                     .id(("cp-row", i))
@@ -233,15 +241,18 @@ impl Render for CustomPropsView {
                     .child(cell(q.applies.iter().map(|t| t.label()).collect::<Vec<_>>().join(", "), 200.))
                     .child(cell(q.state.label().into(), 80.))
                     .child(cell(q.description.clone(), 260.))
-                    .child(div().id(("cp-edit", i)).text_size(px(13.)).text_color(pal.accent).cursor_pointer().child("Edit").on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.open_form(Some(i), window, cx))))
-                    .child(div().id(("cp-delete", i)).pl(px(10.)).text_size(px(13.)).text_color(if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().danger.text) } else { rgb(0xaa252d).into() }).cursor_pointer().child("Delete").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                        if i < this.list.len() {
-                            this.list.remove(i);
-                            set_custom_properties(&this.list);
-                            this.form = None;
-                        }
-                        cx.notify();
-                    }))),
+                    .map(|row| {
+                        let edit = div().id(("cp-edit", i)).text_size(px(13.)).text_color(pal.accent).cursor_pointer().child("Edit").on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.open_form(Some(i), window, cx)));
+                        let delete = div().id(("cp-delete", i)).pl(px(10.)).text_size(px(13.)).text_color(if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().danger.text) } else { rgb(0xaa252d).into() }).cursor_pointer().child("Delete").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                            if i < this.list.len() {
+                                this.list.remove(i);
+                                set_custom_properties(&this.list);
+                                this.form = None;
+                            }
+                            cx.notify();
+                        }));
+                        if noshape_ui::floating() { row.child(h_flex().joined().gap(px(8.)).w(px(ACTIONS_W)).flex_none().child(edit).child(delete)) } else { row.child(edit).child(delete) }
+                    }),
             );
         }
         v_flex()

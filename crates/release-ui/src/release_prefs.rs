@@ -523,7 +523,11 @@ impl Render for ReleasePrefsView {
 }
 
 fn img_el(image: Arc<RenderImage>) -> Img {
-    img(ImageSource::Render(image)).w(px(CHART_W)).h(px(CHART_H)).flex_none()
+    let chart = img(ImageSource::Render(image));
+    if noshape_ui::floating() {
+        return chart.w_full().max_w(px(CHART_W)).aspect_ratio(CHART_W / CHART_H);
+    }
+    chart.w(px(CHART_W)).h(px(CHART_H)).flex_none()
 }
 
 /// The workflow charts' size (the release chart: help image relmgmt-workflows-13, 1:1).

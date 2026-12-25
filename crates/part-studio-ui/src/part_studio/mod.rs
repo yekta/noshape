@@ -4692,8 +4692,9 @@ impl PartStudioView {
     /// "Sketch" label tool 85, 4 px per tool set (separator + margins); a
     /// collapsed set 56 (38 for a single tool); Undo / Redo 70, "Search
     /// tools…" 173, 7 px at the end; room = the window minus the 40 px rail
-    /// column. Returns the index in `order` from which sets collapse.
-    fn toolbar_collapse_from(order: &[usize], removed: &[String], custom: usize, linked: bool, add_split: bool, search_hidden: bool, viewport_w: f32) -> usize {
+    /// column. Returns the index in `order` from which sets collapse, and from
+    /// which they are left out.
+    fn toolbar_collapse_from(order: &[usize], removed: &[String], custom: usize, linked: bool, add_split: bool, search_hidden: bool, viewport_w: f32) -> (usize, usize) {
         let is_removed = |id: &str| removed.iter().any(|r| r == id);
         let gap = noshape_ui::toolbar_set_gap();
         let widths: Vec<(f32, f32)> = order
@@ -4715,10 +4716,11 @@ impl PartStudioView {
             .collect();
         let fixed = 70. + if search_hidden { 0. } else { crate::ui::search_tools_w() } + 7.;
         let room = noshape_ui::toolbar_room(viewport_w);
-        (0..=widths.len())
+        let collapse_from = (0..=widths.len())
             .rev()
             .find(|&k| fixed + widths[..k].iter().map(|w| w.0).sum::<f32>() + widths[k..].iter().map(|w| w.1).sum::<f32>() <= room)
-            .unwrap_or(0)
+            .unwrap_or(0);
+        (collapse_from, noshape_ui::toolbar_sets(fixed, widths.iter().map(|w| w.1), room))
     }
 
     fn render_toolbar(&mut self, viewport_w: f32, cx: &mut Context<Self>) -> AnyElement {
@@ -4747,7 +4749,7 @@ impl PartStudioView {
         // Live: "Search tools…" follows the last tool (it is not pinned to
         // the right edge).
         // Tool sets collapse from the right as the window narrows
-        // (`toolbar_collapse_from`); the bar clips them when narrower still.
+        // (`toolbar_collapse_from`); narrower still, the last are left out (Classic clips them).
         let mut bar = h_flex().debug_selector(|| "tb-tools".into()).h_full().flex_none().relative().joined().gap(px(2.)).child(self.toolbar_undo_redo(cx)).child(crate::ui::tool_separator());
         let customizing = self.ui.tb_custom.is_some();
         let hidden = self.ui.toolbar.hide_search;
@@ -4760,13 +4762,17 @@ impl PartStudioView {
         // Compiled already, else none yet (the background compile redraws when done).
         let custom = self.doc.read(cx).custom_features_if_compiled().map(|s| s.feature_types()).unwrap_or_default();
         let mut linked = self.linked_custom_tools(cx);
-        let collapse_from = if customizing { usize::MAX } else { Self::toolbar_collapse_from(&order, &removed, custom.len(), linked.is_some(), !self.ui.toolbar.custom_features.is_empty(), hidden, viewport_w) };
+        let (collapse_from, left_out_from) = if customizing { (usize::MAX, usize::MAX) } else { Self::toolbar_collapse_from(&order, &removed, custom.len(), linked.is_some(), !self.ui.toolbar.custom_features.is_empty(), hidden, viewport_w) };
         fn field(v: &mut PartStudioView) -> Option<&mut crate::toolbar_customize::Customize> {
             v.ui.tb_custom.as_mut()
         }
         let mut first = true;
         let mut custom_shown = false;
         for (pos, gi) in order.into_iter().enumerate() {
+            if pos >= left_out_from {
+                custom_shown = true;
+                break;
+            }
             let collapsed = pos >= collapse_from;
             // ⊞ "Add custom features" is a set of its own (live 341); the
             // document's custom features follow it, after a separator (live

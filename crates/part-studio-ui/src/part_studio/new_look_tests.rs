@@ -162,13 +162,12 @@ fn the_toolbar_never_cuts_a_tool_off(cx: &mut TestAppContext) {
         return;
     }
     let (window, view) = part_studio(cx, "new-look-toolbar");
-    let mut cut = tools_cut_off(cx, window, 1100, "the tools");
+    let mut cut = tools_cut_off(cx, window, 500, "the tools");
     insert_linked_probe(cx, &view, "new-look-toolbar-linked");
     cx.run_until_parked();
     let linked = cx.update(|cx| view.update(cx, |v, cx| v.linked_custom_tools(cx).is_some()));
     assert!(linked, "the linked custom features have a button");
-    // With every set collapsed they need 1146: narrower, the bar clips them as Classic does.
-    cut.extend(tools_cut_off(cx, window, 1160, "with linked custom features"));
+    cut.extend(tools_cut_off(cx, window, 500, "with linked custom features"));
     assert!(cut.is_empty(), "{cut:#?}");
 }
 

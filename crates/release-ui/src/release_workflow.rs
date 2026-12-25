@@ -101,6 +101,13 @@ fn node_size(here: bool) -> (f32, f32) {
     (180. + pad, 60. + pad)
 }
 
+/// The new look's edge labels: the baseline's distance from the edge, with a small gap between the line and the
+/// text's box (above an edge that points right, below one that points left).
+fn label_dy(below: bool, size: f32) -> f32 {
+    let gap = 1. + noshape_ui::t().space.sm;
+    if below { gap + 0.927 * size } else { -(gap + 0.244 * size) }
+}
+
 pub(super) struct Lightbox {
     obsoletion: bool,
     /// The current state's name.
@@ -225,6 +232,19 @@ impl Lightbox {
         for (i, t) in wf.transitions.iter().enumerate() {
             let (a, b) = (pos(t.from), pos(t.to));
             let len = ((b.0 - a.0).powi(2) + (b.1 - a.1).powi(2)).sqrt();
+            if noshape_ui::floating() {
+                let (l, r) = if b.0 < a.0 { (b, a) } else { (a, b) };
+                let edge = |n: &str, o: &str| {
+                    let (c, p) = (pos(n), exit(pos(n), pos(o), half(n)));
+                    ((p.0 - c.0).powi(2) + (p.1 - c.1).powi(2)).sqrt()
+                };
+                let (from, to) = (edge(t.from, t.to), len - edge(t.to, t.from));
+                let mid = if b.0 < a.0 { len - (from + to) / 2. } else { (from + to) / 2. };
+                let start = (mid - crate::ui::text_width(window, t.label, 12.) / 2.).max(0.);
+                let _ = write!(s, r##"<path id="ep_{i}" d="M {} {} L {} {}" fill="none" stroke="none"/>"##, l.0, l.1, r.0, r.1);
+                let _ = write!(s, r##"<text font-size="12" fill="{quiet}" dy="{}"><textPath xlink:href="#ep_{i}" startOffset="{start}">{}</textPath></text>"##, label_dy(b.0 < a.0, 12.), t.label);
+                continue;
+            }
             if b.0 < a.0 {
                 let tw = crate::ui::text_width(window, t.label, 12.);
                 let _ = write!(s, r##"<path id="ep_{i}" d="M {} {} L {} {}" fill="none" stroke="none"/>"##, b.0, b.1, a.0, a.1);

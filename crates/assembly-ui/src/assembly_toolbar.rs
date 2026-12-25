@@ -32,17 +32,20 @@ pub fn shortcut_catalog() -> Vec<(&'static str, &'static str, &'static str)> {
 /// per set; a collapsed set 56 (38 for one tool); Undo / Redo 70, "Search
 /// tools…" 173, 7 at the end; room = the window minus 40. Live (bundle
 /// model): everything fits from 1284 px; at 1280 Display states collapses.
-pub(super) fn collapse_from(sets: &[(usize, Vec<&'static str>)], search_hidden: bool, viewport_w: f32) -> usize {
+/// Second, the index from which sets are left out.
+pub(super) fn collapse_from(sets: &[(usize, Vec<&'static str>)], search_hidden: bool, viewport_w: f32) -> (usize, usize) {
     let gap = noshape_ui::toolbar_set_gap();
     let widths: Vec<(f32, f32)> = sets
         .iter()
         .map(|(_, ids)| (gap + ids.iter().map(|id| if *id == "tb-insert" { 78. } else { 34. }).sum::<f32>(), gap + if ids.len() > 1 { 52. } else { 34. }))
         .collect();
     let fixed = 70. + if search_hidden { 0. } else { crate::ui::search_tools_w() } + 7.;
-    (0..=widths.len())
+    let room = noshape_ui::toolbar_room(viewport_w);
+    let collapse_from = (0..=widths.len())
         .rev()
-        .find(|&k| fixed + widths[..k].iter().map(|w| w.0).sum::<f32>() + widths[k..].iter().map(|w| w.1).sum::<f32>() <= noshape_ui::toolbar_room(viewport_w))
-        .unwrap_or(0)
+        .find(|&k| fixed + widths[..k].iter().map(|w| w.0).sum::<f32>() + widths[k..].iter().map(|w| w.1).sum::<f32>() <= room)
+        .unwrap_or(0);
+    (collapse_from, noshape_ui::toolbar_sets(fixed, widths.iter().map(|w| w.1), room))
 }
 
 impl AssemblyView {

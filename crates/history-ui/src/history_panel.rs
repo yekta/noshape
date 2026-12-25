@@ -376,7 +376,8 @@ impl HistoryPanel {
         let edit = self.filter_edit.clone();
         // (The new look's letters are wider: a date and its time need more room.)
         let field_w = if noshape_ui::floating() { 190. } else { 148. };
-        let label = |t: &'static str| div().w(px(100.)).flex_none().pt(px(12.)).pl(px(4.)).text_size(px(11.)).text_color(rgb(0x666666)).child(t);
+        // The new look's labels stand level with their field.
+        let label = |t: &'static str| div().w(px(100.)).flex_none().map(|d| if noshape_ui::floating() { d.h(px(34.)).flex().items_center() } else { d.pt(px(12.)) }).pl(px(4.)).text_size(px(11.)).text_color(rgb(0x666666)).child(t);
         // Select lists hang under their field (bounds recorded on paint).
         let (tab_anchor, by_anchor): (BoundsCell, BoundsCell) = Default::default();
         let under = |a: &BoundsCell| {
@@ -447,7 +448,7 @@ impl HistoryPanel {
             });
             crate::os_menu::open(under(&ba), menu, window, cx);
         });
-        let mut types = h_flex().joined().w(px(field_w)).flex_wrap().gap(px(6.)).pl(px(3.)).pt(px(4.));
+        let mut types = h_flex().joined().w(px(field_w)).flex_wrap().gap(px(6.)).pl(px(3.)).pt(px(if noshape_ui::floating() { 2. } else { 4. }));
         for (kind, icon, tip) in FILTER_KINDS {
             let on = edit.kinds.contains(&kind);
             types = types.child(crate::ui::icon_button(SharedString::from(format!("hist-f-kind-{kind}")), icon, 30., on, cx).tooltip(tip).map(|d| crate::ui_script::mark(d, || format!("button:Tab types:{tip}"))).on_click(cx.listener(move |t, _: &ClickEvent, _, cx| {

@@ -117,6 +117,20 @@ pub fn toolbar_set_gap() -> f32 {
     if floating() { tool.line_width + 2. * tool.line_margin + t().size.item_gap } else { 4. }
 }
 
+/// How many tool sets, all collapsed to the widths in `shut`, stand whole beside the `fixed` part of a toolbar with
+/// `room`: the rest are left out, never drawn half (Classic clips them).
+pub fn toolbar_sets(fixed: f32, shut: impl Iterator<Item = f32>, room: f32) -> usize {
+    if !floating() {
+        return usize::MAX;
+    }
+    shut.scan(fixed, |used, set| {
+        *used += set;
+        Some(*used)
+    })
+    .take_while(|used| *used <= room)
+    .count()
+}
+
 /// A bar that says what is on show in the middle of a toolbar: on the [`toolbar_card`] itself.
 pub fn toolbar_notice<E: Styled>(bar: E) -> E {
     if !floating() {

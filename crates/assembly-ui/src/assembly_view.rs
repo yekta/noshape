@@ -4934,8 +4934,8 @@ impl AssemblyView {
         let prefs = self.toolbar_prefs();
         let mut bar = crate::ui::toolbar().child(self.undo_redo(cx));
         let sets = prefs.sets();
-        let collapse_from = if self.ui.tb_custom.is_some() { usize::MAX } else { toolbar::collapse_from(&sets, prefs.hide_search, viewport_w) };
-        for (pos, (set, ids)) in sets.into_iter().enumerate() {
+        let (collapse_from, left_out_from) = if self.ui.tb_custom.is_some() { (usize::MAX, usize::MAX) } else { toolbar::collapse_from(&sets, prefs.hide_search, viewport_w) };
+        for (pos, (set, ids)) in sets.into_iter().enumerate().take(left_out_from) {
             let tools: Vec<AnyElement> = ids
                 .iter()
                 .map(|id| match *id {

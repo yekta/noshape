@@ -8184,8 +8184,7 @@ impl PartStudioView {
             .child(sep())
             // Extrude / Revolve accept the sketch and pre-select all its regions.
             .child(action_btn("sk-extrude", "extrude", "Extrude (Shift+E)", Box::new(Extrude), cx))
-            .child(action_btn("sk-revolve", "revolve", "Revolve (Shift+W)", Box::new(Revolve), cx))
-            .child(sep());
+            .child(action_btn("sk-revolve", "revolve", "Revolve (Shift+W)", Box::new(Revolve), cx));
         // Live's toolbar fit (see `toolbar_collapse_from`): the tool sets
         // collapse from the right as the window narrows, Constraints first
         // ("Coincident ▾"), then Modify ("Sketch fillet ▾", with Insert), then
@@ -8201,49 +8200,60 @@ impl PartStudioView {
             .rev()
             .find(|&k| fixed + sets[..k].iter().map(|w| w.0).sum::<f32>() + sets[k..].iter().map(|w| w.1).sum::<f32>() <= noshape_ui::toolbar_room(viewport_w))
             .unwrap_or(0);
-        if k == 0 {
-            let draw: Vec<Tool> = DRAW_TOOLS.iter().chain(USE_TOOLS).flat_map(|g| g.iter().copied()).collect();
-            bar = self.collapsed_sketch_group(bar, draw, true, active, cx);
-        } else {
-            for g in DRAW_TOOLS {
-                bar = group(bar, g, cx);
-            }
-            for g in USE_TOOLS {
-                bar = group(bar, g, cx);
-            }
-            bar = bar.child(crate::ui::with_tool_tooltip(
-                "sk-construction-tt",
-                "Construction (Q)",
-                search_lit(crate::ui::tool_button("sk-construction", "construction", construction, cx), found_construction, "Construction".into()).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.toggle_construction(window, cx))),
-            ));
-        }
-        bar = bar.child(sep());
-        if k <= 1 {
-            let edit: Vec<Tool> = EDIT_TOOLS.iter().chain(INSERT_TOOLS).flat_map(|g| g.iter().copied()).collect();
-            bar = self.collapsed_sketch_group(bar, edit, false, active, cx);
-        } else {
-            for g in EDIT_TOOLS {
-                bar = group(bar, g, cx);
-            }
-            for g in INSERT_TOOLS {
-                bar = group(bar, g, cx);
+        let shown = noshape_ui::toolbar_sets(fixed, sets.iter().map(|w| w.1), noshape_ui::toolbar_room(viewport_w));
+        if shown > 0 {
+            bar = bar.child(sep());
+            if k == 0 {
+                let draw: Vec<Tool> = DRAW_TOOLS.iter().chain(USE_TOOLS).flat_map(|g| g.iter().copied()).collect();
+                bar = self.collapsed_sketch_group(bar, draw, true, active, cx);
+            } else {
+                for g in DRAW_TOOLS {
+                    bar = group(bar, g, cx);
+                }
+                for g in USE_TOOLS {
+                    bar = group(bar, g, cx);
+                }
+                bar = bar.child(crate::ui::with_tool_tooltip(
+                    "sk-construction-tt",
+                    "Construction (Q)",
+                    search_lit(crate::ui::tool_button("sk-construction", "construction", construction, cx), found_construction, "Construction".into()).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.toggle_construction(window, cx))),
+                ));
             }
         }
-        bar = bar.child(sep()).child(tool_btn(Tool::Dimension, cx)).child(sep());
-        if k <= 3 {
-            let cons: Vec<Tool> = CONSTRAINT_TOOLS.iter().map(|c| Tool::Constraint(*c)).collect();
-            bar = self.collapsed_sketch_group(bar, cons, false, active, cx);
-        } else {
-            for c in CONSTRAINT_TOOLS {
-                let tool = Tool::Constraint(*c);
-                // Live 2270: no constraint is dimmed for any selection; one that can't take it refuses with a message.
-                let button = crate::ui::with_tool_tooltip(
-                    SharedString::from(format!("skt-{tool:?}")),
-                    tool.label(),
-                    search_lit(crate::ui::tool_button(SharedString::from(format!("sk-{tool:?}")), tool.icon(), active == tool, cx), found_tool == Some(tool), format!("{tool:?}"))
-                        .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.activate_tool(tool, window, cx))),
-                );
-                bar = bar.child(crate::ui_script::wrap(button.into_any_element(), move || format!("tool:{}", tool.label().split(" (").next().unwrap_or(""))));
+        if shown > 1 {
+            bar = bar.child(sep());
+            if k <= 1 {
+                let edit: Vec<Tool> = EDIT_TOOLS.iter().chain(INSERT_TOOLS).flat_map(|g| g.iter().copied()).collect();
+                bar = self.collapsed_sketch_group(bar, edit, false, active, cx);
+            } else {
+                for g in EDIT_TOOLS {
+                    bar = group(bar, g, cx);
+                }
+                for g in INSERT_TOOLS {
+                    bar = group(bar, g, cx);
+                }
+            }
+        }
+        if shown > 2 {
+            bar = bar.child(sep()).child(tool_btn(Tool::Dimension, cx));
+        }
+        if shown > 3 {
+            bar = bar.child(sep());
+            if k <= 3 {
+                let cons: Vec<Tool> = CONSTRAINT_TOOLS.iter().map(|c| Tool::Constraint(*c)).collect();
+                bar = self.collapsed_sketch_group(bar, cons, false, active, cx);
+            } else {
+                for c in CONSTRAINT_TOOLS {
+                    let tool = Tool::Constraint(*c);
+                    // Live 2270: no constraint is dimmed for any selection; one that can't take it refuses with a message.
+                    let button = crate::ui::with_tool_tooltip(
+                        SharedString::from(format!("skt-{tool:?}")),
+                        tool.label(),
+                        search_lit(crate::ui::tool_button(SharedString::from(format!("sk-{tool:?}")), tool.icon(), active == tool, cx), found_tool == Some(tool), format!("{tool:?}"))
+                            .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.activate_tool(tool, window, cx))),
+                    );
+                    bar = bar.child(crate::ui_script::wrap(button.into_any_element(), move || format!("tool:{}", tool.label().split(" (").next().unwrap_or(""))));
+                }
             }
         }
         // Onshape has no "Finish" button in the toolbar: the sketch dialog's

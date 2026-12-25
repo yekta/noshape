@@ -1009,6 +1009,11 @@ pub struct ReleaseDialog {
 }
 
 impl ReleaseDialog {
+    /// "Mark revision as re-releasable" shows: an obsoletion and its review.
+    fn re_releasable_row(&self) -> bool {
+        self.mode == Mode::Obsolete || self.package.as_ref().is_some_and(|p| p.kind == PackageKind::Obsoletion && self.mode == Mode::Review)
+    }
+
     fn new(doc: Entity<DocModel>, mode: Mode, items: Vec<ReleaseItem>, name: String, notes: String, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let mut subs = Vec::new();
         let read_only = mode != Mode::Release;
@@ -2469,7 +2474,7 @@ impl Render for ReleaseDialog {
         // Live (release.json 1_resize): the list / form split drags (ns-resize).
         let list = div()
             .relative()
-            .h(px(rc_list_h(window)))
+            .h(px(rc_list_h(self.re_releasable_row(), window)))
             .flex_none()
             .child(div().absolute().top_0().bottom_0().left(px(col_item())).w(px(1.)).bg(gpui_kit::rgb(GRID)))
             .child(div().id("rel-col-split").absolute().top_0().bottom_0().left(px(col_item() - 3.)).w(px(6.)).cursor(CursorStyle::ResizeLeftRight).on_drag(RcResize::Column, |d, _, _, cx| cx.new(|_| *d)).on_drag_move(|e: &DragMoveEvent<RcResize>, window, cx| {
@@ -2560,7 +2565,7 @@ impl Render for ReleaseDialog {
                         .child(div().map(|d| crate::ui_script::mark(d, || "field:Comment".into())).child(noshape_ui::page_input(Textarea::new(&self.comment_input), false)))
                     })
                     // An obsoletion and its review (View obsoletion: the admin can change it, live2 10_helpRows (7)).
-                    .when(self.mode == Mode::Obsolete || self.package.as_ref().is_some_and(|p| p.kind == PackageKind::Obsoletion && self.mode == Mode::Review), |d| {
+                    .when(self.re_releasable_row(), |d| {
                         let on = self.re_releasable;
                         d.child(div().pt(px(6.)).child(os::checkbox("rel-rerelease", "Mark revision as re-releasable", on).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.re_releasable = !this.re_releasable;
@@ -3046,8 +3051,11 @@ const RC_DEFAULT: (f32, f32) = (1092., 319.);
 const RC_MIN: (f32, f32) = (680., 80.);
 /// The room above, below and around the list: margins, title, column heads, form and buttons.
 const RC_AROUND_LIST: f32 = 417.;
+/// What "Mark revision as re-releasable" adds to the form.
+const RC_RE_RELEASABLE: f32 = 42.;
 thread_local! {
     static RC_SIZE: std::cell::Cell<(f32, f32)> = const { std::cell::Cell::new(RC_DEFAULT) };
+    static RC_LIST_SHOWN: std::cell::Cell<f32> = const { std::cell::Cell::new(RC_DEFAULT.1) };
 }
 
 /// What a drag on the dialog resizes.
@@ -3067,17 +3075,17 @@ impl Render for RcResize {
 }
 
 /// The list's height. Until it is dragged, the new look keeps the form and its buttons in a low window.
-fn rc_list_h(window: &Window) -> f32 {
+fn rc_list_h(re_releasable: bool, window: &Window) -> f32 {
     let h = RC_SIZE.with(|c| c.get()).1;
-    if !noshape_ui::floating() || h != RC_DEFAULT.1 {
-        return h;
-    }
-    h.min((f32::from(window.viewport_size().height) - RC_AROUND_LIST).max(RC_MIN.1))
+    let around = RC_AROUND_LIST + if re_releasable { RC_RE_RELEASABLE } else { 0. };
+    let shown = if noshape_ui::floating() && h == RC_DEFAULT.1 { h.min((f32::from(window.viewport_size().height) - around).max(RC_MIN.1)) } else { h };
+    RC_LIST_SHOWN.with(|c| c.set(shown));
+    shown
 }
 
 fn rc_resize_list(dy: f32, window: &mut Window) {
     let w = RC_SIZE.with(|c| c.get()).0;
-    let h = rc_list_h(window);
+    let h = RC_LIST_SHOWN.with(|c| c.get());
     let max = (f32::from(window.viewport_size().height) - 360.).max(RC_MIN.1);
     let h2 = (h + dy).round().clamp(RC_MIN.1, max);
     if h2 != h {
