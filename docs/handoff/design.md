@@ -1,4 +1,4 @@
-# design: current state (2026-12-25 01:58 UTC)
+# design: current state (2026-12-25 02:23 UTC)
 
 Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the plan is docs/DESIGN.md. At most ~40 lines per call; end the turn at
 180k tokens, unasked. Worktrees: noshape-wt/design-ui (agent/design-screens; agent/design-corners below it), design-handoff
@@ -6,35 +6,36 @@ Brief: /root/lead-scratch/design/prompt-common.txt and prompt-design.txt; the pl
 
 ## FIRST OF ALL: the lead's three orders (coded; tell the lead, with the pictures' paths, once they are seen)
 **Hosts (lead, after 01:40): ymini2 is open again, one ticket at a time; ymini not yet; spark for small jobs through its queue.**
-All in parked/design-screens `7f0e61e68a` (guard and syntax pass, not compiled, no tests; Classic meant to be unchanged):
+All in parked/design-screens, head `c6b57a541b` (guard and syntax pass, not compiled as a whole, no tests; Classic meant to be unchanged):
 a. **No divider next to a card**: the panes at the right edge are cards (`pane_side`, `pane_round`, `pane_margin`, `beside_pane`); `view_shade()` draws the cards' shadows over the 3D view and the
    canvas; `list_end`; `sheet_name`. New in `7f0e61e68a`: `corner_shade()` (the drawing's Measure button's shadow below the canvas; Part Studio and assembly never cut theirs), a drawing's canvas without
    its 1 px top line in the new look (dialogs level with the rail), `form.left` 10 -> 8 in light.toml (**theme file: run theme and ui tests before landing**), `line_box`, `line_field`,
-   `field_text` (form.rs; the callout's bottom row, the tolerance dialog's Upper / Lower text).
+   `typed_size` (form.rs; the callout's bottom row, the tolerance dialog's Upper / Lower text).
 b. **The check**: `tools/look/ground_lines.py <pictures>` (+ test_ground_lines.py, 3 pass). Run on app pictures by hand or by round7.sh, not by cargo or the land queue.
 c. **Error mark**: `mark_room` (row.rs), 3 px before the name in mate and pattern rows.
 
-## NEXT, after the picture round: CLASSIC-DARK-RESTORE-LABEL (P2, qa's finding, the lead's order; for the release after v0.4.113, nothing into the release branch without the lead)
-Classic, dark, "Restoring changes into": the greyed Restore button's label is 234 in fb6ed5490a, 213 in v0.4.112 (fill 241 in both; light unchanged). Picture: ver-restore-keep-cards, 08, x 1518-1588, y 617-651.
-- Read from the code and the arithmetic, not run: v0.4.112's `os::primary_button` was the kit's `.primary()`, whose disabled label is the kit theme's `muted_foreground` at 50 %. 213 is what #666666 gives there (the light
-  value), 234 what #cccccc gives. Now the label is the token `button.off-text` = `bridge.text-muted / 50%`, #cccccc in dark (token from `a5b45af777`; the button uses it since `d1251f14d2`), and `disabled = 0.4` lies on top.
-- Still open: why the old one had the light value in dark (guess: the modal stays light in Classic's dark and the kit's colour was read inside it, ours is read when the button is built, outside).
-  If so, buttons on dark ground may need #cccccc: look at the ground of each before changing the token for all of them.
-- Same code: Merge (merge_dialog.rs:559), Publish (history_panel.rs:1216), history_panel.rs:533, 1000, 1001, 1086, 1087, config_visibility.rs:1153, drawing_export.rs:150, the custom table's button (drawing_custom_table.rs:741)
-  and `button.secondary-off-text` (the same value). Measure each in dark against v0.4.112; then the fix with a test, classic.txt's rows with it.
-- New look: greyed labels readable in light and dark (`quiet_button`, `off_text`; Restore and Merge dim by 0.4 on top of it, unlike `os::dimmed`).
+## CLASSIC-DARK-RESTORE-LABEL (P2, the lead's order; nothing into the release branch without the lead): probably the player's fault, one run decides
+- Read in the code: a scripted run's `"theme": "dark"` called `theme::set_dark(true)` only (ui_script.rs `apply_view`), never `apply_kit_theme`: the kit's own colours stayed light, so the dialogs were white and v0.4.112's
+  greyed label took the kit's light #666666 (213). A user's dark mode (saved preference, or `show_theme`) sets the kit too: there v0.4.112 had #cccccc, the same as our token `button.off-text`.
+- **The run that decides**: unit `design-prefdark` (prefdark.sh, output prefdark.out): v0.4.112 (`~/keep/qa/apps/base112`) against main479a8b79 (has the token) with darkMode saved, ver-restore-keep-cards and
+  hist25-branch-edit-merge; pictures on spark in ~/tmp/design/pd/a and /b, and a line per step with the pixels that differ. 0 (or nothing at the button) = Classic never changed for a user: tell the lead and qa.
+  If the button differs: fix the token as the ticket says.
+- Done in `df3c0d95e7`: `apply_view` calls `apply_kit_theme`; Restore and Merge use `os::held`, which pales the whole button only in Classic (new look was 1.65:1 light, 1.9:1 dark; now 4.6:1); the new look's greyed
+  secondary and cancel labels are `text.faint`, danger's is text at 70 %; test `greyed_labels_can_be_read` (4:1). **Theme files changed: run theme and ui tests.**
+- Dark compares: pxcmp.sh on spark now saves darkMode instead of `"theme": "dark"`, so old and new players agree. qa's compare still uses the scenario's theme: tell qa once this is on main.
 
 ## NOW
-- **Running, don't start again**: unit `design-round7` (`/root/design-scratch/round7.sh`, output round7.out): clippy on ymini2 (its waiting tree has `7f0e61e68a`'s files), then the app on spark,
-  the 29 scenes of l6s.txt light and dark into s6l/ and s6d/, ground_lines.py into s6.txt. "CLIPPY FAILED": `probs.py allcheck.log`, mend, commit, push, run the unit once more.
-- **Pictures**: many scenes open a 1920 px window and were cut at 1600 until now: the right edge was never seen in them. survey4.sh on spark now has a 1920x1000 screen (1600 px scenes: see
-  what is right of them). In svl/ and svd/ the files of 19:57 to 20:00 are stale (blue help card, white dialogs in dark): judge only from s6l/ and s6d/.
-- `S6=1 python3 crop.py <out> <l> <t> <r> <b> <name>...` in the scratch folder: 200 % crops, light and dark side by side, from s6l/ and s6d/.
-- Not looked at yet at 200 %: the dialogs of the new screens, Repair panel, mass panel, sheet metal flat view, custom tables panel. Look for fields of unequal height or text size in one row
-  (as the callout's) and fix them with `line_box` / `line_field`.
-- Then: the paths to the lead; tests of theme, ui and the UI crates in small parts; rebase on look-screens (not on main yet at 01:46), Classic compare (`pcrun.sh pc1`, `pc2`), land.
+- **Running, don't start again**: unit `design-round7` (output round7.out): clippy on ymini2 (its waiting tree has `c6b57a541b`'s files), then the app on spark and the pictures, light and dark, into s6l/ and s6d/,
+  ground_lines.py into s6.txt. "CLIPPY FAILED": `probs.py allcheck.log`, mend, commit, push, run the unit once more.
+- The scenes are now 67 (l6s.txt): the old 29 and 38 `n-<scene>`, cut off just before the dialog closes (mkn.py, mkn2.py; files in ~/tmp/design/sv). survey4.sh on spark plays five side by side (DECISIONS 02:15), both
+  themes in its first ticket (pictures in ~/tmp/design/sv-light and sv-dark); the second call finds survey.done and ends. Its screen is 1920x1000: many scenes open that wide and the right edge was never seen before.
+- `S6=1 python3 crop.py <out> <l> <t> <r> <b> <name>...` in the scratch folder: 200 % crops, light and dark side by side. svl/ and svd/ are old: judge only from s6l/ and s6d/.
+- `c6b57a541b`, from reading the last dialogs: Named views' field without its blue line and as high as its button, Insert Variable Studio's tabs, Named positions' title, viewed text and table files (black on dark before) and the
+  file card's ground. Read as well and fine: Create Drawing, shortcut sheet, input propagation, default tolerances, section picker.
+- Look for fields of unequal height or text size in one row and fix them with `line_box` / `line_field`. When all are good at 200 %: **the paths to the lead in one message** (their order), with the three orders done.
+- Then: tests of theme, ui and the UI crates in small parts; rebase on look-screens (not on main at 01:46), Classic compare (`pcrun.sh pc1`, `pc2`), land.
 
-## STATE OF 23:52 (3. and 4. below are done as said above)
+## STATE OF 23:52
 
 0. **Hosts** (lead 23:37, 23:43): main is open (candidate `fb6ed5490a` named). vibe2 only for the land queue until qa's verdict. spark: one job at a time through its queue
    (waiting builds and crate tests go before replays there: a long "running:" empty is normal); if it stops answering, start nothing there and tell the lead at once. My clippy and
@@ -49,15 +50,6 @@ Classic, dark, "Restoring changes into": the greyed Restore button's label is 23
      table's view box and Insert and go to assembly as `pane_picks`; the bars of Customize toolbar. No theme file touched. Pictures of all these are still to be taken.
    - `/root/design-scratch/own.py [file]` lists the boxes with a typed-in frame, corner or shadow and no design function in their own chain: 60 before this commit, the rest
      are the focus frames of table cells, sheet guides and Classic-only branches. So by corners and frames the screens are done; what is left shows only in pictures.
-3. **Running (nothing to start again)**:
-   - ymini2: `allcheck.sh ymini2` over `a965897bd6` (started 23:45, waits for its slot, cold build). Result: /root/design-scratch/allcheck.log, `probs.py` on it. Then `push.sh ymini2` for the
-     newest commit, clippy again, `mactest.sh ymini2 <crates>`.
-   - spark: unit design-show5 (`sparkshow5.sh`, sparkshow.log): list l5s (11 scenes, light and dark, one app at a time) into svl/ and svd/, waits for the slot ("queue 3").
-     Don't rsync or build there before they are drawn.
-4. **Then the pictures for the user**: of 23:07 the drawing sheet, drawing table and mate dialog looked right but for three things, mended since: Measure without a card, a thin line
-   above the sheet in dark, the mate dialog against the list. Look at crops of the new ones, copy to /root/lead-scratch/design/show-drawing-sheet-, show-drawing-table-,
-   show-mate-{light,dark}.png and tell the lead the names. Look also at asm-insert, drw-callout, drw-chooser-sort, drw-insert-view, config-variable, select-other, dependencies,
-   assign-material, and at the shadow at x 60, y 940 to 950.
 5. **Classic compare**: `pcrun.sh pc1` (34 drawing scenes), then `pcrun.sh pc2` (33 assembly and Part Studio scenes): each one slot ticket on spark, 1500 s at most, light and dark,
    my app (~/tmp/design/app) against look's (~/tmp/look/bin/s2; check with look that it is still the app of its last commit). Prints DIFF lines and a total. Not started.
 6. Open from pictures: number fields, merge cards' gap, table heads, Insert group, explode's active row, menu row widths, B/I in drawing properties, tolerance dialog with two rows,
