@@ -2857,8 +2857,9 @@ impl SketchEditor {
         }
         // While a line chain is drawing a tangent arc there is no anchor
         // direction to infer from (the arc is tangent by construction).
-        // (A spline's third point on aligns with none before it: live sketch-hover-spline-states s7.)
-        let anchor = if self.tangent_mode || (self.tool == Tool::Spline && self.clicks.len() >= 2) { None } else { self.anchor_pos(sk) };
+        // (A spline's third point on aligns with none before it: live sketch-hover-spline-states s7; a conic's never do,
+        // level with the Origin only: live2 hm1224-rare-drag s52, hm1224-rare-level s73.)
+        let anchor = if self.tangent_mode || self.tool == Tool::Conic || (self.tool == Tool::Spline && self.clicks.len() >= 2) { None } else { self.anchor_pos(sk) };
         let anchor_point = self.chain_end.or_else(|| self.line_start_point());
         // Live (behaviours "every other tool step", 11-13): only Line, Midpoint line and Inscribed polygon align with
         // their own first click; a 3 point arc's end takes no H/V through its start. The Tangent arc tool's start (a
@@ -6958,18 +6959,8 @@ impl SketchEditor {
                 match sk.add_conic(c[0].pos, c[2].pos, c[1].pos, self.conic_rho.clamp(0.01, 0.99)) {
                     Ok(id) => {
                         if let Some((s, e)) = sk.endpoints(id) {
-                            let s = attach(sk, s, Some(id), &c[0]);
-                            let e = attach(sk, e, Some(id), &c[1]);
-                            // A level or plumb rubber band to the second end makes the ends horizontal / vertical (live
-                            // sketch-tool-conic), not the conic.
-                            for a in c[1].inference.iter().flat_map(|i| i.constraints.iter()) {
-                                let kind = match a {
-                                    AutoConstraint::HorizontalLine => ConstraintKind::Horizontal { a: s, b: Some(e) },
-                                    AutoConstraint::VerticalLine => ConstraintKind::Vertical { a: s, b: Some(e) },
-                                    _ => continue,
-                                };
-                                let _ = sk.add_constraint(kind);
-                            }
+                            attach(sk, s, Some(id), &c[0]);
+                            attach(sk, e, Some(id), &c[1]);
                         }
                         self.finish_create(data, &[id]);
                         // The rho box opens right away (Onshape); its label sits up-left of the curve's middle (live
@@ -27441,6 +27432,17 @@ mod tests {
         let kinds: Vec<&str> = d.sketch.constraints().map(|c| c.kind.name()).collect();
         assert!(kinds.contains(&"Coincident"), "{kinds:?}");
         assert!(kinds.contains(&"Horizontal"), "{kinds:?}");
+    }
+
+    /// Live2 hm1224-rare-drag s52: the ends of a conic drawn away from the Origin's level, level with each other, stay free.
+    #[test]
+    fn a_conics_ends_level_with_each_other_only_are_not_horizontal() {
+        let (mut ed, mut d) = editor(Tool::Conic);
+        for p in [v(0.02, 0.03), v(0.05, 0.03), v(0.035, 0.045)] {
+            click(&mut ed, &mut d, p);
+        }
+        let kinds: Vec<&str> = d.sketch.constraints().map(|c| c.kind.name()).collect();
+        assert!(!kinds.contains(&"Horizontal"), "{kinds:?}");
     }
 
     /// Live2 hm1223-feel-flangeP s96: two concentric circles, the outer picked first: 20.09, not -20.09.
