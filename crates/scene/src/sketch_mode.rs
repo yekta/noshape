@@ -6556,6 +6556,9 @@ impl SketchEditor {
                     // start above the first line's start on the Origin; dimension-placement-distance-r1: the end below
                     // the first line's end, woken by the walk off it: one VERTICAL.)
                     && !sk.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { a: x, b: Some(y) } if [x, y].iter().any(|z| *z == a || *z == b)))
+                    // (Only when the last line has a constraint already, its own or on an end: live sn187-intersection s23,
+                    // ev1213-sketch-selected-line-hover-its-end-and-other-line s17 and three more, a free first line: none.)
+                    && sk.constraints().any(|c| c.kind.entities().iter().any(|x| *x == p || *x == q || sk.endpoints(*x) == Some((p, q))))
                     // (Not among model edges in the plane: live sk547-two-selected-esc-tool on a block's face and
                     // ev1214-session-hover-on-selected on the Front plane through one give none.)
                     && self.model_lines.get().is_none_or(|l| l.is_empty())
@@ -18685,6 +18688,27 @@ mod tests {
                 assert_eq!((line.1.y - 24.23e-3).abs() < 1e-9, started, "started {started} at {at:?}: {line:?}");
             }
         }
+    }
+
+    /// Live sn187-intersection s23 (two lines crossing, the pointer jumping; Top, 0.275 mm/px): the second line's end straight
+    /// below the first one's isn't VERTICAL with it, the first line free.
+    #[test]
+    fn a_line_jumped_to_after_another_takes_no_vertical_with_that_ones_end_as_live_sn187() {
+        let at = |x: f64, y: f64| v(x - 1082.0, 519.5 - y) * LIVE_WPP;
+        let (mut ed, mut d) = editor(Tool::Line);
+        ed.world_per_px = LIVE_WPP;
+        ed.screen_map = Some((DVec2::ZERO, v(LIVE_WPP, 0.0), v(0.0, -LIVE_WPP)));
+        for (from, to) in [((1119.0, 483.0), (1228.0, 410.0)), ((1119.0, 410.0), (1228.0, 483.0))] {
+            for (x, y) in [from, to] {
+                ed.pointer_move(&mut d, at(x, y), false, false);
+                click(&mut ed, &mut d, at(x, y));
+            }
+            ed.cancel();
+            ed.cancel();
+            ed.set_tool(Tool::Line);
+        }
+        let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
+        assert!(kinds.is_empty(), "{kinds:?}");
     }
 
     /// Live2 ev1215-sketch-line2-midpoint-wake-* (Top, 0.275 mm/px; two takes each): from a stop by line 2's middle the
