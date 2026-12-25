@@ -4383,6 +4383,11 @@ impl SketchEditor {
         if !self.tool.draws() {
             return;
         }
+        // A centre point arc's end sets the sweep alone, on another sketch's circle too (live tc586 s77: VERTICAL to the
+        // centre, no second COINCIDENT with the circle the start is on).
+        if self.tool == Tool::CenterArc && self.clicks.len() == 2 && matches!(snap, ExternalSnap::Edge { .. }) {
+            return;
+        }
         // A circle's radius point takes a model edge only at its tangent point: the foot of the centre's perpendicular
         // within 6 px, as on a sketch line (live sk553-extend-toward-circle-gap s36: TANGENT to the face's edge); near
         // the edge's midpoint too (live ev1213-face-sketch-circle-rim-1-off-model-edge: the rim click 1 mm off the
@@ -20913,6 +20918,20 @@ mod tests {
         click(&mut ed, &mut d, v(0.0, 0.02));
         let kinds = d.sketch.constraints().map(|c| c.kind.clone()).collect::<Vec<_>>();
         assert!(kinds.iter().any(|k| matches!(k, ConstraintKind::Vertical { b: Some(_), .. })), "{kinds:?}");
+    }
+
+    #[test]
+    fn a_centre_point_arc_end_takes_no_curve_of_another_sketch_as_live_tc586() {
+        let (mut ed, mut d) = editor(Tool::CenterArc);
+        click(&mut ed, &mut d, v(0.0, 0.0));
+        click(&mut ed, &mut d, v(0.02, 0.0));
+        for a in [0.4f64, 0.8, 1.2, 1.5] {
+            ed.pointer_move(&mut d, DVec2::from_angle(a) * 0.02, false, false);
+        }
+        ed.pointer_move(&mut d, v(0.0, 0.02), false, false);
+        ed.apply_external_snap(ExternalSnap::Edge { position: v(0.0, 0.02), tangent: v(-1.0, 0.0), reference: noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity: 3 }, midpoint: false });
+        assert!(ed.external_snap.is_none());
+        assert_eq!(ed.inference.as_ref().map(|i| i.kind), Some(InferenceKind::AlignVertical));
     }
 
     /// Live ac476-arc-end-origin: with the Origin a pixel off the circle, the end clicked on it stays on the circle
