@@ -153,6 +153,26 @@ fn an_arc_trimmed_away_whole_leaves_its_ends_level_with_the_origin() {
     assert_eq!(sk.kind(s), None);
 }
 
+/// Live2 hm1224-ses-arcprofile s151 (two takes): an arc ends on a mirrored line's end; the line trimmed from there to an
+/// upright's end leaves the arc's end on the line, symmetric now with the copy's end.
+#[test]
+fn a_trimmed_mirrored_end_leaves_its_symmetric_to_the_point_on_it() {
+    let mut sk = Sketch::new();
+    let axis = sk.add_line(v(0.0, -5.0), v(0.0, 5.0));
+    let line = sk.add_line(v(-4.0, 1.0), v(-1.0, 1.0));
+    let copy = sk.add_line(v(4.0, 1.0), v(1.0, 1.0));
+    let arc = sk.add_line(v(-1.0, 1.0), v(-1.0, -1.0));
+    sk.add_line(v(-3.0, 1.0), v(-3.0, -2.0));
+    let (end, copied, top) = (sk.endpoints(line).unwrap().1, sk.endpoints(copy).unwrap().1, sk.endpoints(arc).unwrap().0);
+    sk.add_constraint(ConstraintKind::Coincident { a: top, b: end }).unwrap();
+    sk.add_constraint(ConstraintKind::Symmetric { a: end, b: copied, axis }).unwrap();
+    sk.trim(line, v(-2.0, 1.0)).unwrap();
+    assert_eq!(sk.kind(end), None);
+    let has = |k: ConstraintKind| sk.constraints().any(|c| c.kind == k);
+    assert!(has(ConstraintKind::Coincident { a: top, b: line }));
+    assert!(has(ConstraintKind::Symmetric { a: top, b: copied, axis }));
+}
+
 #[test]
 fn trim_circle_to_arc_and_delete_isolated() {
     let mut sk = Sketch::new();

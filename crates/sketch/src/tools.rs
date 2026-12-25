@@ -353,6 +353,12 @@ impl Sketch {
             for (c, q) in partners.into_iter().filter(|(c, _)| *c != corner) {
                 let _ = self.retarget_constraint(c, ConstraintKind::Coincident { a: q, b: heir });
             }
+            // (A mirrored end's Symmetric too, live2 hm1224-ses-arcprofile s151.)
+            for c in self.constraints_on(*s) {
+                let Some(ConstraintKind::Symmetric { a, b, axis }) = self.constraint(c).map(|k| k.kind.clone()) else { continue };
+                let moved = |p: EntityId| if p == *s { heir } else { p };
+                let _ = self.retarget_constraint(c, ConstraintKind::Symmetric { a: moved(a), b: moved(b), axis });
+            }
         }
         stay
     }
