@@ -4,7 +4,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## Setup
 
-- Worktrees under /root/projects/noshape-wt: psui-uf3 (branch psui-tix), psui-spark (branch psui-fast), psui-handoff (docs only). Commit as yekta (AGENTS.md), subject "psui: …".
+- Worktrees under /root/projects/noshape-wt: psui-uf3 (branch psui-flushdrag), psui-handoff (branch psui-secdrag; docs on psui-ho). Commit as yekta (AGENTS.md), subject "psui: …".
 - Hosts (vibex9 is gone): **spark** first, for crate tests (`NOSHAPE_RB_HOST=spark`, cargo -j 8), app builds and replays; **ymini** is rb.sh's
   default for psui* (one FIFO build slot, see MAC below), for what needs macOS; **vibe2** only when spark is held (cargo -j 3; its
   slot is for bool's gate and qa). spark is the user's production machine: DECISIONS "spark" first.
