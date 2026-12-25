@@ -3284,6 +3284,12 @@ fn split_at_support_seams(shape: &Shape, names: &[Arc<TopoName>], feature: crate
     let (faces, edges, vertices) = (shape.faces(), shape.edges(), shape.vertices());
     let (ef, ve) = (shape.edge_faces()?, shape.vertex_edges()?);
     let tol = scale * 1e-6;
+    // An edge's direction away from its end `p`.
+    let leaving = |e: &Shape, p: DVec3| -> FResult<DVec3> {
+        let info = e.edge_info()?;
+        let first = (e.point_at(info.first_param)? - p).length() < (e.point_at(info.last_param)? - p).length();
+        Ok(if first { e.tangent_at(info.first_param)?.normalize() } else { -e.tangent_at(info.last_param)?.normalize() })
+    };
     let (mut cuts, mut rounds): (Vec<Shape>, Vec<u32>) = (Vec::new(), Vec::new());
     for (vi, es) in ve.iter().enumerate() {
         let es: Vec<usize> = es.iter().map(|&e| e as usize).collect();
@@ -3297,9 +3303,13 @@ fn split_at_support_seams(shape: &Shape, names: &[Arc<TopoName>], feature: crate
         if blend(x) || blend(y) || nx.dot(ny).abs() < 2f64.to_radians().cos() {
             continue;
         }
-        let info = edges[a].edge_info()?;
-        let at = if (edges[a].point_at(info.first_param)? - p).length() < (edges[a].point_at(info.last_param)? - p).length() { info.first_param } else { info.last_param };
-        let normal = edges[a].tangent_at(at)?.normalize();
+        // (Across the rail as it runs on through the point, both its edges alike: never the first of them, whose order the
+        // cut before gives. Edges that leave on one side are no rail.)
+        let (ta, tb) = (leaving(&edges[a], p)?, leaving(&edges[b], p)?);
+        if ta.dot(tb) > 0.0 {
+            continue;
+        }
+        let normal = (ta - tb).normalize();
         let plane = k::Plane { origin: p, x_dir: normal.any_orthonormal_vector(), normal };
         let cut = k::split_by_plane(&faces[round as usize], &plane)?.shape;
         let in_plane = |q: DVec3| (q - p).dot(normal).abs() < tol;
