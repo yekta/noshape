@@ -147,12 +147,13 @@ fn tool(id: impl Into<ElementId>, state: State) -> Button {
 }
 
 fn tool_with(id: impl Into<ElementId>, state: State, on_hover: Color) -> Button {
+    sunken_while_on(base_with(id, Kind::Ghost, state, on_hover), state)
+}
+
+fn sunken_while_on(button: Button, state: State) -> Button {
     let t = t();
-    let on = state == State::On;
     let sunken = t.tool.pressed == ToolPressed::Sunken;
-    base_with(id, Kind::Ghost, state, on_hover)
-        .h(px(t.size.control))
-        .when(on && sunken, |b| b.shadow(vec![pressed_inset_shadow()]))
+    button.h(px(t.size.control)).when(state == State::On && sunken, |b| b.shadow(vec![pressed_inset_shadow()]))
 }
 
 /// A tool of the toolbar, with its name beside the icon when `label` is given.
@@ -183,7 +184,9 @@ fn split_tool(id: impl Into<ElementId>, icon: impl IntoElement, state: State, on
 /// The arrow beside a split tool.
 pub fn tool_caret(id: impl Into<ElementId>, arrow: impl IntoElement, state: State) -> Button {
     let t = t();
-    tool(id, state)
+    // Classic's arrow keeps its group's fill under the pointer and while it is held.
+    let hover = if crate::floating() { t.state.hover } else { t.tool.arrow };
+    sunken_while_on(filled(id, Kind::Ghost, state, t.tool.on_hover, Fills { hover, pressed: t.tool.arrow, ..fills(Kind::Ghost) }), state)
         .w(px(t.size.icon))
         .rounded(px(0.))
         .rounded_r(px(t.radius.control))
@@ -195,10 +198,10 @@ pub fn tool_group(name: impl Into<SharedString>, tool: impl IntoElement, caret: 
     let t = t();
     let name: SharedString = name.into();
     let radius = px(t.radius.control);
-    let (hover, caret_hover) = (paint(t.state.hover), paint(t.state.pressed));
+    let (hover, arrow) = (paint(t.state.hover), paint(t.tool.arrow));
     line(0.)
         .flex_none()
         .group(name.clone())
         .child(div().rounded_l(radius).group_hover(name.clone(), move |d| d.bg(hover)).child(tool))
-        .child(div().rounded_r(radius).group_hover(name, move |d| d.bg(caret_hover)).child(caret))
+        .child(div().rounded_r(radius).group_hover(name, move |d| d.bg(arrow)).child(caret))
 }
