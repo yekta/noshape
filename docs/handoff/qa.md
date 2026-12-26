@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-26 18:04)
+# QA handoff (agent qa; current state only, updated 2026-12-26 18:50)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,17 +7,18 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-26 18:04 UTC)
+## RESUME HERE (2026-12-26 18:50 UTC)
 
 **v0.4.117 is out since 17:03 and checked, all three systems fine** (all paths under /root/qa-scratch): the release's own checks and restarts green; fresh install, updates from v0.4.115 and v0.4.116, sketch and extrude in the installed app, saved and reopened: 9 of 9, films in compat/rel-0.4.117-evidence/films; Windows updates to it 139 of 139 (compat/win117-updates.txt); no feature Ok before and in error now, 195 documents; tooltips 432 to 483 ms; Fillet menu's corners parallel (rel117/fillet-0.4.117-light-200-crop.png). On waking: `date -u`, `tail -n +3417 /tmp/lead/qa-alerts | cut -c1-250`, keep one `bash bin/wait5.sh` waiting.
 
 **Running**
 | what | unit | result |
 |---|---|---|
-| the new look against Classic (lead 16:5x): 44 everyday takes in Classic and light, 15 in dark, 13 at 1280 x 800, one app on vibe2 | qa-newlook | vibe2 ~/keep/qa/newlook: pass.txt, r1/{classic,light,dark}, small/light; `python3 diff.py r1 classic light` there; pictures per step beside the states |
-| then hover sweeps for dead space, light and dark | qa-nlsweep | newlook/sweep-light.txt, sweep-dark.txt |
+| the new look against Classic (lead 16:5x): 44 everyday takes in Classic and light, app of b00932c2, one app on vibe2 | qa-newlook | vibe2 ~/keep/qa/newlook: pass.txt, r1/{classic,light}; `python3 diff.py r1 classic light` there; pictures per step beside the states |
+| then hover sweeps for dead space, light and dark, app of eee70cc0 (has the screens cd9c41bf) | qa-nlsweep | newlook/sweep-light.txt, sweep-dark.txt |
+| then, same app: the takes that differed twice more (r2, r3), 15 takes dark and Classic (r4), 13 light at 1280 x 800 (small) | qa-nlagain | alert "repeats ... done" |
 | ten takes on v0.4.117 as tonight's baseline | qa-base117 (spark) | suites/main1224/*-base117.txt |
-Read what differs, play it again in Classic (look classic2) before it counts: load moves tooltips and drags. Then cut text, cut icons, menus leaving the window by picture. Heights: design's heights.py results, not measured again. Behaviour goes to psui, toolbars, dialogs and menus to design, pages, cube and sketch to look; the list to the lead when the pass is through. At 18:00, 22 of 44 compared, light: no fault (five plays differ only because sizes differ: another row under the resting pointer, a drag or a click by pixel path in a view of another size). Found so far: NEW-LOOK-DARK-MENU-NO-HOVER (design's fix 71240cbda7, check it in a build).
+Read what differs, play it again in Classic (look classic2) before it counts: load moves tooltips and drags. Then cut text, cut icons, menus leaving the window by picture. Heights: design's heights.py results, not measured again. Behaviour goes to psui, toolbars, dialogs and menus to design, pages, cube and sketch to look; the list to the lead when the pass is through. At 18:46, 37 of 44 compared: one fault, NEW-LOOK-RAIL-MOVES-UNDER-POINTER (P1, design). Open: a tooltip after the click on Part 1 (mistake-linear-pattern-remove-own-part s3; to psui if r2 and r3 show it in light only). The other plays differ because sizes differ (another row under the resting pointer, a drag or a click by pixel path) or by one digit in a text. Found so far: NEW-LOOK-DARK-MENU-NO-HOVER (design's fix 71240cbda7, check it in a build).
 
 **The 05:00 cut of 12-27 (v0.4.118), against v0.4.117** (each check's place and measured time: compat/cut0500-plan.txt)
 | when (UTC) | what |
@@ -43,7 +44,7 @@ Candidate script: bin/cand1225.sh (bin/lastrel.sh says 0.4.117 since the release
 
 **After that, in this order**
 1. `bash bin/cmpold116.sh deffe82bc7d957fe1602b6be3768e7d84f24bf88 mustA`: corner-cha, holecall-*, edgebox2, mfoff, mfslab on v0.4.116 (tell the lead its ticket).
-2. docs/TESTS.md line for the short edge take once edgeshort's result is in (9092bc31 should miss, 0f18f2f7 passes); verify116b's rows.
+2. docs/TESTS.md line for the short edge take once edgeshort's result is in (9092bc31 should miss, 0f18f2f7 passes); edgeshort was cancelled 18:46, queue it again after the cut. The rows of verify116b (suites/main1224/verify2.list, cancelled too) are played on the candidate instead.
 3. Worktree qa-bisect stays until the 05:00 cut: the candidate's macOS CLI is built in it on ymini (old CLIs there are deleted, 12 to 8.7 GB); delete it after that here, on vibe2 and on ymini by name. Arm qa-nightly for 12-27; `systemd-run --unit qa-compat-loop … bin/compat-loop3.sh 0.4.117`; baseC again (`sparktakes.sh 7d4b8303 main479a8b79 baseC suites/main1224/baseC.list 1`, then first114.py); spark's loopall.sh and loopplay.sh from their -real.sh; delete branch parked/qa-update-film once its films are done (keep parked/qa-win-starts).
 4. Cleanup by exact names: rel117/zip and rel117/app after the published version is checked.
 
