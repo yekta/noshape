@@ -1,21 +1,29 @@
-# design: current state (2026-12-26 07:40 UTC)
+# design: current state (2026-12-26 08:50 UTC)
 
-## STATE 2026-12-26 07:40 UTC (newest; wins over what follows)
-- **First land** fell out at 06:46 (conflict with look's drag marks), rebased (look's drop.rs has the pill and the lines, mine are gone) and QUEUED 07:35 as `fb71d921`
-  (noshape-wt/design-theme, log land2.log). A waiter tells when it is on main or failed. On main -> tell look (rules branch, popup lists), report. Must be on main by 12:30.
-  Mac tests of the same tree: w1.log (ymini), w2.log (ymini2). They only hedge: the queue tests too. w2's first try failed on a stale vendored file, not on the code.
-- **Screens** `71aacd56dc` = `agent/design-screens` = `parked/design-screens`, ONE commit on `78b1185b25` (the first land rebased; the 35 old commits: tag
-  `design-screens-before5`). Drag marks: look's `drop_line`, `list_drop_line`, `drag_pill`, `drop_edge` everywhere. New: `drops_above`, `drops_before` (ui/src/drop.rs: mates,
-  explode steps, tool sets in Customize), a line ends with its row (`past` removed; it stuck out 5 px, lead 07:30), tooltips of rail, strip and toolbar 4 px clear of the BAR
-  (`TipSide::Bar`, `bar_tip_gap`, `with_side_bar_tip`, `with_bar_tooltip`; test `a_bars_tooltip_stands_clear_of_the_bar`). The tick under Default geometry's line was already gone
-  here (`group_tick`). Guard and syntax ok, NOT compiled yet: x1.log (ymini: clippy + tests of ui, app-core, assembly, drawing, variable studio, start), x2.log (ymini2:
-  clippy and tests of Part Studio, clippy of the app), both chained after w1 / w2. `python3 probs.py x1.log` lists problems. frozen = this tree, frozen1 = the first land's.
-- **Classic compare of the screens** runs as unit `design-scr` (scr.sh): ring6 is built (`42069188b1`, before the rebase), four tickets on spark behind skasm's b17; results
-  s1..4.out, cmp5.out (diffs only). It covers everything but the drag marks and tooltips of the rebase: replay the drag and tooltip scenes with a build of `71aacd56dc`.
-  Clean and green -> `stack.sh origin/main <sha>` (never HEAD), clippy, land.sh.
-- **Pictures**: `/root/design-scratch/hd7/{light,dark}`, 46 scenes at 200 % of `f6d77a8083`; the lead looked at r-drawing, r-extrude, r-tool-menu, r-start, r-asm: fine. Still mine to
-  look at: r-cfg-more ("corner 0 instead of 10: 712x40 at 1195,904"), r-bom-props (gap 0 at 149,289), r-config, r-hatch, r-tab-menu, r-tab-manager, r-vars, r-material, r-export,
-  r-sheet-props, r-cons, r-text, r-asm-pattern. Second round: `hidpi5q.sh` (19 scenes; point B at a build of the new tree, so tooltips and drop lines are in it).
+## STATE 2026-12-26 08:50 UTC (newest; wins over what follows)
+- **First land (sizes) is on main** as `807c3eb22c`; look knows. vibe2's copies (design-theme, design-ui) are deleted, `park.sh` no longer writes there.
+- **Screens** = `e544906a6d` (`agent/design-screens`, `parked/design-screens`, `frozen`): `3da2caa3f1` (one commit on main of 08:28, what the lead's order means)
+  plus three small ones: table dialogs, dimension box and Text dialog, a rename. Guard and syntax ok. **Not compiled yet as a whole**: x1.log (ymini: clippy + tests of
+  ui, theme, app-core, start, gallery, assembly, drawing, variable studio; the first try found two name clashes, fixed), x2.log (ymini2: Part Studio, app clippy).
+  `python3 probs.py x1.log` lists problems. Both hosts' folder `design-ui` holds `e544906a6d`.
+- **Classic compare**: unit `design-scr`, spark tickets 2292894, 2292890, 2292892, 2292944 (build `42069188b1`); results s1..4.out, cmp5.out. It does not cover the drag
+  marks, the tooltips and the three small commits: replay those scenes (drag, tooltip, drawing tables, dimension palette, sketch text) with a build of the newest tree.
+  Clean and tests green -> fetch, rebase, `stack.sh origin/main <sha>` (six commits, never HEAD), `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh`, watch until
+  LANDED, by 12:30 for the 17:00 cut. If only the small ones have trouble, land `3da2caa3f1`. Then tell look that `pane_switch` and `take_out` are on main.
+- **The lead's three faults**: tooltips 4 px clear of the bars and centred on the button (`TipSide::Bar`), the drop line as long as the rows (`list_drop_line`, `past`
+  gone), no tick at the guide line's foot (`group_tick`). All in the code, none seen in a picture yet: hd7 is older.
+- **New since hd7, not seen yet**: BOM and custom table properties (`table_setting`, `table_field`, `table_value`: one left edge for names, fields 8 px apart, long names
+  end in "...", corner tiles centred), `drawing_badge` ("In progress", xs), dimension box (`drawing_palette`: 8 px room, all boxes md, our focus line instead of the glow,
+  no rule under the grip), sketch Text dialog (md font list, four md toggles, `tool_ink`, preview in line with the edit box), `form_fill` (four dialogs let 5 % of the
+  view through), Appearance's two colour blocks in line. Pictures: build the newest tree on spark, scenes r-bom-props, r-dr-tol, r-text, r-sk-look, r-ctables, hidpi5q.sh.
+- **Still in the old look, most used first**: (1) sketch: Constraint manager and Profile inspector (`diag_dialog`; the first stands 3 px lower than the other cards),
+  Insert DXF / image, the sketch dimension's value box (no picture of it yet: add a scene); (2) right-click menus are done, look at r-context, r-face-menu, r-part-menu;
+  (3) drawing toolbar in dark: r-drawing dark looked right, its open menus have no picture; note bar (drawing_note.rs: B / I / U), dimension box of a hole callout and with
+  Fit; (4) Variable Studio: arrows of the type column 1 px below the text; (5) hand-drawn rows in by-hand.md; (6) places without the no-dead-space rule (dead.py).
+- hd7 crops still to look at, light and dark: r-cfg-more's panel (2360,180,3160,780), r-config, r-hatch, r-tab-menu, r-tab-manager, r-material, r-export, r-sheet-props,
+  r-asm-pattern. Then the best 4 or 5 as show-* in /root/lead-scratch/design/, paths to the lead.
+- look: `agent/look-rules` (`3a14ebcb76`) brings `under`, `over`, `popup_under_right` (use them, don't write own ones); `agent/look-light` changes `[view3d.plane]` and
+  `[view3d.light]` in the theme files (tell look before touching those). look leaves ui/src/drop.rs to me.
 
 ## STATE 2026-12-26 02:25 UTC (what the part above doesn't change still holds)
 - **Screens** = `3168214c11` (`parked/design-screens`, noshape-wt/design-ui, clean; also in `frozen` and copied into `tst3`'s tree on ymini2,
