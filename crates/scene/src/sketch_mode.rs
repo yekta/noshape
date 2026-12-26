@@ -15165,20 +15165,35 @@ fn level_lines(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
         _ => return,
     };
     // Two lone points: the second swings about the first onto its level, their distance kept (live
-    // cn180-horizontal-points: (20.10, 18.04) -> (21.15, 10.05) about (-9.91, 10.05)).
+    // cn180-horizontal-points: (20.10, 18.04) -> (21.15, 10.05) about (-9.91, 10.05)), as a spline's two ends do (live
+    // sp188-horizontal-ends: (40.20, 14.18) -> (40.49, 10.05) about (10.19, 10.05), the point between stays).
     let lone = |p: EntityId| {
         sk.kind(p) == Some(EntityKind::Point)
             && !sk.entity(p).is_some_and(|e| e.external)
             && !sk.entities().any(|e| e.point_refs().contains(&p))
             && sk.constraints().all(|k| matches!(k.kind, ConstraintKind::Horizontal { .. } | ConstraintKind::Vertical { .. }) || !k.kind.entities().contains(&p))
     };
+    let end_of_spline = |p: EntityId| {
+        let s = sk.entities().find(|e| e.kind() == EntityKind::FitSpline && e.point_refs().contains(&p))?;
+        // (Its handles' lines share its ends.)
+        let own = |e: &noshape_sketch::Entity| e.id == s.id || e.kind() == EntityKind::Line && e.point_refs().iter().all(|q| s.point_refs().contains(q));
+        let free = !s.external
+            && sk.entities().filter(|e| e.point_refs().contains(&p)).all(own)
+            && sk.endpoints(s.id).is_some_and(|(a, b)| p == a || p == b)
+            && sk.constraints().all(|k| matches!(k.kind, ConstraintKind::Horizontal { .. } | ConstraintKind::Vertical { .. }) || !k.kind.entities().contains(&p));
+        free.then_some(s.id)
+    };
     if let [p, q] = *ids
-        && lone(p)
-        && lone(q)
+        && let spline = end_of_spline(q)
+        && (lone(p) && lone(q) || spline.is_some() && end_of_spline(p).is_some())
         && let (Some(a), Some(b)) = (sk.point(p), sk.point(q))
     {
         let d = b - a;
+        let arms = spline.and_then(|s| Some((s, sk.fit_spline_end_derivatives(s)?)));
         let _ = sk.set_point(q, a + if want.dot(d) >= 0.0 { want } else { -want } * d.length());
+        if let Some((s, (start, end))) = arms {
+            let _ = sk.set_fit_spline_end_derivatives(s, start, end);
+        }
         return;
     }
     // Two bare lines' ends: the line drawn later turns as a whole about the other's end onto its level, whichever was
@@ -28268,6 +28283,29 @@ mod tests {
                 assert!((sk.point(id).unwrap() - at).length() < 0.02e-3, "{c:?} {:?} {at:?}", sk.point(id));
             }
         }
+    }
+
+    /// Live sp188-horizontal-ends: Horizontal on a spline's two ends swings the second about the first, their distance
+    /// kept; the point between them stays.
+    #[test]
+    fn a_splines_end_levelled_with_its_other_swings_about_that() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Spline);
+        for at in [mm(10.1889, 10.0508), mm(25.0582, 20.2393), mm(40.2035, 14.1814)] {
+            click(&mut ed, &mut d, at);
+        }
+        assert!(ed.escape_commit(&mut d).is_some_and(|o| o.changed));
+        ed.set_tool(Tool::Select);
+        let spline = d.sketch.entities().find(|e| e.kind() == EntityKind::FitSpline).unwrap().id;
+        let (s, e) = d.sketch.endpoints(spline).unwrap();
+        let arms = d.sketch.fit_spline_end_derivatives(spline).unwrap();
+        assert!(apply_constraint(&mut d.sketch, ConstraintTool::Horizontal, &[s, e]).is_ok());
+        assert!(solve_after_constraint(&mut d.sketch, ConstraintTool::Horizontal, &[s, e]));
+        for (id, at) in [(s, mm(10.1889, 10.0508)), (e, mm(40.4862, 10.0508))] {
+            assert!((d.sketch.point(id).unwrap() - at).length() < 0.02e-3, "{:?} {at:?}", d.sketch.point(id));
+        }
+        let after = d.sketch.fit_spline_end_derivatives(spline).unwrap();
+        assert!((after.0 - arms.0).length() < 0.02e-3 && (after.1 - arms.1).length() < 0.02e-3, "{after:?} {arms:?}");
     }
 
     /// Live2 hm1225-levelpull s41, s287, s367, s449: a line tied level (or plumb) with a line's end or a lone point drawn
