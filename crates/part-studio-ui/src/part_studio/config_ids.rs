@@ -117,8 +117,8 @@ impl Render for FsIdsDialog {
         let errors = id_error(&new_id).is_some() || self.options.iter().any(|(_, _, st)| id_error(&st.read(cx).value()).is_some());
         // A duplicate only disables the button (live 10-20 n: no message).
         let can_confirm = self.duplicate(cx).is_none() && (id_change || option_change) && !errors;
-        let cell = |w: f32| h_flex().w(px(w)).h(px(34.)).flex_none().px(px(4.)).border_r_1().border_b_1().border_color(grid).text_size(px(14.)).text_color(pal.text);
-        let head = |w: f32, t: &str| cell(w).bg(gpui_kit::rgb(0xeaeaea)).justify_center().font_weight(noshape_ui::bold()).child(t.to_string());
+        let cell = |w: f32| h_flex().w(px(w)).h(noshape_ui::md(34.)).flex_none().px(px(4.)).border_r_1().border_b_1().border_color(grid).text_size(px(14.)).text_color(pal.text);
+        let head = |w: f32, t: &str| cell(w).bg(noshape_ui::table_head(gpui_kit::rgb(0xeaeaea))).justify_center().font_weight(noshape_ui::bold()).child(t.to_string());
         // An id cell: editable; while invalid only its tooltip says why (live
         // 10-20 n: no red text or border).
         // The focused cell has a blue outline (live 524).
@@ -133,7 +133,7 @@ impl Render for FsIdsDialog {
         let table = |title: &str, name_head: &str, rows: Vec<(String, AnyElement)>| {
             let mut t = v_flex().border_l_1().border_t_1().border_color(grid).child(h_flex().child(head(200., name_head)).child(head(300., "Internal FeatureScript ID")));
             for (name, editor) in rows {
-                t = t.child(h_flex().child(cell(200.).bg(gpui_kit::rgb(0xf5f5f5)).child(crate::ui::user_text(name))).child(editor));
+                t = t.child(h_flex().child(cell(200.).bg(noshape_ui::head_fill(gpui_kit::rgb(0xf5f5f5))).child(crate::ui::user_text(name))).child(editor));
             }
             v_flex().gap(px(4.)).when(multiple, |d| d.child(div().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb(0x1651b0)).child(title.to_string()))).child(t)
         };

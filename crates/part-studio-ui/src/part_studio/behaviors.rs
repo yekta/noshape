@@ -2871,15 +2871,14 @@ impl PartStudioView {
             })
         });
         let field = gpui_kit::component::input::Input::new(st).appearance(false).text_size(px(13.33)).h(px(25.));
-        let help = div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x888888)));
+        let help = crate::ui::help_mark(0x888888);
         Some(
             v_flex()
                 .id("dyn-suppression")
                 .occlude()
                 .map(|d| noshape_ui::form_placed(d, 0., 3.))
-                .w(px(220.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .map(|d| noshape_ui::narrow_form(d, 220.))
                 .text_color(pal.text)
                 // The list open: Esc closes only the list (before the input's own Escape).
                 .capture_action(cx.listener(|this, _: &gpui_kit::component::input::Escape, _, cx| {
@@ -2895,7 +2894,7 @@ impl PartStudioView {
                     }
                 }))
                 .child(
-                    noshape_ui::form_header()
+                    noshape_ui::narrow_header()
                         .child(div().flex_1().truncate().child("Dynamic suppression"))
                         .child(
                             div()
@@ -2916,11 +2915,12 @@ impl PartStudioView {
                 )
                 .child(
                     h_flex()
-                        .h(px(26.))
-                        .child(div().w(px(96.)).pl(px(5.)).text_size(px(12.)).text_color(gpui_kit::rgb(0x666666)).child("Unsuppressed if"))
-                        .child(div().relative().w(px(98.)).border_b_1().border_color(gpui_kit::rgb(0x1651b0)).child(field).children(completion)),
+                        .w(noshape_ui::row_width(194.))
+                        .h(noshape_ui::md(26.))
+                        .child(div().w(px(96.)).flex_none().pl(px(5.)).text_size(px(12.)).text_color(gpui_kit::rgb(0x666666)).child("Unsuppressed if"))
+                        .child(div().relative().w(px(98.)).flex_grow(1.).border_b_1().border_color(gpui_kit::rgb(0x1651b0)).child(field).children(completion)),
                 )
-                .child(h_flex().h(px(22.)).justify_end().pr(px(4.)).child(help))
+                .child(h_flex().h(px(22.)).justify_end().pr(noshape_ui::inset(4.)).child(help))
                 .into_any_element(),
         )
     }
@@ -2983,7 +2983,7 @@ impl PartStudioView {
             div()
                 .id(id)
                 .w(px(40.))
-                .h(px(22.))
+                .h(noshape_ui::md(22.))
                 .flex_none()
                 .rounded(noshape_ui::corner(4.))
                 .bg(gpui_kit::rgb(bg))
@@ -2991,18 +2991,18 @@ impl PartStudioView {
                 .items_center()
                 .justify_center()
                 .child(crate::assets::icon(icon, size, cx))
-                .when(dialog_open, |d| d.opacity(0.5))
+                .when(dialog_open, |d| d.opacity(noshape_ui::faded(0.5)))
                 .when(!dialog_open, |d| {
                     d.cursor_pointer().tooltip(crate::ui::tooltip(tip)).on_click(cx.listener(move |this, _: &ClickEvent, w, cx| this.paused_action(action, w, cx)))
                 })
         };
         let play = div()
             .id("pr-regen")
-            .size(px(18.))
+            .size(noshape_ui::xs(18.))
             .flex_none()
             .mr(px(19.))
             .child(crate::assets::icon("regen-play", 18., cx))
-            .when(!pending, |d| d.opacity(0.4))
+            .when(!pending, |d| d.opacity(noshape_ui::faded(0.4)))
             .when(pending, |d| {
                 d.cursor_pointer().tooltip(crate::ui::tooltip("Regenerate Part Studio")).on_click(cx.listener(|this, _: &ClickEvent, w, cx| this.paused_action(0, w, cx)))
             });
@@ -3010,10 +3010,10 @@ impl PartStudioView {
             .id("paused-banner")
             .occlude()
             .w(px(343.))
-            .h(px(28.))
             .flex_none()
             .pl(px(10.))
             .pr(px(11.))
+            .map(|d| noshape_ui::button_bar(d, 28.))
             .bg(gpui_kit::rgb(0xfab601))
             .child(div().flex_1().text_size(px(13.)).font_weight(FontWeight::SEMIBOLD).text_color(gpui_kit::rgb(0x333333)).child("Paused regeneration"))
             .child(play)
@@ -3060,8 +3060,11 @@ impl PartStudioView {
             };
             if desc { o.reverse() } else { o }
         });
-        let line = noshape_ui::rule(gpui_kit::rgb(0xaaaaaa));
+        let grid = gpui_kit::rgb(0xaaaaaa);
+        let line = noshape_ui::rule(grid);
         const COLS: [f32; 3] = [49., 199., 99.];
+        let edge = |i: usize| if i == 2 { noshape_ui::seam(grid) } else { line };
+        let side = |i: usize| px(if i == 0 { noshape_ui::side_room(6.) } else { 6. });
         let head = |i: u8, label: &'static str, cx: &mut Context<Self>| {
             let icon = (col == i).then_some(if desc { "sort-desc" } else { "sort-asc" });
             h_flex()
@@ -3069,10 +3072,10 @@ impl PartStudioView {
                 .w(px(COLS[i as usize] + 1.))
                 .h_full()
                 .border_r_1()
-                .border_color(line)
+                .border_color(edge(i as usize))
                 .cursor_pointer()
-                .child(div().flex_1().px(px(6.)).text_size(px(12.)).font_weight(noshape_ui::bold()).child(label))
-                .child(div().size(px(30.)).flex().items_center().justify_center().children(icon.map(|i| crate::ui::glyph(i, 20., pal.text))))
+                .child(div().flex_1().pl(side(i as usize)).pr(px(6.)).text_size(px(12.)).font_weight(noshape_ui::bold()).child(label))
+                .child(div().size(noshape_ui::md(30.)).flex().items_center().justify_center().children(icon.map(|i| crate::ui::glyph(i, 20., pal.text))))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     let (c, d) = this.ui.regen_sort;
                     // Time starts slowest first; # and the name ascending.
@@ -3085,23 +3088,24 @@ impl PartStudioView {
             .enumerate()
             .map(|(k, (n, f, t, failed))| {
                 let id = f.id;
-                let cell = |w: f32| div().w(px(w + 1.)).h_full().flex().items_center().px(px(6.)).border_r_1().border_color(line);
+                let cell = |i: usize| div().w(px(COLS[i] + 1.)).h_full().flex().items_center().pl(side(i)).pr(px(6.)).border_r_1().border_color(edge(i));
                 let bar = if total > 0.0 { t / total * COLS[2] } else { 0.0 };
                 h_flex()
                     .id(SharedString::from(format!("rt-{id}")))
-                    .h(px(25.6))
+                    .h(noshape_ui::sm(25.6))
                     .text_size(px(12.))
                     .when(k % 2 == 0, |d| d.bg(gpui_kit::rgb(0xfafafa)))
-                    .child(cell(COLS[0]).child(n.to_string()))
+                    .map(|d| noshape_ui::table_row(d, k == 0))
+                    .child(cell(0).child(n.to_string()))
                     .child(
-                        cell(COLS[1])
+                        cell(1)
                             .pl(px(5.))
                             .gap(px(10.))
                             .when(failed, |d| d.text_color(pal.text_invalid))
                             .child(div().flex_none().opacity(0.8).child(crate::assets::icon(&feature_icon(&f.type_id), 16., cx)))
                             .child(div().flex_1().min_w_0().truncate().child(crate::ui::user_text(f.name.clone()))),
                     )
-                    .child(cell(COLS[2]).relative().child(crate::ui::regen_time_text(t)).child(div().absolute().left_0().bottom_0().h(px(5.)).w(px(bar)).bg(pal.accent)))
+                    .child(cell(2).relative().child(crate::ui::regen_time_text(t)).child(div().absolute().left_0().bottom_0().h(px(5.)).w(px(bar)).bg(pal.accent)))
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {
                         // Hovering a row highlights the feature's geometry.
                         this.ui.list_hover = h.then_some(id);
@@ -3128,7 +3132,7 @@ impl PartStudioView {
                             .id("rt-close")
                             .map(|d| noshape_ui::cancel_box(d, false))
                             .cursor_pointer()
-                            .opacity(0.5)
+                            .when(!noshape_ui::floating(), |d| d.opacity(0.5))
                             .child(noshape_ui::cancel_sign(crate::ui::glyph("close", 16., gpui_kit::rgb(0x000000))))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.ui.show_regen_times = false;
@@ -3136,12 +3140,12 @@ impl PartStudioView {
                             })),
                     ),
             )
-            .child(h_flex().h(px(35.)).bg(gpui_kit::rgb(0xf5f5f5)).border_b_1().border_color(line).child(head(0, "#", cx)).child(head(1, "Feature name", cx)).child(head(2, "Time", cx)))
+            .child(h_flex().h(noshape_ui::md(35.)).bg(noshape_ui::table_head(gpui_kit::rgb(0xf5f5f5))).border_b_1().border_color(line).child(head(0, "#", cx)).child(head(1, "Feature name", cx)).child(head(2, "Time", cx)))
             .child(div().id("rt-rows").max_h(px(640.)).overflow_y_scroll().children(body))
             .child(
                 h_flex()
-                    .h(px(31.))
-                    .px(px(6.))
+                    .h(noshape_ui::md(31.))
+                    .px(px(noshape_ui::side_room(6.)))
                     .bg(gpui_kit::rgb(0xeeeeee))
                     .map(noshape_ui::page_foot)
                     .text_size(px(11.))
@@ -4432,7 +4436,7 @@ impl PartStudioView {
         let size = self.viewport.read(cx).size();
         // Nothing found: the list is one row and the dialog 83 px tall (live feel/chrome.json "select_other").
         let empty = so.hits.is_empty();
-        let (list_h, height) = if empty { (26., SELECT_OTHER_EMPTY_H) } else { (92., SELECT_OTHER_SIZE.1) };
+        let (list_h, height) = if empty { (26., SELECT_OTHER_EMPTY_H) } else { (if noshape_ui::floating() { 98. } else { 92. }, SELECT_OTHER_SIZE.1) };
         let left = (so.at.x as f32 + SELECT_OTHER_OFFSET.0).min(size.x as f32 - SELECT_OTHER_SIZE.0).max(0.);
         let top = (so.at.y as f32 + SELECT_OTHER_OFFSET.1).min(size.y as f32 - height).max(0.);
         // The runner's `{"select_other_row": text, "index": n}`: the nth row with that text (live 08:01).
@@ -4451,7 +4455,7 @@ impl PartStudioView {
                     .map(|d| crate::ui_script::mark(d, move || mark))
                     .id(SharedString::from(format!("so-{i}")))
                     .flex_none()
-                    .h(px(24.))
+                    .h(noshape_ui::md(24.))
                     .pl(px(6.))
                     .pr(px(20.))
                     .when(i % 2 == 1, |d| d.bg(gpui_kit::rgba(0xffffff59)))
@@ -4474,7 +4478,7 @@ impl PartStudioView {
             rows.push(
                 h_flex()
                     .id("so-none")
-                    .h(px(24.))
+                    .h(noshape_ui::md(24.))
                     .pl(px(6.))
                     .text_size(px(13.33))
                     .text_color(pal.text)
@@ -4506,7 +4510,7 @@ impl PartStudioView {
                 .text_color(pal.text)
                 .child(
                     noshape_ui::form_header()
-                        .child(div().flex_1().pl(px(3.)).child("Select other"))
+                        .child(div().flex_1().pl(noshape_ui::inset(3.)).child("Select other"))
                         .child(div().id("so-close").map(|d| noshape_ui::cancel_box(d, false)).child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(close)),
                 )
                 .child(
@@ -4519,10 +4523,11 @@ impl PartStudioView {
                         .border_color(pal.border)
                         .rounded(px(2.))
                         .map(noshape_ui::page_frame)
+                        .map(noshape_ui::framed_inset)
                         .child(v_flex().id("so-rows").size_full().overflow_y_scroll().track_scroll(&so.scroll).children(rows)),
                 )
                 // Live: 6 px under the list, the help row: its "?" 14 px, 4 px from the right.
-                .child(h_flex().h(px(28.)).flex_none().items_start().justify_end().pt(px(10.)).pr(px(4.)).child(crate::ui::glyph("help-dot", 14., crate::theme::help_dot(0xa0a0a0))))
+                .child(h_flex().h(noshape_ui::md(28.)).flex_none().items_start().justify_end().pt(px(10.)).pr(px(noshape_ui::side_room(4.))).child(crate::ui::glyph("help-dot", 14., crate::theme::help_dot(0xa0a0a0))))
                 .into_any_element(),
         )
     }
@@ -5199,7 +5204,7 @@ impl PartStudioView {
         let btn = |id: SharedString, icon: SharedString, cx: &App| {
             div()
                 .id(id)
-                .size(px(30.))
+                .size(noshape_ui::md(30.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -5615,10 +5620,12 @@ impl PartStudioView {
         let row = |(fid, n, ty): (FeatureId, String, String), cx: &mut Context<Self>| {
             h_flex()
                 .id(SharedString::from(format!("dep-{fid}")))
-                .h(px(26.))
+                .h(noshape_ui::md(26.))
                 .bg(with_alpha(gpui_kit::rgb(0x000000), 0.02))
+                .map(noshape_ui::untinted)
                 .cursor_pointer()
                 .map(noshape_ui::list_item)
+                .map(|d| noshape_ui::room_beside(d, 5.))
                 .hover(|d| d.bg(pal.row_hover))
                 // Live (part-studio/685): the feature list's full-colour icons (15 px ink, .8)
                 // and its under-defined badge (12 px, 8 px in from the icon's top-left).
@@ -5655,6 +5662,7 @@ impl PartStudioView {
                 .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))
                 .text_size(px(10.))
                 .text_color(with_alpha(pal.text, 0.5))
+                .map(noshape_ui::group_sign)
                 .child(if up { "▲" } else { "▼" })
                 .tooltip(crate::ui::tooltip(tip))
         };
@@ -5668,16 +5676,17 @@ impl PartStudioView {
                 .map(|d| noshape_ui::form_placed(d, 0., 0.))
                 .w(px(300.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .map(noshape_ui::list_form)
                 .child(
                     h_flex()
-                        .h(px(29.))
+                        .h(noshape_ui::md(29.))
                         .px(px(6.))
                         .justify_between()
                         .border_b_1()
                         .border_color(pal.border)
-                        .child(div().text_size(px(13.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(format!("Dependencies of {name}")))
-                        .child(div().id("dep-close").px_1().cursor_pointer().child(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333))).opacity(0.86).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .map(noshape_ui::list_header)
+                        .child(div().when(!noshape_ui::floating(), |d| d.text_size(px(13.)).font_weight(FontWeight::MEDIUM)).text_color(pal.text).child(format!("Dependencies of {name}")))
+                        .child(div().id("dep-close").map(|d| noshape_ui::list_close(d, 4.)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333)))).opacity(noshape_ui::whole(0.86)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.dependencies = None;
                             this.ui.list_hover = None;
                             this.refresh_scene(false, cx);
@@ -5704,9 +5713,11 @@ impl PartStudioView {
             .map(|(fid, n, ty)| {
                 h_flex()
                     .id(SharedString::from(format!("pdep-{fid}")))
-                    .h(px(26.))
+                    .h(noshape_ui::md(26.))
                     .bg(with_alpha(gpui_kit::rgb(0x000000), 0.02))
+                    .map(noshape_ui::untinted)
                     .map(noshape_ui::list_item)
+                    .map(|d| noshape_ui::room_beside(d, 5.))
                     .hover(|d| d.bg(pal.row_hover))
                     // Live (part-studio/685): the feature list's full-colour icons (15 px ink, .8).
                 .child(div().w(px(25.)).flex().justify_center().opacity(0.8).child(crate::assets::icon(&feature_icon(&ty), crate::ui::LIST_ICON, cx)))
@@ -5718,7 +5729,7 @@ impl PartStudioView {
                     .into_any_element()
             })
             .collect();
-        let me = h_flex().h(px(26.)).child(div().w(px(25.)).flex().justify_center().child(crate::assets::icon(if matches!(r, Reference::Origin) { "origin" } else { "plane" }, 15., cx))).child(div().px(px(6.)).text_size(px(12.)).text_color(pal.text).child(crate::ui::user_text(name.clone())));
+        let me = h_flex().h(noshape_ui::md(26.)).child(div().w(px(25.)).flex().justify_center().child(crate::assets::icon(if matches!(r, Reference::Origin) { "origin" } else { "plane" }, 15., cx))).child(div().px(px(6.)).text_size(px(12.)).text_color(pal.text).child(crate::ui::user_text(name.clone())));
         Some(
             v_flex()
                 .id("plane-dependencies")
@@ -5726,16 +5737,17 @@ impl PartStudioView {
                 .map(|d| noshape_ui::form_placed(d, 0., 0.))
                 .w(px(300.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .map(noshape_ui::list_form)
                 .child(
                     h_flex()
-                        .h(px(29.))
+                        .h(noshape_ui::md(29.))
                         .px(px(6.))
                         .justify_between()
                         .border_b_1()
                         .border_color(pal.border)
-                        .child(div().text_size(px(13.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(format!("Dependencies of {name}")))
-                        .child(div().id("pdep-close").px_1().cursor_pointer().child(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333))).opacity(0.86).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .map(noshape_ui::list_header)
+                        .child(div().when(!noshape_ui::floating(), |d| d.text_size(px(13.)).font_weight(FontWeight::MEDIUM)).text_color(pal.text).child(format!("Dependencies of {name}")))
+                        .child(div().id("pdep-close").map(|d| noshape_ui::list_close(d, 4.)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333)))).opacity(noshape_ui::whole(0.86)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.plane_dependencies = None;
                             this.ui.list_hover = None;
                             this.refresh_scene(false, cx);
@@ -5743,7 +5755,7 @@ impl PartStudioView {
                         }))),
                 )
                 .child(me)
-                .child(div().h(px(23.)).flex().items_center().justify_center().bg(gpui_kit::rgb(0xeeeeee)).border_t_1().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))).text_size(px(10.)).text_color(with_alpha(pal.text, 0.5)).child("▼"))
+                .child(div().h(px(23.)).flex().items_center().justify_center().bg(gpui_kit::rgb(0xeeeeee)).border_t_1().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))).text_size(px(10.)).text_color(with_alpha(pal.text, 0.5)).map(noshape_ui::group_sign).child("▼"))
                 .children(rows)
                 .into_any_element(),
         )

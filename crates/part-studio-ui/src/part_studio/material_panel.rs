@@ -424,21 +424,23 @@ impl PartStudioView {
         let can_apply = if variable { false } else if custom { !custom_fields[0].read(cx).value().trim().is_empty() } else { picked.is_some() };
         let label = |t: &str| div().flex_none().whitespace_nowrap().pl(px(5.)).pt(px(7.)).text_size(px(12.)).line_height(px(16.)).text_color(gpui_kit::rgb(0x666666)).child(t.to_string());
         // Live (assign-material-05): the name left, the numbers right-aligned.
-        let ro_value = |v: String, right: bool| div().flex_1().h(px(26.)).pt(px(5.)).px(px(3.)).flex().when(right, |d| d.justify_end()).text_size(px(13.33)).text_color(gpui_kit::rgb(0x666666)).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))).child(v);
+        let ro_value = |v: String, right: bool| div().flex_1().h(noshape_ui::md(26.)).pt(px(5.)).px(px(3.)).flex().when(right, |d| d.justify_end()).text_size(px(13.33)).text_color(gpui_kit::rgb(0x666666)).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7))).child(v);
         // 0 Library, 1 Custom, 2 Variable (live: 93 x 32 each).
         let tab = |id: &'static str, on: bool, which: u8, cx: &mut Context<Self>| {
             let name = ["Library", "Custom", "Variable"][usize::from(which)];
             crate::ui_script::mark(div().id(id).debug_selector(move || id.to_string()), move || format!("tab:{name}"))
                 .flex_1()
-                .h(px(32.))
+                .h(noshape_ui::md(32.))
                 .relative()
                 .flex()
                 .items_center()
                 .justify_center()
                 .text_size(px(12.))
                 .cursor_pointer()
-                .when(on, |d| d.text_color(pal.accent).font_weight(FontWeight::MEDIUM).child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(pal.accent)))
+                .when(on, |d| d.text_color(pal.accent).font_weight(FontWeight::MEDIUM))
+                .when(on && !noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(pal.accent)))
                 .when(!on, |d| d.text_color(pal.text))
+                .map(|d| noshape_ui::pane_tab(d, on))
                 .child(name)
                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                     if let Some(m) = &mut this.ui.material_panel {
@@ -491,16 +493,16 @@ impl PartStudioView {
             let lib_items: Vec<AnyElement> = lib_items.collect();
             body = body.child(
                 h_flex()
-                    .pl(px(3.))
-                    .pr(px(4.))
+                    .pl(px(noshape_ui::padded_side(3., 5.)))
+                    .pr(px(noshape_ui::padded_side(4., 5.)))
                     .py(px(3.))
                     .joined()
-                    .gap(px(1.))
+                    .gap(px(noshape_ui::row_gap(1.)))
                     .child(
                         crate::ui_script::mark(div().id("matlib-select"), || "dropdown:Library".into())
                             .flex_1()
                             .h(px(32.))
-                            .px(px(5.))
+                            .pl(px(noshape_ui::side_room(5.))).pr(px(noshape_ui::side_room(5.)))
                             .flex()
                             .items_center()
                             .border_1()
@@ -509,7 +511,7 @@ impl PartStudioView {
                             .text_size(px(13.33))
                             .child(div().flex_1().truncate().child(libraries.get(library).cloned().unwrap_or_default()))
                             // Live (assign-material-01): a native select's 8 x 6 #777 arrow.
-                            .child(crate::ui::glyph("ui-select-caret", 8., gpui_kit::rgb(0x777777)))
+                            .child(crate::ui::menu_arrow("ui-select-caret", 8., gpui_kit::rgb(0x777777)))
                             .cursor_pointer()
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 if let Some(m) = &mut this.ui.material_panel {
@@ -529,7 +531,6 @@ impl PartStudioView {
                             .rounded(noshape_ui::corner(3.5))
                             .border_1()
                             .border_color(gpui_kit::rgb(0xaaaaaa))
-                            .map(noshape_ui::pane_button)
                             .cursor_pointer()
                             // Live (dom/dialog-assign-material): svg-icon-add-button, a 12 px "+" (2 px, #333).
                             .map(noshape_ui::pane_button)
@@ -539,11 +540,11 @@ impl PartStudioView {
                     ),
             );
             if lib_open {
-                body = body.child(v_flex().mx(px(3.)).border_1().border_color(gpui_kit::rgb(0x767676)).bg(gpui_kit::rgb(0xffffff)).map(noshape_ui::page_menu).children(lib_items));
+                body = body.child(v_flex().mx(px(noshape_ui::padded_side(3., 5.))).border_1().border_color(gpui_kit::rgb(0x767676)).bg(gpui_kit::rgb(0xffffff)).map(noshape_ui::page_menu).children(lib_items));
             }
             // The picker: "- None -" or the material, a caret. Open, it becomes
             // the search field (live assign-material-03: 34 px, blue border).
-            body = body.child(div().pl(px(2.)).pr(px(4.)).pt(px(2.)).pb(px(1.)).child(if list_open {
+            body = body.child(div().pl(px(noshape_ui::padded_side(2., 5.))).pr(px(noshape_ui::padded_side(4., 5.))).pt(px(2.)).pb(px(1.)).child(if list_open {
                 // ui-select keys: ↑/↓ move the active row, Enter picks it, Esc
                 // closes the list; the search input's ✕ (type=search) clears.
                 let s2 = search.clone();
@@ -588,7 +589,7 @@ impl PartStudioView {
                             div()
                                 .id("mat-search-clear")
                                 .cursor_pointer()
-                                .child(crate::ui::glyph("close", 12., pal.accent))
+                                .map(|d| if noshape_ui::floating() { noshape_ui::take_out(d) } else { d.child(crate::ui::glyph("close", 12., pal.accent)) })
                                 .on_mouse_down(MouseButton::Left, cx.listener(move |_, _: &MouseDownEvent, window, cx| {
                                     s2.update(cx, |s, cx| s.set_value("", window, cx));
                                     cx.stop_propagation();
@@ -663,10 +664,11 @@ impl PartStudioView {
                         // Live: 44 px rows, 20 px in, #555; the active one #b2ddf6.
                         let row_name = name.clone();
                         crate::ui_script::mark(v_flex().id(SharedString::from(format!("mat-row-{i}"))), move || format!("list_row:{row_name}"))
-                            .h(px(44.))
+                            .h(noshape_ui::lg(44.))
                             .flex_none()
                             .justify_center()
                             .px(px(20.))
+                            .map(noshape_ui::list_item)
                             .cursor_pointer()
                             .when(i == active, |d| d.bg(noshape_ui::chosen(gpui_kit::rgb(0xb2ddf6))))
                             .on_hover(cx.listener(move |this, h: &bool, _, cx| {
@@ -677,19 +679,19 @@ impl PartStudioView {
                             }))
                             .child(div().text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).child(StyledText::new(name).with_highlights(bold)))
                             // Live: <small> 11.67 px #555 at opacity .65.
-                            .child(div().text_size(px(11.67)).text_color(gpui_kit::rgb(0x555555)).opacity(0.65).child(format!("Density: {dens}")))
+                            .child(div().text_size(px(11.67)).text_color(gpui_kit::rgb(0x555555)).opacity(noshape_ui::muted(0.65)).child(format!("Density: {dens}")))
                             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.pick_material_row(e.clone(), window, cx)))
                             .into_any_element()
                     })
                     .collect();
                 // The list fits its rows, up to 200 px (live assign-material-04).
-                let h = (n as f32 * 44. + 8.).min(200.);
-                body = body.child(div().pl(px(3.)).pr(px(3.)).child(div().id("mat-list").h(px(h)).py(px(4.)).rounded(noshape_ui::corner(5.)).border_1().border_color(gpui_kit::rgb(0xd7d7d7)).map(noshape_ui::page_frame).bg(gpui_kit::rgb(0xffffff)).overflow_y_scroll().children(rows)));
+                let h = (n as f32 * f32::from(noshape_ui::lg(44.)) + 8.).min(200.);
+                body = body.child(div().px(px(noshape_ui::padded_side(3., 5.))).child(div().id("mat-list").h(px(h)).py(px(4.)).rounded(noshape_ui::corner(5.)).border_1().border_color(gpui_kit::rgb(0xd7d7d7)).map(noshape_ui::page_frame).bg(gpui_kit::rgb(0xffffff)).overflow_y_scroll().children(rows)));
             }
             match &picked {
                 // Live (assign-material-03): hidden while the list is open.
                 None if list_open => {}
-                None => body = body.child(div().h(px(22.)).pl(px(2.)).flex().items_center().text_size(px(12.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("No material assigned")),
+                None => body = body.child(div().h(px(22.)).pl(px(noshape_ui::padded_side(2., 5.))).flex().items_center().text_size(px(12.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("No material assigned")),
                 Some(e) => {
                     for (i, v) in units.values(e).into_iter().enumerate() {
                         // (Clicked as fields by live material-library-property-fields.)
@@ -712,14 +714,14 @@ impl PartStudioView {
                 // state, flush with the bottom of the graphics area.
                 .left(px(40.))
                 .bottom_0()
-                .w(px(280.))
+                .map(|d| noshape_ui::padded(d, 280., 5.))
                 .h(noshape_ui::form_height(339.))
                 .pb(px(12.))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::form_edge)
                 .text_color(pal.text)
                 .child(
-                    noshape_ui::form_header()
+                    noshape_ui::padded_header(noshape_ui::form_header(), 5.)
                         .child(crate::ui::panel_title("ps-material", div().flex_1().child("Material")))
                         .child(
                             div()
@@ -742,10 +744,10 @@ impl PartStudioView {
                                 })),
                         ),
                 )
-                .child(h_flex().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee))).child(tab("mat-tab-lib", !custom && !variable, 0, cx)).child(tab("mat-tab-custom", custom, 1, cx)).child(tab("mat-tab-var", variable, 2, cx)))
+                .child(h_flex().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee))).map(|d| noshape_ui::tabs_at(d, 5.)).child(tab("mat-tab-lib", !custom && !variable, 0, cx)).child(tab("mat-tab-custom", custom, 1, cx)).child(tab("mat-tab-var", variable, 2, cx)))
                 .child(div().id("mat-body").flex_1().min_h_0().overflow_y_scroll().child(body))
                 // The dialog's help button at the bottom right (live 14 px, 4 px in).
-                .child(div().absolute().right(px(4.)).bottom(px(4.)).size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa))))
+                .child(div().absolute().right(px(noshape_ui::side_room(4.))).bottom(px(noshape_ui::side_room(4.))).size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa))))
                 .into_any_element(),
         )
     }
