@@ -266,6 +266,20 @@ Medians of 3, each a CLI `feature list` of the tab on a fresh copy; cold: an emp
 | c2-valve-config | 479 ms | 175 ms | 2.7 | 478 ms |
 | c2-sm-corner-break | 2261 ms | 1972 ms | 1.1 | 2352 ms |
 
+### The Mac, v0.4.116 (qa 2026-12-26 08:43)
+As v0.4.107's run below: the released macOS arm64 CLI on ymini, 6 threads, `feature list` on a fresh copy, median of 3, alone under the timing lock.
+Other work loaded the Mac more this time (load 5.5 to 7.2, that run 2.5 to 3.0), so the two sums aren't a trend.
+
+| | v0.4.116 | live |
+|---|---|---|
+| documents faster than live, of 83 | **76** | – |
+| sum of the 83 | **20.6 s** | 36.8 s |
+| ours / live per document, median | 0.31 | – |
+| c2-impeller-loft | 7.03 s | 2.57 s |
+| c2-hunting-knife | 0.82 s | 0.61 s |
+| c2-helical-sweep | 87 ms | 40 ms |
+| motor-mount-jack (level) | 72 ms | 55 ms |
+
 ### The Mac, v0.4.107 (qa 2026-12-22 05:14)
 v0.4.107's released macOS arm64 CLI on ymini (Mac18,5, 12 cores), **6 threads** (the build slot's cap), nice 15, alone under the Mac's timing lock, load 2.5-3.0.
 The model suite's saved documents (qa's copies of 12-16), `feature list` on a fresh copy each time, median of 3 runs' regen_ms against live's.
