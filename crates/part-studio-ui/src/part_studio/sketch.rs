@@ -6388,7 +6388,7 @@ impl PartStudioView {
                 m
             });
         let row = |label: &'static str, st: &Entity<InputState>| h_flex().gap_1().child(div().w(px(46.)).text_xs().text_color(pal.text_muted).child(label)).child(div().w(px(90.)).child(Input::new(st).xsmall()));
-        let mut col = v_flex().occlude().p_1p5().gap_1().w(px(170.)).rounded_md().bg(pal.panel_raised).border_1().border_color(pal.border_strong).shadow_md().map(noshape_ui::page_card);
+        let mut col = v_flex().occlude().p_1p5().gap_1().w(px(170.)).rounded_md().bg(pal.panel_raised).border_1().border_color(pal.border_strong).shadow_md().map(noshape_ui::page_popover);
         col = col.child(h_flex().gap_1().child(div().text_xs().text_color(pal.text_muted).child("Tolerance")).child(kinds));
         match cur {
             T::Symmetrical => col = col.child(row("±", &up)),
@@ -7585,7 +7585,7 @@ impl PartStudioView {
                         .rounded(px(noshape_ui::t().radius.popup))
                         .bg(pal.panel)
                         .shadow_md()
-                        .map(noshape_ui::page_card)
+                        .map(noshape_ui::page_popover)
                         .occlude()
                         .child(gpui_kit::base::input::input_frame(crate::quantity_field::invalid_field(div().id("bez-deg-field").w(px(44.)).child(Input::new(st).xsmall()), invalid)))
                         .child(

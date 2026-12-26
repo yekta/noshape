@@ -350,7 +350,7 @@ impl GraphicsPrefsDialog {
                 .border_1()
                 .border_color(pal.border)
                 .rounded(noshape_ui::corner(4.))
-                .map(noshape_ui::page_card)
+                .map(noshape_ui::page_popover)
                 .child(div().text_size(px(12.)).text_color(pal.text_muted).child(c.label))
                 .child(div().flex().flex_wrap().gap(px(4.)).children(swatches))
                 .children(self.hex.as_ref().map(|(st, _)| h_flex().gap(px(6.)).child(div().text_size(px(12.)).text_color(pal.text_muted).child("Hex")).child(gpui_kit::base::input::input_frame(div().flex_1().border_b_1().border_color(pal.border).map(noshape_ui::input_box).child(Input::new(st).small().appearance(false))))))

@@ -316,13 +316,18 @@ pub fn menu_button(button: crate::Button) -> crate::Button {
     button.w_auto().h(px(t.menu.row)).mx(px(t.menu.inset - t.size.border)).rounded(px(t.menu.corner)).text_size(px(t.menu.text))
 }
 
-/// A box over a screen that isn't a list: a calendar, a filter panel, a preview.
+/// A box over a screen with text or a picture in it: a preview, a help text.
 pub fn page_card<E: Styled>(frame: E) -> E {
     if !floating() {
         return frame;
     }
     let t = t();
-    frame.rounded(px(t.radius.popup)).border(px(t.size.border)).border_color(paint(t.border.subtle)).shadow(shadow(|s| &s.popup))
+    frame.rounded(px(t.radius.control)).border(px(t.size.border)).border_color(paint(t.border.subtle)).shadow(shadow(|s| &s.popup))
+}
+
+/// A [`page_card`] whose buttons, fields or rows stand close to its corners: a calendar, a small bar of tools.
+pub fn page_popover<E: Styled>(frame: E) -> E {
+    if floating() { page_card(frame).rounded(px(t().radius.popup)) } else { frame }
 }
 
 /// A list or table a dialog frames itself.
@@ -345,7 +350,7 @@ pub fn page_banner<E: Styled>(bar: E) -> E {
         return bar;
     }
     let t = t();
-    page_card(bar).border_t_0().rounded_t(px(0.)).bg(paint(t.surface.panel)).text_color(paint(t.text.primary))
+    page_popover(bar).border_t_0().rounded_t(px(0.)).bg(paint(t.surface.panel)).text_color(paint(t.text.primary))
 }
 
 /// A bar of its own colour, `own` px high in Classic, that ends with [`md`](crate::md) buttons: their height and the

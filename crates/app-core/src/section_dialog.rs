@@ -208,8 +208,8 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
             .left(noshape_ui::dialog_width(220.) + px(11.))
             .top(px(71.))
             .w(px(308.))
-            .map(noshape_ui::section_plane)
             .map(noshape_ui::form_edge)
+            .map(noshape_ui::section_plane)
             .child(h_flex().h(px(16.)).justify_center().gap(px(1.)).border_b_1().border_color(frame).child(square()).child(square()).child(square()))
             .child(
                 h_flex()

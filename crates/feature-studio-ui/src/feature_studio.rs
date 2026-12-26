@@ -1987,7 +1987,7 @@ impl FeatureStudioView {
                     .border_color(rgb(0xcccccc))
                     .rounded(px(noshape_ui::t().radius.popup))
                     .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
-                    .map(noshape_ui::page_card)
+                    .map(noshape_ui::page_popover)
                     .pt(noshape_ui::room(8.))
                     .px(noshape_ui::room(8.))
                     .pb(noshape_ui::room(12.))

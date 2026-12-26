@@ -240,7 +240,7 @@ pub fn start_panel_margins() -> f32 {
 
 /// Holds a document's picture in the panel; `empty` where there is none.
 pub fn start_preview(room: Div, empty: bool) -> Div {
-    if crate::floating() && empty { start_picture(room, "", false).rounded(px(s().tile.radius)).mb(px(t().space.md)) } else { room }
+    if crate::floating() && empty { start_picture(room, "", false).rounded(px(t().radius.control)).mb(px(t().space.md)) } else { room }
 }
 
 /// Around a list in the panel.
