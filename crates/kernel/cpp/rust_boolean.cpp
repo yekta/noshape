@@ -1607,12 +1607,21 @@ static occ::handle<Geom2d_Curve> sampled_pcurve(const TopoDS_Edge& e, const Topo
     if (mids_off > 10 * tol)
       return occ::handle<Geom2d_Curve>();
     dev = std::max(knots_off, mids_off);
+    // (On a surface closed one way, moved by whole turns to the face where its middle lies beside it: the second half
+    // of a ring's side runs from 3/4 of a turn to 5/4, the point found on it from 0 to 1.)
+    double u0 = 0, u1 = 0, v0 = 0, v1 = 0;
+    BRepTools::UVBounds(f, u0, u1, v0, v1);
+    const auto turn = [](double at, double lo, double hi, double period) {
+      const double eps = 1e-9 * (1 + std::abs(lo) + std::abs(hi));
+      return at >= lo - eps && at <= hi + eps ? 0.0 : period * std::round((0.5 * (lo + hi) - at) / period);
+    };
+    const gp_XY by(s->IsUPeriodic() ? turn(uv[n / 2].X(), u0, u1, s->UPeriod()) : 0, s->IsVPeriodic() ? turn(uv[n / 2].Y(), v0, v1, s->VPeriod()) : 0);
     NCollection_Array1<gp_Pnt2d> poles(1, n + 1);
     NCollection_Array1<double>   knots(1, n + 1);
     NCollection_Array1<int>      mults(1, n + 1);
     for (int j = 0; j <= n; ++j)
     {
-      poles(j + 1) = uv[j];
+      poles(j + 1) = uv[j].XY() + by;
       knots(j + 1) = a + (z - a) * j / n;
       mults(j + 1) = j == 0 || j == n ? 2 : 1;
     }

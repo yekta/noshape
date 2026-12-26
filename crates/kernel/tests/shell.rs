@@ -1630,6 +1630,7 @@ fn shell_corpus_probe() {
                         std::hash::Hash::hash(&recs, &mut h);
                         if let Some(dir) = std::env::var_os("SHELL_RESULTS") {
                             write_brep(&r.shape, &std::path::Path::new(&dir).join(format!("{name}.brep"))).unwrap();
+                            std::fs::write(std::path::Path::new(&dir).join(format!("{name}.history")), recs.join("\n")).unwrap();
                         }
                         let n = |k| r.shape.count(k);
                         println!("case {name} ok {:.9e} {} {ms:.0} path {} edges {} vertices {} history {:016x}", vol(&r.shape), n(ShapeType::Face), last_shell_path(), n(ShapeType::Edge), n(ShapeType::Vertex), std::hash::Hasher::finish(&h))
