@@ -554,6 +554,8 @@ const HELD_POINT_SQUARE_PX: f64 = 8.5;
 /// Half the side of a fit spline handle tip's pick square, which takes its arm (live2 jj3/jj4: 10 px off the tip the
 /// arm, 11 the spline).
 const HANDLE_TIP_SQUARE_PX: f64 = 10.5;
+/// How near Offset's arrow a click takes it before the picked curve under it (live's pick square).
+const OFFSET_ARROW_OVER_LINE_PX: f64 = 5.0;
 /// How long the pointer rests on a model edge before it wakes (live sketch-gaps 1c: 60 ms did, 30 didn't).
 /// A circle's rim reaches a circle's or arc's full circle farther than a line: live2 ss2 (0.275 mm/px), on an arc's
 /// missing span 0 to 10 px off tangent (12/12), 13 and 20 px not (4/4).
@@ -5309,8 +5311,10 @@ impl SketchEditor {
             Tool::Offset => {
                 // The direction arrow: drag to set the distance, click to flip.
                 // (Anywhere along it, its tail on the copy too: live rq-1128 flips on a click 1 mm short of the copy; a
-                // picked curve in reach under it takes the click first, live sketch-offset: 7 px off it drops it.)
-                if self.offset_arrow_at(&data.sketch, p) && !hovered.is_some_and(|h| self.offset_pending.as_ref().is_some_and(|q| q.contains(&h))) {
+                // picked curve in reach under it takes the click first, live sketch-offset: 7 px off it and 5.3 px short of the
+                // arrow drops it; not from the arrow's own 5 px, live sketch-offset-open-chain: 7 and 2.5 px, it flips.)
+                let on_picked = hovered.is_some_and(|h| self.offset_pending.as_ref().is_some_and(|q| q.contains(&h)));
+                if self.offset_arrow_at(&data.sketch, p) && (!on_picked || self.offset_arrow_within(&data.sketch, p, OFFSET_ARROW_OVER_LINE_PX)) {
                     let sign = if (self.offset_flip != self.offset_out) != self.offset_flip_base(&data.sketch) { -1.0 } else { 1.0 };
                     self.drag = Some(DragState::OffsetArrow { start: p, moved: false, from: sign * self.offset_distance });
                     return EditOutcome::redraw();
@@ -6237,7 +6241,11 @@ impl SketchEditor {
 
     /// Whether `p` is on the offset's hollow arrow, which wins over the distance label under it.
     pub fn offset_arrow_at(&self, sk: &Sketch, p: DVec2) -> bool {
-        self.offset_arrow(sk).is_some_and(|(start, apex)| dist_to_segment(p, start, apex) <= self.world_per_px * 10.0)
+        self.offset_arrow_within(sk, p, 10.0)
+    }
+
+    fn offset_arrow_within(&self, sk: &Sketch, p: DVec2, px: f64) -> bool {
+        self.offset_arrow(sk).is_some_and(|(start, apex)| dist_to_segment(p, start, apex) <= self.world_per_px * px)
     }
 
     /// The distance label shows hovered (its tan box, the dimension's arrowheads hidden) unless the arrow takes the pointer.
@@ -25972,6 +25980,27 @@ mod tests {
             assert!((tip2 - base2).normalize().dot(dir) < -0.99, "the click at {past} mm flips the side");
             assert_eq!(count(&d, EntityKind::Line), 3, "nothing is made");
             assert_eq!((ed.tool, ed.offset_pending.clone(), ed.selection.clone()), (Tool::Offset, Some(vec![first]), vec![first]));
+        }
+    }
+
+    /// Live sketch-offset-open-chain s12 and sketch-offset s9: with the picked line in reach too, a click 2.5 px short of
+    /// the arrow flips it, one 5.3 px short drops the line.
+    #[test]
+    fn the_offset_arrow_beats_the_picked_line_within_5_px() {
+        for (short, flips) in [(2.5, true), (5.3, false)] {
+            let (mut ed, mut d) = editor(Tool::Offset);
+            ed.world_per_px = 0.4e-3;
+            let line = d.sketch.add_line(v(0.0, 0.0), v(30e-3, 0.0));
+            click(&mut ed, &mut d, v(15e-3, 0.0));
+            let (base, tip) = ed.offset_arrow(&d.sketch).unwrap();
+            let dir = (tip - base).normalize();
+            let at = base - dir * short * ed.world_per_px;
+            ed.pointer_move(&mut d, at, false, false);
+            ed.tool_down(&mut d, at, Some(line), false, false);
+            ed.tool_up(&mut d, at);
+            let picked = ed.offset_pending.as_ref().is_some_and(|p| p.contains(&line));
+            let flipped = ed.offset_arrow(&d.sketch).is_some_and(|(b, t)| (t - b).normalize().dot(dir) < -0.99);
+            assert_eq!((picked, flipped), (flips, flips), "{short} px short of the arrow");
         }
     }
 
