@@ -1,21 +1,13 @@
-# live handoff (2026-12-25 07:44 UTC): RESUME HERE
+# live handoff (2026-12-26 07:44 UTC): RESUME HERE
 
 There is one live agent now (thread name "live (live2)"). This file: what is done today and what comes next. How to run the lanes, the
 rules in force and settled questions: docs/handoff/live2.md. Older text of this file: docs/handoff/archive/live.md.
-Requests come in only by /root/lead-scratch/relay/live2-c153-0750.md (live/REQUESTS.md stays closed for live, lead 19:15).
+Requests come in only by /root/lead-scratch/relay/live2-c153-0750.md (live/REQUESTS.md too since the lead's 07:32; read it by grep, never whole).
 
-## Order (lead, 12-25 21:50)
-Read sectcut t2 and projplace t2, then the Tag take and its second. All lanes busy: a free lane is filled at once from the largest groups of skasm's differing takes that have one take only. Synthetic sketches only. At most 40 lines per command; don't end a turn only because something is queued; hand off at 180k.
+## Order (lead, 12-26 07:32)
+The list of 07:32 is done (next section). Now: second takes as they come, each posted to who waits for it; a free lane is filled at once. At most 40 lines cut at 160 characters per command, end the turn at 180k. Synthetic only.
 Tabs: delete only a tab my own void take created and named in its file. Kept in the REST scratch document: "live2 corners t1", "live2 corners t2" (never delete), "live2 L corner ...", "live2 uvflat ...", "live2 floor t1/t2", "live2 tilt try/t1 to t6", "live2 wide round t1/t2", "live2 blade t1/t2", "live2 narrow rims t1/t2". In L4's document "start hole-plate Copy 1" (e20ed0eebb3f1ecaaa7a1625) and perhaps "Part 1 Drawing 1 (4)" are left: the drawing can't be told from the four that stay.
 After a drag that may do nothing, never send Ctrl+Z blindly. A declined call: skip that one action, name it, carry on. Queue finished takes to land as they come.
-
-## FIRST: the lead's list of 07:32 (nothing of it is started yet; REST, one script at a time, two runs each, c409/guard.js in front, synthetic only)
-Lead, 12-26 07:32: "Next while your second takes play: 1) bool's question SHELL-SETBACK-RIM (REQUESTS.md): a Shell of 1 mm where fillets run tangent into the opened face: does live's wall end straight above the rim, or follow it? Volume and faces, with a synthetic body of the same kind. It decides a fix for a Shell of 113 s, so before the rest. 2) core's three questions in the relay (Move face's Rotate angles, the four-edge corner, two fillets in a pocket). 3) Then the open rows of REQUESTS.md, oldest P1 first. At most 40 lines cut at 160 characters per command, end the turn at 180k."
-- So REQUESTS.md (/root/onshape-research/live/) is to be read again, by grep, never whole (12001 lines).
-- **1. SHELL-SETBACK-RIM (bool, last line of REQUESTS.md):** bool's case (3) is the synthetic control: box 60 x 40 x 20, 3 mm fillet on the four edges of its bottom, bottom flat face removed, 1 mm inwards: OK or error, volume, faces, the wall's lowest points at a fillet's rim (a vertical step, or does the inner wall curl back to the opening?). Also outwards 1 mm. bool also asks for an import of its setback-part.step (a "public part"): NOT done, the lead asks for a synthetic body of the same kind. That part has 26 faces: 7 planes, 12 cylinders and 3 spheres of r 3 mm (upright edges rounded too, corners as spheres), 5 spline faces (from a STEP grep, nothing else looked at); so add a control with the upright edges rounded 3 mm as well.
-- **2. core, relay /root/lead-scratch/relay/live2-c153-0750.md:** line 2936 (23:48: Move face, Rotate, block 40 x 30 x 10, side x = 40 about its top edge, 80 89 95 180 270 280 350 degrees; one run is enough), line 3833 (00:53: fillet round a corner of four edges, data to live/core/fillet-step-corner-1226/), line 3895 (02:07: two fillets whose fills overlap in a pocket, data to live/core/fillet-pocket-two-1226/). Read each whole. My count of read posts had skipped these.
-- **3.** Then the open rows of REQUESTS.md, oldest P1 first.
-- Pattern to copy: c433/boss.js (sketch, extrude down / Add, fillet by a picked face or edge, faces with type, radius and area, volume; about 25 calls a run), run with `TAKE=t1 timeout 110 bash c410/run.sh $PWD/c433/boss.js`. Say the number of calls in the relay when over 20.
 
 ## The lead's list of 07:32: done (07:44)
 - 1. SHELL-SETBACK-RIM and SHELL-WAVY-END-TIGHT answered to bool (two runs each; scripts c433/rimshell.js, wavy.js, reader rimrd.py; data live/bool/shell-setback-rim-1226, shell-wavy-end-1226).
