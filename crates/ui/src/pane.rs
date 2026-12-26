@@ -541,6 +541,20 @@ pub fn page_foot<E: Styled + ParentElement>(bar: E) -> E {
     line_over(bar.bg(gpui_kit::transparent_black()).shadow(Vec::new()).border(px(0.)))
 }
 
+/// A button behind a panel's field, that keeps its corner beside the panel's: as high as the field and as wide.
+pub fn field_tool<E: Styled>(button: E, own: f32) -> E {
+    if !floating() {
+        return button.size(px(own));
+    }
+    let step = &t().size.md;
+    button.flex().items_center().justify_center().size(px(step.height)).rounded(px(step.radius))
+}
+
+/// The room under a dialog's last field, on a body that has a menu's room already.
+pub fn last_room(own: f32) -> Pixels {
+    px(if floating() { t().form.pad - t().space.xs } else { own })
+}
+
 /// A dialog's last row, all of it to click: an item beside the dialog's lower corners.
 pub fn foot_item<E: Styled + InteractiveElement>(row: E) -> E {
     if !floating() {
