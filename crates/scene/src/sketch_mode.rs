@@ -590,6 +590,9 @@ fn input_now() -> std::time::Instant {
     }
     base + std::time::Duration::from_millis(REPLAY_MS.load(std::sync::atomic::Ordering::Relaxed))
 }
+/// How many crossed things a drawing tool remembers (live hm1217-dimreach-c1 s73: a circle made three circles ago gives
+/// nothing any more; with three kept, ev1213-sketch-hover-two-points-then-end-above-the-first loses its VERTICAL).
+const WOKEN_KEPT: usize = 5;
 /// Stands for the woken model edge in an inference's constraints until the click uses the edge
 /// ([`SketchEditor::link_woken_edge`]).
 pub const WOKEN_EDGE: EntityId = EntityId(u32::MAX - 1);
@@ -3744,7 +3747,7 @@ impl SketchEditor {
     fn wake(&mut self, e: EntityId) {
         self.woken.retain(|x| *x != e);
         self.woken.insert(0, e);
-        self.woken.truncate(10);
+        self.woken.truncate(WOKEN_KEPT);
     }
 
     /// A line rested on wakes; another sketch's level or plumb one leaves a slanted one woken before it, as when passed
@@ -3794,7 +3797,7 @@ impl SketchEditor {
         self.wake(e);
         self.woken_curves.retain(|x| *x != e);
         self.woken_curves.insert(0, e);
-        self.woken_curves.truncate(10);
+        self.woken_curves.truncate(WOKEN_KEPT);
     }
 
     /// A press's motion `d` (in the sketch) is still a click: less than [`DRAG_START_PX`] on screen.

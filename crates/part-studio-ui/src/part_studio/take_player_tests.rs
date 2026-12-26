@@ -481,6 +481,24 @@ fn a_quick_click_beside_the_line_just_clicked_takes_its_own_line(cx: &mut TestAp
     assert_eq!(last["state"]["selection"]["count"], 2, "{last}");
 }
 
+/// Live hm1217-dimreach-c1: a grid of circles, then one between each two of a row. The second column's take only their row
+/// neighbour's level: s73's, made under a circle three circles old, nothing from that one.
+#[gpui::test]
+fn a_circle_made_three_circles_ago_gives_the_next_ones_centre_nothing(cx: &mut TestAppContext) {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/ui-parity");
+    let starts: Value = serde_json::from_str(&std::fs::read_to_string(dir.join("starts.json")).unwrap()).unwrap();
+    let read = |f: &str| -> Value { serde_json::from_str(&std::fs::read_to_string(dir.join(f)).unwrap()).unwrap() };
+    let mut take = read("hm1217-dimreach-c1--t1.json");
+    take["steps"].as_array_mut().unwrap().truncate(78);
+    let live = read("live/hm1217-dimreach-c1--t1.json");
+    let played = play(cx, start_of(&take, &starts, &dir), &take, &live);
+    let steps = played["steps"].as_array().unwrap();
+    for n in [58, 66, 70, 74, 78] {
+        let ours = steps.iter().find(|s| s["step"] == json!(n)).unwrap_or_else(|| panic!("no step {n}"));
+        assert_eq!(ours["state"]["sketch"]["constraints"], live["steps"][n - 1]["state"]["sketch"]["constraints"], "step {n}");
+    }
+}
+
 /// A click before the hover is back takes what lies there: a rectangle's inside its region, and with Mirror on and no line
 /// picked yet, a click on the Origin the construction line through it. A Transform turned clockwise reads "15 deg".
 /// `q` on a region shows Construction until the region is clicked away. In a tilted view a click where Front lies behind the sketch's own Top takes Front.
