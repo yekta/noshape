@@ -6036,6 +6036,25 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       std::fprintf(stderr, "sheets: %zu cells open, %zu sealed off\n", open.size(), rest.size());
     if (open.empty())
       return why = "no cavity at the opening", false;
+    // (A bigger one, a second block beyond a neck too narrow for a hollow, the slabs take out: theirs first.)
+    if (folding && !rest.empty())
+    {
+      const auto volume = [](const std::vector<TopoDS_Shape>& cells) {
+        double sum = 0;
+        for (const TopoDS_Shape& c : cells)
+        {
+          GProp_GProps g;
+          BRepGProp::VolumeProperties(c, g);
+          sum += std::abs(g.Mass());
+        }
+        return sum;
+      };
+      const double off = volume(rest), in = volume(open);
+      if (dbg)
+        std::fprintf(stderr, "sheets: sealed off %.6g, open %.6g\n", off, in);
+      if (off > 0.1 * in)
+        return tried.waits = true, why = "a hollow sealed off from the opening", false;
+    }
     cavity = std::move(open);
   }
   lap("not thick");
