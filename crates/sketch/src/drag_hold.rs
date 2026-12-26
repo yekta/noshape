@@ -123,10 +123,10 @@ impl Sketch {
         g
     }
 
-    /// The shapes a line of its own is Perpendicular to, held where they lie while its first end is dragged: it slides level
-    /// with itself, they neither turn nor stretch, with or without a HORIZONTAL (live2 hm1225-unturned, hm1226-unturned2).
+    /// The shapes a line of its own is Perpendicular to, held where they lie while an end of it is dragged: it slides level
+    /// with itself, they neither turn nor stretch, with or without a HORIZONTAL (live2 hm1225-unturned, hm1226-tieend).
     pub(crate) fn square_shapes(&mut self, handles: &[(DragHandle, glam::DVec2)]) -> Vec<(DragHandle, glam::DVec2)> {
-        let Some(line) = self.loose_line_dragged_by_its_first_end(handles) else { return Vec::new() };
+        let Some((line, _)) = self.loose_line_dragged_by_an_end(handles) else { return Vec::new() };
         let g = self.drag_graph();
         let square = self.constraints().filter(|c| c.driving).filter_map(|c| match c.kind {
             ConstraintKind::Perpendicular { a, b } if a == line => Some(b),
@@ -143,10 +143,23 @@ impl Sketch {
         points.into_iter().filter_map(|q| Some((DragHandle::Point(q), self.point(q)?))).collect()
     }
 
-    fn loose_line_dragged_by_its_first_end(&mut self, handles: &[(DragHandle, glam::DVec2)]) -> Option<EntityId> {
+    /// The other end of a line pulled by an end, level with itself: at the foot of the perpendicular from where it was
+    /// `before` onto the line's new place (live sk546-drag-perpendicular-end); the solve left it 1.5 mm further along.
+    pub(crate) fn slide_level(&mut self, before: &Sketch, handles: &[(DragHandle, glam::DVec2)]) {
+        let Some((_, [other, end])) = self.loose_line_dragged_by_an_end(handles) else { return };
+        let (Some(was), Some(now), Some(at)) = (before.point(other), self.point(other), self.point(end)) else { return };
+        let foot = at + (was - at).project_onto(now - at);
+        // (Pulled past that foot the line would turn over: the solve's place then.)
+        if (foot - at).dot(now - at) > 1e-12 {
+            let _ = self.set_point(other, foot);
+        }
+    }
+
+    /// The loose line one dragged point is an end of, and its ends, the one that stays first.
+    fn loose_line_dragged_by_an_end(&mut self, handles: &[(DragHandle, glam::DVec2)]) -> Option<(EntityId, [EntityId; 2])> {
         let [(DragHandle::Point(p), _)] = handles else { return None };
         let g = self.drag_graph();
-        g.loose_lines.iter().find(|(_, ends)| ends[0] == *p).map(|(line, _)| *line)
+        g.loose_lines.iter().find(|(_, ends)| ends.contains(p)).map(|(line, [a, b])| (*line, if a == p { [*b, *a] } else { [*a, *b] }))
     }
 
     /// The loose lines a drag of `handles` doesn't take hold of, with where they lie.
@@ -161,20 +174,22 @@ impl Sketch {
     /// the line perpendicular to the level one dragged; the solve's way there stretched it by a sixth). The ends put back, each with its place.
     pub(crate) fn leave_unturned_lines(&mut self, handles: &[(DragHandle, glam::DVec2)], lines: Vec<([EntityId; 2], [glam::DVec2; 2])>) -> Vec<(DragHandle, glam::DVec2)> {
         let mut back = Vec::new();
-        let by_first = self.loose_line_dragged_by_its_first_end(handles).is_some();
+        let pulled = self.loose_line_dragged_by_an_end(handles).and_then(|(_, [stays, end])| Some(self.point(end)? - self.point(stays)?));
         for (ends, was) in lines {
             let (Some(a), Some(b)) = (self.point(ends[0]), self.point(ends[1])) else { continue };
             let (now, before) = (b - a, was[1] - was[0]);
             if now.dot(before) <= 0.0 {
                 continue;
             }
-            // Turned beside a line dragged by its first end, it keeps its second end and its first goes the shortest way onto
-            // the new direction (live2 hm1225-unturned, hm1226-unturned2); by its second end, its first (ev1213-sketch-drag-free-end).
+            // Turned beside a line pulled by an end, it keeps its own end on the side of the one that stays there, and its other
+            // goes to the foot of the perpendicular from its old place onto the new direction (live2 hm1226-tieend).
             let turned = now.perp_dot(before).abs() > 1e-9 * now.length() * before.length();
-            if turned && !by_first {
-                continue;
-            }
-            let to = if turned { [was[1] - before.project_onto(now), was[1]] } else { was };
+            let to = match pulled {
+                _ if !turned => was,
+                Some(along) if now.dot(along) > 0.0 => [was[0], was[0] + before.project_onto(now)],
+                Some(_) => [was[1] - before.project_onto(now), was[1]],
+                None => continue,
+            };
             let moved = a.distance(to[0]).max(b.distance(to[1])) > 1e-12;
             for (p, at) in ends.into_iter().zip(to) {
                 let _ = self.set_point(p, at);

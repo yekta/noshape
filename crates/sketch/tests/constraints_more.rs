@@ -553,6 +553,73 @@ fn a_dragged_line_leaves_the_shapes_tied_to_it_by_direction() {
     assert!(wrong.is_empty(), "{} wrong\n{}", wrong.len(), wrong.join("\n"));
 }
 
+/// Live2 hm1226-tieend, two takes alike, 16 drags: either end of a line pulled up or down, a Parallel or Perpendicular line
+/// beside it drawn either way, before or after it. An end that isn't pulled goes to the foot of the perpendicular from its
+/// old place onto its line's new one; a Parallel partner keeps its own end on the side of the one that stays.
+#[test]
+fn either_end_of_a_line_dragged_turns_a_parallel_one_and_slides_level_beside_a_perpendicular_one() {
+    let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+    let ends = |sk: &Sketch, l| sk.endpoints(l).map(|(a, b)| [sk.point(a).unwrap(), sk.point(b).unwrap()]).unwrap();
+    let pulled = [mm(5.232, 3.167), mm(30.015, 3.167)];
+    let (level, upright) = ([mm(15.145, -16.935), mm(27.261, -16.935)], [mm(35.247, 11.152), mm(35.247, 23.268)]);
+    // Parallel, the partner's ends the other way round, the pulled line's end, its place; the pulled line, then the partner in live.
+    let cases = [
+        (true, false, 0, (8.261, 7.022), [30.015, 3.167], [[15.514, -14.853], [27.261, -16.935]]),
+        (true, false, 0, (8.261, -5.920), [30.015, 3.167], [[16.945, -21.244], [27.261, -16.935]]),
+        (true, false, 1, (33.044, 7.022), [5.232, 3.167], [[15.145, -16.935], [27.033, -15.287]]),
+        (true, false, 1, (33.044, -5.920), [5.232, 3.167], [[15.145, -16.935], [26.093, -20.512]]),
+        (true, true, 0, (8.261, 7.022), [30.015, 3.167], [[27.261, -16.935], [15.514, -14.853]]),
+        (true, true, 0, (8.261, -5.920), [30.015, 3.167], [[27.261, -16.935], [16.945, -21.244]]),
+        (true, true, 1, (33.044, 7.022), [5.232, 3.167], [[27.033, -15.287], [15.145, -16.935]]),
+        (true, true, 1, (33.044, -5.920), [5.232, 3.167], [[26.093, -20.512], [15.145, -16.935]]),
+        (false, false, 0, (8.261, 7.022), [30.015, 7.022], [[35.247, 11.152], [35.247, 23.268]]),
+        (false, false, 0, (8.261, -5.920), [30.015, -5.920], [[35.247, 11.152], [35.247, 23.268]]),
+        (false, false, 1, (33.044, 7.022), [5.232, 7.022], [[35.247, 11.152], [35.247, 23.268]]),
+        (false, false, 1, (33.044, -5.920), [5.232, -5.920], [[35.247, 11.152], [35.247, 23.268]]),
+    ];
+    let mut wrong = Vec::new();
+    for (parallel, turned, end, to, stays, partner) in cases {
+        for partner_first in [false, true] {
+            let mut sk = Sketch::new();
+            let mut other = if parallel { level } else { upright };
+            if turned {
+                other.reverse();
+            }
+            let (line, tied) = if partner_first {
+                let tied = sk.add_line(other[0], other[1]);
+                (sk.add_line(pulled[0], pulled[1]), tied)
+            } else {
+                let line = sk.add_line(pulled[0], pulled[1]);
+                (line, sk.add_line(other[0], other[1]))
+            };
+            let (a, b) = if partner_first { (tied, line) } else { (line, tied) };
+            sk.add_constraint(if parallel { ConstraintKind::Parallel { a, b } } else { ConstraintKind::Perpendicular { a, b } }).unwrap();
+            assert!(sk.solve().is_solved());
+            let (first, last) = sk.endpoints(line).unwrap();
+            let to = mm(to.0, to.1);
+            // (As the app: every pointer move solves from the drag's start.)
+            let handles: Vec<_> = (1..=8).map(|k| [(DragHandle::Point([first, last][end]), pulled[end].lerp(to, f64::from(k) / 8.0))]).collect();
+            let start = sk.begin_drag(&handles[0]).then(|| sk.clone());
+            for h in &handles {
+                if let Some(o) = &start {
+                    sk.restore_geometry(o);
+                }
+                assert!(sk.drag(h).is_solved(), "{parallel} {turned} {end} {to}");
+            }
+            let mut want = vec![to, mm(stays[0], stays[1])];
+            if end == 1 {
+                want.reverse();
+            }
+            want.extend(partner.map(|p| mm(p[0], p[1])));
+            let got = [ends(&sk, line), ends(&sk, tied)].concat();
+            if want.iter().zip(&got).any(|(a, b)| (*a - *b).length() > 2e-6) {
+                wrong.push(format!("parallel {parallel}, turned {turned}, end {end}, partner first {partner_first}, to {to}: {:?}", got.iter().map(|p| (*p * 1e6).round() / 1e3).collect::<Vec<_>>()));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{} wrong\n{}", wrong.len(), wrong.join("\n"));
+}
+
 #[test]
 fn circle_drag_changes_radius_and_drag_respects_dims() {
     let mut sk = Sketch::new();

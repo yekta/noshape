@@ -2528,6 +2528,7 @@ impl Sketch {
             let held: Vec<_> = handles.iter().copied().chain(square).collect();
             let report = slid.drag_leaving_lines(&held);
             if report.is_solved() && report.drag_solved {
+                slid.slide_level(self, handles);
                 *self = slid;
                 return report;
             }
