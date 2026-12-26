@@ -1544,3 +1544,38 @@ fn an_offset_loop_on_the_origin_moves_as_live2_offloop() {
         assert!(near, "{name}: {got:?}, live {want:?}");
     }
 }
+
+/// Live2 hm1226-chadrag s280 (lines level and plumb: each far end slides square to its line), hm1225-rare-edit s115 (free
+/// lines: the far ends stay): a chamfer's line pressed at its middle and dragged puts the corner under the pointer.
+#[test]
+fn a_dragged_chamfers_corner_goes_under_the_pointer() {
+    for (tied, from, corner, to, press, at, ends) in [
+        (true, v(0.0, 20.24), v(40.2, 20.24), v(40.2, 60.17), v(37.5, 22.5), v(41.86, 18.59), [v(0.0, 18.59), v(41.86, 60.17)]),
+        (false, v(-149.8, 20.24), v(-109.87, 20.24), v(-109.87, 60.17), v(-112.5, 22.5), v(-116.75, 18.04), [v(-149.8, 20.24), v(-109.87, 60.17)]),
+    ] {
+        let mut sk = Sketch::new();
+        let [a, b, c] = [from, corner, to].map(|p| sk.add_point(p));
+        let (l1, l2) = (sk.add_line_between(a, b).unwrap(), sk.add_line_between(b, c).unwrap());
+        if tied {
+            sk.add_constraint(ConstraintKind::Horizontal { a: l1, b: None }).unwrap();
+            sk.add_constraint(ConstraintKind::Vertical { a: l2, b: None }).unwrap();
+        }
+        let r = sk.chamfer_corner(b, 5.0, 5.0).unwrap();
+        assert!(sk.solve().is_solved());
+        let line = r.created.iter().copied().find(|e| sk.kind(*e) == Some(EntityKind::Line) && !sk.entity(*e).unwrap().construction).unwrap();
+        let sharp = sk.entities().map(|e| e.id).find(|e| sk.kind(*e) == Some(EntityKind::Point) && sk.users_of_point(*e).is_empty() && *e != ORIGIN).unwrap();
+        let handle = DragHandle::Entity { id: line, grab: press };
+        sk.begin_drag(&[(handle, press)]);
+        assert!(sk.drag(&[(handle, at)]).is_solved());
+        assert!((sk.point(sharp).unwrap() - at).length() < 1e-6, "tied {tied}: corner {:?}", sk.point(sharp));
+        for (l, want) in [l1, l2].into_iter().zip(ends) {
+            let c = sk.curve(l).unwrap();
+            let near = [c.start_point(), c.end_point()].into_iter().map(|p| (p - want).length()).fold(f64::MAX, f64::min);
+            assert!(near < 1e-6, "tied {tied}: {:?} to {:?}, live's far end {want:?}", c.start_point(), c.end_point());
+        }
+        let c = sk.curve(line).unwrap();
+        for end in [c.start_point(), c.end_point()] {
+            assert!(((end - at).length() - 5.0).abs() < 1e-6, "tied {tied}: the 5 stays");
+        }
+    }
+}

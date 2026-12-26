@@ -2508,8 +2508,38 @@ impl Sketch {
     /// where it ends); false for a dragged component too big for that each
     /// frame, whose steps go on from the last.
     pub fn begin_drag(&mut self, handles: &[(DragHandle, DVec2)]) -> bool {
+        let handles = &self.chamfers_by_corner(handles);
         self.refresh_analysis();
         self.drag_graph().dragged(handles).is_some()
+    }
+
+    /// A chamfer's line dragged alone puts the chamfer's corner under the pointer, wherever it was pressed (live2
+    /// hm1226-chadrag, hm1225-rare-edit s115).
+    fn chamfers_by_corner(&self, handles: &[(DragHandle, DVec2)]) -> Vec<(DragHandle, DVec2)> {
+        let corner = match handles {
+            [(DragHandle::Entity { id, .. }, to)] => self.chamfer_corner_of(*id).map(|c| (DragHandle::Point(c), *to)),
+            _ => None,
+        };
+        corner.map_or_else(|| handles.to_vec(), |h| vec![h])
+    }
+
+    /// The corner point of the chamfer `line` is: a dimensioned construction line runs from it to each of the line's ends.
+    fn chamfer_corner_of(&self, line: EntityId) -> Option<EntityId> {
+        if self.kind(line) != Some(EntityKind::Line) || self.entity(line)?.construction {
+            return None;
+        }
+        let (p, q) = self.endpoints(line)?;
+        let corner_by = |end: EntityId| {
+            let (start, _) = self.constraints().find_map(|c| match c.kind {
+                ConstraintKind::Length { curve, .. } if self.entity(curve)?.construction => self.endpoints(curve).filter(|e| e.1 == end),
+                _ => None,
+            })?;
+            self.constraints().find_map(|c| match c.kind {
+                ConstraintKind::Coincident { a, b } if a == start && self.kind(b) == Some(EntityKind::Point) && self.users_of_point(b).is_empty() => Some(b),
+                _ => None,
+            })
+        };
+        corner_by(p).filter(|c| corner_by(q) == Some(*c))
     }
 
     /// Interactive drag: pulls the handles toward their targets while keeping
@@ -2522,6 +2552,7 @@ impl Sketch {
     /// Constraint states come from the last analysis if the sketch structure
     /// has not changed since.
     pub fn drag(&mut self, handles: &[(DragHandle, DVec2)]) -> SolveReport {
+        let handles = &self.chamfers_by_corner(handles);
         let square = self.square_shapes(handles);
         if !square.is_empty() {
             let mut slid = self.clone();
@@ -3665,6 +3696,15 @@ impl Sketch {
         }).flatten().filter(|p| {
             (curves_on(*p) == 1 || on_a_line(*p)) && !self.constraints().any(|k| k.driving && k.kind.entities().contains(p) && !matches!(k.kind, ConstraintKind::Horizontal { .. } | ConstraintKind::Vertical { .. }))
         }).collect();
+        // A dragged chamfer corner's two lines keep their far ends (live2 hm1225-rare-edit s115).
+        let corner = match handles {
+            [(DragHandle::Point(p), _)] if self.entities().any(|e| self.chamfer_corner_of(e.id) == Some(*p)) => Some(*p),
+            _ => None,
+        };
+        let far_ends: Vec<EntityId> = corner.map_or_else(Vec::new, |k| self.constraints().filter_map(|c| match c.kind {
+            ConstraintKind::Coincident { a, b } if a == k => self.endpoints(b).zip(self.point(k)),
+            _ => None,
+        }).map(|((s, e), k)| if self.point(s).unwrap_or(k).distance(k) > self.point(e).unwrap_or(k).distance(k) { s } else { e }).filter(|p| curves_on(*p) == 1).collect());
         if sized.is_empty() && centres.is_empty() && arc_ends.is_empty() {
             return (Vec::new(), Vec::new());
         }
@@ -3680,6 +3720,7 @@ impl Sketch {
         }
         still.extend(centres);
         still.extend(arc_ends);
+        still.extend(far_ends);
         if still.is_empty() {
             return (Vec::new(), Vec::new());
         }
