@@ -505,7 +505,7 @@ pub mod view_cube {
     const BACK_SIZE: f64 = 0.97;
     const CORNER_SIZE: f64 = 0.2;
     /// The axis lines start `VIEW_CUBE_AXIS_GAP` outside the cube's corner.
-    const AXIS_GAP: f64 = 1.0;
+    pub(super) const AXIS_GAP: f64 = 1.0;
     /// Axis parts behind the cube (`VIEW_CUBE_HIDDEN_AXIS_OPACITY`).
     pub const HIDDEN_AXIS_OPACITY: f32 = 0.3;
 
@@ -655,7 +655,7 @@ pub mod view_cube {
 
     /// A rounded square in the plane through `c` spanned by `u` and `v`:
     /// half side `a`, corner radius `r`, 9 segments per corner.
-    pub(super) fn rounded_square(c: DVec3, u: DVec3, v: DVec3, a: f64, r: f64) -> Vec<DVec3> {
+    fn rounded_square(c: DVec3, u: DVec3, v: DVec3, a: f64, r: f64) -> Vec<DVec3> {
         let mut out = Vec::with_capacity(40);
         for (k, (su, sv)) in [(1.0, 1.0), (-1.0, 1.0), (-1.0, -1.0), (1.0, -1.0)].into_iter().enumerate() {
             let corner = c + u * (su * (a - r)) + v * (sv * (a - r));
@@ -877,7 +877,7 @@ pub mod view_cube {
     }
 
     /// [`axis_runs`] past a cube drawn where `drawn` says.
-    pub(super) fn axis_runs_with(rotation: DQuat, drawn: impl Fn(DVec2) -> bool) -> Vec<(DVec2, DVec2, usize, bool)> {
+    fn axis_runs_with(rotation: DQuat, drawn: impl Fn(DVec2) -> bool) -> Vec<(DVec2, DVec2, usize, bool)> {
         let inv = rotation.inverse();
         let eye = rotation * DVec3::Z;
         let to_view = |w: DVec3| (inv * w).truncate();

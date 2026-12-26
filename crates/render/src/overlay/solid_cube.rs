@@ -1,10 +1,10 @@
 //! The new look's view cube: one solid body with bevelled edges in soft light. Its targets, arrows and axes lie where
 //! [`super::view_cube`] has them, whose hit test it shares.
 
-use super::view_cube::{Arrow, CENTER, CubeCell, FACES, HALF_EDGE, axis_label_places_with, axis_runs_with, behind_cube, face_axes, point_in_poly, rounded_square};
+use super::view_cube::{Arrow, CENTER, CubeCell, FACES, HALF_EDGE, AXIS_GAP, axis_label_places_with, behind_cube, face_axes, point_in_poly};
 use super::{OverlayDraw, OverlayVertex, Rgba, ViewCube};
 use crate::look::Light;
-use glam::{DQuat, DVec2, DVec3};
+use glam::{DMat2, DQuat, DVec2, DVec3};
 
 /// The solid cube's colours (straight alpha).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -12,6 +12,8 @@ pub struct SolidColors {
     /// The body's own colour, under the parts' light.
     pub body: Rgba,
     pub light: Light,
+    /// How much of that light's shade the faces take (0: none, all the body's colour).
+    pub shade: f32,
     /// How much brighter than the light makes it the middle of a bevel is (0 to 1).
     pub rim: f32,
     pub outline: Rgba,
@@ -30,22 +32,22 @@ const OUTLINE: f64 = 1.0;
 /// `soft_fragment` in shaders.wgsl.
 const KEY: DVec3 = DVec3::new(-0.45, 0.55, 0.7);
 const FILL: DVec3 = DVec3::new(1.0, 0.3, 0.5);
-/// A hovered face's patch and its corner radius, in half edges: inside the face's flat part.
-const PATCH: f64 = 0.8;
-const PATCH_ROUND: f64 = 0.24;
-/// How far a hovered corner reaches along its edges, in half edges, and its patch's corner radius, px.
-const CORNER: f64 = 0.56;
-const CORNER_ROUND: f64 = 2.0;
-/// Where a hovered edge begins on the faces beside it, in half edges.
-const EDGE: f64 = 0.86;
+/// The surface falls into tiles that light under the pointer: the faces, the edges round them and the corners. A face's
+/// tile ends here (px from its middle), the next one begins there, `TILE_GAP` between them; their corners' radius.
+const TILE: f64 = 0.77 * HALF_EDGE;
+const TILE_GAP: f64 = 1.0;
+const TILE_ROUND: f64 = 2.5;
+/// From the cube to the middle of an axis along its outline, px, and how long the start of an axis behind it is drawn.
+const AXIS_OFF: f64 = 2.75;
+const AXIS_LEAST: f64 = 8.0;
 const AXIS_WIDTH: f32 = 1.5;
 /// An axis letter's radius, px.
 const LETTER: f64 = 5.0;
 
 /// The size of a face's name `width` em wide ([`super::view_cube::face_label`]): readable at 100 %, a long one smaller so
-/// it stays on the face's flat part.
+/// it stays on the face's tile.
 pub fn name_size(width: f64) -> f64 {
-    (2.0 * (1.0 - BEVEL / HALF_EDGE) * 0.94 / width).min(0.5)
+    (2.0 * (TILE - TILE_GAP / 2.0) / HALF_EDGE * 0.94 / width).min(0.5)
 }
 
 fn mix(a: Rgba, b: Rgba, t: f32) -> Rgba {
@@ -59,7 +61,8 @@ fn shaded(c: &SolidColors, inv: DQuat, n: DVec3) -> Rgba {
     let around = light.ground + (light.sky - light.ground) * (n.z as f32 * 0.5 + 0.5);
     let key = ((share(KEY) + light.wrap) / (1.0 + light.wrap)).max(0.0) * light.key;
     let edge_on = 1.0 - (seen.z as f32).clamp(0.0, 1.0);
-    let tone = around + key + share(FILL).max(0.0) * light.fill + edge_on.powi(3) * light.rim;
+    let lit = around + key + share(FILL).max(0.0) * light.fill + edge_on.powi(3) * light.rim;
+    let tone = 1.0 + (lit - 1.0) * c.shade;
     let [r, g, b, a] = c.body;
     let base = [r, g, b].map(|v| (v * tone).min(1.0));
     let base = [base[0], base[1], base[2], a];
@@ -130,45 +133,82 @@ fn silhouette(inv: DQuat, grow: f64) -> Vec<DVec2> {
     hull(points)
 }
 
-/// What of the surface points `at` (cube axes, on the sharp cube) faces the viewer, as one shape on screen.
-fn seen(inv: DQuat, at: impl Iterator<Item = DVec3>) -> Vec<DVec2> {
-    hull(at.map(|p| surface(p, 0.0)).filter(|(_, n)| (inv * *n).z > 0.0).map(|(p, _)| (inv * p).truncate()).collect())
+/// What `poly` has between `lo` and `hi`.
+fn clipped(mut poly: Vec<DVec2>, lo: DVec2, hi: DVec2) -> Vec<DVec2> {
+    for (axis, end, side) in [(0, lo.x, 1.0), (0, hi.x, -1.0), (1, lo.y, 1.0), (1, hi.y, -1.0)] {
+        let inside = |p: DVec2| (p[axis] - end) * side;
+        let mut out = Vec::with_capacity(poly.len() + 2);
+        for (i, &p) in poly.iter().enumerate() {
+            let q = poly[(i + 1) % poly.len()];
+            let (a, b) = (inside(p), inside(q));
+            if a >= 0.0 {
+                out.push(p);
+            }
+            if (a > 0.0 && b < 0.0) || (a < 0.0 && b > 0.0) {
+                let mut cut = p.lerp(q, a / (a - b));
+                cut[axis] = end;
+                out.push(cut);
+            }
+        }
+        poly = out;
+    }
+    poly
 }
 
-/// A corner's patch: the bevelled corner cut off straight across, a triangle with round corners.
-fn corner_patch(inv: DQuat, cell: CubeCell) -> Vec<DVec2> {
-    let d = cell.dir().normalize();
-    let u = d.cross(DVec3::Z).normalize();
-    let v = d.cross(u);
-    let tips = [DVec3::X, DVec3::Y, DVec3::Z].map(|axis| {
-        let along = -axis * cell.dir().dot(axis) * (CORNER * HALF_EDGE);
-        DVec2::new(along.dot(u), along.dot(v))
-    });
-    let edge = rounded(&tips, CORNER_ROUND);
-    // Along the diagonal back on to the cube.
-    let on_cube = |q: DVec2| {
-        let p = u * q.x + v * q.y;
-        let t = (0..3).map(|i| (HALF_EDGE - p[i] * cell.dir()[i]) / d[i].abs()).fold(f64::MAX, f64::min);
-        p + d * t
-    };
-    seen(inv, edge.into_iter().map(on_cube).chain([cell.dir() * HALF_EDGE]))
+/// The tile in direction `at` (a face, an edge or a corner) as far as it faces the viewer: pieces on screen that share
+/// their sides, over the same bevels as [`body`].
+fn tile(inv: DQuat, at: [i8; 3]) -> Vec<Vec<DVec2>> {
+    let at = CubeCell(at).dir();
+    let core = HALF_EDGE - BEVEL;
+    let turn = |deg: f64| core + BEVEL * deg.to_radians().tan();
+    let grid = [-HALF_EDGE, -turn(30.0), -turn(15.0), -core, core, turn(15.0), turn(30.0), HALF_EDGE];
+    let (end, next) = (TILE - TILE_GAP / 2.0, TILE + TILE_GAP / 2.0);
+    let range = |side: f64| if side == 0.0 { (-end, end) } else if side > 0.0 { (next, HALF_EDGE) } else { (-HALF_EDGE, -next) };
+    let mut out = Vec::new();
+    for (n, _) in FACES.into_iter().filter(|(n, _)| CubeCell(*n).dir().dot(at) > 0.0) {
+        let normal = CubeCell(n).dir();
+        let (u, v) = face_axes(n);
+        let ((x0, x1), (y0, y1)) = (range(at.dot(u)), range(at.dot(v)));
+        // Round where it ends on the face, straight on where it turns to the next one.
+        let on_face = |p: DVec2| p.abs().max_element() < HALF_EDGE;
+        let shape = rounded_where(&[DVec2::new(x0, y0), DVec2::new(x1, y0), DVec2::new(x1, y1), DVec2::new(x0, y1)], TILE_ROUND, on_face);
+        let handed = u.cross(v).dot(normal);
+        for x in grid.windows(2) {
+            for y in grid.windows(2) {
+                let piece = clipped(shape.clone(), DVec2::new(x[0], y[0]), DVec2::new(x[1], y[1]));
+                let mut piece: Vec<DVec2> = piece.into_iter().map(|p| (inv * surface(normal * HALF_EDGE + u * p.x + v * p.y, 0.0).0).truncate()).collect();
+                if area(&piece) * handed <= 1e-9 {
+                    continue;
+                }
+                if handed < 0.0 {
+                    piece.reverse();
+                }
+                out.push(piece);
+            }
+        }
+    }
+    out
 }
 
-/// The bevel between two faces, end to end, with a little of each beside it.
-fn edge_patch(inv: DQuat, a: CubeCell, b: CubeCell) -> Vec<DVec2> {
-    let (a, b) = (a.dir(), b.dir());
-    let along = a.cross(b);
-    let across = [(1.0, EDGE), (1.0, (EDGE + 1.0) / 2.0), (1.0, 1.0), ((EDGE + 1.0) / 2.0, 1.0), (EDGE, 1.0)];
-    let steps = (-12..=12).map(|k| f64::from(k) / 12.0);
-    seen(inv, steps.flat_map(|s| across.map(|(x, y)| (a * x + b * y + along * s) * HALF_EDGE)))
+/// Twice the area of `poly`, below 0 when it runs clockwise.
+fn area(poly: &[DVec2]) -> f64 {
+    (0..poly.len()).map(|i| poly[i].perp_dot(poly[(i + 1) % poly.len()])).sum()
 }
 
 /// `poly` with its corners rounded by `r`.
 fn rounded(poly: &[DVec2], r: f64) -> Vec<DVec2> {
+    rounded_where(poly, r, |_| true)
+}
+
+fn rounded_where(poly: &[DVec2], r: f64, which: impl Fn(DVec2) -> bool) -> Vec<DVec2> {
     let n = poly.len();
     let mut out = Vec::with_capacity(n * 7);
     for i in 0..n {
         let (a, b, c) = (poly[(i + n - 1) % n], poly[i], poly[(i + 1) % n]);
+        if !which(b) {
+            out.push(b);
+            continue;
+        }
         let (to_a, to_c) = ((a - b).normalize(), (c - b).normalize());
         let half = to_a.angle_to(to_c).abs() / 2.0;
         let cut = (r / half.tan()).min(a.distance(b) / 2.0).min(c.distance(b) / 2.0);
@@ -192,18 +232,24 @@ fn arrow_polys(arrow: Arrow) -> Vec<Vec<DVec2>> {
         }).collect(),
     };
     const R: f64 = 67.5;
+    /// The head's base and tip, degrees along the arc.
+    const BASE: f64 = 48.0;
+    const TIP: f64 = 40.5;
     let turn = |deg: f64, r: f64| DVec2::from_angle(deg.to_radians()) * r * DVec2::new(side, 1.0);
-    let mut band: Vec<DVec2> = (0..=10).map(|k| turn(46.0 + 2.2 * f64::from(k), R + 1.25)).collect();
-    let end = turn(68.0, R);
+    let mut band: Vec<DVec2> = (0..=10).map(|k| turn(BASE - 1.0 + 2.1 * f64::from(k), R + 1.25)).collect();
+    let end = turn(BASE + 20.0, R);
     let out = (end / R).normalize();
     let along = DVec2::new(-out.y, out.x) * side;
     band.extend((1..8).map(|k| {
         let (sin, cos) = (f64::from(k) * std::f64::consts::PI / 8.0).sin_cos();
         end + (out * cos + along * sin) * 1.25
     }));
-    band.extend((0..=10).rev().map(|k| turn(46.0 + 2.2 * f64::from(k), R - 1.25)));
-    let head = [turn(40.5, R), turn(47.0, R + 4.75), turn(47.0, R - 4.75)];
-    vec![band, rounded(&head, 1.2)]
+    band.extend((0..=10).rev().map(|k| turn(BASE - 1.0 + 2.1 * f64::from(k), R - 1.25)));
+    // The head points where the arc goes at its tip, its base centred on the arc.
+    let (base, out) = (turn(BASE, R), turn(TIP, 1.0));
+    let along = DVec2::new(out.y, -out.x) * side;
+    let head = [base + along * 9.0, base + out * 4.5, base - out * 4.5];
+    [band, rounded(&head, 1.2)].map(|p| if area(&p) < 0.0 { p.into_iter().rev().collect() } else { p }).into()
 }
 
 /// An axis from `a` to `b` (px) with round ends, in device px; one straight across or up the screen covers whole pixels.
@@ -221,6 +267,70 @@ fn bar(a: DVec2, b: DVec2, dpr: f64) -> Vec<DVec2> {
     end(b, along).chain(end(a, -along)).collect()
 }
 
+/// Where the axes meet on screen, px from the widget's centre: each one that runs along the cube's outline stays `AXIS_OFF`
+/// from it, however the cube is turned.
+fn axes_start(inv: DQuat) -> DVec2 {
+    let corner = (inv * DVec3::splat(BEVEL - HALF_EDGE)).truncate();
+    // How far the three faces that meet there (Left, Front, Bottom) face the viewer.
+    let facing = -(inv.inverse() * DVec3::Z);
+    let (mut sum, mut to) = (DMat2::from_diagonal(DVec2::splat(0.005)), DVec2::ZERO);
+    for i in 0..3 {
+        let (j, k) = ((i + 1) % 3, (i + 2) % 3);
+        let len = facing[j].hypot(facing[k]);
+        // An axis between two faces both in view or both hidden runs along no outline; it lets go bit by bit.
+        let inside = if facing[j] * facing[k] <= 0.0 { 0.0 } else { facing[j].abs().min(facing[k].abs()) / len.max(1e-9) };
+        let weight = len * len * (1.0 - inside / 0.1).max(0.0);
+        if weight < 1e-9 {
+            continue;
+        }
+        let mut out = DVec3::ZERO;
+        (out[j], out[k]) = if facing[k] - facing[j] >= 0.0 { (facing[k], -facing[j]) } else { (-facing[k], facing[j]) };
+        let out = (inv * -out).truncate().normalize_or_zero();
+        sum += DMat2::from_cols(out * out.x, out * out.y) * weight;
+        to += out * weight * (BEVEL + AXIS_OFF);
+    }
+    corner + sum.inverse() * to
+}
+
+/// The axes' visible lines (px from the widget's centre, y up) from `start`. The start of one that goes on behind the cube
+/// keeps `AXIS_LEAST`, or it is no more than a dot.
+fn axis_lines(rotation: DQuat, start: DVec2, outline: &[DVec2]) -> Vec<(DVec2, DVec2, usize)> {
+    const STEPS: usize = 48;
+    let (inv, eye) = (rotation.inverse(), rotation * DVec3::Z);
+    let length = 2.0 * HALF_EDGE - BEVEL - AXIS_GAP;
+    let mut lines = Vec::new();
+    for (i, axis) in [DVec3::X, DVec3::Y, DVec3::Z].into_iter().enumerate() {
+        let along = (inv * axis).truncate();
+        let at = |k: f64| start + along * (length * k / STEPS as f64);
+        let hidden = |k: usize| {
+            let k = k as f64 + 0.5;
+            behind_cube(DVec3::splat(-(HALF_EDGE + AXIS_GAP)) + axis * (length * k / STEPS as f64), eye) && point_in_poly(at(k), outline)
+        };
+        let whole = along.length() * length;
+        let mut k = 0;
+        while k < STEPS {
+            let from = k;
+            while k < STEPS && !hidden(k) {
+                k += 1;
+            }
+            if k > from && whole > f64::from(AXIS_WIDTH) {
+                // Its round end stops at the cube.
+                let cap = f64::from(AXIS_WIDTH) / 2.0 / whole * STEPS as f64;
+                let first = if from == 0 { 0.0 } else { from as f64 + cap };
+                let mut last = if k == STEPS { k as f64 } else { k as f64 - cap };
+                if from == 0 {
+                    last = last.max(AXIS_LEAST / whole * STEPS as f64).min(STEPS as f64);
+                }
+                if last > first {
+                    lines.push((at(first), at(last), i));
+                }
+            }
+            k += 1;
+        }
+    }
+    lines
+}
+
 /// How strongly an axis letter at `p` shows (0 to 1): not at all once the cube covers half of it.
 fn letter_shown(rotation: DQuat, outline: &[DVec2], eye: DVec3, p: DVec3) -> f32 {
     let covers = (0..8).filter(|k| {
@@ -235,16 +345,10 @@ pub(super) fn build(cube: &ViewCube, c: &SolidColors, rotation: DQuat, dpr: f32,
     let origin = DVec2::new(f64::from(cube.origin[0] / dpr), f64::from(cube.origin[1] / dpr));
     let at = |v: DVec2| DVec2::new(origin.x + CENTER[0] + v.x, origin.y + CENTER[1] - v.y);
     let place = |poly: Vec<DVec2>| vec![poly.into_iter().map(at).collect::<Vec<_>>()];
-    let flat = |points: Vec<DVec3>| points.into_iter().map(|p| (inv * p).truncate()).collect::<Vec<_>>();
-    let patch = |cell: CubeCell, depth: f64, size: f64| {
-        let (u, v) = face_axes(cell.0);
-        flat(rounded_square(cell.dir() * (depth * HALF_EDGE), u, v, size * HALF_EDGE, PATCH_ROUND * HALF_EDGE))
-    };
+    let exact = |polys: Vec<Vec<DVec2>>| polys.into_iter().map(|poly| poly.into_iter().map(|p| at(p) * f64::from(dpr)).collect()).collect::<Vec<Vec<DVec2>>>();
 
     for a in Arrow::ALL {
-        for poly in arrow_polys(a) {
-            out.fill(&place(poly), if cube.hover == Some(a.cell()) { c.hover_strong } else { c.arrow }, dpr);
-        }
+        out.fill_exact(&exact(arrow_polys(a)), if cube.hover == Some(a.cell()) { c.hover_strong } else { c.arrow });
     }
     // One shape: see-through cells that overlap would darken each other.
     out.fill(&place(silhouette(inv, OUTLINE)), c.outline, dpr);
@@ -260,8 +364,8 @@ pub(super) fn build(cube: &ViewCube, c: &SolidColors, rotation: DQuat, dpr: f32,
     let near = |cell: CubeCell| (inv * cell.dir()).z > 1e-6;
     let hovered = cube.hover.filter(|cell| Arrow::of(*cell).is_none());
     match hovered {
-        Some(cell) if cell.0.iter().all(|x| *x != 0) => out.fill(&place(corner_patch(inv, cell)), c.hover_strong, dpr),
-        Some(cell) if near(cell) => out.fill(&place(patch(cell, 1.0, PATCH)), c.hover, dpr),
+        Some(cell) if cell.0.iter().all(|x| *x != 0) => out.fill_exact(&exact(tile(inv, cell.0)), c.hover_strong),
+        Some(cell) if near(cell) => out.fill_exact(&exact(tile(inv, cell.0)), c.hover),
         // A face turned away takes the pointer in the gaps and along the outline: the edges it shows there light.
         Some(cell) => {
             let faces = FACES.map(|(n, _)| CubeCell(n));
@@ -270,7 +374,7 @@ pub(super) fn build(cube: &ViewCube, c: &SolidColors, rotation: DQuat, dpr: f32,
                 // Right behind the only face in view: all round it.
                 let all_round = faces.into_iter().all(|f| !near(f) || !beside(f, cell));
                 for other in faces.into_iter().filter(|f| beside(*f, face) && (*f == cell || all_round)) {
-                    out.fill(&place(edge_patch(inv, face, other)), c.hover_strong, dpr);
+                    out.fill_exact(&exact(tile(inv, std::array::from_fn(|i| face.0[i] + other.0[i]))), c.hover_strong);
                 }
             }
         }
@@ -287,19 +391,15 @@ pub(super) fn build(cube: &ViewCube, c: &SolidColors, rotation: DQuat, dpr: f32,
     }
 
     let outline = silhouette(inv, 0.0);
-    let covered = |p: DVec2| point_in_poly(p, &outline);
-    let runs = axis_runs_with(rotation, covered);
-    for &(a, b, axis, _) in runs.iter().filter(|(a, b, _, hidden)| !hidden && a.distance(*b) > f64::from(AXIS_WIDTH)) {
-        // Its round end stops at the cube where the cube hides the rest.
-        let step = (b - a).normalize() * f64::from(AXIS_WIDTH) / 2.0;
-        let cut = |p: DVec2| runs.iter().any(|r| r.3 && r.2 == axis && (r.0.distance(p) < 0.01 || r.1.distance(p) < 0.01));
-        let (a, b) = (if cut(a) { a + step } else { a }, if cut(b) { b - step } else { b });
+    let start = axes_start(inv);
+    for (a, b, axis) in axis_lines(rotation, start, &outline) {
         out.fill_exact(&[bar(at(a), at(b), f64::from(dpr))], c.axes[axis]);
     }
     if let Some(labels) = &cube.axis_labels {
         let eye = rotation * DVec3::Z;
+        let moved = start - (inv * DVec3::splat(-(HALF_EDGE + AXIS_GAP))).truncate();
         for (i, ((v, alpha), label)) in axis_label_places_with(rotation, |p| letter_shown(rotation, &outline, eye, p)).into_iter().zip(labels).enumerate() {
-            super::view_cube::axis_label(cube.origin, v, alpha, label, c.axes[i], dpr, out);
+            super::view_cube::axis_label(cube.origin, v + moved, alpha, label, c.axes[i], dpr, out);
         }
     }
 }
@@ -333,6 +433,7 @@ mod tests {
     const COLORS: SolidColors = SolidColors {
         body: [0.87, 0.87, 0.87, 1.0],
         light: Light { sky: 0.6, ground: 0.58, key: 0.45, wrap: 0.2, fill: 0.12, rim: 0.1, gloss: 0.3 },
+        shade: 1.0,
         rim: 0.2,
         outline: [0.0, 0.0, 0.0, 0.13],
         label: [0.0, 0.0, 0.0, 1.0],
