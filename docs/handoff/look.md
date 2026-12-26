@@ -1,4 +1,4 @@
-# look: handoff (2026-12-26, 14:16 UTC)
+# look: handoff (2026-12-26, 14:49 UTC)
 
 Owns the icons, the 3D view's look and the view cube, sketch mode's look, and the new look of Documents, Preferences, company settings, history, releases,
 Feature Studio, section view, analysis panels, tool search and About (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`).
@@ -21,39 +21,30 @@ The new look shows only with `NOSHAPE_THEME=light|dark`; Classic stays pixel for
 ## The stack: cube -> sketch -> pages
 | Branch | Worktree | State |
 |---|---|---|
-| `agent/look-cube` | look-panels | six points done, sheets approved by the lead (14:14); its land started 14:13 (unit `look-landcube`, `land-look-panels.log`): let it go through, a failure comes first |
-| `agent/look-sketch` | look-sketch | on the cube; guard green, never compiled. Review 13:53: tiles 4 px and the box behind a value 6 px from the theme, frames concentric, a value's rim drawn 4 times, not 8 |
-| `agent/look-pages` | look-pages | on the sketch = the top of the stack; Documents, history, compare, version graph, Feature Studio, shortcuts, System check. Guard green, never compiled |
+| `agent/look-cube` | look-panels | six points done, sheets approved by the lead (14:14); on main since 14:45; the lit pieces are one commit on top of main |
+| `agent/look-sketch` | look-sketch | on the cube; guard green, clippy and tests green 14:28. Review 13:53: tiles 4 px and the box behind a value 6 px from the theme, frames concentric, a value's rim drawn 4 times, not 8 |
+| `agent/look-pages` | look-pages | on the sketch = the top of the stack; Documents, history, compare, version graph, Feature Studio, shortcuts, System check. Clippy and tests green 14:28, reviewed twice |
 
-After the cube has landed, rebase the sketch with `--onto origin/main <old cube head>`, then the pages with `--onto agent/look-sketch <old sketch head>`.
+After `agent/look-cube` has landed, rebase the sketch with `--onto origin/main <old cube head>`, then the pages with `--onto agent/look-sketch <old sketch head>`.
 
-## NOW: the lit piece of the cube (lead 14:15), one new commit in the stack
-The lit piece is much smaller than the area that lights it (`hits-old.txt` against the sheets, from the front): a corner reacts over about 30 % of the cube's width and is drawn
-over about 12 %; an edge reacts over about 17 % and is drawn over about 12 % (`TILE = 0.77 * HALF_EDGE` in `crates/render/src/overlay/solid_cube.rs`; 17 % would be about 0.66).
-- What each spot picks stays exactly as it is; only the drawing changes (`every_spot_picks_what_it_always_did` must stay green).
-- Edge: as wide as the area that reacts, about 17 %.
-- Corner: a cap over the three faces, reaching about as far along each edge as the area that reacts. Its outer edge follows the cube's rounding, its inner corners have the same
-  small radius as the other pieces.
-- Face: its patch ends where the edge piece begins, with the 1 px gap.
-- The corner cap may cover part of where a face or edge piece would be: only one is ever lit.
-- Test: at every spot in the seven views the lit piece lies under the pointer or at most 2 px away at 100 %. It replaces the loose limits in `each_target_lights_under_the_pointer`
-  (9 px, 13 px for a corner, 7 of 10 spots).
-- Then new sheets at 200 %, light and dark, with this and the more readable dark names (dark body `#64676f`, label `#f7f7f9`; the sheets of 14:10 were made before that) to the lead:
-  the user gets those.
-First on this machine: `cubelab` (its `src/overlay` is a link into look-panels, so the change must be in that worktree): `bash run.sh "#edeff4" 0.54 0.35 "#0000003d"`, then
-`crop3.py`; tests with `CARGO_TARGET_DIR=$PWD/target cargo test --offline -q solid_cube` (20 s, 10 green at 14:12). Sheets on ymini2 with `cube5.sh <tag>` (it also runs the four crates'
-tests and clippy), or in the stack's ticket; then `v3d/cubes.py sheet` and `v3d/zoom6.py <run> <theme> <out> <row:col ...>` (400 %); both read `shots/<run>`.
+## The lit piece of the cube: done, one commit on `agent/look-cube`, not landed
+Every lit piece is one shape on screen (`lit`, `cap`, `band` in `solid_cube.rs`): a face's patch as large as what picks it; an edge's band 10 px wide (17 %), square and rounded at its ends;
+a corner's cap round the disc that picks it, sides along the cube's edges (30 % of the width from the front); both cut off at the cube's outline.
+- In the gaps and beside the outline a click picks a face turned away. Before, that lit edges up to 50 px off; now `lit_at` lights the one edge under the pointer (the hover state
+  holds an edge there, a click still goes through `widget_hit`; Classic too).
+- `what_lights_is_under_the_pointer`: every px of the widget in seven views, at most 2 px (beside the cube: 2 px more than to the cube itself). `every_spot_picks_what_it_always_did` is unchanged.
+- One of the lead's points can't hold with the others: a face takes the pointer up to 1.5 px beyond where a 17 % edge begins, so the edge's band laps 3 px over the face's patch instead of
+  leaving 1 px between them. Only one of them is ever lit.
+- Lab: `cubelab`, `bash ../lit5.sh <out> <row:col ...>` draws and crops (50 s), tests as before (11, 15 s). Sheets: `cube5.sh r6` -> `shots/cube-r6`.
 
 ## In flight (units, don't start again; background waits die after 2 h)
-- vibe2's land queue: the cube, once its clippy pre-check is through.
-- ymini2, ticket 95255 (`look-top1`, `top1.sh` -> `top1.log`, `top1.finished`): clippy and the tests of theme, ui, render, scene, app-core, part-studio-ui, history-ui,
-  feature-studio-ui and start-ui on the top of the stack, in look-panels' folder. While it waits, changed files can still go to `agents/look-pages/src` with `rsync -aR`.
+- ymini2: `look-cube6` (`cube-r6.log`: sheets, tests, clippy of the cube with the lit pieces), then `look-top1` (the whole stack: `top1.log`, `top1.finished`); delete `agents/look-pages` there
+  when it has copied from it. The first run of the stack (95255) was green but for a cube test that was already fixed.
 - spark: `look-sk3` builds the top of the stack (sources in `agents/look-sketch/src`) -> `bin/s17`; `look-pg` is the one picture run: 46 before (`s15`) -> `win/pg`; `look-top2` then lets
-  57 after (`s17`) -> `win/pg2` follow in the same ticket. Sketch, Documents, compare, version graph, Feature Studio in light and dark; history and versions, and release and Preferences
-  (after only), in light.
+  57 after (`s17`) -> `win/pg2` follow in the same ticket. They wait for qa's run there.
 
 ## Next
-1. The lit piece (above), sheets to the lead.
+1. `cube-r6` green: sheets to the lead (`v3d/cubes.py`), then land the commit (look-panels).
 2. `top1.finished`: fix what fails; frame time of a sketch with values on a part must not be worse (Mac, both apps in one run).
 3. Pictures: look at `win/pg` and `win/pg2`, sketch first (on a face and turned); judge the 22 px "≠ < >" marks of the compare list and the card corners under the code compare; fix; Classic
    compare; crops to the lead; land.
