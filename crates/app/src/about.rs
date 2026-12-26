@@ -4,6 +4,7 @@
 //! offline) and the build in the footer.
 
 use crate::os_menu::{OsMenu, OsMenuItem};
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::dialog::DialogClose;
 use gpui_kit::component::{Icon, h_flex};
