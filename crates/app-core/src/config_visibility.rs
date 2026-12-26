@@ -461,6 +461,7 @@ impl VisibilityDialog {
             .items_center()
             .justify_center()
             .cursor_pointer()
+            .map(noshape_ui::quiet_icon)
             .child(crate::assets::icon("close-x", 16., cx))
             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                 act(this);
@@ -948,7 +949,7 @@ impl VisibilityDialog {
             .h_full()
             .child(div().id("vis-preview").flex_1().overflow_y_scroll().child(col))
             .child(
-                h_flex().h(px(25.)).px(px(35.)).border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(BORDER))).child(crate::ui::os_checkbox("vis-show-hidden", "Show hidden inputs", show_hidden).text_size(px(14.)).text_color(pal.text).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                h_flex().h(noshape_ui::md(25.)).px(px(35.)).border_t_1().border_color(noshape_ui::seam(gpui_kit::rgb(BORDER))).child(crate::ui::os_checkbox("vis-show-hidden", "Show hidden inputs", show_hidden).text_size(px(14.)).text_color(pal.text).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     this.show_hidden = !this.show_hidden;
                     cx.notify();
                 }))),

@@ -214,6 +214,10 @@ pub(crate) fn checkbox_check_icon(
             Size::Large => this.size_3p5(),
             _ => this.size_3(),
         })
+        .when_some(cx.theme().check, |this, look| {
+            let edge = (look.side - look.mark) / 2. - px(1.);
+            this.size(look.mark).top(edge).left(edge)
+        })
         .text_color(color)
         .when(opacity > 0., |this| {
             this.path(IconName::Check.path()).opacity(opacity)
@@ -243,14 +247,16 @@ impl RenderOnce for Checkbox {
             .clone();
         let is_focused = focus_handle.is_focused(window);
 
-        let unchecked_border = cx.theme().input;
+        let look = cx.theme().check;
+        let unchecked_border = look.map_or(cx.theme().input, |look| look.line);
+        let unchecked_fill = look.map_or(cx.theme().input_background(), |look| look.fill);
         let checked_color = cx.theme().primary;
         let disabled_indicator_color = if checked {
             checked_color.opacity(0.5)
         } else {
             unchecked_border.opacity(0.5)
         };
-        let radius = cx.theme().radius.min(px(4.));
+        let radius = look.map_or(cx.theme().radius.min(px(4.)), |look| look.radius);
         let disabled_text_color = cx.theme().muted_foreground;
         let instance_style = self.style.clone();
         base.role(self.role)
@@ -295,13 +301,14 @@ impl RenderOnce for Checkbox {
                     .disabled(self.disabled)
                     .relative()
                     .size(indicator_size)
+                    .when_some(look, |this, look| this.size(look.side))
                     // Center on the first 1.25em line, including when the label wraps.
                     .when(has_content, |this| this.mt(indicator_size * 0.125))
                     .flex_shrink_0()
                     .border_1()
                     .rounded(radius)
                     .when(!checked, |this| {
-                        this.bg(cx.theme().input_background())
+                        this.bg(unchecked_fill)
                             .when(!self.disabled, |this| this.border_color(unchecked_border))
                     })
                     .styles(|styles| {

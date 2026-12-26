@@ -3014,17 +3014,18 @@ impl Window {
             .render_to_image(&self.rendered_frame.scene)
     }
 
+    /// NOSHAPE PATCH (agent design): also in debug builds, for the UI script's list of shapes.
     /// Returns the quads in the most recently rendered frame's scene, so tests can assert on
     /// painted output without rasterizing the frame. Quad bounds are in scaled pixels and are
     /// not clipped; each quad carries the content mask it will be clipped to when drawn. Quads
     /// whose bounds don't intersect their content mask are culled at paint time and won't appear.
-    #[cfg(any(test, feature = "test-support"))]
+    #[cfg(any(test, feature = "test-support", debug_assertions))]
     pub fn painted_quads(&self) -> Vec<Quad> {
         self.rendered_frame.scene.quads.clone()
     }
 
     /// NOSHAPE PATCH (agent look): the shadows in the most recently rendered frame's scene.
-    #[cfg(any(test, feature = "test-support"))]
+    #[cfg(any(test, feature = "test-support", debug_assertions))]
     pub fn painted_shadows(&self) -> Vec<crate::Shadow> {
         self.rendered_frame.scene.shadows.clone()
     }

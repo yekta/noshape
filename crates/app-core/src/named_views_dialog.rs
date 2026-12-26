@@ -179,6 +179,6 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
                     .child(NAME_IN_USE),
             )
         })
-        .child(h_flex().h(px(22.)).justify_end().pr(px(4.)).child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa)))))
+        .child(h_flex().h(px(22.)).justify_end().pr(px(4.)).child(crate::ui::help_mark(0xaaaaaa)))
         .into_any_element()
 }

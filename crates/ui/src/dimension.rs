@@ -84,6 +84,12 @@ pub fn drawing_field(frame: Stateful<Div>, shadow: impl FnOnce(Stateful<Div>) ->
     if floating() { frame.rounded(px(t().radius.small)).overflow_hidden().shadow(layers(&look.shadow)) } else { shadow(frame) }
 }
 
+/// The field of a value typed beside what it moves or turns; Classic keeps it as it came.
+pub fn loose_field(field: Div) -> Div {
+    let look = &t().dimension;
+    if !floating() { field } else { field.bg(paint(look.fill)).border_color(paint(look.drawing)).rounded(px(t().radius.small)).shadow(layers(&look.shadow)) }
+}
+
 /// How far a [`handle_box`] on a point's level reaches above it.
 pub fn handle_half() -> f32 {
     t().dimension.handle_height / 2.
