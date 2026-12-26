@@ -1,53 +1,34 @@
-# design: current state (2026-12-26 18:04 UTC)
+# design: current state (2026-12-26 18:35 UTC)
 
-## STATE 18:04 UTC (wins over everything below)
-- **Lead's order of ~17:53 (newest)**: Preferences pictures approved. 1. queue the look switch right behind the screens, by 22:00 for the 05:00 cut. 2. split buttons
+## STATE 18:35 UTC (wins over everything below)
+- **Lead's order of ~17:53 (newest)**: Preferences pictures approved. 1. queue the look switch right behind the screens, by 22:00 for the 05:00 cut: DONE. 2. split buttons
   filled whole while their menu is open (arrow half a step darker, outer corners round, inner square), one place in crates/ui. 3. the 57 corner/height lines: fix the real
   ones, build, measure again, send the count left and crops of the worst before/after. 4. the typed-in values left, screen by screen, what a user sees most first.
   2 and 3 go into the 05:00 cut only if green and queued by 22:00. Fix qa's findings in the new look first.
-- **Screens**: `418c06ee` CHECKING in a batch of 4 since 17:28. After LANDED: tell look `pane_switch` and `take_out` are on main.
-- **Look switch**: `land.sh` runs since 17:55 in worktree design-switch (rebased to `366f09fc17`), log `/root/design-scratch/land-switch.log`; at 18:03 still in the
-  precheck's clippy (vibe2 at load 50). Ends with QUEUED <sha> or errors: read the log's tail. Don't touch the worktree while it runs. Before the rebase: `71240cbda7`.
-- **Points 2 and 3 = `aa9dba91cf`** (`agent/design-open`, parked/design-open, checked out in worktree design-ui, on `71240cbda7`): syntax and guard pass, NOT compiled yet.
-  Split: `crates/ui/src/split.rs` (`menu_opened_by`, `menu_gone`, called by os_menu.rs `place` and its dismissal; `held` fills a half while the menu's button touches it),
-  used by `tool_group` and `pane_half`; the halves' own hover fills are gone in the new look, so hovered = open = 5 % and 9 %. Test
-  `joined_tests::an_open_split_button_is_filled_whole`.
-  Corners: `header_top` (keys 8 px from the top, was 7.5), `header_end`, `corner_room(own)`, `foot_item` (Import... rows: their hover fill had square ends in a round dialog),
-  `setting_box` (32 high had 6 px corners), mate toolbar (keys touched its lower edge), cell, inspection, tolerance, datum, line style panels, Create Drawing, Add face appearance.
-  popups.py now measures the drawn shape: `.shapes` lines `i` have two more numbers (how far inside its fill is drawn) before the code place. The 11 "room 3" menu lines
-  were the click area (32) against the drawn 30 with 1 px on each side: no fault.
-  Running: (a) ymini `op1.log` (clippy ui + app-core, ui tests; ticket 1798307876, third, behind skasm's parity run); (b) spark app build `opapp.sh` -> `~/tmp/design/ringop`,
-  log `ringop.log` (waits behind look's run). Then: swh with ringop (heights and popups of ten groups, pictures of the split button in light and dark at 200 %),
-  a Classic compare, full tests (theme, ui, ops, app-core, part-studio, assembly, drawing, app), land on the switch.
-  Lines not mine, for look: Documents details panel's close (28 at 7), FeatureScript notices' header (28 in 40), the profile badge (54x20 at 6,6), history's
-  panel key (32 at 2). Pictures in a heights folder are offset: the window stands at (242,49) of the 1920 px screen, so its right 242 px are missing.
-  `/root/design-scratch/cxu.sh <host> <log> '<cmd>'` runs a cargo command on worktree design-ui; `opapp.sh` builds its app.
-- **Typed looks = `e9ed5a321e`** (`agent/design-typed`, parked/design-after2, worktree design-typed, on `aa9dba91cf`; conflicts resolved, table 627 rows, not compiled). It replaces
-  agent/design-after and design-after2. Left: guard has one colour too many in preferences-ui (theming.rs ~252, `rgb_static(grey)`), UPDATE_DOCS (THEMES.md, 21 theme
-  tests), then `after.sh` pointed at this worktree.
-- **Ops tests belong in every full run (lead)**: `sw4.sh` and `after.sh` have them; put them into any other script before using it.
-- Results of `design-swh` (done): `/root/design-scratch/swh/heights-*.txt` (not read yet), `heights-popups-*.txt` (read, see above), pictures in `swh/out/`.
-- **Typed-in looks = `00fcc290b3`** (+ popups.py `13b77097a0`) (agent/design-after, parked/design-after; tag `design-after-before-rebase`): theme's 16 tests, guard and chk.sh pass
-  here, NOT compiled: unit `design-da1` (ymini, ticket 97448, set aside by the lead behind skasm's b12 and bool's H) -> `da1.out`. Its copy was brought up to
-  this commit at 15:59; its command has no ops: run ops `coverage::` with the next.
-  The guard: 11,713 -> 4,824 -> 2,777 -> **2,129**: colour 762, size 1,050, height 145, radius 42, shadow 9, opacity 29, font 20, ring 36, dead-space 36.
-  Two kinds of fall since 2,777, say so with the number: about 290 are named tokens (31 new colours in `role::*`: border.pane-active, surface.info, text.refused
-  ...; `size.border-strong` = `strong_line()`; `glyph_step(own)`, `dot(own)`, `text_step` from 17 up is the heading), about 360 are widths and line heights
-  that stay typed but grow with the theme's text (`text_width(own)`, `text_line(own)`: the same px in the shipped themes).
-  Changes the new look slightly: signs of 9, 11, 13, 15 are 10, 12, 14, 16; titles of 19 to 24 are 18. Needs pictures and its own Classic compare.
-  After da1: UPDATE_DOCS for docs/THEMES.md once it meets design-switch.
-  Tools: `guard2/list.sh <tree>` writes every counted place to `guard2/list.txt`, `guard2/s.py KIND REGEX [n]` shows them, `newroles.py` + `addroles.py` add
-  colours, `roleize.py`, `lens.py <tree> [--go]` convert. All leave look's crates and files out.
-- **`tools/ui-parity/heights.py <folder>`** (lead 15:45, item 2) lists clickable items that aren't 20, 28, 32, 40 or 48 high, with the code line that makes them;
-  debug builds write them into the `.shapes` files (`Window::pressed_items`, vendor/gpui-pre). Not run yet. By hand on spark: `~/bin/slot bash
-  ~/tmp/design/heights.sh <group>` (groups in `~/tmp/design/heights.txt`, 14 scenes each, five apps, meant to stay under a minute).
-- **Rows against the five sizes (lead 14:59, item 2): fixed in the code, still to be MEASURED in the running app** (`debug_bounds` or shapes.py). All 65 clickable
-  boxes at an odd typed height were read (`offbox.py`; `offstep.py` lists every height): most get a step from a component. 29 places didn't and now do: read-only
-  lines of 21/22 on xs, check rows, small buttons, rename fields and chips of 21 to 26 on sm, rows of 38 on lg. Left on purpose: values on the canvas (22, 27),
-  sheet and folder tabs (27), headers and bars (37, 41 to 58), look's section panel, the "CLEAR" of a list's header (feature_dialog 4660, 24).
-- Left in the guard outside look's crates: canvases, positions, `ui_script.rs`, os_menu.rs and ui.rs (about 50 together), colours used 1 to 3 times. In look's
-  crates about 600: feature-studio, history, release, preferences, start (history's `LANES` want keys).
-- Space: `agents/design-ui` on ymini2 deleted (lead). On ymini its target is 60 GB: clear it after 97448 if the next run doesn't need it.
+- **Screens** `418c06ee`: being checked since 17:28. After LANDED: tell look `pane_switch` and `take_out` are on main, and the four places not mine: Documents details panel's
+  close (28 at 7), FeatureScript notices' header (28 in 40), the profile badge (54x20 at 6,6), history's panel key (32 at 2).
+- **Look switch** `366f09fc`: QUEUED 18:09, precheck clippy clean; the queue runs the full tests. Failed: fix forward first, in worktree design-switch.
+  Its target on ymini2 was cleared at 18:29 (31 GB), its source copy is still there.
+- **Points 2 and 3 = `28e2a18dd5`** (`agent/design-open` = parked/design-open, worktree design-ui, on `71240cbda7`). The app builds on spark (`~/tmp/design/ringop`, 18:28);
+  clippy and tests haven't run. Split: `crates/ui/src/split.rs`; test `joined_tests::an_open_split_button_is_filled_whole`. Corners: `header_top`, `header_end`, `corner_room(own)`,
+  `foot_item`, `setting_box`. Heights: 106 places off the five sizes were read (`python3 /tmp/dsghs.py <folder>` groups them by code line): nearly all are eyes, chevrons, checks,
+  swatches, links and boxes of several lines; four were real and are fixed (properties dialog's buttons 34, material table's head 38, group rows of dialogs 27, unit groups 23).
+  WAITING: (a) unit `design-swop` on spark -> `swop.out`, `/root/design-scratch/swop/heights-*.txt` (ten groups again; before: `swh/`, pictures before in spark
+  `~/tmp/design/heights-before`); (b) unit `design-opic` -> `opic.out`, `/root/design-scratch/op/{light,dark}/<scene>/NN.png` at 200 % (op-split = open split button, op-menu-hover
+  = qa's dark menu ticket, r-hole, r-fillet, r-mate, ...); (c) ymini `op1.log` (clippy ui + app-core, ui tests; its copy was brought up to `28e2a18dd5`).
+  Then: Classic compare, full tests (theme, ui, gallery, app-core, part-studio, assembly, drawing, ops, preferences, start, app), rebase, land.
+- **Typed looks = `4e518b3842`** (`agent/design-typed` = parked/design-after2, worktree design-typed, on `28e2a18dd5`): guard 2,129 -> **2,026**; THEMES.md written, 21 theme tests pass
+  here, table 627 rows. Unit `design-typed` on ymini2 (`typed.sh` -> `dt1.log`, `dt1.out`: clippy, tests of the ui crates, ops, guard) checks its parent `7e30d83bc2`; the last commit
+  (fields and buttons of Insert, section, view properties, mate dialogs on `item_height`; white signs = `role::text_on_accent()`) isn't in that copy.
+  Changes the new look slightly: signs of 9, 11, 13, 15 are 10, 12, 14, 16; titles of 19 to 24 are 18; view properties' rows of 25/26 are 28. Needs pictures and a Classic compare.
+  Since 11,713: about 290 are named tokens, about 360 are widths and line heights that stay typed but grow with the text: say so with the number.
+  Tools: `guard2/list.sh <tree>` -> `guard2/list.txt`, `guard2/s.py KIND REGEX [n]`, `newroles.py` + `addroles.py`, `roleize.py`, `lens.py <tree> [--go]`; all skip look's crates.
+  Left: mostly single values: sketch.rs 89, workspace.rs 63, select_item.rs, drawing_drawprops.rs 44, assembly_view.rs, assembly_panels.rs 40; `ui_script.rs` (32) is no look:
+  give it a named rule. Look's crates about 600.
+- **Ops tests belong in every full run (lead)**: `sw4.sh`, `after.sh`, `typed.sh` have them.
+- `/root/design-scratch/cxu.sh <host> <log> '<cmd>'` runs a cargo command on worktree design-ui; `opapp.sh` builds its app on spark; `swop.sh`, `opic.sh` measure and picture it.
+  Pictures in a heights folder are offset: the window stands at (242,49) of the 1920 px screen, so its right 242 px are missing.
+- Space: ymini's `agents/design-ui` target is 60 GB: clear it when `op1` and the full tests are through.
 
 ## LOOK SWITCH (lead 12:43; branch `agent/design-switch`, worktree design-switch, on `design-screens-land`): the plan
 **State 13:15: written with its tests, NOT compiled** (`5ee16d56e8`, three commits on `design-screens-land`, parked/design-switch; chk.sh passes). Clippy of theme, scene, app-core, ops, preferences-ui, start-ui
