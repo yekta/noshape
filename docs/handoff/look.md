@@ -1,4 +1,4 @@
-# look: handoff (2026-12-26, 01:55 UTC)
+# look: handoff (2026-12-26, 04:16 UTC)
 
 Owns the icons, the 3D view's look and the view cube, and the new look of Documents, Preferences, company settings, history, releases, Feature Studio, section view, Isolate, the analysis panels, tool search, shortcuts, help
 (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`). The new look shows only with `NOSHAPE_THEME=light|dark`; Classic is to stay v0.4.111's, pixel for pixel.
@@ -19,27 +19,35 @@ Owns the icons, the 3D view's look and the view cube, and the new look of Docume
 
 **Context:** `grep -n` first, at most 40 lines cut at 160 characters, `git diff --stat` instead of the diff; a picture only when a script has shown that it changed.
 
-## NOW 1: queued to land (`land.sh --status` in each worktree)
-- **Screens `130b0d3252`** (status in look-panels), then **18 + 58 feature icons `b053a92e`** (status in look-notes). `the_triads_x_arrow_drags_as_live` fails at random until psui's fix is on main: not mine.
+## NOW 1: landed, and what runs (nothing of mine is in the land queue)
+- On main: the screens with the mended menu coverage test (`7c556b05ee`), the 58 feature icons (`70277cf6fa`).
+- Units (don't start again; a result is there when its file is): **look-b15** (app of `agent/look-drop` with two-tone is on spark as `bin/s12`; pictures `dg`, 8 scenes, light and dark -> `dg.finished`), **look-hd** (Classic compare
+  `hd`, played again by itself if it ran before s12 was new -> `hd.compared`, `hd.cmp`), **look-asi** (217 icons in the app, `bin/s13` -> `asi.compared`, `asi.cmp`, `win/asi/{p8,p8x2}/{light,dark}`), **look-scale** (below).
+  Spark runs qa's jobs first. Background waits die after 2 h, the units don't.
+- When pictures are in: look at them at 200 % (only what a script shows as changed), send the lead the best 4 or 5, light and dark (his order, 03:45).
 
-## NOW 2: icons, `agent/look-asm` (`f7bca4705c`, look-notes, on `b053a92e`), not queued
-- The assembly's 26 (`/root/keep/lead/icons-assembly`) and the other 191 (`/root/keep/lead/icons-tools`), one land for both, after `b053a92e` is on main and I have seen them in the app once.
-- App: `b14.sh` (unit look-b14) puts it on spark as `bin/s13`; pictures `asi` (76 jobs: 12 scenes, light and dark, 1x and 2x, and Classic against v0.4.111: `ccmp2.py asi`). Scenes `ic-*` from `v3/mk3.py`.
-  Look at: sketch toolbar, constraint list and marks in the view, drawing toolbar, view menu, tabs, document bar, 16 px lists. Tests `ti` (icons, ops coverage, style guard) wait on ymini (`ti.finished`).
-- icons3d redraws nothing more of these; names and rules in the folders' `notes.md`.
+## NOW 2: icons, `agent/look-asm` (`9206bd4d42`, worktree look-notes, on main), not queued
+- The assembly's 26 and the other 191, every file the approved one; style guard and menu list green. `b053a92e` is on main, so: once `asi` is looked at (sketch toolbar, constraint list and marks, drawing toolbar,
+  view menu, tabs, document bar, 16 px lists) and `asi.cmp` is clean, check the branch out in look-notes and land. look-notes stays until then.
 
-## NOW 3: drag marks, `agent/look-drop` (`afe44efcbc`, look-panels, on the screens)
-- One component for lists: `noshape_ui::list_drop_line` (crates/ui/src/drop.rs): straight, ring whole, middle of the 2 px gap, over the rows, cut only at the list's edge; Part Studio list, folders, rollback bar and
-  assembly tree use it. `drop_into`, `drop_line` (other lists), `drag_pill`, `pill_below` (a label stands 24 px under the pointer, clear of the line). The lead asked for this at ~01:50; Classic keeps its own.
-- Units: `look-dr2` (clippy and tests of 9 crates on ymini2, `dr2.finished`), then `look-b15` (after 02:45: app as `bin/s12` on spark, pictures `dg`, 8 scenes in light and dark). `hd` is the Classic compare (`hd.cmp`).
-- Look at 200 %: line and ring in both trees the same, label clear of both, Documents' folder and columns (the scene player now holds a drag there), then rebase and land.
+## NOW 3: drag marks, `agent/look-drop` (`b22972da8e`, worktree look-panels, on the screens)
+- One component for lists: `noshape_ui::list_drop_line` (crates/ui/src/drop.rs): straight, ring whole, middle of the 2 px gap, over the rows. Clippy green and 2351 tests passed (without the two-tone commit on top, which passed its own).
+- Look at 200 %: line and ring in both trees the same, label clear of both, Documents' folder and columns; `hd.cmp` clean; then land. The top commit is two-tone (`agent/look-twotone`, `beaab9061e`): land that one alone
+  first (tests green, `hd` covers its Classic compare too), then the drag marks.
 
-## NOW 4: smaller
-- **Two-tone** `agent/look-twotone` (`beaab9061e`): clippy green, tests `2t-t` wait on ymini2 (unit look-two); green and Classic clean, then land alone. It merges cleanly with the icons.
-- Screens' pictures: looked at in 200 %, sent; ten whole windows in `/root/look-scratch/for-lead/screens`.
-- For design (it is over 200k): in dark a disabled button is lighter than an enabled one (`#333336` against `#2c2c30` on `#232326`); in light `#eeeeef` against `#f3f3f4`. Its parked branches conflict with
-  `agent/look-drop` in up to eight files (`ui.rs`, `tab_manager.rs`, `assembly_panels.rs`, ...): the second to land rebases.
-- spark: `~/agents/look-next` (20 GB) goes once the pictures are approved. Spark is the release's until 02:45 on 26 Dec.
+## NOW 4: the five sizes on my screens, `agent/look-rules` (look-notes, two commits on design's `parked/design-scale` `657a9eac51`)
+- Lead's order of 03:45: Documents, Preferences, company settings, history, releases, Feature Studio against docs/DESIGN.md. Can land only after design's size commit; the Classic compare is still to be made.
+- First commit: about 35 heights on 28/32/40/48, seven icon gaps, the Versions tab's toggles are the shared one, and tests `every_box_of_..._stands_on_the_scale` (design's ruler, light and dark) in start-ui (Documents and Preferences),
+  history-ui, release-ui (company settings and the dialog), feature-studio-ui. Second commit: the 14 places the first run found.
+- **Red now: the style guard** (one typed radius too many each in history-ui `lane_chip`, preferences-ui `render_toolbars`, start-ui `render_add_columns`): put them behind a function of crates/ui (like `icon_square`), then `guard.sh look-notes`.
+- Run again: `systemd-run ... scale2.sh ymini2` (all four crates side by side), result `scale.finished`, places `grep ^OFF scale.log`. The second run was started at 04:14. Then the whole crates' tests and clippy.
+- Rules checked by reading: dividers, instant states, dead gaps: nothing found. Not mine: history's row heights (`row_h`, `change_h`) are in design's next branch. Left open: footer bars of 56 to 64 px, `fs_import` tabs 46.
+- Shared code it touches, tell design (if below 200k): `search_end`, `page_key` (key caps now 20), `start_head` (32 and its line).
+
+## NOW 4b: smaller
+- For design: in dark a disabled button is lighter than an enabled one (`#333336` against `#2c2c30` on `#232326`); in light `#eeeeef` against `#f3f3f4`. `agent/look-drop` meets its parked branches in up to eight files: the second to land rebases.
+- design's finds of 02:45 (`pane_switch`, `take_out`, Draft analysis panel) are in `/root/look-scratch/after-design-scale.txt`; the workflow's typed cross is Classic's only.
+- spark: `~/agents/look-next` (20 GB) goes once the pictures are approved.
 
 ## NOW 5: waits for design's branches
 - Section view, Draft, Flatten and the analysis panels (`section_dialog.rs`, `draft_tool.rs`, `flatten_tool.rs`, `analysis_tools.rs`) draw their picks with design's pick boxes: take these four files from `agent/look-panels`
