@@ -238,7 +238,7 @@ impl FeatureDialog {
                     .when(error.is_some(), |d| d.bg(gpui_kit::rgb(0xf9ebec)))
                     .cursor_pointer()
                     .when_some(tip, |d, t| d.tooltip(crate::ui::tooltip(t)))
-                    .child(div().when(empty, |d| d.opacity(0.6)).child(crate::assets::icon(icon, 20., cx)))
+                    .child(div().when(empty, |d| d.opacity(noshape_ui::muted(0.6))).child(crate::assets::icon(icon, 20., cx)))
                     .child(
                         div()
                             .flex_1()
@@ -247,7 +247,7 @@ impl FeatureDialog {
                             .text_size(px(14.))
                             .line_height(px(21.))
                             .text_color(if error.is_some() { pal.text_invalid } else { pal.text })
-                            .when(empty, |d| d.opacity(0.6))
+                            .when(empty, |d| d.opacity(noshape_ui::muted(0.6)))
                             .when(open, |d| d.font_weight(FontWeight::MEDIUM))
                             // Live's runner clicks the empty field by its text (der46-derived-edit-source s10:
                             // {"button": "Select Part Studio…"}).

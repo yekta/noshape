@@ -171,6 +171,7 @@ impl PartStudioView {
                 .border_color(gpui_kit::rgb(0xbdbdbd))
                 .text_size(px(12.))
                 .text_color(pal.text)
+                .map(noshape_ui::pointer_note)
                 .child(format!("{}°", noshape_units::to_fixed(angle, 2)))
                 .into_any_element(),
         )
@@ -210,7 +211,7 @@ impl PartStudioView {
                     h_flex()
                         .id(SharedString::from(format!("dr-{idx}-{i}")))
                         .group("drrow")
-                        .h(px(23.))
+                        .h(noshape_ui::sm(23.))
                         .px(px(6.))
                         .text_size(px(13.))
                         .child(div().flex_1().truncate().child(labeler(r)))
@@ -238,7 +239,7 @@ impl PartStudioView {
             v_flex()
                 .id(SharedString::from(format!("dr-field-{idx}")))
                 .flex_1()
-                .min_h(px(28.))
+                .min_h(noshape_ui::md(28.))
                 .rounded(px(noshape_ui::t().radius.small))
                 .border_1()
                 .border_color(if active { pal.accent } else { gpui_kit::rgb(0xd7d7d7) })
@@ -283,7 +284,7 @@ impl PartStudioView {
                                 })),
                         ),
                 )
-                .child(h_flex().h(px(26.)).gap_2().text_size(px(12.)).child(div().text_color(pal.text_muted).child("Minimum draft angle")).child(div().flex_1().child(d.angle_input.clone())))
+                .child(h_flex().h(noshape_ui::md(26.)).gap_2().text_size(px(12.)).child(div().text_color(pal.text_muted).child("Minimum draft angle")).child(div().flex_1().child(d.angle_input.clone())))
                 .child(field(1, "Entities to check", d.parts.clone(), cx))
                 .child(super::analysis_tools::marked_check("Show undercut regions", Checkbox::new("dr-undercut").label("Show undercut regions").checked(d.undercut).on_click(cx.listener(|this, v: &bool, _, cx| {
                     if let Some(d) = &mut this.ui.draft {

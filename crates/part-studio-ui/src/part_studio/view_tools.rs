@@ -277,11 +277,11 @@ impl PartStudioView {
                         ),
                 )
                 .when(recents && nothing, |d| {
-                    d.child(div().debug_selector(|| "tool-search-start".into()).h(px(42.)).flex().items_center().justify_center().text_size(noshape_ui::pane_text(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Start typing to search tools"))
+                    d.child(div().debug_selector(|| "tool-search-start".into()).h(noshape_ui::lg(42.)).flex().items_center().justify_center().text_size(noshape_ui::pane_text(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Start typing to search tools"))
                 })
                 .children(suggestions.filter(|_| !self.palette_query.trim().is_empty()))
                 .when(!self.palette_query.trim().is_empty() && nothing, |d| {
-                    d.child(noshape_ui::empty_line(div().h(px(42.)).flex().items_center().justify_center().text_size(noshape_ui::pane_text(14.)).text_color(pal.text)).child("No items match your search"))
+                    d.child(noshape_ui::empty_line(div().h(noshape_ui::lg(42.)).flex().items_center().justify_center().text_size(noshape_ui::pane_text(14.)).text_color(pal.text)).child("No items match your search"))
                 })
                 .when(!nothing, |d| d.child(
                     h_flex()
@@ -303,7 +303,7 @@ impl PartStudioView {
                 ))
                 .child(
                     h_flex()
-                        .h(px(34.))
+                        .h(noshape_ui::md(34.))
                         .px(px(5.))
                         .gap(px(2.))
                         .bg(gpui_kit::rgb(0xeeeeee))
@@ -321,7 +321,7 @@ impl PartStudioView {
                             this.ui.palette_no_highlight = !this.ui.palette_no_highlight;
                             cx.notify();
                         })))
-                        .child(div().size(px(14.)).ml(px(6.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa)))),
+                        .child(crate::ui::help_mark(0xaaaaaa).ml(px(6.))),
                 );
         Some(
             div()
@@ -523,7 +523,7 @@ impl PartStudioView {
         }
         let props = crate::named_views_dialog::Props { views, picked: self.named_view_picked.clone(), taken: self.named_view_taken };
         let dialog = crate::named_views_dialog::render(props, &st, "ps-named-views", &cx.entity(), Self::on_named_views_action, cx);
-        Some(div().absolute().top(px(3.)).left(px(0.)).child(dialog).into_any_element())
+        Some(noshape_ui::form_placed(div().absolute(), 0., 3.).child(dialog).into_any_element())
     }
 
     /// The Named views dialog's buttons and list ([`crate::named_views_dialog`]).

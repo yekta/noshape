@@ -829,19 +829,19 @@ impl PartStudioView {
         } else {
             v_flex()
                 .h(px(162.))
-                .child(h_flex().h(px(27.)).child(h_flex().w(px(64.)).pt(px(6.)).px(px(5.)).children(PALETTE_TOP_A.iter().map(|h| swatch(*h, cx)))).child(h_flex().pt(px(6.)).px(px(5.)).children(PALETTE_TOP_B.iter().map(|h| swatch(*h, cx)))))
-                .child(h_flex().items_start().child(div().w(px(65.)).pt(px(6.)).px(px(5.)).child(grid(&PALETTE_GREYS, 3, cx))).child(div().pt(px(6.)).px(px(5.)).child(grid(&PALETTE_GRID, 8, cx))))
+                .child(h_flex().h(noshape_ui::md(27.)).child(h_flex().w(px(noshape_ui::padded_side(64., 66.))).pt(px(6.)).px(px(5.)).children(PALETTE_TOP_A.iter().map(|h| swatch(*h, cx)))).child(h_flex().pt(px(6.)).px(px(5.)).children(PALETTE_TOP_B.iter().map(|h| swatch(*h, cx)))))
+                .child(h_flex().items_start().child(div().w(px(noshape_ui::padded_side(65., 66.))).pt(px(6.)).px(px(5.)).child(grid(&PALETTE_GREYS, 3, cx))).child(div().pt(px(6.)).px(px(5.)).child(grid(&PALETTE_GRID, 8, cx))))
                 .into_any_element()
         };
         // Live: a 12 px `#666` label 5 px in, a 13 px black value over a
         // 1 px `#d7d7d7` rule (`#1651b0` while focused).
         let field = |label: &'static str, input: &Entity<InputState>, w: f32, focused: bool| {
             h_flex()
-                .h(px(27.))
-                .pr(px(4.))
-                .items_start()
+                .h(noshape_ui::md(27.))
+                .pr(noshape_ui::appearance_field_gap())
+                .map(noshape_ui::appearance_pair)
                 // Live: the label box is 12 px (its 5 px padding overlaps the text).
-                .child(noshape_ui::appearance_label(div().w(px(12.)).flex_none().pt(px(6.)).pl(px(2.)).h(px(21.))).child(label))
+                .child(noshape_ui::appearance_field_name().child(label))
                 .child(
                     // The input itself is the field (live's runner clicks its middle: appearance-face-row-remove).
                     div()
@@ -900,7 +900,7 @@ impl PartStudioView {
             })
         })
         .track_focus(&select_focus)
-        .h(px(26.))
+        .h(noshape_ui::md(26.))
         .w(px(97.))
         .pl(px(6.))
         .map(noshape_ui::appearance_choice)
@@ -936,15 +936,15 @@ impl PartStudioView {
                         let at = super::behaviors::feature_dialog_pos();
                         d.left(at.x).top(at.y)
                     }
-                    (false, false) => d.left(px(-5.)).bottom(px(2.)),
+                    (false, false) => noshape_ui::appearance_place(d),
                 })
-                .w(px(220.))
-                .h(noshape_ui::form_height(if faces.is_some() { 372. } else { 371. }))
+                .map(|d| noshape_ui::padded(d, 220., 5.))
+                .map(|d| noshape_ui::appearance_tall(d, if faces.is_some() { 372. } else { 371. }))
                 .bg(noshape_ui::appearance_ground())
                 .map(noshape_ui::form_edge)
                 .text_color(pal.text)
                 .child(
-                    noshape_ui::form_header()
+                    noshape_ui::padded_header(noshape_ui::form_header(), 5.)
                         .child(crate::ui::panel_title("ps-appearance", div().flex_1().child(title)))
                         .child(div().id("ap-ok").map(|d| noshape_ui::accept_box(d, !changed, false)).cursor(CursorStyle::Arrow).child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into())).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if changed {
@@ -965,7 +965,7 @@ impl PartStudioView {
                         div().px(px(3.)).pt(px(5.)).child(
                             v_flex()
                                 .id("ap-faces")
-                                .min_h(px(26.))
+                                .min_h(noshape_ui::md(26.))
                                 .px(px(6.))
                                 .pb(px(4.))
                                 .rounded(px(noshape_ui::t().radius.small))
@@ -981,7 +981,7 @@ impl PartStudioView {
                                         .text_color(noshape_ui::appearance_pick().0)
                                         .child(div().flex_1().min_w_0().truncate().child(crate::ui::user_text(text)))
                                         .when_some(r, |d, r| {
-                                            d.child(div().id(("ap-chip-x", i)).px(px(3.)).text_color(noshape_ui::appearance_pick().1).child("×").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                                            d.child(div().id(("ap-chip-x", i)).px(px(3.)).text_color(noshape_ui::appearance_pick().1).map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                                 cx.stop_propagation();
                                                 if let Some(EditTarget::Faces(f, _)) = this.ui.appearance_edit.as_mut().map(|e| &mut e.target) {
                                                     f.retain(|x| *x != r);
@@ -1010,23 +1010,21 @@ impl PartStudioView {
                 .child(noshape_ui::appearance_tabs([tab("ap-tab-palette", "Palette", !mixer, false, 115., cx), tab("ap-tab-mixer", "Mixer", mixer, true, 105., cx)]))
                 .child(body)
                 .child(
-                    h_flex()
-                        .h(px(27.))
-                        .flex_none()
+                    noshape_ui::appearance_colour_row(h_flex().h(noshape_ui::md(27.)).flex_none())
                         .child(div().ml(px(6.)).w(px(66.)).h(px(22.)).rounded(noshape_ui::appearance_corner()).bg(noshape_ui::appearance_frame()).child(div().size_full().rounded(noshape_ui::appearance_corner()).bg(color(rgb, alpha))))
                         .child(slider)
                         .child(div().flex_1())
-                        .child(field("A", &a_in, 30., f_a)),
+                        .child(field("A", &a_in, noshape_ui::appearance_alpha_width(30.), f_a)),
                 )
-                .child(h_flex().h(px(27.)).flex_none().child(field("#", &hex, 60., f_hex)).child(field("R", &ch[0], 30., f_ch[0])).child(field("G", &ch[1], 30., f_ch[1])).child(field("B", &ch[2], 30., f_ch[2])))
-                .child(noshape_ui::appearance_label(div().h(px(26.)).flex_none().pt(px(5.)).px(px(5.))).child("Custom colors"))
-                .child(h_flex().h(px(26.)).flex_none().pl(px(6.)).child(noshape_ui::appearance_add().child("+")))
+                .child(noshape_ui::appearance_code_row(h_flex().h(noshape_ui::md(27.)).flex_none()).child(field("#", &hex, noshape_ui::appearance_code_width(60.), f_hex)).child(field("R", &ch[0], 30., f_ch[0])).child(field("G", &ch[1], 30., f_ch[1])).child(field("B", &ch[2], 30., f_ch[2])))
+                .child(noshape_ui::appearance_label(div().h(noshape_ui::md(26.)).flex_none().pt(px(5.)).px(px(5.))).child("Custom colors"))
+                .child(h_flex().h(noshape_ui::md(26.)).flex_none().pl(px(6.)).child(noshape_ui::appearance_add().child("+")))
                 .when(is_part, |d| {
-                    d.child(h_flex().h(px(32.)).flex_none().px(px(5.)).justify_between().child(div().text_size(px(12.)).child("Tessellation quality")).child(tess_select))
+                    d.child(h_flex().h(noshape_ui::md(32.)).flex_none().px(px(5.)).justify_between().child(div().text_size(px(12.)).child("Tessellation quality")).child(tess_select))
                         .child(div().h(px(19.)).flex_none().px(px(5.)).pt(px(3.)).text_size(px(12.)).line_height(px(13.2)).child(tess_note))
                 })
                 .child(div().flex_1())
-                .child(h_flex().h(px(26.)).flex_none().justify_end().pr(px(4.)).child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa)))))
+                .child(noshape_ui::appearance_foot().child(crate::ui::help_mark(0xaaaaaa)))
                 .into_any_element(),
         )
     }
@@ -1055,6 +1053,7 @@ impl PartStudioView {
                 .bg(rgb_u32(if selected { 0xdef1fb } else { 0xeaeaea }))
                 .when(!selected, |d| d.border_t_1().border_r_1().border_b_1())
                 .border_color(grid)
+                .map(noshape_ui::swatch_cell)
                 .child(
                     // Translucent colors show over a checkerboard (live `checkerboard-background`).
                     div().size_full().rounded(noshape_ui::corner(4.)).border_1().border_color(grid).bg(rgb_u32(0xffffff)).child(div().size_full().rounded(noshape_ui::corner(3.)).bg(c)).when(c.a < 0.99, |d| {
@@ -1104,6 +1103,7 @@ impl PartStudioView {
                 .w_full()
                 .cursor_pointer()
                 .when(selected, |d| d.border_2().border_color(rgb_u32(0x1651b0)))
+                .map(|d| noshape_ui::swatch_row(d, selected))
                 .child(
                     div()
                         .flex_1()
@@ -1117,6 +1117,7 @@ impl PartStudioView {
                         .text_size(px(14.))
                         .font_weight(noshape_ui::bold())
                         .text_color(pal.text)
+                        .map(noshape_ui::swatch_cell)
                         .when(off, |d| d.line_through().text_color(pal.text_faint))
                         .truncate()
                         .child(label),
@@ -1134,12 +1135,13 @@ impl PartStudioView {
                 .map(|d| crate::ui_script::mark(d, move || target.clone()))
                 .debug_selector(move || sel.clone())
                 .w_full()
-                .h(px(34.))
+                .h(noshape_ui::md(34.))
                 .cursor_pointer()
                 .bg(rgb_u32(0xffffff))
                 .text_size(px(14.))
                 .text_color(pal.text)
-                .child(struck(div().flex_1().h_full().flex().items_center().pl(px(4.)).border_l_1().border_r_1().border_b_1().border_color(grid).truncate()).child(label))
+                .map(|d| noshape_ui::swatch_row(d, false))
+                .child(struck(div().flex_1().h_full().flex().items_center().pl(px(4.)).border_l_1().border_r_1().border_b_1().border_color(grid).map(noshape_ui::swatch_cell).truncate()).child(label))
                 .child(
                     h_flex()
                         .flex_1()
@@ -1149,9 +1151,10 @@ impl PartStudioView {
                         .border_r_1()
                         .border_b_1()
                         .border_color(grid)
-                        .child(struck(div().w(px(228.)).h(px(27.)).flex().items_center().pl(px(4.)).border_1().border_color(rgb_u32(0xd7d7d7)).text_size(px(13.33))).when(off, |d| d.opacity(0.5)).child(selections(count)))
+                        .map(noshape_ui::swatch_cell)
+                        .child(struck(div().w(px(228.)).h(noshape_ui::md(27.)).flex().items_center().pl(px(4.)).border_1().border_color(rgb_u32(0xd7d7d7)).text_size(px(13.33)).map(noshape_ui::swatch_count)).when(off, |d| d.opacity(noshape_ui::greyed(0.5))).child(selections(count)))
                         .child(
-                            div().w(px(111.)).h(px(27.)).rounded(noshape_ui::corner(4.)).border_1().border_color(grid).bg(rgb_u32(0xffffff)).when(off, |d| d.opacity(0.5)).child(div().size_full().rounded(px(noshape_ui::t().radius.control)).bg(c)).when(off, |d| {
+                            div().w(px(111.)).h(noshape_ui::md(27.)).rounded(noshape_ui::corner(4.)).border_1().border_color(grid).bg(rgb_u32(0xffffff)).when(off, |d| d.opacity(noshape_ui::faded(0.5))).child(div().size_full().rounded(px(noshape_ui::t().radius.control)).bg(c)).when(off, |d| {
                                 d.relative().child(
                                     canvas(
                                         |_, _, _| {},
@@ -1330,7 +1333,7 @@ impl PartStudioView {
         let tab = |id: &'static str, label: &'static str, on: bool, sketches: bool, cx: &mut Context<Self>| {
             crate::ui_script::mark(div().id(id), move || format!("panel_row:{label}"))
                 .flex_1()
-                .h(px(26.))
+                .h(noshape_ui::md(26.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -1424,11 +1427,11 @@ impl PartStudioView {
         div()
             .id("ap-add-face")
             .map(|d| crate::ui_script::mark(d, || "button:Add face appearance".into()))
-            .size(px(26.))
+            .size(noshape_ui::sm(26.))
             .flex()
             .items_center()
             .justify_center()
-            .rounded(px(noshape_ui::t().radius.control))
+            .rounded(noshape_ui::sm_corner(3.))
             .cursor_pointer()
             .hover(|d| d.bg(p().panel_hover))
             .child(crate::assets::icon("add-appearance", 20., cx))

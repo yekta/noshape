@@ -1244,6 +1244,23 @@ fn the_origin_in_a_dialog_is_a_vertex_of_origin(cx: &mut TestAppContext) {
     assert_eq!((chips, picked[0]["kind"].clone(), picked[0]["owner"].clone()), (serde_json::json!("Vertices Vertex of Origin ×"), serde_json::json!("VERTEX"), serde_json::json!("Origin")), "{st}");
 }
 
+/// cs62-tolerance: the rows under a list of picks round from the same fraction of a pixel with picks as without.
+#[gpui::test]
+fn a_pick_leaves_the_rows_below_as_high(cx: &mut TestAppContext) {
+    let (window, view, _, _) = block_part(cx, "audit-rows-below-picks");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("constrainedSurface", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let row = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("cbr-computeDeviation").expect("Deviation").size.height
+    };
+    let empty = row(cx);
+    let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+    d.update(cx, |d, cx| d.add_pick(Reference::Origin, cx));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    assert_eq!((empty, row(cx)), (px(28.), px(28.)));
+}
+
 /// Live os74-part s7: a solid from the parts list goes nowhere in Offset surface's faces, which take sheets.
 #[gpui::test]
 fn a_solid_part_row_stays_out_of_a_field_of_sheets(cx: &mut TestAppContext) {

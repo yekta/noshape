@@ -325,7 +325,7 @@ impl Render for PropagationDialog {
         let grid = noshape_ui::rule(gpui_kit::rgb(0xaaaaaa));
         let cell = |w: f32| h_flex().w(px(w)).h(px(36.)).px(px(4.)).border_r_1().border_b_1().border_color(grid).text_size(px(14.)).text_color(pal.text);
         let everything: std::rc::Rc<dyn Fn(usize, usize) -> bool> = std::rc::Rc::new(|_, _| true);
-        let mut head = h_flex().bg(gpui_kit::rgb(0xeaeaea)).child(
+        let mut head = h_flex().bg(noshape_ui::table_head(gpui_kit::rgb(0xeaeaea))).child(
             cell(298.)
                 .justify_center()
                 .font_weight(noshape_ui::bold())
@@ -356,7 +356,7 @@ impl Render for PropagationDialog {
             // Live 443: the reference cells are grey.
             let mut line = h_flex().child(
                 cell(298.)
-                    .bg(gpui_kit::rgb(0xeaeaea))
+                    .bg(noshape_ui::table_head(gpui_kit::rgb(0xeaeaea)))
                     .justify_between()
                     .child(row.1.clone())
                     .child(crate::ui::os_checkbox(("prop-ref", r), "", self.all(&*this_row)).on_click(Self::toggler(this_row.clone(), cx))),
@@ -382,7 +382,7 @@ impl Render for PropagationDialog {
                     .child(crate::assets::icon("part-studio", 22., cx))
                     .child(noshape_ui::modal_word(div().text_size(px(20.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x1651b0)), false).child(self.studio_name.clone()))
                     .child(div().flex_1())
-                    .child(div().id("prop-close").cursor_pointer().opacity(0.5).child(crate::ui::glyph("close", 14., gpui_kit::rgb(0x000000))).on_click(|_, window, cx| window.close_dialog(cx))),
+                    .child(div().id("prop-close").cursor_pointer().opacity(0.5).map(noshape_ui::page_cancel_box).child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., gpui_kit::rgb(0x000000)))).on_click(|_, window, cx| window.close_dialog(cx))),
             )
             .child(div().h(px(1.)).bg(os::modal_rule()))
             .child(div().pt(px(10.)).pb(px(18.)).map(|d| {
