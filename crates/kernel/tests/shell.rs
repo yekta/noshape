@@ -990,6 +990,25 @@ fn an_outward_wall_goes_on_past_a_smooth_opening_as_live() {
     check("cylinder, bottom", &tub, &faces_where(&tub, bottom), 4535.2597, 7);
 }
 
+/// Two blocks on a neck too thin to be hollow, the first opened by its round corner: both are hollowed, the second with
+/// nothing joining it to the opening (the offset sheets would leave it solid: only a plane opens them inwards).
+#[test]
+fn a_block_nothing_joins_to_a_round_opening_is_hollowed_too() {
+    let blocks = [([0.0; 3], [0.04; 3]), ([0.04, 0.0185, 0.0185], [0.05, 0.0215, 0.0215]), ([0.05, 0.0, 0.0], [0.09, 0.04, 0.04])];
+    let [a, neck, b] = blocks.map(|(from, to)| bx(from, to));
+    let fuse = |a: &Shape, b: &Shape| boolean(BooleanOp::Fuse, std::slice::from_ref(a), std::slice::from_ref(b), &BooleanOptions::default()).unwrap().shape;
+    let s = fuse(&fuse(&a, &neck), &b);
+    let upright = |s: &Shape, x: f64| edges_where(s, |i| (i.start.z - i.end.z).abs() > 0.03 && (i.start.x - x).abs() < 1e-9 && i.start.y.abs() < 1e-9);
+    let s = fillet(&s, &upright(&s, 0.0), 0.01).unwrap().shape;
+    let s = fillet(&s, &upright(&s, 0.09), 0.001).unwrap().shape;
+    let round = faces_where(&s, |c| c.x < 0.009 && c.y < 0.009);
+    assert_eq!(round.len(), 1);
+    let r = shell_solid(&s, &round, 0.002, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+    assert!(r.is_valid());
+    let hollow = (vol(&s) - vol(&r)) * 1e9;
+    assert!((hollow - 47179.4334 - 46656.0).abs() < 0.1, "{hollow}");
+}
+
 /// Spheres, tori and free-form faces taken directly: the tub's, the rounded pocket's and the free-form corner's Shell
 /// by each path, best of 5.
 #[test]
