@@ -50,6 +50,11 @@ def say(m):
 def fail(why):
     say(f"FAILED: {why}")
     say("app log:\n" + read_log())
+    if sys.platform == "win32":  # an app that ended by itself is in Windows' own record
+        ps = ("Get-Process noshape -ErrorAction SilentlyContinue | Format-List Id, StartTime, Responding; Get-WinEvent -FilterHashtable @{LogName='Application'; "
+              "StartTime=(Get-Date).AddMinutes(-15)} -ErrorAction SilentlyContinue | Where-Object { $_.Message -match 'noshape' } | Select-Object -First 12 | Format-List TimeCreated, ProviderName, Id, Message")
+        r = subprocess.run(["powershell.exe", "-NoProfile", "-Command", ps], capture_output=True, text=True, timeout=120)
+        say("noshape in Windows' record:\n" + r.stdout[-9000:])
     shot("failed")
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
