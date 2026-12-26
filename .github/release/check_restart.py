@@ -257,6 +257,9 @@ time.sleep(args.card_wait)
 
 # 4. Restart pressed: the button found on the screen, clicked until the app says it restarts.
 for attempt in range(6):
+    if sys.platform == "win32":  # an earlier round's pointer on the button gives it its hover colour
+        ctypes.windll.user32.SetCursorPos(400, 60)
+        time.sleep(0.5)
     img = shot(f"ready-{attempt}")
     at = find_button(img) if img else None
     if not at:
