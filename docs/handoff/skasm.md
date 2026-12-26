@@ -6,12 +6,12 @@ Updated 2026-12-26 20:56 UTC. Read docs/DECISIONS.md first; history (all states 
 
 - **On main:** P1 (the click lost after press, hold, drag) and b12 (d0d76143, 17:28, both of its sentences in the v0.4.118 notes, eight tickets ticked).
 - **edgecoin is on main** (20:25: 48ee9be753, 6292bb20d7), ticket ticked, worktree and host copy gone. Stays different in edgecoin t1: s206 (P3), s213, s225 ... s297 (focus, b13).
-- **b13 = agent/skasm-b13 (worktree skasm-next), nineteen commits, head 6a7dec07bb, rebased on main 6c936c4ddd at 20:49; next cut.** What isn't proven yet:
+- **b13 = agent/skasm-b13 (worktree skasm-next), twenty commits, head 9e8d2fa7ff, rebased on main 6c936c4ddd at 20:49; next cut.** What isn't proven yet:
   1. The rest of the Parallel rule (fixed end passed over, double tie the right end, a joined end slides along the third line): lands once live2's second takes agree.
   2. An assembly opened again from the store builds no source of a stored studio: assembly 192 green; the time after is still to be measured (before, on spark's
      scissor-lift: 25.6 s with a full store, 29 s without). skasm-nf checks that its test fails without the fix.
   3. Not compiled or run yet: a drawing tool's first click (tests only), Offset's arrow within 4 px, a pattern's spacing once, the packed query's circle side
-     (Infento), and new: a value in a tilted view takes the pointer over live's plate, slanted with the sketch (6a7dec07bb, SKETCH-TILTED-VALUE-MISSED).
+     (Infento), and new: a value in a tilted view takes the pointer over live's plate, slanted with the sketch (6a7dec07bb, SKETCH-TILTED-VALUE-MISSED), and a model pick kept after a sketch's check mark (9e8d2fa7ff). skasm-j3 runs the state before these last two, skasm-j4 has both.
 - **Running, don't start again** (systemctl is-active, results in /root/tmp/skasm): skasm-j3 (ymini2, third in line at 20:52: sketch, scene, clippy of the six crates, first-click and
   pattern UI tests; at most 40 minutes, 4 jobs, peak memory logged since a Mac run stays under 5 GB; j3.txt), then skasm-j4 (ymini2: the tilted value's tests; j4.txt);
   skasm-tz (spark: scissor-lift after, tz2.txt), then skasm-nf (spark: the store test without and with its fix, sketch; nf.txt); skasm-labq (vibe2: what is
@@ -29,7 +29,7 @@ Updated 2026-12-26 20:56 UTC. Read docs/DECISIONS.md first; history (all states 
   and the c2-config-parts-* models (parts-links, -screws, -standoffs, -pulleys, -linear-rail, c2-loft-paths-guides, c2-lofted-basic, cf-transform-pattern use the
   same form). scissor-lift 2d82a0 (171) and d7ea10 (94) differ the same with and without the pick fix. Tell core once the new count is there.
 - **The Spline's lost first click: no fault** (constraint icons were shown; the take plays with them hidden since e844260eb5). P1's round 2 on spark is cancelled.
-- **live2 still to come:** hm1226-tie-equal, hm1226-tie-block, second takes of the four Parallel takes (change the rule only if they say otherwise), chadrag t2,
+- **live2 still to come:** second takes of parfree, paron, pardist, parpast and tie-block (tie-both, tie-equal and tieend: both takes the same, tests in b13), chadrag t2,
   the four bk471 retakes, a text's second click on a free point, a line's end and a corner. REQUESTS.md is closed; relay /root/lead-scratch/relay/live2-c153-0750.md.
 - skasm-b17 (app replays) is set aside on spark by the owner's order (~/.slot-aside-first): leave it.
 
@@ -57,7 +57,7 @@ Updated 2026-12-26 20:56 UTC. Read docs/DECISIONS.md first; history (all states 
 
 ## Next
 
-1. Open: 22 + 13 undecided "Show constraints" takes, SPLINE-ARM-DRAG-IN-APP (1 to 2 um), SKETCH-OFFSET-DISTANCE-FROM-CLICK, MEASURE-ARCS-MIN-MAX, SK28-SELECT-FOCUS,
+1. Open: SKETCH-OFFSET-DISTANCE-FROM-CLICK, MEASURE-ARCS-MIN-MAX (the 22 + 13 "Show constraints" takes can't be decided: no pictures left, live2),
    P3 SKETCH-EDGE-BEHIND-EDGE, SKETCH-EDGE-REACH-HALF-PIXEL, SKETCH-UNSOLVABLE-LINE-STRETCHED. ue470-depth-25 s153 is psui's.
 2. Infento's speed: the 37 s of CPU by feature type on a quiet Mac, take only the largest part, time it once in the app.
 3. The app replays (skasm-b17) judge ASM-MATE-DRAG-433, EXPLODE-TRIAD-DRAG, SKETCH-TEXT-161-199, SKETCH-POLYGON-ELLIPSE-CONIC, SKETCH-FILLET-ARROW-458, DEPTH-0750,
