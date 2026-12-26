@@ -1387,3 +1387,50 @@ fn an_elliptical_arcs_rim_drag_grows_it_through_the_pointer() {
     assert!((major.length() - 25.459e-3).abs() < 1e-5 && (minor - 12.726e-3).abs() < 1e-5, "major {major} minor {minor}");
     assert!(s.x.abs() < 1e-9 && (s.y - minor).abs() < 1e-9 && n.y.abs() < 1e-9 && (n.x + major.length()).abs() < 1e-9, "start {s} end {n}");
 }
+
+/// Live2 hm1226-tie-perpadd, -perpthird and -perpfar, two takes each: a level line drawn first, a slanted one with its foot
+/// on a third line, made Perpendicular; whichever is picked first, the level line stays and every line keeps its length.
+#[test]
+fn a_line_whose_foot_is_on_a_third_turns_onto_a_perpendicular_as_live() {
+    type Line = [(f64, f64); 2];
+    enum Tie { On, End, OnLevel, Middle, Tied }
+    let slanted: Line = [(17.0726, 11.1523), (19.5509, 23.2684)];
+    let leaning: Line = [(27.2611, 3.1667), (9.087, 15.0074)];
+    let cells: [(&str, Tie, Line, Line, Line, Line); 5] = [
+        ("free third line", Tie::On, [(12.1161, 9.2247), (32.2177, 17.2103)], [(17.0584, 11.1881), (19.5509, 23.2684)], [(10.9597, 8.4355), (29.033, 20.3184)], [(15.4033, 11.3571), (15.4033, 23.6918)]),
+        ("end to end", Tie::End, [(1.1015, 17.2103), (17.0726, 11.1523)], slanted, [(1.1015, 17.2103), (17.0726, 11.1523)], [(17.0726, 11.1523), (17.0726, 23.5192)]),
+        ("Horizontal", Tie::OnLevel, [(10.1885, 11.1523), (34.1453, 11.1523)], slanted, [(8.5551, 11.3176), (32.5119, 11.3176)], [(15.4392, 11.3176), (15.4392, 23.6846)]),
+        ("its middle, tied to the level line", Tie::Middle, leaning, [(18.1741, 9.0871), (18.7248, 22.4423)], leaning, [(18.1741, 9.0871), (18.1741, 22.4536)]),
+        ("tied to the level line", Tie::Tied, leaning, [(21.7577, 6.7523), (24.2321, 18.8625)], leaning, [(21.7577, 6.7523), (21.7577, 19.1127)]),
+    ];
+    for (name, tie, third, partner, third_to, partner_to) in cells {
+        for level_first in [true, false] {
+            let mut sk = Sketch::new();
+            let mut add = |l: Line| sk.add_line(v(l[0].0, l[0].1), v(l[1].0, l[1].1));
+            let (level, o, t) = (add([(5.2319, 3.1667), (30.0148, 3.1667)]), add(third), add(partner));
+            let ((os, oe), (foot, _)) = (sk.endpoints(o).unwrap(), sk.endpoints(t).unwrap());
+            match tie {
+                Tie::End => sk.add_constraint(ConstraintKind::Coincident { a: foot, b: oe }).unwrap(),
+                Tie::Middle => sk.add_constraint(ConstraintKind::Midpoint { point: foot, curve: o }).unwrap(),
+                _ => sk.add_constraint(ConstraintKind::Coincident { a: foot, b: o }).unwrap(),
+            };
+            if matches!(tie, Tie::OnLevel) {
+                sk.add_constraint(ConstraintKind::Horizontal { a: o, b: None }).unwrap();
+            }
+            if matches!(tie, Tie::Middle | Tie::Tied) {
+                sk.add_constraint(ConstraintKind::Coincident { a: os, b: level }).unwrap();
+            }
+            sk.solve();
+            let (a, b) = if level_first { (level, t) } else { (t, level) };
+            sk.add_constraint(ConstraintKind::Perpendicular { a, b }).unwrap();
+            assert!(sk.solve_with(&SolveOptions { constructive: true, ..Default::default() }).is_solved(), "{name}");
+            for (line, want) in [(level, [(5.2319, 3.1667), (30.0148, 3.1667)]), (o, third_to), (t, partner_to)] {
+                let (p, q) = sk.endpoints(line).unwrap();
+                for (p, w) in [p, q].into_iter().zip(want) {
+                    let at = sk.point(p).unwrap();
+                    assert!((at - v(w.0, w.1)).length() < 2e-3, "{name}, level first {level_first}: {at:?}, live {w:?}");
+                }
+            }
+        }
+    }
+}

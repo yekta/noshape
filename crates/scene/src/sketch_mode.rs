@@ -14432,6 +14432,7 @@ pub fn solve_after_constraint(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityI
                 place_second_line(sk, c, &[kept, *e], ids);
             }
         }
+        [a, b] if c == ConstraintTool::Perpendicular && sk.turn_onto_new_perpendicular(*a, *b) => {}
         _ => place_second_line(sk, c, ids, ids),
     }
     place_coincident_lines(sk, c, ids);
@@ -22434,6 +22435,70 @@ mod tests {
             assert!(p.distance(mm(5.0, 5.0)) < 1e-9 && q.distance(mm(20.0, 8.0)) < 1e-9, "reversed {reversed}: A stays: {p} {q}");
             assert!((e - s).normalize().dot((q - p).normalize()).abs() < 1e-9, "perpendicular");
             assert!(e.distance(mm(23.41, 20.05)) < 2e-4, "reversed {reversed}: B's top end turned to {e}, live (23.41, 20.05)");
+        }
+    }
+
+    /// Live2 hm1226-tie-perpadd and -perpfar s53, two takes each: a level line drawn first and a later one with its
+    /// start on a third line. Made Perpendicular, the later one turns, the free third line with it; the third line tied to
+    /// the level one, it turns about its foot.
+    #[test]
+    fn a_line_starting_on_a_third_line_takes_a_new_relation_as_live() {
+        type Line = [(f64, f64); 2];
+        let mm = |(x, y): (f64, f64)| v(x * 1e-3, y * 1e-3);
+        let level: Line = [(5.2319, 3.1667), (30.0148, 3.1667)];
+        let far: Line = [(27.2611, 3.1667), (9.087, 15.0074)];
+        let cells: [(ConstraintTool, Line, Line, bool, [Line; 3]); 2] = [
+            (ConstraintTool::Perpendicular, [(12.1161, 9.2247), (32.2177, 17.2103)], [(17.0584, 11.1881), (19.5509, 23.2684)], false, [level, [(10.9597, 8.4355), (29.033, 20.3184)], [(15.4033, 11.3571), (15.4033, 23.6918)]]),
+            (ConstraintTool::Perpendicular, far, [(21.7577, 6.7523), (24.2321, 18.8625)], true, [level, far, [(21.7577, 6.7523), (21.7577, 19.1127)]]),
+        ];
+        for (tool, third, later, third_tied, want) in cells {
+            for reversed in [false, true] {
+                let mut sk = Sketch::new();
+                let [l, o, t] = [level, third, later].map(|[a, b]| sk.add_line(mm(a), mm(b)));
+                let ((os, _), (foot, _)) = (sk.endpoints(o).unwrap(), sk.endpoints(t).unwrap());
+                sk.add_constraint(ConstraintKind::Coincident { a: foot, b: o }).unwrap();
+                if third_tied {
+                    sk.add_constraint(ConstraintKind::Coincident { a: os, b: l }).unwrap();
+                }
+                assert!(sk.solve().is_solved());
+                let picks = if reversed { [t, l] } else { [l, t] };
+                assert_eq!(apply_constraint(&mut sk, tool, &picks), Ok(1));
+                assert!(solve_after_constraint(&mut sk, tool, &picks));
+                for (line, want) in [l, o, t].into_iter().zip(want) {
+                    let Some(Curve2::Line { a, b }) = sk.curve(line) else { panic!("a line") };
+                    assert!(a.distance(mm(want[0])) < 3e-6 && b.distance(mm(want[1])) < 3e-6, "{tool:?} reversed {reversed}: {a} {b}, live {want:?}");
+                }
+            }
+        }
+    }
+
+    /// Live2 hm1226-tie-perpthird s44, two takes: the later line is the second of a chain. Made Perpendicular to the level
+    /// line drawn before them, it turns about the chain's joint, the chain's first line still.
+    #[test]
+    fn the_second_line_of_a_chain_turns_onto_a_new_perpendicular_about_the_joint() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for (reversed, shared) in [(false, true), (true, true), (false, false), (true, false)] {
+            let mut sk = Sketch::new();
+            let level = sk.add_line(mm(5.2319, 3.1667), mm(30.0148, 3.1667));
+            let first = sk.add_line(mm(1.1015, 17.2103), mm(17.0726, 11.1523));
+            let joint = sk.endpoints(first).unwrap().1;
+            let second = if shared {
+                let end = sk.add_point(mm(19.5509, 23.2684));
+                sk.add_line_between(joint, end).unwrap()
+            } else {
+                let second = sk.add_line(mm(17.0726, 11.1523), mm(19.5509, 23.2684));
+                sk.add_constraint(ConstraintKind::Coincident { a: joint, b: sk.endpoints(second).unwrap().0 }).unwrap();
+                second
+            };
+            assert!(sk.solve().is_solved());
+            let picks = if reversed { [second, level] } else { [level, second] };
+            assert_eq!(apply_constraint(&mut sk, ConstraintTool::Perpendicular, &picks), Ok(1));
+            assert!(solve_after_constraint(&mut sk, ConstraintTool::Perpendicular, &picks));
+            let want = [[(5.2319, 3.1667), (30.0148, 3.1667)], [(1.1015, 17.2103), (17.0726, 11.1523)], [(17.0726, 11.1523), (17.0726, 23.5192)]];
+            for (line, [p, q]) in [level, first, second].into_iter().zip(want) {
+                let Some(Curve2::Line { a, b }) = sk.curve(line) else { panic!("a line") };
+                assert!(a.distance(mm(p.0, p.1)) < 3e-6 && b.distance(mm(q.0, q.1)) < 3e-6, "reversed {reversed} shared {shared}: {a} {b}, live {p:?} {q:?}");
+            }
         }
     }
 

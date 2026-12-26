@@ -456,7 +456,7 @@ impl Sketch {
 
     /// Places `comp`'s units from what changes outwards (module docs).
     fn place_component(&mut self, comp: &[EntityId], cons: &[(crate::ids::ConstraintId, Vec<EntityId>)], unit_of: &HashMap<EntityId, EntityId>) -> bool {
-        if self.scale_for_chord(comp, cons) || self.scale_for_circle(comp, cons) || self.turn_v_about_circle(comp, cons) {
+        if self.scale_for_chord(comp, cons) || self.scale_for_circle(comp, cons) || self.turn_v_about_circle(comp, cons) || self.turn_tied_line(comp, cons) {
             return true;
         }
         // Lines a point-to-line Distance spans, one resizing: the side the
@@ -1664,6 +1664,123 @@ impl Sketch {
         true
     }
 
+    /// A new Perpendicular between a line tied to nothing else and a later one whose end is on a third line: the first
+    /// stays, the later one turns with its length kept (live2 hm1226-tie-perpadd, -perpthird, -perpfar). About that end,
+    /// the third line still, when the two are joined end to end or the third line is itself tied to the first; else about
+    /// the crossing, the third line turning with it, or sliding along level or upright when it is Horizontal or Vertical.
+    fn turn_tied_line(&mut self, comp: &[EntityId], cons: &[(crate::ids::ConstraintId, Vec<EntityId>)]) -> bool {
+        if comp.len() != 3 || comp.iter().any(|u| self.kind(*u) != Some(EntityKind::Line)) {
+            return false;
+        }
+        let unheld = self.unheld_constraints(1e-9);
+        let mut changes = cons.iter().filter(|(c, _)| unheld.contains(c));
+        let (Some((new, _)), None) = (changes.next(), changes.next()) else { return false };
+        let Some(ConstraintKind::Perpendicular { a, b }) = self.constraint(*new).map(|k| k.kind.clone()) else { return false };
+        let (still, turned) = (a.min(b), a.max(b));
+        let Some(third) = comp.iter().copied().find(|u| *u != still && *u != turned) else { return false };
+        let (Some((s, e)), Some((ts, te))) = (self.endpoints(turned), self.endpoints(third)) else { return false };
+        let (mut foot, mut end_to_end, mut slides, mut tied_to_still) = (None, false, false, false);
+        for (c, us) in cons.iter().filter(|(c, _)| c != new) {
+            let Some(kind) = self.constraint(*c).map(|k| k.kind.clone()) else { return false };
+            let has = |u: EntityId| us.contains(&u);
+            match kind {
+                ConstraintKind::Horizontal { b: None, .. } | ConstraintKind::Vertical { b: None, .. } if us.as_slice() == [third] => slides = true,
+                ConstraintKind::Horizontal { b: None, .. } | ConstraintKind::Vertical { b: None, .. } if us.as_slice() == [still] => {}
+                ConstraintKind::Coincident { a, b } | ConstraintKind::Midpoint { point: a, curve: b } if us.len() == 2 && has(turned) && has(third) => {
+                    let (p, on) = if [s, e].contains(&a) { (a, b) } else { (b, a) };
+                    if ![s, e].contains(&p) || ![third, ts, te].contains(&on) || foot.is_some_and(|f| f != p) {
+                        return false;
+                    }
+                    foot = Some(p);
+                    end_to_end |= on != third;
+                }
+                _ if us.len() == 2 && has(third) && has(still) && self.connective(*c) => tied_to_still = true,
+                _ => return false,
+            }
+        }
+        // (A chain's joint is one point of both lines.)
+        for p in [ts, te].into_iter().filter(|p| [s, e].contains(p)) {
+            if foot.is_some_and(|f| f != p) {
+                return false;
+            }
+            foot = Some(p);
+            end_to_end = true;
+        }
+        tied_to_still |= self.endpoints(still).is_some_and(|(a, b)| [ts, te].contains(&a) || [ts, te].contains(&b));
+        let Some(foot) = foot else { return false };
+        let Some((crossing, rot)) = self.quarter_turn(turned, still) else { return false };
+        let about_foot = end_to_end || tied_to_still;
+        if about_foot && slides {
+            return false;
+        }
+        let Some(f0) = self.point(foot) else { return false };
+        let pivot = if about_foot { f0 } else { crossing };
+        let turn = |x: DVec2| pivot + rot.rotate(x - pivot);
+        let shift = turn(f0) - f0;
+        let mut to = Vec::new();
+        for p in [s, e] {
+            let Some(x) = self.point(p) else { return false };
+            to.push((p, turn(x)));
+        }
+        if !about_foot {
+            for p in [ts, te] {
+                let Some(x) = self.point(p) else { return false };
+                to.push((p, if slides { x + shift } else { turn(x) }));
+            }
+        }
+        for (p, x) in to {
+            let _ = self.set_point(p, x);
+        }
+        self.touch();
+        true
+    }
+
+    /// [`Self::turn_tied_line`] for the lines `a` and `b` alone, right after a tool made them Perpendicular.
+    pub fn turn_onto_new_perpendicular(&mut self, a: EntityId, b: EntityId) -> bool {
+        let line_of = |x: EntityId| match self.kind(x) {
+            Some(EntityKind::Point) => self.entities().find(|e| e.kind() == EntityKind::Line && e.point_refs().contains(&x)).map_or(x, |e| e.id),
+            _ => x,
+        };
+        let units: Vec<(crate::ids::ConstraintId, Vec<EntityId>)> = self
+            .constraints()
+            .filter(|c| c.driving)
+            .map(|c| {
+                let set: BTreeSet<EntityId> = c.kind.entities().into_iter().map(line_of).collect();
+                (c.id, set.into_iter().collect())
+            })
+            .collect();
+        let mut comp = BTreeSet::from([a, b]);
+        while comp.len() <= 3 {
+            let n = comp.len();
+            for (_, us) in units.iter().filter(|(_, us)| us.iter().any(|u| comp.contains(u))).cloned().collect::<Vec<_>>() {
+                comp.extend(us);
+            }
+            let ends: BTreeSet<EntityId> = comp.iter().filter_map(|u| self.endpoints(*u)).flat_map(|(a, b)| [a, b]).collect();
+            comp.extend(self.entities().filter(|x| x.kind() != EntityKind::Point && x.point_refs().iter().any(|p| ends.contains(p))).map(|x| x.id));
+            if comp.len() == n {
+                break;
+            }
+        }
+        let cons: Vec<_> = units.into_iter().filter(|(_, us)| us.iter().any(|u| comp.contains(u))).collect();
+        self.turn_tied_line(&comp.into_iter().collect::<Vec<_>>(), &cons)
+    }
+
+    /// The crossing of line `u`'s line with line `w`'s, and the shortest turn that puts `u` square to `w`.
+    fn quarter_turn(&self, u: EntityId, w: EntityId) -> Option<(DVec2, DVec2)> {
+        let ((s0, e0), (ws, we)) = (self.endpoints(u)?, self.endpoints(w)?);
+        let (p, wp) = (self.point(s0)?, self.point(ws)?);
+        let (d, wd) = (self.point(e0)? - p, self.point(we)? - wp);
+        let den = d.perp_dot(wd);
+        if den.abs() < 1e-12 * d.length() * wd.length() {
+            return None;
+        }
+        let pivot = p + d * ((wp - p).perp_dot(wd) / den);
+        let n = wd.perp();
+        let a = d.y.atan2(d.x);
+        let turn = [n, -n].iter().map(|m| (m.y.atan2(m.x) - a + std::f64::consts::PI).rem_euclid(std::f64::consts::TAU) - std::f64::consts::PI).min_by(|x, y| x.abs().total_cmp(&y.abs()))?;
+        Some((pivot, DVec2::from_angle(turn)))
+    }
+
     /// Whether a driving constraint fixes `v`'s direction (Horizontal,
     /// Vertical, Fix, Angle, Parallel, Perpendicular).
     fn direction_bound(&self, v: EntityId) -> bool {
@@ -1690,20 +1807,7 @@ impl Sketch {
             let w = if a == u { b } else { a };
             (placed.contains(&w) && self.kind(w) == Some(EntityKind::Line)).then_some(w)
         })?;
-        let (p, q) = (self.point(s0)?, self.point(e0)?);
-        let (ws, we) = self.endpoints(w)?;
-        let (wp, wq) = (self.point(ws)?, self.point(we)?);
-        let (d, wd) = (q - p, wq - wp);
-        let den = d.perp_dot(wd);
-        if den.abs() < 1e-12 * d.length() * wd.length() {
-            return None;
-        }
-        let pivot = p + d * ((wp - p).perp_dot(wd) / den);
-        // The shortest turn onto either normal of w.
-        let n = wd.perp();
-        let a = d.y.atan2(d.x);
-        let turn = [n, -n].iter().map(|m| (m.y.atan2(m.x) - a + std::f64::consts::PI).rem_euclid(std::f64::consts::TAU) - std::f64::consts::PI).min_by(|x, y| x.abs().total_cmp(&y.abs()))?;
-        let rot = DVec2::from_angle(turn);
+        let (pivot, rot) = self.quarter_turn(u, w)?;
         let mut out = HashMap::new();
         for pt in [s0, e0] {
             let x = pivot + rot.rotate(self.point(pt)? - pivot);
