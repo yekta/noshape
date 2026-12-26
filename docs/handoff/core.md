@@ -2,7 +2,7 @@
 
 Rulings: docs/DECISIONS.md. Ids: /root/lead-scratch/roster.md only. History: docs/handoff/archive/core.md and this file's git log.
 
-## In order (lead, 12-26 04:1x; state 04:30)
+## In order (lead, 12-26 04:2x; state 04:40)
 Lead: never refuse what built rightly before; an error must come within seconds. While runs are out, write the next item.
 1. While the runs are out: the blade in code; the 1.2 million step bound goes in with core-jumps, bool's OCCT patch 0048 later on top (then measure FILLET-REFUSAL-MINUTES again).
 2. **core-regr**: everything green but the gate's verdict; read it, then land.sh at once.
@@ -10,6 +10,12 @@ Lead: never refuse what built rightly before; an error must come within seconds.
 4. **cli-draft-segv's corner** (FILLET-OPEN-BODIES-0113 3; lead 03:45: work on it while runs wait): with every round rolling on past its corners (.sgm.sh's TRY, 03:43) `blend_direct` still gives "an invalid solid" at 0.5 and 1 mm, so that alone doesn't close it. Rounds crossing on x = -60 meet 0.63 r before the corner, so the chamfer's tool runs under its own plane into the wedge and leaves a ridge there: that is where the two possible bodies part. live2's capture core/fillet-step-corner-1226 hasn't come. Next: core-blade's temporary test `zz_four_edge_corner` (synthetic, with and without NOSHAPE_TRY_CORNER) dumps the tools into .dump/c0 and c1 on the host; take them to `core-scratch/bd/bladep` and look at the free edges.
 5. **FILLET-REFUSAL-MINUTES**: measured, bound set; see its section.
 - Worktrees: core-regr, core-jumps, core-blade, core-regr-gate (goes with the gate, then 3). Parked: core-vertex, whose work is all in core-blade now: delete the branch once core-blade has built; untracked scripts in core-scratch/wtfiles/<name>.
+
+## P1 MOVE-FACE-OFFSET-HANGS (lead 04:2x: right after core-regr's land, before the refused picks' rest; not a blocker of v0.4.116)
+- asm-scissor-lift's Studio 404ddb, Move face 2 (Offset 0.1 mm, Reapply fillet). 0.4.107 to 0.4.115 all run on after 40 s (lead); core-jumps' build too (ymini2, over 28 s). 0.4.43 not tried. Copies of the studio: core-scratch/mfo (here, mode 700), ymini2 core-keep/mfo, vibe2 ~/keep/skasm. `m.py <tag> <cli>` there rolls to the feature and takes a `sample` after 22 s; each tag has its own folder.
+- **Stack (one sample, ymini2)**: move_face > reblend > tweak_planes_in_turn (direct.rs:371) > k::tweak_faces > FaceTweak::prepare > GeomAPI_ExtremaCurveCurve > math_GlobOptMin, OCCT's global optimiser. It's the call `GeomAPI_ExtremaCurveCurve x(cs[0], cs[1])` in features.cpp (~18439, since 215c12d6bf of 11-17): where a moved vertex lies on no staying edge, two of its new edges' curves are searched for their nearest points over their **whole** range. tweak_planes_in_turn came on 11-26 (a5e0075bbd, 662228ffc4) and is likely what brought this studio here after 11-20: not checked.
+- Not known yet: the two curves' kinds and ranges (guess: at least one unbounded, so the search space is endless), and whether it is one call or many.
+- Plan: (1) print kinds, ranges and time per call; (2) find the meeting point from the vertex's old place: its projection on both curves, then Newton to the crossing nearest to it; the global search only as a fallback and on bounded pieces (that also stops it taking a far crossing); (3) separately a CPU limit with an error for Move face as Shell has: the loop inside math_GlobOptMin polls nothing, so a check between vertices isn't enough by itself; (4) a synthetic test, compared with live's volume; all Move face features of the documents unchanged.
 
 ## core-regr (worktree and branch core-regr c4a4d55e90 = parked/core-regr, rebased on main 03:32, no doubled ticket rows; P1 FILLET-AFTER-DELETED)
 - Cause: DeclineMemo lived for the whole session; now `DeclineScope` around one feature. Rebased on main 02:4x, ticket closed in it, 3 commits.
