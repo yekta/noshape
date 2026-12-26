@@ -1,31 +1,32 @@
-# design: current state (2026-12-26 17:24 UTC)
+# design: current state (2026-12-26 18:04 UTC)
 
-## STATE 17:24 UTC (wins over everything below)
-- **Screens**: `design-screens-land` = `7b2b2150b5` (parked/design-screens-land), six commits on main of 16:53 (psui's tooltips and mates merged: the kit's
-  plain tooltips are drawn by the app's `kit_tooltip` now), same tree as `design-merge`; syntax, guard, table pass; checked out in worktree design-ui
-  (`agent/design-after` = `13b77097a0` is clean and pushed: check it out again once landed). r2: no fault (carets; docs-notes-panel dark is the clock, 11:41 against
-  11:42). Last replay (unit `design-last` -> `last.out`): clean at 17:07: 685 same, 11 different (carets, one settling view). QUEUED 17:22 as `418c06ee76` (clippy clean, #4 in the queue; same six commits on newer main). After LANDED: tell look `pane_switch` and `take_out` are on main.
-- **Preferences pictures**: `/root/lead-scratch/design/show-preferences-{light,dark}.png`, checked (corners, shadows whole, 8 pt to the window's edge). When the lead has seen them and the
-  screens are queued before 22:00: queue the switch right behind (sw5: 3,526 passed, 0 failed, clippy 0). The rest of unit `design-swh` (heights, popups) still runs.
-- **Typed looks on the switch = `design-after2` = `d622905d7e`** (parked/design-after2), one commit on `agent/design-switch`; the 12 type errors da1 found are fixed, ten conflicts
-  resolved; syntax and table fine, guard: one colour too many in preferences-ui (theming.rs, `grey` under a choice). Next: check it out in worktree design-ui after QUEUED, name that
-  colour, UPDATE_DOCS (THEMES.md, 21 theme tests), then `after.sh` on ymini (it has ops). It replaces `agent/design-after`.
+## STATE 18:04 UTC (wins over everything below)
+- **Lead's order of ~17:53 (newest)**: Preferences pictures approved. 1. queue the look switch right behind the screens, by 22:00 for the 05:00 cut. 2. split buttons
+  filled whole while their menu is open (arrow half a step darker, outer corners round, inner square), one place in crates/ui. 3. the 57 corner/height lines: fix the real
+  ones, build, measure again, send the count left and crops of the worst before/after. 4. the typed-in values left, screen by screen, what a user sees most first.
+  2 and 3 go into the 05:00 cut only if green and queued by 22:00. Fix qa's findings in the new look first.
+- **Screens**: `418c06ee` CHECKING in a batch of 4 since 17:28. After LANDED: tell look `pane_switch` and `take_out` are on main.
+- **Look switch**: `land.sh` runs since 17:55 in worktree design-switch (rebased to `366f09fc17`), log `/root/design-scratch/land-switch.log`; at 18:03 still in the
+  precheck's clippy (vibe2 at load 50). Ends with QUEUED <sha> or errors: read the log's tail. Don't touch the worktree while it runs. Before the rebase: `71240cbda7`.
+- **Points 2 and 3 = `aa9dba91cf`** (`agent/design-open`, parked/design-open, checked out in worktree design-ui, on `71240cbda7`): syntax and guard pass, NOT compiled yet.
+  Split: `crates/ui/src/split.rs` (`menu_opened_by`, `menu_gone`, called by os_menu.rs `place` and its dismissal; `held` fills a half while the menu's button touches it),
+  used by `tool_group` and `pane_half`; the halves' own hover fills are gone in the new look, so hovered = open = 5 % and 9 %. Test
+  `joined_tests::an_open_split_button_is_filled_whole`.
+  Corners: `header_top` (keys 8 px from the top, was 7.5), `header_end`, `corner_room(own)`, `foot_item` (Import... rows: their hover fill had square ends in a round dialog),
+  `setting_box` (32 high had 6 px corners), mate toolbar (keys touched its lower edge), cell, inspection, tolerance, datum, line style panels, Create Drawing, Add face appearance.
+  popups.py now measures the drawn shape: `.shapes` lines `i` have two more numbers (how far inside its fill is drawn) before the code place. The 11 "room 3" menu lines
+  were the click area (32) against the drawn 30 with 1 px on each side: no fault.
+  Running: (a) ymini `op1.log` (clippy ui + app-core, ui tests; ticket 1798307876, third, behind skasm's parity run); (b) spark app build `opapp.sh` -> `~/tmp/design/ringop`,
+  log `ringop.log` (waits behind look's run). Then: swh with ringop (heights and popups of ten groups, pictures of the split button in light and dark at 200 %),
+  a Classic compare, full tests (theme, ui, ops, app-core, part-studio, assembly, drawing, app), land on the switch.
+  Lines not mine, for look: Documents details panel's close (28 at 7), FeatureScript notices' header (28 in 40), the profile badge (54x20 at 6,6), history's
+  panel key (32 at 2). Pictures in a heights folder are offset: the window stands at (242,49) of the 1920 px screen, so its right 242 px are missing.
+  `/root/design-scratch/cxu.sh <host> <log> '<cmd>'` runs a cargo command on worktree design-ui; `opapp.sh` builds its app.
+- **Typed looks = `e9ed5a321e`** (`agent/design-typed`, parked/design-after2, worktree design-typed, on `aa9dba91cf`; conflicts resolved, table 627 rows, not compiled). It replaces
+  agent/design-after and design-after2. Left: guard has one colour too many in preferences-ui (theming.rs ~252, `rgb_static(grey)`), UPDATE_DOCS (THEMES.md, 21 theme
+  tests), then `after.sh` pointed at this worktree.
 - **Ops tests belong in every full run (lead)**: `sw4.sh` and `after.sh` have them; put them into any other script before using it.
-- **Look switch = `71240cbda7`** (last commit: NEW-LOOK-DARK-MENU-NO-HOVER from qa, `noshape_ui::menu_hover`, not compiled yet; `design-after2` still sits on the commit before it) (parked/design-switch), rebased onto `7b2b2150b5` (tag before: `design-switch-before-rebase4`; sw5 tests `836951993d` = tag -rebase3). `c134734722` was fully green (15:59); two commits of corners follow (below), their full run is unit
-  `design-sw5` (ymini2) -> `sw5.out`: clippy and all tests of theme, ui, gallery, part-studio, scene, app-core, ops, preferences, start, drawing, app.
-  Not green in time: leave the two corner commits out (`c134734722` is the green state) and land them later. Lead 16:17: it lands right after the screens the same evening if the Preferences pictures are
-  fine. Tag before the rebase: `design-switch-before-rebase2`.
-- **Corners of everything that floats (lead 16:17, item 4)**: `tools/ui-parity/popups.py [--all] <folder>` (on design-after `13b77097a0`; copy on spark
-  `~/tmp/design/popups.py`) prints outer rounding, inner rounding and room of each menu, dropdown, tooltip, dialog, toast and card, OFF where outer isn't
-  inner + room; "corner" is an item in the corner (a real fault), "side" one along an edge. `swh` runs it on all ten groups -> `swh/heights-popups-<group>.txt`
-  (from the app BEFORE the two commits: what they fix still shows). On the old pictures (hd7): 16 of 73 surfaces off.
-  Fixed on the switch, not yet seen in a picture: a dialog's "Final" (md, 32), side panels' headers (48, 8 px room), the Tab manager's keys and search,
-  messages (40 high, corner 12, a 28 px box round the x), dialogs' x (32, 8 px room; it was 28 in 12), a dialog's foot (16 all round), edge strips (12, was 16).
-  Next: read the popups lists, fix the rest, build the app again (`swapp.sh`), run it once more and send the lead the full list and pictures.
-- App of the switch for spark is BUILT (`c134734722`): spark `~/tmp/design/ringsw` (good for the pictures; the list of clickable items is
-  patched into that copy on spark only). Then unit `design-swh` -> `swh.out` takes ONE slot ticket by itself: `sw.sh` (Preferences at 200 %, light and dark)
-  and the heights of all ten screen groups; results come to `/root/design-scratch/swh/out/*.png` and `swh/heights-<group>.txt`. Look at the pictures, then
-  paths to the lead.
+- Results of `design-swh` (done): `/root/design-scratch/swh/heights-*.txt` (not read yet), `heights-popups-*.txt` (read, see above), pictures in `swh/out/`.
 - **Typed-in looks = `00fcc290b3`** (+ popups.py `13b77097a0`) (agent/design-after, parked/design-after; tag `design-after-before-rebase`): theme's 16 tests, guard and chk.sh pass
   here, NOT compiled: unit `design-da1` (ymini, ticket 97448, set aside by the lead behind skasm's b12 and bool's H) -> `da1.out`. Its copy was brought up to
   this commit at 15:59; its command has no ops: run ops `coverage::` with the next.
