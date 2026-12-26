@@ -1046,6 +1046,8 @@ pub struct SketchEditor {
     /// Where the pointer was as a drawing tool started: the point there wakes once the pointer rests on sketch
     /// geometry before the first click ([`POINT_AT_START_REST`]).
     start_point_pending: Option<DVec2>,
+    /// That point once woken so, and by nothing else since: a rest on an empty spot before the first click forgets it.
+    woken_at_start: Option<EntityId>,
     /// The last move's time and the sketch geometry under the pointer then.
     last_move: Option<(std::time::Instant, Option<EntityId>)>,
     /// Spline handle arms a click took at their tip ([`Self::note_arm_pick`]): they read as the tip point.
@@ -2298,6 +2300,7 @@ impl SketchEditor {
             pointer_rests: false,
             click_rests: ClickRest::Moved,
             start_point_pending: None,
+            woken_at_start: None,
             last_move: None,
             tip_picked: Vec::new(),
             scene_arms: None,
@@ -3745,6 +3748,9 @@ impl SketchEditor {
     }
 
     fn wake(&mut self, e: EntityId) {
+        if self.woken_at_start == Some(e) {
+            self.woken_at_start = None;
+        }
         self.woken.retain(|x| *x != e);
         self.woken.insert(0, e);
         self.woken.truncate(WOKEN_KEPT);
@@ -4097,7 +4103,14 @@ impl SketchEditor {
                 let own = |pt: EntityId, e: EntityId| e == pt || data.sketch.endpoints(e).is_some_and(|(a, b)| a == pt || b == pt);
                 if let Some(pt) = nearest_point(&data.sketch, at, self.world_per_px * INFERENCE_PX).filter(|pt| on.is_some_and(|e| !own(*pt, e))) {
                     self.wake(pt);
+                    self.woken_at_start = Some(pt);
                 }
+            }
+            // (Live2 hm1219-unwake2-chain2, -chain3: woken on line 1's end, then a rest on an empty spot. Rested on itself
+            // in between it stays: ev1213-sketch-hover-start-then-end-at-both-aligned.)
+            let rested_on_nothing = self.last_move.is_some_and(|(t, was)| was.is_none() && input_now().duration_since(t) >= POINT_AT_START_REST);
+            if self.clicks.is_empty() && rested_on_nothing && let Some(pt) = self.woken_at_start.take() {
+                self.woken.retain(|e| *e != pt);
             }
             let on = data.sketch.pick_on_screen(p, self.world_per_px * 9.0, self.screen_metric().as_ref());
             let rested_on_rim = last != self.held_rim_at && self.last_move.is_some_and(|(t, was)| was.is_some() && was == on && input_now().duration_since(t) >= POINT_AT_START_REST);
@@ -18929,6 +18942,36 @@ mod tests {
             let kinds: Vec<_> = d.sketch.constraints().skip(before).map(|c| c.kind.clone()).collect();
             let level = kinds.iter().any(|k| matches!(k, ConstraintKind::Horizontal { b: Some(_), .. }));
             assert_eq!(level, !empty_rest, "empty rest {empty_rest}: {kinds:?}");
+        }
+    }
+
+    /// Live2 hm1219-unwake2-chain2, -chain3: the same point, woken by a rest on line 1, is forgotten by a rest on an empty
+    /// spot after it too; rested on again itself in between, it stays (ev1213-sketch-hover-start-then-end-at-both-aligned).
+    #[test]
+    fn a_later_rest_on_an_empty_spot_forgets_the_point_under_the_pointer_at_l() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 1e-3 / 3.6;
+        for (again, empty_rest, wanted) in [(false, false, true), (false, true, false), (true, true, true)] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.world_per_px = wpp;
+            ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+            for (a, b) in [(mm(0.0, 0.0), mm(40.0, 0.0)), (mm(10.0, -5.0), mm(10.0, 20.0))] {
+                click(&mut ed, &mut d, a);
+                click(&mut ed, &mut d, b);
+                ed.cancel();
+                ed.set_tool(Tool::Line);
+            }
+            let stops = [Some(mm(30.0, 0.4)), again.then(|| mm(10.0, 20.0)), empty_rest.then(|| mm(30.0, 30.0))];
+            for at in stops.into_iter().flatten() {
+                ed.pointer_move(&mut d, at, false, false);
+                ed.last_move = ed.last_move.map(|(t, on)| (t - POINT_AT_START_REST, on));
+            }
+            let before = d.sketch.constraints().count();
+            click(&mut ed, &mut d, mm(30.0, -5.0));
+            click(&mut ed, &mut d, mm(30.0, 20.0));
+            let kinds: Vec<_> = d.sketch.constraints().skip(before).map(|c| c.kind.clone()).collect();
+            let level = kinds.iter().any(|k| matches!(k, ConstraintKind::Horizontal { b: Some(_), .. }));
+            assert_eq!(level, wanted, "rested on it again {again}, on nothing {empty_rest}: {kinds:?}");
         }
     }
 
