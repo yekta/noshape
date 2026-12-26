@@ -4472,7 +4472,7 @@ impl PartStudioView {
     }
 
     /// What lies at `position`, without the GPU: the open sketch's entity in reach, another sketch's point, the Origin, a
-    /// model vertex, an edge, another sketch's curve, the open sketch's region, a face, a plane.
+    /// model vertex, an edge, another sketch's curve, the open sketch's region, another sketch's region, a face, a plane.
     fn reference_at(&self, position: DVec2, cx: &App) -> Option<Reference> {
         let ed = self.sketch.as_ref()?;
         let vp = self.vp().read(cx);
@@ -4498,6 +4498,7 @@ impl PartStudioView {
             .or_else(|| self.model_edge_at(position, cx))
             .or_else(|| self.other_sketch_curve_at(position, cx))
             .or_else(region)
+            .or_else(|| self.other_sketch_region_at(position, cx))
             .or_else(|| self.model_face_at(position, cx))
             .or_else(plane)
     }
@@ -4570,6 +4571,28 @@ impl PartStudioView {
             .filter(|((_, at), ..)| self.seen_at(*at, vp))
             .min_by(|a, b| a.0.0.total_cmp(&b.0.0))
             .map(|(_, sketch, entity)| Reference::SketchEntity { sketch, entity })
+    }
+
+    /// The nearest region of another shown sketch under `position`, the smallest where they overlap (live used22-use-region:
+    /// Use over a circle drawn on the part's top takes the circle, not the top's edges).
+    fn other_sketch_region_at(&self, position: DVec2, cx: &App) -> Option<Reference> {
+        let open = self.sketch.as_ref()?.feature;
+        let vp = self.vp().read(cx);
+        let (o, d) = vp.ray(position);
+        let d = d.normalize_or_zero();
+        let corner = |q: [f32; 3]| DVec3::new(f64::from(q[0]), f64::from(q[1]), f64::from(q[2]));
+        let shown = self.display.sketches.iter().filter(|s| !s.hidden && s.feature != open);
+        let hits = shown.flat_map(|s| s.regions.iter().map(move |r| (s.feature, r))).filter_map(|(sketch, r)| {
+            let on = |t: &[u32; 3]| {
+                let [a, b, c] = t.map(|i| corner(r.positions[i as usize]));
+                noshape_scene::camera_ops::ray_triangle(o, d, a, b, c)
+            };
+            let depth = r.indices.as_chunks::<3>().0.iter().find_map(on)?;
+            self.seen_at(o + d * depth, vp).then_some((depth, sketch, r))
+        });
+        let level = vp.camera.world_per_pixel(vp.size().y);
+        hits.reduce(|x, y| if y.0 < x.0 - level || (y.0 <= x.0 + level && y.2.area < x.2.area) { y } else { x })
+            .map(|(_, sketch, r)| Reference::SketchRegion { sketch, key: r.key.clone() })
     }
 
     /// The nearest model face under `position`.

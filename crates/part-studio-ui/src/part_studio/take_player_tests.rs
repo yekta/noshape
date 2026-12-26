@@ -748,12 +748,13 @@ fn a_circle_made_three_circles_ago_gives_the_next_ones_centre_nothing(cx: &mut T
 /// A click before the hover is back takes what lies there: a rectangle's inside its region, and with Mirror on and no line
 /// picked yet, a click on the Origin the construction line through it. A Transform turned clockwise reads "15 deg".
 /// `q` on a region shows Construction until the region is clicked away. In a tilted view a click where Front lies behind the sketch's own Top takes Front.
-/// A quick click at the middle of a block's edge takes its Midpoint.
+/// A quick click at the middle of a block's edge takes its Midpoint; with Use, one over another sketch's circle on the block's
+/// top takes the circle.
 #[gpui::test]
 fn a_step_of_a_take_leaves_the_selection_and_the_open_box_as_in_live(cx: &mut TestAppContext) {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/ui-parity");
     let starts: Value = serde_json::from_str(&std::fs::read_to_string(dir.join("starts.json")).unwrap()).unwrap();
-    for (take, step) in [("hm1217-keysel--t2", 23), ("hm1217-keysel--t2", 177), ("sk28-mirror-circle-chain", 24), ("hm1220-xfbox-c--t1", 69), ("sketch-hover-over-d", 97), ("ev1213-face-sketch-use-model-edge-then-hover-it", 5), ("te151-ext-reopen", 35), ("ea167-q", 28), ("sp154c-tangent-arcs", 40), ("sf468-fillet-then-dims-again", 44)] {
+    for (take, step) in [("hm1217-keysel--t2", 23), ("hm1217-keysel--t2", 177), ("sk28-mirror-circle-chain", 24), ("hm1220-xfbox-c--t1", 69), ("sketch-hover-over-d", 97), ("ev1213-face-sketch-use-model-edge-then-hover-it", 5), ("te151-ext-reopen", 35), ("ea167-q", 28), ("sp154c-tangent-arcs", 40), ("sf468-fillet-then-dims-again", 44), ("used22-use-region", 21)] {
         let read = |f: String| -> Value {
             let mut take: Value = serde_json::from_str(&std::fs::read_to_string(dir.join(f)).unwrap()).unwrap();
             take["steps"].as_array_mut().unwrap().truncate(step);
@@ -765,7 +766,7 @@ fn a_step_of_a_take_leaves_the_selection_and_the_open_box_as_in_live(cx: &mut Te
         let last = played["steps"].as_array().and_then(|s| s.last()).unwrap();
         let of = |state: &Value| {
             let kinds: Vec<_> = state["selection"]["items"].as_array().into_iter().flatten().map(|i| (i["kind"].clone(), i["of"].clone())).collect();
-            (state["selection"]["count"].clone(), kinds, state["focus"]["text"].clone(), state["sketch"]["tool"].clone())
+            (state["selection"]["count"].clone(), kinds, state["focus"]["text"].clone(), state["sketch"]["tool"].clone(), state["sketch"]["entities"].clone())
         };
         assert_eq!((&last["step"], of(&last["state"])), (&json!(step), of(&live["steps"][step - 1]["state"])), "{take}: {last}");
     }
