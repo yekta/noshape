@@ -907,7 +907,8 @@ pub enum PickList {
 #[derive(Clone, Debug, PartialEq)]
 pub enum BoxClick {
     Any,
-    /// A text just pasted: the first empty click keeps it selected (live2 tx161-copy-paste s39, tx161-copy-paste-follow s50).
+    /// A text just pasted: the first click, empty or on the text, keeps it selected (live2 tx161-copy-paste s40,
+    /// tx161-copy-paste-follow s51); Escape lets go of it.
     TextPaste { clicked: bool },
 }
 
@@ -2754,6 +2755,11 @@ impl SketchEditor {
                 self.selection.clear();
                 self.selected_constraints.clear();
             }
+            return true;
+        }
+        if matches!(self.after_box, Some(BoxClick::TextPaste { .. })) && self.selection_is_pasted() {
+            self.after_box = None;
+            self.selection.clear();
             return true;
         }
         if self.editing_text.take().is_some() {
@@ -8647,6 +8653,12 @@ impl SketchEditor {
         let after_box = self.after_box.take();
         let out = match self.drag.take() {
             Some(DragState::Pending { .. }) if after_box.as_ref().is_some_and(BoxClick::swallows) => EditOutcome::none(),
+            Some(DragState::Pending { entity, .. } | DragState::Text { entity, moved: false, .. })
+                if after_box == Some(BoxClick::TextPaste { clicked: false }) && self.in_paste(data, entity) =>
+            {
+                self.after_box = Some(BoxClick::TextPaste { clicked: true });
+                EditOutcome::none()
+            }
             Some(DragState::Pending { entity, .. }) => {
                 // A curve or point clicked drops a selected constraint glyph (live2 glyph-select (b)).
                 self.selected_constraints.retain(|c| data.sketch.constraint(*c).is_some_and(|k| k.kind.is_dimension()));
@@ -10396,6 +10408,12 @@ impl SketchEditor {
     /// The selection is exactly the last paste's entities.
     pub fn selection_is_pasted(&self) -> bool {
         !self.selection.is_empty() && self.selection == self.pasted
+    }
+
+    /// Whether `entity` was just pasted, itself or as a letter of a pasted text.
+    fn in_paste(&self, data: &SketchData, entity: EntityId) -> bool {
+        let text = data.text_of_entity(entity).and_then(|id| data.texts.iter().find(|t| t.id == id));
+        self.pasted.contains(&entity) || text.is_some_and(|t| t.box_lines.iter().any(|l| self.pasted.contains(&EntityId(*l))))
     }
 
     /// The circular pattern whose circles are the selection, as a click on its seed took them.
@@ -16930,6 +16948,17 @@ mod tests {
         assert!(ed.construction_shown(&d), "still lit");
         ed.selection.clear();
         assert!(!ed.construction_shown(&d), "off with nothing selected");
+        // On the pasted text itself too; Escape lets go of it.
+        ed.set_tool(Tool::Select);
+        ed.cursor = Some(v(0.09, 0.05));
+        assert!(ed.paste_clipboard(&mut d, &clip));
+        let pasted = ed.selection.clone();
+        let middle = v(0.09, 0.05);
+        ed.tool_down(&mut d, middle, pasted.last().copied(), false, false);
+        ed.tool_up(&mut d, middle);
+        assert_eq!(ed.selection, pasted, "clicked, kept");
+        assert!(ed.cancel());
+        assert!(ed.selection.is_empty(), "Escape");
     }
 
     /// Live2 hm1224-rare-snap s127, rare-level s55 (mm from the centre): an ellipse goes through its third click, and one
