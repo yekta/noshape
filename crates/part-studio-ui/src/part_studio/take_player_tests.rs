@@ -506,14 +506,14 @@ fn picked(v: &PartStudioView, on: &Value) -> Vec<Reference> {
     place("world").map_or(Vec::new(), |p| some(vec![vertex(p), point(p), edge(p), curve(p), region(p), face_at(v, p * 1e3)]))
 }
 
-/// Whether `p` lies on one of the flat triangles.
+/// Whether `p` lies on one of the flat triangles (a sketch's regions are shown a µm above its plane).
 fn over(p: DVec3, positions: &[[f32; 3]], indices: &[u32]) -> bool {
     let at = |k: u32| glam::Vec3::from(positions[k as usize]).as_dvec3();
     indices.as_chunks::<3>().0.iter().any(|&[a, c, d]| {
         let (a, c, d) = (at(a), at(c), at(d));
         let n = (c - a).cross(d - a);
         let inside = |x: DVec3, y: DVec3| (y - x).cross(p - x).dot(n) >= -1e-12;
-        (p - a).dot(n.normalize_or_zero()).abs() < 1e-7 && inside(a, c) && inside(c, d) && inside(d, a)
+        (p - a).dot(n.normalize_or_zero()).abs() < 2e-6 && inside(a, c) && inside(c, d) && inside(d, a)
     })
 }
 
