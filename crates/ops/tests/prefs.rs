@@ -37,6 +37,24 @@ fn graphics_preferences_toolbar_and_shortcuts_read_set_and_kept() {
     assert_eq!(kept, json!({ "language": "de", "darkMode": true }));
     let e = call(&mut ctx, "ui_preferences", json!({ "dark_mode": "yes" })).unwrap_err();
     assert_eq!(e.param.as_deref(), Some("dark_mode"), "{e:?}");
+    // The look: Noshape's two, or a theme of the user's own, which must read without a mistake.
+    let now = call(&mut ctx, "ui_preferences", json!({ "look": "new", "mode": "system" })).unwrap();
+    assert_eq!((&now["look"], &now["mode"], &now["dark_mode"]), (&json!("new"), &json!("system"), &json!(false)), "{now}");
+    std::fs::create_dir_all(dir.join("themes")).unwrap();
+    std::fs::write(dir.join("themes/night.toml"), "name = \"Night\"\nextends = \"dark\"\n").unwrap();
+    std::fs::write(dir.join("themes/odd.toml"), "extends = \"dark\"\n[radius]\nmd = \"big\"\n").unwrap();
+    let now = call(&mut ctx, "ui_preferences", json!({ "look": "night.toml" })).unwrap();
+    assert_eq!((&now["look"], &now["themes"][0]), (&json!("night.toml"), &json!({ "file": "night.toml", "name": "Night", "mode": "dark" })), "{now}");
+    assert!(now["themes"][1]["faults"][0].as_str().unwrap().contains("radius.md"), "{now}");
+    for (look, says) in [("odd.toml", "radius.md"), ("none.toml", "none.toml"), ("old", "classic")] {
+        let e = call(&mut ctx, "ui_preferences", json!({ "look": look, "mode": "light" })).unwrap_err();
+        assert!(e.param.as_deref() == Some("look") && format!("{e:?}").contains(says), "{e:?}");
+    }
+    let e = call(&mut ctx, "ui_preferences", json!({ "mode": "dim" })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("mode"), "{e:?}");
+    let now = call(&mut ctx, "ui_preferences", json!({})).unwrap();
+    assert_eq!((&now["look"], &now["mode"]), (&json!("night.toml"), &json!("system")), "a refused call saves nothing: {now}");
+    assert_eq!(call(&mut ctx, "ui_preferences", json!({ "look": "classic", "dark_mode": true })).unwrap()["mode"], "dark");
     // The Sketch dialog's options (live: Show errors alone ticked until changed), kept per user as accepting a sketch
     // with them changed does.
     let o = call(&mut ctx, "ui_preferences", json!({})).unwrap();

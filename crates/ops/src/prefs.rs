@@ -3,6 +3,7 @@
 //! the Part Studio toolbar (Customize toolbar…, the S shortcut toolbars).
 
 use noshape_scene::GraphicsPrefs;
+use noshape_scene::look_choice::{Look, Shade, own_looks, shade};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 
@@ -22,19 +23,50 @@ pub fn save_graphics(prefs: &GraphicsPrefs) {
     }
 }
 
-/// Preferences › Theming's dark mode (the account menu's View in dark mode beta), in the Preferences page's file
-/// (preferences-ui `ListPrefs`, its other settings kept).
-pub fn dark_mode() -> bool {
-    general_prefs().get("darkMode").and_then(Value::as_bool).unwrap_or(false)
+/// Preferences › Theming, in the Preferences page's file (preferences-ui `ListPrefs`, its other settings kept).
+pub fn theming() -> (Look, Shade) {
+    let m = general_prefs();
+    let text = |key: &str| m.get(key).and_then(Value::as_str).map(str::to_string);
+    let dark = m.get("darkMode").and_then(Value::as_bool).unwrap_or(false);
+    (text("look").map(Look::from).unwrap_or_default(), shade(text("mode").map(Shade::from), dark))
 }
 
-/// Save dark mode on or off.
+/// Save dark mode on or off (the account menu's View in dark mode beta).
 pub fn set_dark_mode(dark: bool) {
     let mut m = general_prefs();
     m.insert("darkMode".into(), json!(dark));
-    if let Ok(t) = serde_json::to_string_pretty(&m) {
+    m.remove("mode");
+    save_general(&m);
+}
+
+pub fn set_look(look: Look) {
+    let mut m = general_prefs();
+    m.insert("look".into(), json!(String::from(look)));
+    save_general(&m);
+}
+
+pub fn set_mode(mode: Shade) {
+    let mut m = general_prefs();
+    m.insert("darkMode".into(), json!(mode == Shade::Dark));
+    m.insert("mode".into(), json!(mode.name()));
+    save_general(&m);
+}
+
+fn save_general(m: &Map<String, Value>) {
+    if let Ok(t) = serde_json::to_string_pretty(m) {
         let _ = std::fs::write(general_path(), t);
     }
+}
+
+/// The themes of the user's own: file, name, and "light" or "dark", or what is wrong with it.
+pub fn themes_json() -> Value {
+    own_looks()
+        .into_iter()
+        .map(|own| match own.theme {
+            Ok(t) => json!({ "file": own.id, "name": own.name, "mode": if t.mode == noshape_theme::Mode::Dark { "dark" } else { "light" } }),
+            Err(e) => json!({ "file": own.id, "name": own.name, "faults": e.problems.iter().map(ToString::to_string).collect::<Vec<_>>() }),
+        })
+        .collect()
 }
 
 fn general_path() -> std::path::PathBuf {

@@ -15,7 +15,7 @@ use gpui_kit::*;
 use serde::{Deserialize, Serialize};
 use std::time::Duration;
 
-fn tr(s: &str) -> SharedString {
+pub(crate) fn tr(s: &str) -> SharedString {
     crate::i18n::tr(s).into()
 }
 
@@ -69,12 +69,12 @@ pub fn toast_overlay(cx: &App) -> Option<AnyElement> {
 // ----------------------------------------------------------------- common
 
 /// A section: heading, then the body 15 px in (as Decimal format).
-fn section(title: &str, extra: Option<AnyElement>, body: impl IntoElement) -> Div {
+pub(crate) fn section(title: &str, extra: Option<AnyElement>, body: impl IntoElement) -> Div {
     v_flex().mb(noshape_ui::section_gap(38.)).child(PreferencesView::heading(tr(title), extra)).child(v_flex().pl(noshape_ui::room(15.)).pt(noshape_ui::room(14.)).child(body))
 }
 
 /// A grey (?) with a hover text (live: the headings' help popovers).
-fn help(id: &'static str, text: &'static str, cx: &App) -> AnyElement {
+pub(crate) fn help(id: &'static str, text: &'static str, cx: &App) -> AnyElement {
     div().id(id).child(crate::assets::icon("help-gray", 18., cx)).tooltip(crate::ui::tooltip(tr(text))).into_any_element()
 }
 
@@ -166,90 +166,6 @@ impl Render for LanguagePrefsView {
                     // Live: no reload; the page re-renders in the new language
                     // and says so in it ("Langue mise à jour.").
                     toast(crate::i18n::tr("Language updated."), cx);
-                })))),
-        )
-    }
-}
-
-// ----------------------------------------------------------------- Theming
-
-pub struct ThemingPrefsView {
-    saved: bool,
-    edited: bool,
-}
-
-impl Default for ThemingPrefsView {
-    fn default() -> Self {
-        let dark = ListPrefs::load().dark_mode;
-        Self { saved: dark, edited: dark }
-    }
-}
-
-/// Onshape's (Bootstrap) radio, live prefs/00 and dk-904: 14 px; off a 1 px
-/// `#ababab` ring (`#878787` in dark).
-fn radio(on: bool) -> Div {
-    let dark = noshape_scene::palette::is_dark();
-    let d = div().size(px(14.)).flex_none().rounded_full().flex().items_center().justify_center();
-    if on {
-        // Bootstrap's checked radio, both themes: a #0d6efd disc, white dot.
-        d.bg(gpui_kit::rgb_static(0x0d6efd)).child(div().size(px(6.)).rounded_full().bg(gpui_kit::rgb_static(0xffffff)))
-    } else {
-        d.border_1().border_color(gpui_kit::rgb_static(if dark { 0x878787 } else { 0xababab }))
-    }
-}
-
-impl Render for ThemingPrefsView {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        crate::ui_script::set_section("Theming");
-        let pal = p();
-        let changed = self.edited != self.saved;
-        let edited = self.edited;
-        let option = |id: &'static str, dark: bool, label: &'static str, note: &'static str, extra: Option<AnyElement>, cx: &mut Context<Self>| {
-            v_flex()
-                .child(
-                    h_flex()
-                        .id(id)
-                        .map(|d| {
-                            let name = crate::ui_script::note_control(label, "radio", serde_json::json!(edited == dark));
-                            crate::ui_script::mark(d, || format!("checkbox:{name}"))
-                        })
-                        .h(px(21.))
-                        .gap(noshape_ui::room(8.))
-                        .cursor_pointer()
-                        .text_size(noshape_ui::text_step(14.))
-                        .text_color(pal.text)
-                        .map(noshape_ui::page_check)
-                        .child(noshape_ui::page_radio(edited == dark, || radio(edited == dark)))
-                        .child(tr(label))
-                        .children(extra)
-                        .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                            this.edited = dark;
-                            cx.notify();
-                        })),
-                )
-                .child(div().pl(noshape_ui::under_name(22., 14., 8.)).pt(noshape_ui::room(2.)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0xbbbbbb } else { 0x777777 })).map(noshape_ui::page_note).child(tr(note)))
-        };
-        // Live dk-900: a blue "beta" pill and a (?) after "Dark mode".
-        let beta = h_flex()
-            .gap(noshape_ui::room(6.))
-            .child(div().px(noshape_ui::room(5.)).h(px(16.)).flex().items_center().rounded(px(8.)).bg(gpui_kit::rgb_static(0x1651b0)).text_size(noshape_ui::text_step(10.)).font_weight(FontWeight::BOLD).text_color(gpui_kit::rgb_static(0xffffff)).map(noshape_ui::page_badge).child("beta"))
-            .child(help("pref-dark-help", "Dark mode is a limited feature and is currently not available in Drawings, PCB Studio and any external apps.", cx))
-            .into_any_element();
-        section(
-            "Theming",
-            None,
-            v_flex()
-                .pt(noshape_ui::room(2.))
-                .gap(noshape_ui::room(16.))
-                .child(option("pref-light", false, "Light mode", "Default color scheme for Noshape featuring dark elements on light backgrounds.", None, cx))
-                .child(option("pref-dark", true, "Dark mode", "Low luminance color scheme mainly featuring light elements on dark backgrounds.", Some(beta), cx))
-                .child(h_flex().child(PreferencesView::save_button("pref-theme-save", tr("Save theme"), changed).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                    if this.edited == this.saved {
-                        return;
-                    }
-                    this.saved = this.edited;
-                    apply_theme(this.edited, cx);
-                    toast(crate::i18n::tr("Theme updated."), cx);
                 })))),
         )
     }
@@ -616,23 +532,4 @@ impl Render for UpdatesPrefsView {
                 .child(div().pl(noshape_ui::under_name(16., 14., 8.)).pt(noshape_ui::room(2.)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0xbbbbbb } else { 0x777777 })).map(noshape_ui::page_note).child(tr("A banner says when an update is ready; it is installed when you restart Noshape."))),
         )
     }
-}
-
-/// Light or dark mode, saved and applied at once in every window (Preferences › Theming's Save theme; live: no
-/// reload).
-pub fn apply_theme(dark: bool, cx: &mut App) {
-    let mut prefs = ListPrefs::load();
-    prefs.dark_mode = dark;
-    prefs.save();
-    show_theme(dark, cx);
-}
-
-/// Light or dark mode in every window without saving it (the account menu's View in dark mode beta: live says "You
-/// may persist this setting", in Preferences).
-pub fn show_theme(dark: bool, cx: &mut App) {
-    crate::theme::set_dark(dark);
-    // The viewports rebuild their scenes in the new colors.
-    crate::graphics_prefs::set(crate::graphics_prefs::get(cx), false, cx);
-    crate::preferences_hooks::apply_kit_theme(cx);
-    cx.refresh_windows();
 }

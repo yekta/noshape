@@ -182,6 +182,7 @@ impl Workspace {
         noshape_render::perf::milestone("workspace: thumbnailers");
         let mut this = Self { behind: Default::default(), behind_refs: Vec::new(), behind_task: None, fs_errors: None, fs_errors_task: None, tab_thumbs, tab_scroll: ScrollHandle::new(), reveal_active_tab: true, navbar_hovered: false, cursor_sync: Default::default(), doc, gpu, active, views: HashMap::new(), focus: cx.focus_handle(), slices: None, logo_focus: cx.focus_handle().tab_stop(true), notices_focus: cx.focus_handle().tab_stop(true), chrome_focus: [cx.focus_handle(), cx.focus_handle()], history: None, release_drafts: None, recent: Vec::new(), switcher: None, tab_manager: None, add_menu: None, doc_panel: None, renaming_tab: None, renaming_doc: None, tab_gap: None, shortcut_sheet: None, units_panel: None, reference_manager: None, open_folder: None, fs_notices: None, notifications_open: false, fs_search: None, create_drawing: None, _thumbnailer: thumbnailer, toast: None, tabs_workspace: None, toasts: Default::default(), _subs: subs };
         this._subs.push(focus_lost);
+        this._subs.push(noshape_preferences_ui::theming::follow_system(window, cx));
         // Another document may have a new version when the window comes back.
         this._subs.push(cx.observe_window_activation(window, |this: &mut Self, window, cx| {
             if window.is_window_active() {

@@ -20,4 +20,5 @@ pub mod preferences_hooks;
 pub mod preferences_window;
 mod prefs_export_rules;
 pub mod prefs_general;
+pub mod theming;
 pub mod units_prefs;

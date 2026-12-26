@@ -124,25 +124,21 @@ fn apply_theme(cx: &mut App) {
     load_fonts(cx);
     Theme::change(ThemeMode::Light, None, cx);
     crate::theme::states_at_once(cx);
-    // Onshape (live dom/caret-inputs.json): `input::placeholder { font-style:
-    // italic; font-weight: 300 }` in `rgb(102, 102, 102)`.
     // Preferences › Language and Theming, as saved.
     {
         let prefs = crate::preferences_window::ListPrefs::load();
         crate::i18n::set_current(prefs.language.as_deref().unwrap_or(crate::i18n::DEFAULT));
-        crate::theme::start(prefs.dark_mode);
+        if let Err(fault) = noshape_preferences_ui::theming::start(cx) {
+            noshape_preferences_ui::theming::say_fault(&String::from(prefs.look), &fault, cx);
+        }
         // Company settings: drawings' revision tables follow its template.
         crate::release_settings::release_settings();
     }
-    cx.set_global(gpui_kit::base::input::PlaceholderStyle { italic: true, weight: Some(FontWeight::LIGHT), color: Some(gpui_kit::rgb(0x666666).into()) });
     // Live document/70 (Ace): the Feature Studio gutter is 42 px for one-digit
     // line counts, numbers 21 px in, a 14 px fold column, the code 4 px after it,
     // the current line's cell #dcdcdc (patched gpui-base).
     // Feature Studio squiggles show Ace's tooltip, drawn by feature_studio.rs.
     gpui_kit::base::input::set_app_diagnostic_hover(true);
-    // Squiggles (live document/fs-squiggles-zoom8x): errors #df5528, warnings
-    // #fcc81a (the kit's theme status colors are a stub without tree-sitter).
-    cx.set_global(gpui_kit::base::input::DiagnosticColors { error: gpui_kit::rgb(0xdf5528).into(), warning: gpui_kit::rgb(0xfcc81a).into(), info: gpui_kit::rgb(0x3d8fd1).into(), hint: gpui_kit::rgb(0x3d8fd1).into() });
     // Ace's gutter markers (live document/fs-gutter-*): the notice icons, 13 px
     // in the 16 px cell 2 px into the gutter, with Ace's tooltip.
     cx.set_global(gpui_kit::base::input::GutterMarkerRenderer(std::rc::Rc::new(feature_studio::gutter_marker)));
@@ -165,6 +161,12 @@ pub(crate) fn apply_kit_theme(cx: &mut App) {
 
 fn fill_kit_theme(cx: &mut App) {
     let pal = theme::p();
+    // Onshape (live dom/caret-inputs.json): `input::placeholder { font-style:
+    // italic; font-weight: 300 }` in `rgb(102, 102, 102)`.
+    cx.set_global(gpui_kit::base::input::PlaceholderStyle { italic: true, weight: Some(FontWeight::LIGHT), color: Some(gpui_kit::rgb(0x666666).into()) });
+    // Squiggles (live document/fs-squiggles-zoom8x): errors #df5528, warnings
+    // #fcc81a (the kit's theme status colors are a stub without tree-sitter).
+    cx.set_global(gpui_kit::base::input::DiagnosticColors { error: gpui_kit::rgb(0xdf5528).into(), warning: gpui_kit::rgb(0xfcc81a).into(), info: gpui_kit::rgb(0x3d8fd1).into(), hint: gpui_kit::rgb(0x3d8fd1).into() });
     let white: Hsla = gpui_kit::rgb_static(0xffffff).into();
     let dark = gpui_kit::hex_theme_active();
     // Live (sketch/13): text selected in a focused field is Chrome's

@@ -55,9 +55,15 @@ pub struct ListPrefs {
     /// Language › Display language (an `i18n::LANGUAGES` code; None: English).
     #[serde(default)]
     pub language: Option<String>,
-    /// Theming › Dark mode.
+    /// Theming › Dark mode, for versions from before `mode`.
     #[serde(default)]
     pub dark_mode: bool,
+    /// Theming › Look.
+    #[serde(default)]
+    pub look: crate::theme::Look,
+    /// Theming › Light mode, Dark mode or Same as system.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mode: Option<crate::theme::Shade>,
     /// Onshape Labs, accepted in its consent dialog, and its FeatureScript
     /// Co-complete feature (the Feature Studio switch's default).
     #[serde(default)]
@@ -264,7 +270,7 @@ pub struct PreferencesView {
     /// Decimal format section (units_prefs.rs).
     decimal: Entity<crate::units_prefs::DecimalPrefsView>,
     language: Entity<crate::prefs_general::LanguagePrefsView>,
-    theming: Entity<crate::prefs_general::ThemingPrefsView>,
+    theming: Entity<crate::theming::ThemingPrefsView>,
     env_profile: Entity<crate::prefs_general::EnvProfilePrefsView>,
     labs: Entity<crate::prefs_general::LabsPrefsView>,
     updates: Entity<crate::prefs_general::UpdatesPrefsView>,
@@ -287,8 +293,8 @@ impl PreferencesView {
         let focus = if window.focused(cx).is_some() && !self.focus.is_focused(window) { serde_json::json!({ "kind": "other" }) } else { serde_json::json!({ "kind": "none" }) };
         // The sections are separate views drawn in any order: listed as the page shows them.
         const PAGE_ORDER: [&str; 15] = ["Language", "Theming", "Decimal format", "Units", "Mouse controls", "Environment profile settings", "Part Studio settings", "Assembly settings", "Keyboard shortcuts", "Shortcut toolbars", "Toolbars", "Drawings", "Material libraries", "User export rules", "Noshape Labs"];
-        // Updates (noshape's own: no Onshape counterpart) is left out.
-        let mut fields: Vec<serde_json::Value> = crate::ui_script::take_fields().into_iter().filter(|f| !f["label"].as_str().is_some_and(|l| l.starts_with("Updates › "))).collect();
+        // Updates and the look (noshape's own: no Onshape counterpart) are left out.
+        let mut fields: Vec<serde_json::Value> = crate::ui_script::take_fields().into_iter().filter(|f| !f["label"].as_str().is_some_and(|l| l.starts_with("Updates › ") || l.starts_with("Look › "))).collect();
         fields.sort_by_key(|f| {
             let section = f["label"].as_str().and_then(|l| l.split(" › ").next()).unwrap_or_default();
             PAGE_ORDER.iter().position(|s| *s == section).unwrap_or(PAGE_ORDER.len())
@@ -343,6 +349,7 @@ impl PreferencesView {
             }
         })];
         let saved = ListPrefs::load();
+        crate::theming::follow_system(window, cx).detach();
         let mut this = Self {
             focus: cx.focus_handle(),
             page,
@@ -368,7 +375,7 @@ impl PreferencesView {
             units: cx.new(|_| crate::units_prefs::UnitsPrefsView::new()),
             decimal: cx.new(|_| crate::units_prefs::DecimalPrefsView::default()),
             language: cx.new(|_| crate::prefs_general::LanguagePrefsView::default()),
-            theming: cx.new(|_| crate::prefs_general::ThemingPrefsView::default()),
+            theming: cx.new(|cx| crate::theming::ThemingPrefsView::new(cx)),
             env_profile: cx.new(|_| crate::prefs_general::EnvProfilePrefsView::default()),
             labs: cx.new(|_| crate::prefs_general::LabsPrefsView),
             updates: cx.new(|_| crate::prefs_general::UpdatesPrefsView),
