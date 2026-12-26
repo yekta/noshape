@@ -36,13 +36,14 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 **The lead's order (12-26 ~16:57):** 1. qa's tickets from its new-look check, where the new look behaves unlike Classic: before everything else here (none yet at 16:58). 2. Thin faces: live2's strip-face t2 and strip-face2; if they agree with the rule, finish with the test of hover and click at every width. 3. psui-bom on ymini after design's run; it goes into the 05:00 cut only if green and queued by 22:00, not rushed. 4. mustB is read; then the replays on spark.
 
-**psui-next9 = e803846a61** (worktree psui-bom, on main), NOT compiled yet, synced to ymini agents/psui-bom/src at 16:55. Its commits, oldest first:
-1. 8fad1cb98c the BOM table's rows (menu, lit parts, CSV message; new: a part selected elsewhere scrolls its row into view, from live's own code, scrollToSelectedRow).
-2. 709144d0ed Apply named position's messages.
-3. 57225c1787 part edges, planes and the Origin stay selected after the sketch's check mark.
-4. bacd244daa a subassembly locked at a named position stays locked there when the position is renamed (app and op, e2e in assembly_instance_menu).
-5. e803846a61 thin faces, LAST, held back until live2's second takes are in (hm1226-strip-face t2 was recording at 16:55, strip-face2 is queued). See its test fail once without `face_beside_edges`.
-Unit **psui-nxe** (nxe.log) waits for ymini: ticket 55062 is set aside by the lead until after H's timing and design's run. A mend before it starts = commit + rsync to ymini agents/psui-bom/src. **ymini's ~/noshape-host/agents/psui-undo now belongs to psui-bom (its src and target): don't delete it in a cleanup** (lead, 16:5x). spark's ~/agents/psui-undo is the cylinder drag's until CY-DONE. The local worktree psui-undo and vibe2's copy are deleted.
+**psui-next9 = a99d954d79** (worktree psui-bom, on main), first run on ymini red (ended 17:18), mended, running again. Its commits, oldest first:
+1. 23300e34c3 the BOM table's rows (menu, lit parts, CSV message; new: a part selected elsewhere scrolls its row into view, from live's own code, scrollToSelectedRow).
+2. dd3e60f18d Apply named position's messages.
+3. 0daceac251 part edges, planes and the Origin stay selected after the sketch's check mark.
+4. 6e14e88515 a subassembly locked at a named position stays locked there when the position is renamed (app and op, e2e in assembly_instance_menu).
+5. a99d954d79 thin faces, LAST, held back until live2's second takes are in (hm1226-strip-face t2 was recording at 16:55, strip-face2 is queued). See its test fail once without `face_beside_edges`.
+**First run (17:18, rc 1):** part-studio-ui didn't compile (`Copy` is an action's name there), so its tests, the thin faces' too, haven't run yet; assembly-ui 330 passed, 2 of my own tests failed (the linked part's Extrude got an unknown `name`; the test applied a named position before the assembly was evaluated again); clippy one line; coverage.rs didn't see the BOM menu's labels, which are literal now. All mended in the commits they belong to. ops' live::tests::a_dropped_server_ends_its_thread failed as well: not touched by this branch, see whether it fails again. Green before: app-core, model-data, assembly, scene.
+Unit **psui-nxe** (nxe.log, new run queued on ymini 17:2x; run.sh = /root/psui-scratch/run3.sh: clippy, docs, assembly-ui, part-studio-ui, ops). A mend before it starts = commit + rsync to ymini agents/psui-bom/src. **ymini's ~/noshape-host/agents/psui-undo now belongs to psui-bom (its src and target): don't delete it in a cleanup** (lead, 16:5x). spark's ~/agents/psui-undo is the cylinder drag's until CY-DONE. The local worktree psui-undo and vibe2's copy are deleted.
 
 **A plain click on a thin face (hm1226-strip-faceoff t1, one take, read):** with no dialog the face is taken at 20.5 px, from 10.3 px down an edge: the front one down to 4.08 px, the upper one at 3.05 px; the hover always names the same. Ticket PICK-THIN-FACE has both limits; the new test a_plain_click_on_a_thin_step_takes_its_edge (in commit 5) puts the pointer as far from the step's middle as live's.
 
