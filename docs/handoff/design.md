@@ -1,4 +1,22 @@
-# design: current state (2026-12-26 13:49 UTC)
+# design: current state (2026-12-26 14:33 UTC)
+
+## STATE 14:33 UTC (wins over everything below)
+- **Screens: full tests on ymini green (2,371 passed, 0 failed, 19 ignored), clippy clean**, of `design-screens-land` `61428ca35a`. Left before the land: r2
+  on spark (unit `design-cmp6`, about 16:00), one replay with all fixes (apps `cbase8` and `ring8` are built), then merge main and land.
+  By 21:00 tell the lead if r2 can't run in time. `mtm`, `frozenm`, `sw1` below are done and gone.
+- **Look switch = `46a674b638`** (parked/design-switch): clippy's two findings fixed; docs/THEMES.md has its guide (make one, what to change first, how
+  values are written, when something is wrong) and two finished themes, `sand.toml` (light) and `midnight.toml` (dark), which "Open the folder for your own
+  themes" puts into an empty folder beside my-theme.toml. A test reads both and finds no contrast shortfall. Theme's 21 tests pass here; Preferences' change
+  (theming.rs, a loop over `EXAMPLES`) is in the queued run: unit `design-sw2` (ymini2, set aside by the lead; its copy there is up to date) -> `sw2.out`.
+- App of the switch for spark: unit `design-swapp` -> `ringsw.log`, spark `~/tmp/design/ringsw`. Then `~/tmp/design/sw.sh` there through `~/bin/slot`:
+  pictures of the Preferences page (new light, new dark, Classic), one document through all looks, Sand and Midnight. Look at them, paths to the lead.
+- **Typed-in looks = `cb9bf90e20`** (agent/design-after, parked/design-after): guard outside crates/ui and crates/theme **5,178 -> 4,824** (11,713 at the
+  start). Line heights (`text_line`), shadows (`control_/popup_/dialog_/small_/menu_/large_shadow`), faded controls, code faces (`mono`) come from the theme;
+  Classic's own stay, with a test. New in tools/typed-looks.py, so it can be run again after a rebase. Left: colour 1,498 (about 240 of them the user's
+  swatches, note colours and thickness scale), size 2,552 (widths, places, pictures), height 602, radius 42 (mostly look's crates), ring 36 (tab marks).
+  First compile and all ui tests: unit `design-da1` (ymini) -> `da1.out`. Then pictures: shadows and faded buttons change slightly in the new look.
+  Not told yet: look, that the script touched preferences-ui, start-ui, history-ui, release-ui, feature-studio-ui.
+
 
 ## TYPED-IN LOOKS (lead 13:41; state 13:49 UTC): `agent/design-after` = `parked/design-after` = `c26f51be36`, NOT compiled
 - The guard outside crates/ui and crates/theme: 11,713 before, 5,580 after; the guard itself also counted 402 looks that already come from
@@ -11,10 +29,6 @@
   need their words, then UPDATE_DOCS for docs/THEMES.md.
 - Colours left: tables of colours (thickness, appearance, note colours: content, not look), then 094174, 777777, cfdbe5, aa252d, dee2e6,
   d0dbe5, e8f1fb. Typed colours follow every theme anyway through `[bridge-hex]`; 30 rare ones (62 uses, 000000 most) are in no theme's table.
-- NOT done: docs/THEMES.md's user part and the two finished example themes (on design-switch; its Fonts line still says "the first counts":
-  it is the first installed one). Next: that, then shadows (82), rings (36), opacities, heights.
-- The screens' clippy (mcm, ymini2) is through: 0 problems. mtm (tests, ymini) still waits; it reads scratch `frozenm`. `frozen` and `frozenb`
-  are deleted (lead 13:53): make `frozen` again with `git archive agent/design-screens` before cx.sh or park.sh.
 
 ## LOOK SWITCH (lead 12:43; branch `agent/design-switch`, worktree design-switch, on `design-screens-land`): the plan
 **State 13:15: written with its tests, NOT compiled** (`5ee16d56e8`, three commits on `design-screens-land`, parked/design-switch; chk.sh passes). Clippy of theme, scene, app-core, ops, preferences-ui, start-ui
