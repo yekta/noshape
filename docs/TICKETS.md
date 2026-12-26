@@ -45,6 +45,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 - [ ] P2 **GDT-SYMBOL-FONT (lead to route)** (side: ours; Classic too): the Geometric tolerance dialog writes its symbols (position, flatness and the others) as text, and none of the bundled fonts has them: a system without a symbol font of its own shows an empty box (seen in the pictures from spark). Draw them as our own icons, or bundle a font with a free licence.
 
+## qa 12-26: what the update check leaves out
+
+- [ ] P2 **UPDATE-CHECK-DOCUMENT (lead to route)** (side: the test; the lead 12-26, for the release after v0.4.116): the update check of release.yml and qa-os.yml (.github/release/check_restart.py) makes its document empty with `document_create`, so "reopened 1 document(s)" says nothing about its content. Wanted on all three systems, Windows first: the old version makes and saves a part (a sketch, an extrude) and a drawing of it; after the update the new version opens it, every feature is Ok, and the part (`render_image`) and the drawing (`drawing_export` to PNG) are drawn as the old version draws them, with a screenshot of each. The steps are in qa's relopen.py (/root/qa-scratch/bin), which does this today with the released CLIs on Linux and macOS.
+
 ## qa 12-25 20:3x: what is left of the section and detail takes and of hm1224-lowlevel on main 0f18f2f710 (app, spark)
 
 Same in v0.4.114 and v0.4.115 unless said. hm1225-drw-sectmid matches now (fbfd15c8d9); a line's end leaves nothing selected (30809ee818) and a detail circle's
