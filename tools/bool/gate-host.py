@@ -690,6 +690,15 @@ def hollows_lost(base, new):
     return lost
 
 
+def made_up(kbin):
+    """The made-up bodies' Shells against their table (the kernel's tests/data/shell/hollows): (how many, those not as
+    expected); lead 12-26, in the gate for good."""
+    r = subprocess.run([kbin, "shell::made_up_shells_keep_their_hollows", "--exact", "--ignored", "--nocapture"], capture_output=True, text=True, timeout=3600)
+    n = re.search(r"^HOLLOWS (\d+) Shells, (\d+) not", r.stdout, re.M)
+    wrong = [" ".join(l.split("\t")[1:]) for l in r.stdout.splitlines() if l.startswith("HOLLOWS\t")]
+    return int(n[1]) if n else 0, wrong if r.returncode == 0 or wrong else [f"the run ended with {r.returncode}"]
+
+
 def shells(kbin, out, role):
     """The Shell corpus with ours and with OCCT's alone: the shells whose results differ, and how many shells. Ours'
     results stay in OUT/bodies-ROLE."""
@@ -1038,6 +1047,7 @@ def main():
             sh = (base_d, new_d, count, base_o, new_o)
             bodies = [shell_bodies(a.shells[1], f"{a.out}/bodies-{r}") for r in ("base", "new")]
             hollow = {"lost": hollows_lost(*bodies), "read": [len(b) for b in bodies], "ok": [sum(v != "err" for v in o.values()) for o in (base_o, new_o)]}
+            hollow["made_up"] = made_up(a.shells[1])
             if ssp:
                 ssp[0].update(corpus_speed(a.shells[0], a.shells[1], a.out))
         if a.part:
@@ -1116,8 +1126,12 @@ def main():
                 why.append(f"{len(lost)} shells take less out than main's: " + "; ".join(f"{k} ({v})" for k, v in lost.items()))
             if blind:
                 why.append(f"the shells' bodies weren't all read: {hollow.get('read')} of {hollow.get('ok')}")
+            many, off = hollow.get("made_up") or (0, [])
+            if off or count and many < 500:
+                why.append(f"of {many} made-up Shells {len(off)} not as their table has them: " + "; ".join(off[:20]))
+                blind = True
             if not lost and not blind:
-                info.append(f"shells' hollows: none lost in {(hollow.get('read') or [0, 0])[1]} built shells")
+                info.append(f"shells' hollows: none lost in {(hollow.get('read') or [0, 0])[1]} built shells, nor in {many} made-up ones")
             if (worse or lost or blind or count == 0 and here) and verdict != "FAIL":
                 verdict = "FAIL"
         # (Main's saved documents: none when both sides' suites are one build, which then can't differ.)

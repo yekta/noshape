@@ -994,24 +994,82 @@ fn an_outward_wall_goes_on_past_a_smooth_opening_as_live() {
 /// the second with nothing joining it to the opening (the offset sheets leave it solid, the slabs take it out).
 #[test]
 fn a_block_nothing_joins_to_the_opening_is_hollowed_too() {
-    let blocks = [([0.0; 3], [0.04; 3]), ([0.04, 0.0185, 0.0185], [0.05, 0.0215, 0.0215]), ([0.05, 0.0, 0.0], [0.09, 0.04, 0.04])];
-    let [a, neck, b] = blocks.map(|(from, to)| bx(from, to));
-    let fuse = |a: &Shape, b: &Shape| boolean(BooleanOp::Fuse, std::slice::from_ref(a), std::slice::from_ref(b), &BooleanOptions::default()).unwrap().shape;
-    let s = fuse(&fuse(&a, &neck), &b);
-    let upright = |s: &Shape, x: f64| edges_where(s, |i| (i.start.z - i.end.z).abs() > 0.03 && (i.start.x - x).abs() < 1e-9 && i.start.y.abs() < 1e-9);
-    let s = fillet(&s, &upright(&s, 0.0), 0.01).unwrap().shape;
-    let s = fillet(&s, &upright(&s, 0.09), 0.001).unwrap().shape;
-    let round = faces_where(&s, |c| c.x < 0.009 && c.y < 0.009);
-    assert_eq!(round.len(), 1);
-    let flat = faces_where(&s, |c| c.x < 0.04 && c.z.abs() < 1e-9);
-    assert_eq!(flat.len(), 1);
+    // (The blocks' widths along x, a neck between each two; the last one's hollow 0.08 and 0.12 of the opened one's.)
+    let row = |widths: &[f64]| {
+        let (mut s, mut x) = (bx([0.0; 3], [0.04; 3]), 0.04);
+        for w in widths {
+            for part in [bx([x, 0.0185, 0.0185], [x + 0.01, 0.0215, 0.0215]), bx([x + 0.01, 0.0, 0.0], [x + 0.01 + w, 0.04, 0.04])] {
+                s = boolean(BooleanOp::Fuse, &[s], &[part], &BooleanOptions::default()).unwrap().shape;
+            }
+            x += 0.01 + w;
+        }
+        let upright = |s: &Shape, x: f64| edges_where(s, |i| (i.start.z - i.end.z).abs() > 0.03 && (i.start.x - x).abs() < 1e-9 && i.start.y.abs() < 1e-9);
+        let s = fillet(&s, &upright(&s, 0.0), 0.01).unwrap().shape;
+        fillet(&s, &upright(&s, x), 0.001).unwrap().shape
+    };
     let by_flat = 36.0 * 36.0 * 38.0 - (64.0 - 16.0 * std::f64::consts::PI) * 38.0;
-    for (opened, first) in [(round, 47179.4334), (flat, by_flat)] {
-        let r = shell_solid(&s, &opened, 0.002, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
-        assert!(r.is_valid());
-        let hollow = (vol(&s) - vol(&r)) * 1e9;
-        assert!((hollow - first - 46656.0).abs() < 0.1, "{hollow}, not {first} and 46656");
+    for widths in [&[0.04][..], &[0.007], &[0.0085], &[0.04, 0.04]] {
+        let s = row(widths);
+        let round = faces_where(&s, |c| c.x < 0.009 && c.y < 0.009);
+        let flat = faces_where(&s, |c| c.x < 0.04 && c.z.abs() < 1e-9);
+        assert_eq!((round.len(), flat.len()), (1, 1));
+        let others: f64 = widths.iter().map(|w| 36.0 * 36.0 * (w * 1e3 - 4.0)).sum();
+        for (opened, first) in [(round, 47179.4334), (flat, by_flat)] {
+            let r = shell_solid(&s, &opened, 0.002, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+            assert!(r.is_valid());
+            assert_eq!(r.solids()[0].count(ShapeType::Shell), 1 + widths.len());
+            let hollow = (vol(&s) - vol(&r)) * 1e9;
+            assert!((hollow - first - others).abs() < 0.1, "{widths:?}: {hollow}, not {first} and {others}");
+        }
     }
+}
+
+/// Made-up bodies (blocks joined by necks and webs, with voids, a rounded hole; tests/data/shell/hollows), each opened
+/// at each of its faces, 1 and 2 mm in and out: every Shell's volume and shells as in expected.tsv, so that none leaves
+/// a hollow solid unseen. Run by tools/bool/gate-host.py. A line is changed there only once its new body is known right.
+#[test]
+#[ignore = "T2: some 500 Shells"]
+fn made_up_shells_keep_their_hollows() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell/hollows");
+    let table = std::fs::read_to_string(dir.join("expected.tsv")).unwrap_or_default();
+    let expected: std::collections::HashMap<&str, &str> = table.lines().filter_map(|l| l.split_once('\t')).collect();
+    let mut bodies: Vec<_> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().path()).filter(|p| p.extension().is_some_and(|x| x == "brep")).collect();
+    bodies.sort();
+    let cases: Vec<_> = bodies
+        .iter()
+        .flat_map(|b| {
+            let faces = read_brep(b).unwrap().faces().len();
+            (0..faces).flat_map(move |f| [(ShellSide::Inside, 1), (ShellSide::Inside, 2), (ShellSide::Outside, 1), (ShellSide::Outside, 2)].map(|(side, mm)| (b, f, side, mm)))
+        })
+        .collect();
+    let (next, wrong) = (std::sync::atomic::AtomicUsize::new(0), std::sync::Mutex::new(0));
+    std::thread::scope(|s| {
+        for _ in 0..3 {
+            s.spawn(|| {
+                while let Some(&(b, f, side, mm)) = cases.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)) {
+                    let name = format!("{} face {f} {side:?} {mm} mm", b.file_stem().unwrap().to_string_lossy());
+                    let part = read_brep(b).unwrap();
+                    let ours = match shell_solid(&part, &part.faces()[f..=f], mm as f64 * 1e-3, side, ShellMethod::Auto) {
+                        Ok(r) => format!("{:.2} mm3 {} bodies {} shells", vol(&r.shape) * 1e9, r.shape.solids().len(), r.shape.count(ShapeType::Shell)),
+                        Err(_) => "error".into(),
+                    };
+                    let told = expected.get(name.as_str()).copied().unwrap_or("nothing");
+                    let volume = |t: &str| t.split_once(" mm3 ").and_then(|(v, rest)| Some((v.parse::<f64>().ok()?, rest.to_string())));
+                    let same = match (volume(told), volume(&ours)) {
+                        (Some((a, x)), Some((b, y))) => x == y && (a - b).abs() < 0.05,
+                        _ => told == ours,
+                    };
+                    if !same {
+                        *wrong.lock().unwrap() += 1;
+                        println!("HOLLOWS\t{name}\t{ours}\t(expected {told})");
+                    }
+                }
+            });
+        }
+    });
+    let wrong = wrong.into_inner().unwrap();
+    println!("HOLLOWS {} Shells, {wrong} not as expected", cases.len());
+    assert!(cases.len() >= 500 && expected.len() == cases.len() && wrong == 0);
 }
 
 /// Spheres, tori and free-form faces taken directly: the tub's, the rounded pocket's and the free-form corner's Shell
