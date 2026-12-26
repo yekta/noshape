@@ -148,7 +148,7 @@ fn select(id: &'static str, value: &str, open: bool, width: f32, options: Vec<St
 }
 
 fn option(id: SharedString, text: &'static str) -> Stateful<Div> {
-    div().id(id).px(noshape_ui::room(10.)).py(noshape_ui::room(4.)).text_size(noshape_ui::text_step(14.)).cursor_pointer().map(noshape_ui::list_item).map(|d| noshape_ui::page_option(d, false, rgb(0x1e90ff), gpui_kit::rgb_static(0xffffff))).child(text)
+    div().id(id).px(noshape_ui::room(10.)).py(noshape_ui::room(4.)).text_size(noshape_ui::text_step(14.)).cursor_pointer().map(noshape_ui::menu_row).map(|d| noshape_ui::page_option(d, false, rgb(0x1e90ff), gpui_kit::rgb_static(0xffffff))).child(text)
 }
 
 /// A 34 px bordered box of the flow chart (inputs and previews).

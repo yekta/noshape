@@ -2389,7 +2389,7 @@ impl StartView {
                                     ),
                             )
                             .child(div().size(px(30.)).flex().items_center().justify_center().border_1().border_l_0().border_color(rgb(0xaaaaaa)).rounded_r(px(noshape_ui::t().radius.popup)).map(noshape_ui::pane_button).child(crate::assets::icon("search", 20., cx)))
-                            .when(self.history_filter.read(cx).is_open(), |d| d.child(deferred(div().absolute().top(px(31.)).right(px(0.)).child(self.history_filter.clone())).with_priority(2)))
+                            .when(self.history_filter.read(cx).is_open(), |d| d.child(deferred(crate::ui::popup_under_right(31., 0.).child(self.history_filter.clone())).with_priority(2)))
                     },
                 )
                 .child({
@@ -4635,7 +4635,7 @@ impl Render for StartView {
             .when(self.adv_open, |d| {
                 let b = self.adv_anchor.get();
                 d.child(
-                    deferred(anchored().position(point(b.left(), b.bottom() + px(1.))).child(div().on_mouse_down_out(cx.listener(|this, e: &MouseDownEvent, _, cx| {
+                    deferred(anchored().position(point(b.left(), b.bottom() + noshape_ui::menu_gap(1.))).child(div().on_mouse_down_out(cx.listener(|this, e: &MouseDownEvent, _, cx| {
                         // A press on the ▾ leaves it to the caret's toggle (live docs-adv-open: it closes).
                         let caret = this.adv_anchor.get();
                         let on_caret = caret.contains(&e.position) && e.position.x >= caret.right() - px(20.);
@@ -5365,7 +5365,7 @@ impl LabelPick {
         let matches: Vec<String> = self.all.iter().filter(|l| !chosen.contains(l) && (query.is_empty() || l.to_lowercase().contains(&query))).cloned().collect();
         let mut col = v_flex().relative().child(field);
         if focused && !none {
-            let mut list = v_flex().absolute().top(px(36.)).left_0().right_0().py(px(4.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(rgb(0xcccccc)).bg(rgb(0xffffff)).shadow_md().map(noshape_ui::page_menu);
+            let mut list = noshape_ui::under(v_flex().absolute(), 36.).left_0().right_0().py(px(4.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(rgb(0xcccccc)).bg(rgb(0xffffff)).shadow_md().map(noshape_ui::page_menu);
             if matches.is_empty() {
                 list = list.child(noshape_ui::empty_line(div().h(noshape_ui::md(27.)).px(px(10.)).flex().items_center().text_size(px(14.)).text_color(pal.text_muted)).child("No matching labels"));
             }
@@ -5380,7 +5380,7 @@ impl LabelPick {
                         .cursor_pointer()
                         .text_size(px(14.))
                         .text_color(pal.text)
-                        .map(noshape_ui::list_item)
+                        .map(noshape_ui::menu_row)
                         .hover(|d| d.bg(rgb(0xeaeaea)))
                         .child(os::page_icon(os::GLYPH_LABEL, 16., pal.text, cx))
                         .child(l.clone())

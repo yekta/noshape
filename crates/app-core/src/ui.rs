@@ -1241,6 +1241,12 @@ pub fn popup_under(own: f32) -> Div {
     if noshape_ui::floating() { popup_anchor() } else { div().absolute().top(px(own)).left_0() }
 }
 
+/// The same in line with the button's right edge, for a popup wider than its button at a panel's right side; Classic
+/// hangs it `own` px under the parent's top, `right` px from its right edge.
+pub fn popup_under_right(own: f32, right: f32) -> Div {
+    noshape_ui::under(div().absolute(), own).right(px(if noshape_ui::floating() { 0. } else { right }))
+}
+
 /// A single-color glyph (chevrons, carets): an app icon drawn as a mask
 /// tinted with `color`.
 pub fn glyph(name: &str, size: f32, color: impl Into<Hsla>) -> Svg {

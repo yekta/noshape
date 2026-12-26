@@ -391,6 +391,16 @@ pub fn menu_gap(own: f32) -> Pixels {
     px(if floating() { t().space.xs } else { own })
 }
 
+/// An absolute popup a menu's gap under the box it is placed in; Classic puts it `own` px under that box's top.
+pub fn under<E: Styled>(popup: E, own: f32) -> E {
+    if floating() { popup.top_full().mt(menu_gap(0.)) } else { popup.top(px(own)) }
+}
+
+/// The same over the box; Classic puts it `own` px over its bottom.
+pub fn over<E: Styled>(popup: E, own: f32) -> E {
+    if floating() { popup.bottom_full().mb(menu_gap(0.)) } else { popup.bottom(px(own)) }
+}
+
 /// Room inside a thing or beside its neighbour: the new look's step for it, `own` in Classic.
 pub fn room(own: f32) -> Pixels {
     let step = &t().space;

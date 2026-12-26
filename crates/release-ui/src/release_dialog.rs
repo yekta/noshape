@@ -223,7 +223,7 @@ impl AddItemsDialog {
                 ),
         );
         if menu_open {
-            let item = |id: &'static str, label: &'static str| div().id(id).px(noshape_ui::room(10.)).py(noshape_ui::room(4.)).text_size(noshape_ui::text_step(13.)).cursor_pointer().map(noshape_ui::list_item).hover(|d| d.bg(pal.row_hover)).child(label);
+            let item = |id: &'static str, label: &'static str| div().id(id).px(noshape_ui::room(10.)).py(noshape_ui::room(4.)).text_size(noshape_ui::text_step(13.)).cursor_pointer().map(noshape_ui::menu_row).hover(|d| d.bg(pal.row_hover)).child(label);
             let defaults = cfg.defaults();
             col = col.child(
                 v_flex()
@@ -1720,7 +1720,7 @@ impl ReleaseDialog {
                 .when(taken, |d| d.text_color(pal.text_muted))
                 .when(!taken, |d| {
                     let me = me.clone();
-                    d.cursor_pointer().map(noshape_ui::list_item).hover(|d| d.bg(pal.row_hover)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    d.cursor_pointer().map(noshape_ui::menu_row).hover(|d| d.bg(pal.row_hover)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         let list = if approvers { &mut this.approvers } else { &mut this.observers };
                         if !list.contains(&me) {
                             list.push(me.clone());
@@ -1729,7 +1729,9 @@ impl ReleaseDialog {
                         cx.notify();
                     }))
                 });
-            deferred(anchored().child(v_flex().mt(px(32.)).w(px(380.)).bg(pal.panel).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(noshape_ui::corner(3.)).shadow_md().map(noshape_ui::page_menu).child(row))).with_priority(2)
+            let menu = v_flex().when(!noshape_ui::floating(), |d| d.mt(px(32.))).w(px(380.)).bg(pal.panel).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(noshape_ui::corner(3.)).shadow_md().map(noshape_ui::page_menu).child(row);
+            let menu = deferred(anchored().child(menu)).with_priority(2);
+            if noshape_ui::floating() { crate::ui::popup_anchor().child(menu).into_any_element() } else { menu.into_any_element() }
         });
         v_flex()
             .gap(noshape_ui::room(4.))
@@ -2071,7 +2073,7 @@ impl Render for ReleaseDialog {
                 // Bootstrap dropdown-menu-end: View audit log, View workflow
                 // (every candidate has a published workflow; not once discarded).
                 // Deferred: the table below would paint over it.
-                d.child(div().absolute().top(px(32.)).right_0().child(deferred(anchored().anchor(Anchor::TopRight).child(
+                d.child(crate::ui::popup_under_right(32., 0.).child(deferred(anchored().anchor(Anchor::TopRight).child(
                     v_flex()
                         .id("rel-overflow-menu")
                         .occlude()
@@ -2091,7 +2093,7 @@ impl Render for ReleaseDialog {
                                 .text_color(pal.text)
                                 .whitespace_nowrap()
                                 .cursor_pointer()
-                                .map(noshape_ui::list_item)
+                                .map(noshape_ui::menu_row)
                                 .hover(|d| d.bg(gpui_kit::rgb(0xe9ecef)))
                                 .child("View audit log")
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -2110,7 +2112,7 @@ impl Render for ReleaseDialog {
                                 .text_color(pal.text)
                                 .whitespace_nowrap()
                                 .cursor_pointer()
-                                .map(noshape_ui::list_item)
+                                .map(noshape_ui::menu_row)
                                 .hover(|d| d.bg(gpui_kit::rgb(0xe9ecef)))
                                 .child("View workflow")
                                 .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
@@ -2653,11 +2655,11 @@ impl Render for ReleaseDialog {
                             cx.notify();
                         })))
                         .when(open, |d| {
-                            let item = |id: &'static str, label: &'static str| div().id(id).px(noshape_ui::room(12.)).py(noshape_ui::room(6.)).text_size(noshape_ui::text_step(13.)).text_color(pal.accent).cursor_pointer().map(noshape_ui::list_item).hover(|d| d.bg(gpui_kit::rgb(0xf2f2f2))).child(label).map(|d| crate::ui_script::mark(d, move || format!("menu:{label}")));
+                            let item = |id: &'static str, label: &'static str| div().id(id).px(noshape_ui::room(12.)).py(noshape_ui::room(6.)).text_size(noshape_ui::text_step(13.)).text_color(pal.accent).cursor_pointer().map(noshape_ui::menu_row).hover(|d| d.bg(gpui_kit::rgb(0xf2f2f2))).child(label).map(|d| crate::ui_script::mark(d, move || format!("menu:{label}")));
                             d.child(
                                 v_flex()
                                     .absolute()
-                                    .bottom(px(34.))
+                                    .map(|d| noshape_ui::over(d, 34.))
                                     .left_0()
                                     .w(px(130.))
                                     .bg(gpui_kit::rgb(0xffffff))
@@ -2739,12 +2741,12 @@ impl Render for ReleaseDialog {
                                 cx.notify();
                             })))
                             .when(open, |d| {
-                                let item = |id: &'static str, label: &'static str| div().id(id).px(noshape_ui::room(12.)).py(noshape_ui::room(6.)).text_size(noshape_ui::text_step(13.)).text_color(pal.accent).cursor_pointer().map(noshape_ui::list_item).hover(|d| d.bg(gpui_kit::rgb(0xf2f2f2))).child(label).map(|d| crate::ui_script::mark(d, move || format!("menu:{label}")));
+                                let item = |id: &'static str, label: &'static str| div().id(id).px(noshape_ui::room(12.)).py(noshape_ui::room(6.)).text_size(noshape_ui::text_step(13.)).text_color(pal.accent).cursor_pointer().map(noshape_ui::menu_row).hover(|d| d.bg(gpui_kit::rgb(0xf2f2f2))).child(label).map(|d| crate::ui_script::mark(d, move || format!("menu:{label}")));
                                 let reject_view = cx.entity();
                                 d.child(
                                     v_flex()
                                         .absolute()
-                                        .bottom(px(34.))
+                                        .map(|d| noshape_ui::over(d, 34.))
                                         .right_0()
                                         .w(px(110.))
                                         .bg(gpui_kit::rgb(0xffffff))
