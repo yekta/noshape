@@ -122,6 +122,34 @@ fn a_saved_look_shows_in_every_open_window_and_is_kept(cx: &mut TestAppContext) 
     assert!(!view_look::new_look());
 }
 
+/// The new look paints its ground and the 3D view's picture behind everything: a fill as large as the window over them
+/// leaves an open document empty.
+#[gpui::test]
+fn nothing_covers_an_open_documents_view_after_a_switch(cx: &mut TestAppContext) {
+    if !run_alone(module_path!(), "nothing_covers_an_open_documents_view_after_a_switch", None) {
+        return;
+    }
+    open(cx);
+    let document = cx.update(|cx| crate::os_menu::open_window(gpui_kit::WindowOptions::default(), cx, |_, cx| cx.new(|_| Other { drawn: None }))).unwrap().0;
+    let show = |look: Look| {
+        noshape_ops::prefs::set_look(look);
+        cx.update(reload);
+        cx.run_until_parked();
+        let mut window = VisualTestContext::from_window(document, cx);
+        window.update(|window, _| {
+            let whole = window.viewport_size().scale(window.scale_factor());
+            let mut fills: Vec<_> = window.painted_quads().into_iter().filter(|q| q.bounds.size == whole && !q.background.is_transparent()).collect();
+            fills.sort_by_key(|q| q.order);
+            fills.into_iter().map(|q| q.background).collect::<Vec<_>>()
+        })
+    };
+    let classic = show(Look::Classic);
+    assert_eq!(classic.len(), 1, "Classic's page: {classic:?}");
+    let ground = show(Look::New);
+    assert_eq!(ground, [noshape_ui::paint(noshape_ui::t().surface.app).into()], "the ground alone");
+    assert_eq!(show(Look::Classic), classic, "back in Classic");
+}
+
 #[gpui::test]
 fn what_an_agent_saves_shows_at_once_and_the_page_follows(cx: &mut TestAppContext) {
     if !run_alone(module_path!(), "what_an_agent_saves_shows_at_once_and_the_page_follows", None) {
