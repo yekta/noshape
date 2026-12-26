@@ -1,29 +1,26 @@
 # core: state
 
-(12-26 15:29; written by core)
+(12-26 15:57; written by core)
 
 ## Now (logs in /root/core-scratch/p47, units core-<name>; a waiter: wait.sh <unit> <log>)
-Order for the 05:00 cut, queued by 23:00: session fix and rail fix (**both on main**), then the ue470 fillet, the swallowed chamfer, the copies. core-parity-lists is queued (39ed6458, worktree core-plist).
-- **ue470, first results in e1.log (15:25, ymini holds my slot):** both ends at R12 give -2463.287 mm3, as live; front + back R12 now builds too (-3694.93, 6 faces, valid); every other case as before. Parity, shapes, times and the changed features still to come.
-- **FILLET-UE470-TWO-EDGES (P1): written, not run.** Worktree core-ue470, branch core-ue470-land (= parked/core-ue470): `round_overrun` refuses fillets past an unpicked edge only where the two rounds also meet; the chamfer's rule stays until
-  live2 answers (hm1226-lowwall, relay). Crate tests on spark: unit core-u2, u2.log ("## T1 DONE"). Case, parity, shapes, times on ymini against main + session + rail: .u1.sh, run in e1's place in the queue, so its log is **e1.log**
-  ("## U1 DONE"; case.py: both ends at R12 must give -2463.287 mm3, volumes and faces of v and u beside each other).
-  Lead: the change only turns an Error into Ok, so check every one that changes (closed body, both rounds at full radius, no other face gone) and send the lead document, feature, volume before and after. 65 fillet / chamfer Errors stand in 14 of
-  the 221 documents (core-keep/ss/u/fails.py lists them). Lands without asking when that's right.
-- **e1.log now ends with a list "# changed features"** (ss/u/chk.py: every feature with another status, its parts before and after with valid, faces gone, new faces with radius and area): the Error to Ok list for the lead, who waits for it.
-- **Swallowed chamfer: parity's cause is known** (told the lead 15:05). The side without it didn't find tests/parity-models/unscored.json (its build folder was gone) and scored the eight models that list leaves out: 271 more in the sum. Outside
-  those eight only times differ. The one model line that seemed to move, c2-cov2-isocline-query-tag, is 16 of 16 on both sides: my filter drops lines that name slowest features, and on one side it named none.
-  **What decides it:** the same ymini ticket goes on after ue470 with the final code, c = v + core-swal-land's direct.rs: v's parity again (v2) and c's, "## C PARITY DONE", then times and shapes, "## C DONE" (all in e1.log; core-keep/ss/c/app.sh).
-  Lines of v, v2 and c alike, 0 slower, 0 shapes differ: start core-scratch/p47/swal.sh in the background (needs both fixes on main), without asking, by 23:00. v and v2 unlike: name the models; the same ones moving alike on c is noise.
-  Compare within one host only. When ymini has the complete set, take .pv.sh out of my waiting ymini2 ticket (first line of .w2.sh in agents/core-mface/src); if ymini2 is first, take the c part out of ymini's.
-- **The list is built into the test program** (include_str!, branch core-parity-lists, worktree core-plist; land log p47/plist-land.log). Older logs checked: of the parity logs of the last 8 days still kept on the hosts (97) and here, only this
-  run and one base run of mine of 12-24 (tmp/core-s4 DB) scored those models. No landing hung on it: the fault only adds the eight on one side. v0.4.117's sums were 16184 on both sides, so without it.
-- 20:30: write to the lead if the ymini2 ticket (78986) hasn't started.
-- **Copies:** the rest of w3.log (w against t, "## W2 DONE w t"), and o1.log (the write test's six parts on spark; the_block_it passed). Then squash 62338b5d0d + fc34b380de + 310d88ea81 (parked/core-sess).
-- **Steps of all 844 faces:** after that ticket, m.log ("## M DONE docs"): set OFFSET_WORK and SLAB_WORK well above what any good result takes, send the lead the limits with that most.
-- c2 (spark): the sections test passes with the fix; the same on main's code must fail (write to bool only if it doesn't), then the model tests of the chamfer, distance one and the slanted plane.
-- Extrude 51 on Infento gave its place on ymini to ue470: queue .e1.sh of core-jumps3 (9584de4fb5) again. x1 (its small cases) passed: 133, 0 failed. **n3 waits for w1, w3, x1 and e1, then checks core-jumps3 out itself: no uncommitted work there.**
-- Worktrees: core-sess, core-rail (remove both with their host copies once landed), core-mface, core-jumps3, core-swal, core-ue470. Over three only until the lands are through.
+On main: session fix, rail fix, core-parity-lists (its worktree and copies are gone). Queued by 23:00 for the 05:00 cut: ue470, swallowed chamfer, copies. Order (lead 15:5x): ue470, FILLET-FOOT-ONE-SIDE, then Infento's Fillet 2.
+- **ue470 (worktree core-ue470, core-ue470-land), measured (e1.log):** both ends at R12 -2463.287 mm3 as live, front + back -3694.93; parity 16196 = 16196 with no other line, shapes 0 of 3702 differ, none of the documents' 65 Errors changes. Four features timed slower
+  (cf-straight-spline 18 and 19, c2-genesis-trunk-hanger 3.7 and 1.5); the new code runs only where a fillet was failing, and they are timed again in turns.
+- **Waits: unit core-cc, cc.log, ymini pid 81777** (the lead put the tickets aside in slotq.aside to order them: right after bool's 53799; if not started by 19:00 write to the lead). About 25 minutes, no build: "## PICKS DONE" = 574 failed fillet picks with v and u, a line CHANGED for each that differs
+  (faces, edges, volume, valid, radii); "## C PARITY DONE" and "## C DONE" = the chamfer's final code; "## FOUR DONE" = the four slower features, three rounds each way round.
+  - Every pick turned Ok closed, both rounds at full radius, no unrelated face gone, and the four not slower: land core-ue470-land without asking, then the list to the lead. One wrong: to the lead first.
+  - Lines of v, v2 and c alike, 0 slower, 0 shapes differ: core-scratch/p47/swal.sh in the background, without asking. v and v2 unlike: name the models; the same ones moving alike on c is noise. A line worse because of the chamfer: don't queue, tell the lead.
+- **FILLET-FOOT-ONE-SIDE (P1): worktree core-foot (parked/core-foot, WIP 6b9bd760f5), never compiled; unit core-f1 on spark, f1.log:** the build, then .fam.py ("## FAM DONE"), then the fillet tests ("## F1 DONE"). Two causes:
+  1. The boss wall's seam lies on the line where the plate's side touches the boss, and OCCT then splits the tool on one side of it only (201.15 mm3 for 184.74). `extended_wall` in blend_section.rs turns the seam away. A bare OCCT split with the seam turned gives 184.736 (core-scratch/scr/spl.cpp).
+  2. Where the boss wall is two faces (plate one way, boss the other), the chain runs along the smooth edge between them into the concave foot arc, and OCCT's result is accepted though invalid. `within_a_surface` in detail.rs stops the chain there.
+  - **How common (v0.4.116, 16 made-up plates, both sides, r 1 and 3, propagation on; core-scratch/bff/fam.py, fam116.txt):** 72 fillets: 20 exact, 24 Ok and wrong (16 or more of them 5,638 to 50,210 mm3 off, some invalid), 28 Errors (every boss touching one side only). A caution: where both sides are in the chain fam.py's "exact" is for one side.
+  - Still to do: read why an invalid body passes op_fillet's check; how many bodies of the corpora change (shapes over 221 documents and the 4889 picks, against main; NOSHAPE_BLEND_DEBUG prints "a wall's seam turned away"); live's 10 faces and 55182.0121 mm3 with bff/b2.py; tests (both sides of the boss, flush with the plate);
+    propagation off gives a flat end at the touching point: right or not is live2's to say (three plates asked in the relay, hm1226-boss-edges). Then parity, shapes, picks, times.
+- Copies: green on ymini2 against w (w3.log: parity alike but for two lines my filter drops, 0 of 3113 features differ, 0 slower). Left: o1.log, the write test's parts on spark (one done). Then squash 62338b5d0d + fc34b380de + 310d88ea81 (parked/core-sess).
+- Steps of all 844 faces: ymini2, waiting (m.log, "## M DONE docs"): set OFFSET_WORK and SLAB_WORK well above what any good result takes, send the lead the limits with that most.
+- c2 (spark): the sections test passes with the fix; the same on main's code must fail (write to bool only if it doesn't), then the model tests. u2 (spark): ue470's crate tests, still in the cargo queue; write only if one fails.
+- Extrude 51 on Infento: queue .e1.sh of core-jumps3 again (its local copy is right). n3 waits for w3, then checks core-jumps3 out itself: no uncommitted work there.
+- **Cleanup (lead):** core-sess: 20 untracked scripts of mine, nothing tracked changed; its spark copy is in use by o1, its ymini copy (src and the list) by cc: remove after both (copy the scripts to core-scratch first). core-mface: 47 changed files, park what is of use, after ymini2's tickets. ymini has core-e51 and core-jumps, spark core-jumps: old, look and remove.
 
 ## The display after a Move face (lead 13:17): the session fix as it was could not land
 - The display keeps a face's mesh by the face object (mesh.cpp's cache). OCCT's reshaping SameParameter and UpdateTolerances, which d2a795fea4 used, replace every edge on a plane and every vertex, even where no tolerance grows: on 150 parts of the Boolean corpus nothing had been done to, 28,389 of 29,610 faces came back as new ones (core-scratch/scr/shr.cpp), so each Move face would have had the whole part meshed again. Not timed.
@@ -50,8 +47,6 @@ Order for the 05:00 cut, queued by 23:00: session fix and rail fix (**both on ma
 - Plane sections: cause proven, parked/core-sections bb6227d88c. bool gates it after H, 0048 and E, not for the 05:00 cut; it waits for c2 and for my feature_times.py over every document against main (not set up yet; ymini).
 
 ## For the 05:00 cut of 12-27, queued by 23:00 (each from its own branch point, in this order)
-1. Session fix (93666e98f6 with its test changed): being queued, above.
-2. Rail fix (c7a7cfea0e): being queued, above.
 3. (after 4.) The copies for Offset face, Offset surface, Thicken: 62338b5d0d + fc34b380de + 310d88ea81, to squash. Not run yet: o1, then parity, shapes, times. g++-13 compiled.
 4. Swallowed chamfer e982fef01c (parked/core-swallow). c1 green; w1: the block is live's exactly (6 faces, 25325.194 and 22875.935 mm3). It doesn't change core-segv-1226's slanted plane: 1 in leaves 94345.486 (live 94314.243), 3 in 89327.301 (live 89078.573), 33 faces, as before; that half of the ticket stays open. Left: parity, shapes, times (w2).
 Not for that cut: 6134e8ada2 (pedal, c2 runs it), parked/core-sections (sections and Enclose, needs bool's gate, not run), 9584de4fb5 (Extrude 51's slits, parked/core-e51, needs .e1.sh on a Mac), core-jumps 607a87ac7f.
