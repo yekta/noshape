@@ -56,6 +56,11 @@ pub fn modal_word<E: Styled>(word: E, lead: bool) -> E {
     word.text_size(px(look.title)).text_color(paint(ink)).font_weight(FontWeight(heavy))
 }
 
+/// The room at a dialog's sides, its title's.
+pub fn modal_side(own: f32) -> Pixels {
+    px(if floating() { t().modal.left } else { own })
+}
+
 /// Its ✕.
 pub fn modal_close(cell: Stateful<Div>) -> Stateful<Div> {
     let look = &t().modal;

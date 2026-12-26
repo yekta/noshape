@@ -16,7 +16,7 @@ use crate::ui::TipExt as _;
 use crate::os_ui::OsDropdownExt as _;
 use gpui_kit::*;
 use noshape_model::document::{TabContent, TabId};
-use noshape_store::{BranchId, MicroversionId, VersionGraph};
+use noshape_store::{BranchId, Document, MicroversionId, VersionGraph};
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
@@ -24,8 +24,13 @@ use std::rc::Rc;
 const LANES: [u32; 6] = [0x1651b0, 0xfab601, 0x3ad4a7, 0xb689be, 0x3e94ff, 0xb88a00];
 
 /// A workspace's name in a chip of its lane's colour: a soft fill without an outline in the new look.
-pub(crate) fn lane_chip<E: Styled>(chip: E, lane: usize) -> E {
+pub fn lane_chip<E: Styled>(chip: E, lane: usize) -> E {
     noshape_ui::lane_name(chip, (lane > 0).then(|| rgb(lane_color(lane)).into()))
+}
+
+/// A workspace's lane, as the graph orders them: the default first, then by creation.
+pub fn branch_lane(store: &Document, branch: BranchId) -> usize {
+    store.list_branches().unwrap_or_default().iter().position(|b| b.id == branch).unwrap_or(0)
 }
 
 /// A workspace lane's colour (graph lines and workspace chips).

@@ -188,8 +188,13 @@ pub fn lane_name<E: Styled>(chip: E, line: Option<Hsla>) -> E {
     if !floating() {
         return chip;
     }
-    let fill = line.map_or(paint(t().accent.soft), |c| c.opacity(t().opacity.soft));
+    let fill = line.map_or(paint(t().accent.soft), |c| paint(t().surface.panel).blend(c.opacity(t().opacity.soft)));
     name_chip(chip.border_color(gpui_kit::transparent_black()).bg(fill))
+}
+
+/// The number of a line of code, `own` in Classic.
+pub fn line_number(own: impl Into<Hsla>) -> Hsla {
+    if floating() { paint(t().text.secondary) } else { own.into() }
 }
 
 /// A line between a screen's parts or a table's cells whose colour is typed into the screen.

@@ -531,6 +531,17 @@ pub fn typed_side(own: f32) -> Pixels {
     px(if floating() { t.select.left - t.space.xs } else { own })
 }
 
+/// The content of an [`input_box`] that paints a ground of its own: up to the box's line, its text where a dropdown's is.
+pub fn field_inside<E: Styled>(content: E) -> E {
+    let t = t();
+    if floating() { content.pl(px(t.select.left)).rounded(px(t.radius.control - t.size.border)) } else { content }
+}
+
+/// The room an [`input_box`] leaves beside a [`field_inside`], `own` in Classic.
+pub fn outside_field(own: f32) -> Pixels {
+    px(if floating() { 0. } else { own })
+}
+
 /// An [`input_box`] in a row of them: all as high, with text of one size.
 pub fn line_box<E: Styled>(mut field: E) -> E {
     if !floating() {

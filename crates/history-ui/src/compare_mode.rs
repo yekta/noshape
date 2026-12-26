@@ -1109,8 +1109,8 @@ fn code_half(row: &CodeRow, base: bool, cc: &CodeCompare, x: f32, mono: &SharedS
                 .w(px(CODE_GUTTER_W))
                 .h_full()
                 .flex_none()
-                .bg(rgb(if changed.is_some() { row_bg } else { CODE_GUTTER }))
-                .text_color(rgb(0x333333))
+                .when(!noshape_ui::floating() || changed.is_some(), |d| d.bg(rgb(if changed.is_some() { row_bg } else { CODE_GUTTER })))
+                .text_color(noshape_ui::line_number(rgb(0x333333)))
                 .when(changed.is_some(), |d| d.child(div().absolute().left_0().top_0().bottom_0().w(px(3.)).bg(rgb(bar))))
                 .child(div().flex_1().flex().justify_end().child(n.to_string()))
                 .child(div().w(px(16.)).flex_none().pl(noshape_ui::room(4.)).when(changed.is_some(), |d| d.child(sign))),

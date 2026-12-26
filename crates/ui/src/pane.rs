@@ -264,7 +264,7 @@ pub fn page_second(button: Stateful<Div>) -> Stateful<Div> {
     }
     let t = t();
     let hover = paint(t.button.secondary_hover.over(t.button.secondary));
-    button.rounded(px(t.radius.control)).bg(paint(t.button.secondary)).text_color(paint(t.text.primary)).hover(move |d| d.bg(hover))
+    button_scale(button.rounded(px(t.radius.control))).bg(paint(t.button.secondary)).text_color(paint(t.text.primary)).hover(move |d| d.bg(hover))
 }
 
 /// Text on the accent colour, `own` in Classic.

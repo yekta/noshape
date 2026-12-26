@@ -29,6 +29,7 @@ use std::rc::Rc;
 pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window, cx: &mut App) {
     let saved = doc.read(cx).session.branch_protected(branch);
     let name = doc.read(cx).session.store.branch(branch).map(|b| b.name).unwrap_or_default();
+    let lane = crate::history_panel::branch_lane(&doc.read(cx).session.store, branch);
     let on = Rc::new(Cell::new(saved));
     let stale: Vec<String> = if branch == doc.read(cx).session.branch { crate::history_panel::stale_drawings(&doc.read(cx).session).into_iter().map(|(_, n)| n).collect() } else { Vec::new() };
     window.open_dialog(cx, move |dialog, _, cx| {
@@ -39,14 +40,14 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
         let bullets = |items: &[&'static str]| v_flex().pl(px(28.)).children(items.iter().map(|t| h_flex().gap(px(10.)).child(div().child("•")).child(div().child(*t))));
         let words = [
             noshape_ui::modal_word(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text), false).child("Workspace protection for").into_any_element(),
-            noshape_ui::modal_word(div().px(px(4.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(rgb(0xfab601)).bg(rgb(0xfff4d6)).text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text), false).child(crate::ui::user_text(name.clone())).into_any_element(),
+            noshape_ui::modal_word(div().px(px(4.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(rgb(0xfab601)).bg(rgb(0xfff4d6)).text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text), false).map(|d| crate::history_panel::lane_chip(d, lane)).child(crate::ui::user_text(name.clone())).into_any_element(),
         ];
         let title = crate::os_ui::modal_words(600., 48., words);
         os::modal(dialog, format!("Workspace protection for {name}"), 600.)
             .title(title)
             .child(
                 v_flex()
-                    .px(px(11.))
+                    .px(noshape_ui::modal_side(11.))
                     .pt(px(4.))
                     .pb(px(20.))
                     .gap(px(10.))
