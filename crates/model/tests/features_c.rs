@@ -7890,6 +7890,36 @@ fn a_moved_face_adds_or_takes_what_it_sweeps() {
     assert!(wrong.is_empty(), "{wrong:?}");
 }
 
+/// Moving or deleting a part's faces leaves the part itself as it was, to the last tolerance: the feature before it still
+/// holds that part, and a second Move face after a deleted first one came out otherwise than in a fresh session (c2-housing-draft:
+/// an Error).
+#[test]
+fn moving_or_deleting_faces_never_writes_into_the_part() {
+    use noshape_kernel::{Shape, Transform, delete_faces, tweak_faces, tweak_faces_anywhere};
+    let parts = [include_str!("data/move-face-chamfered-ribs.brep"), include_str!("data/move-face-mirrored-block.brep"), include_str!("data/move-face-across-ribs.brep")];
+    // (Less the shapes' "checked" flags, which a look at their validity sets.)
+    let text = |s: &Shape| -> Vec<String> {
+        let flags = |l: &str| l.len() == 7 && l.bytes().all(|b| b == b'0' || b == b'1');
+        let all = String::from_utf8(s.to_brep_bytes().unwrap()).unwrap();
+        all.lines().map(|l| if flags(l) { format!("{}-{}", &l[..2], &l[3..]) } else { l.to_string() }).collect()
+    };
+    let mut built = [0; 3];
+    for brep in parts {
+        let part = Shape::from_brep_bytes(brep.as_bytes()).unwrap();
+        let was = text(&part);
+        for f in part.faces().iter().filter(|f| f.is_planar()).take(12) {
+            let n = f.face_plane().unwrap().unwrap().unit_normal();
+            let by = Transform::Matrix(glam::DMat4::from_translation(n * mm(0.1)));
+            let one = std::slice::from_ref(f);
+            for (i, r) in [tweak_faces(&part, one, &by), tweak_faces_anywhere(&part, one, &by), delete_faces(&part, one)].into_iter().enumerate() {
+                built[i] += usize::from(r.is_ok());
+                assert!(text(&part) == was, "way {i} on the face at {:?}", f.centroid().unwrap() * 1e3);
+            }
+        }
+    }
+    assert!(built.iter().all(|&n| n > 5), "{built:?}");
+}
+
 /// A large slanted face whose neighbours run across it (qa's cli-draft-segv) moved out by each distance adds its own area
 /// times the distance; moved in it builds too. At 1 and 3 mm its first tweak left an edge behind and the feature failed.
 #[test]
