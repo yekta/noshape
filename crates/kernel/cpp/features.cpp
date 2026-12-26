@@ -7192,6 +7192,10 @@ static OpOut thicken(const OcShape& s, double t1, double t2, bool exact_step)
                (ef(i).Extent() == 1 && BRep_Tool::IsClosed(TopoDS::Edge(ef.FindKey(i)), TopoDS::Face(ef(i).First())));
     if (closed)
     {
+      // On its own copy: OCCT's offset changes its input.
+      const OwnCopy own(s);
+      base = own.shape().shape;
+      args = {base};
       auto offset = [&](double d, HHist& h) -> TopoDS_Shape {
         if (std::abs(d) < 1e-12)
           return base;
@@ -15932,8 +15936,11 @@ static OpOut op_offset_faces_unbudgeted(const OcShape& s, const OcShapeList& fac
 
 OpOut op_offset_faces(const OcShape& s, const OcShapeList& faces, rust::Slice<const double> offsets)
 {
-  OpOut     out;
-  const int r = run_budgeted(blend_budget_seconds(), [&] { out = op_offset_faces_unbudgeted(s, faces, offsets); });
+  // On its own copy: OCCT's offset changes its input.
+  const OwnCopy     own(s);
+  const OcShapeList of = own.subs(faces);
+  OpOut             out;
+  const int r = run_budgeted(blend_budget_seconds(), [&] { out = op_offset_faces_unbudgeted(own.shape(), of, offsets); });
   if (r == 1)
     fail_op("offset face took too long");
   if (r == 2)
@@ -15941,8 +15948,11 @@ OpOut op_offset_faces(const OcShape& s, const OcShapeList& faces, rust::Slice<co
   return out;
 }
 
-OpOut op_offset_shape(const OcShape& s, double offset, uint8_t join)
+OpOut op_offset_shape(const OcShape& s_in, double offset, uint8_t join)
 {
+  // On its own copy: OCCT's offset changes its input.
+  const OwnCopy  own(s_in);
+  const OcShape& s = own.shape();
   require_non_null(s.shape, "shape");
   if (!(std::abs(offset) > 1e-12))
     fail_invalid("offset must be non-zero");
