@@ -1,28 +1,28 @@
-# design: current state (2026-12-26 05:00 UTC)
+# design: current state (2026-12-26 05:24 UTC)
 
-## STATE 2026-12-26 05:00 UTC (newest; wins over what follows)
-- **First land** `657a9eac51` (noshape-wt/design-theme, clean; main has no code change since its base): two of the four Classic compares are read. l1 (557 pictures the
-  same, 13 with the caret only) is clean. l3 (286 the same, 16 not): caret, clock, a tooltip's delay, and in three assembly scenes the first view is fitted small in
-  one take. The old app does that too (asm-insert-open-escape dark), so I take it for a race, not proven: unit `design-t3` (t3.out) plays the three scenes three times.
-  **Left: l2, l4 (l2.out, l4.out) and t3.** `python3 boxd.py`, `fitw.py` (view width) read differences. Clean → fetch, `touch -c`,
-  `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` from design-theme in the background; tell look when it is on main.
-- **Screens** `adb1e121c4` = `agent/design-screens` = `parked/design-screens` (clean, also in `frozen` and in ymini2's tree). **`ea3bc2d1de` compiles** (vm1 on ymini2, clippy with
-  all targets: one test file and three warnings, fixed since). Tests of vm1: app-core, start-ui, assembly-ui all pass; ui 49 of 50 (a stale height, corrected); drawing 262 of 263
-  (hatch pattern field 6 instead of 8 round, corrected); variable studio 17 of 18 (a help foot's line in Insert Variable Studio, corrected). **Part Studio's tests have never run**
-  (classic_menu_tests.rs didn't compile). Everything after `ea3bc2d1de` is not compiled.
-- **vm2** (`cx.sh ymini2 vm2`, vm2.log, task b15wrm0rz; fourth in line at 04:58): tests of part-studio-ui and ui, then clippy of all. Then still to run again: drawing-ui,
-  variable-studio-ui, app-core. A waiting run takes newer files by rsync of `mac.lst` (files changed since `ea3bc2d1de`) after `touch -c`.
-- **Pictures**: `design-pics4`: ring4 (`177761a732`) is built, its 32 scenes wait on spark → `hd6/`. `design-pics5` (pics5.sh) waits for the compares and t3 to end, builds
-  `frozen` as ring5, plays 44 scenes (l200c.txt: 12 new, r-cons r-text r-look r-explode r-measure r-dr-custom r-dr-tol r-thick r-context r-bom-props r-named r-ctables) → `hd7/`,
-  each with a `.shapes` file. If ring5 is there first, pics4's ticket can go. None looked at yet.
+## STATE 2026-12-26 05:24 UTC (newest; wins over what follows)
+- **First land** `657a9eac51` (noshape-wt/design-theme, clean; main still has no code change since its base): three of the four Classic compares are read. l1, l4 clean (carets, clock digits,
+  a few frames taken before the lines were smoothed, equal one step later). l3: only three assembly scenes left, where the first view is fitted small in one take (the old app does it
+  too): `design-t3` (t3.out, px-t1..3) plays them three times. **Left: l2 (next on spark) and t3** (set aside by the lead until l4 was through). Read each with
+  `ssh spark 'python3 ~/tmp/design/diffs.py ~/tmp/design/px-l2'`: it sorts out carets, clocks and frames one step late and lists the rest (look at its "small" list too).
+  Clean → fetch, `touch -c`, `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` from design-theme in the background; tell look when it is on main.
+- **Screens** `a7e17f628a` = `agent/design-screens` = `parked/design-screens` (clean, also in `frozen`). Up to `adb1e121c4` clippy is clean for the app and all UI crates but two test files of
+  Part Studio (fixed in `f6d77a8083`), ui tests 51 of 51. **Part Studio's tests have never run.** What came after is not compiled except `f6d77a8083` (= ring5, builds).
+  New today: `noshape_ui::quiet_box` (a bare button of a control's height: in-context bar's "⋯", custom tables' back arrow), Workspace units' ✓ ✕ on the shared boxes, locked Override box,
+  a menu's colour swatch, Performance panel's headings. The by-hand list is done; typed corners were gone through too, those left are Classic's or marks in the 3D view.
+  Next by hand: a feature folder row as drop target (part_studio/mod.rs ~7090) still draws its line and box with typed borders inside `drag_over`; it should use `drop_line`.
+- **vm3** (ymini2, vm3.log, `904b42643f`, waits): tests of part-studio-ui, drawing-ui, variable-studio-ui, app-core, then clippy of part-studio-ui and noshape.
+  **vy1** (ymini, vy1.log, `904b42643f`, waits): clippy of the other UI crates and the gallery, then tests of ui, theme, assembly-ui, start-ui, history-ui, release-ui, gallery, noshape.
+- **Pictures**: both old tickets withdrawn. ring5 (`f6d77a8083`) is built on spark; `design-pics5` waits there with 46 scenes (l200c.txt, now with r-start, r-start-menu) → `hd7/`, with
+  `.shapes`. Second round ready: `ssh spark '~/bin/slot timeout -k 20 2300 bash ~/tmp/design/hidpi5q.sh'` (19 scenes q-*: Appearance, Mass properties, tolerances, Create Drawing…; → hd5q/).
+- **Landing the screens**: `bash /root/design-scratch/stack.sh <base> <head>` makes branch `design-screens-land`, one commit per part, same tree. Classic compare first:
+  `cmp5.sh` (unit; lnew against ring5; build a new ring first, since ring5 is older than the head).
 - **shapes**: a debug build writes every drawn box and shadow beside each screenshot of NOSHAPE_UI_SHOTS (crates/app/src/ui_script.rs `shapes`);
   `python3 tools/ui-parity/shapes.py hd7/light/*.shapes` lists corners off the scale, corners not concentric with their box, gaps under 2 px and cut shadows.
   Tried on a made-up file only: expect false alarms at first. It doesn't replace looking.
 - New since `ea3bc2d1de`: the constraint list (switch, toggles with gaps) and Text dialog (fields) on shared parts; `ui::help_mark`, `help_mark_or` (one "?"); `Theme::check`
   (`library_check`: the UI library's checkboxes are 13 px as ours) and its slider's colours from `form.foot`, both set in main.rs; no line over a panel's foot (`seam`; select_item
   three times, drawing_refs, drawing_config, Insert Variable Studio); `quiet_icon` on every panel's "⋯" and small crosses. Test `a_checkbox_of_the_library_is_our_checkbox`.
-  By-hand is done but for in_context.rs:1016 (a 34 x 31 "⋯" without a hover shape).
-- **Classic compare of the screens**: `cmp5.sh` (lnew against ring4): point it at ring5 first.
 - New since `a9ba21f9a2`: `quiet_icon` (ui/src/lib.rs: bare icon buttons light up as every small one; the configuration tables' menu buttons, notifications' cross);
   drawing `corner_tile` (three dialogs drew it; its picture sat 1 px off centre), assembly `axis_tool` (mate and mate connector dialogs), Styles' swatch on
   `page_swatch`, crosses of Hide parts and the material search on `take_out`, result box lines on sm (they kept 24). Test `a_bare_icon_button_is_a_small_one`.
