@@ -30,7 +30,15 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-26 12:01)
+## NOW (12-26 12:39)
+
+**12:39 12-26 (this wins over both lists below):**
+- Orders: lead 12:33: the Macs open about 14:20, spark about 14:00; until then the second look by code and tests: tooltips under a menu, menus in both themes, snapping in every combined state. Each fault: a test first, then the fix.
+- **psui-next7** (worktree psui-undo, on next6): two commits, NEITHER COMPILED NOR TESTED (the Macs are held; no jumping the hold). First thing once they open: app-core, assembly-ui, part-studio-ui, drawing-ui, start-ui, release-ui, clippy with gpui-component; check each new test fails without its fix. rq.sh <host> <crate> <filter> in psui-scratch sends the changed files and runs one crate (only after nx8 / nx9 are done: same copies).
+  1. Tooltips over an open menu: the shared ones hid already; the nine built with the ui kit's `Tooltip::new` (assembly rows' eye, lock, version, limits…) and every kit Button's `.tooltip("…")` did not, and had the kit's look. Now `set_text_tooltip` (vendored gpui-component) draws them with ours (`ui::kit_tooltip`), set in `os_menu::open_window`. A recording still doesn't read them. Test `a_rows_icon_shows_no_tooltip_while_a_menu_is_open`.
+  2. Snapping: a new result (preview, solve, undo) under a resting pointer started the inference over: by the code the connector jumps to the face's middle and a click takes the middle. Now `keep_inference` (assembly) and `update_inference` (part studio) keep the point. Tests `a_new_result_keeps_the_connector_under_a_resting_pointer` and a part of `the_mate_connector_feature_marks_a_cylinder_a_vertex_and_a_cap_as_live`.
+- Menus against live's takes: place, flip, submenus (no safe triangle: a crossed row closes it, submenu-diag-1119) and Escape (closes menu and submenu together, ev1212-fl-menu-dynamic-suppression-escape) are as recorded. No take shows arrow keys, Home / End, Enter, Tab, or list rows hovered under an open menu: asked live2 at 12:35 (menukeys, menukeys-cam, menubehind). Ours has no Home / End.
+- Still to look at: menu colours in the dark theme, snapping over a selected edge, a hovered occurrence's index after instances change (`mate_spent`).
 
 **12:18 12-26, what changed since the list below (this wins):**
 - nx9's first run was red in three tests, all mended: the ordinate snap's test pulled under the 7 px a value needs to move (the test was wrong, not the snap); the tolerance in the text-drag test lines up with its neighbours (test); **a redone drag in the Mate connector dialog lost its placement (ours, `McSession::undo_pick`)**. Clippy was clean.
