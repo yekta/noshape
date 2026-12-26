@@ -1700,6 +1700,21 @@ fn shell_corpus_probe() {
     });
 }
 
+/// Each body of the results in SHELL_BODIES=<dir> (shell_corpus_probe's SHELL_RESULTS): `body <case> <i> <volume> <shells>`,
+/// for tools/bool/gate-host.py's check that no Shell takes less out than main's.
+#[test]
+#[ignore = "T2: corpus probe"]
+fn shell_bodies_probe() {
+    let Some(dir) = std::env::var_os("SHELL_BODIES") else { return };
+    let mut files: Vec<_> = std::fs::read_dir(&dir).unwrap().filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.extension().is_some_and(|x| x == "brep")).collect();
+    files.sort();
+    for f in &files {
+        for (i, b) in read_brep(f).unwrap().solids().iter().enumerate() {
+            println!("body {} {i} {:.9e} {}", f.file_stem().unwrap().to_string_lossy(), vol(b), b.count(ShapeType::Shell));
+        }
+    }
+}
+
 /// One corpus case (SHELL_CASE=<dir>/<case>) as STEP (SHELL_EXPORT=<file>, millimetres) with its removed faces and
 /// both Shells (with and without the opening clip), for asking live.
 #[test]
