@@ -3838,6 +3838,66 @@ fn a_region_with_holes_joined_by_a_side_run_on_extrudes() {
     assert_eq!(r.context.bodies[0].shape.count(noshape_kernel::ShapeType::Face), 11);
 }
 
+/// EXTRUDE-SLIT-ARC (asm-infento-subs 1dc32b's Extrude 51, live OK): in a 100 mm square on Top, an arc of R20 open at the
+/// top and two upright lines through its ends, each cutting a sliver off it. The region around the two slivers runs along
+/// the arc between them and back; it extrudes as the square with two holes.
+#[test]
+fn a_region_with_slivers_joined_by_their_arc_extrudes() {
+    let mut t = T::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    for (a, b) in [((-0.05, -0.05), (0.05, -0.05)), ((0.05, -0.05), (0.05, 0.05)), ((0.05, 0.05), (-0.05, 0.05)), ((-0.05, 0.05), (-0.05, -0.05))] {
+        sk.add_line(DVec2::new(a.0, a.1), DVec2::new(b.0, b.1));
+    }
+    let (r, half) = (0.02, 30f64.to_radians());
+    let (x, y) = (r * half.cos(), r * half.sin());
+    sk.add_arc(DVec2::ZERO, DVec2::new(-x, y), DVec2::new(x, y));
+    sk.add_line(DVec2::new(x, -y), DVec2::new(x, 2.0 * y));
+    sk.add_line(DVec2::new(-x, -y), DVec2::new(-x, 2.0 * y));
+    let s = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Top)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })))]);
+    let g = t.regen();
+    let area = 0.01 - r * r * (2.0 * half - (2.0 * half).sin());
+    let plate: Vec<Reference> = g.display.sketches.iter().find(|x| x.feature == s).unwrap().regions.iter().filter(|g| (g.area - area).abs() < 1e-7).map(|g| Reference::SketchRegion { sketch: s, key: g.key.clone() }).collect();
+    assert_eq!(plate.len(), 1);
+    let e51 = t.add("extrude", &[("entities", q(plate)), ("depth", e("3 mm")), ("operationType", en("NEW"))]);
+    let g = t.ok(e51);
+    assert!((volume(&g) - area * 1e6 * 3.0).abs() < 1e-3, "{}", volume(&g));
+    let part = &g.context.bodies[0].shape;
+    assert!(part.is_valid());
+    assert_eq!(part.count(noshape_kernel::ShapeType::Face), 10);
+}
+
+/// Regions picked together extrude as one part with nothing left of what they share: a disc cut by an arc across it, by a
+/// line and an arc that meet inside it, and a disc in a ring.
+#[test]
+fn regions_sharing_an_arc_a_line_and_an_arc_or_a_circle_extrude_as_one() {
+    let disc = |sk: &mut noshape_sketch::Sketch, r: f64| {
+        sk.add_circle(DVec2::ZERO, r);
+    };
+    let mut across = noshape_sketch::Sketch::new();
+    disc(&mut across, 0.02);
+    across.add_arc(DVec2::new(0.0, -0.03), DVec2::new(0.03, 0.0), DVec2::new(-0.03, 0.0));
+    let mut both = noshape_sketch::Sketch::new();
+    disc(&mut both, 0.02);
+    both.add_line(DVec2::new(-0.03, 0.0), DVec2::new(0.0, 0.0));
+    both.add_arc(DVec2::new(0.0, 0.03), DVec2::new(0.0, 0.0), DVec2::new(0.03, 0.03));
+    let mut within = noshape_sketch::Sketch::new();
+    disc(&mut within, 0.02);
+    disc(&mut within, 0.01);
+    for (what, sk) in [("an arc", across), ("a line and an arc", both), ("a circle", within)] {
+        let mut t = T::new();
+        let s = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Top)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })))]);
+        let g = t.regen();
+        let all: Vec<Reference> = g.display.sketches.iter().find(|x| x.feature == s).unwrap().regions.iter().map(|g| Reference::SketchRegion { sketch: s, key: g.key.clone() }).collect();
+        assert_eq!(all.len(), 2, "{what}");
+        let x = t.add("extrude", &[("entities", q(all)), ("depth", e("3 mm")), ("operationType", en("NEW"))]);
+        let g = t.ok(x);
+        assert_eq!(g.context.bodies.len(), 1, "{what}");
+        let part = &g.context.bodies[0].shape;
+        println!("{what}: {} faces, {:.4} mm3", part.count(noshape_kernel::ShapeType::Face), volume(&g));
+        assert!(part.is_valid() && (volume(&g) - std::f64::consts::PI * 400.0 * 3.0).abs() < 1e-3, "{what}: {}", volume(&g));
+    }
+}
+
 /// CUT-LUMPS-TOUCHING (live: asm-infento-subs' Extrude 13 makes two parts of a cut whose lumps meet along a line): a
 /// 20 x 20 x 10 block cut through by two 10 mm squares meeting at a corner leaves two cubes touching along an edge:
 /// two parts, not Parasolid's non-manifold refusal (that is for one body touching itself).
