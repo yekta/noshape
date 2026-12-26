@@ -288,8 +288,9 @@ const LONE_POINT_SQUARE: f64 = 9.0 / 7.5;
 const MIDPOINT_ALONG: f64 = 1.0;
 const MIDPOINT_ACROSS: f64 = 7.75 / 7.5;
 /// On screen the Origin takes a point within 5 px, not 6 (live te152-origin: a Line start 5 px right of it lands on it,
-/// 6 px off takes Vertical or Horizontal with it), in the default view and normal to the sketch alike.
-pub const ORIGIN_SCREEN_REACH: f64 = 5.5 / 7.5;
+/// 6 px off takes Vertical or Horizontal with it), in the default view and normal to the sketch alike. At 5.5 px it still
+/// does (live2 sk1216-inf-mid-origin s85, 5 takes).
+pub const ORIGIN_SCREEN_REACH: f64 = 5.75 / 7.5;
 /// Horizontal and vertical (with the line's start or a point): live's inference lines are 15 px wide, ±7.5 px at the
 /// pointer, as a curve's (live/feel/sketch-snaps.json "pickShapes"; measured 7–8 px each side).
 pub const HORIZONTAL_REACH: f64 = 1.0;
@@ -1687,13 +1688,15 @@ mod tests {
         assert_eq!(r[0].constraints, vec![AutoConstraint::OnCurve(c), AutoConstraint::TangentTo(c)], "{r:?}");
     }
 
-    /// Live te152-origin (normal to): a Line start 5 px right of the Origin lands on it, 6 px right is horizontal with it.
+    /// Live te152-origin (normal to): a Line start 5 px right of the Origin lands on it, 6 px right is horizontal with it;
+    /// 5.5 px right lands on it (live2 sk1216-inf-mid-origin).
     #[test]
     fn the_origin_takes_a_point_within_5_px_on_screen() {
         let sk = Sketch::new();
         let ctx = InferenceContext { tool: SketchTool::Line, snap_radius: 7.5, origin: true, screen: Some(crate::geom::ScreenMetric(glam::DMat2::IDENTITY)), ..Default::default() };
         let got = |x: f64| infer(&sk, v(x, 0.0), &ctx).first().map(|i| i.constraints.clone());
         assert_eq!(got(5.0), Some(vec![AutoConstraint::CoincidentPoint(ORIGIN)]));
+        assert_eq!(got(5.5), Some(vec![AutoConstraint::CoincidentPoint(ORIGIN)]));
         assert_eq!(got(6.0), Some(vec![AutoConstraint::HorizontalWith(ORIGIN)]));
     }
 
