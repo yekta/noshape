@@ -125,7 +125,7 @@ impl DrawingEditor {
             })
             .into_any_element()
         };
-        let row = |label: &'static str, body: AnyElement| h_flex().h(px(33.)).px(px(12.)).child(div().flex_1().text_size(px(13.33)).text_color(pal.text_muted).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(33.)).px(px(12.)).child(div().flex_1().text_size(px(13.33)).text_color(pal.text_muted).child(label)).child(body).into_any_element();
         let groups: Vec<(String, bool, HatchEdit, Option<String>)> = GROUPS
             .iter()
             .enumerate()
@@ -214,7 +214,7 @@ impl DrawingEditor {
             })
             .into_any_element()
         };
-        let row = |label: &'static str, body: AnyElement| h_flex().h(px(33.)).px(px(12.)).child(div().flex_1().text_size(px(13.33)).text_color(pal.text_muted).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(33.)).px(px(12.)).child(div().flex_1().text_size(px(13.33)).text_color(pal.text_muted).child(label)).child(body).into_any_element();
         let lines: Vec<(String, bool, SkEdit)> = SketchLine::ALL.iter().map(|&l| (l.name().to_string(), cur.line == l, std::rc::Rc::new(move |x: &mut SketchStyle| x.line = l) as SkEdit)).collect();
         let colors: Vec<(String, bool, SkEdit)> = crate::drawing_drawprops::COLORS
             .iter()
@@ -286,16 +286,16 @@ impl DrawingEditor {
             // #bce8f1 border, #d9edf7 fill, #31708f text; a bold 14 px heading
             // and a 13 px body on 20 px lines.
             let info = div()
-                .ml(px(4.))
+                .ml(px(noshape_ui::side_room(4.)))
                 .mt(px(4.))
-                .mr(px(7.))
+                .mr(px(noshape_ui::side_room(7.)))
                 .p(px(15.))
                 .rounded(noshape_ui::corner(4.))
                 .border_1()
                 .border_color(gpui_kit::rgb(0xbce8f1))
                 .bg(gpui_kit::rgb(0xd9edf7))
-                .map(noshape_ui::page_notice)
                 .text_color(gpui_kit::rgb(0x31708f))
+                .map(noshape_ui::pane_hint)
                 .line_height(px(20.))
                 .child(div().text_size(px(14.)).font_weight(noshape_ui::bold()).child("Select a dimension or annotation or hatch region to change its style"))
                 .child(div().text_size(px(13.)).child("Select any dimension or annotation or hatch region to apply a different style from the drawing property."));
@@ -326,7 +326,7 @@ impl DrawingEditor {
             });
             crate::ui_script::wrap(button.into_any_element(), move || name)
         };
-        let row = |label: &'static str, body: AnyElement| h_flex().h(px(33.)).px(px(12.)).child(div().w(px(122.)).flex_none().text_size(px(13.33)).text_color(ink).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(33.)).px(px(12.)).child(div().w(px(122.)).flex_none().text_size(px(13.33)).text_color(ink).child(label)).child(body).into_any_element();
         let st = |f: fn(&mut AnnStyle)| -> Edit {
             std::rc::Rc::new(move |a: &mut Annotation| f(a.style.get_or_insert_with(Default::default)))
         };
@@ -381,8 +381,9 @@ impl DrawingEditor {
             let ed = ed.clone();
             div()
                 .id("st-color")
-                .size(px(26.))
+                .size(noshape_ui::sm(26.))
                 .bg(gpui_kit::rgb(((c[0] as u32) << 16) | ((c[1] as u32) << 8) | c[2] as u32))
+                .map(|d| noshape_ui::page_swatch(d, crate::drawing_color::rgb_hex(c)))
                 .cursor_pointer()
                 .on_click(move |e, w, cx| open_tool_menu(&colors, &ed, e, w, cx))
                 .into_any_element()
@@ -407,7 +408,7 @@ impl DrawingEditor {
             .collect();
         let arrow_picker = {
             let ed = ed.clone();
-            Button::new("st-arrow-type").ghost().small().dropdown_caret(true).child(div().text_size(px(12.)).text_color(ink).child(format!("—{}", glyph(cur_type)))).os_dropdown_menu("st-arrow-type-dd", true, move |mut m, _, _| {
+            Button::new("st-arrow-type").ghost().small().dropdown_caret(true).child(div().text_size(px(12.)).text_color(ink).child(format!("—{}", glyph(cur_type)))).map(noshape_ui::input_box).os_dropdown_menu("st-arrow-type-dd", true, move |mut m, _, _| {
                 for (l, on, f) in &arrow_types {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, _, cx| e.update(cx, |t, cx| t.edit_styles(f.clone(), cx))));
@@ -452,7 +453,7 @@ impl DrawingEditor {
             let ext_row = self.style_spin(2, first.id, own.extension.unwrap_or(props.dim_extension), |s, v| s.extension = Some(v), window, cx);
             let linear = sel.iter().all(|a| matches!(a.kind, AnnotationKind::LinearDimension { .. }));
             let ext_check = |k: usize, label: &'static str, cx: &mut Context<Self>| {
-                div().h(px(24.)).px(px(10.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(("st-ext", k)).native().label(label).checked(!own.hide_ext[k]).on_click(cx.listener(move |this, v: &bool, _, cx| {
+                div().h(noshape_ui::md(24.)).px(px(10.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(("st-ext", k)).native().label(label).checked(!own.hide_ext[k]).on_click(cx.listener(move |this, v: &bool, _, cx| {
                     let show = *v;
                     this.edit_styles(std::rc::Rc::new(move |a: &mut Annotation| a.style.get_or_insert_with(Default::default).hide_ext[k] = !show), cx);
                 })))
@@ -500,11 +501,11 @@ impl DrawingEditor {
                 // Radius and diameter dimensions have no Geometry gap / Extension past line rows (live drw-styles-radial s12).
                 .when(!radii, |b| b.child(row("Geometry gap", unit(geo_row))).child(row("Extension past line", unit(ext_row))))
                 .when(linear, |b| b.child(ext_check(0, "Show first extension line", cx)).child(ext_check(1, "Show second extension line", cx)))
-                .child(div().h(px(33.)).px(px(10.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("st-break").native().label("Break dimension").checked(broken).on_click(cx.listener(move |this, v: &bool, _, cx| {
+                .child(div().h(noshape_ui::md(33.)).px(px(10.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("st-break").native().label("Break dimension").checked(broken).on_click(cx.listener(move |this, v: &bool, _, cx| {
                     let v = *v;
                     this.edit_styles(std::rc::Rc::new(move |a: &mut Annotation| a.unbroken = !v), cx);
                 }))))
-                .when(radii, |b| b.child(div().h(px(33.)).px(px(10.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("st-dimline").native().label("Show dimension line").checked(dim_line).on_click(cx.listener(move |this, v: &bool, _, cx| {
+                .when(radii, |b| b.child(div().h(noshape_ui::md(33.)).px(px(10.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("st-dimline").native().label("Show dimension line").checked(dim_line).on_click(cx.listener(move |this, v: &bool, _, cx| {
                     if !radial {
                         return;
                     }
@@ -564,7 +565,7 @@ impl DrawingEditor {
         // Help styles (drawing.md A64): an entity the panel can't style in
         // the selection (a view, table, sketch entity…) disables it.
         if self.selection.iter().any(|s| !matches!(s, Sel::Annotation(_))) {
-            let off = div().relative().child(body.opacity(0.45)).child(div().absolute().inset_0().occlude());
+            let off = div().relative().child(body.opacity(noshape_ui::greyed(0.45))).child(div().absolute().inset_0().occlude());
             return Self::styles_with_footer(off.into_any_element(), "st-revert", |_, _, _| {}, cx);
         }
         let revert = cx.listener(|this, _: &ClickEvent, _, cx| this.edit_styles(std::rc::Rc::new(|a: &mut Annotation| a.style = None), cx));
@@ -582,14 +583,15 @@ impl DrawingEditor {
             .child(
                 h_flex()
                     .flex_none()
-                    .h(px(40.))
-                    .pl(px(4.))
-                    .pr(px(9.))
+                    .h(noshape_ui::lg(40.))
+                    .pl(px(noshape_ui::side_room(4.)))
+                    .pr(px(noshape_ui::side_room(9.)))
                     .gap(px(5.))
                     .border_t_1()
                     .border_color(noshape_ui::rule(gpui_kit::rgb(0xdcdcdc)))
                     .bg(gpui_kit::rgb(0xf9f9f9))
-                    .child(div().id(id).size(px(28.)).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.control)).bg(crate::theme::light().panel).cursor_pointer().child(crate::assets::icon("refresh", 20., cx)).on_click(revert))
+                    .map(noshape_ui::page_foot)
+                    .child(div().id(id).size(noshape_ui::sm(28.)).flex().items_center().justify_center().rounded(noshape_ui::sm_corner(3.)).bg(crate::drawing_view::panel_ground()).cursor_pointer().child(crate::assets::icon("refresh", 20., cx)).on_click(revert))
                     .child(div().flex_1().text_size(px(13.33)).text_color(gpui_kit::rgb(0x666666)).child("Revert to drawing properties"))
                     .child(div().size(px(14.)).child(crate::assets::icon("help-filled", 14., cx))),
             )

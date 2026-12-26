@@ -189,7 +189,7 @@ impl DrawingEditor {
                 .id(id)
                 .map(|d| crate::ui_script::mark(d, || format!("tab:{label}")))
                 .flex_1()
-                .h(px(28.))
+                .h(noshape_ui::md(28.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -225,7 +225,7 @@ impl DrawingEditor {
             h_flex()
                 .gap(px(2.))
                 .child(div().text_size(px(12.)).text_color(gpui_kit::rgb(0x777777)).child(label))
-                .child(div().w(px(w)).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).map(noshape_ui::input_box).child(Input::new(input).appearance(false).xsmall().text_size(px(13.33)).text_color(gpui_kit::rgb(0x000000))))
+                .child(div().w(px(w)).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).map(noshape_ui::input_box).child(Input::new(input).appearance(false).xsmall().text_size(px(13.33)).text_color(noshape_ui::ink(gpui_kit::rgb(0x000000)))))
         };
         body = body
             .child(div().mt(px(6.)).h(px(20.)).w_full().bg(gpui_kit::rgb(join(color))).border_1().border_color(gpui_kit::rgb(0xcccccc)).map(|d| noshape_ui::page_swatch(d, join(color))))
@@ -273,15 +273,15 @@ impl DrawingEditor {
                         cx.stop_propagation();
                     }
                 }))
-                .w(px(220.))
                 .bg(pal.dialog_bg)
+                .map(|d| noshape_ui::drawing_room(d, 220., 6.))
                 .map(noshape_ui::drawing_card)
                 .text_color(gpui_kit::rgb(0x333333))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_bar(28., 7.)
+                    noshape_ui::padded_header(noshape_ui::drawing_bar(28., 7.), 6.)
                         .border_b_1().border_color(noshape_ui::paint(noshape_ui::t().drawing_dialog.line))
                         .child(noshape_ui::drawing_title("Note color"))
                         .child(
@@ -298,7 +298,7 @@ impl DrawingEditor {
                         )
                         .child(div().id("nc-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_note_color(false, cx)))),
                 )
-                .child(h_flex().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee))).map(noshape_ui::page_tabs).child(tab("nc-tab-pal", "Palette", !mixer, false, cx)).child(tab("nc-tab-mix", "Mixer", mixer, true, cx)))
+                .child(h_flex().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee))).map(|d| noshape_ui::tabs_at(d, 6.)).child(tab("nc-tab-pal", "Palette", !mixer, false, cx)).child(tab("nc-tab-mix", "Mixer", mixer, true, cx)))
                 .child(body)
                 .into_any_element(),
         )

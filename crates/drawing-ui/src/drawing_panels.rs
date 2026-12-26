@@ -79,7 +79,7 @@ impl DrawingEditor {
                 .map(|d| crate::ui_script::mark(d, || format!("button:{tip}")))
                 .relative()
                 .w(px(33.))
-                .h(px(34.))
+                .h(noshape_ui::md(34.))
                 .mt(px(-1.))
                 .flex()
                 .items_center()
@@ -89,16 +89,15 @@ impl DrawingEditor {
                 .cursor_pointer()
                 .border_1()
                 .border_color(pal.border_strong)
-                .map(noshape_ui::pane_button)
+                .map(|d| noshape_ui::edge_cell(d, on))
                 .child(crate::assets::icon(icon, 20., cx))
-                .tooltip(crate::ui::tooltip(tip))
+                .map(|d| crate::ui::with_side_bar_tip(d, tip, noshape_ui::TipBar::Strip))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.toggle_right_panel(panel, cx)))
         };
         let rp = self.right_panel;
         v_flex()
-            .id("dr-panel-strip")
             .absolute()
             // Live drawing/95: centred on the canvas (icons at y 511 / 545 /
             // 578 / 612 between the toolbar and the tab bar): 4 × 34 px rows
@@ -106,6 +105,8 @@ impl DrawingEditor {
             .top(relative(0.5))
             .mt(px(-66.))
             .right(px(if open { PANEL_W - 1. } else { -1. }))
+            .map(|d| noshape_ui::edge_strip(d, 4, if open { PANEL_W } else { 0. }))
+            .id("dr-panel-strip")
             .occlude()
             // Live order (drawing/09).
             .child(btn("drp-insp", "inspection-table", "Inspection table", Some(RightPanel::InspectionTable), rp == Some(RightPanel::InspectionTable), cx))
@@ -161,7 +162,7 @@ impl DrawingEditor {
             });
         })
         .w(px(130.))
-        .h(px(26.))
+        .h(noshape_ui::md(26.))
         .text_size(px(13.));
         let ed3 = ed.clone();
         let more = Button::new("it-more").ghost().small().child(crate::ui::glyph("more", 14., pal.text_muted)).os_dropdown_menu("it-more-dd", false, move |m, _, _| {
@@ -173,7 +174,7 @@ impl DrawingEditor {
         let section = |id: &'static str, label: &'static str, closed: bool, cx: &mut Context<Self>| {
             h_flex()
                 .id(id)
-                .h(px(28.))
+                .h(noshape_ui::md(28.))
                 .px(px(6.))
                 .gap(px(2.))
                 .bg(gpui_kit::rgb(0xebebeb))
@@ -192,10 +193,10 @@ impl DrawingEditor {
                 }))
         };
         const COLS: [(&str, f32); 8] = [("Item", 87.), ("Sheet", 147.), ("Type", 147.), ("Units", 147.), ("Nominal value", 147.), ("Tolerance", 147.), ("Upper limit", 147.), ("Lower limit", 147.)];
-        let cell = |text: SharedString, w: f32, grey: bool| div().w(px(w)).h(px(34.)).flex_none().px(px(3.)).flex().items_center().overflow_hidden().whitespace_nowrap().text_ellipsis().border_r_1().border_color(rule).when(grey, |d| d.bg(gpui_kit::rgb(0xf6f6f6))).child(text);
+        let cell = |text: SharedString, w: f32, grey: bool| div().w(px(w)).h(noshape_ui::md(34.)).flex_none().px(px(3.)).flex().items_center().overflow_hidden().whitespace_nowrap().text_ellipsis().border_r_1().border_color(rule).when(grey, |d| d.bg(gpui_kit::rgb(0xf6f6f6))).child(text);
         let sheet_name = |n: usize| format!("{} ({n})", self.drawing.sheets.get(n - 1).map(|s| s.name.as_str()).unwrap_or(""));
         let table = |rows: &[noshape_model::drawing::inspection::InspectionRow], key: &'static str, cx: &mut Context<Self>| -> AnyElement {
-            let mut header = h_flex().h(px(34.)).bg(gpui_kit::rgb(0xebebeb)).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd))).text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(ink);
+            let mut header = h_flex().h(noshape_ui::md(34.)).bg(gpui_kit::rgb(0xebebeb)).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd))).text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(ink);
             for (c, w) in COLS {
                 header = header.child(cell(c.into(), w, false));
             }
@@ -250,7 +251,8 @@ impl DrawingEditor {
                         .id((if key == "it-d" { "it-drow" } else { "it-crow" }, i))
                         .border_t_1()
                         .border_color(rule)
-                        .when(on, |d| d.bg(gpui_kit::rgb(0xdbe9fb)).text_color(pal.accent))
+                        .map(|d| noshape_ui::pane_line(d, on, noshape_ui::floating(), [gpui_kit::rgb(0xdbe9fb); 2]))
+                    .when(on, |d| d.text_color(pal.accent))
                         // Cross-highlight: the row and its item on the sheet.
                         .on_hover(cx.listener(move |this, hovered: &bool, _, cx| {
                             if *hovered || this.insp_table.hover == Some(rk) {
@@ -336,7 +338,7 @@ impl DrawingEditor {
         let chars_body = if chars.is_empty() { chars_info.into_any_element() } else { table(&chars, "it-c", cx) };
         v_flex()
             .size_full()
-            .child(h_flex().h(px(36.)).mt(px(5.)).px(px(7.)).gap(px(5.)).child(div().text_size(px(12.)).text_color(gpui_kit::rgb(0x666666)).child("View:")).child(view).child(div().flex_1()).child(div().map(|d| crate::ui_script::mark(d, || "panel_more:Inspection table".into())).child(more)))
+            .child(h_flex().h(noshape_ui::md(36.)).mt(px(5.)).px(px(7.)).gap(px(5.)).child(div().text_size(px(12.)).text_color(gpui_kit::rgb(0x666666)).child("View:")).child(view).child(div().flex_1()).child(div().map(|d| crate::ui_script::mark(d, || "panel_more:Inspection table".into())).child(more)))
             .child(
                 v_flex()
                     .id("it-scroll")
@@ -360,7 +362,7 @@ impl DrawingEditor {
     fn render_mbd_status(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let section = |label: &'static str| {
             h_flex()
-                .h(px(28.))
+                .h(noshape_ui::md(28.))
                 .px(px(6.))
                 .gap(px(2.))
                 .bg(gpui_kit::rgb(0xebebeb))
@@ -396,7 +398,7 @@ impl DrawingEditor {
             });
         })
         .w(px(130.))
-        .h(px(26.))
+        .h(noshape_ui::md(26.))
         .text_size(px(13.));
         // The MBD requirements (Part Studio datums) and which are shown
         // (live drawing/1077–1084): missing ones listed in grey, a right-click
@@ -404,7 +406,7 @@ impl DrawingEditor {
         let rows = self.mbd_status_rows(current, current.checked_sub(2).and_then(|k| model_tabs.get(k).copied()), cx);
         let missing: Vec<&noshape_model::drawing::mbd::MbdRow> = rows.iter().filter(|r| !r.visible).collect();
         let header = |cells: &[&'static str]| {
-            h_flex().h(px(30.)).bg(gpui_kit::rgb(0xf5f5f5)).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd))).children(cells.iter().map(|c| div().w(px(140.)).px(px(3.)).text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb(0x333333)).child(*c)))
+            h_flex().h(noshape_ui::md(30.)).bg(gpui_kit::rgb(0xf5f5f5)).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd))).children(cells.iter().map(|c| div().w(px(140.)).px(px(3.)).text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb(0x333333)).child(*c)))
         };
         // Missing datums in Datums (Name), missing dimensions in
         // Characteristics (Type, Nominal Value, Tolerance, Upper / Lower
@@ -419,8 +421,9 @@ impl DrawingEditor {
             if r.dimension { &mut texts.1 } else { &mut texts.0 }.extend(cells.iter().cloned());
             let row = h_flex()
                 .id(SharedString::from(format!("mbd-row-{}-{id}", tab.0)))
-                .h(px(34.))
+                .h(noshape_ui::md(34.))
                 .px(px(3.))
+                .map(noshape_ui::list_item)
                 .border_b_1()
                 .border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee)))
                 .text_size(px(13.))
@@ -473,7 +476,7 @@ impl DrawingEditor {
         });
         v_flex()
             .size_full()
-            .child(h_flex().h(px(36.)).mt(px(5.)).px(px(7.)).gap(px(5.)).child(div().text_size(px(12.)).text_color(gpui_kit::rgb(0x666666)).child("Model:")).child(model))
+            .child(h_flex().h(noshape_ui::md(36.)).mt(px(5.)).px(px(7.)).gap(px(5.)).child(div().text_size(px(12.)).text_color(gpui_kit::rgb(0x666666)).child("Model:")).child(model))
             .child(section("Datums").mt(px(5.)))
             .when(!rows.is_empty(), |d| d.child(datums))
             .child(section("Characteristics").mt(px(5.)))
@@ -521,6 +524,7 @@ impl DrawingEditor {
                 .bg(gpui_kit::rgb(0xfafafa))
                 .border_l_1()
                 .border_color(pal.border)
+                .map(noshape_ui::pane_side)
                 .text_color(pal.text)
                 .occlude()
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -531,11 +535,12 @@ impl DrawingEditor {
                 // underline; no close button (the strip icon closes it).
                 .child(
                     h_flex()
-                        .h(px(39.))
+                        .h(noshape_ui::lg(39.))
                         .flex_none()
                         .border_b(px(2.))
                         .border_color(gpui_kit::rgb(0x1b5faa))
-                        .child(div().flex_1().text_center().text_size(px(18.67)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x1b5faa)).child(title)),
+                        .map(noshape_ui::page_title)
+                        .child(div().flex_1().text_center().text_size(px(18.67)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x1b5faa)).map(noshape_ui::centred_title).child(title)),
                 )
                 .child(div().flex_1().min_h_0().child(body))
                 .into_any_element(),

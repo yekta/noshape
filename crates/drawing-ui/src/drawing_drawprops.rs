@@ -286,7 +286,7 @@ fn thread_tiles(style: ThreadStyle) -> AnyElement {
         })
         .size_full()
     };
-    let frame = |side: bool| div().w(px(96.)).h(px(96.)).flex_none().bg(gpui_kit::rgb(0xffffff)).border_1().border_color(gpui_kit::rgb(0x9b9b9b)).child(tile(side));
+    let frame = |side: bool| div().w(px(96.)).h(px(96.)).flex_none().bg(gpui_kit::rgb(0xffffff)).border_1().border_color(gpui_kit::rgb(0x9b9b9b)).map(noshape_ui::preview_tile).child(tile(side));
     h_flex().items_start().gap(px(14.)).child(frame(false)).child(frame(true)).into_any_element()
 }
 
@@ -668,7 +668,7 @@ impl DrawingEditor {
         if !unitless && !matches!(f.kind, FieldKind::Text) && crate::ui_script::active() {
             self.drawing_props.rec_pending.borrow_mut().push((if self.drawing.units_mm { "mm" } else { "in" }.into(), false));
         }
-        let unit = (!unitless).then(|| div().w(px(24.)).flex_none().text_size(px(13.33)).text_color(gpui_kit::rgb(0x333333)).opacity(0.65).flex().justify_center().child(if self.drawing.units_mm { "mm" } else { "in" }));
+        let unit = (!unitless).then(|| div().w(px(24.)).flex_none().text_size(px(13.33)).text_color(gpui_kit::rgb(0x333333)).opacity(noshape_ui::muted(0.65)).flex().justify_center().child(if self.drawing.units_mm { "mm" } else { "in" }));
         let k = unit_k(f.kind, !self.drawing.units_mm);
         match f.kind {
             FieldKind::Dropdown => {
@@ -687,7 +687,7 @@ impl DrawingEditor {
                     div()
                         .id(SharedString::from(format!("dp-wt-dd-{i}")))
                         .w(px(20.))
-                        .h(px(23.))
+                        .h(noshape_ui::md(23.))
                         .pr(px(6.))
                         .flex()
                         .items_center()
@@ -726,7 +726,8 @@ impl DrawingEditor {
                             .child(
                                 div()
                                     .id(SharedString::from(format!("dp-wt-item-{i}")))
-                                    .h(px(21.))
+                                    .h(noshape_ui::md(21.))
+                                    .map(noshape_ui::menu_row)
                                     .pl(px(5.))
                                     .flex()
                                     .items_center()
@@ -882,7 +883,7 @@ impl DrawingEditor {
             let c = cur.unwrap_or([0, 0, 0]);
             div()
                 .id(id)
-                .size(px(26.))
+                .size(noshape_ui::sm(26.))
                 .cursor_pointer()
                 .bg(gpui_kit::rgb_static(crate::drawing_color::rgb_hex(c)))
                 .map(|d| noshape_ui::page_swatch(d, crate::drawing_color::rgb_hex(c)))
@@ -929,7 +930,7 @@ impl DrawingEditor {
         // below the previous group's last one.
         let row = |label: &'static str, body: AnyElement| {
             rec_label(label);
-            h_flex().h(px(33.)).flex_none().pl(px(13.)).pr(px(10.)).child(div().flex_1().text_size(px(13.33)).text_color(gpui_kit::rgb(0x666666)).child(label)).child(div().mb(px(3.)).child(body)).into_any_element()
+            h_flex().h(noshape_ui::md(33.)).flex_none().pl(px(13.)).pr(px(10.)).child(div().flex_1().text_size(px(13.33)).text_color(gpui_kit::rgb(0x666666)).child(label)).child(div().mb(px(3.)).child(body)).into_any_element()
         };
         // A table row (live 1710's Dimensions tab): each group lays its
         // controls out from its own column `col` (px from the panel's
@@ -980,12 +981,12 @@ impl DrawingEditor {
                             let e = ed.clone();
                             div()
                                 .id(SharedString::from(format!("{id}-{i}")))
-                                .size(px(26.))
+                                .size(noshape_ui::sm(26.))
                                 .flex()
                                 .items_center()
                                 .justify_center()
                                 .cursor_pointer()
-                                .map(noshape_ui::list_item)
+                                .map(noshape_ui::menu_row)
                                 .hover(|d| d.bg(gpui_kit::rgba(0x90cef1b3)))
                                 .child(arrowhead_glyph(t))
                                 .on_click(move |_, _, cx| {
@@ -999,13 +1000,13 @@ impl DrawingEditor {
             });
             div()
                 .relative()
-                .child(h_flex().id(id).h(px(26.)).gap(px(2.)).cursor_pointer().child(arrowhead_glyph(cur)).child(crate::os_ui::glyph(SELECT_CARET, 8., gpui_kit::rgb_static(0x333333))).on_click(toggle))
+                .child(h_flex().id(id).h(noshape_ui::md(26.)).gap(px(2.)).cursor_pointer().child(arrowhead_glyph(cur)).child(crate::os_ui::glyph(SELECT_CARET, 8., gpui_kit::rgb_static(0x333333))).on_click(toggle))
                 .children(menu)
                 .into_any_element()
         };
         let section = |title: &'static str| {
             rec_text(title);
-            div().h(px(30.)).flex_none().pl(px(14.)).flex().items_center().bg(gpui_kit::rgb(0xefefef)).border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd))).text_size(px(13.33)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x333333)).mt(px(4.)).mb(px(8.)).child(title).into_any_element()
+            div().h(noshape_ui::md(30.)).flex_none().pl(px(14.)).flex().items_center().bg(gpui_kit::rgb(0xefefef)).border_t_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd))).text_size(px(13.33)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x333333)).mt(px(4.)).mb(px(8.)).child(title).into_any_element()
         };
         let precision_items = |cur: Option<u8>, max: usize, set: fn(&mut DrawingProps, Option<u8>)| -> Vec<(String, bool, Act)> {
             (0..=max).map(|k| (precision_label(k), cur == Some(k as u8), std::rc::Rc::new(move |p: &mut DrawingProps| set(p, Some(k as u8))) as Act)).collect()
@@ -1031,14 +1032,14 @@ impl DrawingEditor {
             // Live (1710): the box 9 px in and 11 px down a 37 px row, a 13.33 px #666 label.
             let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut DrawingProps, bool), cx: &mut Context<Self>| {
                 rec_text(label);
-                div().h(px(37.)).flex_none().pl(px(8.)).pb(px(2.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(id).native().label_style(13.33, 0x666666).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
+                div().h(noshape_ui::lg(37.)).flex_none().pl(px(8.)).pb(px(2.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(id).native().label_style(13.33, 0x666666).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
                     let v = *v;
                     this.set_drawing_prop(&move |p| f(p, v), cx);
                 })))
             };
             body = body
                 // The first group sits right under the title (no 4 px gap).
-                .child(div().h(px(30.)).flex_none().pl(px(14.)).flex().items_center().bg(crate::theme::light().panel).text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x333333)).mb(px(-4.)).child("Units and precision"))
+                .child(div().h(noshape_ui::md(30.)).flex_none().pl(px(14.)).flex().items_center().bg(crate::drawing_view::panel_ground()).text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x333333)).mb(px(-4.)).child("Units and precision"))
                 .child(section("Primary"))
                 .child(row("Units", select("dp-units", unit_label, unit_items)))
                 .child(row("Decimal separator", select("dp-sep", if props.decimal_comma { "Comma".into() } else { "Period".into() }, sep_items)))
@@ -1083,7 +1084,7 @@ impl DrawingEditor {
             ];
             let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut DrawingProps, bool), cx: &mut Context<Self>| {
                 rec_text(label);
-                div().h(px(37.)).flex_none().pl(px(8.)).pb(px(2.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(id).native().label_style(13.33, 0x666666).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
+                div().h(noshape_ui::lg(37.)).flex_none().pl(px(8.)).pb(px(2.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(id).native().label_style(13.33, 0x666666).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
                     let v = *v;
                     this.set_drawing_prop(&move |p| f(p, v), cx);
                 })))
@@ -1096,7 +1097,7 @@ impl DrawingEditor {
             };
             let std_name = |ansi: bool| if ansi { "ANSI".to_string() } else { "ISO".to_string() };
             body = body
-                .child(div().h(px(30.)).flex_none().pl(px(14.)).flex().items_center().bg(crate::theme::light().panel).text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x333333)).mb(px(-4.)).child("Dimensions"))
+                .child(div().h(noshape_ui::md(30.)).flex_none().pl(px(14.)).flex().items_center().bg(crate::drawing_view::panel_ground()).text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x333333)).mb(px(-4.)).child("Dimensions"))
                 // Live 1710: the group's column at 123 px (selects 1 px
                 // further, 220 px wide), rows 32 / 32 / 30 / 33 / 33 px.
                 .child(section("All dimensions"))
@@ -1149,7 +1150,7 @@ impl DrawingEditor {
                 .collect();
             let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut DrawingProps, bool), cx: &mut Context<Self>| {
                 rec_text(label);
-                div().h(px(37.)).flex_none().pl(px(8.)).pb(px(2.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(id).native().label_style(13.33, 0x666666).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
+                div().h(noshape_ui::lg(37.)).flex_none().pl(px(8.)).pb(px(2.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(id).native().label_style(13.33, 0x666666).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
                     let v = *v;
                     this.set_drawing_prop(&move |p| f(p, v), cx);
                 })))
@@ -1159,7 +1160,7 @@ impl DrawingEditor {
                 all.iter().map(|&v| (name(v).to_string(), v == cur, std::rc::Rc::new(move |p: &mut DrawingProps| set(p, v)) as Act)).collect()
             }
             body = body
-                .child(div().h(px(30.)).flex_none().pl(px(14.)).flex().items_center().bg(crate::theme::light().panel).text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x333333)).mb(px(-4.)).child("Annotations"))
+                .child(div().h(noshape_ui::md(30.)).flex_none().pl(px(14.)).flex().items_center().bg(crate::drawing_view::panel_ground()).text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x333333)).mb(px(-4.)).child("Annotations"))
                 // Live 1710: column 111, a 32 px row with the field 1 px down.
                 .child(section("All annotations"))
                 .child(trow("Arrowhead", 111., 32., 1., h_flex().items_start().child(field(1)).child(div().ml(px(10.)).mt(px(1.)).child(asel("dp-aarrow", props.ann_arrow_type, arrow_items))).into_any_element()));
@@ -1251,7 +1252,7 @@ impl DrawingEditor {
         } else if self.drawing_props.tab == 3 {
             let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut DrawingProps, bool), cx: &mut Context<Self>| {
                 rec_text(label);
-                div().h(px(37.)).flex_none().pl(px(8.)).pb(px(2.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(id).native().label_style(13.33, 0x666666).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
+                div().h(noshape_ui::lg(37.)).flex_none().pl(px(8.)).pb(px(2.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(id).native().label_style(13.33, 0x666666).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
                     let v = *v;
                     this.set_drawing_prop(&move |p| f(p, v), cx);
                 })))
@@ -1286,7 +1287,7 @@ impl DrawingEditor {
             };
             let tangent_items: Vec<(String, bool, Act)> = ["Hidden", "Solid", "Phantom"].iter().enumerate().map(|(i, n)| (n.to_string(), vd.tangent == i as u8, std::rc::Rc::new(move |p: &mut DrawingProps| p.view_defaults.tangent = i as u8) as Act)).collect();
             body = body
-                .child(div().h(px(30.)).flex_none().pl(px(14.)).flex().items_center().bg(crate::theme::light().panel).text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x333333)).mb(px(-4.)).child("Views"))
+                .child(div().h(noshape_ui::md(30.)).flex_none().pl(px(14.)).flex().items_center().bg(crate::drawing_view::panel_ground()).text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x333333)).mb(px(-4.)).child("Views"))
                 // Live 1710: Visible edges a 193 px pen select and its colour
                 // 6 px on; View labels a font select, then a row of the
                 // 100 px height, Bold / Italic and the colour.
@@ -1481,13 +1482,13 @@ impl DrawingEditor {
                 .collect();
             let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut DrawingProps, bool), cx: &mut Context<Self>| {
                 rec_text(label);
-                div().h(px(44.)).flex_none().pl(px(8.)).pb(px(3.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(id).native().label_style(13.33, 0x666666).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
+                div().h(noshape_ui::lg(44.)).flex_none().pl(px(8.)).pb(px(3.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(id).native().label_style(13.33, 0x666666).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
                     let v = *v;
                     this.set_drawing_prop(&move |p| f(p, v), cx);
                 })))
             };
             body = body
-                .child(div().h(px(30.)).flex_none().pl(px(14.)).flex().items_center().bg(crate::theme::light().panel).text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x333333)).mb(px(-4.)).child("Construction geometry"))
+                .child(div().h(noshape_ui::md(30.)).flex_none().pl(px(14.)).flex().items_center().bg(crate::drawing_view::panel_ground()).text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x333333)).mb(px(-4.)).child("Construction geometry"))
                 // Live 1710: Extended lines first (a 44 px row), then column
                 // 149 with 181 px spinboxes; Centerlines from column 130.
                 // Live 1710: Created in drawing: Virtual sharps' style select
@@ -1536,7 +1537,7 @@ impl DrawingEditor {
                 ("Locked".into(), locked, std::rc::Rc::new(|p: &mut DrawingProps| p.formats_locked = true) as Act),
             ];
             body = body
-                .child(div().h(px(30.)).flex_none().pl(px(14.)).flex().items_center().bg(crate::theme::light().panel).text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x333333)).mb(px(-4.)).child("Formats"))
+                .child(div().h(noshape_ui::md(30.)).flex_none().pl(px(14.)).flex().items_center().bg(crate::drawing_view::panel_ground()).text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x333333)).mb(px(-4.)).child("Formats"))
                 // Live 1710: a Lock group with an Unlocked / Locked select
                 // (column 112, 147 px); the colours at column 111.
                 .child(section("Lock"))
@@ -1553,7 +1554,7 @@ impl DrawingEditor {
                 .child(trow("Thickness", 112., 33., 2., thick_sel("dp-ftitlew", props.title_block_thickness, |p, v| p.title_block_thickness = v, 147.)));
         } else if self.drawing_props.tab == 6 {
             body = body
-                .child(div().h(px(30.)).flex_none().pl(px(14.)).flex().items_center().bg(crate::theme::light().panel).text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x333333)).mb(px(-4.)).child("Tables"))
+                .child(div().h(noshape_ui::md(30.)).flex_none().pl(px(14.)).flex().items_center().bg(crate::drawing_view::panel_ground()).text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x333333)).mb(px(-4.)).child("Tables"))
                 // Live 1710: column 181, 100 px spinboxes 1 px down 32 px rows.
                 .child(section("All tables"))
                 .child(trow("Horizontal padding", 181., 32., 1., self.wt_field_w(0, &ed, Some(100.))))
@@ -1659,7 +1660,7 @@ impl DrawingEditor {
         } else if self.drawing_props.tab == 7 {
             let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut DrawingProps, bool), cx: &mut Context<Self>| {
                 rec_text(label);
-                div().h(px(37.)).flex_none().pl(px(8.)).pb(px(2.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(id).native().label_style(13.33, 0x666666).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
+                div().h(noshape_ui::lg(37.)).flex_none().pl(px(8.)).pb(px(2.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(id).native().label_style(13.33, 0x666666).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
                     let v = *v;
                     this.set_drawing_prop(&move |p| f(p, v), cx);
                 })))
@@ -1673,7 +1674,7 @@ impl DrawingEditor {
             let border_items: Vec<(String, bool, Act)> = (0..=5u8).map(|n| (border_chars_label(n), n == props.inspection_border_chars, std::rc::Rc::new(move |p: &mut DrawingProps| p.inspection_border_chars = n) as Act)).collect();
             let field = |i: usize| self.wt_field(i, &ed);
             body = body
-                .child(div().h(px(30.)).flex_none().pl(px(14.)).flex().items_center().bg(crate::theme::light().panel).text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x333333)).mb(px(-4.)).child("Inspection"))
+                .child(div().h(noshape_ui::md(30.)).flex_none().pl(px(14.)).flex().items_center().bg(crate::drawing_view::panel_ground()).text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x333333)).mb(px(-4.)).child("Inspection"))
                 // Live: one "Inspection items" group, then "Automatic inspection items".
                 // Live 1710: column 105 (selects 106, 253 px), the Text row's
                 // field followed by Bold and Italic.
@@ -1711,7 +1712,7 @@ impl DrawingEditor {
                 .child(check("dp-iexcl", "Exclude callouts", props.inspection_exclude_callouts, |p, v| p.inspection_exclude_callouts = v, cx));
         } else {
             body = body
-                .child(div().h(px(30.)).flex_none().pl(px(14.)).flex().items_center().bg(crate::theme::light().panel).text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x333333)).child(TABS[self.drawing_props.tab].0))
+                .child(div().h(noshape_ui::md(30.)).flex_none().pl(px(14.)).flex().items_center().bg(crate::drawing_view::panel_ground()).text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x333333)).child(TABS[self.drawing_props.tab].0))
                 .child(div().px(px(12.)).py_2().text_size(px(12.)).text_color(pal.text_muted).child("These properties are set per item for now (select a dimension, note or table)."));
         }
         if recording {
@@ -1733,14 +1734,14 @@ impl DrawingEditor {
         }
         // Live drawing/341: 38 px cells flush left, `#adadad` rules, `#f4f5f6`;
         // the active one white and open to the white section below.
-        let mut tabs = h_flex().h(px(38.)).flex_none().mb(px(1.));
+        let mut tabs = h_flex().h(noshape_ui::lg(38.)).flex_none().mb(px(1.));
         for (i, (tip, icon)) in TABS.iter().enumerate() {
             let on = i == self.drawing_props.tab;
             tabs = tabs.child(
                 div()
                     .id(("dr-dprops-tab", i))
                     .map(|d| crate::ui_script::mark(d, || format!("tab:{tip}")))
-                    .size(px(38.))
+                    .size(noshape_ui::md(38.))
                     .flex()
                     .items_center()
                     .justify_center()
@@ -1748,7 +1749,7 @@ impl DrawingEditor {
                     .border_r_1()
                     .border_color(noshape_ui::rule(gpui_kit::rgb(0xadadad)))
                     .cursor_pointer()
-                    .when(on, |d| d.bg(crate::theme::light().panel))
+                    .when(on, |d| d.bg(crate::drawing_view::panel_ground()))
                     .when(!on, |d| d.bg(gpui_kit::rgb(0xf4f5f6)).border_b_1().hover(|d| d.bg(gpui_kit::rgb(0xe8e9ea))))
                     .tooltip(crate::ui::tooltip(*tip))
                     .child(crate::assets::icon(&crate::assets::icon_path(icon), 20., cx))
@@ -1785,7 +1786,7 @@ impl DrawingEditor {
                 // Live: the title centred, 18.67 px / 500 `#1b5faa` on a 25 px line
                 // 5 px down, no close button (the right strip toggles the panel);
                 // the tabs 42 px down (1710).
-                .child(div().h(px(42.)).flex_none().pt(px(5.)).flex().justify_center().child(div().h(px(25.)).line_height(px(25.)).text_size(px(18.67)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x1b5faa)).child("Drawing properties")))
+                .child(div().h(noshape_ui::lg(42.)).flex_none().pt(px(5.)).flex().justify_center().child(div().h(px(25.)).line_height(px(25.)).text_size(px(18.67)).font_weight(FontWeight::MEDIUM).text_color(gpui_kit::rgb(0x1b5faa)).map(noshape_ui::page_title).child("Drawing properties")))
                 .child(tabs)
                 .child({
                     let (scroll, flag) = (self.drawing_props.scroll.clone(), self.drawing_props.overflow.clone());
@@ -1846,8 +1847,8 @@ impl DrawingEditor {
                 .bg(gpui_kit::rgb(if on { 0xcfdbe5 } else { 0xf5f5f5 }))
                 .map(|d| noshape_ui::page_toggle(d, on))
                 .when(on && !noshape_ui::floating(), |d| d.child(div().absolute().top(px(1.)).left(px(1.)).right(px(1.)).bottom(px(1.)).border_1().border_color(gpui_kit::rgb(0x1b5faa))))
-                .child(div().text_size(px(22.)).font_weight(noshape_ui::bold()).when(italic, |d| d.italic()).text_color(gpui_kit::rgb(0x333333)).child(glyph))
-                .when(shx, |d| d.opacity(0.4))
+                .child(div().text_size(noshape_ui::letter_size(22.)).font_weight(noshape_ui::bold()).when(italic, |d| d.italic()).text_color(gpui_kit::rgb(0x333333)).child(glyph))
+                .when(shx, |d| d.opacity(noshape_ui::faded(0.4)))
                 .when(!shx, |d| {
                     d.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         this.set_drawing_prop(&move |p| {
@@ -1881,7 +1882,7 @@ impl DrawingEditor {
                 .bg(gpui_kit::rgb(if on { 0xcfdbe5 } else { 0xf5f5f5 }))
                 .map(|d| noshape_ui::page_toggle(d, on))
                 .when(on && !noshape_ui::floating(), |d| d.child(div().absolute().top(px(1.)).left(px(1.)).right(px(1.)).bottom(px(1.)).border_1().border_color(gpui_kit::rgb(0x1b5faa))))
-                .child(div().text_size(px(22.)).font_weight(noshape_ui::bold()).when(italic, |d| d.italic()).text_color(gpui_kit::rgb(0x333333)).child(glyph))
+                .child(div().text_size(noshape_ui::letter_size(22.)).font_weight(noshape_ui::bold()).when(italic, |d| d.italic()).text_color(gpui_kit::rgb(0x333333)).child(glyph))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.set_drawing_prop(&move |p| {
                         let r = row_text_mut(p, k, header);
@@ -1970,13 +1971,13 @@ impl DrawingEditor {
                             .flex_1()
                             .child(div().ml(px(8.)).w(px(301.)).h(px(27.)).px(px(8.)).flex().items_center().rounded(noshape_ui::corner(4.)).bg(gpui_kit::rgb(0xeeeeee)).border_1().border_color(gpui_kit::rgb(0xcccccc)).map(noshape_ui::input_box).text_size(px(14.)).text_color(gpui_kit::rgb(0x555555)).child(div().truncate().child(name.clone())))
                             .into_any_element(),
-                        None => div().flex_1().h(px(26.)).pl(px(14.)).flex().items_center().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd))).text_size(px(13.33)).italic().text_color(gpui_kit::rgb(0x666666)).child("Update properties from a template...").into_any_element(),
+                        None => div().flex_1().h(noshape_ui::md(26.)).pl(px(14.)).flex().items_center().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd))).text_size(px(13.33)).italic().text_color(gpui_kit::rgb(0x666666)).child("Update properties from a template...").into_any_element(),
                     })
                     .child(div().id("dp-dwt-tip").tooltip(crate::ui::tooltip("Select a DWT")).child(dwt)),
             )
             .child(
                 h_flex()
-                    .h(px(41.))
+                    .h(noshape_ui::lg(41.))
                     .pb(px(4.))
                     .pl(px(9.))
                     .pr(px(9.))

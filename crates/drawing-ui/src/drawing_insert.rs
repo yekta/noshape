@@ -17,6 +17,11 @@ use noshape_model::drawing::sheet::{SCALE_LIST, format_scale};
 use noshape_model::drawing::views::{self, SourceKey};
 use noshape_model::drawing::*;
 
+/// How wide the Insert view panel is.
+pub(crate) fn insert_view_width() -> f32 {
+    noshape_ui::roomy_width(247., 6.) + f32::from(noshape_ui::name_gap())
+}
+
 /// Insert view panel settings (kept between inserts, like Onshape).
 pub struct InsertViewState {
     /// View scale (None: the sheet scale).
@@ -255,7 +260,7 @@ impl DrawingEditor {
         // "(Sheet)" once the sheet has had a view (documents from before the
         // flag have views without it).
         let (sheet_scale, scale_shown) = (self.drawing_sheet().scale, self.drawing_sheet().scale_shown || !self.drawing_sheet().views.is_empty());
-        let label = |text: &'static str| div().w(px(105.)).flex_none().text_size(px(12.)).text_color(pal.text).child(text);
+        let label = |text: &'static str| div().w(px(105.)).mr(noshape_ui::name_gap()).flex_none().text_size(px(12.)).text_color(pal.text).child(text);
         // Items from `user_from` on are user content (parts, named views,
         // positions, display states): never translated.
         let select = |id: &'static str, current: String, items: Vec<(String, bool, Act)>, user_from: usize| {
@@ -272,6 +277,7 @@ impl DrawingEditor {
                 .border_b_1()
                 .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))
                 .rounded(px(0.))
+                .map(noshape_ui::line_box)
                 .os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut menu, _, _| {
                     for (i, (label, checked, f)) in items.iter().enumerate() {
                         let (e, f) = (ed.clone(), f.clone());
@@ -356,7 +362,7 @@ impl DrawingEditor {
                 )
             })
             .collect();
-        let row = |l: &'static str, body: AnyElement| h_flex().h(px(28.)).px(px(6.)).child(label(l)).child(div().flex_1().min_w_0().child(body));
+        let row = |l: &'static str, body: AnyElement| h_flex().h(px(noshape_ui::line_row(28.))).px(px(noshape_ui::side_room(6.))).child(label(l)).child(div().flex_1().min_w_0().child(body));
         // Assemblies: Explode/Position and Display state (live drawing/1106).
         let asm_rows: Vec<AnyElement> = match self.doc.read(cx).session.doc.tab(source).map(|t| &t.content) {
             Some(TabContent::Assembly(asm)) => {
@@ -418,7 +424,7 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(247.))
+                .w(px(insert_view_width()))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
                 .text_color(pal.text)
@@ -428,17 +434,17 @@ impl DrawingEditor {
                 .child(
                     noshape_ui::drawing_bar(28., 6.)
                         .child(noshape_ui::drawing_title("Insert view"))
-                        .child(Button::new("div-close").ghost().child(crate::drawing_chrome::cancel_x(cx)).w(px(28.)).h(px(28.)).p_0().on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(Button::new("div-close").ghost().child(crate::drawing_chrome::cancel_x(cx)).w(px(noshape_ui::setting_height(28.))).h(px(noshape_ui::setting_height(28.))).map(noshape_ui::pane_button).p_0().on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.insert.chooser = None;
                             this.cancel(cx);
                         }))),
                 )
                 .child(
                     h_flex()
-                        .h(px(30.))
-                        .px(px(4.))
-                        .gap(px(3.))
-                        .child(Button::new("div-insert").label("Insert").icon(gpui_kit::component::Icon::empty().path(crate::assets::icon_path("insert"))).outline().small().w(px(104.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.open_insert_chooser(cx))))
+                        .h(px(noshape_ui::line_row(30.)))
+                        .px(px(noshape_ui::side_room(4.)))
+                        .gap(px(noshape_ui::row_gap(3.)))
+                        .child(Button::new("div-insert").label("Insert").icon(gpui_kit::component::Icon::empty().path(crate::assets::icon_path("insert"))).map(noshape_ui::outlined).small().map(noshape_ui::line_height).w(px(104.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.open_insert_chooser(cx))))
                         .child(div().flex_1().min_w_0().child(if src_items.is_empty() { div().px_1().truncate().text_size(px(13.33)).child(crate::ui::user_text(source_label)).into_any_element() } else { select("div-source", source_label, src_items, 0) })),
                 )
                 .child(row("View orientation", select("div-orient", orient_label, orient_items, ORIENTATIONS.len())))
@@ -450,7 +456,7 @@ impl DrawingEditor {
                     row("Threshold", h_flex().id("div-simp-threshold").gap(px(4.)).tooltip(crate::ui::tooltip("Simplification threshold: Features below this value will be simplified")).child(div().flex_1().child(Input::new(st).small())).child(div().text_size(px(13.33)).child(unit)).into_any_element())
                 }))
                 .child(
-                    div().px(px(6.)).py(px(3.)).child(crate::drawing_chrome::DrCheckbox::new("div-sketch-app").label("Show sketch appearances").checked(self.insert.sketch_appearances).on_click(cx.listener(|this, on: &bool, _, cx| {
+                    div().px(px(noshape_ui::side_room(6.))).py(px(3.)).child(crate::drawing_chrome::DrCheckbox::new("div-sketch-app").label("Show sketch appearances").checked(self.insert.sketch_appearances).on_click(cx.listener(|this, on: &bool, _, cx| {
                         this.insert.sketch_appearances = *on;
                         cx.notify();
                     }))),
@@ -460,7 +466,7 @@ impl DrawingEditor {
                 // (live 1812; parts: 1408, behaviours qa5 bracket, psb cfg).
                 .when(is_asm || part.is_none(), |d| d.child(div().h(px(3.))))
                 .when(!is_asm && part.is_some(), |d| d.child(
-                    div().px(px(6.)).pt(px(3.)).pb(px(6.)).child(crate::drawing_chrome::DrCheckbox::new("div-model-ann").label("Show annotations from model").checked(self.insert.model_annotations).on_click(cx.listener(|this, on: &bool, _, cx| {
+                    div().px(px(noshape_ui::side_room(6.))).pt(px(3.)).pb(px(6.)).child(crate::drawing_chrome::DrCheckbox::new("div-model-ann").label("Show annotations from model").checked(self.insert.model_annotations).on_click(cx.listener(|this, on: &bool, _, cx| {
                         this.insert.model_annotations = *on;
                         cx.notify();
                     }))),

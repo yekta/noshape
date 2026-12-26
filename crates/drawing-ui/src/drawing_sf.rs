@@ -10,6 +10,7 @@ use gpui_kit::component::button::Button;
 use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::*;
+use gpui_kit::prelude::FluentBuilder as _;
 use noshape_model::drawing::{SfKind, SfLay, SfSpec};
 
 impl DrawingEditor {
@@ -106,7 +107,7 @@ impl DrawingEditor {
             .gap_2()
             .items_center()
             .child(div().text_xs().text_color(pal.text_muted).child("Type"))
-            .child(Button::new("dr-sf-type").label(kind.name()).small().outline().dropdown_caret(true).os_dropdown_menu("dr-sf-type-dd", false, move |m, w, cx| fill_os_menu(m, &types, &ed, w, cx)));
+            .child(Button::new("dr-sf-type").label(kind.name()).small().map(noshape_ui::outlined).dropdown_caret(true).os_dropdown_menu("dr-sf-type-dd", false, move |m, w, cx| fill_os_menu(m, &types, &ed, w, cx)));
         // Live: no All around for the ISO types.
         if !kind.iso() {
             top = top.child(check("dr-sf-around", "All around", all_around, |s, v| s.all_around = v, cx));
@@ -121,8 +122,8 @@ impl DrawingEditor {
             .child(v_flex().gap_1().child(cell(input)).children(right.iter().map(cell)));
         let bottom = h_flex()
             .gap_2()
-            .child(Button::new("dr-sf-lay").label(lay.map(|l| l.glyph()).unwrap_or(" ")).small().outline().dropdown_caret(true).tooltip("Direction lay").os_dropdown_menu("dr-sf-lay-dd", false, move |m, w, cx| fill_os_menu(m, &lays, &ed2, w, cx)))
-            .child(Button::new("dr-sf-add").label("+").small().outline().tooltip("Add row").on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+            .child(Button::new("dr-sf-lay").label(lay.map(|l| l.glyph()).unwrap_or(" ")).small().map(noshape_ui::outlined).dropdown_caret(true).tooltip("Direction lay").os_dropdown_menu("dr-sf-lay-dd", false, move |m, w, cx| fill_os_menu(m, &lays, &ed2, w, cx)))
+            .child(Button::new("dr-sf-add").label("+").small().map(noshape_ui::outlined).tooltip("Add row").on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                 let e = this.input("", window, cx);
                 if let Some(Panel::SurfaceFinish { right, .. }) = &mut this.panel {
                     right.push(e);

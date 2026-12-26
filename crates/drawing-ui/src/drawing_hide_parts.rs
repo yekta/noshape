@@ -80,17 +80,18 @@ impl DrawingEditor {
     pub fn render_hide_parts(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let d = self.hide_parts.as_ref()?;
         let pal = p();
-        let mut field = v_flex().mx(px(8.)).my(px(6.)).min_h(px(28.)).p(px(4.)).gap(px(2.)).border_1().border_color(pal.accent).bg(gpui_kit::rgb(0xe8f1fb));
+        let mut field = v_flex().mx(px(8.)).my(px(6.)).min_h(noshape_ui::md(28.)).p(px(4.)).gap(px(2.)).border_1().border_color(pal.accent).bg(gpui_kit::rgb(0xe8f1fb)).map(|d| noshape_ui::pane_picks(d, true));
         if d.parts.is_empty() {
             field = field.child(div().text_size(px(12.)).text_color(pal.text_muted).child("Hidden parts"));
         }
         for (i, (_, name)) in d.parts.iter().enumerate() {
             field = field.child(
                 h_flex()
-                    .h(px(20.))
+                    .h(noshape_ui::xs(20.))
                     .text_size(px(12.))
+                    .map(noshape_ui::pane_pick)
                     .child(div().flex_1().child(crate::ui::user_text(name.clone())))
-                    .child(div().id(("hp-remove", i)).cursor_pointer().child(crate::ui::glyph("close", 10., pal.text_muted)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    .child(div().id(("hp-remove", i)).cursor_pointer().map(|d| if noshape_ui::floating() { noshape_ui::take_out(d) } else { d.child(crate::ui::glyph("close", 10., pal.text_muted)) }).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if let Some(d) = &mut this.hide_parts
                             && i < d.parts.len()
                         {
@@ -103,14 +104,9 @@ impl DrawingEditor {
         let header_btn = |id: &'static str, accept: bool, cx: &mut Context<Self>| {
             div()
                 .id(id)
-                .w(px(28.))
-                .h(px(27.))
-                .flex()
-                .items_center()
-                .justify_center()
+                .map(|d| if accept { noshape_ui::drawing_accept(d, false) } else { noshape_ui::drawing_cancel(d) })
                 .cursor_pointer()
-                .when(accept, |e| e.bg(gpui_kit::rgb(0x009500)).child(crate::drawing_chrome::ok_check(18.)))
-                .when(!accept, |e| e.child(crate::drawing_chrome::cancel_x(cx)))
+                .child(if accept { crate::drawing_chrome::ok_check(18.) } else { crate::drawing_chrome::cancel_x(cx) })
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.close_hide_parts(accept, cx)))
         };
         Some(
@@ -119,15 +115,15 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(240.))
                 .bg(pal.dialog_bg)
+                .map(|d| noshape_ui::drawing_room(d, 240., 8.))
                 .map(noshape_ui::drawing_card)
                 .text_color(pal.text)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
+                    noshape_ui::padded_header(noshape_ui::drawing_header(), 8.)
                         .child(noshape_ui::drawing_title("Show/hide parts"))
                         .child(header_btn("hp-ok", true, cx))
                         .child(header_btn("hp-cancel", false, cx)),

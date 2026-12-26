@@ -375,7 +375,7 @@ impl DrawingEditor {
                 .absolute()
                 .left(px(at[0] as f32))
                 .top(px(at[1] as f32))
-                .w(px(223.))
+                .w(px(noshape_ui::roomy_width(223., 4.)))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
                 .text_color(gpui_kit::rgb(0x333333))
@@ -387,7 +387,7 @@ impl DrawingEditor {
                     t.cancel_move_sheet(cx);
                     cx.notify();
                 }, ("ms-ok", "ms-close"), cx))
-                .child(h_flex().h(px(27.)).pl(px(10.)).pr(px(4.)).justify_between().child(div().pt(px(6.)).child("Sheet")).child(sheet))
+                .child(h_flex().h(noshape_ui::md(27.)).pl(px(noshape_ui::side_room(10.))).pr(px(noshape_ui::side_room(4.))).justify_between().child(div().pt(px(6.)).child("Sheet")).child(sheet))
                 .into_any_element(),
         )
     }
@@ -407,21 +407,7 @@ impl DrawingEditor {
             .map(|(i, k)| {
                 let k = *k;
                 let on = corner == k;
-                let (top, left) = (matches!(k, TableCorner::TopLeft | TableCorner::TopRight), matches!(k, TableCorner::TopLeft | TableCorner::BottomLeft));
-                // Live drawing/550: 26 px, 1 px `#d3d7d9`; the current one
-                // `#e6e6e6`, `#ccc` with a 2 px blue bottom rule.
-                div()
-                    .id(("tp-corner", i))
-                    .size(px(26.))
-                    .p(px(2.))
-                    .relative()
-                    .cursor_pointer()
-                    .border_1()
-                    .border_color(gpui_kit::rgb(0xd3d7d9))
-                    .when(on, |e| e.bg(gpui_kit::rgb(0xe6e6e6)).border_color(gpui_kit::rgb(0xcccccc)).child(div().absolute().left(px(-1.)).right(px(-1.)).bottom(px(-1.)).h(px(2.)).bg(pal.accent)))
-                    .map(noshape_ui::pane_button)
-                    .child(crate::ui::glyph("table", 20., ink))
-                    .child(div().absolute().size(px(4.)).rounded_full().bg(ink).when(top, |e| e.top(px(2.))).when(!top, |e| e.bottom(px(2.))).when(left, |e| e.left(px(2.))).when(!left, |e| e.right(px(2.))))
+                crate::drawing_table_tool::corner_tile(("tp-corner", i), k, on)
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.set_table_corner(id, k, cx)))
                     .into_any_element()
             })
@@ -433,7 +419,7 @@ impl DrawingEditor {
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
                 .w(px(200.))
-                .pb(px(3.))
+                .pb(px(noshape_ui::side_room(3.)))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
@@ -442,8 +428,8 @@ impl DrawingEditor {
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(Self::dialog_header("Table properties", true, |t, cx| t.close_table_props(true, cx), |t, cx| t.close_table_props(false, cx), ("tp-ok", "tp-close"), cx))
-                .child(div().pl(px(11.)).pt(px(14.)).h(px(34.)).text_size(px(13.33)).child("Select fixed corner"))
-                .child(h_flex().pl(px(16.)).pt(px(6.)).gap(px(24.)).children(corners))
+                .child(div().pl(px(noshape_ui::side_room(11.))).pt(px(14.)).h(noshape_ui::md(34.)).text_size(px(13.33)).child("Select fixed corner"))
+                .child(h_flex().pl(px(noshape_ui::side_room(16.))).pt(px(6.)).gap(px(24.)).children(corners))
                 .into_any_element(),
         )
     }
