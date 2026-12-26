@@ -198,9 +198,14 @@ fn concave_rounds_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &sup
 }
 
 /// Those of `edges` with an angle between their two faces: neither a cylinder's seam nor a smooth edge.
-pub(super) fn sharp_edges(shape: &k::Shape, edges: &[usize]) -> Vec<k::Shape> {
+pub(super) fn sharp_among(shape: &k::Shape, edges: &[usize]) -> Vec<usize> {
     let Some(links) = TangentLinks::new(shape) else { return vec![] };
-    edges.iter().filter(|&&e| links.convexity(e) != 0).filter_map(|&e| links.edges.get(e).cloned()).collect()
+    edges.iter().copied().filter(|&e| links.convexity(e) != 0).collect()
+}
+
+/// [`sharp_among`]'s edges themselves.
+fn sharp_edges(shape: &k::Shape, edges: &[usize]) -> Vec<k::Shape> {
+    sharp_among(shape, edges).into_iter().filter_map(|e| shape.sub_shape(ShapeType::Edge, e).ok()).collect()
 }
 
 /// Edges meeting at a shared vertex with parallel tangents (within ~1 degree), of one convexity: a chain stops where a

@@ -853,8 +853,9 @@ type Mitre = (DVec3, [(usize, usize); 2]);
 /// face its run-on pieces meet (supports aside), each face extended, named as the tool's faces they lie on; and the
 /// free-form faces among those, each extended only where the run-on needs it (its index, the extended face): the body's
 /// face is rebuilt on that before the fuse, so the round's piece on it merges with it (live extends the face the
-/// round runs onto: c2-hunting-knife's grind face).
-fn trimmed_run_on(shape: &Shape, supports: [usize; 2], (tool, names): (Shape, Vec<Name>), generated: &Name, run_on: &[Shape], len: f64, scale: f64) -> FResult<RunOn> {
+/// round runs onto: c2-hunting-knife's grind face). The piece along the edge (through its point `on_edge`) is one of them,
+/// else those past an end it runs into a wall at are in that wall, and it fails.
+fn trimmed_run_on(shape: &Shape, supports: [usize; 2], on_edge: DVec3, (tool, names): (Shape, Vec<Name>), generated: &Name, run_on: &[Shape], len: f64, scale: f64) -> FResult<RunOn> {
     let tol = scale * 1e-7;
     let bb = shape.bounding_box(false)?;
     // The run-on's points over the body (beyond its box another face trims it).
@@ -917,8 +918,8 @@ fn trimmed_run_on(shape: &Shape, supports: [usize; 2], (tool, names): (Shape, Ve
         let piece_names = piece.faces().iter().map(on).collect();
         kept.push(NamedShape::new(piece, piece_names));
     }
-    if kept.is_empty() {
-        return Err(fail("nothing of the round is inside the faces past its ends"));
+    if !kept.iter().any(|p| k::point_distances(&[on_edge], &p.shape).is_ok_and(|d| d[0] < tol)) {
+        return Err(fail("nothing of the round along its edge is inside the faces past its ends"));
     }
     Ok((kept, refaced))
 }
@@ -2728,7 +2729,7 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
                         .map(|(q, e)| k::extrude(&section_face(q, &fr, spec, side1_first)?.0, d * e).map(|t| t.shape).map_err(FeatureError::from))
                         .collect::<FResult<Vec<_>>>()?;
                     let generated = Arc::new(TopoName::face(feature, Role::Generated(ename.clone())));
-                    let (kept, faces_on) = trimmed_run_on(shape, [fs[0] as usize, fs[1] as usize], (tool.shape, names), &generated, &run_on, r_ext, scale)?;
+                    let (kept, faces_on) = trimmed_run_on(shape, [fs[0] as usize, fs[1] as usize], c.start + d * ((a + b) / 2.0), (tool.shape, names), &generated, &run_on, r_ext, scale)?;
                     adds.extend(kept);
                     refaced.extend(faces_on);
                     continue;
@@ -3250,12 +3251,23 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             }
         }
     }
-    // (An edge still there is one its tool passed by, whatever else that cut. A part of an edge or a hold line may leave
-    // its middle: there one without a round.)
+    // (An edge still there is one its tool passed by, whatever else that cut: looked at in the middle of what was to be
+    // rounded of it. A hold line may leave its middle: there one without a round.)
     let rounded = |i: usize| (0..names.len() as u32).any(|f| own_blend_face(&names, f, feature) && of_edge(&names[f as usize], &body.edges[i]));
-    let may_stay = spec.partial.is_some() || spec.sides.is_some();
-    let looked_at: Vec<usize> = chain.iter().map(|c| c.index).filter(|&i| !may_stay || !rounded(i)).collect();
-    if !looked_at.is_empty() && left_sharp(&body.shape, &shape, &super::detail::sharp_edges(&body.shape, &looked_at)) {
+    let sharp = super::detail::sharp_among(&body.shape, &chain.iter().map(|c| c.index).collect::<Vec<_>>());
+    let (mut acc, mut middles) = (0.0, Vec::new());
+    for c in &chain {
+        let covered = ranges.iter().map(|r| (r.0.max(acc), r.1.min(acc + c.length))).max_by(|x, y| (x.1 - x.0).total_cmp(&(y.1 - y.0)));
+        if let Some((from, to)) = covered.filter(|(from, to)| to > from)
+            && sharp.contains(&c.index)
+            && !(spec.sides.is_some() && rounded(c.index))
+        {
+            let (info, f) = (c.shape.edge_info()?, (0.5 * (from + to) - acc) / c.length);
+            middles.push(c.shape.point_at(info.first_param + (info.last_param - info.first_param) * if c.forward { f } else { 1.0 - f })?);
+        }
+        acc += c.length;
+    }
+    if left_at(&body.shape, &shape, &middles) {
         return Err(fail("a round left its edge as it was"));
     }
     ev.replace_body(bi, shape, names);
@@ -3265,14 +3277,18 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
 /// Whether an edge of `shape` still runs through the middle of one of `edges`, rounded in it from `before`. (As many as
 /// before: a composite's other part has its own edge there where the two touch.)
 pub(super) fn left_sharp(before: &Shape, shape: &Shape, edges: &[Shape]) -> bool {
-    const TOL: f64 = 1e-8;
     let middle = |e: &Shape| e.edge_info().ok().and_then(|i| e.point_at(0.5 * (i.first_param + i.last_param)).ok());
-    let middles: Vec<DVec3> = edges.iter().filter_map(middle).collect();
+    left_at(before, shape, &edges.iter().filter_map(middle).collect::<Vec<_>>())
+}
+
+/// Whether as many edges run through one of `points` in `shape` as in `before`.
+fn left_at(before: &Shape, shape: &Shape, points: &[DVec3]) -> bool {
+    const TOL: f64 = 1e-8;
     let through = |s: &Shape| -> Vec<usize> {
-        let mut n = vec![0; middles.len()];
+        let mut n = vec![0; points.len()];
         for e in s.edges() {
             let Ok(b) = e.bounding_box(false) else { continue };
-            for (p, n) in middles.iter().zip(&mut n) {
+            for (p, n) in points.iter().zip(&mut n) {
                 if p.cmpge(b.min - TOL).all() && p.cmple(b.max + TOL).all() && k::point_distances(&[*p], &e).is_ok_and(|d| d[0] < TOL) {
                     *n += 1;
                 }
