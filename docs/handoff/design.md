@@ -1,15 +1,17 @@
-# design: current state (2026-12-26 16:22 UTC)
+# design: current state (2026-12-26 16:48 UTC)
 
-## STATE 16:22 UTC (wins over everything below)
-- **Screens**: `design-screens-land` = `bcf9fe8d4c` (parked/design-screens-land), six commits on main `588f363081`, same tree as `design-merge`. The old stack's
-  full tests were green (2,371 passed), clippy clean, but WITHOUT ops: the ops list missed "partStudio:Workspace precision" (sketch tolerance menu); fixed in this
-  stack, checked by `design-sw4` below. Left: r2 on spark (unit `design-cmp6` -> `r2.out`), the last replay after it (apps `cbase8`, `ring8` are built), in the
-  land queue by 22:00 (lead 16:17). If r2 can't run in time, tell the lead by 21:00. Before landing: merge origin/main into `design-merge`, `stack.sh origin/main design-merge`, then
-  `git diff --name-only origin/main design-screens-land` for files that aren't mine. What the replay checks: `agent/design-screens` = `468ff54d99`.
+## STATE 16:48 UTC (wins over everything below)
+- **Screens**: `design-screens-land` = `e97c1f5dc4` (parked/design-screens-land), six commits on main of 16:45, same tree as `design-merge`; syntax, guard and
+  theme's 16 tests pass here, its full tests ran on the stack before main's last 50 commits. r2 is through (16:44): 634 same, 8 different: carets (1x16) and
+  docs-notes-panel dark (three 8x10 spots at 985,675/717/759, against the OLD app `lnew`). Left: the last replay, unit `design-last` -> `last.out` (17 scenes,
+  `cbase8` against `ring8`). Look at docs-notes-panel there. Only carets left: fetch; if main moved in code, merge again (`git merge-tree`, `stack.sh
+  origin/main design-merge`); check out `design-screens-land` in worktree design-ui (its own branch agent/design-after is clean and pushed), `touch -c` the
+  changed files, `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` in the background. In the queue by 22:00 (lead). What the replay checks:
+  `agent/design-screens` = `468ff54d99`.
 - **Ops tests belong in every full run (lead)**: `sw4.sh` and `after.sh` have them; put them into any other script before using it.
-- **Look switch = `836951993d`** (parked/design-switch). `c134734722` was fully green (15:59); two commits of corners follow (below), their full run is unit
+- **Look switch = `898c0f0d19`** (parked/design-switch), rebased onto `e97c1f5dc4` (tag before: `design-switch-before-rebase3` = `836951993d`, what sw5 tests). `c134734722` was fully green (15:59); two commits of corners follow (below), their full run is unit
   `design-sw5` (ymini2) -> `sw5.out`: clippy and all tests of theme, ui, gallery, part-studio, scene, app-core, ops, preferences, start, drawing, app.
-  Not green in time: land `c134734722` and the corners later. Lead 16:17: it lands right after the screens the same evening if the Preferences pictures are
+  Not green in time: leave the two corner commits out (`c134734722` is the green state) and land them later. Lead 16:17: it lands right after the screens the same evening if the Preferences pictures are
   fine. Tag before the rebase: `design-switch-before-rebase2`.
 - **Corners of everything that floats (lead 16:17, item 4)**: `tools/ui-parity/popups.py [--all] <folder>` (on design-after `13b77097a0`; copy on spark
   `~/tmp/design/popups.py`) prints outer rounding, inner rounding and room of each menu, dropdown, tooltip, dialog, toast and card, OFF where outer isn't
