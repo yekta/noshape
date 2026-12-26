@@ -132,7 +132,7 @@ pub fn drawing_palette<E: Styled>(frame: E, row: f32) -> E {
 
 /// A setting of a drawing table's dialog: its name, then its value or field. `names` is the room of the dialog's names;
 /// `own` is Classic's row: its height, the room at its left and right, its name's width and text.
-pub fn drawing_setting(name: &'static str, names: f32, own: [f32; 5], body: AnyElement) -> Div {
+pub fn table_setting(name: &'static str, names: f32, own: [f32; 5], body: AnyElement) -> Div {
     let [height, left, right, width, text] = own;
     let row = div().flex().items_center();
     if !floating() {
@@ -144,13 +144,13 @@ pub fn drawing_setting(name: &'static str, names: f32, own: [f32; 5], body: AnyE
     row.min_h(px(t.size.control)).px(px(t.form.pad)).child(name).child(div().flex_1().min_w_0().child(body))
 }
 
-/// A [`drawing_setting`] with a field: the fields stand apart.
-pub fn drawing_field(name: &'static str, names: f32, own: [f32; 5], field: AnyElement) -> Div {
-    drawing_setting(name, names, own, field).when(floating(), |row| row.mb(px(t().form.gap)))
+/// A [`table_setting`] with a field: the fields stand apart.
+pub fn table_field(name: &'static str, names: f32, own: [f32; 5], field: AnyElement) -> Div {
+    table_setting(name, names, own, field).when(floating(), |row| row.mb(px(t().form.gap)))
 }
 
-/// The value of a [`drawing_setting`], letters of `own` px in Classic; a long one ends in "…".
-pub fn drawing_value(own: f32) -> Div {
+/// The value of a [`table_setting`], letters of `own` px in Classic; a long one ends in "…".
+pub fn table_value(own: f32) -> Div {
     let value = div();
     if floating() { value.text_size(px(t().font.size.body)).min_w_0().truncate() } else { value.text_size(px(own)) }
 }

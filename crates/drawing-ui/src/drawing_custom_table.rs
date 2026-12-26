@@ -426,8 +426,8 @@ impl DrawingEditor {
         let studios = self.drawing_studios(d.studio.filter(|_| d.external.is_none()), cx);
         let studio_name = d.external.clone().or_else(|| d.studio.and_then(|s| studios.iter().find(|x| x.0 == s)).map(|s| s.1.clone()));
         let names = crate::drawing_table_dlg::NAMES - if editing { 0. } else { 20. };
-        let row = |label: &'static str, body: AnyElement| noshape_ui::drawing_setting(label, names, [28., 8., 8., 90., 12.], div().flex_1().min_w_0().child(body).into_any_element()).into_any_element();
-        let value = || noshape_ui::drawing_value(13.);
+        let row = |label: &'static str, body: AnyElement| noshape_ui::table_setting(label, names, [28., 8., 8., 90., 12.], div().flex_1().min_w_0().child(body).into_any_element()).into_any_element();
+        let value = || noshape_ui::table_value(13.);
         // A select: label ▾ with a natural-width list (live custom-tables-02).
         type Set = std::rc::Rc<dyn Fn(&mut DrawingEditor, &mut Context<DrawingEditor>)>;
         // (Marked as the runner picks a select by what it shows: `{"dropdown": "Top to bottom"}`.)
@@ -662,7 +662,7 @@ impl DrawingEditor {
         }
         dlg = dlg
             .child(
-                noshape_ui::drawing_field("Order", names, [28., 8., 8., 68., 12.], div().flex_1().min_w_0().child(select("ct-order", if d.bottom_to_top { "Bottom to top".into() } else { "Top to bottom".into() }, orders)).into_any_element())
+                noshape_ui::table_field("Order", names, [28., 8., 8., 68., 12.], div().flex_1().min_w_0().child(select("ct-order", if d.bottom_to_top { "Bottom to top".into() } else { "Top to bottom".into() }, orders)).into_any_element())
                     .mt(px(4.)),
             )
             .child(div().px(px(8.)).pt(px(6.)).text_size(px(11.)).child("Select fixed corner"))

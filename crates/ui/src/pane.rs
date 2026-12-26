@@ -3,7 +3,7 @@
 use crate::{apart_across, apart_down, button_scale, floating, form_edge, group_box, side_button, key_fill, medium, menu_frame, modal, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{BoxShadow, Div, Hsla, InteractiveElement, IntoElement, ParentElement as _, Pixels, Stateful, Styled, div, hsla, point, px, relative, rgb};
-use noshape_theme::{Color, FieldStyle, TabStyle};
+use noshape_theme::{FieldStyle, TabStyle};
 
 /// The row a pane's tabs stand in: Current document | Other documents.
 pub fn page_tabs<E: Styled + InteractiveElement>(row: E) -> E {

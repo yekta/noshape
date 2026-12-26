@@ -522,9 +522,9 @@ impl DrawingEditor {
         let sel_w = if editing { 208. } else { 120. };
         // Live b-ok-panel: labels at 9 px, values at 85 (selects 4 px further left), text rows 25 px, select rows 28.
         let names = if editing { NAMES } else { NAMES - 20. };
-        let row = |label: &'static str, body: AnyElement| noshape_ui::drawing_setting(label, names, [26., 9., 6., 76., 11.], body).into_any_element();
-        let srow = |label: &'static str, body: AnyElement| noshape_ui::drawing_field(label, names, [28., 9., 6., 72., 11.], body).into_any_element();
-        let value = || noshape_ui::drawing_value(12.);
+        let row = |label: &'static str, body: AnyElement| noshape_ui::table_setting(label, names, [26., 9., 6., 76., 11.], body).into_any_element();
+        let srow = |label: &'static str, body: AnyElement| noshape_ui::table_field(label, names, [28., 9., 6., 72., 11.], body).into_any_element();
+        let value = || noshape_ui::table_value(12.);
         let corner = d.corner;
         let dot = noshape_ui::padded_side(1., 2.);
         let corner_btn = |k: TableCorner, i: usize, cx: &mut Context<Self>| {
