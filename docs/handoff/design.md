@@ -1,20 +1,28 @@
-# design: current state (2026-12-26 04:24 UTC)
+# design: current state (2026-12-26 05:00 UTC)
 
-## STATE 2026-12-26 04:24 UTC (newest; wins over what follows)
-- **First land** `657a9eac51` = `agent/design-scale` = `parked/design-scale` (noshape-wt/design-theme, clean): rebased without a conflict on main `8541e60e21`,
-  which has look's panels (`7c556b05ee`). Syntax, exports, guard and colour table pass on it. Before the rebase (`96343dbcfd`) it was green in all UI crates
-  (land1b, land1c: 2161 tests in the last nine crates, clippy 0). Not tested again since: the land queue does that. **Left: only the four Classic compares**
-  (`design-landapps`, l1.out to l4.out, on spark after about 04:40; their two apps are both from before the rebase, so the pair fits). Clean → fetch,
-  rebase, `touch -c`, `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` from design-theme in the background, tell look when it is on main.
-- **Screens** `ea3bc2d1de` = `agent/design-screens` = `parked/design-screens` (noshape-wt/design-ui, clean, on `657a9eac51`; also in `frozen`). Merges into
-  today's main without a conflict, as does the first land. Syntax, exports, guard pass; **never compiled as a whole yet**.
-- **vm1** (task `bbuvu03ns`, `cx.sh ymini2 vm1`, log `vm1.log`; the vibe2 run is taken back): one ticket on ymini2 with clippy of all UI crates, gallery and app
-  (instead of the check: it finds the same errors), then the tests of ui, app-core, start-ui, part-studio, assembly, drawing, variable studio, crate by
-  crate. The Mac's tree has `ea3bc2d1de`. Next in line there behind skasm's v3-m.sh. Then: `python3 probs.py vm1.log`, fix, `park.sh`, run again.
-- **New pictures**: unit `design-pics4` (`pics4.sh`, `pics4.out`, `ring4.log`): builds `177761a732` on spark (waits behind bool-soon's build) → `ring4`, then 32 scenes
-  at 200 %, light and dark → `hd6/`. The old ticket (app `9c4d80129f`) is dropped. A compile error ends it: fix, then `systemd-run` pics4.sh again.
-  New or mended scenes: r-vars, r-material, r-export, r-sheet-props, r-cfg-more. Check those first with r-tool-menu, r-extrude, r-asm-pattern, r-hatch.
-- **Classic compare of the screens**, ready: `cmp5.sh` (lnew against ring4, four tickets, names ps1..4.txt → s1..4.out). Run it once ring4 is built and tested.
+## STATE 2026-12-26 05:00 UTC (newest; wins over what follows)
+- **First land** `657a9eac51` (noshape-wt/design-theme, clean; main has no code change since its base): two of the four Classic compares are read. l1 (557 pictures the
+  same, 13 with the caret only) is clean. l3 (286 the same, 16 not): caret, clock, a tooltip's delay, and in three assembly scenes the first view is fitted small in
+  one take. The old app does that too (asm-insert-open-escape dark), so I take it for a race, not proven: unit `design-t3` (t3.out) plays the three scenes three times.
+  **Left: l2, l4 (l2.out, l4.out) and t3.** `python3 boxd.py`, `fitw.py` (view width) read differences. Clean → fetch, `touch -c`,
+  `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` from design-theme in the background; tell look when it is on main.
+- **Screens** `adb1e121c4` = `agent/design-screens` = `parked/design-screens` (clean, also in `frozen` and in ymini2's tree). **`ea3bc2d1de` compiles** (vm1 on ymini2, clippy with
+  all targets: one test file and three warnings, fixed since). Tests of vm1: app-core, start-ui, assembly-ui all pass; ui 49 of 50 (a stale height, corrected); drawing 262 of 263
+  (hatch pattern field 6 instead of 8 round, corrected); variable studio 17 of 18 (a help foot's line in Insert Variable Studio, corrected). **Part Studio's tests have never run**
+  (classic_menu_tests.rs didn't compile). Everything after `ea3bc2d1de` is not compiled.
+- **vm2** (`cx.sh ymini2 vm2`, vm2.log, task b15wrm0rz; fourth in line at 04:58): tests of part-studio-ui and ui, then clippy of all. Then still to run again: drawing-ui,
+  variable-studio-ui, app-core. A waiting run takes newer files by rsync of `mac.lst` (files changed since `ea3bc2d1de`) after `touch -c`.
+- **Pictures**: `design-pics4`: ring4 (`177761a732`) is built, its 32 scenes wait on spark → `hd6/`. `design-pics5` (pics5.sh) waits for the compares and t3 to end, builds
+  `frozen` as ring5, plays 44 scenes (l200c.txt: 12 new, r-cons r-text r-look r-explode r-measure r-dr-custom r-dr-tol r-thick r-context r-bom-props r-named r-ctables) → `hd7/`,
+  each with a `.shapes` file. If ring5 is there first, pics4's ticket can go. None looked at yet.
+- **shapes**: a debug build writes every drawn box and shadow beside each screenshot of NOSHAPE_UI_SHOTS (crates/app/src/ui_script.rs `shapes`);
+  `python3 tools/ui-parity/shapes.py hd7/light/*.shapes` lists corners off the scale, corners not concentric with their box, gaps under 2 px and cut shadows.
+  Tried on a made-up file only: expect false alarms at first. It doesn't replace looking.
+- New since `ea3bc2d1de`: the constraint list (switch, toggles with gaps) and Text dialog (fields) on shared parts; `ui::help_mark`, `help_mark_or` (one "?"); `Theme::check`
+  (`library_check`: the UI library's checkboxes are 13 px as ours) and its slider's colours from `form.foot`, both set in main.rs; no line over a panel's foot (`seam`; select_item
+  three times, drawing_refs, drawing_config, Insert Variable Studio); `quiet_icon` on every panel's "⋯" and small crosses. Test `a_checkbox_of_the_library_is_our_checkbox`.
+  By-hand is done but for in_context.rs:1016 (a 34 x 31 "⋯" without a hover shape).
+- **Classic compare of the screens**: `cmp5.sh` (lnew against ring4): point it at ring5 first.
 - New since `a9ba21f9a2`: `quiet_icon` (ui/src/lib.rs: bare icon buttons light up as every small one; the configuration tables' menu buttons, notifications' cross);
   drawing `corner_tile` (three dialogs drew it; its picture sat 1 px off centre), assembly `axis_tool` (mate and mate connector dialogs), Styles' swatch on
   `page_swatch`, crosses of Hide parts and the material search on `take_out`, result box lines on sm (they kept 24). Test `a_bare_icon_button_is_a_small_one`.
