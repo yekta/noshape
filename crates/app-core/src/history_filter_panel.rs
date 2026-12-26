@@ -81,8 +81,11 @@ impl Render for HistoryFilterPanel {
         // (The new look's letters are wider: a date and its time need more room.)
         let field_w = if noshape_ui::floating() { 190. } else { 148. };
         let field_h = if noshape_ui::floating() { noshape_ui::t().size.control } else { 34. };
+        // The new look has the same room on all four sides and between any two rows.
+        let new = noshape_ui::floating();
+        let (inset, row) = (if new { noshape_ui::t().space.md } else { 5. }, px(noshape_ui::row_gap(14.)));
         // The new look's labels stand level with their field.
-        let label = |t: &'static str| div().w(px(100.)).flex_none().map(|d| if noshape_ui::floating() { d.h(px(field_h)).flex().items_center() } else { d.pt(px(12.)) }).pl(px(4.)).text_size(px(11.)).text_color(rgb(0x666666)).child(t);
+        let label = |t: &'static str| div().w(px(if new { 110. - 2. * inset } else { 100. })).flex_none().map(|d| if new { d.h(px(field_h)).flex().items_center() } else { d.pt(px(12.)).pl(px(4.)) }).text_size(px(11.)).text_color(rgb(0x666666)).child(t);
         // Select lists hang under their field (bounds recorded on paint).
         let (tab_anchor, by_anchor): (BoundsCell, BoundsCell) = Default::default();
         let under = |a: &BoundsCell| {
@@ -99,11 +102,11 @@ impl Render for HistoryFilterPanel {
                 .w(px(field_w))
                 .h(px(field_h))
                 .pl(px(8.))
-                .pr(px(6.))
+                .pr(noshape_ui::room(6.))
                 .border_b_1()
                 .border_color(rgb(0xeaeaea))
                 .cursor_pointer()
-                .text_size(px(14.))
+                .text_size(noshape_ui::text_step(14.))
                 .map(|d| noshape_ui::page_select(d, field_w, false))
                 .text_color(pal.text)
                 .child(div().flex_1().min_w_0().truncate().child(text))
@@ -153,7 +156,7 @@ impl Render for HistoryFilterPanel {
             });
             crate::os_menu::open(under(&ba), menu, window, cx);
         });
-        let mut types = h_flex().joined().w(px(field_w)).flex_wrap().gap(px(6.)).pl(px(3.)).pt(px(if noshape_ui::floating() { noshape_ui::t().space.xxs } else { 4. }));
+        let mut types = h_flex().joined().w(px(field_w)).flex_wrap().gap(noshape_ui::room(6.)).pl(px(if new { 0. } else { 3. })).pt(px(if noshape_ui::floating() { noshape_ui::t().space.xxs } else { 4. }));
         for (kind, icon, tip) in FILTER_KINDS {
             let on = edit.kinds.contains(&kind);
             types = types.child(crate::ui::icon_button(SharedString::from(format!("hist-f-kind-{kind}")), icon, 30., on, cx).tooltip(tip).map(|d| crate::ui_script::mark(d, || format!("button:Tab types:{tip}"))).on_click(cx.listener(move |t, _: &ClickEvent, _, cx| {
@@ -190,8 +193,8 @@ impl Render for HistoryFilterPanel {
             .rounded(px(noshape_ui::t().radius.popup))
             .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(6.)), blur_radius: px(12.), spread_radius: px(0.), inset: false }])
             .map(noshape_ui::page_card)
-            .px(px(5.))
-            .when(noshape_ui::floating(), |d| d.py(px(noshape_ui::t().space.sm)))
+            .px(px(inset))
+            .when(new, |d| d.py(px(inset)))
             .text_color(pal.text)
             .on_mouse_down_out(cx.listener(|t, _: &MouseDownEvent, _, cx| {
                 if !crate::os_menu::is_open(cx) {
@@ -200,26 +203,26 @@ impl Render for HistoryFilterPanel {
                     cx.notify();
                 }
             }))
-            .child(h_flex().h(px(36.)).items_start().child(label("Tab")).child(tab_select))
+            .child(h_flex().h(px(if new { field_h } else { 36. })).items_start().child(label("Tab")).child(tab_select))
             .child(
                 h_flex()
-                    .mt(px(14.))
+                    .mt(row)
                     .items_start()
                     .child(label("Tab types"))
                     .child(
                         v_flex().w(px(field_w)).child(types).child(
-                            h_flex().justify_end().pt(px(3.)).child(
+                            h_flex().justify_end().pt(noshape_ui::room(3.)).child(
                                 div()
                                     .id("hist-f-clear")
                                     .map(|d| crate::ui_script::mark(d, || "button:Clear".into()))
                                     .h(px(27.))
-                                    .px(px(7.))
+                                    .px(noshape_ui::room(7.))
                                     .flex()
                                     .items_center()
                                     .rounded(noshape_ui::corner(3.5))
                                     .border_1()
                                     .border_color(rgb(0xaaaaaa))
-                                    .text_size(px(12.25))
+                                    .text_size(noshape_ui::text_step(12.25))
                                     .text_color(rgb(0x999999))
                                     .map(|d| noshape_ui::off_label(d, !any_kind, 0.4))
                                     .when(any_kind, |d| d.cursor_pointer().text_color(pal.text))
@@ -233,16 +236,15 @@ impl Render for HistoryFilterPanel {
                         ),
                     ),
             )
-            .child(h_flex().mt(px(14.)).h(px(36.)).items_start().child(label("Modified by")).child(by_select))
-            .child(h_flex().mt(px(14.)).items_start().child(label("Date modified")).child(v_flex().gap(px(14.)).child(date(&self.dates[0], "Start date")).child(date(&self.dates[1], "End date"))))
+            .child(h_flex().mt(row).h(px(if new { field_h } else { 36. })).items_start().child(label("Modified by")).child(by_select))
+            .child(h_flex().mt(row).items_start().child(label("Date modified")).child(v_flex().gap(row).child(date(&self.dates[0], "Start date")).child(date(&self.dates[1], "End date"))))
             .child(
                 h_flex()
                     .justify_end()
                     .joined()
-                    .gap(px(4.))
-                    .pt(px(14.))
-                    .pb(px(10.))
-                    .pr(px(5.))
+                    .gap(px(if new { noshape_ui::t().space.sm } else { 4. }))
+                    .pt(row)
+                    .when(!new, |d| d.pb(px(10.)).pr(px(5.)))
                     .child(os::secondary_button("hist-f-reset", "Reset", cx).on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
                         t.edit = HistoryFilter::default();
                         t.applied = HistoryFilter::default();
