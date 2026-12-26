@@ -150,19 +150,19 @@ impl Render for NotesPanel {
                 .relative()
                 .flex_1()
                 // The text area keeps 10 px of its own.
-                .px(noshape_ui::panel_side(15.) - px(10.))
-                .pt(px(9.))
-                .child(Textarea::new(st).appearance(false).size_full().text_size(px(13.33)))
+                .px(noshape_ui::panel_side(15.) - noshape_ui::spaced(10.))
+                .pt(noshape_ui::spaced(9.))
+                .child(Textarea::new(st).appearance(false).size_full().text_size(noshape_ui::text_step(13.33)))
                 .when(st.read(cx).value().is_empty(), |d| {
                     d.child(
                         div()
                             .absolute()
-                            .top(px(22.))
+                            .top(noshape_ui::spaced(22.))
                             .left(noshape_ui::panel_side(15.))
                             .right(noshape_ui::panel_side(15.))
-                            .text_size(px(13.33))
-                            .line_height(px(21.))
-                            .text_color(gpui_kit::rgb(0x666666))
+                            .text_size(noshape_ui::text_step(13.33))
+                            .line_height(noshape_ui::text_line(21.))
+                            .text_color(noshape_ui::role::text_secondary())
                             .child("Add a description for your document, instructions, or notes for your collaborators here. This area supports Markdown."),
                     )
                 })
@@ -190,7 +190,7 @@ impl Render for NotesPanel {
 /// lists, paragraphs, **bold** and *italic*.
 pub(crate) fn markdown(src: &str) -> Div {
     let pal = p();
-    let mut out = v_flex().px(noshape_ui::panel_side(15.)).py(px(15.)).gap(px(8.)).text_color(pal.text);
+    let mut out = v_flex().px(noshape_ui::panel_side(15.)).py(noshape_ui::spaced(15.)).gap(noshape_ui::spaced(8.)).text_color(pal.text);
     let mut para: Vec<String> = Vec::new();
     let flush = |out: Div, para: &mut Vec<String>| {
         if para.is_empty() {
@@ -310,7 +310,7 @@ impl PerformancePanel {
                     .h(noshape_ui::lg(36.))
                     .when(!noshape_ui::floating(), |d| d.pt(noshape_ui::spaced(7.)).items_start())
                     .cursor_pointer()
-                    .child(div().size(px(20.)).p(px(4.)).when(noshape_ui::floating(), |d| d.ml(px(-4.))).child(crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 12., pal.text)))
+                    .child(div().size(noshape_ui::length::glyph_xl()).p(noshape_ui::spaced(4.)).when(noshape_ui::floating(), |d| d.ml(-px(noshape_ui::t().space.xs))).child(crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 12., pal.text)))
                     .child(crate::ui::glyph(icon, 20., pal.text))
                     .child(div().flex_1().pl(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(14.67)).line_height(noshape_ui::text_line(22.)).text_color(pal.text).child(title))
                     .children(state.map(|s| div().w(noshape_ui::text_width(60.)).flex().justify_center().child(crate::assets::icon(s, 20., cx))))
@@ -564,8 +564,8 @@ impl Render for WhereUsedPanel {
             })
             .collect();
         let close = header_icon("whereused-close", "close", "Close").on_click(cx.listener(|_, _, _, cx| cx.emit(ClosePanel)));
-        let mut body = v_flex().px(noshape_ui::panel_side(10.)).py(px(8.)).gap(px(2.)).child(
-            div().pb(px(6.)).text_size(px(13.)).text_color(pal.text_muted).child(if users.is_empty() {
+        let mut body = v_flex().px(noshape_ui::panel_side(10.)).py(noshape_ui::spaced(8.)).gap(noshape_ui::spaced(2.)).child(
+            div().pb(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text_muted).child(if users.is_empty() {
                 format!("No other tab of this document uses {name}.")
             } else {
                 format!("Tabs that use {name}:")
@@ -576,9 +576,9 @@ impl Render for WhereUsedPanel {
                 h_flex()
                     .id(SharedString::from(format!("whereused-{id}")))
                     .h(noshape_ui::md(26.))
-                    .px(px(4.))
+                    .px(noshape_ui::spaced(4.))
                     .when(noshape_ui::floating(), |d| d.mx(px(-noshape_ui::t().row.side)))
-                    .gap(px(6.))
+                    .gap(noshape_ui::spaced(6.))
                     .rounded(noshape_ui::corner(noshape_ui::t().radius.small))
                     .cursor_pointer()
                     .map(|d| noshape_ui::apart_down(d, 0.))

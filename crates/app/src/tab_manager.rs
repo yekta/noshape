@@ -753,12 +753,12 @@ impl Render for TabManager {
             )
             // Live document/30: the search box 6 px under the header, the filter row
             // 40 px, rows from y 154.
-            .when(self.show_search, |d| d.child(div().px(noshape_ui::panel_side(6.)).pt(noshape_ui::inset(6.)).flex_none().map(|d| noshape_app_core::ui_script::mark(d, || "field:Search tabs".into())).child(noshape_app_core::os_ui::search_field(&self.search, gpui_kit::base::input::input_frame(div().h(px(30.)).border_1().border_color(rgb(0xaaaaaa)).rounded(noshape_ui::corner(4.)).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).text_size(px(14.)).pl(px(5.)))), cx))))
+            .when(self.show_search, |d| d.child(div().px(noshape_ui::panel_side(6.)).pt(noshape_ui::inset(6.)).flex_none().map(|d| noshape_app_core::ui_script::mark(d, || "field:Search tabs".into())).child(noshape_app_core::os_ui::search_field(&self.search, gpui_kit::base::input::input_frame(div().h(noshape_ui::item_height(30.)).border_1().border_color(noshape_ui::role::border_control()).rounded(noshape_ui::corner(4.)).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).text_size(noshape_ui::text_step(14.)).pl(noshape_ui::spaced(5.)))), cx))))
             .when(self.show_filters, |d| d.child(
                 h_flex()
                     .h(px(41.))
                     .px(noshape_ui::panel_side(6.))
-                    .gap(px(4.))
+                    .gap(noshape_ui::spaced(4.))
                     .flex_none()
                     .map(|d| noshape_ui::line_below(d, pal.border))
                     .children(filters)
