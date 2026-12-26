@@ -123,15 +123,11 @@ impl Sketch {
         g
     }
 
-    /// The shapes a line of its own is Perpendicular to, held where they lie while its end is dragged: it slides level
+    /// The shapes a line of its own is Perpendicular to, held where they lie while its first end is dragged: it slides level
     /// with itself, they neither turn nor stretch, with or without a HORIZONTAL (live2 hm1225-unturned, hm1226-unturned2).
     pub(crate) fn square_shapes(&mut self, handles: &[(DragHandle, glam::DVec2)]) -> Vec<(DragHandle, glam::DVec2)> {
-        let [(DragHandle::Point(p), _)] = handles else { return Vec::new() };
+        let Some(line) = self.loose_line_dragged_by_its_first_end(handles) else { return Vec::new() };
         let g = self.drag_graph();
-        let Some(&[line]) = g.units_of.get(p).map(Vec::as_slice) else { return Vec::new() };
-        if !g.loose_lines.iter().any(|(l, _)| *l == line) {
-            return Vec::new();
-        }
         let square = self.constraints().filter(|c| c.driving).filter_map(|c| match c.kind {
             ConstraintKind::Perpendicular { a, b } if a == line => Some(b),
             ConstraintKind::Perpendicular { a, b } if b == line => Some(a),
@@ -147,6 +143,12 @@ impl Sketch {
         points.into_iter().filter_map(|q| Some((DragHandle::Point(q), self.point(q)?))).collect()
     }
 
+    fn loose_line_dragged_by_its_first_end(&mut self, handles: &[(DragHandle, glam::DVec2)]) -> Option<EntityId> {
+        let [(DragHandle::Point(p), _)] = handles else { return None };
+        let g = self.drag_graph();
+        g.loose_lines.iter().find(|(_, ends)| ends[0] == *p).map(|(line, _)| *line)
+    }
+
     /// The loose lines a drag of `handles` doesn't take hold of, with where they lie.
     pub(crate) fn lines_only_turned(&mut self, handles: &[(DragHandle, glam::DVec2)]) -> Vec<([EntityId; 2], [glam::DVec2; 2])> {
         let graph = self.drag_graph();
@@ -157,17 +159,21 @@ impl Sketch {
 
     /// A loose line that ends the drag turned as it was before hasn't moved at all (live sk31-busy-drag-free-rect s46:
     /// the line perpendicular to the level one dragged; the solve's way there stretched it by a sixth). The ends put back, each with its place.
-    pub(crate) fn leave_unturned_lines(&mut self, lines: Vec<([EntityId; 2], [glam::DVec2; 2])>) -> Vec<(DragHandle, glam::DVec2)> {
+    pub(crate) fn leave_unturned_lines(&mut self, handles: &[(DragHandle, glam::DVec2)], lines: Vec<([EntityId; 2], [glam::DVec2; 2])>) -> Vec<(DragHandle, glam::DVec2)> {
         let mut back = Vec::new();
+        let by_first = self.loose_line_dragged_by_its_first_end(handles).is_some();
         for (ends, was) in lines {
             let (Some(a), Some(b)) = (self.point(ends[0]), self.point(ends[1])) else { continue };
             let (now, before) = (b - a, was[1] - was[0]);
             if now.dot(before) <= 0.0 {
                 continue;
             }
-            // Turned, it keeps its second end and its first goes the shortest way onto the new direction (live2
-            // hm1225-unturned, hm1226-unturned2).
+            // Turned beside a line dragged by its first end, it keeps its second end and its first goes the shortest way onto
+            // the new direction (live2 hm1225-unturned, hm1226-unturned2); by its second end, its first (ev1213-sketch-drag-free-end).
             let turned = now.perp_dot(before).abs() > 1e-9 * now.length() * before.length();
+            if turned && !by_first {
+                continue;
+            }
             let to = if turned { [was[1] - before.project_onto(now), was[1]] } else { was };
             let moved = a.distance(to[0]).max(b.distance(to[1])) > 1e-12;
             for (p, at) in ends.into_iter().zip(to) {

@@ -2540,7 +2540,7 @@ impl Sketch {
         let lines = self.lines_only_turned(handles);
         let before = (!lines.is_empty()).then(|| self.clone());
         let report = self.drag_keeping_arcs(handles);
-        let back = self.leave_unturned_lines(lines);
+        let back = self.leave_unturned_lines(handles, lines);
         // Once more with them held where they stay: on the way they turned, the rest gave way to that too.
         let Some(mut again) = before.filter(|_| !back.is_empty() && report.is_solved()) else { return report };
         let held: Vec<_> = handles.iter().copied().chain(back).collect();
