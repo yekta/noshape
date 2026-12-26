@@ -1751,8 +1751,9 @@ fn tools_boolean<T>(f: impl FnOnce() -> FResult<T>) -> FResult<T> {
 }
 
 /// The steps of work one Boolean of a round's tools may take (over all documents and their picked fillets the largest that
-/// came out took 983k, c2-tpd-fillet-variable; c2-config-parts-nuts's came to an error after 20 million).
-const TOOL_WORK: u64 = 4_000_000;
+/// came out took 983k, c2-tpd-fillet-variable, in 2 s; an edge along a lofted wall takes 8 to 12 us a step, so an error
+/// there comes after 10 to 15 s: c2-config-parts-screws's took 33 million and six minutes).
+const TOOL_WORK: u64 = 1_200_000;
 
 thread_local! {
     static TOOLS_LEFT: std::cell::Cell<u64> = const { std::cell::Cell::new(u64::MAX) };
