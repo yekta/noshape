@@ -796,3 +796,5 @@ At 06:10 the daily apt upgrade of this machine restarted every systemd-run unit 
 - 2026-12-25 23:17 (user) **Icon pictures are checked by an independent reviewer who understands rounding before they go to the user.** (lead) The icons' third tone (`secondary-line`) takes the value of `secondary`; the scrollbar's hover, the empty pages' art and the release links get their own token.
 
 - **12-25 23:52 Icons are rounded by the corner's angle** (user: the shell's top left "way too rounded"): the same length of edge at every corner (1.1), radius 1.1 x tan(angle / 2) between 0.42 and 1.6, gaps concentric (+1), cuts sharp (DESIGN.md "Icons"). Generator and examples: /root/keep/lead/icons8. A picture goes to the user only after a reviewer who didn't draw it says GO.
+
+- **12-26 00:11 (user) Icons are flat drawings of a 3D thing:** the solid gives shape, directions and roundings; the outline round the dark piece keeps one width on the screen. What belongs together is parallel (DESIGN.md "Icons"). (lead) An icon built on the block is modelled in Blender first when its shape is in doubt.
