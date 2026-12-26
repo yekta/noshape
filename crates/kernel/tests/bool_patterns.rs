@@ -762,6 +762,22 @@ fn a_tolerant_edges_split_splits_the_precise_edge_along_it() {
     assert_eq!(r.shape.solids().len(), 1);
 }
 
+/// A quarter tube cut by a made-up wedge swept about its axis: one rail of the wedge's ruled sides lies in the plane of
+/// the tube's flat side, so each meets that plane along one straight ruling (OCCT finds no curve there and leaves the
+/// tube whole). 6 mm of the tube's wall between the wedge's first side and that plane goes: 32.5000 of 172.7876 mm³.
+#[test]
+fn a_wedge_whose_ruling_lies_in_a_flat_side() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/booleans");
+    let c = k::bool_corpus::load(&dir, "wedge-about-a-tube").expect("the tube and the wedge");
+    k::set_rust_boolean_only(true);
+    let r = k::boolean(c.op, &c.objects, &c.tools, &c.opts);
+    let why = k::last_rust_decline();
+    k::set_rust_boolean_only(false);
+    let r = r.unwrap_or_else(|e| panic!("noshape's Boolean declined: {why} ({e})"));
+    let v = r.shape.volume().unwrap() * 1e9;
+    assert!(r.shape.is_valid() && (v - 140.2876).abs() < 1e-3, "valid {}, volume {v} mm³", r.shape.is_valid());
+}
+
 /// The B94.6 knurl's cut through noshape's Boolean (its grooves' end caps share the cylinder's end planes and each
 /// other's: a piece on the object and a tool, or on two tools, taken), as OCCT's: faces, edges, vertices, validity,
 /// every history record (each output where OCCT's is, within 2 µm; an edge's ends within 20 µm, below), the volume
