@@ -407,6 +407,14 @@ with tempfile.TemporaryDirectory() as d:
     assert run.steps_as_live(_drag, take) == [{**_drag[0], "to": {"doc_tab": "A"}}]
     take.write_text(json.dumps({"steps": [{"at": [[785, 976], [85, 976]]}]}))
     assert run.steps_as_live(_drag, take) is None
+# A tool's hover rests as long as live's only where live read its description; the title alone was read before it unfolded.
+_hover = [{"do": "hover", "on": {"tool": "Midpoint"}, "ms": 350}]
+with tempfile.TemporaryDirectory() as d:
+    take = Path(d, "take.json")
+    for tip, ms in (("Midpoint (shift+m)", None), ("Midpoint (shift+m) Constrain a sketch point to the midpoint of a line or arc.", 2700)):
+        take.write_text(json.dumps({"steps": [{"step": 1, "mt": [0, 300], "t": 3000, "state": {"tooltip": tip}}]}))
+        _rests = run.hover_rests_as_live([dict(s) for s in _hover], take)
+        assert (_rests and _rests[0]["ms"]) == ms, (tip, _rests)
 # Every rewrite takes a scenario and its take's file as `run_one` hands them over.
 _dir = Path(run.__file__).resolve().parents[2] / "tests" / "ui-parity"
 _dropped = 0
