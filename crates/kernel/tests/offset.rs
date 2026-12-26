@@ -255,6 +255,9 @@ fn a_side_through_a_drilled_holes_axis_moved() {
     let want = vol_mm3(&block(0.1));
     assert!(r.is_valid() && r.faces().len() == s.faces().len());
     assert!((vol_mm3(&r) - want).abs() < 1e-3, "{} mm3, not {want}", vol_mm3(&r));
+    // The search over whole curves doesn't end on two of its corners: an error, within its count of points.
+    let e = tweak_faces_anywhere(&s, std::slice::from_ref(&side), &Transform::Matrix(glam::DMat4::from_translation(mm(0.0, 0.1, 0.0)))).err();
+    assert!(e.as_ref().is_some_and(|e| e.to_string().contains("took too long")), "{e:?}");
 }
 
 /// The flat end of a round boss under a round bar, moved out: four faces meet at its corners, which part in two (a rim

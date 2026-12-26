@@ -7844,6 +7844,53 @@ fn face_nearest(r: &RegenResult, bi: usize, p: DVec3) -> Reference {
     Reference::Face((*b.faces[i]).clone())
 }
 
+/// The imported `brep`'s face nearest `at` (mm) moved by `d` mm along its normal: the part's faces and the volume it gained (mm³),
+/// or None where the feature fails.
+fn face_moved(brep: &'static str, at: [f64; 3], d: f64) -> Option<(usize, f64)> {
+    let mut s = Studio::new();
+    s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep.into())));
+    let r = s.ok();
+    let before = volume(&r, 0) * 1e9;
+    let face = face_nearest(&r, 0, DVec3::from(at) * 1e-3);
+    s.add("moveFace", move |p| {
+        p.set("moveFaces", ParamValue::Query(vec![face]));
+        p.set("offsetDistance", expr(&format!("{} mm", d.abs())));
+        p.set("oppositeDirection", ParamValue::Bool(d < 0.0));
+    });
+    if s.last_status().0 == FeatureStatus::Error {
+        return None;
+    }
+    let r = s.ok();
+    let shape = &r.context.bodies[0].shape;
+    assert!(shape.is_valid() && shape.solids().len() == 1, "{at:?} by {d} mm");
+    Some((shape.faces().len(), volume(&r, 0) * 1e9 - before))
+}
+
+/// Faces beside chamfers and rounds (qa's cli-chamfer-hang-pre and cli-delete-crash) moved 0.1 mm: with their corners looked for
+/// from where they were, the first two came out 1160 mm³ bigger instead of 68 smaller and the fourth 1171 mm³ smaller instead of
+/// 3.8 bigger, valid each. The third only builds that way.
+#[test]
+fn a_moved_face_adds_or_takes_what_it_sweeps() {
+    let ribs = include_str!("data/move-face-chamfered-ribs.brep");
+    let block = include_str!("data/move-face-mirrored-block.brep");
+    let cases = [
+        (ribs, [-60.0, 20.0, -11.5], -0.1, Some((31, -68.0))),
+        (ribs, [60.0, 20.0, 11.5], -0.1, None),
+        (ribs, [0.0, 20.0, -20.0], 0.1, Some((31, 457.380))),
+        (block, [22.6805, 24.2207, 0.0], 0.1, Some((72, 3.8203))),
+        (block, [0.0035, 21.0164, -18.0], -0.1, Some((72, -355.576))),
+    ];
+    let mut wrong = Vec::new();
+    for (brep, at, d, want) in cases {
+        let got = face_moved(brep, at, d);
+        println!("{at:?} by {d} mm: {got:?}, expected {want:?}");
+        if !matches!((got, want), (None, None)) && !got.zip(want).is_some_and(|(g, w)| g.0 == w.0 && (g.1 - w.1).abs() < 0.01) {
+            wrong.push((at, got, want));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:?}");
+}
+
 /// A large slanted face whose neighbours run across it (qa's cli-draft-segv) moved out by each distance adds its own area
 /// times the distance; moved in it builds too. At 1 and 3 mm its first tweak left an edge behind and the feature failed.
 #[test]

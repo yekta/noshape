@@ -989,7 +989,14 @@ fn delete_faces_with(shape: &Shape, faces: &[Shape], fill: bool) -> Result<OpRes
 /// vertices placed where those meet. Fails where the move would change the topology.
 pub fn tweak_faces(shape: &Shape, faces: &[Shape], t: &Transform) -> Result<OpResult> {
     let l = vec_to_list(faces);
-    op(ffi::op_tweak_faces(shape.raw(), &l, &t.rows()))
+    op(ffi::op_tweak_faces(shape.raw(), &l, &t.rows(), false))
+}
+
+/// [`tweak_faces`] with a moved vertex looked for over its edges' whole curves, not from where it was (up to a count of
+/// points), and nothing else fixed up.
+pub fn tweak_faces_anywhere(shape: &Shape, faces: &[Shape], t: &Transform) -> Result<OpResult> {
+    let l = vec_to_list(faces);
+    op(ffi::op_tweak_faces(shape.raw(), &l, &t.rows(), true))
 }
 
 /// Offset ("move face" offset mode) the selected faces along their normals by

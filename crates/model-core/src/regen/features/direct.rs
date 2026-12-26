@@ -5,11 +5,12 @@ use super::helpers_a::*;
 use crate::display::BodyKind;
 use crate::naming::{Name, ShapeNames};
 use crate::reference::{FeatureId, Reference, Role, TopoName};
-use crate::regen::context::{Body, LookupKind};
+use crate::regen::context::{Bodies, Body, LookupKind};
 use crate::regen::eval::{EvalCtx, FResult, err};
 use glam::{DMat4, DVec2, DVec3};
 use noshape_kernel as k;
 use noshape_kernel::{Shape, ShapeType};
+use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::RangeInclusive;
 use std::sync::Arc;
@@ -346,12 +347,84 @@ pub fn move_rigid(ev: &mut EvalCtx, bi: usize, faces: &[usize], m: &DMat4) -> FR
     Ok(())
 }
 
+/// How a Move face finds where its tweaks' corners go, and what the kernel is asked and told on the way.
+struct Tweaks {
+    /// From where each corner was, no other way tried (the second try, [`move_face`]); else over the edges' whole curves.
+    near: bool,
+    tried: Cell<bool>,
+    /// The volume the moved planes sweep (None: a face that isn't plane, or a rotation).
+    swept: Cell<Option<f64>>,
+    /// The planes the faces are moved onto (a point, the outward normal), each with its faces' area and their move along it.
+    onto: RefCell<Vec<(DVec3, DVec3, f64, f64)>>,
+}
+
+impl Tweaks {
+    fn new(near: bool) -> Self {
+        Self { near, tried: Cell::new(false), swept: Cell::new(Some(0.0)), onto: RefCell::default() }
+    }
+    fn tweak(&self, shape: &Shape, faces: &[Shape], m: &DMat4) -> k::Result<k::OpResult> {
+        self.tried.set(true);
+        let t = k::Transform::Matrix(*m);
+        if self.near { k::tweak_faces(shape, faces, &t) } else { k::tweak_faces_anywhere(shape, faces, &t) }
+    }
+    /// Adds what `faces` sweep, moved by `dist` along `d` (`None`: along their normals).
+    fn sweep(&self, faces: &[Shape], dist: f64, d: Option<DVec3>) {
+        for f in faces {
+            let Some((p, a)) = f.face_plane().ok().flatten().zip(f.area().ok()) else { return self.swept.set(None) };
+            let n = p.unit_normal();
+            let by = dist * d.map_or(1.0, |d| n.dot(d));
+            self.swept.set(self.swept.get().map(|v| v + a * by));
+            let q = p.origin + n * by;
+            let mut onto = self.onto.borrow_mut();
+            match onto.iter_mut().find(|(o, m, _, b)| on_plane(*o, *m, q, n) && (by - *b).abs() < 1e-9) {
+                Some(g) => g.2 += a,
+                None => onto.push((q, n, a, by)),
+            }
+        }
+    }
+    /// Whether `change` is what the planes sweep, their areas going from the ones they had to the ones they have in `is`
+    /// (sloping neighbours), within a tenth.
+    fn right_change(&self, is: &[Shape], change: f64) -> bool {
+        let faces: Vec<(DVec3, DVec3, f64)> = is
+            .iter()
+            .flat_map(|s| s.faces())
+            .filter_map(|f| {
+                let p = f.face_plane().ok()??;
+                Some((p.origin, p.unit_normal(), f.area().ok()?))
+            })
+            .collect();
+        let (mut least, mut most) = (0.0, 0.0);
+        for &(o, n, was, by) in self.onto.borrow().iter() {
+            let now: f64 = faces.iter().filter(|(p, m, _)| on_plane(o, n, *p, *m)).map(|f| f.2).sum();
+            let (a, b) = (0.9 * was.min(now) * by, 1.1 * was.max(now) * by);
+            least += a.min(b);
+            most += a.max(b);
+        }
+        (least..=most).contains(&change)
+    }
+}
+
+/// Whether the plane through `p` facing `m` is the one through `o` facing `n`.
+fn on_plane(o: DVec3, n: DVec3, p: DVec3, m: DVec3) -> bool {
+    n.dot(m) > 1.0 - 1e-9 && (p - o).dot(n).abs() < 1e-7
+}
+
+/// What a Move face left of its bodies.
+#[derive(Clone, Copy, PartialEq)]
+enum Left {
+    Good,
+    /// Valid, but its volume changed by far more or less than the faces sweep, or the wrong way.
+    WrongVolume,
+    /// No part, or an invalid one.
+    Broken,
+}
+
 /// Move faces by a rigid transform in place, their neighbours re-trimmed to them (no new topology): false where that
 /// can't be done (the caller then cuts and adds the region, [`move_rigid`]).
-fn tweak(ev: &mut EvalCtx, bi: usize, faces: &[usize], m: &DMat4) -> bool {
+fn tweak(ev: &mut EvalCtx, bi: usize, faces: &[usize], m: &DMat4, by: &Tweaks) -> bool {
     let body = ev.ctx.bodies[bi].clone();
     let shapes: Vec<Shape> = faces.iter().filter_map(|f| body.shape.sub_shape(ShapeType::Face, *f).ok()).collect();
-    let res = match k::tweak_faces(&body.shape, &shapes, &k::Transform::Matrix(*m)) {
+    let res = match by.tweak(&body.shape, &shapes, m) {
         Ok(r) if r.shape.count(ShapeType::Solid) == 1 && r.shape.is_valid() => r,
         other => {
             log::debug!("move face: tweak declined ({}), cutting and adding the region", other.map_or_else(|e| e.to_string(), |_| "invalid".into()));
@@ -368,7 +441,7 @@ fn tweak(ev: &mut EvalCtx, bi: usize, faces: &[usize], m: &DMat4) -> bool {
 /// plane, they face a number of `ways`, and every step makes one valid solid (asm-scissor-lift Studio b58244's Move
 /// face 6: two notches' floors tilted apart; OCCT's offset was invalid and the booleans' slabs fell short of the tilted
 /// walls).
-fn tweak_planes_in_turn(shape: &Shape, faces: &[usize], dist: f64, ways: RangeInclusive<usize>) -> Option<Vec<(DVec3, Vec<DVec3>, k::OpResult)>> {
+fn tweak_planes_in_turn(shape: &Shape, faces: &[usize], dist: f64, ways: RangeInclusive<usize>, by: &Tweaks) -> Option<Vec<(DVec3, Vec<DVec3>, k::OpResult)>> {
     let all = shape.faces();
     // Each face's outward normal and a point inside it (to find it again after the steps before its own).
     let mut groups: Vec<(DVec3, Vec<DVec3>)> = Vec::new();
@@ -399,7 +472,7 @@ fn tweak_planes_in_turn(shape: &Shape, faces: &[usize], dist: f64, ways: RangeIn
         let now = cur.faces();
         let moved = planes_at(&cur, n, &points)?;
         let shapes: Vec<Shape> = moved.iter().map(|&i| now[i].clone()).collect();
-        let r = k::tweak_faces(&cur, &shapes, &k::Transform::Matrix(DMat4::from_translation(n * dist))).ok().filter(|r| r.shape.count(ShapeType::Solid) == 1 && r.shape.is_valid())?;
+        let r = by.tweak(&cur, &shapes, &DMat4::from_translation(n * dist)).ok().filter(|r| r.shape.count(ShapeType::Solid) == 1 && r.shape.is_valid())?;
         cur = r.shape.clone();
         steps.push((n, points, r));
     }
@@ -429,9 +502,9 @@ fn name_tweaks(ev: &mut EvalCtx, bi: usize, steps: Vec<(DVec3, Vec<DVec3>, k::Op
 }
 
 /// [`tweak_planes_in_turn`] as one operation, its steps' histories followed through.
-fn tweak_planes(shape: &Shape, faces: &[Shape], dist: f64) -> Option<k::OpResult> {
+fn tweak_planes(shape: &Shape, faces: &[Shape], dist: f64, by: &Tweaks) -> Option<k::OpResult> {
     let idx: Vec<usize> = faces.iter().map(|f| shape.index_of(f, ShapeType::Face)).collect::<Option<_>>()?;
-    let mut steps = tweak_planes_in_turn(shape, &idx, dist, 1..=usize::MAX)?.into_iter().map(|(_, _, r)| r);
+    let mut steps = tweak_planes_in_turn(shape, &idx, dist, 1..=usize::MAX, by)?.into_iter().map(|(_, _, r)| r);
     let first = steps.next()?;
     Some(steps.fold(first, |acc, r| k::OpResult { history: acc.history.then(&r.history), shape: r.shape }))
 }
@@ -490,7 +563,58 @@ fn pieces_of_neighbours(shape: &Shape, faces: &[usize]) -> bool {
     })
 }
 
+/// Move face: the tweaks' corners searched over whole curves first; where that fails, takes too long, or leaves no part, an
+/// invalid one or one of the wrong volume, looked for from where they were. No part or an invalid one is an error.
 pub fn move_face(ev: &mut EvalCtx) -> FResult<()> {
+    let before = ev.ctx.bodies.clone();
+    let said = (ev.warnings.clone(), ev.warning_faulty.clone(), ev.refused.clone(), ev.infos.clone());
+    let pending = ev.aliases.lock().clone();
+    let first = Tweaks::new(false);
+    let done = move_face_by(ev, &first).map(|()| left_by(ev, &before, &first));
+    if matches!(done, Ok(Left::Good)) || ev.cancelled() {
+        return done.map(|_| ());
+    }
+    let failed_msg = if ev.is("moveFaceType", "OFFSET") { "Could not offset selected faces as requested." } else { "Could not transform selected faces as requested." };
+    let result = |left: FResult<Left>| if left? == Left::Broken { err(failed_msg) } else { Ok(()) };
+    if !first.tried.get() {
+        return result(done);
+    }
+    let kept = std::mem::replace(&mut ev.ctx.bodies, before.clone());
+    let kept_aliases = std::mem::replace(&mut *ev.aliases.lock(), pending);
+    let kept_said = (std::mem::replace(&mut ev.warnings, said.0), std::mem::replace(&mut ev.warning_faulty, said.1), std::mem::replace(&mut ev.refused, said.2), std::mem::replace(&mut ev.infos, said.3));
+    let second = Tweaks::new(true);
+    if move_face_by(ev, &second).is_ok() && left_by(ev, &before, &second) == Left::Good {
+        return Ok(());
+    }
+    ev.ctx.bodies = kept;
+    *ev.aliases.lock() = kept_aliases;
+    (ev.warnings, ev.warning_faulty, ev.refused, ev.infos) = kept_said;
+    result(done)
+}
+
+/// The bodies a Move face changed, against those `before`.
+fn left_by(ev: &EvalCtx, before: &Bodies, by: &Tweaks) -> Left {
+    let solids = |a: &Bodies, b: &Bodies| -> Vec<Shape> {
+        let same = |x: &Arc<Body>| b.iter().any(|y| Arc::ptr_eq(x, y));
+        a.iter().filter(|x| x.kind == BodyKind::Solid && !x.shape.is_mesh() && !same(x)).map(|x| x.shape.clone()).collect()
+    };
+    let (was, is) = (solids(before, &ev.ctx.bodies), solids(&ev.ctx.bodies, before));
+    if was.is_empty() {
+        return Left::Good;
+    }
+    if is.is_empty() || (!is.iter().all(Shape::is_valid) && was.iter().all(Shape::is_valid)) {
+        return Left::Broken;
+    }
+    let Some(swept) = by.swept.get().filter(|v| *v != 0.0) else { return Left::Good };
+    let one = |v: &[Shape]| if let [s] = v { s.clone() } else { Shape::compound(v) };
+    let (a, b) = (one(&was), one(&is));
+    // (The first try's body stays where the second is no better, so it is measured roughly.)
+    let right = |v: k::Result<f64>| v.is_ok_and(|v| if by.near { by.right_change(&is, v) } else { (0.5..=2.0).contains(&(v / swept)) });
+    // (By the plain estimate first: exact volumes of B-spline faces are slow.)
+    if right(k::volume_change_estimate(&a, &b)) || right(k::volume_change(&a, &b)) { Left::Good } else { Left::WrongVolume }
+}
+
+fn move_face_by(ev: &mut EvalCtx, by: &Tweaks) -> FResult<()> {
     let ty = ev.enum_("moveFaceType").to_string();
     // moveFace.fs: the faces are checked before the direction or axis.
     let create = ev.is("outputType", "CREATE");
@@ -531,8 +655,13 @@ pub fn move_face(ev: &mut EvalCtx) -> FResult<()> {
             if ang.abs() < 1e-12 {
                 continue;
             }
+            by.swept.set(None);
             let m = DMat4::from_translation(o) * DMat4::from_axis_angle(a, ang) * DMat4::from_translation(-o);
-            if shapes.iter().all(|f| f.is_planar()) {
+            if by.near {
+                if !tweak(ev, bi, &faces, &m, by) {
+                    return err(failed_msg);
+                }
+            } else if shapes.iter().all(|f| f.is_planar()) {
                 // Tilt planar faces: replace each with its rotated plane.
                 let extent = ev.model_extent();
                 let mut tilted = Vec::new();
@@ -555,7 +684,7 @@ pub fn move_face(ev: &mut EvalCtx) -> FResult<()> {
                     return err(failed_msg);
                 }
                 keep_edge_senses(ev, bi, &body)?;
-            } else if !tweak(ev, bi, &faces, &m) {
+            } else if !tweak(ev, bi, &faces, &m, by) {
                 move_rigid(ev, bi, &faces, &m).map_err(|_| fe(failed_msg))?;
             }
             continue;
@@ -616,6 +745,7 @@ pub fn move_face(ev: &mut EvalCtx) -> FResult<()> {
         if dist.abs() < 1e-12 {
             continue;
         }
+        by.sweep(&shapes, dist, translate_dir);
         // moveFace.fs "Reapply fillet" (default on): the fillets beside the
         // moved faces are removed and rolled again at their radii.
         // (A translation moves only planes along their normals there: curved faces would stay put, c2-config-parts-
@@ -626,11 +756,15 @@ pub fn move_face(ev: &mut EvalCtx) -> FResult<()> {
             if !blends.is_empty() {
                 let td = translate_dir;
                 super::detail_a::reblend(ev, bi, &faces, &blends, failed_msg, |shape, fs| match td {
+                    _ if by.near => {
+                        let moved = if td.is_none() { tweak_planes(shape, fs, dist, by) } else { None };
+                        moved.ok_or_else(|| k::KernelError::OperationFailed(failed_msg.into()))
+                    }
                     // OCCT's offset, else (invalid: b58244's Move face 6, two notches' floors tilted apart, their rounds
                     // removed) the planes moved one way at a time.
                     None => match k::offset_faces(shape, fs, dist) {
                         Ok(r) if r.shape.is_valid() && r.shape.count(ShapeType::Solid) == 1 => Ok(r),
-                        other => tweak_planes(shape, fs, dist).map_or(other, Ok),
+                        other => tweak_planes(shape, fs, dist, by).map_or(other, Ok),
                     },
                     Some(d) => {
                         let each: Vec<f64> = fs.iter().map(|s| s.face_plane().ok().flatten().map_or(0.0, |pl| dist * pl.unit_normal().dot(d))).collect();
@@ -644,10 +778,14 @@ pub fn move_face(ev: &mut EvalCtx) -> FResult<()> {
         // (c2-impeller-loft's Flansch (vorne) verbreitern: OCCT's offset 0.8 s and invalid, then the booleans).
         // (Several ways only where OCCT's offset fails: its names are the ones c2-sm-hem-plus's derived Move face 1
         // gave the vertices Transform 1 picks.)
-        let tweaked = if translate_dir.is_none() { tweak_planes_in_turn(&body.shape, &faces, dist, 1..=1) } else { None };
+        let ways = if by.near { 1..=usize::MAX } else { 1..=1 };
+        let tweaked = if translate_dir.is_none() { tweak_planes_in_turn(&body.shape, &faces, dist, ways, by) } else { None };
         if let Some(steps) = tweaked {
             name_tweaks(ev, bi, steps, failed_msg)?;
             continue;
+        }
+        if by.near {
+            return err(failed_msg);
         }
         // Else, faces on or beside the moved ones that aren't planes, cylinders, cones, spheres or tori (a flange's walls
         // extruded from a loft's): OCCT's offset worked on them for ~0.6 s and left an invalid solid the booleans
@@ -670,7 +808,7 @@ pub fn move_face(ev: &mut EvalCtx) -> FResult<()> {
                     if let Err(e) = &other {
                         log::debug!("move face: offset failed ({e}), trying booleans");
                     }
-                    if let Some(steps) = tweak_planes_in_turn(&body.shape, &faces, dist, 2..=usize::MAX) {
+                    if let Some(steps) = tweak_planes_in_turn(&body.shape, &faces, dist, 2..=usize::MAX, by) {
                         name_tweaks(ev, bi, steps, failed_msg)?;
                         continue;
                     }
@@ -1366,7 +1504,7 @@ fn replace_by_prism(shape: &Shape, faces: &[Shape], template: &Shape) -> k::Resu
         // Onto a plane: the face moved there, its neighbours cut again where they meet it (a drafted pocket's walls; a
         // prism square to the face left wedges between them: c2-replace-face-exercise).
         let now = shape.index_of(face, ShapeType::Face).and_then(|fi| match images[fi][..] { [i] => cur.sub_shape(ShapeType::Face, i as usize).ok(), _ => None });
-        let tweaked = now.clone().zip(onto_plane(face, c, n, template)).and_then(|(f, m)| k::tweak_faces(&cur, &[f], &k::Transform::Matrix(m)).ok()).filter(|r| r.shape.count(ShapeType::Solid) == 1 && r.shape.is_valid());
+        let tweaked = now.clone().zip(onto_plane(face, c, n, template)).and_then(|(f, m)| k::tweak_faces_anywhere(&cur, &[f], &k::Transform::Matrix(m)).ok()).filter(|r| r.shape.count(ShapeType::Solid) == 1 && r.shape.is_valid());
         if let Some(r) = tweaked {
             faces_through(&mut images, &r.history, &cur, &r.shape);
             cur = r.shape;

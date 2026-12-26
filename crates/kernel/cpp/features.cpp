@@ -146,6 +146,9 @@
 #include <BRepTools_Modifier.hxx>
 #include <Geom_OffsetSurface.hxx>
 #include <GeomAPI_IntSS.hxx>
+#include <Extrema_ExtCC.hxx>
+#include <Extrema_POnCurv.hxx>
+#include <Adaptor3d_Curve.hxx>
 #include <BRepAdaptor_Curve.hxx>
 #include <GCPnts_UniformAbscissa.hxx>
 #include <gp_Ax3.hxx>
@@ -18373,6 +18376,70 @@ static bool meet_near(const occ::handle<Geom_Curve>& a, const occ::handle<Geom_C
   return best_gap < 1e300;
 }
 
+// A curve that counts its points: past `most` of them, by both curves of a pair, an error.
+class CountedCurve : public Adaptor3d_Curve
+{
+public:
+  CountedCurve(const occ::handle<Geom_Curve>& of, int& points, int most) : c(of), n(points), limit(most) {}
+  double FirstParameter() const override { return c.FirstParameter(); }
+  double LastParameter() const override { return c.LastParameter(); }
+  GeomAbs_Shape Continuity() const override { return c.Continuity(); }
+  int NbIntervals(const GeomAbs_Shape s) const override { return c.NbIntervals(s); }
+  void Intervals(NCollection_Array1<double>& to, const GeomAbs_Shape s) const override { c.Intervals(to, s); }
+  occ::handle<Adaptor3d_Curve> Trim(const double a, const double b, const double tol) const override { return c.Trim(a, b, tol); }
+  bool IsClosed() const override { return c.IsClosed(); }
+  bool IsPeriodic() const override { return c.IsPeriodic(); }
+  double Period() const override { return c.Period(); }
+  double Resolution(const double r) const override { return c.Resolution(r); }
+  GeomAbs_CurveType GetType() const override { return c.GetType(); }
+  gp_Lin Line() const override { return c.Line(); }
+  gp_Circ Circle() const override { return c.Circle(); }
+  gp_Elips Ellipse() const override { return c.Ellipse(); }
+  gp_Hypr Hyperbola() const override { return c.Hyperbola(); }
+  gp_Parab Parabola() const override { return c.Parabola(); }
+  int Degree() const override { return c.Degree(); }
+  bool IsRational() const override { return c.IsRational(); }
+  int NbPoles() const override { return c.NbPoles(); }
+  int NbKnots() const override { return c.NbKnots(); }
+  occ::handle<Geom_BezierCurve> Bezier() const override { return c.Bezier(); }
+  occ::handle<Geom_BSplineCurve> BSpline() const override { return c.BSpline(); }
+  occ::handle<Geom_OffsetCurve> OffsetCurve() const override { return c.OffsetCurve(); }
+  gp_Pnt EvalD0(const double u) const override { return count(), c.EvalD0(u); }
+  Geom_Curve::ResD1 EvalD1(const double u) const override { return count(), c.EvalD1(u); }
+  Geom_Curve::ResD2 EvalD2(const double u) const override { return count(), c.EvalD2(u); }
+  Geom_Curve::ResD3 EvalD3(const double u) const override { return count(), c.EvalD3(u); }
+  gp_Vec EvalDN(const double u, const int k) const override { return count(), c.EvalDN(u, k); }
+
+private:
+  void count() const
+  {
+    if (++n > limit)
+      fail_op("two curves' search took too long");
+  }
+  GeomAdaptor_Curve c;
+  int&              n;
+  int               limit;
+};
+
+// Halfway between two curves where they are nearest, searched over the whole of both. The search doesn't end on some
+// pairs (asm-scissor-lift 404ddb's Move face 2): an error past a count of points.
+static bool meet_anywhere(const occ::handle<Geom_Curve>& a, const occ::handle<Geom_Curve>& b, gp_Pnt& out)
+{
+  int                points = 0;
+  const CountedCurve ca(a, points, 200'000), cb(b, points, 200'000);
+  Extrema_ExtCC      x(ca, cb, Precision::PConfusion(), Precision::PConfusion());
+  if (!x.IsDone() || x.NbExt() == 0)
+    return false;
+  int best = 1;
+  for (int i = 2; i <= x.NbExt(); ++i)
+    if (x.SquareDistance(i) < x.SquareDistance(best))
+      best = i;
+  Extrema_POnCurv p, q;
+  x.Points(best, p, q);
+  out = gp_Pnt((p.Value().XYZ() + q.Value().XYZ()) / 2);
+  return true;
+}
+
 // Faces turned or moved rigidly in place (Move face's tweak): each moved face gets its surface's image, an edge between
 // a moved and a staying face their surfaces' intersection, a vertex on a staying edge that edge's crossing with the
 // moved surface (else where the new edges meet); a bounded B-spline beside a moved face runs on by `ext` so the moved
@@ -18383,6 +18450,8 @@ public:
   ShapeIMap  moved;
   gp_Trsf    t;
   bool       ok  = true;
+  // As before v0.4.117: a corner searched over its curves' whole length, its edges' ranges and turns left as they come.
+  bool       anywhere = false;
   std::string why;
   ShapeAncMap ef, vf;
   NCollection_DataMap<TopoDS_Shape, occ::handle<Geom_Curve>, TopTools_ShapeMapHasher>   curves;
@@ -18581,7 +18650,7 @@ public:
         return fail("a moved vertex has no place");
       stop_past_budget();
       gp_Pnt q;
-      if (!meet_near(cs[0], cs[1], p0.Transformed(t), q))
+      if (!(anywhere ? meet_anywhere(cs[0], cs[1], q) : meet_near(cs[0], cs[1], p0.Transformed(t), q)))
         return fail("the new edges at a vertex don't meet");
       points.Bind(v, q);
     }
@@ -18628,7 +18697,7 @@ public:
         on_onto = on_onto || onto.IsBound(f.Oriented(TopAbs_FORWARD));
       if (v1.IsSame(v2) || (!unbounded && !c->IsPeriodic() && !on_onto))
       {
-        if (found)
+        if (found && !anywhere)
           round_the_seam(e, c, p1.LowerDistanceParameter(), p2.LowerDistanceParameter(), v1.IsSame(v2));
         continue;
       }
@@ -18647,7 +18716,7 @@ public:
     }
     // A corner that would have to part in two (a plane moved off the corner where four faces meet: a drive bar's round end)
     // can't go along the edges that stay.
-    for (int i = 1; i <= ef.Extent(); ++i)
+    for (int i = 1; !anywhere && i <= ef.Extent(); ++i)
     {
       const TopoDS_Edge& e = TopoDS::Edge(ef.FindKey(i));
       if (curves.IsBound(e) || BRep_Tool::Degenerated(e)
@@ -18764,6 +18833,8 @@ public:
     Tol        = std::max(Tol, tol);
     if (C.IsNull())
       return false;
+    if (anywhere)
+      return true;
     // On a round face the turn its old curve was in, as the face's other edges are.
     double                          f0, l0;
     const occ::handle<Geom2d_Curve> was = BRep_Tool::CurveOnSurface(E, F, f0, l0);
@@ -18819,7 +18890,7 @@ public:
       return false;
     P = pp.LowerDistanceParameter();
     // (A staying circle's end: the turn its old one was in.)
-    if (!curves.IsBound(E) && c->IsPeriodic())
+    if (!anywhere && !curves.IsBound(E) && c->IsPeriodic())
     {
       double f0, l0;
       BRep_Tool::Range(E, f0, l0);
@@ -19206,6 +19277,7 @@ bool delete_onto_neighbours(const TopoDS_Shape& solid, const std::vector<TopoDS_
   {
     occ::handle<FaceTweak> tw = new FaceTweak;
     tw->rev_wires = rw;
+    tw->anywhere = true;
     for (size_t i = 0; i < pairs.size(); ++i)
     {
       tw->move_onto(pairs[i].first, pairs[i].second, surf[i]);
@@ -19289,7 +19361,7 @@ bool delete_onto_neighbours(const TopoDS_Shape& solid, const std::vector<TopoDS_
   return no("no valid result");
 }
 
-static OpOut op_tweak_faces_unbudgeted(const OcShape& s, const OcShapeList& faces, rust::Slice<const double> m)
+static OpOut op_tweak_faces_unbudgeted(const OcShape& s, const OcShapeList& faces, rust::Slice<const double> m, bool anywhere)
 {
   require_non_null(s.shape, "shape");
   if (faces.items.empty())
@@ -19302,13 +19374,15 @@ static OpOut op_tweak_faces_unbudgeted(const OcShape& s, const OcShapeList& face
   tw->t.SetValues(m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8], m[9], m[10], m[11]);
   for (const TopoDS_Shape& f : faces.items)
     tw->moved.Add(f.Oriented(TopAbs_FORWARD));
+  tw->anywhere = anywhere;
   tw->prepare(s.shape);
   if (!tw->ok)
     fail_op("tweak: " + tw->why);
   BRepTools_Modifier md(s.shape, tw);
   if (!md.IsDone())
     fail_op("tweak: the modifier failed");
-  tw->drop_left_tips(md);
+  if (!anywhere)
+    tw->drop_left_tips(md);
   const TopoDS_Shape r = tw->image(md, s.shape);
   // The new edges' curves on their faces (projected) brought within the edges' tolerances.
   BRepLib::SameParameter(r, 1e-7, true);
@@ -19324,10 +19398,10 @@ static OpOut op_tweak_faces_unbudgeted(const OcShape& s, const OcShapeList& face
 }
 
 // On the blends' CPU budget, as Shell.
-OpOut op_tweak_faces(const OcShape& s, const OcShapeList& faces, rust::Slice<const double> m)
+OpOut op_tweak_faces(const OcShape& s, const OcShapeList& faces, rust::Slice<const double> m, bool anywhere)
 {
   OpOut     out;
-  const int r = run_budgeted(blend_budget_seconds(), [&] { out = op_tweak_faces_unbudgeted(s, faces, m); });
+  const int r = run_budgeted(blend_budget_seconds(), [&] { out = op_tweak_faces_unbudgeted(s, faces, m, anywhere); });
   if (r == 1)
     fail_op("move face took too long");
   if (r == 2)
