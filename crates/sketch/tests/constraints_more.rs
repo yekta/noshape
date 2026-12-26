@@ -620,14 +620,22 @@ fn either_end_of_a_line_dragged_turns_a_parallel_one_and_slides_level_beside_a_p
     assert!(wrong.is_empty(), "{} wrong\n{}", wrong.len(), wrong.join("\n"));
 }
 
-/// Live2 hm1226-tie-parfree, -paron, -pardist, -parpast, -equal, 67 pulls: of the three ends not pulled, the nearest to the
-/// pulled one gives way, the partner's when as near as the own. The line's own other end: the partner stays, the line slides level. An end of the partner: the
+/// Live2 hm1226-tie-parfree, -paron, -pardist, -parpast, -equal, -both, 75 pulls: of the three ends not pulled, the nearest
+/// to the pulled one gives way, the partner's when as near as the own, the right one of the partner's two. The line's own other end: the partner stays, the line slides level. An end of the partner: the
 /// line turns about its other end, that end follows, along the third line where it is on one, and the partner's other stays.
 #[test]
 fn a_parallel_pairs_end_nearest_the_pulled_one_gives_way() {
     type Line = [[f64; 2]; 2];
     // The third line the partner starts on, the pulled line, the partner, the pulled end; both in live after the pull.
-    let cases: [(Option<Line>, Line, Line, usize, Line, Line); 67] = [
+    let cases: [(Option<Line>, Line, Line, usize, Line, Line); 75] = [
+        (None, [[5.232, 3.442], [30.015, 3.442]], [[38.276, 19.964], [21.754, 19.964]], 1, [[5.232, 3.442], [33.044, -5.92]], [[36.594, 14.968], [21.754, 19.964]]),
+        (None, [[5.232, 3.442], [30.015, 3.442]], [[21.754, 19.964], [38.276, 19.964]], 1, [[5.232, 3.442], [33.044, -5.92]], [[21.754, 19.964], [36.594, 14.968]]),
+        (None, [[5.232, 3.442], [30.015, 3.442]], [[38.276, 19.964], [21.754, 19.964]], 1, [[5.232, 3.442], [33.044, -5.92]], [[36.594, 14.968], [21.754, 19.964]]),
+        (None, [[5.232, 3.442], [30.015, 3.442]], [[38.276, 19.964], [21.754, 19.964]], 1, [[5.232, 3.442], [26.986, -5.92]], [[35.694, 13.964], [21.754, 19.964]]),
+        (None, [[5.232, 3.442], [30.015, 3.442]], [[38.276, 19.964], [21.754, 19.964]], 1, [[5.232, 3.442], [30.015, -5.92]], [[36.212, 14.502], [21.754, 19.964]]),
+        (None, [[5.232, 3.442], [30.015, 3.442]], [[38.276, 19.964], [21.754, 19.964]], 1, [[5.232, 3.442], [26.986, 12.529]], [[35.821, 25.84], [21.754, 19.964]]),
+        (None, [[5.232, 3.442], [30.015, 3.442]], [[13.493, 19.964], [-3.029, 19.964]], 0, [[8.261, -5.92], [30.015, 3.442]], [[10.911, 25.963], [-3.029, 19.964]]),
+        (None, [[5.232, 3.442], [30.015, 3.442]], [[13.493, 19.964], [-3.029, 19.964]], 0, [[2.203, -5.92], [30.015, 3.442]], [[11.811, 24.96], [-3.029, 19.964]]),
         (None, [[5.23, 3.17], [30.02, 3.17]], [[11.02, 23.27], [23.13, 23.27]], 0, [[8.26, 7.02], [30.02, 3.17]], [[11.38, 25.35], [23.13, 23.27]]),
         (None, [[5.23, 3.17], [30.02, 3.17]], [[11.02, 23.27], [23.13, 23.27]], 0, [[8.26, -5.92], [30.02, 3.17]], [[12.81, 18.96], [23.13, 23.27]]),
         (None, [[5.23, 3.17], [30.02, 3.17]], [[11.02, 23.27], [23.13, 23.27]], 1, [[5.23, 3.17], [33.04, 7.02]], [[11.02, 23.27], [22.9, 24.92]]),
@@ -729,6 +737,66 @@ fn a_parallel_pairs_end_nearest_the_pulled_one_gives_way() {
         let moved = third.zip(third_was).is_some_and(|(t, was)| ends(&sk, t).iter().zip(&was).any(|(a, b)| a.distance(*b) > 0.05));
         if moved || want.zip(&got).any(|(a, b)| a.distance(*b) > 0.06) {
             wrong.push(format!("{pulled:?} beside {partner:?}, end {end}: {:?}, live {line_after:?} {partner_after:?}, third moved {moved}", got.iter().map(|p| (*p * 100.0).round() / 100.0).collect::<Vec<_>>()));
+        }
+    }
+    assert!(wrong.is_empty(), "{} wrong\n{}", wrong.len(), wrong.join("\n"));
+}
+
+/// Live2 hm1226-tie-block, 15 pulls: an end held by Fix is passed over and the next nearest gives way; an end joined to a
+/// third line still gives, that line's end with it, also when its far end is fixed.
+#[test]
+fn a_parallel_pairs_fixed_end_is_passed_over() {
+    type Line = [[f64; 2]; 2];
+    type Case = (&'static [Line], usize, &'static [(usize, usize)], &'static [Line]);
+    // The pulled line, the partner and a third line starting on an end of either; the pulled end; the fixed ends (line, end);
+    // the lines in live after the pull.
+    let cases: [Case; 15] = [
+        (&[[[5.232, 3.442], [30.015, 3.442]], [[6.884, 14.457], [19.0, 14.457]]], 1, &[], &[[[5.232, 3.442], [33.044, -5.92]], [[6.884, 14.457], [17.767, 10.793]]]),
+        (&[[[5.232, 3.442], [30.015, 3.442]], [[19.0, 14.457], [6.884, 14.457]]], 1, &[], &[[[5.232, 3.442], [33.044, -5.92]], [[17.767, 10.793], [6.884, 14.457]]]),
+        (&[[[30.015, 3.442], [5.232, 3.442]], [[6.884, 14.457], [19.0, 14.457]]], 0, &[], &[[[33.044, -5.92], [5.232, 3.442]], [[6.884, 14.457], [17.767, 10.793]]]),
+        (&[[[30.015, 3.442], [5.232, 3.442]], [[19.0, 14.457], [6.884, 14.457]]], 0, &[], &[[[33.044, -5.92], [5.232, 3.442]], [[17.767, 10.793], [6.884, 14.457]]]),
+        (&[[[5.232, 3.442], [30.015, 3.442]], [[-6.884, -24.37], [5.232, -24.37]]], 1, &[], &[[[5.232, -5.92], [33.044, -5.92]], [[-6.884, -24.37], [5.232, -24.37]]]),
+        (&[[[5.232, 3.442], [30.015, 3.442]], [[5.232, -24.37], [-6.884, -24.37]]], 1, &[], &[[[5.232, -5.92], [33.044, -5.92]], [[5.232, -24.37], [-6.884, -24.37]]]),
+        (&[[[30.015, 3.442], [5.232, 3.442]], [[-6.884, -24.37], [5.232, -24.37]]], 0, &[], &[[[33.044, -5.92], [5.232, -5.92]], [[-6.884, -24.37], [5.232, -24.37]]]),
+        (&[[[5.232, 3.442], [30.015, 3.442]], [[6.884, 14.457], [19.0, 14.457]]], 1, &[(1, 1)], &[[[5.232, -5.92], [33.044, -5.92]], [[6.884, 14.457], [19.0, 14.457]]]),
+        (&[[[5.232, 3.442], [30.015, 3.442]], [[16.247, 14.457], [27.261, 14.457]]], 1, &[(1, 1)], &[[[5.232, 3.442], [33.044, -5.92]], [[17.368, 17.787], [27.261, 14.457]]]),
+        (&[[[5.232, 3.442], [30.015, 3.442]], [[-6.884, -24.37], [5.232, -24.37]]], 1, &[(0, 0)], &[[[5.232, 3.442], [33.044, -5.92]], [[-6.884, -24.37], [3.999, -28.033]]]),
+        (&[[[5.232, 3.442], [30.015, 3.442]], [[6.884, 14.457], [19.0, 14.457]]], 1, &[(1, 0), (1, 1)], &[[[5.232, -5.92], [33.044, -5.92]], [[6.884, 14.457], [19.0, 14.457]]]),
+        (&[[[5.232, 3.442], [30.015, 3.442]], [[6.884, 14.457], [19.0, 14.457]], [[19.0, 14.457], [19.0, 30.979]]], 1, &[], &[[[5.232, 3.442], [33.044, -5.92]], [[6.884, 14.457], [19.0, 10.378]], [[19.0, 10.378], [19.0, 30.979]]]),
+        (&[[[5.232, 3.442], [30.015, 3.442]], [[6.884, 14.457], [19.0, 14.457]], [[19.0, 14.457], [19.0, 30.979]]], 1, &[(2, 1)], &[[[5.232, 3.442], [33.044, -5.92]], [[6.884, 14.457], [19.0, 10.378]], [[19.0, 10.378], [19.0, 30.979]]]),
+        (&[[[5.232, 3.442], [30.015, 3.442]], [[-6.884, -24.37], [5.232, -24.37]], [[5.232, 3.442], [5.232, 19.964]]], 1, &[], &[[[5.232, -5.92], [33.044, -5.92]], [[-6.884, -24.37], [5.232, -24.37]], [[5.232, -5.92], [5.232, 19.964]]]),
+        (&[[[5.232, 3.442], [30.015, 3.442]], [[-6.884, -24.37], [5.232, -24.37]], [[5.232, 3.442], [5.232, 19.964]]], 1, &[(2, 1)], &[[[5.232, -5.92], [33.044, -5.92]], [[-6.884, -24.37], [5.232, -24.37]], [[5.232, -5.92], [5.232, 19.964]]]),
+    ];
+    let mm = |p: [f64; 2]| v(p[0], p[1]) * 1e-3;
+    let mut wrong = Vec::new();
+    for (lines, end, fixed, after) in cases {
+        let mut sk = Sketch::new();
+        let ids: Vec<_> = lines.iter().map(|l| sk.add_line(mm(l[0]), mm(l[1]))).collect();
+        let ends = |sk: &Sketch, l: usize| sk.endpoints(ids[l]).map(|(a, b)| [a, b]).unwrap();
+        sk.add_constraint(ConstraintKind::Parallel { a: ids[0], b: ids[1] }).unwrap();
+        if let Some(third) = lines.get(2) {
+            let at = (0..2).flat_map(|l| [(l, 0), (l, 1)]).find(|(l, e)| mm(lines[*l][*e]).distance(mm(third[0])) < 1e-6).unwrap();
+            let (a, b) = (ends(&sk, at.0)[at.1], ends(&sk, 2)[0]);
+            sk.add_constraint(ConstraintKind::Coincident { a, b }).unwrap();
+        }
+        for (l, e) in fixed {
+            let entity = ends(&sk, *l)[*e];
+            sk.add_constraint(ConstraintKind::Fix { entity }).unwrap();
+        }
+        assert!(sk.solve().is_solved());
+        let point = ends(&sk, 0)[end];
+        let from = sk.point(point).unwrap();
+        let handles: Vec<_> = (1..=8).map(|k| [(DragHandle::Point(point), from.lerp(mm(after[0][end]), f64::from(k) / 8.0))]).collect();
+        let start = sk.begin_drag(&handles[0]).then(|| sk.clone());
+        for h in &handles {
+            if let Some(o) = &start {
+                sk.restore_geometry(o);
+            }
+            assert!(sk.drag(h).is_solved());
+        }
+        let got: Vec<_> = (0..lines.len()).flat_map(|l| ends(&sk, l)).map(|p| sk.point(p).unwrap() * 1e3).collect();
+        if after.concat().iter().zip(&got).any(|(a, b)| v(a[0], a[1]).distance(*b) > 0.06) {
+            wrong.push(format!("{lines:?}, end {end}, fixed {fixed:?}: {:?}, live {after:?}", got.iter().map(|p| (*p * 100.0).round() / 100.0).collect::<Vec<_>>()));
         }
     }
     assert!(wrong.is_empty(), "{} wrong\n{}", wrong.len(), wrong.join("\n"));

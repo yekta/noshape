@@ -15,6 +15,8 @@ use std::sync::Arc;
 const MAX_UNITS: usize = 60;
 /// Holds tried per drag step.
 const MAX_TRIES: usize = 4;
+/// Two ends of a Parallel pair whose distances (m) from the pulled one differ by less are equally far from it.
+const TIE: f64 = 1e-5;
 /// Most units in a dragged component whose points give way one at a time.
 const MAX_HOLD_UNITS: usize = 4;
 
@@ -147,12 +149,10 @@ impl Sketch {
 
     /// The lines a line pulled by an end is Parallel to, each with its end that gives way: of the three ends not pulled the
     /// nearest to the pulled one, where they lie before the pull. None when that is the pulled line's own other end: the
-    /// partner stays, the line slides level; equally far, the partner's gives (live2 hm1226-tie-parfree, -paron, -pardist,
-    /// -parpast, -equal: 67 of 67 pulls).
+    /// partner stays, the line slides level; equally far, the partner's gives; a fixed end is passed over (live2
+    /// hm1226-tie-parfree, -paron, -pardist, -parpast, -equal, -both, -block: 90 of 90 pulls).
     pub(crate) fn parallel_partners(&mut self, handles: &[(DragHandle, glam::DVec2)]) -> Vec<(EntityId, Option<EntityId>)> {
-        const TIE: f64 = 1e-5;
         let Some((line, [other, end])) = self.loose_line_dragged_by_an_end(handles) else { return Vec::new() };
-        let (Some(at), Some(own)) = (self.point(end), self.point(other)) else { return Vec::new() };
         let partners = self.constraints().filter(|c| c.driving).filter_map(|c| match c.kind {
             ConstraintKind::Parallel { a, b } if a == line => Some(b),
             ConstraintKind::Parallel { a, b } if b == line => Some(a),
@@ -161,11 +161,29 @@ impl Sketch {
         partners
             .filter_map(|l| {
                 let (a, b) = self.endpoints(l).filter(|_| self.kind(l) == Some(EntityKind::Line))?;
-                let (da, db) = (self.point(a)?.distance(at), self.point(b)?.distance(at));
-                let (near, d) = if da <= db { (a, da) } else { (b, db) };
-                Some((l, (d < own.distance(at) + TIE).then_some(near)))
+                Some((l, self.end_that_gives(end, other, [a, b]).filter(|p| *p != other)))
             })
             .collect()
+    }
+
+    /// Of a Parallel pair's ends besides the `pulled` one, the one that gives way: the nearest to it that isn't fixed; of
+    /// the line's own `other` and one of the `partner`'s equally far the partner's, of the partner's two the right one
+    /// (live2 hm1226-tie-both, -equal: 8 of 8).
+    fn end_that_gives(&self, pulled: EntityId, other: EntityId, partner: [EntityId; 2]) -> Option<EntityId> {
+        let from = self.point(pulled)?;
+        let fixed = |p: EntityId| self.constraints().any(|c| matches!(c.kind, ConstraintKind::Fix { entity } if entity == p));
+        let far = |p: EntityId| self.point(p).map_or(f64::MAX, |q| q.distance(from));
+        let x = |p: EntityId| self.point(p).map_or(0.0, |q| q.x);
+        let near = |a: EntityId, b: EntityId| match far(b) - far(a) {
+            d if d.abs() < TIE => if x(b) > x(a) { b } else { a },
+            d if d < 0.0 => b,
+            _ => a,
+        };
+        let partners = partner.into_iter().filter(|p| !fixed(*p)).reduce(near);
+        match partners {
+            Some(p) if fixed(other) || far(p) < far(other) + TIE => Some(p),
+            _ => Some(other).filter(|p| !fixed(*p)),
+        }
     }
 
     /// Beside a line pulled by an end, what a Parallel partner tied to more geometry leaves in place: all of it but the end
@@ -184,6 +202,72 @@ impl Sketch {
         let mut points: Vec<EntityId> = points.into_iter().filter(|p| !giving.iter().any(|(_, g)| g == p)).collect();
         points.sort();
         points.into_iter().filter_map(|q| Some((DragHandle::Point(q), self.point(q)?))).collect()
+    }
+
+    /// Where the ends of a Parallel pair and of a line joined to it go when one is pulled and the end that gives way
+    /// ([`Self::parallel_partners`]) is joined to that third line's end: along the third line, which keeps its direction and
+    /// its far end (live2 hm1226-tie-block, both takes' cells of it). None where anything else ties the three.
+    pub(crate) fn slide_on_joined_line(&self, handles: &[(DragHandle, glam::DVec2)]) -> Option<Vec<(DragHandle, glam::DVec2)>> {
+        let [(DragHandle::Point(pulled), to)] = handles else { return None };
+        let [line] = self.users_of_point(*pulled)[..] else { return None };
+        let [only] = self.constraints_on(line)[..] else { return None };
+        let partner = match self.constraint(only).filter(|c| c.driving)?.kind {
+            ConstraintKind::Parallel { a, b } if a == line => b,
+            ConstraintKind::Parallel { a, b } if b == line => a,
+            _ => return None,
+        };
+        let is_line = |l: EntityId| self.kind(l) == Some(EntityKind::Line) && self.entity(l).is_some_and(|e| !e.external);
+        if !is_line(line) || !is_line(partner) || self.constraints_on(partner).len() != 1 || !self.constraints_on(*pulled).is_empty() {
+            return None;
+        }
+        let (start, end) = self.endpoints(line)?;
+        let other = if start == *pulled { end } else { start };
+        let (a, b) = self.endpoints(partner)?;
+        let from = self.point(*pulled)?;
+        let gives = self.end_that_gives(*pulled, other, [a, b])?;
+        let (joint, far) = self.only_joined_line(gives)?;
+        let (at, away) = (self.point(gives)?, self.point(far)?);
+        let (still, along) = match gives == other {
+            true => (vec![a, b], self.point(b)? - self.point(a)?),
+            false => (vec![other, if gives == a { b } else { a }], *to - self.point(other)?),
+        };
+        let pivot = if gives == other { *to } else { self.point(still[1])? };
+        let rail = at - away;
+        let cross = along.perp_dot(rail);
+        if cross.abs() < 1e-6 * along.length() * rail.length() {
+            return None;
+        }
+        let slid = away + rail * (along.perp_dot(pivot - away) / cross);
+        // (Neither line turned over.)
+        let was = at - if gives == other { from } else { pivot };
+        if (slid - pivot).dot(was) <= 0.0 || (slid - away).dot(rail) <= 0.0 {
+            return None;
+        }
+        let stay = still.into_iter().chain([far]).map(|p| Some((DragHandle::Point(p), self.point(p)?)));
+        let mut held = stay.collect::<Option<Vec<_>>>()?;
+        held.extend([(DragHandle::Point(*pulled), *to), (DragHandle::Point(gives), slid), (DragHandle::Point(joint), slid)]);
+        Some(held)
+    }
+
+    /// The one line whose end is joined to the end `p` of another and nothing else is, as (that end, its far end); the line
+    /// itself Horizontal or Vertical at most.
+    fn only_joined_line(&self, p: EntityId) -> Option<(EntityId, EntityId)> {
+        let [c] = self.constraints_on(p)[..] else { return None };
+        let joint = match self.constraint(c)?.kind {
+            ConstraintKind::Coincident { a, b } if a == p => b,
+            ConstraintKind::Coincident { a, b } if b == p => a,
+            _ => return None,
+        };
+        let [line] = self.users_of_point(joint)[..] else { return None };
+        if self.constraints_on(joint).len() != 1 || self.users_of_point(p).len() != 1 {
+            return None;
+        }
+        let upright = |c| self.constraint(c).is_some_and(|c| matches!(c.kind, ConstraintKind::Horizontal { b: None, .. } | ConstraintKind::Vertical { b: None, .. }));
+        if self.kind(line) != Some(EntityKind::Line) || !self.constraints_on(line).into_iter().all(upright) {
+            return None;
+        }
+        let (a, b) = self.endpoints(line)?;
+        Some((joint, if a == joint { b } else { a }))
     }
 
     /// The giving end of a tied Parallel partner, on nothing itself and the line not dimensioned: at the foot of the
