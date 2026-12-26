@@ -68,8 +68,11 @@ fn pictures() {
                 };
                 let mut camera = Camera { rotation: Camera::look_rotation(DVec3::new(-1.0, 1.0, down).normalize(), DVec3::Z), ..Default::default() };
                 camera.fit_box(lo.as_dvec3(), hi.as_dvec3(), f64::from(w) / f64::from(h));
-                let frame = off.renderer.render(RenderParams { scene, camera: &camera, width: w, height: h, device_pixel_ratio: 1.0, style: &style, pick: false }).unwrap();
-                std::fs::write(format!("{out}/{file}{view}-{look}.png"), png::encode_png(frame.bgra, w, h, w, h).unwrap()).unwrap();
+                for (scale, end) in [(1, ""), (2, "@2x")] {
+                    let (w, h) = (w * scale, h * scale);
+                    let frame = off.renderer.render(RenderParams { scene, camera: &camera, width: w, height: h, device_pixel_ratio: scale as f32, style: &style, pick: false }).unwrap();
+                    std::fs::write(format!("{out}/{file}{view}-{look}{end}.png"), png::encode_png(frame.bgra, w, h, w, h).unwrap()).unwrap();
+                }
             }
         }
         palette::set_current(palette::shipped("classic-light").unwrap());
