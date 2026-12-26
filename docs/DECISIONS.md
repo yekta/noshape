@@ -826,3 +826,5 @@ A run on a Mac stays under 5 GB in all; pick runs start their program afresh eve
 (started by env.sh) stops our own programs there before the Mac runs full and writes ~/noshape-host/memguard.log: a pick
 stopped that way counts as not tried, never as an error. A feature that needs gigabytes more memory than the last release
 holds the change that made it so.
+
+- **2026-12-26 20:18 Pulled ellipses stay under the pointer.** Live adds every pointer step to the nearest point of the curve, so its size overshoots by an amount that depends on how many steps it manages to solve. That is its slowness, not a behaviour: ours keeps the curve under the pointer. The takes whose only difference is that size are listed with this ruling; reopen it only if a slow drag in live also ends away from the pointer.
