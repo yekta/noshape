@@ -307,7 +307,11 @@ impl Player {
             "drag" => {
                 let px = live["dragPx"].as_array().or_else(|| live["at"].as_array()).ok_or("drag without its pixels")?;
                 let (a, b) = (px.first().and_then(pair).ok_or("drag")?, px.get(1).and_then(pair).ok_or("drag")?);
-                if s["button"].as_str().is_some_and(|b| b != "left") || s["to"].get("path").is_some() {
+                if matches!(s["button"].as_str(), Some("middle" | "right")) {
+                    self.pointer = Some(b);
+                    return Ok(());
+                }
+                if s["to"].get("path").is_some() {
                     return Err("this drag".into());
                 }
                 let r = |p: (f64, f64)| if self.round { (p.0.round(), p.1.round()) } else { (p.0.floor(), p.1.floor()) };
@@ -338,6 +342,13 @@ impl Player {
     }
 }
 
+/// A key that only turns, moves or zooms the view, or clears the selection.
+fn view_key(s: &Value) -> bool {
+    let Some(key) = s["key"].as_str() else { return false };
+    let named = key.strip_prefix("shift+").is_some_and(|k| k.len() == 1 && k.as_bytes()[0].is_ascii_digit());
+    named || key.contains("Arrow") || matches!(key, "n" | "f" | "[" | "]" | "Space" | "Escape")
+}
+
 fn datum(name: &str) -> Option<DatumPlane> {
     match name {
         "Top" => Some(DatumPlane::Top),
@@ -358,6 +369,9 @@ fn picked(v: &PartStudioView, on: &Value) -> Option<Reference> {
     }
     if let Some(name) = on["part"].as_str() {
         return v.display.bodies.iter().find(|b| b.name == name).map(|b| Reference::Body(b.id.clone()));
+    }
+    if let Some(p) = vec3(&on["world"]) {
+        return ["vertex", "edge", "face"].iter().find_map(|kind| picked(v, &json!({ *kind: [p.x, p.y, p.z] })));
     }
     if let Some(p) = vec3(&on["vertex"]).map(|p| p * 1e-3) {
         return v.display.bodies.iter().flat_map(|b| b.vertex_refs.iter().zip(&b.mesh.vertices)).find(|(_, q)| near(q, p) < 1e-5).map(|(r, _)| r.clone());
@@ -471,7 +485,18 @@ impl Player {
             wait_until(cx, self.window, |cx| view.read(cx).edit.is_some() && !view.read(cx).ui_busy());
             return Some(Ok(false));
         }
-        let dialog = view.read_with(cx, |v, _| v.edit.as_ref().map(|e| e.dialog.clone()))?;
+        // (A turn, pan or zoom of the view: live's camera is taken after each step.)
+        if what == "wheel" || (what == "drag" && matches!(s["button"].as_str(), Some("middle" | "right"))) {
+            return Some(Ok(false));
+        }
+        let dialog = view.read_with(cx, |v, _| v.edit.as_ref().map(|e| e.dialog.clone()));
+        if let (None, "key", Some(key @ ("mod+z" | "mod+y" | "mod+shift+z"))) = (&dialog, what, s["key"].as_str()) {
+            cx.update(|cx| view.update(cx, |v, cx| v.doc.update(cx, |d, cx| if key == "mod+z" { d.undo(cx) } else { d.redo(cx) })));
+            draw(cx, self.window);
+            wait_until(cx, self.window, |cx| !view.read(cx).ui_busy());
+            return Some(Ok(false));
+        }
+        let dialog = dialog?;
         let set = |cx: &mut TestAppContext, path: &str, value: ParamValue| cx.update(|cx| dialog.update(cx, |d, cx| d.set_value(path, value, cx)));
         let ticked = |cx: &mut TestAppContext, path: &str| dialog.read_with(cx, |d, _| d.feature.params.bool(path));
         let one = |v: &str| ParamValue::Enum(v.into());
@@ -490,13 +515,13 @@ impl Player {
         }
         match what {
             "wait" | "shot" | "js" | "hover" => {}
-            "key" if matches!(s["key"].as_str(), Some("mod+a" | "Tab" | "Enter" | "Escape" | "n" | "f" | "shift+7" | "shift+5")) => {}
+            "key" if matches!(s["key"].as_str(), Some("mod+a" | "Tab" | "Enter")) || view_key(s) => {}
             "type" => {
                 let (Some(field), Some(text)) = (self.field, s["text"].as_str()) else { return odd() };
                 set(cx, field, if field == "name" { ParamValue::Text(text.into()) } else { ParamValue::Expr(noshape_units::ExprValue::new(text)) });
             }
             "click" if on.get("empty").is_some() => {}
-            "click" if ["part", "face", "edge", "vertex", "sketch_point", "origin", "plane", "feature"].iter().any(|k| on.get(k).is_some()) => {
+            "click" if ["part", "face", "edge", "vertex", "sketch_point", "origin", "plane", "feature", "world"].iter().any(|k| on.get(k).is_some()) => {
                 let Some(r) = view.read_with(cx, |v, _| picked(v, on)) else { return odd() };
                 cx.update_window(self.window, |_, _, cx| dialog.update(cx, |d, cx| d.add_pick(r, cx))).unwrap();
             }
@@ -550,8 +575,7 @@ fn opening(s: &Value, v: &PartStudioView) -> Option<(bool, Option<Reference>)> {
         return Some((true, None));
     }
     if s["do"].as_str() != Some("click") {
-        let view_key = matches!(s["key"].as_str(), Some("n" | "f" | "shift+7" | "shift+5" | "Space" | "Escape"));
-        return (view_key || matches!(s["do"].as_str(), Some("wait" | "shot" | "js" | "hover"))).then_some((false, None));
+        return (view_key(s) || matches!(s["do"].as_str(), Some("wait" | "shot" | "js" | "hover"))).then_some((false, None));
     }
     if on["tool"].as_str() == Some("Sketch") {
         return Some((true, None));
