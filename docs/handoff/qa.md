@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-26 07:45)
+# QA handoff (agent qa; current state only, updated 2026-12-26 08:08)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,14 +7,20 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-26 07:45 UTC)
+## RESUME HERE (2026-12-26 08:08 UTC)
 
 **v0.4.116 = e69cb64671 is out (05:48), GO on Linux, macOS and Windows.** Its baselines are complete (`bash bin/start117.sh check` says ready): 195 documents on Linux, 0 Ok to Error against v0.4.115 (done 07:40; bool's gate took vibe2's slot at 07:40).
 
 **Lead's list of 07:32 (the 17:00 list closes 12:30, the commit is named about 13:00):**
-1. **First look at main 2c61d0be87** on the Macs against v0.4.116. The units wait for qa-clis-2c61d0be (macOS CLI, second in ymini's build queue at 07:41): qa-picks-, qa-shapes-, qa-candfil-, qa-cand43-, qa-featspeed- (compat/featspeed/2c61d0be.txt), qa-asmopen- (compat/2c61d0be-asmopen.txt). By hand once it is on ymini2: qa-cut/infento, `bash infrun.sh <cli> m2c61`, against v116-*.json (Studio 1dc32b 5 errors: Fillet 3, Extrude 51, 42, 79, Fillet 12; 74d3d6 one: Fillet 10; f0eedd three: Fillet 3, Fillet 2, Chamfer 2; scissor-lift's Move face 2 over 120 s). Tell the lead at once about anything worse than v0.4.116, and only that.
-2. **spark:** the tickets for 777cfec5 are withdrawn. qa-verify116 (99 takes, 26 "to verify" rows; suites/main1224/63a93a01-verify116.txt, then `python3 tmp-em/verres.py <file>`) and qa-verify116b (10 takes: DRW-ESC-ENDS-TOOL, ERR-SEL-RED-ALL-INPUTS; 63a93a01-verify116b.txt) play v0.4.116's app: tick or reopen the rows.
-3. **SPEED-GAMMA and SHELL-HANG-SHELL5-SPEED:** done, causes in the rows (d7f24c2d23): gamma's Boolean 2 spends 58 % on merging faces afterwards, Shell 5 88 % in `by_slabs`. Sampling: ymini qa-cut/prof/prof.py and ch.py.
+1. **First look at main 2c61d0be87** on the Macs against v0.4.116: **nothing worse so far.** Done:
+   - assemblies opened cold: 238 documents, 0 differ, the derived one 4.5 -> 2.2 s;
+   - infento: the same errors, parts and volumes; Studio 1dc32b in turns 20.2, 24.9 against 21.7, 27.2 s; scissor-lift's Move face 2 still over 120 s (core-mf1 isn't in this commit);
+   - fillets: 85 picks, core14, slow11 and the slow refusals as in v0.4.116; first Shells the same bodies.
+   Running: qa-picks- (1688 Shell picks on ymini2, about 10:00; by hand in between: ymini2 qa-cut/qa-shells, `python3 early.py`; times at load 30 to 65 looked slower, alone in turns they are even; the sprockets' "HANG" is a refusal of 71.7 s in both), then qa-shapes- and qa-cand43- (one after the other: at most 6 processes there), qa-featspeed- (waits for ymini's build slot).
+   By hand for the next commit: `systemd-run … bin/infwait.sh <full sha> <tag>` runs infento's studios as soon as the CLI is on ymini2. Single picks alone: ymini qa-cut/fs, onepicks.py with tlock.py.
+   qa-mactime-0116: SCORE's "The Mac" table for v0.4.116 (suites/mac-116/mac-time.json), waits for ymini's slot.
+2. **spark:** the tickets for 777cfec5 are withdrawn. qa-verify116 (99 takes, 26 "to verify" rows; suites/main1224/63a93a01-verify116.txt, then `python3 tmp-em/verres.py <file>`) and qa-verify116b (10 takes: DRW-ESC-ENDS-TOOL, ERR-SEL-RED-ALL-INPUTS; 63a93a01-verify116b.txt) and qa-edgeshort (the short edge take on 9092bc31 = missing, 0f18f2f7 and v0.4.116 = passing; then a line in docs/TESTS.md; tmp-em/edgeshort.txt) play v0.4.116's app: tick or reopen the rows.
+3. **SPEED-GAMMA and SHELL-HANG-SHELL5-SPEED:** done, causes in the rows (d7f24c2d23): gamma's Boolean 2 spends 58 % on merging faces afterwards, Shell 5 and GPF's Shell 3 two thirds in cutting the wall slabs one by one; the impeller 63 % in fillets. Sampling: ymini qa-cut/prof/prof.py and ch.py.
 
 **17:00 cut:** `bash bin/start117.sh check`; `python3 tmp-em/mk117.py; python3 tmp-em/mk117b.py`; `bash bin/start117.sh <sha> <CI>`. It starts everything: samekern, corpora (up to 6 processes), private documents on vibe2, Mac against Linux, times, Shell picks, fillets, loopcheck, triadcheck, tooltips, the whole Classic check, the short edge take, asmopen.
 | land | what is checked for it |
