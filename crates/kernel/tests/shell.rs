@@ -1222,6 +1222,9 @@ fn smooth_vase() -> Shape {
 /// and both ways build directly.
 #[test]
 fn a_smooth_twisted_vase_shells() {
+    // Steps, the same on every machine: a slow Windows runner ran into the 30 s of CPU at the outward one.
+    // 76,415 steps outward (651 to 689 inward).
+    const SMOOTH_VASE_WORK: u64 = 115_000;
     // Each section's line and arc faces tangent along their edges: one side face, as live's (live 1782: 3 faces).
     let s = smooth_vase();
     assert_eq!(s.count(ShapeType::Face), 3);
@@ -1241,7 +1244,10 @@ fn a_smooth_twisted_vase_shells() {
     // Live 1782's Shells, 2 mm: inward 58695.0522, outward 63461.6237 mm³ (ours 0.66 / 2.40 off: our loft is 43 mm³ off
     // live's, which has one side face, LOFT-ONE-FACE; inward OCCT's offset, where it builds, agrees with ours to 1e-4).
     for (side, live) in [(ShellSide::Inside, 58695.0522), (ShellSide::Outside, 63461.6237)] {
-        let r = shell_solid(&s, &top(&s, 120.0), 2.0, side, ShellMethod::Auto).unwrap_or_else(|e| panic!("2 mm {side:?}: {e}")).shape;
+        let shelled = || shell_solid(&s, &top(&s, 120.0), 2.0, side, ShellMethod::Auto);
+        let (r, steps) = with_blend_budget(600.0, || with_work_counted("the smooth vase's Shell", SMOOTH_VASE_WORK, shelled));
+        assert!(steps <= SMOOTH_VASE_WORK, "2 mm {side:?}: {steps} steps");
+        let r = r.unwrap_or_else(|e| panic!("2 mm {side:?}: {e} ({steps} steps)")).shape;
         assert!(r.is_valid() && r.count(ShapeType::Face) == 5, "{side:?}: {} faces", r.count(ShapeType::Face));
         assert!((vol(&r) - live).abs() < 5e-5 * live, "{side:?}: {} mm³, live {live}", vol(&r));
     }
