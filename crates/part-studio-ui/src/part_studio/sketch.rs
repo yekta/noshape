@@ -6806,15 +6806,14 @@ impl PartStudioView {
                 leaves,
                 text_size: 16.0,
                 // Live sketch/24 (SKETCH-GLYPH-LAYOUT-LOST, 74dc1f8c): the
-                // hover / selected box is 27 px high, centred on the value. In the plane only this hit box is left: 23 px
-                // high, its centre 2 px below the value's (live2 dim-label-box-iso-1211: the line's band above it).
-                height: if in_plane { 23.0 } else { 27.0 },
+                // hover / selected box is 27 px high, centred on the value.
+                height: 27.0,
                 pad_x: 4.0,
                 radius: if view_look::new_look() { value_corner() } else { 4.0 },
                 background: bg.map(Into::into),
                 border: configured.then(|| configured_line().into()),
                 // Centred on the value as laid out (live hm1217-dim-look: on the dimension line's middle).
-                offset: [0.0, if in_plane { -9.5 } else { -13.5 }],
+                offset: [0.0, -13.5],
             };
             if let Some(mut l) = crate::overlay_labels::row_box(window, cx, &b, anchor, dim_label_hit(cid)) {
                 // With a drawing tool on, a dimension doesn't hover or take a press: what is behind it does (live
@@ -6823,10 +6822,13 @@ impl PartStudioView {
                 if self.labels_inert() {
                     l.hit = None;
                 }
-                // Drawn in the plane (`sketch_dimension_fills`): the screen box stays to hover and press.
+                // Drawn in the plane (`sketch_dimension_fills`): only the part of the plane it hovers and takes a press in.
                 if in_plane {
                     l.masks.clear();
                     l.quads.iter_mut().for_each(|q| (q.background, q.border_color) = ([0.0; 4], [0.0; 4]));
+                    let half = l.quads.first().map_or(0.0, |q| f64::from((q.bounds[2] - q.bounds[0]) / window.scale_factor()) * 0.5) + PLANE_LABEL_BESIDE_PX;
+                    let corner = |x: f64, y: f64| anchor + (ed.frame.x * x + ed.frame.y * y) * ed.world_per_px;
+                    l.hit_corners = Some([corner(-half, -PLANE_LABEL_BELOW_PX), corner(half, -PLANE_LABEL_BELOW_PX), corner(half, PLANE_LABEL_ABOVE_PX), corner(-half, PLANE_LABEL_ABOVE_PX)]);
                 } else {
                     if let Some(rim) = rim.filter(|_| bg.is_none()) {
                         ring_text(&mut l, rim, window.scale_factor());
@@ -9919,6 +9921,12 @@ fn rounded(corners: Vec<DVec3>, r: f64) -> Vec<DVec3> {
 fn dims_in_plane(ed: &SketchEditor, cam: &noshape_render::Camera) -> bool {
     cam.forward().dot(ed.frame.normal).abs() < 0.999 || cam.right().dot(ed.frame.x).abs() < 0.999
 }
+
+/// How far a value drawn in the sketch's plane takes the pointer there: beside its box, over and under its middle, in the
+/// plane's own pixels (live2 dim-label-box-iso-1211: at 1115, 545 on screen lit over x 1076-1146 and y 536-558).
+const PLANE_LABEL_BESIDE_PX: f64 = 4.0;
+const PLANE_LABEL_ABOVE_PX: f64 = 16.0;
+const PLANE_LABEL_BELOW_PX: f64 = 23.5;
 
 /// Overlay label ids of the sketch's dimension labels (`Label::hit`).
 const DIM_LABEL_HIT: u64 = 1 << 40;

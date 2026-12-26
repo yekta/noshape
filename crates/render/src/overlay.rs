@@ -63,6 +63,8 @@ pub struct Label {
     pub hit: Option<u64>,
     /// How far round them it still does (logical px, in x and in y).
     pub hit_margin: [f32; 2],
+    /// The corners in the model it is hit tested by instead, for a label drawn in a plane.
+    pub hit_corners: Option<[DVec3; 4]>,
 }
 
 /// A GPUI quad: a div's background and solid border, as GPUI's `fs_quad`
@@ -347,6 +349,12 @@ fn label_corner(label: &Label, window_origin: [f32; 2], project: &impl Fn(DVec3)
     Some([round(o[0], at.x as f32, label.offset[0]), round(o[1], at.y as f32, label.offset[1])])
 }
 
+/// Whether the four projected corners go round `p`.
+fn corners_hold(corners: &[Option<DVec2>; 4], p: DVec2) -> bool {
+    let sides = [0, 1, 2, 3].map(|i| Some((corners[(i + 1) % 4]? - corners[i]?).perp_dot(p - corners[i]?)));
+    sides.iter().all(|s| s.is_some_and(|s| s >= 0.0)) || sides.iter().all(|s| s.is_some_and(|s| s <= 0.0))
+}
+
 /// The topmost hit-tested label of `labels` under `point` (logical px in
 /// the frame) with the frame's camera: where [`Overlay::build`] draws it,
 /// over its quads and rectangles (GPUI's hitbox is the div's bounds).
@@ -354,6 +362,9 @@ pub fn label_at(labels: &[Label], window_origin: [f32; 2], view_proj: &DMat4, lo
     let project = |p: DVec3| project_px(view_proj, logical, p);
     let (px, py) = (point.x as f32 * dpr, point.y as f32 * dpr);
     labels.iter().rev().filter(|l| l.hit.is_some()).find_map(|label| {
+        if let Some(corners) = label.hit_corners {
+            return corners_hold(&corners.map(&project), point).then_some(label.hit).flatten();
+        }
         let corner = label_corner(label, window_origin, &project, dpr)?;
         let [mx, my] = label.hit_margin.map(|m| m * dpr);
         let inside = label.quads.iter().map(|q| q.bounds).chain(label.rects.iter().map(|r| r.0)).any(|b| px >= corner[0] + b[0] - mx && px < corner[0] + b[2] + mx && py >= corner[1] + b[1] - my && py < corner[1] + b[3] + my);

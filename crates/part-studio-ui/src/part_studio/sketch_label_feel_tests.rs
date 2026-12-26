@@ -14,6 +14,43 @@ fn label_at(cx: &mut TestAppContext, view: &Entity<PartStudioView>) -> Option<DV
     })
 }
 
+/// Live2 dim-label-box-iso-1211: a value drawn in the sketch's plane takes the pointer over a plate in that plane, 23.5 px
+/// under its middle and 16 over it. In ss-sketch-mid-constraint-dim-edits s134 a "36" is opened 15 px left of its middle.
+#[gpui::test]
+fn a_values_plate_lies_in_the_sketchs_plane_in_a_tilted_view(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "label-plate-tilted", Tool::Line);
+    let at = |cx: &mut TestAppContext, x: f64, y: f64| { let p = on_screen(cx, &view, DVec2::new(x, y)); (p.x, p.y) };
+    let (a, b) = (at(cx, 0.01, 0.03), at(cx, 0.046, 0.03));
+    click(cx, window, &view, a);
+    click(cx, window, &view, b);
+    keys(cx, window, &["escape", "d"]);
+    let (line, place) = (at(cx, 0.03, 0.03), at(cx, 0.03, 0.005));
+    click(cx, window, &view, line);
+    click(cx, window, &view, place);
+    keys(cx, window, &["enter", "escape", "escape"]);
+    draw(cx, window);
+    let (cid, middle, px, half) = cx.update(|cx| {
+        let v = view.read(cx);
+        let (ed, data) = (v.sketch.as_ref().unwrap(), v.sketch_data(cx).unwrap());
+        assert!(v.sketch_dims_in_plane(cx), "the view is tilted");
+        let label = v.placed_dimension_labels(&data, cx).into_iter().next().expect("the length's value");
+        let id = super::super::dim_label_hit(label.cid);
+        (id, ed.frame.to_local(label.anchor), ed.world_per_px, v.viewport.read(cx).label_middle(id).expect("its box").1.x)
+    });
+    let mut finds = |x: f64, y: f64| {
+        let p = on_screen(cx, &view, middle + DVec2::new(x, y) * px);
+        cx.update(|cx| view.read(cx).viewport.read(cx).label_at(p)) == Some(cid)
+    };
+    for (x, y) in [(0.0, 0.0), (0.0, 15.5), (0.0, -23.0), (half + 3.5, -11.3), (-half - 3.5, -11.3), (half + 3.5, 15.5)] {
+        assert!(finds(x, y), "the value takes the pointer at {x}, {y}");
+    }
+    for (x, y) in [(0.0, 16.5), (0.0, -24.0), (half + 4.5, 0.0), (-half - 4.5, 0.0)] {
+        assert!(!finds(x, y), "nothing of the value at {x}, {y}");
+    }
+}
+
 #[gpui::test]
 fn a_dimension_label_follows_the_pointer_without_a_selection(cx: &mut TestAppContext) {
     // (The labels' hit areas come with the viewport's drawn frame.)
