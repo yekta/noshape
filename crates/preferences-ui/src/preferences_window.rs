@@ -1052,7 +1052,12 @@ impl PreferencesView {
             .border_color(pal.border)
             .shadow_sm()
             .map(noshape_ui::page_box)
-            .when(preview_icons.is_empty(), |d| d.child(div().px(noshape_ui::room(6.)).py(noshape_ui::room(8.)).text_size(noshape_ui::text_step(13.)).italic().text_color(rgb(0x999999)).map(noshape_ui::empty_line).child("No tools added")))
+            // As round as its md items and the room around them.
+            .when(noshape_ui::floating(), |d| {
+                let t = noshape_ui::t();
+                d.p(px(t.space.xs - t.size.border)).rounded(px(t.size.md.radius + t.space.xs))
+            })
+            .when(preview_icons.is_empty(), |d| d.child(div().px(noshape_ui::room(6.)).py(noshape_ui::room(8.)).text_size(noshape_ui::text_step(13.)).italic().text_color(rgb(0x999999)).map(noshape_ui::empty_line).when(noshape_ui::floating(), |d| d.h(px(noshape_ui::t().size.md.height)).py_0().flex().items_center()).child("No tools added")))
             .child(v_flex().children(preview_icons.chunks(5).map(|row| h_flex().children(row.iter().map(|icon| div().size(noshape_ui::item_height(34.)).flex().items_center().justify_center().child(crate::assets::icon(icon, 20., cx))).collect::<Vec<_>>()))));
         Self::heading("Shortcut toolbars", None)
             .mt(noshape_ui::section_gap(38.))

@@ -1955,12 +1955,12 @@ impl Render for ReleaseDialog {
         let small = |id: &'static str, icon: &'static str, tip: &'static str, cx: &mut Context<Self>| {
             div()
                 .id(id)
-                .size(noshape_ui::item_height(26.))
                 .flex_none()
                 .flex()
                 .items_center()
                 .justify_center()
                 .rounded(px(noshape_ui::t().radius.control))
+                .map(|d| noshape_ui::icon_square(d, 26., 26.))
                 .cursor_pointer()
                 .hover(|d| d.bg(gpui_kit::rgb(0xeaeaea)))
                 .child(crate::assets::icon(icon, 18., cx))

@@ -32,7 +32,8 @@ pub(crate) fn lane_chip<E: Styled>(chip: E, lane: usize) -> E {
     }
     let look = noshape_ui::t();
     let fill = if lane == 0 { noshape_ui::paint(look.accent.soft) } else { Rgba { a: look.opacity.soft, ..rgb(lane_color(lane)) }.into() };
-    chip.border_color(gpui_kit::transparent_black()).bg(fill)
+    let step = &look.size.xs;
+    chip.border_color(gpui_kit::transparent_black()).bg(fill).flex().items_center().h(px(step.height)).rounded(px(step.radius))
 }
 
 /// A workspace lane's colour (graph lines and workspace chips).

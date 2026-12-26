@@ -400,7 +400,7 @@ impl Render for ReleasePrefsView {
                             .pt(noshape_ui::room(10.))
                             .gap(noshape_ui::room(6.))
                             .child(div().text_size(noshape_ui::text_step(13.)).text_color(pal.text).child("Revision scheme id:"))
-                            .child(div().px(noshape_ui::room(10.)).py(noshape_ui::room(6.)).rounded(noshape_ui::corner(4.)).bg(rgb(0xeeeeee)).border_1().border_color(rgb(0xcccccc)).map(noshape_ui::input_box).when(noshape_ui::floating(), |d| d.h(px(noshape_ui::t().size.control)).py_0().flex().items_center()).text_size(noshape_ui::text_step(13.)).text_color(pal.text_muted).child(scheme_id))
+                            .child(div().px(noshape_ui::room(10.)).py(noshape_ui::room(6.)).rounded(noshape_ui::corner(4.)).bg(rgb(0xeeeeee)).border_1().border_color(rgb(0xcccccc)).when(noshape_ui::floating(), |d| d.h(px(noshape_ui::t().size.control)).py_0().flex().items_center()).map(noshape_ui::input_box).text_size(noshape_ui::text_step(13.)).text_color(pal.text_muted).child(scheme_id))
                             .child(os::primary_button("rm-scheme-copy", "Copy to clipboard").on_click(move |_, _, cx| cx.write_to_clipboard(ClipboardItem::new_string(id_copy.clone())))),
                     )
                 })

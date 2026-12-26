@@ -179,6 +179,7 @@ impl Render for NumberingPrefsView {
                 .when(!active, |d| d.border_color(rgba(0)).cursor_pointer())
                 .when(!active && !noshape_ui::floating(), |d| d.hover(|d| d.border_color(rgb(0xe9ecef))))
                 .map(|d| noshape_ui::pane_tab(d, active))
+                .when(noshape_ui::floating(), |d| d.mb_0())
                 .child(*t)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.tab = i;
@@ -332,6 +333,7 @@ impl Render for NumberingPrefsView {
                                 .when(!changed, |d| d.opacity(0.4))
                                 .when(changed, |d| d.cursor_pointer())
                                 .map(|d| noshape_ui::page_primary(d, changed, None))
+                                .when(noshape_ui::floating(), |d| d.flex().items_center().py_0().h(px(noshape_ui::t().size.md.height)))
                                 .child("Save changes")
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     if this.tab_changed() {

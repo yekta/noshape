@@ -3886,7 +3886,7 @@ impl StartView {
             .h(px(28.))
             .px(px(7.))
             .gap(px(4.))
-            .rounded(noshape_ui::corner(3.5))
+            .rounded(px(if noshape_ui::floating() { noshape_ui::t().size.sm.radius } else { 3.5 }))
             .cursor_pointer()
             .hover(|d| d.bg(rgb(0xeaeaea)))
             .text_size(px(14.))
@@ -4276,7 +4276,7 @@ impl StartView {
                         r.child(
                             h_flex()
                                 .absolute()
-                                .top_0()
+                                .top(noshape_ui::apart(0.))
                                 .bottom_0()
                                 .right(px(pins.right_w + pins.max - pins.scrolled))
                                 .bg(bg)

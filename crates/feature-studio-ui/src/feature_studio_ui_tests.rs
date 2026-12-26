@@ -932,6 +932,8 @@ fn every_box_of_a_feature_studio_stands_on_the_scale(cx: &mut TestAppContext) {
         return;
     }
     cx.update(gpui_kit::init);
+    let gpu = crate::gpu::Gpu::headless().unwrap();
+    cx.update(|cx| cx.set_global(crate::gpu::GpuGlobal(gpu)));
     let dir = noshape_ui_test_support::test_dir("noshape-ui-fs-scale");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("ui.noshape");

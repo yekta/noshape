@@ -179,13 +179,13 @@ pub fn page_key(cap: Div, own: bool, off: bool) -> Div {
         return cap;
     }
     let t = t();
-    let side = t.size.control_small - t.space.xxs;
+    let side = t.size.xs.height;
     cap.h(px(side))
         .min_w(px(side))
         .px(px(t.space.xs))
         .border(px(t.size.border))
         .border_color(paint(if own { t.border.focus } else { t.border.subtle }))
-        .rounded(px(t.radius.small))
+        .rounded(px(t.size.xs.radius))
         .bg(paint(t.surface.control))
         .text_size(px(t.font.size.label))
         .text_color(paint(if off { t.text.faint } else { t.text.primary }))

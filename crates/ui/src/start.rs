@@ -104,6 +104,8 @@ pub fn start_row(row: Stateful<Div>, on: bool) -> Stateful<Div> {
 }
 
 pub fn start_head<E: Styled>(head: E) -> E {
+    // The line lies under the cells, which are a step high.
+    let head = if crate::floating() { head.h(px(t().size.md.height + t().size.border)) } else { head };
     head.border_b(px(t().size.border)).border_color(paint(s().table.head_line))
 }
 

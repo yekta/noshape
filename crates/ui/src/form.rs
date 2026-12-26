@@ -704,8 +704,9 @@ pub fn search_toggle(cell: Stateful<Div>, on: bool, icon: impl IntoElement) -> S
 pub fn search_end(cell: Stateful<Div>) -> Stateful<Div> {
     let t = t();
     let hover = paint(t.state.hover);
-    let side = px(t.search.height - 2. * t.search.right);
-    cell.flex().flex_none().items_center().justify_center().size(side).rounded(px(t.radius.small)).cursor_pointer().hover(move |d| d.bg(hover))
+    // An sm square as far from the field's end as from its top.
+    let (step, near) = (&t.size.sm, (t.search.height - t.size.sm.height) / 2.);
+    cell.flex().flex_none().items_center().justify_center().size(px(step.height)).mr(px(near - t.search.right)).rounded(px(step.radius)).cursor_pointer().hover(move |d| d.bg(hover))
 }
 
 /// Where the search is typed.

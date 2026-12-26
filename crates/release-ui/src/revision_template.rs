@@ -69,7 +69,7 @@ fn column_box(name: &str, caps: bool) -> Div {
     div()
         .relative()
         .map(|d| if noshape_ui::floating() { d.min_w(px(BOX_W)) } else { d.w(px(BOX_W)) })
-        .h(px(BOX_H))
+        .h(noshape_ui::md(BOX_H))
         .flex_none()
         .flex()
         .items_center()
