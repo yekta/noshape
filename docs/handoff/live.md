@@ -1,4 +1,4 @@
-# live handoff (2026-12-25 03:20 UTC): RESUME HERE
+# live handoff (2026-12-25 04:49 UTC): RESUME HERE
 
 There is one live agent now (thread name "live (live2)"). This file: what is done today and what comes next. How to run the lanes, the
 rules in force and settled questions: docs/handoff/live2.md. Older text of this file: docs/handoff/archive/live.md.
@@ -9,9 +9,9 @@ Read sectcut t2 and projplace t2, then the Tag take and its second. All lanes bu
 Tabs: delete only a tab my own void take created and named in its file. Kept in the REST scratch document: "live2 corners t1", "live2 corners t2" (never delete), "live2 L corner ...", "live2 uvflat ...", "live2 floor t1/t2", "live2 tilt try/t1 to t6", "live2 wide round t1/t2", "live2 blade t1/t2", "live2 narrow rims t1/t2". In L4's document "start hole-plate Copy 1" (e20ed0eebb3f1ecaaa7a1625) and perhaps "Part 1 Drawing 1 (4)" are left: the drawing can't be told from the four that stay.
 After a drag that may do nothing, never send Ctrl+Z blindly. A declined call: skip that one action, name it, carry on. Queue finished takes to land as they come.
 
-## On the lanes (03:20; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
-- **L2:** slowplane t2 (running), longclick t2, slowcreep t2, unturned t1, slowface t2, unturned t2, edgebox2 t1 t2, levelpull t2, breakdrag t2, asm-mcdrag t1, six old assembly takes again (two each, ASM-TAKES-1223), sectend t1, 13 old sketch takes again (hm1225-re-OLDNAME--t1), slottiles2 t2, sectend t2, dragcancel t2.
-- **L4:** datumdrag t1 (running), asm-prelit t1 t2, orddrag4 t1, corner-glyph / -inside / -cha t2, centerdrag t1, re-sketch-mirror-box-select t1, symdrag t1, linedrag t1, 13 old sketch takes again, then the second takes of projnext, orddrag2, raddrag2, orddrag3, orddrag4.
+## On the lanes (04:50; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
+- **L2:** hm1226-unturned2 t1 (running), hm1226-drw-balloonsel t1, slowface t2, edgebox2 t1 t2, levelpull t2, breakdrag t2, asm-mcdrag t1, six old assembly takes again (two each, ASM-TAKES-1223), sectend t1, 13 old sketch takes again (hm1225-re-OLDNAME--t1), slottiles2 t2, sectend t2, dragcancel t2, unturned2 t2, balloonsel t2.
+- **L4:** orddrag4 t1 (running), hm1226-edgeback t1, hm1226-drw-notesel t1, corner-glyph / -inside / -cha t2, centerdrag t1, re-sketch-mirror-box-select t1, symdrag t1, linedrag t1, 13 old sketch takes again, then the second takes of projnext, orddrag2, raddrag2, orddrag3, orddrag4, datumdrag, notesel. edgeback t2 is to be queued once t1 is read.
 - A `burst` drag needs `to` = the press target plus `dpx`; it doesn't know `rel_px` ("drag target not found"; that voided slowplane t1 once).
 - New in the recorder (uip/run.mjs): burst drags take `glide: {from, n, step_ms, wait_ms}` (a timed way onto the press), `nopress`, `cast` (every frame kept in l24/cast).
 - Waiters: `bash c430/wj.sh TAKE...` in the background (a session restart ends them, the lanes go on). A drawing step that reads state costs 16 s.
@@ -22,10 +22,10 @@ After a drag that may do nothing, never send Ctrl+Z blindly. A declined call: sk
 ## In the land queue
 Nothing. aeae07fabe (remembered Hole for the hole callout takes) is on main.
 
-## Next, in this order (lead 03:1x; relay read to line 3957, the last request by others is psui 02:53)
-0. **The lost click (skasm and psui both hold their change for the second takes):** rule so far: pointer still near the press 0.5 s after it AND the press on a shown plane's square = the next canvas click is lost. A still click held 650 ms there selects nothing. A part's face in a sketch doesn't count; outside a sketch it does, like a plane (longclick t1, one cell off: top-a). Compare slowplane, longclick, slowcreep, slowface, dragcancel t2 with `c433/holdread.py`, post the last word, finish c433/beh-slowdrag.md, land the pairs and slowsel t1; holdclick's files go.
-0b. **unturned (skasm 02:30):** which point of a shape stays while the line it is tied to is dragged: `c433/unread.py TAKE [prefix]`.
-0c. **asm-prelit (psui 01:24, ticket TRIAD-PRESS-BEFORE-LIT; seed c433/prelit.py):** press on the X arrow 0 / 50 / 150 ms after a quick glide. Read the part's transform after each shot (only X = the arrow was taken); the glides without a press keep their frames in l24/cast (when the arrow lights); delete l24/cast after.
+## Next, in this order (lead 04:4x; relay read to line 3995, the last request by others is psui 04:21)
+0. **The lost click:** slowplane, longclick, slowcreep are done (on main, rule in behaviours.md, told). Left: slowface t2, dragcancel t2, land them and slowsel t1; holdclick's files go.
+0b. **unturned (skasm 02:30, posted from t1):** nothing tied to a level L1 moves; without HORIZONTAL the Perpendicular ones stay too, only Parallel turns. t1 drew no rectangle in its free part (the button showed the last tool), so hm1226-unturned2 (key g) t1 and t2 are the pair to land; `c433/unsum.py TAKE`.
+0c. **SKETCH-MIDDLE-BACK-EDGE (skasm, lead 04:4x; seed c433/edgeback.py, reader c433/ebackrd.py TAKE):** which of two edges behind each other lights and is taken: the plate's back edge runs on 20 mm further, so its middle and right end lie elsewhere; the measured z tells front (5) from back (0). **Note still selected after its drag (psui 04:21; c433/notesel.py):** compare the -plain, -picked and -away pictures by script.
 0d. **Ordinate values (psui 23:57):** pulled value's middle goes to 3 px above the pointer, the row with it; orddrag4 t1 says what a small pull snaps to (`c433/ordread.py TAKE placed`); then beh-orddrag.md's placeholder. projnext, orddrag2, raddrag2: second takes, behaviours.md, land.
 0e. **CORNER-INSIDE:** answered (with Show constraints on, the coincidence's tile covers 4 to 7 px inside the corner); second takes, then c433/beh-corner.md, land corner-glyph and corner-cha, of corner-inside only t2.
 1. **levelpull (skasm 21:52, seed c433/levelpull.py, reader c433/lpread.py, pictures c433/ltrace.py):** the tied line slides along its own direction, its far end stays, all slopes, plumb and lone point (c433/beh-levelpull.md). Open: in t1 the second pull went 29 px for a pointer's 22, the third (down) dropped on y = 0 and the lines went down with it; two void tries didn't do that. t2 decides.
