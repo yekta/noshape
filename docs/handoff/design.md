@@ -1,4 +1,20 @@
-# design: current state (2026-12-26 13:15 UTC)
+# design: current state (2026-12-26 13:49 UTC)
+
+## TYPED-IN LOOKS (lead 13:41; state 13:49 UTC): `agent/design-after` = `parked/design-after` = `c26f51be36`, NOT compiled
+- The guard outside crates/ui and crates/theme: 11,713 before, 5,580 after; the guard itself also counted 402 looks that already come from
+  the theme (`px(t().radius…)`, opacity 0 and 1), without them 5,178. Left: size 2,762 (widths, places, pictures), colour 1,540, height 602.
+- `python3 tools/typed-looks.py [files]` does the mechanical part (room, text sizes, weights, round and square corners, 21 colours) and can
+  be run again: after a rebase conflict take main's side, then run it. That goes for other agents' branches too.
+- New in crates/ui: `spaced(own)` (as typed in every shipped theme, moves with an own theme's `space`), `text_step` (18 = heading),
+  `mark_corner`, `round`, `semibold`, `role::*` (colours by role). Text of 14 px and the like becomes 13 in the new look: look at pictures.
+- New theme keys (587 rows in classic.txt): surface.band/well/quiet, text.label/hint/quiet, border.field/divider/frame. On design-switch they
+  need their words, then UPDATE_DOCS for docs/THEMES.md.
+- Colours left: tables of colours (thickness, appearance, note colours: content, not look), then 094174, 777777, cfdbe5, aa252d, dee2e6,
+  d0dbe5, e8f1fb. Typed colours follow every theme anyway through `[bridge-hex]`; 30 rare ones (62 uses, 000000 most) are in no theme's table.
+- NOT done: docs/THEMES.md's user part and the two finished example themes (on design-switch; its Fonts line still says "the first counts":
+  it is the first installed one). Next: that, then shadows (82), rings (36), opacities, heights.
+- The screens' clippy (mcm, ymini2) is through: 0 problems. mtm (tests, ymini) still waits; it reads scratch `frozenm`. `frozen` and `frozenb`
+  are deleted (lead 13:53): make `frozen` again with `git archive agent/design-screens` before cx.sh or park.sh.
 
 ## LOOK SWITCH (lead 12:43; branch `agent/design-switch`, worktree design-switch, on `design-screens-land`): the plan
 **State 13:15: written with its tests, NOT compiled** (`5ee16d56e8`, three commits on `design-screens-land`, parked/design-switch; chk.sh passes). Clippy of theme, scene, app-core, ops, preferences-ui, start-ui
@@ -113,42 +129,6 @@ the compare is clean". Four points from them, for the next lands:
   Not compiled since the merge: clippy and all tests first. Squash onto main when it lands. The guard passes, 572 rows.
 - That merge holds `2c07481c40`; a form's foot is now its button + 2 x space.sm (44).
 - Next: typed heights in the Part Studio, found with the guard's kind "height" (377 there), feature list first.
-
-## NOW: one ring, one menu, one scale (the user, through the lead, 12-25). Rules in docs/DESIGN.md
-"Rounding is a scale", "One focus ring", "A menu stands 4 px from what opened it", "Items come in five sizes", "One thing is drawn by one
-component". Order (lead, 12-25 17:1x): A lands first, then B in small lands (crates/theme and crates/ui first), then my screens. Picture paths
-(200 %, light and dark: toolbar with its menu open, Create open, Tab onto Create, right-click menu, feature list, Extrude, tab bar) to the lead
-after A and again after B. Classic pixel for pixel. Output of commands: 40 lines, 160 characters.
-
-### A. Ring, menu's place, Create: `agent/design-ring` (noshape-wt/design-ring) `945f4c1574`, one commit on main. What it holds: this file at `3c14b00228`
-- `1d51eb3386` passes clippy and all tests of theme, ui and start-ui on ymini (18:50; with the new test of a menu under and above its button). All other
-  UI crates' tests passed at `4387003ea3`. New since then and not compiled yet: in crates/app the "+" and the Tab manager button take the tabs'
-  shape (`tab_bar_button`, `rail_foot_button`; the "+" drew a grey block of the whole bar). Clippy and tests of app and app-core wait on ymini
-  (`ringa.log`).
-- Seen at 200 %, light and dark: Create open is right (4 px, in line, no ring), the ring is concentric. Unit `design-ringapp` builds this commit ->
-  spark `~/tmp/design/ring2` and then takes the pictures of `l200.txt` again (`hidpi.sh`; ten scenes with Tab onto Create, Fillet's menu, the
-  Tab manager) -> spark `~/tmp/design/hd/{light,dark}`, a copy in `/root/design-scratch/hd/`.
-- Classic compare of main (`ringbase`) and the ring at `53d8c7191f` (`ring`): `design-pc1`..`pc4` run since 18:39 -> `pc1.out`..`pc4.out`. Leave those two
-  apps alone until all four are through.
-- Then: look at the pictures, land (background), whole-window pictures to `/root/lead-scratch/design/` and their paths to the lead.
-- Tell look after the land: menus and rings are central (view cube, feature studio, history need nothing); I touched preferences-ui
-  (`preferences_window.rs` 870, three prefs with `open_under`) and history-ui's merge dialog.
-
-### B. The scale: `agent/design-scale` (noshape-wt/design-theme, one commit on design-ring) `63a2146fbd`, pushed
-Clippy clean (theme, ui, app-core, app) and the theme and ui tests pass on ymini2 (before the rebase, but for the ring's test fixed since). Next: all UI
-crates' tests, the app on spark, pictures, Classic compare.
-- Done: `[radius]` xs to xl and full; `[size.xs]`..`[size.xl]` with height, radius, side, text, icon (Classic has values of its own, unused);
-  sums in theme files (`"radius.md + menu.inset"`, parse.rs); every height and radius in light.toml is a step or a sum; three theme tests
-  (sums, no typed number, wrappers = item + room). Toolbar and rail 48, cards 16, menus and dropdowns 12, rows, tabs, rail buttons 32, tab bar 56, form header 48.
-- crates/ui: `around_items(frame, room)` (the room counts the line and the rows' drawn gap), `menu_frame_ends`, `popup_menu_look`; the edge strips and
-  corner tools 8 + 4 = 12; key chips xs; picks 28 + 2 x 2 = 32; the rail's buttons stand 4 apart (click pitch still 36).
-- app-core `os_menu.rs`: one row height (`heights()`), a menu taller than the window scrolls.
-- The UI library's popups take our menu: `Theme::menu: Option<MenuLook>` (vendored theme/mod.rs, popup_menu.rs, popover_style), set in
-  `fill_kit_theme`, which also gives it radius 8 and 12. Cargo.toml's patch note still lacks `Theme::menu`.
-- A row is 32 to click and 30 drawn (the user's 2 px between fills); menus make up for it so the room is equal on all sides.
-- To do: compile and test; a gallery test that measures every item; the old names small/control/popup/panel and control-small/row go as screens
-  move to steps; rows in cards (`row.side` 4 against the card's 16: needs 8, look at pictures first); typed 26/28 in ui's appearance.rs, dimension.rs,
-  section.rs; page.rs's key cap (look's file) should be xs; guard counts lowered; then my screens with parked/design-screens.
 
 ## The pictures
 - Not seen in a picture yet (new look): Appearance's place and footer, parts rows' width, pattern rows, the "Editing …" bar, number rows, Reference manager, Insert
