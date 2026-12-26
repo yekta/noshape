@@ -2198,6 +2198,7 @@ impl StartView {
             .flex_none()
             .pt(px(36.))
             .gap(noshape_ui::room(9.))
+            .when(noshape_ui::floating(), |d| d.joined().gap(px(noshape_ui::t().space.xs)))
             .border_l_1()
             .border_color(crate::theme::rgba(noshape_ui::t().start.side_line))
             .child(btn("doc-strip-details", "info", "Details", DocPanel::Details, cx))

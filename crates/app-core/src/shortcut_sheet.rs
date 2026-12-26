@@ -269,7 +269,7 @@ impl Render for ShortcutSheet {
                             .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))
                             .map(noshape_ui::page_line)
                             .gap(noshape_ui::room(17.))
-                            .map(|d| if new { d.w_full().h(px(modal.header)).justify_center() } else { d.w(px(599.)).mx_auto().pt(noshape_ui::room(16.)) })
+                            .map(|d| if new { d.joined().w_full().h(px(modal.header)).justify_center() } else { d.w(px(599.)).mx_auto().pt(noshape_ui::room(16.)) })
                             .children(tabs))
                     .child(
                         div()
