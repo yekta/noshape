@@ -1,4 +1,4 @@
-# design: current state (2026-12-26 12:43 UTC)
+# design: current state (2026-12-26 12:52 UTC)
 
 ## LOOK SWITCH (lead 12:43; branch `agent/design-switch`, worktree design-switch, on `design-screens-land`): the plan
 1. `preferences.json` gets `look` ("classic" when absent, "new", or an own theme's file name) and `mode` ("light", "dark", "system"; absent: the old `darkMode` counts).
@@ -12,7 +12,22 @@
 9. Tests: env wins, choice is kept, switch in open windows (3D view, drawing, a menu) without a restart, wrong files, live saving, doc whole. Classic unchanged except the new rows on that page.
 10. Pictures of the page and of one document in Classic, New and an own theme; land after the screens. Live has no "as the system" choice (Light and Dark only); I add it because the lead asked for it.
 
-## STATE 2026-12-26 12:24 UTC (newest; wins over what follows)
+**Done 12:50 (first commit, `parked/design-switch`)**: steps 2 and 7. `crates/theme/src/own.rs` (`own(folder, id)`, `own_themes(folder)`, `EXAMPLE`), `parse_own` and limits in parse.rs, `listed.rs` (key, kind,
+words), `page.rs` -> `docs/THEMES.md` (every key, light and dark value), words beside about 170 tokens. Tested alone on this machine, 20 of 20 (`/root/design-scratch/tw/crates/theme`, a tiny project with
+links to the worktree: `CARGO_TARGET_DIR=/root/design-scratch/tw/target cargo test --offline`). No clippy yet, nothing else of the plan is built.
+**Next, what I found for it**
+- app-core/theme.rs: `Installed` is four statics; make one per theme shown (leaked per change is fine), `install` also calls `view_look::set_new_look(panel.style == Floating)`. `set_dark(on)` stays for tests, the
+  account menu and ui_script: it keeps the look. NOSHAPE_THEME=light|dark forces the new look; a saved look then has no effect (say so on the page).
+- app-core/assets.rs: `ICON_CACHE` is keyed (name, px, dark): Classic and New would share pictures. Add the look to the key; drop an own theme's pictures when its file is saved (`cx.drop_image`).
+- app-core/icon_roles.rs `tones(dark)` takes the shipped theme: must take the installed one or its light part (look's file; told in /root/lead-scratch/design/note-design-to-look.txt).
+- app/main.rs: `PlaceholderStyle` and `DiagnosticColors` are set only at startup from mapped colours: move into `fill_kit_theme`, or they stay as they were after a switch.
+- ui/title_bar.rs `window_options`: the Mac's window buttons get their place when a window is made; an open window keeps the old place after a switch (vendor/gpui-pre-macos has no way to change it yet).
+- preferences-ui/prefs_general.rs: `ThemingPrefsView`, `apply_theme`, `show_theme`; `ListPrefs` has only `dark_mode`. start-ui/start_window.rs 4874 (account menu) and app/live_server.rs 102 use them too.
+- ops: `ui_preferences` in ops/src/ops/ui.rs 38 and 268, `prefs.rs` `dark_mode`/`set_dark_mode`; coverage.rs 248. "As the system": `cx.window_appearance()`, `window.observe_window_appearance`.
+**Missing in crates/theme**: `font.ui` and `font.mono` use only their first family, no fallback, and a font that isn't installed isn't reported; `motion.*` and `font.line.tight` are read by nothing; the typed-in
+sizes and colours of the old-look list don't follow a theme until `design-after` is in. Colours, rounding, sizes, shadows and font sizes are all reachable.
+
+## SCREENS: state 12:24 UTC (wins over what follows; at 12:50 mc8 is clean and apps8 has BUILT both apps, the rest still waits)
 
 Order (lead 11:51, 12:16): the screens go into tomorrow's 05:00 cut: **queued to land tonight by 23:00**. The Macs take only qa's checks until about 14:20, spark until about 14:00; then the runs below start by themselves.
 
@@ -42,14 +57,6 @@ Order (lead 11:51, 12:16): the screens go into tomorrow's 05:00 cut: **queued to
 
 ## STATE 2026-12-26 08:50 UTC (what the part above doesn't change still holds)
 - **First land (sizes) is on main** as `807c3eb22c`; look knows. vibe2's copies (design-theme, design-ui) are deleted, `park.sh` no longer writes there.
-- **Screens** = `e544906a6d` (`agent/design-screens`, `parked/design-screens`, `frozen`): `3da2caa3f1` (one commit on main of 08:28, what the lead's order means)
-  plus three small ones: table dialogs, dimension box and Text dialog, a rename. Guard and syntax ok. **Not compiled yet as a whole**: x1.log (ymini: clippy + tests of
-  ui, theme, app-core, start, gallery, assembly, drawing, variable studio; the first try found two name clashes, fixed), x2.log (ymini2: Part Studio, app clippy).
-  `python3 probs.py x1.log` lists problems. Both hosts' folder `design-ui` holds `e544906a6d`.
-- **Classic compare**: unit `design-scr`, spark tickets 2292894, 2292890, 2292892, 2292944 (build `42069188b1`); results s1..4.out, cmp5.out. It does not cover the drag
-  marks, the tooltips and the three small commits: replay those scenes (drag, tooltip, drawing tables, dimension palette, sketch text) with a build of the newest tree.
-  Clean and tests green -> fetch, rebase, `stack.sh origin/main <sha>` (six commits, never HEAD), `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh`, watch until
-  LANDED, by 12:30 for the 17:00 cut. If only the small ones have trouble, land `3da2caa3f1`. Then tell look that `pane_switch` and `take_out` are on main.
 - **The lead's three faults**: tooltips 4 px clear of the bars and centred on the button (`TipSide::Bar`), the drop line as long as the rows (`list_drop_line`, `past`
   gone), no tick at the guide line's foot (`group_tick`). All in the code, none seen in a picture yet: hd7 is older.
 - **New since hd7, not seen yet**: BOM and custom table properties (`table_setting`, `table_field`, `table_value`: one left edge for names, fields 8 px apart, long names
@@ -141,18 +148,6 @@ crates' tests, the app on spark, pictures, Classic compare.
 - To do: compile and test; a gallery test that measures every item; the old names small/control/popup/panel and control-small/row go as screens
   move to steps; rows in cards (`row.side` 4 against the card's 16: needs 8, look at pictures first); typed 26/28 in ui's appearance.rs, dimension.rs,
   section.rs; page.rs's key cap (look's file) should be xs; guard counts lowered; then my screens with parked/design-screens.
-
-## design-screens: ready to land but for the Classic compare
-`parked/design-screens` = noshape-wt/design-ui, **`8b46724fd7`**, 54 commits, tree clean, on main as of 13:15 UTC (look-screens and look-narrow are on main).
-**look's agent/look-panels stands on `8b46724fd7`**: new commits go on top; if a rebase rewrites it, tell look.
-- Green: clippy of all UI crates and the tests of part-studio (1430) and app on `8b46724fd7` itself; theme, ui, app-core, variable-studio and assembly on
-  `a40f094fab`, drawing on `765735adf4` (the same commits before the last rebases). Guard and colour table fine.
-- **Open: the Classic compare**, units `design-pc1` to `design-pc4` (`pc1.out`…), and **the pictures**, unit `design-round12` (`round12.out` says ROUND DONE;
-  29 scenes of `l12s.txt`, light and dark, into `s12l`/`s12d`). Both use the app of `a40f094fab` (spark `~/tmp/design/app`): don't build over it before they
-  are through. The compare's other side is look's older `~/tmp/look/bin/s3` (`5cb2a399c2`; only read it, tell look when done), so differences may be look's or main's: go through each.
-- They wait on spark: the lead's `lead-qa-first2.sh` set all jobs but qa's aside (`~/.slot-aside-qa`) and gives them back by itself 10 min after qa's
-  last job, at about 18:28 UTC at the latest. Don't move the tickets, don't start the jobs again.
-- Then: land.sh with `NOSHAPE_LAND_QUEUE_HOST=vibe2`, in the background.
 
 ## The pictures
 - Not seen in a picture yet (new look): Appearance's place and footer, parts rows' width, pattern rows, the "Editing …" bar, number rows, Reference manager, Insert
@@ -246,16 +241,3 @@ faint text on the four surfaces, button text in three states, danger text on its
 - Classic light and dark are exempt from the contrast rule only for the pairs listed in the test.
 - `NOSHAPE_THEME=light|dark` (on agent/design-ui) shows the new look; without it the app is Classic.
 - `[button]`, `[tool]`, `[row]`, `[keys]`, `[tooltip]` (on agent/design-ui) hold what Classic and the new look draw differently.
-
-## What is left until the whole app can switch (counted 12-24 in design-next: typed-in colours / corners / borders)
-
-Typed-in colours already follow the theme through `[bridge-hex]`; corners, borders, shadows and buttons drawn by hand do not. In DESIGN.md's order:
-- Assembly (265 / 68 / 137): Insert dialog (render_insert_other, render_insert_part), standard content, explode, named positions, tool search, BOM, mass.
-- Drawing (527 / 109 / 239, the largest): palette, datum and tolerance dialogs, drawing properties, section, sheet bar, tables, references, hatch.
-- Variable Studio (91 / 30 / 63): insert dialog, table view, configuration panel, import. Feature Studio (70 / 20 / 27): import, notices, search, bars.
-- History (87 / 24 / 49): panel, merge, compare, version properties. Release (125 / 43 / 71): release dialog, workflow, numbering, add source.
-- Preferences (62 / 22 / 35): look. Start page (66 / 30 / 32): done with design-next apart from its dialogs.
-- Part Studio's rest (511 / 126 / 251): select_item.rs, configuration panel, custom tables, inspection tools, mini toolbars, sketch extras.
-- app-core and app (317 / 102 / 144): properties, print setup, version bar, notifications, tab manager, file tabs, visibility, share-like dialogs.
-- Idea to save time: a corner bridge like bridge-hex, `rounded(px(3.))` (430 places, mostly 2, 3, 4) through one function with a table in the theme.
-- Then step 5: the new look for everyone; Classic, the bridge and the hex table go.
