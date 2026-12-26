@@ -1115,7 +1115,7 @@ impl AssemblyView {
             .hover(|d| d.bg(pal.panel_hover))
             .child(svg().path(icon_path("mate-connector-assembly")).size_3p5().text_color(if failed { pal.error } else { pal.text_muted }))
             .child(div().flex_1().truncate().child(crate::ui::user_text(c.name.clone())))
-            .when(failed, |d| d.child(div().size(px(6.)).rounded_full().bg(pal.error)))
+            .when(failed, |d| d.child(div().size(px(6.)).rounded(noshape_ui::round()).bg(pal.error)))
             .when(!crate::os_menu::is_open(cx), |d| {
                 let (head, rows, note) = connector_flyout(c, message);
                 crate::assembly_flyout::with_mate_flyout(d, head, rows, note)
