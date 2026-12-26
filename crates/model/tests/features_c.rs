@@ -9063,3 +9063,70 @@ fn the_third_edge_of_a_corner_rounds_after_the_other_two() {
         assert!(near(v, live, 0.02) && n == faces, "inside {inside} R{r_mm}: {v} mm3, {n} faces, {:?}", r.display.features.last().map(|f| (f.status, f.message.clone())));
     }
 }
+
+/// Which of an edge's faces a two distances chamfer measures Distance 1 on (live hm1226-chmerge): an L profile extruded 30 mm,
+/// a second extrude filling its step up to the top or 15 mm high, so faces of both lie in one plane; the edges round the
+/// top one at a time. A face merged of both counts as the older one's.
+#[test]
+fn distance_one_on_faces_merged_of_two_extrudes() {
+    let l = [(0.0, 0.0), (40.0, 0.0), (40.0, 10.0), (20.0, 10.0), (20.0, 20.0), (0.0, 20.0)];
+    let mut wrong = Vec::new();
+    for (name, start, blind) in [("from the origin", 0, false), ("from (40, 10)", 2, false), ("blind", 0, true)] {
+        let mut s = Studio::new();
+        let mut sk = noshape_sketch::Sketch::new();
+        let pts: Vec<_> = (0..6).map(|i| l[(start + i) % 6]).collect();
+        polyline(&mut sk, &pts, true);
+        let k = s.sketch(Reference::Plane(DatumPlane::Front), sk);
+        let region = s.region(k);
+        s.add("extrude", |p| {
+            p.set("entities", q(region));
+            p.set("depth", expr("30 mm"));
+        });
+        let r = s.ok();
+        let y = r.context.bodies[0].shape.bounding_box(true).unwrap();
+        let y = [y.min.y, y.max.y];
+        let (step, top) = (face_nearest(&r, 0, DVec3::new(mm(30.0), y[0] / 2.0 + y[1] / 2.0, mm(10.0))), face_nearest(&r, 0, DVec3::new(mm(10.0), y[0] / 2.0 + y[1] / 2.0, mm(20.0))));
+        s.add("extrude", |p| {
+            p.set("entities", q(step));
+            p.set("operationType", en("ADD"));
+            p.set("defaultScope", ParamValue::Bool(true));
+            if blind {
+                p.set("depth", expr("15 mm"));
+            } else {
+                p.set("endBound", en("UP_TO_SURFACE"));
+                p.set("endBoundEntityFace", q(top));
+            }
+        });
+        let r = s.ok();
+        let mid = y[0] / 2.0 + y[1] / 2.0;
+        // (Edge's middle, live's area of the top after 3 mm x 1 mm, the top's height.)
+        let picks: Vec<(DVec3, f64, f64)> = if blind {
+            let mut v = vec![(DVec3::new(0.0, mid, mm(20.0)), 510.0, 20.0), (DVec3::new(mm(40.0), mid, mm(25.0)), 570.0, 25.0)];
+            for e in y {
+                v.extend([(DVec3::new(mm(10.0), e, mm(20.0)), 580.0, 20.0), (DVec3::new(mm(30.0), e, mm(25.0)), 580.0, 25.0)]);
+            }
+            v
+        } else {
+            let x40 = if start == 0 { 1170.0 } else { 1110.0 };
+            let mut v = vec![(DVec3::new(0.0, mid, mm(20.0)), 1110.0, 20.0), (DVec3::new(mm(40.0), mid, mm(20.0)), x40, 20.0)];
+            v.extend(y.map(|e| (DVec3::new(mm(20.0), e, mm(20.0)), 1160.0, 20.0)));
+            v
+        };
+        for (at, want, z) in &picks {
+            let edge = edge_near(&r, 0, *at);
+            let id = s.add("chamfer", |p| {
+                p.set("entities", q(edge));
+                p.set("chamferType", en("TWO_OFFSETS"));
+                p.set("width1", expr("3 mm"));
+                p.set("width2", expr("1 mm"));
+            });
+            let c = s.ok();
+            let left: f64 = c.context.bodies[0].shape.faces().iter().filter(|f| f.is_planar() && (f.centroid().unwrap().z - mm(*z)).abs() < 1e-9).map(|f| f.area().unwrap() * 1e6).sum();
+            if (left - want).abs() > 1e-3 {
+                wrong.push(format!("{name}, edge at {:.1}: {left:.3}, live {want}", *at * 1e3));
+            }
+            s.ps.features.retain(|f| f.id != id);
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}

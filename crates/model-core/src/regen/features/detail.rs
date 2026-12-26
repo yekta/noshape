@@ -2563,7 +2563,17 @@ pub fn distance_one_faces(ev: &EvalCtx, body: &crate::regen::context::Body, edge
         // A sheet's boundary edges: the kernel's default.
         return Ok(Vec::new());
     }
-    let key = |f: usize| face_order_in(ev, body, &body.faces[f], Some(&adjacency));
+    // A face merged of two features' faces counts as the older one's (live hm1226-chmerge).
+    let keys: BTreeMap<usize, (usize, u8, Name)> = faces
+        .iter()
+        .flatten()
+        .map(|&f| {
+            let own = face_order_in(ev, body, &body.faces[f], Some(&adjacency));
+            let merged = ev.ctx.bodies.merged_into(&body.faces[f]);
+            (f, merged.iter().map(|n| face_order_in(ev, body, n, Some(&adjacency))).fold(own, Ord::min))
+        })
+        .collect();
+    let key = |f: usize| &keys[&f];
     let ends: Vec<[glam::DVec3; 2]> = edges
         .iter()
         .map(|&e| body.shape.sub_shape(ShapeType::Edge, e).and_then(|s| s.edge_info()).map(|i| [i.start, i.end]))
