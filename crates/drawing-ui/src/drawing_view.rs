@@ -1002,6 +1002,8 @@ impl DrawingEditor {
         this.start_loading_timer(cx);
         this.ensure_sources(false, cx);
         this.refresh(cx);
+        // Preferences › Theming sets the graphics preferences again: the sheet's marks in the new look.
+        this._subs.push(cx.observe_global::<crate::graphics_prefs::GraphicsGlobal>(|this, cx| this.redraw(cx)));
         // Another document may get a newer version meanwhile (live 2303: the update icon comes without a reload).
         this._subs.push(cx.observe_window_activation(window, |this: &mut Self, window, cx| {
             if window.is_window_active() {
