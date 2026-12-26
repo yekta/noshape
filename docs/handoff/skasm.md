@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-26 19:47 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-26 20:06 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 16:44) is in docs/handoff/archive/skasm.md.
 
 ## Now
 
@@ -10,7 +10,7 @@ Updated 2026-12-26 19:47 UTC. Read docs/DECISIONS.md first; history (all states 
   sketch, a click on a part's edge right after a constraint tool selects the edge again instead of nothing"), tick SKETCH-EDGE-CLICK-AFTER-TOOL, delete vibe2's
   ~/agents/skasm-exact/target (6 GB; keep its src while p9.sh reads the takes there). If it fails: ~/land/results/*-skasm-exact-*.out, fix forward, by 22:00 for the 05:00 cut.
   Stays different in edgecoin t1: s206 (P3), s213, s225 ... s297 (focus, b13).
-- **b13 = agent/skasm-b13 (worktree skasm-next), head 63d576c71d, seventeen commits, all committed, still on the OLD edgecoin (feaaafac36); next cut, not tonight.** The newest five:
+- **b13 = agent/skasm-b13 (worktree skasm-next), head da15f4dcdd, eighteen commits, all committed, still on the OLD edgecoin (feaaafac36); next cut, not tonight.** The newest five:
   1. 169906393c the rest of the Parallel rule (fixed end passed over, double tie the right end, a joined end slides along the third line): green on spark, 23 of live2's
      pulls as tests. It lands only once live2's second takes agree.
   2. 75a4f8e514 an assembly opened again from the store builds no source of a stored studio: tests green (assembly 192); the time is still to be measured. Before, on
@@ -28,13 +28,37 @@ Updated 2026-12-26 19:47 UTC. Read docs/DECISIONS.md first; history (all states 
   pattern's spacing, and P3 SKETCH-POINT-ONTO-CIRCLE-TOP. Read and left: three lines made Parallel (known, no rule), el466-*, cp465*, dimown-*, rim590/rim592 (a click read
   while the circle is still being drawn), used22-* s33/s34 (the player's model), skdim18-circle-rims-normal s19 (an exact tie, live's two takes differ), sh419 s29 (one old
   take whose pointer jumps), tc586-rim-tangent s77 and tr165-* (known kinds, not traced further).
-- **Infento's pick (b13's 0a13cfd28e, crates/ops/src/parity.rs):** ten studios scored, none worse with it (18:33); skasm-pk2 on ymini lists every difference of 1dc32b, 2d82a0, d7ea10 (pk2.txt).
-  They are set up as models of their own, since parity_models skips assemblies. In 1dc32b the edge of four faces now gives Fillet 2 one edge. To read: Fillet 2's
-  volume (was 162.188 mm3 too much, should be about -5.771) and whether any of the other nine changes. Tell core.
+- **Infento 1dc32b (20:01, ymini): 343 of 349 features differ with and without the pick fix, and it isn't the app: our translator** takes the disc of radius 25 for the
+  ring of 35 at feature 6 (Extrude 3), since it never read a packed query's side of a circle; everything after it is compared with the wrong hub. Fixed in b13 (da15f4dcdd, with a
+  test); unit skasm-rs builds and tests it on ymini (rs.txt) and keeps the release program as skasm-keep/pk/bin-side. Then a ticket of its own: 1dc32b with bin-side,
+  and the c2-config-parts-* models (parts-links, -screws, -standoffs, -pulleys, -linear-rail, c2-loft-paths-guides, c2-lofted-basic, cf-transform-pattern use the
+  same form). scissor-lift 2d82a0 (171) and d7ea10 (94) differ the same with and without the pick fix. Tell core once the new count is there.
 - **The Spline's lost first click: no fault** (constraint icons were shown; the take plays with them hidden since e844260eb5). P1's round 2 on spark is cancelled.
 - **live2 still to come:** hm1226-tie-equal, hm1226-tie-block, second takes of the four Parallel takes (change the rule only if they say otherwise), chadrag t2,
   the four bk471 retakes, a text's second click on a free point, a line's end and a corner. REQUESTS.md is closed; relay /root/lead-scratch/relay/live2-c153-0750.md.
 - skasm-b17 (app replays) is set aside on spark by the owner's order (~/.slot-aside-first): leave it.
+
+## The 93 of the 1,686 that differ, by cause (20:06; caus.py DIR NAMES in /root/tmp/skasm, d93.txt)
+
+| Cause | Takes | Whose |
+| --- | --- | --- |
+| A finished pattern's spacing shown twice (sk37-linear-pattern-then-dim-edit) | 1 | skasm, fixed in b13 |
+| Offset typed larger than the circle's radius: live keeps the pointer's 1.98 inside, ours makes 5 outside (sketch-offset-too-large-inward) | 1 | skasm, b13's Offset fix may cover it; look in its full run |
+| A constraint moves the free side of a larger sketch elsewhere (ev1214-session-sketch-heavy s61 and its probe, Horizontal: 3.1 mm) | 2 | skasm, open |
+| A spline's middle point 1 px beside a model's spline edge isn't put on it (rev591-spline-up, -down s77) | 2 | skasm, app replay queued |
+| A second length on a line whose first was only confirmed with Enter: live makes it without a value, ours nothing (sketch-dim-overdefine) | 1 | skasm, P3 |
+| Mirror, the Origin picked first: live mirrors about the Front plane, ours about the Right (sketch-mirror-about-point-refused) | 1 | skasm, one old take |
+| A line parallel to another sketch's 45.4 degree line isn't Parallel to it (hm1218-parx s161, one of its lines) | 2 | skasm, open |
+| A point dropped on a circle's top also Vertical (hms1215-none-f) | 2 | skasm, SKETCH-POINT-ONTO-CIRCLE-TOP |
+| A tilted view: a value's double-click misses in the player, which has no font (ss-sketch-mid-constraint-dim-edits s134) | 1 | the player's; app replay queued |
+| Paste lands elsewhere (cp465*) | 4 | the player's pointer; to see in the app |
+| An ellipse pulled at its rim or axis end gets another size, 0.2 to 3.1 mm: goes by the path, no formula fits the drop points (el466) | 6 | skasm, parked by the lead 12-08 until live's states are recorded at each move |
+| One screen pixel or less (tr165 4, sk39 3, fl458 2, drag16 2, sk36 2, tc583, tc586, tc586b, sk38, ss-drag, bezier) | 19 | nobody, no fault |
+| Live's solver turns or moves finished shapes, no rule in the takes (hm1224-rimup: a line up from a rim turned by 15 degrees and the circle moved 2.2 mm; ev1213's rims 6; three lines Parallel 1) | 9 | nobody, listed |
+| Read while the shape was still being drawn (rim590 and rim592 6, dimown 6, hooksnap 2, skdim18-matrix, sk35) | 16 | the recording's |
+| The recording's tool field or a lost click in old single takes (Construction and Offset read 4; Dimension's click lost 4; chamfer-typed, linear-pattern-typed-count, whose 72 younger takes agree with us, mirror-box-select) | 11 | the recording's |
+| Old takes whose pointer jumps to the click (sh419, hole17, rect-r-after-corner, trim-dimensioned, ta1218-vert-f26, offset jump-js) | 6 | the recording's |
+| hm1217-ellarc-below (known wrong recording) 2, an exact tie (skdim18-circle-rims-normal) 1, the player's model used22 6 | 9 | known |
 
 ## Next
 

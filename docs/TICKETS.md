@@ -60,6 +60,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 - [x] (on main 97014d5a, 12-26 02:42) P2 **Q-ON-REGION (skasm)** (hm1217-keysel s177, both takes) `q` with a region selected shows Construction; clicking the region away ends it in live, ours kept it on. In b9.
 - [x] (on main 97014d5a, 12-26 02:42) P1 **PICK-BESIDE-VIEW-PANIC (skasm)** (seen once in a run of 4,076 takes, not in the app) A pick box fully beside the view was read past the end of its buffer, which ended the
   render thread (renderer.rs, "range start index 131328 out of range"). In b9 with a test.
+- [ ] P2 **PARITY-CIRCLE-SIDE (skasm)** (side: our translator, not the app; skasm 12-26 20:03) A packed region query that names one circle says by its number which side of it is meant (1 the disc, -1 the ring round it); ours took the disc both times. asm-infento-subs 1dc32b goes wrong there at feature 6 (Extrude 3) and 343 of its 349 features count as different for it. Fixed in b13 (da15f4dcdd), the new count still to come; c2-config-parts-*, c2-loft-paths-guides, c2-lofted-basic and cf-transform-pattern use the form too.
+- [ ] P3 **SKETCH-SECOND-LENGTH-AFTER-ENTER (skasm)** (side: ours; sketch-dim-overdefine s13, one old take) A line's length placed and its box closed with Enter, nothing typed; the line dimensioned again: live makes a second length without a value and opens its box, ours does nothing. (After Escape live does nothing either, dd458-redundant-dup.)
+- [ ] P3 **SKETCH-MIRROR-AT-ORIGIN (skasm)** (side: open; sketch-mirror-about-point-refused s14, one old take) Mirror with the Origin clicked first: live mirrors about the level plane there, ours about the upright one. Needs a second take.
 - [ ] P3 **THREE-LINES-PARALLEL (skasm)** Which of three lines a new one is Parallel to (par3): the takes show no single rule. Listed, not fitted.
 
 ## design 12-25: symbols without a font
