@@ -506,6 +506,47 @@ fn a_dragged_part_with_a_parallel_mate_goes_with_the_pointer(cx: &mut TestAppCon
     assert!((moved - DVec2::new(100.0, 20.0)).length() < 1.0, "the part moves with the pointer: {moved:?}");
 }
 
+/// Live asm42-pattern-mated-seed s40: a pattern's copy dragged turns its seed about the seed's Revolute mate, and the copy
+/// with it, the pattern's distance away.
+#[gpui::test]
+fn a_patterns_copy_dragged_turns_its_mated_seed_along(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let path = document(cx, "drag-copy", |ctx| {
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
+        call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 2" }));
+        call(ctx, "assembly_set_state", json!({ "instances": ["Part 1 <1>"], "fixed": true }));
+        let face = |ctx: &mut Ctx, i: &str, n: [i32; 3]| call(ctx, "assembly_entities", json!({ "instance": i, "kind": "faces", "normal": n }))["faces"][0]["id"].clone();
+        let (a, b, x) = (face(ctx, "Part 2 <1>", [0, 0, 1]), face(ctx, "Part 1 <1>", [0, 0, 1]), face(ctx, "Part 1 <1>", [1, 0, 0]));
+        call(ctx, "assembly_mate", json!({ "type": "revolute", "a": { "instance": "Part 2 <1>", "entity": a }, "b": { "instance": "Part 1 <1>", "entity": b } }));
+        call(ctx, "assembly_pattern", json!({ "kind": "linear", "seeds": ["Part 2 <1>"], "direction": { "instance": "Part 1 <1>", "entity": x }, "distance": "70 mm", "count": 2 }));
+    });
+    let (window, view) = open_from_top(cx, &path, 3);
+    let placed = |cx: &mut TestAppContext, name: &str| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let id = v.assembly(cx).unwrap().instances.iter().find(|i| i.name == name).unwrap().id;
+            v.result.occurrences.iter().find(|o| o.top() == id).unwrap().transform
+        })
+    };
+    let centre = |cx: &mut TestAppContext, name: &str| {
+        let (lo, hi) = screen_box(cx, &view, name);
+        ((lo + hi) * 0.5, hi - lo)
+    };
+    let (seed, copy) = (placed(cx, "Part 2 <1>"), placed(cx, "Part 2 <2>"));
+    let step = copy.w_axis - seed.w_axis;
+    assert!((step.truncate() - glam::DVec3::new(0.07, 0.0, 0.0)).length() < 1e-9, "the copy stands 70 mm to the right: {step:?}");
+    let ((at, size), (seed_at, _)) = (centre(cx, "Part 2 <2>"), centre(cx, "Part 2 <1>"));
+    let arm = size.x * 0.4;
+    drag(cx, window, &view, at + DVec2::new(arm, 0.0), at + DVec2::new(0.0, -arm));
+    wait_until(cx, window, &view, |v, _| v.drag.is_none());
+    settle(cx, window, &view);
+    let (turned, followed) = (placed(cx, "Part 2 <1>"), placed(cx, "Part 2 <2>"));
+    let angle = |m: glam::DMat4| m.x_axis.y.atan2(m.x_axis.x).to_degrees();
+    assert!((angle(followed) - angle(copy) - 90.0).abs() < 2.0, "a quarter turn with the pointer: {} to {}", angle(copy), angle(followed));
+    assert!((followed.x_axis - turned.x_axis).length() < 1e-6 && (followed.w_axis - turned.w_axis - step).length() < 1e-9, "seed and copy turn alike, 70 mm apart: {turned:?} {followed:?}");
+    assert!((centre(cx, "Part 2 <2>").0 - at).length() < 1.0 && (centre(cx, "Part 2 <1>").0 - seed_at).length() < 1.0, "each about its own middle");
+}
+
 /// Live hm1224-asm-multidrag: a free part dragged takes the other selected parts along by the same move, itself selected
 /// or not (s36, s53), in one undo step; a selected fixed one stays (s9).
 #[gpui::test]
