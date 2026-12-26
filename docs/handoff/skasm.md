@@ -11,17 +11,22 @@ Updated 2026-12-26 17:55 UTC. Read docs/DECISIONS.md first; history (all states 
   edgemid-face t1 the same as main (179 of 187; s173 is a Part Studio pick 8 px inside a face, psui's), edgecoin t1 165 of 182 (main 163), two still playing.
   **When they are through and none is worse: git fetch, git diff --stat origin/main...HEAD, land.sh from skasm-exact in a unit, by 22:00 for the 05:00 cut.**
   On main: one sentence for the notes to the lead, tick SKETCH-EDGE-CLICK-AFTER-TOOL. Stays different in edgecoin t1: s206 (P3), s213, s225 ... s297 (focus, b13).
-- **b13 = agent/skasm-b13 (worktree skasm-next), head d6cbd0fc75, nine commits, still on the OLD edgecoin (feaaafac36); next cut, not tonight.** Uncommitted
+- **State 12-26 18:57.** edgecoin queued 18:17 as 76b82c9c (worktree skasm-exact; don't touch it until it's on main; then one sentence for the notes to the lead).
+- **b13 = agent/skasm-b13 (worktree skasm-next), head f0aec0c00f, twelve commits, still on the OLD edgecoin (feaaafac36); next cut, not tonight.** Uncommitted
   there, commit one fix each when green:
-  1. scene sketch_mode.rs accept_text: a free point under the text's second corner comes to the corner (SKETCH-HOVER-PLANE-POINT-PLACE).
-  2. the same file, near_along: Vertical and Horizontal carried onto a line or a model edge only within 7.5 px along it (SKETCH-LINE-END-PULLED-PLUMB).
-  3. sketch drag_hold.rs, solver.rs: of a Parallel pair the end nearest to the pulled one gives way (live, 55 of 55 pulls).
+  1. sketch drag_hold.rs, solver.rs: of a Parallel pair a fixed end is passed over; an end joined to a third line slides along it (live2 hm1226-tie-block, 15 pulls;
+     without it 7 are wrong). Test a_parallel_pairs_fixed_end_is_passed_over.
+  2. model-core regen/mod.rs, persist.rs, assembly eval.rs: an assembly reopened from the store no longer rebuilds the studios its studios derive from (scissor-lift:
+     5,850 of 6,977 samples of the reopening). Test studios_read_from_the_store_build_none_of_their_sources. To measure: spark ~/tmp/skasm/scis/mq3.py.
+  3. scene sketch_mode.rs: Offset's arrow takes a click over the picked line within 4 px on screen, not 5 in the plane (sketch-offset-open-chain s12).
   4. part-studio-ui sketch_label_feel_tests.rs: a drawing tool's first click over icons, values and an open box (tests only).
-  Running: skasm-j1 (ymini2, one ticket for sketch, scene, first-click UI tests; j1.txt), skasm-tx (spark, text and edge tests; tx.txt).
-  After edgecoin is on main: git rebase --onto origin/main feaaafac36, then the full run (sketch, scene, whole UI crate with no filter, model-core, ops, the
-  2,003 takes with vibe2's p9.sh PROGRAM SRC LIST OUT PARTS against e9, sc183-chamfer-drag, clippy).
-- **Infento's pick (b13's 0a13cfd28e, crates/ops/src/parity.rs):** unit skasm-pk on ymini (pk.txt; logs ~/noshape-host/skasm-keep/pk/<studio>.{new,old}.log),
-  ten studios set up as models of their own, since parity_models skips assemblies. In 1dc32b the edge of four faces now gives Fillet 2 one edge. To read: Fillet 2's
+  Running: skasm-j1 (ymini2: sketch, scene, first-click tests of f0aec0c00f and 4), skasm-tz (spark: 1 and 2, then the measurement; tz1.txt, tz2.txt).
+  After edgecoin is on main: git rebase --onto origin/main feaaafac36, then the full run (sketch, scene, whole UI crate with no filter, model-core, assembly, ops, the
+  2,003 takes with vibe2's p9.sh PROGRAM SRC LIST OUT PARTS against e9, sketch-offset, sketch-offset-open-chain, sc183-chamfer-drag, clippy).
+- **1,686 recordings with sketch clicks were in none of my lists** (/root/tmp/skasm/unl.lst). They play on vibe2 (pa/unl.txt; results here in unl/, bash cmpv.sh unl, unl.res):
+  of the first 147, 131 match and 6 differ. Group by cause, daily work first.
+- **Infento's pick (b13's 0a13cfd28e, crates/ops/src/parity.rs):** ten studios scored, none worse with it (18:33); skasm-pk2 on ymini lists every difference of 1dc32b, 2d82a0, d7ea10 (pk2.txt).
+  They are set up as models of their own, since parity_models skips assemblies. In 1dc32b the edge of four faces now gives Fillet 2 one edge. To read: Fillet 2's
   volume (was 162.188 mm3 too much, should be about -5.771) and whether any of the other nine changes. Tell core.
 - **The Spline's lost first click: no fault** (constraint icons were shown; the take plays with them hidden since e844260eb5). P1's round 2 on spark is cancelled.
 - **live2 still to come:** hm1226-tie-equal, hm1226-tie-block, second takes of the four Parallel takes (change the rule only if they say otherwise), chadrag t2,
