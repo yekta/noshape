@@ -60,6 +60,10 @@ dimension in a sketch on a face (`sk_a_dimension_on_a_face_is_gold_as_on_a_plane
   #171718) through `sketch_color`. Text defined: live has only the under-defined text (sk_text_none).
 - Glyph: `a_constraint_glyphs_box_takes_lives_colour_in_each_state` (live bundle tokens, live-exploration §1.9: white,
   #fcda7f, #fab601, conflict #d66e74 / #aa252d / #bd3039 with white icons, external blues).
+- After ✓: `model_picks_stay_selected_after_closing_the_sketch` (what is picked of the model in the open sketch, an edge,
+  a plane or the Origin, stays selected, alone and beside the sketch's own line: live
+  ev1213-face-sketch-no-tool-select-model-edge-hover-it-and-another s20; after Transform nothing stays:
+  sk39-transform-free-rect s41).
 
 ## Next
 1. Live's used band middle reads #ecba80 / #ec9f11 (the state colour at ~92 % over the black curve); ours keeps a

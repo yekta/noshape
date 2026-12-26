@@ -17029,6 +17029,32 @@ fn selected_sketch_entities_stay_selected_after_closing_the_sketch(cx: &mut Test
     assert_eq!(cx.update(|cx| view.read(cx).selection.clone()), vec![Reference::SketchEntity { sketch, entity: line.0 }]);
 }
 
+/// Live ev1213-face-sketch-no-tool-select-model-edge-hover-it-and-another s20: what is picked of the model in an open
+/// sketch stays selected after ✓, alone and beside the sketch's own line (all picks of 36 takes stay); not after
+/// Transform, which deselects (sk39-transform-free-rect s41).
+#[gpui::test]
+fn model_picks_stay_selected_after_closing_the_sketch(cx: &mut TestAppContext) {
+    for (name, with_line, tool, stay) in [("alone", false, Tool::Select, true), ("beside", true, Tool::Select, true), ("transform", true, Tool::Transform, false)] {
+        let (window, view) = sketch_with(cx, &format!("close-keeps-model-{name}"), Tool::CornerRect);
+        click(cx, window, &view, (450., 300.));
+        click(cx, window, &view, (600., 400.));
+        let picks = cx.update(|cx| view.update(cx, |v, cx| {
+            let line = v.sketch_data(cx).unwrap().sketch.entities().find(|e| e.kind() == noshape_sketch::EntityKind::Line).unwrap().id;
+            let ed = v.sketch.as_mut().unwrap();
+            ed.tool = tool;
+            ed.selection = if with_line { vec![line] } else { Vec::new() };
+            ed.model_selection = vec![Reference::Origin];
+            let mut picks: Vec<Reference> = ed.selection.iter().map(|e| Reference::SketchEntity { sketch: ed.feature, entity: e.0 }).collect();
+            picks.push(Reference::Origin);
+            picks
+        }));
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+        wait_until(cx, window, |cx| view.read(cx).sketch.is_none() && !view.read(cx).ui_busy());
+        assert_eq!(cx.update(|cx| view.read(cx).selection.clone()), if stay { picks } else { Vec::new() }, "{name}");
+        close_windows(cx);
+    }
+}
+
 /// Live qa5 sketch refs (4): a new one-region sketch closed with ✓ leaves nothing selected, so Extrude straight after
 /// opens with its regions field empty (and red), its ✓ disabled.
 #[gpui::test]
