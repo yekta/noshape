@@ -83,6 +83,8 @@ SHELLS = f"{CORPORA}/shellcorpus/cases"
 # (1b21da33027c1317, lead 12-17: main fails it both ways; ours 48 faces 131 edges, OCCT's 48/127, same volume; live 49
 # faces 115 edges 18598.695 mm3, neither as live: P1 SHELL-FAMILY-THIN.)
 # (e1140496de966138, lead 12-17: only OCCT's alone history hash moved; ours, the production path, as on main.)
+# (13655d43da6b7386, lead 12-26: the same body and result; its history's records of faces 19, 5 and 7 moved by 1 um when
+# its slabs' union became ours, inside live's tolerance. A note, not an exemption.)
 SHELLS_KNOWN = set("""99b55ec93fe844a6 abf39e203b00b604 1b21da33027c1317 e1140496de966138""".split())
 # Replay cases allowed to differ at the Boolean alone (the lead's ruling each; the feature's final result is pinned by a
 # T1): said, not failed.
