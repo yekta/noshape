@@ -10,7 +10,10 @@
 #include <BRepExtrema_DistShapeShape.hxx>
 #include <ShapeUpgrade_UnifySameDomain.hxx>
 #include <BRep_CurveRepresentation.hxx>
+#include <BRep_GCurve.hxx>
 #include <BRep_TEdge.hxx>
+#include <BRep_TFace.hxx>
+#include <BRep_TVertex.hxx>
 
 #include <Adaptor3d_TopolTool.hxx>
 #include <GeomAPI_PointsToBSplineSurface.hxx>
@@ -4100,6 +4103,135 @@ bool bop_parallel()
 } // namespace noshape
 
 namespace noshape {
+static double tolerance_of(const TopoDS_Shape& x)
+{
+  switch (x.ShapeType())
+  {
+    case TopAbs_FACE:
+      return BRep_Tool::Tolerance(TopoDS::Face(x));
+    case TopAbs_EDGE:
+      return BRep_Tool::Tolerance(TopoDS::Edge(x));
+    default:
+      return BRep_Tool::Tolerance(TopoDS::Vertex(x));
+  }
+}
+
+template <class F>
+static void each_range(const TopoDS_Shape& x, F&& f)
+{
+  if (x.ShapeType() != TopAbs_EDGE)
+    return;
+  const occ::handle<BRep_TEdge> te = occ::down_cast<BRep_TEdge>(x.TShape());
+  for (const occ::handle<BRep_CurveRepresentation>& c : te->Curves())
+    if (const occ::handle<BRep_GCurve> g = occ::down_cast<BRep_GCurve>(c); !g.IsNull())
+      f(*g);
+}
+
+InputKept::InputKept(const std::vector<const OcShape*>& in)
+{
+  for (const OcShape* s : in)
+    add(s->shape);
+}
+
+InputKept::InputKept(const OcShapeList& in)
+{
+  for (const TopoDS_Shape& s : in.items)
+    add(s);
+}
+
+InputKept::~InputKept() { restore(); }
+
+void InputKept::add(const TopoDS_Shape& s)
+{
+  if (s.IsNull())
+    return;
+  const int from = seen.Extent();
+  for (const TopAbs_ShapeEnum k : {TopAbs_FACE, TopAbs_EDGE, TopAbs_VERTEX})
+    TopExp::MapShapes(s, k, seen);
+  was.reserve((size_t)seen.Extent());
+  for (int i = from + 1; i <= seen.Extent(); ++i)
+  {
+    Was w{seen(i), tolerance_of(seen(i)), {}};
+    each_range(w.shape, [&](const BRep_GCurve& g) { w.ranges.emplace_back(g.First(), g.Last()); });
+    was.push_back(std::move(w));
+  }
+}
+
+bool InputKept::changed(const Was& w) const
+{
+  if (tolerance_of(w.shape) != w.tol)
+    return true;
+  // (Curves an op adds, on faces of its own, come after those the edge had.)
+  size_t i    = 0;
+  bool   diff = false;
+  each_range(w.shape, [&](const BRep_GCurve& g) {
+    if (i < w.ranges.size() && (g.First() != w.ranges[i].first || g.Last() != w.ranges[i].second))
+      diff = true;
+    ++i;
+  });
+  return diff && i >= w.ranges.size();
+}
+
+void InputKept::restore()
+{
+  for (const Was& w : was)
+  {
+    if (!changed(w))
+      continue;
+    if (w.shape.ShapeType() == TopAbs_FACE)
+      occ::down_cast<BRep_TFace>(w.shape.TShape())->Tolerance(w.tol);
+    else if (w.shape.ShapeType() == TopAbs_VERTEX)
+      occ::down_cast<BRep_TVertex>(w.shape.TShape())->Tolerance(w.tol);
+    else
+    {
+      occ::down_cast<BRep_TEdge>(w.shape.TShape())->Tolerance(w.tol);
+      size_t i = 0;
+      each_range(w.shape, [&](BRep_GCurve& g) {
+        if (i < w.ranges.size())
+          g.SetRange(w.ranges[i].first, w.ranges[i].second);
+        ++i;
+      });
+    }
+  }
+}
+
+OpOut InputKept::settle(OpOut out)
+{
+  if (!out.shape || out.shape->shape.IsNull())
+    return out;
+  const TopoDS_Shape r = out.shape->shape;
+  ShapeIMap          held;
+  BRepTools_ReShape  rs;
+  BRep_Builder       bb;
+  bool               any = false;
+  for (const Was& w : was)
+  {
+    if (!changed(w))
+      continue;
+    if (held.IsEmpty())
+      for (const TopAbs_ShapeEnum k : {TopAbs_FACE, TopAbs_EDGE, TopAbs_VERTEX})
+        TopExp::MapShapes(r, k, held);
+    if (!held.Contains(w.shape))
+      continue;
+    TopoDS_Shape own = w.shape.EmptyCopied();
+    for (TopoDS_Iterator it(w.shape); it.More(); it.Next())
+      bb.Add(own, it.Value());
+    own.Closed(w.shape.Closed());
+    rs.Replace(w.shape, own);
+    any = true;
+  }
+  if (!any)
+    return out;
+  auto o = std::make_unique<OcShape>(rs.Apply(r));
+  // (The history goes by the sub-shapes' order.)
+  for (const TopAbs_ShapeEnum k : {TopAbs_FACE, TopAbs_EDGE, TopAbs_VERTEX})
+    if (o->map(k).Extent() != out.shape->map(k).Extent())
+      fail_op("the result's own copy of what the operation changed differs from it");
+  carry_kept_marks(r, [&](const TopoDS_Shape& x) { return std::vector<TopoDS_Shape>{rs.Apply(x)}; });
+  out.shape = std::move(o);
+  return out;
+}
+
 OwnCopy::OwnCopy(const OcShape& s) : in(s)
 {
   if (s.shape.IsNull())

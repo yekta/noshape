@@ -644,6 +644,36 @@ private:
   std::unique_ptr<OcShape> copy;
 };
 
+// The parts an op works on as they were before it: OCCT's fillet, splitter and fill raise tolerances and move edges'
+// ranges in place, on a part an earlier feature still holds, and a later feature then came out otherwise than in a fresh
+// session. `settle` gives the result its own copy of each vertex, edge or face so changed; the part is put back when this
+// goes (also after an error). Unlike OwnCopy, the faces the op left alone stay the part's own: the display keeps their
+// meshes. Outside run_budgeted (its jump skips destructors).
+class InputKept
+{
+public:
+  explicit InputKept(const std::vector<const OcShape*>& in);
+  explicit InputKept(const OcShapeList& in);
+  ~InputKept();
+  InputKept(const InputKept&)            = delete;
+  InputKept& operator=(const InputKept&) = delete;
+  OpOut settle(OpOut out);
+
+private:
+  struct Was
+  {
+    TopoDS_Shape                           shape;
+    double                                 tol;
+    std::vector<std::pair<double, double>> ranges;
+  };
+  void add(const TopoDS_Shape& s);
+  bool changed(const Was& w) const;
+  void restore();
+
+  ShapeIMap        seen;
+  std::vector<Was> was;
+};
+
 // Two B-splines end to end (the second starting where the first ends), exactly: the same degree (raised), the second's
 // knots shifted onto the first's end (no rescaling, unlike OCCT's CompCurve in 2D), joined C0, its weights scaled to
 // meet. For 3D (Geom) and 2D (Geom2d) curves alike, so curves of one edge keep one parameter.

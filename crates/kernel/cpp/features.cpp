@@ -12940,7 +12940,7 @@ static TopoDS_Shape with_exact_arcs(const TopoDS_Shape& s, const OcShapeList& ed
   return out;
 }
 
-OpOut op_fillet(const OcShape& s, const OcShapeList& edges, rust::Slice<const double> radii,
+static OpOut op_fillet_into(const OcShape& s, const OcShapeList& edges, rust::Slice<const double> radii,
                 bool checked)
 {
   OpOut out;
@@ -12987,6 +12987,13 @@ OpOut op_fillet(const OcShape& s, const OcShapeList& edges, rust::Slice<const do
   return out;
 }
 
+OpOut op_fillet(const OcShape& s, const OcShapeList& edges, rust::Slice<const double> radii,
+                bool checked)
+{
+  InputKept kept({&s});
+  return kept.settle(op_fillet_into(s, edges, radii, checked));
+}
+
 static OpOut op_fillet_variable_unbudgeted(const OcShape& s, const OcShape& edge, rust::Slice<const double> params,
                          rust::Slice<const double> radii, bool checked)
 {
@@ -13027,7 +13034,7 @@ static OpOut op_fillet_variable_unbudgeted(const OcShape& s, const OcShape& edge
   });
 }
 
-OpOut op_fillet_variable(const OcShape& s, const OcShape& edge, rust::Slice<const double> params,
+static OpOut op_fillet_variable_into(const OcShape& s, const OcShape& edge, rust::Slice<const double> params,
                          rust::Slice<const double> radii, bool checked)
 {
   OpOut out;
@@ -13048,6 +13055,13 @@ OpOut op_fillet_variable(const OcShape& s, const OcShape& edge, rust::Slice<cons
   return out;
 }
 
+OpOut op_fillet_variable(const OcShape& s, const OcShape& edge, rust::Slice<const double> params,
+                         rust::Slice<const double> radii, bool checked)
+{
+  InputKept kept({&s});
+  return kept.settle(op_fillet_variable_into(s, edge, params, radii, checked));
+}
+
 // A variable fillet of several edges in one build, each with its own law (parameters from the edge's curve's first to
 // last, in [0, 1]): each set on its edge of OCCT's contour, turned round where the contour runs the edge backwards. The
 // edges of a tangent chain are one contour (OCCT runs a fillet on along tangent edges): edge by edge, the later ones
@@ -13055,12 +13069,19 @@ OpOut op_fillet_variable(const OcShape& s, const OcShape& edge, rust::Slice<cons
 static OpOut op_fillet_variable_edges_seated(const OcShape& s, const OcShapeList& edges_in, rust::Slice<const uint32_t> counts,
                                             rust::Slice<const double> params, rust::Slice<const double> radii, bool checked);
 
-OpOut op_fillet_variable_edges(const OcShape& s, const OcShapeList& edges_in, rust::Slice<const uint32_t> counts,
+static OpOut op_fillet_variable_edges_into(const OcShape& s, const OcShapeList& edges_in, rust::Slice<const uint32_t> counts,
                                rust::Slice<const double> params, rust::Slice<const double> radii, bool checked)
 {
   return with_reseated_circles(s, edges_in, [&](const OcShape& sa, const OcShapeList& ea) {
     return op_fillet_variable_edges_seated(sa, ea, counts, params, radii, checked);
   });
+}
+
+OpOut op_fillet_variable_edges(const OcShape& s, const OcShapeList& edges_in, rust::Slice<const uint32_t> counts,
+                               rust::Slice<const double> params, rust::Slice<const double> radii, bool checked)
+{
+  InputKept kept({&s});
+  return kept.settle(op_fillet_variable_edges_into(s, edges_in, counts, params, radii, checked));
 }
 
 static OpOut op_fillet_variable_edges_seated(const OcShape& s, const OcShapeList& edges_in, rust::Slice<const uint32_t> counts,
