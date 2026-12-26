@@ -101,6 +101,11 @@ The rim round a plane's name is drawn only while the name crosses a part on scre
 the overlay are built. Rounded tiles use the overlay's rounded rectangles. No new pass.
 What the tools draw (`view_look::sketch`) and the tiles (`view_look::tile`: a quiet tile with a thin border, amber when
 hovered or selected) take the look's values; line states and dimensions come from the theme's `[view3d.sketch]` tokens.
+Its sizes are `[view3d.sketch-mark]`, the same for every line and point: `thin` (a lit one `thin-lit`), `band` round a lit
+curve, `dot`, `hollow` with a `ring`, `lit`. A line is whole device pixels wide (`LineSegment::EVEN`) and, straight across or
+up the screen, lies on them (`STRAIGHT`), a point too when the sketch is seen straight on. This is drawing only: the pick
+pass keeps Classic's widths, so nothing is hit elsewhere. While parts show, lines, points and values get a rim of the ground's
+colour (`view_look::sketch_rim`, `sketch_on_parts`): blue and white lines alone have 1.2 to 2.4:1 on a dark part's face.
 
 What one drags (arrows, rings, the move triad, a section's handles) goes through `view_look::handle`: Classic gets its own
 colours back, the new look reads `[view3d.handle]` (idle, quiet, hovered, dragged). Mate signs read `[view3d.mate]`, and what is
