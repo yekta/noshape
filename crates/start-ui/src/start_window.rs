@@ -3886,7 +3886,7 @@ impl StartView {
             .h(px(28.))
             .px(px(7.))
             .gap(px(4.))
-            .rounded(px(if noshape_ui::floating() { noshape_ui::t().size.sm.radius } else { 3.5 }))
+            .rounded(noshape_ui::sm_corner(3.5))
             .cursor_pointer()
             .hover(|d| d.bg(rgb(0xeaeaea)))
             .text_size(px(14.))

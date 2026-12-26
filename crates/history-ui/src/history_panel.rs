@@ -32,8 +32,7 @@ pub(crate) fn lane_chip<E: Styled>(chip: E, lane: usize) -> E {
     }
     let look = noshape_ui::t();
     let fill = if lane == 0 { noshape_ui::paint(look.accent.soft) } else { Rgba { a: look.opacity.soft, ..rgb(lane_color(lane)) }.into() };
-    let step = &look.size.xs;
-    chip.border_color(gpui_kit::transparent_black()).bg(fill).flex().items_center().h(px(step.height)).rounded(px(step.radius))
+    noshape_ui::name_chip(chip.border_color(gpui_kit::transparent_black()).bg(fill))
 }
 
 /// A workspace lane's colour (graph lines and workspace chips).
@@ -90,7 +89,8 @@ fn page_more(r: &Row, version_id: Option<noshape_store::VersionId>, open: PageOp
                 .debug_selector(move || selector)
                 .map(|d| crate::ui_script::mark(d, || "button:More".into()))
                 .px(noshape_ui::room(4.))
-                .rounded(px(noshape_ui::t().radius.control))
+                .rounded(noshape_ui::sm_corner(noshape_ui::t().radius.control))
+                .when(noshape_ui::floating(), |d| d.flex().items_center().h(noshape_ui::sm(0.)))
                 .cursor_pointer()
                 .text_size(noshape_ui::text_step(14.))
                 .font_weight(noshape_ui::bold())

@@ -40,7 +40,7 @@ impl Ruler {
                 f32::from((b.origin.x - place.origin.x).abs() + (b.origin.y - place.origin.y).abs() + (b.size.height - place.size.height).abs() + (b.size.width - place.size.width).abs())
             };
             let near = names.iter().min_by(|a, b| far(&a.1).total_cmp(&far(&b.1))).map(|(n, b)| format!("{n}~{:.0}", far(b))).unwrap_or_default();
-            let at = format!("{what} {near} at {:.0},{:.0}", f32::from(place.origin.x), f32::from(place.origin.y));
+            let at = format!("{what} {near} at {:.0},{:.0} {:?}", f32::from(place.origin.x), f32::from(place.origin.y), q.background);
             let seen = self.off.entry([height, radius, width].map(|v| (v * 10.).round() as i32).into()).or_default();
             if seen.len() < 4 && !seen.contains(&at) {
                 seen.push(at);

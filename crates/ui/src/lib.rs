@@ -160,6 +160,24 @@ pub fn around_items<E: Styled>(frame: E, room: f32) -> E {
     frame.px(inside).py(inside - apart(0.))
 }
 
+/// A box with a line around a grid of md items, as round as they are and the room around them.
+pub fn grid_box<E: Styled>(frame: E) -> E {
+    if !floating() {
+        return frame;
+    }
+    let t = t();
+    frame.p(px(t.space.xs - t.size.border)).rounded(px(t.size.md.radius + t.space.xs))
+}
+
+/// A name in a chip that a line of text holds: xs, the chip's own size in Classic.
+pub fn name_chip<E: Styled>(chip: E) -> E {
+    if !floating() {
+        return chip;
+    }
+    let step = &t().size.xs;
+    chip.flex().items_center().h(px(step.height)).rounded(px(step.radius))
+}
+
 /// A line between a screen's parts or a table's cells whose colour is typed into the screen.
 pub fn rule(own: impl Into<Hsla>) -> Hsla {
     if floating() { paint(t().border.subtle) } else { own.into() }
@@ -229,6 +247,11 @@ pub fn ink(own: impl Into<Hsla>) -> Hsla {
 /// The corner of a control that measures `own` where the theme doesn't ask for rounder ones.
 pub fn corner(own: f32) -> Pixels {
     px(own.max(t().radius.least))
+}
+
+/// The rounding of an [`sm`] item that is only drawn under the pointer or while on, `own` in Classic.
+pub fn sm_corner(own: f32) -> Pixels {
+    tall(t().size.sm.radius, own)
 }
 
 fn tall(step: f32, own: f32) -> Pixels {

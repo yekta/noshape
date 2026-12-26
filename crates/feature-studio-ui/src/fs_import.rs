@@ -431,9 +431,9 @@ impl Render for ImportPanel {
             return body.child(list).into_any_element();
         }
 
-        let kinds = Kind::ALL.iter().enumerate().fold(h_flex().h(px(46.)).flex_none().border_b_1().border_color(noshape_ui::rule(rgb(LINE))), |row, (i, k)| {
+        let kinds = Kind::ALL.iter().enumerate().fold(noshape_ui::tall_tabs(h_flex().flex_none().border_b_1().border_color(noshape_ui::rule(rgb(LINE))), 46.), |row, (i, k)| {
             let k = *k;
-            row.child(tab(["fsimp-k0", "fsimp-k1", "fsimp-k2", "fsimp-k3"][i], k.label(), self.kind == k, 75., 46.).on_click(cx.listener(move |t, _: &ClickEvent, window, cx| t.set_kind(k, window, cx))))
+            row.child(tab(["fsimp-k0", "fsimp-k1", "fsimp-k2", "fsimp-k3"][i], k.label(), self.kind == k, 75., 46.).map(noshape_ui::tall_tab).on_click(cx.listener(move |t, _: &ClickEvent, window, cx| t.set_kind(k, window, cx))))
         });
         if self.kind == Kind::PartStudios {
             self.request_thumbs(cx);

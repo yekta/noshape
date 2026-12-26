@@ -1693,7 +1693,7 @@ impl ReleaseDialog {
                 .gap(noshape_ui::room(4.))
                 .px(noshape_ui::room(6.))
                 .h(noshape_ui::sm(22.))
-                .rounded(px(if noshape_ui::floating() { noshape_ui::t().size.sm.radius } else { 11. }))
+                .rounded(noshape_ui::sm_corner(11.))
                 .bg(gpui_kit::rgb(0xe6eef7))
                 .text_size(noshape_ui::text_step(13.))
                 .child(n.clone())
