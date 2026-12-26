@@ -6813,7 +6813,7 @@ static bool sides_are_cylinders_or_cones(const TopoDS_Shape& s)
   return any;
 }
 
-OpOut op_loft(const OcShapeList& sections, bool solid, bool ruled, bool closed,
+static OpOut op_loft_into(const OcShapeList& sections, bool solid, bool ruled, bool closed,
               rust::Slice<const double> start_points, rust::Slice<const double> conditions, const OcShape& path,
               int32_t path_count, const OcShapeList& start_faces, const OcShapeList& end_faces)
 {
@@ -6851,6 +6851,14 @@ OpOut op_loft(const OcShapeList& sections, bool solid, bool ruled, bool closed,
   return out;
 }
 
+OpOut op_loft(const OcShapeList& sections, bool solid, bool ruled, bool closed,
+              rust::Slice<const double> start_points, rust::Slice<const double> conditions, const OcShape& path,
+              int32_t path_count, const OcShapeList& start_faces, const OcShapeList& end_faces)
+{
+  InputKept kept(sections), first(start_faces), last(end_faces);
+  return last.settle(first.settle(kept.settle(op_loft_into(sections, solid, ruled, closed, start_points, conditions, path, path_count, start_faces, end_faces))));
+}
+
 // A blend's tool through sections built alike, each begun at its own point: edge to edge as they are, where OCCT's
 // matching of them fails (c2-impeller-loft's #43: a mitre's 17 sections from 0.04 mm at its tip to 0.8 mm).
 static OpOut loft_as_built(const OcShapeList& sections, rust::Slice<const double> start_points)
@@ -6886,7 +6894,7 @@ static OpOut loft_as_built(const OcShapeList& sections, rust::Slice<const double
   return HistoryBuilder({}, out).finish();
 }
 
-OpOut op_loft_tool(const OcShapeList& sections, bool closed, rust::Slice<const double> start_points, bool splined)
+static OpOut op_loft_tool_into(const OcShapeList& sections, bool closed, rust::Slice<const double> start_points, bool splined)
 {
   try
   {
@@ -6898,6 +6906,12 @@ OpOut op_loft_tool(const OcShapeList& sections, bool closed, rust::Slice<const d
       throw;
   }
   return loft_as_built(sections, start_points);
+}
+
+OpOut op_loft_tool(const OcShapeList& sections, bool closed, rust::Slice<const double> start_points, bool splined)
+{
+  InputKept kept(sections);
+  return kept.settle(op_loft_tool_into(sections, closed, start_points, splined));
 }
 
 // ---------------------------------------------------------------- thicken / shell
@@ -17139,7 +17153,7 @@ static std::optional<TopoDS_Face> cylinder_fill(const OcShapeList& edges, const 
   return std::nullopt;
 }
 
-OpOut op_fill(const OcShapeList& edges, const OcShapeList& supports,
+static OpOut op_fill_into(const OcShapeList& edges, const OcShapeList& supports,
               rust::Slice<const int32_t> orders, rust::Slice<const double> points,
               const OcShapeList& guides)
 {
@@ -17276,6 +17290,14 @@ OpOut op_fill(const OcShapeList& edges, const OcShapeList& supports,
     args.push_back(e);
   HHist h = history_of(args, mk);
   return make_result(args, mk.Shape(), h.get());
+}
+
+OpOut op_fill(const OcShapeList& edges, const OcShapeList& supports,
+              rust::Slice<const int32_t> orders, rust::Slice<const double> points,
+              const OcShapeList& guides)
+{
+  InputKept kept(edges), beside(supports);
+  return beside.settle(kept.settle(op_fill_into(edges, supports, orders, points, guides)));
 }
 
 // One non-rational B-spline along a chain of edges, its parameter 0..1; null where the chain doesn't join. A rational
