@@ -6520,7 +6520,7 @@ impl AssemblyView {
                     .child(div().flex_1().truncate().child(title.to_string()))
                     // Live (dom dialog-animate): an 11 px #333 × at opacity .5; the icon
                     // itself carries .58, so .86 here.
-                    .child(Button::new(id).debug_selector(move || id.into()).ghost().child(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333))).map(|b| crate::ui_script::mark(b, || "button:close".into())).opacity(noshape_ui::whole(0.86)).p_0().rounded(noshape_ui::corner(0.)).map(|b| noshape_ui::icon_square(b, 28., 28.)).on_click(close)),
+                    .child(Button::new(id).debug_selector(move || id.into()).ghost().child(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333))).map(|b| crate::ui_script::mark(b, || "button:close".into())).opacity(noshape_ui::whole(0.86)).p_0().rounded(noshape_ui::corner(0.)).map(|b| noshape_ui::header_end(noshape_ui::icon_square(b, 28., 28.))).on_click(close)),
             )
             .child(body)
     }
@@ -6583,7 +6583,7 @@ impl AssemblyView {
         // toolbar's place are both the graphics area's own coordinates.
         let size = self.viewport.read(cx).size();
         let x = (at.x + 12.).min(size.x - 310. - 10.).max(4.);
-        let y = (at.y + 14.).min(size.y - 51. - 4.).max(4.);
+        let y = (at.y + 14.).min(size.y - 51. - f64::from(noshape_ui::side_room(0.)) - 4.).max(4.);
         div()
             .id("mate-hud")
             .debug_selector(|| "mate-hud".into())
@@ -6630,8 +6630,9 @@ impl AssemblyView {
             )
             .child(
                 h_flex()
-                    .h(noshape_ui::md(35.))
-                    .px(px(5.))
+                    .h(noshape_ui::md(35.) + px(noshape_ui::side_room(0.)))
+                    .pb(px(noshape_ui::side_room(0.)))
+                    .px(px(noshape_ui::side_room(5.)))
                     .joined().gap(px(3.))
                     .child(type_select)
                     .child(div().flex_1())

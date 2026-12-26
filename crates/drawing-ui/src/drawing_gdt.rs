@@ -505,7 +505,7 @@ impl DrawingEditor {
         let text_box = |which: usize, input: &Entity<InputState>, placeholder: &'static str, cx: &mut Context<Self>| {
             div()
                 .relative()
-                .h(px(28.))
+                .h(noshape_ui::md(28.))
                 .border_b_1()
                 .border_color(noshape_ui::hover_line(if focus == (usize::MAX, which) { pal.accent } else { ink }, gpui_kit::rgb(0x999999)))
                 .map(noshape_ui::input_box)

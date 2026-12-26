@@ -141,6 +141,7 @@ pub fn list_header(header: Div) -> Div {
     let look = &t().form.header;
     header
         .h(px(look.height))
+        .pt(header_top())
         .pl(px(look.left))
         .pr(px(look.right))
         .gap(px(look.gap))
@@ -148,6 +149,25 @@ pub fn list_header(header: Div) -> Div {
         .bg(paint(look.fill))
         .text_size(px(look.size))
         .font_weight(FontWeight(look.weight))
+}
+
+/// The room above a header's content as wide as the line under it, so that its keys stand as far from the top as from the
+/// side.
+pub(crate) fn header_top() -> Pixels {
+    px(if floating() { t().size.border } else { 0. })
+}
+
+/// The small button at the end of a dialog's header, as far from the side as from the top: beside the dialog's corner.
+pub fn header_end<E: Styled>(button: E) -> E {
+    if !floating() {
+        return button;
+    }
+    button.mr(px(corner_room(0.) - t().form.header.right))
+}
+
+/// The room between a panel's edges and a small button in its corner.
+pub fn corner_room(own: f32) -> f32 {
+    if floating() { t().form.radius - t().size.sm.radius } else { own }
 }
 
 /// The room a [`narrow_form`]'s field keeps beside itself, where the dialog has none.
@@ -277,6 +297,7 @@ pub fn form_header() -> Div {
     line(look.gap)
         .flex_none()
         .h(px(look.height))
+        .pt(header_top())
         .pl(px(look.left))
         .pr(px(look.right))
         .border_b(px(t().size.border))
@@ -642,8 +663,10 @@ pub fn setting_row(own: f32) -> f32 {
 
 /// The field of a [`setting_row`]: an [`input_box`] as high as a feature dialog's.
 pub fn setting_box(field: Div) -> Div {
-    let field = input_box(field);
-    if floating() { field_middle(field.h(px(setting_height(0.)))) } else { field }
+    if !floating() {
+        return input_box(field);
+    }
+    field_middle(input_box(field.h(px(setting_height(0.)))))
 }
 
 /// The height of a [`setting_box`].

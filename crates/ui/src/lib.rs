@@ -36,6 +36,7 @@ mod section;
 mod pane;
 mod segmented;
 mod shell;
+mod split;
 mod start;
 mod title_bar;
 #[cfg(test)]
@@ -64,6 +65,7 @@ pub use progress::*;
 pub use row::{count, divider, error_mark, mark_room, open_mark, related_line, rollback_line, row, section_header};
 pub use section::*;
 pub use pane::*;
+pub use split::{menu_gone, menu_opened_by};
 pub use segmented::{segment, segment_track, segmented};
 pub use shell::*;
 pub use start::*;

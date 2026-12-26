@@ -1,5 +1,6 @@
 //! Pieces of a studio's side panes that a screen lays out itself: laid over its own look, they leave Classic as it is.
 
+use crate::split::{Whole, held, whole};
 use crate::{apart_across, apart_down, button_scale, floating, form_edge, group_box, side_button, key_fill, medium, menu_frame, modal, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{BoxShadow, Div, Hsla, InteractiveElement, IntoElement, ParentElement, Pixels, Stateful, Styled, div, hsla, point, px, relative, rgb};
@@ -245,7 +246,7 @@ pub fn pane_split<E: Styled>(frame: E) -> E {
 }
 
 /// The name (`first`) or the arrow of a [`pane_split`], `own` under the pointer in Classic: its fill ends round where the
-/// button does.
+/// button does. While the menu is open the name is a half step lighter than the arrow.
 pub fn pane_half(half: Stateful<Div>, first: bool, own: impl Into<Hsla>) -> Stateful<Div> {
     if !floating() {
         let own = own.into();
@@ -254,7 +255,9 @@ pub fn pane_half(half: Stateful<Div>, first: bool, own: impl Into<Hsla>) -> Stat
     let t = t();
     let (hover, end) = (paint(t.button.secondary_hover.over(t.button.secondary)), px(t.radius.control));
     let half = if first { half.rounded_l(end) } else { half.rounded_r(end) };
-    half.hover(move |d| d.bg(hover))
+    let place = Whole::default();
+    let open = if first { t.state.hover } else { t.button.secondary_hover };
+    half.relative().child(whole(&place)).child(held(first, open, end, &place)).hover(move |d| d.bg(hover))
 }
 
 /// The button beside [`page_primary`].
@@ -527,6 +530,17 @@ pub fn page_foot<E: Styled + ParentElement>(bar: E) -> E {
         return bar;
     }
     line_over(bar.bg(gpui_kit::transparent_black()).shadow(Vec::new()).border(px(0.)))
+}
+
+/// A dialog's last row, all of it to click: an item beside the dialog's lower corners.
+pub fn foot_item<E: Styled + InteractiveElement>(row: E) -> E {
+    if !floating() {
+        return row;
+    }
+    let t = t();
+    let (room, hover) = (px(t.form.pad), paint(t.state.hover));
+    let row = row.h(px(t.size.md.height)).m(room).px(room).border(px(0.)).rounded(px(t.size.md.radius));
+    row.hover(move |d| d.bg(hover))
 }
 
 /// The tables of a side panel, `left` px from its edge already: with the panel's margin on both sides. Classic's reach

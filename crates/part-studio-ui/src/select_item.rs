@@ -2822,6 +2822,7 @@ impl Render for SelectItemPanel {
                         .text_size(px(14.))
                         .text_color(gpui_kit::rgb(0x666666))
                         .cursor_pointer()
+                        .map(noshape_ui::foot_item)
                         .child(crate::ui::glyph("import-file", 16., gpui_kit::rgb(0x666666)))
                         .child("Import…")
                         .on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(SelectItemEvent::ImportFile))),

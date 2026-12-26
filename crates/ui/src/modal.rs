@@ -24,7 +24,7 @@ pub fn modal_width(width: f32) -> Pixels {
 pub fn modal_header() -> Div {
     let t = t();
     let look = &t.modal;
-    div().flex().items_center().w_full().h(px(look.header)).pl(px(look.left)).pr(px(look.right)).border_b(px(t.size.border)).border_color(paint(look.rule))
+    div().flex().items_center().w_full().h(px(look.header)).pt(crate::header_top()).pl(px(look.left)).pr(px(look.right)).border_b(px(t.size.border)).border_color(paint(look.rule))
 }
 
 /// Its title; `page` on the Documents page.

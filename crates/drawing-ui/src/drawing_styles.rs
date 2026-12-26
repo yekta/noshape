@@ -583,8 +583,8 @@ impl DrawingEditor {
             .child(
                 h_flex()
                     .flex_none()
-                    .h(noshape_ui::lg(40.))
-                    .pl(px(noshape_ui::side_room(4.)))
+                    .h(noshape_ui::xl(40.))
+                    .pl(px(noshape_ui::corner_room(4.)))
                     .pr(px(noshape_ui::side_room(9.)))
                     .gap(px(5.))
                     .border_t_1()

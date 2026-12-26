@@ -328,3 +328,55 @@ fn segments(cx: &mut TestAppContext) {
     taken.dedup();
     assert_eq!(taken, [0, 1, 2]);
 }
+
+/// While a split button's menu is open both halves are filled, the arrow darker, only the outer corners round, exactly as
+/// with the pointer on it; the pointer adds nothing, and a menu of another button fills neither.
+#[gpui::test]
+fn an_open_split_button_is_filled_whole(cx: &mut TestAppContext) {
+    cx.update(gpui_kit::init);
+    let tools: Rc<dyn Fn() -> AnyElement> = Rc::new(|| {
+        let halves = (div().debug_selector(|| "first".into()).child(split_tool_button("a", div(), State::Idle)), div().debug_selector(|| "second".into()).child(tool_caret("b", div(), State::Idle)));
+        tool_group("split", halves.0, halves.1).into_any_element()
+    });
+    let panes: Rc<dyn Fn() -> AnyElement> = Rc::new(|| {
+        let half = |id: &'static str, first| pane_half(div().id(id).debug_selector(move || id.into()).w(px(40.)).h(px(32.)), first, gpui_kit::black());
+        pane_split(div().flex()).child(half("first", true)).child(half("second", false)).into_any_element()
+    });
+    for theme in ["light", "dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
+            for (kind, build) in [("tool", &tools), ("pane", &panes)] {
+                let build = build.clone();
+                let window = cx.update(|cx| cx.open_window(WindowOptions::default(), |_, cx| cx.new(|_| Stage(build))).unwrap());
+                let mut cx = VisualTestContext::from_window(window.into(), cx);
+                cx.run_until_parked();
+                let idle = cx.filled_shapes();
+                let new = |cx: &mut VisualTestContext| cx.filled_shapes().into_iter().filter(|s| !idle.contains(s)).collect::<Vec<_>>();
+                let [first, second] = ["first", "second"].map(|name| cx.debug_bounds(name).unwrap());
+                let open = |cx: &mut VisualTestContext, by| {
+                    cx.update(|window, cx| {
+                        menu_opened_by(by, window, cx);
+                        window.refresh();
+                    });
+                    cx.run_until_parked();
+                };
+                let (hover, arrow) = (Background::from(paint(t().state.hover)), Background::from(paint(t().state.pressed)));
+                for by in [second, first.union(&second)] {
+                    open(&mut cx, Some(by));
+                    assert_eq!(new(&mut cx), [(first, hover), (second, arrow)], "{theme}, {kind}, opened by {by:?}");
+                }
+                if kind == "tool" {
+                    for half in [first, second] {
+                        cx.simulate_mouse_move(half.center(), None, Modifiers::default());
+                        assert_eq!(new(&mut cx), [(first, hover), (second, arrow)], "{theme}, the pointer on it too");
+                    }
+                    cx.simulate_mouse_move(point(px(500.), px(300.)), None, Modifiers::default());
+                }
+                let beside = Bounds { origin: point(second.right() + px(2.), second.top()), size: second.size };
+                for by in [Some(beside), None] {
+                    open(&mut cx, by);
+                    assert_eq!(new(&mut cx), [], "{theme}, {kind}, opened by {by:?}");
+                }
+            }
+        });
+    }
+}
