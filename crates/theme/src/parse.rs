@@ -7,6 +7,7 @@ use std::sync::Arc;
 
 use toml::de::{DeTable, DeValue};
 
+use crate::listed::{Kind, Listed};
 use crate::{Color, Theme};
 
 #[derive(Clone, Debug, PartialEq)]
@@ -68,6 +69,16 @@ impl Value {
             DeValue::Datetime(_) => Value::Other("a date"),
             DeValue::Array(a) => Value::List(a.iter().map(|v| Value::from_toml(v.get_ref())).collect()),
             DeValue::Table(t) => Value::Table(t.iter().map(|(k, v)| (k.get_ref().to_string(), Value::from_toml(v.get_ref()))).collect()),
+        }
+    }
+
+    #[cfg(test)]
+    fn written(&self) -> String {
+        match self {
+            Value::Text(s) => s.clone(),
+            Value::List(l) => l.iter().map(Value::written).collect::<Vec<_>>().join(", "),
+            Value::Table(t) => format!("{{ {} }}", t.iter().map(|(k, v)| format!("{k} = {}", v.written())).collect::<Vec<_>>().join(", ")),
+            other => other.describe(),
         }
     }
 
@@ -156,9 +167,68 @@ pub fn parse(file: &str, source: &str, find: &dyn Fn(&str) -> Option<String>) ->
     }
 }
 
+/// Reads a theme file of the user's own: its name and what it changes of Light or Dark. `id` is its file's name.
+pub(crate) fn parse_own(id: &str, source: &str, find: &dyn Fn(&str) -> Option<String>) -> Result<Theme, ThemeError> {
+    let fault = |key: &str, message: &str| ThemeError { problems: vec![Problem { file: id.into(), line: 0, key: key.into(), message: message.into() }] };
+    let mut chain = vec![id.to_string()];
+    let mut entries = load(id, source, find, &mut chain)?;
+    if !chain.iter().any(|name| name == "light") {
+        return Err(fault("extends", "must name the theme it changes: extends = \"light\" or extends = \"dark\""));
+    }
+    if entries.get("name").is_some_and(|e| &*e.file != id) {
+        entries.remove("name");
+    }
+    let named = entries.contains_key("name");
+    if !named {
+        let name = id.trim_end_matches(".toml").to_string();
+        entries.insert("name".into(), Entry { value: Value::Text(name), file: id.into(), line: 0 });
+    }
+    let mut r = Reader::new(id, entries);
+    let theme = Theme::read(&mut r, "");
+    r.check_palette();
+    r.check_unknown();
+    r.check_limits(id);
+    if let Some(theme) = &theme
+        && theme.panel.style != crate::PanelStyle::Floating
+    {
+        r.note("panel.style", "must stay \"floating\": docked panels are the Classic look's".into());
+    }
+    match theme {
+        Some(theme) if r.problems.is_empty() => Ok(theme),
+        _ => Err(ThemeError { problems: r.problems }),
+    }
+}
+
+/// Every key of the shipped theme `name` with its value as written.
+#[cfg(test)]
+pub(crate) fn written(name: &str) -> BTreeMap<String, String> {
+    let find = crate::shipped_source;
+    let entries = load(name, &find(name).unwrap(), &find, &mut vec![name.to_string()]).unwrap();
+    entries.into_iter().map(|(key, e)| (key, e.value.written())).collect()
+}
+
+/// The least and the most a number of an own theme may be, by its key: beyond them the window can't be used.
+fn limits(key: &str) -> (f64, f64) {
+    let part = |name: &str| key.split('.').any(|p| p == name || p.ends_with(&format!("-{name}")));
+    if part("weight") {
+        (100., 900.)
+    } else if part("opacity") {
+        (0., 1.)
+    } else if key.starts_with("font.size.") || (key.starts_with("size.") && (part("text") || part("icon"))) {
+        (6., 64.)
+    } else if key.starts_with("size.") && part("height") {
+        (12., 128.)
+    } else {
+        (0., 2000.)
+    }
+}
+
 /// A value of a theme, read by its dotted key. `None` once the problem is noted.
 pub(crate) trait Token: Sized {
     fn read(r: &mut Reader, key: &str) -> Option<Self>;
+
+    /// Adds the keys it is read from; `says` is what their field says of them.
+    fn list(key: &str, says: &str, out: &mut Vec<Listed>);
 }
 
 pub(crate) struct Reader {
@@ -330,6 +400,21 @@ impl Reader {
         }
     }
 
+    /// The numbers written in `file` stay where the window can still be used.
+    fn check_limits(&mut self, file: &str) {
+        let own: Vec<String> = self.entries.iter().filter(|(k, e)| &*e.file == file && !k.starts_with("view3d.")).map(|(k, _)| k.clone()).collect();
+        for key in own {
+            let numbers: Vec<f64> = match &self.entries[&key].value {
+                Value::List(layers) => layers.iter().filter_map(|l| if let Value::Table(t) = l { Some(t.values()) } else { None }).flatten().filter_map(|v| self.number(v, 0).ok()).collect(),
+                value => self.number(value, 0).ok().into_iter().collect(),
+            };
+            let (least, most) = limits(&key);
+            if let Some(n) = numbers.iter().find(|n| **n > most || (**n < least && **n >= 0.)) {
+                self.note(&key, format!("{n} is out of range ({least} to {most})"));
+            }
+        }
+    }
+
     fn check_unknown(&mut self) {
         let unknown: Vec<String> = self.entries.keys().filter(|k| !self.used.contains(*k)).cloned().collect();
         for key in unknown {
@@ -377,6 +462,10 @@ impl Token for Color {
         r.colors.insert(key.to_string(), color);
         Some(color)
     }
+
+    fn list(key: &str, says: &str, out: &mut Vec<Listed>) {
+        out.push(Listed::token(key, says, "", Kind::Color));
+    }
 }
 
 impl Token for f32 {
@@ -384,6 +473,10 @@ impl Token for f32 {
         let value = r.take(key)?;
         let result = r.number(&value, 0).and_then(|n| if n < 0.0 { Err(format!("{n} is negative").into()) } else { Ok(n as f32) });
         r.noted(key, result)
+    }
+
+    fn list(key: &str, says: &str, out: &mut Vec<Listed>) {
+        out.push(Listed::token(key, says, "", Kind::Number));
     }
 }
 
@@ -396,6 +489,10 @@ impl Token for String {
                 None
             }
         }
+    }
+
+    fn list(key: &str, says: &str, out: &mut Vec<Listed>) {
+        out.push(Listed::token(key, says, "", Kind::Text));
     }
 }
 
@@ -413,6 +510,10 @@ impl Token for Vec<String> {
         }
         names
     }
+
+    fn list(key: &str, says: &str, out: &mut Vec<Listed>) {
+        out.push(Listed::token(key, says, "", Kind::Names));
+    }
 }
 
 impl Token for Vec<ShadowLayer> {
@@ -424,6 +525,10 @@ impl Token for Vec<ShadowLayer> {
         };
         r.noted(key, result)
     }
+
+    fn list(key: &str, says: &str, out: &mut Vec<Listed>) {
+        out.push(Listed::token(key, says, "", Kind::Shadow));
+    }
 }
 
 impl Token for HexMap {
@@ -433,7 +538,7 @@ impl Token for HexMap {
         let mut map = Vec::new();
         for key in keys {
             let from = Color::parse(&key[prefix.len()..]).filter(|c| c.a == 1.0);
-            let to = Color::read(r, &key)?;
+            let Some(to) = Color::read(r, &key) else { continue };
             match from {
                 Some(_) if to.a < 1.0 => r.note(&key, "must be opaque: the old colour's own opacity stays".into()),
                 Some(from) => map.push((from.hex(), to.hex())),
@@ -442,5 +547,9 @@ impl Token for HexMap {
         }
         map.sort_unstable();
         Some(HexMap(map))
+    }
+
+    fn list(key: &str, _: &str, out: &mut Vec<Listed>) {
+        out.push(Listed::follows(key));
     }
 }

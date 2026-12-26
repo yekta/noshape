@@ -197,3 +197,84 @@ fn wrappers_are_their_items_and_the_room() {
         assert_eq!(t.dimension.radius, t.dimension.action_radius + (t.dimension.height - t.size.sm.height) / 2., "{name}: a dimension's field");
     }
 }
+
+/// docs/THEMES.md, the page for whoever writes a theme, holds every key with what it does. UPDATE_DOCS=1 writes it.
+#[test]
+fn the_page_of_themes_lists_every_key() {
+    let page = crate::page::page();
+    let missing: Vec<_> = crate::listed().into_iter().filter(|l| l.says.is_empty() && !matches!(l.kind, crate::Kind::Follows | crate::Kind::Group)).map(|l| l.key).collect();
+    assert!(missing.is_empty(), "these tokens need a `///` line that says what they do: {missing:#?}");
+    let listed: std::collections::BTreeSet<_> = crate::listed().into_iter().map(|l| l.key).collect();
+    let unlisted: Vec<_> = crate::parse::written("light").into_keys().filter(|k| !k.starts_with("palette.") && !k.starts_with("bridge") && !listed.contains(k)).collect();
+    assert!(unlisted.is_empty(), "{unlisted:?}");
+    let file = concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/THEMES.md");
+    if std::env::var_os("UPDATE_DOCS").is_some() {
+        std::fs::write(file, &page).unwrap();
+    }
+    assert!(std::fs::read_to_string(file).unwrap_or_default().replace("\r\n", "\n") == page, "docs/THEMES.md is old: UPDATE_DOCS=1 cargo test -p noshape-theme");
+}
+
+mod own {
+    use crate::{EXAMPLE, Mode, own, own_themes, shipped};
+    use std::path::PathBuf;
+
+    struct Folder(PathBuf);
+
+    impl Folder {
+        fn new(name: &str, files: &[(&str, &str)]) -> Folder {
+            let dir = std::env::temp_dir().join(format!("noshape-themes-{name}-{}", std::process::id()));
+            std::fs::create_dir_all(&dir).unwrap();
+            for (file, text) in files {
+                std::fs::write(dir.join(file), text).unwrap();
+            }
+            Folder(dir)
+        }
+    }
+
+    impl Drop for Folder {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    /// What is wrong with a theme that holds `text`.
+    fn faults(name: &str, text: &str) -> String {
+        let folder = Folder::new(name, &[("mine.toml", text)]);
+        own(&folder.0, "mine.toml").unwrap().theme.err().map(|e| e.to_string()).unwrap_or_default()
+    }
+
+    #[test]
+    fn a_theme_of_ones_own_changes_what_it_names_and_what_follows_from_it() {
+        let folder = Folder::new("names", &[("sea.toml", "extends = \"dark\"\n[accent]\nfill = \"#2f7d6b\"\n"), ("deep.toml", "name = \"Deep\"\nextends = \"sea\"\n[radius]\nmd = 10\n"), EXAMPLE, ("notes.txt", "no theme")]);
+        let all = own_themes(&folder.0);
+        assert_eq!(all.iter().map(|t| (t.name.as_str(), t.id.as_str())).collect::<Vec<_>>(), [("Deep", "deep.toml"), ("My theme", "my-theme.toml"), ("sea", "sea.toml")]);
+        let (deep, dark) = (all[0].theme.as_ref().unwrap(), shipped("dark").unwrap());
+        assert_eq!((deep.mode, deep.accent.fill, deep.radius.md, deep.radius.sm), (Mode::Dark, crate::Color::parse("#2f7d6b").unwrap(), 10., dark.radius.sm));
+        assert_eq!(deep.size.md.radius, 10., "a corner that refers to the changed one follows");
+        assert_eq!(all[1].theme.as_ref().unwrap().mode, Mode::Light);
+    }
+
+    #[test]
+    fn a_mistake_names_its_line_and_key_and_never_crashes() {
+        assert_eq!(faults("value", "extends = \"light\"\n[text]\nprimary = \"blu\"\n"), "mine.toml:3: text.primary: there is no \"blu\" to refer to");
+        assert_eq!(faults("key", "extends = \"light\"\n[text]\nprimry = \"#fff\"\n"), "mine.toml:3: text.primry: no such token (did you mean \"text.primary\"?)");
+        assert_eq!(faults("size", "extends = \"light\"\n[font.size]\nbody = 0\n"), "mine.toml:3: font.size.body: 0 is out of range (6 to 64)");
+        assert_eq!(faults("huge", "extends = \"light\"\n[radius]\nmd = 1e12\n"), "mine.toml:3: radius.md: 1000000000000 is out of range (0 to 2000)");
+        assert!(faults("whole", "name = \"X\"\n").contains("extends = \"light\""), "it says how to begin");
+        assert!(faults("classic", "extends = \"classic-light\"\n").contains("extends = \"light\""));
+        assert!(faults("docked", "extends = \"light\"\n[panel]\nstyle = \"docked\"\n").contains("mine.toml:3: panel.style: must stay"));
+        assert!(faults("circle", "extends = \"mine\"\n").contains("extends"));
+        assert!(faults("broken", "extends = \"light\n").starts_with("mine.toml:1: "));
+    }
+
+    #[test]
+    fn only_files_in_the_folder_are_read() {
+        let folder = Folder::new("paths", &[("mine.toml", "extends = \"light\"\n")]);
+        assert!(own(&folder.0, "mine.toml").is_some());
+        for id in ["../mine.toml", "/etc/passwd", "mine", "none.toml", ""] {
+            assert!(own(&folder.0, id).is_none(), "{id}");
+        }
+        std::fs::write(folder.0.join("bytes.toml"), [0xff, 0xfe, 0x00]).unwrap();
+        assert!(own(&folder.0, "bytes.toml").unwrap().theme.unwrap_err().to_string().contains("plain text"));
+    }
+}

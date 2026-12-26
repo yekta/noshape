@@ -1,15 +1,16 @@
 //! The tokens. A field's key in a theme file is its path, with dashes: `Theme::view3d.plane.outline` is `outline` under
 //! `[view3d.plane]`. To add one, add the field here and its value to the theme files that extend nothing.
 
+use crate::listed::{Kind, Listed};
 use crate::parse::{HexMap, Reader, ShadowLayer, Token, join};
 use crate::Color;
 
 macro_rules! tokens {
-    ($(#[$meta:meta])* $name:ident { $($(#[$doc:meta])* $field:ident: $ty:ty),* $(,)? }) => {
-        $(#[$meta])*
+    ($(#[doc = $about:literal])* $name:ident { $($(#[doc = $doc:literal])* $field:ident: $ty:ty),* $(,)? }) => {
+        $(#[doc = $about])*
         #[derive(Clone, Debug, PartialEq)]
         pub struct $name {
-            $($(#[$doc])* pub $field: $ty),*
+            $($(#[doc = $doc])* pub $field: $ty),*
         }
 
         impl Token for $name {
@@ -17,13 +18,18 @@ macro_rules! tokens {
                 $(let $field = <$ty as Token>::read(r, &join(key, stringify!($field)));)*
                 Some(Self { $($field: $field?),* })
             }
+
+            fn list(key: &str, says: &str, out: &mut Vec<Listed>) {
+                out.push(Listed::group(key, says, concat!($($about),*)));
+                $(<$ty as Token>::list(&join(key, stringify!($field)), concat!($($doc),*), out);)*
+            }
         }
     };
 }
 
 macro_rules! choices {
-    ($(#[$meta:meta])* $name:ident { $($variant:ident = $text:literal),* $(,)? }) => {
-        $(#[$meta])*
+    ($(#[doc = $about:literal])* $name:ident { $($variant:ident = $text:literal),* $(,)? }) => {
+        $(#[doc = $about])*
         #[derive(Clone, Copy, Debug, PartialEq, Eq)]
         pub enum $name {
             $($variant),*
@@ -33,6 +39,10 @@ macro_rules! choices {
             fn read(r: &mut Reader, key: &str) -> Option<Self> {
                 r.choice(key, &[$(($text, $name::$variant)),*])
             }
+
+            fn list(key: &str, says: &str, out: &mut Vec<Listed>) {
+                out.push(Listed::token(key, says, concat!($($about),*), Kind::Choice(&[$($text),*])));
+            }
         }
     };
 }
@@ -41,6 +51,7 @@ tokens! {
     Theme {
         /// Shown where themes are chosen.
         name: String,
+        /// Whether it is a light or a dark theme: what stays light in a dark one, and which drawn art fits.
         mode: Mode,
         surface: Surface,
         state: State,
@@ -120,6 +131,7 @@ choices! {
 tokens! { PanelLook { style: PanelStyle } }
 tokens! {
     BooleanLook {
+        /// What a yes or no setting is drawn as.
         style: BooleanStyle,
         /// Of a checkbox and its label.
         radius: f32,
@@ -161,9 +173,13 @@ tokens! {
     ShellLook {
         /// The room each part takes, a floating one's margins included.
         navbar: f32,
+        /// The toolbar's height.
         toolbar: f32,
+        /// The left strip's width.
         rail: f32,
+        /// The width of the feature list.
         list: f32,
+        /// The height of the row of tabs.
         tabs: f32,
         /// Left of the first and right of the last floating part.
         side: f32,
@@ -173,6 +189,7 @@ tokens! {
         rail_fill: Color,
         rail_on: Color,
         rail_ink: Color,
+        /// A button's size in the strips.
         rail_button: f32,
         /// The right strip's buttons beside the one whose panel is open, and their outline.
         strip_other: Color,
@@ -182,6 +199,7 @@ tokens! {
         brand_ink: Color,
         brand_mark: f32,
         brand_gap: f32,
+        /// The text size of the document's name.
         name: f32,
         name_weight: f32,
         /// Where a notice stands, from the window's top.
@@ -266,6 +284,7 @@ tokens! {
         marks: MarkStyle,
         size: f32,
         radius: f32,
+        /// ✓ at rest.
         accept: Color,
         accept_hover: Color,
         accept_pressed: Color,
@@ -273,6 +292,7 @@ tokens! {
         accept_off: Color,
         /// Of the whole button while OK can't be pressed.
         off_opacity: f32,
+        /// ✕ at rest.
         cancel: Color,
         cancel_hover: Color,
         cancel_pressed: Color,
@@ -304,6 +324,7 @@ tokens! {
         knob_shadow: Vec<ShadowLayer>,
         /// While the slider is still.
         knob_shadow_off: Vec<ShadowLayer>,
+        /// The help button's sign.
         help: Color,
         button: FootButton,
     }
@@ -332,15 +353,18 @@ tokens! {
         form_line: Color,
         /// Under its header and over its buttons.
         rule: Color,
+        /// The title row's height.
         header: f32,
         left: f32,
         right: f32,
+        /// The title's text size.
         title: f32,
         weight: f32,
         ink: Color,
         /// The title on the Documents page.
         page_weight: f32,
         page_ink: Color,
+        /// The size of its ✕ button.
         close: f32,
         close_radius: f32,
         close_mark: Color,
@@ -382,7 +406,9 @@ tokens! {
         side: f32,
         /// A row's height, and a value's, a pick's or a list's in it; with 0 each kind of row has its own.
         row: f32,
+        /// The height of a value, a pick or a list in a row; 0: each kind has its own.
         cell: f32,
+        /// The text size of a value's name.
         name: f32,
         name_ink: Color,
         /// A result with its unit in one text.
@@ -391,6 +417,7 @@ tokens! {
         /// Under a result while it is typed over.
         edit: Color,
         number_face: NumberFace,
+        /// The text size of a number.
         number: f32,
         number_weight: f32,
         number_line: Color,
@@ -398,11 +425,16 @@ tokens! {
         picked: Color,
         picked_ink: Color,
         picked_row: Color,
+        /// The width of X, Y and Z before their values.
         axis: f32,
         axis_ink: Color,
+        /// The X value's letter.
         x: Color,
+        /// The Y value's letter.
         y: Color,
+        /// The Z value's letter.
         z: Color,
+        /// The background of the row at the foot.
         foot: Color,
         picks: MeasurePicks,
         select: MeasureSelect,
@@ -414,27 +446,48 @@ choices! {
 }
 tokens! {
     /// The field of what is measured: its name, then a row for each pick.
-    MeasurePicks { radius: f32, line: Color, active: Color, rest: Color, fill: Color, ink: Color, name_empty: f32, name: f32, text: f32, stripe: Color }
+    MeasurePicks {
+        radius: f32,
+        line: Color,
+        active: Color,
+        rest: Color,
+        fill: Color,
+        ink: Color,
+        /// The text size of its name while nothing is picked.
+        name_empty: f32,
+        /// The text size of its name above the picks.
+        name: f32,
+        text: f32,
+        /// Every other pick's background.
+        stripe: Color,
+    }
 }
 tokens! {
     /// The appearance editor: colours to choose from, a slider, small fields.
     AppearanceLook {
+        /// What the colours lie on.
         ground: Color,
         /// Around a colour, and under one that is see-through.
         frame: Color,
         swatch_radius: f32,
+        /// Around the colour in use.
         taken: Color,
         tab_line: Color,
+        /// The names of its fields.
         label: Color,
         ink: Color,
         text: f32,
         line: Color,
+        /// The line of a field being typed in.
         edit: Color,
         track: Color,
         knob: Color,
         knob_line: Color,
+        /// The + that keeps a colour.
         add: Color,
+        /// The ring where the mixer's colour is.
         pick: Color,
+        /// The ✕ that takes a kept colour away.
         cross: Color,
     }
 }
@@ -454,14 +507,45 @@ tokens! {
         plane: SectionPlane,
     }
 }
-tokens! { SectionPlane { fill: Color, frame: Color, radius: f32, dot: Color, line: Color, ink: Color, accept: Color } }
+tokens! {
+    SectionPlane {
+        fill: Color,
+        /// Its outline.
+        frame: Color,
+        radius: f32,
+        /// The mark of the plane it asks for.
+        dot: Color,
+        line: Color,
+        ink: Color,
+        /// Its ✓.
+        accept: Color,
+    }
+}
 tokens! {
     /// The drawing's floating dialogs.
-    DrawingDialog { shadow: Vec<ShadowLayer>, line: Color, accept: Color, apply: Color, accept_off: Color, text: f32, picks: DrawingPicks }
+    DrawingDialog {
+        shadow: Vec<ShadowLayer>,
+        line: Color,
+        /// Its ✓.
+        accept: Color,
+        /// Its button that applies and stays open.
+        apply: Color,
+        accept_off: Color,
+        text: f32,
+        picks: DrawingPicks,
+    }
 }
 tokens! {
     /// The field of what is picked, in a drawing's dialog. `rule` stands under the setting after it.
-    DrawingPicks { radius: f32, line: Color, fill: Color, name: f32, rule: Color }
+    DrawingPicks {
+        radius: f32,
+        line: Color,
+        fill: Color,
+        /// The text size of its name.
+        name: f32,
+        /// The line under the setting after it.
+        rule: Color,
+    }
 }
 tokens! { MeasureSelect { radius: f32, fill: Color, line: Color, text: f32, ink: Color, arrow: Color } }
 
@@ -475,6 +559,7 @@ tokens! {
         bare_width: f32,
         bare_height: f32,
         bare_left: f32,
+        /// The width of the part one drags it by.
         grip: f32,
         height: f32,
         field_height: f32,
@@ -521,7 +606,15 @@ tokens! {
     }
 }
 
-tokens! { NoticeTone { fill: Color, line: Color, text: Color, close: Color } }
+tokens! {
+    NoticeTone {
+        fill: Color,
+        line: Color,
+        text: Color,
+        /// Its ✕.
+        close: Color,
+    }
+}
 
 tokens! {
     /// A dialog's or page's buttons with a label.
@@ -600,6 +693,7 @@ tokens! {
         hover: Color,
         /// The row in use, in menus that mark it with a fill.
         checked: Color,
+        /// The line between groups of commands.
         separator: Color,
         /// A button's menu: the text's colour and the least width.
         dropdown_text: Color,
@@ -625,18 +719,24 @@ tokens! { MenuOn { fill: Color, text: Color } }
 tokens! {
     /// The Documents page.
     StartLook {
+        /// The page that lists the documents.
         page: Color,
         page_line: Color,
         page_radius: f32,
         page_gap: f32,
+        /// The ground around the page.
         bar: Color,
         bar_line: Color,
+        /// The panel of details beside the page.
         side: Color,
         side_line: Color,
+        /// The text size of small notes.
         caption: f32,
+        /// The text size of the page's title.
         title: f32,
         title_weight: f32,
         quiet: Color,
+        /// The line between the page and the panels beside it.
         split: Color,
         split_line: f32,
         nav: StartNav,
@@ -703,10 +803,14 @@ tokens! {
         head_ink: Color,
         head_line: Color,
         head_hover: Color,
+        /// The line one drags to make a column wider.
         divider: Color,
         divider_width: f32,
+        /// The arrow of the column it is sorted by.
         sort: Color,
+        /// The arrow's other direction.
         sort_other: Color,
+        /// The arrow of a column under the pointer that isn't sorted by.
         sort_idle: Color,
     }
 }
@@ -714,9 +818,11 @@ tokens! {
 tokens! {
     StartTile {
         radius: f32,
+        /// A folder's picture.
         folder: Color,
         fill: Color,
         line: Color,
+        /// The ground behind a document's picture.
         picture: Color,
         shadow: Vec<ShadowLayer>,
     }
@@ -725,12 +831,15 @@ tokens! {
 tokens! {
     /// The panel beside the page: details, properties, versions, notes.
     StartPanel {
+        /// The text size of the document's name.
         name: f32,
         name_weight: f32,
+        /// The text size of a section's heading.
         heading: f32,
         heading_line: f32,
         heading_weight: f32,
         heading_ink: Color,
+        /// The text size of a value.
         value: f32,
         value_weight: f32,
         line: Color,
@@ -798,7 +907,7 @@ tokens! {
     EmptyLook {
         art: EmptyArt,
         art_size: f32,
-        /// The picture of a panel, where Classic has a size for each.
+        /// The picture of a panel, for each place alike.
         panel_art: f32,
         art_ink: Color,
         gap: f32,
@@ -817,15 +926,19 @@ tokens! {
         /// Over what is there already.
         veil: Color,
         ring: Color,
+        /// The part of the ring that turns.
         arc: Color,
         /// The ring's radius, as a share of its box.
         radius: f32,
         /// The ring's width, as a share of its radius.
         stroke: f32,
+        /// The turning part's ends.
         ends: ArcEnds,
         /// The box of a page's ring, of a list row's and of the one over the 3D view.
         large: f32,
+        /// The box of a list row's ring.
         small: f32,
+        /// The box of the ring over the 3D view.
         view: f32,
         /// From the page's ring to its text.
         gap: f32,
@@ -844,7 +957,9 @@ tokens! {
         bar_fill: Color,
         /// The steps of a running job.
         done: Color,
+        /// A step still to come.
         waiting: Color,
+        /// A step that went wrong.
         failed: Color,
     }
 }
@@ -876,6 +991,7 @@ tokens! {
         raised: Color,
         /// Fields, dropdowns, the track of segmented tabs.
         control: Color,
+        /// The fill of tooltips.
         tooltip: Color,
         /// Over the window behind a modal dialog.
         backdrop: Color,
@@ -895,13 +1011,17 @@ tokens! {
 
 tokens! {
     Text {
+        /// Everything that is read first.
         primary: Color,
+        /// Notes, units, labels beside a value.
         secondary: Color,
         /// Placeholders, counts, rolled-back features.
         faint: Color,
+        /// On `accent.fill` and the other solid tones.
         on_accent: Color,
         /// On `state.selected`.
         selected: Color,
+        /// What opens something when clicked.
         link: Color,
     }
 }
@@ -917,12 +1037,19 @@ tokens! {
         secondary_line: Color,
         /// One quiet glyph or bar on its own: an empty page's art, a workflow's links, a scrollbar under the pointer.
         quiet: Color,
+        /// A part that stands out.
         accent: Color,
+        /// A tick or another good sign.
         success: Color,
+        /// A warning sign.
         warning: Color,
+        /// A fault, or something that deletes.
         danger: Color,
+        /// The X axis.
         axis_x: Color,
+        /// The Y axis.
         axis_y: Color,
+        /// The Z axis.
         axis_z: Color,
     }
 }
@@ -960,14 +1087,17 @@ tokens! {
 
 tokens! {
     Opacity {
+        /// An icon or a control that can't be used.
         disabled: f32,
         /// Text, or a control with a label, that can't be used: it can still be read.
         label: f32,
+        /// Something hidden or suppressed that is still listed.
         muted: f32,
         /// An item being dragged.
         ghost: f32,
         /// A chip's fill, made from the colour it stands for.
         soft: f32,
+        /// What lies over the window behind a modal dialog.
         backdrop: f32,
     }
 }
@@ -976,6 +1106,7 @@ tokens! {
     Font {
         /// Families in order: the first that has the character.
         ui: Vec<String>,
+        /// The same for measured values and code.
         mono: Vec<String>,
         size: FontSize,
         weight: FontWeight,
@@ -986,30 +1117,69 @@ tokens! {
 tokens! {
     /// In points.
     FontSize {
+        /// Notes, badges, a shortcut's keys.
         caption: f32,
+        /// Labels and small buttons.
         label: f32,
+        /// All other text.
         body: f32,
+        /// A dialog's or panel's title.
         title: f32,
+        /// A page's heading.
         heading: f32,
     }
 }
 
-tokens! { FontWeight { regular: f32, medium: f32, bold: f32 } }
+tokens! {
+    FontWeight {
+        /// All other text.
+        regular: f32,
+        /// Labels, buttons, titles.
+        medium: f32,
+        /// Headings.
+        bold: f32,
+    }
+}
 
 tokens! {
     /// Line heights, as a multiple of the font size.
-    FontLine { tight: f32, normal: f32 }
+    FontLine {
+        /// One line in a control.
+        tight: f32,
+        /// Text of several lines.
+        normal: f32,
+    }
 }
 
-tokens! { Space { xxs: f32, xs: f32, sm: f32, md: f32, lg: f32, xl: f32 } }
+tokens! {
+    Space {
+        /// Between the shapes of neighbours.
+        xxs: f32,
+        /// Between an icon and its name in small places; around the rows of a menu.
+        xs: f32,
+        /// Between the parts of one control, and between settings.
+        sm: f32,
+        /// At the sides of a panel's rows.
+        md: f32,
+        /// At the sides of a dialog.
+        lg: f32,
+        /// Between the sections of a page.
+        xl: f32,
+    }
+}
 
 tokens! {
     /// The rounding's steps; what wraps an item adds its room (`radius.md + menu.inset`).
     Radius {
+        /// Items of the size `size.xs`.
         xs: f32,
+        /// Items of the size `size.sm`.
         sm: f32,
+        /// Items of the size `size.md`.
         md: f32,
+        /// Items of the size `size.lg`.
         lg: f32,
+        /// Items of the size `size.xl`.
         xl: f32,
         /// Round things.
         full: f32,
@@ -1043,13 +1213,19 @@ tokens! {
         lg: Step,
         /// Dialog headers, large tiles' foot.
         xl: Step,
+        /// A button's or field's height.
         control: f32,
+        /// The same for small ones.
         control_small: f32,
         row: f32,
+        /// The toolbar's height.
         toolbar: f32,
+        /// The width of the strips of buttons at the window's sides.
         rail: f32,
+        /// An icon in a field or row.
         icon_small: f32,
         icon: f32,
+        /// A tool's icon in the toolbar.
         icon_tool: f32,
         border: f32,
         focus_ring: f32,
@@ -1062,20 +1238,30 @@ tokens! {
     Shadow {
         /// A raised part of a control: a switch's thumb, the chosen tab.
         control: Vec<ShadowLayer>,
+        /// Floating panels, the toolbar, feature dialogs.
         panel: Vec<ShadowLayer>,
         /// Menus, popovers.
         popup: Vec<ShadowLayer>,
+        /// Modal dialogs.
         dialog: Vec<ShadowLayer>,
     }
 }
 
 tokens! {
-    /// In milliseconds. Hover delays are behaviour and aren't here.
-    Motion { fast: f32, normal: f32, slow: f32 }
+    /// In milliseconds. Nothing in the app moves with these yet: states switch at once, and hover delays are behaviour.
+    Motion {
+        /// A panel or menu that moves.
+        fast: f32,
+        /// A page or a longer way.
+        normal: f32,
+        /// The longest.
+        slow: f32,
+    }
 }
 
 tokens! {
     View3d {
+        /// Behind the parts.
         background: Color,
         /// The gray around a drawing's sheet.
         sheet_surround: Color,
@@ -1130,12 +1316,14 @@ tokens! {
 
 tokens! {
     Edge {
+        /// A part's edges in the shaded modes.
         shaded: Color,
         /// In the hidden-line and wireframe modes.
         unshaded: Color,
-            /// The edges behind a part, shaded and unshaded.
-            hidden: Color,
-            hidden_unshaded: Color,
+        /// The edges behind a part, shaded and unshaded.
+        hidden: Color,
+        /// The same in the hidden-line modes.
+        hidden_unshaded: Color,
         /// "Highlight boundary edges": a surface's open edges.
         boundary: Color,
         /// Around a part that a feature removes.
@@ -1144,9 +1332,11 @@ tokens! {
         ink: f32,
         /// A part's edges: this colour plus a share of the part's own (in linear light).
         part_base: Color,
+        /// How much of the part's own colour its edges take.
         part_share: f32,
         /// The same on a very dark part.
         dark_part_base: Color,
+        /// How much of the part's own colour they take there.
         dark_part_share: f32,
     }
 }
@@ -1161,7 +1351,15 @@ tokens! {
     }
 }
 
-tokens! { Marker { disc: Color, ring: Color, center: Color } }
+tokens! {
+    Marker {
+        /// Its fill.
+        disc: Color,
+        ring: Color,
+        /// The point in its middle.
+        center: Color,
+    }
+}
 
 tokens! {
     Plane {
@@ -1177,7 +1375,7 @@ tokens! {
         selected_text: Color,
         /// The same for a plane picked in an open dialog's field.
         picked: Color,
-        /// The corners' radius, a share of the shorter side; 0: square corners and today's border.
+        /// The corners' radius, a share of the shorter side; 0: square corners.
         corner: f32,
         /// The border's width in px.
         width: f32,
@@ -1185,7 +1383,7 @@ tokens! {
         handle: Color,
         handle_hover: Color,
         handle_rim: Color,
-        /// Its width in px without the rim; 0: Classic's open ring.
+        /// Its width in px without the rim; 0: an open ring.
         handle_size: f32,
     }
 }
@@ -1204,21 +1402,29 @@ tokens! {
 tokens! {
     /// The box dragged over the view: its line's colour, and how strong the line and the pixel beside it are.
     SelectBox {
+        /// Dragged to the right: takes what lies wholly inside.
         window: Color,
+        /// Dragged to the left: takes what it touches.
         crossing: Color,
+        /// Zoom to window.
         zoom: Color,
         line: f32,
+        /// How strong the pixel beside the line is.
         soft: f32,
     }
 }
 
 tokens! {
     SketchLines {
+        /// Lines that can't move any more.
         defined: Color,
+        /// Lines that can still move.
         under_defined: Color,
         /// The open sketch's frame, and its name on that.
         frame: Color,
+        /// The open sketch's name, on its frame.
         name: Color,
+        /// Lines whose constraints contradict each other.
         conflict: Color,
         /// Sketches that aren't being edited, and wire bodies.
         inactive: Color,
@@ -1231,10 +1437,19 @@ tokens! {
     }
 }
 
-tokens! { Dimension { driving: Color, driven: Color,
-            /// The lines of the one under the pointer, and of a picked one.
-            hover: Color,
-            selected: Color, callout: Color } }
+tokens! {
+    Dimension {
+        /// One that sets a size.
+        driving: Color,
+        /// One that only shows a size.
+        driven: Color,
+        /// The lines of the one under the pointer, and of a picked one.
+        hover: Color,
+        selected: Color,
+        /// A hole's callout.
+        callout: Color,
+    }
+}
 
 tokens! {
     /// What one drags in the 3D view: arrows, rings, the move triad, a section's handles.
@@ -1247,17 +1462,38 @@ tokens! {
     }
 }
 
-tokens! { Stroke { outline: Color, middle: Color } }
+tokens! {
+    Stroke {
+        outline: Color,
+        /// Between its outlines.
+        middle: Color,
+    }
+}
 
 tokens! {
     /// A mate's sign: its coloured part, that of an inactive mate, and the square behind a hovered or selected one.
     /// `paper` and `ink` are its white parts and its strokes, and a connector's disc.
-    MateSign { fill: Color, inactive: Color, paper: Color, ink: Color, hover: Color, selected: Color, hover_on_selected: Color }
+    MateSign {
+        fill: Color,
+        /// The coloured part of a mate that is off.
+        inactive: Color,
+        /// Its white parts.
+        paper: Color,
+        ink: Color,
+        hover: Color,
+        selected: Color,
+        hover_on_selected: Color,
+    }
 }
 
 tokens! {
     /// What only one of two compared versions has.
-    CompareLook { base: Color, target: Color }
+    CompareLook {
+        /// Only the older one has it.
+        base: Color,
+        /// Only the newer one has it.
+        target: Color,
+    }
 }
 
 tokens! {
@@ -1271,6 +1507,7 @@ tokens! {
         center: Color,
         /// The other members of a group of annotations, and the glow round them.
         group: Color,
+        /// The glow round them.
         group_halo: Color,
         /// The rim of a selected annotation's diamonds.
         rim: Color,
@@ -1282,6 +1519,7 @@ tokens! {
         mark: Color,
         /// The point under the pointer, and for the tools that only take points, with a rim.
         snap: Color,
+        /// The same for tools that only take points.
         point: Color,
         point_rim: Color,
         /// Where a note's leader takes hold: a point, or somewhere on a line.
@@ -1289,23 +1527,32 @@ tokens! {
         on_line: Color,
         /// The line that the pointer keeps to, and the cross on it.
         guide: Color,
+        /// The cross on it.
         guide_cross: Color,
         /// A view being placed: its lines, a detail's, and its frame.
         ghost: Color,
+        /// A detail view's lines.
         ghost_detail: Color,
+        /// Its frame.
         ghost_frame: Color,
         /// The cells of a table: while dragging over them, and selected.
         cells_dragged: Color,
+        /// A table's selected cells.
         cells: Color,
         /// What can't be done here, and an annotation that has lost its reference.
         error: Color,
+        /// An annotation that has lost its reference.
         dangling: Color,
     }
 }
 
 tokens! {
     /// The preview of a body that a Remove or Intersect cuts with.
-    ToolBody { fill: Color, failed: Color }
+    ToolBody {
+        fill: Color,
+        /// The same when the feature failed.
+        failed: Color,
+    }
 }
 
 tokens! {
@@ -1320,17 +1567,33 @@ tokens! {
 
 tokens! {
     /// What FeatureScript's debug() shows.
-    Debug3d { line: Color, point: Color }
+    Debug3d {
+        line: Color,
+        /// A point it shows.
+        point: Color,
+    }
 }
 
-tokens! { Axes { x: Color, y: Color, z: Color } }
+tokens! {
+    Axes {
+        /// The X axis.
+        x: Color,
+        /// The Y axis.
+        y: Color,
+        /// The Z axis.
+        z: Color,
+    }
+}
 
 tokens! {
     ViewCube {
+        /// Its six faces.
         face: Color,
         /// Edges, corners and arrows.
         frame: Color,
+        /// What the pointer is on.
         highlight: Color,
+        /// The faces' names.
         label: Color,
         solid: SolidCube,
     }
@@ -1339,13 +1602,17 @@ tokens! {
 tokens! {
     /// The new look's bevelled cube; its axes are `view3d.axis`.
     SolidCube {
+        /// A face in the light.
         lit: Color,
+        /// A face in the shade.
         shade: Color,
         /// How much light the bevels catch.
         rim: f32,
         outline: Color,
+        /// The faces' names.
         label: Color,
         hover: Color,
+        /// A small piece (an edge, a corner) under the pointer.
         hover_strong: Color,
         arrow: Color,
     }
@@ -1353,19 +1620,40 @@ tokens! {
 
 tokens! {
     /// The default parts' colours, in the order parts get them.
-    PartColors { first: Color, second: Color, third: Color, fourth: Color, fifth: Color, sixth: Color, seventh: Color, eighth: Color }
+    PartColors {
+        /// The first part.
+        first: Color,
+        /// The second part.
+        second: Color,
+        /// The third part.
+        third: Color,
+        /// The fourth part.
+        fourth: Color,
+        /// The fifth part.
+        fifth: Color,
+        /// The sixth part.
+        sixth: Color,
+        /// The seventh part.
+        seventh: Color,
+        /// The eighth part.
+        eighth: Color,
+    }
 }
 
 tokens! {
     /// The light on parts, in shares of a part's own colour.
     Light3d {
-        /// How much of this light shows; 0: Classic's one light.
+        /// How much of this light shows; 0: one plain light.
         soft: f32,
+        /// From above.
         sky: f32,
+        /// Thrown back from below.
         ground: f32,
+        /// The main light.
         key: f32,
         /// How far the key light reaches round a part.
         wrap: f32,
+        /// The light that softens the shadows.
         fill: f32,
         rim: f32,
         /// How much of the preferences' specular light shines, so that a pale part doesn't burn out to white.
@@ -1377,7 +1665,15 @@ tokens! {
 
 tokens! {
     /// A cut face: its outline's share of the part's colour and ink, its hatch and the section plane's tint over it.
-    SectionFace { edge: f32, ink: f32, hatch: f32, tint: f32 }
+    SectionFace {
+        edge: f32,
+        /// How dark the outline is.
+        ink: f32,
+        /// How strong the hatch is.
+        hatch: f32,
+        /// How strong the plane's colour over it is.
+        tint: f32,
+    }
 }
 
 tokens! {
@@ -1390,7 +1686,9 @@ tokens! {
     SketchTool {
         ink: Color,
         arrow: Color,
+        /// The geometry being drawn.
         preview: Color,
+        /// The path being trimmed.
         path: Color,
         /// The dashes and squares that show what a point lines up with.
         inference: Color,
@@ -1440,6 +1738,10 @@ macro_rules! bridge {
             fn read(r: &mut Reader, key: &str) -> Option<Self> {
                 $(let $field = Color::read(r, &join(key, stringify!($field)));)*
                 Some(Self { $($field: $field?),* })
+            }
+
+            fn list(key: &str, _: &str, out: &mut Vec<Listed>) {
+                out.push(Listed::follows(key));
             }
         }
     };

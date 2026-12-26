@@ -1,0 +1,1670 @@
+<!-- Written from crates/theme by `UPDATE_DOCS=1 cargo test -p noshape-theme`: don't edit by hand. -->
+
+# Themes of your own
+
+Preferences > Theming chooses the look: New, Classic, or a theme of your own. A theme is a text file ending in `.toml` in the folder
+`themes` of Noshape's settings folder; "Open the themes folder" on that page shows it. It appears in the list by its `name`.
+
+- `extends = "light"` or `extends = "dark"` says which look it changes. Name only what you change; the rest stays, and follows: what
+  refers to a colour you changed changes with it. A theme may also extend another file in the folder, by its name without `.toml`.
+- Saving the file changes the open app at once. A mistake is reported with its line and key, and the last good look stays.
+- **Colours** are `"#rrggbb"`, or another key's name (`"accent.fill"`, `"grey.200"` of the palette), with an opacity after a slash:
+  `"accent.fill / 40%"`.
+- **Numbers** are points (at 200 % two pixels each), or a sum of keys and numbers: `"radius.md + 4"`. They can't be negative; text is 6 to 64,
+  a weight 100 to 900, an opacity 0 to 1.
+- **Shadows** are lists of layers: `[{ y = 1, blur = 2, color = "black / 8%" }]`, each with `x`, `y`, `blur`, `spread` and `color`. `[]` is none.
+- **Fonts** are lists of families, `["Inter"]`: the first counts, and must be installed.
+- Pick distances, hover delays and where a drag starts are behaviour, not look: no theme changes them.
+
+An example:
+
+```toml
+# A theme of your own: name only what you change, everything else stays as in the theme it extends.
+# Save this file and the open app shows it at once. A mistake is reported with its line and key, and the last good look stays.
+# Every key and what it does: docs/THEMES.md.
+name = "My theme"
+extends = "light"     # or "dark"
+
+# Colours are "#rrggbb", or another key's name, with an opacity if you like: "accent.fill / 40%".
+[accent]
+fill = "#2f7d6b"
+
+# Corners, in points. What wraps a shape follows by itself.
+[radius]
+sm = 6
+md = 8
+lg = 12
+
+# The first font that is installed counts.
+#[font]
+#ui = ["Inter"]
+```
+
+## Palette
+
+The colours the other keys refer to. Change one here and everything drawn with it follows; you can add names of your own.
+
+| Key | Light | Dark |
+|---|---|---|
+| `palette.amber.200` | `#f0d49a` | `#f0ce8a` |
+| `palette.amber.400` |  | `#e0a03a` |
+| `palette.amber.50` | `#fdf3df` |  |
+| `palette.amber.600` | `#b26a00` |  |
+| `palette.amber.700` |  | `#7a571f` |
+| `palette.amber.800` | `#7d4a00` |  |
+| `palette.amber.900` |  | `#3a2d17` |
+| `palette.black` | `#000000` |  |
+| `palette.blue.200` | `#c0d0ec` | `#aac4f3` |
+| `palette.blue.400` |  | `#6c97e6` |
+| `palette.blue.50` | `#e9eef7` |  |
+| `palette.blue.500` | `#4474c9` |  |
+| `palette.blue.600` | `#2f5cad` |  |
+| `palette.blue.700` |  | `#3c5a92` |
+| `palette.blue.800` | `#1d3f75` |  |
+| `palette.blue.900` |  | `#25314a` |
+| `palette.green.200` | `#b3dcc0` | `#9bd9b1` |
+| `palette.green.400` |  | `#4fb477` |
+| `palette.green.50` | `#e6f4ea` |  |
+| `palette.green.600` | `#23824a` |  |
+| `palette.green.700` |  | `#2f6b47` |
+| `palette.green.800` | `#17613a` |  |
+| `palette.green.900` |  | `#1c3627` |
+| `palette.grey.100` | `#f3f3f4` | `#ededef` |
+| `palette.grey.150` | `#ececee` | `#e0e0e3` |
+| `palette.grey.200` | `#e3e3e6` | `#c9c9ce` |
+| `palette.grey.300` | `#d3d3d8` | `#b4b4ba` |
+| `palette.grey.400` |  | `#9c9ca4` |
+| `palette.grey.50` | `#f8f8f9` | `#fafafa` |
+| `palette.grey.500` | `#86868d` | `#7e7e86` |
+| `palette.grey.600` | `#6a6a71` | `#4d4d54` |
+| `palette.grey.700` | `#54545a` | `#38383d` |
+| `palette.grey.800` | `#3e3e43` | `#2c2c30` |
+| `palette.grey.850` |  | `#232326` |
+| `palette.grey.900` | `#29292d` | `#161618` |
+| `palette.purple.600` | `#7a4bc2` | `#b392ec` |
+| `palette.red.200` | `#f0bebb` | `#f5b3af` |
+| `palette.red.400` |  | `#ea6a64` |
+| `palette.red.50` | `#fcebea` |  |
+| `palette.red.600` | `#cf3f3a` |  |
+| `palette.red.700` |  | `#8a3b38` |
+| `palette.red.800` | `#a12622` |  |
+| `palette.red.900` |  | `#422221` |
+| `palette.white` | `#ffffff` |  |
+
+## Every key
+
+Dark is empty where it is as in Light.
+
+### The theme
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `name` | Shown where themes are chosen. | `Light` | `Dark` |
+| `mode` | Whether it is a light or a dark theme: what stays light in a dark one, and which drawn art fits. One of `"light"`, `"dark"`. | `light` | `dark` |
+
+### surface
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `surface.app` | The window behind everything. | `grey.100` | `grey.900` |
+| `surface.panel` | Panels, toolbars, feature dialogs. | `white` | `grey.850` |
+| `surface.raised` | Menus, popovers, modal dialogs. | `white` | `grey.800` |
+| `surface.control` | Fields, dropdowns, the track of segmented tabs. | `grey.100` | `grey.800` |
+| `surface.tooltip` | The fill of tooltips. | `surface.raised` |  |
+| `surface.backdrop` | Over the window behind a modal dialog. | `black / opacity.backdrop` |  |
+
+### state
+
+Fills laid on a surface.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `state.hover` | While the pointer is on it. | `black / 5%` | `white / 6%` |
+| `state.pressed` | While pressed. | `black / 9%` | `white / 11%` |
+| `state.selected` | While selected. | `blue.50` | `blue.900` |
+| `state.related` | Belongs to the selected item: the sketch of a selected extrude. | `blue.500 / 5%` | `blue.400 / 9%` |
+
+### text
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `text.primary` | Everything that is read first. | `grey.900` | `grey.100` |
+| `text.secondary` | Notes, units, labels beside a value. | `grey.700` | `grey.300` |
+| `text.faint` | Placeholders, counts, rolled-back features. | `grey.600` | `grey.400` |
+| `text.on-accent` | On `accent.fill` and the other solid tones. | `white` | `grey.900` |
+| `text.selected` | On `state.selected`. | `blue.800` | `blue.200` |
+| `text.link` | What opens something when clicked. | `blue.600` | `blue.200` |
+
+### icon
+
+What an icon file's roles are drawn in.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `icon.primary` | What the tool makes or changes. | `grey.900` | `grey.100` |
+| `icon.secondary` | What was there before. | `#d1d1d1` | `#5e5e61` |
+| `icon.secondary-line` | The same for thin lines: the same tone in the new look, a stronger one in Classic. | `icon.secondary` |  |
+| `icon.quiet` | One quiet glyph or bar on its own: an empty page's art, a workflow's links, a scrollbar under the pointer. | `#a6a6ab` | `#808086` |
+| `icon.accent` | A part that stands out. | `blue.500` | `blue.400` |
+| `icon.success` | A tick or another good sign. | `success.fill` |  |
+| `icon.warning` | A warning sign. | `warning.fill` |  |
+| `icon.danger` | A fault, or something that deletes. | `danger.fill` |  |
+| `icon.axis-x` | The X axis. | `view3d.axis.x` |  |
+| `icon.axis-y` | The Y axis. | `view3d.axis.y` |  |
+| `icon.axis-z` | The Z axis. | `view3d.axis.z` |  |
+
+### border
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `border.subtle` | Dividers and panel outlines. | `grey.150` | `grey.700` |
+| `border.control` | A control's outline, where it says that something is a control. | `grey.500` |  |
+| `border.focus` | With the keyboard's focus. | `blue.500` | `blue.400` |
+
+### action
+
+The main button, and whatever is switched on.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `action.fill` | Background. | `grey.900` | `grey.100` |
+| `action.hover` | While the pointer is on it. | `grey.800` | `grey.200` |
+| `action.pressed` | While pressed. | `grey.700` | `grey.300` |
+| `action.text` | Text. | `white` | `grey.900` |
+
+### accent
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `accent.fill` | A solid badge or button; text on it is `text.on-accent`. | `blue.500` | `blue.400` |
+| `accent.soft` | An alert's or chip's background. | `blue.50` | `blue.900` |
+| `accent.outline` | Outline. | `blue.200` | `blue.700` |
+| `accent.text` | On `soft` and on panels. | `blue.800` | `blue.200` |
+
+### success
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `success.fill` | A solid badge or button; text on it is `text.on-accent`. | `green.600` | `green.400` |
+| `success.soft` | An alert's or chip's background. | `green.50` | `green.900` |
+| `success.outline` | Outline. | `green.200` | `green.700` |
+| `success.text` | On `soft` and on panels. | `green.800` | `green.200` |
+
+### warning
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `warning.fill` | A solid badge or button; text on it is `text.on-accent`. | `amber.600` | `amber.400` |
+| `warning.soft` | An alert's or chip's background. | `amber.50` | `amber.900` |
+| `warning.outline` | Outline. | `amber.200` | `amber.700` |
+| `warning.text` | On `soft` and on panels. | `amber.800` | `amber.200` |
+
+### danger
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `danger.fill` | A solid badge or button; text on it is `text.on-accent`. | `red.600` | `red.400` |
+| `danger.soft` | An alert's or chip's background. | `red.50` | `red.900` |
+| `danger.outline` | Outline. | `red.200` | `red.700` |
+| `danger.text` | On `soft` and on panels. | `red.800` | `red.200` |
+
+### info
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `info.fill` | A solid badge or button; text on it is `text.on-accent`. | `accent.fill` |  |
+| `info.soft` | An alert's or chip's background. | `accent.soft` |  |
+| `info.outline` | Outline. | `accent.outline` |  |
+| `info.text` | On `soft` and on panels. | `accent.text` |  |
+
+### opacity
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `opacity.disabled` | An icon or a control that can't be used. | `0.4` |  |
+| `opacity.label` | Text, or a control with a label, that can't be used: it can still be read. | `0.64` |  |
+| `opacity.muted` | Something hidden or suppressed that is still listed. | `0.6` |  |
+| `opacity.ghost` | An item being dragged. | `0.5` |  |
+| `opacity.soft` | A chip's fill, made from the colour it stands for. | `0.22` | `0.28` |
+| `opacity.backdrop` | What lies over the window behind a modal dialog. | `0.32` | `0.55` |
+
+### font
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `font.ui` | Families in order: the first that has the character. | `DM Sans` |  |
+| `font.mono` | The same for measured values and code. | `Inconsolata` |  |
+
+### font.size
+
+In points.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `font.size.caption` | Notes, badges, a shortcut's keys. | `11` |  |
+| `font.size.label` | Labels and small buttons. | `12` |  |
+| `font.size.body` | All other text. | `13` |  |
+| `font.size.title` | A dialog's or panel's title. | `14` |  |
+| `font.size.heading` | A page's heading. | `18` |  |
+
+### font.weight
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `font.weight.regular` | All other text. | `400` |  |
+| `font.weight.medium` | Labels, buttons, titles. | `500` |  |
+| `font.weight.bold` | Headings. | `600` |  |
+
+### font.line
+
+Line heights, as a multiple of the font size.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `font.line.tight` | One line in a control. | `1.2` |  |
+| `font.line.normal` | Text of several lines. | `1.4` |  |
+
+### space
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `space.xxs` | Between the shapes of neighbours. | `2` |  |
+| `space.xs` | Between an icon and its name in small places; around the rows of a menu. | `4` |  |
+| `space.sm` | Between the parts of one control, and between settings. | `8` |  |
+| `space.md` | At the sides of a panel's rows. | `12` |  |
+| `space.lg` | At the sides of a dialog. | `16` |  |
+| `space.xl` | Between the sections of a page. | `24` |  |
+
+### radius
+
+The rounding's steps; what wraps an item adds its room (`radius.md + menu.inset`).
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `radius.xs` | Items of the size `size.xs`. | `4` |  |
+| `radius.sm` | Items of the size `size.sm`. | `6` |  |
+| `radius.md` | Items of the size `size.md`. | `8` |  |
+| `radius.lg` | Items of the size `size.lg`. | `12` |  |
+| `radius.xl` | Items of the size `size.xl`. | `16` |  |
+| `radius.full` | Round things. | `999` |  |
+| `radius.small` | Checkboxes, chips, badges. | `radius.sm` |  |
+| `radius.control` | Buttons, fields, rows. | `radius.md` |  |
+| `radius.least` | The least a control's corner measures where the screen names its own. | `radius.md` |  |
+| `radius.popup` | Menus, popovers, tooltips. | `radius.md + menu.inset` |  |
+| `radius.panel` | Floating panels and dialogs. | `radius.md + space.sm` |  |
+
+### size.xs
+
+Key chips, badges, count marks. One size of an item: height, rounding, side room, text and icon go together.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `size.xs.height` | Height. | `20` |  |
+| `size.xs.radius` | Corner radius. | `radius.xs` |  |
+| `size.xs.side` | Room at the sides. | `6` |  |
+| `size.xs.text` | Text size. | `font.size.caption` |  |
+| `size.xs.icon` | Icon size. | `12` |  |
+
+### size.sm
+
+Table rows, chips in a field, small buttons inside a field or row. One size of an item: height, rounding, side room, text and icon go together.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `size.sm.height` | Height. | `28` |  |
+| `size.sm.radius` | Corner radius. | `radius.sm` |  |
+| `size.sm.side` | Room at the sides. | `8` |  |
+| `size.sm.text` | Text size. | `font.size.label` |  |
+| `size.sm.icon` | Icon size. | `14` |  |
+
+### size.md
+
+Buttons, fields, dropdowns, menu items, list and tree rows, tabs, tool and rail buttons. One size of an item: height, rounding, side room, text and icon go together.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `size.md.height` | Height. | `32` |  |
+| `size.md.radius` | Corner radius. | `radius.md` |  |
+| `size.md.side` | Room at the sides. | `10` |  |
+| `size.md.text` | Text size. | `font.size.body` |  |
+| `size.md.icon` | Icon size. | `18` |  |
+
+### size.lg
+
+Rows with two lines or a picture, section and panel headers. One size of an item: height, rounding, side room, text and icon go together.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `size.lg.height` | Height. | `40` |  |
+| `size.lg.radius` | Corner radius. | `radius.lg` |  |
+| `size.lg.side` | Room at the sides. | `12` |  |
+| `size.lg.text` | Text size. | `font.size.body` |  |
+| `size.lg.icon` | Icon size. | `18` |  |
+
+### size.xl
+
+Dialog headers, large tiles' foot. One size of an item: height, rounding, side room, text and icon go together.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `size.xl.height` | Height. | `48` |  |
+| `size.xl.radius` | Corner radius. | `radius.xl` |  |
+| `size.xl.side` | Room at the sides. | `16` |  |
+| `size.xl.text` | Text size. | `font.size.title` |  |
+| `size.xl.icon` | Icon size. | `18` |  |
+
+### size
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `size.control` | A button's or field's height. | `size.md.height` |  |
+| `size.control-small` | The same for small ones. | `size.sm.height` |  |
+| `size.row` | Row height. | `size.md.height` |  |
+| `size.toolbar` | The toolbar's height. | `size.md.height + space.sm + space.sm` |  |
+| `size.rail` | The width of the strips of buttons at the window's sides. | `size.md.height + space.sm + space.sm` |  |
+| `size.icon-small` | An icon in a field or row. | `size.sm.icon` |  |
+| `size.icon` | Icon size. | `size.md.icon` |  |
+| `size.icon-tool` | A tool's icon in the toolbar. | `24` |  |
+| `size.border` | Outline width. | `1` |  |
+| `size.focus-ring` | Focus: ring width. | `2` |  |
+| `size.item-gap` | Between the hover, pressed and selected shapes of neighbours; only drawn, their hit areas meet. | `2` |  |
+
+### shadow
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `shadow.control` | A raised part of a control: a switch's thumb, the chosen tab. | `{ blur = 2, color = black / 10%, y = 1 }` | `{ blur = 2, color = black / 30%, y = 1 }` |
+| `shadow.panel` | Floating panels, the toolbar, feature dialogs. | `{ blur = 2, color = black / 4%, y = 1 }, { blur = 16, color = black / 5%, y = 4 }` | `{ blur = 2, color = black / 20%, y = 1 }, { blur = 16, color = black / 20%, y = 4 }` |
+| `shadow.popup` | Menus, popovers. | `{ blur = 3, color = black / 8%, y = 1 }, { blur = 24, color = black / 12%, y = 8 }` | `{ blur = 3, color = black / 35%, y = 1 }, { blur = 24, color = black / 40%, y = 8 }` |
+| `shadow.dialog` | Modal dialogs. | `{ blur = 6, color = black / 8%, y = 2 }, { blur = 48, color = black / 18%, y = 16 }` | `{ blur = 6, color = black / 35%, y = 2 }, { blur = 48, color = black / 50%, y = 16 }` |
+
+### motion
+
+In milliseconds. Nothing in the app moves with these yet: states switch at once, and hover delays are behaviour.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `motion.fast` | A panel or menu that moves. | `90` |  |
+| `motion.normal` | A page or a longer way. | `150` |  |
+| `motion.slow` | The longest. | `240` |  |
+
+### panel
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `panel.style` | Panels against the window's edges, or floating over the canvas. One of `"docked"`, `"floating"`. | `floating` |  |
+
+### boolean
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `boolean.style` | What a yes or no setting is drawn as. One of `"checkbox"`, `"switch"`. | `switch` |  |
+| `boolean.radius` | Of a checkbox and its label. | `radius.small` |  |
+| `boolean.text` | Text size. | `font.size.body` |  |
+| `boolean.ink` | Text and icons. | `text.secondary` |  |
+| `boolean.ink-hover` | Text and icons, while the pointer is on it. | `text.primary` |  |
+| `boolean.line` | A checkbox's outline while it is off. | `border.control` |  |
+| `boolean.ring` | Ring. | `border.focus` |  |
+
+### field
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `field.style` | A field is a line under its value, or a filled box. One of `"underlined"`, `"filled"`. | `filled` |  |
+| `field.label` | A field's label beside it, or above it. One of `"inline"`, `"stacked"`. | `stacked` |  |
+| `field.picking` | A field of picks taking the next one. | `surface.panel` |  |
+
+### segment
+
+The track and the raised part of segmented tabs.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `segment.track` | Track. | `surface.app` |  |
+| `segment.thumb` | Raised part. | `surface.panel` | `grey.700` |
+
+### shell
+
+The document window around the 3D view.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `shell.navbar` | The room each part takes, a floating one's margins included. | `40` |  |
+| `shell.toolbar` | The toolbar's height. | `size.toolbar + shell.gap` |  |
+| `shell.rail` | The left strip's width. | `shell.side + size.rail` |  |
+| `shell.list` | The width of the feature list. | `248` |  |
+| `shell.tabs` | The height of the row of tabs. | `size.md.height + shell.side + shell.side` |  |
+| `shell.side` | Left of the first and right of the last floating part. | `12` |  |
+| `shell.gap` | Between floating parts. | `8` |  |
+| `shell.navbar-fill` | Navbar: background. | `surface.app` |  |
+| `shell.rail-fill` | Rail: background. | `surface.panel` |  |
+| `shell.rail-on` | Rail: while switched on or shown. | `state.pressed` |  |
+| `shell.rail-ink` | Rail: text and icons. | `icon.primary` |  |
+| `shell.rail-button` | A button's size in the strips. | `size.md.height` |  |
+| `shell.strip-other` | The right strip's buttons beside the one whose panel is open, and their outline. | `surface.panel` |  |
+| `shell.strip-line` | Strip: outline or dividing line. | `border.subtle` |  |
+| `shell.brand` | The app's name and the document's in the bar at the top. | `16` |  |
+| `shell.brand-ink` | Brand: text and icons. | `text.primary` |  |
+| `shell.brand-mark` | Brand: sign size. | `22` |  |
+| `shell.brand-gap` | Brand: room between its parts. | `5` |  |
+| `shell.name` | The text size of the document's name. | `15` |  |
+| `shell.name-weight` | Name: font weight. | `font.weight.medium` |  |
+| `shell.notice` | Where a notice stands, from the window's top. | `102` |  |
+| `shell.list-toggle-line` | The button that hides or shows the list. | `border.subtle` |  |
+| `shell.list-toggle-hover` | List toggle: while the pointer is on it. | `state.hover` |  |
+| `shell.more-height` | How far up a list that goes on below fades into its panel. | `12` |  |
+
+### shell.tab
+
+The document's tabs under the 3D view.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `shell.tab.height` | Height. | `size.md.height` |  |
+| `shell.tab.top` | Room above. | `shell.side` |  |
+| `shell.tab.radius` | Corner radius. | `size.md.radius` |  |
+| `shell.tab.gap` | Room between its parts. | `4` |  |
+| `shell.tab.fill` | Background. | `white / 0%` |  |
+| `shell.tab.on` | While switched on or shown. | `surface.panel` |  |
+| `shell.tab.text` | Text. | `text.secondary` |  |
+| `shell.tab.on-text` | While switched on or shown, text. | `text.primary` |  |
+| `shell.tab.on-line` | While switched on or shown, outline or dividing line. | `white / 0%` |  |
+| `shell.tab.shadow` | Shadow. | `[]` |  |
+| `shell.tab.on-shadow` | On: shadow. | `{ blur = 2, color = black / 4%, y = 1 }, { blur = 16, color = black / 5%, y = 4 }` | `{ blur = 2, color = black / 20%, y = 1 }, { blur = 16, color = black / 20%, y = 4 }` |
+
+### shell
+
+The document window around the 3D view.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `shell.tabs-fill` | Tabs: background. | `surface.app / 0%` |  |
+
+### search
+
+The search box over a list and the room around it.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `search.height` | Height. | `size.md.height` |  |
+| `search.top` | Room above. | `0` |  |
+| `search.bottom` | Room below. | `6` |  |
+| `search.left` | Room at the left. | `8` |  |
+| `search.right` | Room at the right. | `4` |  |
+| `search.gap` | Room between its parts. | `4` |  |
+| `search.beside` | The room between the box and a button beside it. | `4` |  |
+| `search.beside-width` | The box's own width beside a button; 0: all there is. | `0` |  |
+| `search.toggle-line` | The outline of a pressed button beside it, and its top edge. | `border.subtle` |  |
+| `search.toggle-edge` | Toggle: edge. | `border.subtle` |  |
+
+### list
+
+The list a dropdown opens; `on` is the row the keyboard or pointer is at, `side` the room beside the rows.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `list.row` | Row height. | `size.md.height` |  |
+| `list.side` | Room at the sides. | `3` |  |
+| `list.top` | Room above. | `2` |  |
+| `list.bottom` | Room below. | `2` |  |
+| `list.inset` | Room between its edge and what is in it. | `8` |  |
+| `list.row-radius` | Row: corner radius. | `size.md.radius` |  |
+| `list.radius` | Corner radius. | `radius.popup` |  |
+| `list.fill` | Background. | `surface.raised` |  |
+| `list.shadow` | Shadow. | `{ blur = 3, color = black / 8%, y = 1 }, { blur = 24, color = black / 12%, y = 8 }` | `{ blur = 3, color = black / 35%, y = 1 }, { blur = 24, color = black / 40%, y = 8 }` |
+| `list.text` | Text. | `text.primary` |  |
+| `list.on` | While switched on or shown. | `state.pressed` |  |
+| `list.on-text` | While switched on or shown, text. | `text.primary` |  |
+
+### form
+
+The feature dialogs.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `form.left` | Where it opens in the graphics area. | `8` |  |
+| `form.top` | Room above. | `0` |  |
+| `form.width` | Width. | `288` |  |
+| `form.max-height` | Max: height. | `880` |  |
+| `form.fill` | Background. | `surface.panel` |  |
+| `form.error` | The outline of a value or a group that is wrong. | `danger.fill` |  |
+| `form.radius` | Corner radius. | `radius.panel` |  |
+| `form.shadow` | Shadow. | `{ blur = 3, color = black / 8%, y = 1 }, { blur = 24, color = black / 12%, y = 8 }` | `{ color = white / 9%, spread = 1 }, { blur = 3, color = black / 35%, y = 1 }, { blur = 24, color = black / 40%, y = 8 }` |
+| `form.tabs` | A row of tabs in a dialog: a line under the one shown, or segments on a track. One of `"underlined"`, `"segmented"`. | `segmented` |  |
+| `form.pad` | Room at the sides of the settings, between them, and under the last. | `space.sm` |  |
+| `form.gap` | Room between its parts. | `8` |  |
+| `form.bottom` | Room below. | `4` |  |
+| `form.bleed` | How far a row reaches into `pad`. | `0` |  |
+| `form.selection-gap` | Room above a selection field, and under the last one before another setting. | `0` |  |
+| `form.aside` | Kept free at the right of a setting that has no button there. | `0` |  |
+| `form.toggle-end` | Right of a checkbox or switch. | `0` |  |
+| `form.level` | The names of a table's levels. | `text.secondary` |  |
+
+### form.header
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `form.header.height` | Height. | `size.xl.height` |  |
+| `form.header.left` | Room at the left. | `form.pad` |  |
+| `form.header.right` | Room at the right. | `form.pad` |  |
+| `form.header.gap` | Room between its parts. | `6` |  |
+| `form.header.fill` | Background. | `white / 0%` |  |
+| `form.header.line` | Outline or dividing line. | `white / 0%` |  |
+| `form.header.size` | Size. | `font.size.title` |  |
+| `form.header.weight` | Font weight. | `font.weight.bold` |  |
+
+### form.action
+
+✓ and ✕.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `form.action.marks` | What ✓ and ✕ are drawn with: their own coloured icons, or plain marks in the button's text colour. One of `"icons"`, `"plain"`. | `plain` |  |
+| `form.action.size` | Size. | `size.control` |  |
+| `form.action.radius` | Corner radius. | `radius.control` |  |
+| `form.action.accept` | ✓ at rest. | `action.fill` |  |
+| `form.action.accept-hover` | Accept: while the pointer is on it. | `action.hover` |  |
+| `form.action.accept-pressed` | Accept: while pressed. | `action.pressed` |  |
+| `form.action.accept-mark` | Accept: sign in it. | `action.text` |  |
+| `form.action.accept-off` | Accept: while it can't be used. | `action.fill` |  |
+| `form.action.off-opacity` | Of the whole button while OK can't be pressed. | `opacity.disabled` |  |
+| `form.action.cancel` | ✕ at rest. | `surface.control` |  |
+| `form.action.cancel-hover` | Cancel: while the pointer is on it. | `grey.150` | `grey.700` |
+| `form.action.cancel-pressed` | Cancel: while pressed. | `grey.200` | `grey.600` |
+| `form.action.cancel-mark` | Cancel: sign in it. | `text.primary` |  |
+
+### form.side
+
+The small buttons beside a field: flip, mate connector, create selection. `line` is drawn under a hovered one.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `form.side.size` | Size. | `size.control` |  |
+| `form.side.radius` | Corner radius. | `radius.control` |  |
+| `form.side.on` | While switched on or shown. | `state.pressed` |  |
+| `form.side.hover` | While the pointer is on it. | `state.hover` |  |
+| `form.side.line` | Outline or dividing line. | `white / 0%` |  |
+
+### form.foot
+
+The preview slider and the help button.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `form.foot.height` | Height. | `form.foot.button.height + space.sm + space.sm` |  |
+| `form.foot.left` | Room at the left. | `form.pad` |  |
+| `form.foot.right` | Room at the right. | `form.pad` |  |
+| `form.foot.gap` | Room between its parts. | `space.sm` |  |
+| `form.foot.track` | Track. | `grey.200` | `grey.600` |
+| `form.foot.track-off` | Track, while it can't be used. | `border.subtle` |  |
+| `form.foot.knob` | Knob. | `surface.panel` | `grey.100` |
+| `form.foot.knob-off` | Knob, while it can't be used. | `surface.panel` | `grey.600` |
+| `form.foot.rim` | Rim. | `border.subtle` |  |
+| `form.foot.track-on` | Track, while switched on or shown. | `grey.700` | `grey.300` |
+| `form.foot.track-height` | Track: height. | `4` |  |
+| `form.foot.track-radius` | Track: corner radius. | `2` |  |
+| `form.foot.knob-size` | Knob: size. | `14` |  |
+| `form.foot.knob-shadow` | Knob: shadow. | `{ blur = 3, color = black / 22%, y = 1 }` |  |
+| `form.foot.knob-shadow-off` | While the slider is still. | `[]` |  |
+| `form.foot.help` | The help button's sign. | `text.faint` |  |
+
+### form.foot.button
+
+The small button beside a dialog's slider.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `form.foot.button.width` | Width. | `52` |  |
+| `form.foot.button.height` | Height. | `size.sm.height` |  |
+| `form.foot.button.radius` | Corner radius. | `size.sm.radius` |  |
+| `form.foot.button.fill` | Background. | `surface.control` |  |
+| `form.foot.button.on` | While switched on or shown. | `grey.200` | `grey.600` |
+| `form.foot.button.line` | Outline or dividing line. | `white / 0%` |  |
+| `form.foot.button.text` | Text. | `text.primary` |  |
+| `form.foot.button.weight` | Font weight. | `font.weight.medium` |  |
+
+### button
+
+A dialog's or page's buttons with a label.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `button.weight` | Font weight. | `font.weight.medium` |  |
+| `button.height` | Height. | `size.md.height` |  |
+| `button.padding` | Room around it. | `14` |  |
+| `button.secondary` | A button beside the main one. | `surface.control` |  |
+| `button.secondary-hover` | Secondary: while the pointer is on it. | `state.pressed` |  |
+| `button.outline` | Outline. | `black / 0%` |  |
+| `button.cancel` | The button that closes a modal dialog without doing anything. | `surface.control` |  |
+| `button.cancel-hover` | Cancel: while the pointer is on it. | `state.pressed` |  |
+| `button.cancel-text` | Cancel: text. | `text.primary` |  |
+| `button.off` | Disabled: the main button's fill and the kinds' texts. | `action.fill / 8%` |  |
+| `button.off-text` | While it can't be used, text. | `text.faint` |  |
+| `button.secondary-off-text` | Secondary: while it can't be used, text. | `text.faint` |  |
+| `button.cancel-off-text` | Cancel: while it can't be used, text. | `text.faint` |  |
+| `button.danger-off-text` | Danger: while it can't be used, text. | `text.primary / 70%` |  |
+| `button.danger-hover` | Laid over `danger.fill`. | `black / 10%` |  |
+| `button.danger-pressed` | Danger: while pressed. | `black / 22%` |  |
+
+### tool
+
+The toolbar's buttons.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `tool.weight` | Font weight. | `font.weight.medium` |  |
+| `tool.on` | Fill of a running tool. | `state.pressed` |  |
+| `tool.on-hover` | While switched on or shown, while the pointer is on it. | `state.hover` |  |
+| `tool.sketch-on-hover` | The same for a sketch tool with an arrow. | `state.hover` |  |
+| `tool.arrow` | Of a split tool's arrow while the pointer is on either half. | `state.pressed` |  |
+| `tool.pressed` | A running tool's button looks pushed in, or is only filled. One of `"sunken"`, `"flat"`. | `flat` |  |
+| `tool.page-radius` | Corners of an icon button outside the toolbar. | `radius.control` |  |
+| `tool.label-gap` | Of a tool with its name: between icon and name as seen, and at the sides. | `6` |  |
+| `tool.icon-room` | What an icon that isn't a toolbar's own leaves free at its side. | `2` |  |
+| `tool.label-left` | Label: room at the left. | `space.sm` |  |
+| `tool.label-right` | Label: room at the right. | `space.sm` |  |
+| `tool.line-width` | The line between groups of tools, and the room on each side of it. | `1` |  |
+| `tool.line-height` | Line: height. | `18` |  |
+| `tool.line-margin` | Line: room around it. | `8` |  |
+
+### row
+
+Lines of lists and trees.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `row.hover` | While the pointer is on it. | `state.hover` |  |
+| `row.radius` | Corner radius. | `size.md.radius` |  |
+| `row.side` | From a hand-made list's edge to its lines' fills. | `4` |  |
+| `row.related-line` | Under a row that belongs with the selected one. | `black / 0%` |  |
+| `row.edited-weight` | The row whose dialog is open. | `font.weight.medium` |  |
+
+### rollback
+
+The bar in the feature list that rolls the part back: under the pointer, and with the keyboard.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `rollback.height` | Height. | `2` |  |
+| `rollback.radius` | Corner radius. | `1` |  |
+| `rollback.grip-width` | Grip: width. | `24` |  |
+| `rollback.grip-height` | Grip: height. | `6` |  |
+| `rollback.hover` | While the pointer is on it. | `accent.fill` |  |
+| `rollback.focus` | With the keyboard's focus. | `accent.fill` |  |
+
+### notice
+
+A message over the 3D view or a page.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `notice.radius` | Corner radius. | `radius.xl` |  |
+| `notice.shadow` | Shadow. | `{ blur = 3, color = black / 8%, y = 1 }, { blur = 24, color = black / 12%, y = 8 }` | `{ blur = 3, color = black / 35%, y = 1 }, { blur = 24, color = black / 40%, y = 8 }` |
+| `notice.prompt-radius` | Prompt: corner radius. | `radius.xl` |  |
+| `notice.prompt-shadow` | Prompt: shadow. | `{ blur = 3, color = black / 8%, y = 1 }, { blur = 24, color = black / 12%, y = 8 }` | `{ blur = 3, color = black / 35%, y = 1 }, { blur = 24, color = black / 40%, y = 8 }` |
+
+### notice.info
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `notice.info.fill` | Background. | `surface.raised` |  |
+| `notice.info.line` | Outline or dividing line. | `white / 0%` |  |
+| `notice.info.text` | Text. | `text.primary` |  |
+| `notice.info.close` | Its ✕. | `text.faint` |  |
+
+### notice.success
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `notice.success.fill` | Background. | `surface.raised` |  |
+| `notice.success.line` | Outline or dividing line. | `white / 0%` |  |
+| `notice.success.text` | Text. | `text.primary` |  |
+| `notice.success.close` | Its ✕. | `text.faint` |  |
+
+### notice.warning
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `notice.warning.fill` | Background. | `surface.raised` |  |
+| `notice.warning.line` | Outline or dividing line. | `white / 0%` |  |
+| `notice.warning.text` | Text. | `text.primary` |  |
+| `notice.warning.close` | Its ✕. | `text.faint` |  |
+
+### notice.danger
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `notice.danger.fill` | Background. | `surface.raised` |  |
+| `notice.danger.line` | Outline or dividing line. | `white / 0%` |  |
+| `notice.danger.text` | Text. | `text.primary` |  |
+| `notice.danger.close` | Its ✕. | `text.faint` |  |
+
+### notice.prompt
+
+What a tool waits for.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `notice.prompt.fill` | Background. | `surface.raised` |  |
+| `notice.prompt.line` | Outline or dividing line. | `white / 0%` |  |
+| `notice.prompt.text` | Text. | `text.primary` |  |
+| `notice.prompt.close` | Its ✕. | `text.faint` |  |
+
+### dimension
+
+The box a sketch dimension is typed into.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `dimension.width` | Width. | `220` |  |
+| `dimension.left` | From the dimension's value to the box's left edge. | `110` |  |
+| `dimension.bare-width` | The field alone, as a new shape shows it. | `150` |  |
+| `dimension.bare-height` | Bare: height. | `size.sm.height` |  |
+| `dimension.bare-left` | Bare: room at the left. | `70` |  |
+| `dimension.grip` | The width of the part one drags it by. | `12` |  |
+| `dimension.height` | Height. | `size.sm.height + space.xs + space.xs` |  |
+| `dimension.field-height` | Field: height. | `size.sm.height` |  |
+| `dimension.drawing-height` | The box of a shape being drawn. | `size.sm.height` |  |
+| `dimension.handle-height` | The box beside a handle of the 3D view. | `size.sm.height` |  |
+| `dimension.gap` | Room between its parts. | `4` |  |
+| `dimension.radius` | Corner radius. | `size.sm.radius + space.xs` |  |
+| `dimension.fill` | Background. | `surface.raised` |  |
+| `dimension.line` | Outline or dividing line. | `white / 0%` |  |
+| `dimension.shadow` | Shadow. | `{ blur = 3, color = black / 8%, y = 1 }, { blur = 24, color = black / 12%, y = 8 }` | `{ blur = 3, color = black / 35%, y = 1 }, { blur = 24, color = black / 40%, y = 8 }` |
+| `dimension.focus` | The field's edge with the keyboard and without. | `border.focus` |  |
+| `dimension.rest` | At rest. | `white / 0%` |  |
+| `dimension.drawing` | Around the field of a shape being drawn. | `border.focus` |  |
+| `dimension.configured` | Round a dimension that has configurations. | `#a87d00` | `#ffc20e` |
+| `dimension.tool` | The button for tolerance and precision. | `28` |  |
+| `dimension.tool-opacity` | Tool: opacity. | `0.8` |  |
+| `dimension.tool-hover` | Tool: while the pointer is on it. | `state.hover` |  |
+| `dimension.action` | ✓ and ✕. | `28` |  |
+| `dimension.action-radius` | Action: corner radius. | `size.sm.radius` |  |
+| `dimension.cancel-line` | Cancel: outline or dividing line. | `white / 0%` |  |
+
+### modal
+
+A dialog in the middle of the window.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `modal.radius` | Corner radius. | `radius.panel` |  |
+| `modal.line` | Outline or dividing line. | `border.subtle` |  |
+| `modal.form-line` | The outline of one that draws its own title row (a release candidate). | `border.subtle` |  |
+| `modal.rule` | Under its header and over its buttons. | `white / 0%` |  |
+| `modal.header` | The title row's height. | `52` |  |
+| `modal.left` | Room at the left. | `16` |  |
+| `modal.right` | Room at the right. | `12` |  |
+| `modal.title` | The title's text size. | `font.size.title` |  |
+| `modal.weight` | Font weight. | `font.weight.bold` |  |
+| `modal.ink` | Text and icons. | `text.primary` |  |
+| `modal.page-weight` | The title on the Documents page. | `font.weight.bold` |  |
+| `modal.page-ink` | Page: text and icons. | `text.primary` |  |
+| `modal.close` | The size of its ✕ button. | `28` |  |
+| `modal.close-radius` | Close: corner radius. | `radius.control` |  |
+| `modal.close-mark` | Close: sign in it. | `text.secondary` |  |
+| `modal.close-mark-hover` | Close: sign in it, while the pointer is on it. | `text.primary` |  |
+| `modal.close-hover` | Close: while the pointer is on it. | `state.hover` |  |
+| `modal.pad` | Beside, over and under the body. | `16` |  |
+| `modal.top` | Room above. | `4` |  |
+| `modal.bottom` | Room below. | `12` |  |
+| `modal.gap` | Room between its parts. | `8` |  |
+| `modal.text` | Text size. | `font.size.body` |  |
+| `modal.name-weight` | Name: font weight. | `font.weight.medium` |  |
+| `modal.foot-gap` | Foot: room between its parts. | `8` |  |
+| `modal.foot-x` | Foot: room at the sides. | `16` |  |
+| `modal.foot-y` | Foot: room above and below. | `14` |  |
+| `modal.note-radius` | Note: corner radius. | `radius.control` |  |
+| `modal.picks-radius` | The box that lists what is picked. | `radius.control` |  |
+| `modal.picks-fill` | Picks: background. | `surface.control` |  |
+| `modal.picks-line` | Picks: outline or dividing line. | `surface.control` |  |
+| `modal.picks-active` | Picks: while in use. | `border.focus` |  |
+| `modal.picks-text` | Picks: text. | `text.primary` |  |
+| `modal.check-radius` | A checkbox with no name beside it. | `radius.xs` |  |
+| `modal.check-fill` | Check: background. | `surface.panel` |  |
+| `modal.check-line` | Check: outline or dividing line. | `border.control` |  |
+| `modal.check-on` | Check: while switched on or shown. | `action.fill` |  |
+
+### measure
+
+The Measure panel and Mass and section properties.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `measure.width` | The Measure panel, and its place from the graphics area's bottom right corner. | `252` |  |
+| `measure.right` | Room at the right. | `12` |  |
+| `measure.bottom` | Room below. | `12` |  |
+| `measure.side` | Room at the sides of every row; with 0 each kind of row has its own. | `12` |  |
+| `measure.row` | A row's height, and a value's, a pick's or a list's in it; with 0 each kind of row has its own. | `size.md.height` |  |
+| `measure.cell` | The height of a value, a pick or a list in a row; 0: each kind has its own. | `size.sm.height` |  |
+| `measure.name` | The text size of a value's name. | `12` |  |
+| `measure.name-ink` | Name: text and icons. | `text.secondary` |  |
+| `measure.text` | A result with its unit in one text. | `13` |  |
+| `measure.line` | Outline or dividing line. | `border.subtle` |  |
+| `measure.edit` | Under a result while it is typed over. | `border.focus` |  |
+| `measure.number-face` | A measured number stands out by its typeface, or reads as the text around it. One of `"mono"`, `"ui"`. | `ui` |  |
+| `measure.number` | The text size of a number. | `13` |  |
+| `measure.number-weight` | Number: font weight. | `500` |  |
+| `measure.number-line` | Number: outline or dividing line. | `white / 0%` |  |
+| `measure.picked` | A number clicked to be copied, and its row. | `accent.fill` |  |
+| `measure.picked-ink` | While picked, text and icons. | `text.on-accent` |  |
+| `measure.picked-row` | While picked, row. | `accent.soft` |  |
+| `measure.axis` | The width of X, Y and Z before their values. | `12` |  |
+| `measure.axis-ink` | Axis: text and icons. | `text.secondary` |  |
+| `measure.x` | The X value's letter. | `view3d.axis.x` |  |
+| `measure.y` | The Y value's letter. | `view3d.axis.y` |  |
+| `measure.z` | The Z value's letter. | `view3d.axis.z` |  |
+| `measure.foot` | The background of the row at the foot. | `white / 0%` |  |
+
+### measure.picks
+
+The field of what is measured: its name, then a row for each pick.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `measure.picks.radius` | Corner radius. | `radius.control` |  |
+| `measure.picks.line` | Outline or dividing line. | `surface.control` |  |
+| `measure.picks.active` | While in use. | `border.focus` |  |
+| `measure.picks.rest` | At rest. | `surface.control` |  |
+| `measure.picks.fill` | Background. | `field.picking` |  |
+| `measure.picks.ink` | Text and icons. | `text.primary` |  |
+| `measure.picks.name-empty` | The text size of its name while nothing is picked. | `12` |  |
+| `measure.picks.name` | The text size of its name above the picks. | `11` |  |
+| `measure.picks.text` | Text size. | `13` |  |
+| `measure.picks.stripe` | Every other pick's background. | `white / 0%` |  |
+
+### measure.select
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `measure.select.radius` | Corner radius. | `radius.control` |  |
+| `measure.select.fill` | Background. | `surface.control` |  |
+| `measure.select.line` | Outline or dividing line. | `surface.control` |  |
+| `measure.select.text` | Text size. | `13` |  |
+| `measure.select.ink` | Text and icons. | `text.primary` |  |
+| `measure.select.arrow` | Arrow. | `text.secondary` |  |
+
+### appearance
+
+The appearance editor: colours to choose from, a slider, small fields.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `appearance.ground` | What the colours lie on. | `surface.panel` |  |
+| `appearance.frame` | Around a colour, and under one that is see-through. | `white / 0%` |  |
+| `appearance.swatch-radius` | Swatch: corner radius. | `radius.xs` |  |
+| `appearance.taken` | Around the colour in use. | `accent.fill` |  |
+| `appearance.tab-line` | Tab: outline or dividing line. | `white / 0%` |  |
+| `appearance.label` | The names of its fields. | `text.secondary` |  |
+| `appearance.ink` | Text and icons. | `text.primary` |  |
+| `appearance.text` | Text size. | `12` |  |
+| `appearance.line` | Outline or dividing line. | `surface.control` |  |
+| `appearance.edit` | The line of a field being typed in. | `border.focus` |  |
+| `appearance.track` | Track. | `border.control` |  |
+| `appearance.knob` | Knob. | `white` |  |
+| `appearance.knob-line` | Knob, outline or dividing line. | `border.control` |  |
+| `appearance.add` | The + that keeps a colour. | `text.secondary` |  |
+| `appearance.pick` | The ring where the mixer's colour is. | `text.primary` |  |
+| `appearance.cross` | The ✕ that takes a kept colour away. | `text.secondary` |  |
+
+### section
+
+The Section view dialog, and the box that asks for a plane beside it.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `section.side` | Room at the sides. | `12` |  |
+| `section.tab-line` | Tab: outline or dividing line. | `white / 0%` |  |
+| `section.radius` | Corner radius. | `radius.control` |  |
+| `section.line` | Outline or dividing line. | `surface.control` |  |
+| `section.active` | While in use. | `border.focus` |  |
+| `section.fill` | Background. | `surface.control` |  |
+| `section.fill-active` | Background, while in use. | `accent.soft` |  |
+| `section.select-out` | How far the list stands out to the left of its row. | `0` |  |
+| `section.select-width` | Select: width. | `170` |  |
+
+### section.plane
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `section.plane.fill` | Background. | `surface.raised` |  |
+| `section.plane.frame` | Its outline. | `border.subtle` |  |
+| `section.plane.radius` | Corner radius. | `radius.popup` |  |
+| `section.plane.dot` | The mark of the plane it asks for. | `border.control` |  |
+| `section.plane.line` | Outline or dividing line. | `border.control` |  |
+| `section.plane.ink` | Text and icons. | `text.secondary` |  |
+| `section.plane.accept` | Its ✓. | `accent.fill` |  |
+
+### drawing-dialog
+
+The drawing's floating dialogs.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `drawing-dialog.shadow` | Shadow. | `{ blur = 3, color = black / 8%, y = 1 }, { blur = 24, color = black / 12%, y = 8 }` | `{ color = white / 9%, spread = 1 }, { blur = 3, color = black / 35%, y = 1 }, { blur = 24, color = black / 40%, y = 8 }` |
+| `drawing-dialog.line` | Outline or dividing line. | `white / 0%` |  |
+| `drawing-dialog.accept` | Its ✓. | `action.fill` |  |
+| `drawing-dialog.apply` | Its button that applies and stays open. | `action.fill` |  |
+| `drawing-dialog.accept-off` | Accept: while it can't be used. | `action.fill` |  |
+| `drawing-dialog.text` | Text size. | `13` |  |
+
+### drawing-dialog.picks
+
+The field of what is picked, in a drawing's dialog. `rule` stands under the setting after it.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `drawing-dialog.picks.radius` | Corner radius. | `radius.control` |  |
+| `drawing-dialog.picks.line` | Outline or dividing line. | `measure.picks.active` |  |
+| `drawing-dialog.picks.fill` | Background. | `measure.picks.fill` |  |
+| `drawing-dialog.picks.name` | The text size of its name. | `12` |  |
+| `drawing-dialog.picks.rule` | The line under the setting after it. | `white / 0%` |  |
+
+### keys
+
+A shortcut's keys, in menus and tooltips.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `keys.style` | A shortcut's keys: outlined and touching, or filled and apart. One of `"outlined"`, `"filled"`. | `filled` |  |
+| `keys.height` | Height. | `size.xs.height` |  |
+| `keys.line` | The line of text they stand on the foot of. | `size.xs.height` |  |
+| `keys.min-width` | Min: width. | `size.xs.height` |  |
+
+### menu
+
+Right-click menus and the menus of buttons; `inset` is the room around the rows, `corner` a row's radius.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `menu.row` | Row height. | `size.md.height` |  |
+| `menu.text` | Text size. | `13` |  |
+| `menu.inset` | Room between its edge and what is in it. | `4` |  |
+| `menu.corner` | Corner radius. | `size.md.radius` |  |
+| `menu.hover` | While the pointer is on it. | `state.hover` |  |
+| `menu.checked` | The row in use, in menus that mark it with a fill. | `accent.soft` |  |
+| `menu.separator` | The line between groups of commands. | `border.subtle` |  |
+| `menu.dropdown-text` | A button's menu: the text's colour and the least width. | `text.primary` |  |
+| `menu.dropdown-width` | Dropdown: width. | `208` |  |
+| `menu.select-text` | A field's list. | `text.primary` |  |
+| `menu.note` | Said beside a name. | `text.secondary` |  |
+| `menu.badge` | "beta" beside a command. | `accent.fill` |  |
+| `menu.arrow` | Arrow. | `text.secondary` |  |
+| `menu.key-line` | A shortcut's key. | `border.control` |  |
+
+### menu.select
+
+The lists of fields: the row under the pointer or keyboard, else the one in use.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `menu.select.fill` | Background. | `state.pressed` |  |
+| `menu.select.text` | Text. | `text.primary` |  |
+
+### menu.native
+
+The lists of the preferences and the dialogs outside the document.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `menu.native.fill` | Background. | `state.pressed` |  |
+| `menu.native.text` | Text. | `text.primary` |  |
+
+### select
+
+A field that opens a list, in the preferences and the dialogs outside the feature dialog.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `select.height` | Height. | `size.control` |  |
+| `select.radius` | Corner radius. | `radius.control` |  |
+| `select.left` | Room at the left. | `9` |  |
+| `select.right` | Room at the right. | `8` |  |
+| `select.text` | Text size. | `13` |  |
+| `select.fill` | Background. | `surface.control` |  |
+| `select.hover` | While the pointer is on it. | `state.hover` |  |
+| `select.line` | Outline or dividing line. | `surface.control` |  |
+| `select.arrow` | Arrow. | `text.secondary` |  |
+| `select.focus` | With the keyboard's focus. | `border.focus` |  |
+| `select.focus-ring` | Around the focused field, outside its line. | `white / 0%` |  |
+
+### select.flat
+
+One without a box, on a line.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `select.flat.height` | Height. | `size.control` |  |
+| `select.flat.side` | Room at the sides. | `8` |  |
+| `select.flat.radius` | Corner radius. | `radius.control` |  |
+| `select.flat.fill` | Background. | `surface.control` |  |
+| `select.flat.line` | Outline or dividing line. | `surface.control` |  |
+| `select.flat.text` | Text. | `text.primary` |  |
+
+### start
+
+The Documents page.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `start.page` | The page that lists the documents. | `surface.panel` |  |
+| `start.page-line` | Page: outline or dividing line. | `surface.panel / 0%` |  |
+| `start.page-radius` | Page: corner radius. | `radius.panel` |  |
+| `start.page-gap` | Page: room between its parts. | `8` |  |
+| `start.bar` | The ground around the page. | `surface.app` |  |
+| `start.bar-line` | Bar: outline or dividing line. | `surface.app` |  |
+| `start.side` | The panel of details beside the page. | `surface.app` |  |
+| `start.side-line` | Side: outline or dividing line. | `surface.app` |  |
+| `start.caption` | The text size of small notes. | `13` |  |
+| `start.title` | The text size of the page's title. | `16` |  |
+| `start.title-weight` | Title: font weight. | `font.weight.bold` |  |
+| `start.quiet` | Kept quiet. | `text.secondary` |  |
+| `start.split` | The line between the page and the panels beside it. | `border.subtle` |  |
+| `start.split-line` | Split: line width. | `1` |  |
+
+### start.nav
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `start.nav.height` | Height. | `size.md.height` |  |
+| `start.nav.label-height` | Label: height. | `size.md.height` |  |
+| `start.nav.side` | Room at the sides. | `8` |  |
+| `start.nav.inset` | Room between its edge and what is in it. | `12` |  |
+| `start.nav.gap` | Room between its parts. | `8` |  |
+| `start.nav.radius` | Corner radius. | `radius.control` |  |
+| `start.nav.text` | Text size. | `13` |  |
+| `start.nav.label-text` | Label: text size. | `13` |  |
+| `start.nav.on-weight` | On: font weight. | `font.weight.medium` |  |
+| `start.nav.mark` | Sign size. | `0` |  |
+| `start.nav.on` | While switched on or shown. | `state.pressed` |  |
+| `start.nav.on-text` | While switched on or shown, text. | `text.primary` |  |
+| `start.nav.hover` | While the pointer is on it. | `state.hover` |  |
+
+### start.create
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `start.create.width` | Width. | `203` |  |
+| `start.create.height` | Height. | `size.md.height` |  |
+| `start.create.radius` | Corner radius. | `radius.control` |  |
+| `start.create.fill` | Background. | `action.fill` |  |
+| `start.create.hover` | While the pointer is on it. | `action.hover` |  |
+| `start.create.text` | Text. | `action.text` |  |
+| `start.create.ring` | Ring. | `border.focus` |  |
+
+### start.search
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `start.search.width` | Width. | `420` |  |
+| `start.search.height` | Height. | `size.md.height` |  |
+| `start.search.radius` | Corner radius. | `radius.control` |  |
+| `start.search.fill` | Background. | `surface.panel` |  |
+| `start.search.line` | Outline or dividing line. | `border.subtle` |  |
+| `start.search.focus` | With the keyboard's focus. | `border.focus` |  |
+| `start.search.focus-line` | Focus: line width. | `1` |  |
+| `start.search.hover` | While the pointer is on it. | `state.hover` |  |
+
+### start.table
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `start.table.text` | Text size. | `13` |  |
+| `start.table.line` | Outline or dividing line. | `border.subtle` |  |
+| `start.table.hover` | While the pointer is on it. | `state.hover` |  |
+| `start.table.on` | While switched on or shown. | `accent.soft` |  |
+| `start.table.head-text` | Head: text size. | `12` |  |
+| `start.table.head-weight` | Head: font weight. | `font.weight.medium` |  |
+| `start.table.head-ink` | Head: text and icons. | `text.secondary` |  |
+| `start.table.head-line` | Head: outline or dividing line. | `border.subtle` |  |
+| `start.table.head-hover` | Head: while the pointer is on it. | `state.hover` |  |
+| `start.table.divider` | The line one drags to make a column wider. | `border.subtle` |  |
+| `start.table.divider-width` | Divider: width. | `1` |  |
+| `start.table.sort` | The arrow of the column it is sorted by. | `text.primary` |  |
+| `start.table.sort-other` | The arrow's other direction. | `border.control` |  |
+| `start.table.sort-idle` | The arrow of a column under the pointer that isn't sorted by. | `text.faint` |  |
+
+### start.tile
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `start.tile.radius` | Corner radius. | `radius.xl` |  |
+| `start.tile.folder` | A folder's picture. | `surface.control` |  |
+| `start.tile.fill` | Background. | `surface.panel` |  |
+| `start.tile.line` | Outline or dividing line. | `border.subtle` |  |
+| `start.tile.picture` | The ground behind a document's picture. | `surface.control` |  |
+| `start.tile.shadow` | Shadow. | `{ blur = 4, color = black / 10%, y = 1 }` |  |
+
+### start.switch
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `start.switch.radius` | Corner radius. | `radius.small` |  |
+| `start.switch.on` | While switched on or shown. | `state.pressed` |  |
+| `start.switch.hover` | While the pointer is on it. | `state.hover` |  |
+| `start.switch.line` | Outline or dividing line. | `border.subtle` |  |
+
+### start.panel
+
+The panel beside the page: details, properties, versions, notes.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `start.panel.name` | The text size of the document's name. | `15` |  |
+| `start.panel.name-weight` | Name: font weight. | `font.weight.bold` |  |
+| `start.panel.heading` | The text size of a section's heading. | `12` |  |
+| `start.panel.heading-line` | Heading: line width. | `18` |  |
+| `start.panel.heading-weight` | Heading: font weight. | `font.weight.medium` |  |
+| `start.panel.heading-ink` | Heading: text and icons. | `text.secondary` |  |
+| `start.panel.value` | The text size of a value. | `13` |  |
+| `start.panel.value-weight` | Value: font weight. | `font.weight.regular` |  |
+| `start.panel.line` | Outline or dividing line. | `white / 0%` |  |
+| `start.panel.title-line` | Title: outline or dividing line. | `white / 0%` |  |
+| `start.panel.title-height` | Title: height. | `size.lg.height` |  |
+| `start.panel.title-side` | Title: room at the sides. | `14` |  |
+| `start.panel.gap` | Room between its parts. | `6` |  |
+| `start.panel.box-line` | Box: outline or dividing line. | `border.subtle` |  |
+
+### empty
+
+A page or panel with nothing on it yet: a picture and a line of text under it.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `empty.art` | An empty page shows the app's mark, or the sign of the place it is. One of `"mark"`, `"place"`. | `place` |  |
+| `empty.art-size` | Art: size. | `64` |  |
+| `empty.panel-art` | The picture of a panel, for each place alike. | `112` |  |
+| `empty.art-ink` | Art: text and icons. | `icon.quiet` |  |
+| `empty.gap` | Room between its parts. | `16` |  |
+| `empty.text` | Text size. | `font.size.body` |  |
+| `empty.line` | Line width. | `1.5` |  |
+| `empty.ink` | Text and icons. | `text.secondary` |  |
+| `empty.width` | The widest its text gets before it wraps. | `420` |  |
+
+### progress
+
+What shows that something is loading or how far it is.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `progress.page` | A window whose document still opens. | `surface.app` |  |
+| `progress.veil` | Over what is there already. | `surface.app / 80%` |  |
+| `progress.ring` | Ring. | `state.pressed` |  |
+| `progress.arc` | The part of the ring that turns. | `accent.fill` |  |
+| `progress.radius` | The ring's radius, as a share of its box. | `0.42` |  |
+| `progress.stroke` | The ring's width, as a share of its radius. | `0.2` |  |
+| `progress.ends` | The turning part's ends. One of `"flat"`, `"round"`. | `round` |  |
+| `progress.large` | The box of a page's ring, of a list row's and of the one over the 3D view. | `40` |  |
+| `progress.small` | The box of a list row's ring. | `16` |  |
+| `progress.view` | The box of the ring over the 3D view. | `26` |  |
+| `progress.gap` | From the page's ring to its text. | `14` |  |
+| `progress.lift` | How far that text moves up into the ring's box. | `0` |  |
+| `progress.text` | Text size. | `font.size.body` |  |
+| `progress.ink` | Text and icons. | `text.secondary` |  |
+| `progress.pill` | Under the ring over the 3D view. | `surface.raised` |  |
+| `progress.pill-size` | Pill: size. | `48` |  |
+| `progress.pill-radius` | Pill: corner radius. | `24` |  |
+| `progress.pill-shadow` | Pill: shadow. | `{ blur = 3, color = black / 8%, y = 1 }, { blur = 24, color = black / 12%, y = 8 }` | `{ blur = 3, color = black / 35%, y = 1 }, { blur = 24, color = black / 40%, y = 8 }` |
+| `progress.bar-width` | Bar: width. | `96` |  |
+| `progress.bar-height` | Bar: height. | `4` |  |
+| `progress.bar-track` | Bar: track. | `state.pressed` |  |
+| `progress.bar-fill` | Bar: background. | `accent.fill` |  |
+| `progress.done` | The steps of a running job. | `success.text` |  |
+| `progress.waiting` | A step still to come. | `text.faint` |  |
+| `progress.failed` | A step that went wrong. | `danger.text` |  |
+
+### tooltip
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `tooltip.height` | The name's band, which is all of a short tooltip. | `size.sm.height` |  |
+| `tooltip.padding` | Room around it. | `8` |  |
+| `tooltip.radius` | Corner radius. | `size.sm.radius` |  |
+| `tooltip.side` | Around a dialog control's text, which has no body. | `space.sm` |  |
+| `tooltip.top` | Room above. | `space.xs` |  |
+| `tooltip.bottom` | Room below. | `space.xs` |  |
+| `tooltip.width` | The widest a tooltip gets before its text wraps. | `320` |  |
+| `tooltip.shadow` | Shadow. | `{ blur = 2, color = black / 12%, y = 1 }, { blur = 12, color = black / 14%, y = 4 }` | `{ blur = 2, color = black / 40%, y = 1 }, { blur = 12, color = black / 40%, y = 4 }` |
+
+### view3d
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.background` | Behind the parts. | `surface.app` |  |
+| `view3d.sheet-surround` | The gray around a drawing's sheet. | `surface.app` |  |
+| `view3d.origin` | The origin and point bodies. | `grey.800` | `grey.200` |
+
+### view3d.highlight
+
+Faces, edges and outlines under the pointer or picked.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.highlight.hover` | Lines, edges and points. | `#c47000` | `#ffc685` |
+| `view3d.highlight.selected` | While selected. | `#a84a00` | `#ffa90a` |
+| `view3d.highlight.chip` | The entity of a dialog's hovered chip. | `#7c8500` | `#f2ff80` |
+| `view3d.highlight.hover-fill` | The same on faces, parts and regions. | `#ffc685` |  |
+| `view3d.highlight.selected-fill` | While selected, background. | `#ffa90a` |  |
+| `view3d.highlight.chip-fill` | Chip: background. | `#f2ff80` |  |
+| `view3d.highlight.ghost` | A hidden part whose row is selected. | `view3d.mate.selected` |  |
+| `view3d.highlight.mark` | How it lies over a line or a point. A lit line or point: its own colour showing through the middle, or covered, with a smooth edge. One of `"see-through"`, `"solid"`. | `solid` |  |
+
+### view3d.edge
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.edge.shaded` | A part's edges in the shaded modes. | `#3a3c40` | `#2a2b2e` |
+| `view3d.edge.unshaded` | In the hidden-line and wireframe modes. | `grey.900` | `grey.200` |
+| `view3d.edge.hidden` | The edges behind a part, shaded and unshaded. | `#d9d9d9` |  |
+| `view3d.edge.hidden-unshaded` | The same in the hidden-line modes. | `#cdcdd2` | `#46474c` |
+| `view3d.edge.boundary` | "Highlight boundary edges": a surface's open edges. | `red.600` | `red.400` |
+| `view3d.edge.removed` | Around a part that a feature removes. | `#ffc04c` |  |
+| `view3d.edge.ink` | An unlit part edge's opacity. | `0.72` |  |
+| `view3d.edge.part-base` | A part's edges: this colour plus a share of the part's own (in linear light). | `#1d1d1d` | `#272727` |
+| `view3d.edge.part-share` | How much of the part's own colour its edges take. | `0.06` | `0.08` |
+| `view3d.edge.dark-part-base` | The same on a very dark part. | `#1d1d1d` | `#555555` |
+| `view3d.edge.dark-part-share` | How much of the part's own colour they take there. | `0.06` | `2` |
+
+### view3d.point.hover
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.point.hover.disc` | Its fill. | `view3d.highlight.hover` | `#f8c488` |
+| `view3d.point.hover.ring` | Ring. | `#8a4e00` | `#c49a6a` |
+| `view3d.point.hover.center` | The point in its middle. | `#d98f2e` | `#ffd8ac` |
+
+### view3d.point.selected
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.point.selected.disc` | Its fill. | `view3d.highlight.selected` | `#fac012` |
+| `view3d.point.selected.ring` | Ring. | `#762f00` | `#c4960b` |
+| `view3d.point.selected.center` | The point in its middle. | `#c2661f` | `#ffd65b` |
+
+### view3d.point.hover-on-selected
+
+Hovered, on a selected edge.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.point.hover-on-selected.disc` | Its fill. | `view3d.highlight.hover` | `#f8c488` |
+| `view3d.point.hover-on-selected.ring` | Ring. | `#8a4e00` | `#c49a6a` |
+| `view3d.point.hover-on-selected.center` | The point in its middle. | `view3d.highlight.selected` | `#ffb32e` |
+
+### view3d.plane
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.plane.fill` | Background. | `#7d8aa3 / 6.5%` | `#a9b6cc / 6%` |
+| `view3d.plane.outline` | Outline. | `#5b6b86 / 50%` | `#a9b6cc / 42%` |
+| `view3d.plane.text` | Text. | `#5f6d88` | `#8b95a5` |
+| `view3d.plane.rim` | Round the name, so that a part's edge doesn't run through it; width in px, 0: none. | `surface.app` |  |
+| `view3d.plane.rim-width` | Rim: width. | `1.5` | `1` |
+| `view3d.plane.selected` | Laid over the fill of a selected plane. | `#ffc862 / 77%` |  |
+| `view3d.plane.selected-text` | The selected plane's name, on that fill. | `#4a3200` |  |
+| `view3d.plane.picked` | The same for a plane picked in an open dialog's field. | `#fad082 / 40%` |  |
+| `view3d.plane.corner` | The corners' radius, a share of the shorter side; 0: square corners. | `0.015` |  |
+| `view3d.plane.width` | The border's width in px. | `1.25` |  |
+| `view3d.plane.handle` | What resizes a selected plane, at its corners: at rest, under the pointer, and the rim round it. | `accent.fill` |  |
+| `view3d.plane.handle-hover` | Handle: while the pointer is on it. | `accent.text` |  |
+| `view3d.plane.handle-rim` | Handle: rim. | `#ffffff` |  |
+| `view3d.plane.handle-size` | Its width in px without the rim; 0: an open ring. | `8` |  |
+
+### view3d.region
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.region.fill` | Closed regions of the sketch being edited. | `#9aa5af / 26.5%` |  |
+| `view3d.region.selected` | A selected region of the sketch being edited. | `#f9bd3f / 60%` |  |
+| `view3d.region.picked` | A region picked outside sketch mode. | `#ffbe40 / 64%` |  |
+
+### view3d.select-box
+
+The box dragged over the view: its line's colour, and how strong the line and the pixel beside it are.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.select-box.window` | Dragged to the right: takes what lies wholly inside. | `accent.fill` | `#7ea4f0` |
+| `view3d.select-box.crossing` | Dragged to the left: takes what it touches. | `#b9780a` | `#ffc04c` |
+| `view3d.select-box.zoom` | Zoom to window. | `#5486e4` | `#a9c4f7` |
+| `view3d.select-box.line` | Line width. | `1` |  |
+| `view3d.select-box.soft` | How strong the pixel beside the line is. | `0.35` |  |
+
+### view3d.sketch
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.sketch.defined` | Lines that can't move any more. | `grey.900` | `grey.100` |
+| `view3d.sketch.under-defined` | Lines that can still move. | `#2563d9` | `#7eaaf5` |
+| `view3d.sketch.frame` | The open sketch's frame, and its name on that. | `#5486e4` | `#5a7fc4` |
+| `view3d.sketch.name` | The open sketch's name, on its frame. | `#2f5cad` | `#8fb2f2` |
+| `view3d.sketch.conflict` | Lines whose constraints contradict each other. | `red.600` | `red.400` |
+| `view3d.sketch.inactive` | Sketches that aren't being edited, and wire bodies. | `#8a8a8a` | `grey.500` |
+| `view3d.sketch.handle` | A spline's handles. | `grey.500` |  |
+| `view3d.sketch.trim` | The middle of the piece Trim would take. | `#8a4e00` | `#d7bb94` |
+| `view3d.sketch.mirror` | The line picked in the Mirror tool. | `view3d.highlight.chip` | `#f2ff80` |
+
+### view3d.dimension
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.dimension.driving` | One that sets a size. | `view3d.sketch.defined` |  |
+| `view3d.dimension.driven` | One that only shows a size. | `grey.600` | `grey.400` |
+| `view3d.dimension.hover` | The lines of the one under the pointer, and of a picked one. | `#9c7611` | `#fcda7f` |
+| `view3d.dimension.selected` | While selected. | `#6f5610` | `#dba517` |
+| `view3d.dimension.callout` | A hole's callout. | `view3d.sketch.defined` |  |
+
+### view3d.tool
+
+The preview of a body that a Remove or Intersect cuts with.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.tool.fill` | Background. | `grey.800` | `grey.200` |
+| `view3d.tool.failed` | The same when the feature failed. | `red.600` | `red.400` |
+
+### view3d.handle.idle
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.handle.idle.outline` | Outline. | `#70757f` |  |
+| `view3d.handle.idle.middle` | Between its outlines. | `#ffffff` |  |
+
+### view3d.handle.quiet
+
+The same where it stands back: the explode triad, a rotation's idle ring.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.handle.quiet.outline` | Outline. | `#878c95` |  |
+| `view3d.handle.quiet.middle` | Between its outlines. | `#d5d8dd` |  |
+
+### view3d.handle.hovered
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.handle.hovered.outline` | Outline. | `#2a5fc4` |  |
+| `view3d.handle.hovered.middle` | Between its outlines. | `#a9c4f7` |  |
+
+### view3d.handle.dragged
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.handle.dragged.outline` | Outline. | `#2a5fc4` |  |
+| `view3d.handle.dragged.middle` | Between its outlines. | `#2a5fc4` |  |
+
+### view3d.mate
+
+A mate's sign: its coloured part, that of an inactive mate, and the square behind a hovered or selected one. `paper` and `ink` are its white parts and its strokes, and a connector's disc.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.mate.fill` | Background. | `#a9c4f7` |  |
+| `view3d.mate.inactive` | The coloured part of a mate that is off. | `#c9c9ce` |  |
+| `view3d.mate.paper` | Its white parts. | `#ffffff` |  |
+| `view3d.mate.ink` | Text and icons. | `view3d.edge.shaded` |  |
+| `view3d.mate.hover` | While the pointer is on it. | `#ffebd3` |  |
+| `view3d.mate.selected` | While selected. | `#ffd591` |  |
+| `view3d.mate.hover-on-selected` | While the pointer is on it, while switched on or shown, while selected. | `#ffc562` |  |
+
+### view3d.compare
+
+What only one of two compared versions has.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.compare.base` | Only the older one has it. | `#90cff1` |  |
+| `view3d.compare.target` | Only the newer one has it. | `#dd5228` |  |
+
+### view3d.sheet
+
+What is hovered, picked or drawn on a drawing's sheet, which is white paper in every theme.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.sheet.hover` | While the pointer is on it. | `#c47000` |  |
+| `view3d.sheet.selected` | While selected. | `#a84a00` |  |
+| `view3d.sheet.related` | What belongs to the hovered or selected thing: a section's cut line, a view's origin, a table's grips. | `#628fe2` |  |
+| `view3d.sheet.center` | The middle of a circle being moved. | `#2f5cad` |  |
+| `view3d.sheet.group` | The other members of a group of annotations, and the glow round them. | `#f7d774` |  |
+| `view3d.sheet.group-halo` | The glow round them. | `#fdf3d0` |  |
+| `view3d.sheet.rim` | The rim of a selected annotation's diamonds. | `#4d4d54` |  |
+| `view3d.sheet.grip-edge` | The edge of a selected note's grips. | `#f6d3a4` |  |
+| `view3d.sheet.drawn` | A tool's own lines while it is used. | `#4474c9` |  |
+| `view3d.sheet.mark` | The points and jogs of a tool's outline. | `view3d.sheet.selected` |  |
+| `view3d.sheet.snap` | The point under the pointer, and for the tools that only take points, with a rim. | `#d07f1a` |  |
+| `view3d.sheet.point` | The same for tools that only take points. | `#ee6a10` |  |
+| `view3d.sheet.point-rim` | Point: rim. | `#ffe9d9` |  |
+| `view3d.sheet.anchor` | Where a note's leader takes hold: a point, or somewhere on a line. | `view3d.sheet.point` |  |
+| `view3d.sheet.on-line` | While switched on or shown, outline or dividing line. | `view3d.sheet.point` |  |
+| `view3d.sheet.guide` | The line that the pointer keeps to, and the cross on it. | `#cc6cc6` |  |
+| `view3d.sheet.guide-cross` | The cross on it. | `#cf3f3a` |  |
+| `view3d.sheet.ghost` | A view being placed: its lines, a detail's, and its frame. | `#9f9fa3` |  |
+| `view3d.sheet.ghost-detail` | A detail view's lines. | `#a6a6ab` |  |
+| `view3d.sheet.ghost-frame` | Its frame. | `#a6a6ab` |  |
+| `view3d.sheet.cells-dragged` | The cells of a table: while dragging over them, and selected. | `#f6d3a4` |  |
+| `view3d.sheet.cells` | A table's selected cells. | `#2f5cad` |  |
+| `view3d.sheet.error` | What can't be done here, and an annotation that has lost its reference. | `#cf3f3a` |  |
+| `view3d.sheet.dangling` | An annotation that has lost its reference. | `#dd5228` |  |
+
+### view3d.error
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.error.line` | Outline or dividing line. | `red.600` | `red.400` |
+| `view3d.error.ghost` | A failed feature's instances that aren't in the result. | `red.600 / 50%` | `red.400 / 50%` |
+| `view3d.error.part` | Its part of the result, laid over the shading. | `red.600 / 25%` | `red.400 / 25%` |
+
+### view3d.debug
+
+What FeatureScript's debug() shows.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.debug.line` | Outline or dividing line. | `#ff2bc1` |  |
+| `view3d.debug.point` | A point it shows. | `#e224e3` |  |
+
+### view3d.axis
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.axis.x` | The X axis. | `#d0413b` | `#ea6a64` |
+| `view3d.axis.y` | The Y axis. | `#2c8f4e` | `#5cbf80` |
+| `view3d.axis.z` | The Z axis. | `#2f66d0` | `#6c97e6` |
+
+### view3d.cube
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.cube.face` | Its six faces. | `white` | `#4a4a50` |
+| `view3d.cube.frame` | Edges, corners and arrows. | `grey.300` | `grey.900` |
+| `view3d.cube.highlight` | What the pointer is on. | `#ffc685` |  |
+| `view3d.cube.label` | The faces' names. | `grey.700` | `grey.100` |
+
+### view3d.cube.solid
+
+The new look's bevelled cube; its axes are `view3d.axis`.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.cube.solid.lit` | A face in the light. | `#ffffff` | `#64676f` |
+| `view3d.cube.solid.shade` | A face in the shade. | `#c3c7cf` | `#3e4048` |
+| `view3d.cube.solid.rim` | How much light the bevels catch. | `0.2` | `0.22` |
+| `view3d.cube.solid.outline` | Outline. | `#00000021` | `#00000080` |
+| `view3d.cube.solid.label` | The faces' names. | `#33353bf2` | `#f0f0f3f2` |
+| `view3d.cube.solid.hover` | While the pointer is on it. | `#a9c4f7` | `#3f63b0` |
+| `view3d.cube.solid.hover-strong` | A small piece (an edge, a corner) under the pointer. | `#5b8def` | `#7ba4f7` |
+| `view3d.cube.solid.arrow` | Arrow. | `#a0a5ae` | `#82858f` |
+
+### view3d
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.unshaded-face` | Every face in the hidden-line view. | `#f3f3f4` | `#161618` |
+
+### view3d.part
+
+The default parts' colours, in the order parts get them.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.part.first` | The first part. | `#d8dadd` |  |
+| `view3d.part.second` | The second part. | `#9da0a5` |  |
+| `view3d.part.third` | The third part. | `#3f6fd1` |  |
+| `view3d.part.fourth` | The fourth part. | `#e6e6e4` |  |
+| `view3d.part.fifth` | The fifth part. | `#8cc3ee` |  |
+| `view3d.part.sixth` | The sixth part. | `#f0812f` |  |
+| `view3d.part.seventh` | The seventh part. | `#64676c` |  |
+| `view3d.part.eighth` | The eighth part. | `#f2b632` |  |
+
+### view3d.light
+
+The light on parts, in shares of a part's own colour.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.light.soft` | How much of this light shows; 0: one plain light. | `1` |  |
+| `view3d.light.sky` | From above. | `0.56` | `0.52` |
+| `view3d.light.ground` | Thrown back from below. | `0.54` | `0.3` |
+| `view3d.light.key` | The main light. | `0.44` | `0.42` |
+| `view3d.light.wrap` | How far the key light reaches round a part. | `0.3` | `0.25` |
+| `view3d.light.fill` | The light that softens the shadows. | `0.22` | `0.06` |
+| `view3d.light.rim` | Rim width. | `0.1` | `0.2` |
+| `view3d.light.gloss` | How much of the preferences' specular light shines, so that a pale part doesn't burn out to white. | `0.3` |  |
+| `view3d.light.shadow` | The parts' shadow on the ground. | `0.34` | `0.5` |
+
+### view3d.section
+
+A cut face: its outline's share of the part's colour and ink, its hatch and the section plane's tint over it.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.section.edge` | Edge width. | `0.22` |  |
+| `view3d.section.ink` | How dark the outline is. | `0.85` |  |
+| `view3d.section.hatch` | How strong the hatch is. | `0.55` |  |
+| `view3d.section.tint` | How strong the plane's colour over it is. | `0.3` |  |
+
+### view3d.callout
+
+A label on a part or beside it (a hole's callout), and the rim that keeps it readable on both.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.callout.text` | Text. | `#26282c` | `#f1f1f3` |
+| `view3d.callout.rim` | Rim. | `surface.app` |  |
+
+### view3d.sketch-tool
+
+What a sketch's tools draw: values and dimension lines, the geometry being drawn, a trimmed path, a readout's box.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.sketch-tool.ink` | Text and icons. | `#26282c` | `#f1f1f3` |
+| `view3d.sketch-tool.arrow` | Arrow. | `#3a3c40` | `#d5d7dc` |
+| `view3d.sketch-tool.preview` | The geometry being drawn. | `#1f7fb8` | `#62b6e2` |
+| `view3d.sketch-tool.path` | The path being trimmed. | `#5b6068` | `#a9adb5` |
+| `view3d.sketch-tool.inference` | The dashes and squares that show what a point lines up with. | `#b9780a` | `#ffc94a` |
+| `view3d.sketch-tool.related` | What belongs to the constraint or value under the pointer. | `#5486e4` | `#7ea4f0` |
+| `view3d.sketch-tool.box-fill` | Box: background. | `#ffffff` | `#2a2a2e` |
+| `view3d.sketch-tool.box-edge` | Box: edge. | `#c9ccd2` | `#4a4a50` |
+| `view3d.sketch-tool.box-text` | Box: text. | `#5b6068` | `#c3c6cc` |
+
+### view3d.tile
+
+The tiles of a sketch's constraints.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.tile.radius` | Corner radius. | `5` |  |
+
+### view3d.tile.idle
+
+`edge` transparent: no border.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.tile.idle.fill` | Background. | `#ffffff` | `#2c2c30` |
+| `view3d.tile.idle.ink` | Text and icons. | `#3a3c40` | `#e4e5e8` |
+| `view3d.tile.idle.edge` | Edge. | `#d5d7dc` | `#4a4a50` |
+
+### view3d.tile.hover
+
+`edge` transparent: no border.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.tile.hover.fill` | Background. | `#ffd98a` |  |
+| `view3d.tile.hover.ink` | Text and icons. | `#2a1d00` |  |
+| `view3d.tile.hover.edge` | Edge. | `#ffd98a` |  |
+
+### view3d.tile.selected
+
+`edge` transparent: no border.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.tile.selected.fill` | Background. | `#ffb020` |  |
+| `view3d.tile.selected.ink` | Text and icons. | `#2a1d00` |  |
+| `view3d.tile.selected.edge` | Edge. | `#ffb020` |  |
+
+### view3d.tile.external.idle
+
+`edge` transparent: no border.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.tile.external.idle.fill` | Background. | `#e4f1fb` | `#20323f` |
+| `view3d.tile.external.idle.ink` | Text and icons. | `#1f4f78` | `#a9d6f2` |
+| `view3d.tile.external.idle.edge` | Edge. | `#b9d8ee` | `#35566c` |
+
+### view3d.tile.external.hover
+
+`edge` transparent: no border.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.tile.external.hover.fill` | Background. | `#b2ddf6` |  |
+| `view3d.tile.external.hover.ink` | Text and icons. | `#14283a` |  |
+| `view3d.tile.external.hover.edge` | Edge. | `#b2ddf6` |  |
+
+### view3d.tile.external.selected
+
+`edge` transparent: no border.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.tile.external.selected.fill` | Background. | `#7cc0ea` |  |
+| `view3d.tile.external.selected.ink` | Text and icons. | `#14283a` |  |
+| `view3d.tile.external.selected.edge` | Edge. | `#7cc0ea` |  |
+
+### view3d.tile.conflict.idle
+
+`edge` transparent: no border.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.tile.conflict.idle.fill` | Background. | `#fbe4e6` | `#47252a` |
+| `view3d.tile.conflict.idle.ink` | Text and icons. | `#b3262f` | `#ff9ca3` |
+| `view3d.tile.conflict.idle.edge` | Edge. | `#eeb4b9` | `#7a3a41` |
+
+### view3d.tile.conflict.hover
+
+`edge` transparent: no border.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.tile.conflict.hover.fill` | Background. | `#d9565f` |  |
+| `view3d.tile.conflict.hover.ink` | Text and icons. | `#ffffff` |  |
+| `view3d.tile.conflict.hover.edge` | Edge. | `#d9565f` |  |
+
+### view3d.tile.conflict.selected
+
+`edge` transparent: no border.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `view3d.tile.conflict.selected.fill` | Background. | `#c9353f` |  |
+| `view3d.tile.conflict.selected.ink` | Text and icons. | `#ffffff` |  |
+| `view3d.tile.conflict.selected.edge` | Edge. | `#c9353f` |  |
+
+`[bridge]` and `[bridge-hex]` in the shipped files give the last older screens their colours. They follow the keys above by themselves: leave them out.
