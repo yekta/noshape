@@ -25,16 +25,16 @@ pub fn propagate_tangent(shape: &k::Shape, edges: &[usize]) -> Vec<usize> {
     propagate(shape, edges, |_| ())
 }
 
-/// [`propagate_tangent`], running on over slivers unless `cut_slivers`.
-fn tangent_chain(shape: &k::Shape, edges: &[usize], cut_slivers: bool) -> Vec<usize> {
-    propagate(shape, edges, |links| links.cut_slivers = cut_slivers)
+/// [`propagate_tangent`], running on over slivers.
+fn chain_over_slivers(shape: &k::Shape, edges: &[usize]) -> Vec<usize> {
+    propagate(shape, edges, |links| links.cut_slivers = false)
 }
 
 /// The chain of picked faces' edges: on to the tangent edges they share a face with (live fillet-face-chain-1223: a block's
 /// corner face rounds its whole outline; live 2202 / 2227: cf-surface-pattern's ellipse stops where the next edges run
 /// between other faces).
-fn picked_faces_chain(shape: &k::Shape, edges: &[usize], cut_slivers: bool) -> Vec<usize> {
-    propagate(shape, edges, |links| (links.cut_slivers, links.on_a_face) = (cut_slivers, true))
+fn picked_faces_chain(shape: &k::Shape, edges: &[usize]) -> Vec<usize> {
+    propagate(shape, edges, |links| links.on_a_face = true)
 }
 
 /// A fillet's chain: [`propagate_tangent`] stopping where the convexity changes, over edges between two faces only
@@ -173,7 +173,7 @@ fn concave_rounds_first(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &sup
     let tol = now.bounding_box(false).map(|b| b.diagonal()).unwrap_or(1.0) * 1e-7;
     let now_edges = now.edges();
     let Some(picked) = edges_at(&now, &middles, tol)? else { return restore(ev) };
-    let chain = tangent_chain(&now, &picked, true);
+    let chain = propagate_tangent(&now, &picked);
     let spec = super::blend_section::BlendSpec { over_rounds: true, ..spec.clone() };
     if !beside_unpicked {
         if super::blend_section::section_blend(ev, bi, &chain, &spec).is_err() || ev.ctx.bodies.len() != bodies {
@@ -1282,10 +1282,8 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
     let touched: Vec<usize> = groups.keys().copied().collect();
     // (A surface's round leaves a surface: c2-surf-workshop-mutualtrim's Fillet 1.)
     let sheets: Vec<usize> = touched.iter().copied().filter(|&bi| ev.ctx.bodies.get(bi).is_some_and(|b| b.shape.count(ShapeType::Solid) == 0)).collect();
-    // Each part's picks, and whether its chain stops at slivers: where that chain fails, the part again with the chain
-    // run on over them (asm-scissor-lift bdddaf's Fillet 5 and fed22d's Fillet 2, as live).
-    let mut work: Vec<(usize, Vec<usize>, bool)> = groups.into_iter().map(|(bi, edges)| (bi, edges, true)).collect();
-    while let Some((bi, edges, cut_slivers)) = work.pop() {
+    let mut work: Vec<(usize, Vec<usize>)> = groups.into_iter().collect();
+    while let Some((bi, edges)) = work.pop() {
         let body = ev.ctx.bodies[bi].clone();
         let propagate = ev.bool("tangentPropagation");
         // Picked faces alone run on over their edges' faces only; with edges picked too, everywhere (learning-center-michael's
@@ -1293,24 +1291,23 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         // A chain that stops where the convexity changes (fillet_chain), the faces round its ends run on to trim the
         // round, where it is a plane's concave arc round a cylinder (asm-isaac-ball's Fillet 2, as live); else the
         // tangent chain as it runs (scissor-lift's fed22d Fillet 2 fails as the shorter one).
-        if propagate && !faces_only && !width && special.is_none() && cut_slivers {
+        if propagate && !faces_only && !width && special.is_none() {
             let mut short = fillet_chain(&body.shape, &edges);
             short.extend(edges.iter().filter(|&&e| !short.contains(&e)).copied().collect::<Vec<_>>());
             short.sort_unstable();
             // (Running on over folds: the arc's ends meet the rounds' edges tangent and folded back.)
-            if tangent_chain(&body.shape, &short, false).len() > short.len()
+            if chain_over_slivers(&body.shape, &short).len() > short.len()
                 && !curved_edge_left_open(&body.shape, &short, false)
                 && super::blend_section::stopped_concave_arc_round(ev, bi, &short, radius).unwrap_or(false)
             {
                 continue;
             }
         }
-        let picked = edges.clone();
         let biggest = special.as_ref().map_or(radius, |s| s.r1.max(s.r2));
         let mut chain = match (propagate, faces_only) {
-            (true, false) => tangent_chain(&body.shape, &edges, cut_slivers),
+            (true, false) => propagate_tangent(&body.shape, &edges),
             (true, true) if how.faces_run_on => {
-                let chain = picked_faces_chain(&body.shape, &edges, cut_slivers);
+                let chain = picked_faces_chain(&body.shape, &edges);
                 did.faces_run_on |= chain.iter().any(|e| !edges.contains(e));
                 chain
             }
@@ -1321,7 +1318,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         chain.extend(edges.iter().filter(|&&e| !chain.contains(&e)).copied().collect::<Vec<_>>());
         chain.sort_unstable();
         // The selection stops where its edges run on tangentially into edges left out.
-        let stops = tangent_chain(&body.shape, &chain, cut_slivers).len() > chain.len();
+        let stops = propagate_tangent(&body.shape, &chain).len() > chain.len();
         // Live 1796: Width control takes one unbranched chain of edges per part (open or closed); a corner of three
         // edges, two separate edges or a box's 12 fail.
         if width && !single_chain(&body.shape, &chain) {
@@ -1439,7 +1436,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         {
             did.bosses_apart = true;
             if !others.is_empty() {
-                work.push((bi, others, cut_slivers));
+                work.push((bi, others));
             }
             continue;
         }
@@ -1593,10 +1590,6 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             Err(_) if !width && super::cusp_blend::cusp_wall_round(ev, bi, &edges, radius).unwrap_or(false) => continue,
             // Concave and convex picks meeting at a corner whose third edge isn't picked.
             Err(_) if !width && square_corners.is_none() && concave_first(ev, bi, &edges, &unpropagated(radius), MixedCorners::ThirdUnpicked).is_ok_and(|r| r == Some(true)) => continue,
-            Err(_) if cut_slivers && propagate && !faces_only && tangent_chain(&body.shape, &picked, false) != edges => {
-                work.push((bi, picked, false));
-                continue;
-            }
             Err(_) if k::fillet_deferred_overflows() => return Err(fillet_failed(k::KernelError::OperationFailed("fillet failed: unfilleted edge overlapped by fillet".into()))),
             Err(e) => return Err(fillet_failed(e)),
         };
