@@ -3315,6 +3315,12 @@ impl PartStudioView {
         let (lines, points) = ed.overlay(&data, &units);
         let up = self.gpu.uploader();
         let mut out = Vec::new();
+        if self.sketch_on_parts()
+            && let Some((under, round)) = view_look::sketch_rim(&lines, &points)
+        {
+            out.push(Instance::new(Drawable::Lines(up.upload_lines(&under))).per_primitive_color().unpickable().ignore_clip().layer(29));
+            out.push(Instance::new(Drawable::Points(up.upload_points(&round))).per_primitive_color().unpickable().ignore_clip().pick_plane(ed.frame.normal.as_vec3()).layer(29));
+        }
         if !lines.segments.is_empty() {
             out.push(Instance::new(Drawable::Lines(up.upload_lines(&lines))).per_primitive_color().unpickable().ignore_clip().layer(30));
         }
@@ -6708,6 +6714,11 @@ impl PartStudioView {
 
     /// The dimension labels in the sketch plane (`sketch_dims_in_plane`): glyph outlines at the 16 px label's size along
     /// the sketch x / y, centred on the label's anchor, on the hover / selected box (27 px high, 4 px padding).
+    /// Whether a part may lie under the open sketch.
+    fn sketch_on_parts(&self) -> bool {
+        self.display.bodies.iter().any(|b| !b.hidden)
+    }
+
     pub(super) fn sketch_dimension_fills(&self, cx: &App) -> Vec<noshape_render::overlay::WorldFill> {
         use super::shown_dims::{DIGIT_H, LABEL_ASC_PX};
         if !crate::overlay_labels::frame_sketch_labels() || !self.sketch_dims_in_plane(cx) {
@@ -6721,6 +6732,7 @@ impl PartStudioView {
         let rect = |c: DVec3, hw: f64, hh: f64| vec![c - x * hw - y * hh, c + x * hw - y * hh, c + x * hw + y * hh, c - x * hw + y * hh];
         let glyphs = |t: &super::PlaneText, at: DVec3| t.polylines.iter().filter(|c| c.len() >= 3).map(|c| c.iter().map(|q| at + x * (q.x * asc) + y * (q.y * asc)).collect()).collect::<Vec<_>>();
         let mut out = Vec::new();
+        let rim = view_look::label_rim().filter(|_| view_look::new_look() && self.sketch_on_parts());
         for PlacedDimension { cid, anchor, text, driving, configured, .. } in self.placed_dimension_labels(&data, cx) {
             if editing == Some(cid) {
                 continue;
@@ -6743,6 +6755,13 @@ impl PartStudioView {
             if let Some((t, color)) = &marker {
                 out.push(fill(glyphs(t, origin), *color));
                 origin += x * marker_w;
+            }
+            if bg.is_none() && let Some(rim) = rim {
+                for k in 0..8 {
+                    let (sin, cos) = (k as f64 * std::f64::consts::FRAC_PI_4).sin_cos();
+                    let off = (x * cos + y * sin) * (f64::from(view_look::SKETCH_RIM_PX) * wpp);
+                    out.push(fill(glyphs(&rest, origin + off), rgb(rim)));
+                }
             }
             out.push(fill(glyphs(&rest, origin), fg));
         }
@@ -6778,6 +6797,7 @@ impl PartStudioView {
                 continue;
             }
             let (bg, fg) = dimension_label_colors(ed, cid, driving);
+            let rim = view_look::label_rim().filter(|_| view_look::new_look() && self.sketch_on_parts());
             let (marker, rest) = dim_label_marker(&text);
             let mut leaves = Vec::new();
             if let Some((t, color)) = marker {
@@ -6810,6 +6830,9 @@ impl PartStudioView {
                     l.masks.clear();
                     l.quads.iter_mut().for_each(|q| (q.background, q.border_color) = ([0.0; 4], [0.0; 4]));
                 } else {
+                    if let Some(rim) = rim.filter(|_| bg.is_none()) {
+                        ring_text(&mut l, rim, window.scale_factor());
+                    }
                     // Live2 12-23 DIM-VALUE-HIT-BOX: 52 x 38 px round a 29 x 12 px "Ø12" (`dim_label_yields`).
                     l.hit_margin = [7.0, 5.5];
                 }
@@ -9853,6 +9876,15 @@ fn dimension_label_colors(ed: &SketchEditor, cid: noshape_sketch::ConstraintId, 
         let dimension = &view().dimension;
         (None, rgba(if driving { dimension.driving } else { dimension.driven }))
     }
+}
+
+/// A label's text again under itself, moved out all round in the rim's colour.
+fn ring_text(l: &mut noshape_render::overlay::Label, rim: u32, scale: f32) {
+    let d = (view_look::SKETCH_RIM_PX * scale).round() as i32;
+    let c = rgb(rim);
+    let around = [(-d, 0), (d, 0), (0, -d), (0, d), (-d, -d), (d, -d), (-d, d), (d, d)];
+    let ring: Vec<_> = l.masks.iter().flat_map(|(m, at, _)| around.map(|(x, y)| (m.clone(), [at[0] + x, at[1] + y], [c.r, c.g, c.b, 1.0]))).collect();
+    l.masks.splice(0..0, ring);
 }
 
 /// A rectangle's corners (in turn round it) rounded by `r`.

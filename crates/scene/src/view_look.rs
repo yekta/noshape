@@ -3,7 +3,7 @@
 use crate::GraphicsPrefs;
 use crate::builder::DisplayMode;
 use crate::palette::{linear, view};
-use noshape_render::{CapLook, Light, LineSegment, Look, Marks};
+use noshape_render::{CapLook, Light, LineData, LineSegment, Look, Marks, PointData, PointSprite};
 use noshape_theme::{Color, Mark, Tile};
 use std::sync::LazyLock;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -148,6 +148,21 @@ pub fn hidden_edge(mode: DisplayMode) -> [f32; 4] {
 /// The rim round a label that lies on a part or beside it.
 pub fn label_rim() -> Option<u32> {
     shown(view().callout.rim)
+}
+
+/// How far, in px, a sketch's rim reaches past its lines, points and values.
+pub const SKETCH_RIM_PX: f32 = 1.0;
+
+/// The rim under a sketch's lines and points where the document has parts: their colours are made for the ground, and on a
+/// part's face the rim holds them apart from it. `None` where there is none to draw.
+pub fn sketch_rim(lines: &LineData, points: &PointData) -> Option<(LineData, PointData)> {
+    let [r, g, b, _] = crate::palette::rgb8(label_rim().filter(|_| new_look())?);
+    let more = 2.0 * SKETCH_RIM_PX;
+    let lines = lines.segments.iter().filter(|s| s.color[3] > 0).map(|s| LineSegment { color: [r, g, b, s.color[3]], pick_id: 0, width: s.width + more, ..*s });
+    // (A handle tip's depth, behind the lines: a point's own would hide the point.)
+    let behind = |style: u32| style & !PointSprite::HOLLOW | PointSprite::HANDLE_TIP;
+    let points = points.points.iter().filter(|p| p.size > 0.0).map(|p| PointSprite { color: [r, g, b, 255], pick_id: 0, size: p.size + more, style: behind(p.style), ..*p });
+    Some((LineData { segments: lines.collect() }, PointData { points: points.collect() }))
 }
 
 /// A constraint's tile: its fill, its icon's colour, its border and its corners' radius in px.

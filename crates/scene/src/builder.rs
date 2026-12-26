@@ -8,6 +8,7 @@
 //! overlays are rebuilt on demand.
 
 use crate::palette as theme;
+use crate::view_look;
 use glam::DVec3;
 use noshape_model::display::{BodyKind, PlaneDisplay, SharedMesh, SketchEntityState, StudioDisplay};
 use noshape_model::reference::{FeatureId, Reference};
@@ -1275,6 +1276,13 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
                 scene.instances.push(Instance::new(Drawable::Image(handle)).with_transform(m).with_color([1.0, 1.0, 1.0, alpha]).ignore_clip().layer(8));
             }
             let plane = sk.frame.normal.as_vec3();
+            if editing
+                && display.bodies.iter().any(|b| !b.hidden)
+                && let Some((under, round)) = view_look::sketch_rim(&lines, &points)
+            {
+                scene.instances.push(Instance::new(Drawable::Lines(up.upload_lines(&under))).per_primitive_color().unpickable().ignore_clip().layer(10));
+                scene.instances.push(Instance::new(Drawable::Points(up.upload_points(&round))).per_primitive_color().unpickable().ignore_clip().pick_plane(plane).layer(10));
+            }
             let curves = Instance::new(Drawable::Lines(up.upload_lines(&lines))).per_primitive_color().ignore_clip().pick_plane(plane).layer(10);
             // Out of a sketch a shown sketch's curves pick through the parts (live2 dc574-dblmid: Sketch 1's back line
             // under the block's top face lights, and a click there selects it).
