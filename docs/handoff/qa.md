@@ -12,11 +12,12 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 **v0.4.116 = e69cb64671 is out (05:48), GO on Linux, macOS and Windows.** Its baselines are complete (`bash bin/start117.sh check` says ready).
 
 **The 17:00 list closes 12:30, the lead names the commit about 13:00.**
-1. **MOVE FACE FIRST: core-mf4 (848eac7f, may land about 10:45) decides.** Unit qa-mf4 waits for its Mac CLI (ymini qa-bisect/cli/core-mf4) and then runs all by itself: live's drafted block, the 844 at 1, 0.1 and 3 mm, infento and
+1. **MOVE FACE FIRST: core-mf4 decides.** It is core-mf3 + the duct fix (848eac7f, in the land queue, may land about 10:45) + the rail fix (lands separately, no sha yet). **The verdict on core-mf4 counts only for a main that has both;** with 848eac7f alone, build main (bin/mfall.sh) and run it again. Unit qa-mf4 waits for its Mac CLI (ymini qa-bisect/cli/core-mf4) and then runs all by itself: live's drafted block, the 844 at 1, 0.1 and 3 mm, infento and
    scissor-lift, every changed body judged, then what looks slower timed alone (errors in both versions first). Result: **compat/mfrules-mf4.txt**, last line MFRULES-DONE; two alerts, after the bodies and after the times.
    - **The lead's rule (10:17), against v0.4.116; core-mf4 goes in if all hold:** no wrong body as Ok that was right; no Ok to Error unless v0.4.116's part was empty or invalid; no hang and nothing over 5 s to its result or error unless v0.4.116 took
      that long too; no move with a usable body over 1 s slower. An error that comes a little later is accepted, so are the sprockets and the linear rail by name. **One fails = the revert goes in; tell core and the lead at once.**
    - A fall in faces (lines "faces") counts as worse unless core has proven it; read those lines too. bin/mfjudge.sh's "odd" is a guess by volume: a tangent round that moves along makes it more than area times distance (cli-draft-segv (4.2127, 20, 20), right).
+   - c2-config-parts-linear-rail (-100, 0.0036, 3.1922) out: core expects 61 faces (v0.4.116 and core-mf3: 49, wrong: the rail's rounds are lost) and about v0.4.116's time.
    - Look by hand at c2-duct-multipart (0, 429.1633, 325) and (-300, 429.1633, 325) out: v0.4.116's bodies are wrong there, core-mf3 had them too, core-mf4 should not. cf-transform-pattern (-56.5983, -60.6661, 12.4381) hung in v0.4.116 and has
      38 faces for 34 now: perhaps small walls, against live's rule; core was asked.
    - **Known slowdowns** all in one ticket, MOVE-FACE-SLOWER-SECOND-WAY, with document, face and both times: add core-mf4's.
