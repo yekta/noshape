@@ -6,17 +6,17 @@ Updated 2026-12-26 21:01 UTC. Read docs/DECISIONS.md first; history (all states 
 
 - **On main:** P1 (the click lost after press, hold, drag) and b12 (d0d76143, 17:28, both of its sentences in the v0.4.118 notes, eight tickets ticked).
 - **edgecoin is on main** (20:25: 48ee9be753, 6292bb20d7), ticket ticked, worktree and host copy gone. Stays different in edgecoin t1: s206 (P3), s213, s225 ... s297 (focus, b13).
-- **b13 = agent/skasm-b13 (worktree skasm-next), twenty commits, head 9e8d2fa7ff, rebased on main 6c936c4ddd at 20:49; next cut.** What isn't proven yet:
-  1. The rest of the Parallel rule: **final by live2's 21:01 answer (relay) and DECISIONS 21:02, lands with b13 as it is if the code matches its four points.** Points 1 to 3 (nearest before
-     the pull, a fixed end left out, own and partner's tie the partner's, partner's two the right one) are the rule as written, with live's pulls as tests. Still to compare with the code
-     before landing: point 4 (the partner's end goes to the foot of the perpendicular from its old place onto the new direction, its other end stays) and that an end tied to a third
-     line stays a candidate. The slide along a third line (parfree, paron, pardist, parpast) has one take each, second takes tonight.
+- **b13 = agent/skasm-b13 (worktree skasm-next), twenty commits, head 29ef33a122, rebased on main at 21:05; next cut.** What isn't proven yet:
+  1. The Parallel rule is **final and compared with the code (21:05): all four points match** (nearest before the pull, a tie within 0.01 mm; a fixed end left out, one on a third line
+     stays in; the partner's at a tie, of its two the right one; the giving end at the foot of the perpendicular, the partner's other end still). Tests hold live's pulls. The slide along
+     a third line (parfree, paron, pardist, parpast) has one take each: kept as it is, second takes tonight.
   2. An assembly opened again from the store builds no source of a stored studio: assembly 192 green; the time after is still to be measured (before, on spark's
      scissor-lift: 25.6 s with a full store, 29 s without). skasm-nf checks that its test fails without the fix.
   3. Not compiled or run yet: a drawing tool's first click (tests only), Offset's arrow within 4 px, a pattern's spacing once, the packed query's circle side
-     (Infento), and new: a value in a tilted view takes the pointer over live's plate, slanted with the sketch (6a7dec07bb, SKETCH-TILTED-VALUE-MISSED), and a model pick kept after a sketch's check mark (9e8d2fa7ff). skasm-j3 runs the state before these last two, skasm-j4 has both.
-- **Running, don't start again** (systemctl is-active, results in /root/tmp/skasm): skasm-j3 (ymini2, third in line at 20:52: sketch, scene, clippy of the six crates, first-click and
-  pattern UI tests; at most 40 minutes, 4 jobs, peak memory logged since a Mac run stays under 5 GB; j3.txt), then skasm-j4 (ymini2: the tilted value's tests; j4.txt);
+     (Infento), and new: a value in a tilted view takes the pointer over live's plate, slanted with the sketch (3a6dd21d67, SKETCH-TILTED-VALUE-MISSED), and a model pick kept after a sketch's check mark (29ef33a122).
+- **Running, don't start again** (systemctl is-active, results in /root/tmp/skasm): **timer skasm-j5, 01:05 on 12-27, ymini2: b13's
+  full check in one ticket** (sketch, scene, render's labels, the UI tests b13 touches, clippy of the seven crates; at most 40 minutes, 4 jobs, peak memory logged, a part is skipped and says
+  SKIPPED when the time is out; j5.txt; the lead: only once the 05:00 candidate is picked; skasm-j3 and -j4 were withdrawn for it);
   skasm-tz (spark: scissor-lift after, tz2.txt), then skasm-nf (spark: the store test without and with its fix, sketch; nf.txt); skasm-labq (vibe2: what is
   left of the app replays, in rounds, none above load 60; lab/app2.txt, the list left.txt on vibe2); timer skasm-rs (ymini 23:00:30: ops `parity::`, keeps bin-side).
 - **Then b13's full run:** whole UI crate with no filter, model-core, assembly, ops, and the takes on vibe2 (p9.sh PROGRAM SRC LIST OUT PARTS; lowest priority, pause above load 60).
@@ -61,11 +61,11 @@ Updated 2026-12-26 21:01 UTC. Read docs/DECISIONS.md first; history (all states 
 ## Next
 
 1. Open: SKETCH-OFFSET-DISTANCE-FROM-CLICK, MEASURE-ARCS-MIN-MAX (the 22 + 13 "Show constraints" takes can't be decided: no pictures left, live2),
-   P3 SKETCH-EDGE-BEHIND-EDGE, SKETCH-EDGE-REACH-HALF-PIXEL, SKETCH-UNSOLVABLE-LINE-STRETCHED. ue470-depth-25 s153 is psui's.
+   P3 SKETCH-EDGE-BEHIND-EDGE, SKETCH-UNSOLVABLE-LINE-STRETCHED. ue470-depth-25 s153 is psui's.
 2. Infento's speed: the 37 s of CPU by feature type on a quiet Mac, take only the largest part, time it once in the app.
 3. The app replays (skasm-b17) judge ASM-MATE-DRAG-433, EXPLODE-TRIAD-DRAG, SKETCH-TEXT-161-199, SKETCH-POLYGON-ELLIPSE-CONIC, SKETCH-FILLET-ARROW-458, DEPTH-0750,
    SKETCH-LINE-FROM-EDGE-VERTICAL, ASM-SELECT-OTHER-POPUP, ASM-FASTENED-EDGE-ORIENTATION, ASM-INSERT-TWO-CLICKS-ONE-INSTANCE.
-4. scissor-lift's second opening: before 25.6 s (29 s without a store); after waits in spark's slot (skasm-tz, tz2.txt), then b13's scene and pattern tests (skasm-tq). ymini2 is away since 20:03. skasm-lab (vibe2, lab/app.txt): sixteen app replays, two at a time (sw210-reverse-chain, sw148-chain, ex135-fixed-part and -rotation added). skasm-nf (spark, nf.txt, after skasm-tq): the store test without and with its fix, then the sketch crate.
+4. scissor-lift's second opening: before 25.6 s (29 s without a store); after waits in spark's slot (skasm-tz, tz2.txt). skasm-lab (vibe2, lab/app.txt): sixteen app replays, two at a time (sw210-reverse-chain, sw148-chain, ex135-fixed-part and -rotation added). skasm-nf (spark, nf.txt, after skasm-tq): the store test without and with its fix, then the sketch crate.
 5. No single rule found, left open: THREE-LINES-PARALLEL (hm1225-par3), WAKE-JUMP's sd385 and ev1213 take.
 6. Then the next open sketch and mates tickets by priority, daily work first.
 
