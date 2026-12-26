@@ -1,21 +1,28 @@
-# design: current state (2026-12-26 16:00 UTC)
+# design: current state (2026-12-26 16:22 UTC)
 
-## STATE 16:00 UTC (wins over everything below)
+## STATE 16:22 UTC (wins over everything below)
 - **Screens**: `design-screens-land` = `bcf9fe8d4c` (parked/design-screens-land), six commits on main `588f363081`, same tree as `design-merge`. The old stack's
   full tests were green (2,371 passed), clippy clean, but WITHOUT ops: the ops list missed "partStudio:Workspace precision" (sketch tolerance menu); fixed in this
-  stack, checked by `design-sw4` below. Left: r2 on spark (unit `design-cmp6` -> `r2.out`), the last replay after it (apps `cbase8`, `ring8` are built), land by
-  23:00. If r2 can't run in time, tell the lead by 21:00. Before landing: merge origin/main into `design-merge`, `stack.sh origin/main design-merge`, then
+  stack, checked by `design-sw4` below. Left: r2 on spark (unit `design-cmp6` -> `r2.out`), the last replay after it (apps `cbase8`, `ring8` are built), in the
+  land queue by 22:00 (lead 16:17). If r2 can't run in time, tell the lead by 21:00. Before landing: merge origin/main into `design-merge`, `stack.sh origin/main design-merge`, then
   `git diff --name-only origin/main design-screens-land` for files that aren't mine. What the replay checks: `agent/design-screens` = `468ff54d99`.
 - **Ops tests belong in every full run (lead)**: `sw4.sh` and `after.sh` have them; put them into any other script before using it.
-- **Look switch = `c134734722`, FULL RUN GREEN 15:59 (clippy, all tests, ops with the new AGENT_API.md, which is committed; only pictures and the screens' land are left). Before: `79323399a3`** (parked/design-switch): rebased onto `bcf9fe8d4c` (main's names of the view cube kept), docs/THEMES.md written anew; theme's 21
-  tests and chk.sh pass here. ONE ticket on ymini2, unit `design-sw4` (third behind core, psui, look at 15:20) -> `sw4.out`, `sw4.log`: clippy, ops coverage with
-  UPDATE_DOCS=1, then all tests of theme, scene, app-core, ops, preferences, start, drawing, app. Its docs/AGENT_API.md comes back as
-  `/root/design-scratch/AGENT_API.new.md`: copy it into the worktree, commit. Tag before the rebase: `design-switch-before-rebase2`.
-- App of the switch for spark: unit `design-swapp` -> `ringsw.log`, spark `~/tmp/design/ringsw` (good for the pictures; the list of clickable items is
+- **Look switch = `836951993d`** (parked/design-switch). `c134734722` was fully green (15:59); two commits of corners follow (below), their full run is unit
+  `design-sw5` (ymini2) -> `sw5.out`: clippy and all tests of theme, ui, gallery, part-studio, scene, app-core, ops, preferences, start, drawing, app.
+  Not green in time: land `c134734722` and the corners later. Lead 16:17: it lands right after the screens the same evening if the Preferences pictures are
+  fine. Tag before the rebase: `design-switch-before-rebase2`.
+- **Corners of everything that floats (lead 16:17, item 4)**: `tools/ui-parity/popups.py [--all] <folder>` (on design-after `13b77097a0`; copy on spark
+  `~/tmp/design/popups.py`) prints outer rounding, inner rounding and room of each menu, dropdown, tooltip, dialog, toast and card, OFF where outer isn't
+  inner + room; "corner" is an item in the corner (a real fault), "side" one along an edge. `swh` runs it on all ten groups -> `swh/heights-popups-<group>.txt`
+  (from the app BEFORE the two commits: what they fix still shows). On the old pictures (hd7): 16 of 73 surfaces off.
+  Fixed on the switch, not yet seen in a picture: a dialog's "Final" (md, 32), side panels' headers (48, 8 px room), the Tab manager's keys and search,
+  messages (40 high, corner 12, a 28 px box round the x), dialogs' x (32, 8 px room; it was 28 in 12), a dialog's foot (16 all round), edge strips (12, was 16).
+  Next: read the popups lists, fix the rest, build the app again (`swapp.sh`), run it once more and send the lead the full list and pictures.
+- App of the switch for spark is BUILT (`c134734722`): spark `~/tmp/design/ringsw` (good for the pictures; the list of clickable items is
   patched into that copy on spark only). Then unit `design-swh` -> `swh.out` takes ONE slot ticket by itself: `sw.sh` (Preferences at 200 %, light and dark)
   and the heights of all ten screen groups; results come to `/root/design-scratch/swh/out/*.png` and `swh/heights-<group>.txt`. Look at the pictures, then
   paths to the lead.
-- **Typed-in looks = `00fcc290b3`** (agent/design-after, parked/design-after; tag `design-after-before-rebase`): theme's 16 tests, guard and chk.sh pass
+- **Typed-in looks = `00fcc290b3`** (+ popups.py `13b77097a0`) (agent/design-after, parked/design-after; tag `design-after-before-rebase`): theme's 16 tests, guard and chk.sh pass
   here, NOT compiled: unit `design-da1` (ymini, ticket 97448, set aside by the lead behind skasm's b12 and bool's H) -> `da1.out`. Its copy was brought up to
   this commit at 15:59; its command has no ops: run ops `coverage::` with the next.
   The guard: 11,713 -> 4,824 -> 2,777 -> **2,129**: colour 762, size 1,050, height 145, radius 42, shadow 9, opacity 29, font 20, ring 36, dead-space 36.
