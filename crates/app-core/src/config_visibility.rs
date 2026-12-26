@@ -890,7 +890,7 @@ impl VisibilityDialog {
                 .gap(px(6.))
                 .text_size(px(13.))
                 .text_color(pal.text)
-                .when(!v.visible, |d| d.bg(gpui_kit::rgb(0xeeeeee)).cursor_not_allowed())
+                .when(!v.visible, |d| d.bg(noshape_ui::head_fill(gpui_kit::rgb(0xeeeeee))).cursor_not_allowed())
                 .tooltip(crate::ui::tooltip(tip));
             let row = match &input.kind {
                 ConfigInputKind::Checkbox { .. } => {

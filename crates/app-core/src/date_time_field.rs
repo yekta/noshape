@@ -315,7 +315,7 @@ impl Render for DateTimeField {
                     div()
                         .id(SharedString::from(format!("dtf-seg-{i}")))
                         .rounded(px(2.))
-                        .when(on, |d| d.bg(gpui_kit::rgb(0x1a73e8)).text_color(gpui_kit::rgb(0xffffff)))
+                        .when(on, |d| d.bg(noshape_ui::keyed(gpui_kit::rgb(0x1a73e8))).text_color(gpui_kit::rgb(0xffffff)))
                         .when(!on && self.s.seg[i].is_none(), |d| d.text_color(pal.text_muted))
                         .child(shown)
                         .on_mouse_down(MouseButton::Left, cx.listener(move |t, _: &MouseDownEvent, window, cx| {
@@ -332,7 +332,7 @@ impl Render for DateTimeField {
             .track_focus(&self.focus)
             .relative()
             .size_full()
-            .when(invalid, |d| d.bg(gpui_kit::rgb(0xfde7e9)))
+            .when(invalid, |d| d.bg(noshape_ui::wrong(gpui_kit::rgb(0xfde7e9))))
             .on_key_down(cx.listener(Self::on_key))
             // A click elsewhere (a greyed button too) takes the keyboard away, as a browser's input loses it
             // (live ver-filter-date: focus none after Search).

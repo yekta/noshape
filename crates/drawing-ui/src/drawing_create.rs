@@ -659,7 +659,7 @@ impl Render for CreateDrawingDialog {
                             .child(div().text_size(noshape_ui::name_size(18.)).child("Create Drawing:"))
                             .child(div().w(px(320.)).ml(px(-6.)).child(Input::new(&self.name).appearance(false).text_size(noshape_ui::name_size(18.)).font_weight(FontWeight::SEMIBOLD)))
                             .child(div().flex_1())
-                            .child(Button::new("cd-close").ghost().child(crate::ui::glyph("close", 16., pal.text_muted)).on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(CreateDrawingEvent::Cancel)))),
+                            .child(Button::new("cd-close").ghost().child(crate::ui::glyph("close", 16., pal.text_muted)).when(noshape_ui::floating(), |b| noshape_ui::icon_square(b, 36., 32.).p_0()).on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(CreateDrawingEvent::Cancel)))),
                     )
                     .child(h_flex().px(px(noshape_ui::side_room(15.))).pt(px(14.)).map(|d| noshape_ui::tabs_of(d, noshape_ui::side_room(15.), 320.)).child(page_tab("Existing templates", !custom, cx, false)).child(page_tab("Custom template", custom, cx, true)))
                     .child(div().mx(px(noshape_ui::side_room(15.))).border_b_1().border_color(noshape_ui::seam(pal.border)))

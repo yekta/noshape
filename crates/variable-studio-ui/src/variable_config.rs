@@ -608,7 +608,7 @@ impl VariableStudioView {
             .items_center()
             .justify_center()
             .border_b_2()
-            .border_color(rgb(0x1651b0))
+            .border_color(noshape_ui::rule(rgb(0x1651b0)))
             .text_size(px(13.33))
             .font_weight(FontWeight::MEDIUM)
             .text_color(rgb(0x1651b0))
@@ -1194,7 +1194,7 @@ impl Render for IdsDialog {
         let id_cell = |st: &Entity<InputState>, tip: bool, cx: &App| {
             let err = vsc::id_error(&st.read(cx).value());
             cell(366.)
-                .when(err.is_some(), |d| d.bg(rgb(0xf9ebec)))
+                .when(err.is_some(), |d| d.bg(noshape_ui::wrong(rgb(0xf9ebec))))
                 .child(div().id(SharedString::from(format!("vid-{}", st.entity_id()))).flex_1().when_some(err.filter(|_| tip), |d, e| d.tooltip(crate::ui::tooltip(e))).child(Input::new(st).appearance(false).text_size(px(13.33))))
         };
         let table = |title: &str, name_head: &str, rows: Vec<(String, AnyElement)>| {

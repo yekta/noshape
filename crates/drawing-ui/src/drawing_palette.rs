@@ -868,7 +868,7 @@ impl DrawingEditor {
                     .h(noshape_ui::md(34.))
                     .pl(px(70.))
                     .gap(px(2.))
-                    .bg(gpui_kit::rgb(0xf0f0f0))
+                    .bg(noshape_ui::head_fill(gpui_kit::rgb(0xf0f0f0)))
                     .child(bracket("["))
                     .child(
                         h_flex()

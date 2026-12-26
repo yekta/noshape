@@ -1083,7 +1083,7 @@ impl DrawingEditor {
                     None => "Follow parent".into(),
                 };
                 let field = select("vp-display", ds_label, ds_items, !follows);
-                rows.push(row("Display state", if missing { div().bg(gpui_kit::rgb(0xfde8e1)).child(field).into_any_element() } else { field }));
+                rows.push(row("Display state", if missing { div().bg(noshape_ui::wrong(gpui_kit::rgb(0xfde8e1))).child(field).into_any_element() } else { field }));
             }
         }
         // Scale: one combo ("1:1 (Sheet)" / "(Parent)" or a scale): type N:N

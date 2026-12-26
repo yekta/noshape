@@ -387,7 +387,7 @@ fn fixed_warning_badge(selector: String, cx: &App) -> Div {
 /// Live's "related-highlight" list row (live 305): #ecf0f4 with a
 /// #90cef1 line under it.
 pub(super) fn related_row<E: Styled + ParentElement>(d: E) -> E {
-    crate::ui::related_line(d.bg(gpui_kit::rgb(0xecf0f4)))
+    crate::ui::related_line(d.bg(noshape_ui::related(gpui_kit::rgb(0xecf0f4))))
 }
 
 /// A relation's icon (its toolbar button's).

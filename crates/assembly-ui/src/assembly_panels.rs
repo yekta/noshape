@@ -2705,6 +2705,7 @@ impl AssemblyView {
                                 .rounded(px(noshape_ui::t().radius.small))
                                 .cursor_pointer()
                                 .hover(|d| d.bg(pal.panel_hover))
+                                .map(noshape_ui::pane_button)
                                 .tooltip(crate::ui::tooltip("Select how instances are mirrored."))
                                 .child(crate::assets::icon("mirror", 20., cx))
                                 .child(div().text_size(px(14.)).child("Mirror strategy…"))
@@ -2806,7 +2807,7 @@ impl AssemblyView {
             // Live 66: the select fills its cell.
             .child(cell(3, false).px_0().child(div().size_full().child(action.size_full())))
             .child(cell(4, true).child(reference))
-            .child(cell(5, !row.derived).when(!row.derived, |d| d.bg(rgb(0xffffff)).px_0()).child(div().size_full().child(placement)))
+            .child(cell(5, !row.derived).when(!row.derived, |d| d.bg(noshape_ui::sheet(rgb(0xffffff))).px_0()).child(div().size_full().child(placement)))
             .into_any_element()
     }
 
@@ -4020,7 +4021,7 @@ impl AssemblyView {
             .border_1()
             .border_color(if missing { red } else { pal.border })
             .map(noshape_ui::input_box)
-            .when(missing, |d| d.bg(gpui_kit::rgb(0xf9ebec)))
+            .when(missing, |d| d.bg(noshape_ui::wrong(gpui_kit::rgb(0xf9ebec))))
             .cursor_pointer()
             .child(div().opacity(if replacement.is_some() { 1.0 } else { 0.4 }).child(crate::assets::icon("part", 20., cx)))
             .child(match replacement {

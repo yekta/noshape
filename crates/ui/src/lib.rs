@@ -254,6 +254,36 @@ pub fn button_pointed(own: impl Into<Hsla>) -> Hsla {
     if floating() { paint(look.secondary_hover.over(look.secondary)) } else { own.into() }
 }
 
+/// The fill of a cell or row that holds something wrong, whose colour is typed into the screen.
+pub fn wrong(own: impl Into<Hsla>) -> Hsla {
+    if floating() { paint(t().danger.soft) } else { own.into() }
+}
+
+/// The line around a cell that holds something wrong.
+pub fn wrong_line(own: impl Into<Hsla>) -> Hsla {
+    if floating() { paint(t().form.error) } else { own.into() }
+}
+
+/// The line (or a date's part) that shows where the keyboard is, or a mark in its colour.
+pub fn keyed(own: impl Into<Hsla>) -> Hsla {
+    if floating() { paint(t().border.focus) } else { own.into() }
+}
+
+/// The fill of a list row that has to do with the chosen one.
+pub fn related(own: impl Into<Hsla>) -> Hsla {
+    if floating() { paint(t().state.related) } else { own.into() }
+}
+
+/// The edge of a column that is dragged to another width.
+pub fn column_grip(own: impl Into<Hsla>) -> Hsla {
+    if floating() { paint(t().border.control) } else { own.into() }
+}
+
+/// The veil over what can't be used while something else is picked.
+pub fn veil(own: impl Into<Hsla>) -> Hsla {
+    if floating() { paint(t().surface.panel).opacity(0.75) } else { own.into() }
+}
+
 /// The sheet a file's text or table is shown on, white in every Classic.
 pub fn sheet(own: impl Into<Hsla>) -> Hsla {
     if floating() { paint(t().surface.panel) } else { own.into() }

@@ -4894,7 +4894,7 @@ impl PartStudioView {
             return Vec::new();
         }
         let text = if self.edit.is_some() { "Select parameters to configure" } else { "Select sketches or features to configure" };
-        let veil = div().id("cfg-mode-veil").absolute().top_0().left_0().size_full().bg(gpui_kit::rgba(0xffffffbf)).occlude();
+        let veil = div().id("cfg-mode-veil").absolute().top_0().left_0().size_full().bg(noshape_ui::veil(gpui_kit::rgba(0xffffffbf))).occlude();
         let done = div()
             .id("cfg-mode-done")
             .h(px(22.))
@@ -5867,16 +5867,14 @@ impl PartStudioView {
                                     div()
                                         .id("filter-clear")
                                         .map(|d| crate::ui_script::mark(d, || "button:Clear search".into()))
-                                        .size(px(16.))
-                                        .mr(px(4.))
                                         .flex_none()
-                                        .rounded_full()
-                                        .bg(gpui_kit::rgb(0xdddddd))
-                                        .flex()
-                                        .items_center()
-                                        .justify_center()
                                         .cursor_pointer()
-                                        .child(crate::ui::glyph("ui-clear", 7., gpui_kit::rgb_static(0xffffff)))
+                                        .map(|d| {
+                                            if noshape_ui::floating() {
+                                                return crate::os_ui::query_x(d);
+                                            }
+                                            d.size(px(16.)).mr(px(4.)).rounded_full().bg(gpui_kit::rgb(0xdddddd)).flex().items_center().justify_center().child(crate::ui::glyph("ui-clear", 7., gpui_kit::rgb_static(0xffffff)))
+                                        })
                                         .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                                             this.set_filter("", window, cx);
                                             // Live (ui-parity feature-filter-clear): the box loses the keyboard.
@@ -6230,7 +6228,7 @@ impl PartStudioView {
             .group("part-row")
             // Live `related-highlight`: #ECF0F4 with a 1 px #90CEF1 line under it.
             .when(related, |d| crate::ui::related_line(d.bg(pal.row_related)))
-            .when(renaming, |d| d.bg(gpui_kit::rgb(0xffffff)))
+            .when(renaming, |d| d.bg(noshape_ui::sheet(gpui_kit::rgb(0xffffff))))
             .when(hidden, |d| d.text_color(pal.text_faint))
             .child(crate::ui::tree_icon(part_icon, hidden, cx))
             .child(match self.ui.part_renaming.as_ref().filter(|(x, ..)| *x == b.id).map(|(_, st, _)| st.clone()) {
