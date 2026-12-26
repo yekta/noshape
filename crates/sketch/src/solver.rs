@@ -2568,12 +2568,18 @@ impl Sketch {
     pub fn drag(&mut self, handles: &[(DragHandle, DVec2)]) -> SolveReport {
         let handles = &self.chamfers_by_corner(handles);
         let square = self.square_shapes(handles);
-        if !square.is_empty() {
+        let level = !square.is_empty();
+        let still = if level { square } else { self.tied_partners(handles) };
+        if !still.is_empty() {
             let mut slid = self.clone();
-            let held: Vec<_> = handles.iter().copied().chain(square).collect();
+            let held: Vec<_> = handles.iter().copied().chain(still).collect();
             let report = slid.drag_leaving_lines(&held);
             if report.is_solved() && report.drag_solved {
-                slid.slide_level(self, handles);
+                if level {
+                    slid.slide_level(self, handles);
+                } else {
+                    slid.drop_giving_ends(self, handles);
+                }
                 *self = slid;
                 return report;
             }
@@ -2584,9 +2590,10 @@ impl Sketch {
     /// The drag, with the lines it only turns by the way left where they were.
     fn drag_leaving_lines(&mut self, handles: &[(DragHandle, DVec2)]) -> SolveReport {
         let lines = self.lines_only_turned(handles);
+        let giving: Vec<EntityId> = self.parallel_partners(handles).into_iter().filter_map(|(_, gives)| gives).collect();
         let before = (!lines.is_empty()).then(|| self.clone());
         let report = self.drag_keeping_arcs(handles);
-        let back = self.leave_unturned_lines(handles, lines);
+        let back = self.leave_unturned_lines(handles, lines, &giving);
         // Once more with them held where they stay: on the way they turned, the rest gave way to that too.
         let Some(mut again) = before.filter(|_| !back.is_empty() && report.is_solved()) else { return report };
         let held: Vec<_> = handles.iter().copied().chain(back).collect();

@@ -127,13 +127,15 @@ impl Sketch {
     /// with itself, they neither turn nor stretch, with or without a HORIZONTAL (live2 hm1225-unturned, hm1226-tieend).
     pub(crate) fn square_shapes(&mut self, handles: &[(DragHandle, glam::DVec2)]) -> Vec<(DragHandle, glam::DVec2)> {
         let Some((line, _)) = self.loose_line_dragged_by_an_end(handles) else { return Vec::new() };
+        let parallel = self.parallel_partners(handles);
         let g = self.drag_graph();
         let square = self.constraints().filter(|c| c.driving).filter_map(|c| match c.kind {
             ConstraintKind::Perpendicular { a, b } if a == line => Some(b),
             ConstraintKind::Perpendicular { a, b } if b == line => Some(a),
             _ => None,
         });
-        let shapes = walk(&g.placed, &square.collect::<Vec<_>>());
+        let square: Vec<_> = square.chain(parallel.into_iter().filter(|(_, gives)| gives.is_none()).map(|(l, _)| l)).collect();
+        let shapes = walk(&g.placed, &square);
         if shapes.len() > MAX_UNITS {
             return Vec::new();
         }
@@ -141,6 +143,67 @@ impl Sketch {
         let mut points: Vec<EntityId> = points.into_iter().collect();
         points.sort();
         points.into_iter().filter_map(|q| Some((DragHandle::Point(q), self.point(q)?))).collect()
+    }
+
+    /// The lines a line pulled by an end is Parallel to, each with its end that gives way: of the three ends not pulled the
+    /// nearest to the pulled one, where they lie before the pull. None when that is the pulled line's own other end: the
+    /// partner stays, the line slides level; equally far, the partner's gives (live2 hm1226-tie-parfree, -paron, -pardist,
+    /// -parpast, -equal: 67 of 67 pulls).
+    pub(crate) fn parallel_partners(&mut self, handles: &[(DragHandle, glam::DVec2)]) -> Vec<(EntityId, Option<EntityId>)> {
+        const TIE: f64 = 1e-5;
+        let Some((line, [other, end])) = self.loose_line_dragged_by_an_end(handles) else { return Vec::new() };
+        let (Some(at), Some(own)) = (self.point(end), self.point(other)) else { return Vec::new() };
+        let partners = self.constraints().filter(|c| c.driving).filter_map(|c| match c.kind {
+            ConstraintKind::Parallel { a, b } if a == line => Some(b),
+            ConstraintKind::Parallel { a, b } if b == line => Some(a),
+            _ => None,
+        });
+        partners
+            .filter_map(|l| {
+                let (a, b) = self.endpoints(l).filter(|_| self.kind(l) == Some(EntityKind::Line))?;
+                let (da, db) = (self.point(a)?.distance(at), self.point(b)?.distance(at));
+                let (near, d) = if da <= db { (a, da) } else { (b, db) };
+                Some((l, (d < own.distance(at) + TIE).then_some(near)))
+            })
+            .collect()
+    }
+
+    /// Beside a line pulled by an end, what a Parallel partner tied to more geometry leaves in place: all of it but the end
+    /// that gives, and the pulled line's own other end (live2 hm1226-tie-paron: the end slides along the line it is on).
+    pub(crate) fn tied_partners(&mut self, handles: &[(DragHandle, glam::DVec2)]) -> Vec<(DragHandle, glam::DVec2)> {
+        let g = self.drag_graph();
+        let giving: Vec<_> = self.parallel_partners(handles).into_iter().filter_map(|(l, gives)| Some((l, gives?))).collect();
+        let tied = |l: &EntityId| !g.loose_lines.iter().any(|(line, _)| line == l);
+        let lines: Vec<EntityId> = giving.iter().map(|(l, _)| *l).filter(tied).collect();
+        let Some((_, [other, _])) = self.loose_line_dragged_by_an_end(handles).filter(|_| !lines.is_empty()) else { return Vec::new() };
+        let shapes = walk(&g.placed, &lines);
+        if shapes.len() > MAX_UNITS {
+            return Vec::new();
+        }
+        let points: HashSet<EntityId> = shapes.keys().filter_map(|u| self.entity(*u)).filter(|e| !e.external).flat_map(|e| e.point_refs()).chain([other]).collect();
+        let mut points: Vec<EntityId> = points.into_iter().filter(|p| !giving.iter().any(|(_, g)| g == p)).collect();
+        points.sort();
+        points.into_iter().filter_map(|q| Some((DragHandle::Point(q), self.point(q)?))).collect()
+    }
+
+    /// The giving end of a tied Parallel partner, on nothing itself and the line not dimensioned: at the foot of the
+    /// perpendicular from where it was `before` onto the line's new direction (live2 hm1226-tie-paron).
+    pub(crate) fn drop_giving_ends(&mut self, before: &mut Sketch, handles: &[(DragHandle, glam::DVec2)]) {
+        for (line, gives) in before.parallel_partners(handles) {
+            let (Some(gives), Some((a, b))) = (gives, self.endpoints(line)) else { continue };
+            let bound = !self.constraints_on(gives).is_empty()
+                || self.constraints_on(line).len() > 1
+                || self.entities().filter(|e| e.point_refs().contains(&gives)).count() > 1;
+            let stays = if a == gives { b } else { a };
+            let (Some(was), Some(from), Some(at), Some(now)) = (before.point(gives), before.point(stays), self.point(stays), self.point(gives)) else { continue };
+            if bound || at.distance(from) > 1e-9 {
+                continue;
+            }
+            let foot = at + (was - at).project_onto(now - at);
+            if (foot - at).dot(now - at) > 1e-12 {
+                let _ = self.set_point(gives, foot);
+            }
+        }
     }
 
     /// The other end of a line pulled by an end, level with itself: at the foot of the perpendicular from where it was
@@ -172,7 +235,7 @@ impl Sketch {
 
     /// A loose line that ends the drag turned as it was before hasn't moved at all (live sk31-busy-drag-free-rect s46:
     /// the line perpendicular to the level one dragged; the solve's way there stretched it by a sixth). The ends put back, each with its place.
-    pub(crate) fn leave_unturned_lines(&mut self, handles: &[(DragHandle, glam::DVec2)], lines: Vec<([EntityId; 2], [glam::DVec2; 2])>) -> Vec<(DragHandle, glam::DVec2)> {
+    pub(crate) fn leave_unturned_lines(&mut self, handles: &[(DragHandle, glam::DVec2)], lines: Vec<([EntityId; 2], [glam::DVec2; 2])>, giving: &[EntityId]) -> Vec<(DragHandle, glam::DVec2)> {
         let mut back = Vec::new();
         let pulled = self.loose_line_dragged_by_an_end(handles).and_then(|(_, [stays, end])| Some(self.point(end)? - self.point(stays)?));
         for (ends, was) in lines {
@@ -181,12 +244,12 @@ impl Sketch {
             if now.dot(before) <= 0.0 {
                 continue;
             }
-            // Turned beside a line pulled by an end, it keeps its own end on the side of the one that stays there, and its other
-            // goes to the foot of the perpendicular from its old place onto the new direction (live2 hm1226-tieend).
+            // Turned beside a line pulled by an end, one end gives (`giving`, else the one on the pulled end's side): it goes to
+            // the foot of the perpendicular from its old place onto the new direction, the other stays (live2 hm1226-tieend).
             let turned = now.perp_dot(before).abs() > 1e-9 * now.length() * before.length();
             let to = match pulled {
                 _ if !turned => was,
-                Some(along) if now.dot(along) > 0.0 => [was[0], was[0] + before.project_onto(now)],
+                Some(along) if giving.contains(&ends[1]) || (!giving.contains(&ends[0]) && now.dot(along) > 0.0) => [was[0], was[0] + before.project_onto(now)],
                 Some(_) => [was[1] - before.project_onto(now), was[1]],
                 None => continue,
             };
