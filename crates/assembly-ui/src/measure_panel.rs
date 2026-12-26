@@ -8,7 +8,7 @@
 
 use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonCustomVariant, ButtonVariants as _};
-use gpui_kit::component::menu::DropdownMenu as _;
+use crate::os_menu::OsMenuItem;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -175,15 +175,14 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
     // in from the end of its `#d7d7d7` underline (5 px from the panel's edge).
     let select = |id: &'static str, value: String, items: Vec<(String, MeasureSettings)>, cx: &App| {
         let set = set.clone();
-        Button::new(id)
+        crate::os_ui::choice_button(Button::new(id)
             .custom(plain(cx))
-            .child(noshape_ui::measure_choice(value.clone(), |c| crate::ui::glyph("ui-select-caret", 7., c).into_any_element()))
+            .child(noshape_ui::measure_choice(value.clone(), |c| crate::ui::menu_arrow("ui-select-caret", 7., c).into_any_element()))
             .map(noshape_ui::measure_select)
-            .map(|d| crate::ui_script::mark(d, || format!("dropdown:{value}")))
-            .dropdown_menu(move |mut m, _, _| {
+            .map(|d| crate::ui_script::mark(d, || format!("dropdown:{value}"))), move |mut m, _, _| {
                 for (name, next) in items.iter().cloned() {
                     let set = set.clone();
-                    m = m.item(crate::ui::menu_text_item(name.clone()).checked(name == value).on_click(move |_, _, cx| set(next, cx)));
+                    m = m.item(OsMenuItem::new(name.clone()).checked(name == value).on_click(move |_, _, cx| set(next, cx)));
                 }
                 m
             })
@@ -259,7 +258,7 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
             .into_any_element()
         })
         .collect();
-    let help = div().size(px(14.)).rounded_full().flex().items_center().justify_center().child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0xaaaaaa)));
+    let help = crate::ui::help_mark(0xaaaaaa);
     v_flex()
         .id("measure-panel")
         .debug_selector(|| "measure-panel".into())
@@ -284,7 +283,7 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
         .child(select_row("Measure type:", select("measure-type", current.to_string(), type_items, cx)))
         .child(select_row("Length unit:", select("measure-length-unit", length_name, length_items, cx)))
         .child(select_row("Angle unit:", select("measure-angle-unit", angle_name, angle_items, cx)))
-        .child(crate::ui::os_checkbox("measure-ref", "Reference coordinate system", false))
+        .child(noshape_ui::measure_toggle(div()).child(crate::ui::os_checkbox("measure-ref", "Reference coordinate system", false)))
         .child(div().h(px(5.)))
         // Live (part-studio/2244): a selection with nothing to measure says so in a 202 px info box.
         .when(nothing, |d| {
@@ -294,7 +293,7 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
         .children(result_rows)
         // Live: a 1 px `#d7d7d7` line over a 21 px `#eee` band with the ?.
         .child(div().h(px(6.)))
-        .child(noshape_ui::measure_foot(h_flex()).h(px(22.)).px(px(4.)).justify_end().child(help))
+        .child(noshape_ui::measure_foot(h_flex()).h(px(22.)).px(side(4.)).justify_end().child(help))
 }
 
 #[cfg(test)]
