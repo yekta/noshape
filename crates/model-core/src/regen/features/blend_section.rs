@@ -10717,7 +10717,7 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
             }
         }
         if nb.len() != 4 {
-            { eprintln!("canal exit {}", line!()); continue; }
+            continue;
         }
         let (mut round, mut tube, mut plane, mut torus) = (None, None, None, None);
         for &f in &nb {
@@ -10729,18 +10729,18 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
                 _ => {}
             }
         }
-        let (Some((ri, ro, d)), Some((ti, to, a, rc)), Some(li), Some(ni)) = (round, tube, plane, torus) else { eprintln!("canal exit {}", line!()); continue };
+        let (Some((ri, ro, d)), Some((ti, to, a, rc)), Some(li), Some(ni)) = (round, tube, plane, torus) else { continue };
         let (rf, tf, lf, nf_) = (&faces[ri], &faces[ti], &faces[li], &faces[ni]);
         let one = |v: Vec<DVec3>| if v.len() == 1 { Some(v[0]) } else { None };
         let at = |x: &Shape, y: &Shape| one(shared(patch, x).into_iter().filter(|p| corners(y).iter().any(|q| near(*p, *q))).collect());
-        let (Some(pa), Some(pc), Some(pd), Some(pe)) = (at(rf, nf_), at(nf_, tf), at(rf, lf), at(lf, tf)) else { eprintln!("canal exit {}", line!()); continue };
+        let (Some(pa), Some(pc), Some(pd), Some(pe)) = (at(rf, nf_), at(nf_, tf), at(rf, lf), at(lf, tf)) else { continue };
         // The round's axis and the directions from it to A (toward its other face) and D (toward the plane).
         let foot = |p: DVec3| ro + d * (p - ro).dot(d);
         let or = foot(pa);
         let (ns, nf) = ((pa - or).normalize(), (pd - foot(pd)).normalize());
         let theta = ns.dot(nf).clamp(-1.0, 1.0).acos();
         if theta < 0.1 || ((pa - or).length() - r).abs() > tol * 100.0 {
-            { eprintln!("canal exit {}", line!()); continue; }
+            continue;
         }
         // A ball's centre at t (0 at A, theta at the plane): 2r from the round's axis, rc + r from the tube's; of the two,
         // the one nearer `prev`.
@@ -10762,9 +10762,9 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
             (from..=to_).map(|i| centre(theta * i as f64 / steps as f64, prev).inspect(|c| prev = *c)).collect()
         };
         let n: usize = 24;
-        let Some(cs) = path(0, n as i64, n as i64) else { eprintln!("canal exit {}", line!()); continue };
+        let Some(cs) = path(0, n as i64, n as i64) else { continue };
         if cs[0].distance(pa + ns * r) > tol * 1e3 {
-            { eprintln!("canal exit {}", line!()); continue; }
+            continue;
         }
         let c0 = cs[0];
         let on_round = |c: DVec3| foot(c) + (c - foot(c)) * 0.5;
@@ -10777,7 +10777,7 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
         let pb = cr_pts[n];
         // (A canal only where its balls pinch on the plane: both contacts meet there.)
         if !near(pb, ct_pts[n]) || !near(cr_pts[0], pa) || !near(ct_pts[0], pc) {
-            { eprintln!("canal exit {}", line!()); continue; }
+            continue;
         }
         let made = (|| -> Result<Option<(Shape, Vec<Name>)>, k::KernelError> {
             // The plane less the triangle D B E under the round run on.
@@ -10786,10 +10786,10 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
             let split = if !whole || split.is_valid() { split } else { split.fixed(tol * 10.0)? };
             let sf = split.faces();
             let tri = (pd + pb + pe) / 3.0;
-            let Some(tri_i) = sf.iter().position(|f| matches!(f.face_surface(), Ok(k::Surface::Plane(_))) && f.contains_point(tri, tol).unwrap_or(false)) else { eprintln!("canal exit {}", line!()); return Ok(None) };
+            let Some(tri_i) = sf.iter().position(|f| matches!(f.face_surface(), Ok(k::Surface::Plane(_))) && f.contains_point(tri, tol).unwrap_or(false)) else { return Ok(None) };
             let find = |x: &Shape| sf.iter().position(|f| matches!((f.face_surface(), x.face_surface()), (Ok(k::Surface::Cylinder { radius: p, .. }), Ok(k::Surface::Cylinder { radius: q, .. })) if (p - q).abs() < tol) && shared(f, x).len() >= 2);
-            let (Some(rs), Some(ts), Some(ps)) = (find(rf), find(tf), sf.iter().position(|f| f.is_same(patch) || (matches!(f.face_surface(), Ok(k::Surface::BSpline { .. })) && [pa, pc, pd, pe].iter().all(|p| corners(f).iter().any(|q| near(*p, *q)))))) else { eprintln!("canal exit {}", line!()); return Ok(None) };
-            let (Some(ad), Some(ec), Some(be)) = (edge_between(&sf[rs], pa, pd), edge_between(&sf[ts], pe, pc), edge_between(&sf[tri_i], pb, pe)) else { eprintln!("canal exit {}", line!()); return Ok(None) };
+            let (Some(rs), Some(ts), Some(ps)) = (find(rf), find(tf), sf.iter().position(|f| f.is_same(patch) || (matches!(f.face_surface(), Ok(k::Surface::BSpline { .. })) && [pa, pc, pd, pe].iter().all(|p| corners(f).iter().any(|q| near(*p, *q)))))) else { return Ok(None) };
+            let (Some(ad), Some(ec), Some(be)) = (edge_between(&sf[rs], pa, pd), edge_between(&sf[ts], pe, pc), edge_between(&sf[tri_i], pb, pe)) else { return Ok(None) };
             let db = edge_between(&sf[tri_i], pd, pb).unwrap_or(db);
             let cr = k::make_edge_on(&sf[rs], &cr_pts)?;
             let ct = k::make_edge_on(&sf[ts], &ct_pts)?;
@@ -10809,7 +10809,7 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
             };
             // The canal: on a pipe of radius r round the centres (from a little before A), between the contact curves
             // and the ball's arc at A.
-            let Some(pts) = path(-4, 4 * n as i64, 4 * n as i64) else { eprintln!("canal exit {}", line!()); return Ok(None) };
+            let Some(pts) = path(-4, 4 * n as i64, 4 * n as i64) else { return Ok(None) };
             let spine = k::make_interpolated_spline(&pts, &[], false)?;
             // (The profile's seam opposite the canal, so the canal's face doesn't cross it.)
             let tangent = (pts[1] - pts[0]).normalize();
@@ -10818,7 +10818,7 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
             let circle = k::make_arc(pts[0], tangent, seam, r, 0.0, std::f64::consts::TAU)?;
             let prof = k::make_face_from_wire(&k::make_wire(&[circle])?, true)?;
             let pipe = k::sweep_pipe(&prof, &k::make_wire(&[spine])?)?.shape;
-            let Some(side) = pipe.faces().into_iter().max_by(|x, y| x.area().unwrap_or(0.0).total_cmp(&y.area().unwrap_or(0.0))) else { eprintln!("canal exit {}", line!()); return Ok(None) };
+            let Some(side) = pipe.faces().into_iter().max_by(|x, y| x.area().unwrap_or(0.0).total_cmp(&y.area().unwrap_or(0.0))) else { return Ok(None) };
             let arc = k::make_arc_3pts(pa, c0 + ((pa + pc) * 0.5 - c0).normalize() * r, pc)?;
             let canal = bounded(&side, k::make_wire(&[cr, ct, arc])?)?;
             // Sewn: the rest as they were, the round and the tube whole, the canal.
@@ -10831,20 +10831,11 @@ fn canal_corner(shape: &Shape, names: &[Name], r: f64, scale: f64) -> FResult<Op
             parts.extend([round_whole, canal]);
             parts.extend(tubes);
             let sewn = k::sew(&parts, tol * 10.0, true)?.shape;
-            for (n, s) in [("parts", &parts), ("sewn", &sewn.faces())] {
-                eprintln!("canal {n}: {:?}", s.iter().filter_map(|f| f.area().ok()).filter(|a| *a < 0.0 || (*a - 10.8533e-6).abs() < 1e-8 || (*a - 33.4974e-6).abs() < 1e-8).collect::<Vec<_>>());
-            }
             let sewn = k::faces_wound_right(&sewn)?;
             let sewn = if !whole || sewn.is_valid() { sewn } else { sewn.fixed(tol * 10.0)? };
             let un = k::unify_same_domain_precise(&sewn)?.shape;
             let un = if un.is_valid() { un } else { k::hole_wires_restarted(&un)? };
             // (OCCT's other corner may still make it invalid: checked once all are canals.)
-            if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
-                eprintln!("canal corner: bordered {bordered} valid {} solids {} faces {} of {}", un.is_valid(), un.count(ShapeType::Solid), un.count(ShapeType::Face), shape.count(ShapeType::Face));
-                if let Ok(d) = std::env::var("NOSHAPE_CANAL_DUMP") {
-                    let _ = std::fs::write(format!("{d}/c{}.brep", pi), un.to_brep_bytes().unwrap_or_default());
-                }
-            }
             // (The two patches lie within a radius of each other.)
             if (un.volume()? - shape.volume()?).abs() > patch.area()? * r {
                 return Ok(None);
