@@ -4,10 +4,10 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-26 11:31 UTC.
 
-## RESUME HERE (12-26 11:31 UTC). (c2/ = /root/bool-scratch/c2/). Order (lead 11:2x): H, 0048's land after the lead's install (about 14:00), E with 0050, SHELL-REFUSAL-SOONER. NO COMPILING ON THE LOCAL MACHINE (spark or a Mac):
+## RESUME HERE (12-26 12:15 UTC). (c2/ = /root/bool-scratch/c2/). Order (lead 11:2x): H, 0048's land after the lead's install (about 14:00), E with 0050, SHELL-REFUSAL-SOONER. NO COMPILING ON THE LOCAL MACHINE (spark or a Mac):
 RUNNING (never restart; watch with `timeout 7100 bash c2/w.sh <unit>`): bool-rim-run (H's gate on vibe2 since 11:25, c2/rimg/run.out, rim-<part>.out; from 13:00 qa's Classic parts go ahead of the next ones),
    bool-rim-time (after it: 51 picks, parent and H, c2/rimg/time.out), bool-hm (ymini, 8ae92545af: CLI, four crates' tests, clippy = c2/hland/hm.out; then feature_times.py against the released 0.4.116 = hm-t.out),
-   bool-spk4, -spk5, -spk6 (E on spark: c2/out/spk<n>.out, bodies in c2/rim/r2/{t3e,t3f,t3g}), CI run 51940451399 (0050 with the real MSVC, on 6ab206757c: `gh run view`; look in the Windows logs that 0050 was applied).
+   bool-spk7 (E 0f4ac118f7 on spark: build, all Shell tests, t3e; its kbin-e replaces the one spk5 and spk6 will use), bool-spk5 (20 picks), -spk6 (T2 test, 0049's cases): c2/out/spk<n>.out, bodies in c2/rim/r2/{t3e,t3f,t3g}; CI run 51940451399 (0050 with the real MSVC, on 6ab206757c: the Windows release build is green, its tests ran at 12:10).
 H. SHELL-OUTWARD-SMOOTH-RIM (P1; worktree bool-soon, branch bool-rim = parked/bool-rim-land 8ae92545af: one code commit and one of tickets on main of 11:23; the gate's 56906dc2e8 has the same code; 05:00 cut of 12-27: queue by 01:00).
    Shape: `opens_smoothly` (shell_sheets.cpp) -> the offset sheets once before the slabs, RIM_WORK 450,000 steps; where they fail today's body stays (named in the ticket: two britatap picks, tablet-stand 0 0 15.5358 at 2 mm).
    TO DO: the gate's parts and the picks they don't reach (as c2/o48/nt.sh); time.out and hm-t.out (not both 20 % and 0.1 s slower; tablet-stand's 2 mm pick tries for 2.4 s of 13 and fails: tell the lead);
@@ -17,13 +17,12 @@ C. 0048: GREEN (182 of the 183 last picks the same, the other is CRASH957-VOLUME
    /root/keep/bool/occt48/<host> with install.sh and the patch; NOBODY installs them before the lead does (about 14:00; the lead sends a line). Then: worktree from that branch, rebase, `touch crates/kernel/build.rs`,
    land alone. Afterwards delete g1225/{kbin,cli}-o48 on vibe2. HOW (c2/o48/kit/mk.sh <occt> <out> <compiler and flags>): first compile the objects WITHOUT the patch, they must equal the installed ones byte for byte.
    Flags: -O3 -DNDEBUG -DNo_Exception -std=c++17 -fPIC and vibe2 g++-15 -march=x86-64, spark g++-13 -ffp-contract=off, Macs clang++ -ffp-contract=off. This machine's archives are vibe2's.
-D. 0049: to be dropped (lead agrees). 2 mm walls fill d35 (c2-housing-draft -13.6104 -11.5126 0.8744) and d32 (crash957 20 19.5044 2.3231): 0 of 715 and 0 of 249 points inside lie deeper than the wall, so today's error is right
-   and 0049 would make a wrong Ok of d35. d48 (draft-pool-b184) builds with E. Left: d53, c2-loft-paths-guides 50.4624 -89.7621 8.0887 outward 1 mm (spk6's n53; the sheets throw "Offset with no C1 Surface"). Then a ticket row with the reason.
-E. SHELL-SETBACK-CPU-LIMIT, THE WEDGES, 0050: worktree and branch bool-loose = parked/bool-loose-land ad3efe93fe, rebased on H's 8ae92545af (parked/bool-loose = 6ab206757c, the CI run's and spark's state, same code).
-   GREEN on spark: 101 Shell tests. IT LANDS ONLY WHEN (lead): 0050 is green with MSVC; libTKGeomAlgo.a with 0050 (on top of 0048) is prepared like 0048's; its own gate on vibe2 has run (after H's).
-   CutOff (shell.cpp): where the sheets failed on a smooth opening the slabs work as before E, so a Shell that ends in an error today gets no new wall cut off at its opening. The lead asks whether it catches a wrong wall
-   on other picks too: spk5 runs all 20 picks where E gave a new body (c2/rim/t3f/n<k> = line k of c2/rim/st/new.l, from 0; no n06): count points on each that still builds (c2/rim/st/cnt.py, but from the kernel's own
-   breps in r2/t3f). Before CutOff open: n07 8 points missing, n02 to n05 one extra each; the sprockets n11 to n20 had 5.8 (n12), 39.8 (n11) and 2.5 mm3 (n13) more than the sheets' bodies.
+D. 0049: DROPPED, reason in P3 SHELL-FUSE-EMPTY-SHELL (docs/TICKETS.md).
+E. SHELL-SETBACK-CPU-LIMIT, THE WEDGES, 0050: worktree and branch bool-loose = parked/bool-loose-land 637eb57f07, rebased on H's 8ae92545af (parked/bool-loose = 6ab206757c, the CI run's and spark's state, same code).
+   IT LANDS ONLY WHEN (lead): 0050 is green with MSVC; its library is prepared (DONE: /root/keep/bool/occt50/<host> with install.sh, 0048 first; on the hosts occt50-new/<host>; kit c2/o50/kit/mk50.sh); its own gate on vibe2 has run (after H's).
+   WRONG NEW BODIES, measured 12-26 12:00 (c2/rim/s11: df = points in one body but not the other, wallp = wall points): s11 = n11 (sprocket, 2 mm): the slabs run the walls 0.8 mm past the opened tooth tip; n07 (draft-pool-b184) misses 179 of 365
+   wall points; n00 to n03 miss 140-170 of 2,840 (cut off at a smooth opening, before CutOff). So CutOff now holds for every outward Shell with a round opening too (0f4ac118f7): those end in the error of today. The new Oks left: n08 (loftmir 2 mm in,
+   as its mirrored neighbours that v0.4.112 builds), n09, n10 (motor-mount-jack; the 5-6 missing points lie past the opening). TO CHECK in spk5.out: only n08, n09, n10 are Ok. The T2 test on draft-pool's wrong body is gone (637eb57f07).
    SPROCKET DRAFT: parked/bool-sprocket (no worktree): exact iso-line cuts (OCCT's fuse threw on a split's lost 2D curve), hollows put back (MakerVolume returns them inside out), the wall made without
    OCCT's cut. Left: the rim runs on straight between two teeth where the opening's edge stays on its circle (0.01 mm slivers): it must follow that circle; then 30 s of cell tests side by side.
    The loose edges, measured:
