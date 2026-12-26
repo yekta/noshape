@@ -182,7 +182,7 @@ tokens! {
         list: f32,
         /// The height of the row of tabs.
         tabs: f32,
-        /// Left of the first and right of the last floating part.
+        /// From a window's edge to what floats in it, in every window.
         side: f32,
         /// Between floating parts.
         gap: f32,
@@ -724,7 +724,6 @@ tokens! {
         page: Color,
         page_line: Color,
         page_radius: f32,
-        page_gap: f32,
         /// The ground around the page.
         bar: Color,
         bar_line: Color,

@@ -2,7 +2,7 @@
 
 use crate::{apart_across, apart_down, button_scale, floating, form_edge, group_box, side_button, key_fill, medium, menu_frame, modal, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{BoxShadow, Div, Hsla, InteractiveElement, IntoElement, ParentElement as _, Pixels, Stateful, Styled, div, hsla, point, px, relative, rgb};
+use gpui_kit::{BoxShadow, Div, Hsla, InteractiveElement, IntoElement, ParentElement, Pixels, Stateful, Styled, div, hsla, point, px, relative, rgb};
 use noshape_theme::{FieldStyle, TabStyle};
 
 /// The row a pane's tabs stand in: Current document | Other documents.
@@ -497,13 +497,31 @@ pub fn pane_hint<E: Styled>(note: E) -> E {
     note.p(px(t.space.md)).rounded(px(t.radius.control)).border_color(gpui_kit::transparent_black()).bg(paint(t.button.secondary)).text_color(paint(t.text.secondary))
 }
 
+/// How far from a card's edge its lines end, and its texts stand.
+fn line_side() -> gpui_kit::Pixels {
+    px(t().row.side + t().space.sm)
+}
+
+fn card_line() -> Div {
+    div().absolute().left(line_side()).right(line_side()).h(px(t().size.border)).bg(paint(t().border.subtle))
+}
+
+/// The line over a row that is as wide as its card: it ends short of the card's edges, Classic's `row` has its own from edge to edge.
+pub fn line_over<E: Styled + ParentElement>(row: E) -> E {
+    if floating() { row.border_t(px(0.)).child(card_line().top_0()) } else { row }
+}
+
+/// The line under such a row.
+pub fn line_under<E: Styled + ParentElement>(row: E) -> E {
+    if floating() { row.border_b(px(0.)).child(card_line().bottom_0()) } else { row }
+}
+
 /// The bar of buttons at a pane's bottom.
-pub fn page_foot<E: Styled>(bar: E) -> E {
+pub fn page_foot<E: Styled + ParentElement>(bar: E) -> E {
     if !floating() {
         return bar;
     }
-    let line = px(t().size.border);
-    bar.bg(gpui_kit::transparent_black()).shadow(Vec::new()).border(px(0.)).border_t(line).border_color(paint(t().border.subtle))
+    line_over(bar.bg(gpui_kit::transparent_black()).shadow(Vec::new()).border(px(0.)))
 }
 
 /// The tables of a side panel, `left` px from its edge already: with the panel's margin on both sides. Classic's reach

@@ -34,7 +34,7 @@ pub fn page_sheet<E: Styled>(sheet: E) -> E {
 
 /// The room between the sheet and the window's edge.
 pub fn page_room<E: Styled>(around: E) -> E {
-    if floating() { around.pr(px(t().start.page_gap)).pb(px(t().start.page_gap)) } else { around }
+    if floating() { around.pr(px(t().shell.side)).pb(px(t().shell.side)) } else { around }
 }
 
 /// The [`page_sheet`] of a window without places at its left: as far from the window's edge on all three sides.
@@ -42,7 +42,7 @@ pub fn page_alone<E: Styled>(sheet: E) -> E {
     if !floating() {
         return sheet;
     }
-    let gap = px(t().start.page_gap);
+    let gap = px(t().shell.side);
     page_sheet(sheet).pt(px(0.)).mx(gap).mb(gap).overflow_hidden()
 }
 

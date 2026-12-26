@@ -235,7 +235,7 @@ pub fn start_panel_side(own: f32) -> f32 {
 
 /// What the panel's margins take of its column.
 pub fn start_panel_margins() -> f32 {
-    if s().page_radius > 0. { s().page_gap } else { 0. }
+    if s().page_radius > 0. { t().shell.side } else { 0. }
 }
 
 /// Holds a document's picture in the panel; `empty` where there is none.

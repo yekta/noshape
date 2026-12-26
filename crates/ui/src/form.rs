@@ -383,6 +383,35 @@ pub fn form_tabs(tabs: impl IntoIterator<Item = Stateful<Div>>) -> Div {
 
 /// One choice of [`form_tabs`]: its text and an equal share of the row's spare room.
 pub fn form_tab(tab: Stateful<Div>, taken: bool, name: impl IntoElement) -> Stateful<Div> {
+    choice(tab, taken, true, name)
+}
+
+/// A [`form_tab`] one only reads, with a line of the colour `mark` around it.
+pub fn read_tab(tab: Stateful<Div>, taken: bool, mark: Option<Hsla>, name: impl IntoElement) -> Stateful<Div> {
+    let tab = choice(tab, taken, false, name).cursor_default();
+    match mark {
+        Some(mark) => tab.border(px(t().size.border)).border_color(mark),
+        None => tab,
+    }
+}
+
+/// A dialog's field one only reads: as high as the others, its text where a dropdown's is, with a line of the colour `mark` around it.
+pub fn read_field(mark: Option<Hsla>) -> Div {
+    let t = t();
+    line(t.space.xs)
+        .w_full()
+        .h(px(t.size.control))
+        .pl(px(t.select.left))
+        .pr(px(t.select.right))
+        .rounded(px(t.radius.control))
+        .border(px(t.size.border))
+        .border_color(mark.unwrap_or_else(gpui_kit::transparent_black))
+        .bg(paint(t.surface.control))
+        .text_size(px(t.select.text))
+        .text_color(paint(t.text.primary))
+}
+
+fn choice(tab: Stateful<Div>, taken: bool, free: bool, name: impl IntoElement) -> Stateful<Div> {
     let t = t();
     let tab = tab
         .flex()
@@ -410,7 +439,8 @@ pub fn form_tab(tab: Stateful<Div>, taken: bool, name: impl IntoElement) -> Stat
                 .rounded(px(t.size.sm.radius))
                 .text_color(paint(if taken { t.text.primary } else { t.text.secondary }))
                 .when(taken, |d| d.bg(paint(t.segment.thumb)).shadow(shadow(|s| &s.control)))
-                .when(!taken, |d| d.font_weight(medium()).hover(move |d| d.bg(hover)))
+                .when(!taken, |d| d.font_weight(medium()))
+                .when(free && !taken, |d| d.hover(move |d| d.bg(hover)))
                 .child(name)
         }
     }
