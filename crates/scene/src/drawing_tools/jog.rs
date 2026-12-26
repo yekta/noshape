@@ -530,6 +530,42 @@ impl SheetPick<'_> {
             .map(|(i, _)| (i, n, sg))
     }
 
+    /// Where the leader's end lies, from the circle's centre `cs` (radius `r` on the sheet), once the radial dimension
+    /// `orig`'s value is pulled by `d`: the value's middle moves with the pointer, round the circle and into it (live2
+    /// hm1225-drw-raddrag2). `None`: its value isn't drawn.
+    fn radial_drop(&self, orig: &Annotation, cs: [f64; 2], r: f64, d: [f64; 2]) -> Option<[f64; 2]> {
+        let AnnotationKind::RadialDimension { diameter, angle, knee, .. } = orig.kind else { return None };
+        let picks = self.picks_of(Sel::Annotation(orig.id));
+        let text = self.built?.geometry.texts.iter().find(|t| picks.contains(&t.pick))?;
+        let half = noshape_model::drawing::font::text_width(&text.text, text.height) / 2.0;
+        let (props, ansi) = (&self.drawing.props, self.drawing.is_ansi());
+        // From the leader's end to the value's middle: along the shoulder, or on along the leader.
+        let shoulder = ansi && props.dim_text_horizontal;
+        let on = match (shoulder, ansi) {
+            (true, _) => props.dim_arrow + 0.5 * props.dim_text_height + half,
+            (false, true) => 0.3 * props.dim_text_height + half,
+            (false, false) => half + 0.5,
+        };
+        let side = |x: f64| if x < 0.0 { -1.0 } else { 1.0 };
+        let inside = ansi && knee.is_some_and(|k| k < 0.0);
+        let from = if inside {
+            let p = sub(orig.position, cs);
+            if diameter { [0.0, 0.0] } else if len(p) < r { p } else { [r / 2.0, 0.0] }
+        } else {
+            let k = r + knee.unwrap_or(12.0).max(props.dim_arrow + 1.0);
+            let (u, k) = ([angle.cos(), angle.sin()], if shoulder { k } else { k + on });
+            [u[0] * k + if shoulder { side(u[0]) * on } else { 0.0 }, u[1] * k]
+        };
+        let to = [from[0] + d[0], from[1] + d[1]];
+        if ansi && len(to) < r {
+            return Some(to);
+        }
+        let v = if shoulder { [side(to[0]) * (to[0].abs() - on).max(1e-6), to[1]] } else { let l = len(to).max(1e-9); [to[0] * (l - on) / l, to[1] * (l - on) / l] };
+        // Never inside the circle: the value is outside.
+        let l = len(v).max(1e-9);
+        Some(if l < r { [v[0] * r / l, v[1] * r / l] } else { v })
+    }
+
     /// The annotation `orig` (resolved) dragged from `start` to the cursor.
     pub fn dragged_annotation(&self, orig: &Annotation, start: [f64; 2]) -> Annotation {
         let c = self.cursor;
@@ -554,9 +590,15 @@ impl SheetPick<'_> {
             }
             AnnotationKind::RadialDimension { view, center, radius, angle, knee, .. } => {
                 if let Some(pl) = pl {
-                    let v = sub(c, pl.to_sheet(*center));
+                    let cs = pl.to_sheet(*center);
+                    let k = self.radial_drop(orig, cs, pl.len_to_sheet(*radius), d).map_or(c, |v| [cs[0] + v[0], cs[1] + v[1]]);
+                    let v = sub(k, cs);
                     *angle = v[1].atan2(v[0]);
-                    *knee = self.radial_knee(*view, *center, *radius, c);
+                    *knee = self.radial_knee(*view, *center, *radius, k);
+                    // (Inside the circle the value stands where it is let go.)
+                    if knee.is_some_and(|n| n < 0.0) {
+                        a.position = k;
+                    }
                 }
             }
             AnnotationKind::AngularDimension { vertex, radius, a: pa, b: pb, three_point, .. } => {

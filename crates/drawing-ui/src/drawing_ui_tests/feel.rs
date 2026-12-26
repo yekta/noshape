@@ -6093,3 +6093,65 @@ fn an_ordinate_value_pulled_out_takes_its_chain_along(cx: &mut TestAppContext) {
     let by_zero = values(cx);
     assert!(moved(&first, &by_zero, -6.0), "by the zero's value: {first:?} to {by_zero:?}");
 }
+
+/// Live hm1225-drw-raddrag2 s20-s124: a radius's or a diameter's value taken anywhere moves with the pointer, round the
+/// circle and out of it again, and stays where it is let go: no snap to the level.
+#[gpui::test]
+fn a_radial_dimensions_value_moves_with_the_pointer(cx: &mut TestAppContext) {
+    use noshape_model::drawing::{Annotation, AnnotationKind};
+    START.set(Some("holes-plate-drawing"));
+    SETUP.set(Some(|ctx, dw| {
+        let g = call(ctx, "drawing_get", json!({ "drawing": dw }));
+        let num = |v: &Value| v.as_f64().unwrap_or(0.0);
+        let circle = g["views"].as_array().into_iter().flatten().flat_map(|v| v["edges"].as_array().cloned().unwrap_or_default()).find(|e| e["type"] == "circle").expect("a hole's circle");
+        let (cx, cy, r) = (num(&circle["center"][0]), num(&circle["center"][1]), num(&circle["radius"]));
+        for (kind, up) in [("diameter", 15.0), ("radius", -15.0)] {
+            call(ctx, "drawing_dimension", json!({ "drawing": dw, "kind": kind, "picks": [[cx + r, cy]], "place": [cx + r + 15.0, cy + up] }));
+        }
+    }));
+    let (window, editor) = drawing(cx, "feel-radial-value");
+    real_sheet(cx, window, &editor);
+    let ids: Vec<(u64, bool)> = cx.update(|cx| {
+        let e = editor.read(cx);
+        let radial = |a: &Annotation| match a.kind {
+            AnnotationKind::RadialDimension { diameter, .. } => Some((a.id, diameter)),
+            _ => None,
+        };
+        e.current_sheet().annotations.iter().filter_map(radial).collect()
+    });
+    assert_eq!(ids.len(), 2, "a diameter and a radius");
+    for (id, diameter) in ids {
+        let mid = |cx: &mut TestAppContext| {
+            cx.update(|cx| {
+                let e = editor.read(cx);
+                let picks = e.picks_of(Sel::Annotation(id));
+                let b = e.built.as_ref().expect("built");
+                let q = noshape_model::drawing::font::text_box(b.geometry.texts.iter().find(|t| picks.contains(&t.pick)).expect("its value"));
+                [0, 1].map(|k| q.iter().map(|p| p[k]).sum::<f64>() / q.len() as f64)
+            })
+        };
+        let hole = cx.update(|cx| {
+            let e = editor.read(cx);
+            let Some(AnnotationKind::RadialDimension { view, center, .. }) = e.current_sheet().annotations.iter().find(|a| a.id == id).map(|a| a.kind.clone()) else { unreachable!() };
+            e.placement(view).expect("its view").to_sheet(center)
+        });
+        // Grabbed off its middle by `grab`, pulled by `by`.
+        let pull = |cx: &mut TestAppContext, grab: [f64; 2], by: [f64; 2]| {
+            let was = mid(cx);
+            let from = [was[0] + grab[0], was[1] + grab[1]];
+            let mut held = was;
+            drag_sheet(cx, window, &editor, from, [from[0] + by[0], from[1] + by[1]], |cx| held = mid(cx));
+            let now = mid(cx);
+            for (when, at) in [("held", held), ("let go", now)] {
+                assert!((at[0] - was[0] - by[0]).hypot(at[1] - was[1] - by[1]) < 0.4, "diameter {diameter}, pulled by {by:?} from {grab:?}, {when}: {was:?} to {at:?}");
+            }
+        };
+        for (grab, by) in [([0.0, 0.0], [10.0, 1.0]), ([1.5, 0.0], [-10.0, 2.0]), ([-1.5, 0.3], [10.0, -3.0]), ([0.0, 0.0], [-10.0, 5.0])] {
+            pull(cx, grab, by);
+        }
+        let at = mid(cx);
+        let across = [hole[0] - 30.0 - at[0], 0.0];
+        pull(cx, [0.0, 0.0], across);
+        pull(cx, [0.0, 0.0], [-across[0], 0.0]);
+    }
+}
