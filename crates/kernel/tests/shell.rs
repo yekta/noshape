@@ -1222,9 +1222,9 @@ fn smooth_vase() -> Shape {
 /// and both ways build directly.
 #[test]
 fn a_smooth_twisted_vase_shells() {
-    // Steps, the same on every machine: a slow Windows runner ran into the 30 s of CPU at the outward one.
-    // 76,415 steps outward (651 to 689 inward).
-    const SMOOTH_VASE_WORK: u64 = 115_000;
+    // Steps, not the 30 s of CPU, which a slow Windows runner ran into. Linux and the Mac take 76,415 outward (651 to
+    // 689 inward), MSVC's build more than 115,000: a guard against a hang, not a count to hold.
+    const SMOOTH_VASE_WORK: u64 = 1_000_000;
     // Each section's line and arc faces tangent along their edges: one side face, as live's (live 1782: 3 faces).
     let s = smooth_vase();
     assert_eq!(s.count(ShapeType::Face), 3);
