@@ -3562,7 +3562,7 @@ impl Workspace {
         }
     }
 
-    fn toggle_tab_manager(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn toggle_tab_manager(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         use crate::tab_manager::{TabManager as Panel, TabManagerEvent};
         self.reveal_active_tab = true;
         if self.tab_manager.take().is_some() {
@@ -3594,6 +3594,11 @@ pub(crate) use noshape_ops::docedit::place_after;
 
 #[cfg(test)]
 impl Workspace {
+    /// A panel stands at the left, beside the rail.
+    pub(crate) fn left_panel_open(&self) -> bool {
+        self.history.is_some() || self.doc_panel.is_some() || self.release_drafts.is_some() || self.tab_manager.is_some()
+    }
+
     /// The tab a drag on the bar is moving, and the tab being renamed.
     pub(crate) fn tab_drag_and_rename(&self) -> (Option<TabId>, Option<TabId>) {
         (self.tab_gap.as_ref().map(|g| g.dragged), self.renaming_tab.as_ref().map(|r| r.0))
