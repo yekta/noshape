@@ -554,8 +554,8 @@ const HELD_POINT_SQUARE_PX: f64 = 8.5;
 /// Half the side of a fit spline handle tip's pick square, which takes its arm (live2 jj3/jj4: 10 px off the tip the
 /// arm, 11 the spline).
 const HANDLE_TIP_SQUARE_PX: f64 = 10.5;
-/// How near Offset's arrow a click takes it before the picked curve under it (live's pick square).
-const OFFSET_ARROW_OVER_LINE_PX: f64 = 5.0;
+/// How near Offset's arrow a click takes it before the picked curve under it (live: at 2.5 px it does, at 5.3 it doesn't).
+const OFFSET_ARROW_OVER_LINE_PX: f64 = 4.0;
 /// How long the pointer rests on a model edge before it wakes (live sketch-gaps 1c: 60 ms did, 30 didn't).
 /// A circle's rim reaches a circle's or arc's full circle farther than a line: live2 ss2 (0.275 mm/px), on an arc's
 /// missing span 0 to 10 px off tangent (12/12), 13 and 20 px not (4/4).
@@ -5359,7 +5359,7 @@ impl SketchEditor {
                 // The direction arrow: drag to set the distance, click to flip.
                 // (Anywhere along it, its tail on the copy too: live rq-1128 flips on a click 1 mm short of the copy; a
                 // picked curve in reach under it takes the click first, live sketch-offset: 7 px off it and 5.3 px short of the
-                // arrow drops it; not from the arrow's own 5 px, live sketch-offset-open-chain: 7 and 2.5 px, it flips.)
+                // arrow drops it; not from the arrow's own 4 px, live sketch-offset-open-chain: 7 and 2.5 px, it flips.)
                 let on_picked = hovered.is_some_and(|h| self.offset_pending.as_ref().is_some_and(|q| q.contains(&h)));
                 if self.offset_arrow_at(&data.sketch, p) && (!on_picked || self.offset_arrow_within(&data.sketch, p, OFFSET_ARROW_OVER_LINE_PX)) {
                     let sign = if (self.offset_flip != self.offset_out) != self.offset_flip_base(&data.sketch) { -1.0 } else { 1.0 };
@@ -6234,8 +6234,13 @@ impl SketchEditor {
 
     /// A sketch vector's length on screen in pixels (`v / world_per_px` without a screen map).
     fn screen_len(&self, v: DVec2) -> f64 {
+        self.in_px(v).length()
+    }
+
+    /// A sketch vector in screen pixels (at the plane's scale without a screen map).
+    fn in_px(&self, v: DVec2) -> DVec2 {
         let m = self.screen_map.map(|(_, ex, ey)| glam::DMat2::from_cols(ex, ey)).filter(|m| m.determinant().abs() > 1e-30);
-        m.map_or(v.length() / self.world_per_px.max(1e-30), |m| (m.inverse() * v).length())
+        m.map_or(v / self.world_per_px.max(1e-30), |m| m.inverse() * v)
     }
 
     /// The sketch vector one screen pixel long, square to `dir` on screen (`dir.perp()` pixels without a screen map).
@@ -6292,7 +6297,8 @@ impl SketchEditor {
     }
 
     fn offset_arrow_within(&self, sk: &Sketch, p: DVec2, px: f64) -> bool {
-        self.offset_arrow(sk).is_some_and(|(start, apex)| dist_to_segment(p, start, apex) <= self.world_per_px * px)
+        // (On screen: seen aslant, a pixel is up to two in the plane.)
+        self.offset_arrow(sk).is_some_and(|(start, apex)| dist_to_segment(DVec2::ZERO, self.in_px(start - p), self.in_px(apex - p)) <= px)
     }
 
     /// The distance label shows hovered (its tan box, the dimension's arrowheads hidden) unless the arrow takes the pointer.
@@ -26188,7 +26194,7 @@ mod tests {
     /// Live sketch-offset-open-chain s12 and sketch-offset s9: with the picked line in reach too, a click 2.5 px short of
     /// the arrow flips it, one 5.3 px short drops the line.
     #[test]
-    fn the_offset_arrow_beats_the_picked_line_within_5_px() {
+    fn the_offset_arrow_beats_the_picked_line_within_4_px() {
         for (short, flips) in [(2.5, true), (5.3, false)] {
             let (mut ed, mut d) = editor(Tool::Offset);
             ed.world_per_px = 0.4e-3;
@@ -26203,6 +26209,27 @@ mod tests {
             let picked = ed.offset_pending.as_ref().is_some_and(|p| p.contains(&line));
             let flipped = ed.offset_arrow(&d.sketch).is_some_and(|(b, t)| (t - b).normalize().dot(dir) < -0.99);
             assert_eq!((picked, flipped), (flips, flips), "{short} px short of the arrow");
+        }
+    }
+
+    /// Live sketch-offset-open-chain s12, in the start view: 1 mm short of the copy is 2.4 px on screen, 3.6 in the plane,
+    /// up to 5 with the pointer's pixel. The click flips the side, the line stays picked.
+    #[test]
+    fn the_offset_arrows_reach_is_measured_on_screen() {
+        let (mut ed, mut d) = editor(Tool::Offset);
+        let m = glam::DMat2::from_cols(v(3.145e3, 0.908e3), v(1.815e3, -1.573e3)).inverse();
+        ed.screen_map = Some((DVec2::ZERO, m.x_axis, m.y_axis));
+        ed.world_per_px = 1e-3 / 3.63;
+        let line = d.sketch.add_line(v(0.0, 0.0), v(20e-3, 0.0));
+        click(&mut ed, &mut d, v(10e-3, 0.0));
+        for (dx, dy) in [(0.0, 0.0), (0.7, 0.7), (-0.7, 0.7), (0.7, -0.7), (-0.7, -0.7)] {
+            let (base, tip) = ed.offset_arrow(&d.sketch).unwrap();
+            let at = base - (tip - base).normalize() * 1e-3 + m * v(dx, dy);
+            ed.pointer_move(&mut d, at, false, false);
+            ed.tool_down(&mut d, at, Some(line), false, false);
+            ed.tool_up(&mut d, at);
+            let (b, t) = ed.offset_arrow(&d.sketch).expect("the line is still picked");
+            assert!((t - b).dot(tip - base) < 0.0, "flipped with the pointer ({dx}, {dy}) px off");
         }
     }
 
