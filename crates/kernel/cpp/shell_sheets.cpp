@@ -6319,6 +6319,16 @@ bool opens_smoothly(const TopoDS_Shape& part, const std::vector<TopoDS_Shape>& r
   ShapeIMap rm;
   for (const TopoDS_Shape& f : removed)
     rm.Add(f);
+  // (Free-form walls' offsets meet slowly, a second a pair: seven of them 25 s, more than all the other ways take.)
+  int free = 0;
+  for (TopExp_Explorer x(part, TopAbs_FACE); x.More(); x.Next())
+    if (!rm.Contains(x.Current()))
+    {
+      const GeomAbs_SurfaceType k = BRepAdaptor_Surface(TopoDS::Face(x.Current()), false).GetType();
+      free += k == GeomAbs_BezierSurface || k == GeomAbs_BSplineSurface || k == GeomAbs_OffsetSurface;
+    }
+  if (free > 2)
+    return false;
   ShapeAncMap ef;
   TopExp::MapShapesAndAncestors(part, TopAbs_EDGE, TopAbs_FACE, ef);
   for (int i = 1; i <= ef.Extent(); ++i)
