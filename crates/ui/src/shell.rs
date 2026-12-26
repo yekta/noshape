@@ -370,7 +370,7 @@ pub fn list_panel() -> Div {
     }
     let radius = px(t.radius.panel);
     let list = list.px(px(t.space.sm)).py(px(t.space.sm)).rounded_r(radius).shadow(shadow(|s| &s.panel));
-    if side_panel_open() { list.rounded_l(radius) } else { list.border_l(px(t.size.border)) }
+    if side_panel_open() { list.rounded_l(radius) } else { list.pl(px(t.space.sm + t.size.border)).child(crate::pane::card_side()) }
 }
 
 /// A group of fields at the top of the [`list_panel`], with room between them and around the line that ends it.
