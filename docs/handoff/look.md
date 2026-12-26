@@ -1,4 +1,4 @@
-# look: handoff (2026-12-26, 06:30 UTC)
+# look: handoff (2026-12-26, 10:47 UTC)
 
 Owns the icons, the 3D view's look and the view cube, and the new look of Documents, Preferences, company settings, history, releases, Feature Studio, section view, Isolate, the analysis panels, tool search, shortcuts, help
 (docs/DESIGN.md; briefs in `/root/lead-scratch/design/prompt-common.txt` and `prompt-look.txt`). The new look shows only with `NOSHAPE_THEME=light|dark`; Classic is to stay v0.4.111's, pixel for pixel.
@@ -19,33 +19,30 @@ Owns the icons, the 3D view's look and the view cube, and the new look of Docume
 
 **Context:** `grep -n` first, at most 40 lines cut at 160 characters, `git diff --stat` instead of the diff; a picture only when a script has shown that it changed.
 
-## NOW 1: order of the lead, 08:46
-Land `agent/look-view` and `agent/look-rules` when their tests, pictures and Classic compare are clean, by 12:30 if possible (17:00 cut); then `agent/look-light`. Before/after pictures at 200 %, light and dark, of the same part.
-On main: icons (217), two tones, drag marks. Nothing of mine is in the land queue. My copies on vibe2 are deleted.
+## NOW 1: orders of the lead, 08:46 and 10:06
+Land look-view, look-rules (by 12:30 if possible, 17:00 cut), then look-light, each when tests, pictures and Classic compare are clean. Then send before/after sheets at 200 %, light and dark, same part and view, looked at first.
+At 10:06, on look-light: (1) plane names plain, the halo only where a name crosses a part, then even all round; (2) slanted edge lines even and smooth at 100 %; (3) in dark the shadow must show, the part must not float; (4) dragging at 3200 x 2000 cheaper before landing.
 
-Units (don't start again; a result is there when its file is; background waits die after 2 h, units don't), all in `/root/look-scratch`:
-- **look-b18**: 66 plays of look-view (app `bin/s14`), waits for spark's slot -> `vw.compared`, `vw.cmp`, pictures `win/vw/`.
-- **look-lr** (ymini): look-rules clippy and tests -> `lr.finished`. **look-lrb**: its app `bin/s16`, then plays `lr` -> `lr.cmp`, `lr.compared`.
-- **look-ltc**: look-light's app `bin/s15`, then plays `lt` after b18 and lrb -> `lt.cmp`, `lt.compared`.
-- **look-ml1** (ymini2, `ml.sh L1 bench`): look-light's 3D view drawn by the Mac's GPU -> `shots/L1`, frame times in `ml-L1.log`. **look-lt2** behind it: tests and clippy -> `lt2.finished`.
+Units (don't start again; background waits die after 2 h, units don't), all in `/root/look-scratch`:
+- **look-lrb**: look-rules' app `bin/s16` is in place, plays `lr` (spark ticket 3348839) -> `lr.finished`, `lr.cmp`, `lr.compared`, `win/lr/`.
+- **look-ltd**: look-light's app `bin/s15` again, then plays `lt` after lrb -> `lt.cmp`, `lt.compared`, `win/lt/` (`p8` = 100 % after, `p8b` = 100 % before, `p8x2` = 200 %).
+- **look-lt4** (ymini2): look-light's clippy and tests -> `lt4.finished`; pictures of the code before and after it at 100 and 200 % -> `shots/L3-before`, `shots/L3-after`; frame times of both in turns in `lt4.log`.
 
-## NOW 2: `agent/look-view` (worktree look-view, 8 commits): every colour of the 3D view from the theme
-- Tests and clippy green. Left: look at the changed pictures at 200 %, judge the Classic compare, rebase, land first.
-- Known differences of main against v0.4.111, not mine: toolbar dropdown rows 36 px, fewer automatic Verticals, a hover that no longer stays.
+## NOW 2: `agent/look-view`: queued to land as `f709083c` (8 commits, 10:24)
+- 196 of 202 Classic pictures equal. The other six (`lk-states` 09, 12, 13) are psui's 1d5c8f90b4 and c65077c3ff: a jump to an edge's middle lights the edge.
 - Left typed on purpose: the analyses' colour scales, the purple of an assembly context's references, zebra stripes.
 
 ## NOW 3: `agent/look-rules` (worktree look-notes, `3a14ebcb76`): heights, corners and popups of my screens
-- Rebased on design's sizes. Look at the release dialog's people popup (may sit 1 px off its field) and the history rows (48 / 32) at 200 %.
+- Tests and clippy green. Look at the release dialog's people popup (may sit 1 px off its field) and the history rows (48 / 32) at 200 %, judge `lr.cmp`, land.
 - Tell design about shared code when it lands: `search_end`, `page_key`, `start_head`, `close_box`, `tall_tabs`, `lane_name`, `name_chip`, `bar_edge`; it knows `under`, `over`, `popup_under_right`.
 
-## NOW 4: `agent/look-light` (worktree look-panels): new look only
-- Parts lit from the upper left like the cube (first commit: clippy and all tests of five crates green, 08:46).
-- The ground shadow has a narrow dark part where a part touches the ground (`contact` in `[view3d.light]`, second channel of the same map).
-- The view cube's names are a quarter larger, long ones shrink to the face's flat part (`solid_cube::name_size`); its outline is one shape.
-- A hovered or picked part's outline had hard steps: smooth now (`hover_outline.wgsl`, `smooth_band`), five reads a pixel as before away from it.
-- Plane names have 8 px of room on both sides. The part edges were looked at 8 times enlarged: smooth and even, left alone.
-- Spark's pictures never show the ground shadow (software renderer): judge it in `shots/L1` (before: `shots/t3`).
-- Conflicts with look-view in one place of `view_look.rs`: rebase after look-view is on main. Frame times: not slower than before, compare with docs/VIEW3D-LOOK.md "Speed".
+## NOW 4: `agent/look-light` (worktree look-panels, `6565bd671a`): new look only
+- Light from the upper left like the cube; a narrow dark contact shadow (`contact`); larger cube names; a smooth outline round a hovered or picked part.
+- After the lead's 10:06: `name_rim.rs` (the halo only over parts), `even_edge` in `shaders.wgsl` (soft 1 px lines, segments meet flush), `pool` in `[view3d.light]` (dark ground a little lighter round the parts), a drag draws only the moved part into the shadow map (`Redraw` in `ground_shadow.rs`).
+- Known from the round before (`lt3.log`): clippy clean, theme, scene, app-core green, two of my render tests failed and are rewritten; Classic pixel for pixel in all pictures; turning no slower; shadow in a drag 0.67 -> 0.73 ms (hence the last change).
+- Judge next: `icons-venv/bin/python3 -B v3d/ba2.py` with `L2-` changed to `L3-` (names, curved edges, dark ground); is `pool = 0.07` enough? App sheets: `v3d/app.py`.
+- Conflicts with look-view in `look.rs` and `view_look.rs`: `rerere` knows the answer. Rebase with `git rebase --onto origin/main d4146404df` once look-view is on main (never a plain rebase onto the other branch: it replays main).
+- Branches `look-light-before-rebase` and `look-light-next` are only copies: delete.
 
 ## NOW 5: waits for design
 - Until design says they are on main: `pane_switch` (release_add_source.rs, fs_import.rs), `take_out` (release_dialog.rs, release_workflow.rs). design takes `past(..)` out of ui/src/drop.rs; I leave that file alone.
