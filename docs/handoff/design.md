@@ -19,6 +19,12 @@
   its "Menus" page as a picture (spark, `--features shots`; the page height 900 is a guess).
 - Checked and left: a field's list starts its names 12 px in, under the field's own value (menus 14); popups drawn by hand in my crates all take
   their new look from a helper. `exports.py <tree>` finds `noshape_ui::` names that aren't exported (run it beside syn.sh).
+- After that: `a9b07df886` (os_menu's right side = its left, new look only): NOT in `frozen`, tst3 or ring3; not compiled. ring3 is BUILT (`9c4d80129f`).
+- **Lead 12-26 ~01:35, in work**: "the popups of the library on our one menu component, then the Create menu and the right-click menus, each with its gallery
+  scene and tests; list every place that still draws a menu, popup or list row by hand (file:line)"; spark is the release's until about 02:45; don't touch
+  icon files (look brings 293). List: /root/lead-scratch/design/by-hand.md (`byhand.py <tree>`; candidates by pattern, not read yet). Left to write: the
+  library's `.dropdown_menu` callers (list there) onto `os_menu::open_under`; os_menu's rows and key chips drawn by the ui crate's own functions
+  (`shortcut`, one row function shared with `menu_item`), a test in app-core of a right-click menu and of Create; then the list, one by one.
 - r-vars has no variables in its start, r-material's dialog doesn't show: both scenes need another start or longer wait.
 
 ## STATE 2026-12-26 00:58 UTC (what the part above doesn't change still holds)
