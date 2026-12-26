@@ -2,13 +2,23 @@
 
 Rulings: docs/DECISIONS.md. Ids: /root/lead-scratch/roster.md only. History: docs/handoff/archive/core.md and this file's git log.
 
+## FIRST, before everything (lead 09:1x; clean by 12:15 or the revert of both lands)
+Move face on feab41909a is worse than v0.4.116 (qa, 844 faces at 0.1 mm). The lead, word for word: "v0.4.116's way FIRST, under the step limit; the new way only where the old one runs into the limit, fails, or leaves no part or an invalid body. Whatever comes out is checked: valid, a part left, the volume changed in the right direction by about area times distance; if it fails that, an Error, never a wrong body. That also takes away c2-housing-draft's slowdown. Then with qa's list at 0.1, 1 and 3 mm. Tell qa and me when it is built. If it isn't clean at 12:15, land the revert of both."
+- Wrong bodies said Ok at 0.1 mm (v0.4.116 in brackets): cli-draft-segv (-60, 19.8202, 6.0473) in: no part, 0 faces (29 faces, -79.67 mm3); cli-chamfer-hang-pre (-60, 20, -11.5) in: +1159.84 (-68.00); cli-delete-crash (22.6805, 24.2207, 0) out: -1170.60, 72 to 61 faces (+3.82); cli-chamfer-hang-pre (60, 20, 11.5) in: +1159.84 (an Error; -68 is right).
+- Side walls instead of neighbours that follow: c2-duct-multipart, six (e.g. (-300, 429.1633, 325) out: 14 faces, +3000.00; before 12, +3004.93); c2-housing-draft (-13.6104, -11.5126, 0.8744) out 36 -> 40 faces; c2-config-parts-screws (1.299, -0.75, 2.912) out 26 -> 30. Not meant: v0.4.116's bodies are the target. So the volume check needs room for sloping neighbours.
+- Five Ok -> Error are right (v0.4.116 left an empty part).
+- qa's files: /root/qa-scratch/compat/mf-d8bd-0.1-x.txt; on ymini, a minute: `cd ~/noshape-host/agents/qa-cut/mf && python3 mfx.py mfx01.list v116=<cli> mf2=<cli>` (CLIs by full sha in ~/noshape-host/agents/qa-bisect/cli).
+- Where: move_face in model-core direct.rs (tweak_planes_in_turn, booleans_first, offset_faces, offset_by_booleans) and FaceTweak in features.cpp. v0.4.116's code: `git show v0.4.116:<file>`; the difference is 962446099b + feab41909a. Open: v0.4.116's corner search was OCCT's global one, which didn't end on asm-scissor-lift 404ddb's Move face 2; see first whether the CPU limit can stop it.
+- **Revert ready:** origin/parked/core-mf-revert 70052ac005 (both steps out). Don't delete it before qa is clean.
+- core-mf3 (worktree core-mface, two commits, NOT queued; its land and spark run were stopped 09:18 before the test ran): 2a8f441e46's Move face test asserts today's 33 faces outwards, look at that again after the change; 3b61446886 (corpus tests) can land by itself.
+
 ## In order (lead 09:00)
-1. Unit **core-mtland** (below) queues the test commit. 2. Extrude 51. 3. The pedal. 4. INFENTO-1DC32B-PARTS, core-jumps, the blade. For the 17:00 cut only what is green at 12:30.
+1. The section above. 2. Extrude 51. 3. The pedal. 4. INFENTO-1DC32B-PARTS, core-jumps, the blade. For the 17:00 cut only what is green at 12:30.
 - Lead's ruling: never refuse what built rightly before; an error must come within seconds. vibe2: no runs of mine today but the land queue. One ticket on each Mac, 3 worktrees: core-mface (branch core-mf3), core-e51, core-jumps.
 
 ## Move face (MOVE-FACE-OFFSET-HANGS): both steps on main (feab41909a)
-- **c2-housing-draft, face (0, 0, 0), 1 mm out: no change needed.** CPU on ymini in turns: v0.4.116 0.36 s, step one 0.56, both steps 0.34, same body. Not the corner search (no samples there; it tries the old single start first already): 38 % went into projecting new edges onto faces (FaceTweak::NewCurve2d) in a tweak that failed anyway; step two refuses that tweak before.
-- **Test** a_face_with_edges_ending_on_it_moves_by_its_area (2a8f441e46, branch core-mf3; the part from its Parasolid export). Unit core-mt runs it on spark on main's code and on step one alone (log p47/mt.log). Unit core-mtland lands core-mf3 only if the first passes and the second fails (log p47/mtland.log says QUEUED or NOT LANDED).
+- **c2-housing-draft, face (0, 0, 0), 1 mm out: cause found.** CPU on ymini in turns: v0.4.116 0.36 s, step one 0.56, both steps 0.34, same body. Not the corner search (no samples there; it tries the old single start first already): 38 % went into projecting new edges onto faces (FaceTweak::NewCurve2d) in a tweak that failed anyway; step two refuses that tweak before.
+- **Test** a_face_with_edges_ending_on_it_moves_by_its_area (2a8f441e46, branch core-mf3; the part from its Parasolid export). Not run yet: .mt.sh runs it on main's code and on step one alone (p47/mt.sh, p47/mtland.sh start and land it).
 - **Revert, until qa's 844 are clean:** origin/parked/core-mf-revert 70052ac005 takes both steps out of main; features.cpp and direct.rs are then v0.4.116's. If it is used, that test must go too (v0.4.116 fails it: the exported part gives an Error at 1 mm inwards). When qa is clean: delete it and origin/parked/core-mf2.
 - New ticket MOVE-FACE-IMPORT-DIFFERS (P3, v0.4.116 the same): 1 mm inwards takes 2638.29 mm3 off in the document, 2617.97 off the exported copy. live2 asked (relay file, 09:0x).
 
