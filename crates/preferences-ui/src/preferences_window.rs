@@ -716,7 +716,7 @@ impl PreferencesView {
         let left = v_flex()
             .w(px(LIST_W))
             .flex_none()
-            .child(h_flex().h(noshape_ui::item_height(35.)).gap(noshape_ui::room(15.)).items_end().border_b_1().border_color(pal.border).map(noshape_ui::page_line).children(tabs))
+            .child(h_flex().h(noshape_ui::item_height(35.)).gap(noshape_ui::room(15.)).items_end().border_b_1().border_color(pal.border).map(noshape_ui::page_line).when(noshape_ui::floating(), |d| d.joined()).children(tabs))
             .child(list);
         let right = v_flex()
             .ml(noshape_ui::room(20.))
