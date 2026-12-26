@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-26 19:55)
+# QA handoff (agent qa; current state only, updated 2026-12-26 19:50)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,7 +7,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-26 19:55 UTC)
+## RESUME HERE (2026-12-26 19:50 UTC)
 
 **The lead's order of 19:40:** 1. finish dark (r4) and 1280 x 800 (small), with the window's right edge; faults to their owners at once. 2. The look switch is on main (`63ff2eb39a`):
 Classic's full comparison on the first green with it, and the switch New to Classic and back with a sketch, a dialog, a drawing and an assembly open, and after a restart. 3. No dividing line
