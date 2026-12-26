@@ -1,13 +1,14 @@
-# design: current state (2026-12-26 13:00 UTC)
+# design: current state (2026-12-26 13:15 UTC)
 
 ## LOOK SWITCH (lead 12:43; branch `agent/design-switch`, worktree design-switch, on `design-screens-land`): the plan
-**State 13:00: steps 1-8 are WRITTEN, not compiled** (one commit on 53cbbfa2f6, parked/design-switch; chk.sh passes). Clippy of theme, scene,
-app-core, ops, preferences-ui, start-ui and app waits on ymini2: unit `design-sw1` -> `/root/design-scratch/sw1.out` (`cxs.sh <host> <log> '<cmd>'` runs the worktree itself, no frozen copy: don't edit while it syncs).
-Where: `scene/src/look_choice.rs` (Look, Shade, env, folder), app-core `theme.rs` (`show`, `show_saved`, `show_own`, `set_dark`, `shown`), `assets.rs` (icon pictures per theme, `forget_icons`),
-`preferences-ui/src/theming.rs` (page, `save`, `start`, `reload`, `show_dark`, `follow_system`, the watch on the file 4 times a second), ops `prefs.rs`/`ops/ui.rs` + tests/prefs.rs.
-Next: read sw1.out and fix; tests of theme, scene, app-core, ops, preferences-ui, start-ui, app; `UPDATE_DOCS=1 cargo test -p noshape-ops --test all coverage::` (docs/AGENT_API.md);
-an example of `look` in ops/src/examples.rs; step 9's tests (env wins, kept, switch in open windows, live saving, a mistake keeps the last look); e2e in e2e.rs (now only tests/prefs.rs); the live prefs scenarios on spark
-("Look > ..." rows are left out of the state, but the page is longer); the page at 200 %, light and dark, looked at, paths to the lead. The switch goes into the 05:00 cut only if fully green by 23:00; the screens don't wait for it.
+**State 13:15: written with its tests, NOT compiled** (`5ee16d56e8`, three commits on `design-screens-land`, parked/design-switch; chk.sh passes). Clippy of theme, scene, app-core, ops, preferences-ui, start-ui
+and app is third in ymini2's queue: unit `design-sw1` -> `/root/design-scratch/sw1.out`; it checks this newest state (its copy there was brought up to date by hand). `cxs.sh <host> <log> '<cmd>'` runs the worktree itself: don't edit while it syncs.
+New since 13:00: `preferences-ui/src/theming_tests.rs` (4 tests, each in a process of its own through `ui-test-support` `run_alone`: every window at once and kept, what an agent saves, NOSHAPE_THEME wins, a file of one's own live
+with a mistake and gone), the first *installed* font of a theme counts (app-core `installed_first`, `know_fonts`), an open drawing's marks follow the look (drawing-ui: add it to clippy and tests), `look` in ops/src/examples.rs.
+Next: read sw1.out and fix; tests of theme, scene, app-core, ops, preferences-ui, start-ui, drawing-ui, app; `UPDATE_DOCS=1 cargo test -p noshape-ops --test all coverage::` (copy docs/AGENT_API.md back). ops' own test of `look`/`mode` is tests/prefs.rs (needs
+a process of its own; e2e.rs shares one). Then `swapp.sh` (app -> spark `ringsw`) and spark `~/tmp/design/sw.sh` through `~/bin/slot`: Preferences page at 200 % after New / Dark are chosen on it, and one open document through Classic, New, dark with a
+menu, an own theme, the same saved again, one with a mistake, Classic again (compared with the first) -> `~/tmp/design/sw/out/*.png`; look, then paths to the lead. The live prefs scenarios too (the page is longer). When the screens are on main: rebase onto it
+(conflict in theme/src/tokens.rs with look's new tokens: they need words, then UPDATE_DOCS for docs/THEMES.md). Into the 05:00 cut only if fully green by 23:00; the screens don't wait for it.
 Known: a mistake in an own theme is said in the bell and in red on the page, no bubble in the other windows yet; Mac window buttons keep their place until a window is opened anew (step 3).
 1. `preferences.json` gets `look` ("classic" when absent, "new", or an own theme's file name) and `mode` ("light", "dark", "system"; absent: the old `darkMode` counts).
 2. `crates/theme/src/own.rs`: reads `<config>/themes/*.toml`; each theme with its name, mode, or every fault as file, line, key, words. `extends` must lead to light or dark; numbers have limits, so none can crash.
@@ -23,16 +24,8 @@ Known: a mistake in an own theme is said in the bell and in red on the page, no 
 **Done 12:50 (first commit, `parked/design-switch`)**: steps 2 and 7. `crates/theme/src/own.rs` (`own(folder, id)`, `own_themes(folder)`, `EXAMPLE`), `parse_own` and limits in parse.rs, `listed.rs` (key, kind,
 words), `page.rs` -> `docs/THEMES.md` (every key, light and dark value), words beside about 170 tokens. Tested alone on this machine, 20 of 20 (`/root/design-scratch/tw/crates/theme`, a tiny project with
 links to the worktree: `CARGO_TARGET_DIR=/root/design-scratch/tw/target cargo test --offline`). No clippy yet, nothing else of the plan is built.
-**Next, what I found for it**
-- app-core/theme.rs: `Installed` is four statics; make one per theme shown (leaked per change is fine), `install` also calls `view_look::set_new_look(panel.style == Floating)`. `set_dark(on)` stays for tests, the
-  account menu and ui_script: it keeps the look. NOSHAPE_THEME=light|dark forces the new look; a saved look then has no effect (say so on the page).
-- app-core/assets.rs: `ICON_CACHE` is keyed (name, px, dark): Classic and New would share pictures. Add the look to the key; drop an own theme's pictures when its file is saved (`cx.drop_image`).
-- app-core/icon_roles.rs `tones(dark)` takes the shipped theme: must take the installed one or its light part (look's file; told in /root/lead-scratch/design/note-design-to-look.txt).
-- app/main.rs: `PlaceholderStyle` and `DiagnosticColors` are set only at startup from mapped colours: move into `fill_kit_theme`, or they stay as they were after a switch.
 - ui/title_bar.rs `window_options`: the Mac's window buttons get their place when a window is made; an open window keeps the old place after a switch (vendor/gpui-pre-macos has no way to change it yet).
-- preferences-ui/prefs_general.rs: `ThemingPrefsView`, `apply_theme`, `show_theme`; `ListPrefs` has only `dark_mode`. start-ui/start_window.rs 4874 (account menu) and app/live_server.rs 102 use them too.
-- ops: `ui_preferences` in ops/src/ops/ui.rs 38 and 268, `prefs.rs` `dark_mode`/`set_dark_mode`; coverage.rs 248. "As the system": `cx.window_appearance()`, `window.observe_window_appearance`.
-**Missing in crates/theme**: `font.ui` and `font.mono` use only their first family, no fallback, and a font that isn't installed isn't reported; `motion.*` and `font.line.tight` are read by nothing; the typed-in
+**Missing in crates/theme**: a font family that isn't installed isn't reported; `motion.*` and `font.line.tight` are read by nothing; the typed-in
 sizes and colours of the old-look list don't follow a theme until `design-after` is in. Colours, rounding, sizes, shadows and font sizes are all reachable.
 
 ## SCREENS: state 12:24 UTC (wins over what follows; at 12:50 mc8 is clean and apps8 has BUILT both apps, the rest still waits)
