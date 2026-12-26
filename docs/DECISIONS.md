@@ -811,3 +811,10 @@ At 06:10 the daily apt upgrade of this machine restarted every systemd-run unit 
 What lights on the cube (face, edge, corner) lies on its surface and follows its edges and roundings, at any turn: an
 edge's piece ends parallel to the cube edge beside it on each face and bends over the bevel between them. Never a shape
 cut out flat on the screen. What a click picks stays live's. Owner: look, 05:00 cut of 12-27.
+
+## 2026-12-26 19:45 A fillet that leaves an invalid, wrong body (lead)
+
+BLEND-SCALED-NOT-CHECKED is P1 (core, next cut after 12-27 05:00): a fillet's body is checked after it is scaled back.
+Where v0.4.117 returned Ok with an invalid body of a wrong volume, the right body is the aim; an error is allowed there
+only when it can't be built, each such case named in the ticket. A saved fillet with a right body stays Ok, and so does
+every case live builds that we build right today (asm-isaac-ball a2e4a2 Chamfer 2 must build before the check lands).
