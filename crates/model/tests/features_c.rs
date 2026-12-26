@@ -7709,6 +7709,8 @@ fn rounds_running_into_a_tube_close_on_canals_as_live() {
     let r = s.ok();
     let b = &r.context.bodies[0];
     let picked: Vec<Reference> = [3, 5, 7, 9].into_iter().chain(17..=43).map(|k| Reference::Edge((*b.edges[k]).clone())).collect();
+    let part = b.shape.clone();
+    let was = part.to_brep_bytes().unwrap();
     s.add("fillet", move |p| {
         p.set("entities", ParamValue::Query(picked));
         p.set("radius", expr("7.5 mm"));
@@ -7725,6 +7727,7 @@ fn rounds_running_into_a_tube_close_on_canals_as_live() {
     assert_eq!((shape.faces().len(), shown.edge_count(), shown.vertices.iter().filter(|v| **v).count()), (70, 156, 86));
     let v = volume(&r, 0) * 1e9;
     assert!((v - 1763356.88).abs() < 12.0, "{v} mm³ (live 1763356.88)");
+    assert!(part.to_brep_bytes().unwrap() == was, "the part before the round was changed");
 }
 
 /// c2-surf-workshop-mutualtrim's Fillet 1: the edge where its two mutually trimmed surfaces meet, a curvature round

@@ -2972,7 +2972,9 @@ static bool self_intersects_unbudgeted(const TopoDS_Shape& shape)
 std::unique_ptr<OcShape> fix_shape(const OcShape& s, double tolerance)
 {
   require_non_null(s.shape, "shape");
-  occ::handle<ShapeFix_Shape> fix = new ShapeFix_Shape(s.shape);
+  // (On its own copy: it changes tolerances and vertices in place, also those of faces shared with other bodies.)
+  const OwnCopy               own(s);
+  occ::handle<ShapeFix_Shape> fix = new ShapeFix_Shape(own.shape().shape);
   if (tolerance > 0)
   {
     fix->SetPrecision(tolerance);
