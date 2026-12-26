@@ -2329,129 +2329,149 @@ bool sheets_of(Kept& K, const std::vector<Cut2d>& cuts, double run, std::vector<
       }
       continue;
     }
-    TopoDS_Face box;
-    if (!box_face(K.off, K.box[0], K.box[1], K.box[2], K.box[3], box))
-      return why = "an offset sheet failed", false;
-    BOPAlgo_Splitter sp;
-    sp.AddArgument(box);
-    BRep_Builder                                bld;
-    std::vector<std::pair<TopoDS_Edge, double>> ends;
-    for (const Cut2d& cut : all)
+    // (Open on a line all round, its two sides are one place, where the splitter loses its way: in two halves.)
+    std::vector<std::array<double, 4>> halves = {{K.box[0], K.box[1], K.box[2], K.box[3]}};
+    if (K.opened >= 0 && K.box[2 * K.opened + 1] - K.box[2 * K.opened] > K.period * (1 - 1e-6))
     {
-      const double mid    = 0.5 * (cut.a + cut.b);
-      auto         within = [&](double s) {
-        const gp_Pnt2d x = cut.at(s);
-        const double   du = 1e-6 * (K.box[1] - K.box[0]), dv = 1e-6 * (K.box[3] - K.box[2]);
-        return x.X() >= K.box[0] - du && x.X() <= K.box[1] + du && x.Y() >= K.box[2] - dv && x.Y() <= K.box[3] + dv;
-      };
-      // (No further than the sheet: past its surface's own bounds it is anywhere.)
-      auto last_within = [&](double in, double past) {
-        if (within(past) || !within(in))
-          return past;
-        for (int i = 0; i < 60; ++i)
-          (within(0.5 * (in + past)) ? in : past) = 0.5 * (in + past);
-        return in;
-      };
-      auto add = [&](double a, double b, TopoDS_Vertex v0, TopoDS_Vertex v1) {
-        const occ::handle<Geom_Curve>   l  = line_on(K.off, cut.at, a, b);
-        const occ::handle<Geom2d_Curve> l2 = line_in(K.off, cut.at, a, b);
-        if (l.IsNull() || l2.IsNull())
-          return why = "a sheet's end not fitted", false;
-        TopoDS_Edge e;
-        if (v0.IsNull())
-          bld.MakeVertex(v0, l->Value(a), 1e-7);
-        if (v1.IsNull())
-          bld.MakeVertex(v1, l->Value(b), 1e-7);
-        bld.MakeEdge(e, l, 1e-7);
-        bld.UpdateEdge(e, l2, K.off, TopLoc_Location(), 1e-7);
-        bld.Range(e, a, b);
-        bld.Add(e, v0.Oriented(TopAbs_FORWARD)), bld.Add(e, v1.Oriented(TopAbs_REVERSED));
-        sp.AddTool(e);
-        if (cut.gap > 1e-7)
-          ends.emplace_back(e, cut.gap);
-        return true;
-      };
-      const double a = cut.open[0] ? cut.drawn[0] : last_within(mid, cut.a), b = cut.open[1] ? cut.drawn[1] : last_within(mid, cut.b);
-      if (cut.one.IsNull())
+      halves.push_back(halves[0]);
+      halves[0][(size_t)(2 * K.opened + 1)] = halves[1][(size_t)(2 * K.opened)] = 0.5 * (K.box[2 * K.opened] + K.box[2 * K.opened + 1]);
+    }
+    const size_t had = out.size();
+    for (size_t h = 0; h < halves.size(); ++h)
+    {
+      const auto& to = halves[h];
+      TopoDS_Face box;
+      if (!box_face(K.off, to[0], to[1], to[2], to[3], box))
+        return why = "an offset sheet failed", false;
+      BOPAlgo_Splitter sp;
+      sp.AddArgument(box);
+      BRep_Builder                                bld;
+      std::vector<std::pair<TopoDS_Edge, double>> ends;
+      for (const Cut2d& cut : all)
       {
-        if (!add(a, b, TopoDS_Vertex(), TopoDS_Vertex()))
+        const double mid    = 0.5 * (cut.a + cut.b);
+        auto         within = [&](double s) {
+          const gp_Pnt2d x = cut.at(s);
+          const double   du = 1e-6 * (K.box[1] - K.box[0]), dv = 1e-6 * (K.box[3] - K.box[2]);
+          return x.X() >= K.box[0] - du && x.X() <= K.box[1] + du && x.Y() >= K.box[2] - dv && x.Y() <= K.box[3] + dv;
+        };
+        // (No further than the sheet: past its surface's own bounds it is anywhere.)
+        auto last_within = [&](double in, double past) {
+          if (within(past) || !within(in))
+            return past;
+          for (int i = 0; i < 60; ++i)
+            (within(0.5 * (in + past)) ? in : past) = 0.5 * (in + past);
+          return in;
+        };
+        auto add = [&](double a, double b, TopoDS_Vertex v0, TopoDS_Vertex v1) {
+          const occ::handle<Geom_Curve>   l  = line_on(K.off, cut.at, a, b);
+          const occ::handle<Geom2d_Curve> l2 = line_in(K.off, cut.at, a, b);
+          if (l.IsNull() || l2.IsNull())
+            return why = "a sheet's end not fitted", false;
+          TopoDS_Edge e;
+          if (v0.IsNull())
+            bld.MakeVertex(v0, l->Value(a), 1e-7);
+          if (v1.IsNull())
+            bld.MakeVertex(v1, l->Value(b), 1e-7);
+          bld.MakeEdge(e, l, 1e-7);
+          bld.UpdateEdge(e, l2, K.off, TopLoc_Location(), 1e-7);
+          bld.Range(e, a, b);
+          bld.Add(e, v0.Oriented(TopAbs_FORWARD)), bld.Add(e, v1.Oriented(TopAbs_REVERSED));
+          sp.AddTool(e);
+          if (cut.gap > 1e-7)
+            ends.emplace_back(e, cut.gap);
+          return true;
+        };
+        const double a = cut.open[0] ? cut.drawn[0] : last_within(mid, cut.a), b = cut.open[1] ? cut.drawn[1] : last_within(mid, cut.b);
+        if (cut.one.IsNull())
+        {
+          if (!add(a, b, TopoDS_Vertex(), TopoDS_Vertex()))
+            return false;
+          continue;
+        }
+        bld.UpdateEdge(cut.one, cut.on_one, K.off, TopLoc_Location(), cut.gap);
+        sp.AddTool(cut.one);
+        const double least = 1e-6 * (cut.s1 - cut.s0);
+        if (cut.past[0] && cut.s0 - a > least && !add(a, cut.s0, TopoDS_Vertex(), TopExp::FirstVertex(cut.one)))
           return false;
-        continue;
+        if (cut.past[1] && b - cut.s1 > least && !add(cut.s1, b, TopExp::LastVertex(cut.one), TopoDS_Vertex()))
+          return false;
       }
-      bld.UpdateEdge(cut.one, cut.on_one, K.off, TopLoc_Location(), cut.gap);
-      sp.AddTool(cut.one);
-      const double least = 1e-6 * (cut.s1 - cut.s0);
-      if (cut.past[0] && cut.s0 - a > least && !add(a, cut.s0, TopoDS_Vertex(), TopExp::FirstVertex(cut.one)))
-        return false;
-      if (cut.past[1] && b - cut.s1 > least && !add(cut.s1, b, TopExp::LastVertex(cut.one), TopoDS_Vertex()))
-        return false;
-    }
-    if (std::getenv("NOSHAPE_SHELL_DEBUG"))
-    {
-      std::fprintf(stderr, "sheets:   ending a sheet on %zu, box %.5f..%.5f %.5f..%.5f, along %.5f..%.5f\n", all.size(), K.box[0], K.box[1], K.box[2], K.box[3], F.along.empty() ? 0 : F.along.front(), F.along.empty() ? 0 : F.along.back());
-      for (const Cut2d& k : all)
+      if (std::getenv("NOSHAPE_SHELL_DEBUG"))
       {
-        const gp_Pnt2d A = k.at(k.a), M = k.at(0.5 * (k.a + k.b)), B = k.at(k.b);
-        std::fprintf(stderr, "sheets:   cut %.5f %.5f, %.5f %.5f, %.5f %.5f one %d past %d %d\n", A.X(), A.Y(), M.X(), M.Y(), B.X(), B.Y(), (int)!k.one.IsNull(), (int)k.past[0], (int)k.past[1]);
+        std::fprintf(stderr, "sheets:   ending a sheet on %zu, box %.5f..%.5f %.5f..%.5f, along %.5f..%.5f\n", all.size(), K.box[0], K.box[1], K.box[2], K.box[3], F.along.empty() ? 0 : F.along.front(), F.along.empty() ? 0 : F.along.back());
+        for (const Cut2d& k : all)
+        {
+          const gp_Pnt2d A = k.at(k.a), M = k.at(0.5 * (k.a + k.b)), B = k.at(k.b);
+          std::fprintf(stderr, "sheets:   cut %.5f %.5f, %.5f %.5f, %.5f %.5f one %d past %d %d\n", A.X(), A.Y(), M.X(), M.Y(), B.X(), B.Y(), (int)!k.one.IsNull(), (int)k.past[0], (int)k.past[1]);
+        }
       }
-    }
-    sp.Perform();
-    if (sp.HasErrors())
-      return why = "a sheet not ended", false;
-    for (const auto& [e, gap] : ends)
-    {
-      NCollection_List<TopoDS_Shape> parts = sp.Modified(e);
-      if (parts.IsEmpty())
-        parts.Append(e);
-      for (const TopoDS_Shape& x : parts)
+      sp.Perform();
+      if (sp.HasErrors())
+        return why = "a sheet not ended", false;
+      for (const auto& [e, gap] : ends)
       {
-        bld.UpdateEdge(TopoDS::Edge(x), gap);
-        for (TopExp_Explorer v(x, TopAbs_VERTEX); v.More(); v.Next())
-          bld.UpdateVertex(TopoDS::Vertex(v.Current()), gap);
+        NCollection_List<TopoDS_Shape> parts = sp.Modified(e);
+        if (parts.IsEmpty())
+          parts.Append(e);
+        for (const TopoDS_Shape& x : parts)
+        {
+          bld.UpdateEdge(TopoDS::Edge(x), gap);
+          for (TopExp_Explorer v(x, TopAbs_VERTEX); v.More(); v.Next())
+            bld.UpdateVertex(TopoDS::Vertex(v.Current()), gap);
+        }
       }
-    }
-    // The piece round the face's own points.
-    ShapeIMap        pieces;
-    TopExp::MapShapes(sp.Shape(), TopAbs_FACE, pieces);
-    std::vector<int> votes((size_t)pieces.Extent() + 1, 0);
-    // (The splitter may turn them all by a whole period.)
-    const double turn[2] = {K.off->IsUPeriodic() ? K.off->UPeriod() : 0, K.off->IsVPeriodic() ? K.off->VPeriod() : 0};
-    for (int k = 1; k <= pieces.Extent(); ++k)
-    {
-      double u0, u1, v0, v1;
-      BRepTools::UVBounds(TopoDS::Face(pieces(k)), u0, u1, v0, v1);
-      const auto near_to = [](double x, double mid, double per) { return per > 0 ? x + per * std::round((mid - x) / per) : x; };
-      for (const gp_Pnt2d& x : asked)
+      // The piece round the face's own points.
+      ShapeIMap        pieces;
+      TopExp::MapShapes(sp.Shape(), TopAbs_FACE, pieces);
+      std::vector<int> votes((size_t)pieces.Extent() + 1, 0);
+      // (The splitter may turn them all by a whole period.)
+      const double turn[2] = {K.off->IsUPeriodic() ? K.off->UPeriod() : 0, K.off->IsVPeriodic() ? K.off->VPeriod() : 0};
+      for (int k = 1; k <= pieces.Extent(); ++k)
       {
-        in.Perform(TopoDS::Face(pieces(k)), gp_Pnt2d(near_to(x.X(), 0.5 * (u0 + u1), turn[0]), near_to(x.Y(), 0.5 * (v0 + v1), turn[1])), 1e-9);
-        if (in.State() == TopAbs_IN)
-          ++votes[(size_t)k];
+        double u0, u1, v0, v1;
+        BRepTools::UVBounds(TopoDS::Face(pieces(k)), u0, u1, v0, v1);
+        const auto near_to = [](double x, double mid, double per) { return per > 0 ? x + per * std::round((mid - x) / per) : x; };
+        for (const gp_Pnt2d& x : asked)
+        {
+          in.Perform(TopoDS::Face(pieces(k)), gp_Pnt2d(near_to(x.X(), 0.5 * (u0 + u1), turn[0]), near_to(x.Y(), 0.5 * (v0 + v1), turn[1])), 1e-9);
+          if (in.State() == TopAbs_IN)
+            ++votes[(size_t)k];
+        }
       }
-    }
-    const int best = (int)(std::max_element(votes.begin(), votes.end()) - votes.begin());
-    if (best == 0 || votes[(size_t)best] == 0)
-      return why = "a sheet's own piece not found", false;
-    if (std::getenv("NOSHAPE_SHELL_DEBUG"))
-      std::fprintf(stderr, "sheets:   ended by %zu, %d pieces, votes %d of %d\n", all.size(), pieces.Extent(), votes[(size_t)best], std::accumulate(votes.begin(), votes.end(), 0));
-    // (As the sheet itself is, not as the splitter turned it: a whole period off, the fuse would mix the two.)
-    const TopoDS_Face own = TopoDS::Face(pieces(best).Oriented(TopAbs_FORWARD));
-    {
-      double u0, u1, v0, v1;
-      BRepTools::UVBounds(own, u0, u1, v0, v1);
-      const auto     off = [](double lo, double hi, double from, double to, double per) { return per > 0 ? per * std::round((0.5 * (from + to) - 0.5 * (lo + hi)) / per) : 0.0; };
-      const gp_Vec2d by(off(u0, u1, K.box[0], K.box[1], turn[0]), off(v0, v1, K.box[2], K.box[3], turn[1]));
-      ShapeIMap      es;
-      TopExp::MapShapes(own, TopAbs_EDGE, es);
-      for (int i = 1; i <= es.Extent() && by.Magnitude() > 0; ++i)
+      const int best = (int)(std::max_element(votes.begin(), votes.end()) - votes.begin());
+      if (best == 0 || votes[(size_t)best] == 0)
       {
-        double                          a, b;
-        const TopoDS_Edge&              e = TopoDS::Edge(es(i));
-        const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(e, own, a, b);
-        if (!c.IsNull())
-          bld.UpdateEdge(e, occ::down_cast<Geom2d_Curve>(c->Translated(by)), own, BRep_Tool::Tolerance(e));
+        if (h + 1 < halves.size() || out.size() > had)
+          continue;
+        return why = "a sheet's own piece not found", false;
+      }
+      if (std::getenv("NOSHAPE_SHELL_DEBUG"))
+        std::fprintf(stderr, "sheets:   ended by %zu, %d pieces, votes %d of %d\n", all.size(), pieces.Extent(), votes[(size_t)best], std::accumulate(votes.begin(), votes.end(), 0));
+      // (As the sheet itself is, not as the splitter turned it: a whole period off, the fuse would mix the two.)
+      // (Of a half all that is the face's: a cut may part it there.)
+      for (int k = 1; k <= pieces.Extent(); ++k)
+      {
+        if (halves.size() == 1 ? k != best : votes[(size_t)k] * 20 <= votes[(size_t)best])
+          continue;
+        const TopoDS_Face own = TopoDS::Face(pieces(k).Oriented(TopAbs_FORWARD));
+        double u0, u1, v0, v1;
+        BRepTools::UVBounds(own, u0, u1, v0, v1);
+        const auto     off = [](double lo, double hi, double from, double to, double per) { return per > 0 ? per * std::round((0.5 * (from + to) - 0.5 * (lo + hi)) / per) : 0.0; };
+        const gp_Vec2d by(off(u0, u1, to[0], to[1], turn[0]), off(v0, v1, to[2], to[3], turn[1]));
+        ShapeIMap      es;
+        TopExp::MapShapes(own, TopAbs_EDGE, es);
+        for (int i = 1; i <= es.Extent() && by.Magnitude() > 0; ++i)
+        {
+          double                          a, b;
+          const TopoDS_Edge&              e = TopoDS::Edge(es(i));
+          const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(e, own, a, b);
+          if (!c.IsNull())
+            bld.UpdateEdge(e, occ::down_cast<Geom2d_Curve>(c->Translated(by)), own, BRep_Tool::Tolerance(e));
+        }
+        out.push_back({own, K.face, outward});
       }
     }
-    out.push_back({own, K.face, outward});
   }
   return true;
 }
