@@ -350,6 +350,18 @@ pub fn move_rigid(ev: &mut EvalCtx, bi: usize, faces: &[usize], m: &DMat4) -> FR
 /// How far the volume a Move face changes may be from what its planes sweep, between their areas before and after: a tenth.
 const SWEEP_SLACK: f64 = 0.1;
 
+/// The steps of work OCCT's offset of a Move face may take, then the slabs' Booleans (k::with_work: the same on every machine).
+/// NOSHAPE_WORK_TRACE=1 prints them.
+const OFFSET_WORK: u64 = 100_000_000;
+const SLAB_WORK: u64 = 100_000_000;
+
+/// OCCT's offset of a Move face's `faces`, within [`OFFSET_WORK`] (a threaded screw's cone: every pair of faces crossed
+/// anew, ten seconds to an invalid solid the slabs then made in a tenth of one).
+fn offset_within(shape: &Shape, faces: &[Shape], dist: f64) -> k::Result<k::OpResult> {
+    let (r, spent) = k::with_work("move_face.offset", OFFSET_WORK, || k::offset_faces(shape, faces, dist));
+    if spent { Err(k::KernelError::OperationFailed("offset face took too much work".into())) } else { r }
+}
+
 /// How a Move face finds where its tweaks' corners go, and what the kernel is asked and told on the way.
 struct Tweaks {
     /// From where each corner was (the second try, [`move_face`]); else over the edges' whole curves.
@@ -818,7 +830,7 @@ fn move_face_by(ev: &mut EvalCtx, by: &Tweaks) -> FResult<()> {
                     }
                     // OCCT's offset, else (invalid: b58244's Move face 6, two notches' floors tilted apart, their rounds
                     // removed) the planes moved one way at a time.
-                    None => match k::offset_faces(shape, fs, dist) {
+                    None => match offset_within(shape, fs, dist) {
                         Ok(r) if r.shape.is_valid() && r.shape.count(ShapeType::Solid) == 1 => Ok(r),
                         other => tweak_planes(shape, fs, dist, by).map_or(other, Ok),
                     },
@@ -864,7 +876,7 @@ fn move_face_by(ev: &mut EvalCtx, by: &Tweaks) -> FResult<()> {
             continue;
         }
         let res = match translate_dir {
-            None => match k::offset_faces(&body.shape, &shapes, dist) {
+            None => match offset_within(&body.shape, &shapes, dist) {
                 Ok(r) if r.shape.is_valid() && r.shape.count(ShapeType::Solid) > 0 => r,
                 // OCCT can't rebuild the topology (the face passes through a hole,
                 // a hole closes or splits the part): booleans.
@@ -1188,7 +1200,8 @@ fn fuse_fills(ev: &mut EvalCtx, bi: usize, parent: &Name, fills: Vec<Shape>) -> 
 /// (Onshape keeps one part: a hole grown to touch both sides leaves one half).
 fn offset_by_booleans(ev: &mut EvalCtx, bi: usize, faces: &[usize], dist: f64, extend: Option<DVec3>) -> FResult<()> {
     let op = if dist > 0.0 { k::BooleanOp::Fuse } else { k::BooleanOp::Cut };
-    slab_booleans(ev, bi, faces, op, extend, |f| face_slab(f, dist))
+    let (r, spent) = k::with_work("move_face.slabs", SLAB_WORK, || slab_booleans(ev, bi, faces, op, extend, |f| face_slab(f, dist)));
+    if spent { err("Could not offset selected faces as requested.") } else { r }
 }
 
 /// Move face (translate) of faces their neighbours can't follow (split pieces of one surface: c2-config-parts-screws'
