@@ -1,23 +1,27 @@
-# design: current state (2026-12-26 02:55 UTC)
+# design: current state (2026-12-26 03:25 UTC)
 
-## STATE 2026-12-26 02:55 UTC (newest; wins over what follows)
-- **Screens** = `22caf21ca0` (`parked/design-screens`, noshape-wt/design-ui, clean; also in `frozen` and in `tst4`'s tree on ymini2). Syntax, exports
-  and guard pass; not compiled yet. `tst3` had found one type error (fixed in `023c9bcbf4`).
-- **tst4** (`cx.sh ymini2 tst4`, log `/root/design-scratch/tst4.log`, 0 bytes = still waits for the Mac's slot; its waiter ends ~04:39, then restart only the
-  waiter): clippy of all UI crates, the gallery and the app, then the tests. Its files were brought up to `22caf21ca0` in place while it waited. Next step:
-  fix what it finds (`python3 probs.py tst4.log`, never with bash: that starts a screenshot tool that waits for a click).
-- **First land** `96343dbcfd`: `land1c` on ymini runs (636 tests of four result lines green at 02:53, no failure). Then the four Classic compares, look's panels
-  (`95ec121b`) on main, rebase, land.
-- **By-hand places are read through**: the document bar (workspace.rs 1689, 2463, 3736) was already on shared functions, what the list shows is Classic's
-  branch; so are Part Studio's popups, the sketch's value boxes and the filter toggles. Changed since `023c9bcbf4`, each through one function:
-  `pane_switch(cell, on)` (pane_button painted over a grey "on" fill: Version graph in Derived / custom tables / variables / Insert, the configuration panel's
-  button, Configure while picking, the inspection's more), `take_out` (the "×" of picked lines, 20 places, drawn sign, as high as the line), `name_chip`
-  (Derived's chips), `loose_field` (the sketch's Transform value), `check_frame` (in-context, Properties), `page_tile` (import dialog),
-  `table_head`/`head_fill` (custom tables, input propagation, configuration ids). Tests: `a_switch_that_is_on_looks_pressed`, `the_cross_is_as_high_as_its_line`.
+## STATE 2026-12-26 03:25 UTC (newest; wins over what follows)
+- **First land** `657a9eac51` = `agent/design-scale` = `parked/design-scale` (noshape-wt/design-theme, clean): rebased without a conflict on main `8541e60e21`,
+  which has look's panels (`7c556b05ee`). Syntax, exports, guard and colour table pass on it. Before the rebase (`96343dbcfd`) it was green in all UI crates
+  (land1b, land1c: 2161 tests in the last nine crates, clippy 0). Not tested again since: the land queue does that. **Left: only the four Classic compares**
+  (`design-landapps`, l1.out to l4.out, on spark after about 04:40; their two apps are both from before the rebase, so the pair fits). Clean → fetch,
+  rebase, `touch -c`, `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` from design-theme in the background, tell look when it is on main.
+- **Screens** `d50d602aa0` = `agent/design-screens` = `parked/design-screens` (noshape-wt/design-ui, clean, on `657a9eac51`; also in `frozen` and in vibe2's
+  `~/agents/design-ui/src`). Syntax, exports, guard pass; **never compiled as a whole yet**. Tag before the rebase: `design-screens-before4`.
+- **vt1** (task `b201codd0`, `cx.sh vibe2 vt1`, log `/root/design-scratch/vt1.log`): cargo check of all UI crates, gallery and app, then the tests of ui, app-core,
+  start-ui, part-studio, assembly, drawing and variable studio. It waits for vibe2's one build slot behind psui-undo's part-studio tests (03:18, a build
+  from nothing). Don't start it again. The ymini2 ticket (tst4) is taken back. No clippy in it: clippy runs on a Mac once this compiles.
+  Next: `python3 probs.py vt1.log` (never with bash), fix, commit, bring `frozen` and the host's tree up to date, run again.
+- New since `22caf21ca0`: Appearance has no fixed height in the new look (its last row would have been pushed out), its fields are 28 high and "1.00" fits
+  (`appearance_tall`, `appearance_pair`, `appearance_field_name`, `appearance_alpha_width`); `drag_pill` sets the md step for every dragged name; `drop_line`,
+  `drop_refused`, `drop_ring` (ui/src/pane.rs) draw where a dragged row lands in all eight lists; Repair's Synchronize view on `page_toggle`, the section
+  dialog's plane button on `field_button`. Test: `what_is_dragged_takes_the_look`. Look at all of these in a picture.
+- The document bar and Part Studio's popups are read through and done. `own_h.py` (typed heights without a shared piece) shows only labels, boxes and marks now;
+  `hand.py . <crate>` about 65 places, read: marks, dots, avatars, Classic-only branches.
 - Left by hand on purpose: slider knobs, marks over the 3D view, Classic-only branches; assembly_panels.rs:2794 (mirror table) is a table row at md.
-- look knows: pane_switch for release_add_source.rs:312 and fs_import.rs:290, take_out for release_dialog.rs:1701, the Draft analysis panel. `agent/look-drop`
-  overlaps my branch in up to eight files (ui.rs, tab_manager.rs, assembly_panels.rs …): whoever lands second rebases.
-- Pictures: unit `design-pics` waits in spark's queue behind look's two (29 scenes, light and dark, app `9c4d80129f`: without the new choice and tool menus).
+- look knows: pane_switch for release_add_source.rs:312 and fs_import.rs:290, take_out for release_dialog.rs:1701, the Draft analysis panel (tell look when the
+  screens are on main). `agent/look-drop` overlaps my branch in up to eight files (ui.rs, tab_manager.rs, assembly_panels.rs …): whoever lands second rebases.
+- Pictures: unit `design-pics` waits in spark's queue behind look's (29 scenes, light and dark, app `9c4d80129f`: without the new choice and tool menus).
 - Checks before every build: `bash chk.sh <tree>` (syntax, exports, guard side by side).
 - To check in the app: Esc in an added feature's right-click menu now closes both lists; a tools menu near the window's right edge; a letter key with it open.
 
