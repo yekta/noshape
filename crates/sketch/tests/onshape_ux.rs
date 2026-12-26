@@ -8,6 +8,54 @@ fn v(x: f64, y: f64) -> DVec2 {
     DVec2::new(x, y)
 }
 
+/// An L profile's height typed, its step free: the left one of its two free uprights keeps its length, the other takes
+/// the change, wherever the step, the Origin and the height are (live bk471-sketch-extrude s67,
+/// ev1214-session-l-bracket s23, live2 hm1226-lprof-low, -mid19, -mid21, -high, -lowrev, -mir, -neg).
+#[test]
+fn an_l_profiles_new_height_keeps_its_left_free_upright() {
+    let step_at = |step: f64| vec![(0.0, 0.0), (60.0, 0.0), (60.0, step), (8.2569, step), (8.2569, 40.0459), (0.0, 40.0459)];
+    let high = vec![(0.0, 0.0), (10.0, 0.0), (10.0, 29.5946), (49.1892, 29.5946), (49.1892, 39.3243), (0.0, 39.3243)];
+    let reversed = vec![(0.0, 0.0), (0.0, 40.0459), (8.2569, 40.0459), (8.2569, 8.1193), (60.0, 8.1193), (60.0, 0.0)];
+    let mirrored = vec![(0.0, 0.0), (60.0, 0.0), (60.0, 40.0459), (52.0183, 40.0459), (52.0183, 8.1193), (0.0, 8.1193)];
+    let negative = vec![(0.0, 0.0), (-60.0, 0.0), (-60.0, 8.1567), (-8.0184, 8.1567), (-8.0184, 40.2304), (0.0, 40.2304)];
+    // (corners, the bottom, the side the height is typed on, the step's line, its height at 45 and at 35)
+    for (name, corners, bottom, side, step, live) in [
+        ("low", step_at(8.1193), 0, 5, 2, [13.0734, 3.0734]),
+        ("mid19", step_at(19.1284), 0, 5, 2, [24.0826, 14.0826]),
+        ("mid21", step_at(21.0551), 0, 5, 2, [26.0092, 16.0092]),
+        ("high", high, 0, 5, 2, [29.5946, 29.5946]),
+        ("reversed", reversed, 5, 0, 3, [13.0734, 3.0734]),
+        ("mirrored", mirrored, 0, 1, 4, [8.1193, 8.1193]),
+        ("left of the Origin", negative, 0, 5, 2, [8.1567, 8.1567]),
+    ] {
+        for (height, live) in [45.0, 35.0].into_iter().zip(live) {
+            let mut sk = Sketch::new();
+            let at = |i: usize| v(corners[i % 6].0, corners[i % 6].1) * 1e-3;
+            let lines: Vec<EntityId> = (0..6).map(|i| sk.add_line(at(i), at(i + 1))).collect();
+            let origin = sk.add_point(v(0.0, 0.0));
+            sk.add_constraint(ConstraintKind::Fix { entity: origin }).unwrap();
+            for i in 0..6 {
+                let (_, end) = sk.endpoints(lines[i]).unwrap();
+                let (start, _) = sk.endpoints(lines[(i + 1) % 6]).unwrap();
+                sk.add_constraint(ConstraintKind::Coincident { a: end, b: start }).unwrap();
+                let level = (at(i).y - at(i + 1).y).abs() < 1e-9;
+                sk.add_constraint(if level { ConstraintKind::Horizontal { a: lines[i], b: None } } else { ConstraintKind::Vertical { a: lines[i], b: None } }).unwrap();
+            }
+            let (start, _) = sk.endpoints(lines[0]).unwrap();
+            sk.add_constraint(ConstraintKind::Coincident { a: start, b: origin }).unwrap();
+            let mut length = |i: usize| sk.add_constraint(ConstraintKind::Length { curve: lines[i], value: at(i).distance(at(i + 1)) }).unwrap();
+            length(bottom);
+            let typed = length(side);
+            assert!(sk.solve().is_solved());
+            sk.set_dimension_value(typed, height * 1e-3).unwrap();
+            let opts = sk.dimension_edit_options(typed);
+            assert!(sk.solve_with(&opts).is_solved());
+            let y = match sk.curve(lines[step]) { Some(Curve2::Line { a, .. }) => a.y * 1e3, _ => panic!("a line") };
+            assert!((y - live).abs() < 1e-3, "{name} at {height}: the step at {y}, live {live}");
+        }
+    }
+}
+
 /// Live maker-tangent-to-used-arc s16: a circle Tangent to a corner arc (centre (8, 8), r 8, 180°–270°) from beyond
 /// the arc's open side moves through its centre to touch the quarter from inside, its radius kept (centre (4.44, 4.53));
 /// beside the quarter it touches it from outside, as before.

@@ -798,13 +798,38 @@ impl Sketch {
                     })
                 })
             };
+            // An L profile's inner upright, moved at one end by a changed height: whole, the step with it, when it is left of
+            // the upright beyond the step, which then takes the change; right of it, it takes it itself (live2
+            // hm1226-lprof-low, -mid19, -mid21, -high, -lowrev, -mir, -neg).
+            let left_upright = hv(u) && {
+                let sized = |x: EntityId| cons.iter().any(|(c, us)| us.contains(&x) && matches!(self.constraint(*c).map(|k| &k.kind), Some(ConstraintKind::Length { .. } | ConstraintKind::Distance { .. } | ConstraintKind::Equal { .. })));
+                let beyond = |x: EntityId, q: EntityId| {
+                    let mut class = self.coincident_class(q);
+                    class.push(q);
+                    let mut on: Vec<EntityId> = class.iter().filter_map(|r| unit_of.get(r).copied()).filter(|y| *y != x).collect();
+                    on.sort_unstable();
+                    on.dedup();
+                    let &[y] = &on[..] else { return None };
+                    let (a, b) = self.endpoints(y).filter(|_| hv(y) && !sized(y) && !placed.contains(&y))?;
+                    Some((y, if class.contains(&a) { b } else { a }))
+                };
+                let upright_at = |x: EntityId| match self.curve(x) {
+                    Some(crate::geom::Curve2::Line { a, b }) if (b.x - a.x).abs() < 1e-9 && (b.y - a.y).abs() > 1e-12 => Some(a.x),
+                    _ => None,
+                };
+                !sized(u) && self.endpoints(u).is_some_and(|(s0, s1)| {
+                    [s0, s1].into_iter().filter_map(|q| beyond(u, q)).filter_map(|(step, q)| beyond(step, q)).any(|(w, _)| {
+                        upright_at(u).zip(upright_at(w)).is_some_and(|(mine, other)| mine < other - 1e-9)
+                    })
+                })
+            };
             let ladder: &[(u8, u8)] = if corner {
                 &[(1, 3), (3, 1), (0, 3), (1, 2), (1, 1), (1, 0), (2, 1), (2, 0), (0, 2), (0, 1), (0, 0)]
             } else if end_carried && resized {
                 &[(1, 1), (0, 1), (1, 2), (1, 0), (0, 2), (0, 0)]
             } else if lower_held.is_some() {
                 &[(1, 3), (0, 3), (1, 2), (1, 1), (1, 0), (2, 1), (2, 0), (0, 2), (0, 1), (3, 1), (0, 0)]
-            } else if hv(u) && chained.is_none() && joined_both_ends && !carried_between && !cons.iter().any(|(c, us)| us.as_slice() == [u] && matches!(self.constraint(*c).map(|k| &k.kind), Some(ConstraintKind::Length { .. }))) {
+            } else if hv(u) && chained.is_none() && joined_both_ends && !carried_between && !left_upright && !cons.iter().any(|(c, us)| us.as_slice() == [u] && matches!(self.constraint(*c).map(|k| &k.kind), Some(ConstraintKind::Length { .. }))) {
                 // An H / V line joined at both ends with no size of its own
                 // takes the change, its neighbours staying (live fuzz s622:
                 // a T's thinner flange keeps the other underside's level).
@@ -888,7 +913,7 @@ impl Sketch {
                         && if pair { us.iter().any(|x| *x == u || partners.contains(x)) } else { us.contains(&u) && (us.iter().all(|x| *x == u || placed.contains(x)) || self.connective(c)) }
                 };
                 let Some(mut sub) = self.sub_sketch_by(cons, &keep, &fixed) else { return false };
-                if shape == 3 && end_carried && !carried_between {
+                if shape == 3 && end_carried && !carried_between && !left_upright {
                     continue;
                 }
                 // An Equal partner of a dimension that changes takes its new
