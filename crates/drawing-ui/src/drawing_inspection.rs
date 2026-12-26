@@ -318,7 +318,7 @@ impl DrawingEditor {
                 .id(id)
                 .map(|d| crate::ui_script::mark(d, || format!("tab:{label}")))
                 .flex_1()
-                .h(px(29.))
+                .h(noshape_ui::md(29.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -378,13 +378,13 @@ impl DrawingEditor {
                 h_flex()
                     .id(id)
                     .w(px(164.))
-                    .h(px(24.))
+                    .h(noshape_ui::md(24.))
                     .pl(px(5.))
                     .pr(px(4.))
                     .justify_between()
                     .cursor_pointer()
                     .child(div().text_size(px(13.33)).text_color(gpui_kit::rgb(0x333333)).child(label))
-                    .child(crate::ui::glyph("ui-select-caret", 8., gpui_kit::rgb(0x555555))),
+                    .child(crate::ui::menu_arrow("ui-select-caret", 8., gpui_kit::rgb(0x555555))),
                 move || mark.clone(),
             )
         };
@@ -418,21 +418,21 @@ impl DrawingEditor {
             }
             m
         });
-        let row = |label: &'static str, body: AnyElement| h_flex().h(px(30.)).px(px(6.)).child(div().w(px(90.)).text_size(px(12.)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(30.)).px(noshape_ui::inset(6.)).child(div().w(px(90.)).text_size(px(12.)).child(label)).child(body).into_any_element();
         let mut body = v_flex().p(px(3.));
         let mut text: Vec<String> = vec![(if reorder.is_some() { "Reorder inspection items" } else { "Inspection item" }).into()];
         let mut options = 0..0;
         if let Some(st) = reorder.as_ref() {
             // Live (live2 drw-inspection-reorder): the instruction, then Number: (empty until typed).
             const HINT: &str = "Enter new inspection item identifier and then select the item to renumber";
-            body = body.child(div().px(px(6.)).py(px(4.)).text_size(px(12.)).child(HINT)).child(row("Number:", Input::new(st).small().into_any_element()));
+            body = body.child(div().px(noshape_ui::inset(6.)).py(px(4.)).text_size(px(12.)).child(HINT)).child(row("Number:", Input::new(st).small().into_any_element()));
             text.extend([HINT.into(), "Number:".into()]);
             let v = st.read(cx).value().to_string();
             if !v.is_empty() {
                 text.push(v);
             }
         } else {
-            body = body.child(h_flex().map(noshape_ui::page_tabs).child(tab("insp-manual", "Manual", !automatic, false, cx)).child(tab("insp-auto", "Automatic", automatic, true, cx)));
+            body = body.child(h_flex().map(|d| noshape_ui::tabs_at(d, 0.)).child(tab("insp-manual", "Manual", !automatic, false, cx)).child(tab("insp-auto", "Automatic", automatic, true, cx)));
             text.extend(["Manual".into(), "Automatic".into()]);
             // Number in both modes (live behaviours D6: Automatic adds Scope and Preview), and when editing an item:
             // its value in a small grey box sized to it (live drw-inspection-item 6).
@@ -441,8 +441,8 @@ impl DrawingEditor {
                 let w = 8. * v.chars().count().max(1) as f32 + 6.;
                 body = body.child(
                     h_flex()
-                        .h(px(26.))
-                        .px(px(5.))
+                        .h(noshape_ui::md(26.))
+                        .px(noshape_ui::inset(5.))
                         .gap(px(3.))
                         .child(div().text_size(px(12.)).child("Number:"))
                         .child(div().w(px(w)).bg(gpui_kit::rgb(0xefefef)).child(Input::new(st).appearance(false).text_size(px(12.)).xsmall())),
@@ -453,7 +453,7 @@ impl DrawingEditor {
             let cell = |w: f32, child: AnyElement| div().w(px(w)).h(px(24.)).flex().items_center().border_b_1().border_color(gpui_kit::rgb(0xdddddd)).map(noshape_ui::input_box).child(child);
             let mut opts = h_flex().joined().px(px(1.)).gap(px(3.)).h(px(28.));
             if let Some(h) = height.as_ref() {
-                let field = h_flex().w(px(72.)).pl(px(1.)).pr(px(4.)).child(div().flex_1().child(Input::new(h).appearance(false).text_size(px(13.33)).text_color(gpui_kit::rgb(0x333333)).xsmall())).child(crate::ui::glyph("ui-select-caret", 8., gpui_kit::rgb(0x555555)));
+                let field = h_flex().w(px(72.)).pl(px(1.)).pr(px(4.)).child(div().flex_1().child(Input::new(h).appearance(false).text_size(px(13.33)).text_color(gpui_kit::rgb(0x333333)).xsmall())).child(crate::ui::menu_arrow("ui-select-caret", 8., gpui_kit::rgb(0x555555)));
                 opts = opts.child(cell(74., crate::ui_script::wrap(field.into_any_element(), || "dropdown:Text height".into())));
             }
             body = body.child(opts.child(cell(166., shapes.into_any_element())).child(cell(166., widths.into_any_element())));
@@ -466,7 +466,7 @@ impl DrawingEditor {
                 // Live 2132: Scope ▾ (Drawing · Current sheet · Views) + Preview.
                 let labels = ["Drawing", "Current sheet", "Views"];
                 let ed3 = ed.clone();
-                let scope_btn = Button::new("insp-scope").label(labels[scope as usize]).ghost().small().w(px(120.)).dropdown_caret(true).os_dropdown_menu("insp-scope-dd", true, move |mut m, _, _| {
+                let scope_btn = Button::new("insp-scope").label(labels[scope as usize]).ghost().small().w(px(120.)).dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu("insp-scope-dd", true, move |mut m, _, _| {
                     for (i, l) in labels.iter().enumerate() {
                         let e = ed3.clone();
                         m = m.item(crate::os_menu::OsMenuItem::new(*l).checked(i as u8 == scope).on_click(move |_, _, cx| {
@@ -481,7 +481,7 @@ impl DrawingEditor {
                     m
                 });
                 body = body.child(row("Scope:", scope_btn.into_any_element())).child(
-                    div().px(px(6.)).py(px(4.)).child(Button::new("insp-preview").label("Preview").outline().small().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.inspection_preview(cx)))),
+                    div().px(noshape_ui::inset(6.)).py(px(4.)).child(Button::new("insp-preview").label("Preview").map(noshape_ui::outlined).small().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.inspection_preview(cx)))),
                 );
                 text.push("Scope:".into());
                 text.extend(labels.map(String::from));
@@ -501,15 +501,15 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(420.))
                 .bg(pal.dialog_bg)
+                .map(|d| noshape_ui::drawing_room(d, 420., 3.))
                 .map(noshape_ui::drawing_card)
                 .text_color(pal.text)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
+                    noshape_ui::padded_header(noshape_ui::drawing_header(), 3.)
                         .child(noshape_ui::drawing_title(if reorder.is_some() { "Reorder inspection items" } else { "Inspection item" }))
                         // ✓ pale until an item is placed, then ✕ (live drw-inspection-item 6 / 7).
                         .child(

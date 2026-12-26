@@ -506,6 +506,8 @@ impl DrawingEditor {
             let r = sk.clone().solve();
             r.conflicting().iter().chain(&r.invalid).copied().collect()
         };
+        let marks = crate::drawing_view::sheet_marks();
+        let lit = |own: u32, mark: Hsla, alpha: f32| -> Hsla { if noshape_ui::floating() { mark.opacity(alpha) } else { gpui_kit::rgb(own).into() } };
         let mut out = Vec::new();
         for (e, glyphs) in by_entity {
             let Some(a) = self.glyph_anchor(e) else { continue };
@@ -514,13 +516,13 @@ impl DrawingEditor {
                 let on = self.glyph_hover == Some(cid.0);
                 let picked = self.glyph_selected.is_some_and(|(c, _)| c == cid.0);
                 let bg = if on {
-                    gpui_kit::rgb(0xfff27a)
+                    lit(0xfff27a, noshape_ui::paint(marks.hover), 0.25)
                 } else if picked {
-                    gpui_kit::rgb(0xf5b65c)
+                    lit(0xf5b65c, noshape_ui::paint(marks.selected), 0.35)
                 } else if bad.contains(&cid) {
-                    gpui_kit::rgb(0xf28b82)
+                    lit(0xf28b82, noshape_ui::paint(marks.error), 0.3)
                 } else {
-                    gpui_kit::rgba(0xffffffcc)
+                    gpui_kit::rgba(0xffffffcc).into()
                 };
                 out.push(
                     div()

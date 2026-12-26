@@ -59,7 +59,7 @@ impl DrawingEditor {
                 shown.borrow_mut().push(serde_json::json!({ "label": label, "kind": "checkbox", "value": on }));
                 let st = st.clone();
                 // Live 1358-dk-export-default: Chrome's own 13 px box at the fields' left edge, 7 px from its 14 px #333 label.
-                let row = gpui_kit::component::h_flex().debug_selector(move || id.to_string()).id(id).h(px(27.)).gap(px(7.)).cursor_pointer().child(crate::os_ui::checkbox_box(on)).child(div().text_size(px(14.)).text_color(gpui_kit::rgb(0x333333)).child(label));
+                let row = gpui_kit::component::h_flex().debug_selector(move || id.to_string()).id(id).h(noshape_ui::md(27.)).gap(px(7.)).cursor_pointer().child(crate::os_ui::checkbox_box(on)).child(div().text_size(px(14.)).text_color(gpui_kit::rgb(0x333333)).child(label));
                 crate::ui_script::mark(row, || format!("checkbox:{label}")).on_click(move |_, w, _| {
                     set(&mut st.borrow_mut(), !on);
                     w.refresh();
@@ -71,7 +71,7 @@ impl DrawingEditor {
             let mut body = crate::os_ui::modal_body().pt(px(0.)).mt(px(-1.)).gap(px(4.))
                 // Live drawing/40: "View export rules" next to the label.
                 .child(gpui_kit::component::h_flex().gap(px(4.)).items_end().child(crate::os_ui::field_label("File name")).child(crate::drawing_hooks::export_rules_link("ex-rules")))
-                .child(div().mb(px(-1.)).child(Input::new(&file).h(px(34.)).text_size(px(14.))))
+                .child(div().mb(px(-1.)).child(Input::new(&file).h(noshape_ui::md(34.)).text_size(px(14.))))
                 // Live (dom g39-export-drawing-pdf): an empty name is an error.
                 .when(file.read(cx).value().trim().is_empty(), |d| d.child(div().mt(px(4.)).text_size(px(12.)).text_color(gpui_kit::rgb(0xdc3545)).child("Valid file name is required.")))
                 .child(select("ex-format", "Format", DrawingFormat::ALL.iter().map(|f| f.label().to_string()).collect(), DrawingFormat::ALL.iter().position(|x| *x == f).unwrap_or(0), |s, i| s.set_format(DrawingFormat::ALL[i])));
@@ -97,7 +97,7 @@ impl DrawingEditor {
             if matches!(f, DrawingFormat::Dwg | DrawingFormat::Dxf) {
                 body = body.child(select("ex-sheets", "Sheets", strs(&SHEETS), s.sheets, |s, i| s.sheets = i));
                 if s.sheets == 2 {
-                    body = body.child(div().pt(px(6.)).child(Input::new(&custom).h(px(34.)).text_size(px(14.))));
+                    body = body.child(div().pt(px(6.)).child(Input::new(&custom).h(noshape_ui::md(34.)).text_size(px(14.))));
                     // Live drawing/92: an empty range is an error and Export is disabled.
                     if range_empty {
                         body = body.child(div().mt(px(4.)).text_size(px(12.)).text_color(gpui_kit::rgb(0xdc3545)).child("Sheet range cannot be empty"));

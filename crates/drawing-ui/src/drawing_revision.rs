@@ -313,7 +313,7 @@ impl DrawingEditor {
         let select = |id: &'static str, items: [(&'static str, bool); 2], set: fn(&mut RevisionDlg, usize)| {
             let ed = ed.clone();
             let label = items.iter().find(|i| i.1).map(|i| i.0).unwrap_or(items[0].0);
-            Button::new(id).label(label).ghost().small().w(px(130.)).dropdown_caret(true).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
+            Button::new(id).label(label).ghost().small().w(px(130.)).dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 for (i, (l, on)) in items.into_iter().enumerate() {
                     let e = ed.clone();
                     m = m.item(crate::os_menu::OsMenuItem::new(l).checked(on).on_click(move |_, _, cx| {
@@ -333,7 +333,7 @@ impl DrawingEditor {
         let rows_now = d.visible_rows;
         let rows = {
             let ed = ed.clone();
-            Button::new("rev-rows").label(rows_now.to_string()).ghost().small().w(px(130.)).dropdown_caret(true).os_dropdown_menu("rev-rows-dd", true, move |mut m, _, _| {
+            Button::new("rev-rows").label(rows_now.to_string()).ghost().small().w(px(130.)).dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu("rev-rows-dd", true, move |mut m, _, _| {
                 for n in 1..=100u32 {
                     let e = ed.clone();
                     m = m.item(crate::os_menu::OsMenuItem::new(n.to_string()).checked(n == rows_now).on_click(move |_, _, cx| {
@@ -364,7 +364,7 @@ impl DrawingEditor {
             crate::drawing_panels::panel_text(serde_json::json!({ "kind": "drawing-panel", "title": "Revision table", "fields": fields }), text.0)
         });
         let order = select("rev-order", [("Top to bottom", !d.newest_top), ("Bottom to top", d.newest_top)], |d, i| d.newest_top = i == 1);
-        let row = |label: &'static str, body: AnyElement| h_flex().h(px(30.)).px(px(6.)).child(div().w(px(90.)).text_size(px(12.)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(30.)).px(noshape_ui::inset(6.)).child(div().w(px(90.)).text_size(px(12.)).child(label)).child(body).into_any_element();
         let corner = d.corner;
         let corner_btn = |k: TableCorner, name: &'static str, cx: &mut Context<Self>| {
             let on = corner == k;
@@ -377,6 +377,7 @@ impl DrawingEditor {
                 .border_1()
                 .border_color(if on { pal.accent } else { gpui_kit::rgb(0xb0b0b0) })
                 .when(on, |e| e.bg(gpui_kit::rgb(0xe3f0fb)))
+                .map(|d| noshape_ui::page_toggle(d, on))
                 .child(div().absolute().size(px(6.)).bg(if on { pal.accent } else { gpui_kit::rgb(0x808080) }).when(top, |e| e.top(px(2.))).when(!top, |e| e.bottom(px(2.))).when(left, |e| e.left(px(2.))).when(!left, |e| e.right(px(2.))))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(d) = &mut this.revision_dlg {
@@ -391,14 +392,9 @@ impl DrawingEditor {
         let header_btn = |id: &'static str, accept: bool, cx: &mut Context<Self>| {
             div()
                 .id(id)
-                .w(px(28.))
-                .h(px(27.))
-                .flex()
-                .items_center()
-                .justify_center()
+                .map(|d| if accept { noshape_ui::drawing_accept(d, false) } else { noshape_ui::drawing_cancel(d) })
                 .cursor_pointer()
-                .when(accept, |e| e.bg(gpui_kit::rgb(0x009500)).child(crate::drawing_chrome::ok_check(18.)))
-                .when(!accept, |e| e.child(crate::drawing_chrome::cancel_x(cx)))
+                .child(if accept { crate::drawing_chrome::ok_check(18.) } else { crate::drawing_chrome::cancel_x(cx) })
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.close_revision_dlg(accept, cx)))
         };
         Some(
@@ -407,15 +403,15 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(250.))
                 .bg(pal.dialog_bg)
+                .map(|d| noshape_ui::drawing_room(d, 250., 3.))
                 .map(noshape_ui::drawing_card)
                 .text_color(pal.text)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
+                    noshape_ui::padded_header(noshape_ui::drawing_header(), 3.)
                         .child(noshape_ui::drawing_title("Revision table"))
                         .when(!inserting, |h| h.child(header_btn("rev-ok", true, cx)))
                         .child(header_btn("rev-cancel", false, cx)),
@@ -427,7 +423,7 @@ impl DrawingEditor {
                         .child(row("Visible rows", rows.into_any_element()))
                         .child(row("Order", order.into_any_element()))
                         .child(
-                            div().px(px(6.)).py(px(4.)).child(crate::drawing_chrome::DrCheckbox::new("rev-hide").label("Hide revision callouts no longer shown in the table").checked(hide).on_click(cx.listener(|this, v: &bool, _, cx| {
+                            div().px(noshape_ui::inset(6.)).py(px(4.)).child(crate::drawing_chrome::DrCheckbox::new("rev-hide").label("Hide revision callouts no longer shown in the table").checked(hide).on_click(cx.listener(|this, v: &bool, _, cx| {
                                 if let Some(d) = &mut this.revision_dlg {
                                     d.hide_callouts = *v;
                                 }
@@ -435,7 +431,7 @@ impl DrawingEditor {
                             }))),
                         )
                         .child(row("Fixed corner", h_flex().gap(px(4.)).children(corners).into_any_element()))
-                        .when(inserting, |v| v.child(div().px(px(6.)).py(px(4.)).text_size(px(12.)).text_color(pal.text_muted).child("Click in the drawing to place the table"))),
+                        .when(inserting, |v| v.child(div().px(noshape_ui::inset(6.)).py(px(4.)).text_size(px(12.)).text_color(pal.text_muted).child("Click in the drawing to place the table"))),
                 )
                 .into_any_element(),
         )
