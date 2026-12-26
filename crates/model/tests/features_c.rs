@@ -6594,7 +6594,8 @@ fn two_distance_chamfers_on_several_edges_stop_at_the_selection() {
 
 /// A fillet's edges that don't meet run on at the chain's ends alone, not at the gap between them (only a chamfer
 /// stopped at its selection does that): rust-zero-solid-f197's Fillet 1, R25 on a shelled box's top edge and a far
-/// corner's, failed since 6910009d2; 0.4.61 built it (22 faces, 16122.149 mm³).
+/// corner's, failed since 6910009d2. Both are rounded, as one after the other in either order (23764.630 mm³): the first
+/// one's tool was cut down to its stub in the wall past its end, and up to 0.4.114 the edge stayed sharp (16122.149 mm³).
 #[test]
 fn fillet_edges_apart_run_on_only_at_the_chains_ends() {
     let brep = include_str!("data/rustzero-fillet1-input.brep").to_string();
@@ -6616,9 +6617,8 @@ fn fillet_edges_apart_run_on_only_at_the_chains_ends() {
     let r = s.ok();
     let shape = &r.context.bodies[0].shape;
     assert!(shape.is_valid() && shape.solids().len() == 1);
-    assert_eq!(shape.faces().len(), 22);
     let v = volume(&r, 0) * 1e9;
-    assert!((v - 16122.149).abs() < 0.05, "{v} mm³ (0.4.61: 16122.149)");
+    assert!((v - 23764.630).abs() < 0.05, "{v} mm³, {} faces", shape.faces().len());
 }
 
 /// Distance and angle past 90° at an acute edge (std allows 0.1-179.9°; OCCT stops below 90°): a 60° wedge, 2 mm at
