@@ -68,6 +68,13 @@ Updated 2026-12-26 21:01 UTC. Read docs/DECISIONS.md first; history (all states 
 | Old takes whose pointer jumps to the click (sh419, hole17, rect-r-after-corner, trim-dimensioned, ta1218-vert-f26, offset jump-js) | 6 | the recording's |
 | hm1217-ellarc-below (known wrong recording) 2, an exact tie (skdim18-circle-rims-normal) 1, the player's model used22 6 | 9 | known |
 
+## 22:23
+
+- agent/skasm-perp (on b13, head d8c3d72741) also has: Dimension takes a rim in the line's box (SKETCH-DIMENSION-RIM-DIAGONAL), the player chooses rows of the sketch's
+  right-click menus. Its sketch tests are unit skasm-pq, its UI tests and clippy skasm-pu (after pq, ymini2; pu.txt).
+- vibe2's app replays (skasm-labq, lab/left.txt) also hold the takes of ASM-MATE-DRAG-433, ASM-INSERT-TWO-CLICKS (spline-part-ok), drw431-dim-frame-edge, ex135-*: close those tickets by them.
+- tk.py FIRST LAST in /root/tmp/skasm: the takes named in those lines of TICKETS.md with their newest results; tk2.txt: all open tickets.
+
 ## Next
 
 1. Open: SKETCH-OFFSET-DISTANCE-FROM-CLICK, MEASURE-ARCS-MIN-MAX (the 22 + 13 "Show constraints" takes can't be decided: no pictures left, live2),
