@@ -2866,6 +2866,15 @@ impl SketchEditor {
         }
     }
 
+    /// A drawing tool is on, nothing is started and Show constraints is off: no constraint's tile shows then, so none takes
+    /// the pointer (live2 hm1226-tilepeek; sk28-trim-drag-through-undo s23: a line started 4 px above where one would be).
+    /// From the first point on they show and take a click as with no tool (live om400-circle-near-shots s29,
+    /// om204-mirror-across s23, hm1219-p26far-d30 s25), and with Show constraints ticked always (live
+    /// ev1215-zprobe-perp-c-glyph-click-1, -2, -3).
+    pub fn passing_tiles(&self) -> bool {
+        self.tool.draws() && !self.show_constraints && self.clicks.is_empty() && self.chain_end.is_none()
+    }
+
     /// The Line tool's `came_from` and `veered_from` lines while it places its first line's end.
     fn line_left(&self) -> (Vec<EntityId>, Vec<EntityId>) {
         if self.tool != Tool::Line || self.clicks.len() != 1 || self.chain_end.is_some() {
