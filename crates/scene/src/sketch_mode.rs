@@ -3169,6 +3169,15 @@ impl SketchEditor {
         // vertical through L3's end over L1's midpoint; sk31-busy-acquire-hv: it sticks over the edge's ±1 mm).
         let aligned = |i: &Inference| i.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalWith(_) | AutoConstraint::VerticalWith(_)));
         let tangent_line = |i: &Inference| i.constraints.iter().any(|c| matches!(c, AutoConstraint::TangentTo(e) if !i.constraints.contains(&AutoConstraint::OnCurve(*e))));
+        // A point's vertical or level along a line it lies on is the line: a crossing with it is on the line (live2
+        // hm1217-midorg-b s38: level with a point, ON the vertical line, not VERTICAL with its woken end;
+        // hm1221-userflow2 s60: a profile closed on the centre line through the Origin, not VERTICAL with the Origin).
+        let ends_on_own_line = |x: &Inference, on: &Inference| x.constraints.iter().any(|c| {
+            let (AutoConstraint::VerticalWith(e) | AutoConstraint::HorizontalWith(e)) = *c else { return false };
+            let Some(q) = sk.point(e) else { return false };
+            let across = |d: DVec2| if matches!(c, AutoConstraint::VerticalWith(_)) { d.x.abs() } else { d.y.abs() };
+            on.constraints.iter().any(|k| matches!(*k, AutoConstraint::OnCurve(l) if line_of(sk, l).is_some_and(|(a, b)| across(q - a) < 1e-9 && across(b - a) <= 1e-9 * (b - a).length())))
+        });
         let perpendicular = |i: &Inference| i.constraints.iter().any(|c| matches!(c, AutoConstraint::PerpendicularTo(_)));
         let on_mid = best.as_ref().is_some_and(|b| matches!(b.kind, InferenceKind::Midpoint | InferenceKind::Quadrant));
         if best.as_ref().is_some_and(|b| !point_like(b) || on_mid) {
@@ -3283,15 +3292,7 @@ impl SketchEditor {
                 let at = best.as_ref().map(|b| b.position);
                 crossings.retain(|x| aligned(x) && x.constraints.len() >= 2 && !to_origin(x) && at.is_none_or(|p| x.position.distance(p) > self.world_per_px * 0.4));
             }
-            // A line end's vertical or level along that line is the line: a crossing with it is on the line (live2
-            // hm1217-midorg-b s38: level with a point, ON the vertical line, not VERTICAL with its woken end).
-            let along_own_line = |x: &Inference| x.constraints.iter().any(|c| {
-                let (AutoConstraint::VerticalWith(e) | AutoConstraint::HorizontalWith(e)) = *c else { return false };
-                let Some(q) = sk.point(e) else { return false };
-                let vertical = matches!(c, AutoConstraint::VerticalWith(_));
-                let collinear = |l: EntityId| line_of(sk, l).is_some_and(|(a, b)| (a.distance(q) < 1e-12 || b.distance(q) < 1e-12) && (if vertical { (b - a).x } else { (b - a).y }).abs() <= 1e-9 * (b - a).length());
-                crossings.iter().any(|y| y.position.distance(x.position) <= self.world_per_px * 0.01 && y.constraints.iter().any(|k| matches!(*k, AutoConstraint::OnCurve(l) if collinear(l))))
-            });
+            let along_own_line = |x: &Inference| crossings.iter().any(|y| y.position.distance(x.position) <= self.world_per_px * 0.01 && ends_on_own_line(x, y));
             let dropped: Vec<bool> = crossings.iter().map(along_own_line).collect();
             let mut k = 0;
             crossings.retain(|_| {
@@ -3343,6 +3344,7 @@ impl SketchEditor {
             && !(tangent_line(b) && perpendicular(on) && !tangent_line(on))
             // (A direction never holds over a curve: live2 hm1219-hooksnap s460, square to a line crossed on the way.)
             && !(b.kind == InferenceKind::OnCurve && is_direction_line(on))
+            && !ends_on_own_line(on, b)
         {
             best = Some(on.clone());
         }
@@ -31092,6 +31094,30 @@ mod tests {
                 assert_eq!((vertical_to_origin, !mid), (origin, origin), "y {y}, walk {walk}, {off} px off: {kinds:?}");
             }
         }
+    }
+
+    /// Live2 hm1221-userflow2 s60 (2 takes): a profile begun on the Origin and closed level on the vertical centre line
+    /// through it ends on that line, not VERTICAL with the Origin.
+    #[test]
+    fn a_profile_closed_on_the_centre_line_through_the_origin_ends_on_it() {
+        let px = 0.275365e-3;
+        let at = |x: f64, y: f64| v((x - 1082.5) * px, (519.0 - y) * px);
+        let (mut ed, mut d) = editor(Tool::Line);
+        ed.world_per_px = px;
+        click(&mut ed, &mut d, at(1083.0, 537.0));
+        click(&mut ed, &mut d, at(1083.0, 392.0));
+        ed.set_tool(Tool::Select);
+        let axis = d.sketch.entities().find(|e| e.kind() == EntityKind::Line).unwrap().id;
+        ed.set_tool(Tool::Line);
+        for (x, y) in [(1083.0, 519.0), (1228.0, 519.0), (1228.0, 483.0), (1137.0, 483.0), (1137.0, 428.0)] {
+            click(&mut ed, &mut d, at(x, y));
+        }
+        let before = d.sketch.constraints().count();
+        click(&mut ed, &mut d, at(1083.0, 426.0));
+        let kinds: Vec<_> = d.sketch.constraints().skip(before).map(|c| c.kind.clone()).collect();
+        assert!(kinds.iter().any(|k| matches!(k, ConstraintKind::Coincident { b, .. } if *b == axis)), "{kinds:?}");
+        assert!(kinds.iter().any(|k| matches!(k, ConstraintKind::Horizontal { b: None, .. })), "{kinds:?}");
+        assert!(!kinds.iter().any(|k| matches!(k, ConstraintKind::Vertical { .. })), "{kinds:?}");
     }
 
     /// Live2 hm1217-midorg-b s38 (2 takes): with a point on the Origin (coincident with it) rested on, a walk along its
