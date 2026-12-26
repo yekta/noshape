@@ -1,17 +1,17 @@
-# design: current state (2026-12-26 17:12 UTC)
+# design: current state (2026-12-26 17:24 UTC)
 
-## STATE 17:12 UTC (wins over everything below)
+## STATE 17:24 UTC (wins over everything below)
 - **Screens**: `design-screens-land` = `7b2b2150b5` (parked/design-screens-land), six commits on main of 16:53 (psui's tooltips and mates merged: the kit's
   plain tooltips are drawn by the app's `kit_tooltip` now), same tree as `design-merge`; syntax, guard, table pass; checked out in worktree design-ui
   (`agent/design-after` = `13b77097a0` is clean and pushed: check it out again once landed). r2: no fault (carets; docs-notes-panel dark is the clock, 11:41 against
-  11:42). Last replay (unit `design-last` -> `last.out`): clean at 17:07: 685 same, 11 different (carets, one settling view). `land.sh` started 17:07 (clippy on vibe2 from scratch, then QUEUED).
+  11:42). Last replay (unit `design-last` -> `last.out`): clean at 17:07: 685 same, 11 different (carets, one settling view). QUEUED 17:22 as `418c06ee76` (clippy clean, #4 in the queue; same six commits on newer main). After LANDED: tell look `pane_switch` and `take_out` are on main.
 - **Preferences pictures**: `/root/lead-scratch/design/show-preferences-{light,dark}.png`, checked (corners, shadows whole, 8 pt to the window's edge). When the lead has seen them and the
   screens are queued before 22:00: queue the switch right behind (sw5: 3,526 passed, 0 failed, clippy 0). The rest of unit `design-swh` (heights, popups) still runs.
 - **Typed looks on the switch = `design-after2` = `d622905d7e`** (parked/design-after2), one commit on `agent/design-switch`; the 12 type errors da1 found are fixed, ten conflicts
   resolved; syntax and table fine, guard: one colour too many in preferences-ui (theming.rs, `grey` under a choice). Next: check it out in worktree design-ui after QUEUED, name that
   colour, UPDATE_DOCS (THEMES.md, 21 theme tests), then `after.sh` on ymini (it has ops). It replaces `agent/design-after`.
 - **Ops tests belong in every full run (lead)**: `sw4.sh` and `after.sh` have them; put them into any other script before using it.
-- **Look switch = `f05f32baa1`** (parked/design-switch), rebased onto `7b2b2150b5` (tag before: `design-switch-before-rebase4`; sw5 tests `836951993d` = tag -rebase3). `c134734722` was fully green (15:59); two commits of corners follow (below), their full run is unit
+- **Look switch = `71240cbda7`** (last commit: NEW-LOOK-DARK-MENU-NO-HOVER from qa, `noshape_ui::menu_hover`, not compiled yet; `design-after2` still sits on the commit before it) (parked/design-switch), rebased onto `7b2b2150b5` (tag before: `design-switch-before-rebase4`; sw5 tests `836951993d` = tag -rebase3). `c134734722` was fully green (15:59); two commits of corners follow (below), their full run is unit
   `design-sw5` (ymini2) -> `sw5.out`: clippy and all tests of theme, ui, gallery, part-studio, scene, app-core, ops, preferences, start, drawing, app.
   Not green in time: leave the two corner commits out (`c134734722` is the green state) and land them later. Lead 16:17: it lands right after the screens the same evening if the Preferences pictures are
   fine. Tag before the rebase: `design-switch-before-rebase2`.
