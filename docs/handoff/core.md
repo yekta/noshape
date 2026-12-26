@@ -1,10 +1,19 @@
 # core: state
 
-(12-26 22:30; written by core)
+(12-26 22:46; written by core)
 
 ## Now (logs in /root/core-scratch/p47, units core-<name>; a waiter: wait.sh <unit> <log>)
 On main: session fix, rail fix, parity lists, ue470's fillet dcbed055, the swallowed chamfer a4a1a50a.
-- **22:21, newest first (this counts over everything below):**
+- **22:46, newest first (this counts over everything below):**
+  - **v0.4.118's candidate is cut (1729fc2c75), main is open.** ue470's chamfer half (parked/core-ue470-cham, rebased cede22798e) is being queued on its own from core-ue470 (land-ue.log must end in QUEUED). q3.log: 5,413 chamfer picks, 0 differ (34 on cf-wave-spring never tried, as usual). Ticket closed in the commit. After it lands: remove the worktree, its host copies and ymini core-keep/cq, but not before k1 (next line) is done.
+  - **Boss plates with holes, 23 mm3 short: likely cause.** The raw kernel body is short on the plain plate too (fns/p on spark: p12.5 -351.353, live -374.286): OCCT's corner patches are too shallow and `canal_corners` (blend_section.rs) replaces them. With the new check the body arrives valid, so `whole` asks each corner to be valid by itself; with a hole one isn't before the other is a canal too. Not confirmed yet.
+  - **Fix written, not compiled when written: parked/core-sliv7 62b1f68eb0** (two passes: each corner valid by itself, then only the end result). To squash into the slivers' commit.
+  - **core-k1 (ymini, k1.log)** builds foot + slivers + check + this fix, with debug prints (hostkeep/local/core-sliv6: k1.sh, mk2.py), from core-ue470's tree, then the six boss and foot tests and a "canal ..." trace that names the step that declines. "## K1 DONE". Binaries: ymini core-keep/kk/{cli,all}.
+  - core-s3 on spark has the debug prints WITHOUT the fix (NOSHAPE_CANAL_LOOSE=1 switches the condition off); its boss plates with holes will be short, that is expected.
+  - The far arc's test for the foot arc is written: hostkeep/local/core-mface/far-arc-test.rs (needs `boss_plate` from the slivers).
+  - p47/any.sh <log>:<marker> ... waits for the first marker of several logs.
+  - Then: the slivers', the check's and the foot's own runs (.r1 to .r6 on ymini2 after the foot's), as below. g2, h1, fit still wait in spark's build queue.
+- **22:21, older (counts over what is below it):**
   - **22:30, slivers and check: two of three tests RED (s2.log line 48 on, new features.cpp):** every boss plate with a hole or a slot is Ok and valid with the right number of faces but too little taken off: 23.19 mm3 short at R 12.5 and 3 mm, 23.31 at R 25, 1.56 and 1.66 at 1 mm, two edges too many (30 for 28), the same with one hole, two or a slot. The plain plates and `a_round_beside_a_boss` pass. The amount grows as r^2.5, as a round's stretch of sqrt(2 R r) at the boss would: look first whether ONE of the four ends at the boss stops short. The C++ probe (fns/p) only compared validity and counts for the plates with holes (15/34 raw), so its volumes are not proof: compare those first, then find whether the raw fillet or a later step loses it. core-s3's CLI (m2/cli-sliv) will show the same.
   - **22:30, foot faab168128 on ymini2 (p1b.log):** ft/f/{cli,par} built; screws 29/50 on and off, partial face fillet 23/58 on, 20/48 off, as on spark. core-foot-run now waits for g2's three tests.
   - **Lead's order (22:1x):** ue470's chamfer half is queued on its own once its picks are clean and tonight's candidate is picked (~01:00); the foot may land with 23 faces and a P3 ticket if the bit can't be removed cleanly; the 4,889 picks start once the three foot tests on spark pass (core-foot-run does that by itself); then slivers, check, foot arc. Tonight's jobs go first on the Macs.
