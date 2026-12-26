@@ -4816,7 +4816,12 @@ impl AssemblyView {
             cx.notify();
             return;
         }
-        self.edit(&format!("Move : {name}"), cx, |_| {});
+        // Held where it was by its mates (at a limit, say), it moved nothing: no step (live asm433-rev-limits-drag-undo s37,
+        // hm1224-asm-multidrag2 s196, Redo stays on). The solve comes back a rounding away from the start.
+        let stayed = |(id, p): &(InstanceId, Placement)| d.origin.get(id).is_some_and(|o| o.to_dmat4().abs_diff_eq(p.to_dmat4(), 1e-6));
+        if d.nested.is_some() || !self.result.solved.placements.iter().all(stayed) {
+            self.edit(&format!("Move : {name}"), cx, |_| {});
+        }
         let after = match d.handle {
             Some(ManipHandle::Axis(_) | ManipHandle::Ring(_)) => Some(AfterTriadDrag::Settled),
             Some(ManipHandle::Plane(_)) => Some(AfterTriadDrag::FirstClick),

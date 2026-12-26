@@ -6054,7 +6054,7 @@ fn the_animate_dialog_reads_reciprocate_and_its_icon_reverses_the_playback(cx: &
     }
     let (window, view) = open_assembly_with_front(cx, &path);
     let undo = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).history_state(cx));
-    cx.update_window(window, |_, _, cx| view.update(cx, |v, cx| v.edit("Edit", cx, |_| {}))).unwrap();
+    cx.update_window(window, |_, _, cx| view.update(cx, |v, cx| v.edit_step("Edit", cx, |_| {}))).unwrap();
     assert_eq!(undo(cx), (true, false));
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_animation(w, cx))).unwrap();
     draw(cx, window);
@@ -6600,6 +6600,75 @@ fn a_pattern_rows_tooltip_is_its_name_a_limited_mates_leaves_out_the_values(cx: 
         assert!(!m.limits.is_empty(), "limits set");
         assert_eq!(v.mate_tooltip(&m), "Revolute 1 (Hidden)\nRevolute\nOffset\nLimits");
     });
+}
+
+/// Live asm433-rev-limits-drag-undo s28-s37, hm1224-asm-multidrag2 s193-s196: a part dragged against its mate's limit moves
+/// nothing and adds no Undo step; dragged the other way it turns, one step.
+#[gpui::test]
+fn a_drag_against_a_mates_limit_adds_no_undo_step(cx: &mut TestAppContext) {
+    use crate::viewport::ViewportEvent;
+    use glam::DVec3;
+    use gpui_kit::Modifiers;
+    let path = two_parts_document(cx, "limit-drag-undo", |ctx| {
+        let face = |ctx: &mut Ctx, i: &str| call(ctx, "assembly_entities", json!({ "instance": i, "kind": "faces", "normal": [0, 0, 1] }))["faces"][0]["id"].clone();
+        let (a, b) = (face(ctx, "Part 1 <1>"), face(ctx, "Part 2 <1>"));
+        call(ctx, "assembly_mate", json!({ "type": "revolute", "a": { "instance": "Part 1 <1>", "entity": a }, "b": { "instance": "Part 2 <1>", "entity": b } }));
+        call(ctx, "assembly_mate", json!({ "mate": "Revolute 1", "limits": { "rz": { "min": "0 deg", "max": "90 deg" } } }));
+    });
+    let (window, view) = open_assembly(cx, &path);
+    let settle = |cx: &mut TestAppContext| {
+        for _ in 0..5 {
+            cx.executor().advance_clock(std::time::Duration::from_millis(100));
+            cx.run_until_parked();
+            draw(cx, window);
+        }
+    };
+    settle(cx);
+    cx.update_window(window, |_, _, cx| view.update(cx, |v, cx| v.set_fixed(vec![instance(v, "Part 2 <1>", cx)], true, cx))).unwrap();
+    settle(cx);
+    let doc = cx.update(|cx| view.read(cx).doc.clone());
+    let steps = |cx: &mut TestAppContext| cx.update(|cx| doc.read(cx).session.undo_len());
+    let at = |cx: &mut TestAppContext| cx.update(|cx| {
+        let v = view.read(cx);
+        v.result.solved.placement(instance(v, "Part 1 <1>", cx)).unwrap().to_dmat4()
+    });
+    let event = |cx: &mut TestAppContext, ev: ViewportEvent| {
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                let vp = v.viewport.clone();
+                v.on_viewport_event(&vp, &ev, w, cx);
+            })
+        })
+        .unwrap();
+    };
+    let mut moved = Vec::new();
+    for side in [-1.0, 1.0] {
+        let (from, to) = cx.update(|cx| {
+            let v = view.read(cx);
+            let (lo, hi) = v.result.instance_bounds(instance(v, "Part 1 <1>", cx)).unwrap();
+            let grab = DVec3::new(hi.x - 0.1 * (hi.x - lo.x), (lo.y + hi.y) * 0.5, hi.z);
+            let vp = v.viewport.read(cx);
+            (vp.project(grab).unwrap(), vp.project(grab + DVec3::Y * (side * 0.6 * (hi.x - lo.x))).unwrap())
+        });
+        let (steps0, at0) = (steps(cx), at(cx));
+        event(cx, ViewportEvent::ToolDown { position: from, modifiers: Modifiers::default(), click_count: 1 });
+        // (A drag starts past 2 px and 50 ms.)
+        std::thread::sleep(std::time::Duration::from_millis(60));
+        for k in 1..=4 {
+            event(cx, ViewportEvent::ToolDrag { position: from.lerp(to, k as f64 / 4.0) });
+            settle(cx);
+        }
+        event(cx, ViewportEvent::ToolUp { position: to, modifiers: Modifiers::default() });
+        settle(cx);
+        let turned = !at(cx).abs_diff_eq(at0, 1e-6);
+        assert_eq!(steps(cx) - steps0, usize::from(turned), "a step only when it moved (to side {side}: {turned})");
+        moved.push(turned);
+        if turned {
+            cx.update(|cx| doc.update(cx, |d, cx| d.undo(cx)));
+            settle(cx);
+        }
+    }
+    assert_eq!(moved.iter().filter(|m| **m).count(), 1, "one way is the limit: {moved:?}");
 }
 
 /// Live asm26-broken-suppress s36: with its part's Extrude suppressed in the Part Studio, the instance's row reads
