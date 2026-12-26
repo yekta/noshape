@@ -14,6 +14,9 @@
   200 % pictures (`cut/pic/{light,dark}/<scene>`, the Hole dialog at 1280x800 in `cut/tall`), Classic against `ringop` (main `6f548acc4f`) in spark `px-cut1..3`. psui's BOM rows are newer than `ringop`: a difference there is theirs.
   A picture that differs is taken three times more before it counts.
 - Then: look at the crops, pictures of what changed most, light and dark, to the lead; tick NEW-LOOK-TALL-DIALOG-OVER-TABS and NEW-LOOK-DARK-DIMENSION-BUTTON (`drw-dimension-hover-matrix` step 15).
+- **P2 NEW-LOOK-CAMERA-MENU-CUT** (qa, `cdcba935af`; view-cube-iso picture 2): the cut letter is fixed in the last commit of `agent/design-typed` (`os_menu.rs`: 224 px is a minimum in the new look), not compiled yet.
+  Open: at 1280x800 the menu has room neither under nor over its button, is pushed over it and opens with "Zoom to fit" lit; `place` / `set_flip` in `os_menu.rs`: let it stand beside the button then, and light no row
+  before the pointer moves. With a test; both go into the next cut if that isn't queued yet.
 - **For the cut after next**, on top, only chk.sh passed: `51dc24b4ef` feet of Properties, Input visibility and Propagate inputs take `modal_foot` (look at Properties inside a page too),
   `c4c6ddfd53` heights, widths and places through `text_line`, `text_width`, `spaced`. Guard SUM 1,943.
 - Rail and look switch: Classic settled with the lead and qa (the 16 px in r-material is the caret). `design-railapp` is gone. History icon: a few pixels differ between panel open and closed, P3 if it is more than the panel's state.
