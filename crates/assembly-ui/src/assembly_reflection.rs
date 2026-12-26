@@ -264,7 +264,7 @@ impl AssemblyView {
                 let view = cx.entity();
                 let names: Vec<&'static str> = environment_maps::NAMES.iter().copied().filter(|n| query.is_empty() || n.to_lowercase().contains(&query)).collect();
                 let image_row = h_flex().h(noshape_ui::md(28.)).gap_2().text_size(px(13.)).child(div().w(px(48.)).text_color(pal.text_muted).child("Image")).child(
-                    div().flex_1().border_b_1().border_color(noshape_ui::rule(rgb(0xd7d7d7))).child(
+                    div().flex_1().border_b_1().border_color(rgb(0xd7d7d7)).map(noshape_ui::input_box).child(
                         Button::new("arefl-image")
                             .ghost()
                             .small()

@@ -1105,6 +1105,7 @@ impl AssemblyView {
                     .icon(Icon::empty().path(icon_path(if hidden { "eye-off" } else { "eye" })))
                     .ghost()
                     .xsmall()
+                    .map(|b| noshape_ui::icon_square(b, 20., 20.))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         cx.stop_propagation();
                         this.edit(if hidden { "Show mate connector" } else { "Hide mate connector" }, cx, |a| {

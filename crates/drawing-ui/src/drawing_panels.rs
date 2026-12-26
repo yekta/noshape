@@ -165,7 +165,7 @@ impl DrawingEditor {
         .h(noshape_ui::md(26.))
         .text_size(px(13.));
         let ed3 = ed.clone();
-        let more = Button::new("it-more").ghost().small().child(crate::ui::glyph("more", 14., pal.text_muted)).os_dropdown_menu("it-more-dd", false, move |m, _, _| {
+        let more = Button::new("it-more").ghost().small().h(noshape_ui::sm(24.)).child(crate::ui::glyph("more", 14., pal.text_muted)).os_dropdown_menu("it-more-dd", false, move |m, _, _| {
             let e = ed3.clone();
             m.item(crate::os_menu::OsMenuItem::new("Export to CSV").on_click(move |_, w, cx| e.update(cx, |t, cx| t.export_inspection_list(false, w, cx))))
         });
