@@ -144,7 +144,7 @@ impl DrawingEditor {
     pub fn note_ruler(&mut self, st: &NoteStyle, text_w: f64, cx: &mut Context<Self>) -> AnyElement {
         let (w, k) = Self::ruler_scale(st, text_w, self.ruler.sheet_k);
         let ruler_w = if self.ruler.sheet_k.is_some() { w as f32 * k + TAIL } else { RULER_W };
-        let ink = gpui_kit::rgb(0x333333);
+        let ink = noshape_ui::role::text_primary();
         let px_of = |mm: f64| px(mm as f32 * k);
         let dragging_off = matches!(self.ruler.drag, Some((Handle::Tab(_), true)));
         let dragged = match self.ruler.drag {
@@ -154,8 +154,8 @@ impl DrawingEditor {
         // Live2 drw-tools-1119 rad-note 30, recheck-1119: over the box's width a white band framed #5c5c5c then
         // #808080 inside the ruler's grey bar, the grey tail past it.
         let band_w = px_of(w).min(px(ruler_w));
-        let mut ruler = div().id("note-ruler").relative().w(px(ruler_w)).h(px(20.)).bg(BAR).overflow_hidden();
-        ruler = ruler.child(div().absolute().top_0().left_0().h(px(20.)).w(band_w).border_1().border_color(gpui_kit::rgb(0x5c5c5c)).child(div().size_full().border_1().border_color(gpui_kit::rgb(0x808080)).bg(gpui_kit::rgb(0xffffff))));
+        let mut ruler = div().id("note-ruler").relative().w(px(ruler_w)).h(noshape_ui::xs(20.)).bg(BAR).overflow_hidden();
+        ruler = ruler.child(div().absolute().top_0().left_0().h(noshape_ui::xs(20.)).w(band_w).border_1().border_color(noshape_ui::role::border_ruler()).child(div().size_full().border_1().border_color(gpui_kit::rgb(0x808080)).bg(noshape_ui::role::surface_panel())));
         // Ticks every 1/8 in, 4 px, and every 1/2 in, 10 px, centred, whatever the drawing's units (live2
         // recheck-1119: 13 / 53 px apart on a mm drawing).
         let step = 25.4 / 8.0;
@@ -164,15 +164,15 @@ impl DrawingEditor {
             let tall = n % 4 == 0;
             if tall || step as f32 * k >= 4.0 {
                 let h = if tall { 10. } else { 4. };
-                ruler = ruler.child(div().absolute().left(px_of(n as f64 * step)).top(px((20. - h) / 2.)).w(px(1.)).h(px(h)).bg(gpui_kit::rgb(0x404040)));
+                ruler = ruler.child(div().absolute().left(px_of(n as f64 * step)).top(px((20. - h) / 2.)).w(noshape_ui::hairline()).h(px(h)).bg(gpui_kit::rgb(0x404040)));
             }
             n += 1;
         }
         // Indents: first line (top), left and right (bottom); the box width.
         let marker = |x: Pixels, top: bool, glyph: &'static str| {
             // Kept inside the ruler: at an indent of 0 the markers sit at the band's ends (live2 recheck-1119).
-            let d = div().absolute().left((x - px(4.)).max(px(0.)).min(px(ruler_w - 9.))).w(px(9.)).h(px(10.)).flex().justify_center().text_size(px(10.)).text_color(gpui_kit::rgb(0x5c5c5c)).child(glyph);
-            if top { d.top(px(-1.)) } else { d.bottom(px(-1.)) }
+            let d = div().absolute().left((x - px(4.)).max(px(0.)).min(px(ruler_w - 9.))).w(px(9.)).h(px(10.)).flex().justify_center().text_size(noshape_ui::text_step(10.)).text_color(noshape_ui::role::border_ruler()).child(glyph);
+            if top { d.top(-noshape_ui::hairline()) } else { d.bottom(-noshape_ui::hairline()) }
         };
         ruler = ruler
             .child(marker(px_of(st.first_indent), true, "▼"))
@@ -205,7 +205,7 @@ impl DrawingEditor {
             if dragging_off && dragged == Some(i) {
                 continue;
             }
-            ruler = ruler.child(div().absolute().left(px_of(t.pos) - px(4.)).top(px(5.)).w(px(9.)).flex().justify_center().text_size(px(11.)).font_weight(noshape_ui::bold()).text_color(ink).child(glyph(t.kind)));
+            ruler = ruler.child(div().absolute().left(px_of(t.pos) - px(4.)).top(noshape_ui::spaced(5.)).w(px(9.)).flex().justify_center().text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).text_color(ink).child(glyph(t.kind)));
         }
         // Bounds, and the drag's mouse moves / release anywhere in the window.
         let bounds = self.ruler.bounds.clone();
@@ -248,23 +248,23 @@ impl DrawingEditor {
         // One grey bar: the tab stop selector (white, black frame) inside its left end, then the ruler (live2
         // drw-tools-1119 rad-note 30).
         h_flex()
-            .p(px(3.))
+            .p(noshape_ui::spaced(3.))
             .joined()
-            .gap(px(3.))
+            .gap(noshape_ui::spaced(3.))
             .bg(BAR)
             .border_1()
-            .border_color(gpui_kit::rgb(0x5c5c5c))
+            .border_color(noshape_ui::role::border_ruler())
             .child(
                 div()
                     .id("note-tab-kind")
-                    .size(px(20.))
+                    .size(noshape_ui::length::glyph_xl())
                     .flex()
                     .items_center()
                     .justify_center()
-                    .bg(gpui_kit::rgb(0xffffff))
+                    .bg(noshape_ui::role::surface_panel())
                     .border_1()
-                    .border_color(noshape_ui::ink(gpui_kit::rgb(0x000000)))
-                    .text_size(px(12.))
+                    .border_color(noshape_ui::role::text_strong())
+                    .text_size(noshape_ui::text_step(12.))
                     .font_weight(noshape_ui::bold())
                     .cursor_pointer()
                     .tooltip(crate::ui::tooltip(format!("Tab stop alignment: {}", kind.name())))

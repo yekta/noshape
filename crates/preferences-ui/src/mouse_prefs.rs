@@ -71,7 +71,7 @@ impl MousePrefsView {
             .gap(noshape_ui::room(8.))
             .cursor_pointer()
             .text_size(noshape_ui::text_step(14.))
-            .line_height(px(21.))
+            .line_height(noshape_ui::text_line(21.))
             .text_color(pal.text)
             .map(noshape_ui::page_check)
             .child(PreferencesView::checkbox_box(on))
@@ -101,8 +101,8 @@ impl MousePrefsView {
             .justify_between()
             .rounded(px(5.25))
             .border_1()
-            .border_color(if self.open.is_some() { rgb(0x1651b0) } else { rgb(0xaaaaaa) })
-            .bg(rgb(0xffffff))
+            .border_color(if self.open.is_some() { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_control() })
+            .bg(noshape_ui::role::surface_panel())
             .cursor_pointer()
             .text_size(noshape_ui::text_step(14.))
             .text_color(pal.text)
@@ -143,12 +143,12 @@ impl MousePrefsView {
                 .w(px(COL_W))
                 .flex()
                 .justify_center()
-                .when(!noshape_ui::floating(), |d| d.h(px(HEADER_H)).border_b_1().border_color(rgb(HEADER_RULE)).line_height(px(16.)))
+                .when(!noshape_ui::floating(), |d| d.h(px(HEADER_H)).border_b_1().border_color(rgb(HEADER_RULE)).line_height(noshape_ui::text_line(16.)))
                 .child(text)
         };
         let cell = |text: String| {
             let lines: Vec<String> = text.split('\n').map(|l| l.trim_end().to_string()).collect();
-            v_flex().w(px(COL_W)).h_full().pl(noshape_ui::room(10.)).items_center().justify_center().text_size(noshape_ui::text_step(14.)).line_height(px(21.)).children(lines.into_iter().map(|l| div().child(l)))
+            v_flex().w(px(COL_W)).h_full().pl(noshape_ui::room(10.)).items_center().justify_center().text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).children(lines.into_iter().map(|l| div().child(l)))
         };
         let rows = table_rows(&self.edited).into_iter().map(|(name, d3, d2)| {
             h_flex()
@@ -160,7 +160,7 @@ impl MousePrefsView {
         v_flex()
             .w(px(TABLE_W))
             .text_color(pal.text)
-            .child(h_flex().text_size(noshape_ui::name_size(16.)).font_weight(FontWeight::BOLD).map(noshape_ui::page_head).child(div().w(px(COL_W))).child(header("3D Part & Assembly")).child(header("2D Drawing")))
+            .child(h_flex().text_size(noshape_ui::name_size(16.)).font_weight(noshape_ui::bold()).map(noshape_ui::page_head).child(div().w(px(COL_W))).child(header("3D Part & Assembly")).child(header("2D Drawing")))
             .children(rows)
             .into_any_element()
     }
@@ -201,13 +201,13 @@ impl Render for MousePrefsView {
                     .border_b_1()
                     .border_color(pal.text)
                     .map(noshape_ui::page_section)
-                    .child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).map(noshape_ui::page_section_name).child("Mouse controls")),
+                    .child(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(pal.text).map(noshape_ui::page_section_name).child("Mouse controls")),
             )
             .child(
                 v_flex()
                     .pl(noshape_ui::room(15.))
                     .pt(noshape_ui::room(15.))
-                    .child(div().h(px(21.)).text_size(noshape_ui::text_step(14.)).line_height(px(21.)).text_color(pal.text).map(noshape_ui::page_label).child("View settings"))
+                    .child(div().h(px(21.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).text_color(pal.text).map(noshape_ui::page_label).child("View settings"))
                     .child(div().mt(noshape_ui::room(10.)).child(select))
                     .child(div().mt(noshape_ui::room(25.)).child(self.table()))
                     .child(
@@ -235,8 +235,8 @@ impl Render for MousePrefsView {
                                         .rounded(px(5.25))
                                         .bg(gpui_kit::rgb_static(0x1651b0))
                                         .text_size(noshape_ui::text_step(14.))
-                                        .text_color(gpui_kit::rgb_static(0xffffff))
-                                        .when(!changed, |d| d.opacity(0.4)),
+                                        .text_color(noshape_ui::role::text_on_accent())
+                                        .when(!changed, |d| d.opacity(noshape_ui::greyed(0.4))),
                                 })
                                 .when(changed, |d| d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.save(cx))))
                                 .child("Save mouse controls"),

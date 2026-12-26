@@ -73,8 +73,8 @@ impl Render for GuideView {
         let whole = self.section.is_some().then(|| {
             div()
                 .id("guide-whole")
-                .px(px(16.))
-                .pb(px(12.))
+                .px(noshape_ui::spaced(16.))
+                .pb(noshape_ui::spaced(12.))
                 .text_size(noshape_ui::pane_text(14.))
                 .text_color(pal.link)
                 .underline()
@@ -96,7 +96,7 @@ impl Render for GuideView {
                     .flex_1()
                     .min_h_0()
                     .map(noshape_ui::page_alone)
-                    .child(div().id("guide-text").flex_1().min_h_0().overflow_y_scroll().p(px(16.)).child(crate::doc_panels::markdown(text).w_full()))
+                    .child(div().id("guide-text").flex_1().min_h_0().overflow_y_scroll().p(noshape_ui::spaced(16.)).child(crate::doc_panels::markdown(text).w_full()))
                     .children(whole),
             )
     }

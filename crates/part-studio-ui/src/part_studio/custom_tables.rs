@@ -26,8 +26,6 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
 
-const BLUE: u32 = 0x1651b0;
-const GRID: u32 = 0xaaaaaa;
 
 /// What a result was computed for: the table, the regeneration context and
 /// the Feature Studio's compiled version.
@@ -172,17 +170,17 @@ impl PartStudioView {
         let selector = h_flex()
             .id("ct-selector")
             .map(|d| crate::ui_script::mark(d, || "button:Table selector".into()))
-            .w(px(220.))
-            .h(px(33.))
-            .px(px(5.))
-            .gap(px(4.))
+            .w(noshape_ui::length::field_wide())
+            .h(noshape_ui::item_height(33.))
+            .px(noshape_ui::spaced(5.))
+            .gap(noshape_ui::spaced(4.))
             .rounded(px(noshape_ui::t().radius.control))
             .border_1()
-            .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
+            .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
             .map(noshape_ui::pane_button)
             .cursor_pointer()
             .child(ct::badge(&shown.display))
-            .child(div().flex_1().min_w_0().truncate().text_size(px(14.)).text_color(pal.text).child(shown.display.clone()))
+            .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(shown.display.clone()))
             .child(crate::os_ui::glyph(crate::os_ui::GLYPH_EXPANDED, 10., pal.text))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 this.ui.ct.list_open = !this.ui.ct.list_open;
@@ -194,14 +192,14 @@ impl PartStudioView {
         let more = div()
             .id("ct-more")
             .map(|d| crate::ui_script::mark(d, || "button:Custom tables more".into()))
-            .w(px(42.))
-            .h(px(33.))
+            .w(noshape_ui::text_width(42.))
+            .h(noshape_ui::item_height(33.))
             .flex()
             .items_center()
             .justify_center()
             .rounded(noshape_ui::corner(3.5))
             .border_1()
-            .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
+            .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
             .map(noshape_ui::pane_button)
             .cursor_pointer()
             .child(crate::os_ui::glyph(crate::os_ui::GLYPH_OVERFLOW, 20., pal.text))
@@ -215,7 +213,7 @@ impl PartStudioView {
                 });
                 crate::os_menu::open(e.position(), menu, window, cx);
             });
-        let mut toolbar = h_flex().h(noshape_ui::lg(41.)).flex_none().gap(px(1.)).relative().child(selector).child(more);
+        let mut toolbar = h_flex().h(noshape_ui::lg(41.)).flex_none().gap(noshape_ui::spaced(1.)).relative().child(selector).child(more);
         if self.ui.ct.list_open {
             // Its rows as live's recorder reads the open list (the headings left out).
             let rows: Vec<String> = mine.iter().chain(ws.iter()).map(|t| t.display.to_string()).collect();
@@ -241,13 +239,13 @@ impl PartStudioView {
             );
         }
         let body = match self.ui.ct.result.as_ref().filter(|((t, _, _), _)| *t == shown).map(|(_, r)| r.clone()) {
-            None => noshape_ui::empty_line(div().p(px(8.)).text_size(px(13.33)).text_color(pal.text_muted)).child("Loading…").into_any_element(),
+            None => noshape_ui::empty_line(div().p(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted)).child("Loading…").into_any_element(),
             Some(r) => match &r.tables {
-                Err(_) => div().p(px(8.)).text_size(px(14.)).text_color(pal.text).child(TABLE_ERRORS).into_any_element(),
+                Err(_) => div().p(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(TABLE_ERRORS).into_any_element(),
                 Ok(tables) => v_flex().children(tables.iter().enumerate().map(|(i, t)| self.table_section(i, t, cx))).into_any_element(),
             },
         };
-        Some(v_flex().mx(px(-5.)).mt(px(-5.)).child(toolbar).child(body).into_any_element())
+        Some(v_flex().mx(noshape_ui::spaced(-5.)).mt(noshape_ui::spaced(-5.)).child(toolbar).child(body).into_any_element())
     }
 
     /// One table: the grey header bar (⌄ title, ⋯ Copy table), then the grid.
@@ -260,17 +258,17 @@ impl PartStudioView {
         let header = h_flex()
             .id(("ct-section", index))
             .h(noshape_ui::md(35.))
-            .px(px(6.))
+            .px(noshape_ui::spaced(6.))
             .joined()
-            .gap(px(4.))
-            .bg(gpui_kit::rgb(0xeaeaea))
+            .gap(noshape_ui::spaced(4.))
+            .bg(noshape_ui::role::surface_band())
             .border_t_1()
             .border_b_1()
             .border_l_1()
-            .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
+            .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
             .cursor_pointer()
             .child(crate::os_ui::glyph(if open { crate::os_ui::GLYPH_EXPANDED } else { crate::os_ui::GLYPH_COLLAPSED }, 10., pal.text))
-            .child(div().flex_1().min_w_0().truncate().text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(t.title.clone()).children(t.title_suffix.clone().map(|s| format!(" {s}"))))
+            .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(pal.text).child(t.title.clone()).children(t.title_suffix.clone().map(|s| format!(" {s}"))))
             .child(
                 div()
                     .id(("ct-section-more", index))
@@ -303,14 +301,14 @@ impl PartStudioView {
             return section.into_any_element();
         }
         let mut body = v_flex();
-        let grid = noshape_ui::rule(gpui_kit::rgb(GRID));
+        let grid = noshape_ui::rule(noshape_ui::role::border_control());
         // Live: 140 px columns + their 1 px right border, a 1 px left border per row.
         // Column widths: live's grips (`ui::col_grip`, 140 px until dragged), per table.
         let key = format!("custom-table-{}", t.title);
         let widths: Vec<f32> = t.columns.iter().map(|c| crate::ui::col_w(&key, &c.id, 140.)).collect();
         let cell = |w: f32, content: AnyElement| div().w(px(w)).h_full().flex_none().border_r_1().border_b_1().border_color(grid).child(content);
-        let head = h_flex().h(noshape_ui::md(34.)).bg(noshape_ui::table_head(gpui_kit::rgb(0xeaeaea))).border_l_1().border_color(grid).children(t.columns.iter().zip(&widths).map(|(c, w)| {
-            cell(*w, div().size_full().flex().items_center().justify_center().px(px(3.)).text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(div().truncate().child(crate::ui::user_text(c.name.clone()))).into_any_element())
+        let head = h_flex().h(noshape_ui::md(34.)).bg(noshape_ui::table_head(noshape_ui::role::surface_band())).border_l_1().border_color(grid).children(t.columns.iter().zip(&widths).map(|(c, w)| {
+            cell(*w, div().size_full().flex().items_center().justify_center().px(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(div().truncate().child(crate::ui::user_text(c.name.clone()))).into_any_element())
                 .relative()
                 .child(crate::ui::col_grip(&key, &c.id, 140.))
         }));
@@ -343,16 +341,16 @@ impl PartStudioView {
                     .id(SharedString::from(format!("ct-cell-{index}-{ri}-{ci}")))
                     .map(|d| crate::ui_script::mark(d, || mark))
                     .size_full()
-                    .px(px(7.))
-                    .bg(if error.is_some() { gpui_kit::rgb(0xf9ebec).into() } else { noshape_ui::head_fill(gpui_kit::rgb(0xf5f5f5)) })
+                    .px(noshape_ui::spaced(7.))
+                    .bg(if error.is_some() { noshape_ui::role::danger_soft().into() } else { noshape_ui::head_fill(noshape_ui::role::surface_quiet()) })
                     .when(right, |d| d.justify_end())
                     .when(center, |d| d.justify_center())
-                    .text_size(px(13.33))
+                    .text_size(noshape_ui::text_step(13.33))
                     .text_color(pal.text)
-                    .when(text.contains('\n'), |d| d.py(px(6.)).child(v_flex().children(text.lines().map(|l| div().child(l.to_string())).collect::<Vec<_>>())))
+                    .when(text.contains('\n'), |d| d.py(noshape_ui::spaced(6.)).child(v_flex().children(text.lines().map(|l| div().child(l.to_string())).collect::<Vec<_>>())))
                     .when(!text.contains('\n'), |d| d.child(div().truncate().child(text.clone())))
                     // Live workflows-1123 14 s2: an 11 px ⓘ at the cell's right edge.
-                    .when_some(info, |d, tip| d.child(div().id(SharedString::from(format!("ct-info-{index}-{ri}-{ci}"))).debug_selector(|| "ct-info".into()).ml_auto().pl(px(3.)).tooltip(crate::ui::tooltip(tip)).child(crate::ui::glyph("info", 11., gpui_kit::rgb(0x888888)))))
+                    .when_some(info, |d, tip| d.child(div().id(SharedString::from(format!("ct-info-{index}-{ri}-{ci}"))).debug_selector(|| "ct-info".into()).ml_auto().pl(noshape_ui::spaced(3.)).tooltip(crate::ui::tooltip(tip)).child(crate::ui::glyph("info", 11., noshape_ui::role::text_quiet()))))
                     .when_some(error, |d, tip| d.tooltip(crate::ui::tooltip(tip)));
                 r = r.child(cell(widths[ci], content.into_any_element()));
             }
@@ -370,7 +368,7 @@ impl PartStudioView {
         let bar = super::sheet_metal_panel::h_scrollbar(&sideways, 16., 18., cx).map(|bar| {
             let (now, h) = laid.unwrap_or((0., 0.));
             let y = (f32::from(scroll.bounds().bottom()) - now - 16.).min(h).max(34_f32.min(h));
-            div().absolute().left_0().right_0().top(px(y)).h(px(16.)).debug_selector({
+            div().absolute().left_0().right_0().top(px(y)).h(noshape_ui::text_line(16.)).debug_selector({
                 let title = t.title.clone();
                 move || format!("table-hscroll:{title}")
             }).child(div().absolute().left_0().right_0().bottom_0().child(bar))
@@ -386,14 +384,14 @@ impl PartStudioView {
         .top_0()
         .left_0()
         .size_full();
-        let grid = div().relative().pt(px(34.)).child(body).child(measure).child(div().absolute().left_0().top(px(dy)).debug_selector({
+        let grid = div().relative().pt(noshape_ui::spaced(34.)).child(body).child(measure).child(div().absolute().left_0().top(px(dy)).debug_selector({
             let title = t.title.clone();
             move || format!("table-head:{title}")
         }).child(h_flex().child(head)));
         let wide = bar.is_some();
         // Live cutlist-wheel (qa 11-21): a plain wheel over the table scrolls the panel, Shift+wheel or a sideways one the table.
         let grid = div().id(("ct-grid", index)).flex().overflow_x_scroll().restrict_scroll_to_axis().track_scroll(&sideways).child(grid.flex_none());
-        section.child(div().relative().when(wide, |d| d.pb(px(16.))).child(grid).children(bar)).into_any_element()
+        section.child(div().relative().when(wide, |d| d.pb(noshape_ui::spaced(16.))).child(grid).children(bar)).into_any_element()
     }
 
     /// The footer's Add custom tables (shown with tables; live 632).
@@ -409,18 +407,18 @@ impl PartStudioView {
         h_flex()
             .id("add-custom-tables")
             .map(|d| crate::ui_script::mark(d, || "button:Add custom tables".into()))
-            .h(px(33.))
-            .px(px(10.))
-            .gap(px(3.))
+            .h(noshape_ui::item_height(33.))
+            .px(noshape_ui::spaced(10.))
+            .gap(noshape_ui::spaced(3.))
             .rounded(noshape_ui::corner(5.25))
             .bg(crate::theme::p().panel)
             .border_1()
-            .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
+            .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
             .map(noshape_ui::pane_button)
             .cursor_pointer()
             .hover(|d| d.bg(pal.panel_hover))
             .child(crate::assets::icon("add-custom-table", 20., cx))
-            .child(div().text_size(px(14.)).text_color(pal.text).child("Add custom tables"))
+            .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child("Add custom tables"))
             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.open_add_tables(window, cx)))
             .into_any_element()
     }
@@ -476,19 +474,19 @@ impl PartStudioView {
     pub(super) fn render_add_tables(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let add = self.ui.ct.add.as_ref()?;
         let pal = p();
-        let blue = gpui_kit::rgb(BLUE);
+        let blue = noshape_ui::role::accent_fill();
         let other = add.other;
         let tab = |id: &'static str, label: &'static str, on: bool, cx: &mut Context<Self>| {
             div()
                 .id(id)
                 .flex_1()
                 .h_full()
-                .p(px(5.))
+                .p(noshape_ui::spaced(5.))
                 .flex()
                 .justify_center()
-                .text_size(px(12.))
+                .text_size(noshape_ui::text_step(12.))
                 .cursor_pointer()
-                .when(on, |d| d.text_color(blue).font_weight(FontWeight::MEDIUM).border_b_2().border_color(blue))
+                .when(on, |d| d.text_color(blue).font_weight(noshape_ui::medium()).border_b_2().border_color(blue))
                 .when(!on, |d| d.text_color(p().text))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
@@ -503,7 +501,7 @@ impl PartStudioView {
         let shown = if other { add.doc.as_ref() } else { add.current.as_ref() };
         let body: AnyElement = match shown {
             None if other => self.render_categories(cx),
-            None => noshape_ui::empty_line(div().p(px(10.)).text_size(px(11.)).font_weight(noshape_ui::bold())).child("No tables available.").into_any_element(),
+            None => noshape_ui::empty_line(div().p(noshape_ui::spaced(10.)).text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold())).child("No tables available.").into_any_element(),
             Some(d) => self.render_doc_tables(d, other, cx),
         };
         Some(
@@ -529,7 +527,7 @@ impl PartStudioView {
                 .text_color(pal.text)
                 .child(
                     noshape_ui::padded_header(noshape_ui::form_header(), 6.)
-                        .child(div().flex_1().ml(px(-2.)).child("Add custom tables"))
+                        .child(div().flex_1().ml(noshape_ui::spaced(-2.)).child("Add custom tables"))
                         .child(div().id("cta-close").map(|d| noshape_ui::cancel_box(d, false)).when(!noshape_ui::floating(), |d| d.opacity(0.5)).cursor_pointer().child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 14., pal.text))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.ct.add = None;
                             cx.notify();
@@ -543,9 +541,9 @@ impl PartStudioView {
                         .flex_none()
                         .px(px(noshape_ui::padded_side(4., 6.)))
                         .border_t_1()
-                        .border_color(noshape_ui::seam(gpui_kit::rgb(0xeeeeee)))
-                        .child(div().id("cta-learn").flex_1().text_size(px(13.)).text_color(gpui_kit::rgb(0x094174)).cursor_pointer().child("Learn about FeatureScript").on_click(|_, _, cx| noshape_app_core::help::open("Custom tables", cx)))
-                        .child(crate::ui::help_mark_or(div().size(px(12.)).rounded_full().bg(gpui_kit::rgb(GRID)).flex().items_center().justify_center().text_size(px(9.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::white()).child("?"))),
+                        .border_color(noshape_ui::seam(noshape_ui::role::surface_well()))
+                        .child(div().id("cta-learn").flex_1().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_action()).cursor_pointer().child("Learn about FeatureScript").on_click(|_, _, cx| noshape_app_core::help::open("Custom tables", cx)))
+                        .child(crate::ui::help_mark_or(div().size(noshape_ui::length::glyph_sm()).rounded(noshape_ui::round()).bg(noshape_ui::role::border_control()).flex().items_center().justify_center().text_size(px(9.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::white()).child("?"))),
                 )
                 .into_any_element(),
         )
@@ -555,31 +553,31 @@ impl PartStudioView {
     fn render_categories(&self, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         let Some(add) = self.ui.ct.add.as_ref() else { return div().into_any_element() };
-        let mut list = v_flex().id("cta-categories").flex_1().overflow_y_scroll().pt(px(4.));
+        let mut list = v_flex().id("cta-categories").flex_1().overflow_y_scroll().pt(noshape_ui::spaced(4.));
         match add.category {
             None => {
                 // Live 639: a filter icon and "Search or paste URL" over the categories.
                 list = list.child(
                     h_flex()
-                        .h(px(38.))
+                        .h(noshape_ui::lg(38.))
                         .flex_none()
-                        .px(px(6.))
-                        .gap(px(4.))
-                        .child(crate::ui::glyph("filter", 20., gpui_kit::rgb(0x094174)))
-                        .child(gpui_kit::base::input::input_frame(div().flex_1().h(px(28.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(gpui_kit::rgb(0xcccccc)).map(noshape_ui::input_box).child(Input::new(&add.url).appearance(false).text_size(px(12.)).h(px(26.))))),
+                        .px(noshape_ui::spaced(6.))
+                        .gap(noshape_ui::spaced(4.))
+                        .child(crate::ui::glyph("filter", 20., noshape_ui::role::text_action()))
+                        .child(gpui_kit::base::input::input_frame(div().flex_1().h(noshape_ui::item_height(28.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(Input::new(&add.url).appearance(false).text_size(noshape_ui::text_step(12.)).h(noshape_ui::item_height(26.))))),
                 );
                 for (i, (label, icon)) in CATEGORIES.iter().enumerate() {
                     list = list.child(
                         h_flex()
                             .id(("cta-cat", i))
                             .h(noshape_ui::md(32.))
-                            .px(px(14.))
-                            .gap(px(6.))
+                            .px(noshape_ui::spaced(14.))
+                            .gap(noshape_ui::spaced(6.))
                             .cursor_pointer()
                             .map(noshape_ui::list_item)
-                            .hover(|d| d.bg(gpui_kit::rgb(0xdef1fb)))
+                            .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft())))
                             .child(crate::ui::glyph(icon, 18., pal.text))
-                            .child(div().text_size(px(14.)).text_color(pal.text).child(*label))
+                            .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(*label))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 if let Some(a) = this.ui.ct.add.as_mut() {
                                     a.category = Some(i);
@@ -594,11 +592,11 @@ impl PartStudioView {
                     h_flex()
                         .id("cta-cat-back")
                         .h(noshape_ui::md(32.))
-                        .px(px(6.))
-                        .gap(px(6.))
+                        .px(noshape_ui::spaced(6.))
+                        .gap(noshape_ui::spaced(6.))
                         .cursor_pointer()
                         .child(crate::os_ui::page_icon(crate::os_ui::GLYPH_BACK, 16., pal.text, cx))
-                        .child(div().text_size(px(14.)).font_weight(FontWeight::MEDIUM).child(CATEGORIES[c].0))
+                        .child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::medium()).child(CATEGORIES[c].0))
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             if let Some(a) = this.ui.ct.add.as_mut() {
                                 a.category = None;
@@ -610,7 +608,7 @@ impl PartStudioView {
                 // nothing is shared, public or a sample here.
                 let docs = if matches!(c, 1..=3) { crate::part_studio_hooks::other_documents(&self.doc.read(cx).session.path) } else { Vec::new() };
                 if docs.is_empty() {
-                    list = list.child(noshape_ui::empty_line(div().p(px(10.)).text_size(px(11.)).font_weight(noshape_ui::bold())).child("No documents available."));
+                    list = list.child(noshape_ui::empty_line(div().p(noshape_ui::spaced(10.)).text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold())).child("No documents available."));
                 }
                 for (i, path) in docs.into_iter().enumerate() {
                     let name = path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
@@ -618,13 +616,13 @@ impl PartStudioView {
                         h_flex()
                             .id(("cta-doc", i))
                             .h(noshape_ui::md(36.))
-                            .px(px(8.))
-                            .gap(px(6.))
+                            .px(noshape_ui::spaced(8.))
+                            .gap(noshape_ui::spaced(6.))
                             .cursor_pointer()
                             .map(noshape_ui::list_item)
-                            .hover(|d| d.bg(gpui_kit::rgb(0xdef1fb)))
+                            .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft())))
                             .child(crate::os_ui::page_icon(crate::os_ui::GLYPH_DOCUMENT, 18., pal.text, cx))
-                            .child(div().truncate().text_size(px(14.)).child(crate::ui::user_text(name)))
+                            .child(div().truncate().text_size(noshape_ui::text_step(14.)).child(crate::ui::user_text(name)))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 if let Some(a) = this.ui.ct.add.as_mut() {
                                     a.doc = doc_at(&path);
@@ -644,23 +642,23 @@ impl PartStudioView {
     /// box when Main has later changes, and the Feature Studios' tables.
     fn render_doc_tables(&self, d: &DocAt, other: bool, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
-        let blue = gpui_kit::rgb(BLUE);
+        let blue = noshape_ui::role::accent_fill();
         let Some(add) = self.ui.ct.add.as_ref() else { return div().into_any_element() };
         let graph = add.graph;
         let version = d.version.and_then(|i| d.versions.get(i)).map_or_else(|| "Main".to_string(), |v| v.label.clone());
         let square = |id: &'static str, icon: &'static str, tip: &'static str, on: bool| {
             div()
                 .id(id)
-                .size(px(30.))
+                .size(noshape_ui::item_height(30.))
                 .flex()
                 .flex_none()
                 .items_center()
                 .justify_center()
                 .rounded(px(noshape_ui::t().radius.control))
                 .border_1()
-                .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
+                .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
                 .cursor_pointer()
-                .when(on, |d| d.bg(gpui_kit::rgb(0xeaeaea)))
+                .when(on, |d| d.bg(noshape_ui::role::surface_band()))
                 .map(|d| noshape_ui::pane_switch(d, on))
                 .tooltip(crate::ui::tooltip(tip))
                 .child(crate::ui::glyph(icon, 20., pal.text))
@@ -668,12 +666,12 @@ impl PartStudioView {
         let header = h_flex()
             .h(noshape_ui::lg(40.))
             .flex_none()
-            .p(px(2.))
+            .p(noshape_ui::spaced(2.))
             .pl(px(if other { 2. } else { 6. }))
             .joined()
-            .gap(px(6.))
+            .gap(noshape_ui::spaced(6.))
             .border_t_1()
-            .border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee)))
+            .border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
             .when(other, |h| {
                 h.child(div().id("cta-home").size(noshape_ui::md(30.)).flex().items_center().justify_center().cursor_pointer().child(crate::os_ui::page_icon(crate::os_ui::GLYPH_HOME, 20., pal.text, cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     if let Some(a) = this.ui.ct.add.as_mut() {
@@ -691,7 +689,7 @@ impl PartStudioView {
                     cx.notify();
                 })))
             })
-            .child(v_flex().flex_1().min_w_0().child(div().truncate().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).child(crate::ui::user_text(d.name.clone()))).child(h_flex().gap_1().opacity(noshape_ui::muted(0.5)).text_size(px(12.)).child(crate::ui::glyph("branch", 10., pal.text)).child(version)))
+            .child(v_flex().flex_1().min_w_0().child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).child(crate::ui::user_text(d.name.clone()))).child(h_flex().gap_1().opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(12.)).child(crate::ui::glyph("branch", 10., pal.text)).child(version)))
             .child(square("cta-create-version", "version", "Create version…", false).on_click(|_, window, cx| window.dispatch_action(Box::new(crate::actions::CreateVersion), cx)))
             .child(square("cta-version-graph", "version-graph", "Version graph", graph).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(a) = this.ui.ct.add.as_mut() {
@@ -702,8 +700,8 @@ impl PartStudioView {
         let mut col = v_flex().flex_1().min_h_0().child(header);
         if graph {
             // Legend, then Main (italic grey, hollow, not selectable) and the versions.
-            col = col.child(h_flex().h(noshape_ui::md(30.)).px(px(6.)).gap(px(10.)).text_size(px(12.)).child("○ Workspace").child("● Version"));
-            col = col.child(h_flex().h(noshape_ui::md(36.)).child(div().w(px(140.)).flex().justify_center().child(div().size(px(13.)).rounded_full().border_2().border_color(blue).bg(crate::theme::p().panel))).child(div().text_size(px(13.33)).italic().text_color(gpui_kit::rgb(0x888888)).child("Main")));
+            col = col.child(h_flex().h(noshape_ui::md(30.)).px(noshape_ui::spaced(6.)).gap(noshape_ui::spaced(10.)).text_size(noshape_ui::text_step(12.)).child("○ Workspace").child("● Version"));
+            col = col.child(h_flex().h(noshape_ui::md(36.)).child(div().w(noshape_ui::length::column()).flex().justify_center().child(div().size(px(13.)).rounded(noshape_ui::round()).border_2().border_color(blue).bg(crate::theme::p().panel))).child(div().text_size(noshape_ui::text_step(13.33)).italic().text_color(noshape_ui::role::text_quiet()).child("Main")));
             for (i, v) in d.versions.iter().enumerate() {
                 let on = d.version == Some(i);
                 col = col.child(
@@ -713,9 +711,9 @@ impl PartStudioView {
                         .cursor_pointer()
                         .when(on, |r| r.bg(gpui_kit::rgb(0xb8dcf8)))
                         .map(noshape_ui::list_item)
-                        .hover(|r| r.bg(gpui_kit::rgb(0xdef1fb)))
-                        .child(div().w(px(140.)).h_full().relative().flex().items_center().justify_center().child(div().absolute().left(px(69.)).w(px(2.)).top_0().bottom_0().bg(blue)).child(div().size(px(9.)).rounded_full().bg(blue)))
-                        .child(div().text_size(px(13.33)).child(crate::ui::user_text(v.label.clone())))
+                        .hover(|r| r.bg(noshape_ui::pointed(noshape_ui::role::accent_soft())))
+                        .child(div().w(noshape_ui::text_width(140.)).h_full().relative().flex().items_center().justify_center().child(div().absolute().left(px(69.)).w(noshape_ui::strong_line()).top_0().bottom_0().bg(blue)).child(div().size(noshape_ui::dot(9.)).rounded(noshape_ui::round()).bg(blue)))
+                        .child(div().text_size(noshape_ui::text_step(13.33)).child(crate::ui::user_text(v.label.clone())))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if let Some(a) = this.ui.ct.add.as_mut() {
                                 a.graph = false;
@@ -731,22 +729,23 @@ impl PartStudioView {
             return col.into_any_element();
         }
         let query = add.search.read(cx).value().trim().to_lowercase();
-        col = col.child(h_flex().h(px(38.)).flex_none().px(px(6.)).child(gpui_kit::base::input::input_frame(div().flex_1().h(px(28.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(gpui_kit::rgb(0xcccccc)).map(noshape_ui::input_box).child(Input::new(&add.search).appearance(false).cleanable(true).text_size(px(12.)).h(px(26.))))));
+        col = col.child(h_flex().h(noshape_ui::lg(38.)).flex_none().px(noshape_ui::spaced(6.)).child(gpui_kit::base::input::input_frame(div().flex_1().h(noshape_ui::item_height(28.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(Input::new(&add.search).appearance(false).cleanable(true).text_size(noshape_ui::text_step(12.)).h(noshape_ui::item_height(26.))))));
         let mut rows = v_flex().id("cta-list").flex_1().min_h_0().overflow_y_scroll();
         if d.changes > 0 {
             let n = d.changes;
             rows = rows.child(
                 v_flex()
-                    .m(px(4.))
-                    .p(px(4.))
+                    .m(noshape_ui::spaced(4.))
+                    .p(noshape_ui::spaced(4.))
                     .rounded(noshape_ui::corner(5.25))
                     .border_1()
-                    .border_color(gpui_kit::rgb(0xb2ddf6))
-                    .bg(gpui_kit::rgb(0xdef1fb))
-                    .text_size(px(14.))
-                    .text_color(gpui_kit::rgb(0x094174))
+                    .border_color(noshape_ui::role::accent_outline())
+                    .bg(noshape_ui::role::accent_soft())
+                    .map(noshape_ui::page_notice)
+                    .text_size(noshape_ui::text_step(14.))
+                    .text_color(noshape_ui::role::text_action())
                     .child(format!("{n} change{} since the last version.", if n == 1 { "" } else { "s" }))
-                    .child(div().id("cta-create-link").py(px(4.)).flex().justify_center().font_weight(FontWeight::SEMIBOLD).underline().cursor_pointer().child(format!("Create a version in {}.", d.name)).on_click(|_, window, cx| window.dispatch_action(Box::new(crate::actions::CreateVersion), cx))),
+                    .child(div().id("cta-create-link").py(noshape_ui::spaced(4.)).flex().justify_center().font_weight(noshape_ui::semibold()).underline().cursor_pointer().child(format!("Create a version in {}.", d.name)).on_click(|_, window, cx| window.dispatch_action(Box::new(crate::actions::CreateVersion), cx))),
             );
         }
         let tables = d.tables.clone().unwrap_or_default();
@@ -763,12 +762,12 @@ impl PartStudioView {
                 h_flex()
                     .id(("cta-fs", fi))
                     .h(noshape_ui::lg(40.))
-                    .px(px(4.))
-                    .gap(px(8.))
+                    .px(noshape_ui::spaced(4.))
+                    .gap(noshape_ui::spaced(8.))
                     .cursor_pointer()
                     .child(crate::os_ui::glyph(if open { crate::os_ui::GLYPH_EXPANDED } else { crate::os_ui::GLYPH_COLLAPSED }, 10., pal.text))
                     .child(crate::assets::icon("feature-studio", 28., cx))
-                    .child(div().text_size(px(13.33)).child(fs_name.clone()))
+                    .child(div().text_size(noshape_ui::text_step(13.33)).child(fs_name.clone()))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if let Some(a) = this.ui.ct.add.as_mut()
                             && !a.collapsed.remove(&fs)
@@ -788,15 +787,15 @@ impl PartStudioView {
                     h_flex()
                         .id(SharedString::from(format!("cta-table-{fi}-{ti}")))
                         .h(noshape_ui::lg(40.))
-                        .pl(px(78.))
-                        .gap(px(14.))
+                        .pl(noshape_ui::spaced(78.))
+                        .gap(noshape_ui::spaced(14.))
                         .cursor_pointer()
                         .map(noshape_ui::list_item)
-                        .hover(|r| r.bg(gpui_kit::rgb(0xdef1fb)))
+                        .hover(|r| r.bg(noshape_ui::pointed(noshape_ui::role::accent_soft())))
                         .when(added, |r| r.opacity(noshape_ui::greyed(0.5)))
                         .tooltip(crate::ui::tooltip(display.clone()))
                         .child(ct::badge(&t.display))
-                        .child(div().text_size(px(13.33)).child(display))
+                        .child(div().text_size(noshape_ui::text_step(13.33)).child(display))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             // Live 645: the table joins My custom tables and is shown.
                             ct::add_my_table(t.clone());
@@ -808,7 +807,7 @@ impl PartStudioView {
             }
         }
         if !any && d.tables.is_some() {
-            rows = rows.child(noshape_ui::empty_line(div().p(px(10.)).text_size(px(11.)).font_weight(noshape_ui::bold())).child("No tables available."));
+            rows = rows.child(noshape_ui::empty_line(div().p(noshape_ui::spaced(10.)).text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold())).child("No tables available."));
         }
         col.child(rows).into_any_element()
     }

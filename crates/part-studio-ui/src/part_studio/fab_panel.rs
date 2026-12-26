@@ -89,7 +89,7 @@ impl PartStudioView {
         if tables.is_empty() {
             return div().text_xs().text_color(pal.text_faint).child("No frame members. Create a Frame feature to get a cut list.").into_any_element();
         }
-        v_flex().mx(px(-5.)).mt(px(-5.)).children(tables.iter().enumerate().map(|(i, t)| self.table_section(i, t, cx))).into_any_element()
+        v_flex().mx(noshape_ui::spaced(-5.)).mt(noshape_ui::spaced(-5.)).children(tables.iter().enumerate().map(|(i, t)| self.table_section(i, t, cx))).into_any_element()
     }
 }
 

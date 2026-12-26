@@ -62,8 +62,8 @@ pub fn show(section: Section, cx: &mut App) {
         }
     }
     let options = WindowOptions {
-        window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, size(px(1280.), px(900.)), cx))),
-        window_min_size: Some(size(px(900.), px(560.))),
+        window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, noshape_ui::length::page_window(), cx))),
+        window_min_size: Some(noshape_ui::length::least_window()),
         #[cfg(target_os = "linux")]
         window_decorations: Some(WindowDecorations::Client),
         app_id: Some("dev.noshape.noshape".into()),
@@ -141,11 +141,11 @@ impl CompanySettingsView {
             .px(noshape_ui::room(10.))
             .gap(noshape_ui::room(8.))
             .bg(rgb(BAR_BG))
-            .text_size(px(18.))
+            .text_size(noshape_ui::text_step(18.))
             .map(|d| if noshape_ui::floating() { noshape_ui::page_bar(d.bg(transparent_black())) } else { d })
             .child(div().text_color(pal.text_muted).child("Company settings"))
             .child(crate::ui::glyph("ui-chevron-right", 12., pal.text_muted))
-            .child(div().font_weight(FontWeight::MEDIUM).text_color(pal.text).child(self.section.label()))
+            .child(div().font_weight(noshape_ui::medium()).text_color(pal.text).child(self.section.label()))
             .into_any_element()
     }
 
@@ -168,7 +168,7 @@ impl CompanySettingsView {
                 .relative()
                 .text_size(noshape_ui::text_step(15.))
                 .cursor_pointer()
-                .when(active, |d| d.font_weight(FontWeight::SEMIBOLD).text_color(pal.accent).child(div().absolute().left_0().top_0().bottom_0().w(px(5.)).bg(pal.accent)))
+                .when(active, |d| d.font_weight(noshape_ui::semibold()).text_color(pal.accent).child(div().absolute().left_0().top_0().bottom_0().w(px(5.)).bg(pal.accent)))
                 .when(!active, |d| d.text_color(pal.text).hover(|d| d.text_color(pal.accent)))
                 .child(s.label())
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.go_to(s, cx)))
@@ -198,7 +198,7 @@ impl Render for CompanySettingsView {
         };
         v_flex()
             .size_full()
-            .bg(rgb(0xffffff))
+            .bg(noshape_ui::role::surface_panel())
             .map(noshape_ui::page_ground)
             .text_color(pal.text)
             .track_focus(&self.focus)
@@ -219,7 +219,7 @@ impl Render for CompanySettingsView {
                         .pt(noshape_ui::room(10.))
                         .pl(noshape_ui::room(15.))
                         .pr(px(if noshape_ui::floating() { 15. } else { 30. }))
-                        .pb(px(40.))
+                        .pb(noshape_ui::spaced(40.))
                         .map(noshape_ui::page_sheet)
                         .child(page),
                 ),

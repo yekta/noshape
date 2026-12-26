@@ -70,6 +70,10 @@ tokens! {
         space: Space,
         radius: Radius,
         size: Size,
+        width: Width,
+        window: WindowSize,
+        picture: Picture,
+        glyph: GlyphSize,
         shadow: Shadow,
         motion: Motion,
         panel: PanelLook,
@@ -991,10 +995,42 @@ tokens! {
         raised: Color,
         /// Fields, dropdowns, the track of segmented tabs.
         control: Color,
+        /// The head of a table or of a group of rows.
+        band: Color,
+        /// A box set into a panel: a picture's ground, a list's empty part.
+        well: Color,
+        /// A page's ground beside its cards, a field that can only be read.
+        quiet: Color,
         /// The fill of tooltips.
         tooltip: Color,
         /// Over the window behind a modal dialog.
         backdrop: Color,
+        /// A button that is switched on.
+        switched: Color,
+        /// A field that takes what is picked next.
+        picking: Color,
+        /// The strip with a table's row and column names.
+        strip: Color,
+        /// The bar at the top of a drawing's panel.
+        bar: Color,
+        /// The head of a group in a long list.
+        group: Color,
+        /// A row under the pointer in the lists of the Release and Export forms.
+        choice: Color,
+        /// A tool that is switched on in a drawing's panel.
+        tool_on: Color,
+        /// The box with a hint at the top of a drawing's panel.
+        callout: Color,
+        /// The name tag of what was picked in a drawing's form.
+        chip: Color,
+        /// A box that explains something.
+        info: Color,
+        /// The line of a drawing's panel that says what to pick next.
+        next: Color,
+        /// Every second row of a long table, and the ground of a list of pages.
+        stripe: Color,
+        /// The fill of a mark that shows where a dragged row goes.
+        drop: Color,
     }
 }
 
@@ -1017,12 +1053,42 @@ tokens! {
         secondary: Color,
         /// Placeholders, counts, rolled-back features.
         faint: Color,
+        /// The name of a setting, a dialog's explanations.
+        label: Color,
+        /// A field's hint, a small mark beside a text.
+        hint: Color,
+        /// Units, dates and other words that stand back.
+        quiet: Color,
         /// On `accent.fill` and the other solid tones.
         on_accent: Color,
         /// On `state.selected`.
         selected: Color,
         /// What opens something when clicked.
         link: Color,
+        /// Text that does something: "Learn more", a name that opens a list.
+        action: Color,
+        /// What is wrong with a value, beside its field.
+        invalid: Color,
+        /// A dropdown's arrow, a slider's track, a short line between two fields.
+        mark: Color,
+        /// Text at full strength: what was typed, and the arrow beside it.
+        strong: Color,
+        /// The cross on a value that is refused.
+        refused: Color,
+        /// What an export still needs, and the outline of its field.
+        missing: Color,
+        /// The line under a preview, and the signs of the drawing's panels.
+        caption: Color,
+        /// The small signs between a drawing panel's rows.
+        sign: Color,
+        /// The text in a box that explains something.
+        info: Color,
+        /// The small signs for a value's precision and tolerance.
+        rounding: Color,
+        /// The name of a drawing panel's table and what it holds.
+        heading: Color,
+        /// A unit or a remark beside a value.
+        unit: Color,
     }
 }
 
@@ -1060,7 +1126,45 @@ tokens! {
         subtle: Color,
         /// A control's outline, where it says that something is a control.
         control: Color,
+        /// Around a field or a table.
+        field: Color,
+        /// Between the parts of a dialog.
+        divider: Color,
+        /// Around a box that holds a list.
+        frame: Color,
         focus: Color,
+        /// The line under a dialog's head and above its buttons.
+        rule: Color,
+        /// The line beside a dialog's list of folders, and a small label's fill.
+        pane: Color,
+        /// Around a box that has to stand out from its panel.
+        strong: Color,
+        /// Round what belongs to the thing under the pointer.
+        related: Color,
+        /// Round what is being edited in place, and beside warnings that stay.
+        editing: Color,
+        /// Around a drawing panel's button that is switched on.
+        switched: Color,
+        /// Around a list of what has been picked in the view.
+        picked: Color,
+        /// Around a search field that is joined to its list.
+        search: Color,
+        /// Around a box that explains something.
+        info: Color,
+        /// Around a box that warns, and what is out of date.
+        warning: Color,
+        /// Around the active part of a drawing's panel, and its title.
+        pane_active: Color,
+        /// Around and in a tick box that is on.
+        tick: Color,
+        /// Around a colour that can be picked, and a box with a list of settings.
+        swatch: Color,
+        /// Between the rows of a table in a drawing's panel.
+        row: Color,
+        /// Around a tick box that is off.
+        tick_off: Color,
+        /// Around the drawing editor's rulers.
+        ruler: Color,
     }
 }
 
@@ -1202,6 +1306,110 @@ tokens! {
 }
 
 tokens! {
+    /// How wide things are that many places share, in points.
+    Width {
+        /// The column of a list's tick, arrow or cross.
+        slot_sm: f32,
+        /// The same column where the sign is a small button.
+        slot_md: f32,
+        /// The same column where the sign stands with room on both sides.
+        slot_lg: f32,
+        /// A field for a number of two or three digits.
+        field_xs: f32,
+        /// A field for a number with its unit.
+        field_sm: f32,
+        /// A field for a longer number, and a short dropdown.
+        field_md: f32,
+        /// A field for a word, and a dropdown.
+        field_lg: f32,
+        /// A field for a few words.
+        field_xl: f32,
+        /// A field that stands by itself in a small dialog: a name.
+        field_wide: f32,
+        /// A dropdown at the end of a setting's line.
+        setting: f32,
+        /// The names at the left of a dialog's settings: short ones.
+        label_sm: f32,
+        /// Such names in one or two words.
+        label_md: f32,
+        /// Such names in several words.
+        label_lg: f32,
+        /// A column of a table the user fills in.
+        column: f32,
+        /// A list that opens beside a dialog, a dialog's left side, a small dialog.
+        pane: f32,
+        /// The column of a small arrow alone.
+        slot_xs: f32,
+        /// A menu of long names, a small panel over the view.
+        popup: f32,
+        /// A panel that hangs from a button: notifications, the advanced search.
+        panel: f32,
+        /// The left part of a release's page: its fields.
+        form: f32,
+        /// A panel of tables: mass properties, the sheets to choose from.
+        panel_wide: f32,
+        /// The boxes that find a tool or a part.
+        finder: f32,
+        /// A finder's left column.
+        finder_list: f32,
+        /// How wide a page of settings grows at most.
+        page: f32,
+    }
+}
+
+tokens! {
+    /// How big windows open, in points.
+    WindowSize {
+        /// Preferences, company settings, shortcuts: how wide the window opens.
+        page_width: f32,
+        /// How high it opens.
+        page_height: f32,
+        /// A document's window: how wide it opens.
+        document_width: f32,
+        /// How high it opens.
+        document_height: f32,
+        /// No smaller than this, however it is dragged.
+        least_width: f32,
+        /// No lower than this.
+        least_height: f32,
+    }
+}
+
+tokens! {
+    /// Pictures of parts, tabs and documents, in points.
+    Picture {
+        /// A picture in a list, how wide.
+        width: f32,
+        /// A picture in a list, how high.
+        height: f32,
+        /// The picture of one part or tab in a dialog, how wide.
+        large_width: f32,
+        /// The picture of one part or tab in a dialog, how high.
+        large_height: f32,
+    }
+}
+
+tokens! {
+    /// The sides of small drawings that stand outside a button or a row, in points.
+    GlyphSize {
+        /// A dot: something is new, out of date, chosen.
+        dot: f32,
+        /// The larger dot: an end of a line, a round choice.
+        dot_lg: f32,
+        /// A list's small arrow, the smallest that can be told.
+        xs: f32,
+        /// Beside small text.
+        sm: f32,
+        /// Beside text.
+        md: f32,
+        /// A round badge, a cross that closes.
+        lg: f32,
+        /// An icon by itself: help, calculate, more.
+        xl: f32,
+    }
+}
+
+tokens! {
     Size {
         /// Key chips, badges, count marks.
         xs: Step,
@@ -1228,6 +1436,8 @@ tokens! {
         /// A tool's icon in the toolbar.
         icon_tool: f32,
         border: f32,
+        /// The thick line under the tab in use, and where something dragged goes.
+        border_strong: f32,
         focus_ring: f32,
         /// Between the hover, pressed and selected shapes of neighbours; only drawn, their hit areas meet.
         item_gap: f32,

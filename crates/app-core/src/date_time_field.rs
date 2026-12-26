@@ -229,14 +229,14 @@ impl DateTimeField {
             (n.div_euclid(12), (n.rem_euclid(12) + 1) as u32)
         };
         let nav = |id: &'static str, glyph: &'static str, by: i32, cx: &mut Context<Self>| {
-            div().id(id).px(px(6.)).cursor_pointer().child(glyph).on_click(cx.listener(move |t, _: &ClickEvent, _, cx| {
+            div().id(id).px(noshape_ui::spaced(6.)).cursor_pointer().child(glyph).on_click(cx.listener(move |t, _: &ClickEvent, _, cx| {
                 if let Some((y, m)) = t.calendar {
                     t.calendar = Some(shift(y, m, by));
                 }
                 cx.notify();
             }))
         };
-        let mut grid = v_flex().gap(px(2.)).child(h_flex().children(["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map(|d| div().w(px(28.)).text_center().text_color(pal.text_muted).child(d))));
+        let mut grid = v_flex().gap(noshape_ui::spaced(2.)).child(h_flex().children(["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map(|d| div().w(noshape_ui::length::slot_lg()).text_center().text_color(pal.text_muted).child(d))));
         let chosen = match self.s.seg {
             [Some(m), Some(d), Some(y), ..] => NaiveDate::from_ymd_opt(y as i32, m, d),
             _ => None,
@@ -249,8 +249,8 @@ impl DateTimeField {
                 row = row.child(
                     div()
                         .id(SharedString::from(format!("dtf-day-{week}-{wd}")))
-                        .w(px(28.))
-                        .h(px(24.))
+                        .w(noshape_ui::length::slot_lg())
+                        .h(noshape_ui::item_height(24.))
                         .flex()
                         .items_center()
                         .justify_center()
@@ -269,15 +269,15 @@ impl DateTimeField {
         v_flex()
             .id("dtf-calendar")
             .occlude()
-            .p(px(8.))
-            .gap(px(6.))
-            .bg(gpui_kit::rgb(0xffffff))
+            .p(noshape_ui::spaced(8.))
+            .gap(noshape_ui::spaced(6.))
+            .bg(noshape_ui::role::surface_panel())
             .border_1()
-            .border_color(gpui_kit::rgb(0xaaaaaa))
+            .border_color(noshape_ui::role::border_control())
             .rounded(px(noshape_ui::t().radius.popup))
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(4.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+            .shadow(noshape_ui::popup_shadow(4., 10., 0.2))
             .map(noshape_ui::page_card)
-            .text_size(px(12.))
+            .text_size(noshape_ui::text_step(12.))
             .text_color(pal.text)
             .on_mouse_down_out(cx.listener(|t, _: &MouseDownEvent, _, cx| {
                 t.calendar = None;
@@ -301,7 +301,7 @@ impl Render for DateTimeField {
             crate::ui_script::note_focus(move || serde_json::json!({ "kind": "other", "tag": "input", "text": text, "selection": [null, null], "all": false }));
         }
         let invalid = self.is_partial();
-        let mut segments = h_flex().flex_1().min_w_0().text_size(px(14.));
+        let mut segments = h_flex().flex_1().min_w_0().text_size(noshape_ui::text_step(14.));
         for (i, (placeholder, sep)) in SEGMENTS.iter().enumerate() {
             let shown = match (i, self.s.seg[i]) {
                 (PERIOD, Some(v)) => if v == 1 { "PM".to_string() } else { "AM".to_string() },
@@ -314,8 +314,8 @@ impl Render for DateTimeField {
                 .child(
                     div()
                         .id(SharedString::from(format!("dtf-seg-{i}")))
-                        .rounded(px(2.))
-                        .when(on, |d| d.bg(gpui_kit::rgb(0x1a73e8)).text_color(gpui_kit::rgb(0xffffff)))
+                        .rounded(noshape_ui::mark_corner(2.))
+                        .when(on, |d| d.bg(noshape_ui::keyed(gpui_kit::rgb(0x1a73e8))).text_color(gpui_kit::rgb(0xffffff)))
                         .when(!on && self.s.seg[i].is_none(), |d| d.text_color(pal.text_muted))
                         .child(shown)
                         .on_mouse_down(MouseButton::Left, cx.listener(move |t, _: &MouseDownEvent, window, cx| {
@@ -333,7 +333,7 @@ impl Render for DateTimeField {
             .relative()
             .size_full()
             .map(noshape_ui::field_inside)
-            .when(invalid, |d| d.bg(gpui_kit::rgb(0xfde7e9)))
+            .when(invalid, |d| d.bg(noshape_ui::wrong(gpui_kit::rgb(0xfde7e9))))
             .on_key_down(cx.listener(Self::on_key))
             // A click elsewhere (a greyed button too) takes the keyboard away, as a browser's input loses it
             // (live ver-filter-date: focus none after Search).
@@ -352,7 +352,7 @@ impl Render for DateTimeField {
             .child(
                 div()
                     .id("dtf-calendar-button")
-                    .pr(px(6.))
+                    .pr(noshape_ui::spaced(6.))
                     .cursor_pointer()
                     .child(crate::assets::icon("calendar", 16., cx))
                     .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())

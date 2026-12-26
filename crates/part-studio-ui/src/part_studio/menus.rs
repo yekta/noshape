@@ -512,7 +512,7 @@ impl PartStudioView {
                             .separator()
                             .item(icon_item(&format!("Delete {name}"), "menu-delete", Box::new(move |this, _, cx| this.delete_features(vec![id], cx))))
                             .separator()
-                            .item(item("Edit sketch appearance…", Box::new(move |this, w, cx| this.edit_appearance(super::appearance::EditTarget::Feature(id, None), w, cx))).swatch(sketch_swatch.unwrap_or_else(|| rgb(0x999999).into())));
+                            .item(item("Edit sketch appearance…", Box::new(move |this, w, cx| this.edit_appearance(super::appearance::EditTarget::Feature(id, None), w, cx))).swatch(sketch_swatch.unwrap_or_else(|| noshape_ui::role::text_hint().into())));
                     }
                 }
                 // Live "ui (10-24 c)": the origin (Add comment is cloud).
@@ -1510,7 +1510,7 @@ impl PartStudioView {
         let value = |text: String| {
             let (num, unit) = text.split_once(' ').map(|(n, u)| (n.to_string(), u.to_string())).unwrap_or((text, String::new()));
             h_flex()
-                .gap(px(2.))
+                .gap(noshape_ui::spaced(2.))
                 .child(noshape_ui::measure_number(num, false).text_color(pal.text_muted))
                 .child(div().child(unit))
         };
@@ -1518,7 +1518,7 @@ impl PartStudioView {
         let picked_value = |text: String| {
             let (num, unit) = text.split_once(' ').map(|(n, u)| (n.to_string(), u.to_string())).unwrap_or((text, String::new()));
             h_flex()
-                .gap(px(2.))
+                .gap(noshape_ui::spaced(2.))
                 .child(noshape_ui::measure_number(num, true))
                 .child(div().child(unit))
         };
@@ -1556,9 +1556,9 @@ impl PartStudioView {
             .collect();
         self.ui.measure_readout = readout;
         let l = |x: f64| self.measure_fmt(Quantity::new(x, Dim::LENGTH), cx);
-        let mut row = h_flex().gap(px(12.)).pr(px(6.)).text_size(px(13.)).text_color(pal.text_muted).whitespace_nowrap().map(noshape_ui::corner_values);
+        let mut row = h_flex().gap(noshape_ui::spaced(12.)).pr(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text_muted).whitespace_nowrap().map(noshape_ui::corner_values);
         for (label, m) in line {
-            let item = h_flex().gap(px(4.)).child(format!("{label}:"));
+            let item = h_flex().gap(noshape_ui::spaced(4.)).child(format!("{label}:"));
             row = row.child(match m {
                 // Live (part-studio/qa4-r5-s9-4): "Point:  X↘ 40.000 mm
                 // Y↗ 0.000 mm  Z↑ 10.000 mm": each value after a grey letter
@@ -1568,9 +1568,9 @@ impl PartStudioView {
                         let (name, color, arrow) = [("X", 0xbd3039, "axis-arrow-x"), ("Y", 0x009400, "axis-arrow-y"), ("Z", 0x1651b0, "axis-arrow-z")][i];
                         h_flex()
                             .ml(px(if i == 0 { 6. } else { 12. }))
-                            .child(div().text_size(px(15.)).text_color(gpui_kit::rgb(0x999999)).child(name))
-                            .child(div().ml(px(-1.)).child(crate::ui::glyph(arrow, 14., gpui_kit::rgb(color))))
-                            .child(div().ml(px(2.)).child(value(l(v))))
+                            .child(div().text_size(noshape_ui::text_step(15.)).text_color(noshape_ui::role::text_hint()).child(name))
+                            .child(div().ml(noshape_ui::spaced(-1.)).child(crate::ui::glyph(arrow, 14., gpui_kit::rgb(color))))
+                            .child(div().ml(noshape_ui::spaced(2.)).child(value(l(v))))
                     };
                     item.child(axis(0, pt.x)).child(axis(1, pt.y)).child(axis(2, pt.z))
                 }
@@ -1584,7 +1584,7 @@ impl PartStudioView {
                     item.child(
                         h_flex()
                             .id(SharedString::from(format!("coincident-{label}")))
-                            .gap(px(2.))
+                            .gap(noshape_ui::spaced(2.))
                             .child(h_flex().child(noshape_ui::measure_number(num, false).text_color(pal.text_muted)).child(div().child("*")))
                             .child(div().child(unit))
                             .tooltip(crate::ui::tooltip(tip)),
@@ -1644,7 +1644,7 @@ impl PartStudioView {
                                 div()
                                     .id(SharedString::from(format!("readout-var-{label}")))
                                     .debug_selector(move || format!("readout-var:{l4}"))
-                                    .ml(px(4.))
+                                    .ml(noshape_ui::spaced(4.))
                                     .cursor_pointer()
                                     .child(crate::assets::icon("variable", 14., cx))
                                     .tooltip(crate::ui::tooltip("Add variable for this measurement"))
@@ -2146,7 +2146,7 @@ impl PartStudioView {
                 .map(|d| noshape_ui::cancel_box(d, true))
                 .cursor_pointer()
                 .cursor(gpui_kit::CursorStyle::Arrow)
-                .when(panel, |d| crate::ui_script::mark(d, || "button:close:measure".into()).child(noshape_ui::cancel_sign(crate::ui::glyph("panel-close", 20., gpui_kit::rgb(0x999999)))))
+                .when(panel, |d| crate::ui_script::mark(d, || "button:close:measure".into()).child(noshape_ui::cancel_sign(crate::ui::glyph("panel-close", 20., noshape_ui::role::text_hint()))))
                 .when(!panel, |d| d.child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))))
                 .debug_selector(move || id.to_string())
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -2180,7 +2180,7 @@ impl PartStudioView {
                     noshape_ui::measure_pick(div().id(SharedString::from(format!("{label}-chip-{i}"))), i)
                         .when(invalid, |d| d.text_color(pal.text_invalid))
                         .child(div().flex_1().truncate().child(t))
-                        .child(div().id("x").group("measure-x").w(px(20.)).h_full().pl(px(5.)).flex().items_center().child(crate::ui::glyph("ui-clear", 9., pal.icon_tertiary).when(removable, |g| g.group_hover("measure-x", |s| s.text_color(pal.error)))).when(removable && label == "Select entities to measure", |d| crate::ui_script::mark(d, || format!("button:x:measure:{i}"))).when(removable, |d| {
+                        .child(div().id("x").group("measure-x").w(noshape_ui::length::slot_sm()).h_full().pl(noshape_ui::spaced(5.)).flex().items_center().child(crate::ui::glyph("ui-clear", 9., pal.icon_tertiary).when(removable, |g| g.group_hover("measure-x", |s| s.text_color(pal.error)))).when(removable && label == "Select entities to measure", |d| crate::ui_script::mark(d, || format!("button:x:measure:{i}"))).when(removable, |d| {
                             let view = field_view.clone();
                             let reference = label == "Mate connector for reference frame";
                             d.cursor_pointer().on_click(move |_, _, cx| {
@@ -2219,7 +2219,7 @@ impl PartStudioView {
         let value_row = |label: SharedString, value: String| {
             h_flex()
                 .h(noshape_ui::measure_tall(28.))
-                .child(noshape_ui::measure_name(div()).pl(side(5.)).pr(px(5.)).child(label))
+                .child(noshape_ui::measure_name(div()).pl(side(5.)).pr(noshape_ui::spaced(5.)).child(label))
                 .child(noshape_ui::measure_result(div().flex_1().mr(side(5.))).text_color(pal.text).child(value))
         };
         let (selected_names, measured_names): (Vec<String>, Vec<String>) = {
@@ -2259,14 +2259,14 @@ impl PartStudioView {
                 if noshape_ui::switches() {
                     return noshape_ui::toggle_inline(noshape_ui::toggle(id, "Override", false, false, noshape_ui::State::Disabled));
                 }
-                h_flex().id(id).h(noshape_ui::measure_tall(27.)).pl(px(4.)).gap(px(4.)).text_size(noshape_ui::measure_text()).text_color(pal.text_muted).child(div().size(px(12.)).rounded(px(3.)).bg(gpui_kit::rgb(0x999999))).child("Override")
+                h_flex().id(id).h(noshape_ui::measure_tall(27.)).pl(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(4.)).text_size(noshape_ui::measure_text()).text_color(pal.text_muted).child(div().size(noshape_ui::length::glyph_sm()).rounded(noshape_ui::corner(3.)).bg(noshape_ui::role::border_strong())).child("Override")
             };
             // Live (part-studio/121): the letter in #999, a coloured arrow glyph.
             let axis = |i: usize| {
                 let (letter, color) = noshape_ui::measure_axis(i);
                 h_flex().w(side(6.) + px(24.)).pl(side(6.)).child(letter).child(crate::ui::glyph(["axis-arrow-x", "axis-arrow-y", "axis-arrow-z"][i], 14., color))
             };
-            let mut body = v_flex().w_full().child(noshape_ui::measure_tabs([tab("mass-tab-part", "Part", false, cx), tab("mass-tab-face", "Face", true, cx)]).mb(px(2.)));
+            let mut body = v_flex().w_full().child(noshape_ui::measure_tabs([tab("mass-tab-part", "Part", false, cx), tab("mass-tab-face", "Face", true, cx)]).mb(noshape_ui::spaced(2.)));
             // The Face tab: ✓ only when it cleared the parts the dialog opened with (live mass-properties-two-faces;
             // opened with nothing, chk21-mass-face: disabled, a face picked too).
             let can_accept = self.ui.mass_tab_switched.as_ref() == Some(&self.selection) || match face_view {
@@ -2279,19 +2279,19 @@ impl PartStudioView {
                     // values while nothing (or nothing coplanar) is measured.
                     let blank = !fv.coplanar;
                     body = body
-                        .child(field("Faces to measure", fv.faces.clone(), true, blank && !fv.faces.is_empty(), false).mt(px(5.)).mb(px(0.)))
-                        .child(field("Mate connector for reference frame", Vec::new(), false, false, false).mt(px(5.)).mb(px(0.)))
-                        .child(noshape_ui::measure_toggle(div()).mt(px(9.)).h(noshape_ui::measure_tall(27.)).child(super::analysis_tools::marked_check("Show calculation variance", crate::ui::os_checkbox("mass-variance", "Show calculation variance", self.ui.mass_variance).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(field("Faces to measure", fv.faces.clone(), true, blank && !fv.faces.is_empty(), false).mt(noshape_ui::spaced(5.)).mb(px(0.)))
+                        .child(field("Mate connector for reference frame", Vec::new(), false, false, false).mt(noshape_ui::spaced(5.)).mb(px(0.)))
+                        .child(noshape_ui::measure_toggle(div()).mt(noshape_ui::spaced(9.)).h(noshape_ui::measure_tall(27.)).child(super::analysis_tools::marked_check("Show calculation variance", crate::ui::os_checkbox("mass-variance", "Show calculation variance", self.ui.mass_variance).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.mass_variance = !this.ui.mass_variance;
                             cx.notify();
                         })), cx)))
-                        .child(value_row("Surface area".into(), if blank { String::new() } else { fv.area.clone() }).mt(px(2.)).h(noshape_ui::measure_tall(26.)))
-                        .child(value_row("Perimeter".into(), if blank { String::new() } else { fv.perimeter.clone() }).mt(px(2.)).h(noshape_ui::measure_tall(26.)))
-                        .child(h_flex().mt(px(2.)).h(noshape_ui::measure_tall(27.)).child(noshape_ui::measure_name(div()).pl(side(5.)).child(format!("Area moment of inertia ({})", fv.unit))));
+                        .child(value_row("Surface area".into(), if blank { String::new() } else { fv.area.clone() }).mt(noshape_ui::spaced(2.)).h(noshape_ui::measure_tall(26.)))
+                        .child(value_row("Perimeter".into(), if blank { String::new() } else { fv.perimeter.clone() }).mt(noshape_ui::spaced(2.)).h(noshape_ui::measure_tall(26.)))
+                        .child(h_flex().mt(noshape_ui::spaced(2.)).h(noshape_ui::measure_tall(27.)).child(noshape_ui::measure_name(div()).pl(side(5.)).child(format!("Area moment of inertia ({})", fv.unit))));
                     let cells = |names: &[&'static str], values: Vec<String>| {
-                        let mut row = h_flex().mt(px(2.)).h(noshape_ui::measure_tall(26.)).px(side(5.)).gap(px(8.));
+                        let mut row = h_flex().mt(noshape_ui::spaced(2.)).h(noshape_ui::measure_tall(26.)).px(side(5.)).gap(noshape_ui::spaced(8.));
                         for (n, v) in names.iter().zip(values) {
-                            row = row.child(h_flex().flex_1().gap(px(4.)).child(noshape_ui::measure_name(div()).w(px(24.)).child(*n)).child(noshape_ui::measure_result(div().flex_1()).text_color(pal.text).child(v)));
+                            row = row.child(h_flex().flex_1().gap(noshape_ui::spaced(4.)).child(noshape_ui::measure_name(div()).w(noshape_ui::length::slot_md()).child(*n)).child(noshape_ui::measure_result(div().flex_1()).text_color(pal.text).child(v)));
                         }
                         row
                     };
@@ -2299,7 +2299,7 @@ impl PartStudioView {
                     body = body
                         .child(cells(&["Lxx", "Lxy"], vec![m[0][0].clone(), m[0][1].clone()]))
                         .child(cells(&["Lyx", "Lyy"], vec![m[1][0].clone(), m[1][1].clone()]))
-                        .child(h_flex().mt(px(2.)).h(noshape_ui::measure_tall(27.)).child(noshape_ui::measure_name(div()).pl(side(5.)).child(format!("Polar moment of inertia ({})", fv.unit))))
+                        .child(h_flex().mt(noshape_ui::spaced(2.)).h(noshape_ui::measure_tall(27.)).child(noshape_ui::measure_name(div()).pl(side(5.)).child(format!("Polar moment of inertia ({})", fv.unit))))
                         // Live: Lzz in the left half of the grid.
                         .child(cells(&["Lzz"], vec![fv.polar.clone().unwrap_or_default()]).child(div().flex_1()));
                 }
@@ -2370,23 +2370,23 @@ impl PartStudioView {
                         // Live: 5 px between the tabs and the two fields, 8 under them.
                         // One field active at a time; a click on the other
                         // makes it the active one (live ui-mass/06–07).
-                        .child(field(if self.ui.mass_faces { "Faces to measure" } else { "Parts to measure" }, m.parts.clone(), !ref_active, m.mass.is_none(), false).mt(px(5.)).mb(px(0.)).id("mass-parts-field").on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(field(if self.ui.mass_faces { "Faces to measure" } else { "Parts to measure" }, m.parts.clone(), !ref_active, m.mass.is_none(), false).mt(noshape_ui::spaced(5.)).mb(px(0.)).id("mass-parts-field").on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.mass_ref_active = false;
                             cx.notify();
                         })))
-                        .child(field("Mate connector for reference frame", m.reference.clone().into_iter().collect(), ref_active, false, true).mt(px(5.)).mb(px(0.)).id("mass-ref-field").on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(field("Mate connector for reference frame", m.reference.clone().into_iter().collect(), ref_active, false, true).mt(noshape_ui::spaced(5.)).mb(px(0.)).id("mass-ref-field").on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.mass_ref_active = true;
                             cx.notify();
                         })))
                         // Live (dom/dialog-mass-properties.txt): the rows from here are
                         // 27 / 26 / 29 px tall, 2 px apart (3 px above X): X, Y and Z
                         // sit 31 px apart, the inertia rows 28.
-                        .child(noshape_ui::measure_toggle(div()).mt(px(9.)).h(noshape_ui::measure_tall(27.)).child(super::analysis_tools::marked_check("Show calculation variance", crate::ui::os_checkbox("mass-variance", "Show calculation variance", self.ui.mass_variance).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(noshape_ui::measure_toggle(div()).mt(noshape_ui::spaced(9.)).h(noshape_ui::measure_tall(27.)).child(super::analysis_tools::marked_check("Show calculation variance", crate::ui::os_checkbox("mass-variance", "Show calculation variance", self.ui.mass_variance).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.mass_variance = !this.ui.mass_variance;
                             cx.notify();
                         })), cx)))
                         // Nothing measured: Mass's Override is greyed like the others (live part-studio/2382).
-                        .child(h_flex().mt(px(2.)).h(noshape_ui::measure_tall(27.)).child(noshape_ui::measure_name(div()).pl(side(5.)).child("Mass")).child(match &m.override_part {
+                        .child(h_flex().mt(noshape_ui::spaced(2.)).h(noshape_ui::measure_tall(27.)).child(noshape_ui::measure_name(div()).pl(side(5.)).child("Mass")).child(match &m.override_part {
                             // Ticking keeps the shown mass and doesn't focus the box.
                             Some((body, on, kg)) if m.mass_override_enabled() => {
                                 let (body, on, kg) = (body.clone(), *on, *kg);
@@ -2422,9 +2422,9 @@ impl PartStudioView {
                             }
                             _ => precise_value("mass", m.mass.clone().unwrap_or_default(), cx).mr(side(5.)).into_any_element(),
                         }))
-                        .child(h_flex().h(noshape_ui::measure_tall(26.)).mt(px(2.)).child(noshape_ui::measure_name(div()).pl(side(5.)).pr(px(5.)).child("Volume")).child(precise_value("volume", m.volume.clone(), cx).mr(side(5.))))
-                        .child(h_flex().h(noshape_ui::measure_tall(26.)).mt(px(2.)).child(noshape_ui::measure_name(div()).pl(side(5.)).pr(px(5.)).child("Surface area")).child(precise_value("area", m.area.clone(), cx).mr(side(5.))))
-                        .child(h_flex().mt(px(2.)).h(noshape_ui::measure_tall(27.)).child(noshape_ui::measure_name(div()).pl(side(5.)).child("Center of mass")).child(override_check("com-override", false, "Center of mass".into(), cx)))
+                        .child(h_flex().h(noshape_ui::measure_tall(26.)).mt(noshape_ui::spaced(2.)).child(noshape_ui::measure_name(div()).pl(side(5.)).pr(noshape_ui::spaced(5.)).child("Volume")).child(precise_value("volume", m.volume.clone(), cx).mr(side(5.))))
+                        .child(h_flex().h(noshape_ui::measure_tall(26.)).mt(noshape_ui::spaced(2.)).child(noshape_ui::measure_name(div()).pl(side(5.)).pr(noshape_ui::spaced(5.)).child("Surface area")).child(precise_value("area", m.area.clone(), cx).mr(side(5.))))
+                        .child(h_flex().mt(noshape_ui::spaced(2.)).h(noshape_ui::measure_tall(27.)).child(noshape_ui::measure_name(div()).pl(side(5.)).child("Center of mass")).child(override_check("com-override", false, "Center of mass".into(), cx)))
                         .children(["cx", "cy", "cz"].into_iter().zip(m.center.iter()).enumerate().map(|(k, (key, v))| {
                             let value = match more.as_ref().filter(|o| o.com_on) {
                                 Some(o) => override_cell(k, key, v.clone(), o, cx),
@@ -2432,16 +2432,16 @@ impl PartStudioView {
                             };
                             h_flex().mt(px(if k == 0 { 3. } else { 2. })).h(noshape_ui::measure_tall(29.)).child(axis(k)).child(div().flex_1().flex().mr(side(5.)).child(value))
                         }))
-                        .child(h_flex().mt(px(2.)).h(noshape_ui::measure_tall(27.)).child(noshape_ui::measure_name(div()).pl(side(5.)).child(format!("Mass moments of inertia ({})", m.inertia_unit))).child(override_check("moi-override", true, format!("Mass moments of inertia ({})", m.inertia_unit), cx)));
+                        .child(h_flex().mt(noshape_ui::spaced(2.)).h(noshape_ui::measure_tall(27.)).child(noshape_ui::measure_name(div()).pl(side(5.)).child(format!("Mass moments of inertia ({})", m.inertia_unit))).child(override_check("moi-override", true, format!("Mass moments of inertia ({})", m.inertia_unit), cx)));
                     for (r, row_names) in MOMENT_NAMES.iter().enumerate() {
-                        let mut row = h_flex().mt(px(2.)).h(noshape_ui::measure_tall(26.)).px(side(5.)).gap(px(8.));
+                        let mut row = h_flex().mt(noshape_ui::spaced(2.)).h(noshape_ui::measure_tall(26.)).px(side(5.)).gap(noshape_ui::spaced(8.));
                         for (c, &n) in row_names.iter().enumerate() {
                             let v = m.inertia.as_ref().map(|i| i[r][c].clone()).unwrap_or_default();
                             let value = match more.as_ref().filter(|o| o.inertia_on) {
                                 Some(o) => override_cell(3 + r * 3 + c, n, v, o, cx),
                                 None => precise_value(n, v, cx).into_any_element(),
                             };
-                            row = row.child(h_flex().flex_1().gap(px(4.)).child(noshape_ui::measure_name(div()).w(px(24.)).child(n)).child(div().flex_1().flex().child(value)));
+                            row = row.child(h_flex().flex_1().gap(noshape_ui::spaced(4.)).child(noshape_ui::measure_name(div()).w(noshape_ui::length::slot_md()).child(n)).child(div().flex_1().flex().child(value)));
                         }
                         body = body.child(row);
                     }
@@ -2460,7 +2460,7 @@ impl PartStudioView {
                     .occlude()
                     .child(crate::ui::panel_probe("ps-mass"))
                     .map(|d| noshape_ui::form_placed(d, 0., 3.))
-                    .w(px(440.))
+                    .w(noshape_ui::length::panel_wide())
                     .bg(pal.dialog_bg)
                     .map(noshape_ui::form_edge)
                     .text_color(pal.text)
@@ -2488,8 +2488,8 @@ impl PartStudioView {
                     )
                     // Live: 46 px from the last inertia row to the dialog's
                     // bottom (the list's 2 px, a 22 px band, the 22 px ? row).
-                    .child(body.px(px(0.)).pb(px(23.)))
-                    .child(h_flex().h(px(22.)).px(px(noshape_ui::side_room(4.))).justify_end().child(help())),
+                    .child(body.px(px(0.)).pb(noshape_ui::spaced(23.)))
+                    .child(h_flex().h(noshape_ui::help_row()).px(px(noshape_ui::side_room(4.))).justify_end().child(help())),
                 self.ui.panels.get("ps-mass"),
             )];
         }
@@ -2501,7 +2501,7 @@ impl PartStudioView {
         // over the rest of the row: 14 px black text and a 7 px `#777` ▼ 7 px
         // in from the end of its `#d7d7d7` underline (5 px from the panel's
         // edge, 2 px under the row's middle).
-        let select_row = |label: &'static str, menu: AnyElement| h_flex().h(noshape_ui::measure_tall(26.)).px(side(5.)).gap(px(4.)).child(noshape_ui::measure_name(div()).child(label)).child(div().flex_1().mt(px(2.)).child(menu));
+        let select_row = |label: &'static str, menu: AnyElement| h_flex().h(noshape_ui::measure_tall(26.)).px(side(5.)).gap(noshape_ui::spaced(4.)).child(noshape_ui::measure_name(div()).child(label)).child(div().flex_1().mt(noshape_ui::spaced(2.)).child(menu));
         let select_face = |value: SharedString| noshape_ui::measure_choice(value, |c| crate::ui::menu_arrow("ui-select-caret", 7., c).into_any_element());
         let type_menu = crate::os_ui::choice_button(Button::new("measure-type")
             .custom(gpui_kit::component::button::ButtonCustomVariant::new(cx).color(noshape_ui::measure_select_fill()).foreground(pal.text.into()).hover(pal.row_hover.into()).active(pal.accent_soft.into()).shadow(false))
@@ -2584,12 +2584,12 @@ impl PartStudioView {
                 .text_color(pal.text)
                 .child(noshape_ui::form_header().child(crate::ui::panel_title("ps-measure", div().flex_1().h_full().flex().items_center().child(title))).child(close("measure-close", true, cx)))
                 // It takes no whole parts (live 2463).
-                .child(field("Select entities to measure", measured_names, true, false, true).mt(px(5.)).mb(px(5.)))
+                .child(field("Select entities to measure", measured_names, true, false, true).mt(noshape_ui::spaced(5.)).mb(noshape_ui::spaced(5.)))
                 .child(select_row("Measure type:", type_menu))
                 .child(select_row("Length unit:", length_menu))
                 .child(select_row("Angle unit:", angle_menu))
                 .child(crate::ui::os_checkbox("measure-ref", "Reference coordinate system", false))
-                .child(div().h(px(5.)))
+                .child(div().h(noshape_ui::spaced(5.)))
                 // Live (part-studio/2244, at 1×): a 202 px info box (`#def1fb`,
                 // 1 px `#b2ddf6`) 5 px in, 14 px `#094174` text on 21 px lines
                 // wrapping after "for"; 15 px above the footer line.
@@ -2597,19 +2597,19 @@ impl PartStudioView {
                     let (fill, outline, text) = crate::ui::alert_colors(crate::ui::AlertKind::Info);
                     d.child(
                         div()
-                            .mt(px(6.))
-                            .mb(px(9.))
+                            .mt(noshape_ui::spaced(6.))
+                            .mb(noshape_ui::spaced(9.))
                             .ml(side(5.))
                             .w(noshape_ui::measure_width() - side(5.) - side(13.))
                             .rounded(px(noshape_ui::t().radius.small))
                             .border_1()
                             .border_color(outline)
                             .bg(fill)
-                            .pt(px(4.))
-                            .pb(px(7.))
-                            .px(px(11.))
-                            .text_size(px(14.))
-                            .line_height(px(21.))
+                            .pt(noshape_ui::spaced(4.))
+                            .pb(noshape_ui::spaced(7.))
+                            .px(noshape_ui::spaced(11.))
+                            .text_size(noshape_ui::text_step(14.))
+                            .line_height(noshape_ui::text_line(21.))
                             .text_color(text)
                             .child("No measurements available for current selection."),
                     )
@@ -2631,7 +2631,7 @@ impl PartStudioView {
                     // under its measurement's name.
                     let mark = if axis.is_some() { format!("measure_value:{parent} {k}") } else { format!("measure_value:{k}") };
                     let value = h_flex()
-                        .gap(px(2.))
+                        .gap(noshape_ui::spaced(2.))
                         .child(match five {
                             Some(five) => div()
                                 .id(SharedString::from(format!("measure-panel-value-{n}")))
@@ -2656,11 +2656,11 @@ impl PartStudioView {
                                 .into_any_element(),
                             None => number.into_any_element(),
                         })
-                        .child(div().text_size(px(12.)).child(unit))
+                        .child(div().text_size(noshape_ui::text_step(12.)).child(unit))
                         .map(|d| crate::ui_script::mark(d, move || mark));
                     // Live (part-studio/82): labels, values and units all `#666`.
                     // The (x) 9 px from the panel's edge.
-                    let row = noshape_ui::measure_name(h_flex()).min_h(noshape_ui::measure_tall(26.)).pl(side(4.)).pr(side(9.)).gap(px(4.)).when(picked, |d| d.bg(noshape_ui::measure_picked_row()));
+                    let row = noshape_ui::measure_name(h_flex()).min_h(noshape_ui::measure_tall(26.)).pl(side(4.)).pr(side(9.)).gap(noshape_ui::spaced(4.)).when(picked, |d| d.bg(noshape_ui::measure_picked_row()));
                     let row = match axis {
                         // Live (part-studio/495): the letter, then a glyph in the axis
                         // colour: arrows under a distance, converging arrows under
@@ -2697,8 +2697,8 @@ impl PartStudioView {
                 }))
                 // Live (feel/measure/meas-panel.png): 4 px below the last row a 1 px `#d7d7d7` line over a 21 px
                 // `#eee` band with the ?; 220 × 345 with a distance and its X / Y / Z rows.
-                .child(div().h(px(4.)))
-                .child(noshape_ui::measure_foot(h_flex()).h(px(22.)).px(px(4.)).justify_end().child(help())),
+                .child(div().h(noshape_ui::spaced(4.)))
+                .child(noshape_ui::measure_foot(h_flex()).h(noshape_ui::help_row()).px(noshape_ui::spaced(4.)).justify_end().child(help())),
             self.ui.panels.get("ps-measure"),
         )]
     }
@@ -3565,7 +3565,7 @@ fn measured_si(m: &Measurement) -> Option<(f64, Dim)> {
 
 /// A bottom-right button's keyboard focus: Classic's is a 1.5 px `#1651b0` ring, as the dialogs' help link.
 fn focus_ring(d: Stateful<Div>, focus: &FocusHandle) -> Stateful<Div> {
-    let ring = noshape_ui::shadow_ring(gpui_kit::rgb(0x1651b0), 1.5);
+    let ring = noshape_ui::shadow_ring(noshape_ui::role::accent_fill(), 1.5);
     noshape_ui::focus_ring(d.rounded(noshape_ui::corner(0.)), focus, |s| ring(s.rounded(noshape_ui::corner(5.))))
 }
 

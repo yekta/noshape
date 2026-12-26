@@ -66,12 +66,12 @@ fn typed_in(line: &str, mut found: impl FnMut(&'static str)) {
             "border_2" if method && nothing => found("ring"),
             "spread_radius" if spread(&code[at..]) => found("ring"),
             "BoxShadow" if code[at..].trim_start().starts_with('{') => found("shadow"),
-            "opacity" if method && number => found("opacity"),
+            "opacity" if method && number && !zero && !argument.is_some_and(|a| a.starts_with("1.)")) => found("opacity"),
             "font_family" if argument.is_some_and(|a| a.starts_with('"')) => found("font"),
             "font_bold" | "font_semibold" | "font_medium" if method => found("font"),
             _ if path => found("font"),
             _ if method && word.starts_with("rounded_") && nothing && word != "rounded_none" => found("radius"),
-            _ if method && word.starts_with("rounded") && argument.is_some_and(|a| a.starts_with("px(")) => found("radius"),
+            _ if method && word.starts_with("rounded") && argument.and_then(|a| a.strip_prefix("px(")).is_some_and(|a| a.starts_with(|c: char| c.is_ascii_digit())) => found("radius"),
             _ if method && word.starts_with("shadow_") && nothing && word != "shadow_none" => found("shadow"),
             _ => {}
         }
@@ -86,7 +86,7 @@ fn indent(line: &str) -> usize {
 /// indentation, so what a function called there builds isn't seen.
 fn dead_space(lines: &[&str], at: usize) -> bool {
     let line = lines[at];
-    if !line.contains(".gap(px(") && !line.contains(".gap(noshape_ui::room(") && !line.contains(".gap_") || line.contains(".joined()") || line.trim_start().starts_with("let ") {
+    if !line.contains(".gap(px(") && !line.contains(".gap(noshape_ui::room(") && !line.contains(".gap(noshape_ui::spaced(") && !line.contains(".gap_") || line.contains(".joined()") || line.trim_start().starts_with("let ") {
         return false;
     }
     let depth = indent(line);
@@ -134,10 +134,11 @@ fn count(source: &str, counts: &mut Counts) {
     }
 }
 
+/// Tests, and the scenes a speed run measures: no user sees them.
 fn is_test_file(path: &Path) -> bool {
     path.components().any(|part| {
         let part = part.as_os_str().to_string_lossy();
-        part.trim_end_matches(".rs").split('_').any(|word| matches!(word, "test" | "tests"))
+        part.trim_end_matches(".rs").split('_').any(|word| matches!(word, "test" | "tests" | "bench"))
     })
 }
 
@@ -155,6 +156,42 @@ fn sources(dir: &Path, files: &mut Vec<PathBuf>) {
 /// Files that hold the new look's values until the theme files take them.
 const THEME_TABLES: [&str; 1] = ["view_look.rs"];
 
+/// Data, not a look: colours the user picks from or a result is painted with, the same in every theme (file, constant).
+const PICKED_COLOURS: [(&str, &str); 12] = [
+    ("graphics_prefs_dialog.rs", "PICKER"),
+    ("drawing_note_color.rs", "STANDARD"),
+    ("drawing_note_color.rs", "GRID"),
+    ("appearance.rs", "PALETTE_TOP_A"),
+    ("appearance.rs", "PALETTE_TOP_B"),
+    ("appearance.rs", "PALETTE_GREYS"),
+    ("appearance.rs", "PALETTE_GRID"),
+    ("thickness.rs", "PALETTES"),
+    ("thickness.rs", "CURVATURE_PALETTES"),
+    ("thickness.rs", "BELOW"),
+    ("thickness.rs", "ABOVE"),
+    ("thickness.rs", "DIMMED"),
+];
+
+/// Data as well: the pictures of the surroundings a part can mirror, computed from their colours.
+const PICTURES: [&str; 1] = ["environment_maps.rs"];
+
+/// `source` without the constant `name`, whose lines become empty; `None` when it isn't there.
+fn without(source: &str, name: &str) -> Option<String> {
+    let mut lines: Vec<&str> = source.lines().collect();
+    let start = lines.iter().position(|l| l.trim_start_matches("pub ").starts_with(&format!("const {name}:")))?;
+    let end = start + lines[start..].iter().position(|l| l.trim_end().ends_with(';'))?;
+    lines[start..=end].fill("");
+    Some(lines.join("\n"))
+}
+
+fn looks(file: &Path) -> String {
+    let mut source = std::fs::read_to_string(file).unwrap();
+    for (_, name) in PICKED_COLOURS.iter().filter(|(at, _)| file.ends_with(at)) {
+        source = without(&source, name).unwrap_or_else(|| panic!("{} has no constant {name} any more: take it out of PICKED_COLOURS", file.display()));
+    }
+    source
+}
+
 fn today() -> BTreeMap<String, Counts> {
     let crates = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
     let mut all = BTreeMap::new();
@@ -167,10 +204,10 @@ fn today() -> BTreeMap<String, Counts> {
         let mut files = Vec::new();
         sources(&src, &mut files);
         files.retain(|file| !is_test_file(file.strip_prefix(&src).unwrap()));
-        files.retain(|file| !THEME_TABLES.iter().any(|table| file.ends_with(table)));
+        files.retain(|file| !THEME_TABLES.iter().chain(&PICTURES).any(|table| file.ends_with(table)));
         let counts: &mut Counts = all.entry(name).or_default();
         for file in files {
-            count(&std::fs::read_to_string(file).unwrap(), counts);
+            count(&looks(&file), counts);
         }
     }
     all
@@ -222,6 +259,11 @@ fn it_sees_what_is_typed_in() {
     let mut counts = Counts::new();
     count("a(px(1.));\n#[cfg(test)]\nmod tests {\n    fn f() {\n        px(2.);\n    }\n}\nb(px(3.));\n", &mut counts);
     assert_eq!(counts, Counts::from([("size".into(), 2)]));
+    let swatches = "a(0x111111);\npub const GRID: [u32; 2] = [\n    0x222222, 0x333333,\n];\nb(0x444444);";
+    counts = Counts::new();
+    count(&without(swatches, "GRID").unwrap(), &mut counts);
+    assert_eq!(counts, Counts::from([("colour".into(), 2)]));
+    assert_eq!(without(swatches, "GRI"), None);
     let group = "h_flex()\n    .gap(t.space.xs)\n    .gap_1()\n    .child(a.on_click(f))\n    .child(b.on_click(f))\n";
     for (source, dead) in [(group.to_string(), 1), (group.replace(".gap_1()", ".gap_1().joined()"), 0), (group.replace(".gap(t.space.xs)", ".joined()"), 0), (group.replace("b.on_click(f)", "b"), 0)] {
         let mut counts = Counts::new();

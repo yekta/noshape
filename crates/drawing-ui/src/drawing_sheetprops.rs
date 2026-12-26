@@ -215,8 +215,8 @@ impl DrawingEditor {
                 .w_full()
                 .dropdown_caret(true)
                 .border_b_1()
-                .border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd)))
-                .rounded(px(0.))
+                .border_color(noshape_ui::rule(noshape_ui::role::border_divider()))
+                .rounded_none()
                 .map(noshape_ui::input_box)
                 .os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut menu, _, _| {
                     for (label, checked, f) in &items {
@@ -229,9 +229,9 @@ impl DrawingEditor {
         let row = |label: &'static str, body: AnyElement, extra: Option<AnyElement>| {
             h_flex()
                 .h(noshape_ui::md(28.))
-                .child(div().w(px(85.)).flex_none().pl(noshape_ui::inset(5.)).text_size(px(12.)).text_color(pal.text).child(label))
+                .child(div().w(noshape_ui::text_width(85.)).flex_none().pl(noshape_ui::inset(5.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text).child(label))
                 .child(div().flex_1().min_w_0().child(body))
-                .child(div().w(px(26.)).ml(px(2.)).flex_none().children(extra))
+                .child(div().w(px(26.)).ml(noshape_ui::spaced(2.)).flex_none().children(extra))
         };
         // Scale: the typed text, plus Onshape's list.
         let scale_items: Vec<(String, bool, Act)> = noshape_model::drawing::sheet::SCALE_LIST
@@ -250,14 +250,14 @@ impl DrawingEditor {
             })
             .collect();
         let ed2 = ed.clone();
-        let scale_menu = Button::new("sp-scale-list").ghost().small().w(px(20.)).p_0().dropdown_caret(true).os_dropdown_menu("sp-scale-list-dd", false, move |mut menu, _, _| {
+        let scale_menu = Button::new("sp-scale-list").ghost().small().w(noshape_ui::length::slot_sm()).h(noshape_ui::sm(24.)).p_0().dropdown_caret(true).os_dropdown_menu("sp-scale-list-dd", false, move |mut menu, _, _| {
             for (label, checked, f) in &scale_items {
                 let (e, f) = (ed2.clone(), f.clone());
                 menu = menu.item(crate::os_menu::OsMenuItem::new(label.clone()).checked(*checked).on_click(move |_, w, cx| e.update(cx, |this, cx| f(this, w, cx))));
             }
             menu
         });
-        let scale_field = h_flex().border_b_1().border_color(pal.accent).map(noshape_ui::input_box).child(div().flex_1().child(Input::new(&st.scale).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).small())).child(scale_menu).into_any_element();
+        let scale_field = h_flex().border_b_1().border_color(pal.accent).map(noshape_ui::input_box).child(div().flex_1().child(Input::new(&st.scale).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).small())).child(scale_menu).into_any_element();
         // Format: "Custom" (DWTs come from the picker button); a picked DWT
         // lists {the DWT, Custom} and Custom detaches it (live z2, 2084).
         let noop: Act = std::rc::Rc::new(|_: &mut DrawingEditor, _: &mut Window, _: &mut Context<DrawingEditor>| {});
@@ -274,11 +274,11 @@ impl DrawingEditor {
             .ghost()
             .small()
             .w(px(26.))
-            .h(px(26.))
+            .h(noshape_ui::item_height(26.))
             .p_0()
             .border_1()
-            .border_color(gpui_kit::rgb(0xd3d7d9))
-            .rounded(px(0.))
+            .border_color(noshape_ui::role::border_frame())
+            .rounded_none()
             .map(noshape_ui::pane_button)
             .child(crate::assets::icon(&crate::assets::icon_path("title-block"), 18., cx))
             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.select_dwt(si, window, cx))))
@@ -351,18 +351,18 @@ impl DrawingEditor {
                 .collect();
             let start_label = if format.start == ZoneStart::TopLeft { "Start from top left" } else { "Start from bottom right" };
             let icon = |name: &str, cx: &App| div().flex_none().child(crate::assets::icon(name, 24., cx));
-            let len_field = |input: &Entity<InputState>| div().flex_1().min_w_0().border_b_1().border_color(gpui_kit::rgb(0xdddddd)).map(noshape_ui::input_box).child(Input::new(input).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).small()).into_any_element();
+            let len_field = |input: &Entity<InputState>| div().flex_1().min_w_0().border_b_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::input_box).child(Input::new(input).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).small()).into_any_element();
             let border = format.border;
-            let mut rows = vec![row("", h_flex().gap(px(4.)).child(icon("sheet-width", cx)).child(len_field(&st.width)).child(icon("sheet-height", cx)).child(len_field(&st.height)).into_any_element(), None).into_any_element()];
+            let mut rows = vec![row("", h_flex().gap(noshape_ui::spaced(4.)).child(icon("sheet-width", cx)).child(len_field(&st.width)).child(icon("sheet-height", cx)).child(len_field(&st.height)).into_any_element(), None).into_any_element()];
             // Zones only with the border (live2 drw-sheet-properties-custom-zones s9: Include border off hides them).
             if border {
                 rows.push(row("Zones", dropdown("sp-zone-start", start_label.into(), start_items).into_any_element(), None).into_any_element());
-                rows.push(row("", h_flex().gap(px(4.)).child(icon("zones-horizontal", cx)).child(div().flex_1().child(dropdown("sp-hzones", nx.to_string(), zone_items(false)))).child(icon("zones-vertical", cx)).child(div().flex_1().child(dropdown("sp-vzones", ny.to_string(), zone_items(true)))).into_any_element(), None).into_any_element());
+                rows.push(row("", h_flex().gap(noshape_ui::spaced(4.)).child(icon("zones-horizontal", cx)).child(div().flex_1().child(dropdown("sp-hzones", nx.to_string(), zone_items(false)))).child(icon("zones-vertical", cx)).child(div().flex_1().child(dropdown("sp-vzones", ny.to_string(), zone_items(true)))).into_any_element(), None).into_any_element());
             }
             rows.push(
                 div()
-                    .pl(px(8.))
-                    .py(px(6.))
+                    .pl(noshape_ui::spaced(8.))
+                    .py(noshape_ui::spaced(6.))
                     .child(crate::drawing_chrome::DrCheckbox::new("sp-border").label("Include border").checked(border).on_click(cx.listener(move |this, on: &bool, _, cx| {
                         let on = *on;
                         this.edit("Sheet border", cx, |d| d.sheets[si].format.border = on);
@@ -392,7 +392,7 @@ impl DrawingEditor {
                 .flex()
                 .items_center()
                 .justify_center()
-                .bg(gpui_kit::rgb(0xf0f0f0))
+                .bg(noshape_ui::role::surface_group())
                 .opacity(noshape_ui::faded(0.5))
                 .child(crate::assets::icon(&crate::assets::icon_path("link"), 16., cx))
                 .into_any_element(),
@@ -484,18 +484,18 @@ impl DrawingEditor {
                 // An imported model space (live drawing/970): only its Size,
                 // "Letter (8.50 x 11.00 Inches)", greyed and read-only.
                 .when(sheet.imported.as_ref().is_some_and(|m| m.model), |d| {
-                    d.child(v_flex().p(px(3.)).child(row("Size", div().opacity(noshape_ui::muted(0.5)).px(px(8.)).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).child("Letter (8.50 x 11.00 Inches)").into_any_element(), None)))
+                    d.child(v_flex().p(noshape_ui::spaced(3.)).child(row("Size", div().opacity(noshape_ui::muted(0.5)).px(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).child("Letter (8.50 x 11.00 Inches)").into_any_element(), None)))
                 })
                 .when(!sheet.imported.as_ref().is_some_and(|m| m.model), |d| d.child(
                     v_flex()
-                        .p(px(3.))
+                        .p(noshape_ui::spaced(3.))
                         .child(row("Scale", scale_field, None))
                         // (Live2 drw-sheet-properties-custom-zones s4: the Format list's tooltip.)
                         .child(row("Format", div().id("sp-format-tip").tooltip(crate::ui::tooltip("Select a DWT")).child(dropdown("sp-format", format_label, format_items)).into_any_element(), Some(dwt)))
                         // A DWT fixes the size (live z2 (1)): no Size row.
                         .when(sheet.dwt.is_none(), |d| d.child(row("Size", dropdown("sp-size", size_label, size_items).into_any_element(), None)))
                         .children(custom_rows)
-                        .child(row("Reference", div().when(unassigned, |d| d.text_color(gpui_kit::rgb(0xaaaaaa))).child(dropdown("sp-ref", ref_label, ref_items)).into_any_element(), link)),
+                        .child(row("Reference", div().when(unassigned, |d| d.text_color(noshape_ui::role::border_control())).child(dropdown("sp-ref", ref_label, ref_items)).into_any_element(), link)),
                 ))
                 .into_any_element(),
         )

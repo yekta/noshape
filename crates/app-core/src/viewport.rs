@@ -2564,7 +2564,7 @@ impl Viewport {
         if self.cube.is_none() || self.axis_masks.as_ref().is_some_and(|m| m.0 == scale) {
             return;
         }
-        let font = Font { weight: FontWeight::MEDIUM, ..font(crate::theme::ui_font()) };
+        let font = Font { weight: noshape_ui::medium(), ..font(crate::theme::ui_font()) };
         let label = |name: &'static str, rgb: u32| -> Option<noshape_render::overlay::AxisLabel> {
             use noshape_render::overlay::{Mask, SUBPIXEL_VARIANTS_X};
             let color: Hsla = gpui_kit::rgb(rgb).into();
