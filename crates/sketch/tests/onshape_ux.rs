@@ -56,6 +56,49 @@ fn an_l_profiles_new_height_keeps_its_left_free_upright() {
     }
 }
 
+/// The same profile lying, its width typed: the free level line further left keeps its length, the other takes the
+/// change, whichever is higher or drawn first (live2 hm1226-lprof-lieslow, -lieshigh, -lierev, -liemir).
+#[test]
+fn a_lying_l_profiles_new_width_keeps_its_left_free_level_line() {
+    let low = [(0.0, 0.0), (0.0, 60.0), (8.2433, 60.0), (8.2433, 8.1), (40.09, 8.1), (40.09, 0.0)];
+    let high = [(0.0, 0.0), (0.0, 10.0), (29.86, 10.0), (29.86, 50.0), (40.0, 50.0), (40.0, 0.0)];
+    let reversed = [(0.0, 0.0), (40.09, 0.0), (40.09, 8.1), (8.2433, 8.1), (8.2433, 60.0), (0.0, 60.0)];
+    let mirrored = [(0.0, 0.0), (40.09, 0.0), (40.09, 60.0), (32.13, 60.0), (32.13, 8.1), (0.0, 8.1)];
+    // (corners, the line the height is typed on, the one the width is typed on, the inner upright, where it stands at 45 and 35)
+    for (name, corners, tall, wide, inner, live) in [
+        ("low", low, 0, 5, 2, [8.2433, 8.2433]),
+        ("high", high, 0, 5, 2, [29.86, 29.86]),
+        ("reversed", reversed, 5, 0, 3, [8.2433, 8.2433]),
+        ("mirrored", mirrored, 1, 0, 3, [32.13, 32.13]),
+    ] {
+        for (width, live) in [45.0, 35.0].into_iter().zip(live) {
+            let mut sk = Sketch::new();
+            let at = |i: usize| v(corners[i % 6].0, corners[i % 6].1) * 1e-3;
+            let lines: Vec<EntityId> = (0..6).map(|i| sk.add_line(at(i), at(i + 1))).collect();
+            let origin = sk.add_point(v(0.0, 0.0));
+            sk.add_constraint(ConstraintKind::Fix { entity: origin }).unwrap();
+            for i in 0..6 {
+                let (_, end) = sk.endpoints(lines[i]).unwrap();
+                let (start, _) = sk.endpoints(lines[(i + 1) % 6]).unwrap();
+                sk.add_constraint(ConstraintKind::Coincident { a: end, b: start }).unwrap();
+                let level = (at(i).y - at(i + 1).y).abs() < 1e-9;
+                sk.add_constraint(if level { ConstraintKind::Horizontal { a: lines[i], b: None } } else { ConstraintKind::Vertical { a: lines[i], b: None } }).unwrap();
+            }
+            let (start, _) = sk.endpoints(lines[0]).unwrap();
+            sk.add_constraint(ConstraintKind::Coincident { a: start, b: origin }).unwrap();
+            let mut length = |i: usize| sk.add_constraint(ConstraintKind::Length { curve: lines[i], value: at(i).distance(at(i + 1)) }).unwrap();
+            length(tall);
+            let typed = length(wide);
+            assert!(sk.solve().is_solved());
+            sk.set_dimension_value(typed, width * 1e-3).unwrap();
+            let opts = sk.dimension_edit_options(typed);
+            assert!(sk.solve_with(&opts).is_solved());
+            let x = match sk.curve(lines[inner]) { Some(Curve2::Line { a, .. }) => a.x * 1e3, _ => panic!("a line") };
+            assert!((x - live).abs() < 1e-3, "{name} at {width}: the inner upright at {x}, live {live}");
+        }
+    }
+}
+
 /// Live maker-tangent-to-used-arc s16: a circle Tangent to a corner arc (centre (8, 8), r 8, 180°–270°) from beyond
 /// the arc's open side moves through its centre to touch the quarter from inside, its radius kept (centre (4.44, 4.53));
 /// beside the quarter it touches it from outside, as before.
