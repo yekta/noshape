@@ -192,7 +192,8 @@ def film():
 # 1. The installed release and a document, then the app started as a user starts it.
 v = subprocess.run([args.exe, "--version"], capture_output=True, text=True, timeout=120).stdout.strip()
 say(f"installed: {v}; updating to v{args.want}")
-if args.want in v.split():
+fresh = args.want in v.split()
+if fresh and not os.environ.get("NOSHAPE_CHECK_FRESH"):
     fail(f"v{args.want} is installed already: nothing to update")
 if os.path.exists(args.doc):
     fail(f"{args.doc} exists already: the check makes its own document")
@@ -240,6 +241,9 @@ before = look("before")
 say(f"before the update: {before['features']}, {before['bodies']}, {len(before['views'])} views")
 if len(before["features"]) < 4 or not before["bodies"] or not before["views"] or any(s != "Ok" for _, s in before["features"]):
     fail("the previous release doesn't show its own document right")
+if fresh:  # qa-os.yml: the newest release itself installed, nothing to update
+    say(f"OK: v{args.want} installed, its part and drawing shown")
+    sys.exit(0)
 
 # 3. Found on GitHub, downloaded and verified (the card says "Updated - restart to finish").
 wait_for([f"found {args.want}", f"verified {args.want}"], args.find_minutes, stop=[f"refused {args.want}", "manual:"])

@@ -13,7 +13,7 @@ on:
         description: 'Build this branch/commit from source instead of a release'
         required: false
       update_from:
-        description: 'Install this older release on all three systems and let it update itself to the newest one (e.g. 0.4.113)'
+        description: 'Install this older release on all three systems and let it update itself to the newest one (e.g. 0.4.113); the newest one itself: only its install, a part and a drawing'
         required: false
       uiparity:
         description: 'ui-parity scenarios to run instead of the folder links (space-separated names)'
@@ -37,6 +37,7 @@ jobs:
     timeout-minutes: 60
     env:
       NOSHAPE_CHECK_FILM: '1'
+      NOSHAPE_CHECK_FRESH: '1'
     strategy:
       fail-fast: false
       matrix:
