@@ -2502,9 +2502,6 @@ impl AssemblyView {
         let movable = !suppressed && mate.as_ref().is_some_and(|mt| mt.mate_type.dof() > 0 && !matches!(mt.mate_type, MateType::Tangent | MateType::Width));
         if let Some(mt) = &mate {
             m.push(MenuEntry::Sep);
-            if movable && !np_editing {
-                m.push(item("Reset", move |t, _, cx| t.reset_mate(id, cx)));
-            }
             let keys: Vec<&'static str> = noshape_model::assembly::eval::limit_keys(mt.mate_type).iter().copied().filter(|k| *k != "cone" && mt.limits.iter().any(|(x, _)| x == k)).collect();
             if !keys.is_empty() {
                 let mut children = Vec::new();
@@ -2513,6 +2510,9 @@ impl AssemblyView {
                     children.push(item(noshape_model::assembly::eval::limit_label(k, true), move |t, _, cx| t.apply_limit_position(id, k, true, cx)));
                 }
                 m.push(MenuEntry::Sub { label: "Apply limit position".into(), children });
+            }
+            if movable && !np_editing {
+                m.push(item("Reset", move |t, _, cx| t.reset_mate(id, cx)));
             }
             m.push(MenuEntry::Sep);
             let hidden = mt.hidden || !self.show_mates;
@@ -3785,6 +3785,17 @@ impl AnimState {
     pub fn angular(&self) -> bool {
         self.dof == 0
     }
+
+    /// The dialog's Current value, empty until played. Live: the needed decimals only, a space, the unit ("3.6 deg"; no °).
+    pub fn current_text(&self, units: &noshape_units::UnitPrefs) -> String {
+        if !self.played {
+            return String::new();
+        }
+        if self.angular() {
+            return format!("{} deg", trim_number(self.current.to_degrees()));
+        }
+        format!("{} {}", trim_number(self.current / units.si_factor(noshape_units::Dim::LENGTH)), units.length.symbol())
+    }
 }
 
 /// A mate's degrees of freedom in live's Animate chooser order (shared
@@ -4097,15 +4108,7 @@ impl AssemblyView {
         let Some(a) = &self.anim else { return div().into_any_element() };
         let Some(m) = self.assembly(cx).and_then(|x| x.mate(a.mate).cloned()) else { return div().into_any_element() };
         let units = self.units(cx);
-        // Live: the needed decimals only, a space, the unit ("3.6 deg"; no °).
-        let current = if !a.played {
-            String::new()
-        } else if a.angular() {
-            format!("{} deg", trim_number(a.current.to_degrees()))
-        } else {
-            let f = units.si_factor(noshape_units::Dim::LENGTH);
-            format!("{} {}", trim_number(a.current / f), units.length.symbol())
-        };
+        let current = a.current_text(&units);
         let (playing, pb, dof, reversed) = (a.playing, a.playback, a.dof, a.dir < 0.0);
         let dofs = anim_dofs(m.mate_type);
         let chosen = a.chosen;
@@ -4213,6 +4216,7 @@ impl AssemblyView {
                 .hover(|d| d.bg(pal.panel_hover))
                 .when(on, |d| d.bg(pal.panel_active))
                 .tooltip(crate::ui::tooltip(tip))
+                .map(|d| crate::ui_script::mark(d, || format!("button:{tip}")))
                 .child(crate::ui::glyph(icon, 20., pal.text))
         };
         body = body

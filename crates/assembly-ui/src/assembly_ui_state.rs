@@ -1057,7 +1057,8 @@ impl AssemblyView {
                 let axis = ["z", "x", "y", "z"][a.dof.min(3)];
                 format!("{} - {axis} - {}", if a.dof == 0 { "⟳" } else { "↹" }, m.name)
             });
-            let current = json!({ "label": "Current value", "kind": "number", "text": " ", "state": "disabled" });
+            let value = Some(a.current_text(&self.units(cx))).filter(|v| !v.is_empty()).unwrap_or_else(|| " ".into());
+            let current = json!({ "label": "Current value", "kind": "number", "text": value, "state": "disabled" });
             out.push(closing("Animate mate", vec![
                 query("Mate DOF to animate", dof.into_iter().collect(), true, false),
                 number(json!("Start value"), quantity(&a.start)),

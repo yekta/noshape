@@ -6163,6 +6163,59 @@ fn the_animate_dialog_reads_reciprocate_and_its_icon_reverses_the_playback(cx: &
     assert_eq!(undo(cx), (true, false), "Undo back once it is closed (s25)");
 }
 
+/// Live (asm433-slider-animate-limits, asm433-rev-animate-play): a mate with limits has "Apply limit position" above
+/// "Reset"; the dialog's Current value reads as recorded once Play is pressed and stays at Stop; × puts the parts back.
+#[gpui::test]
+fn a_limited_mates_menu_and_the_animate_dialogs_buttons_are_lives(cx: &mut TestAppContext) {
+    let path = pattern_document(cx, "anim-play");
+    {
+        let mut ctx = Ctx::new();
+        call(&mut ctx, "document_open", json!({ "path": path.to_str().unwrap() }));
+        let face = |ctx: &mut Ctx, i: &str, z: i32| call(ctx, "assembly_entities", json!({ "instance": i, "kind": "faces", "normal": [0, 0, z] }))["faces"][0]["id"].clone();
+        let (a, b) = (face(&mut ctx, "Part 2 <1>", -1), face(&mut ctx, "Part 1 <1>", 1));
+        call(&mut ctx, "assembly_mate", json!({ "type": "revolute", "limits": { "rz": { "min": "0 deg", "max": "90 deg" } }, "a": { "instance": "Part 2 <1>", "entity": a }, "b": { "instance": "Part 1 <1>", "entity": b } }));
+    }
+    let (window, view) = open_assembly_with_front(cx, &path);
+    let menu = cx.update(|cx| view.update(cx, |v, cx| {
+        let id = v.assembly(cx).unwrap().mates[0].id;
+        labels(&v.mate_menu(id, cx))
+    }));
+    assert_eq!(menu[..6], ["Rename", "Edit…", "—", "Apply limit position ▸", "Reset", "—"], "{menu:?}");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_animation(w, cx))).unwrap();
+    draw(cx, window);
+    let current = |cx: &mut TestAppContext| {
+        let state = cx.update(|cx| view.read(cx).ui_state(cx));
+        state["dialog"]["fields"].as_array().unwrap().iter().find(|f| f["label"] == "Current value").unwrap()["text"].as_str().unwrap().to_string()
+    };
+    let click = |cx: &mut TestAppContext, s: &'static str| {
+        let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(s).unwrap_or_else(|| panic!("{s} not drawn")).center();
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, gpui_kit::Modifiers::default());
+        draw(cx, window);
+    };
+    let places = |cx: &mut TestAppContext| cx.update(|cx| format!("{:?}", view.read(cx).result.solved.placements));
+    let before = places(cx);
+    assert_eq!(current(cx), " ", "nothing before Play");
+    click(cx, "anim-play");
+    for _ in 0..3 {
+        cx.executor().advance_clock(std::time::Duration::from_millis(20));
+        cx.run_until_parked();
+    }
+    let shown = current(cx);
+    assert!(shown.strip_suffix(" deg").is_some_and(|v| v.parse::<f64>().is_ok_and(|v| v > 0.)), "the value as it plays: {shown:?}");
+    click(cx, "anim-stop");
+    let (stopped, moved) = (current(cx), places(cx));
+    assert_ne!(moved, before, "the part stands where Stop caught it");
+    cx.executor().advance_clock(std::time::Duration::from_millis(200));
+    cx.run_until_parked();
+    assert_eq!((current(cx), places(cx)), (stopped, moved), "Stop holds it");
+    click(cx, "anim-close");
+    // The document is evaluated again 10 ms later.
+    cx.executor().advance_clock(std::time::Duration::from_millis(20));
+    cx.run_until_parked();
+    assert!(cx.update(|cx| view.read(cx).anim.is_none()), "× closed the dialog");
+    assert_eq!(places(cx), before, "and put the part back");
+}
+
 /// Live2 mates.json named_positions_panel (17:18): an assembly without named positions opens the panel on the how-to
 /// text, its "Learn more about assembly named positions." link under it and "Add named position" in the footer; a click
 /// there makes "Named position 1" and the how-to text goes.

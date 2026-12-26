@@ -6526,7 +6526,7 @@ impl AssemblyView {
                     .child(if plain_close {
                         // Live (dom dialog-animate): an 11 px #333 × at opacity .5; the icon
                         // itself carries .58, so .86 here.
-                        Button::new(id).ghost().child(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333))).opacity(0.86).w(px(28.)).h(px(28.)).p_0().rounded(px(0.)).on_click(close)
+                        Button::new(id).debug_selector(move || id.into()).ghost().child(crate::ui::glyph("close", 21., gpui_kit::rgb(0x333333))).map(|b| crate::ui_script::mark(b, || "button:close".into())).opacity(0.86).w(px(28.)).h(px(28.)).p_0().rounded(px(0.)).on_click(close)
                     } else {
                         Button::new(id).ghost().child(svg().path(icon_path("dialog-cancel")).size(px(24.)).text_color(pal.cancel)).w(px(28.)).h(px(28.)).p_0().rounded(px(0.)).on_click(close)
                     }),

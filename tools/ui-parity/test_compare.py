@@ -428,3 +428,14 @@ twice = {"sketch": {"constraints": ["COINCIDENT", "COINCIDENT", "COINCIDENT"], "
 run.normalize_live(twice)
 assert twice["sketch"] == {"constraints": ["COINCIDENT", "COINCIDENT"]}, twice
 assert run.first_difference(twice, {"sketch": {"constraints": ["COINCIDENT"]}}) is not None
+
+# A mate being animated is read at another moment in each app; its unit, and whether it plays at all, still count.
+def _anim(text, x):
+    return {"dialog": {"title": "Animate mate", "fields": [{"label": "Current value", "text": text}]},
+            "assembly": {"instances": [{"name": "A", "fixed": True, "transform": [0]}, {"name": "B", "fixed": False, "transform": [x]}]}}
+
+
+for _live, _ours, _same in (("334.8 deg", "93.6 deg", True), ("334.8 deg", "93.6 mm", False), ("334.8 deg", " ", False), (" ", " ", False)):
+    a, b = _anim(_live, 1), _anim(_ours, 2)
+    run.same_animation_moment(a, b)
+    assert (a == b) == _same, (_live, _ours, b)

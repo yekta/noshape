@@ -2183,6 +2183,28 @@ def created_feature_owner(a, b):
             y["owner"] = "Sketch"
 
 
+def animation_value(state):
+    dialog = (state or {}).get("dialog")
+    if not isinstance(dialog, dict) or dialog.get("title") != "Animate mate":
+        return None
+    return next((f for f in dialog.get("fields") or [] if isinstance(f, dict) and f.get("label") == "Current value" and str(f.get("text") or "").strip()), None)
+
+
+def same_animation_moment(a, b):
+    """A mate being animated, or stopped, stands wherever the reading or the Stop caught it (live asm433-rev-animate-play:
+    334.8, 93.6, 264, 187.2 deg at four readings): once both have played, ours takes live's value (the unit is compared)
+    and the moving parts' places."""
+    va, vb = animation_value(a), animation_value(b)
+    if not va or not vb or str(va["text"]).split()[-1] != str(vb["text"]).split()[-1]:
+        return
+    vb["text"] = va["text"]
+    rows = lambda s: [r for r in ((s.get("assembly") or {}).get("instances") or []) if isinstance(r, dict)]
+    places = {r.get("name"): r.get("transform") for r in rows(a) if not r.get("fixed")}
+    for r in rows(b):
+        if not r.get("fixed") and r.get("name") in places:
+            r["transform"] = places[r["name"]]
+
+
 def sorted_child_rows(fields):
     out, run = [], []
     for f in fields + [None]:
@@ -3039,6 +3061,7 @@ def compare(live, ours, whole_document=True):
                 for pn in side.get("panels") or []:
                     if isinstance(pn, dict):
                         pn["text"] = timed(pn.get("text"))
+        same_animation_moment(a, b)
         # Live lists a studio's child rows (Insert Variable Studio's variables) in a different order on each run.
         for side in (a, b):
             if isinstance(side.get("dialog"), dict) and isinstance(side["dialog"].get("fields"), list):
