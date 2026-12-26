@@ -1,5 +1,13 @@
 # design: current state (2026-12-26 15:05 UTC)
 
+## STATE 15:12 UTC (wins over the 15:05 state)
+- **The old screens stack would have FAILED to land**: ops `coverage::every_menu_item_is_listed` misses `partStudio:Workspace precision` (the sketch tolerance
+  menu now uses OsMenuItem). Line added in `design-merge`; stack made anew on main `588f363081`: **`design-screens-land` = `bcf9fe8d4c`** (six commits, same tree).
+  The full Mac tests had not covered ops. The replay branch `agent/design-screens` doesn't need the line (no look). mtm's 2,371 don't include it either.
+- **sw3 read** (switch `ba77f4c074`): theme, app-core, start-ui, drawing-ui tests green; 3 warnings (redundant closure) and 3 failed tests, all in
+  theming_tests.rs (the button is "button:Save theme" when the page stands alone): fixed, NOT run again. Rebased: **switch = `bcf9fe8d4c`**, parked/design-switch.
+  NEXT: `sw3.sh` again as one ticket on ymini2 (clippy; preferences-ui, ops coverage), with `UPDATE_DOCS=1` for ops coverage (docs/AGENT_API.md, copy back), scene and app tests.
+
 ## STATE 15:05 UTC (wins over everything below)
 - **Screens: full tests green (2,371 passed, 0 failed), clippy clean**, of the old stack `61428ca35a`. That stack was made from a merge one main older than its
   base and would have undone main's docs/TICKETS.md and docs/handoff/core.md: **made anew on main `66663c4177`: `design-screens-land` = `ce80cc5c47`**, six
