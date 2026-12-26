@@ -7,7 +7,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-26 10:18 UTC)
+## RESUME HERE (2026-12-26 11:26 UTC)
 
 **v0.4.116 = e69cb64671 is out (05:48), GO on Linux, macOS and Windows.** Its baselines are complete (`bash bin/start117.sh check` says ready).
 
@@ -15,15 +15,16 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 1. **Move face: done, GO (lead 11:06).** core-mf4 is on main (7fd7f7a8a6, 11:02; the parts code of 848eac7f, which was measured): all four rules hold at 0.1, 1 and 3 mm, the revert isn't needed. Tickets MOVE-FACE-WRONG-BODIES (closed; holds the list of deliberate changes and the line
    for the release notes), MOVE-FACE-SLOWER-SECOND-WAY, MOVE-FACE-HANGS-3MM. **Play the 844 again (bin/mfall.sh <full sha> <tag>, 1 mm) only if the kernel or Move face changes after 7fd7f7a8a6.** core's kernel test for Windows, skasm's b11, look's 3D colours, psui's drawing fixes, perhaps
    design's screens and look's rules still come before 12:30; none should change a body. A later rail-fix CLI and the session fix (MOVE-FACE-SESSION) are for 05:00: the rail (-100, 0.0036, 3.1922) out should have 61 faces and about v0.4.116's time.
-2. **First look at main 2c61d0be87: finished, nothing worse than v0.4.116** (shapes too: 252 documents, 18,168 bodies, 0 differ; the private five run with the cut); knurls 7 of 7).
-3. **Early round on main ac1c0d75** (psui-next2, skasm's store fix; unit qa-early117): the whole Classic check on vibe2 (six tickets; suites/oldlook/ac1c0d75.txt) and must-117 on spark (155 takes, three tickets; suites/main1224/ac1c0d75-must117.txt).
-   If nothing after it changes a picture, bin/lookof.sh takes the Classic result for the named commit.
-4. **spark:** qa-verify116b (DRW-ESC-ENDS-TOOL, ERR-SEL-RED-ALL-INPUTS; suites/main1224/63a93a01-verify116b.txt) and qa-edgeshort (tmp-em/edgeshort.txt: 9092bc31 should miss, 0f18f2f7 and v0.4.116 pass; then a line in docs/TESTS.md).
+2. **First look at main 2c61d0be87: finished, nothing worse than v0.4.116** (shapes too: 252 documents, 18,168 bodies, 0 differ; the private five run with the cut; knurls 7 of 7).
+3. **Round on main deffe82b (b11 and core-mf4 in; lead 11:08, 11:21).** spark: unit qa-b11takes queues five tickets once the app is built there: b11first (1), mustA (2), mustB (2); results suites/main1224/deffe82b-<name>.txt. They go right after design's r2.
+   **Send the lead the ticket numbers when the alert "b11 takes deffe82b: queued" comes.** b11first and mustA are needed before the tag; mustB only stops the publishing if it finds something serious. The Mac: unit qa-b11shapes builds the CLI and compares the 252 documents' shapes with v0.4.116 (b11 changed the sketch solver); compat/deffe82b-shapes-final.txt.
+   The ac1c0d75 round is withdrawn (Classic's parts 1 and 3 found nothing new). The **whole** Classic check runs once, on the named commit, no LOOKOF: order.a (118 takes design and look didn't compare, sketch scenes first), then order.b; about 21 minutes a part, six parts.
+4. **At the very end on spark:** verify116b again (DRW-ESC-ENDS-TOOL, ERR-SEL-RED-ALL-INPUTS): `bin/sparktakes.sh 63a93a012b main5f8c9be3 verify116b suites/main1224/verify2.list 1`. The short edge take is played by lastround117.sh (9092bc31 should miss, 0f18f2f7 passes; then a line in docs/TESTS.md).
 5. **Old rows:** done today with v0.4.116: 11 more, the old fillet speed rows measured again (only the impeller's four are left), rings-loft's edits. Next: takes of the open "to verify" rows when spark has room.
 
 The Mac: a move v0.4.116 never ends (cf-transform-pattern) needs a limit in every script; tmp-prof/mfx.py has 90 s now. ssh cut off by a timeout leaves the remote run going: look for it (`ps`, parent 1).
 
-**17:00 cut:** `bash bin/start117.sh check`; `python3 tmp-em/mk117.py; python3 tmp-em/mk117b.py`; `bash bin/start117.sh <sha> <CI>`. It starts everything: samekern, corpora (up to 6 processes), private documents on vibe2, Mac against Linux, times, Shell picks, fillets, loopcheck, triadcheck, tooltips, the whole Classic check, the short edge take, asmopen.
+**17:00 cut:** one command: `DRY=1 MUST=all bash bin/go117.sh <full sha>` shows what changed since deffe82b, then `MUST=all|none|drw bash bin/go117.sh <full sha> <CI>` (none = must-117 of deffe82b counts, only look, design or tests landed since; drw = the drawing takes again). By hand: linshell117.sh, the private documents, mfall.sh if it says the parts code changed there. It starts everything: samekern, corpora (up to 6 processes), private documents on vibe2, Mac against Linux, times, Shell picks, fillets, loopcheck, triadcheck, tooltips, the whole Classic check, the short edge take, asmopen.
 | land | what is checked for it |
 |---|---|
 | core-regr | Ok to Error over the corpora, fillet picks, never43, sizes |
