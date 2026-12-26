@@ -13951,6 +13951,48 @@ void refit_loose_pcurves(const TopoDS_Shape& r, const TopoDS_Shape& solid)
 
 thread_local uint32_t t_slab_redos = 0;
 
+// What a union of `tools` has to intersect, for the debug output: its faces, and the pairs of two tools' faces whose
+// boxes meet by how many of the two are free-form (0, 1, 2); the free-form pairs' spans too.
+std::string union_work(const ShapeList& tools)
+{
+  struct F
+  {
+    int     tool;
+    bool    free;
+    int     spans;
+    Bnd_Box box;
+  };
+  std::vector<F> faces;
+  int            k = 0;
+  for (const TopoDS_Shape& x : tools)
+  {
+    for (TopExp_Explorer e(x, TopAbs_FACE); e.More(); e.Next())
+    {
+      const BRepAdaptor_Surface a(TopoDS::Face(e.Current()), true);
+      F                         f{k, a.GetType() > GeomAbs_Torus, 1, Bnd_Box()};
+      if (f.free)
+        f.spans = std::max(1, a.NbUIntervals(GeomAbs_C1)) * std::max(1, a.NbVIntervals(GeomAbs_C1));
+      BRepBndLib::Add(e.Current(), f.box);
+      faces.push_back(f);
+    }
+    ++k;
+  }
+  long   n[3] = {0, 0, 0};
+  double spans = 0;
+  for (size_t i = 0; i < faces.size(); ++i)
+    for (size_t j = i + 1; j < faces.size(); ++j)
+      if (faces[i].tool != faces[j].tool && !faces[i].box.IsOut(faces[j].box))
+      {
+        const int free = static_cast<int>(faces[i].free) + static_cast<int>(faces[j].free);
+        ++n[free];
+        if (free != 0)
+          spans += double(faces[i].spans) * faces[j].spans;
+      }
+  char b[160];
+  std::snprintf(b, sizeof b, "tools %d faces %zu pairs %ld %ld %ld spans %.0f", k, faces.size(), n[0], n[1], n[2], spans);
+  return b;
+}
+
 bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t,
               double sign, Built& out)
 {
@@ -15026,6 +15068,8 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
   // (OCCT's union of slabs among free-form faces' serves the second round too, unless the first one's unify broke it in
   // place: motor-mount-jack at 1 mm fused its 30 twice, 13 s each, and ran into the time limit on a busy Mac.)
   std::optional<std::pair<TopoDS_Shape, HHist>> occts;
+  if (dbg && !pocket && tools.Extent() > 1)
+    std::fprintf(stderr, "slabs: union work %s\n", union_work(tools).c_str());
   for (const QuickWhich which : {QuickWhich::Either, QuickWhich::Occt})
   {
     bool our_union = false;
