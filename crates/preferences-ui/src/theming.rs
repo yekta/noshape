@@ -218,7 +218,6 @@ impl ThemingPrefsView {
     fn option(&self, choice: Choice, on_click: impl Fn(&mut Self) + 'static, cx: &mut Context<Self>) -> Div {
         let Choice { id, section, label, note, on, enabled, extra } = choice;
         crate::ui_script::set_section(section);
-        let grey = if noshape_scene::palette::is_dark() { 0xbbbbbb } else { 0x777777 };
         v_flex()
             .when(!enabled, |d| d.opacity(noshape_ui::greyed(0.65)))
             .child(
@@ -249,7 +248,7 @@ impl ThemingPrefsView {
                     .pl(noshape_ui::under_name(22., 14., 8.))
                     .pt(noshape_ui::room(2.))
                     .text_size(noshape_ui::text_step(12.))
-                    .text_color(gpui_kit::rgb_static(grey))
+                    .text_color(crate::prefs_general::note_grey())
                     .map(noshape_ui::page_note)
                     .map(|d| match note {
                         Ok(note) => d.child(note),

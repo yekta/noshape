@@ -274,8 +274,24 @@ Dark is empty where it is as in Light.
 | `surface.panel` | Panels, toolbars, feature dialogs. | `white` | `grey.850` |
 | `surface.raised` | Menus, popovers, modal dialogs. | `white` | `grey.800` |
 | `surface.control` | Fields, dropdowns, the track of segmented tabs. | `grey.100` | `grey.800` |
+| `surface.band` | The head of a table or of a group of rows. | `surface.control` |  |
+| `surface.well` | A box set into a panel: a picture's ground, a list's empty part. | `surface.control` |  |
+| `surface.quiet` | A page's ground beside its cards, a field that can only be read. | `surface.control` |  |
 | `surface.tooltip` | The fill of tooltips. | `surface.raised` |  |
 | `surface.backdrop` | Over the window behind a modal dialog. | `black / opacity.backdrop` |  |
+| `surface.switched` | A button that is switched on. | `accent.soft` |  |
+| `surface.picking` | A field that takes what is picked next. | `accent.soft` |  |
+| `surface.strip` | The strip with a table's row and column names. | `surface.control` |  |
+| `surface.bar` | The bar at the top of a drawing's panel. | `surface.control` |  |
+| `surface.group` | The head of a group in a long list. | `surface.control` |  |
+| `surface.choice` | A row under the pointer in the lists of the Release and Export forms. | `surface.control` |  |
+| `surface.tool-on` | A tool that is switched on in a drawing's panel. | `surface.control` |  |
+| `surface.callout` | The box with a hint at the top of a drawing's panel. | `accent.soft` |  |
+| `surface.chip` | The name tag of what was picked in a drawing's form. | `accent.soft` |  |
+| `surface.info` | A box that explains something. | `accent.soft` |  |
+| `surface.next` | The line of a drawing's panel that says what to pick next. | `accent.soft` |  |
+| `surface.stripe` | Every second row of a long table, and the ground of a list of pages. | `surface.panel` |  |
+| `surface.drop` | The fill of a mark that shows where a dragged row goes. | `accent.soft` |  |
 
 ### state
 
@@ -295,9 +311,24 @@ Fills laid on a surface.
 | `text.primary` | Everything that is read first. | `grey.900` | `grey.100` |
 | `text.secondary` | Notes, units, labels beside a value. | `grey.700` | `grey.300` |
 | `text.faint` | Placeholders, counts, rolled-back features. | `grey.600` | `grey.400` |
+| `text.label` | The name of a setting, a dialog's explanations. | `text.secondary` |  |
+| `text.hint` | A field's hint, a small mark beside a text. | `text.faint` |  |
+| `text.quiet` | Units, dates and other words that stand back. | `text.faint` |  |
 | `text.on-accent` | On `accent.fill` and the other solid tones. | `white` | `grey.900` |
 | `text.selected` | On `state.selected`. | `blue.800` | `blue.200` |
 | `text.link` | What opens something when clicked. | `blue.600` | `blue.200` |
+| `text.action` | Text that does something: "Learn more", a name that opens a list. | `accent.text` |  |
+| `text.invalid` | What is wrong with a value, beside its field. | `danger.text` |  |
+| `text.mark` | A dropdown's arrow, a slider's track, a short line between two fields. | `text.faint` |  |
+| `text.strong` | Text at full strength: what was typed, and the arrow beside it. | `text.primary` |  |
+| `text.refused` | The cross on a value that is refused. | `danger.text` |  |
+| `text.missing` | What an export still needs, and the outline of its field. | `danger.text` |  |
+| `text.caption` | The line under a preview, and the signs of the drawing's panels. | `text.secondary` |  |
+| `text.sign` | The small signs between a drawing panel's rows. | `text.faint` |  |
+| `text.info` | The text in a box that explains something. | `accent.text` |  |
+| `text.rounding` | The small signs for a value's precision and tolerance. | `accent.fill` |  |
+| `text.heading` | The name of a drawing panel's table and what it holds. | `text.secondary` |  |
+| `text.unit` | A unit or a remark beside a value. | `text.faint` |  |
 
 ### icon
 
@@ -323,7 +354,26 @@ What an icon file's roles are drawn in.
 |---|---|---|---|
 | `border.subtle` | Dividers and panel outlines. | `grey.150` | `grey.700` |
 | `border.control` | A control's outline, where it says that something is a control. | `grey.500` |  |
+| `border.field` | Around a field or a table. | `border.subtle` |  |
+| `border.divider` | Between the parts of a dialog. | `border.subtle` |  |
+| `border.frame` | Around a box that holds a list. | `border.subtle` |  |
 | `border.focus` | With the keyboard's focus. | `blue.500` | `blue.400` |
+| `border.rule` | The line under a dialog's head and above its buttons. | `border.subtle` |  |
+| `border.pane` | The line beside a dialog's list of folders, and a small label's fill. | `border.subtle` |  |
+| `border.strong` | Around a box that has to stand out from its panel. | `text.faint` |  |
+| `border.related` | Round what belongs to the thing under the pointer. | `accent.outline` |  |
+| `border.editing` | Round what is being edited in place, and beside warnings that stay. | `warning.fill` |  |
+| `border.switched` | Around a drawing panel's button that is switched on. | `text.faint` |  |
+| `border.picked` | Around a list of what has been picked in the view. | `border.control` |  |
+| `border.search` | Around a search field that is joined to its list. | `border.control` |  |
+| `border.info` | Around a box that explains something. | `accent.outline` |  |
+| `border.warning` | Around a box that warns, and what is out of date. | `warning.outline` |  |
+| `border.pane-active` | Around the active part of a drawing's panel, and its title. | `accent.fill` |  |
+| `border.tick` | Around and in a tick box that is on. | `accent.fill` |  |
+| `border.swatch` | Around a colour that can be picked, and a box with a list of settings. | `border.control` |  |
+| `border.row` | Between the rows of a table in a drawing's panel. | `border.subtle` |  |
+| `border.tick-off` | Around a tick box that is off. | `border.control` |  |
+| `border.ruler` | Around the drawing editor's rulers. | `text.secondary` |  |
 
 ### action
 
@@ -530,8 +580,77 @@ Dialog headers, large tiles' foot. One size of an item: height, rounding, side r
 | `size.icon` | Icon size. | `size.md.icon` |  |
 | `size.icon-tool` | A tool's icon in the toolbar. | `24` |  |
 | `size.border` | Outline width. | `1` |  |
+| `size.border-strong` | The thick line under the tab in use, and where something dragged goes. | `2` |  |
 | `size.focus-ring` | Focus: ring width. | `2` |  |
 | `size.item-gap` | Between the hover, pressed and selected shapes of neighbours; only drawn, their hit areas meet. | `2` |  |
+
+### width
+
+How wide things are that many places share, in points.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `width.slot-sm` | The column of a list's tick, arrow or cross. | `20` |  |
+| `width.slot-md` | The same column where the sign is a small button. | `24` |  |
+| `width.slot-lg` | The same column where the sign stands with room on both sides. | `28` |  |
+| `width.field-xs` | A field for a number of two or three digits. | `60` |  |
+| `width.field-sm` | A field for a number with its unit. | `80` |  |
+| `width.field-md` | A field for a longer number, and a short dropdown. | `100` |  |
+| `width.field-lg` | A field for a word, and a dropdown. | `120` |  |
+| `width.field-xl` | A field for a few words. | `150` |  |
+| `width.field-wide` | A field that stands by itself in a small dialog: a name. | `220` |  |
+| `width.setting` | A dropdown at the end of a setting's line. | `130` |  |
+| `width.label-sm` | The names at the left of a dialog's settings: short ones. | `90` |  |
+| `width.label-md` | Such names in one or two words. | `100` |  |
+| `width.label-lg` | Such names in several words. | `120` |  |
+| `width.column` | A column of a table the user fills in. | `140` |  |
+| `width.pane` | A list that opens beside a dialog, a dialog's left side, a small dialog. | `300` |  |
+| `width.slot-xs` | The column of a small arrow alone. | `12` |  |
+| `width.popup` | A menu of long names, a small panel over the view. | `250` |  |
+| `width.panel` | A panel that hangs from a button: notifications, the advanced search. | `360` |  |
+| `width.form` | The left part of a release's page: its fields. | `380` |  |
+| `width.panel-wide` | A panel of tables: mass properties, the sheets to choose from. | `440` |  |
+| `width.finder` | The boxes that find a tool or a part. | `600` |  |
+| `width.finder-list` | A finder's left column. | `198` |  |
+| `width.page` | How wide a page of settings grows at most. | `1000` |  |
+
+### window
+
+How big windows open, in points.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `window.page-width` | Preferences, company settings, shortcuts: how wide the window opens. | `1280` |  |
+| `window.page-height` | How high it opens. | `900` |  |
+| `window.document-width` | A document's window: how wide it opens. | `1440` |  |
+| `window.document-height` | How high it opens. | `900` |  |
+| `window.least-width` | No smaller than this, however it is dragged. | `900` |  |
+| `window.least-height` | No lower than this. | `560` |  |
+
+### picture
+
+Pictures of parts, tabs and documents, in points.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `picture.width` | A picture in a list, how wide. | `70` |  |
+| `picture.height` | A picture in a list, how high. | `40` |  |
+| `picture.large-width` | The picture of one part or tab in a dialog, how wide. | `240` |  |
+| `picture.large-height` | The picture of one part or tab in a dialog, how high. | `136` |  |
+
+### glyph
+
+The sides of small drawings that stand outside a button or a row, in points.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `glyph.dot` | A dot: something is new, out of date, chosen. | `6` |  |
+| `glyph.dot-lg` | The larger dot: an end of a line, a round choice. | `8` |  |
+| `glyph.xs` | A list's small arrow, the smallest that can be told. | `10` |  |
+| `glyph.sm` | Beside small text. | `12` |  |
+| `glyph.md` | Beside text. | `14` |  |
+| `glyph.lg` | A round badge, a cross that closes. | `16` |  |
+| `glyph.xl` | An icon by itself: help, calculate, more. | `20` |  |
 
 ### shadow
 
