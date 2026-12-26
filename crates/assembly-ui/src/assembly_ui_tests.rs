@@ -1683,6 +1683,31 @@ fn a_connector_realigned_onto_another_instance_shows_its_error_flyout(cx: &mut T
     assert_eq!(crate::ui_script::shown_tooltip().as_deref(), Some("Mate connector 1 has error: Mate connector cannot be defined on multiple instances. On entity Realign Move"));
 }
 
+/// Live hm1224-asm-ctrlbox2 s43 (two takes, nine hovers each): a connector's row that is in order shows its flyout too:
+/// its name, then "On entity"; Realign and Move show once one is ticked.
+#[gpui::test]
+fn a_connectors_row_shows_its_flyout(cx: &mut TestAppContext) {
+    use crate::assembly_flyout::FlyRow;
+    let path = two_parts_document(cx, "mc-row-tip", |ctx| {
+        let face = call(ctx, "assembly_entities", json!({ "tab": "Assembly 1", "instance": "Part 1 <1>", "kind": "faces", "normal": [0, 0, 1] }))["faces"][0]["id"].clone();
+        call(ctx, "assembly_mate_connector", json!({ "tab": "Assembly 1", "on": { "instance": "Part 1 <1>", "entity": face } }));
+    });
+    let (window, view) = open_assembly_with_front(cx, &path);
+    draw(cx, window);
+    crate::ui_script::clear_tooltip();
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let b = vcx.debug_bounds("amc-row Mate connector 1").expect("Mate connector 1's row");
+    vcx.simulate_mouse_move(b.center(), None, gpui_kit::Modifiers::default());
+    cx.executor().advance_clock(std::time::Duration::from_millis(1500));
+    draw(cx, window);
+    assert_eq!(crate::ui_script::shown_tooltip().as_deref(), Some("Mate connector 1 On entity Realign Move"));
+    let mut c = cx.update(|cx| view.read(cx).assembly(cx).unwrap().connectors[0].clone());
+    let rows = |c: &noshape_model::assembly::AsmMateConnector| super::panels::connector_flyout(c, None).1;
+    assert_eq!(rows(&c), vec![FlyRow::Text("On entity".into())], "at its defaults");
+    c.primary_axis = Some(c.on.clone());
+    assert_eq!(rows(&c), vec![FlyRow::Text("On entity".into()), FlyRow::Check("Realign".into(), true), FlyRow::Check("Move".into(), false)], "realigned");
+}
+
 /// Live msa436-mate-connector-face s10: a click on a mate connector's row selects it, a FEATURE named as the row.
 #[gpui::test]
 fn a_connector_rows_click_selects_it_as_a_feature(cx: &mut TestAppContext) {
