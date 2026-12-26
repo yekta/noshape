@@ -1,10 +1,25 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-26 15:26 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 07:30) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-26 15:44 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 07:30) is in docs/handoff/archive/skasm.md.
 
 ## Now
 
-- **State at 15:26, newer than everything below (which holds where this doesn't say otherwise):**
+- **State at 15:44, newest:**
+  - **b12 = agent/skasm-b12, head 1e6b20a5ec (on P1 eb2013f8, whose land check on vibe2 still runs).** Still needs all of its own run: crate tests, clippy, the 667 takes
+    (b12f/y26.lst), sc183-chamfer-drag three times. All of that is one ticket, last of six in ymini's queue (unit skasm-y26, y26.txt), whose running job had held the
+    slot for 89 min at 15:44. Seen so far only through b13's build, which contains b12: the scene test for the dimension inside its outline passes.
+    **Planned, not started:** the 667 takes on vibe2 now (4 processes, nice 19; p8.sh there is the model with y26.lst; check out b12 in skasm-next for the rsync, then
+    b13 again), and the takes then out of skasm-keep/y26-m.sh while its ticket waits (write `.n`, then mv), sc183 three times kept. Compare: cmpv.sh, then `cv.py v24n` and v20.
+    Land by 23:00: rebase on main, land.sh in a unit.
+  - **b13 = agent/skasm-b13, head cae1783211 (checked out in skasm-next, clean):** quick tests on vibe2 green at 15:43 (scene 2, sketch chamfer 6, model-core measure 21, UI 81).
+    The no-tool edge test failed without the pruning and passes with it: edgecoin's cause is proven (the click takes the constraint tool's unseen copy, line and
+    arc alike). Still to do: narrow the chamfer drag (7c47ba2b7c, solver.rs `chamfers_by_corner`) to free lines and check sc183 s39, or leave it out; full run on ymini2.
+  - **Infento pick fix (b13's top commit, crates/ops/src/parity.rs):** not compiled, not run (the quick tests don't build ops). Check as below; core waits for the result, no hurry.
+  - **Parallel partner:** tie-paron (15:34) makes the same choice as tie-parfree; a partner's end on a third line slides along that line to the new direction, not to the
+    foot. Build nothing on the exception until live2's second takes agree (hm1226-tie-pardist, -parpast; lead). secondend t1 is being recorded.
+  - P1's round 2 on spark: third in the queue, unit skasm-p1t. skasm-b17 is set aside there, its watcher ended; units skasm-et and skasm-b13a are done.
+  - Deleted: agents/skasm-exact on ymini and ymini2, agents/skasm-next on ymini2.
+- **State at 15:26:**
   - **P1 (eb2013f8)** is in a land check (batch of 15:19).
   - **b12 = agent/skasm-b12, 1e6b20a5ec, on top of P1:** the chamfer drag (2a0c1ccafe) is out, in b13 now; DIM-INSIDE-OUTLINE is in with its test (inside,
     outside, both orders, level, upright, slanted, a side already dimensioned). Not compiled yet. Its run waits in ymini's queue: unit skasm-y26,
