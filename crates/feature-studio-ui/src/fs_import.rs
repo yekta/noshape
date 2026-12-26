@@ -338,7 +338,7 @@ impl Render for ImportPanel {
                         .cursor_pointer()
                         .map(noshape_ui::list_item)
                         .hover(|r| r.bg(pal.row_hover))
-                        .child(div().w(px(70.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(match d.thumbnail.clone() {
+                        .child(div().w(px(70.)).h(noshape_ui::md(40.)).flex_none().flex().items_center().justify_center().child(match d.thumbnail.clone() {
                             Some(img) => gpui_kit::img(img).w(px(64.)).h(noshape_ui::item_height(36.)).object_fit(ObjectFit::Contain).into_any_element(),
                             None => crate::assets::icon("document", 24., cx),
                         }))
@@ -460,13 +460,13 @@ impl Render for ImportPanel {
                     .map(|d| crate::ui_script::mark(d, || row_mark))
                     .h(px(40.))
                     .flex_none()
-                    .mb(px(1.))
+                    .when(!noshape_ui::floating(), |d| d.mb(px(1.)))
                     .cursor_pointer()
                     .map(noshape_ui::list_item)
                     .hover(|r| r.bg(pal.row_hover))
                     .tooltip(crate::ui::user_tooltip(name.clone()))
-                    .child(div().w(px(70.)).h(px(40.)).mx(noshape_ui::room(2.)).flex_none().flex().items_center().justify_center().child(match self.thumbs.get(&tab_id) {
-                        Some(img) => gpui_kit::img(img.clone()).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
+                    .child(div().w(px(70.)).h(noshape_ui::md(40.)).mx(noshape_ui::room(2.)).flex_none().flex().items_center().justify_center().child(match self.thumbs.get(&tab_id) {
+                        Some(img) => gpui_kit::img(img.clone()).w(px(70.)).h(noshape_ui::md(40.)).object_fit(ObjectFit::Contain).into_any_element(),
                         None => crate::assets::icon(icon, 30., cx),
                     }))
                     .child(div().pl(noshape_ui::room(4.)).flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(13.33)).font_weight(FontWeight::LIGHT).text_color(pal.text).child(crate::ui::user_text(name)))
