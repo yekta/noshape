@@ -1,16 +1,19 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-26 05:01 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
+Updated 2026-12-26 05:08 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
 when a line here points there).
 
 ## Now
 
 **State 12-26 05:02 (read this first; the 04:38 state below holds where it isn't changed here).** Lead's order (04:46): 1) skasm-middle lands, live2's back-edge measurement checked against its rule; 2) skasm-asmopen lands, then its copies go; 3) v6's results, the corner tile, then b17; 4) core gets Move face and 1dc32b's slow features (table sent 04:49), I keep the opening itself.
 - **skasm-middle** queued as 9d9023a4, being checked since 04:54. live2 writes the back-edge take now (relay, 04:47).
-- **skasm-asmopen** failed at 04:54 on psui's `the_feature_list_matrix_matches_live_3` (a tooltip row, vibe2 overloaded; psui has it, 33e7bcdb82) and is queued again unchanged as df0c3522.
-- **skasm-next, tip 07eb05ca83, clean.** Two commits since 04:43: e246b603f4 (a line ending on the vertical centre line through the Origin is tied to that line, not VERTICAL with the Origin: `along_own_line` counts any line the point lies on, hm1221-userflow2 s60, both takes) and 07eb05ca83 (only a test, sk28-trim-drag-through-undo s24: ours draws no line, cause not found, so this test may fail). Neither has been compiled or run.
+- **skasm-asmopen** failed at 04:54 on psui's `the_feature_list_matrix_matches_live_3` (a tooltip row, vibe2 overloaded; psui has it, 33e7bcdb82) and is queued again unchanged as df0c3522 (04:57; waiting at 05:07, behind skasm-middle and core-regr). If that row fails again: queue it again and send psui the row and how long the test part took.
+- **skasm-next, tip 07eb05ca83, clean.** Two commits since 04:43: e246b603f4 (a line ending on the vertical centre line through the Origin is tied to that line, not VERTICAL with the Origin: `along_own_line` counts any line the point lies on, hm1221-userflow2 s60, both takes) and 07eb05ca83 (only a test, sk28-trim-drag-through-undo s24: ours draws no line, cause not found, so this test may fail). Neither has been compiled or run; v7 has them.
+- **v6 (ymini2, fad4cd6fee, 05:03):** sketch 283, scene 700 (its four reds gone), take player 3, ops `use` 28: all green. Red: `a_corners_tile_takes_the_click_inside_the_corner` (the point is taken, not the tile); the filter dropped the line with the tiles' places, so skasm-v9 (ymini2, after v7) runs it again with the message -> v9.txt. Fix it from there; b17 copies the tree at 05:15 without that fix.
 - **Clippy on 4e0f3cd794:** clip2-skasm-next.txt ended with 0 at 04:45. v4's UI part (old tree) showed the same two reds as v3.
-- **Running or waiting:** skasm-v8 (ymini, the two new tests, v8.txt), v6 then v7 (ymini2), b17 (spark, copies the tree from 05:15), save2 (vibe2, infento's assembly).
+- **Running or waiting:** skasm-v8 (ymini, the two new tests, v8.txt), v7 then v9 (ymini2), b17 (spark, copies the tree from 05:15), save2 (vibe2, infento's assembly).
+- **save2 (lead, 05:1x):** save2.sh on vibe2 (pid 932608, asm-infento-subs) runs since 04:28, nothing in its log since 04:29, though it uses CPU. It may run until 05:35. If ~/tmp/skasm/spd/inf2 has no document then, stop it by its pid (check its args first) and do the rebuild on ymini once a slot is free (a public corpus model). It holds core-regr-gate's 10 GB on vibe2, so tell core when that copy is free.
+- **Core** has the cause of Extrude 51 and filed INFENTO-PEDAL-FILLET for Fillet 3 of the same studio (1dc32b).
 - **Opening, measured on vibe2 at load 40 to 45 with core-regr-gate's CLI (warm.py):** Studio 1dc32b 80.9 s with an empty result store (13.5 s of that is query_parts' own work), 2.3 to 2.9 s with a filled one. The app keeps such a store per build and shows the last display at once, another build's too; so the long wait is the first opening in a new build, or of a document never regenerated here. Not measured: the assembly, a quiet host, the app itself.
 - **Read, no change made:** sketch-hover-over-c s50-52: a lit constraint or glyph makes `hover_by_place` return early, so a tile probably takes the press (not proved; the player doesn't draw), the app replay judges. pi193 s55: the centre lies exactly 8 px left of the pointer and ours counts it in its square, live takes the circle; one take, not fitted.
 - **ASM-AUDIT-P2:** a subassembly's lock keeps the named position's name (`SubassemblyLock::Named(String)`), and neither rename (UI nor op) updates it. Live's behaviour on rename and delete isn't known; ask live2 before changing it.
