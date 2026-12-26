@@ -270,19 +270,23 @@ fn bar(a: DVec2, b: DVec2, dpr: f64) -> Vec<DVec2> {
 /// Where the axes meet on screen, px from the widget's centre: each one that runs along the cube's outline stays `AXIS_OFF`
 /// from it, however the cube is turned.
 fn axes_start(inv: DQuat) -> DVec2 {
+    /// How strongly the corner itself holds the start, next to an axis along the outline.
+    const LOOSE: f64 = 0.005;
     let corner = (inv * DVec3::splat(BEVEL - HALF_EDGE)).truncate();
     // How far the three faces that meet there (Left, Front, Bottom) face the viewer.
     let facing = -(inv.inverse() * DVec3::Z);
-    let (mut sum, mut to) = (DMat2::from_diagonal(DVec2::splat(0.005)), DVec2::ZERO);
+    let (mut sum, mut to) = (DMat2::from_diagonal(DVec2::splat(LOOSE)), DVec2::ZERO);
     for i in 0..3 {
         let (j, k) = ((i + 1) % 3, (i + 2) % 3);
         let len = facing[j].hypot(facing[k]);
         // An axis between two faces both in view or both hidden runs along no outline; it lets go bit by bit.
         let inside = if facing[j] * facing[k] <= 0.0 { 0.0 } else { facing[j].abs().min(facing[k].abs()) / len.max(1e-9) };
-        let weight = len * len * (1.0 - inside / 0.1).max(0.0);
-        if weight < 1e-9 {
+        let ease = |x: f64| { let x = x.clamp(0.0, 1.0); x * x * (3.0 - 2.0 * x) };
+        let hold = ease(1.0 - inside / 0.25) * ease(len / 0.3);
+        if hold < 1e-9 {
             continue;
         }
+        let weight = LOOSE * hold / (1.001 - hold);
         let mut out = DVec3::ZERO;
         (out[j], out[k]) = if facing[k] - facing[j] >= 0.0 { (facing[k], -facing[j]) } else { (-facing[k], facing[j]) };
         let out = (inv * -out).truncate().normalize_or_zero();
