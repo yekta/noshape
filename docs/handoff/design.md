@@ -1,30 +1,28 @@
-# design: current state (2026-12-26 09:29 UTC)
+# design: current state (2026-12-26 10:12 UTC)
 
-## STATE 2026-12-26 09:29 UTC (newest; wins over what follows)
+## STATE 2026-12-26 10:12 UTC (newest; wins over what follows)
 
-- **09:58: all four Classic compares read** (1383 pictures alike): one real fault (split tools' menu outline in dark, fixed). Small
-  rest = clock, random ids, blinking caret; three assembly scenes differ by the first zoom. Screens now `f65ef48dd7`.
-  Running: unit `design-cmp6` (cmp6.sh: waits for the new ring6 build, then replays pr1/pr2.txt, 54 names -> r1.out, r2.out),
-  x1 (ymini, third run; second failed on a private function and a stale vendored file), x2 (ymini2). All clean -> land.
-  The paragraphs below about x1/x2, the compares and spark's folder are older than this one.
-- **Screens** = `5966dbc54d` (`aa0ebfc272` + the tool menu's outline) (`agent/design-screens`, `parked/design-screens`, `frozen`) = `e544906a6d` + two commits: Constraint
-  manager and Profile inspector as wide as the sketch's dialog (`card_width`; before, a label ran out of the card), sketch
-  dimension's tolerance card (`tolerance_card`), Insert DXF / image in line (`form_top`), Variable Studio's type arrow centred,
-  note bar on md toggles. Syntax and guard pass; NOT compiled yet: x1 (ymini) and x2 (ymini2) were still queued at 09:28 and
-  their folders hold this state. No pictures of these changes yet (no scene for the tolerance card or the note bar).
-- **Classic compare**: first of four tickets plays on spark since 09:22 (`px-s2`), the others follow (`s1..4.out`, unit
-  `design-scr`). It compares ring6 (`42069188b1`), so what is newer is played again with a build of the current tree: drag,
-  tooltips, drawing tables, dimension box, sketch Text, Constraint manager, Insert DXF, tolerance, note bar, variable table.
-  spark's folder `design-ui` is in use by the compare: sync a new build there only when all four are through.
-- **Compare 1 of 4 (s2) read at 09:40**: 302 pictures alike, 30 differ in four scenes, all dark. `cl-tool-menu-keys`: real, the split
-  tools' menu had a #cccccc outline instead of the theme's #555555; fixed in `5966dbc54d` (os_menu.rs), so play tool-menu scenes again
-  with the new build, light and dark. `asm-empty-menu-isometric`, `asm-menu-fix-instance`, `asm-show-mates-mode`: large areas of
-  the 3D view, not looked at yet: play again with 3 before calling them timing.
-- **Land** by 12:30 for the 17:00 cut: read each compare as it finishes; clean + tests green -> `stack.sh origin/main <sha>`,
-  land.sh. If one of the six commits is the only thing not clean, land the other five. Then tell look (pane_switch, take_out).
-- The lead's three faults (tooltips, drop line, guide line's foot) and the BOM dialog are in the tree; pictures of them wait
-  for the new build. Looked at, 200 %, nothing to fix: configurations, tab manager, part menu, Export, hatch.
-- Old look left: drawing toolbar's open menus in dark (no picture), hole callout's dimension box, dead.py's places.
+- **To land: `f65ef48dd7`** (`agent/design-screens` = `parked/design-screens` = `frozen`): the screens, six commits. Nothing newer goes in; the replays and the
+  Macs check exactly this. All four Classic compares are read (1383 pictures alike, one real fault, fixed: split tools' menu outline in dark).
+- **Running, don't start again**: unit `design-cmp6` (54 names in two halves, spark tickets ...3875745 and ...3875746, after look's two; results r1.out, r2.out,
+  pictures `~/tmp/design/px-r1`, `px-r2`); x1 (ymini: ui, theme, app-core, start, gallery, assembly, drawing, variable studio), x2 (ymini2: Part Studio, app
+  clippy); `python3 probs.py x1.log` lists problems. In the replays look at the three assembly scenes that differed by the first zoom
+  (asm-empty-menu-isometric, asm-menu-fix-instance, asm-show-mates-mode) and at cl-tool-menus, cl-tool-menu-keys in dark.
+- **Read the first half when it ends**, fix a fault at once. Both halves and both Macs clean -> fetch, `stack.sh origin/main f65ef48dd7`, land.sh
+  (`NOSHAPE_LAND_QUEUE_HOST=vibe2`), without asking. After 12:30 it is for the 05:00 cut. If one commit is the only thing not clean, land the other five.
+  Then tell look that `pane_switch` and `take_out` are on main.
+- **New work: `agent/design-after`** (`parked/design-after`, commit with `park2.sh "<message>"`; the worktree design-ui is on it) = `d7b1856c03`, on top of the screens,
+  syntax and guard pass, NOT compiled: Material (search text in line with the other fields, 8 px between the rows, + square, Custom and Variable on the shared
+  setting rows), Change line style's edges as pick rows. Lands after the screens, with its own Classic compare (material-*, *linestyle*).
+- **Pictures**: ring6 = `f65ef48dd7` at 200 %, `hidpi6.sh` on spark (ticket ...3948152, 46 scenes of l6.txt, light and dark -> `~/tmp/design/hd6`, log hidpi6.log). New
+  scenes t-* (local t200/, spark sv200/): tooltips t-rail, t-side, t-bar, t-head, t-tabmgr, t-title; drop lines t-drop, t-drop-asm, t-drop-tab; drawing toolbar
+  menus t-drmenu, t-drmenu2; t-note, t-skdim (sketch dimension's box: then add a click on its tolerance button by px), t-hcallout, t-hcallout-fit, t-linestyle,
+  t-mat-custom, t-mat-var. Then the best 4 or 5 as show-* in /root/lead-scratch/design/, paths to the lead.
+- **The lead's three faults and the BOM dialog**: all in `f65ef48dd7`. Seen: the guide line's foot has no tick. Tooltips, drop line, BOM: wait for hd6.
+- Looked at, 200 %, clean: configurations, tab manager, part menu, tab menu, face menu, sheet menu, pattern dialog, Export, hatch. Material: faults fixed, see above.
+- Old look left: Create Drawing's close button (a kit button of its own, drawing_create.rs:662: look at q-create-drawing), Material's values of the picked material (each
+  underlined). by-hand.md is read through except the mass table (assembly_panels.rs:2794); the crosses all use the shared one. dead.py: 59 places outside look's
+  crates, the first 24 read as mostly labels and forms.
 
 ## STATE 2026-12-26 08:50 UTC (what the part above doesn't change still holds)
 - **First land (sizes) is on main** as `807c3eb22c`; look knows. vibe2's copies (design-theme, design-ui) are deleted, `park.sh` no longer writes there.
