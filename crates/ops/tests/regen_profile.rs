@@ -151,6 +151,16 @@ fn regen_profile() {
     for (i, (model, name, ty, ms)) in rows.iter().take(15).enumerate() {
         eprintln!("profile: #{} {ms:.1} ms  {name} ({ty})  in {model}", i + 1);
     }
+    let mut kinds: std::collections::BTreeMap<(&str, &str), (usize, f64)> = Default::default();
+    for (model, _, ty, ms) in &rows {
+        let k = kinds.entry((model, ty)).or_default();
+        *k = (k.0 + 1, k.1 + ms);
+    }
+    let mut kinds: Vec<_> = kinds.into_iter().collect();
+    kinds.sort_by(|a, b| b.1.1.total_cmp(&a.1.1));
+    for ((model, ty), (n, ms)) in kinds.iter().take(25) {
+        eprintln!("profile: {ms:.0} ms in {n} x {ty}  in {model}");
+    }
 }
 
 /// The user's knurl (P0 11-01, v0.4.19): tests/perf/knurl-d25x25-45-45.noshape, the B94.6 Diamond knurl (12 TPI,
