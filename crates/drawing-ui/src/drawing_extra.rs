@@ -154,7 +154,7 @@ fn reference_card(name: &str, version: Option<&str>, in_progress: bool, config: 
         });
     let labels = v_flex().children(config.iter().map(|(k, _)| h_flex().h(noshape_ui::md(26.)).child(crate::ui::user_text(k.clone()))));
     let values = v_flex().flex_1().min_w(noshape_ui::text_width(62.)).children(config.iter().enumerate().map(|(i, (_, v))| {
-        h_flex().h(noshape_ui::md(26.)).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).debug_selector(move || format!("ref-card-value-{i}")).child(crate::ui::user_text(v.clone()))
+        h_flex().h(noshape_ui::md(26.)).map(|d| noshape_ui::line_under(d, noshape_ui::role::border_field())).debug_selector(move || format!("ref-card-value-{i}")).child(crate::ui::user_text(v.clone()))
     }));
     v_flex()
         .debug_selector(|| "ref-card".into())
@@ -2265,8 +2265,7 @@ impl DrawingEditor {
                 h_flex()
                     .h(noshape_ui::md(28.))
                     .pl(noshape_ui::spaced(11.))
-                    .border_b_1()
-                    .border_color(noshape_ui::rule(noshape_ui::role::border_frame()))
+                    .map(|d| noshape_ui::line_under(d, noshape_ui::role::border_frame()))
                     .map(noshape_ui::list_header)
                     .child(noshape_ui::header_name(div(), 0., 13., noshape_ui::medium()).child("Rename"))
                     .child(div().id("row-rename-ok").w(noshape_ui::length::slot_lg()).h(noshape_ui::md(27.)).flex().items_center().justify_center().bg(rgb(0x009500)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_row_rename(true, cx))))

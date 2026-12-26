@@ -29,9 +29,7 @@ fn panel_header(title: &'static str) -> Div {
         .flex_none()
         .px(noshape_ui::spaced(5.))
         .gap(noshape_ui::spaced(10.))
-        .border_t_1()
-        .border_b_1()
-        .border_color(noshape_ui::rule(noshape_ui::role::border_subtle()))
+        .border_t_1().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle()))
         .map(noshape_ui::side_header)
         .child(div().flex_1().text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(title))
 }
@@ -54,9 +52,7 @@ fn panel_footer(help: &'static str, cx: &App) -> Div {
         .px(noshape_ui::spaced(5.))
         .justify_end()
         .bg(noshape_ui::role::surface_well())
-        .border_t_1()
-        .border_b_1()
-        .border_color(noshape_ui::rule(noshape_ui::role::border_field()))
+        .border_t_1().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_field()))
         .map(noshape_ui::side_footer)
         .child(
             div()
@@ -307,8 +303,7 @@ impl PerformancePanel {
         let pal = p();
         let open = !self.folded.contains(key);
         v_flex()
-            .border_b_1()
-            .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
+            .map(|d| noshape_ui::line_under(d, noshape_ui::role::border_control()))
             .child(
                 h_flex()
                     .id(key)

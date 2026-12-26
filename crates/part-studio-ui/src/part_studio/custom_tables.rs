@@ -670,8 +670,7 @@ impl PartStudioView {
             .pl(px(if other { 2. } else { 6. }))
             .joined()
             .gap(noshape_ui::spaced(6.))
-            .border_t_1()
-            .border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
+            .map(|d| noshape_ui::line_over(d, noshape_ui::role::surface_well()))
             .when(other, |h| {
                 h.child(div().id("cta-home").size(noshape_ui::md(30.)).flex().items_center().justify_center().cursor_pointer().child(crate::os_ui::page_icon(crate::os_ui::GLYPH_HOME, 20., pal.text, cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     if let Some(a) = this.ui.ct.add.as_mut() {

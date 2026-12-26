@@ -443,8 +443,7 @@ impl Render for WorkspaceUnits {
                 h_flex()
                     .h(noshape_ui::item_height(29.))
                     .bg(noshape_ui::role::surface_panel())
-                    .border_b_1()
-                    .border_color(noshape_ui::rule(noshape_ui::role::border_subtle()))
+                    .map(|d| noshape_ui::line_under(d, noshape_ui::role::border_subtle()))
                     .map(noshape_ui::list_header)
                     .child(noshape_ui::header_name(div(), 6., 13., noshape_ui::medium()).text_color(pal.text).child("Workspace units"))
                     .child(

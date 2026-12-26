@@ -117,8 +117,7 @@ impl ReferencePanel {
                             .h(noshape_ui::item_height(30.))
                             .map(|d| noshape_ui::lined_strip(d, 3.))
                             .gap(px(noshape_ui::icon_gap(0.)))
-                            .border_b_1()
-                            .border_color(noshape_ui::rule(noshape_ui::role::surface_band()))
+                            .map(|d| noshape_ui::line_under(d, noshape_ui::role::surface_band()))
                             // Live dialog-reference-manager: the two-tone 20 px icon, text right after it.
                             .child(crate::assets::icon("inserted-version-update", 20., cx))
                             .child(div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).child(info)),
@@ -155,15 +154,14 @@ impl ReferencePanel {
             .child(
                 h_flex()
                     .bg(noshape_ui::role::surface_panel())
-                    .border_b_1()
-                    .border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
+                    .border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
                     .map(|d| noshape_ui::tabs_at(d, 3.))
                     .child(tab_button("rm-tab-latest", "Update to latest", 0))
                     .child(tab_button("rm-tab-selective", "Selective update", 1)),
             )
             .child(body)
             .child(
-                h_flex().h(px(46.)).map(|d| if noshape_ui::floating() { d.mx(noshape_ui::spaced(3.)) } else { d.px(noshape_ui::spaced(5.)) }).justify_end().border_t_1().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_band())).child(
+                h_flex().h(px(46.)).map(|d| if noshape_ui::floating() { d.mx(noshape_ui::spaced(3.)) } else { d.px(noshape_ui::spaced(5.)) }).justify_end().map(|d| noshape_ui::line_over(d, noshape_ui::role::surface_band())).map(|d| noshape_ui::line_under(d, noshape_ui::role::surface_band())).child(
                     div()
                         .id("rm-update")
                         .debug_selector(|| "rm-update".into())
