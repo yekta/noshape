@@ -1,0 +1,203 @@
+noshape (patch 0051): a spline edge that runs along beside a spline face, a few micrometres past their tolerance, is told
+from it. IntTools_BeanFaceIntersector cuts both up until their boxes part, which boxes across the axes do only at pieces as
+short as the gap: 473,764 pairs, each a particle swarm, 313 s for one edge pair of a fuse (SHELL-REFUSAL-SOONER, core's
+80169a84589ef903). Now a pair is also measured along the patch's normal: 5.5 s, the same body.
+--- a/src/ModelingAlgorithms/TKBO/IntTools/IntTools_BeanFaceIntersector.cxx
++++ b/src/ModelingAlgorithms/TKBO/IntTools/IntTools_BeanFaceIntersector.cxx
+@@ -11,6 +11,8 @@
+ // Alternatively, this file may be used under the terms of Open CASCADE
+ // commercial license or contractual agreement.
+ 
++#include <algorithm>
++#include <cmath>
+ #include <IntTools_BeanFaceIntersector.hxx>
+ 
+ #include <BndLib_Add3dCurve.hxx>
+@@ -1366,6 +1368,142 @@
+ 
+ //=================================================================================================
+ 
++// noshape (patch 0051): a short piece of a curve told from a small patch of a surface it runs beside, closer than
++// their boxes can. Both are measured along the patch's normal at 5 (x 5) points, widened by eight times what they bend
++// between two of them.
++namespace
++{
++constexpr int THE_NB_BESIDE = 5;
++
++struct PatchBeside
++{
++  gp_XYZ myOrigin, myNormal;
++  double myLow   = 0.0;
++  double myHigh  = 0.0;
++  bool   myIsSet = false;
++
++  void Init(const BRepAdaptor_Surface& theSurf,
++            const double               theU1,
++            const double               theU2,
++            const double               theV1,
++            const double               theV2)
++  {
++    constexpr int N = THE_NB_BESIDE;
++    gp_XYZ        aP[N][N];
++    for (int i = 0; i < N; i++)
++    {
++      for (int j = 0; j < N; j++)
++      {
++        aP[i][j] =
++          theSurf
++            .Value(theU1 + (theU2 - theU1) * i / (N - 1), theV1 + (theV2 - theV1) * j / (N - 1))
++            .XYZ();
++      }
++    }
++    myOrigin = aP[N / 2][N / 2];
++    myNormal = (aP[N - 1][N - 1] - aP[0][0]).Crossed(aP[0][N - 1] - aP[N - 1][0]);
++
++    const double aSize = myNormal.Modulus();
++    if (!(aSize > gp::Resolution()))
++    {
++      return;
++    }
++    myIsSet = true;
++    myNormal /= aSize;
++
++    double aD[N][N], aBend = 0.0;
++    for (int i = 0; i < N; i++)
++    {
++      for (int j = 0; j < N; j++)
++      {
++        aD[i][j] = (aP[i][j] - myOrigin).Dot(myNormal);
++        myLow    = std::min(myLow, aD[i][j]);
++        myHigh   = std::max(myHigh, aD[i][j]);
++      }
++    }
++    for (int i = 0; i < N; i++)
++    {
++      for (int j = 1; j < N - 1; j++)
++      {
++        aBend = std::max(aBend, std::abs(aD[i][j - 1] - 2.0 * aD[i][j] + aD[i][j + 1]));
++        aBend = std::max(aBend, std::abs(aD[j - 1][i] - 2.0 * aD[j][i] + aD[j + 1][i]));
++      }
++    }
++    myLow -= aBend;
++    myHigh += aBend;
++  }
++
++  bool IsApart(const BRepAdaptor_Curve& theCurve,
++               const double             theT1,
++               const double             theT2,
++               const double             theTolerance) const
++  {
++    constexpr int N = THE_NB_BESIDE;
++    double        aD[N], aBend = 0.0;
++    for (int i = 0; i < N; i++)
++    {
++      aD[i] = (theCurve.Value(theT1 + (theT2 - theT1) * i / (N - 1)).XYZ() - myOrigin).Dot(myNormal);
++    }
++    for (int i = 1; i < N - 1; i++)
++    {
++      aBend = std::max(aBend, std::abs(aD[i - 1] - 2.0 * aD[i] + aD[i + 1]));
++    }
++    const double aLow  = *std::min_element(aD, aD + N) - aBend;
++    const double aHigh = *std::max_element(aD, aD + N) + aBend;
++    return aLow - myHigh > theTolerance || myLow - aHigh > theTolerance;
++  }
++};
++
++// The knots of the edge and the face being localized: 5 points show how a range of at most two spans bends.
++struct BesideKnots
++{
++  NCollection_Array1<double> myU, myV, myT;
++
++  BesideKnots(const BRepAdaptor_Surface& theSurf, const BRepAdaptor_Curve& theCurve)
++      : myU(1, theSurf.NbUIntervals(GeomAbs_CN) + 1),
++        myV(1, theSurf.NbVIntervals(GeomAbs_CN) + 1),
++        myT(1, theCurve.NbIntervals(GeomAbs_CN) + 1)
++  {
++    theSurf.UIntervals(myU, GeomAbs_CN);
++    theSurf.VIntervals(myV, GeomAbs_CN);
++    theCurve.Intervals(myT, GeomAbs_CN);
++  }
++
++  static bool IsShort(const NCollection_Array1<double>& theKnots,
++                      const double                      theFirst,
++                      const double                      theLast)
++  {
++    int aNbInside = 0;
++    for (int i = theKnots.Lower(); i <= theKnots.Upper(); i++)
++    {
++      aNbInside += (theKnots(i) > theFirst && theKnots(i) < theLast) ? 1 : 0;
++    }
++    return aNbInside <= 1;
++  }
++};
++
++thread_local const BesideKnots* THE_BESIDE_KNOTS = nullptr;
++
++// Sets the knots for LocalizeSolutions(), and the ones before again at the end.
++struct BesideScope
++{
++  const BesideKnots* const myOuter;
++
++  explicit BesideScope(const BesideKnots& theKnots)
++      : myOuter(THE_BESIDE_KNOTS)
++  {
++    THE_BESIDE_KNOTS = &theKnots;
++  }
++
++  ~BesideScope() { THE_BESIDE_KNOTS = myOuter; }
++
++  BesideScope(const BesideScope&)            = delete;
++  BesideScope& operator=(const BesideScope&) = delete;
++};
++} // namespace
++
++//=================================================================================================
++
+ bool IntTools_BeanFaceIntersector::LocalizeSolutions(
+   const IntTools_CurveRangeSample&               theCurveRange,
+   const Bnd_Box&                                 theBoxCurve,
+@@ -1575,6 +1713,8 @@
+         continue;
+       }
+ 
++      PatchBeside               aPatch;
++      bool                      bPatchDone = false;
+       NCollection_List<Bnd_Box> aListOfBox;
+       NCollection_List<int>     aListOfIndex;
+ 
+@@ -1656,6 +1796,25 @@
+           bHasOutC = true;
+           continue;
+         }
++
++        if (THE_BESIDE_KNOTS != nullptr && BesideKnots::IsShort(THE_BESIDE_KNOTS->myT, aPrevPar, aCurPar))
++        {
++          if (!bPatchDone)
++          {
++            bPatchDone = true;
++            if (BesideKnots::IsShort(THE_BESIDE_KNOTS->myU, aPrevParU, aCurParU)
++                && BesideKnots::IsShort(THE_BESIDE_KNOTS->myV, aPrevParV, aCurParV))
++            {
++              aPatch.Init(mySurface, aPrevParU, aCurParU, aPrevParV, aCurParV);
++            }
++          }
++          if (aPatch.myIsSet && aPatch.IsApart(myCurve, aPrevPar, aCurPar, myCriteria))
++          {
++            bHasOutV = true;
++            bHasOutC = true;
++            continue;
++          }
++        }
+         //
+ 
+         aListOfIndex.Append(tIt);
+@@ -1920,6 +2079,9 @@
+ 
+     aCurveData.AddBox(aCurveRange, EBox);
+ 
++    const BesideKnots aKnots(mySurface, myCurve);
++    const BesideScope aScope(aKnots);
++
+     if (!LocalizeSolutions(aCurveRange,
+                            EBox,
+                            aSurfaceRange,

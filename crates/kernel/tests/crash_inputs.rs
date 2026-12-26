@@ -265,6 +265,21 @@ fn a_wrong_cut_by_a_folded_tool_is_not_tried_again() {
     assert!(r.is_err_and(|e| e.to_string().contains("the cut isn't its object less its tools")));
 }
 
+/// c2-loft-paths-guides' blend: a spline edge of the tool runs 8.5 µm beside a spline face for its whole length, past their
+/// 5.2 µm. OCCT took 473,764 pairs of their pieces for near, 313 s of particle swarms; patch 0051 tells them apart (6 s).
+#[test]
+fn an_edge_close_beside_a_spline_face_is_soon_told_from_it() {
+    const WORK: u64 = 20_000_000;
+    let inputs = Shape::from_bin_bytes(include_bytes!("data/crash/edge-beside-a-spline-face.bin")).unwrap();
+    let parts = inputs.children();
+    let fused = || boolean(BooleanOp::Fuse, &parts[..1], &parts[1..], &BooleanOptions { takes_open: true, tools_touch: true, ..Default::default() });
+    let (r, steps) = with_blend_budget(600.0, || with_work_counted("an edge beside a spline face", WORK, fused));
+    assert!(steps <= WORK, "{steps} steps");
+    let r = r.unwrap_or_else(|e| panic!("{e} ({steps} steps)")).shape;
+    assert!(r.is_valid());
+    assert_eq!((r.count(ShapeType::Face), r.count(ShapeType::Edge)), (40, 107));
+}
+
 /// c2-genesis-trunk-hanger's Fillet "3", its corner tools off its part: OCCT leaves the cut open, and a blend, which looks
 /// for that itself and cuts again by its radius' tolerance, gets it back as it is; any other cut is tried again, then fails.
 #[test]
