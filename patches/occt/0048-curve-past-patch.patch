@@ -1,0 +1,336 @@
+--- a/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_Inter.pxx	2026-12-26 02:50:58.653427497 +0000
++++ b/src/ModelingAlgorithms/TKGeomAlgo/IntCurveSurface/IntCurveSurface_Inter.pxx	2026-12-26 03:00:01.255259779 +0000
+@@ -35,6 +35,8 @@
+ #include <Intf_Tool.hxx>
+ #include <math_FunctionSetRoot.hxx>
+ #include <NCollection_DynamicArray.hxx>
++#include <Bnd_Box.hxx>
++#include <Geom_BSplineSurface.hxx>
+ #include <Precision.hxx>
+ #include <gp_Pnt.hxx>
+ #include <NCollection_Array2.hxx>
+@@ -54,6 +56,260 @@
+ namespace IntCurveSurface_InterImpl
+ {
+ 
++// noshape (patch 0048): where a curve certainly misses a patch of the surface, nothing is sampled or searched there. The
++// curve's polygon has few segments (its 0.1 deflection is 100 mm at noshape's metres: 4 segments up to 9 mm off a tub's
++// 220 mm edge), so each patch that near started hundreds of searches of 60 us that found nothing (c2-surf-workshop-
++// britatap's fuse of 17 slabs: 120 s of CPU, motor-mount-jack's of 28: 60 s), and a face of 1600 spans was sampled whole
++// for each edge.
++
++// A piece of a curve: every point of it lies within Radius of the chord A B.
++struct CurvePiece
++{
++  gp_XYZ A, B;
++  double Radius;
++};
++
++template <typename CurveTool, typename CurveType>
++std::vector<CurvePiece> CurvePieces(const CurveType& theCurve, const double theU1, const double theU2)
++{
++  if (CurveTool::GetType(theCurve) == GeomAbs_Line)
++  {
++    return {{CurveTool::Value(theCurve, theU1).XYZ(), CurveTool::Value(theCurve, theU2).XYZ(), Precision::Confusion()}};
++  }
++  int aNbSpans = 1;
++  if (CurveTool::GetType(theCurve) == GeomAbs_BSplineCurve)
++  {
++    aNbSpans = CurveTool::NbIntervals(theCurve, GeomAbs_CN);
++  }
++  const int               aNb = std::max(64, 8 * aNbSpans);
++  std::vector<CurvePiece> aPieces;
++  aPieces.reserve(size_t(aNb));
++  gp_XYZ aPrev = CurveTool::Value(theCurve, theU1).XYZ();
++  for (int i = 0; i < aNb; ++i)
++  {
++    const double aStep = (theU2 - theU1) / aNb;
++    const gp_XYZ aMid  = CurveTool::Value(theCurve, theU1 + (i + 0.5) * aStep).XYZ();
++    const gp_XYZ aNext = CurveTool::Value(theCurve, i + 1 == aNb ? theU2 : theU1 + (i + 1) * aStep).XYZ();
++    // (The middle's distance from the chord's middle, twice: also where the speed changes along the piece.)
++    aPieces.push_back({aPrev, aNext, 2.0 * (aMid - (aPrev + aNext) * 0.5).Modulus() + Precision::Confusion()});
++    aPrev = aNext;
++  }
++  return aPieces;
++}
++
++// The square distance of two segments A + s AB and C + t CD.
++inline double SegmentSegment2(const gp_XYZ& theA, const gp_XYZ& theAB, const gp_XYZ& theC, const gp_XYZ& theCD)
++{
++  const gp_XYZ aR  = theA - theC;
++  const double a   = theAB.SquareModulus(), e = theCD.SquareModulus(), f = theCD.Dot(aR);
++  const double c   = theAB.Dot(aR), b = theAB.Dot(theCD), aDen = a * e - b * b;
++  double       aS  = aDen > 0 ? std::clamp((b * f - c * e) / aDen, 0.0, 1.0) : 0.0;
++  double       aT  = e > 0 ? (b * aS + f) / e : 0.0;
++  if (aT < 0 || aT > 1)
++  {
++    aT = std::clamp(aT, 0.0, 1.0);
++    aS = a > 0 ? std::clamp((b * aT - c) / a, 0.0, 1.0) : 0.0;
++  }
++  return (aR + theAB * aS - theCD * aT).SquareModulus();
++}
++
++// Whether the segment A B stays farther than theGap from the triangle P0 P1 P2.
++inline bool SegmentPastTriangle(const gp_XYZ& theA, const gp_XYZ& theB, const gp_XYZ& theP0, const gp_XYZ& theP1, const gp_XYZ& theP2, const double theGap)
++{
++  const double aGap2 = theGap * theGap;
++  const gp_XYZ aAB = theB - theA, aE0 = theP1 - theP0, aE1 = theP2 - theP1, aE2 = theP0 - theP2;
++  if (SegmentSegment2(theA, aAB, theP0, aE0) <= aGap2 || SegmentSegment2(theA, aAB, theP1, aE1) <= aGap2
++      || SegmentSegment2(theA, aAB, theP2, aE2) <= aGap2)
++  {
++    return false;
++  }
++  // Off its edges: near only where an end, or the crossing with its plane, lies over its inside.
++  const gp_XYZ aN  = aE0.Crossed(theP2 - theP0);
++  const double aN2 = aN.SquareModulus();
++  if (aN2 <= 0)
++  {
++    return true;
++  }
++  const auto anInside = [&](const gp_XYZ& theP) {
++    return aN.Dot(aE0.Crossed(theP - theP0)) >= 0 && aN.Dot(aE1.Crossed(theP - theP1)) >= 0 && aN.Dot(aE2.Crossed(theP - theP2)) >= 0;
++  };
++  const double aHA = aN.Dot(theA - theP0), aHB = aN.Dot(theB - theP0);
++  if ((aHA * aHA <= aGap2 * aN2 && anInside(theA)) || (aHB * aHB <= aGap2 * aN2 && anInside(theB)))
++  {
++    return false;
++  }
++  return aHA * aHB > 0 || !anInside(theA + aAB * (aHA / (aHA - aHB)));
++}
++
++// Whether the curve between two parameters stays off the sampled patch by more than both samplings' deflections.
++template <typename CurveTool, typename CurveType, typename PolyhedronType>
++bool CurvePastPatch(const CurveType& theCurve, const double theU1, const double theU2, const PolyhedronType& thePatch)
++{
++  const std::vector<CurvePiece> aPieces = CurvePieces<CurveTool>(theCurve, theU1, theU2);
++  const double                  aDefl   = 1.5 * thePatch.DeflectionOverEstimation();
++
++  // A ball round every eight pieces.
++  struct Ball
++  {
++    gp_XYZ Center;
++    double Radius;
++  };
++  constexpr size_t  THE_GROUP = 8;
++  std::vector<Ball> aBalls;
++  for (size_t i = 0; i < aPieces.size(); i += THE_GROUP)
++  {
++    const size_t anEnd = std::min(i + THE_GROUP, aPieces.size());
++    Ball         aBall{(aPieces[i].A + aPieces[anEnd - 1].B) * 0.5, 0.0};
++    for (size_t j = i; j < anEnd; ++j)
++    {
++      aBall.Radius = std::max(aBall.Radius, aPieces[j].Radius + std::sqrt(std::max((aPieces[j].A - aBall.Center).SquareModulus(), (aPieces[j].B - aBall.Center).SquareModulus())));
++    }
++    aBalls.push_back(aBall);
++  }
++
++  for (int t = 1; t <= thePatch.NbTriangles(); ++t)
++  {
++    int    i1, i2, i3;
++    double aU, aV;
++    thePatch.Triangle(t, i1, i2, i3);
++    const gp_XYZ aP0 = thePatch.Point(i1, aU, aV).XYZ(), aP1 = thePatch.Point(i2, aU, aV).XYZ(), aP2 = thePatch.Point(i3, aU, aV).XYZ();
++    const gp_XYZ aCen  = (aP0 + aP1 + aP2) / 3.0;
++    const double aNear = aDefl + std::sqrt(std::max({(aP0 - aCen).SquareModulus(), (aP1 - aCen).SquareModulus(), (aP2 - aCen).SquareModulus()}));
++    for (size_t g = 0; g < aBalls.size(); ++g)
++    {
++      const double aReach = aNear + aBalls[g].Radius;
++      if ((aBalls[g].Center - aCen).SquareModulus() > aReach * aReach)
++      {
++        continue;
++      }
++      for (size_t j = g * THE_GROUP; j < std::min((g + 1) * THE_GROUP, aPieces.size()); ++j)
++      {
++        if (!SegmentPastTriangle(aPieces[j].A, aPieces[j].B, aP0, aP1, aP2, aDefl + aPieces[j].Radius))
++        {
++          return false;
++        }
++      }
++    }
++  }
++  return true;
++}
++
++// Whether a patch of an offset surface lies off the box: the box of 3 x 3 points of it, wider by the farthest two
++// neighbours are apart (the offset patch's poles say no more than its basis's and the distance).
++template <typename SurfaceTool, typename SurfaceType>
++Bnd_Box OffsetPatchBox(const SurfaceType& theSurface, const double theU0, const double theU1, const double theV0, const double theV1)
++{
++  gp_Pnt  aP[3][3];
++  Bnd_Box aBox;
++  double  aStep = 0;
++  for (int i = 0; i < 3; ++i)
++  {
++    for (int j = 0; j < 3; ++j)
++    {
++      aP[i][j] = SurfaceTool::Value(theSurface, theU0 + 0.5 * i * (theU1 - theU0), theV0 + 0.5 * j * (theV1 - theV0));
++      aBox.Add(aP[i][j]);
++      if (i > 0)
++      {
++        aStep = std::max(aStep, aP[i][j].Distance(aP[i - 1][j]));
++      }
++      if (j > 0)
++      {
++        aStep = std::max(aStep, aP[i][j].Distance(aP[i][j - 1]));
++      }
++    }
++  }
++  aBox.Enlarge(aStep + 10 * Precision::Confusion());
++  return aBox;
++}
++
++// The boxes of a B-spline surface's patches (or of one at a constant offset from it) from its poles, whose hull holds
++// the patch.
++class PatchBoxes
++{
++public:
++  template <typename SurfaceTool, typename SurfaceType>
++  void Init(const SurfaceType& theSurface)
++  {
++    const GeomAbs_SurfaceType aType = SurfaceTool::GetType(theSurface);
++    if (aType == GeomAbs_BSplineSurface)
++    {
++      mySurface = SurfaceTool::BSpline(theSurface);
++    }
++    else if (aType == GeomAbs_OffsetSurface)
++    {
++      const occ::handle<Adaptor3d_Surface> aBasis = SurfaceTool::BasisSurface(theSurface);
++      if (aBasis.IsNull() || aBasis->GetType() != GeomAbs_BSplineSurface)
++      {
++        return;
++      }
++      mySurface = aBasis->BSpline();
++      myGrow    = std::abs(SurfaceTool::OffsetValue(theSurface));
++    }
++    if (mySurface.IsNull())
++    {
++      return;
++    }
++    if (mySurface->IsUPeriodic() || mySurface->IsVPeriodic())
++    {
++      mySurface = occ::down_cast<Geom_BSplineSurface>(mySurface->Copy());
++      mySurface->SetUNotPeriodic();
++      mySurface->SetVNotPeriodic();
++    }
++  }
++
++  bool IsNull() const { return mySurface.IsNull(); }
++
++  bool IsOffset() const { return myGrow > 0; }
++
++  // The box of the patch between the parameters, grown by a tolerance (false where the surface ends before them).
++  bool Box(const double theU0, const double theU1, const double theV0, const double theV1, Bnd_Box& theBox) const
++  {
++    int iu0, iu1, iv0, iv1;
++    if (!poles(mySurface->UKnotSequence(), mySurface->UDegree(), theU0, theU1, iu0, iu1)
++        || !poles(mySurface->VKnotSequence(), mySurface->VDegree(), theV0, theV1, iv0, iv1))
++    {
++      return false;
++    }
++    const NCollection_Array2<gp_Pnt>& aPoles = mySurface->Poles();
++    for (int i = iu0; i <= iu1; ++i)
++    {
++      for (int j = iv0; j <= iv1; ++j)
++      {
++        theBox.Add(aPoles(i, j));
++      }
++    }
++    theBox.Enlarge(myGrow + 10 * Precision::Confusion());
++    return true;
++  }
++
++private:
++  // The poles a range of parameters depends on (none where it leaves the surface's own).
++  static bool poles(const NCollection_Array1<double>& theFlat, const int theDegree, const double theFrom, const double theTo, int& theFirst, int& theLast)
++  {
++    const int    aLow = theFlat.Lower() + theDegree, aHigh = theFlat.Upper() - theDegree;
++    const double anEps = Precision::PConfusion();
++    if (theFrom < theFlat(aLow) - anEps || theTo > theFlat(aHigh) + anEps)
++    {
++      return false;
++    }
++    int k0 = aLow, k1 = aHigh;
++    while (k0 + 1 < aHigh && theFlat(k0 + 1) <= theFrom - anEps)
++    {
++      ++k0;
++    }
++    while (k1 - 1 > k0 && theFlat(k1 - 1) >= theTo + anEps)
++    {
++      --k1;
++    }
++    theFirst = k0 - theFlat.Lower() + 1 - theDegree;
++    theLast  = k1 - theFlat.Lower();
++    return true;
++  }
++
++  occ::handle<Geom_BSplineSurface> mySurface;
++  double                           myGrow = 0;
++};
++
+ // noshape: a face's polyhedron (its sampled surface, one per span of it) kept for the next curve against the same
+ // surface and bounds: Boolean and defeaturing runs intersect every edge with every face, each call sampling the face's
+ // spans again (c2-impeller-loft's Delete face 2: 503 polyhedra made 6,381 times). Keyed by what the polyhedron is
+@@ -211,8 +467,41 @@
+   IntCurveSurface_InterUtils::DecomposeSurfaceIntervals<SurfaceType, SurfaceTool>(theSurface,
+                                                                                   aIntervals);
+ 
++  PatchBoxes           aPatches;
++  std::vector<Bnd_Box> aCurveBoxes;
++  Bnd_Box              aCurveBox;
++  const double         aW0 = CurveTool::FirstParameter(theCurve), aW1 = CurveTool::LastParameter(theCurve);
++  if (!Precision::IsInfinite(aW0) && !Precision::IsInfinite(aW1))
++  {
++    aPatches.Init<SurfaceTool>(theSurface);
++    if (!aPatches.IsNull())
++    {
++      for (const CurvePiece& aPiece : CurvePieces<CurveTool>(theCurve, aW0, aW1))
++      {
++        Bnd_Box aBox;
++        aBox.Add(gp_Pnt(aPiece.A));
++        aBox.Add(gp_Pnt(aPiece.B));
++        aBox.Enlarge(aPiece.Radius);
++        aCurveBox.Add(aBox);
++        aCurveBoxes.push_back(aBox);
++      }
++    }
++  }
++  // Whether every piece of the curve lies off a patch's box.
++  const auto anAllOut = [&](const Bnd_Box& thePatch) {
++    return thePatch.IsOut(aCurveBox)
++           || std::all_of(aCurveBoxes.begin(), aCurveBoxes.end(), [&](const Bnd_Box& theBox) { return thePatch.IsOut(theBox); });
++  };
++
+   for (const IntCurveSurface_InterUtils::UVBounds& aBounds : aIntervals)
+   {
++    Bnd_Box aBox;
++    if (!aPatches.IsNull()
++        && ((aPatches.Box(aBounds.U0, aBounds.U1, aBounds.V0, aBounds.V1, aBox) && anAllOut(aBox))
++            || (aPatches.IsOffset() && anAllOut(OffsetPatchBox<SurfaceTool>(theSurface, aBounds.U0, aBounds.U1, aBounds.V0, aBounds.V1)))))
++    {
++      continue;
++    }
+     thePerformBounds(theCurve, theSurface, aBounds.U0, aBounds.V0, aBounds.U1, aBounds.V1);
+   }
+ }
+@@ -463,6 +752,10 @@
+                                                                              thePolygon,
+                                                                              aStartPoints);
+   IntCurveSurface_InterUtils::SortStartPoints(aStartPoints);
++  if (aStartPoints.Size() >= 8 && CurvePastPatch<CurveTool>(theCurve, winf, wsup, thePolyhedron))
++  {
++    return;
++  }
+ 
+   NCollection_DynamicArray<IntCurveSurface_IntersectionPoint> aResultPoints;
+   IntCurveSurface_InterUtils::
+@@ -522,6 +815,10 @@
+                                                                              thePolygon,
+                                                                              aStartPoints);
+   IntCurveSurface_InterUtils::SortStartPoints(aStartPoints);
++  if (aStartPoints.Size() >= 8 && CurvePastPatch<CurveTool>(theCurve, winf, wsup, thePolyhedron))
++  {
++    return;
++  }
+ 
+   NCollection_DynamicArray<IntCurveSurface_IntersectionPoint> aResultPoints;
+   IntCurveSurface_InterUtils::
