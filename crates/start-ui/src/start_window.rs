@@ -2272,6 +2272,8 @@ impl StartView {
                 Some(pe) => {
                     let label = |t: &'static str, required: bool| h_flex().h(px(26.)).items_end().pb(noshape_ui::room(4.)).text_size(noshape_ui::text_step(14.)).font_weight(FontWeight::MEDIUM).text_color(pal.text).map(noshape_ui::page_label).child(t).when(required, |d| d.child(div().ml(noshape_ui::room(4.)).text_color(rgb(0xaa252d)).child("*")));
                     let boxed = |el: AnyElement, h: f32| div().h(px(h)).border_1().border_color(rgb(0xaaaaaa)).rounded(px(noshape_ui::t().radius.control)).px(noshape_ui::room(10.)).map(noshape_ui::input_box).flex().items_center().child(el);
+                    // In the new look only the box keeps room beside the text, as beside a dropdown's value.
+                    let typed = |st: &Entity<InputState>| Input::new(st).appearance(false).text_size(noshape_ui::text_step(14.)).when(noshape_ui::floating(), |i| i.px(px(0.))).into_any_element();
                     // Live documents/113: 32 px fields, 21 px between a field and the next label.
                     let gap = || div().h(px(9.));
                     v_flex()
@@ -2282,17 +2284,17 @@ impl StartView {
                                 .pt(noshape_ui::room(14.))
                                 .w(px(325.))
                                 .child(label("Name", true))
-                                .child(boxed(Input::new(&pe.name).appearance(false).text_size(noshape_ui::text_step(14.)).into_any_element(), 32.).map(|d| crate::ui_script::mark(d, || "field:Properties › Name".into())))
+                                .child(boxed(typed(&pe.name), 32.).map(|d| crate::ui_script::mark(d, || "field:Properties › Name".into())))
                                 .child(gap())
                                 .child(label("Description", false))
-                                .child(boxed(Input::new(&pe.description).appearance(false).text_size(noshape_ui::text_step(14.)).into_any_element(), 52.).map(|d| crate::ui_script::mark(d, || "field:Properties › Description".into())))
+                                .child(boxed(typed(&pe.description), 52.).map(|d| crate::ui_script::mark(d, || "field:Properties › Description".into())))
                                 .child(gap())
                                 .child(label("Category", false))
                                 // The category picker reads as disabled (one local category).
                                 .child(boxed(h_flex().w_full().text_size(noshape_ui::text_step(14.)).child(div().flex_1().child("Onshape Document")).child(os::glyph(os::GLYPH_CARET, 8., rgb(0x666666))).into_any_element(), 32.).bg(rgb(0xeeeeee)))
                                 .child(gap())
                                 .child(label("Library label", false))
-                                .child(boxed(Input::new(&pe.label).appearance(false).text_size(noshape_ui::text_step(14.)).into_any_element(), 32.).map(|d| crate::ui_script::mark(d, || "field:Properties › Library label".into()))),
+                                .child(boxed(typed(&pe.label), 32.).map(|d| crate::ui_script::mark(d, || "field:Properties › Library label".into()))),
                         )
                         .into_any_element()
                 }
