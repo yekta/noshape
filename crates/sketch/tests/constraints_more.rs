@@ -882,6 +882,28 @@ fn pierce_with_a_free_curve_slides_it_onto_the_pierce_point() {
     assert!((a - v(18.4, -2.2)).length() < 1e-9 && (b - a - v(12.0, 4.0)).length() < 1e-9, "{a} {b}");
 }
 
+/// Live used22-dim-own-to-used s26: a line 10.04 over one taken with Use, the distance set to 8, moves over as it is; from a
+/// part's edge named by the dimension alone, the same line scales (ev1213-face-sketch-dimension-circle-centre-to-model-edge).
+#[test]
+fn a_distance_to_a_used_line_moves_the_line_and_keeps_its_length() {
+    for named_only in [false, true] {
+        let mut sk = Sketch::new();
+        let used = sk.add_line(v(0.0, 0.0), v(0.04, 0.0));
+        sk.set_external(used, true).unwrap();
+        sk.set_reference_only(used, named_only).unwrap();
+        let l = sk.add_line(v(0.0101, 0.01004), v(0.03, 0.01004));
+        sk.add_constraint(ConstraintKind::Horizontal { a: l, b: None }).unwrap();
+        let d = sk.add_constraint(ConstraintKind::Distance { a: used, b: l, value: 0.008, mode: DistanceMode::Center }).unwrap();
+        assert_eq!(sk.scale_for_edit(d), named_only);
+        let opts = sk.dimension_edit_options(d);
+        assert!(sk.solve_with(&opts).is_solved());
+        let (a, b) = sk.endpoints(l).unwrap();
+        let (a, b) = (sk.point(a).unwrap(), sk.point(b).unwrap());
+        let length = if named_only { 0.0199 * 0.008 / 0.01004 } else { 0.0199 };
+        assert!((a.y - 0.008).abs() < 1e-9 && (b.y - 0.008).abs() < 1e-9 && (b.x - a.x - length).abs() < 1e-9, "named only {named_only}: {a} {b}");
+    }
+}
+
 /// Live sketch-hover-over-a s18: Fix pins a line, not its ends; its length set to 30 grows it about its midpoint.
 #[test]
 fn a_fixed_lines_new_length_keeps_its_midpoint() {

@@ -2058,9 +2058,10 @@ impl Sketch {
         // The dimension's own outside point (the origin a point is dimensioned to).
         let own: Vec<EntityId> = c.kind.entities().into_iter().filter(|e| self.entity(*e).is_some_and(|x| x.external)).collect();
         // (Or its own outside line, a model edge: live2 ev1213-face-sketch-dimension-circle-centre-to-model-edge, a free
-        // circle's centre 19.96 from the block's x=40 edge set to 15 scales it ×0.751 about the edge, r 4.96 -> 3.73.)
+        // circle's centre 19.96 from the block's x=40 edge set to 15 scales it ×0.751 about the edge, r 4.96 -> 3.73. To a
+        // line taken with Use nothing scales: live used22-dim-own-to-used, the line moves over, its length kept.)
         let own_line = match own[..] {
-            [l] if self.kind(l) == Some(EntityKind::Line) && external.is_empty() => self.line_pts(l),
+            [l] if external.is_empty() && self.kind(l) == Some(EntityKind::Line) && self.entity(l).is_some_and(|e| e.reference_only) => self.line_pts(l),
             _ => None,
         };
         if own_line.is_none() && (own.iter().any(|e| self.kind(*e) != Some(EntityKind::Point)) || own.len() > 1 || external.first().is_some_and(|e| own.first().is_some_and(|o| o != e))) {

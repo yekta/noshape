@@ -28641,6 +28641,7 @@ mod tests {
         let pt = |sk: &mut Sketch, q: DVec2| sk.add_entity(noshape_sketch::Geometry::Point { pos: q }, false, true).unwrap();
         let (a, b) = (pt(&mut sk, mm(40.0, 0.0)), pt(&mut sk, mm(40.0, 30.0)));
         let edge = sk.add_entity(noshape_sketch::Geometry::Line { start: a, end: b }, false, true).unwrap();
+        sk.set_reference_only(edge, true).unwrap();
         let centre = sk.entity(c).and_then(|e| e.center()).unwrap();
         let d = sk.add_constraint(ConstraintKind::Distance { a: centre, b: edge, value: 0.0, mode: DistanceMode::Center }).unwrap();
         sk.set_dimension_value(d, 0.015).unwrap();
