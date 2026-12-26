@@ -30,15 +30,13 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-26 09:30)
+## NOW (12-26 09:50)
 
-**psui-next2 is QUEUED as e52ec1d0** (8 commits, all tests, ops and clippy green on ymini2 09:2x). If the lead says it failed: fix forward from branch psui-next2.
+**psui-next2 is in its check as e52ec1d0** (since 09:23; goes into the 17:00 cut). If the lead says it failed: fix forward from branch psui-next2, first task.
 
-**psui-next3** (worktree psui-uf3, three commits on psui-next2; tests NOT run yet):
-- 82ed1eb3db a pulled ordinate value snaps level with the other value within 8 px of the screen (scene jog.rs `level_with_the_values`; test in `an_ordinate_value_pulled_out_takes_its_chain_along`; its -7 px case may be too small a pull to start a drag: then change the case, not the code).
-- e2e2756a67 a balloon or a note with a leader dragged by its text isn't left selected (`plain_after_a_drag`; plain notes and tolerances wait for live2's next take, L4).
-- 9b7d599466 a click right after a jump beside an edge's middle takes the lit edge (`jumped_beside_the_middle`).
-- The run: unit psui-nx5 on ymini from psui-undo (log /root/psui-scratch/nx5.log, waits for the slot as 4th; "new1/new2 done" = the two drawing tests, then drawing-ui, scene, assembly-ui, part-studio-ui, clippy; its tree has all three commits). Green: `git rebase origin/main` once next2 is on main, land.sh from psui-uf3 as a unit. Not for the 17:00 cut unless green before 12:30.
+**psui-next3** (worktree psui-uf3) = only the two drawing fixes on next2: 82ed1eb3db the ordinate value's 8 px snap (its -7 px case may be too small a pull to start a drag: then change the case, not the code), e2e2756a67 a leadered text dragged stays unselected. **Lands by itself:** unit psui-land3 (land3.sh, land3.log) waits for "assembly-ui done, r 0" in nx5.log and next2 on main, rebases, land.sh; gives up at 12:20 UTC, then it is for the next cut.
+**psui-edge** (branch, 9b7d599466 = next3 plus the edge taken beside its middle): NOT for the 17:00 cut. The lead 09:3x: before it lands, replay every take that clicks or hovers near an edge's middle, before and after. To do: list them (the rule acts only when the pointer jumps to 1.5-6 px from a middle), build its app on spark in the slot from ~/agents/psui-undo/src, play it against qa's main app.
+Both are tested by unit psui-nx5 on ymini from psui-undo (nx5.log; waits for the slot, 4 ahead at 09:34).
 
 **spark:** a2 goes on (~/tmp/psui/a2; don't rsync --delete ~/agents/psui-uf3/src before "A2-DONE"): 92 of 162 played, 59 match. c1 (~/tmp/psui/c1/ok/<app>-<take>, "C1-DONE" in c1.out; m = main777cfec5, v = the reach app): cylinder drag cyl80 t1/t2 (live: turns 6.34°, slides 4.293 mm, two takes), insert esc/ok pending x4, np135, rp517, asm41-parallel, asm433-cyl-drag x2, edgebox2 t1/t2 with both apps.
 
@@ -49,7 +47,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Stopped by my 1200 s limit, play again alone: pointpick t1/t2, userflow6 t1/t2, boxhold3 t2.
 - Unread: hm1224-drw-viewdrag t1 s34 (a held view: ours 2 selected, live 1), hm1224-asm-ctrlbox2 t1 s43 (no tooltip over the list's Mate connector).
 
-**Next:** 1. nx5's result, land next3. 2. c1's result, the unread two, patseed-d3. 3. After A2-DONE: branch psui-reach lands if nothing that matches now stops matching (rebase on next3). 4. DRW-SECTMID-CLICK (its change is on main: check and tick), TAKE-DRW-LEADER-SELECT (tick with next3), ASM-TAKES-1223 from c1, PICKS-1223, DIALOG-FIELDS-1223, TAKES-1225-SELECT; the symbol font looked at once in the v6 shots of drw-gtol-type-list.
+**Next:** 1. nx5's result, land next3. 2. c1's result, the unread two, patseed-d3. 3. After A2-DONE: branch psui-reach lands if nothing that matches now stops matching (rebase on next3). 4. rp517-chip-x s14: a Replicate copy keeps its preview number when another chip goes (live Part 2 <3>); the cylinder drag past its reach waits for live2 (relay 09:4x; numbers by /root/psui-scratch/revfit.py). DRW-SECTMID-CLICK is done, cause in its ticket (its change is on main: check and tick), TAKE-DRW-LEADER-SELECT (tick with next3), ASM-TAKES-1223 from c1, PICKS-1223, DIALOG-FIELDS-1223, TAKES-1225-SELECT; the symbol font looked at once in the v6 shots of drw-gtol-type-list.
 
 **Worktrees:** psui-uf3 (psui-next3), psui-undo (detached, nx5's), psui-handoff. **Host copies:** ymini2 agents/psui-undo deleted 09:2x; ymini agents/psui-undo in use. The old clean-up list for spark (~/agents/psui-spark, psui-undo, old apps in ~/tmp/psui) is still to do, by exact name.
 
