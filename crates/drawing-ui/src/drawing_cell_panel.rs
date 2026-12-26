@@ -135,7 +135,7 @@ impl DrawingEditor {
                 .border_color(if on { Hsla::from(gpui_kit::rgb(0x9aa5af)) } else { gpui_kit::transparent_black() })
                 .map(noshape_ui::pane_button)
                 .when(on, |d| d.bg(gpui_kit::rgb(0xcfdbe5)))
-                .opacity(if enabled { 0.95 } else { 0.3 })
+                .opacity(if enabled { noshape_ui::whole(0.95) } else { noshape_ui::faded(0.3) })
                 .when(enabled && !on, |d| d.cursor_pointer().hover(|d| d.bg(pal.row_hover)))
                 .tooltip(crate::ui::tooltip(tip))
                 .child(crate::assets::icon(icon, 20., cx))
@@ -144,16 +144,16 @@ impl DrawingEditor {
             div()
                 .id(id)
                 .w(px(45.))
-                .h(px(30.))
+                .h(noshape_ui::md(30.))
                 .p(px(1.))
                 .flex()
                 .items_center()
                 .rounded(px(noshape_ui::t().radius.small))
-                .opacity(if enabled { 0.95 } else { 0.3 })
+                .opacity(if enabled { noshape_ui::whole(0.95) } else { noshape_ui::faded(0.3) })
                 .when(enabled, |d| d.cursor_pointer().hover(|d| d.bg(pal.row_hover)))
                 .tooltip(crate::ui::tooltip(tip))
-                .child(div().size(px(28.)).flex().items_center().justify_center().child(crate::assets::icon(icon, 20., cx)))
-                .child(crate::ui::menu_arrow("drawing-tool-caret", 12., gpui_kit::rgb(0x000000)))
+                .child(div().size(noshape_ui::sm(28.)).flex().items_center().justify_center().child(crate::assets::icon(icon, 20., cx)))
+                .child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::ink(gpui_kit::rgb(0x000000))))
         };
         let table_op = |label: &'static str, f: TableEdit, shift: Option<(usize, usize)>| {
             let ed = ed.clone();
@@ -240,9 +240,9 @@ impl DrawingEditor {
         let override_box = || div().pl(px(6.)).pr(px(4.)).text_size(px(12.)).child(crate::drawing_chrome::DrCheckbox::new("cp-override").native().label("Override").checked(false).disabled(true));
         let cell_text = if single { self.cell_text(cs.table, r0, c0) } else { String::new() };
         let row1 = if bom {
-            h_flex().h(px(30.)).pl(px(1.)).gap(px(2.)).child(size_cols).child(size_rows).child(div().flex_1().min_w_0().pl(px(8.)).overflow_hidden().whitespace_nowrap().text_size(px(13.33)).child(cell_text)).child(override_box())
-        } else if sizes_only { h_flex().h(px(30.)).pl(px(1.)).joined().gap(px(2.)).child(size_cols).child(size_rows) } else { h_flex()
-            .h(px(30.))
+            h_flex().h(noshape_ui::md(30.)).pl(px(1.)).gap(px(2.)).child(size_cols).child(size_rows).child(div().flex_1().min_w_0().pl(px(8.)).overflow_hidden().whitespace_nowrap().text_size(px(13.33)).child(cell_text)).child(override_box())
+        } else if sizes_only { h_flex().h(noshape_ui::md(30.)).pl(px(1.)).joined().gap(px(2.)).child(size_cols).child(size_rows) } else { h_flex()
+            .h(noshape_ui::md(30.))
             .pl(px(1.))
             .joined().gap(px(2.))
             .child(icon_btn("cp-row-above", "cell-insert-row-above", "Insert row above", false, true, cx).on_click(table_op("Insert row above", std::rc::Rc::new(move |t: &mut Table| t.insert_row(r0)), Some((1, 0)))))
@@ -338,7 +338,7 @@ impl DrawingEditor {
             }) };
 
         // Row 2: font and text.
-        let field = |w: f32| div().w(px(w)).h(px(24.)).bg(crate::theme::light().panel).border_1().border_color(gpui_kit::rgb(0xd3d7d9)).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box);
+        let field = |w: f32| div().w(px(w)).h(px(24.)).bg(crate::drawing_view::panel_ground()).border_1().border_color(gpui_kit::rgb(0xd3d7d9)).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box);
         let family = first.font.clone().unwrap_or_else(|| DRAWING_DEFAULT_FONT.to_string());
         let fonts: Vec<(String, bool, FormatEdit)> = FONT_FAMILIES
             .iter()
@@ -358,7 +358,7 @@ impl DrawingEditor {
             .text_color(gpui_kit::rgb(0x555555))
             .tooltip(crate::ui::tooltip("Font"))
             .child(div().flex_1().whitespace_nowrap().child(family.clone()))
-            .child(crate::ui::glyph("ui-caret-down", 9.6, gpui_kit::rgb(0x555555)));
+            .child(crate::ui::menu_arrow("ui-caret-down", 9.6, gpui_kit::rgb(0x555555)));
         let toggle = |id: &'static str, icon: &'static str, tip: &'static str, on: bool, f: fn(&mut CellFormat, bool), cx: &mut Context<Self>| {
             crate::ui_script::mark(icon_btn(id, icon, tip, on, true, cx), move || format!("toggle:{tip}")).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.edit_cell_formats(tip, std::rc::Rc::new(move |fm: &mut CellFormat| f(fm, !on)), cx)))
         };
@@ -369,11 +369,11 @@ impl DrawingEditor {
         let valign_icon = valigns.iter().find(|v| v.0 == first.valign).map(|v| v.2).unwrap_or("note-valign-middle");
         let valign: Vec<(String, bool, FormatEdit)> = valigns.iter().map(|&(v, l, _)| (l.to_string(), first.valign == v, std::rc::Rc::new(move |f: &mut CellFormat| f.valign = v) as FormatEdit)).collect();
         let row2 = h_flex()
-            .h(px(30.))
+            .h(noshape_ui::md(30.))
             .ml(px(-1.))
             .gap(px(1.))
             .child(font_box.os_dropdown_menu("cp-font-dd", true, fmt_menu(fonts)))
-            .child(crate::ui_script::mark(field(75.), || "field:Text height".into()).flex().items_center().pr(px(4.)).child(div().flex_1().child(Input::new(&height).appearance(false).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).xsmall())).child(crate::ui::glyph("ui-caret-down", 9.6, gpui_kit::rgb(0x555555))))
+            .child(crate::ui_script::mark(field(75.), || "field:Text height".into()).flex().items_center().pr(px(4.)).child(div().flex_1().child(Input::new(&height).appearance(false).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).xsmall())).child(crate::ui::menu_arrow("ui-caret-down", 9.6, gpui_kit::rgb(0x555555))))
             .child(toggle("cp-b", "note-bold", "Bold", bold, |f, v| f.bold = v, cx))
             .child(toggle("cp-i", "note-italic", "Italic", italic, |f, v| f.italic = v, cx))
             .child(toggle("cp-u", "note-underline", "Underline", underline, |f, v| f.underline = v, cx))

@@ -198,7 +198,7 @@ impl DrawingEditor {
             div()
                 .id(id)
                 .map(|d| crate::ui_script::mark(d, || format!("tab:{label}")))
-                .h(px(26.))
+                .h(noshape_ui::md(26.))
                 .px(px(9.))
                 .flex()
                 .items_center()
@@ -214,7 +214,7 @@ impl DrawingEditor {
         let style = d.style;
         let ed = cx.entity();
         let shown = STYLES.iter().find(|s| s.1 == style).map(|s| s.0).unwrap_or("Zig zag");
-        let styles = Button::new("brk-style").label(STYLES.iter().find(|s| s.1 == style).map(|s| s.0).unwrap_or("Zig zag")).ghost().small().w(px(130.)).dropdown_caret(true).os_dropdown_menu("brk-style-dd", true, move |mut m, _, _| {
+        let styles = Button::new("brk-style").label(STYLES.iter().find(|s| s.1 == style).map(|s| s.0).unwrap_or("Zig zag")).ghost().small().w(px(130.)).dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu("brk-style-dd", true, move |mut m, _, _| {
             for (n, st) in STYLES {
                 let e = ed.clone();
                 m = m.item(crate::os_menu::OsMenuItem::new(n).checked(st == style).on_click(move |_, _, cx| {
@@ -229,22 +229,22 @@ impl DrawingEditor {
             }
             m
         }).map(|d| crate::ui_script::mark(d, move || format!("dropdown:{shown}")));
-        let row = |label: &'static str, body: AnyElement| h_flex().h(px(30.)).px(px(6.)).child(div().w(px(90.)).text_size(px(12.)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(px(30.)).px(noshape_ui::inset(6.)).child(div().w(px(90.)).text_size(px(12.)).child(label)).child(body).into_any_element();
         Some(
             v_flex()
                 .id("dr-break-dlg")
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(240.))
                 .bg(pal.dialog_bg)
+                .map(|d| noshape_ui::drawing_room(d, 240., 3.))
                 .map(noshape_ui::drawing_card)
                 .text_color(pal.text)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
+                    noshape_ui::padded_header(noshape_ui::drawing_header(), 3.)
                         .child(noshape_ui::drawing_title("Break view"))
                         .child(crate::ui_script::wrap(
                             div()
@@ -266,10 +266,10 @@ impl DrawingEditor {
                 .child(
                     v_flex()
                         .p(px(3.))
-                        .when(tabs, |d| d.child(h_flex().map(noshape_ui::page_tabs).child(tab("brk-v", "Vertical", vertical, true, cx)).child(tab("brk-h", "Horizontal", !vertical, false, cx))))
+                        .when(tabs, |d| d.child(h_flex().map(|d| noshape_ui::tabs_at(d, 0.)).child(tab("brk-v", "Vertical", vertical, true, cx)).child(tab("brk-h", "Horizontal", !vertical, false, cx))))
                         .child(row("Break line", styles.into_any_element()))
                         .child(row("Gap distance", div().w(px(130.)).child(Input::new(&d.gap_input).small().text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).pl(px(2.))).into_any_element()))
-                        .child(div().px(px(6.)).py(px(4.)).text_size(px(12.)).text_color(pal.text_muted).child("Click in the view to place the two break lines")),
+                        .child(div().px(noshape_ui::inset(6.)).py(px(4.)).text_size(px(12.)).text_color(pal.text_muted).child("Click in the view to place the two break lines")),
                 )
                 .into_any_element(),
         )

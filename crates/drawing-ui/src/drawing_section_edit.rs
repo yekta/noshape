@@ -342,7 +342,7 @@ impl DrawingEditor {
         let ed = cx.entity();
         // (Marked by their tooltips: live's runner aims at them by pixel, ours by name: `ours_on`.)
         let square = |id: &'static str, on: bool, tip: &'static str| {
-            div().id(id).map(move |d| crate::ui_script::mark(d, move || format!("button:{tip}"))).size(px(26.)).flex().items_center().justify_center().border_1().border_color(gpui_kit::rgb(0xd3d7d9)).map(noshape_ui::pane_button).when(on, |d| d.bg(gpui_kit::rgb(0xcfdbe5))).cursor_pointer().tooltip(crate::ui::tooltip(tip))
+            div().id(id).map(move |d| crate::ui_script::mark(d, move || format!("button:{tip}"))).size(px(26.)).flex().items_center().justify_center().rounded(noshape_ui::corner(0.)).border_1().border_color(gpui_kit::rgb(0xd3d7d9)).map(noshape_ui::pane_button).when(on, |d| d.bg(gpui_kit::rgb(0xcfdbe5))).cursor_pointer().tooltip(crate::ui::tooltip(tip))
         };
         Some(
             v_flex()
@@ -370,8 +370,8 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(200.))
-                .pb(px(6.))
+                .map(|d| noshape_ui::padded(d, 200., 10.))
+                .pb(px(noshape_ui::side_room(6.)))
                 .bg(pal.dialog_bg)
                 .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
                 .map(noshape_ui::page_dialog)
@@ -380,7 +380,7 @@ impl DrawingEditor {
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_bar(28., 10.)
+                    noshape_ui::padded_header(noshape_ui::drawing_bar(28., 10.), 10.)
                         .child(noshape_ui::drawing_title("Section view"))
                         .child(div().id("se-ok").map(|d| noshape_ui::drawing_apply(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(16.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_section_edit(true, cx))))
                         .child(div().id("se-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_section_edit(false, cx)))),
@@ -404,7 +404,7 @@ impl DrawingEditor {
                                 .flex()
                                 .items_center()
                                 .justify_center()
-                                .rounded(px(noshape_ui::t().radius.small))
+                                .rounded(noshape_ui::corner(noshape_ui::t().radius.small))
                                 .border_1()
                                 .border_color(gpui_kit::rgb(0x9aa5af))
                                 .bg(gpui_kit::rgb(0xcfdbe5))
@@ -470,14 +470,14 @@ impl DrawingEditor {
                             .tooltip(crate::ui::tooltip("Up to geometry"))
                             .mx(px(10.))
                             .mt(px(4.))
-                            .h(px(26.))
+                            .h(noshape_ui::md(26.))
                             .px(px(6.))
                             .flex()
                             .items_center()
                             .text_size(px(12.))
                             .border_1()
                             .border_color(if picking { pal.accent } else { gpui_kit::rgb(0xd3d7d9) })
-                            .when(picking, |d| d.bg(gpui_kit::rgb(0xe8f1fb)))
+                            .when(picking, |d| d.bg(gpui_kit::rgb(0xe8f1fb))).map(|d| noshape_ui::pane_picks(d, picking))
                             .cursor_pointer()
                             .child(if has_ref { "Point" } else { "Depth of section cut" })
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -529,6 +529,7 @@ impl DrawingEditor {
                                 .px(px(4.))
                                 .gap(px(4.))
                                 .bg(gpui_kit::rgb(0xe6e6e6))
+                                .map(noshape_ui::pane_pick)
                                 .text_size(px(12.))
                                 .child(div().flex_1().child(name.clone()))
                                 .child(
@@ -537,7 +538,7 @@ impl DrawingEditor {
                                         .px(px(2.))
                                         .cursor_pointer()
                                         .tooltip(crate::ui::tooltip(&format!("Delete {name}")))
-                                        .child("×")
+                                        .map(noshape_ui::take_out)
                                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                             if let Some(e) = &mut this.section_edit
                                                 && i < e.exclude.len()
@@ -558,14 +559,14 @@ impl DrawingEditor {
                             .mx(px(10.))
                             .mt(px(4.))
                             .mb(px(3.))
-                            .min_h(px(26.))
+                            .min_h(noshape_ui::md(26.))
                             .p(px(3.))
                             .flex()
                             .flex_col()
                             .gap(px(3.))
                             .border_1()
                             .border_color(if exclude_picking { pal.accent } else { gpui_kit::rgb(0xd3d7d9) })
-                            .when(exclude_picking, |d| d.bg(gpui_kit::rgb(0xe8f1fb)))
+                            .when(exclude_picking, |d| d.bg(gpui_kit::rgb(0xe8f1fb))).map(|d| noshape_ui::pane_picks(d, exclude_picking))
                             .cursor_pointer()
                             .tooltip(crate::ui::tooltip("Select parts to exclude from cut"))
                             .child(div().text_size(px(12.)).text_color(pal.text_muted).child("Excluded parts"))

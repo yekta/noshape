@@ -15,6 +15,8 @@ use gpui_kit::*;
 use noshape_model::drawing::views::{self, SourceKey};
 use noshape_model::drawing::{TableCorner, TableKind, ViewId};
 
+/// The room of the names in the properties of a table; the narrower dialogs that insert one have 20 px less.
+pub(crate) const NAMES: f32 = 92.;
 const CORNERS: [TableCorner; 4] = [TableCorner::TopLeft, TableCorner::TopRight, TableCorner::BottomLeft, TableCorner::BottomRight];
 
 /// BOM / cut list table dialog state.
@@ -464,7 +466,7 @@ impl DrawingEditor {
             // Inserting a BOM: its source (live workflows-1123 10 s1).
             let focused = if editing { id == if bom { "table-dlg-template" } else { "table-dlg-order" } } else { bom && id == "table-dlg-source" };
             let value = div().min_w_0().overflow_hidden().whitespace_nowrap().text_size(px(13.33)).child(label.clone());
-            Button::new(id).accessibility_label(label).child(value).ghost().small().w(px(w)).h(px(25.)).dropdown_caret(true).text_color(gpui_kit::rgb(0x333333)).rounded(px(0.)).map(|b| if focused { b.border_b_2().border_color(pal.accent) } else { b.border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd))) }).os_dropdown_menu(SharedString::from(format!("{id}-dd")), as_select, move |mut m, _, _| {
+            Button::new(id).accessibility_label(label).child(value).ghost().small().w(px(w)).when(noshape_ui::floating() && id != "table-dlg-source", |b| b.w_full()).h(px(25.)).dropdown_caret(true).text_color(gpui_kit::rgb(0x333333)).rounded(px(0.)).map(|b| if focused { b.border_b_2().border_color(pal.accent) } else { b.border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd))) }).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), as_select, move |mut m, _, _| {
                 for (l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, _, cx| {
@@ -519,15 +521,19 @@ impl DrawingEditor {
         ];
         let sel_w = if editing { 208. } else { 120. };
         // Live b-ok-panel: labels at 9 px, values at 85 (selects 4 px further left), text rows 25 px, select rows 28.
-        let row = |label: &'static str, body: AnyElement| h_flex().h(px(26.)).pl(px(9.)).pr(px(6.)).child(div().w(px(76.)).flex_none().whitespace_nowrap().text_size(px(11.)).child(label)).child(body).into_any_element();
-        let srow = |label: &'static str, body: AnyElement| h_flex().h(px(28.)).pl(px(9.)).pr(px(6.)).child(div().w(px(72.)).flex_none().whitespace_nowrap().text_size(px(11.)).child(label)).child(body).into_any_element();
+        let names = if editing { NAMES } else { NAMES - 20. };
+        let row = |label: &'static str, body: AnyElement| noshape_ui::table_setting(label, names, [26., 9., 6., 76., 11.], body).into_any_element();
+        let srow = |label: &'static str, body: AnyElement| noshape_ui::table_field(label, names, [28., 9., 6., 72., 11.], body).into_any_element();
+        let value = || noshape_ui::table_value(12.);
         let corner = d.corner;
+        let dot = noshape_ui::padded_side(1., 2.);
         let corner_btn = |k: TableCorner, i: usize, cx: &mut Context<Self>| {
             let on = corner == k;
             let (top, left) = (matches!(k, TableCorner::TopLeft | TableCorner::TopRight), matches!(k, TableCorner::TopLeft | TableCorner::BottomLeft));
             div()
                 .id(("table-corner", i))
-                .size(px(24.))
+                .size(noshape_ui::sm(24.))
+                .when(noshape_ui::floating(), |e| e.flex().items_center().justify_center())
                 .relative()
                 .cursor_pointer()
                 .border_1()
@@ -535,7 +541,7 @@ impl DrawingEditor {
                 .when(on, |e| e.border_b_2().border_color(pal.accent))
                 .map(|e| noshape_ui::page_tile(e, on))
                 .child(crate::ui::glyph("table", 20., ink))
-                .child(div().absolute().size(px(4.)).rounded_full().bg(ink).when(top, |e| e.top(px(1.))).when(!top, |e| e.bottom(px(1.))).when(left, |e| e.left(px(1.))).when(!left, |e| e.right(px(1.))))
+                .child(div().absolute().size(px(4.)).rounded_full().bg(ink).when(top, |e| e.top(px(dot))).when(!top, |e| e.bottom(px(dot))).when(left, |e| e.left(px(dot))).when(!left, |e| e.right(px(dot))))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(d) = &mut this.table_dlg {
                         d.corner = k;
@@ -611,8 +617,8 @@ impl DrawingEditor {
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
                 // Live: 295 px with the table's properties, 210 inserting.
-                .w(px(if editing { 295. } else { 210. }))
-                .pb(px(6.))
+                .w(px(noshape_ui::roomy_width(if editing { 295. } else { 210. }, 4.)))
+                .pb(px(noshape_ui::side_room(6.)))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
@@ -635,8 +641,8 @@ impl DrawingEditor {
                 // inserting: Insert + the drawing's suitable sources.
                 // Live 2132: Document:, Workspace:, Reference: "BOM : <assembly>" with its "In progress" badge.
                 .when(editing, |v| {
-                    v.child(div().h(px(4.))).child(row("Document:", div().text_size(px(12.)).child(crate::ui::user_text(doc_name.clone())).into_any_element()))
-                        .child(row("Workspace:", div().text_size(px(12.)).child(ws_name.clone()).into_any_element()))
+                    v.child(div().h(px(4.))).child(row("Document:", value().child(crate::ui::user_text(doc_name.clone())).into_any_element()))
+                        .child(row("Workspace:", value().child(ws_name.clone()).into_any_element()))
                         // The source's icon and link, its "In progress" pill on the line below.
                         .child(row(
                             ref_label,
@@ -644,9 +650,8 @@ impl DrawingEditor {
                                 .gap(px(6.))
                                 .child(crate::assets::icon(if bom { "tab-assembly" } else { "composite-part" }, 18., cx))
                                 .child(
-                                    div()
+                                    value()
                                         .id("table-dlg-ref")
-                                        .text_size(px(12.))
                                         .text_color(gpui_kit::rgb(0x1651b0))
                                         .cursor_pointer()
                                         .child(ref_text.clone())
@@ -654,14 +659,14 @@ impl DrawingEditor {
                                 )
                                 .into_any_element(),
                         ))
-                        .child(h_flex().pl(px(83.)).pt(px(3.)).pb(px(4.)).child(div().h(px(22.)).px(px(3.)).flex().items_center().rounded(px(2.)).bg(gpui_kit::rgb(0x9ccef0)).text_size(px(12.)).text_color(gpui_kit::rgb(0x333333)).child("In progress")))
+                        .child(h_flex().pl(px(noshape_ui::side_room(9.) + noshape_ui::padded_side(74., names))).pt(px(3.)).pb(px(4.)).child(div().h(px(22.)).px(px(3.)).flex().items_center().rounded(px(2.)).bg(gpui_kit::rgb(0x9ccef0)).text_size(px(12.)).text_color(gpui_kit::rgb(0x333333)).map(noshape_ui::drawing_badge).child("In progress")))
                 })
-                .when_some(config_line, |v, text| v.child(row("Configurations", div().text_size(px(12.)).text_color(ink).child(text).into_any_element())))
+                .when_some(config_line, |v, text| v.child(row("Configurations", value().text_color(ink).child(text).into_any_element())))
                 // A cut list: Insert opens Select a composite part (live2 2278).
                 .when(!editing && !bom, |v| {
                     let picked = d.cut_source.is_some().then(|| source_label.clone());
                     v.child(
-                        h_flex().joined().px(px(4.)).pt(px(2.)).gap(px(4.)).child(
+                        h_flex().joined().px(px(noshape_ui::side_room(4.))).pt(px(2.)).gap(px(4.)).child(
                             h_flex()
                                 .id("table-dlg-insert-composite")
                                 .flex_1()
@@ -704,7 +709,7 @@ impl DrawingEditor {
                 .when(!editing && bom, |v| {
                     v.child(
                         h_flex()
-                            .px(px(4.))
+                            .px(px(noshape_ui::side_room(4.)))
                             .pt(px(2.))
                             .gap(px(4.))
                             .child(
@@ -737,9 +742,9 @@ impl DrawingEditor {
                     let name = names.get(cur).cloned().unwrap_or_default();
                     // One sheet: its name as text (live b-ok-panel "Sheet1").
                     if names.len() == 1 {
-                        return v.child(row("Sheet", div().text_size(px(12.)).child(name).into_any_element()));
+                        return v.child(row("Sheet", value().child(name).into_any_element()));
                     }
-                    let sheet = Button::new("table-dlg-sheet").accessibility_label(name.clone()).child(div().text_size(px(13.33)).child(name)).ghost().small().w(px(208.)).h(px(25.)).text_color(gpui_kit::rgb(0x333333)).dropdown_caret(true).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).rounded(px(0.)).map(noshape_ui::input_box).os_dropdown_menu("table-dlg-sheet-dd", true, move |mut m, _, _| {
+                    let sheet = Button::new("table-dlg-sheet").accessibility_label(name.clone()).child(div().text_size(px(13.33)).child(name)).ghost().small().w(px(208.)).when(noshape_ui::floating(), |b| b.w_full()).h(px(25.)).text_color(gpui_kit::rgb(0x333333)).dropdown_caret(true).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).rounded(px(0.)).map(noshape_ui::input_box).os_dropdown_menu("table-dlg-sheet-dd", true, move |mut m, _, _| {
                         for (i, n) in names.iter().enumerate() {
                             let e = ed.clone();
                             m = m.item(crate::os_menu::OsMenuItem::new(n.clone()).checked(i == cur).on_click(move |_, _, cx| {
@@ -757,9 +762,9 @@ impl DrawingEditor {
                 })
                 .when(bom, |v| v.child(srow("Template", select("table-dlg-template", if d.default_template { "Noshape Default BOM".into() } else { "Follow assembly".into() }, sel_w, templates).into_any_element())).child(srow("BOM type", select("table-dlg-type", type_label.clone(), sel_w, types).into_any_element())))
                 .child(srow("Order", select("table-dlg-order", if d.bottom_to_top { "Bottom to top".into() } else { "Top to bottom".into() }, sel_w, orders).into_any_element()))
-                .child(div().pl(px(10.)).pt(px(if editing { 10. } else { 4. })).text_size(px(11.)).child("Select fixed corner"))
+                .child(div().pl(px(noshape_ui::side_room(10.))).pt(px(if editing { 10. } else { 4. })).text_size(px(11.)).child("Select fixed corner"))
                 // Live: properties' corners 72 px apart from 28 px in (b-ok-panel); inserting 52 apart.
-                .child(h_flex().pl(px(if editing { 28. } else { 16. })).pt(px(4.)).gap(px(if editing { 48. } else { 28. })).children(corners))
+                .child(h_flex().pl(px(noshape_ui::side_room(if editing { 28. } else { 16. }))).pt(px(4.)).gap(px(if editing { 48. } else { 28. })).children(corners))
                 .into_any_element(),
         )
     }

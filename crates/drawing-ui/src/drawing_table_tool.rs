@@ -13,6 +13,27 @@ use noshape_model::drawing::{Table, TableCorner};
 
 const CORNERS: [TableCorner; 4] = [TableCorner::TopLeft, TableCorner::TopRight, TableCorner::BottomLeft, TableCorner::BottomRight];
 
+/// The button of one of a table's fixed corners, `on` for the chosen one. Live drawing/550: 26 px, 1 px `#d3d7d9`; the
+/// chosen one `#e6e6e6`, `#ccc` with a 2 px blue foot.
+pub(crate) fn corner_tile(id: impl Into<ElementId>, corner: TableCorner, on: bool) -> Stateful<Div> {
+    let ink = gpui_kit::rgb(0x333333);
+    let (top, left) = (matches!(corner, TableCorner::TopLeft | TableCorner::TopRight), matches!(corner, TableCorner::TopLeft | TableCorner::BottomLeft));
+    div()
+        .id(id)
+        .size(noshape_ui::sm(26.))
+        .flex()
+        .items_center()
+        .justify_center()
+        .relative()
+        .cursor_pointer()
+        .border_1()
+        .border_color(gpui_kit::rgb(0xd3d7d9))
+        .when(on && !noshape_ui::floating(), |e| e.bg(gpui_kit::rgb(0xe6e6e6)).border_color(gpui_kit::rgb(0xcccccc)).child(div().absolute().left(px(-1.)).right(px(-1.)).bottom(px(-1.)).h(px(2.)).bg(p().accent)))
+        .map(|e| noshape_ui::page_tile(e, on))
+        .child(crate::ui::glyph("table", 20., ink))
+        .child(div().absolute().size(px(4.)).rounded_full().bg(ink).when(top, |e| e.top(px(2.))).when(!top, |e| e.bottom(px(2.))).when(left, |e| e.left(px(2.))).when(!left, |e| e.right(px(2.))))
+}
+
 /// The open Table dialog.
 pub struct TableToolDlg {
     pub rows: Entity<InputState>,
@@ -108,20 +129,7 @@ impl DrawingEditor {
             .map(|(i, k)| {
                 let k = *k;
                 let on = corner == k;
-                let (top, left) = (matches!(k, TableCorner::TopLeft | TableCorner::TopRight), matches!(k, TableCorner::TopLeft | TableCorner::BottomLeft));
-                // Live drawing/530: as Table properties' corner buttons.
-                div()
-                    .id(("tt-corner", i))
-                    .size(px(26.))
-                    .p(px(2.))
-                    .relative()
-                    .cursor_pointer()
-                    .border_1()
-                    .border_color(gpui_kit::rgb(0xd3d7d9))
-                    .when(on, |e| e.bg(gpui_kit::rgb(0xe6e6e6)).border_color(gpui_kit::rgb(0xcccccc)).child(div().absolute().left(px(-1.)).right(px(-1.)).bottom(px(-1.)).h(px(2.)).bg(pal.accent)))
-                    .map(noshape_ui::pane_button)
-                    .child(crate::ui::glyph("table", 20., ink))
-                    .child(div().absolute().size(px(4.)).rounded_full().bg(ink).when(top, |e| e.top(px(2.))).when(!top, |e| e.bottom(px(2.))).when(left, |e| e.left(px(2.))).when(!left, |e| e.right(px(2.))))
+                crate::drawing_table_tool::corner_tile(("tt-corner", i), k, on)
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if let Some(d) = &mut this.table_tool {
                             d.corner = k;
@@ -136,7 +144,7 @@ impl DrawingEditor {
         let row = |label: &'static str, input: &Entity<InputState>| {
             h_flex()
                 .h(px(28.))
-                .pl(px(10.))
+                .pl(px(noshape_ui::padded_side(10., 6.)))
                 .child(div().w(px(67.)).text_size(px(12.)).child(label))
                 .child(div().w(px(121.)).h(px(26.)).flex().items_end().border_b_1().border_color(gpui_kit::rgb(0xdddddd)).text_size(px(13.33)).map(noshape_ui::input_box).child(Input::new(input).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).small()))
                 .into_any_element()
@@ -157,16 +165,16 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(200.))
-                .pb(px(3.))
+                .pb(px(noshape_ui::side_room(3.)))
                 .bg(pal.dialog_bg)
+                .map(|d| noshape_ui::padded(d, 200., 6.))
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
+                    noshape_ui::padded_header(noshape_ui::drawing_header(), 6.)
                         .child(noshape_ui::drawing_title("Table"))
                         .child(div().id("tt-ok").map(|d| noshape_ui::drawing_apply(d, !placed)).when(placed, |e| e.cursor_pointer()).child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                             // ✓ stays disabled until the table is placed (live 530).
@@ -179,20 +187,20 @@ impl DrawingEditor {
                 .child(div().h(px(4.)))
                 .child(row("Rows", &d.rows))
                 .child(row("Columns", &d.cols))
-                .child(div().pl(px(9.)).h(px(26.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("tt-title").label("Title row").checked(title_row).on_click(cx.listener(|this, v: &bool, _, cx| {
+                .child(div().pl(px(noshape_ui::padded_side(9., 6.))).h(noshape_ui::sm(26.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("tt-title").label("Title row").checked(title_row).on_click(cx.listener(|this, v: &bool, _, cx| {
                     if let Some(d) = &mut this.table_tool {
                         d.title_row = *v;
                     }
                     cx.notify();
                 }))))
-                .child(div().pl(px(9.)).h(px(26.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("tt-header").label("Header row").checked(header_row).on_click(cx.listener(|this, v: &bool, _, cx| {
+                .child(div().pl(px(noshape_ui::padded_side(9., 6.))).h(noshape_ui::sm(26.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("tt-header").label("Header row").checked(header_row).on_click(cx.listener(|this, v: &bool, _, cx| {
                     if let Some(d) = &mut this.table_tool {
                         d.header_row = *v;
                     }
                     cx.notify();
                 }))))
-                .child(div().pl(px(11.)).pt(px(4.)).h(px(24.)).text_size(px(12.)).child("Select fixed corner"))
-                .child(h_flex().pl(px(16.)).pt(px(6.)).gap(px(24.)).children(corners))
+                .child(div().pl(px(noshape_ui::padded_side(11., 6.))).pt(px(4.)).h(noshape_ui::sm(24.)).text_size(px(12.)).child("Select fixed corner"))
+                .child(h_flex().pl(px(noshape_ui::padded_side(16., 6.))).pt(px(6.)).gap(px(24.)).children(corners))
                 .into_any_element(),
         )
     }

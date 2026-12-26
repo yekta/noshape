@@ -242,7 +242,7 @@ impl DrawingEditor {
         let set = weld_set;
         let ink = gpui_kit::rgb(0x333333);
         let check = |id: &'static str, label: &'static str, on: bool, enabled: bool, f: fn(&mut WeldSpec), cx: &mut Context<Self>| {
-            div().when(!enabled, |d| d.opacity(0.45)).child(crate::drawing_chrome::DrCheckbox::new(id).label(label).checked(on).when(enabled, |c| c.on_click(set(std::rc::Rc::new(f), cx))))
+            div().when(!enabled, |d| d.opacity(noshape_ui::greyed(0.45))).child(crate::drawing_chrome::DrCheckbox::new(id).label(label).checked(on).when(enabled, |c| c.on_click(set(std::rc::Rc::new(f), cx))))
         };
         // A 50 × 30 dropdown showing an icon (joints, spacers) or a name.
         let dropdown = |id: SharedString, icon: Option<String>, label: String, items: Vec<(Option<String>, String, bool, SetSpec)>| {
@@ -275,9 +275,9 @@ impl DrawingEditor {
                 m
             })
         };
-        let boxed = |i: usize| div().w(px(BOX)).h(px(30.)).child(Input::new(&inputs[i]).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).small());
+        let boxed = |i: usize| div().w(px(BOX)).h(noshape_ui::md(30.)).child(Input::new(&inputs[i]).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).small());
         // A labelled row: the label right-aligned before the control.
-        let row = |l: &'static str, body: AnyElement| h_flex().h(px(ROW)).child(div().w(px(LABEL_RIGHT)).pr(px(8.)).flex().justify_end().text_size(px(12.)).child(l)).child(body).into_any_element();
+        let row = |l: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(ROW)).child(div().w(px(LABEL_RIGHT)).pr(px(8.)).flex().justify_end().text_size(px(12.)).child(l)).child(body).into_any_element();
         let no_spacer = s.spacer == JointSpacer::None;
         // One side's rows; `other`: above the line (listed outermost first).
         let side_rows = |other: bool| -> Vec<AnyElement> {
@@ -301,12 +301,12 @@ impl DrawingEditor {
                 // Live (dom psb-r-weld-symbol-dialog): "Upper weld type" / "Lower weld type".
                 div().id(SharedString::from(format!("{id}-tip"))).tooltip(crate::ui::tooltip(if other { "Upper weld type" } else { "Lower weld type" })).child(dropdown(id.into(), picker_icon(side.joint), String::new(), joints)).into_any_element()
             } else {
-                div().w(px(BOX)).h(px(30.)).flex().items_center().justify_center().children(picker_icon(joint).map(|i| crate::ui::glyph(&i, 20., gpui_kit::rgb(0x999999)))).into_any_element()
+                div().w(px(BOX)).h(noshape_ui::md(30.)).flex().items_center().justify_center().children(picker_icon(joint).map(|i| crate::ui::glyph(&i, 20., gpui_kit::rgb(0x999999)))).into_any_element()
             };
             if joint == WeldJoint::None {
-                return vec![h_flex().h(px(ROW)).pl(px(ROW_LEFT + 2. * (BOX + 2.))).child(picker).into_any_element()];
+                return vec![h_flex().h(noshape_ui::md(ROW)).pl(px(ROW_LEFT + 2. * (BOX + 2.))).child(picker).into_any_element()];
             }
-            let main = h_flex().h(px(ROW)).pl(px(ROW_LEFT)).gap(px(2.)).child(boxed(o + SIZE)).child(boxed(o + DEPTH)).child(picker).child(boxed(o + LENGTH)).child(boxed(o + PITCH)).into_any_element();
+            let main = h_flex().h(noshape_ui::md(ROW)).pl(px(ROW_LEFT)).gap(px(2.)).child(boxed(o + SIZE)).child(boxed(o + DEPTH)).child(picker).child(boxed(o + LENGTH)).child(boxed(o + PITCH)).into_any_element();
             let contours: Vec<(Option<String>, String, bool, SetSpec)> = WeldContour::ALL.iter().map(|&c| (None, c.name().to_string(), c == side.contour, std::rc::Rc::new(move |s: &mut WeldSpec| if other { s.other.contour = c } else { s.arrow.contour = c }) as SetSpec)).collect();
             let finishes: Vec<(Option<String>, String, bool, SetSpec)> = FINISHES.iter().map(|&(f, n)| (None, n.to_string(), side.finish == f, std::rc::Rc::new(move |s: &mut WeldSpec| if other { s.other.finish = f.into() } else { s.arrow.finish = f.into() }) as SetSpec)).collect();
             let c_label = if side.contour == WeldContour::None { String::new() } else { side.contour.name().to_string() };
@@ -329,7 +329,7 @@ impl DrawingEditor {
             let on = s.flag == f;
             div()
                 .id(id)
-                .size(px(22.))
+                .size(noshape_ui::sm(22.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -403,7 +403,7 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(WIDTH))
+                .map(|d| noshape_ui::drawing_room(d, WIDTH, 6.))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
@@ -412,7 +412,7 @@ impl DrawingEditor {
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
-                    noshape_ui::drawing_header()
+                    noshape_ui::padded_header(noshape_ui::drawing_header(), 6.)
                         .child(noshape_ui::drawing_title("Weld symbol"))
                         .child(div().id("weld-ok").map(|d| noshape_ui::drawing_accept(d, !can_accept)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).when(can_accept, |d| d.on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_weld_dlg(true, cx)))))
                         .child(div().id("weld-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_weld_dlg(false, cx)))),
@@ -422,7 +422,7 @@ impl DrawingEditor {
                         .pb(px(8.))
                         .child(
                             h_flex()
-                                .h(px(30.))
+                                .h(noshape_ui::md(30.))
                                 .pl(px(6.))
                                 .child(div().w(px(145.)).child(check("weld-flip", "Flip symbol", s.flip, flip_ok, |s| s.flip = !s.flip, cx)))
                                 .when(iso, |r| r.child(check("weld-flip-id", "Flip identification line", s.flip_id_line, !s.symmetric, |s| s.flip_id_line = !s.flip_id_line, cx)))
@@ -430,7 +430,7 @@ impl DrawingEditor {
                         )
                         .child(
                             h_flex()
-                                .h(px(30.))
+                                .h(noshape_ui::md(30.))
                                 .pl(px(6.))
                                 .child(div().w(px(149.)).child(check("weld-stagger", "Stagger", s.stagger, both, |s| s.stagger = !s.stagger, cx)))
                                 .child(div().pt(px(6.)).child(check("weld-sym", "Symmetric", s.symmetric, both && !(!iso && !no_spacer), |s| s.symmetric = !s.symmetric, cx))),
@@ -438,7 +438,7 @@ impl DrawingEditor {
                         .when(s.stagger, |v| {
                             v.child(
                                 h_flex()
-                                    .h(px(44.))
+                                    .h(noshape_ui::lg(44.))
                                     .px(px(20.))
                                     .child(v_flex().items_center().child(Radio::new("weld-stagger-l").checked(!s.stagger_right).on_click(set(std::rc::Rc::new(|s: &mut WeldSpec| s.stagger_right = false), cx))).child("Left"))
                                     .child(div().flex_1())
