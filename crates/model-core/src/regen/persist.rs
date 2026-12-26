@@ -135,6 +135,10 @@ impl super::ResultStore for DirStore {
         Some(bytes)
     }
 
+    fn has(&self, key: super::RegenKey) -> bool {
+        self.path(key).exists()
+    }
+
     fn put(&self, key: super::RegenKey, bytes: Vec<u8>) {
         if std::fs::create_dir_all(&self.dir).is_err() {
             return;

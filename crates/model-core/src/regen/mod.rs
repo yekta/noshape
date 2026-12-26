@@ -85,6 +85,9 @@ struct Pending {
 pub trait ResultStore: Send + Sync + std::fmt::Debug {
     fn get(&self, key: RegenKey) -> Option<Vec<u8>>;
     fn put(&self, key: RegenKey, bytes: Vec<u8>);
+    fn has(&self, key: RegenKey) -> bool {
+        self.get(key).is_some()
+    }
     /// Shapes kept once by their content's hash, shared by the features' entries (none: entries aren't kept).
     fn get_blob(&self, _hash: &[u8; 16]) -> Option<Vec<u8>> {
         None
@@ -333,6 +336,21 @@ pub struct Regenerator {
     kept: Option<(RegenKey, Arc<Context>, Vec<FeatureState>)>,
 }
 
+/// Whether the whole result of this regeneration is in its store: read from there, it asks for no other studio.
+pub fn is_kept(studio: &PartStudio, config: &ConfigValues, units: &UnitPrefs, opts: &RegenOptions) -> bool {
+    let Some(store) = opts.store.as_ref().filter(|_| !opts.context_only) else { return false };
+    result_key(studio, config, units, opts, &effective_features(studio, config)).is_some_and(|k| store.has(k))
+}
+
+/// The features with the configuration applied.
+fn effective_features(studio: &PartStudio, config: &ConfigValues) -> Vec<eval::EffectiveFeature> {
+    let applied = studio.features.iter().map(|f| {
+        let (params, suppressed) = studio.configuration.apply(f, config);
+        eval::EffectiveFeature { id: f.id, type_id: f.type_id.clone(), name: f.name.clone(), params, suppressed }
+    });
+    applied.collect()
+}
+
 /// Everything a run's result depends on (the studio, its settings and the options; preview meshes aside: a full
 /// result serves a preview); none for studios with Assembly contexts (their snapshots are too big to hash each run).
 fn result_key(studio: &PartStudio, config: &ConfigValues, units: &UnitPrefs, opts: &RegenOptions, effective: &[eval::EffectiveFeature]) -> Option<RegenKey> {
@@ -444,14 +462,7 @@ impl Regenerator {
         let run = self.run;
         // Effective features (configuration applied), visible to evaluators
         // that re-run other features (feature pattern "Reapply features").
-        let effective: Vec<eval::EffectiveFeature> = studio
-            .features
-            .iter()
-            .map(|f| {
-                let (params, suppressed) = studio.configuration.apply(f, config);
-                eval::EffectiveFeature { id: f.id, type_id: f.type_id.clone(), name: f.name.clone(), params, suppressed }
-            })
-            .collect();
+        let effective = effective_features(studio, config);
         let aborted = || opts.cancel.as_ref().is_some_and(RegenCancel::aborted);
         let cancelled = || RegenResult { cancelled: true, ..Default::default() };
         let result_key = result_key(studio, config, units, opts, &effective);

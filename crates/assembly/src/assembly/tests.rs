@@ -4672,6 +4672,42 @@ fn derived_studios_wait_for_their_sources_once() {
     assert_eq!(regenerated.lock().unwrap().len(), 1, "taken from the cache");
 }
 
+/// SPEED-ASM-OPEN: an assembly reopened from the store builds none of the studios its own only derive from
+/// (asm-scissor-lift's took most of the 25 s it reopened in).
+#[test]
+fn studios_read_from_the_store_build_none_of_their_sources() {
+    let dir = std::env::temp_dir().join(format!("noshape-asm-sources-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let store: std::sync::Arc<dyn crate::regen::ResultStore> = std::sync::Arc::new(crate::regen::persist::DirStore { dir: dir.clone(), build: "test".into(), cap: 1 << 30 });
+    let mut f = doc_with(vec![block_studio(), plate_with_hole()]);
+    let mut tabs = Vec::new();
+    for source in f.studios.clone() {
+        let mut ps = PartStudio::new();
+        let mut d = ps.new_feature("importDerived", &UnitPrefs::default()).unwrap();
+        d.params.set("partStudio", ParamValue::Text(source.to_string()));
+        ps.features.push(d);
+        tabs.push(f.doc.add_tab("Derived", TabContent::PartStudio(ps)));
+    }
+    let open = || {
+        let built = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let count = built.clone();
+        let mut ev = AssemblyEvaluator::new();
+        ev.set_studio_options(std::sync::Arc::new(move |d: &Document| RegenOptions {
+            derived: Some(std::sync::Arc::new(OfferedSources { doc: DocSources(d.clone()), offered: Default::default(), regenerated: count.clone() })),
+            ..Default::default()
+        }));
+        ev.set_result_store(Some(store.clone()));
+        ev.prewarm(&f.doc, tabs.iter().map(|t| (*t, ConfigValues::default())).collect());
+        let results: Vec<_> = tabs.iter().map(|t| ev.studio(&f.doc, *t, &ConfigValues::default()).unwrap()).collect();
+        assert!(results.iter().all(|r| r.context.bodies.len() == 1));
+        (built.lock().unwrap().len(), results.iter().filter(|r| r.from_store).count())
+    };
+    assert_eq!(open(), (2, 0), "the first opening builds both sources");
+    crate::regen::persist::finish_keeping();
+    assert_eq!(open(), (0, 2), "the second reads both studios and builds no source");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// An evaluation makes the sources' regeneration options once, however many Part Studios need them (making them
 /// clones the document and compiles its Feature Studios: per studio, asm-infento-subs' rebuild took 3× as long).
 #[test]

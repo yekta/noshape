@@ -2388,10 +2388,15 @@ fn offer_source(tab: TabId, ps: &crate::partstudio::PartStudio, cfg: &ConfigValu
     }
 }
 
-/// Adds the studios of `doc` that `steps` derive from, and what each step waits for.
-fn add_sources<'a>(doc: &'a Document, steps: &mut Vec<Prewarm<'a>>) {
+/// Adds the studios of `doc` that `steps` derive from, and what each step waits for (one read whole from the store
+/// needs none).
+fn add_sources<'a>(doc: &'a Document, steps: &mut Vec<Prewarm<'a>>, units: &noshape_units::UnitPrefs) {
     let mut i = 0;
     while i < steps.len() {
+        if steps[i].inserted.as_ref().is_some_and(|s| crate::regen::is_kept(steps[i].ps, &s.cfg, units, &steps[i].opts)) {
+            i += 1;
+            continue;
+        }
         let sources: Vec<String> = steps[i].ps.features.iter().filter_map(crate::features::importing::source_studio).collect();
         for source in sources {
             let Some((tab, ps)) = doc.tabs.iter().find(|t| t.id.to_string() == source).and_then(|t| match &t.content {
@@ -2597,7 +2602,7 @@ impl AssemblyEvaluator {
             self.sources_opts = None;
         }
         if steps.len() >= 2 {
-            add_sources(doc, &mut steps);
+            add_sources(doc, &mut steps, &doc.settings.units);
             run_prewarm(&mut steps, &doc.settings.units);
         }
         for step in steps {
