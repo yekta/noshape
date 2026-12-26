@@ -374,6 +374,8 @@ impl WindowsWindowInner {
         };
         let x = lparam.signed_loword() as f32;
         let y = lparam.signed_hiword() as f32;
+        // NOSHAPE PATCH: the move's OS time (`gpui::mouse_event_time`).
+        gpui::note_mouse_move_time(unsafe { GetMessageTime() } as u32);
         let input = PlatformInput::MouseMove(MouseMoveEvent {
             position: logical_point(x, y, scale_factor),
             pressed_button,
@@ -1049,6 +1051,8 @@ impl WindowsWindowInner {
             y: lparam.signed_hiword().into(),
         };
         unsafe { ScreenToClient(handle, &mut cursor_point).ok().log_err() };
+        // NOSHAPE PATCH: the move's OS time (`gpui::mouse_event_time`).
+        gpui::note_mouse_move_time(unsafe { GetMessageTime() } as u32);
         let input = PlatformInput::MouseMove(MouseMoveEvent {
             position: logical_point(cursor_point.x as f32, cursor_point.y as f32, scale_factor),
             pressed_button: None,

@@ -1362,6 +1362,12 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                             let t0 = std::time::Instant::now();
                             for (due, event) in burst(&step, a, b, c, mods) {
                                 sleep(cx, due.saturating_sub(t0.elapsed().as_millis() as u64)).await;
+                                // (Its time as the OS's: a slow frame before it doesn't make the pointer rest longer.)
+                                match &event {
+                                    PlatformInput::MouseDown(e) => gpui_kit::note_mouse_button_time(e.button, true, due as u32),
+                                    PlatformInput::MouseUp(e) => gpui_kit::note_mouse_button_time(e.button, false, due as u32),
+                                    _ => gpui_kit::note_mouse_move_time(due as u32),
+                                }
                                 let _ = cx.update(|window, cx| window.dispatch_event(event, cx));
                             }
                             Ok(())

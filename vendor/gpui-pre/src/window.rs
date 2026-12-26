@@ -6134,6 +6134,8 @@ impl Window {
         #[cfg(feature = "profiler")]
         self.window_profiler.end_input(caused_invalidation);
 
+        // NOSHAPE PATCH: the event's own time goes with it (`gpui::mouse_event_time`).
+        crate::clear_mouse_event_time();
         DispatchEventResult {
             propagate: cx.propagate_event,
             default_prevented: self.default_prevented,

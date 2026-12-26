@@ -2400,7 +2400,7 @@ impl PartStudioView {
             ed.world_per_px = wpp;
             ed.screen_map = sketch_screen_map(vp.read(cx), ed);
         }
-        let now = vp.read(cx).now();
+        let at = vp.read(cx).event_now();
         // (Beside every shown plane's square, or over a part's face, a still press holds nothing: live2 hm1225-slowsel,
         // -slowplane, 40 of 40, -slowface, 13 of 13.)
         let over_plane = matches!(ev, ViewportEvent::ToolDown { position, .. } if {
@@ -2409,10 +2409,10 @@ impl PartStudioView {
         });
         if let Some(ed) = &mut self.sketch {
             match ev {
-                ViewportEvent::ToolDown { position, .. } => ed.hold = over_plane.then(|| PressHold::new(*position, now)),
+                ViewportEvent::ToolDown { position, .. } => ed.hold = over_plane.then(|| PressHold::new(*position, at)),
                 ViewportEvent::ToolDrag { position, .. } | ViewportEvent::ToolUp { position, .. } => {
                     if let Some(h) = &mut ed.hold {
-                        h.moved(*position, now);
+                        h.moved(*position, at);
                     }
                 }
                 _ => {}

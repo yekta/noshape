@@ -159,11 +159,29 @@ pub fn pen_as_mouse() -> bool {
 thread_local! {
     static BUTTON_TIMES: std::cell::RefCell<(Vec<(MouseButton, u32)>, Option<(MouseButton, std::time::Duration)>)> =
         const { std::cell::RefCell::new((Vec::new(), None)) };
+    static POINTER_TIME: std::cell::Cell<Option<u32>> = const { std::cell::Cell::new(None) };
+}
+
+/// NOSHAPE PATCH (skasm): a platform layer notes a pointer move's OS time (as [`note_mouse_button_time`], the same clock)
+/// before dispatching it.
+pub fn note_mouse_move_time(os_ms: u32) {
+    POINTER_TIME.with(|t| t.set(Some(os_ms)));
+}
+
+/// NOSHAPE PATCH (skasm): the OS's time of the mouse press, move or release being dispatched (ms, wrapping); `None` where
+/// the platform gave none.
+pub fn mouse_event_time() -> Option<u32> {
+    POINTER_TIME.with(|t| t.get())
+}
+
+pub(crate) fn clear_mouse_event_time() {
+    POINTER_TIME.with(|t| t.set(None));
 }
 
 /// NOSHAPE PATCH: a platform layer notes a button's press (`down`) or release at the OS's time `os_ms` (milliseconds on
 /// any clock, wrapping), before dispatching it (see [`released_hold`]).
 pub fn note_mouse_button_time(button: MouseButton, down: bool, os_ms: u32) {
+    POINTER_TIME.with(|t| t.set(Some(os_ms)));
     BUTTON_TIMES.with(|t| {
         let (pressed, released) = &mut *t.borrow_mut();
         let press = pressed.iter().position(|p| p.0 == button).map(|i| pressed.remove(i));

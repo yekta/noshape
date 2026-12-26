@@ -2638,6 +2638,7 @@ impl Dispatch<wl_pointer::WlPointer, ()> for WaylandClientStatePtr {
                 }
             }
             wl_pointer::Event::Motion {
+                time,
                 surface_x,
                 surface_y,
                 ..
@@ -2681,6 +2682,8 @@ impl Dispatch<wl_pointer::WlPointer, ()> for WaylandClientStatePtr {
                     {
                         state.enter_token = None;
                     }
+                    // NOSHAPE PATCH: the move's compositor time (`gpui::mouse_event_time`).
+                    gpui::note_mouse_move_time(time);
                     let input = PlatformInput::MouseMove(MouseMoveEvent {
                         position: state.mouse_location.unwrap(),
                         pressed_button: state.button_pressed,

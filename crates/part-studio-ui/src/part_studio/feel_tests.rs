@@ -1933,6 +1933,42 @@ fn a_cover_reached_from_the_list_lights_nothing_after_it_closes(cx: &mut TestApp
     assert!(cx.update(|cx| view.read(cx).hover.is_some()), "the first move lights the part");
 }
 
+/// A drag's moves handled late are timed by when they were made: 16 px out half a second after the press is no long press
+/// though the UI thread handled the first move at 700 ms, and one still at rest then is (live2 hm1225-holdstart s124, s138).
+#[gpui::test]
+fn a_slow_frame_makes_no_long_press_of_a_drag(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view, _top, _) = block_part(cx, "late-moves");
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let pointer = Pointer::new(cx, window, &view);
+    let ms = std::time::Duration::from_millis;
+    let late = std::rc::Rc::new(std::cell::Cell::new(ms(0)));
+    let l = late.clone();
+    cx.update(|cx| pointer.vp.update(cx, |vp, _| vp.set_clock(move || std::time::Instant::now() + l.get())));
+    for (lead, long) in [(400, false), (650, true)] {
+        let from = DVec2::new(40.0, 60.0);
+        pointer.move_to(cx, &view, from);
+        let at = |cx: &mut TestAppContext, k: u32| pointer.window_point(cx, from + DVec2::new(0.0, 3.5 * f64::from(k)));
+        let points: Vec<_> = (0..=16).map(|k| at(cx, k)).collect();
+        let (button, modifiers) = (gpui_kit::MouseButton::Left, Modifiers::default());
+        cx.update_window(window, |_, w, cx| {
+            gpui_kit::note_mouse_button_time(button, true, 1_000);
+            w.dispatch_event(gpui_kit::PlatformInput::MouseDown(gpui_kit::MouseDownEvent { button, position: points[0], modifiers, click_count: 1, first_mouse: false }), cx);
+            late.set(late.get() + ms(700));
+            for k in 1..=16_u32 {
+                gpui_kit::note_mouse_move_time(1_000 + lead + 19 * k);
+                w.dispatch_event(gpui_kit::PlatformInput::MouseMove(gpui_kit::MouseMoveEvent { position: points[k as usize], pressed_button: Some(button), modifiers }), cx);
+            }
+            assert_eq!(pointer.vp.read(cx).long_press_at().is_some(), long, "the first move {lead} ms after the press");
+            gpui_kit::note_mouse_button_time(button, false, 2_050);
+            w.dispatch_event(gpui_kit::PlatformInput::MouseUp(gpui_kit::MouseUpEvent { button, position: points[16], modifiers, click_count: 1 }), cx);
+        })
+        .unwrap();
+        cx.run_until_parked();
+    }
+}
+
 /// LATE-RELEASE-LONG-PRESS: a quick click (press and release 100 ms apart by the OS's event times) whose release a busy
 /// UI thread handles 2 s after its press still selects the face; held 2 s by the OS's times it selects nothing (live
 /// longpress-1122: ≥533 ms).

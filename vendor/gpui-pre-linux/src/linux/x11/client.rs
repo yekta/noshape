@@ -1475,6 +1475,8 @@ impl X11Client {
                 drop(state);
 
                 if event.valuator_mask[0] & 3 != 0 {
+                    // NOSHAPE PATCH: the move's server time (`gpui::mouse_event_time`).
+                    gpui::note_mouse_move_time(event.time);
                     window.handle_input(PlatformInput::MouseMove(gpui::MouseMoveEvent {
                         position,
                         pressed_button,

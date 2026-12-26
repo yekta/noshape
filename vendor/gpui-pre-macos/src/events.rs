@@ -398,6 +398,8 @@ pub(crate) unsafe fn platform_input_from_native(
                     _ => return None,
                 };
 
+                // NOSHAPE PATCH: the move's OS time (`gpui::mouse_event_time`).
+                gpui::note_mouse_move_time((native_event.timestamp() * 1000.0) as u64 as u32);
                 window_height.map(|window_height| {
                     PlatformInput::MouseMove(MouseMoveEvent {
                         pressed_button: Some(pressed_button),
@@ -410,6 +412,7 @@ pub(crate) unsafe fn platform_input_from_native(
                 })
             }
             NSEventType::NSMouseMoved => window_height.map(|window_height| {
+                gpui::note_mouse_move_time((native_event.timestamp() * 1000.0) as u64 as u32);
                 PlatformInput::MouseMove(MouseMoveEvent {
                     position: point(
                         px(native_event.locationInWindow().x as f32),

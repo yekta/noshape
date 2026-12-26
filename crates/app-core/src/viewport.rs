@@ -573,6 +573,9 @@ pub struct Viewport {
     /// first pixel and still opens the menu on release within 4 px and 1 s). None before any press (a view's tests
     /// that send their own events hold nothing).
     press_at: Option<Instant>,
+    /// The last press's own time by the OS (ms, wrapping), and when the pointer event being handled happened ([`Self::event_now`]).
+    press_os: Option<u32>,
+    event_at: Option<Instant>,
     /// The left press held now, or the last one.
     press_hold: Option<noshape_scene::sketch_mode::PressHold>,
     /// A tool's left press no move has dragged yet: moves within its first [`LEFT_DRAG_TIME`] keep it a press.
@@ -990,6 +993,8 @@ impl Viewport {
             drag: Drag::None,
             press_pos: DVec2::ZERO,
             press_at: None,
+            press_os: None,
+            event_at: None,
             press_hold: None,
             tool_press_still: false,
             clock: Rc::new(Instant::now),
@@ -1215,6 +1220,19 @@ impl Viewport {
         (self.clock)()
     }
 
+
+    /// When the pointer event being handled happened: by the OS's times from the press on, so a move handled late (a busy
+    /// UI thread) isn't one made late; the clock where the platform gives none.
+    pub fn event_now(&self) -> Instant {
+        self.event_at.unwrap_or_else(|| self.now())
+    }
+
+    fn note_event_time(&mut self) -> Instant {
+        let since = self.press_os.zip(gpui_kit::mouse_event_time()).map(|(press, t)| Duration::from_millis(t.wrapping_sub(press).cast_signed().max(0) as u64));
+        let at = self.press_at.zip(since).map_or_else(|| (self.clock)(), |(press, d)| press + d);
+        self.event_at = Some(at);
+        at
+    }
 
     pub fn set_clock(&mut self, clock: impl Fn() -> Instant + 'static) {
         self.clock = Rc::new(clock);
@@ -3105,8 +3123,11 @@ impl Viewport {
         self.box_plane = self.hover.filter(|&id| (self.pick_class)(id) == noshape_render::PickClass::Plane);
         // Whether it pressed on empty space, as the pick there says now (the cache moves on with the pointer).
         self.press_empty = self.pick_at(p).map(|x| x.is_none());
-        self.press_at = Some((self.clock)());
-        self.press_hold = (e.button == MouseButton::Left).then(|| noshape_scene::sketch_mode::PressHold::new(p, (self.clock)()));
+        let now = (self.clock)();
+        self.press_at = Some(now);
+        self.press_os = gpui_kit::mouse_event_time();
+        self.event_at = Some(now);
+        self.press_hold = (e.button == MouseButton::Left).then(|| noshape_scene::sketch_mode::PressHold::new(p, now));
         self.press_travel = 0.0;
         self.box_waits_from = None;
         self.box_pick_pending = false;
@@ -3215,8 +3236,9 @@ impl Viewport {
                 return;
             }
         }
+        let at = self.note_event_time();
         if let Some(h) = self.press_hold.as_mut().filter(|_| self.buttons.any()) {
-            h.moved(p, (self.clock)());
+            h.moved(p, at);
         }
         self.press_travel = self.press_travel.max(p.distance(self.press_pos));
         self.press_path = (self.press_path.0 + p.distance(self.press_path.1), p);
@@ -3347,6 +3369,7 @@ impl Viewport {
             crate::nav_trace::input("mouse_up", serde_json::json!({ "at": [local.x, local.y], "debug": format!("{e:?}") }));
         }
         let p = self.local(e.position);
+        let at = self.note_event_time();
         self.buttons.set(e.button, false);
         let menu = e.button == MouseButton::Right && right_release_opens_menu(self.press_path.0, f64::from(self.scale), self.release_held(MouseButton::Right));
         // Two middle releases within 500 ms zoom to fit (live: its own timer, not the OS's double click).
@@ -3390,7 +3413,7 @@ impl Viewport {
             Drag::Pending(MouseButton::Right) if menu => self.context_menu_at(p, e.position, cx),
             Drag::Box => {
                 if let Some(h) = &mut self.press_hold {
-                    h.moved(p, (self.clock)());
+                    h.moved(p, at);
                 }
                 self.set_hover(None, cx);
                 if let Some((a, b, crossing)) = self.box_rect.take() {
@@ -3563,6 +3586,7 @@ impl Viewport {
     /// A raw touch (vendor/gpui-pre routes them here): fed to Onshape's
     /// gesture recognizer (`touch.rs`) in device pixels.
     fn on_touch(&mut self, e: &TouchEvent, hitbox: HitboxId, window: &mut Window, cx: &mut Context<Self>) {
+        self.event_at = None;
         if crate::nav_trace::enabled() {
             crate::nav_trace::input("touch", serde_json::json!({ "debug": format!("{e:?}") }));
         }
