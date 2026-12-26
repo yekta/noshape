@@ -662,6 +662,14 @@ fn a_budget_leaves_the_pairs_on_many_threads() {
     assert!(e.contains("pairs as outside, work 0, put back"), "{e}");
 }
 
+/// SHELL-NUTS-MEMORY: an operation under a time limit that keeps ever more memory ends as at its time, and the next one
+/// builds.
+#[test]
+fn a_time_limited_operation_ends_when_it_fills_the_memory() {
+    let e = crash_inside_kernel(25).unwrap_err().to_string();
+    assert!(e.contains("budgets 1 0, in time, then built"), "{e}");
+}
+
 /// SHELL-ENDLESS-ISO-CHECK: an endless loop on a pool's worker, whose launcher
 /// waits for it without using any CPU, ends with the budget too.
 #[cfg(target_os = "linux")]

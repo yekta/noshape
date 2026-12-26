@@ -94,6 +94,9 @@ extern "C" char etext;
 #include <TopoDS_Compound.hxx>
 #include <TopoDS_Iterator.hxx>
 #include <OSD_Parallel.hxx>
+#include <BRepAlgoAPI_Cut.hxx>
+#include <BRepPrimAPI_MakeBox.hxx>
+#include <Standard_ProgramError.hxx>
 #include <OSD_ThreadPool.hxx>
 #include <Geom_Line.hxx>
 #include <Geom_Plane.hxx>
@@ -101,6 +104,8 @@ extern "C" char etext;
 
 #include <algorithm>
 #include <sstream>
+
+extern "C" int noshape_should_break();
 
 namespace noshape {
 
@@ -3606,6 +3611,32 @@ void crash_inside_kernel(uint8_t kind)
     fail_op(curve_onto_a_sliver());
   else if (kind == 23)
     fail_op(cylinders_of_no_width());
+  else if (kind == 25)
+  {
+    // A budget of a minute whose job keeps ever more memory, with room for 200 MB: ended by the memory, long before
+    // its time and before 4 GB; the next one on this thread runs as ever.
+    std::vector<std::vector<char>> kept;
+    t_memory_limit  = size_t(200) << 20;
+    const int first = run_budgeted(60, [&] {
+      while (kept.size() < 4096)
+      {
+        kept.emplace_back(size_t(1) << 20, char(1));
+        if (kept.size() % 50 == 0)
+          std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        if (noshape_should_break())
+          throw Standard_ProgramError("stopped");
+      }
+    });
+    t_memory_limit    = 0;
+    const size_t held = kept.size();
+    kept.clear();
+    bool      built  = false;
+    const int second = run_budgeted(60, [&] {
+      BRepAlgoAPI_Cut cut(BRepPrimAPI_MakeBox(10, 10, 10).Shape(), BRepPrimAPI_MakeBox(5, 5, 5).Shape());
+      built = cut.IsDone() && !cut.Shape().IsNull();
+    });
+    fail_op("budgets " + std::to_string(first) + " " + std::to_string(second) + (held < 4096 ? ", in time" : ", too late") + (built ? ", then built" : ", then nothing"));
+  }
 #ifdef __linux__
   else if (kind == 5)
   {
