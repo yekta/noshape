@@ -109,7 +109,7 @@ pub fn measure_tab(tab: Stateful<Div>, taken: bool, name: impl IntoElement) -> S
 
 /// The band under the results, with the help.
 pub fn measure_foot<E: Styled + ParentElement>(band: E) -> E {
-    crate::line_over(band, paint(m().line)).bg(paint(m().foot))
+    crate::line_above(band, paint(m().line)).bg(paint(m().foot))
 }
 
 /// The field of what is measured, `active` while it takes the next pick.

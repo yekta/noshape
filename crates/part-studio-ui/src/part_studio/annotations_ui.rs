@@ -372,7 +372,7 @@ impl PartStudioView {
                 .child(
                     h_flex()
                         .h(noshape_ui::item_height(29.))
-                        .map(|d| noshape_ui::line_under(d, noshape_ui::role::border_subtle()))
+                        .map(|d| noshape_ui::line_below(d, noshape_ui::role::border_subtle()))
                         .map(noshape_ui::list_header)
                         .child(noshape_ui::header_name(div(), 6., 13., noshape_ui::medium()).child("Datum"))
                         .child(crate::ui_script::mark(div().id("datum-ok"), || "button:ok".into()).size(noshape_ui::item_height(28.)).flex().items_center().justify_center().bg(pal.accept).when(!ok, crate::ui::disabled_accept).map(|d| noshape_ui::page_accept_box(d, !ok)).cursor_pointer().child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., noshape_ui::role::text_on_accent()))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.commit_datum(cx))))

@@ -3724,7 +3724,7 @@ impl AssemblyView {
                 .left(px(at.x as f32 + 10.))
                 .top(px((at.y as f32 - 30.).max(0.)))
                 .px(noshape_ui::spaced(4.5))
-                .bg(noshape_ui::form_ground(hsla(0., 0., 1., 0.95)))
+                .bg(hsla(0., 0., 1., 0.95))
                 .map(noshape_ui::form_edge)
                 .map(noshape_ui::quick_bar)
                 .child(noshape_ui::quick_rows(tools, 4., 1.))

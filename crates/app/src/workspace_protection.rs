@@ -39,8 +39,8 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
         let info = noshape_ui::role::text_action();
         let bullets = |items: &[&'static str]| v_flex().pl(noshape_ui::spaced(28.)).children(items.iter().map(|t| h_flex().gap(noshape_ui::spaced(10.)).child(div().child("•")).child(div().child(*t))));
         let words = [
-            noshape_ui::modal_word(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text), false).child("Workspace protection for").into_any_element(),
-            noshape_ui::modal_word(div().px(px(4.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(rgb(0xfab601)).bg(rgb(0xfff4d6)).text_size(px(18.)).font_weight(FontWeight::MEDIUM).text_color(pal.text), false).map(|d| crate::history_panel::lane_chip(d, lane)).child(crate::ui::user_text(name.clone())).into_any_element(),
+            noshape_ui::modal_word(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(pal.text), false).child("Workspace protection for").into_any_element(),
+            noshape_ui::modal_word(div().px(noshape_ui::spaced(4.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_editing()).bg(rgb(0xfff4d6)).text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(pal.text), false).map(|d| crate::history_panel::lane_chip(d, lane)).child(crate::ui::user_text(name.clone())).into_any_element(),
         ];
         let title = crate::os_ui::modal_words(600., 48., words);
         os::modal(dialog, format!("Workspace protection for {name}"), 600.)
@@ -48,10 +48,10 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
             .child(
                 v_flex()
                     .px(noshape_ui::modal_side(11.))
-                    .pt(px(4.))
+                    .pt(noshape_ui::spaced(4.))
                     .pb(px(20.))
                     .gap(px(10.))
-                    .text_size(px(14.))
+                    .text_size(noshape_ui::text_step(14.))
                     .text_color(pal.text)
                     .when(!stale.is_empty(), |d| {
                         d.child(

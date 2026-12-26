@@ -5332,7 +5332,7 @@ impl PartStudioView {
                 .px(noshape_ui::spaced(3.5))
                 .border_1()
                 .border_color(noshape_ui::role::border_field())
-                .bg(noshape_ui::form_ground(hsla(0., 0., 1., 0.95)))
+                .bg(hsla(0., 0., 1., 0.95))
                 .map(noshape_ui::form_edge)
                 .map(noshape_ui::quick_bar)
                 .child(noshape_ui::quick_rows(buttons, 4., 0.))
@@ -5672,7 +5672,7 @@ impl PartStudioView {
                 .items_center()
                 .justify_center()
                 .bg(noshape_ui::role::surface_well())
-                .map(|d| noshape_ui::line_over(d, noshape_ui::role::border_subtle())).map(|d| noshape_ui::line_under(d, noshape_ui::role::border_subtle()))
+                .map(|d| noshape_ui::line_above(d, noshape_ui::role::border_subtle())).map(|d| noshape_ui::line_below(d, noshape_ui::role::border_subtle()))
                 .text_size(noshape_ui::text_step(10.))
                 .text_color(with_alpha(pal.text, 0.5))
                 .map(noshape_ui::group_sign)
@@ -5768,7 +5768,7 @@ impl PartStudioView {
                         }))),
                 )
                 .child(me)
-                .child(div().h(noshape_ui::sm(23.)).flex().items_center().justify_center().bg(noshape_ui::role::surface_well()).map(|d| noshape_ui::line_over(d, noshape_ui::role::border_subtle())).map(|d| noshape_ui::line_under(d, noshape_ui::role::border_subtle())).text_size(noshape_ui::text_step(10.)).text_color(with_alpha(pal.text, 0.5)).map(noshape_ui::group_sign).child("▼"))
+                .child(div().h(noshape_ui::sm(23.)).flex().items_center().justify_center().bg(noshape_ui::role::surface_well()).map(|d| noshape_ui::line_above(d, noshape_ui::role::border_subtle())).map(|d| noshape_ui::line_below(d, noshape_ui::role::border_subtle())).text_size(noshape_ui::text_step(10.)).text_color(with_alpha(pal.text, 0.5)).map(noshape_ui::group_sign).child("▼"))
                 .children(rows)
                 .into_any_element(),
         )
