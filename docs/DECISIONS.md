@@ -818,3 +818,11 @@ BLEND-SCALED-NOT-CHECKED is P1 (core, next cut after 12-27 05:00): a fillet's bo
 Where v0.4.117 returned Ok with an invalid body of a wrong volume, the right body is the aim; an error is allowed there
 only when it can't be built, each such case named in the ticket. A saved fillet with a right body stays Ok, and so does
 every case live builds that we build right today (asm-isaac-ball a2e4a2 Chamfer 2 must build before the check lands).
+
+## 2026-12-26 20:11 Memory on the Macs (lead)
+
+ymini2 (16 GB, the user's own) ran out of memory at 20:03 and restarted itself: a pick run of ours had grown to 10.7 GB.
+A run on a Mac stays under 5 GB in all; pick runs start their program afresh every 25 picks. ~/noshape-host/memguard.sh
+(started by env.sh) stops our own programs there before the Mac runs full and writes ~/noshape-host/memguard.log: a pick
+stopped that way counts as not tried, never as an error. A feature that needs gigabytes more memory than the last release
+holds the change that made it so.
