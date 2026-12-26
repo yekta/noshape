@@ -1774,6 +1774,16 @@ impl Ctx<'_> {
         }
     }
 
+    /// Whether `s` is straight: a line, or a B-spline within `te` (and a thousandth of its length) of one (a fitted
+    /// Shell slab's straight sides).
+    fn is_straight(&self, s: &Seg, te: f64) -> bool {
+        let Geo::Nurbs { id, .. } = s.g else { return s.g == Geo::Line };
+        let (a, b) = (self.seg_at(s, 0.0), self.seg_at(s, 1.0));
+        let len = (b - a).length();
+        let reach = self.tol.max(te).min(1e-3 * len);
+        len > 0.0 && self.ncurves[id as usize].c.poles.iter().all(|q| (*q - a).cross(b - a).length() <= reach * len)
+    }
+
     /// The parameter (0..1) of `p` on `s`, and its distance from the curve.
     fn seg_param(&self, s: &Seg, p: DVec3) -> (f64, f64) {
         match s.g {
@@ -7213,7 +7223,7 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
             chain.insert(k, w);
         }
     }
-    let is_line = |e: usize| cx.edges[e].g == Geo::Line && !cx.edges[e].micro;
+    let is_line = |e: usize| !cx.edges[e].micro && cx.is_straight(&cx.edge_seg(e), cx.edges[e].t);
     along_one_line(&mut edge_chains.iter_mut().enumerate().filter(|x| is_line(x.0)).map(|x| x.1).collect::<Vec<_>>());
     let mut split_lines: Vec<Vec<u32>> = edge_chains.iter().enumerate().filter(|(e, c)| c.len() > 2 && is_line(*e)).map(|x| x.1.clone()).collect();
     for (e, chain) in edge_chains.into_iter().enumerate() {
@@ -7351,7 +7361,7 @@ fn boolean_in(op: Op, args: &[&Body], tol: f64, touching: Touching, src: Option<
             .enumerate()
             .filter(|(k, _)| straight(&cx.sections[*k].0))
             .map(|x| x.1)
-            .chain(own_chains.iter_mut().zip(&mut own_ts).enumerate().filter(|(i, _)| straight(&extra_segs[own[*i]].1)).map(|x| x.1))
+            .chain(own_chains.iter_mut().zip(&mut own_ts).enumerate().filter(|(i, _)| cx.is_straight(&extra_segs[own[*i]].1, extra_te[own[*i]].0)).map(|x| x.1))
             .filter_map(|(c, t)| Some((c.as_mut().ok()?, t)))
             .unzip();
         lines.extend(split_lines.iter_mut());

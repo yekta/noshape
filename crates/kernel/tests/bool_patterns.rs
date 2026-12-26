@@ -744,6 +744,24 @@ fn clips_a_few_micrometres_apart() {
     assert_eq!((r.shape.count(k::ShapeType::Face), r.shape.count(k::ShapeType::Edge)), (c.summary.faces + 14, c.summary.edges + 26));
 }
 
+/// Three made-up wall slabs at a tube's elbow (a half tube, one 1 mm shorter on it with 47 um tolerant edges, a leaning
+/// ring): the ring's corner splits the tolerant edge 18 um off it, and the precise one along the same line too (whole,
+/// they were two edges leaving a vertex in one direction). The shorter slab lies in the longer: the body is the other
+/// two's fuse, 210.0340 mm³ (OCCT's of the three is invalid or without the ring).
+#[test]
+fn a_tolerant_edges_split_splits_the_precise_edge_along_it() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/booleans");
+    let c = k::bool_corpus::load(&dir, "bb40c744b6b571b8").expect("the recorded fuse");
+    k::set_rust_boolean_only(true);
+    let r = k::boolean(c.op, &c.objects, &c.tools, &c.opts);
+    let why = k::last_rust_decline();
+    k::set_rust_boolean_only(false);
+    let r = r.unwrap_or_else(|e| panic!("noshape's Boolean declined: {why} ({e})"));
+    let v = r.shape.volume().unwrap() * 1e9;
+    assert!(r.shape.is_valid() && (v - 210.0340).abs() < 0.01, "valid {}, volume {v} mm³", r.shape.is_valid());
+    assert_eq!(r.shape.solids().len(), 1);
+}
+
 /// The B94.6 knurl's cut through noshape's Boolean (its grooves' end caps share the cylinder's end planes and each
 /// other's: a piece on the object and a tool, or on two tools, taken), as OCCT's: faces, edges, vertices, validity,
 /// every history record (each output where OCCT's is, within 2 µm; an edge's ends within 20 µm, below), the volume
