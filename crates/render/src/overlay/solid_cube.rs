@@ -19,8 +19,9 @@ pub struct SolidColors {
     pub rim: f32,
     pub outline: Rgba,
     pub label: Rgba,
+    /// The tint over the face, edge or corner under the pointer: see-through, so the body's shading stays.
     pub hover: Rgba,
-    /// A hovered corner or arrow.
+    /// A hovered arrow.
     pub hover_strong: Rgba,
     pub arrow: Rgba,
     pub axes: [Rgba; 3],
@@ -416,10 +417,10 @@ pub(super) fn build(cube: &ViewCube, c: &SolidColors, rotation: DQuat, dpr: f32,
     });
 
     if let Some(cell) = cube.hover.filter(|cell| Arrow::of(*cell).is_none()) {
-        let is_face = cell.0.iter().filter(|x| **x != 0).count() == 1;
-        out.fill_exact(&exact(vec![lit(inv, cell.0)]), if is_face { c.hover } else { c.hover_strong });
+        out.fill_exact(&exact(vec![lit(inv, cell.0)]), c.hover);
     }
 
+    // Over what lights: the names stay whole.
     for (n, contours) in &cube.face_labels {
         // Fades out as its face turns edge-on, where it can't be read.
         let shown = (((inv * CubeCell(*n).dir()).z - 0.05) / 0.2).clamp(0.0, 1.0) as f32;
@@ -465,7 +466,7 @@ impl OverlayDraw {
 
 #[cfg(test)]
 mod tests {
-    use super::super::view_cube::{WIDGET_PX, widget_hit};
+    use super::super::view_cube::{WIDGET_PX, face_label, widget_hit};
     use super::*;
     use crate::{Camera, StandardView};
 
@@ -476,7 +477,7 @@ mod tests {
         rim: 0.2,
         outline: [0.0, 0.0, 0.0, 0.13],
         label: [0.0, 0.0, 0.0, 1.0],
-        hover: [0.6, 0.7, 1.0, 1.0],
+        hover: [0.1, 0.4, 0.9, 0.5],
         hover_strong: [0.3, 0.5, 1.0, 1.0],
         arrow: [0.8, 0.8, 0.8, 1.0],
         axes: [[1.0, 0.0, 0.0, 1.0], [0.0, 1.0, 0.0, 1.0], [0.0, 0.0, 1.0, 1.0]],
@@ -571,6 +572,45 @@ mod tests {
                 assert!(any, "view {k}, {cell:?} lights nothing");
             }
         }
+    }
+
+    /// The names' ink is the same whatever lights beside or under them: here all but them is white.
+    #[test]
+    fn names_stay_whole() {
+        let white = [1.0; 4];
+        let colors = SolidColors { body: white, shade: 0.0, outline: white, label: [0.0, 0.0, 0.0, 1.0], hover: [1.0, 1.0, 1.0, 0.5], hover_strong: white, arrow: white, axes: [white; 3], ..COLORS };
+        // As long as "Bottom", the longest: three strokes, and spots all over them.
+        const WIDTH: f64 = 3.8;
+        let on_face = |n: [i8; 3], strokes: &[Vec<DVec2>]| face_label(n, WIDTH, name_size(WIDTH), strokes);
+        let strokes = [0.0, 1.75, 3.5].map(|x| [(0.0, 0.0), (0.3, 0.0), (0.3, 0.72), (0.0, 0.72)].map(|(u, v)| DVec2::new(x + u, v)).to_vec());
+        let dots = [0.0, 1.75, 3.5].map(|x| (0..24).map(|i| DVec2::new(x + 0.03 + f64::from(i % 4) * 0.08, 0.06 + f64::from(i / 4) * 0.12)).collect());
+        let names: Vec<_> = FACES.map(|(n, _)| (n, std::sync::Arc::new(on_face(n, &strokes)))).into();
+        let classic = super::super::CubeColors { face: white, frame: white, highlight: white, label: white, axes: [white; 3] };
+        let mut crossed = 0;
+        for (k, rotation) in views().into_iter().enumerate() {
+            let inv = rotation.inverse();
+            let readable = FACES.into_iter().filter(|(n, _)| (inv * CubeCell(*n).dir()).z > 0.3);
+            let spots: Vec<DVec2> = readable.flat_map(|(n, _)| on_face(n, &dots).concat()).map(|q| (inv * q).truncate()).collect();
+            let ink = |hover: Option<CubeCell>| -> Vec<f32> {
+                let cube = ViewCube { origin: [0.0; 2], hover, face_labels: names.clone(), axis_labels: None, colors: classic, solid: Some(colors) };
+                let mut out = OverlayDraw::default();
+                build(&cube, &colors, rotation, 1.0, &mut out);
+                spots.iter().map(|p| 1.0 - out.pixel(DVec2::new(CENTER[0] + p.x, CENTER[1] - p.y))[0]).collect()
+            };
+            let idle = ink(None);
+            assert!(idle.iter().filter(|i| **i > 0.5).count() * 2 > spots.len(), "view {k}: the names are pale");
+            let grid = (-20..=20).flat_map(|i| (-20..=20).map(move |j| DVec2::new(f64::from(i), f64::from(j)) * 3.0));
+            let cells: std::collections::HashSet<CubeCell> = grid.filter_map(|p| lit_at(rotation, p)).filter(|c| Arrow::of(*c).is_none()).collect();
+            for cell in cells {
+                let shape = lit(inv, cell.0);
+                let beside_a_face = cell.0.iter().filter(|x| **x != 0).count() > 1;
+                for ((p, was), now) in spots.iter().zip(&idle).zip(ink(Some(cell))) {
+                    assert!((was - now).abs() < 1e-3, "view {k}, {cell:?}: a name's ink at {p} goes from {was} to {now}");
+                    crossed += usize::from(beside_a_face && point_in_poly(*p, &shape));
+                }
+            }
+        }
+        assert!(crossed > 20, "no edge or corner lights under a name ({crossed} spots)");
     }
 
     /// The cube, its arrows and axes stay inside the widget (its middle lies 1 px low, and the outline is soft).

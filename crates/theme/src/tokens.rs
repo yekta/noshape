@@ -1349,7 +1349,9 @@ tokens! {
         rim: f32,
         outline: Color,
         label: Color,
+        /// Laid over the face, edge or corner under the pointer: see-through, so the body's shading stays.
         hover: Color,
+        /// A hovered arrow.
         hover_strong: Color,
         arrow: Color,
     }

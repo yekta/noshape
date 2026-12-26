@@ -4,6 +4,8 @@ use crate::{Color, Theme};
 
 const TEXT: f32 = 4.5;
 const GRAPHIC: f32 = 3.0;
+/// What lights under the pointer against the same place unlit.
+const LIT: f32 = 1.5;
 /// A drawing sheet is white in every theme.
 const PAPER: Color = Color::rgb(0xffffff);
 
@@ -98,8 +100,10 @@ pub fn shortfalls(t: &Theme) -> Vec<Shortfall> {
         let of = |c: u8| (f32::from(c) * (1.0 + (share - 1.0) * cube.shade)).min(255.0) as u8;
         Color { r: of(cube.body.r), g: of(cube.body.g), b: of(cube.body.b), a: 1.0 }
     };
-    for (on, face) in [("body, lit", in_light(light.sky + light.key + light.fill)), ("body, in shade", in_light(light.ground)), ("hover", cube.hover)] {
+    for (on, face) in [("body, lit", in_light(light.sky + light.key + light.fill)), ("body, in shade", in_light(light.ground))] {
         check("view3d.cube.solid.label", cube.label, &format!("view3d.cube.solid.{on}"), face, TEXT);
+        check("view3d.cube.solid.label", cube.label, &format!("view3d.cube.solid.hover over {on}"), cube.hover.over(face), TEXT);
+        check("view3d.cube.solid.hover", cube.hover, &format!("view3d.cube.solid.{on}"), face, LIT);
     }
     for (name, handle) in [("idle", &v.handle.idle), ("quiet", &v.handle.quiet), ("hovered", &v.handle.hovered), ("dragged", &v.handle.dragged)] {
         check(&format!("view3d.handle.{name}.outline"), handle.outline, "view3d.background", bg, GRAPHIC);
