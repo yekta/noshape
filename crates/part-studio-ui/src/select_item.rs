@@ -2062,7 +2062,7 @@ impl SelectItemPanel {
             .pl(px(if other { 2. } else { 6. }))
             .joined()
             .gap(noshape_ui::spaced(6.))
-            .map(|d| noshape_ui::line_over(d, noshape_ui::role::surface_well()))
+            .map(|d| noshape_ui::line_above(d, noshape_ui::role::surface_well()))
             // A picked studio shown alone: ‹ goes back to the whole list.
             .when(!other && self.focused.is_some(), |d| {
                 d.pl(noshape_ui::spaced(2.)).child(nav("sel-focus-back", "ui-chevron-left", "Back".into()).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -2138,7 +2138,7 @@ impl SelectItemPanel {
                 .pl(noshape_ui::spaced(6.))
                 .gap(noshape_ui::spaced(4.))
                 .text_size(noshape_ui::text_step(12.))
-                .map(|d| noshape_ui::line_under(d, noshape_ui::role::surface_well()))
+                .map(|d| noshape_ui::line_below(d, noshape_ui::role::surface_well()))
                 .child(v_flex().items_center().child(div().size(noshape_ui::dot(9.)).rounded(noshape_ui::round()).border_2().border_color(pal.text)).child(div().w(noshape_ui::strong_line()).h(px(5.)).bg(pal.text)))
                 .child("Workspace")
                 .child(div().ml(noshape_ui::spaced(6.)).w(px(8.)).h(noshape_ui::text_line(14.)).relative().flex().items_center().justify_center().child(div().absolute().left(noshape_ui::spaced(3.)).top_0().bottom_0().w(noshape_ui::strong_line()).bg(pal.text)).child(div().size(noshape_ui::dot(7.)).rounded(noshape_ui::round()).bg(pal.text)))
@@ -2292,7 +2292,7 @@ impl SelectItemPanel {
                 .p(noshape_ui::spaced(2.))
                 .joined()
                 .gap(noshape_ui::spaced(3.))
-                .map(|d| noshape_ui::line_over(d, noshape_ui::role::surface_well()))
+                .map(|d| noshape_ui::line_above(d, noshape_ui::role::surface_well()))
                 .child(nav("sel-docs-home", "home", "Go to document filters".into()).on_click(cx.listener(home)))
                 .child(nav("sel-docs-back", "ui-chevron-left", "Filters".into()).on_click(cx.listener(home)))
                 .child(div().pl(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).truncate().child(title)),

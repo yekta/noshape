@@ -398,7 +398,7 @@ impl DrawingEditor {
                     h_flex()
                         .h(noshape_ui::md(29.))
                         .bg(noshape_ui::role::surface_panel())
-                        .map(|d| noshape_ui::line_under(d, noshape_ui::role::border_subtle()))
+                        .map(|d| noshape_ui::line_below(d, noshape_ui::role::border_subtle()))
                         .map(noshape_ui::list_header)
                         .map(|d| noshape_ui::padded_header(d, 3.))
                         .child(noshape_ui::header_name(div(), 6., 13., noshape_ui::medium()).child("Reference manager"))
@@ -447,7 +447,7 @@ impl DrawingEditor {
                                 .h(noshape_ui::md(30.))
                                 .map(|d| noshape_ui::lined_strip(d, 3.))
                                 .gap(noshape_ui::spaced(4.))
-                                .map(|d| noshape_ui::line_under(d, noshape_ui::role::surface_band()))
+                                .map(|d| noshape_ui::line_below(d, noshape_ui::role::surface_band()))
                                 .child(crate::assets::icon("inserted-version-update", 20., cx))
                                 .child(div().text_size(noshape_ui::text_step(12.)).child(info)),
                         )

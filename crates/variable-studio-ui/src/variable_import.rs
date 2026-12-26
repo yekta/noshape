@@ -178,7 +178,7 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
             .child(h_flex().gap(noshape_ui::spaced(8.)).child(div().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child("Description")).child(underline(&desc)));
         let tabs = h_flex()
             .h(noshape_ui::md(32.))
-            .map(|d| noshape_ui::line_under(d, noshape_ui::role::border_field()))
+            .map(|d| noshape_ui::line_below(d, noshape_ui::role::border_field()))
             .text_size(noshape_ui::text_step(14.))
             .children(["Assigned", "Measured", "From import"].into_iter().map(|t| {
                 let on = t == "From import";
