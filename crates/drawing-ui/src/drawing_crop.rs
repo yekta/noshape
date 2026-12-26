@@ -211,7 +211,7 @@ impl DrawingEditor {
         let d = self.crop_dlg.as_ref()?;
         let pal = p();
         let (shape, pending) = (d.shape, d.pending.is_some());
-        let mut tools = h_flex().joined().pl(px(4.)).pt(px(3.)).pb(px(3.)).gap(px(2.));
+        let mut tools = h_flex().joined().pl(noshape_ui::spaced(4.)).pt(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(3.)).gap(noshape_ui::spaced(2.));
         for (i, (tip, icon)) in SHAPES.iter().enumerate() {
             // As the Detail view dialog: 30 px buttons, the pressed one
             // `#cfdbe5` with a 1 px `#9aa5af` border.
@@ -219,16 +219,16 @@ impl DrawingEditor {
             let btn = div()
                 .id(SharedString::from(format!("crop-shape-{i}")))
                 .map(|d| crate::ui_script::mark(d, || format!("button:{tip}")))
-                .size(px(30.))
+                .size(noshape_ui::item_height(30.))
                 .flex()
                 .items_center()
                 .justify_center()
                 .rounded(px(noshape_ui::t().radius.small))
                 .border_1()
                 .cursor_pointer()
-                .when(on, |d| d.bg(gpui_kit::rgb(0xcfdbe5)).border_color(gpui_kit::rgb(0x9aa5af)))
+                .when(on, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())).border_color(noshape_ui::role::border_switched()))
                 .map(|d| noshape_ui::page_toggle(d, on))
-                .when(!on, |d| d.border_color(gpui_kit::transparent_black()).hover(|d| d.bg(gpui_kit::rgb(0xe6ebef))))
+                .when(!on, |d| d.border_color(gpui_kit::transparent_black()).hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xe6ebef)))))
                 .child(crate::assets::icon(icon, 20., cx))
                 .tooltip(crate::ui::tooltip(*tip))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -296,13 +296,13 @@ impl DrawingEditor {
                 );
             }
         }
-        let field = div().mx(px(3.)).mt(px(1.)).mb(px(3.)).px(px(7.)).bg(gpui_kit::rgb(0xdbf1fa)).border_1().border_color(gpui_kit::rgb(0x1b5faa)).rounded(px(noshape_ui::t().radius.small)).map(|d| noshape_ui::pane_picks(d, !pending)).text_size(px(12.)).text_color(gpui_kit::rgb(0x616b73));
+        let field = div().mx(noshape_ui::spaced(3.)).mt(noshape_ui::spaced(1.)).mb(noshape_ui::spaced(3.)).px(noshape_ui::spaced(7.)).bg(noshape_ui::role::surface_callout()).border_1().border_color(noshape_ui::role::border_pane_active()).rounded(px(noshape_ui::t().radius.small)).map(|d| noshape_ui::pane_picks(d, !pending)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_caption());
         let field = if pending {
-            field.py(px(3.)).child(div().child("Edit closed profile")).child(
+            field.py(noshape_ui::spaced(3.)).child(div().child("Edit closed profile")).child(
                 h_flex()
                     .h(noshape_ui::md(22.)).map(noshape_ui::pane_pick)
-                    .child(div().flex_1().text_size(px(14.)).text_color(pal.text).child("Profile"))
-                    .child(div().id("crop-profile-clear").px(px(4.)).cursor_pointer().text_color(gpui_kit::rgb(0x999999)).map(noshape_ui::take_out).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .child(div().flex_1().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child("Profile"))
+                    .child(div().id("crop-profile-clear").px(noshape_ui::spaced(4.)).cursor_pointer().text_color(noshape_ui::role::text_hint()).map(noshape_ui::take_out).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(d) = &mut this.crop_dlg {
                             d.pending = None;
                             d.add_point = false;

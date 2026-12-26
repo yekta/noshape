@@ -647,7 +647,7 @@ impl PartStudioView {
         let (anchor, _, offset) = self.section_box_anchor(cx)?;
         let text = self.section_value_text(cx)?;
         let pal = p();
-        let b = crate::overlay_labels::ValueBox { text: &text, text_size: 13.33, text_color: pal.text.into(), background: gpui_kit::rgb(0xffffff).into(), border: Some(gpui_kit::rgb(0x1651b0).into()), pad_x: 3., offset };
+        let b = crate::overlay_labels::ValueBox { text: &text, text_size: 13.33, text_color: pal.text.into(), background: noshape_ui::role::surface_panel().into(), border: Some(noshape_ui::role::accent_fill().into()), pad_x: 3., offset };
         crate::overlay_labels::value_box(window, cx, &b, anchor)
     }
 
@@ -655,7 +655,7 @@ impl PartStudioView {
     pub(super) fn render_section_value(&self, cx: &App) -> Option<AnyElement> {
         let (_, s, off) = self.section_box_anchor(cx)?;
         let text = self.section_value_text(cx)?;
-        Some(section_box(s, off).flex().items_center().justify_end().px(px(3.)).text_size(px(13.33)).text_color(p().text).child(text).into_any_element())
+        Some(section_box(s, off).flex().items_center().justify_end().px(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(13.33)).text_color(p().text).child(text).into_any_element())
     }
 
     /// The offset box as a field (qa5 AN3; live: the arrow's value box takes
@@ -667,10 +667,10 @@ impl PartStudioView {
         let text = self.section_value_text(cx)?;
         let at = section_box(s, off).occlude();
         if let Some((input, _)) = &self.ui.section_offset_edit {
-            let field = gpui_kit::component::input::Input::new(input).xsmall().appearance(false).text_size(px(13.33)).text_align(TextAlign::Right);
+            let field = gpui_kit::component::input::Input::new(input).xsmall().appearance(false).text_size(noshape_ui::text_step(13.33)).text_align(TextAlign::Right);
             return Some(
                 at.id("section-offset-field")
-                    .px(px(3.))
+                    .px(noshape_ui::spaced(3.))
                     // Esc typing in the box closes it (Esc is bound to Cancel only outside fields); the next Esc
                     // cancels the dialog (live asm/2373).
                     .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {

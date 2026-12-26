@@ -85,11 +85,11 @@ impl DrawingEditor {
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
                 .map(|d| noshape_ui::padded(d, 260., 10.))
-                .pb(px(8.))
+                .pb(noshape_ui::spaced(8.))
                 .bg(pal.dialog_bg)
-                .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(5.)), blur_radius: px(10.), spread_radius: px(0.), inset: false }])
+                .shadow(noshape_ui::dialog_shadow(5., 10., 0.2))
                 .map(noshape_ui::page_dialog)
-                .text_color(gpui_kit::rgb(0x333333))
+                .text_color(noshape_ui::role::text_primary())
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -99,7 +99,7 @@ impl DrawingEditor {
                         .child(div().id("he-ok").map(|d| noshape_ui::drawing_apply(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(16.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_hide_edges(true, cx))))
                         .child(div().id("he-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., pal.cancel))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_hide_edges(false, cx)))),
                 )
-                .child(div().px(px(10.)).pt(px(6.)).text_size(px(13.)).child("Select edges in a view to show/hide"))
+                .child(div().px(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.)).child("Select edges in a view to show/hide"))
                 .into_any_element(),
         )
     }

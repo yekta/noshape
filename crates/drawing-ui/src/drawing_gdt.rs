@@ -116,8 +116,8 @@ impl DrawingEditor {
             let row = self.gdt_row(sym(r.first()), r, extra.prefix.get(i + 1).map(String::as_str).unwrap_or(""), extra.suffix.get(i + 1).map(String::as_str).unwrap_or(""), window, cx);
             rows.push(row);
         }
-        let upper = cx.new(|cx| InputState::new(window, cx).select_on_focus(false).revert_on_escape(false).placeholder_style(gpui_kit::base::input::PlaceholderStyle { italic: true, weight: Some(gpui_kit::FontWeight::NORMAL), color: Some(gpui_kit::rgb(0x707070).into()) }).default_value(extra.upper.clone()));
-        let lower = cx.new(|cx| InputState::new(window, cx).select_on_focus(false).revert_on_escape(false).placeholder_style(gpui_kit::base::input::PlaceholderStyle { italic: true, weight: Some(gpui_kit::FontWeight::NORMAL), color: Some(gpui_kit::rgb(0x707070).into()) }).default_value(extra.lower.clone()));
+        let upper = cx.new(|cx| InputState::new(window, cx).select_on_focus(false).revert_on_escape(false).placeholder_style(gpui_kit::base::input::PlaceholderStyle { italic: true, weight: Some(noshape_ui::regular()), color: Some(gpui_kit::rgb(0x707070).into()) }).default_value(extra.upper.clone()));
+        let lower = cx.new(|cx| InputState::new(window, cx).select_on_focus(false).revert_on_escape(false).placeholder_style(gpui_kit::base::input::PlaceholderStyle { italic: true, weight: Some(noshape_ui::regular()), color: Some(gpui_kit::rgb(0x707070).into()) }).default_value(extra.lower.clone()));
         // The Tolerance field takes the keys at once (qa5 D7: it looked
         // focused but typing went to the canvas). Deferred: the dialog is
         // created while rendering.
@@ -318,7 +318,7 @@ impl DrawingEditor {
         // (The panel's texts in reading order for the ui-parity runner, as live's recorder reads them: live 2146.)
         crate::ui_script::note_dialog(|| serde_json::json!({ "kind": "drawing-panel", "title": "Geometric tolerance", "text": ["Geometric tolerance", "Prefix", "Type", "Tolerance", "Datums", "Suffix", "+"] }));
         let pal = p();
-        let ink = gpui_kit::rgb(0x333333);
+        let ink = noshape_ui::role::text_primary();
         let ed = cx.entity();
         let focus = d.focus;
         let leader = d.leader;
@@ -333,9 +333,9 @@ impl DrawingEditor {
                 .w(px(w))
                 .h(noshape_ui::md(24.))
                 .border_b_1()
-                .border_color(noshape_ui::rule(gpui_kit::rgb(0x999999)))
+                .border_color(noshape_ui::rule(noshape_ui::role::text_hint()))
                 .map(|slot_box| noshape_ui::tolerance_slot(slot_box, focus == (row, slot)))
-                .text_size(px(16.))
+                .text_size(noshape_ui::text_step(16.))
                 .on_mouse_down(
                     MouseButton::Left,
                     cx.listener(move |this, _: &MouseDownEvent, _, cx| {
@@ -345,14 +345,14 @@ impl DrawingEditor {
                         cx.notify();
                     }),
                 )
-                .child(Input::new(input).text_size(px(21.)).appearance(false).small().text_color(gpui_kit::rgb(0x555555)).px(px(0.)))
+                .child(Input::new(input).text_size(noshape_ui::text_step(21.)).appearance(false).small().text_color(noshape_ui::role::text_label()).px(px(0.)))
         };
         // A 69 x 34 cell: 1 px `#ccc`, radius 4, the slot 6 px in.
-        let cell = |row: usize, slot: usize, input: &Entity<InputState>, cx: &mut Context<Self>| div().w(px(69.)).h(noshape_ui::md(34.)).flex_none().px(px(6.)).pt(px(2.)).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(noshape_ui::corner(4.)).bg(crate::drawing_view::panel_ground()).map(noshape_ui::tolerance_frame).child(slot_box(row, slot, input, 55., cx));
+        let cell = |row: usize, slot: usize, input: &Entity<InputState>, cx: &mut Context<Self>| div().w(noshape_ui::text_width(69.)).h(noshape_ui::md(34.)).flex_none().px(noshape_ui::spaced(6.)).pt(noshape_ui::spaced(2.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).bg(crate::drawing_view::panel_ground()).map(noshape_ui::tolerance_frame).child(slot_box(row, slot, input, 55., cx));
         // Label columns as live: Prefix 87, Type 67, Tolerance 239, Datums 245, Suffix.
-        let label_row = h_flex().h(px(20.)).mt(px(3.)).text_size(px(14.)).child(div().w(px(87.)).child("Prefix")).child(div().w(px(67.)).child("Type")).child(div().w(px(239.)).child("Tolerance")).child(div().w(px(245.)).child("Datums")).child(div().child("Suffix"));
-        let sep = || div().w(px(1.)).h(noshape_ui::md(34.)).mx(px(8.)).flex_none().bg(gpui_kit::rgb(0xdddddd));
-        let mut frame_rows = v_flex().joined().mt(px(6.)).gap(px(6.));
+        let label_row = h_flex().h(noshape_ui::xs(20.)).mt(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(14.)).child(div().w(noshape_ui::text_width(87.)).child("Prefix")).child(div().w(noshape_ui::text_width(67.)).child("Type")).child(div().w(noshape_ui::text_width(239.)).child("Tolerance")).child(div().w(noshape_ui::text_width(245.)).child("Datums")).child(div().child("Suffix"));
+        let sep = || div().w(noshape_ui::hairline()).h(noshape_ui::md(34.)).mx(noshape_ui::spaced(8.)).flex_none().bg(noshape_ui::role::border_divider());
+        let mut frame_rows = v_flex().joined().mt(noshape_ui::spaced(6.)).gap(noshape_ui::spaced(6.));
         for (ri, (symbol, inputs)) in rows.iter().enumerate() {
             // Type: the 14 types; rows after the first start with Composite.
             let ed2 = ed.clone();
@@ -362,7 +362,7 @@ impl DrawingEditor {
                 None => "⌖⌖".to_string(),
             };
             // Live: a 50 x 30 white button, 1 px `#ccc`, radius 4: the symbol and a caret.
-            let type_btn = Button::new(("gdt-type", ri)).child(div().text_size(px(18.)).child(label)).ghost().small().w(px(50.)).h(px(30.)).text_size(px(16.)).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(noshape_ui::corner(4.)).bg(crate::drawing_view::panel_ground()).map(noshape_ui::input_box).dropdown_caret(true).tooltip(match cur {
+            let type_btn = Button::new(("gdt-type", ri)).child(div().text_size(noshape_ui::text_step(18.)).child(label)).ghost().small().w(noshape_ui::text_width(50.)).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(16.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).bg(crate::drawing_view::panel_ground()).map(noshape_ui::input_box).dropdown_caret(true).tooltip(match cur {
                 Some(i) => GDT_TYPES[i].1,
                 None => "Composite",
             });
@@ -426,44 +426,44 @@ impl DrawingEditor {
             });
             frame_rows = frame_rows.child(
                 h_flex()
-                    .pl(px(1.))
+                    .pl(noshape_ui::spaced(1.))
                     .on_mouse_down(MouseButton::Right, row_menu)
                     .child(cell(ri, PREFIX, &inputs[PREFIX], cx))
                     .child(sep())
                     .child(type_btn)
-                    .child(div().w(px(16.)))
+                    .child(div().w(noshape_ui::spaced(16.)))
                     .child({
                         // The tolerance cell: 221 x 34, the active one 2 px `#abcbff`.
                         let active = focus.0 == ri && (BEFORE..=AFTER).contains(&focus.1);
                         h_flex()
-                            .w(px(221.))
+                            .w(noshape_ui::text_width(221.))
                             .h(noshape_ui::md(34.))
                             .flex_none()
-                            .px(px(6.))
-                            .pt(px(2.))
+                            .px(noshape_ui::spaced(6.))
+                            .pt(noshape_ui::spaced(2.))
                             .rounded(noshape_ui::corner(4.))
                             .bg(crate::drawing_view::panel_ground())
                             .when(active, |d| d.border_2().border_color(gpui_kit::rgb(0xabcbff)))
-                            .when(!active, |d| d.border_1().border_color(gpui_kit::rgb(0xcccccc)))
+                            .when(!active, |d| d.border_1().border_color(noshape_ui::role::border_field()))
                             .map(noshape_ui::tolerance_frame)
                             .child(slot_box(ri, BEFORE, &inputs[BEFORE], 69., cx))
-                            .child(div().w(px(6.)))
+                            .child(div().w(noshape_ui::spaced(6.)))
                             .child(slot_box(ri, VALUE, &inputs[VALUE], 49., cx))
-                            .child(div().w(px(6.)))
+                            .child(div().w(noshape_ui::spaced(6.)))
                             .child(slot_box(ri, AFTER, &inputs[AFTER], 69., cx))
                     })
                     .child(sep())
                     .child(cell(ri, DATUM0, &inputs[DATUM0], cx))
-                    .child(div().w(px(10.)))
+                    .child(div().w(noshape_ui::spaced(10.)))
                     .child(cell(ri, DATUM0 + 1, &inputs[DATUM0 + 1], cx))
-                    .child(div().w(px(10.)))
+                    .child(div().w(noshape_ui::spaced(10.)))
                     .child(cell(ri, DATUM0 + 2, &inputs[DATUM0 + 2], cx))
                     .child(sep())
                     .child(cell(ri, SUFFIX, &inputs[SUFFIX], cx)),
             );
         }
         let ed3 = ed.clone();
-        let leader_btn = Button::new("gdt-leader").child(div().text_size(px(16.)).child("↙")).ghost().small().w(px(50.)).h(px(30.)).text_size(px(16.)).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(noshape_ui::corner(4.)).bg(crate::drawing_view::panel_ground()).map(noshape_ui::input_box).dropdown_caret(true).tooltip("Leader").os_dropdown_menu("gdt-leader-dd", false, move |mut m, _, _| {
+        let leader_btn = Button::new("gdt-leader").child(div().text_size(noshape_ui::text_step(16.)).child("↙")).ghost().small().w(noshape_ui::text_width(50.)).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(16.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).bg(crate::drawing_view::panel_ground()).map(noshape_ui::input_box).dropdown_caret(true).tooltip("Leader").os_dropdown_menu("gdt-leader-dd", false, move |mut m, _, _| {
             for (l, v) in [("Leader", GdtLeader::Leader), ("All around", GdtLeader::AllAround), ("All over", GdtLeader::AllOver)] {
                 let e = ed3.clone();
                 m = m.item(crate::os_menu::OsMenuItem::new(l).checked(leader == v).on_click(move |_, _, cx| {
@@ -478,20 +478,20 @@ impl DrawingEditor {
             m
         });
         let palette = show_symbols.then(|| {
-            let mut grid = h_flex().flex_wrap().gap(px(2.));
+            let mut grid = h_flex().flex_wrap().gap(noshape_ui::spaced(2.));
             for (i, (sym, tip)) in PALETTE.iter().enumerate() {
                 let enabled = if focus.0 == usize::MAX || focus.1 == PREFIX || focus.1 == SUFFIX { true } else { allowed(focus.1, sym) };
                 grid = grid.child(
                     div()
                         .id(("gdt-sym", i))
-                        .size(px(30.))
+                        .size(noshape_ui::item_height(30.))
                         .flex()
                         .items_center()
                         .justify_center()
                         .border_1()
-                        .border_color(gpui_kit::rgb(0xcccccc))
+                        .border_color(noshape_ui::role::border_field())
                         .map(noshape_ui::pane_button)
-                        .text_size(px(14.))
+                        .text_size(noshape_ui::text_step(14.))
                         .tooltip(crate::ui::tooltip(*tip))
                         .when(!enabled, |d| d.opacity(noshape_ui::faded(0.3)))
                         .when(enabled, |d| d.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.gdt_insert(sym, window, cx))))
@@ -507,10 +507,10 @@ impl DrawingEditor {
                 .relative()
                 .h(noshape_ui::md(28.))
                 .border_b_1()
-                .border_color(noshape_ui::hover_line(if focus == (usize::MAX, which) { pal.accent } else { ink }, gpui_kit::rgb(0x999999)))
+                .border_color(noshape_ui::hover_line(if focus == (usize::MAX, which) { pal.accent } else { ink }, noshape_ui::role::text_hint()))
                 .map(noshape_ui::input_box)
                 .map(noshape_ui::field_middle)
-                .text_size(px(14.))
+                .text_size(noshape_ui::text_step(14.))
                 .on_mouse_down(
                     MouseButton::Left,
                     cx.listener(move |this, _: &MouseDownEvent, _, cx| {
@@ -520,7 +520,7 @@ impl DrawingEditor {
                         cx.notify();
                     }),
                 )
-                .child(crate::ui::input_with_placeholder(input, placeholder, cx).appearance(false).small().text_size(noshape_ui::typed_size(21.)).text_color(noshape_ui::ink(gpui_kit::rgb(0x555555))).pl(px(0.)))
+                .child(crate::ui::input_with_placeholder(input, placeholder, cx).appearance(false).small().text_size(noshape_ui::typed_size(21.)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).pl(px(0.)))
         };
         // Live: ✓ is enabled once something is entered (placing: it ends the tool).
         let can_accept = entered;
@@ -536,7 +536,7 @@ impl DrawingEditor {
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
-                .text_size(px(12.))
+                .text_size(noshape_ui::text_step(12.))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -548,21 +548,21 @@ impl DrawingEditor {
                 )
                 .child(
                     v_flex()
-                        .p(px(9.))
+                        .p(noshape_ui::spaced(9.))
                         .child(text_box(0, &upper, "Upper text", cx))
                         .child(label_row)
                         .child(frame_rows)
                         .child(
                     h_flex()
-                        .mt(px(11.))
-                        .pl(px(1.))
-                        .pb(px(10.))
+                        .mt(noshape_ui::spaced(11.))
+                        .pl(noshape_ui::spaced(1.))
+                        .pb(noshape_ui::spaced(10.))
                         .joined()
-                        .gap(px(6.))
+                        .gap(noshape_ui::spaced(6.))
                         .border_b_1()
-                        .border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd)))
+                        .border_color(noshape_ui::rule(noshape_ui::role::border_divider()))
                         // Up to 5 frames (help).
-                        .child(Button::new("gdt-add").child(div().text_size(px(20.)).child("+")).ghost().small().w(px(50.)).h(px(30.)).text_size(px(20.)).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(noshape_ui::corner(4.)).map(noshape_ui::pane_button).tooltip("Add frame").disabled(frames >= 5).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                        .child(Button::new("gdt-add").child(div().text_size(noshape_ui::text_step(20.)).child("+")).ghost().small().w(noshape_ui::text_width(50.)).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(20.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).map(noshape_ui::pane_button).tooltip("Add frame").disabled(frames >= 5).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                             let row = this.gdt_row(None, &[], "", "", window, cx);
                             if let Some(d) = &mut this.gdt_dlg {
                                 d.rows.push(row);
@@ -570,15 +570,15 @@ impl DrawingEditor {
                             cx.notify();
                         })))
                         .child(leader_btn)
-                        .child(Button::new("gdt-symbols").child(div().text_size(px(16.)).child("Ø")).ghost().small().w(px(50.)).h(px(30.)).text_size(px(16.)).border_1().border_color(gpui_kit::rgb(0xcccccc)).rounded(noshape_ui::corner(4.)).map(noshape_ui::pane_button).tooltip("Show/hide symbols").when(show_symbols, |b| b.selected(true)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(Button::new("gdt-symbols").child(div().text_size(noshape_ui::text_step(16.)).child("Ø")).ghost().small().w(noshape_ui::text_width(50.)).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(16.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).map(noshape_ui::pane_button).tooltip("Show/hide symbols").when(show_symbols, |b| b.selected(true)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             if let Some(d) = &mut this.gdt_dlg {
                                 d.symbols = !d.symbols;
                             }
                             cx.notify();
                         }))),
                 )
-                        .children(palette.map(|p| p.mt(px(6.))))
-                        .child(div().mt(px(6.)).child(text_box(1, &lower, "Lower text", cx))),
+                        .children(palette.map(|p| p.mt(noshape_ui::spaced(6.))))
+                        .child(div().mt(noshape_ui::spaced(6.)).child(text_box(1, &lower, "Lower text", cx))),
                 )
                 .into_any_element(),
         )

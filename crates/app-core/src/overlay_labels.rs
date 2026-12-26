@@ -156,7 +156,7 @@ pub struct HaloText<'a> {
 pub fn halo_text(window: &Window, cx: &App, t: &HaloText, anchor: glam::DVec3) -> Option<Label> {
     let (text, text_size, color, halo, above) = (t.text, t.text_size, t.color, t.halo, t.above);
     let scale = window.scale_factor();
-    let font = Font { family: cx.theme().font_family.clone(), weight: FontWeight::BOLD, ..Default::default() };
+    let font = Font { family: cx.theme().font_family.clone(), weight: noshape_ui::bold(), ..Default::default() };
     let line_height = px(text_size * 1.25);
     let (mask, origin) = raster(window, text, font, px(text_size), line_height, color, point(px(0.), px(0.)))?;
     let (w, h) = (mask.width as f32 / scale, f32::from(line_height));

@@ -117,11 +117,11 @@ impl Render for ToolDrag {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         // Live 345: the tool's own look (icon, and ▾ for a split tool).
         h_flex()
-            .h(px(32.))
-            .px(px(6.))
-            .gap(px(2.))
-            .child(svg().path(self.icon.clone()).size(px(20.)).text_color(gpui_kit::rgb(0x333333)))
-            .when(self.ids.len() > 1, |d| d.child(crate::ui::menu_arrow("ui-caret-down", 8., gpui_kit::rgb(0x333333))))
+            .h(noshape_ui::item_height(32.))
+            .px(noshape_ui::spaced(6.))
+            .gap(noshape_ui::spaced(2.))
+            .child(svg().path(self.icon.clone()).size(noshape_ui::length::glyph_xl()).text_color(noshape_ui::role::text_primary()))
+            .when(self.ids.len() > 1, |d| d.child(crate::ui::menu_arrow("ui-caret-down", 8., noshape_ui::role::text_primary())))
     }
 }
 
@@ -133,20 +133,20 @@ pub struct ToolsetDrag {
 
 impl Render for ToolsetDrag {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        sled_look(div().w(px(40.)))
+        sled_look(div().w(noshape_ui::text_width(40.)))
     }
 }
 
 fn sled_look(d: Div) -> Div {
     d.h(px(10.))
-        .bg(gpui_kit::rgb(0xcccccc))
+        .bg(noshape_ui::role::border_field())
         .flex()
         .items_center()
         .justify_center()
-        .text_size(px(10.))
+        .text_size(noshape_ui::text_step(10.))
         .font_weight(noshape_ui::bold())
-        .line_height(px(10.))
-        .text_color(gpui_kit::rgb(0x333333))
+        .line_height(noshape_ui::text_line(10.))
+        .text_color(noshape_ui::role::text_primary())
         .child("•••")
 }
 
@@ -184,8 +184,8 @@ pub fn toolset<V: 'static>(set: usize, content: impl IntoElement, sled: bool, fi
     h_flex()
         .id(SharedString::from(format!("tbset-{set}")))
         .relative()
-        .h(px(34.))
-        .bg(gpui_kit::rgb(0xf5f5f5))
+        .h(noshape_ui::item_height(34.))
+        .bg(noshape_ui::role::surface_quiet())
         .map(noshape_ui::custom_group)
         .child(content)
         .when(sled, |d| {
@@ -212,7 +212,7 @@ pub fn toolset<V: 'static>(set: usize, content: impl IntoElement, sled: bool, fi
         })
         .map(|d| {
             noshape_ui::drops_before::<ToolsetDrag, _>(d, format!("tbset-{set}"), 0., |st| {
-                st.border_l_2().border_color(gpui_kit::rgb(0x1651b0))
+                st.border_l_2().border_color(noshape_ui::role::accent_fill())
             })
         })
         .on_drop(cx.listener(move |this, d: &ToolsetDrag, _, cx| {
@@ -238,14 +238,14 @@ pub fn toolset<V: 'static>(set: usize, content: impl IntoElement, sled: bool, fi
 fn button(id: &'static str, label: &'static str, primary: bool, enabled: bool) -> Stateful<Div> {
     div()
         .id(id)
-        .h(px(30.))
-        .px(px(10.))
+        .h(noshape_ui::item_height(30.))
+        .px(noshape_ui::spaced(10.))
         .flex()
         .items_center()
         .rounded(px(noshape_ui::t().radius.control))
-        .text_size(px(14.67))
-        .when(primary, |d| d.bg(gpui_kit::rgb(0x1651b0)).text_color(gpui_kit::rgb_static(0xffffff)))
-        .when(!primary, |d| d.bg(gpui_kit::rgb(0xffffff)).border_1().border_color(gpui_kit::rgb(0xaaaaaa)).text_color(gpui_kit::rgb(0x333333)))
+        .text_size(noshape_ui::text_step(14.67))
+        .when(primary, |d| d.bg(noshape_ui::role::accent_fill()).text_color(noshape_ui::role::text_on_accent()))
+        .when(!primary, |d| d.bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_control()).text_color(noshape_ui::role::text_primary()))
         .when(!enabled, |d| d.opacity(noshape_ui::faded(0.25)))
         .when(enabled, |d| d.cursor_pointer())
         .map(|d| if primary { noshape_ui::page_primary(d, enabled, None) } else { noshape_ui::pane_button(d) })
@@ -270,8 +270,8 @@ pub fn panel<V: 'static>(
     let root = v_flex()
         .id("tb-custom-panel")
         .occlude()
-        .w(px(600.))
-        .bg(gpui_kit::rgb(0xf5f5f5))
+        .w(noshape_ui::length::finder())
+        .bg(noshape_ui::role::surface_quiet())
         .text_color(pal.text)
         .shadow(shadow(5., 10.))
         .map(noshape_ui::page_modal)
@@ -289,11 +289,11 @@ pub fn panel<V: 'static>(
     // Live 345: while a toolbar tool is dragged, the panel is only the drop zone.
     if dragged(cx).is_some_and(|(_, bar)| bar) {
         return Some(
-            root.pt(px(10.))
-                .px(px(10.))
-                .pb(px(11.))
-                .child(div().h(px(21.)).text_center().text_size(px(14.)).line_height(px(21.)).child("Drop items here to remove them from the toolbar"))
-                .child(div().h(px(99.)).border_1().border_dashed().border_color(gpui_kit::rgb(0xbd3039)).map(noshape_ui::drop_zone))
+            root.pt(noshape_ui::spaced(10.))
+                .px(noshape_ui::spaced(10.))
+                .pb(noshape_ui::spaced(11.))
+                .child(div().h(noshape_ui::xs(21.)).text_center().text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).child("Drop items here to remove them from the toolbar"))
+                .child(div().h(px(99.)).border_1().border_dashed().border_color(noshape_ui::role::danger_fill()).map(noshape_ui::drop_zone))
                 .into_any_element(),
         );
     }
@@ -303,15 +303,15 @@ pub fn panel<V: 'static>(
         tools.iter().filter(|t| c.show_all || c.is_removed(t.ids[0])).filter(|t| query.is_empty() || t.label.to_lowercase().contains(&query)).map(|t| (t.clone(), !c.is_removed(t.ids[0]))).collect();
     // Live 343: three 186 px columns of 34 px rows (20 px icon, 14 px name
     // 4 px after it); tools still in the toolbar are greyed.
-    let mut grid = div().flex().flex_wrap().pt(px(10.)).pl(px(17.)).pb(px(6.));
+    let mut grid = div().flex().flex_wrap().pt(noshape_ui::spaced(10.)).pl(noshape_ui::spaced(17.)).pb(noshape_ui::spaced(6.));
     for (t, in_bar) in listed.iter().cloned() {
         let ids = t.ids;
         grid = grid.child(
             h_flex()
                 .id(SharedString::from(format!("tbtool-{}", t.ids[0])))
-                .w(px(186.))
-                .h(px(34.))
-                .gap(px(4.))
+                .w(noshape_ui::text_width(186.))
+                .h(noshape_ui::item_height(34.))
+                .gap(noshape_ui::spaced(4.))
                 .when(in_bar, |d| d.opacity(noshape_ui::faded(0.4)))
                 .when(!in_bar, |d| {
                     d.cursor(CursorStyle::Move).on_drag(ToolDrag { ids, icon: t.icon.clone() }, |d, _, _, cx| {
@@ -319,18 +319,18 @@ pub fn panel<V: 'static>(
                         cx.new(|_| d.clone())
                     })
                 })
-                .child(svg().path(t.icon.clone()).size(px(20.)).flex_none().text_color(gpui_kit::rgb(0x333333)))
-                .child(div().truncate().text_size(px(14.)).child(t.label.clone())),
+                .child(svg().path(t.icon.clone()).size(noshape_ui::length::glyph_xl()).flex_none().text_color(noshape_ui::role::text_primary()))
+                .child(div().truncate().text_size(noshape_ui::text_step(14.)).child(t.label.clone())),
         );
     }
     let body: AnyElement = if listed.is_empty() {
         // Live (dom): the bold line and the hint, centred, 62 px in all.
         v_flex()
-            .pt(px(11.))
-            .pb(px(9.))
+            .pt(noshape_ui::spaced(11.))
+            .pb(noshape_ui::spaced(9.))
             .items_center()
-            .text_size(px(14.))
-            .line_height(px(21.))
+            .text_size(noshape_ui::text_step(14.))
+            .line_height(noshape_ui::text_line(21.))
             .child(div().font_weight(noshape_ui::bold()).child("All items are already in the toolbar"))
             .child("Drop items here to remove them from the toolbar")
             .into_any_element()
@@ -346,23 +346,23 @@ pub fn panel<V: 'static>(
             h_flex()
                 .items_start()
                 .h(px(43.))
-                .pt(px(6.))
-                .px(px(3.))
-                .bg(gpui_kit::rgb(0xffffff))
+                .pt(noshape_ui::spaced(6.))
+                .px(noshape_ui::spaced(3.))
+                .bg(noshape_ui::role::surface_panel())
                 .shadow(shadow(0., 1.))
                 .map(noshape_ui::pane_head)
                 .map(noshape_ui::popup_bar)
                 .when(noshape_ui::floating(), |d| d.items_center())
-                .child(div().flex_1().p(noshape_ui::inset(5.)).text_size(px(14.)).font_weight(noshape_ui::bold()).line_height(px(21.)).child("Tools"))
-                .child(div().w(px(198.)).mt(noshape_ui::inset(1.)).mr(noshape_ui::inset(3.)).child(crate::os_ui::search_field(&c.search, Input::new(&c.search).small().when(noshape_ui::floating(), |i| i.rounded(noshape_ui::corner(4.))).h(px(30.)).text_size(px(14.)).pl(px(5.)), cx))),
+                .child(div().flex_1().p(noshape_ui::inset(5.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).line_height(noshape_ui::text_line(21.)).child("Tools"))
+                .child(div().w(noshape_ui::length::finder_list()).mt(noshape_ui::inset(1.)).mr(noshape_ui::inset(3.)).child(crate::os_ui::search_field(&c.search, Input::new(&c.search).small().when(noshape_ui::floating(), |i| i.rounded(noshape_ui::corner(4.))).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(14.)).pl(noshape_ui::spaced(5.)), cx))),
         )
         .child(body)
         .child(
             h_flex()
                 .h(px(42.))
-                .pt(px(6.))
-                .px(px(3.))
-                .bg(gpui_kit::rgb(0xffffff))
+                .pt(noshape_ui::spaced(6.))
+                .px(noshape_ui::spaced(3.))
+                .bg(noshape_ui::role::surface_panel())
                 .shadow(shadow(0., 1.))
                 .map(noshape_ui::page_foot)
                 .map(noshape_ui::popup_bar)
@@ -380,7 +380,7 @@ pub fn panel<V: 'static>(
                     }
                     cx.notify();
                 })))
-                .child(div().w(px(7.)))
+                .child(div().w(noshape_ui::spaced(7.)))
                 .child(button("tb-reset", "Reset to default", false, customized).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(c) = field(this)
                         && customized
@@ -391,8 +391,8 @@ pub fn panel<V: 'static>(
                     }
                     cx.notify();
                 })))
-                .child(div().w(px(5.)))
-                .child(button("tb-cancel", "Cancel", false, true).mr(px(3.)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                .child(div().w(noshape_ui::spaced(5.)))
+                .child(button("tb-cancel", "Cancel", false, true).mr(noshape_ui::spaced(3.)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     done(this, None, cx);
                     cx.notify();
                 }))),

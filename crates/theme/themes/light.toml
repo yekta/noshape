@@ -39,8 +39,24 @@ app = "grey.100"
 panel = "white"
 raised = "white"
 control = "grey.100"
+band = "surface.control"
+well = "surface.control"
+quiet = "surface.control"
 tooltip = "surface.raised"
 backdrop = "black / opacity.backdrop"
+switched = "accent.soft"
+picking = "accent.soft"
+strip = "surface.control"
+bar = "surface.control"
+group = "surface.control"
+choice = "surface.control"
+tool-on = "surface.control"
+callout = "accent.soft"
+chip = "accent.soft"
+info = "accent.soft"
+next = "accent.soft"
+stripe = "surface.panel"
+drop = "accent.soft"
 
 [state]
 hover = "black / 5%"
@@ -52,9 +68,24 @@ related = "blue.500 / 5%"
 primary = "grey.900"
 secondary = "grey.700"
 faint = "grey.600"
+label = "text.secondary"
+hint = "text.faint"
+quiet = "text.faint"
 on-accent = "white"
 selected = "blue.800"
 link = "blue.600"
+action = "accent.text"
+invalid = "danger.text"
+mark = "text.faint"
+strong = "text.primary"
+refused = "danger.text"
+missing = "danger.text"
+caption = "text.secondary"
+sign = "text.faint"
+info = "accent.text"
+rounding = "accent.fill"
+heading = "text.secondary"
+unit = "text.faint"
 
 [icon]
 primary = "grey.900"
@@ -72,7 +103,26 @@ axis-z = "view3d.axis.z"
 [border]
 subtle = "grey.150"
 control = "grey.500"
+field = "border.subtle"
+divider = "border.subtle"
+frame = "border.subtle"
 focus = "blue.500"
+rule = "border.subtle"
+pane = "border.subtle"
+strong = "text.faint"
+related = "accent.outline"
+editing = "warning.fill"
+switched = "text.faint"
+picked = "border.control"
+search = "border.control"
+info = "accent.outline"
+warning = "warning.outline"
+pane-active = "accent.fill"
+tick = "accent.fill"
+swatch = "border.control"
+row = "border.subtle"
+tick-off = "border.control"
+ruler = "text.secondary"
 
 [action]
 fill = "grey.900"
@@ -161,6 +211,54 @@ least = "radius.md"
 popup = "radius.md + menu.inset"
 panel = "radius.md + space.sm"
 
+[width]
+slot-sm = 20
+slot-md = 24
+slot-lg = 28
+field-xs = 60
+field-sm = 80
+field-md = 100
+field-lg = 120
+field-xl = 150
+field-wide = 220
+setting = 130
+label-sm = 90
+label-md = 100
+label-lg = 120
+column = 140
+pane = 300
+slot-xs = 12
+popup = 250
+panel = 360
+form = 380
+panel-wide = 440
+finder = 600
+finder-list = 198
+page = 1000
+
+[window]
+page-width = 1280
+page-height = 900
+document-width = 1440
+document-height = 900
+least-width = 900
+least-height = 560
+
+[picture]
+width = 70
+height = 40
+large-width = 240
+large-height = 136
+
+[glyph]
+dot = 6
+dot-lg = 8
+xs = 10
+sm = 12
+md = 14
+lg = 16
+xl = 20
+
 [size]
 control = "size.md.height"
 control-small = "size.sm.height"
@@ -171,6 +269,7 @@ icon-small = "size.sm.icon"
 icon = "size.md.icon"
 icon-tool = 24
 border = 1
+border-strong = 2
 focus-ring = 2
 item-gap = 2
 

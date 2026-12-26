@@ -1049,7 +1049,7 @@ impl StartView {
             .text_color(pal.text)
             .child(os::page_icon(if *folder { os::GLYPH_FOLDER } else { os::GLYPH_DOCUMENT }, 18., pal.text, cx))
             .child(div().flex_1().min_w_0().truncate().child(crate::ui::user_text(name.clone())))
-            .child(div().id(("sel-remove", i)).cursor_pointer().map(noshape_ui::close_box).child(os::glyph(os::GLYPH_CLOSE, 14., rgb(0x666666))).on_click(move |_, _, cx| v.update(cx, |t, cx| t.deselect(&p1, cx))))
+            .child(div().id(("sel-remove", i)).cursor_pointer().map(noshape_ui::close_box).child(os::glyph(os::GLYPH_CLOSE, 14., noshape_ui::role::text_secondary())).on_click(move |_, _, cx| v.update(cx, |t, cx| t.deselect(&p1, cx))))
             .into_any_element()
     }
 
@@ -2144,7 +2144,7 @@ impl StartView {
                     h_flex()
                         .id(("nav-label", k))
                         .map(|d| noshape_ui::start_nav(d, active, true))
-                        .pl(px(40.))
+                        .pl(noshape_ui::spaced(40.))
                         .gap(px(noshape_ui::icon_gap(7.)))
                         .child(os::page_icon(os::GLYPH_LABEL, 16., color, cx))
                         .child(div().truncate().child(crate::ui::user_text(l)))
@@ -2275,7 +2275,7 @@ impl StartView {
                     // In the new look only the box keeps room beside the text, as beside a dropdown's value.
                     let typed = |st: &Entity<InputState>| Input::new(st).appearance(false).text_size(noshape_ui::text_step(14.)).when(noshape_ui::floating(), |i| i.px(px(0.))).into_any_element();
                     // Live documents/113: 32 px fields, 21 px between a field and the next label.
-                    let gap = || div().h(px(9.));
+                    let gap = || div().h(noshape_ui::spaced(9.));
                     v_flex()
                         .child(name_row(d.name.clone()))
                         .child(
@@ -2365,8 +2365,8 @@ impl StartView {
                         h_flex().mx(px(noshape_ui::start_panel_side(12.))).mt(noshape_ui::room(8.)).child(crate::history_filter_panel::history_search("vh-filter-caret", &self.history_search, &self.history_filter, toggle_filter, cx))
                     } else {
                         h_flex()
-                            .mx(px(12.))
-                            .mt(px(8.))
+                            .mx(noshape_ui::spaced(12.))
+                            .mt(noshape_ui::spaced(8.))
                             .h(px(30.))
                             .relative()
                             .child(
@@ -2374,15 +2374,15 @@ impl StartView {
                                     .flex_1()
                                     .h_full()
                                     .border_1()
-                                    .border_color(rgb(0xaaaaaa))
+                                    .border_color(noshape_ui::role::border_control())
                                     .rounded_l(noshape_ui::corner(4.))
                                     .map(noshape_ui::input_box)
-                                    .child(div().flex_1().child(Input::new(&self.history_search).appearance(false).cleanable(true).text_size(px(14.)).h(px(28.)).px(px(6.))))
+                                    .child(div().flex_1().child(Input::new(&self.history_search).appearance(false).cleanable(true).text_size(noshape_ui::text_step(14.)).h(noshape_ui::sm(28.)).px(noshape_ui::spaced(6.))))
                                     // ▾: the filter panel (live documents/117).
                                     .child(
                                         div()
                                             .id("vh-filter-caret")
-                                            .w(px(24.))
+                                            .w(noshape_ui::length::slot_md())
                                             .h_full()
                                             .flex()
                                             .items_center()
@@ -2392,7 +2392,7 @@ impl StartView {
                                             .on_click(toggle_filter),
                                     ),
                             )
-                            .child(div().size(px(30.)).flex().items_center().justify_center().border_1().border_l_0().border_color(rgb(0xaaaaaa)).rounded_r(px(noshape_ui::t().radius.popup)).map(noshape_ui::pane_button).child(crate::assets::icon("search", 20., cx)))
+                            .child(div().size(noshape_ui::item_height(30.)).flex().items_center().justify_center().border_1().border_l_0().border_color(noshape_ui::role::border_control()).rounded_r(px(noshape_ui::t().radius.popup)).map(noshape_ui::pane_button).child(crate::assets::icon("search", 20., cx)))
                             .when(self.history_filter.read(cx).is_open(), |d| d.child(deferred(crate::ui::popup_under_right(31., 0.).child(self.history_filter.clone())).with_priority(2)))
                     },
                 )
@@ -2410,8 +2410,8 @@ impl StartView {
                             .justify_center()
                             .rounded(px(noshape_ui::t().radius.control))
                             .cursor_pointer()
-                            .when(on, |d| d.bg(rgb(0xeaeaea)))
-                            .when(!on, |d| d.hover(|d| d.bg(rgb(0xeaeaea))))
+                            .when(on, |d| d.bg(noshape_ui::role::surface_band()))
+                            .when(!on, |d| d.hover(|d| d.bg(noshape_ui::role::surface_band())))
                             .tooltip(crate::ui::tooltip(tip))
                             .child(icon)
                     };
@@ -2436,10 +2436,10 @@ impl StartView {
                         .text_size(noshape_ui::text_step(14.))
                         .font_weight(FontWeight::SEMIBOLD)
                         .border_b_1()
-                        .border_color(rgb(0xd0dbe5))
+                        .border_color(noshape_ui::role::border_pane())
                         .map(noshape_ui::page_head)
                         .child(div().w(px(100.)).flex_none())
-                        .child(div().w(px(120.)).flex_none().child("Name"))
+                        .child(div().w(noshape_ui::length::label_lg()).flex_none().child("Name"))
                         .child(div().child("Modified")),
                 )
                 .child(div().id("vh-rows").flex_1().min_h_0().overflow_y_scroll().child(v_flex().children({
@@ -2482,7 +2482,7 @@ impl StartView {
                         first.zip(last.max(from))
                     };
                     let spans: Vec<Option<(usize, usize)>> = (0..lanes).map(span).collect();
-                    let blue = rgb(0x1651b0);
+                    let blue = noshape_ui::role::accent_fill();
                     let mut out = Vec::new();
                     for (i, r) in rows.iter().enumerate() {
                         let x = |lane: usize| 40. + 16. * lane as f32;
@@ -2490,28 +2490,28 @@ impl StartView {
                         // A branch's foot: from the version's dot across to its lane.
                         for (lane, sp) in spans.iter().enumerate() {
                             if lane > 0 && sp.is_some_and(|(_, b)| b == i) && rows.iter().any(|r| r.lane == lane && r.from == Some(i)) {
-                                graph = graph.child(div().absolute().left(px(x(0))).top(px(15.5)).h(px(1.)).w(px(x(lane) - x(0))).bg(blue));
+                                graph = graph.child(div().absolute().left(px(x(0))).top(noshape_ui::spaced(15.5)).h(noshape_ui::hairline()).w(px(x(lane) - x(0))).bg(blue));
                             }
                         }
                         for (lane, sp) in spans.iter().enumerate() {
                             let Some((a, b)) = *sp else { continue };
                             if i > a && i <= b {
-                                graph = graph.child(div().absolute().left(px(x(lane) - 0.5)).top_0().h(px(16.)).w(px(1.)).bg(blue));
+                                graph = graph.child(div().absolute().left(px(x(lane) - 0.5)).top_0().h(px(16.)).w(noshape_ui::hairline()).bg(blue));
                             }
                             if i >= a && i < b {
-                                graph = graph.child(div().absolute().left(px(x(lane) - 0.5)).top(px(16.)).bottom_0().w(px(1.)).bg(blue));
+                                graph = graph.child(div().absolute().left(px(x(lane) - 0.5)).top(noshape_ui::spaced(16.)).bottom_0().w(noshape_ui::hairline()).bg(blue));
                             }
                         }
                         let dot = if r.workspace {
-                            div().absolute().left(px(x(r.lane) - 6.)).top(px(10.)).size(px(12.)).rounded_full().border_1().border_color(blue).bg(rgb(0xffffff))
+                            div().absolute().left(px(x(r.lane) - 6.)).top(noshape_ui::spaced(10.)).size(noshape_ui::length::glyph_sm()).rounded(noshape_ui::round()).border_1().border_color(blue).bg(noshape_ui::role::surface_panel())
                         } else {
-                            div().absolute().left(px(x(r.lane) - 4.)).top(px(12.)).size(px(8.)).rounded_full().bg(blue)
+                            div().absolute().left(px(x(r.lane) - 4.)).top(noshape_ui::spaced(12.)).size(px(8.)).rounded(noshape_ui::round()).bg(blue)
                         };
                         graph = graph.child(dot);
                         let name_el = if r.workspace {
                             div().px(noshape_ui::room(3.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(pal.accent).bg(rgb(0xd0dbe5)).map(|d| noshape_ui::lane_name(d, None)).font_weight(FontWeight::MEDIUM).child(crate::ui::user_text(r.name.clone()))
                         } else {
-                            div().font_weight(FontWeight::MEDIUM).text_color(pal.text).child(crate::ui::user_text(r.name.clone()))
+                            div().font_weight(noshape_ui::medium()).text_color(pal.text).child(crate::ui::user_text(r.name.clone()))
                         };
                         let open = self.history_open.contains(&(path.clone(), i));
                         let selected = self.history_sel.as_ref() == Some(&(path.clone(), i));
@@ -2544,7 +2544,7 @@ impl StartView {
                             .items_stretch()
                             .text_size(noshape_ui::text_step(14.))
                             .text_color(pal.text_muted)
-                            .when(selected, |d| d.bg(noshape_ui::chosen(rgb(0xb2ddf6))))
+                            .when(selected, |d| d.bg(noshape_ui::chosen(noshape_ui::role::accent_outline())))
                             .tooltip(crate::ui::tooltip(tip))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 this.history_sel = Some((p2.clone(), i));
@@ -2560,7 +2560,7 @@ impl StartView {
                                     .child(
                                         h_flex()
                                             .items_start()
-                                            .child(v_flex().w(px(120.)).flex_none().child(h_flex().child(name_el)).children(show))
+                                            .child(v_flex().w(noshape_ui::length::label_lg()).flex_none().child(h_flex().child(name_el)).children(show))
                                             .child(v_flex().min_w_0().child(div().truncate().child(who(&r.author))).child(div().truncate().child(lib::format_onshape_time(r.time)))),
                                     )
                                     .children(changes),
@@ -2594,7 +2594,7 @@ impl StartView {
                             .child(os::page_icon(self.selected.as_deref().map_or(os::GLYPH_FOLDER, |f| self.folder_glyph(f)), 20., pal.text, cx))
                             .child(noshape_ui::start_panel_name(div()).truncate().child(crate::ui::user_text(name))),
                     )
-                    .child(div().h(px(8.)))
+                    .child(div().h(noshape_ui::spaced(8.)))
                     .child(section("Owner", vec!["me".into()]))
                     .child(section("Created by", vec!["me".into(), lib::format_onshape_time(created)]))
                     .child(section("Last modified by", vec!["me".into(), lib::format_onshape_time(modified)]))
@@ -2908,7 +2908,7 @@ impl StartView {
                                             div()
                                                 .id("adv-caret")
                                                 .map(|d| crate::ui_script::mark(d, || "caret:Search".into()))
-                                                .w(px(20.))
+                                                .w(noshape_ui::length::slot_sm())
                                                 .h_full()
                                                 .flex()
                                                 .items_center()
@@ -3005,7 +3005,7 @@ impl StartView {
                 // dropdown, 20 px `#555` icons 20 px in, 14 px `#555` text
                 // 48 px in; 150 px wide with 29.5 px rows.
                 let (v1, v2, v3, v4) = (view.clone(), view.clone(), view.clone(), view.clone());
-                let item = |g: &'static [u8], label: &'static str| os::page_item(OsMenuItem::new(label), g, 20., rgb(0x555555));
+                let item = |g: &'static [u8], label: &'static str| os::page_item(OsMenuItem::new(label), g, 20., noshape_ui::role::text_label());
                 menu.dropdown().min_width(150.).row_height(29.5).text_inset(48.).item(item(os::GLYPH_DOCUMENT, "Document…").on_click(move |_, window, cx| v1.update(cx, |t, cx| t.new_document(window, cx))))
                     .item(item(os::GLYPH_FOLDER, "Folder…").on_click(move |_, window, cx| v2.update(cx, |t, cx| t.new_folder(window, cx))))
                     .separator()
@@ -3028,7 +3028,7 @@ impl StartView {
                     // Rows dragged onto it go to the trash (live: a light-blue fill with a blue bottom border).
                     .child(self.nav_item("nav-trash", os::GLYPH_TRASH, "Trash", Source::Trash, cx).drag_over::<DocsDrag>(|st, d, _, _| {
                         d.over.set(true);
-                        noshape_ui::drop_into(st, |st| st.bg(rgb(0xdef1fb)).border_b_2().border_color(rgb(0x1651b0)))
+                        noshape_ui::drop_into(st, |st| st.bg(noshape_ui::role::accent_soft()).border_b_2().border_color(noshape_ui::role::accent_fill()))
                     }).on_drop(cx.listener(|this, drag: &DocsDrag, window, cx| this.drop_into_trash(drag, window, cx)))),
             )
             .into_any_element()
@@ -3152,7 +3152,7 @@ impl StartView {
                 .gap(noshape_ui::room(5.))
                 .map(noshape_ui::start_title)
                 .child("Search results in")
-                .child(div().font_weight(FontWeight::SEMIBOLD).text_color(pal.accent).child(place))
+                .child(div().font_weight(noshape_ui::semibold()).text_color(pal.accent).child(place))
                 .into_any_element();
         }
         let in_folder = !crumbs.is_empty();
@@ -3178,7 +3178,7 @@ impl StartView {
                     .tooltip(crate::ui::user_tooltip(root.clone()))
                     .child(root)
                     .when(in_folder, |d| {
-                        d.font_weight(FontWeight::NORMAL)
+                        d.font_weight(noshape_ui::regular())
                             .text_color(crate::theme::rgba(noshape_ui::t().start.quiet))
                             .cursor_pointer()
                             .hover(|d| d.text_color(pal.accent))
@@ -3207,7 +3207,7 @@ impl StartView {
             .when(self.source == Source::Trash && !self.trash.items.is_empty(), |d| {
                 d.child(
                     h_flex()
-                        .h(px(48.))
+                        .h(noshape_ui::xl(48.))
                         .justify_center()
                         .gap(noshape_ui::room(8.))
                         .text_size(noshape_ui::text_step(14.))
@@ -3305,12 +3305,12 @@ impl StartView {
                     .when(hovered && trashable, |d| {
                         let (f, name) = (f.clone(), name.clone());
                         d.child(
-                            h_flex().flex_none().h(px(28.)).px(px(6.)).rounded(px(14.)).bg(rgb(0xffffff)).map(noshape_ui::start_tile_tools).child(
+                            h_flex().flex_none().h(noshape_ui::item_height(28.)).px(noshape_ui::spaced(6.)).rounded(px(14.)).bg(noshape_ui::role::surface_panel()).map(noshape_ui::start_tile_tools).child(
                                 div()
                                     .id("folder-trash")
                                     .debug_selector(|| "folder-trash".into())
                                     .map(|d| crate::ui_script::mark(d, || "row_icon:Send to trash".into()))
-                                    .size(px(20.))
+                                    .size(noshape_ui::length::glyph_xl())
                                     .cursor_pointer()
                                     .tooltip(crate::ui::tooltip("Send to trash"))
                                     .child(os::page_icon(os::GLYPH_TRASH, 20., pal.text, cx))
@@ -3396,7 +3396,7 @@ impl StartView {
                                         // Only the chevron folds it (live: a click on the word does nothing).
                                         .child(div().id("folders-chevron").cursor_pointer().child(os::glyph(if expanded { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., pal.text)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_folders(cx))))
                                         .child(os::page_icon(os::GLYPH_FOLDER, 20., pal.text, cx))
-                                        .child(div().when(!noshape_ui::floating(), |d| d.ml(px(1.))).child(caption)),
+                                        .child(div().when(!noshape_ui::floating(), |d| d.ml(noshape_ui::spaced(1.))).child(caption)),
                                 )
                                 .child(div().flex_1())
                                 .when(expanded, |d| d.child(self.render_view_toggles(cx))),
@@ -3465,7 +3465,7 @@ impl StartView {
                 .pl(noshape_ui::room(16.))
                 .gap(noshape_ui::room(6.))
                 .cursor_pointer()
-                .hover(|d| d.bg(rgb(0xf5f5f5)))
+                .hover(|d| d.bg(noshape_ui::role::surface_quiet()))
                 .map(noshape_ui::start_head_cell)
                 .child(label)
                 .when(active, |d| d.child(os::glyph(os::GLYPH_CARET, 9., pal.text_muted).when(!desc, |i| i.rotate(gpui_kit::percentage(0.5)))))
@@ -3479,7 +3479,7 @@ impl StartView {
         };
         let name_next = if sort == FolderSort::NameAsc { FolderSort::NameDesc } else { FolderSort::NameAsc };
         let header = h_flex()
-            .h(px(32.))
+            .h(noshape_ui::item_height(32.))
             .map(noshape_ui::start_head)
             .child(head("fh-name", "Name", 350., matches!(sort, FolderSort::NameAsc | FolderSort::NameDesc), sort == FolderSort::NameDesc, name_next, cx))
             .child(head("fh-mod", "Modified", 200., sort == FolderSort::Modified, true, FolderSort::Modified, cx))
@@ -3591,7 +3591,7 @@ impl StartView {
                         .map(noshape_ui::start_caption)
                         .child(os::glyph(if open { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., pal.text))
                         .child(os::page_icon(os::GLYPH_RECENT, 20., pal.text, cx))
-                        .child(div().when(!noshape_ui::floating(), |d| d.ml(px(1.))).child("Last opened by me"))
+                        .child(div().when(!noshape_ui::floating(), |d| d.ml(noshape_ui::spaced(1.))).child("Last opened by me"))
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.recent_open = !this.recent_open;
                             cx.notify();
@@ -3616,8 +3616,8 @@ impl StartView {
                     div()
                         .id("folder-sort")
                         .map(|d| crate::ui_script::mark(d, || "button:Folders sort".into()))
-                        .w(px(28.))
-                        .h(px(28.))
+                        .w(noshape_ui::length::slot_lg())
+                        .h(noshape_ui::item_height(28.))
                         .map(|d| noshape_ui::start_switch(d, false))
                         .child(os::page_icon(os::GLYPH_SORT, 20., p().text, cx))
                         .os_dropdown_menu("folder-sort-dd", false, move |m, _, _| {
@@ -3838,7 +3838,7 @@ impl StartView {
                 (true, false) => (table.sort, table.sort_other),
                 _ => (table.sort_idle, table.sort_idle),
             };
-            v_flex().gap(px(-4.)).child(os::glyph(os::GLYPH_CARET_UP, 10., crate::theme::rgba(up))).child(os::glyph(os::GLYPH_CARET, 10., crate::theme::rgba(down)))
+            v_flex().gap(noshape_ui::spaced(-4.)).child(os::glyph(os::GLYPH_CARET_UP, 10., crate::theme::rgba(up))).child(os::glyph(os::GLYPH_CARET, 10., crate::theme::rgba(down)))
         });
         let dots = (hovered && menu).then(|| {
             div()
@@ -3912,7 +3912,7 @@ impl StartView {
         let all = on == self.columns.len();
         let box_ = |checked: bool, partial: bool| {
             div()
-                .size(px(16.))
+                .size(noshape_ui::length::glyph_lg())
                 .flex_none()
                 .flex()
                 .items_center()
@@ -3969,7 +3969,7 @@ impl StartView {
                             .on_drag(ColDrag(i, c.label().into()), |d, _, _, cx| cx.new(|_| d.clone())),
                     )
                     .child(c.label())
-                    .drag_over::<ColDrag>(|d, _, _, _| noshape_ui::drop_into(d, |d| d.bg(rgb(0xdef1fb))))
+                    .drag_over::<ColDrag>(|d, _, _, _| noshape_ui::drop_into(d, |d| d.bg(noshape_ui::role::accent_soft())))
                     .on_drop(cx.listener(move |this, d: &ColDrag, _, cx| {
                         let from = d.0;
                         if from != i && from < this.columns.len() {
@@ -4147,7 +4147,7 @@ impl StartView {
         };
         let mut header = h_flex()
             .relative()
-            .h(px(32.))
+            .h(noshape_ui::item_height(32.))
             .flex_none()
             .map(noshape_ui::start_head)
             .child(Pins::room(pins.left_w))
@@ -4442,7 +4442,7 @@ impl StartView {
                     h_flex()
                         .flex_wrap()
                         .justify_center()
-                        .child(StyledText::new(text).with_highlights([(lead.len()..lead.len() + mid.len(), HighlightStyle { font_weight: Some(FontWeight::BOLD), ..Default::default() })]))
+                        .child(StyledText::new(text).with_highlights([(lead.len()..lead.len() + mid.len(), HighlightStyle { font_weight: Some(noshape_ui::bold()), ..Default::default() })]))
                         .child(
                             div()
                                 .id("learning-center")
@@ -4479,7 +4479,7 @@ impl StartView {
     fn render_footer(&self) -> AnyElement {
         let pal = p();
         h_flex()
-            .h(px(28.))
+            .h(noshape_ui::sm(28.))
             .flex_none()
             .px(noshape_ui::room(20.))
             .when(!noshape_ui::floating(), |d| d.border_t_1().border_color(pal.border))
@@ -4662,7 +4662,7 @@ impl Render for StartView {
             .children(cx.try_global::<StartToast>().and_then(|t| t.0.clone()).filter(|(w, _)| *w == window.window_handle().window_id()).map(|(_, t)| {
                 // Onshape: top center, 8 px from the top of the page (over the top bar).
                 let text = match &t.bold {
-                    Some(b) => StyledText::new(format!("{b}{}", t.text)).with_highlights([(0..b.len(), HighlightStyle { font_weight: Some(FontWeight::BOLD), ..Default::default() })]).into_any_element(),
+                    Some(b) => StyledText::new(format!("{b}{}", t.text)).with_highlights([(0..b.len(), HighlightStyle { font_weight: Some(noshape_ui::bold()), ..Default::default() })]).into_any_element(),
                     None => t.text.clone().into_any_element(),
                 };
                 let close = |_: &ClickEvent, window: &mut Window, cx: &mut App| {
@@ -4676,7 +4676,7 @@ impl Render for StartView {
                     let (view, ids) = (cx.entity(), t.restore.clone());
                     os::message_bubble_with_link("start-toast", t.kind, text, "Restore", move |_, window, cx| view.update(cx, |this, cx| this.restore_all(&ids, window, cx)), close, cx)
                 };
-                crate::ui_script::mark_message(div().absolute().top(px(8.)).left_0().right_0().flex().justify_center().child(bubble), || said)
+                crate::ui_script::mark_message(div().absolute().top(noshape_ui::spaced(8.)).left_0().right_0().flex().justify_center().child(bubble), || said)
             }))
     }
 }
@@ -4781,14 +4781,14 @@ fn start_docs_drag(view: WeakEntity<StartView>) -> impl Fn(&DocsDrag, Point<Pixe
 /// A folder under dragged rows (live: a 2 px blue rgb(22,81,176) border on a light rgb(232,238,247) fill).
 fn folder_drop_style(st: StyleRefinement, d: &DocsDrag) -> StyleRefinement {
     d.over.set(true);
-    noshape_ui::drop_into(st, |st| st.border_2().border_color(rgb(0x1651b0)).bg(rgb(0xe8eef7)))
+    noshape_ui::drop_into(st, |st| st.border_2().border_color(noshape_ui::role::accent_fill()).bg(rgb(0xe8eef7)))
 }
 
 /// A folder list row under dragged rows: the same fill, the lines top and bottom only, wherever on the row
 /// (live docs-page-gaps-1122).
 fn folder_row_drop_style(st: StyleRefinement, d: &DocsDrag) -> StyleRefinement {
     d.over.set(true);
-    noshape_ui::drop_into(st, |st| st.border_t_2().border_b_2().border_color(rgb(0x1651b0)).bg(rgb(0xe8eef7)))
+    noshape_ui::drop_into(st, |st| st.border_t_2().border_b_2().border_color(noshape_ui::role::accent_fill()).bg(rgb(0xe8eef7)))
 }
 
 #[derive(Clone)]
@@ -5232,7 +5232,7 @@ impl Location {
             .map(noshape_ui::page_frame)
             .child(
                 h_flex()
-                    .h(px(40.))
+                    .h(noshape_ui::lg(40.))
                     .flex_none()
                     .px(noshape_ui::room(8.))
                     .joined()
@@ -5261,14 +5261,14 @@ impl Location {
                             div()
                                 .id("loc-new-folder-button")
                                 .map(|d| crate::ui_script::mark(d, || "button:New folder".into()))
-                                .w(px(28.))
-                                .h(px(28.))
+                                .w(noshape_ui::length::slot_lg())
+                                .h(noshape_ui::sm(28.))
                                 .flex()
                                 .items_center()
                                 .justify_center()
                                 .rounded(noshape_ui::sm_corner(noshape_ui::t().radius.control))
                                 .cursor_pointer()
-                                .hover(|d| d.bg(rgb(0xeaeaea)))
+                                .hover(|d| d.bg(noshape_ui::role::surface_band()))
                                 .tooltip(crate::ui::tooltip("New folder"))
                                 .child(crate::assets::icon("new-folder", 20., cx))
                                 .on_click(move |_, window, cx| {
@@ -5287,14 +5287,14 @@ impl Location {
                         div()
                             .id("loc-sort")
                             .map(|d| crate::ui_script::mark(d, || "button:Sort".into()))
-                            .w(px(28.))
-                            .h(px(28.))
+                            .w(noshape_ui::length::slot_lg())
+                            .h(noshape_ui::sm(28.))
                             .flex()
                             .items_center()
                             .justify_center()
                             .rounded(noshape_ui::sm_corner(noshape_ui::t().radius.control))
                             .cursor_pointer()
-                            .hover(|d| d.bg(rgb(0xeaeaea)))
+                            .hover(|d| d.bg(noshape_ui::role::surface_band()))
                             .tooltip(crate::ui::tooltip("Sort"))
                             .child(os::page_icon(os::GLYPH_SORT, 20., pal.text, cx))
                             .os_dropdown_menu("loc-sort-dd", false, move |m, _, _| {
@@ -5350,8 +5350,8 @@ impl LabelPick {
             .px(noshape_ui::room(4.))
             .rounded(px(noshape_ui::t().radius.control))
             .border_1()
-            .border_color(if focused { rgb(0x3e94ff) } else { rgb(0xcccccc) })
-            .bg(if none { rgb(0xeeeeee) } else { rgb(0xffffff) })
+            .border_color(if focused { rgb(0x3e94ff) } else { noshape_ui::role::border_field() })
+            .bg(if none { noshape_ui::role::surface_well() } else { noshape_ui::role::surface_panel() })
             .map(noshape_ui::input_box);
         for (k, l) in chosen.iter().enumerate() {
             let (c, l2) = (self.chosen.clone(), l.clone());
@@ -5392,7 +5392,7 @@ impl LabelPick {
                         .text_size(noshape_ui::text_step(14.))
                         .text_color(pal.text)
                         .map(noshape_ui::menu_row)
-                        .hover(|d| d.bg(rgb(0xeaeaea)))
+                        .hover(|d| d.bg(noshape_ui::role::surface_band()))
                         .child(os::page_icon(os::GLYPH_LABEL, 16., pal.text, cx))
                         .child(l.clone())
                         .on_mouse_down(MouseButton::Left, move |_, window, cx| {
@@ -5413,7 +5413,7 @@ impl LabelPick {
 /// close the dialog.
 fn prompt_name(prompt: NamePrompt, window: &mut Window, cx: &mut App, then: impl Fn(String, &mut Window, &mut App) -> bool + 'static) {
     let NamePrompt { title, ok_label, label, default, hint, location, labels } = prompt;
-    let label_search = labels.as_ref().map(|_| cx.new(|cx| InputState::new(window, cx).select_on_focus(false).revert_on_escape(false).placeholder("Search labels").placeholder_style(gpui_kit::base::input::PlaceholderStyle { italic: true, weight: Some(gpui_kit::FontWeight::LIGHT), color: Some(gpui_kit::rgb(0x333333).into()) })));
+    let label_search = labels.as_ref().map(|_| cx.new(|cx| InputState::new(window, cx).select_on_focus(false).revert_on_escape(false).placeholder("Search labels").placeholder_style(gpui_kit::base::input::PlaceholderStyle { italic: true, weight: Some(gpui_kit::FontWeight::LIGHT), color: Some(noshape_ui::role::text_primary().into()) })));
     if let Some(st) = &label_search {
         window
             .subscribe(st, cx, |_, ev: &InputEvent, window, _| {
@@ -5535,7 +5535,7 @@ impl Render for ThumbPopover {
         let x = (a.center().x - w * 0.5).max(px(2.)).min(window.viewport_size().width - w - px(2.));
         let at = point(x, a.top() - h - arrow);
         let tip_x = a.center().x - x;
-        let border = rgb(0xd7d7d7);
+        let border = noshape_ui::role::border_subtle();
         let body = div()
             .debug_selector(|| "thumb-popover".into())
             .w(w)
@@ -5544,11 +5544,11 @@ impl Render for ThumbPopover {
             .flex()
             .items_center()
             .justify_center()
-            .bg(rgb(0xffffff))
+            .bg(noshape_ui::role::surface_panel())
             .border_1()
             .border_color(border)
             .rounded(px(noshape_ui::t().radius.popup))
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(2.)), blur_radius: px(6.), spread_radius: px(0.), inset: false }])
+            .shadow(noshape_ui::popup_shadow(2., 6., 0.2))
             .map(noshape_ui::page_card)
             .map(|d| match &self.img {
                 Some(img) => d.child(gpui_kit::img(img.clone()).size_full().object_fit(ObjectFit::Contain)),
@@ -5565,7 +5565,7 @@ impl Render for ThumbPopover {
                 fill.line_to(m);
                 fill.close();
                 if let Ok(path) = fill.build() {
-                    window.paint_path(path, rgb(0xffffff));
+                    window.paint_path(path, noshape_ui::role::surface_panel());
                 }
                 let mut edge = PathBuilder::stroke(px(1.));
                 edge.move_to(l);
@@ -5607,7 +5607,7 @@ fn bold_match(name: &str, query: &str) -> Vec<(std::ops::Range<usize>, Highlight
     lower
         .match_indices(&q)
         .find(|(i, _)| !word(lower[..*i].chars().next_back()) && !word(lower[i + q.len()..].chars().next()))
-        .map(|(i, _)| vec![(i..i + q.len(), HighlightStyle { font_weight: Some(FontWeight::BOLD), ..Default::default() })])
+        .map(|(i, _)| vec![(i..i + q.len(), HighlightStyle { font_weight: Some(noshape_ui::bold()), ..Default::default() })])
         .unwrap_or_default()
 }
 

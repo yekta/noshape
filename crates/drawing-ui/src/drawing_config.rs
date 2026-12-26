@@ -201,8 +201,8 @@ impl DrawingEditor {
         let pair = self.config_button_pair("change-config-last".into(), "change-config-menu".into(), set, cx);
         let d = self.change_config.as_ref()?;
         let pal = p();
-        let ink = gpui_kit::rgb(0x333333);
-        let grey = gpui_kit::rgb(0x8a8a8a);
+        let ink = noshape_ui::role::text_primary();
+        let grey = noshape_ui::role::text_unit();
         let ed = cx.entity();
         let session = &self.doc.read(cx).session;
         let document = session.store.meta().map(|m| m.name).unwrap_or_else(|_| session.path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default());
@@ -210,7 +210,7 @@ impl DrawingEditor {
         let Some(TabContent::PartStudio(ps)) = session.doc.tab(d.tab).map(|t| &t.content) else { return None };
         let studio = session.doc.tab(d.tab).map(|t| t.name.clone()).unwrap_or_default();
         let part = self.sources.iter().find(|(k, _)| k.tab == d.tab).and_then(|(_, m)| d.part.as_ref().and_then(|_| m.part(d.part.as_ref())).map(|p| p.name.clone())).unwrap_or_else(|| studio.clone());
-        let row = |label: String, body: AnyElement| h_flex().h(noshape_ui::md(30.)).px(px(10.)).gap(px(8.)).child(div().w(px(80.)).flex_none().text_size(px(12.)).child(label)).child(body).into_any_element();
+        let row = |label: String, body: AnyElement| h_flex().h(noshape_ui::md(30.)).px(noshape_ui::spaced(10.)).gap(noshape_ui::spaced(8.)).child(div().w(noshape_ui::text_width(80.)).flex_none().text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
         let mut rows: Vec<AnyElement> = Vec::new();
         // The panel's texts in reading order, for the runner's record (README "### Drawings").
         let mut texts = vec!["Change configuration".to_string(), document.clone(), branch.clone(), studio.clone()];
@@ -227,11 +227,11 @@ impl DrawingEditor {
                         .label(label)
                         .ghost()
                         .xsmall()
-                        .w(px(120.))
+                        .w(noshape_ui::length::field_lg())
                         .dropdown_caret(true)
                         .border_b_1()
-                        .border_color(gpui_kit::rgb(0xdddddd))
-                        .rounded(px(0.))
+                        .border_color(noshape_ui::role::border_divider())
+                        .rounded_none()
                         .map(noshape_ui::input_box)
                         .os_dropdown_menu(SharedString::from(format!("change-config-dd-{i}")), true, move |mut m, _, _| {
                             for (oid, name) in &opts {
@@ -255,7 +255,7 @@ impl DrawingEditor {
                     rows.push(
                         h_flex()
                             .h(noshape_ui::md(26.))
-                            .px(px(10.))
+                            .px(noshape_ui::spaced(10.))
                             .child(crate::drawing_chrome::DrCheckbox::new(("change-config-check", i)).label(input.name.clone()).user().checked(on).on_click(cx.listener(move |this, on: &bool, _, cx| {
                                 if let Some(d) = &mut this.change_config {
                                     d.values.0.insert(iid.clone(), on.to_string());
@@ -268,7 +268,7 @@ impl DrawingEditor {
                 ConfigInputKind::Variable { .. } | ConfigInputKind::Text { .. } => {
                     if let Some((_, st)) = d.fields.iter().find(|(id, _)| *id == iid) {
                         texts.extend([input.name.clone(), st.read(cx).value().to_string()]);
-                        rows.push(row(input.name.clone(), Input::new(st).xsmall().w(px(120.)).into_any_element()));
+                        rows.push(row(input.name.clone(), Input::new(st).xsmall().w(noshape_ui::length::field_lg()).into_any_element()));
                     }
                 }
             }
@@ -282,11 +282,11 @@ impl DrawingEditor {
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
                 .map(|d| noshape_ui::padded(d, 260., 10.))
-                .pb(px(8.))
+                .pb(noshape_ui::spaced(8.))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
-                .text_size(px(12.))
+                .text_size(noshape_ui::text_step(12.))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -303,18 +303,18 @@ impl DrawingEditor {
                         )
                         .child(div().id("change-config-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_change_config(false, cx)))),
                 )
-                .child(div().px(px(10.)).pt(px(6.)).text_size(px(13.)).child(document))
-                .child(h_flex().px(px(10.)).gap(px(4.)).text_size(px(11.)).text_color(grey).child(crate::ui::glyph("branch", 12., grey)).child(branch))
-                .child(h_flex().h(noshape_ui::md(36.)).mt(px(6.)).px(px(10.)).border_t_1().border_color(noshape_ui::seam(gpui_kit::rgb(0xe5e5e5))).child(div().flex_1().text_color(grey).child(studio)).child(pair))
+                .child(div().px(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.)).child(document))
+                .child(h_flex().px(noshape_ui::spaced(10.)).gap(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(11.)).text_color(grey).child(crate::ui::glyph("branch", 12., grey)).child(branch))
+                .child(h_flex().h(noshape_ui::md(36.)).mt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(10.)).border_t_1().border_color(noshape_ui::seam(gpui_kit::rgb(0xe5e5e5))).child(div().flex_1().text_color(grey).child(studio)).child(pair))
                 .children(rows)
                 .child(
                     v_flex()
-                        .mx(px(10.))
-                        .mt(px(8.))
-                        .w(px(96.))
+                        .mx(noshape_ui::spaced(10.))
+                        .mt(noshape_ui::spaced(8.))
+                        .w(noshape_ui::text_width(96.))
                         .items_center()
-                        .child(div().size(px(80.)).border_1().border_color(gpui_kit::rgb(0xdddddd)).map(noshape_ui::page_frame).bg(pal.panel).child(crate::ui::glyph("part", 40., grey)).flex().items_center().justify_center())
-                        .child(div().pt(px(4.)).text_size(px(11.)).child(part)),
+                        .child(div().size(px(80.)).border_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::page_frame).bg(pal.panel).child(crate::ui::glyph("part", 40., grey)).flex().items_center().justify_center())
+                        .child(div().pt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(11.)).child(part)),
                 )
                 .into_any_element(),
         )

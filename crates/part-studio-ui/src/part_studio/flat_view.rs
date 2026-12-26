@@ -550,6 +550,6 @@ impl Render for FlatView {
             .size_full()
             .relative()
             .child(self.viewport.clone())
-            .child(div().absolute().top(px(15.)).right(px(15.)).child(cube))
+            .child(div().absolute().top(noshape_ui::spaced(15.)).right(noshape_ui::spaced(15.)).child(cube))
     }
 }

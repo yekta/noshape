@@ -163,7 +163,7 @@ fn fill_kit_theme(cx: &mut App) {
     let pal = theme::p();
     // Onshape (live dom/caret-inputs.json): `input::placeholder { font-style:
     // italic; font-weight: 300 }` in `rgb(102, 102, 102)`.
-    cx.set_global(gpui_kit::base::input::PlaceholderStyle { italic: true, weight: Some(FontWeight::LIGHT), color: Some(gpui_kit::rgb(0x666666).into()) });
+    cx.set_global(gpui_kit::base::input::PlaceholderStyle { italic: true, weight: Some(FontWeight::LIGHT), color: Some(noshape_ui::role::text_secondary().into()) });
     // Squiggles (live document/fs-squiggles-zoom8x): errors #df5528, warnings
     // #fcc81a (the kit's theme status colors are a stub without tree-sitter).
     cx.set_global(gpui_kit::base::input::DiagnosticColors { error: gpui_kit::rgb(0xdf5528).into(), warning: gpui_kit::rgb(0xfcc81a).into(), info: gpui_kit::rgb(0x3d8fd1).into(), hint: gpui_kit::rgb(0x3d8fd1).into() });
@@ -237,10 +237,10 @@ fn fill_kit_theme(cx: &mut App) {
         t.success = pal.success.into();
         t.warning = pal.warning.into();
         t.info = pal.info.into();
-        t.link = gpui_kit::rgb(0x094174).into();
+        t.link = noshape_ui::role::text_action().into();
         t.scrollbar_thumb = gpui_kit::rgb(0xc1c1c1).into();
         t.scrollbar_thumb_hover = gpui_kit::rgb(0xa8a8a8).into();
-        t.selection = gpui_kit::rgb(0xb2ddf6).into();
+        t.selection = noshape_ui::role::accent_outline().into();
         // Feature dialog preview slider: #777 track, white thumb (§1.6).
         let [track, knob] = if noshape_ui::floating() {
             [look.form.foot.track_on, look.form.foot.knob].map(noshape_ui::paint)

@@ -14,7 +14,6 @@ use noshape_model::document::{Document, TabContent};
 use noshape_model::file_tab::FileKind;
 use noshape_model::params::{ParamValue, ReferenceKind};
 
-const BLUE: u32 = 0x1651b0;
 
 /// A tab a reference parameter can point at.
 #[derive(Clone, Debug)]
@@ -216,9 +215,9 @@ impl FeatureDialog {
         }
         let path_s = path.to_string();
         v_flex()
-            .mx(px(1.))
-            .mt(px(5.))
-            .child(div().h(px(22.)).px(px(7.)).text_size(px(12.)).line_height(px(21.6)).text_color(gpui_kit::rgb(0x666666)).child(label))
+            .mx(noshape_ui::spaced(1.))
+            .mt(noshape_ui::spaced(5.))
+            .child(div().h(noshape_ui::xs(22.)).px(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(21.6)).text_color(noshape_ui::role::text_secondary()).child(label))
             .child(
                 h_flex()
                     .id(SharedString::from(format!("ref-{path}")))
@@ -228,14 +227,14 @@ impl FeatureDialog {
                     })
                     // Scripts click it by its label (live der46-derived-edit-source s9: {"field": "Part Studio"}).
                     .map(|d| crate::ui_script::mark(d, move || format!("field:{label}")))
-                    .h(px(27.))
-                    .p(px(2.))
-                    .gap(px(4.))
+                    .h(noshape_ui::item_height(27.))
+                    .p(noshape_ui::spaced(2.))
+                    .gap(noshape_ui::spaced(4.))
                     .rounded(px(noshape_ui::t().radius.small))
                     .border_1()
-                    .border_color(if error.is_some() { pal.error } else { gpui_kit::rgb(if open { BLUE } else { 0xd7d7d7 }) })
+                    .border_color(if error.is_some() { pal.error } else { if open { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_divider() } })
                     .map(noshape_ui::input_box)
-                    .when(error.is_some(), |d| d.bg(gpui_kit::rgb(0xf9ebec)))
+                    .when(error.is_some(), |d| d.bg(noshape_ui::role::danger_soft()))
                     .cursor_pointer()
                     .when_some(tip, |d, t| d.tooltip(crate::ui::tooltip(t)))
                     .child(div().when(empty, |d| d.opacity(noshape_ui::muted(0.6))).child(crate::assets::icon(icon, 20., cx)))
@@ -244,11 +243,11 @@ impl FeatureDialog {
                             .flex_1()
                             .min_w_0()
                             .truncate()
-                            .text_size(px(14.))
-                            .line_height(px(21.))
+                            .text_size(noshape_ui::text_step(14.))
+                            .line_height(noshape_ui::text_line(21.))
                             .text_color(if error.is_some() { pal.text_invalid } else { pal.text })
                             .when(empty, |d| d.opacity(noshape_ui::muted(0.6)))
-                            .when(open, |d| d.font_weight(FontWeight::MEDIUM))
+                            .when(open, |d| d.font_weight(noshape_ui::medium()))
                             // Live's runner clicks the empty field by its text (der46-derived-edit-source s10:
                             // {"button": "Select Part Studio…"}).
                             .when(empty, |d| crate::ui_script::mark(d, move || format!("button:{placeholder}")))
@@ -345,7 +344,7 @@ impl FeatureDialog {
                 p.thumbs.extend(thumbs.iter().map(|(k, v)| (k.clone(), v.clone())));
             }
         });
-        Some(div().absolute().top_0().left_full().ml(px(1.)).child(picker.panel.clone()).into_any_element())
+        Some(div().absolute().top_0().left_full().ml(noshape_ui::spaced(1.)).child(picker.panel.clone()).into_any_element())
     }
 
     /// "Import…": choose a file; the Part Studio adds it as a tab and picks it.

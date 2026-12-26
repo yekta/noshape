@@ -99,7 +99,7 @@ pub(crate) fn small_window_bar(name: &str, cx: &App) -> TitleBar {
     if noshape_ui::floating() {
         return bar.child(crate::ui::logo("window-logo", cx));
     }
-    bar.child(div().pl(px(8.)).text_size(px(12.)).text_color(pal.text_muted).child(format!("{name} — Noshape")))
+    bar.child(div().pl(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(format!("{name} — Noshape")))
 }
 
 /// What to do with a document's workspace once its window has it (an open still loading runs it then).
@@ -317,8 +317,8 @@ pub fn open_branch_window(path: PathBuf, branch: noshape_store::BranchId, gpu: G
 /// with `tab` active. The document stays registered to its first window.
 pub fn open_tab_window(doc: Entity<doc_model::DocModel>, tab: noshape_model::document::TabId, gpu: Gpu, cx: &mut App) -> anyhow::Result<()> {
     let options = WindowOptions {
-        window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, size(px(1440.), px(900.)), cx))),
-        window_min_size: Some(size(px(900.), px(560.))),
+        window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, noshape_ui::length::document_window(), cx))),
+        window_min_size: Some(noshape_ui::length::least_window()),
         #[cfg(target_os = "linux")]
         window_decorations: Some(WindowDecorations::Client),
         app_id: Some("dev.noshape.noshape".into()),
@@ -336,8 +336,8 @@ pub fn open_tab_window(doc: Entity<doc_model::DocModel>, tab: noshape_model::doc
 
 fn document_window_options(cx: &App) -> WindowOptions {
     WindowOptions {
-        window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, size(px(1440.), px(900.)), cx))),
-        window_min_size: Some(size(px(900.), px(560.))),
+        window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, noshape_ui::length::document_window(), cx))),
+        window_min_size: Some(noshape_ui::length::least_window()),
         #[cfg(target_os = "linux")]
         window_decorations: Some(WindowDecorations::Client),
         app_id: Some("dev.noshape.noshape".into()),

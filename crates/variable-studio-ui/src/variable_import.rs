@@ -66,8 +66,8 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
         let file_name = state.file.and_then(|t| doc.read(cx).session.doc.tab(t)).filter(|t| matches!(t.content, TabContent::File(_))).map(|t| t.name.clone());
         let preview = noshape_model::variables::import_value(&doc.read(cx).session.doc, &state).map(|v| v.to_string()).unwrap_or_else(|_| "?".into());
         let title = format!("#{} = {}", name.read(cx).value(), preview);
-        let underline = |st: &Entity<InputState>| gpui_kit::base::input::input_frame(div().flex_1().border_b_1().border_color(rgb(0xcccccc)).map(noshape_ui::input_box).child(Input::new(st).appearance(false).h(px(26.)).text_size(px(14.))));
-        let num_row = |label: &'static str, st: &Entity<InputState>| h_flex().h(px(30.)).pl(px(18.)).gap(px(8.)).child(div().text_size(px(13.33)).text_color(pal.text_muted).child(label)).child(div().w(px(60.)).ml_auto().child(Input::new(st).appearance(false).h(px(26.)).text_size(px(14.)).text_right()));
+        let underline = |st: &Entity<InputState>| gpui_kit::base::input::input_frame(div().flex_1().border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(Input::new(st).appearance(false).h(noshape_ui::item_height(26.)).text_size(noshape_ui::text_step(14.))));
+        let num_row = |label: &'static str, st: &Entity<InputState>| h_flex().h(noshape_ui::item_height(30.)).pl(noshape_ui::spaced(18.)).gap(noshape_ui::spaced(8.)).child(div().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child(label)).child(div().w(noshape_ui::length::field_xs()).ml_auto().child(Input::new(st).appearance(false).h(noshape_ui::item_height(26.)).text_size(noshape_ui::text_step(14.)).text_right()));
         let select = |id: &'static str, opts: Vec<String>, cur: usize, set: Rc<dyn Fn(usize)>| os::select_field(id, opts, cur, move |k, w, _| {
             set(k);
             w.refresh();
@@ -79,19 +79,19 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
             let header = h_flex()
                 .id(sec_id)
                 .h(noshape_ui::md(32.))
-                .gap(px(6.))
+                .gap(noshape_ui::spaced(6.))
                 .cursor_pointer()
                 .child(os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 14., pal.text))
-                .child(div().text_size(px(14.)).text_color(pal.text).child(title))
+                .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(title))
                 .on_click(move |_, w, _| {
                     let (r, c) = os2.get();
                     os2.set(if is_row { (!r, c) } else { (r, !c) });
                     w.refresh();
                 });
-            let mut body = v_flex().pl(px(10.)).gap(px(2.));
+            let mut body = v_flex().pl(noshape_ui::spaced(10.)).gap(noshape_ui::spaced(2.));
             if open {
                 let (i1, i2) = (imp.clone(), imp.clone());
-                body = body.child(div().pl(px(18.)).child(select(
+                body = body.child(div().pl(noshape_ui::spaced(18.)).child(select(
                     if is_row { "imp-row-access" } else { "imp-col-access" },
                     ACCESS.iter().map(|x| x.0.to_string()).collect(),
                     ACCESS.iter().position(|x| x.1 == a.access).unwrap_or(0),
@@ -107,7 +107,7 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
                     CsvAccess::ByLabel => {
                         let i3 = imp.clone();
                         let regex = a.regex;
-                        body = body.child(h_flex().h(noshape_ui::md(30.)).pl(px(18.)).gap(px(8.)).child(div().text_size(px(13.33)).text_color(pal.text_muted).child("Value")).child(underline(&fields.label))).child(div().pl(px(14.)).child(os::checkbox(if is_row { "imp-row-re" } else { "imp-col-re" }, "Regular expression", regex).on_click(move |_, w, _| {
+                        body = body.child(h_flex().h(noshape_ui::md(30.)).pl(noshape_ui::spaced(18.)).gap(noshape_ui::spaced(8.)).child(div().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child("Value")).child(underline(&fields.label))).child(div().pl(noshape_ui::spaced(14.)).child(os::checkbox(if is_row { "imp-row-re" } else { "imp-col-re" }, "Regular expression", regex).on_click(move |_, w, _| {
                             let mut s = i3.borrow_mut();
                             let ax = if is_row { &mut s.row } else { &mut s.column };
                             ax.regex = !regex;
@@ -119,10 +119,10 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
                 body = body.child(
                     h_flex()
                         .h(noshape_ui::md(34.))
-                        .pl(px(18.))
-                        .gap(px(8.))
-                        .child(div().text_size(px(13.33)).text_color(pal.text_muted).child("Result type"))
-                        .child(div().w(px(120.)).ml_auto().child(select(
+                        .pl(noshape_ui::spaced(18.))
+                        .gap(noshape_ui::spaced(8.))
+                        .child(div().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child("Result type"))
+                        .child(div().w(noshape_ui::length::field_lg()).ml_auto().child(select(
                             if is_row { "imp-row-res" } else { "imp-col-res" },
                             RESULTS.iter().map(|x| x.0.to_string()).collect(),
                             RESULTS.iter().position(|x| x.1 == a.result).unwrap_or(0),
@@ -143,14 +143,14 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
         let file_field = h_flex()
             .id("imp-file")
             .h(noshape_ui::md(34.))
-            .px(px(8.))
-            .gap(px(8.))
+            .px(noshape_ui::spaced(8.))
+            .gap(noshape_ui::spaced(8.))
             .border_1()
-            .border_color(rgb(0xcccccc))
+            .border_color(noshape_ui::role::border_field())
             .cursor_pointer()
             .map(noshape_ui::pane_button)
             .child(os::page_icon(os::GLYPH_DOCUMENT, 18., pal.text_muted, cx))
-            .child(div().text_size(px(14.)).text_color(if file_name.is_some() { pal.text } else { pal.text_faint }).child(file_name.clone().unwrap_or_else(|| "Select CSV file...".into())))
+            .child(div().text_size(noshape_ui::text_step(14.)).text_color(if file_name.is_some() { pal.text } else { pal.text_faint }).child(file_name.clone().unwrap_or_else(|| "Select CSV file...".into())))
             .on_click(move |_, window, cx| {
                 let (doc, imp) = (d1.clone(), imp1.clone());
                 crate::file_tab_view::pick_file(d1.clone(), "Select CSV file", &[FileKind::Csv], &["csv"], window, cx, move |f, window, cx| {
@@ -163,10 +163,10 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
         let conv_on2 = conv_on.clone();
         let conversion_on = conv_on.get();
         let body = v_flex()
-            .p(px(10.))
-            .gap(px(6.))
-            .child(h_flex().gap(px(8.)).child(div().text_size(px(13.33)).text_color(pal.text_muted).child("Name")).child(underline(&name)))
-            .child(div().text_size(px(13.33)).text_color(pal.text_muted).child("CSV file"))
+            .p(noshape_ui::spaced(10.))
+            .gap(noshape_ui::spaced(6.))
+            .child(h_flex().gap(noshape_ui::spaced(8.)).child(div().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child("Name")).child(underline(&name)))
+            .child(div().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child("CSV file"))
             .child(file_field)
             .child(axis_section(true, &row, &state.row))
             .child(axis_section(false, &col, &state.column))
@@ -174,31 +174,31 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
                 conv_on2.set(!conv_on2.get());
                 w.refresh();
             }))
-            .when(conversion_on, |d| d.child(div().pl(px(18.)).child(underline(&conv))))
-            .child(h_flex().gap(px(8.)).child(div().text_size(px(13.33)).text_color(pal.text_muted).child("Description")).child(underline(&desc)));
+            .when(conversion_on, |d| d.child(div().pl(noshape_ui::spaced(18.)).child(underline(&conv))))
+            .child(h_flex().gap(noshape_ui::spaced(8.)).child(div().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child("Description")).child(underline(&desc)));
         let tabs = h_flex()
             .h(noshape_ui::md(32.))
             .border_b_1()
-            .border_color(noshape_ui::rule(rgb(0xcccccc)))
-            .text_size(px(14.))
+            .border_color(noshape_ui::rule(noshape_ui::role::border_field()))
+            .text_size(noshape_ui::text_step(14.))
             .children(["Assigned", "Measured", "From import"].into_iter().map(|t| {
                 let on = t == "From import";
                 div().flex_1().h_full().flex().items_center().justify_center().text_color(if on { pal.accent } else { pal.text }).when(on, |d| d.border_b_2().border_color(pal.accent)).child(t)
             }));
         let (doc2, imp2, row2, col2, name2, desc2, conv2, conv_on3) = (doc.clone(), imp.clone(), row.clone(), col.clone(), name.clone(), desc.clone(), conv.clone(), conv_on.clone());
         dialog
-            .w(px(260.))
+            .w(noshape_ui::text_width(260.))
             .p_0()
             .close_button(false)
             .title(
                 h_flex()
                     .w_full()
                     .h(noshape_ui::lg(36.))
-                    .pl(px(8.))
-                    .gap(px(4.))
-                    .child(div().flex_1().min_w_0().truncate().text_size(px(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(title))
-                    .child(os::modal_ok(div().id("imp-ok").size(px(36.)).flex().items_center().justify_center().bg(rgb(0x45b649)).map(|d| noshape_ui::page_accept_box(d, false)).cursor_pointer().child(noshape_ui::accept_sign(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(px(20.)).text_color(gpui_kit::rgb_static(0xffffff))))))
-                    .child(os::modal_cancel(div().id("imp-cancel").size(px(36.)).flex().items_center().justify_center().map(noshape_ui::page_cancel_box).cursor_pointer().child(noshape_ui::cancel_sign(os::glyph(os::GLYPH_CLOSE, 18., rgb(0xd0021b)))))),
+                    .pl(noshape_ui::spaced(8.))
+                    .gap(noshape_ui::spaced(4.))
+                    .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(title))
+                    .child(os::modal_ok(div().id("imp-ok").size(px(36.)).flex().items_center().justify_center().bg(rgb(0x45b649)).map(|d| noshape_ui::page_accept_box(d, false)).cursor_pointer().child(noshape_ui::accept_sign(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(noshape_ui::glyph_step(20.)).text_color(noshape_ui::role::text_on_accent())))))
+                    .child(os::modal_cancel(div().id("imp-cancel").size(noshape_ui::item_height(36.)).flex().items_center().justify_center().map(noshape_ui::page_cancel_box).cursor_pointer().child(noshape_ui::cancel_sign(os::glyph(os::GLYPH_CLOSE, 18., rgb(0xd0021b)))))),
             )
             .child(tabs)
             .child(body)

@@ -209,23 +209,23 @@ impl GraphicsPrefsDialog {
             .id(SharedString::from(format!("gp-slider-{}", n.key)))
             .relative()
             .h(px(14.))
-            .mx(px(8.))
-            .mt(px(2.))
-            .mb(px(6.))
+            .mx(noshape_ui::spaced(8.))
+            .mt(noshape_ui::spaced(2.))
+            .mb(noshape_ui::spaced(6.))
             .cursor_pointer()
-            .child(noshape_ui::page_track(div().absolute().left_0().right_0().top(px(6.)).h(px(2.)).bg(rgb(0x777777)), t, 7.))
+            .child(noshape_ui::page_track(div().absolute().left_0().right_0().top(noshape_ui::spaced(6.)).h(noshape_ui::strong_line()).bg(noshape_ui::role::text_mark()), t, 7.))
             .child(noshape_ui::page_knob(
                 div()
                     .absolute()
-                    .top(px(1.))
+                    .top(noshape_ui::hairline())
                     .left(relative(t))
-                    .ml(px(-6.))
-                    .size(px(12.))
-                    .rounded_full()
-                    .bg(rgb(0xffffff))
+                    .ml(noshape_ui::spaced(-6.))
+                    .size(noshape_ui::length::glyph_sm())
+                    .rounded(noshape_ui::round())
+                    .bg(noshape_ui::role::surface_panel())
                     .border_1()
-                    .border_color(rgb(0x888888))
-                    .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.6), offset: point(px(0.), px(0.)), blur_radius: px(3.), spread_radius: px(0.), inset: false }]),
+                    .border_color(noshape_ui::role::text_quiet())
+                    .shadow(noshape_ui::control_shadow(0., 3., 0.6)),
                 7.,
             ))
             .child(canvas(move |b, _, _| t1.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
@@ -241,17 +241,17 @@ impl GraphicsPrefsDialog {
     fn info(hint: &'static str) -> impl IntoElement {
         div()
             .id(SharedString::from(format!("gp-info-{hint}")))
-            .size(px(14.))
+            .size(noshape_ui::length::glyph_md())
             .flex_none()
-            .rounded_full()
+            .rounded(noshape_ui::round())
             .border_1()
-            .border_color(rgb(0x666666))
+            .border_color(noshape_ui::role::text_secondary())
             .flex()
             .items_center()
             .justify_center()
-            .text_size(px(10.))
+            .text_size(noshape_ui::text_step(10.))
             .font_weight(noshape_ui::bold())
-            .text_color(rgb(0x666666))
+            .text_color(noshape_ui::role::text_secondary())
             .child("i")
             .tooltip(crate::ui::tooltip(hint))
     }
@@ -264,12 +264,12 @@ impl GraphicsPrefsDialog {
                 v_flex()
                     .child(
                         h_flex()
-                            .min_h(px(30.))
-                            .pl(px(5.))
-                            .pr(px(4.))
-                            .gap(px(6.))
-                            .child(div().flex_1().text_size(px(13.33)).text_color(pal.text_muted).child(n.label))
-                            .child(gpui_kit::base::input::input_frame(div().w(px(95.)).border_b_1().border_color(pal.border).hover(|d| d.border_color(pal.accent)).map(noshape_ui::input_box).child(Input::new(&st).small().appearance(false).text_size(px(14.)).text_align(TextAlign::Right))))
+                            .min_h(noshape_ui::item_height(30.))
+                            .pl(noshape_ui::spaced(5.))
+                            .pr(noshape_ui::spaced(4.))
+                            .gap(noshape_ui::spaced(6.))
+                            .child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child(n.label))
+                            .child(gpui_kit::base::input::input_frame(div().w(noshape_ui::text_width(95.)).border_b_1().border_color(pal.border).hover(|d| d.border_color(pal.accent)).map(noshape_ui::input_box).child(Input::new(&st).small().appearance(false).text_size(noshape_ui::text_step(14.)).text_align(TextAlign::Right))))
                             .child(Self::info(n.hint)),
                     )
                     .when(n.slider, |d| d.child(self.slider(n, cx)))
@@ -279,21 +279,21 @@ impl GraphicsPrefsDialog {
                 let hex = (c.get)(&graphics_prefs::get(cx));
                 let key = c.key;
                 h_flex()
-                    .min_h(px(38.))
-                    .pl(px(5.))
-                    .pr(px(4.))
-                    .gap(px(6.))
+                    .min_h(noshape_ui::lg(38.))
+                    .pl(noshape_ui::spaced(5.))
+                    .pr(noshape_ui::spaced(4.))
+                    .gap(noshape_ui::spaced(6.))
                     // Long labels wrap (live: "Section interference / color").
-                    .child(div().flex_1().max_w(px(150.)).text_size(px(13.33)).line_height(px(22.)).text_color(pal.text_muted).child(c.label))
+                    .child(div().flex_1().max_w(noshape_ui::text_width(150.)).text_size(noshape_ui::text_step(13.33)).line_height(noshape_ui::text_line(22.)).text_color(pal.text_muted).child(c.label))
                     .child(div().flex_1())
                     .child(
                         div()
                             .id(SharedString::from(format!("gp-swatch-{key}")))
-                            .w(px(100.))
-                            .h(px(28.))
+                            .w(noshape_ui::length::label_md())
+                            .h(noshape_ui::item_height(28.))
                             .rounded(noshape_ui::corner(4.))
                             .border_1()
-                            .border_color(rgb(0xaaaaaa))
+                            .border_color(noshape_ui::role::border_control())
                             .bg(rgb(hex))
                             .map(|d| noshape_ui::page_swatch(d, hex))
                             .cursor_pointer()
@@ -331,10 +331,10 @@ impl GraphicsPrefsDialog {
         let swatches = PICKER.iter().map(|&hex| {
             div()
                 .id(SharedString::from(format!("gp-pick-{hex:06x}")))
-                .size(px(20.))
+                .size(noshape_ui::length::glyph_xl())
                 .rounded(px(noshape_ui::t().radius.control))
                 .border_1()
-                .border_color(if hex == current { pal.accent } else { rgb(0xaaaaaa) })
+                .border_color(if hex == current { pal.accent } else { noshape_ui::role::border_control() })
                 .bg(rgb(hex))
                 .map(|d| noshape_ui::page_swatch(d, hex))
                 .cursor_pointer()
@@ -342,18 +342,18 @@ impl GraphicsPrefsDialog {
         });
         Some(
             v_flex()
-                .mx(px(8.))
-                .mb(px(6.))
-                .p(px(6.))
-                .gap(px(6.))
-                .bg(rgb(0xffffff))
+                .mx(noshape_ui::spaced(8.))
+                .mb(noshape_ui::spaced(6.))
+                .p(noshape_ui::spaced(6.))
+                .gap(noshape_ui::spaced(6.))
+                .bg(noshape_ui::role::surface_panel())
                 .border_1()
                 .border_color(pal.border)
                 .rounded(noshape_ui::corner(4.))
                 .map(noshape_ui::page_popover)
-                .child(div().text_size(px(12.)).text_color(pal.text_muted).child(c.label))
-                .child(div().flex().flex_wrap().gap(px(4.)).children(swatches))
-                .children(self.hex.as_ref().map(|(st, _)| h_flex().gap(px(6.)).child(div().text_size(px(12.)).text_color(pal.text_muted).child("Hex")).child(gpui_kit::base::input::input_frame(div().flex_1().border_b_1().border_color(pal.border).map(noshape_ui::input_box).child(Input::new(st).small().appearance(false))))))
+                .child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(c.label))
+                .child(div().flex().flex_wrap().gap(noshape_ui::spaced(4.)).children(swatches))
+                .children(self.hex.as_ref().map(|(st, _)| h_flex().gap(noshape_ui::spaced(6.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Hex")).child(gpui_kit::base::input::input_frame(div().flex_1().border_b_1().border_color(pal.border).map(noshape_ui::input_box).child(Input::new(st).small().appearance(false))))))
                 .into_any_element(),
         )
     }
@@ -365,18 +365,18 @@ impl Render for GraphicsPrefsDialog {
         let current = graphics_prefs::get(cx);
         let changed = current != self.opened;
         let groups: &[(&str, &[Row])] = if self.sketch_tab { SKETCH } else { GENERAL };
-        let mut body = v_flex().pb(px(4.));
+        let mut body = v_flex().pb(noshape_ui::spaced(4.));
         for (name, rows) in groups {
             let open = !self.collapsed.contains(name);
             let name: &'static str = name;
             body = body.child(
                 h_flex()
                     .id(SharedString::from(format!("gp-group-{name}")))
-                    .h(px(32.))
-                    .gap(px(4.))
+                    .h(noshape_ui::item_height(32.))
+                    .gap(noshape_ui::spaced(4.))
                     .cursor_pointer()
-                    .child(div().w(px(20.)).flex().justify_center().child(crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 14., rgb(0x333333))))
-                    .child(div().text_size(px(14.)).text_color(pal.text).child(name))
+                    .child(div().w(noshape_ui::length::slot_sm()).flex().justify_center().child(crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 14., noshape_ui::role::text_primary())))
+                    .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(name))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if !this.collapsed.remove(name) {
                             this.collapsed.insert(name);
@@ -385,7 +385,7 @@ impl Render for GraphicsPrefsDialog {
                     })),
             );
             if open {
-                let mut group = v_flex().relative().pl(px(24.)).child(div().absolute().left(px(10.)).top_0().bottom_0().w(px(1.)).bg(pal.border));
+                let mut group = v_flex().relative().pl(noshape_ui::spaced(24.)).child(div().absolute().left(noshape_ui::spaced(10.)).top_0().bottom_0().w(noshape_ui::hairline()).bg(pal.border));
                 for row in rows.iter().filter(|r| r.shown()) {
                     let key = match row {
                         Row::Num(n) => n.key,
@@ -408,9 +408,9 @@ impl Render for GraphicsPrefsDialog {
                 .flex()
                 .items_center()
                 .justify_center()
-                .text_size(px(13.33))
+                .text_size(noshape_ui::text_step(13.33))
                 .cursor_pointer()
-                .when(on, |d| d.text_color(pal.emphasis).font_weight(FontWeight::MEDIUM).border_b_2().border_color(pal.accent))
+                .when(on, |d| d.text_color(pal.emphasis).font_weight(noshape_ui::medium()).border_b_2().border_color(pal.accent))
                 .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(pal.border))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
@@ -425,7 +425,7 @@ impl Render for GraphicsPrefsDialog {
             .id("graphics-prefs")
             .occlude()
             .track_focus(&self.focus)
-            .w(px(330.))
+            .w(noshape_ui::text_width(330.))
             .max_h(px(720.))
             .bg(pal.dialog_bg)
             .map(noshape_ui::form_edge)
@@ -455,28 +455,28 @@ impl Render for GraphicsPrefsDialog {
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.cancel(cx))),
                     ),
             )
-            .child(h_flex().w_full().mb(px(4.)).map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(0.))).child(tab("gp-tab-general", "General", false, cx)).child(tab("gp-tab-sketch", "Sketch", true, cx)))
+            .child(h_flex().w_full().mb(noshape_ui::spaced(4.)).map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(0.))).child(tab("gp-tab-general", "General", false, cx)).child(tab("gp-tab-sketch", "Sketch", true, cx)))
             .child(div().id("gp-body").flex_1().overflow_y_scroll().child(body))
             .child(
                 h_flex()
                     .h(noshape_ui::md(34.))
                     .flex_none()
-                    .px(px(6.))
-                    .gap(px(8.))
+                    .px(noshape_ui::spaced(6.))
+                    .gap(noshape_ui::spaced(8.))
                     .justify_center()
                     .child(
                         div()
                             .id("gp-reset")
-                            .h(px(24.))
-                            .px(px(10.))
+                            .h(noshape_ui::item_height(24.))
+                            .px(noshape_ui::spaced(10.))
                             .flex()
                             .items_center()
                             .rounded(px(noshape_ui::t().radius.control))
                             .border_1()
-                            .border_color(if defaults { rgb(0xdddddd) } else { rgb(0xaaaaaa) })
+                            .border_color(if defaults { noshape_ui::role::border_divider() } else { noshape_ui::role::border_control() })
                             .map(noshape_ui::pane_button)
-                            .text_size(px(12.))
-                            .text_color(if defaults { rgb(0xcccccc) } else { pal.text })
+                            .text_size(noshape_ui::text_step(12.))
+                            .text_color(if defaults { noshape_ui::role::border_field() } else { pal.text })
                             .when(!defaults, |d| d.cursor_pointer().hover(|d| d.bg(pal.panel_hover)))
                             .child("Reset to default")
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

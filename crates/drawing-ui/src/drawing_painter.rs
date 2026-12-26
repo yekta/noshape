@@ -55,7 +55,7 @@ impl DrawingEditor {
         let st = self.painter?;
         let pal = p();
         let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut PaintOptions, bool), cx: &mut Context<Self>| {
-            div().h(noshape_ui::md(26.)).px(px(6.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(id).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
+            div().h(noshape_ui::md(26.)).px(noshape_ui::spaced(6.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(id).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
                 if let Some(p) = &mut this.painter {
                     f(&mut p.options, *v);
                 }
@@ -104,10 +104,10 @@ impl DrawingEditor {
                                 })),
                         ),
                 )
-                .child(div().mx(px(3.)).mt(px(3.)).px(px(7.)).py(px(4.)).bg(gpui_kit::rgb(0xdbf1fa)).border_1().border_color(gpui_kit::rgb(0x1b5faa)).rounded(px(noshape_ui::t().radius.small)).map(|d| noshape_ui::pane_picks(d, true)).text_size(px(12.)).text_color(gpui_kit::rgb(0x616b73)).child(PROMPT))
+                .child(div().mx(noshape_ui::spaced(3.)).mt(noshape_ui::spaced(3.)).px(noshape_ui::spaced(7.)).py(noshape_ui::spaced(4.)).bg(noshape_ui::role::surface_callout()).border_1().border_color(noshape_ui::role::border_pane_active()).rounded(px(noshape_ui::t().radius.small)).map(|d| noshape_ui::pane_picks(d, true)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_caption()).child(PROMPT))
                 .child(
                     v_flex()
-                        .p(px(3.))
+                        .p(noshape_ui::spaced(3.))
                         .child(check("fp-style", "Paste style", o.style, |o, v| o.style = v, cx))
                         .child(check("fp-tol", "Paste tolerance and precision", o.tolerance_precision, |o, v| o.tolerance_precision = v, cx))
                         .child(check("fp-content", "Paste content", o.content, |o, v| o.content = v, cx)),

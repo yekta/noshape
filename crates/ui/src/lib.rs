@@ -31,12 +31,15 @@ mod modal;
 mod page;
 mod panel;
 mod progress;
+pub mod length;
+pub mod role;
 mod row;
 mod section;
 mod pane;
 mod segmented;
 mod shell;
 mod split;
+mod shadows;
 mod start;
 mod title_bar;
 #[cfg(test)]
@@ -71,9 +74,10 @@ pub use shell::*;
 pub use start::*;
 pub use title_bar::*;
 pub use toggle::*;
+pub use shadows::*;
 pub use tooltip::*;
 
-use gpui_kit::{AbsoluteLength, BoxShadow, DefiniteLength, Div, FontWeight, Hsla, InteractiveElement as _, Length, Pixels, Stateful, Styled, div, point, px};
+use gpui_kit::{AbsoluteLength, BoxShadow, DefiniteLength, Div, FontWeight, Hsla, InteractiveElement as _, Length, Pixels, SharedString, Stateful, Styled, div, point, px};
 pub use noshape_theme::{scoped, shipped};
 use noshape_theme::{Color, Shadow, ShadowLayer, Step, Theme};
 
@@ -109,6 +113,11 @@ pub fn medium() -> FontWeight {
 
 pub fn bold() -> FontWeight {
     FontWeight(t().font.weight.bold)
+}
+
+/// Text that stands out less than [`bold`] in Classic, and like it in the new look.
+pub fn semibold() -> FontWeight {
+    if floating() { bold() } else { FontWeight::SEMIBOLD }
 }
 
 /// One of several items above each other (docs/DESIGN.md "Hover shapes never touch"): its fills stay `item-gap` away from
@@ -250,6 +259,52 @@ pub fn chosen(own: impl Into<Hsla>) -> Hsla {
     if floating() { paint(t().state.selected) } else { own.into() }
 }
 
+/// The fill of a button that stays pressed in, as [`pane_switch`]'s, whose colour is typed into the screen.
+pub fn switched(own: impl Into<Hsla>) -> Hsla {
+    if floating() { paint(t().shell.rail_on) } else { own.into() }
+}
+
+/// The fill under the pointer of a row or a bare icon whose colour is typed into the screen.
+pub fn pointed(own: impl Into<Hsla>) -> Hsla {
+    if floating() { paint(t().state.hover) } else { own.into() }
+}
+
+/// The same for a [`pane_button`], which has a fill of its own.
+pub fn button_pointed(own: impl Into<Hsla>) -> Hsla {
+    let look = &t().button;
+    if floating() { paint(look.secondary_hover.over(look.secondary)) } else { own.into() }
+}
+
+/// The fill of a cell or row that holds something wrong, whose colour is typed into the screen.
+pub fn wrong(own: impl Into<Hsla>) -> Hsla {
+    if floating() { paint(t().danger.soft) } else { own.into() }
+}
+
+/// The line around a cell that holds something wrong.
+pub fn wrong_line(own: impl Into<Hsla>) -> Hsla {
+    if floating() { paint(t().form.error) } else { own.into() }
+}
+
+/// The line (or a date's part) that shows where the keyboard is, or a mark in its colour.
+pub fn keyed(own: impl Into<Hsla>) -> Hsla {
+    if floating() { paint(t().border.focus) } else { own.into() }
+}
+
+/// The fill of a list row that has to do with the chosen one.
+pub fn related(own: impl Into<Hsla>) -> Hsla {
+    if floating() { paint(t().state.related) } else { own.into() }
+}
+
+/// The edge of a column that is dragged to another width.
+pub fn column_grip(own: impl Into<Hsla>) -> Hsla {
+    if floating() { paint(t().border.control) } else { own.into() }
+}
+
+/// The veil over what can't be used while something else is picked.
+pub fn veil(own: impl Into<Hsla>) -> Hsla {
+    if floating() { paint(t().surface.panel).opacity(0.75) } else { own.into() }
+}
+
 /// The sheet a file's text or table is shown on, white in every Classic.
 pub fn sheet(own: impl Into<Hsla>) -> Hsla {
     if floating() { paint(t().surface.panel) } else { own.into() }
@@ -273,6 +328,11 @@ pub fn ink(own: impl Into<Hsla>) -> Hsla {
 /// The corner of a control that measures `own` where the theme doesn't ask for rounder ones.
 pub fn corner(own: f32) -> Pixels {
     px(own.max(t().radius.least))
+}
+
+/// The corner of a mark in a row or a text: a small box, a word that is chosen. `own` in Classic.
+pub fn mark_corner(own: f32) -> Pixels {
+    px(if floating() { t().radius.xs } else { own })
 }
 
 /// The rounding of an [`sm`] item that is only drawn under the pointer or while on, `own` in Classic.
@@ -445,9 +505,80 @@ pub fn room(own: f32) -> Pixels {
     })
 }
 
+/// Room typed into a screen: `own` px, moved by as much as the theme moves the steps it lies between.
+pub fn spaced(own: f32) -> Pixels {
+    let space = &t().space;
+    let steps = [(0., 0.), (2., space.xxs), (4., space.xs), (8., space.sm), (12., space.md), (16., space.lg), (24., space.xl)];
+    let size = own.abs();
+    let at = steps.iter().rposition(|(shipped, _)| size >= *shipped).unwrap_or_default();
+    let moved = |(shipped, now): (f32, f32)| now - shipped;
+    let before = moved(steps[at]);
+    let by = steps.get(at + 1).map_or(before, |&next| before + (moved(next) - before) * (size - steps[at].0) / (next.0 - steps[at].0));
+    px((size + by).copysign(own))
+}
+
+/// The face of measured values and code, `own` in Classic.
+pub fn mono(own: &'static str) -> SharedString {
+    if floating() { t().font.mono[0].clone().into() } else { own.into() }
+}
+
+/// A line's height typed into a screen: `own` px, grown and shrunk with the theme's text.
+pub fn text_line(own: f32) -> Pixels {
+    let shipped = if floating() { 13. } else { 14. };
+    px(own * t().font.size.body / shipped)
+}
+
+/// A width typed for the text in it: `own` px, grown and shrunk with the theme's text.
+pub fn text_width(own: f32) -> Pixels {
+    text_line(own)
+}
+
+/// The rounding of a circle, or of a bar with round ends.
+pub fn round() -> Pixels {
+    px(t().radius.full)
+}
+
 /// Where the line under a name starts when a mark stands before the name, `gap` from it; `own` in Classic.
 pub fn under_name(own: f32, mark: f32, gap: f32) -> Pixels {
     if floating() { px(mark) + room(gap) } else { px(own) }
+}
+
+/// A dot inside a line or a round box: one of the theme's two in the new look, `own` points in Classic.
+pub fn dot(own: f32) -> Pixels {
+    let glyph = &t().glyph;
+    px(match own {
+        _ if !floating() => own,
+        _ if own < 8. => glyph.dot,
+        _ => glyph.dot_lg,
+    })
+}
+
+/// How thick a line is that is drawn as an element of its own.
+pub fn hairline() -> Pixels {
+    px(t().size.border)
+}
+
+/// How thick the line is that marks the tab in use or the place something dragged goes to.
+pub fn strong_line() -> Pixels {
+    px(t().size.border_strong)
+}
+
+/// A sign's size: the nearest of the theme's glyphs in the new look, `own` in Classic.
+pub fn glyph_step(own: f32) -> Pixels {
+    let glyph = &t().glyph;
+    px(match own {
+        _ if !floating() => own,
+        _ if own < 11. => glyph.xs,
+        _ if own < 13. => glyph.sm,
+        _ if own < 15. => glyph.md,
+        _ if own < 18. => glyph.lg,
+        _ => glyph.xl,
+    })
+}
+
+/// The height of a dialog's last line, which holds only its help mark: an xs item and the least room.
+pub fn help_row() -> Pixels {
+    if floating() { px(t().size.xs.height + t().space.xxs) } else { px(22.) }
 }
 
 /// The height of a row, a field or a button: one of the new look's, `own` in Classic. Lower and higher things keep theirs.
@@ -464,7 +595,8 @@ pub fn item_height(own: f32) -> Pixels {
 pub fn text_step(own: f32) -> Pixels {
     let size = &t().font.size;
     px(match own {
-        _ if !floating() || own >= 17. => own,
+        _ if !floating() => own,
+        _ if own >= 17. => size.heading,
         _ if own < 11.5 => size.caption,
         _ if own < 12.5 => size.label,
         _ if own < 15. => size.body,
