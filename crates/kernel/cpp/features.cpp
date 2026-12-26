@@ -7138,8 +7138,11 @@ static void elementary_offsets(TopoDS_Shape& r, HHist& h)
 
 bool thicken_direct(const TopoDS_Shape& sheet, double d, TopoDS_Shape& out, HHist& hist);
 
-static OpOut thicken(const OcShape& s, double t1, double t2, bool exact_step)
+static OpOut thicken(const OcShape& s_in, double t1, double t2, bool exact_step)
 {
+  // On its own copy: OCCT's offsets change their input, the simple one's walls add their curves to the sheet's edges.
+  const OwnCopy  own(s_in);
+  const OcShape& s = own.shape();
   for (TopExp_Explorer x(s.shape, TopAbs_FACE); x.More(); x.Next())
     if (pinched_free_form(TopoDS::Face(x.Current())))
       fail_op("thicken: a face pinched to a point has no normal there");
@@ -7192,10 +7195,6 @@ static OpOut thicken(const OcShape& s, double t1, double t2, bool exact_step)
                (ef(i).Extent() == 1 && BRep_Tool::IsClosed(TopoDS::Edge(ef.FindKey(i)), TopoDS::Face(ef(i).First())));
     if (closed)
     {
-      // On its own copy: OCCT's offset changes its input.
-      const OwnCopy own(s);
-      base = own.shape().shape;
-      args = {base};
       auto offset = [&](double d, HHist& h) -> TopoDS_Shape {
         if (std::abs(d) < 1e-12)
           return base;
@@ -7249,24 +7248,22 @@ static OpOut thicken(const OcShape& s, double t1, double t2, bool exact_step)
   }
   // Faces meeting at an angle, thickened to one side (c2-surf-workshop-split's Thicken 1: a sheet with walls standing
   // round its hole): live's offsets meet where they cross; the simple offset keeps each face's whole, overlapping
-  // (16022 mm3 against live's 14590). On its own copy: OCCT's offset changes its input.
+  // (16022 mm3 against live's 14590).
   if ((std::abs(t1) < 1e-12 || std::abs(t2) < 1e-12) && has_sharp_inner_edge(base))
   {
-    const OwnCopy  own(s);
-    const OcShape& c = own.shape();
     TopoDS_Shape direct;
     HHist        direct_hist;
-    if (thicken_direct(c.shape, std::abs(t1) > 1e-12 ? t1 : -t2, direct, direct_hist))
-      return make_result({c.shape}, direct, direct_hist.get());
+    if (thicken_direct(s.shape, std::abs(t1) > 1e-12 ? t1 : -t2, direct, direct_hist))
+      return make_result({s.shape}, direct, direct_hist.get());
     // Not past a crease fading out along its edge: the offsets have nowhere to meet where its faces turn tangent, and
     // OCCT's intersection join ran 3.4 s to fail on c2-surf-workshop-singularities' Thicken - Successful (live 350 ms);
     // the simple thicken below makes it at once.
-    if (!has_fading_crease(c.shape))
+    if (!has_fading_crease(s.shape))
     {
       try
       {
         BRepOffset_MakeOffset mo;
-        mo.Initialize(c.shape, std::abs(t1) > 1e-12 ? t1 : -t2, 1e-7, BRepOffset_Skin, false, false, GeomAbs_Intersection, true);
+        mo.Initialize(s.shape, std::abs(t1) > 1e-12 ? t1 : -t2, 1e-7, BRepOffset_Skin, false, false, GeomAbs_Intersection, true);
         mo.MakeOffsetShape();
         if (mo.IsDone() && solid_count_of(mo.Shape()) > 0 && BRepCheck_Analyzer(mo.Shape()).IsValid())
         {
@@ -7275,7 +7272,7 @@ static OpOut thicken(const OcShape& s, double t1, double t2, bool exact_step)
           double             volume = 0;
           const TopoDS_Shape r      = orient_solids_outward(mo.Shape(), &volume);
           if (volume > 0)
-            return make_result({c.shape}, r, history_of({c.shape}, mo).get());
+            return make_result({s.shape}, r, history_of({s.shape}, mo).get());
         }
       }
       catch (const Standard_Failure&)
@@ -7287,14 +7284,12 @@ static OpOut thicken(const OcShape& s, double t1, double t2, bool exact_step)
   // 15000 mm3): each side built joined and the two fused, where the simple offsets overlap face by face (9486).
   if (std::abs(t1) > 1e-12 && std::abs(t2) > 1e-12 && has_sharp_inner_edge(base))
   {
-    const OwnCopy  own(s);
-    const OcShape& c = own.shape();
     TopoDS_Shape   out;
     HHist          h;
     auto           joined = [&]() {
       TopoDS_Shape a, b, fused;
       HHist        ha, hb, hf, hu;
-      if (!thicken_direct(c.shape, t1, a, ha) || !thicken_direct(c.shape, -t2, b, hb))
+      if (!thicken_direct(s.shape, t1, a, ha) || !thicken_direct(s.shape, -t2, b, hb))
         return false;
       ShapeList la, lb;
       la.Append(a);
@@ -7303,7 +7298,7 @@ static OpOut thicken(const OcShape& s, double t1, double t2, bool exact_step)
         return false;
       h = new BRepTools_History;
       ShapeIMap subs;
-      TopExp::MapShapes(c.shape, subs);
+      TopExp::MapShapes(s.shape, subs);
       for (int i = 1; i <= subs.Extent(); ++i)
         for (const HHist* side : {&ha, &hb})
         {
@@ -7322,7 +7317,7 @@ static OpOut thicken(const OcShape& s, double t1, double t2, bool exact_step)
       return volume > 0 && BRepCheck_Analyzer(out).IsValid();
     };
     if (joined())
-      return make_result({c.shape}, out, h.get());
+      return make_result({s.shape}, out, h.get());
   }
   if (std::abs(t2) > 1e-12)
   {
