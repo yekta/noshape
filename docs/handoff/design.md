@@ -1,50 +1,21 @@
-# design: current state (2026-12-26 06:33 UTC)
+# design: current state (2026-12-26 07:40 UTC)
 
-## STATE 2026-12-26 06:33 UTC (newest; wins over what follows)
-- **First land** `657a9eac51` (noshape-wt/design-theme): all four Classic compares are clean (l1 to l4; five assembly scenes with another first zoom played three
-  times more: every picture equal). `land.sh` started 06:29, log `/root/design-scratch/land1.log`. On main → tell look (rules branch, popup lists), report.
-- **Pictures are there** (06:33): `/root/design-scratch/hd7/{light,dark}`, 46 scenes at 200 % of `f6d77a8083`, none looked at yet. shapes.py's lists: sh-light.txt, sh-dark.txt
-  (262 lines each; many "shadow cut" lines at 308,496 and 1867,905 repeat in every scene: check once by eye). Next: crops of r-start, r-extrude, r-tool-menu, r-asm, r-drawing.
-- **Screens** `42069188b1` = `agent/design-screens` = `parked/design-screens` (clean, also in `frozen`). At `904b42643f` (vm3, read): clippy of Part Studio
-  and the app clean; drawing 263, variable studio 18, app-core 136 tests pass; Part Studio 1454 pass, 3 failed. Fixed since, NOT compiled or rerun yet:
-  Classic's list of tools had rows 2.5 px too low (os_menu.rs `tool_row_height`: the name's line + 12); the scale test sets `Theme::tip` as main.rs does and
-  skips tooltips that wrap (ui-test-support/ruler.rs).
-  New: the line where a dragged row lands is one shared line in the new look for feature rows, folder rows, default geometry and the list's end
-  (part_studio/mod.rs `row_drop_line`, `rollback_lands`; Classic's borders in `own_drop_edge`). Test `a_dragged_rows_line_lies_on_the_edge_between_two_rows`.
-  Next by hand, the same typed 2 px borders: assembly_view.rs:5631 (mates), assembly_panels.rs:3444 (explode steps), app-core toolbar_customize.rs:213.
-- **vm4** (ymini2, vm4.log, `42069188b1`, waits): all Part Studio and app-core tests, then clippy of Part Studio and the app.
-  **vy1** (ymini, vy1.log, waits, its source brought to `42069188b1`): clippy of the other UI crates and the gallery, then tests of ui, theme, assembly-ui,
-  start-ui, history-ui, release-ui, gallery, noshape.
-- **Second round of pictures** ready, not queued: `ssh spark '~/bin/slot timeout -k 20 2300 bash ~/tmp/design/hidpi5q.sh'` (19 scenes q-* → hd5q/; point B at ring6 once built).
-- **Landing the screens**: `stack.sh 657a9eac51 <sha>` tried: six commits, same tree (give a sha or branch, never HEAD: it runs in the main checkout). In order, once vm4 and
-  vy1 are green and spark is through with l2, t3 and the pictures: `ring6.sh` as a unit (builds `frozen` on spark -> ring6), then `cmp5.sh` as a unit (lnew against ring6,
-  four tickets; now also the toolbar's five arrow menus, keys with one open, rollback bar and row drags: cl-tool-menus, cl-tool-menu-keys in sv/).
-- **shapes**: a debug build writes every drawn box and shadow beside each screenshot of NOSHAPE_UI_SHOTS (crates/app/src/ui_script.rs `shapes`);
-  `python3 tools/ui-parity/shapes.py hd7/light/*.shapes` lists corners off the scale, corners not concentric with their box, gaps under 2 px and cut shadows.
-  Tried on a made-up file only: expect false alarms at first. It doesn't replace looking.
-- New since `ea3bc2d1de`: the constraint list (switch, toggles with gaps) and Text dialog (fields) on shared parts; `ui::help_mark`, `help_mark_or` (one "?"); `Theme::check`
-  (`library_check`: the UI library's checkboxes are 13 px as ours) and its slider's colours from `form.foot`, both set in main.rs; no line over a panel's foot (`seam`; select_item
-  three times, drawing_refs, drawing_config, Insert Variable Studio); `quiet_icon` on every panel's "⋯" and small crosses. Test `a_checkbox_of_the_library_is_our_checkbox`.
-- New since `a9ba21f9a2`: `quiet_icon` (ui/src/lib.rs: bare icon buttons light up as every small one; the configuration tables' menu buttons, notifications' cross);
-  drawing `corner_tile` (three dialogs drew it; its picture sat 1 px off centre), assembly `axis_tool` (mate and mate connector dialogs), Styles' swatch on
-  `page_swatch`, crosses of Hide parts and the material search on `take_out`, result box lines on sm (they kept 24). Test `a_bare_icon_button_is_a_small_one`.
-- New since `d50d602aa0` (scripts near.py, line.py read for assembly, drawing, variable studio; vibe2's waiting tree has them): `check_locked` (Export, checkbox
-  configurations in both tables); a list row owns the gap to the next (`list_band`, `band_edge`: hover never falls between two features or instances; row now
-  32 high with a 30 fill, was 30 + 2 margin); the drawing's Sheets rows fill as every list (`row_fill`, was square and 25 high), its drop line on `drop_line`;
-  a wrong value's field has a red line all round (quantity_field.rs `invalid_box`, was a straight line over round corners); `row_in_use` (configuration tables,
-  named positions); shortcut rows on lg. Look at each in a picture. Tests: ui step_tests.rs, app-core ui.rs `a_list_rows_gap_is_part_of_it`; the drawing's
-  test `the_sheets_panels_rows_fill_as_lives` measures Classic. `park.sh "<message>"` commits, pushes parked, brings frozen and vibe2's tree up to date.
-- New since `22caf21ca0`: Appearance has no fixed height in the new look (its last row would have been pushed out), its fields are 28 high and "1.00" fits
-  (`appearance_tall`, `appearance_pair`, `appearance_field_name`, `appearance_alpha_width`); `drag_pill` sets the md step for every dragged name; `drop_line`,
-  `drop_refused`, `drop_ring` (ui/src/pane.rs) draw where a dragged row lands in all eight lists; Repair's Synchronize view on `page_toggle`, the section
-  dialog's plane button on `field_button`. Test: `what_is_dragged_takes_the_look`. Look at all of these in a picture.
-- The document bar and Part Studio's popups are read through and done. `own_h.py` (typed heights without a shared piece) shows only labels, boxes and marks now;
-  `hand.py . <crate>` about 65 places, read: marks, dots, avatars, Classic-only branches.
-- Left by hand on purpose: slider knobs, marks over the 3D view, Classic-only branches; assembly_panels.rs:2794 (mirror table) is a table row at md.
-- look knows: pane_switch for release_add_source.rs:312 and fs_import.rs:290, take_out for release_dialog.rs:1701, the Draft analysis panel (tell look when the
-  screens are on main). `agent/look-drop` overlaps my branch in up to eight files (ui.rs, tab_manager.rs, assembly_panels.rs …): whoever lands second rebases.
-- Checks before every build: `bash chk.sh <tree>` (syntax, exports, guard side by side).
-- To check in the app: Esc in an added feature's right-click menu now closes both lists; a tools menu near the window's right edge; a letter key with it open.
+## STATE 2026-12-26 07:40 UTC (newest; wins over what follows)
+- **First land** fell out at 06:46 (conflict with look's drag marks), rebased (look's drop.rs has the pill and the lines, mine are gone) and QUEUED 07:35 as `fb71d921`
+  (noshape-wt/design-theme, log land2.log). A waiter tells when it is on main or failed. On main -> tell look (rules branch, popup lists), report. Must be on main by 12:30.
+  Mac tests of the same tree: w1.log (ymini), w2.log (ymini2). They only hedge: the queue tests too. w2's first try failed on a stale vendored file, not on the code.
+- **Screens** `71aacd56dc` = `agent/design-screens` = `parked/design-screens`, ONE commit on `78b1185b25` (the first land rebased; the 35 old commits: tag
+  `design-screens-before5`). Drag marks: look's `drop_line`, `list_drop_line`, `drag_pill`, `drop_edge` everywhere. New: `drops_above`, `drops_before` (ui/src/drop.rs: mates,
+  explode steps, tool sets in Customize), a line ends with its row (`past` removed; it stuck out 5 px, lead 07:30), tooltips of rail, strip and toolbar 4 px clear of the BAR
+  (`TipSide::Bar`, `bar_tip_gap`, `with_side_bar_tip`, `with_bar_tooltip`; test `a_bars_tooltip_stands_clear_of_the_bar`). The tick under Default geometry's line was already gone
+  here (`group_tick`). Guard and syntax ok, NOT compiled yet: x1.log (ymini: clippy + tests of ui, app-core, assembly, drawing, variable studio, start), x2.log (ymini2:
+  clippy and tests of Part Studio, clippy of the app), both chained after w1 / w2. `python3 probs.py x1.log` lists problems. frozen = this tree, frozen1 = the first land's.
+- **Classic compare of the screens** runs as unit `design-scr` (scr.sh): ring6 is built (`42069188b1`, before the rebase), four tickets on spark behind skasm's b17; results
+  s1..4.out, cmp5.out (diffs only). It covers everything but the drag marks and tooltips of the rebase: replay the drag and tooltip scenes with a build of `71aacd56dc`.
+  Clean and green -> `stack.sh origin/main <sha>` (never HEAD), clippy, land.sh.
+- **Pictures**: `/root/design-scratch/hd7/{light,dark}`, 46 scenes at 200 % of `f6d77a8083`; the lead looked at r-drawing, r-extrude, r-tool-menu, r-start, r-asm: fine. Still mine to
+  look at: r-cfg-more ("corner 0 instead of 10: 712x40 at 1195,904"), r-bom-props (gap 0 at 149,289), r-config, r-hatch, r-tab-menu, r-tab-manager, r-vars, r-material, r-export,
+  r-sheet-props, r-cons, r-text, r-asm-pattern. Second round: `hidpi5q.sh` (19 scenes; point B at a build of the new tree, so tooltips and drop lines are in it).
 
 ## STATE 2026-12-26 02:25 UTC (what the part above doesn't change still holds)
 - **Screens** = `3168214c11` (`parked/design-screens`, noshape-wt/design-ui, clean; also in `frozen` and copied into `tst3`'s tree on ymini2,
