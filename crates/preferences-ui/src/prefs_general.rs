@@ -328,7 +328,7 @@ impl EnvProfilePrefsView {
                     os::modal_body()
                         .pt(noshape_ui::room(3.))
                         .gap(noshape_ui::room(2.))
-                        .child(os::input_h(os::modal_input(None, &name, cx), 34.))
+                        .child(os::input_h(os::modal_input(None, &name, cx), noshape_ui::md(34.).into()))
                         // Dark: Bootstrap's invalid-feedback #ff6b6b (live dk-pref-create-profile-dialog).
                         .when_some(error, |d, e| d.child(div().text_size(noshape_ui::text_step(14.)).text_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0xff6b6b } else { 0xaa252d })).child(tr(e)))),
                 )

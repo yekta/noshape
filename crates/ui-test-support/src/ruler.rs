@@ -31,7 +31,10 @@ impl Ruler {
             }
             let radius = [q.corner_radii.top_left, q.corner_radii.top_right, q.corner_radii.bottom_left].iter().fold(0f32, |a, r| a.max(r.0 / scale));
             let round = radius == 0. || radius >= height / 2.;
-            if self.steps.iter().any(|(h, r)| ((h - height).abs() < 0.1 || (h - self.gap - height).abs() < 0.1) && (round || (r - radius).abs() < 0.1)) {
+            let is = |a: f32, b: f32| (a - b).abs() < 0.1;
+            // A segment stands inside its track by the gap on every side, its corner side by side with the track's.
+            let segment = |h: f32, r: f32| is(h - 2. * self.gap, height) && is(r - self.gap, radius);
+            if self.steps.iter().any(|&(h, r)| (is(h, height) || is(h - self.gap, height)) && (round || is(r, radius)) || segment(h, r)) {
                 continue;
             }
             let names = names.get_or_insert_with(|| VisualTestContext::from_window(window, cx).named_areas());
@@ -40,7 +43,7 @@ impl Ruler {
                 f32::from((b.origin.x - place.origin.x).abs() + (b.origin.y - place.origin.y).abs() + (b.size.height - place.size.height).abs() + (b.size.width - place.size.width).abs())
             };
             let near = names.iter().min_by(|a, b| far(&a.1).total_cmp(&far(&b.1))).map(|(n, b)| format!("{n}~{:.0}", far(b))).unwrap_or_default();
-            let at = format!("{what} {near} at {:.0},{:.0} {:?}", f32::from(place.origin.x), f32::from(place.origin.y), q.background);
+            let at = format!("{what} {near} at {:.0},{:.0}", f32::from(place.origin.x), f32::from(place.origin.y));
             let seen = self.off.entry([height, radius, width].map(|v| (v * 10.).round() as i32).into()).or_default();
             if seen.len() < 4 && !seen.contains(&at) {
                 seen.push(at);

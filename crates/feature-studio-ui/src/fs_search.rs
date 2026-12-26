@@ -385,7 +385,7 @@ impl Render for FsSearchPane {
         }
         let pal = p();
         let primary = |id: &'static str, label: &'static str| Button::new(id).primary().h(noshape_ui::item_height(30.)).px(noshape_ui::room(10.5)).rounded(noshape_ui::corner(5.25)).child(div().text_size(noshape_ui::text_step(14.)).child(label));
-        let field = |st: &Entity<InputState>| noshape_ui::page_input(crate::os_ui::input_h(Input::new(st), 30.).text_size(noshape_ui::text_step(14.)), false);
+        let field = |st: &Entity<InputState>| noshape_ui::page_input(crate::os_ui::input_h(Input::new(st), noshape_ui::md(30.).into()).text_size(noshape_ui::text_step(14.)), false);
         let check = |id: &'static str, label: &'static str, on: bool| noshape_ui::toggle_inline(os::checkbox(id, label, on)).flex_none().cursor_pointer();
         let mode_anchor: std::rc::Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
         let probe = mode_anchor.clone();

@@ -1995,7 +1995,7 @@ impl FeatureStudioView {
                         this.outline = None;
                         cx.notify();
                     }))
-                    .child(div().w(px(202.)).child(noshape_ui::page_input(crate::os_ui::input_h(Input::new(&field), 31.).text_size(noshape_ui::text_step(14.)), false)))
+                    .child(div().w(px(202.)).child(noshape_ui::page_input(crate::os_ui::input_h(Input::new(&field), noshape_ui::md(31.).into()).text_size(noshape_ui::text_step(14.)), false)))
                     .child(div().mt(noshape_ui::room(10.)).text_size(noshape_ui::text_step(11.)).line_height(px(16.)).text_color(pal.text_muted).child(count))
                     .children(empty)
                     .child(v_flex().id("fs-outline-list").mt(noshape_ui::room(4.)).overflow_y_scroll().children(rows)),

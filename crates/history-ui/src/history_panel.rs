@@ -1095,7 +1095,7 @@ fn version_dialog_body(name: &Entity<InputState>, desc: &Entity<TextareaState>, 
     os::note_modal_input(Some("Description"), &desc.read(cx).value());
     os::modal_body()
         .gap(noshape_ui::room(10.))
-        .child(h_flex().gap(noshape_ui::room(4.)).child(label("Name:")).child(div().w(px(300.)).child(os::input_h(name_input, 34.).text_size(noshape_ui::text_step(14.)))))
+        .child(h_flex().gap(noshape_ui::room(4.)).child(label("Name:")).child(div().w(px(300.)).child(os::input_h(name_input, noshape_ui::md(34.).into()).text_size(noshape_ui::text_step(14.)))))
         // The name rule (live ws-1118 b2, docver-1121): a red line under the field, both Create buttons off.
         .when(bad, |d| {
             d.child(div().mt(px(-6.)).text_size(noshape_ui::text_step(14.)).text_color(pal.error).child("Name is required and cannot exceed 256 characters.").map(|d| crate::ui_script::mark_message(d, || "Name is required and cannot exceed 256 characters.".into())))
