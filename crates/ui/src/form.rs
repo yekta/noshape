@@ -17,6 +17,11 @@ pub fn form_edge<E: Styled>(frame: E) -> E {
     if floating() { frame.rounded(px(t.form.radius)).border_color(gpui_kit::transparent_black()) } else { frame }
 }
 
+/// What a floating dialog is filled with.
+pub fn form_fill() -> Hsla {
+    paint(t().form.fill)
+}
+
 /// [`form_edge`] for a narrow dialog whose rows run to its edges at `width`: themes with room beside the settings add
 /// it around the rows. Its header is a [`narrow_header`], its fields' own room an [`inset`].
 pub fn narrow_form<E: Styled>(frame: E, width: f32) -> E {

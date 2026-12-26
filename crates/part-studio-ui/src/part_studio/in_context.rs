@@ -752,7 +752,7 @@ impl PartStudioView {
                 .map(|d| noshape_ui::form_placed(d, 0., 3.))
                 .w(px(250.))
                 .h(px(379. + noshape_ui::drawing_bar_more(28.)))
-                .bg(gpui_kit::rgba(0xfffffff2))
+                .bg(noshape_ui::form_fill())
                 .map(noshape_ui::form_edge)
                 .child(
                     h_flex()

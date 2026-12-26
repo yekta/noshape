@@ -120,6 +120,16 @@ pub fn sheet_name<E: Styled>(chip: E) -> E {
     chip.top(px(t.space.xxs)).left(px(t.shell.gap + t.space.xxs)).px(px(t.space.sm)).rounded(px(t.size.xs.radius)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
 }
 
+/// The box with a dimension's fields that opens on the sheet: in the new look a card with a dialog's room round its
+/// rows, the longest of them `row` px wide.
+pub fn drawing_palette<E: Styled>(frame: E, row: f32) -> E {
+    if !floating() {
+        return frame;
+    }
+    let pad = t().form.pad;
+    frame.w(px(row + 2. * pad)).px(px(pad)).pt(px(0.)).pb(px(pad)).border(px(0.))
+}
+
 /// A setting of a drawing table's dialog: its name, then its value or field. `names` is the room of the dialog's names;
 /// `own` is Classic's row: its height, the room at its left and right, its name's width and text.
 pub fn drawing_setting(name: &'static str, names: f32, own: [f32; 5], body: AnyElement) -> Div {

@@ -829,8 +829,8 @@ impl PartStudioView {
         } else {
             v_flex()
                 .h(px(162.))
-                .child(h_flex().h(noshape_ui::md(27.)).child(h_flex().w(px(64.)).pt(px(6.)).px(px(5.)).children(PALETTE_TOP_A.iter().map(|h| swatch(*h, cx)))).child(h_flex().pt(px(6.)).px(px(5.)).children(PALETTE_TOP_B.iter().map(|h| swatch(*h, cx)))))
-                .child(h_flex().items_start().child(div().w(px(65.)).pt(px(6.)).px(px(5.)).child(grid(&PALETTE_GREYS, 3, cx))).child(div().pt(px(6.)).px(px(5.)).child(grid(&PALETTE_GRID, 8, cx))))
+                .child(h_flex().h(noshape_ui::md(27.)).child(h_flex().w(px(noshape_ui::padded_side(64., 66.))).pt(px(6.)).px(px(5.)).children(PALETTE_TOP_A.iter().map(|h| swatch(*h, cx)))).child(h_flex().pt(px(6.)).px(px(5.)).children(PALETTE_TOP_B.iter().map(|h| swatch(*h, cx)))))
+                .child(h_flex().items_start().child(div().w(px(noshape_ui::padded_side(65., 66.))).pt(px(6.)).px(px(5.)).child(grid(&PALETTE_GREYS, 3, cx))).child(div().pt(px(6.)).px(px(5.)).child(grid(&PALETTE_GRID, 8, cx))))
                 .into_any_element()
         };
         // Live: a 12 px `#666` label 5 px in, a 13 px black value over a

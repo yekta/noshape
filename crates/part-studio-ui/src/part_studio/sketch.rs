@@ -345,7 +345,7 @@ fn diag_dialog(id: &'static str, title: &'static str, on_close: impl Fn(&ClickEv
         .id(id)
         .absolute()
         .occlude()
-        .bg(gpui_kit::rgba(0xfffffff2))
+        .bg(noshape_ui::form_fill())
         .map(|d| noshape_ui::narrow_form(d, 220.))
         .text_color(gpui_kit::rgb(0x333333))
         .child(
@@ -5036,9 +5036,12 @@ impl PartStudioView {
         // B / I show only for fonts that have the style (live: hidden, not greyed).
         let (has_bold, has_italic) = SKETCH_FONTS.get(at).map_or((true, true), |f| (f.bold, f.italic));
         // Live (dom dialog-sketch-text): the select 1 px in, the buttons from 251 px on, each in a 3 px margin.
-        let slot = |id: &'static str| div().mx(px(3.)).debug_selector(move || id.into());
+        let slot = |id: &'static str| div().mx(px(noshape_ui::padded_side(3., 1.))).debug_selector(move || id.into());
+        let ink = noshape_ui::tool_ink(gpui_kit::rgb(0x1651b0));
+        let letter = px(noshape_ui::padded_side(25., noshape_ui::t().size.md.icon));
+        let side = |own: f32| noshape_ui::md(own);
         let mut row = h_flex().child(
-            crate::ui_script::mark(div().ml(px(1.)).w(px(218.)).flex_none().debug_selector(|| "sk-text-font".into()), || "dropdown:Font".into()).child(
+            crate::ui_script::mark(div().map(|d| if noshape_ui::floating() { d.flex_1().min_w_0() } else { d.ml(px(1.)).w(px(218.)).flex_none() }).debug_selector(|| "sk-text-font".into()), || "dropdown:Font".into()).child(
                 // Live (sketch-text-font-typed-ok): the text box keeps the keyboard through a pick.
                 crate::os_ui::select_field_rows("sk-text-font", SKETCH_FONTS.iter().map(|f| f.name.to_string()).collect(), at, 26., move |i, window, cx| {
                     let Some(f) = SKETCH_FONTS.get(i) else { return };
@@ -5050,23 +5053,18 @@ impl PartStudioView {
                     });
                 })
                 // Live: a flat select (white, a #d7d7d7 line under it, 26 px).
-                .h(noshape_ui::md(26.))
-                .rounded(px(0.))
-                .border_0()
-                .border_b_1()
-                .border_color(noshape_ui::rule(gpui_kit::rgb(0xd7d7d7)))
-                .pl(px(6.)),
+                .when(!noshape_ui::floating(), |d| d.h(px(26.)).rounded(px(0.)).border_0().border_b_1().border_color(gpui_kit::rgb(0xd7d7d7)).pl(px(6.))),
             ),
-        ).child(div().w(px(29.)).flex_none());
+        ).child(div().w(px(noshape_ui::padded_side(29., noshape_ui::t().form.gap - 1.))).flex_none());
         row = row
             // Live (dom dialog-sketch-text): a 25 px bold "B" and italic "I" in
             // #1651b0 (33 / 30 x 30 buttons), then the two flip icons (20 px, #1651b0 too).
-            .when(has_bold, |r| r.child(slot("sk-text-bold").child(crate::ui_script::mark(Button::new("sk-text-bold").child(div().text_size(px(25.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb(0x1651b0)).child("B")).ghost().w(px(33.)).h(noshape_ui::md(30.)).selected(bold).tooltip("Bold").on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.set_text_style(TextStyle::Bold, cx))), || "button:Bold".into()))))
-            .when(has_italic, |r| r.child(slot("sk-text-italic").child(crate::ui_script::mark(Button::new("sk-text-italic").child(div().text_size(px(25.)).italic().text_color(gpui_kit::rgb(0x1651b0)).child("I")).ghost().w(px(30.)).h(noshape_ui::md(30.)).selected(italic).tooltip("Italic").on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.set_text_style(TextStyle::Italic, cx))), || "button:Italic".into()))));
+            .when(has_bold, |r| r.child(slot("sk-text-bold").child(crate::ui_script::mark(Button::new("sk-text-bold").child(div().text_size(letter).font_weight(noshape_ui::bold()).text_color(ink).child("B")).ghost().w(side(33.)).h(noshape_ui::md(30.)).selected(bold).tooltip("Bold").on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.set_text_style(TextStyle::Bold, cx))), || "button:Bold".into()))))
+            .when(has_italic, |r| r.child(slot("sk-text-italic").child(crate::ui_script::mark(Button::new("sk-text-italic").child(div().text_size(letter).italic().text_color(ink).child("I")).ghost().w(side(30.)).h(noshape_ui::md(30.)).selected(italic).tooltip("Italic").on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.set_text_style(TextStyle::Italic, cx))), || "button:Italic".into()))));
         if let Some((fh, fv)) = flips {
             row = row
-                .child(slot("sk-text-fliph").child(crate::ui_script::mark(Button::new("sk-text-fliph").child(crate::ui::glyph("sketch-flip-horizontal", 20., gpui_kit::rgb(0x1651b0))).ghost().w(px(30.)).h(noshape_ui::md(30.)).selected(fh).tooltip("Flip horizontal").on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.set_text_style(TextStyle::FlipHorizontal, cx))), || "button:Flip horizontal".into())))
-                .child(slot("sk-text-flipv").child(crate::ui_script::mark(Button::new("sk-text-flipv").child(crate::ui::glyph("sketch-flip-vertical", 20., gpui_kit::rgb(0x1651b0))).ghost().w(px(30.)).h(noshape_ui::md(30.)).selected(fv).tooltip("Flip vertical").on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.set_text_style(TextStyle::FlipVertical, cx))), || "button:Flip vertical".into())));
+                .child(slot("sk-text-fliph").child(crate::ui_script::mark(Button::new("sk-text-fliph").child(crate::ui::glyph("sketch-flip-horizontal", 20., ink)).ghost().w(side(30.)).h(noshape_ui::md(30.)).selected(fh).tooltip("Flip horizontal").on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.set_text_style(TextStyle::FlipHorizontal, cx))), || "button:Flip horizontal".into())))
+                .child(slot("sk-text-flipv").child(crate::ui_script::mark(Button::new("sk-text-flipv").child(crate::ui::glyph("sketch-flip-vertical", 20., ink)).ghost().w(side(30.)).h(noshape_ui::md(30.)).selected(fv).tooltip("Flip vertical").on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.set_text_style(TextStyle::FlipVertical, cx))), || "button:Flip vertical".into())));
         }
         let _ = pal;
         row.into_any_element()
@@ -5639,7 +5637,7 @@ impl PartStudioView {
                 .map(|d| noshape_ui::form_placed(d, 0., 3.))
                 .map(|d| noshape_ui::padded(d, 404., 3.))
                 .occlude()
-                .bg(gpui_kit::rgba(0xfffffff2))
+                .bg(noshape_ui::form_fill())
                 .map(noshape_ui::form_edge)
                 .text_color(gpui_kit::rgb(0x333333))
                 .child(
@@ -5668,12 +5666,14 @@ impl PartStudioView {
                 .child(
                     v_flex()
                         .p(px(3.))
-                        .child(div().h(px(42.)).pt(px(6.)).child(style))
+                        .child(div().h(px(noshape_ui::setting_row(42.))).pt(noshape_ui::nudge(6.)).child(style))
                         .child(
                             div()
                                 .debug_selector(|| "sk-text-preview".into())
                                 .h(px(47.))
                                 .p(px(2.))
+                                // In line with the text of the edit box.
+                                .when(noshape_ui::floating(), |d| d.pl(px(16.)).flex().items_center())
                                 .bg(gpui_kit::rgb(0xeeeeee))
                                 .border_1()
                                 .border_color(gpui_kit::rgba(0x7676764d))
@@ -5686,7 +5686,7 @@ impl PartStudioView {
                                 .overflow_hidden()
                                 .child(preview),
                         )
-                        .child(div().h(px(7.)))
+                        .child(div().h(px(noshape_ui::row_gap(7.))))
                         .child(
                             div()
                                 .id("sk-text-edit")

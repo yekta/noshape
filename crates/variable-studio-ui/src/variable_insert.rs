@@ -932,7 +932,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
             .gap_0()
             .rounded(px(0.))
             .border_0()
-            .bg(gpui_kit::rgba(0xfffffff2))
+            .bg(noshape_ui::form_fill())
             .map(noshape_ui::form_edge)
             .on_cancel(move |_, _, cx| {
                 end_preview(&doc_e, cx);

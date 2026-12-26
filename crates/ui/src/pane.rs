@@ -90,6 +90,11 @@ pub fn icon_toggle(id: &'static str, icon: impl IntoElement, on: bool) -> Statef
     page_toggle(cell, on).when(!on, |d| d.hover(|d| d.bg(rgb(0xeaeaea)))).child(icon)
 }
 
+/// The letter or picture on a button that Classic draws in `own`: the colour of the text beside it.
+pub fn tool_ink(own: impl Into<Hsla>) -> Hsla {
+    if floating() { paint(t().text.primary) } else { own.into() }
+}
+
 /// One of a few pictures to choose from, `on` when chosen.
 pub fn page_tile(cell: Stateful<Div>, on: bool) -> Stateful<Div> {
     if !floating() {
