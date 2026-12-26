@@ -1,7 +1,7 @@
 //! The new look's view cube: one solid body with bevelled edges in soft light. Its targets, arrows and axes lie where
 //! [`super::view_cube`] has them, whose hit test it shares.
 
-use super::view_cube::{Arrow, CENTER, CubeCell, FACES, HALF_EDGE, AXIS_GAP, CORNER_AT, CORNER_HIT, axis_label_places_with, behind_cube, face_axes, point_in_poly, widget_hit};
+use super::view_cube::{Arrow, CENTER, CubeCell, FACES, HALF_EDGE, AXIS_GAP, axis_label_places_with, behind_cube, face_axes, point_in_poly, widget_hit};
 use super::{OverlayDraw, OverlayVertex, Rgba, ViewCube};
 use crate::look::Light;
 use glam::{DMat2, DQuat, DVec2, DVec3};
@@ -34,11 +34,12 @@ const OUTLINE: f64 = 1.0;
 /// `soft_fragment` in shaders.wgsl.
 const KEY: DVec3 = DVec3::new(-0.45, 0.55, 0.7);
 const FILL: DVec3 = DVec3::new(1.0, 0.3, 0.5);
-/// What lights under the pointer is as large as the area that picks it ([`super::view_cube::cube_hit`]). From a face's
-/// middle, px: where the face's own patch ends, and where the pieces along its edges begin. They overlap, and so do the
-/// corners' caps ([`cap`]): only one is ever lit.
+/// What lights under the pointer lies on the body, however it is turned, and is seen straight on as large as the area that
+/// picks it ([`super::view_cube::cube_hit`]). From a face's middle, px: where the face's own patch ends, and where the
+/// pieces along its edges and in its corners begin. They overlap: only one is ever lit.
 const FACE_END: f64 = 0.75 * HALF_EDGE;
 const EDGE_FROM: f64 = 0.69 * HALF_EDGE;
+const CORNER_FROM: f64 = 0.39 * HALF_EDGE;
 /// How far an edge's piece runs along it, from its middle.
 const EDGE_END: f64 = 0.9 * HALF_EDGE;
 /// The longest a face's name gets, in half edges: 2 px short of the pieces along the edges beside it.
@@ -155,29 +156,131 @@ fn silhouette(inv: DQuat, grow: f64) -> Vec<DVec2> {
     outline
 }
 
-/// The part of `poly` on the side of the line through `from` that `side` points to.
-fn cut(poly: &[DVec2], from: DVec2, side: DVec2) -> Vec<DVec2> {
-    let inside = |p: DVec2| (p - from).dot(side);
-    (0..poly.len()).flat_map(|i| {
-        let (p, q) = (poly[i], poly[(i + 1) % poly.len()]);
-        let (a, b) = (inside(p), inside(q));
-        [(a >= 0.0).then_some(p), ((a > 0.0 && b < 0.0) || (a < 0.0 && b > 0.0)).then(|| p.lerp(q, a / (a - b)))]
-    }).flatten().collect()
+/// A spot on the body: the middle of the bevel under it and the way its surface looks there, as in [`FaceGrid`].
+type Spot = (DVec3, DVec3);
+
+/// The spot of the face `n` over `across`, measured from the face's middle.
+fn on_face(n: DVec3, across: DVec3) -> Spot {
+    let core = HALF_EDGE - BEVEL;
+    let flat = across.clamp(DVec3::splat(-core), DVec3::splat(core));
+    let bent = (across - flat) / BEVEL;
+    (flat + n * core, bent + n * (1.0 - bent.length_squared()).max(0.0).sqrt())
 }
 
-/// The cap of the corner `at`: round the disc that picks it, with sides along the cube's edges, as far as the body goes.
-fn cap(inv: DQuat, at: DVec3) -> Vec<DVec2> {
-    let (middle, reach) = ((inv * at).truncate() * CORNER_AT * HALF_EDGE, CORNER_HIT * HALF_EDGE);
-    let far = 4.0 * HALF_EDGE;
-    let mut cap = [(-far, -far), (far, -far), (far, far), (-far, far)].map(|(x, y)| middle + DVec2::new(x, y)).to_vec();
-    for across in DVec3::AXES.map(|a| (inv * a).truncate()).into_iter().filter(|a| a.length() > 0.01).map(|a| a.normalize().perp()) {
-        cap = cut(&cut(&cap, middle - across * reach, across), middle + across * reach, -across);
+/// The way round what lights along the edge or at the corner `at`, on the body's surface: each side keeps its distance from
+/// the cube's edge beside it, over the bevels too.
+fn border(at: [i8; 3]) -> Vec<Spot> {
+    let (core, far) = (HALF_EDGE - BEVEL, 2.0 * HALF_EDGE);
+    let [x, y, z] = std::array::from_fn(|i| DVec3::AXES[i] * f64::from(at[i]));
+    let edge = |a: DVec3, b: DVec3| vec![(a, b, a.cross(b)), (b, a, b.cross(a))];
+    // The faces it lies on, each with the axes its part is measured along; one face's part ends where the next one's begins.
+    let faces = match at {
+        [0, ..] => edge(y, z),
+        [_, 0, _] => edge(z, x),
+        [.., 0] => edge(x, y),
+        _ => vec![(x, y, z), (z, x, y), (y, z, x)],
+    };
+    // A part's sides, and where they reach the bevels to the faces before and after it.
+    let (sides, ends) = if faces.len() == 2 {
+        (vec![DVec2::new(far, -EDGE_END), DVec2::new(EDGE_FROM, -EDGE_END), DVec2::new(EDGE_FROM, EDGE_END), DVec2::new(far, EDGE_END)], [DVec2::new(core, -EDGE_END), DVec2::new(core, EDGE_END)])
+    } else {
+        (vec![DVec2::new(far, CORNER_FROM), DVec2::splat(CORNER_FROM), DVec2::new(CORNER_FROM, far)], [DVec2::new(core, CORNER_FROM), DVec2::new(CORNER_FROM, core)])
+    };
+    let line = rounded(&sides, LIT_ROUND);
+    let round = line.len() / sides.len();
+    let mut way = Vec::with_capacity(96);
+    for (i, (n, u, v)) in faces.iter().enumerate() {
+        let on = |p: DVec2| on_face(*n, *u * p.x + *v * p.y);
+        way.push(on(ends[0]));
+        way.extend(line[round..line.len() - round].iter().map(|p| on(*p)));
+        let (middle, from) = on(ends[1]);
+        way.push((middle, from));
+        let (next, u, v) = faces[(i + 1) % faces.len()];
+        let to = on_face(next, u * ends[0].x + v * ends[0].y).1;
+        let still = from.project_onto(n.cross(next));
+        way.extend((1..12).map(|k| {
+            let (sin, cos) = (f64::from(k) * std::f64::consts::PI / 24.0).sin_cos();
+            (middle, still + (from - still) * cos + (to - still) * sin)
+        }));
     }
-    on_body(inv, rounded(&cap, LIT_ROUND))
+    way
 }
 
-/// The band along the edge `at`: over both its faces, square across its ends, as far as the body goes.
-fn band(inv: DQuat, at: DVec3) -> Vec<DVec2> {
+/// What of the body inside `way` faces the viewer: its shape on screen. Where `way` turns behind the body the shape follows
+/// the outline.
+fn seen(inv: DQuat, way: &[Spot]) -> Vec<DVec2> {
+    let at: Vec<(DVec2, f64)> = way.iter().map(|(p, n)| ((inv * (*p + *n * BEVEL)).truncate(), (inv * *n).z - 1e-6)).collect();
+    let n = at.len();
+    let shown = |i: usize| at[i % n].1 > 0.0;
+    let Some(first) = (0..n).find(|i| shown(*i) && !shown(i + n - 1)).or(shown(0).then_some(0)) else { return Vec::new() };
+    let outline = silhouette(inv, 0.0);
+    let (mut shape, mut left) = (Vec::with_capacity(n + outline.len()), DVec2::ZERO);
+    for i in first..first + n {
+        let ((p, a), (q, b)) = (at[i % n], at[(i + 1) % n]);
+        if shown(i) {
+            shape.push(p);
+        }
+        if shown(i) != shown(i + 1) {
+            let turn = p.lerp(q, a / (a - b));
+            if shown(i) {
+                left = turn;
+            } else {
+                shape.extend(along(&outline, left, turn));
+            }
+            shape.push(turn);
+        }
+    }
+    shape
+}
+
+/// The corners of `outline` on its shorter way from `from` to `to`, two points on it.
+fn along(outline: &[DVec2], from: DVec2, to: DVec2) -> Vec<DVec2> {
+    let n = outline.len();
+    let side = |p: DVec2| (0..n).map(|i| (i, to_side(p, outline[i], outline[(i + 1) % n]))).min_by(|a, b| a.1.total_cmp(&b.1)).map_or(0, |x| x.0);
+    let (i, j) = (side(from), side(to));
+    let length = |way: &[DVec2]| {
+        let on = [&[from], way, &[to]].concat();
+        on.windows(2).map(|w| w[0].distance(w[1])).sum::<f64>()
+    };
+    let ahead: Vec<DVec2> = (0..(j + n - i) % n).map(|k| outline[(i + 1 + k) % n]).collect();
+    let back: Vec<DVec2> = (0..(i + n - j) % n).map(|k| outline[(i + n - k) % n]).collect();
+    if length(&ahead) <= length(&back) { ahead } else { back }
+}
+
+/// What lights in direction `at` (a face, an edge or a corner) as far as it faces the viewer: its shape on screen.
+fn lit(inv: DQuat, at: [i8; 3]) -> Vec<DVec2> {
+    let dir = CubeCell(at).dir();
+    if at.iter().filter(|x| **x != 0).count() > 1 {
+        return seen(inv, &border(at));
+    }
+    if (inv * dir).z <= 1e-6 {
+        return Vec::new();
+    }
+    let (u, v) = face_axes(at);
+    let end = FACE_END;
+    let patch = rounded(&[DVec2::new(-end, -end), DVec2::new(end, -end), DVec2::new(end, end), DVec2::new(-end, end)], LIT_ROUND);
+    patch.into_iter().map(|p| (inv * (dir * HALF_EDGE + u * p.x + v * p.y)).truncate()).collect()
+}
+
+/// What lights with the pointer at `p` (as for [`widget_hit`]): what a click there picks, but the edge under the pointer
+/// where that is a face turned away, seen in the gaps and along the outline.
+pub fn lit_at(rotation: DQuat, p: DVec2) -> Option<CubeCell> {
+    let cell = widget_hit(rotation, p)?;
+    let inv = rotation.inverse();
+    let near = |n: DVec3| (inv * n).z > 1e-6;
+    let is_face = cell.0.iter().filter(|x| **x != 0).count() == 1;
+    if Arrow::of(cell).is_some() || !is_face || near(cell.dir()) {
+        return Some(cell);
+    }
+    let edges = (0..3).flat_map(|k| [(-1, -1), (-1, 1), (1, -1), (1, 1)].map(|(a, b)| CubeCell(std::array::from_fn(|i| if i == k { 0 } else if i == (k + 1) % 3 { a } else { b }))));
+    // (Not one so edge-on that nobody would see it light.)
+    let shown = edges.map(|edge| (edge, reach(inv, edge.0.map(f64::from).into()))).filter(|(_, shape)| area(shape).abs() > 2.0 * LIT_LEAST);
+    shown.map(|(edge, shape)| (edge, distance(p, &shape))).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(edge, _)| edge)
+}
+
+/// The area on screen that counts as the edge `at` where the pointer lies nearest to it ([`lit_at`]): a band over both its
+/// faces, square across its ends, as far as the body goes.
+fn reach(inv: DQuat, at: DVec3) -> Vec<DVec2> {
     let middle = (inv * at).truncate() * HALF_EDGE;
     let along = (inv * DVec3::from_array(at.to_array().map(|x| if x == 0.0 { 1.0 } else { 0.0 }))).truncate();
     let (run, across) = (along * EDGE_END, along.normalize_or(DVec2::X).perp());
@@ -205,35 +308,14 @@ fn on_body(inv: DQuat, poly: Vec<DVec2>) -> Vec<DVec2> {
     })
 }
 
-/// What lights in direction `at` (a face, an edge or a corner) as far as it faces the viewer: its shape on screen.
-fn lit(inv: DQuat, at: [i8; 3]) -> Vec<DVec2> {
-    let dir = CubeCell(at).dir();
-    match at.iter().filter(|x| **x != 0).count() {
-        2 => return band(inv, dir),
-        _ if (inv * dir).z <= 1e-6 => return Vec::new(),
-        3 => return cap(inv, dir),
-        _ => {}
-    }
-    let (u, v) = face_axes(at);
-    let end = FACE_END;
-    let patch = rounded(&[DVec2::new(-end, -end), DVec2::new(end, -end), DVec2::new(end, end), DVec2::new(-end, end)], LIT_ROUND);
-    patch.into_iter().map(|p| (inv * (dir * HALF_EDGE + u * p.x + v * p.y)).truncate()).collect()
-}
-
-/// What lights with the pointer at `p` (as for [`widget_hit`]): what a click there picks, but the edge under the pointer
-/// where that is a face turned away, seen in the gaps and along the outline.
-pub fn lit_at(rotation: DQuat, p: DVec2) -> Option<CubeCell> {
-    let cell = widget_hit(rotation, p)?;
-    let inv = rotation.inverse();
-    let near = |n: DVec3| (inv * n).z > 1e-6;
-    let is_face = cell.0.iter().filter(|x| **x != 0).count() == 1;
-    if Arrow::of(cell).is_some() || !is_face || near(cell.dir()) {
-        return Some(cell);
-    }
-    let edges = (0..3).flat_map(|k| [(-1, -1), (-1, 1), (1, -1), (1, 1)].map(|(a, b)| CubeCell(std::array::from_fn(|i| if i == k { 0 } else if i == (k + 1) % 3 { a } else { b }))));
-    // (Not one so edge-on that nobody would see it light.)
-    let shown = edges.map(|edge| (edge, lit(inv, edge.0))).filter(|(_, shape)| area(shape).abs() > 2.0 * LIT_LEAST);
-    shown.map(|(edge, shape)| (edge, distance(p, &shape))).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(edge, _)| edge)
+/// The part of `poly` on the side of the line through `from` that `side` points to.
+fn cut(poly: &[DVec2], from: DVec2, side: DVec2) -> Vec<DVec2> {
+    let inside = |p: DVec2| (p - from).dot(side);
+    (0..poly.len()).flat_map(|i| {
+        let (p, q) = (poly[i], poly[(i + 1) % poly.len()]);
+        let (a, b) = (inside(p), inside(q));
+        [(a >= 0.0).then_some(p), ((a > 0.0 && b < 0.0) || (a < 0.0 && b > 0.0)).then(|| p.lerp(q, a / (a - b)))]
+    }).flatten().collect()
 }
 
 /// From `p` to `poly`, 0 inside it.
@@ -241,11 +323,12 @@ fn distance(p: DVec2, poly: &[DVec2]) -> f64 {
     if point_in_poly(p, poly) {
         return 0.0;
     }
-    let to_side = |i: usize| {
-        let (a, b) = (poly[i], poly[(i + 1) % poly.len()]);
-        p.distance(a + (b - a) * ((p - a).dot(b - a) / (b - a).length_squared().max(1e-12)).clamp(0.0, 1.0))
-    };
-    (0..poly.len()).map(to_side).fold(f64::MAX, f64::min)
+    (0..poly.len()).map(|i| to_side(p, poly[i], poly[(i + 1) % poly.len()])).fold(f64::MAX, f64::min)
+}
+
+/// From `p` to the line from `a` to `b`.
+fn to_side(p: DVec2, a: DVec2, b: DVec2) -> f64 {
+    p.distance(a + (b - a) * ((p - a).dot(b - a) / (b - a).length_squared().max(1e-12)).clamp(0.0, 1.0))
 }
 
 /// Twice the area of `poly`, below 0 when it runs clockwise.
@@ -495,11 +578,14 @@ mod tests {
 
     fn views() -> Vec<DQuat> {
         let mut v: Vec<DQuat> = [StandardView::Front, StandardView::Top, StandardView::Isometric, StandardView::Trimetric].map(Camera::rotation_for).into();
-        v.extend([(20.0, -35.0), (130.0, 12.0), (-100.0, 70.0)].map(|(az, el): (f64, f64)| {
-            let (az, el) = (az.to_radians(), el.to_radians());
-            Camera::look_rotation(-DVec3::new(el.cos() * az.cos(), el.cos() * az.sin(), el.sin()), DVec3::Z)
-        }));
+        v.extend([(20.0, -35.0), (130.0, 12.0), (-100.0, 70.0)].map(from));
         v
+    }
+
+    /// The view from `az` degrees round the cube (0: Right, -90: Front) and `el` above it.
+    fn from((az, el): (f64, f64)) -> DQuat {
+        let (az, el) = (az.to_radians(), el.to_radians());
+        Camera::look_rotation(-DVec3::new(el.cos() * az.cos(), el.cos() * az.sin(), el.sin()), DVec3::Z)
     }
 
     /// What a click picks at a widget point: a digit for an arrow, a letter for a piece of the cube.
@@ -508,6 +594,10 @@ mod tests {
         if let Some(k) = Arrow::of(cell).and_then(|a| Arrow::ALL.iter().position(|b| *b == a)) {
             return char::from(b'1' + k as u8);
         }
+        letter(cell)
+    }
+
+    fn letter(cell: CubeCell) -> char {
         let i = cell.0.iter().fold(0, |n, x| n * 3 + (x + 1) as u8);
         char::from(if i < 13 { b'a' + i } else { b'A' + i - 14 })
     }
@@ -525,8 +615,8 @@ mod tests {
         }
     }
 
-    /// Wherever the pointer is on the cube, what lights lies under it or at most 2 px away; beside the cube, at most 2 px
-    /// further than the cube itself.
+    /// Wherever the pointer is on the cube, what lights lies under it or at most 2 px away, a corner at most 8 px; beside the
+    /// cube, at most that much further than the cube itself.
     #[test]
     fn what_lights_is_under_the_pointer() {
         for (k, rotation) in views().into_iter().enumerate() {
@@ -546,10 +636,132 @@ mod tests {
                 }
                 let shape = pieces.entry(cell).or_insert_with(|| lit(inv, cell.0));
                 let away = distance(p, shape) - distance(p, &outline);
-                assert!(away <= 2.0, "view {k}, {p}: {cell:?} lights {away:.2} px away");
+                // (The disc that takes the pointer for a corner is round on screen; what lights there narrows with its faces.)
+                let far = if cell.0.contains(&0) { 2.0 } else { 8.0 };
+                assert!(away <= far, "view {k}, {p}: {cell:?} lights {away:.2} px away");
             }
             assert!(pieces.len() >= 7, "view {k}: {} pieces", pieces.len());
         }
+    }
+
+    /// Where what lights isn't what a click picks (the pointer is on a face turned away) it is the edge it always was:
+    /// `cube_lights.txt` holds one map per view as `cube_targets.txt` does, `.` where the two are the same
+    /// and `?` where two edges are as near.
+    #[test]
+    fn every_spot_lights_what_it_always_did() {
+        let rows: Vec<&str> = include_str!("cube_lights.txt").lines().filter(|l| !l.is_empty()).collect();
+        assert_eq!(rows.len(), views().len() * 50);
+        for (k, (rotation, map)) in views().into_iter().zip(rows.chunks(50)).enumerate() {
+            for (j, row) in map.iter().enumerate() {
+                let now: String = (0..50).zip(row.chars()).map(|(i, was)| {
+                    let p = DVec2::new(f64::from(i) * 3.0 - 74.63, 74.39 - j as f64 * 3.0);
+                    if was == '?' { was } else { lit_at(rotation, p).filter(|cell| Some(*cell) != widget_hit(rotation, p)).map_or('.', letter) }
+                }).collect();
+                assert_eq!(now, *row, "view {k}, row {j}");
+            }
+        }
+    }
+
+    /// The sides of what lights on the cube: per face the way it looks and the line from one spot to the other, per bevel the middle of its
+    /// curve with the two ways it turns between.
+    #[derive(Default)]
+    struct Sides {
+        lines: Vec<(DVec3, [DVec3; 2])>,
+        curves: Vec<(DVec3, [DVec3; 2], f64)>,
+    }
+
+    fn sides(at: [i8; 3]) -> Sides {
+        let core = HALF_EDGE - BEVEL;
+        let mut sides = Sides::default();
+        let axes: [DVec3; 3] = std::array::from_fn(|i| DVec3::AXES[i] * if at[i] == 0 { 1.0 } else { f64::from(at[i]) });
+        for k in 0..3 {
+            let (a, b, c) = (axes[k], axes[(k + 1) % 3], axes[(k + 2) % 3]);
+            if !at.contains(&0) {
+                // A corner: the bevel between `a` and `b`, and the lines on both beside it.
+                let to = c * CORNER_FROM;
+                sides.curves.push(((a + b) * core + to, [a, b], BEVEL));
+                sides.lines.extend([(a, b), (b, a)].map(|(n, m)| (n, [m * (CORNER_FROM + LIT_ROUND), m * core].map(|p| n * HALF_EDGE + p + to))));
+            } else if at[(k + 2) % 3] == 0 {
+                // The edge between `a` and `b`, whose ends lie on the bevels beyond it.
+                let round = (BEVEL * BEVEL - (EDGE_END - core).powi(2)).sqrt();
+                for end in [c * EDGE_END, c * -EDGE_END] {
+                    sides.curves.push(((a + b) * core + end, [a, b], round));
+                    sides.lines.extend([(a, b), (b, a)].map(|(n, m)| (n * round + end - end.clamp_length_max(core), [m * (EDGE_FROM + LIT_ROUND), m * core].map(|p| n * (core + round) + p + end))));
+                }
+                let run = c * (EDGE_END - LIT_ROUND);
+                sides.lines.extend([(a, b), (b, a)].map(|(n, m)| (n, [-run, run].map(|p| n * HALF_EDGE + m * EDGE_FROM + p))));
+            }
+        }
+        sides
+    }
+
+    fn beside(p: DVec2, shape: &[DVec2]) -> f64 {
+        (0..shape.len()).map(|i| to_side(p, shape[i], shape[(i + 1) % shape.len()])).fold(f64::MAX, f64::min)
+    }
+
+    /// However the cube is turned, what lights along its edges and at its corners lies on its surface: on a face its sides
+    /// run along the cube's edges beside them, on a bevel they take the bevel's curve, and nothing leaves the body.
+    #[test]
+    fn what_lights_follows_the_cube() {
+        let mut turns = views();
+        turns.extend([(-64.0, 14.0), (-59.5, 30.5), (-55.0, 64.0), (-148.0, -22.0), (-78.0, 6.0), (35.0, 80.0)].map(from));
+        let pieces: Vec<[i8; 3]> = (0..27).map(|i| [i / 9 - 1, i / 3 % 3 - 1, i % 3 - 1]).filter(|c| c.iter().filter(|x| **x != 0).count() > 1).collect();
+        let (mut lines, mut curves) = (0, 0);
+        for (k, rotation) in turns.into_iter().enumerate() {
+            let inv = rotation.inverse();
+            let on_screen = |p: DVec3| (inv * p).truncate();
+            let outline = silhouette(inv, 0.0);
+            for at in &pieces {
+                let (shape, sides) = (lit(inv, *at), sides(*at));
+                for p in &shape {
+                    assert!(distance(*p, &outline) < 0.05, "view {k}, {at:?}: {p} lights beside the cube");
+                }
+                // (A side less than 1 px long on screen has no direction to see.)
+                for (_, line) in sides.lines.iter().filter(|(n, l)| (inv * *n).z > 0.0 && on_screen(l[1] - l[0]).length() > 1.0) {
+                    let [from, to] = line.map(on_screen);
+                    let on: Vec<DVec2> = shape.iter().copied().filter(|p| to_side(*p, from, to) < 0.05).collect();
+                    let first = on.iter().copied().min_by(|a, b| a.distance(from).total_cmp(&b.distance(from)));
+                    let last = on.iter().copied().min_by(|a, b| a.distance(to).total_cmp(&b.distance(to)));
+                    let (Some(first), Some(last)) = (first, last) else { panic!("view {k}, {at:?}: no side from {from} to {to}") };
+                    let axis = (line[1] - line[0]).normalize();
+                    let edge = on_screen(axis * 2.0 * HALF_EDGE);
+                    assert!((last - first).length() > 0.95 * from.distance(to), "view {k}, {at:?}: the side from {from} to {to} breaks");
+                    assert!((last - first).angle_to(edge).abs().to_degrees() < 0.5, "view {k}, {at:?}: a side leans off the cube's edge");
+                    lines += 1;
+                }
+                for (middle, [a, b], round) in &sides.curves {
+                    let out = *middle - (*a + *b) * middle.dot(*a);
+                    let tip = (out - out.clamp(DVec3::splat(BEVEL - HALF_EDGE), DVec3::splat(HALF_EDGE - BEVEL))) / BEVEL;
+                    for i in 0..=18 {
+                        let (sin, cos) = (f64::from(i) * 5.0).to_radians().sin_cos();
+                        let turned = (*a * cos + *b * sin) * *round;
+                        if (inv * (turned / BEVEL + tip)).z > 0.0 {
+                            let off = beside(on_screen(*middle + turned), &shape);
+                            assert!(off < 0.3, "view {k}, {at:?}: a side leaves the bevel's curve by {off:.2} px");
+                            curves += 1;
+                        }
+                    }
+                }
+            }
+        }
+        assert!(lines > 500 && curves > 2000, "{lines} sides and {curves} spots on bevels");
+    }
+
+    /// Seen straight on the pieces are plain: a strip along an edge, a square in a corner, up to the outline.
+    #[test]
+    fn straight_on_the_pieces_are_plain() {
+        let inv = Camera::rotation_for(StandardView::Front).inverse();
+        let plain = |at: [i8; 3], low: DVec2| {
+            let shape = lit(inv, at);
+            let far = 2.0 * HALF_EDGE;
+            let high = DVec2::new(far, if at[2] == 0 { -low.y } else { far });
+            let square = on_body(inv, rounded(&[low, DVec2::new(high.x, low.y), high, DVec2::new(low.x, high.y)], LIT_ROUND));
+            let off = |a: &[DVec2], b: &[DVec2]| a.iter().map(|p| beside(*p, b)).fold(0.0, f64::max);
+            let off = off(&shape, &square).max(off(&square, &shape));
+            assert!(off < 0.05, "{at:?} is {off:.3} px off");
+        };
+        plain([1, -1, 0], DVec2::new(0.69, -0.9) * HALF_EDGE);
+        plain([1, -1, 1], DVec2::new(0.39, 0.39) * HALF_EDGE);
     }
 
     /// The picture changes where the hovered piece is and nowhere else.

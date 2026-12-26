@@ -4392,32 +4392,40 @@ mod cube_pictures {
     use noshape_scene::{palette, view_look};
     use std::sync::Arc;
 
-    /// The new look's view cube in five views (rows), at rest and with the pointer on a face, a corner, a gap and an arrow
-    /// (columns), light and dark, at 100 % and 200 %: `<NOSHAPE_TEST_OUT>/cube-<look>[@2x].png`.
+    /// The new look's view cube in six views (rows), at rest and with the pointer on a face, an edge in each direction, a
+    /// corner, an edge along the outline and an arrow (columns), light and dark, at 100 % and 200 %: `<NOSHAPE_TEST_OUT>/cube-<look>[@2x].png`.
     #[test]
     #[ignore = "T2: writes pictures to look at (NOSHAPE_TEST_OUT)"]
     fn sheets() {
         let out = std::env::var("NOSHAPE_TEST_OUT").expect("NOSHAPE_TEST_OUT: the folder to write to");
         std::fs::create_dir_all(&out).unwrap();
         let Ok(mut renderer) = Renderer::new() else { return eprintln!("no GPU") };
-        let looking = |x: f64, y: f64, z: f64| Camera::look_rotation(DVec3::new(x, y, z).normalize(), DVec3::Z);
-        let views = [Camera::rotation_for(StandardView::Isometric), Camera::rotation_for(StandardView::Trimetric), Camera::rotation_for(StandardView::Front), looking(-0.45, 1.0, -0.2), looking(1.0, -0.7, 0.75)];
+        // From so many degrees round to the right of Front and above it.
+        let turned = |right: f64, up: f64| {
+            let ((s, c), (up, level)) = (right.to_radians().sin_cos(), up.to_radians().sin_cos());
+            Camera::look_rotation(DVec3::new(-s * level, c * level, -up), DVec3::Z)
+        };
+        let views = [turned(26.0, 14.0), turned(30.5, 30.5), Camera::rotation_for(StandardView::Isometric), turned(35.0, 64.0), turned(-58.0, -22.0), Camera::rotation_for(StandardView::Front)];
+        const COLUMNS: usize = 8;
         let mut seq = 0;
         for look in ["light", "dark"] {
             palette::set_current(palette::shipped(look).unwrap());
             view_look::set_new_look(true);
             for (scale, end) in [(1u32, ""), (2, "@2x")] {
                 let tile = (WIDGET_PX as u32 + 10) * scale;
-                let (w, h) = (tile * 5, tile * views.len() as u32);
+                let (w, h) = (tile * COLUMNS as u32, tile * views.len() as u32);
                 let mut sheet = vec![0u8; (w * h * 4) as usize];
                 for (row, rotation) in views.into_iter().enumerate() {
-                    let (inv, grid) = (rotation.inverse(), (-140..=140).flat_map(|i| (-140..=140).map(move |j| DVec2::new(f64::from(i), f64::from(j)) * 0.5)));
+                    let (inv, grid) = (rotation.inverse(), (-47..=47).flat_map(|i| (-47..=47).map(move |j| DVec2::new(f64::from(i), f64::from(j)) * 1.5)));
                     let hit: std::collections::HashSet<CubeCell> = grid.filter_map(|p| lit_at(rotation, p)).collect();
                     let depth = |c: CubeCell| (inv * c.dir().normalize()).z;
                     let nearest = |cells: &mut dyn Iterator<Item = CubeCell>| cells.filter(|c| hit.contains(c)).max_by(|a, b| depth(*a).total_cmp(&depth(*b)).then(a.0.cmp(&b.0)));
                     let faces = || FACES.map(|(n, _)| CubeCell(n)).into_iter();
                     let corners = (0..8).map(|i| CubeCell([1, 2, 4].map(|bit| if i & bit == 0 { -1 } else { 1 })));
-                    let states = [None, nearest(&mut faces()), nearest(&mut corners.into_iter()), nearest(&mut hit.iter().copied().filter(|c| Arrow::of(*c).is_none() && c.0.contains(&0) && !faces().any(|f| f == *c))), Some(Arrow::Right.cell())];
+                    let edges = || hit.iter().copied().filter(|c| Arrow::of(*c).is_none() && c.0.iter().filter(|x| **x == 0).count() == 1);
+                    let along = |k: usize| nearest(&mut edges().filter(|c| c.0[k] == 0));
+                    let outline = edges().filter(|c| depth(*c) > 0.1).min_by(|a, b| depth(*a).total_cmp(&depth(*b)).then(a.0.cmp(&b.0)));
+                    let states: [_; COLUMNS] = [None, nearest(&mut faces()), along(2), along(0), along(1), nearest(&mut corners.into_iter()), outline, Some(Arrow::Right.cell())];
                     for (column, hover) in states.into_iter().enumerate() {
                         let none = [0.0; 4];
                         let colors = noshape_render::overlay::CubeColors { face: none, frame: none, highlight: none, label: none, axes: [none; 3] };
