@@ -218,6 +218,11 @@ pub fn start_panel_title(band: Div) -> Div {
     band.h(px(l.title_height)).px(px(l.title_side)).flex_none().border_b(px(t().size.border)).border_color(paint(l.title_line))
 }
 
+/// From the panel's edge to what it holds, under the first letter of its title; `own` in Classic.
+pub fn start_panel_side(own: f32) -> f32 {
+    if crate::floating() { s().panel.title_side } else { own }
+}
+
 /// What the panel's margins take of its column.
 pub fn start_panel_margins() -> f32 {
     if s().page_radius > 0. { s().page_gap } else { 0. }
