@@ -7,7 +7,14 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-26 11:26 UTC)
+## RESUME HERE (2026-12-26 11:55 UTC)
+
+**v0.4.117 is named (lead 11:51): main 7aa7d5f6fd, release branch 615040850f (only version and notes differ), CI 51943602575. The lead needs GO or HOLD by about 14:30:** b11first, the small ticket, mustA, shapes, times, Classic; mustB may still run. Everything runs since 11:53 (units qa-*-7aa7d5f6; draft compat/verdict117-draft.txt).
+- **Named-commit runs:** compat/7aa7d5f6*.txt; Shell picks with core-mf4's CLI (same kernel); the macOS CLI is deffe82b's, same parts code (compat/macof-7aa7d5f6), built by unit qa-b11shapes on ymini, then copied by qa-clis; shapes, feature times, fillet picks, MACDIFF and unit qa-mfsample (100 slowest and every changed Move face; compat/mfsample-7aa7d5f6.cmp, -slow.txt.slow) wait for it. By hand: linshell117.sh once the Linux CLI is on vibe2.
+- **Classic:** whole check, vibe2, suites/oldlook/7aa7d5f6.txt, app = the watcher's green. Constraint tiles in Classic dark change on purpose (6303e341c5: v0.4.111's again).
+- **must-117 of deffe82b counts.** b11first's misses go to the small ticket on v0.4.116's app (unit qa-on116-b11first, suites/main1224/deffe82b-on116-b11first.txt; add names to its part1.list on spark until it starts). bin/peek.sh deffe82b <tag> reads a running ticket; unit qa-peekwatch alerts.
+- **Decide:** hm1225-holdstart s124/s208 (click after a slow drag lost, ours only when the app stalls; skasm fixes it in b12): if v0.4.116 keeps the click, play it three times on each app before calling it worse (lead). hm1225-slowplane s307 (a Vertical too many): if v0.4.116 has it too, a ticket for skasm (b12), else tell skasm and the lead at once. hm1225-levelpull s81 ("× Close" in a notice's text): P3 ticket for psui.
+
 
 **v0.4.116 = e69cb64671 is out (05:48), GO on Linux, macOS and Windows.** Its baselines are complete (`bash bin/start117.sh check` says ready).
 
