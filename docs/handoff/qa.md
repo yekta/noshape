@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-26 02:03)
+# QA handoff (agent qa; current state only, updated 2026-12-26 04:20)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,23 +7,25 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-26 02:03 UTC)
+## RESUME HERE (2026-12-26 04:20 UTC)
 
-**GO sent at 02:02 for v0.4.116 = e69cb64671 (release/v0.4.116).** It is f2ccdcfb6e + bool's three commits + psui's arrow fix 4c6c9b74 + the version and the notes; the lead tags once CI (run 51879845904) is green. Main (core-stand, core-chainv, skasm b9, the icons) is not in it and gets its checks for the next cut.
-- **Clean:** Mac against Linux 191 documents, corpora and private documents same as v0.4.115, 0 Ok to Error, Shell picks, fillets, times (all on d85c5a4b / 4b11d03b, the same part-making code); arrows 40 of 40 lit, 36 of 40 arriving; sectline2, sectiondrag, detail3 match live (app 5f8c9be3 = the release's code).
-- **Known misses, no hold:** DRW-SECTMID-CLICK (psui, new since 0f18f2f7; v0.4.115 worse), boxout-ps from s34 (v0.4.115 from s16), edgemid2 t1's tooltip.
-- **Not checked on that commit, the lead knows:** Classic part 3 (playing on spark in the ticket of 01:44, alert by qa-cut5b, read with classicread.py), tooltip films, 35 newer takes (qa-b7rest, queued on spark, suites/main1224/5f8c9be3-b7all.txt).
+**v0.4.116 = e69cb64671, GO 02:01, tagged 02:58, release.yml building (run 51887171360), expected 05:00 to 05:45.** Main's parts code is the trial 45ed2e2c's (samekern SHELL-SAME, only Cargo.lock differs, at 777cfec5).
+- **Lead's rule for the published version:** nothing found so far stops it; only something worse than SKETCH-MIDDLE-BACK-EDGE would. Decisions: always a direct message to the lead.
+- **Waiting for the release (units):** qa-rel0116 (three systems, install and update 0.4.115 to 0.4.116, then the baseline on vibe2; compat/rel-0.4.116-install.log, evidence in compat/rel-0.4.116-evidence), qa-upd116 (from 0.4.114), qa-drwexp116, qa-relopen116, qa-tip116 (tooltip films of the published Linux app). When all are in: one message to the lead with version shown, v0.4.115 document opened, one part and one drawing drawn, update from two versions back, tooltips. Windows' update check opens an empty document for now (UPDATE-CHECK-DOCUMENT).
+- **SKETCH-MIDDLE-BACK-EDGE** (skasm, P1, passed on by the lead; fix comes in b11): both versions' results are in the ticket.
+- **qa-b7H:** four more takes on v0.4.115 (ctrlbox2, lowicons, lowlevel, dimfil) -> suites/main1224/5f8c9be3-b7H-vs115.txt; tell the lead only if one is worse in what it does.
+- Classic part 3: nothing new. 35 newer takes: 17 of 34 as live, none worse than v0.4.115.
 
-**Waiting for the release (units, alerts in /tmp/lead/qa-alerts, read up to line 3197):** qa-rel0116 (install and update 0.4.115 to 0.4.116 on three systems from release.yml's run, then the new baseline on vibe2: compat/rel-0.4.116-install.log), qa-upd116 (update from 0.4.114), qa-drwexp116 (drawing exports), qa-relopen116 (bin/relopenrel.sh: a part and drawing saved by 0.4.115 opened and drawn, Linux and macOS; Windows' update check only reopens an empty document). Tell the lead when all four are in.
-- compat/cut-defer and compat/verdict-early hold the cut timers back tonight: **remove cut-defer before the 15:45 timer.**
-- The five runs for main's trial 45ed2e2c were stopped on the lead's word at 01:50; its Linux CLI is on vibe2 (~/keep/qa/clis/45ed2e2c).
-- compat/rel-0.4.115-status.jsonl holds v0.4.115's own column now (194 documents; hat15 kept its old one). macpicks/reuse.txt = d85c5a4b.
-- **Arrow presses** (`bin/triadcheck.sh <app on spark>`, 40 + 40 real presses): once lit 40 of 40 or red (first repeat on an idle spark); right after arriving at least 21 of 40, which is v0.4.115 (all 20 jumps right, 19 of 20 glides miss; ticket TRIAD-PRESS-BEFORE-LIT). psui wants the numbers too, and sends the sha once 4c6c9b74 is on main.
-- **Classic, main f69f5635 against v0.4.115:** part 1 no change (18 of 18 plane clicks), part 2: 14 pictures off by 1 to 4 pixels (hole callout reads as live; CLASSIC-BRANCH-ICON-PIXEL). The lead: don't hold. `python3 bin/classicread.py <part> oldlook-<sha8>` tells real changes from what varies in one version.
-- **Tooltips:** load, not code, accepted. On the candidate 6 films each against 89fd1dede8, here, nothing else on vibe: `bin/tipab.sh <old app> <new app> 6 <name>` as a unit.
-- **Candidate:** `bin/start116.sh check`, then `bin/start116.sh <sha>`. Timers qa-cut-0345/-0450 run cut-auto.sh: `compat/cut-defer` holds them back if they collide (remove it before cand1225.sh's verdict). After the release: three installs, `bin/updfrom.sh <new> 0.4.114`, `bin/drwexportrel.sh <new> 0.4.115`.
-- qa-nightly was stopped 01:42 (SCORE says why): arm it again for 12-27. qa-compat-loop is stopped: start again after the cut (`systemd-run --unit qa-compat-loop … bin/compat-loop3.sh 0.4.115`), restC's play for v0.4.113 (qa-baseC) queued anew, `python3 bin/first114.py`. Private documents of 4b11d03b never ran (not needed any more).
-- qa-loop115's and qa-baseC's alerts mean nothing now; qa-aftermiss and qa-edgeshort2 wait on spark behind the release ticket.
+**First look at main 777cfec5 (lead 04:1x), on spark at nice 19:** unit qa-main777 (bin/main777.sh) builds main777cfec5 once b7H is done, then Classic against **v0.4.116's app main5f8c9be3** (777cfec5-first112, -rest1, -rest2), triadcheck.sh, 95 takes (suites/main1224/main777.list: skasm's b9, the unplayed second takes, live2's newest) -> 777cfec5-look1.txt; unit qa-cmp777 plays what differs on v0.4.116's app -> 777cfec5-vs116.txt. Tell the lead only what is worse than v0.4.116.
+
+**17:00 cut (the lead names the commit about 13:00):** samekern.sh against 45ed2e2c, corpora up to 6 processes, private documents on vibe2, Mac against Linux, times, Shell picks, fillets if the parts code changed, loopcheck.sh, triadcheck.sh, tipab.sh, Classic, edgemid2 once fixed. qa-undefer.timer removes compat/cut-defer and verdict-early at 15:35, before the 15:45 timer.
+- **Core's chain vertex (in main), accepted by the lead:** 85 fillet picks, 0 open edges, 0 wrong volumes; c2-duct-multipart 20 faces as live; never43 43 of 43; sizes 322 of 322, 0 worse, 35 better.
+- railfirst.sh and slow3.sh compare with v0.4.115; their documents are rebuilt from ymini ~/noshape-host/qa-keep/fslow-docs (bin/fslowprep.sh), since the idle cleanup removes qa-cut/fslow.
+- An empty result means "not measured": b7rel.sh and bin/cmpold.py say so now.
+- **Arrow presses** (triadcheck.sh): once lit 40 of 40 or red; right after arriving at least 21 of 40 (TRIAD-PRESS-BEFORE-LIT).
+- **Classic differences of 1 to 4 pixels don't hold** (hole callout reads as live; CLASSIC-BRANCH-ICON-PIXEL): `python3 bin/classicread.py <part> oldlook-<sha8>`.
+- **Tooltips:** `bin/tipab.sh <old app> <new app> 6 <name>` as a unit, here, with nothing else running on vibe.
+- Afterwards: arm qa-nightly for 12-27; qa-compat-loop (`systemd-run --unit qa-compat-loop … bin/compat-loop3.sh 0.4.116`) once its baseline is in; baseC again (`sparktakes.sh 7d4b8303 main479a8b79 baseC suites/main1224/baseC.list 1`, then first114.py).
 
 **v0.4.115 is out (12-25 22:54:15) and GO on all three systems.**
 The waiter is bin/wait5.sh (run in the background, one at a time). In Bash calls never `rm` with a variable in the path. Take every time from `date -u`.
