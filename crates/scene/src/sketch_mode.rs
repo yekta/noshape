@@ -15152,7 +15152,11 @@ fn place_second_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId], picke
     let can_turn = |x: EntityId| line_can_turn(sk, x, picked);
     // Two lines both free to turn: the later drawn turns, whichever was picked first (live sk546-drag-perpendicular-end:
     // Perpendicular picked B then A turns B, as A then B does in sk544-perpendicular-tool-sticky).
-    let later_first = first > second && can_turn(*second);
+    // Unless Parallel finds that one held at an end and the other free: the free one turns (live2 hm1226-tie-paron s53,
+    // two takes).
+    let tied = |x: EntityId| sk.endpoints(x).is_none_or(|(s, e)| sk.constraints().any(|k| k.kind.entities().iter().any(|y| [x, s, e].contains(y)) && !k.kind.entities().iter().all(|y| picked.contains(y))));
+    let free_turns = c == ConstraintTool::Parallel && picked.len() == 2 && tied(*first) != tied(*second);
+    let later_first = if free_turns { !tied(*first) } else { first > second } && can_turn(*second);
     let turns_first = matches!(c, ConstraintTool::Parallel | ConstraintTool::Perpendicular) && can_turn(*first) && (later_first || !can_turn(*second));
     let swapped = if equal { equal_mover(sk, *first, *second) == *first } else { pinned(*second) || turns_first };
     let (first, second) = if swapped { (second, first) } else { (first, second) };
@@ -22448,18 +22452,21 @@ mod tests {
         }
     }
 
-    /// Live2 hm1226-tie-perpadd and -perpfar s53, two takes each: a level line drawn first and a later one with its
+    /// Live2 hm1226-tie-perpadd, -perpfar and -paron s53, two takes each: a level line drawn first and a later one with its
     /// start on a third line. Made Perpendicular, the later one turns, the free third line with it; the third line tied to
-    /// the level one, it turns about its foot.
+    /// the level one, it turns about its foot. Made Parallel, the level line turns about its middle: nothing holds it.
     #[test]
     fn a_line_starting_on_a_third_line_takes_a_new_relation_as_live() {
         type Line = [(f64, f64); 2];
         let mm = |(x, y): (f64, f64)| v(x * 1e-3, y * 1e-3);
         let level: Line = [(5.2319, 3.1667), (30.0148, 3.1667)];
         let far: Line = [(27.2611, 3.1667), (9.087, 15.0074)];
-        let cells: [(ConstraintTool, Line, Line, bool, [Line; 3]); 2] = [
+        let beside: Line = [(9.087, 18.036), (17.0726, 38.1376)];
+        let short: Line = [(11.1447, 23.2167), (23.1307, 23.2684)];
+        let cells: [(ConstraintTool, Line, Line, bool, [Line; 3]); 3] = [
             (ConstraintTool::Perpendicular, [(12.1161, 9.2247), (32.2177, 17.2103)], [(17.0584, 11.1881), (19.5509, 23.2684)], false, [level, [(10.9597, 8.4355), (29.033, 20.3184)], [(15.4033, 11.3571), (15.4033, 23.6918)]]),
             (ConstraintTool::Perpendicular, far, [(21.7577, 6.7523), (24.2321, 18.8625)], true, [level, far, [(21.7577, 6.7523), (21.7577, 19.1127)]]),
+            (ConstraintTool::Parallel, beside, short, false, [[(5.2319, 3.1133), (30.0148, 3.2201)], beside, short]),
         ];
         for (tool, third, later, third_tied, want) in cells {
             for reversed in [false, true] {
