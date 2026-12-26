@@ -1,6 +1,23 @@
-# design: current state (2026-12-26 08:50 UTC)
+# design: current state (2026-12-26 09:29 UTC)
 
-## STATE 2026-12-26 08:50 UTC (newest; wins over what follows)
+## STATE 2026-12-26 09:29 UTC (newest; wins over what follows)
+
+- **Screens** = `aa0ebfc272` (`agent/design-screens`, `parked/design-screens`, `frozen`) = `e544906a6d` + two commits: Constraint
+  manager and Profile inspector as wide as the sketch's dialog (`card_width`; before, a label ran out of the card), sketch
+  dimension's tolerance card (`tolerance_card`), Insert DXF / image in line (`form_top`), Variable Studio's type arrow centred,
+  note bar on md toggles. Syntax and guard pass; NOT compiled yet: x1 (ymini) and x2 (ymini2) were still queued at 09:28 and
+  their folders hold this state. No pictures of these changes yet (no scene for the tolerance card or the note bar).
+- **Classic compare**: first of four tickets plays on spark since 09:22 (`px-s2`), the others follow (`s1..4.out`, unit
+  `design-scr`). It compares ring6 (`42069188b1`), so what is newer is played again with a build of the current tree: drag,
+  tooltips, drawing tables, dimension box, sketch Text, Constraint manager, Insert DXF, tolerance, note bar, variable table.
+  spark's folder `design-ui` is in use by the compare: sync a new build there only when all four are through.
+- **Land** by 12:30 for the 17:00 cut: read each compare as it finishes; clean + tests green -> `stack.sh origin/main <sha>`,
+  land.sh. If one of the six commits is the only thing not clean, land the other five. Then tell look (pane_switch, take_out).
+- The lead's three faults (tooltips, drop line, guide line's foot) and the BOM dialog are in the tree; pictures of them wait
+  for the new build. Looked at, 200 %, nothing to fix: configurations, tab manager, part menu, Export, hatch.
+- Old look left: drawing toolbar's open menus in dark (no picture), hole callout's dimension box, dead.py's places.
+
+## STATE 2026-12-26 08:50 UTC (what the part above doesn't change still holds)
 - **First land (sizes) is on main** as `807c3eb22c`; look knows. vibe2's copies (design-theme, design-ui) are deleted, `park.sh` no longer writes there.
 - **Screens** = `e544906a6d` (`agent/design-screens`, `parked/design-screens`, `frozen`): `3da2caa3f1` (one commit on main of 08:28, what the lead's order means)
   plus three small ones: table dialogs, dimension box and Text dialog, a rename. Guard and syntax ok. **Not compiled yet as a whole**: x1.log (ymini: clippy + tests of
