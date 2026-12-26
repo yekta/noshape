@@ -1264,8 +1264,8 @@ impl AssemblyView {
     }
 
     fn apply_result(&mut self, result: Arc<AssemblyResult>, _window: &mut Window, cx: &mut Context<Self>) {
-        self.result = result;
-        self.infer = None;
+        let before = std::mem::replace(&mut self.result, result);
+        self.keep_inference(&before, cx);
         if let Some(at) = self.drag.as_ref().filter(|d| d.started && d.handle == Some(ManipHandle::Center)).and_then(|d| d.ball_at) {
             self.move_ball(at, cx);
         }
@@ -3467,6 +3467,27 @@ impl AssemblyView {
             return Some(PickMode::Inference);
         }
         None
+    }
+
+    /// A new result (a preview, a solve, an undo) under a resting pointer: the entity's points stay, the one nearest the
+    /// pointer chosen. Starting over would jump to the face's middle, its point for a pointer only just come onto it.
+    fn keep_inference(&mut self, before: &AssemblyResult, cx: &mut Context<Self>) {
+        let Some((key, occ, cands)) = self.infer.take() else { return };
+        if self.drag.is_some() || self.pick_mode(cx) != Some(PickMode::Inference) {
+            return;
+        }
+        let Some(was) = before.occurrences.get(occ) else { return };
+        let Some(now) = self.result.occurrences.iter().position(|o| o.path == was.path && o.body == was.body) else { return };
+        let o = &self.result.occurrences[now];
+        let cands = if Arc::ptr_eq(&o.context, &was.context) { cands } else { inference_candidates(&o.context, Some(&o.body), &key.1, &self.units(cx)) };
+        if cands.is_empty() {
+            return;
+        }
+        if let Some(h) = self.hover.as_mut().filter(|h| h.occ == occ) {
+            h.occ = now;
+        }
+        self.infer = Some((key, now, cands));
+        self.update_inference(cx);
     }
 
     fn update_inference(&mut self, cx: &mut Context<Self>) -> bool {

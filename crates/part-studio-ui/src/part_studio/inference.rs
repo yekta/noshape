@@ -15,7 +15,8 @@ use std::sync::Arc;
 /// The hovered entity's inference points (computed off the UI thread) and the one under the pointer.
 pub(super) struct InferenceHover {
     on: Reference,
-    context: usize,
+    /// The model the points are of (kept alive, so another's address is never taken for it).
+    context: Arc<noshape_model::regen::context::Context>,
     points: Option<Vec<InferencePoint>>,
     choice: Option<usize>,
     marks: Option<Arc<scene_builder::InferenceMarks>>,
@@ -40,24 +41,37 @@ impl PartStudioView {
             return self.ui.inference.take().is_some_and(|i| i.marks.is_some());
         };
         let locked = shift && self.ui.inference.as_ref().is_some_and(|i| i.points.is_some());
-        let address = Arc::as_ptr(&ctx) as usize;
         if !locked {
             let Some(on) = entity else {
                 return self.ui.inference.take().is_some_and(|i| i.marks.is_some());
             };
-            if self.ui.inference.as_ref().is_none_or(|i| i.on != on || i.context != address) {
+            if self.ui.inference.as_ref().is_none_or(|i| i.on != on || !Arc::ptr_eq(&i.context, &ctx)) {
                 let before = self.ui.inference.take();
+                // The model regenerated under a resting pointer (a preview, an undo): the entity's points stay until the
+                // new ones are in. Starting over would jump to the face's middle, its point for a pointer only just come.
+                let (before, kept) = match before {
+                    Some(i) if i.on == on => (None, Some(i)),
+                    other => (other, None),
+                };
                 let had = before.as_ref().is_some_and(|i| i.marks.is_some());
                 let glyph = noshape_model::assembly::inference::vertex_glyph(&on, before.as_ref().map(|i| (&i.on, i.glyph)));
                 let entry = self.vp().read(cx).pointer_entry();
-                self.ui.inference = Some(InferenceHover { on: on.clone(), context: address, points: None, choice: None, marks: None, locked: false, glyph, entry });
+                let again = kept.is_some();
+                self.ui.inference = Some(match kept {
+                    Some(i) => InferenceHover { context: ctx.clone(), locked: false, ..i },
+                    None => InferenceHover { on: on.clone(), context: ctx.clone(), points: None, choice: None, marks: None, locked: false, glyph, entry },
+                });
                 let units = self.doc.read(cx).session.doc.settings.units;
-                let task = cx.background_spawn(async move { inference_candidates(&ctx, None, &on, &units) });
+                let task = cx.background_spawn({
+                    let ctx = ctx.clone();
+                    async move { inference_candidates(&ctx, None, &on, &units) }
+                });
                 self.ui.inference_task = Some(cx.spawn_in(window, async move |this, cx| {
                     let points = task.await;
                     let _ = this.update_in(cx, |this: &mut Self, window, cx| {
-                        let Some(i) = this.ui.inference.as_mut().filter(|i| i.context == address) else { return };
+                        let Some(i) = this.ui.inference.as_mut().filter(|i| Arc::ptr_eq(&i.context, &ctx)) else { return };
                         i.points = Some(points);
+                        i.marks = None;
                         if this.choose_inference(cx) {
                             // A ball dragged onto the entity snaps as its points come, not at the pointer's next move.
                             this.triad_ball_snap_now(window, cx);
@@ -65,7 +79,7 @@ impl PartStudioView {
                         }
                     });
                 }));
-                return had;
+                return if again { self.choose_inference(cx) } else { had };
             }
         }
         if let Some(i) = self.ui.inference.as_mut() {
@@ -112,9 +126,8 @@ impl PartStudioView {
     /// the same click picks later.
     pub(super) fn infer_at_click(&mut self, entity: &Reference, cx: &App) {
         let Some(ctx) = self.context.clone().filter(|_| self.inference_applies(cx)) else { return };
-        let address = Arc::as_ptr(&ctx) as usize;
         let units = self.doc.read(cx).session.doc.settings.units;
-        let Some(i) = self.ui.inference.as_mut().filter(|i| i.on == *entity && i.context == address && i.points.is_none()) else { return };
+        let Some(i) = self.ui.inference.as_mut().filter(|i| i.on == *entity && Arc::ptr_eq(&i.context, &ctx) && i.points.is_none()) else { return };
         i.points = Some(inference_candidates(&ctx, None, entity, &units));
         self.ui.inference_task = None;
         self.choose_inference(cx);

@@ -6989,3 +6989,40 @@ fn a_rows_icon_shows_no_tooltip_while_a_menu_is_open(cx: &mut TestAppContext) {
         assert!(!tip(cx) && !kit(cx), "{at}: a tooltip over the open menu");
     }
 }
+
+/// A new result under a resting pointer (a preview, a solve, an undo) keeps the connector where it is: it jumped to the
+/// face's middle, the point of a pointer only just come onto it, and a click took that.
+#[gpui::test]
+fn a_new_result_keeps_the_connector_under_a_resting_pointer(cx: &mut TestAppContext) {
+    use noshape_scene::{asm_scene::AsmPickTarget, builder::PickKind};
+    let (window, view) = pattern_assembly(cx, "infer-new-result");
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.start_mate(MateType::Fastened, w, cx);
+            let top = face_connector(v, "Part 1 <1>", true, cx);
+            let Reference::Implicit { on, .. } = &top.reference else { panic!("a face's centroid") };
+            let occ = v.result.occurrences.iter().position(|o| o.top() == top.instance).unwrap();
+            let point = |v: &AssemblyView, k: usize, cx: &gpui_kit::App| {
+                let (_, occ, cands) = v.infer.as_ref().expect("the face's points");
+                v.viewport.read(cx).project(v.result.occurrences[*occ].transform.transform_point3(cands[k].frame.origin)).expect("on screen")
+            };
+            v.hover = Some(AsmPickTarget { path: vec![top.instance], reference: (**on).clone(), kind: PickKind::Face, occ, anchor: None });
+            v.update_inference(cx);
+            let n = v.infer.as_ref().expect("the face's points").2.len();
+            let middle = v.infer_choice.expect("the middle first");
+            // The pointer on the point farthest from the middle.
+            let mid = point(v, middle, cx);
+            let far = (0..n).max_by(|a, b| point(v, *a, cx).distance(mid).total_cmp(&point(v, *b, cx).distance(mid))).unwrap();
+            let at = point(v, far, cx);
+            std::thread::sleep(std::time::Duration::from_millis(60));
+            v.pointer = at;
+            v.update_inference(cx);
+            assert_eq!(v.infer_choice, Some(far), "the point under the pointer");
+            let shown = v.connector_from_hover(cx).expect("a connector");
+            v.apply_result(v.result.clone(), w, cx);
+            assert_eq!((v.infer.is_some(), v.infer_choice), (true, Some(far)), "still shown");
+            assert_eq!(v.connector_from_hover(cx).expect("a connector"), shown, "what a click takes");
+        })
+    })
+    .unwrap();
+}

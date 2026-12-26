@@ -2449,6 +2449,18 @@ fn the_mate_connector_feature_marks_a_cylinder_a_vertex_and_a_cap_as_live(cx: &m
     if (quick, later) != (Some(10.), Some(nearest(low))) {
         wrong.push(format!("two moves at once {quick:?} (live 10), a later one {later:?} (live {})", nearest(low)));
     }
+    // The model regenerated under the resting pointer (a preview, an undo): the point it is on stays, before and after
+    // the new model's points come (it jumped to the middle, and a click took that).
+    let (now, went) = cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| {
+        v.context = v.context.as_ref().map(|c| std::sync::Arc::new((**c).clone()));
+        v.update_inference(false, w, cx);
+        (v.inference_choice().map(|p| (p.frame.origin.z * 1e3).round()), v.inference_marks().is_none())
+    })).unwrap();
+    m.pointer.settle(cx, &m.view);
+    let after = chosen(cx).0.map(|c| c.z.round());
+    if (now, after, went) != (Some(nearest(low)), Some(nearest(low)), false) {
+        wrong.push(format!("regenerated under the resting pointer: {now:?}, then {after:?} (was {}), its marks gone: {went}", nearest(low)));
+    }
     let to = |cx: &mut TestAppContext, on: [f64; 3]| {
         m.park(cx);
         let at = m.exact(cx, on);
