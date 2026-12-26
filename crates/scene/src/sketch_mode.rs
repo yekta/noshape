@@ -2938,8 +2938,12 @@ impl SketchEditor {
         !followed.iter().any(|e| on_mid(*e))
     }
 
+    /// The Line tool's start is plumb or level with a point; beside a line, plumb with a woken middle, doesn't count: the line
+    /// is Perpendicular (live sk28-trim-drag-through-undo s24; plumb with the Origin Vertical: hm1218-arcs s61).
     fn line_start_aligned(&self) -> bool {
-        self.clicks.first().and_then(|c| c.inference.as_ref()).is_some_and(|i| i.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalWith(_) | AutoConstraint::VerticalWith(_))))
+        let Some(i) = self.clicks.first().and_then(|c| c.inference.as_ref()) else { return false };
+        let on_line = i.constraints.iter().any(|c| matches!(c, AutoConstraint::OnCurve(_)));
+        i.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalWith(p) | AutoConstraint::VerticalWith(p) if on_line || !WOKEN_MIDS.contains(p)))
     }
 
     fn infer(&self, sk: &Sketch, p: DVec2, suppress: bool) -> Option<Inference> {

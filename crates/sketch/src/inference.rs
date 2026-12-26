@@ -687,9 +687,8 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                         return on_inside(w, la, lb) || within && (crosses || toward) && ctx.passed.contains(&w) && !(ctx.constraints_shown && lb.y.abs() <= 1e-9);
                     }
                     // Started on it plumb over or level with a point (the Origin), Vertical (live sketch-line-on-line-mid-iv s14,
-                    // pi193-int-line-coincident s61: an Intersection line); started beside it plumb with its middle, Perpendicular
-                    // (live sk28-trim-drag-through-undo s24).
-                    if ctx.start_aligned && starts_on(w) {
+                    // pi193-int-line-coincident s61: an Intersection line).
+                    if ctx.start_aligned {
                         return false;
                     }
                     // A used (projected) line: Vertical when started on its midpoint or off it within its span (live
