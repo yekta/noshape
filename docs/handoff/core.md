@@ -2,17 +2,24 @@
 
 Rulings: docs/DECISIONS.md. Ids: /root/lead-scratch/roster.md only. History: docs/handoff/archive/core.md and this file's git log.
 
-## Now running (12-26 12:15; logs in /root/core-scratch/p47, units core-<name>; restart a waiter with wait.sh <unit> <log>)
-- **The Macs take only qa's jobs until about 14:20; mine come back by themselves.** ymini: y1 (parity, shapes, times: b main, s session fix, v rail fix; y1.log holds an old run's end until it starts), then q1 (qa's 844 Move faces with CLI ss/d, which tells both ways' reasons and times; results core-keep/ss/d/play-*.json).
-- ymini2: p2 = first eight slow Move faces alone in turns, v0.4.116 against v0.4.117 (screws (0.0003, -0.0324, -4.1122) first; limit 5 s: tell qa and the lead if slower than v0.4.116), then the write check with the texts compared by meaning (.cmpwr.py; list in core-keep/wr2/w/cmp.txt). Then n3 (core-jumps on main: tests, CLIs, the nuts pick) and n4 (all fillet picks).
-- spark, behind qa: c1 (swallowed chamfer; distance_one still on the code before the pedal fix, so it must name the wrong edges) and o1 (the write test in six parts of 110 s at most, each its own ticket; on 0e25ab4c1b).
+## Now running (12-26 12:38; logs in /root/core-scratch/p47, units core-<name>; restart a waiter with wait.sh <unit> <log>)
+- ymini: y1 (parity, shapes, times of the session and the rail fix; decides both lands), then q1 (844 Move faces with both ways' reasons), then e1 (Infento rebuilt with the Extrude 51 fix).
+- ymini2: p2 (times nearly done, below; then the write check by meaning, core-keep/wr2/w/cmp.txt), then w1 and w2 from core-mface (v = session + rail fix, t = + copies, w = + swallowed chamfer, x = + pedal fix: CLIs, live's block and core-segv-1226's slanted plane on v and w, then parity, shapes, feature times; core-keep/sw), then n3 and n4 (core-jumps).
+- spark, behind qa: o1 (six parts of the write test over all operations, core-sess), c2 (the plane sections' test with and without the fix; Move face and Distance one tests with the pedal fix, core-mface), x1 (Extrude 51's small cases).
+- **Worktree core-jumps3 stands on 9584de4fb5 (Extrude 51) for x1 and e1; unit n3 checks core-jumps3 out again before it runs. Leave no uncommitted work in it.**
+
+## Results since 12:33
+- **The slow Move faces alone in turns, v0.4.116 against v0.4.117 (ymini2, other jobs beside them): no slower.** CPU: screws (0.0003, -0.0324, -4.1122) 1 mm out 51.8 and 50.1 s against 48.5 and 50.7, in 80.3 and 80.6 against 79.9 and 79.4. All far over 5 s in both releases, the time to the Error too (22 to 45 s): MOVE-FACE-SLOWER-SECOND-WAY, next cut.
+- c1: the swallowed chamfer's test and all other Move and Delete face tests green; only distance_one red, on the code before the pedal fix, as expected.
+- **Mirror 1 of c2-genesis-trunk-hanger is probably no fault:** the "line that became a B-spline" is a curve on a face (2D), not an edge, and in the dumps before and after (core-scratch/mir) one edge only lists its two such curves the other way round; every edge has the same kinds and ranges. p2's comparison must confirm it (it must come out as "flags").
+- **Plane sections: cause proven.** A plane 0.05 to 0.19 micrometres off a corner made OCCT's section widen the part's own tolerances (1e-7 to 2.9e-7 on a box); with NonDestructive nothing changes. Branch origin/parked/core-sections bb6227d88c (one commit on main, with a test), bool told; needs c2's test, bool's gate, then its own land.
 
 ## For the 05:00 cut of 12-27, queued by 23:00 (each from its own branch point, in this order)
 1. d2a795fea4 session fix. a1 proved it on ymini: c2-housing-draft's second Move face is an Error on main and Ok with it, 40 faces, 1291.254 mm3, as in a fresh session. Waits for y1.
 2. 2c7d23ea36 rail fix (sha to lead and qa). Waits for y1.
 3. The copies for Offset face, Offset surface, Thicken: c267b1862c + f7677e75b6 + 0e25ab4c1b, to squash. Not run yet: o1, then parity, shapes, times. g++-13 compiled.
-4. Swallowed chamfer e982fef01c (parked/core-swallow). Not green yet: c1, then core-segv-1226's slanted plane, mfblock.py cham, parity, shapes, times.
-Not for that cut: 6134e8ada2 (pedal, not built), 03a04fe7bd (sections and Enclose, needs bool's gate, not run), 9584de4fb5 (Extrude 51's slits, parked/core-e51, needs .e1.sh on a Mac), core-jumps 607a87ac7f.
+4. Swallowed chamfer e982fef01c (parked/core-swallow). c1 green; left: core-segv-1226's slanted plane, mfblock.py cham, parity, shapes, times.
+Not for that cut: 6134e8ada2 (pedal, c2 runs it), parked/core-sections (sections and Enclose, needs bool's gate, not run), 9584de4fb5 (Extrude 51's slits, parked/core-e51, needs .e1.sh on a Mac), core-jumps 607a87ac7f.
 
 ## Operations that write into the part they start from
 p1 on 195 documents, 260 writes: 66 only a flag (harmless), 17 real without added curves, 177 where the text got longer: curves on faces added, whether tolerances changed too isn't known until p2.
