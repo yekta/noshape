@@ -982,10 +982,21 @@ pub fn tool_separator() -> Div {
     noshape_ui::toolbar_separator()
 }
 
-/// What [`search_tools_toggle`] takes of a toolbar: live's 173 px, and the room around the new look's keys.
+/// What [`search_tools_toggle`] takes of a toolbar: live's 173 px, and the room around the new look's keys and line.
 pub fn search_tools_w() -> f32 {
-    let space = &noshape_ui::t().space;
-    173. + if noshape_ui::floating() { space.sm + 2. * space.xs } else { 0. }
+    let (space, tool) = (&noshape_ui::t().space, &noshape_ui::t().tool);
+    let line = tool.line_width + 2. * tool.line_margin + space.xxs - f32::from(noshape_ui::spaced(10.));
+    173. + if noshape_ui::floating() { space.sm + 2. * space.xs + line.max(0.) } else { 0. }
+}
+
+/// The new look's line between the last tool and [`search_tools_toggle`].
+pub fn search_tools_line() -> Option<Div> {
+    noshape_ui::floating().then(tool_separator)
+}
+
+/// Classic's room there: Onshape's 10 px.
+pub fn search_tools_margin() -> Pixels {
+    if noshape_ui::floating() { px(0.) } else { noshape_ui::spaced(10.) }
 }
 
 /// The "Search tools…" box at the right end of a toolbar (§3.2); while the
