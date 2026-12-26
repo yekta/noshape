@@ -1124,7 +1124,7 @@ impl Render for OsMenu {
             .when(documents, |d| d.shadow(Vec::new()).py(px(1.)))
             .when(native, |d| d.shadow(Vec::new()).py(px(1.)).border_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0x858585 } else { 0x767676 })))
             .when(choices, |d| d.border_0().popover_style(cx).p_1().gap_y_0p5().min_w(px(128.)))
-            .when(tools, |d| d.bg(cx.theme().popover).rounded(px(TOOLS_CORNER)))
+            .when(tools, |d| d.bg(cx.theme().popover).border_color(cx.theme().border).rounded(px(TOOLS_CORNER)))
             .when(framed, noshape_ui::menu_frame)
             .text_color(if choices || tools { cx.theme().popover_foreground } else { pal.text.into() })
             // Live (fs-compact-snippet-menu): the compact toolbar's snippet list is a 675 px box that scrolls.
