@@ -990,6 +990,24 @@ fn an_outward_wall_goes_on_past_a_smooth_opening_as_live() {
     check("cylinder, bottom", &tub, &faces_where(&tub, bottom), 4535.2597, 7);
 }
 
+/// Outwards the walls of a hole narrower than two of them fill it, but not the hollow its chamfered mouth leaves in front
+/// of it: a point there is further off every face than the wall is thick.
+#[test]
+fn an_outward_wall_leaves_a_chamfered_holes_mouth_open() {
+    let b = bx([0.0; 3], [0.06, 0.04, 0.02]);
+    let b = fillet(&b, &edges_where(&b, |i| i.start.z.abs() < 1e-9 && i.end.z.abs() < 1e-9), 0.003).unwrap().shape;
+    let hole = make_cylinder(&Plane::from_normal(DVec3::new(0.03, -0.01, 0.012), DVec3::Y), 0.00175, 0.06, std::f64::consts::TAU).unwrap();
+    let b = cut(&b, &hole).unwrap().shape;
+    let mouth = edges_where(&b, |i| i.start.y.abs() < 1e-9 && i.end.y.abs() < 1e-9 && (i.start - DVec3::new(0.03, 0.0, 0.012)).length() < 0.002);
+    assert_eq!(mouth.len(), 1);
+    let part = chamfer(&b, &mouth, ChamferSpec::Equal(0.00015), &[]).unwrap().shape;
+    let r = shell_solid(&part, &faces_where(&part, |c| c.z.abs() < 1e-9), 0.002, ShellSide::Outside, ShellMethod::Auto).unwrap().shape;
+    assert!(r.is_valid());
+    let at = |x: f64, y: f64| r.classify_point(DVec3::new(x, y, 0.012), 1e-7).unwrap();
+    assert!(matches!(at(0.034, -0.0016), PointClass::Inside));
+    assert!(matches!(at(0.03, -0.0016), PointClass::Outside));
+}
+
 /// Two blocks on a neck too thin to be hollow, the first opened by its round corner or its flat bottom: both are hollowed,
 /// the second with nothing joining it to the opening (the offset sheets leave it solid, the slabs take it out).
 #[test]

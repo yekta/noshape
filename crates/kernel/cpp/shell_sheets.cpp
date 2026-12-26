@@ -5446,7 +5446,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
                 w.Reverse();
               return true;
             },
-            s0 - more, s1 + more, -back, high, wall.face, {s0, s1})) // (past its ends straight on)
+            s0 - more, s1 + more, -back, high, wall.face, space_around_walls(faces_kept, removed, t) ? std::vector<double>{s0, s1} : std::vector<double>())) // (outward past its ends straight on)
         return why = "a wall from a smooth edge failed", broke_at({&K});
       // (Its way out: off the removed face.)
       {
@@ -5652,7 +5652,8 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   lap("made");
   tried.settled = !plain;
   NCollection_List<TopoDS_Shape> args;
-  own_surfaces(sheets);
+  if (space_around_walls(faces_kept, removed, t)) // (inward some then built with half the hollow left solid)
+    own_surfaces(sheets);
   for (const Sheet& s : sheets)
     args.Append(s.face);
   // The sheets cut by one another: each one's pieces make up all of it, or a cavity's side would be open (the fuse drops
@@ -6490,6 +6491,41 @@ bool sticks_out(const TopoDS_Shape& part, const std::vector<TopoDS_Shape>& remov
     });
   };
   std::atomic<int> past{0};
+  const auto       look = [&](const gp_Pnt& p) {
+    const TopoDS_Shape                     v = BRepBuilderAPI_MakeVertex(p).Vertex();
+    std::vector<std::pair<double, size_t>> by;
+    for (size_t j = 0; j < kept.size(); ++j)
+      if (const double d = Bnd_Box(p, p).Distance(boxes[j]); d < 4 * t)
+        by.emplace_back(d, j);
+    std::sort(by.begin(), by.end());
+    double       least = 1e300;
+    TopoDS_Shape at;
+    bool         inside = false;
+    for (const auto& [away, j] : by)
+    {
+      if (away >= least || least <= 1.05 * t)
+        break;
+      const BRepExtrema_DistShapeShape d(v, kept[j]);
+      if (!d.IsDone() || d.NbSolution() < 1 || d.Value() >= least)
+        continue;
+      least = d.Value(), at = d.SupportOnShape2(1), inside = d.SupportTypeShape2(1) == BRepExtrema_IsInFace;
+    }
+    if (least <= 1.05 * t || least > 4 * t || at.IsNull())
+      return;
+    if (!inside && at.ShapeType() == TopAbs_EDGE)
+      if (const int e = ef.FindIndex(at); e > 0 && ef(e).Extent() == 2 && !rm.Contains(ef(e).First()) && !rm.Contains(ef(e).Last()))
+        inside = smooth_somewhere(TopoDS::Edge(at), TopoDS::Face(ef(e).First()), TopoDS::Face(ef(e).Last()), 8);
+    // (By the opening the wall ends its own way.)
+    if (!inside || std::any_of(removed.begin(), removed.end(), [&](const TopoDS_Shape& r) {
+          const BRepExtrema_DistShapeShape d(v, r);
+          return d.IsDone() && d.NbSolution() > 0 && d.Value() < least + 0.25 * t;
+        }))
+      return;
+    if (in_a_sharp_corner(v, p))
+      return;
+    if (++past == 1 && std::getenv("NOSHAPE_SHELL_DEBUG"))
+      std::fprintf(stderr, "shell: the wall sticks out at %.4f %.4f %.4f mm, %.4f mm off the part\n", p.X() * 1e3, p.Y() * 1e3, p.Z() * 1e3, least * 1e3);
+  };
   OSD_Parallel::For(0, (int)faces.size(), [&](int i) {
     const TopoDS_Face&        f = faces[(size_t)i];
     const BRepAdaptor_Surface on(f);
@@ -6502,40 +6538,34 @@ bool sticks_out(const TopoDS_Shape& part, const std::vector<TopoDS_Shape>& remov
       const gp_Pnt2d uv(u0 + (u1 - u0) * (k % N + 0.5) / N, v0 + (v1 - v0) * (k / N + 0.5) / N);
       if (in.Perform(uv) != TopAbs_IN)
         continue;
-      const gp_Pnt                           p = on.Value(uv.X(), uv.Y());
-      const TopoDS_Shape                     v = BRepBuilderAPI_MakeVertex(p).Vertex();
-      std::vector<std::pair<double, size_t>> by;
-      for (size_t j = 0; j < kept.size(); ++j)
-        if (const double d = Bnd_Box(p, p).Distance(boxes[j]); d < 4 * t)
-          by.emplace_back(d, j);
-      std::sort(by.begin(), by.end());
-      double       least = 1e300;
-      TopoDS_Shape at;
-      bool         inside = false;
-      for (const auto& [away, j] : by)
-      {
-        if (away >= least || least <= 1.05 * t)
-          break;
-        const BRepExtrema_DistShapeShape d(v, kept[j]);
-        if (!d.IsDone() || d.NbSolution() < 1 || d.Value() >= least)
-          continue;
-        least = d.Value(), at = d.SupportOnShape2(1), inside = d.SupportTypeShape2(1) == BRepExtrema_IsInFace;
-      }
-      if (least <= 1.05 * t || least > 4 * t || at.IsNull())
+      look(on.Value(uv.X(), uv.Y()));
+    }
+  });
+  // (And just over each kept face's own wall: a small face's may be filled where no point of a wide side beyond it tells,
+  // the mouth of a chamfered hole.)
+  OSD_Parallel::For(0, (int)kept.size(), [&](int i) {
+    const TopoDS_Face&          f = kept[(size_t)i];
+    const BRepAdaptor_Surface   on(f, false);
+    BRepTopAdaptor_FClass2d     in(f, 1e-9);
+    BRepClass3d_SolidClassifier filled(wall);
+    double                      u0, u1, v0, v1;
+    BRepTools::UVBounds(f, u0, u1, v0, v1);
+    constexpr int N = 3;
+    for (int k = 0; k < N * N && past.load(std::memory_order_relaxed) == 0; ++k)
+    {
+      const gp_Pnt2d uv(u0 + (u1 - u0) * (k % N + 0.5) / N, v0 + (v1 - v0) * (k / N + 0.5) / N);
+      if (in.Perform(uv) != TopAbs_IN)
         continue;
-      if (!inside && at.ShapeType() == TopAbs_EDGE)
-        if (const int e = ef.FindIndex(at); e > 0 && ef(e).Extent() == 2 && !rm.Contains(ef(e).First()) && !rm.Contains(ef(e).Last()))
-          inside = smooth_somewhere(TopoDS::Edge(at), TopoDS::Face(ef(e).First()), TopoDS::Face(ef(e).Last()), 8);
-      // (By the opening the wall ends its own way.)
-      if (!inside || std::any_of(removed.begin(), removed.end(), [&](const TopoDS_Shape& r) {
-            const BRepExtrema_DistShapeShape d(v, r);
-            return d.IsDone() && d.NbSolution() > 0 && d.Value() < least + 0.25 * t;
-          }))
+      gp_Pnt p;
+      gp_Vec du, dv;
+      on.D1(uv.X(), uv.Y(), p, du, dv);
+      const gp_Vec n = du.Crossed(dv) * (f.Orientation() == TopAbs_REVERSED ? -1 : 1);
+      if (n.Magnitude() < 1e-20)
         continue;
-      if (in_a_sharp_corner(v, p))
-        continue;
-      if (++past == 1 && std::getenv("NOSHAPE_SHELL_DEBUG"))
-        std::fprintf(stderr, "shell: the wall sticks out at %.4f %.4f %.4f mm, %.4f mm off the part\n", p.X() * 1e3, p.Y() * 1e3, p.Z() * 1e3, least * 1e3);
+      p.Translate(n.Normalized() * (1.1 * t));
+      filled.Perform(p, 1e-7);
+      if (filled.State() == TopAbs_IN)
+        look(p);
     }
   });
   return past > 0;
