@@ -30,7 +30,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-25 23:49)
+## NOW (12-26 00:05)
 
 psui-drw (50570b1eab, the drawing tickets) is QUEUED on vibe2 since 23:1x, not landed at 23:33. When it is on main: delete ymini ~/noshape-host/agents/psui-uf3 only after the balloon tests there, vibe2 ~/agents/psui-uf3, and the open duplicate of DRW-SECTION-CUT-TO-LINE in docs/TICKETS.md.
 **Answer on the tooltips (qa, lead):** the 317 ms was the check's clock (it counted from the hover colour, drawn 33 to 159 ms late), not the app: 30 filmed first tooltips came 432 to 548 ms after the pointer, none early; qa's check is mended.
@@ -49,11 +49,16 @@ psui-drw (50570b1eab, the drawing tickets) is QUEUED on vibe2 since 23:1x, not l
 
 **1. Ring's angle: settled, no change.** The replay presses live's own pixel, 105.4 px from the centre our triad has; a live centre 1 to 4 px off the clicked pixel (2 px measured in triad5's shots) gives all of live's ring values (20, 25, 100, 55, 17.699, 15, 30) by our own rule. ringfit3.py. The wip test is dropped, TAKE-ASM-TRIAD-FIELD ticked.
 
-**2. Balloon's tip (hm1225-drw-balloondrag s54, s68): coded**, branch psui-balloon in worktree psui-uf3 (ba9dd28742, on psui-drw): the leader's end stays on an edge or inside a face, its part follows, the op's move_leader too; test `a_balloons_leader_end_stays_where_it_is_dropped`. Tests of drawing-ui, scene, ops and clippy wait on ymini (unit psui-balloon, balloon.log; lines "… rc N", first run of the test not seen yet). Green: land.sh as a unit from psui-uf3 (it folds with psui-drw if that is still pending); release note: "A callout's arrow can be dropped anywhere on a view: on an edge or inside a face."
+**2. Balloon's tip and the ordinate chain: coded**, branch psui-balloon in worktree psui-uf3 (three commits on psui-drw: ba9dd28742, d0f76df1bb, the matrix rows):
+- the balloon's leader end stays on an edge or inside a face (hm1225-drw-balloondrag; test `a_balloons_leader_end_stays_where_it_is_dropped`);
+- an ordinate value pulled outwards takes its whole chain along, as live (hm1225-drw-orddrag t1; before, nothing moved; test `an_ordinate_value_pulled_out_takes_its_chain_along`).
+Full tests of drawing-ui, scene, ops and clippy wait on ymini (unit psui-balloon, balloon.log, lines "... rc N"); both changes are in that copy (the second rsynced in while the ticket waited); neither test has run yet. Green, and orddrag's t2 agrees: land.sh as a unit from psui-uf3. Release notes: "A callout's arrow can be dropped anywhere on a view: on an edge or inside a face." and "Pulling one ordinate value moves the whole chain."
+Asked of live2 (relay 23:57): does Projected view go on from the view just placed (ours) or without a parent? All takes fit both. And the ordinate value pulled sideways.
 
 **3. Edge reach, which is the mend of FLANGE-EDIT-HISTORY-ERROR** (branch psui-reach in worktree psui-undo, b06ec54c28): the flange take goes from an error at s126 (135 of 158) with the old rule to a full match. 37 takes played by both rules: none worse, 5 better; of the 12 other takes with a differing pick 10 match in full with the new rule; left are hm1224-edgecoin--t1 and -edgemidp--t1 (old and new now near the front of r1.lst) and the 297 takes the pick comparison hasn't played (pd-sp.sh, waits in spark's slot; names in ~/tmp/psui/left.txt). Full tests of render (green), app-core, part-studio-ui, assembly-ui and clippy run on ymini2 (unit psui-reach, reach.log). Land when both are green. Release after tonight's.
 
-**4. spark, Midpoint replay:** r1.sh's ticket is third in the slot queue (23:49; the queue is slow). r1.lst re-ordered: the Midpoint takes, boxhold2 and the edge pairs first, the settled pairs dropped, 135 left; the first results of the replayed takes are kept as <take>.txt.1. The Midpoint takes differ only in a tooltip's second line so far. Results: `getr.sh <take>`, `steps.py <take> [n]`; local wait `waitq.sh r1.out R1-DONE`.
+**4. spark, Midpoint replay:** r1.sh waits in the slot queue. r1.lst (129 lines) now plays `japp` = main 6220c584 (hard link to qa's app) instead of rapp: rapp lacks the jump fix 7c6a4d8094, and Midpoint's s425 (hm1223-edgemid t1 and t2: a click right after a jump picked a point of the part's edge, live nothing) looks like just that fault; not confirmed until japp has played it. The old list is r1.lst.rapp. Results: `getr.sh <take>` (looks for rapp: use japp's folder s-q5/japp), local wait `waitq.sh r1.out R1-DONE`.
+**From qa's plays of 9092bc31 and 7d4b8303** (copies /root/psui-scratch/qo, compare with `stepsf.py <take> <n> <file>`): match in full: edgemid2 t2, edgemid-move t1 and t2, asm-box3 t1, pointpick-model, -glyph, boxhist-p7 t1, -n2 t2, -pp2 t2. The other boxhist and pointpick takes still miss s171 / s842 there; both builds are older than the slow box rule (41c4cfd0d3, 6f395b9b2a), so they wait for japp.
 
 **Read from r1, settled:**
 - Midpoint: edgemidp t2 (192), edgemid2 t2 (68), edgemid-move t1 and t2 (168) match. edgemidp t1, edgemid2 t1 and edgemid t1 differ only in the tooltip's longer text, a timed step: play again with 3 apps. edgemid t2 and boxhold2 t1 hit the limit: play again.
