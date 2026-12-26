@@ -259,8 +259,12 @@ impl Player {
                 let view = self.view.clone();
                 cx.update_window(self.window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(t, w, cx))).unwrap();
                 draw(cx, self.window);
-                // (The pointer is on the toolbar.)
-                self.pointer = pair(&live["at"]).or(self.pointer);
+                // (The pointer went to the toolbar: what an Escape kept unlit there lights again when it comes back.)
+                if let Some(at) = pair(&live["at"]) {
+                    self.pointer = Some(at);
+                    let view = self.view.clone();
+                    cx.update_window(self.window, |_, _, cx| view.update(cx, |v, _| v.ui.sketch_hover_held_at = None)).unwrap();
+                }
             }
             // (Zooms and turns: live's camera is taken after each step.)
             "wheel" => self.pointer = pair(&live["atExact"]).or_else(|| pair(&live["at"])).or(self.pointer),
