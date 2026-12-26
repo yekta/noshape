@@ -22,6 +22,12 @@ Updated 2026-12-26 21:01 UTC. Read docs/DECISIONS.md first; history (all states 
 - **Then b13's full run:** whole UI crate with no filter, model-core, assembly, ops, and the takes on vibe2 (p9.sh PROGRAM SRC LIST OUT PARTS; lowest priority, pause above load 60).
   List b12f/y27.lst (3,689 = the 2,003 and the 1,686); baselines e9.res and ec-unl.res (both edgecoin's build). Look at sketch-offset, sketch-offset-open-chain,
   sketch-offset-too-large-inward, sc183-chamfer-drag, sk37-linear-pattern-then-dim-edit, sk38-linear-*, and every take with a value in a tilted view.
+- **Branch agent/skasm-perp (worktree skasm-perp, on top of b13), 21:55:** Perpendicular on a line whose foot is on a third line (`turn_tied_line`, crates/sketch/src/constructive.rs; test
+  a_line_whose_foot_is_on_a_third_turns_onto_a_perpendicular_as_live); the take player finds a sketch's region under a click in a feature's dialog (its regions are shown 1 um above the plane, the
+  player took 0.1 um): about 80 takes that stop "in a dialog" should play on (hm1218-vperp, -bracket, ue470-*). Unit skasm-pq (ymini2, short: the sketch crate and its clippy; pq.txt). Play the
+  "partly played" ones of e9.res again with it after b13's full run, not before: its baseline has the old player.
+- **skasm-rs (ymini 23:00) also runs f0eedd, 74d3d6 and 1dc32b and eight c2-* models with bin-side against bin-new** (rs.txt: `DIFF` counts and the first seven; full in skasm-keep/pk/*.side.diff.log). What
+  differs before a fillet is ours or the translator's; a fillet that alone differs goes to core or bool with its cause (INFENTO-MORE-ERRORS). spark's agents/skasm-exact is deleted (21:47).
 - **The 1,686 recordings that were in none of my lists have all played on edgecoin's build:** 1,469 match, 124 partly played, 93 differ (ec-unl.res; the takes in unl/). New: the
   pattern's spacing, and P3 SKETCH-POINT-ONTO-CIRCLE-TOP. Read and left: three lines made Parallel (known, no rule), el466-*, cp465*, dimown-*, rim590/rim592 (a click read
   while the circle is still being drawn), used22-* s33/s34 (the player's model), skdim18-circle-rims-normal s19 (an exact tie, live's two takes differ), sh419 s29 (one old
