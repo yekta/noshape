@@ -375,7 +375,7 @@ impl PerformancePanel {
                 .border_color(if name_col { line } else { frame })
                 .cursor_pointer()
                 .child(div().flex_1().px(noshape_ui::room(6.)).child(label))
-                .child(div().size(px(30.)).flex().items_center().justify_center().children(icon.map(|i| crate::ui::glyph(i, 20., pal.text))))
+                .child(div().size(noshape_ui::item_height(30.)).flex().items_center().justify_center().children(icon.map(|i| crate::ui::glyph(i, 20., pal.text))))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     let (n, d) = this.sort.get(key).copied().unwrap_or((false, true));
                     this.sort.insert(key, if n == name_col { (n, !d) } else { (name_col, true) });

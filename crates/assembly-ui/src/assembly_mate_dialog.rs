@@ -1264,7 +1264,7 @@ impl Render for MateDialog {
                 let select = div()
                     .id("mate-rot-axis")
                     .w(noshape_ui::row_width(194.))
-                    .h(px(26.))
+                    .h(noshape_ui::item_height(26.))
                     .pl(noshape_ui::spaced(6.))
                     .pr(noshape_ui::spaced(6.))
                     .flex()

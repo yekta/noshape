@@ -4157,7 +4157,7 @@ impl Render for ExplodeRollbackDrag {
             .bg(noshape_ui::role::accent_fill())
             .text_size(noshape_ui::text_step(13.33))
             .font_weight(noshape_ui::semibold())
-            .text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff)))
+            .text_color(noshape_ui::on_accent(noshape_ui::role::text_on_accent()))
             .child("Rollback bar"))
     }
 }

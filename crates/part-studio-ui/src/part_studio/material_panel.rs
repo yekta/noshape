@@ -609,7 +609,7 @@ impl PartStudioView {
             } else {
                     crate::ui_script::mark(h_flex().id("mat-picker"), || "dropdown:Material".into())
                         .debug_selector(|| "mat-picker".into())
-                        .h(px(34.))
+                        .h(noshape_ui::item_height(34.))
                         .pl(noshape_ui::spaced(11.))
                         .pr(noshape_ui::spaced(10.))
                         .border_1()

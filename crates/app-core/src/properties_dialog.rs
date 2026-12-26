@@ -999,7 +999,7 @@ fn check_row_mixed(id: impl Into<ElementId>, text: impl Into<SharedString>, on: 
                 .border_color(if on { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_control() })
                 .bg(if on { noshape_ui::role::accent_fill() } else { noshape_ui::role::surface_panel() })
                 .when(mixed, |d| d.child(div().w(px(8.)).h(noshape_ui::strong_line()).bg(noshape_ui::check_ink(noshape_ui::role::surface_panel()))))
-                .when(on && !mixed, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(noshape_ui::glyph_step(11.)).text_color(noshape_ui::check_ink(gpui_kit::rgb_static(0xffffff)))))
+                .when(on && !mixed, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(noshape_ui::glyph_step(11.)).text_color(noshape_ui::check_ink(noshape_ui::role::text_on_accent()))))
                 .map(|d| noshape_ui::check_frame(d, on)),
         )
         .child(text)

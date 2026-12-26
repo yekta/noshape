@@ -5882,7 +5882,7 @@ impl PartStudioView {
                                             if noshape_ui::floating() {
                                                 return crate::os_ui::query_x(d);
                                             }
-                                            d.size(noshape_ui::length::glyph_lg()).mr(noshape_ui::spaced(4.)).rounded(noshape_ui::round()).bg(noshape_ui::role::border_divider()).flex().items_center().justify_center().child(crate::ui::glyph("ui-clear", 7., gpui_kit::rgb_static(0xffffff)))
+                                            d.size(noshape_ui::length::glyph_lg()).mr(noshape_ui::spaced(4.)).rounded(noshape_ui::round()).bg(noshape_ui::role::border_divider()).flex().items_center().justify_center().child(crate::ui::glyph("ui-clear", 7., noshape_ui::role::text_on_accent()))
                                         })
                                         .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                                             this.set_filter("", window, cx);
@@ -6657,7 +6657,7 @@ impl PartStudioView {
             .child(
                 noshape_ui::narrow_header()
                     .child(div().flex_1().text_color(pal.text).child(title))
-                    .child(div().id("folder-ok").map(|d| noshape_ui::accept_box(d, false, false)).cursor_pointer().child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., gpui_kit::rgb_static(0xffffff)))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.commit_folder_prompt(window, cx))))
+                    .child(div().id("folder-ok").map(|d| noshape_ui::accept_box(d, false, false)).cursor_pointer().child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., noshape_ui::role::text_on_accent()))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.commit_folder_prompt(window, cx))))
                     .child(div().id("folder-cancel").map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., noshape_ui::role::text_refused()))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                         this.folder_prompt = None;
                         let fh = this.focus.clone();
@@ -8917,7 +8917,7 @@ fn drag_pill(at: Point<Pixels>) -> gpui_kit::Div {
         .text_size(noshape_ui::text_step(14.))
         .line_height(noshape_ui::text_line(21.))
         .font_weight(noshape_ui::medium())
-        .text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff)))
+        .text_color(noshape_ui::on_accent(noshape_ui::role::text_on_accent()))
         .map(|d| noshape_ui::drag_pill(d, false))
 }
 
