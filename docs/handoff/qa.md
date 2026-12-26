@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-26 00:28)
+# QA handoff (agent qa; current state only, updated 2026-12-26 01:45)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,21 +7,41 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (12-26 00:28 UTC)
+## RESUME HERE (12-26 01:45 UTC)
 
-**THE 05:00 CUT (lead 12-25 23:5x).** bool's stack is on main (6522ac040e, 23:43). The commit to check is the main with bool's d85c5a4b (2175fb83's fix) as soon as it lands; the fallback is a checked build from before the stack. **About 03:30: red or unchecked to the lead, one line each** (timer qa-alarm-0320). 01:43 (qa-alarm-0145): if a gate or bool's jobs still need vibe2, stop unit qa-nightly and tell the lead.
-- **Before the stack (fallback):** 89fd1dede8 (vibe2 app main89fd1ded) and 6220c58422 (spark app main6220c584; also has OCCT 0047, the standoffs fix, the Restore toast). On 6220c584: sectline t1 and t2 play to the end, 78 of 82 states each, only DRW-SECTION-CUT-TO-LINE and TAKE-DRW-HELD-FRAME; 13 of 17 newer takes as live, 2 known, 2 played again (hm1224-asm-dialoghover--t2 s45: live 20, ours 10; hm1224-dimfil--t1 s471, a tooltip's second line). Tooltips ok (78df506c). Title bar and shadows ok (8918c6a8). Shell picks of 4b11d03b (same model code): unit qa-picks-4b11d03b, then qa-afterpicks.
-- **c2-config-parts-sprockets outwards, Error -> over 120 s: load, not code.** Side by side by CPU time (tmp-em/sprocpu.txt): 77.7 and 97.1 s old, 78.0 and 91.4 s new.
-- **Tooltips (the lead's open question): load, not code.** 24 films in turns, 89fd1dede8 against bba84258 (the stack and the focus ring): medians 467/496 ms, with a small 3D view 467/459, the slowest alike (compat/bba84258-tipab.txt). Every candidate the same way: `bin/tipab.sh <old app> <new app> 6 <name>` as a unit (top priority; NOSHAPE_PERF_SCALE=0.2 for the second set; the old app: vibe2 main89fd1ded). A candidate that comes late alone: find the commit, tell psui and the lead at once.
-- **The lead 00:1x:** d85c5a4b is expected on main at about 01:30; if the landed code is the same as my build's, its results count, else only what the diff touches. If my spark ticket (Classic) hasn't started by 02:30, tell the lead. At 03:30 also name the one commit I'd cut.
-- **In for d85c5a4b so far:** 12 timing rows ok, britatap's Shell alone as v0.4.115, the 16 first Shells by body as on 4b11d03b. In for 4b11d03b (the fallback's model code): 1,688 picks 0 worse, 0 other bodies; 43 + 14 + 11 fillet and Shell picks 0 worse.
-- **The stack:** all that makes parts is measured on d85c5a4b itself (kernel, brep and model-core as main will have them; compare with `bin/samekern.sh d85c5a4b <candidate>`; core-chainv 1c67282d and core-stand d10c63c2 in the queue change it again: then only what they touch). Its Mac CLI builds in my ticket on ymini (walk/ab5.py builds first, **put ab5-real.py back afterwards**), unit qa-d85copy brings it to ymini2, qa-picks-d85c5a4b runs its 1,688 picks; Linux CLI and private documents: qa-clis-d85c5a4b, qa-priv-d85c5a4b; every corpus Ok -> Error: qa-compat-d85c. Feature times and MACDIFF: qa-mac-d85c5a4b (ymini's queue). walk/ab5.py is back by itself (abymini.sh copies it).
-- **spark:** my next two tickets build main f69f5635 (stack, focus ring) and check Classic against v0.4.115 (first112, rest1, rest2), the section loop and the rest of b7's takes: unit qa-cut5b, results suites/oldlook/f69f5635-*.txt, compat/f69f5635-drawloop.txt, suites/main1224/f69f5635-b7.txt. qa-aftermiss and qa-edgeshort2 behind them. qa-loop115's and qa-baseC's alerts mean nothing now.
-- Afterwards: start qa-compat-loop again (`systemd-run --unit qa-compat-loop … bin/compat-loop3.sh 0.4.115`), restC's play for v0.4.113 (qa-baseC) queued anew, `python3 bin/first114.py`.
-- Candidate: `bin/start116.sh check`, then `bin/start116.sh <sha>`; the old look first. After the release: three installs, `bin/updfrom.sh <new> 0.4.114`, `bin/drwexportrel.sh <new> 0.4.115`.
+**THE 05:00 CUT. At 03:30 send the lead: red, unchecked (one line each), and the ONE commit to cut.** Timer qa-alarm-0320 reminds. Two candidates (both are my local merges, never pushed; refs in this repo):
+| | what it is | cut it when |
+|---|---|---|
+| **A: main** | trial **45ed2e2c8b** (refs/qa/trial0126) = main 54ba93835d + core-stand (on main since as 9fd0f130e1) + bool d85c5a4b + core-chainv 1c67282d + psui's arrow fix 4c6c9b74 | core's checks clean by 03:30 and all four are on main. First `bin/samekern.sh 45ed2e2c <main>`: must say SAME; else rerun what differs. Look at what else landed (look-panels, 776dfea9, skasm-next, look-notes are queued: interface) |
+| **B: branch** | trial **5f8c9be372** (refs/qa/branch0126) = f2ccdcfb6e + bool's three commits (d85c5a4b on top) + 4c6c9b74 | A isn't clean or not through. The lead makes the branch. Counts as covered once Mac against Linux of d85c5a4b is through (the corpora are), and arrow presses and drawing takes too |
+- If f2ccdcfb weren't good either: 89fd1dede8 with the same fixes. **6220c584 is out** (it has psui's faulty jump fix 7c6a4d8094, also in all later main; mended by 4c6c9b74).
+
+**B makes parts exactly as d85c5a4b (samekern SAME). Done on d85c5a4b, against v0.4.115, all clean:** 1,688 Shell picks 0 worse, 0 other bodies (8 over 120 s on the busy Mac: 52 to 115 s of CPU, as v0.4.115, tmp-em/slow8cpu-*.txt; the lead settled them); 12 timing rows; 4,288 features 0 slower, 253 documents 0 Ok to Error; private documents the same; corpora 196 documents, 4,580 features, 0 Ok to Error; network folder 7 of 7; hat15 against 0.4.43 as before.
+**Shell.cpp and the Boolean are the same in A**, so the Shell picks count there too; core changed io.cpp, blend_section.rs, cusp_blend.rs, detail.rs.
+
+**Runs under way (all systemd units here, results in files, alerts in /tmp/lead/qa-alerts, read up to line 3192):**
+| unit | proves | result |
+|---|---|---|
+| qa-mac-d85c5a4b | B: Mac against Linux (ymini's queue) | alert "MACDIFF d85c5a4b"; compat/mac |
+| qa-clis-trial | A's Mac CLI, first on ymini after skasm-edgemid's run (pid 692 there, about 02:00), slotq 1798248290.57724; Linux CLI done 01:40 | compat/abmac-build-45ed2e2c8b.log |
+| qa-fil-trial (bin/trialfil.sh) | A: core's fillet picks (candfil.sh), then the 43 picks, on ymini2 | compat/refix-45ed2e2c-*.txt; known: 2 on c2-rib-wrap, linear-rail and neg972 other bodies as on 4b11d03b |
+| qa-mac-trial | A: rows, feature times, Mac against Linux | compat/featspeed/45ed2e2c.txt |
+| qa-priv-trial | A: private documents | compat/45ed2e2c-priv.txt |
+| qa-compat-trial (bin/compat-ready.sh = compat-check.sh with the finished CLI) | A: all corpora, vibe2's slot, nice 19, 4 lanes (6 once bool's fix is on main) | compat/45ed2e2c.txt, -status.jsonl |
+| qa-sparkbuild | B's app on spark (cargo build pid 3320595, started 01:43). **If it fails tell the lead before queuing another** | spark ~/keep/qa/apps/main5f8c9be3 |
+| qa-triadcand | the arrow presses on that app, by itself | compat/triad-main5f8c9be3.txt |
+| spark slot ticket 1798233830918056355.1069986 (loopplay.sh, first in line; the lead checks at 02:15 that it started), watched by qa-cut5b | B: psui's drawing takes and newer takes + section line loop, then Classic part 3 (rest2.list, 98 takes with all drawing ones) | suites/main1224/5f8c9be3-b7.txt, compat/5f8c9be3-drawloop.txt, suites/oldlook/5f8c9be3-rest2.txt |
+- **okerr.py** finds no 0.4.115 column in compat/rel-0.4.115-status.jsonl; each candidate's own status file holds both sides: compare those, feature lists by position (names repeat: "Instructions").
+- **Order for core's checks if time is short (lead):** fillet picks and Ok to Error, then times, then corpora. On spark: app, drawing takes and arrow presses must be through; Classic part 3 may stay open.
+- **Arrow presses** (`bin/triadcheck.sh <app on spark>`, 40 + 40 real presses): once lit 40 of 40 or red (first repeat on an idle spark); right after arriving at least 21 of 40, which is v0.4.115 (all 20 jumps right, 19 of 20 glides miss; ticket TRIAD-PRESS-BEFORE-LIT). psui wants the numbers too, and sends the sha once 4c6c9b74 is on main.
+- **Classic, main f69f5635 against v0.4.115:** part 1 no change (18 of 18 plane clicks), part 2: 14 pictures off by 1 to 4 pixels (hole callout reads as live; CLASSIC-BRANCH-ICON-PIXEL). The lead: don't hold. `python3 bin/classicread.py <part> oldlook-<sha8>` tells real changes from what varies in one version.
+- **Tooltips:** load, not code, accepted. On the candidate 6 films each against 89fd1dede8, here, nothing else on vibe: `bin/tipab.sh <old app> <new app> 6 <name>` as a unit.
+- **Candidate:** `bin/start116.sh check`, then `bin/start116.sh <sha>`. Timers qa-cut-0345/-0450 run cut-auto.sh: `compat/cut-defer` holds them back if they collide (remove it before cand1225.sh's verdict). After the release: three installs, `bin/updfrom.sh <new> 0.4.114`, `bin/drwexportrel.sh <new> 0.4.115`.
+- qa-nightly was stopped 01:42 (SCORE says why): arm it again for 12-27. qa-compat-loop is stopped: start again after the cut (`systemd-run --unit qa-compat-loop … bin/compat-loop3.sh 0.4.115`), restC's play for v0.4.113 (qa-baseC) queued anew, `python3 bin/first114.py`. Private documents of 4b11d03b never ran (not needed any more).
+- qa-loop115's and qa-baseC's alerts mean nothing now; qa-aftermiss and qa-edgeshort2 wait on spark behind the release ticket.
 
 **v0.4.115 is out (12-25 22:54:15) and GO on all three systems.**
-Alerts read up to line 3166 of /tmp/lead/qa-alerts; the waiter is bin/wait5.sh. In Bash calls never `rm` with a variable in the path.
+The waiter is bin/wait5.sh (run in the background, one at a time). In Bash calls never `rm` with a variable in the path. Take every time from `date -u`.
 
 **Order (lead 20:3x):** v0.4.115's installers before everything else once they are up, then restC, the 49 older takes. The lead passed the new tickets on to psui and skasm.
 
@@ -52,12 +72,6 @@ ymini2 qa-cut is a link to qa-cut-keep (mac-prune.sh skips links).
 | bodies of the 84 changed fillets | only neg972 open; the new Shell (cf-transform-pattern) is right |
 | slower refusals alone, five times | extension-spring 0.06 -> 0.31, crash957 0.03 -> 0.25, screws 0.50 -> 1.17 s |
 | feature times, 4288 features (Mac) | 1 slower: cli-draft-hang Fillet 4 |
-
-**Running:** the picture compare of main **1844be5804** (29 commits with app code since b1e3f689: psui, skasm's stack, core's wide chamfer), unit qa-look-main (bin/lookmain.sh builds the app on vibe2, then lookv3.sh; result suites/oldlook/1844be58.txt). v0.4.113's 336 pictures are complete. hostv3.py runs at most two apps while vibe2's load is over 40 (the lead). No new timings on vibe2 until its two land checks are done. **The results below are b1e3f689's; core's e7e1591b4e (chamfer) came later and is only checked with the candidate.**
-
-**vibe2's slot:** look-base again5 and again6.sh, bool's two; the older takes only after the cut.
-- **72 older takes:** stopped, 13 or more have results. After the cut: `bash ~/keep/qa/againslot.sh` on vibe2 queues what is left (needs left.list), then start bin/againread.sh (unit qa-againread) -> suites/main1224/fb6ed549-again.txt.
-- qa-nextapp (main's app once the takes are through) is stopped too: the candidate's app comes from lastround.sh.
 
 **For the candidate:** `bin/start114.sh check`, then `bin/start114.sh <full sha> <CI run>` (v0.4.113 as baseline; cand1225.sh, last113.sh, lookv3.sh). At 07:08 only the look pictures were missing. ymini2's Shell pick set is rebuilt (qa-cut/qa-shells, 55 documents, 1688 picks). New takes on main since v0.4.113: suites/main1224/new-1225.list (42), not played. compat okerr against rel-0.4.113-status.jsonl (complete, 0 against v0.4.112). Since 09:09 start114.sh also starts qa-cand43-<s> (core14, slow11, never43 with 300 s, sizes) and lastround.sh plays new-1225.list first. `check` says BASELINE ready (09:12).
 - The candidate must be built after 07:25 (0043-0046).
