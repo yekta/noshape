@@ -7,22 +7,23 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-26 21:12 UTC)
+## RESUME HERE (2026-12-26 22:05 UTC)
 
-**The lead's order (21:12):** in the land queue: design's look switch fix (P0, 06b0c6f1), then one batch with psui's three small fixes, look's pages (efcc6da1) and design's rail fix (aaa12dc4). Later perhaps psui's BOM (by 22:15) and bool's SHELL-NUTS-MEMORY (queued by 00:20). H and core's one-sided fillet foot are not in tonight's cut. **Round 1 as soon as the P0 fix and the batch are on a green main, otherwise by 22:30 on what is there.** On vibe2 bool's parts go ahead of Classic's; if Classic can't end by 03:30, play what covers the most first and name the rest. Messages to the lead only for a P0/P1 or a finished round.
+**The lead's order (21:12, 21:42):** round 1 on the first green with 6f548acc4f; the candidate comes after 01:00, verdict by 04:30. For round 2 perhaps psui's BOM and bool's SHELL-NUTS-MEMORY (queued by 00:20). H and core's one-sided fillet foot are not in tonight's cut. bool's parts go ahead of Classic in vibe2's slot; if Classic can't end by 03:30, play the takes that cover the most first and tell the lead what stays unplayed. If ymini can't hold all its checks in round 2, say which move before 01:00. Message the lead only for a P0/P1 or a finished round.
 
-**1. P0 NEW-LOOK-SWITCH-EMPTIES-VIEW (design):** in New, part, assembly, drawing and open sketch go empty, with real clicks too; Classic brings each back. qa-fixgreen waits for the fix on a green, plays the seven switch takes both ways and the clicks in Preferences on vibe2 -> /root/qa-scratch/newlook/fixtest.txt. Expected to differ: only asm "Classic again" (LOOK-SWITCH-ROW-HOVER-STAYS, P3). If design takes the choice out instead (by 22:45), check that Preferences no longer shows it.
-**2. Round 1:** alert "qa cut round 1: READY" (qa-round1ready) or 22:25 ("ROUND 1 DUE") -> `bash bin/start118.sh check`, then `bash bin/start118.sh <full sha>`. It starts every check, lastround118.sh (takes: new118 92, mustA 71, ue470 30, mustB 83, about 4 h on spark, against base-0.4.117.txt) and Classic in full (lookv4.sh). Round 2: `ONLY=<lists>` for the takes, compat/cut-pin on the candidate.
-**3. Classic, app 73b120b1:** parts 2 and 3 of 6 in vibe2's slot; part 2 has nothing that counts: prefs-shortcuts-tabs differs because the page is longer by the Look choice and scrolls 234 px further, the rest is known pixels. Parts 1, 4, 5 and 6 end at once when round 1's lookv4.sh starts on its newer build (vibe2 ~/keep/qa/look-newest); each part of that one covers every area.
-**4. Dark and small window (1280 x 800) are through:** faults NEW-LOOK-DARK-DIMENSION-BUTTON and NEW-LOOK-TALL-DIALOG-OVER-TABS (both P2, design, next cut).
-**5. Still to look at:** rail fix and whole split buttons: each rail button twice in one place, light and dark; the filled button with its menu open in a part, a drawing and an assembly. Then close NEW-LOOK-RAIL-MOVES-UNDER-POINTER. Cube pieces hovered and clicked, look's pages, BOM takes once on main.
+**1. Round 1 runs since 21:54 on 6f548acc4f** (units qa-*-6f548acc, started with FORCE=1 because v0.4.117's fillet picks weren't done: compare them afterwards). Passed so far: drawing loop, tooltips, clippy.
+**2. New look, what landed at 21:40:** rail closed (railcheck.sh, trial on the old build finds the fault). Split buttons: whole button filled, arrow darker, in a drawing and in sketches; an assembly has none; the Part Studio's own toolbar: newlook/split2.txt. Compare and versions pages and psui's three fixes: 18 takes in classic, light, dark and 1280 x 800 (bin/newfirst.sh, newlook/nf1.txt; waits while vibe2's load is over 60). Apply named position's message has no take: check it by itself.
+**3. Still to look at in the new look:** cube pieces hovered and clicked, look's other pages, dividers touching a card, BOM takes once on main.
+**4. Closed:** NEW-LOOK-SWITCH-EMPTIES-VIEW. Open for the next cut: NEW-LOOK-DARK-DIMENSION-BUTTON and NEW-LOOK-TALL-DIALOG-OVER-TABS (P2, design), LOOK-SWITCH-ROW-HOVER-STAYS (P3).
+**5. Classic of 73b120b1 (stopped, replaced by round 1's):** nothing that counts. Expected in every later build: prefs-shortcuts-tabs and prefs-shortcut-edit-confirm (the page is longer by the Look choice, so it scrolls further), doc-tm-sort-type 1 px.
 
 | running | unit | result |
 |---|---|---|
-| Classic of 73b120b1, above | qa-switchgreen | suites/oldlook/73b120b1.txt |
-| the look switch's fix, above | qa-fixgreen | alert "look fix" |
-| v0.4.117's CLI on spark, then its fillet picks in two tickets | qa-sparkold117 | then `start118.sh check` must say BASELINE ready |
-| first Shells by body on ymini2, v0.4.117's CLI, for the memory | qa-y2mem | ymini2 agents/qa-cut/peakmem.log, must stay under 5 GB |
+| round 1 | qa-*-6f548acc | alerts "6f548acc", compat/6f548acc*.txt |
+| new look first | qa-newfirst, qa-partsplit | newlook/nf1.txt, split2.txt |
+| v0.4.117's fillet picks on spark, two tickets | qa-sparkold117 | then `start118.sh check` must say BASELINE ready |
+
+First Shells on ymini2 take 2.2 GB at most (limit 5 GB).
 
 **The two Macs:** /root/qa-scratch/mac2 holds the second Mac's name (`ymini2` again; 16 scripts read it). Shell picks, shapes, knurls and Boundary surfaces run on ymini2; features, times and macOS install and update on ymini; fillet picks on spark (sparkpicks.sh). Programs there are started by full path, else memguard.sh doesn't see them. `bash bin/start118.sh <full sha>` starts a whole round.
 On waking: `date -u`, `tail -n +3429 /tmp/lead/qa-alerts | cut -c1-200`, keep one `bash bin/wait5.sh <units>` waiting.
