@@ -3812,7 +3812,8 @@ fn add_imported_files(d: &mut DocModel, read: Option<Vec<(String, std::io::Resul
     }
     let Some((id, file)) = last else { return };
     let me = cx.entity().downgrade();
-    d.info_with_link(format!("{file} has been imported."), "Open document", 35, move |_, cx| {
+    // Live import-toast-1122: green, gone by itself after 5 s.
+    d.success_with_link(format!("{file} has been imported."), "Open document", 5, move |_, cx| {
         let _ = me.update(cx, |_, cx| cx.emit(DocEvent::Ui(noshape_ops::UiRequest::ActivateTab(id))));
     }, cx);
 }

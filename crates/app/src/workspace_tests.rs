@@ -670,7 +670,8 @@ fn imported_plain_files_are_read_in_the_background_and_a_missing_one_says_so(cx:
     let at = after.iter().position(|n| n == "C").unwrap();
     assert_eq!(after.get(at + 1).map(String::as_str), Some("photo.png"), "{after:?}");
     assert_eq!(after.len(), before.len() + 1, "{after:?}");
-    assert!(doc.read_with(cx, |d, _| d.notice_link("photo.png has been imported.").is_some_and(|l| l.label == "Open document")));
+    let toast = doc.read_with(cx, |d, _| d.notice_link("photo.png has been imported.").map(|l| (l.label.to_string(), l.kind, l.stays)));
+    assert_eq!(toast, Some(("Open document".to_string(), Some(crate::os_ui::BubbleKind::Success), std::time::Duration::from_secs(5))));
     let errors = errors.borrow();
     assert!(errors.len() == 1 && errors[0].starts_with("Import failed: gone.pdf could not be read"), "{errors:?}");
     let _ = std::fs::remove_dir_all(&dir);
