@@ -1,0 +1,118 @@
+noshape (patch 0050): two polygons are compared with each segment's box made once (they were made anew for every pair),
+and noshape's kernel can bound the work (noshape_curve_work, weak default as 0008): two pcurves that run beside each other
+along a wavy stretch are cut up ten levels deep, 35 s in one loft's offset (SHELL-REFUSAL-SOONER).
+--- a/src/ModelingAlgorithms/TKGeomAlgo/Intf/Intf_InterferencePolygon2d.cxx
++++ b/src/ModelingAlgorithms/TKGeomAlgo/Intf/Intf_InterferencePolygon2d.cxx
+@@ -23,6 +23,40 @@
+ #include <Precision.hxx>
+ #include <Standard_Integer.hxx>
+ #include <NCollection_List.hxx>
++#include <Standard_Failure.hxx>
++
++#include <vector>
++
++// noshape (patch 0050): whether the caller's bound for this work is spent (noshape's kernel, shell.cpp; weak default
++// as 0008), a step being two segments that lie within each other's deflection.
++extern "C" int noshape_curve_work(int theSteps);
++#if defined(__GNUC__)
++extern "C" __attribute__((weak)) int noshape_curve_work(int)
++{
++  return 0;
++}
++#endif
++
++// The segments' boxes, each made once instead of for every segment of the other polygon.
++static std::vector<Bnd_Box2d> segmentBoxes(const Intf_Polygon2d& thePolygon, const double theGap)
++{
++  std::vector<Bnd_Box2d> aBoxes(thePolygon.NbSegments());
++  gp_Pnt2d               aBeg, anEnd;
++  for (size_t i = 0; i < aBoxes.size(); i++)
++  {
++    thePolygon.Segment(static_cast<int>(i) + 1, aBeg, anEnd);
++    aBoxes[i].Add(aBeg);
++    aBoxes[i].Add(anEnd);
++    aBoxes[i].Enlarge(theGap);
++  }
++  return aBoxes;
++}
++
++static void countWork(const int theSteps)
++{
++  if (noshape_curve_work(theSteps) != 0)
++    throw Standard_Failure("noshape: stopped");
++}
+ 
+ // Angular precision (sinus) below that value two right segments
+ // are considered as having a potential zone of tangency.
+@@ -142,12 +176,13 @@
+                                               const Intf_Polygon2d& Obje2)
+ {
+   Bnd_Box2d bSO;
+-  Bnd_Box2d bST;
+ 
+   int    iObje1, iObje2, n1 = nbso, n2 = Obje2.NbSegments();
+   double d1 = Obje1.DeflectionOverEstimation(), d2 = Obje2.DeflectionOverEstimation();
+ 
+   gp_Pnt2d p1b, p1e, p2b, p2e;
++
++  const std::vector<Bnd_Box2d> aBoxes = segmentBoxes(Obje2, d2);
+   for (iObje1 = 1; iObje1 <= n1; iObje1++)
+   {
+     bSO.SetVoid();
+@@ -157,15 +192,13 @@
+     bSO.Enlarge(d1);
+     if (!Obje2.Bounding().IsOut(bSO))
+     {
++      countWork(n2 / 256);
+       for (iObje2 = 1; iObje2 <= n2; iObje2++)
+       {
+-        bST.SetVoid();
+-        Obje2.Segment(iObje2, p2b, p2e);
+-        bST.Add(p2b);
+-        bST.Add(p2e);
+-        bST.Enlarge(d2);
+-        if (!bSO.IsOut(bST))
+-        {
++        if (!bSO.IsOut(aBoxes[iObje2 - 1]))
++        {
++          Obje2.Segment(iObje2, p2b, p2e);
++          countWork(1 + myTZones.Length() / 16);
+           Intersect(iObje1, iObje2, p1b, p1e, p2b, p2e);
+         }
+       }
+@@ -178,12 +211,13 @@
+ void Intf_InterferencePolygon2d::Interference(const Intf_Polygon2d& Obje)
+ {
+   Bnd_Box2d bSO;
+-  Bnd_Box2d bST;
+ 
+   int    iObje1, iObje2, n = Obje.NbSegments();
+   double d = Obje.DeflectionOverEstimation();
+ 
+   gp_Pnt2d p1b, p1e, p2b, p2e;
++
++  const std::vector<Bnd_Box2d> aBoxes = segmentBoxes(Obje, d);
+   for (iObje1 = 1; iObje1 <= n; iObje1++)
+   {
+     bSO.SetVoid();
+@@ -193,15 +227,13 @@
+     bSO.Enlarge(d);
+     if (!Obje.Bounding().IsOut(bSO))
+     {
++      countWork((n - iObje1) / 256);
+       for (iObje2 = iObje1 + 1; iObje2 <= n; iObje2++)
+       {
+-        bST.SetVoid();
+-        Obje.Segment(iObje2, p2b, p2e);
+-        bST.Add(p2b);
+-        bST.Add(p2e);
+-        bST.Enlarge(d);
+-        if (!bSO.IsOut(bST))
+-        {
++        if (!bSO.IsOut(aBoxes[iObje2 - 1]))
++        {
++          Obje.Segment(iObje2, p2b, p2e);
++          countWork(1 + myTZones.Length() / 16);
+           Intersect(iObje1, iObje2, p1b, p1e, p2b, p2e);
+         }
+       }
