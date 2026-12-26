@@ -96,6 +96,7 @@ tokens! {
         select: SelectLook,
         start: StartLook,
         empty: EmptyLook,
+        version_graph: VersionGraph,
         progress: ProgressLook,
         tooltip: TooltipLook,
         view3d: View3d,
@@ -1564,6 +1565,28 @@ tokens! {
         ghost: Color,
         /// Its part of the result, laid over the shading.
         part: Color,
+    }
+}
+
+tokens! {
+    /// The lines and dots beside the versions in the history.
+    VersionGraph {
+        /// The open workspace's line.
+        line: f32,
+        /// The other workspaces' lines, and those between two workspaces.
+        line_other: f32,
+        /// A version's dot: its radius.
+        version: f32,
+        /// A change's dot: its radius.
+        change: f32,
+        /// The dot of Start, and of the point a branch came from: its radius.
+        start: f32,
+        /// The ring of a workspace's newest state: its outer radius.
+        workspace: f32,
+        /// The hole in that ring: its radius.
+        hole: f32,
+        /// The bar under Start: how thick it is.
+        bar: f32,
     }
 }
 
