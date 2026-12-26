@@ -1,25 +1,31 @@
-# design: current state (2026-12-26 01:32 UTC)
+# design: current state (2026-12-26 02:25 UTC)
 
 **Output rule (lead)**: at most 40 lines per command, cut to 160 characters (`| cut -c1-160 | head -40`), only the lines of a file needed.
 
-## STATE 2026-12-26 02:09 UTC (newest; wins over what follows)
-- **Screens** = `a3107ac315` (`parked/design-screens`, noshape-wt/design-ui, clean; also in `frozen` and copied into `tst3`'s tree on
-  ymini2 while it waited). NOT compiled yet. ring3 (the app on spark, for the pictures) is still `9c4d80129f`.
-- In it: os_menu has a look `choices` (`OsMenu::choice_list()`; Classic = the library popup's numbers: row 26, 2 px apart, text 14, tick 12 at 8,
-  popover_style, 4 px from the button and the window's edge) and os_ui has `choice_button(button, |m, w, cx| …)` (keeps the button's open look).
-  On it: Measure (Part Studio, assembly), thickness/deviation/curvature legends, tolerance kind and precision, environment image, flatten format.
-  `choices` lists give no `ui_state` (as before: live's are browser selects). crates/ui: `menu_row_box`, `menu_row_icon`, `menu_keys`, `key_cap`
-  (one key for `shortcut` and menus). `menu_item` uses them (also in Classic: only gallery and tests use it).
-  os_menu's rows use only `menu_keys` of these so far: its row still has its own `.pl/.pr/.rounded` and its own absolute icon.
-- **Left of the menu piece**: (1) os_menu's row through `menu_row_box`/`menu_row_icon`; (2) the five toolbar carets still on the library's menu
-  (custom_features.rs:243, part_studio/mod.rs:5053, sketch.rs:8174 and :8327, assembly_toolbar.rs:139): they share `fit_tool_menu` and
-  `menu_tool_item` (ui.rs); their Classic numbers are measured from live (tool_list in popup_menu.rs: border #ccc, radius 3, rows 1 px apart,
-  180 wide, 75 % of the window, Chrome's scrollbar), so OsMenu needs a `tools` look with a scrollbar; (3) tests: a choice list drawn in Classic
-  has the same quads as the library's popup (step_tests.rs has one to copy), the Create menu, one right-click menu (names at `menu_columns`,
-  4 px from the button, no hover through); app-core has no ui-test-support, so they go in part-studio-ui and start-ui; (4) fix by-hand.md's
-  list-row search (`byhand.py`: 3 hits is too few), then place by place: Part Studio's popups and the document bar first.
-- Small open picture faults, the by-hand leftovers and the cleanup list of 12-24: `git show ddcef8484e:docs/handoff/design.md`, lines 142-156.
-- Waiting: `tst3` (ymini2), `land1c` (ymini), the four Classic compares and `design-pics` (spark, from 03:00). Neither Mac run had begun.
+## STATE 2026-12-26 02:25 UTC (newest; wins over what follows)
+- **Screens** = `3168214c11` (`parked/design-screens`, noshape-wt/design-ui, clean; also in `frozen` and copied into `tst3`'s tree on ymini2,
+  which still waited: `tst3` compiles this code). NOT compiled yet; syntax, exports and guard pass. ring3 (pictures) is still `9c4d80129f`.
+- **Menu piece is written.** No screen builds on the library's PopupMenu any more. `menu_row_box(row, text, side)`, `menu_row_icon(icon, size,
+  left, row)` (crates/ui/menu.rs) draw os_menu's rows, separators apart, and `menu_item`'s. `tool_menu_row`, `menu_tool_item`, `fit_tool_menu`,
+  `fit_split_menu` are gone. The five toolbar arrows: `os_ui::tool_menu(arrow, group, |m, w, cx| …)` with rows from `ui::tool_item(name, icon,
+  keys)`; `OsMenu::tool_list()` has Classic's numbers (row 32, 1 px apart, icon 6, text 30, min 180, max 500, corner 3, 75 % of the window,
+  Chrome's scrollbar) in one branch of render; in the new look a menu too long scrolls with the kit's scrollbar, tools at 75 % too.
+  `OsMenu::right_click(f)` gives the last row its own right-click menu (added custom features), the list stays open under it; choosing or Esc
+  there closes both (before, Esc closed only the upper one: look at it). `choices` and `tools` give no `ui_state`, as before.
+- Known Classic differences to look for in the compare: a tools menu near the window's right edge (shifted before it is kept inside, not after),
+  a letter key with such a menu open closes it and goes on to the page.
+- **Tests written, never run**: part-studio-ui `classic_menu_tests.rs` (choice list, 3 tools, 16 tools with scrollbar: same boxes and name
+  places as the library's list), `new_look_tests.rs` `a_features_menu_lines_up_and_hides_what_is_under_it`, start-ui `create_and_its_menu` (names
+  in one column, nothing under the menu lights).
+- **by-hand.md** has the better row search (`byhand.py <tree>`: looks at an element's own calls): library menus 0, popups with a shadow and no
+  helper near 30, rows 30. READ in Part Studio: default_tolerances, tolerance popup, degree label, tool search, sm Select other all have their
+  helper; nothing left there but select_item.rs:1995 (Derived's chips). Moved to `list_item` in `3168214c11`: material list, Properties of several
+  parts (row xl), missing annotations. Next: the document bar (workspace.rs 1689, 2463, 3736), assembly_panels.rs:2794 (mass table) and
+  assembly_positions.rs:779, agent_setup.rs:290, custom_tables.rs:320, the filter toggles (assembly_panels.rs:5607, assembly_view.rs:6896,
+  drawing_palette.rs:526). isolate_ui.rs is look's.
+- Small open picture faults and the cleanup list of 12-24: `git show ddcef8484e:docs/handoff/design.md`, lines 142-156.
+- Waiting: `tst3` (ymini2), `land1c` (ymini), the four Classic compares and `design-pics` (spark, from 03:00). None had begun. look-panels is
+  queued again (`95ec121b`), the first size land follows it.
 
 ## STATE 2026-12-26 01:32 UTC (what the part above doesn't change still holds)
 
