@@ -550,6 +550,8 @@ pub struct Viewport {
     last_inside: DVec2,
     /// The hover was cleared by a fast move before a pick said what is under the pointer.
     hover_unconfirmed: bool,
+    /// Where the pointer was when what is lit was picked.
+    hover_at: Option<DVec2>,
     /// The scene's geometry changed since `hover` was picked: its id is said again even when the pick repeats it.
     hover_id_stale: bool,
     /// The geometry changed and its frame isn't sent yet: the pick buffer's ids are the old scene's.
@@ -951,6 +953,7 @@ impl Viewport {
             last_pos: DVec2::ZERO,
             last_inside: DVec2::ZERO,
             hover_unconfirmed: false,
+            hover_at: None,
             hover_id_stale: false,
             ids_behind: false,
             hover_held: false,
@@ -2020,8 +2023,10 @@ impl Viewport {
 
     /// A press while the hover's pick is still under way (right after a jump of the pointer) takes what lies there, never
     /// what was lit before (live2 hm1225-nohover-a/-b): that is lit first. `pick`: what lies there, `None` not known yet.
+    /// A pointer that rests where what is lit was picked made no jump: only the frame it lit is being picked again (a
+    /// press on a triad's arrow as it lit dragged the part instead).
     fn hover_at_press(&mut self, pick: Option<Option<u32>>, cx: &mut Context<Self>) {
-        if self.hover_settled() || !self.pointer_inside {
+        if self.hover_settled() || !self.pointer_inside || self.hover_at == Some(self.last_pos) {
             return;
         }
         self.set_hover(pick.flatten(), cx);
@@ -2035,6 +2040,7 @@ impl Viewport {
             self.hover_held = true;
             return;
         }
+        self.hover_at = id.map(|_| self.last_pos);
         // (After the scene's geometry changed the same id may stand for something else: said again.)
         if self.hover != id || std::mem::take(&mut self.hover_id_stale) {
             self.hover = id;
