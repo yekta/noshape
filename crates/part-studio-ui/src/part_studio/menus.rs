@@ -2489,7 +2489,7 @@ impl PartStudioView {
                     // Live: 46 px from the last inertia row to the dialog's
                     // bottom (the list's 2 px, a 22 px band, the 22 px ? row).
                     .child(body.px(px(0.)).pb(noshape_ui::spaced(23.)))
-                    .child(h_flex().h(px(22.)).px(px(noshape_ui::side_room(4.))).justify_end().child(help())),
+                    .child(h_flex().h(noshape_ui::help_row()).px(px(noshape_ui::side_room(4.))).justify_end().child(help())),
                 self.ui.panels.get("ps-mass"),
             )];
         }
@@ -2698,7 +2698,7 @@ impl PartStudioView {
                 // Live (feel/measure/meas-panel.png): 4 px below the last row a 1 px `#d7d7d7` line over a 21 px
                 // `#eee` band with the ?; 220 × 345 with a distance and its X / Y / Z rows.
                 .child(div().h(px(4.)))
-                .child(noshape_ui::measure_foot(h_flex()).h(px(22.)).px(noshape_ui::spaced(4.)).justify_end().child(help())),
+                .child(noshape_ui::measure_foot(h_flex()).h(noshape_ui::help_row()).px(noshape_ui::spaced(4.)).justify_end().child(help())),
             self.ui.panels.get("ps-measure"),
         )]
     }

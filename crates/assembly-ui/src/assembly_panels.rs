@@ -4092,7 +4092,7 @@ impl AssemblyView {
                 this.ui.checkbox_focus = Some("Replace all instances");
                 cx.notify();
             })))
-            .child(h_flex().h(px(22.)).px(noshape_ui::inset(4.)).justify_end().child(super::props::help_dot()));
+            .child(h_flex().h(noshape_ui::help_row()).px(noshape_ui::inset(4.)).justify_end().child(super::props::help_dot()));
         if !picking {
             return dialog.into_any_element();
         }
@@ -5032,7 +5032,7 @@ impl AssemblyView {
                     ),
             )
             .child(body.pb(noshape_ui::spaced(2.)))
-            .child(h_flex().h(px(22.)).px(noshape_ui::inset(4.)).justify_end().child(super::props::help_dot()))
+            .child(h_flex().h(noshape_ui::help_row()).px(noshape_ui::inset(4.)).justify_end().child(super::props::help_dot()))
             .into_any_element()
     }
 

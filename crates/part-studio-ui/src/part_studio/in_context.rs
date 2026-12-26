@@ -658,7 +658,7 @@ impl PartStudioView {
                         ),
                 )
                 .child(div().px(noshape_ui::inset(3.)).pt(noshape_ui::spaced(5.)).child(field))
-                .child(h_flex().h(px(22.)).justify_end().pr(noshape_ui::inset(4.)).child(help))
+                .child(h_flex().h(noshape_ui::help_row()).justify_end().pr(noshape_ui::inset(4.)).child(help))
                 .into_any_element(),
         )
     }

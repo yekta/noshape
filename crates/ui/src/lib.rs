@@ -531,6 +531,11 @@ pub fn hairline() -> Pixels {
     px(t().size.border)
 }
 
+/// The height of a dialog's last line, which holds only its help mark: an xs item and the least room.
+pub fn help_row() -> Pixels {
+    if floating() { px(t().size.xs.height + t().space.xxs) } else { px(22.) }
+}
+
 /// The height of a row, a field or a button: one of the new look's, `own` in Classic. Lower and higher things keep theirs.
 pub fn item_height(own: f32) -> Pixels {
     let size = &t().size;

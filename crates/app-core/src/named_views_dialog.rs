@@ -179,6 +179,6 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
                     .child(NAME_IN_USE),
             )
         })
-        .child(h_flex().h(px(22.)).justify_end().pr(noshape_ui::spaced(4.)).child(crate::ui::help_mark(0xaaaaaa)))
+        .child(h_flex().h(noshape_ui::help_row()).justify_end().pr(noshape_ui::spaced(4.)).child(crate::ui::help_mark(0xaaaaaa)))
         .into_any_element()
 }

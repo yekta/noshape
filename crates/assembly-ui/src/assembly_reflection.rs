@@ -201,7 +201,7 @@ impl AssemblyView {
             .child(check("arefl-edges", "Show edges", s.show_edges, |r| r.show_edges = !r.show_edges, cx))
             .child(check("arefl-blur", "Blur environment", s.blur, |r| r.blur = !r.blur, cx))
             .child(check("arefl-lock", "Lock environment", s.lock, |r| r.lock = !r.lock, cx))
-            .child(h_flex().h(px(22.)).px(noshape_ui::inset(4.)).justify_end().child(super::props::help_dot()));
+            .child(h_flex().h(noshape_ui::help_row()).px(noshape_ui::inset(4.)).justify_end().child(super::props::help_dot()));
         let picker = self.render_env_picker(cx);
         Some(h_flex().items_start().gap(noshape_ui::spaced(6.)).child(dialog).children(picker).into_any_element())
     }

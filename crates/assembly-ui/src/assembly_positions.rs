@@ -838,7 +838,7 @@ impl AssemblyView {
                             .child(list),
                     ),
                 )
-                .child(h_flex().h(px(22.)).justify_end().pr(noshape_ui::inset(4.)).child(crate::ui::help_mark(0x888888)))
+                .child(h_flex().h(noshape_ui::help_row()).justify_end().pr(noshape_ui::inset(4.)).child(crate::ui::help_mark(0x888888)))
                 .into_any_element(),
         )
     }

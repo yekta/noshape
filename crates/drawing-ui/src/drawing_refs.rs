@@ -481,7 +481,7 @@ impl DrawingEditor {
                     ),
                 )
                 // Live drawing/294: a strip with the help "?" under the button.
-                .child(h_flex().h(px(22.)).justify_end().map(|d| if noshape_ui::floating() { d.mx(noshape_ui::spaced(3.)) } else { d.pr(noshape_ui::spaced(4.)) }).border_t_1().border_color(noshape_ui::seam(noshape_ui::role::surface_band())).bg(noshape_ui::role::surface_panel()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x888888))))
+                .child(h_flex().h(noshape_ui::help_row()).justify_end().map(|d| if noshape_ui::floating() { d.mx(noshape_ui::spaced(3.)) } else { d.pr(noshape_ui::spaced(4.)) }).border_t_1().border_color(noshape_ui::seam(noshape_ui::role::surface_band())).bg(noshape_ui::role::surface_panel()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x888888))))
                 .into_any_element(),
         )
     }

@@ -498,7 +498,7 @@ impl AssemblyView {
                 // Live: two 22 px help rows, the ? in the lower one.
                 .child(body.pb(noshape_ui::spaced(4.)))
                 .child(div().h(px(22.)))
-                .child(h_flex().h(px(22.)).px(px(noshape_ui::side_room(4.))).justify_end().child(help))
+                .child(h_flex().h(noshape_ui::help_row()).px(px(noshape_ui::side_room(4.))).justify_end().child(help))
                 .into_any_element(),
         ];
         let warning_shown = missing && !warning_closed && !overriding;
@@ -639,7 +639,7 @@ impl AssemblyView {
                 .child(crate::os_ui::param_row_plain("Stripe count", d.stripes.clone()))
                 .child(check("azebra-flip", "Flip stripes", flip, |s| s.flip = !s.flip, cx))
                 .child(check("azebra-edges", "Show edges", edges, |s| s.show_edges = !s.show_edges, cx))
-                .child(h_flex().h(px(22.)).px(noshape_ui::inset(4.)).justify_end().child(super::props::help_dot()))
+                .child(h_flex().h(noshape_ui::help_row()).px(noshape_ui::inset(4.)).justify_end().child(super::props::help_dot()))
                 .into_any_element(),
         )
     }

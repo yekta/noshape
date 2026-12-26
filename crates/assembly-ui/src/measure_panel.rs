@@ -293,7 +293,7 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
         .children(result_rows)
         // Live: a 1 px `#d7d7d7` line over a 21 px `#eee` band with the ?.
         .child(div().h(px(6.)))
-        .child(noshape_ui::measure_foot(h_flex()).h(px(22.)).px(side(4.)).justify_end().child(help))
+        .child(noshape_ui::measure_foot(h_flex()).h(noshape_ui::help_row()).px(side(4.)).justify_end().child(help))
 }
 
 #[cfg(test)]
