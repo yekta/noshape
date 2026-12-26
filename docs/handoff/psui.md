@@ -32,6 +32,12 @@ docs/DECISIONS.md (read first; it wins over anything here).
 
 ## NOW (12-26 12:01)
 
+**12:18 12-26, what changed since the list below (this wins):**
+- nx9's first run was red in three tests, all mended: the ordinate snap's test pulled under the 7 px a value needs to move (the test was wrong, not the snap); the tolerance in the text-drag test lines up with its neighbours (test); **a redone drag in the Mate connector dialog lost its placement (ours, `McSession::undo_pick`)**. Clippy was clean.
+- Branches rewritten: next3 = 1ef7cd19c2, next4 = 7ca6af91ca, next5 = ae74aedab1, next6 = 0582e72627. ymini's copy got next4's test file before nx8's turn came, land5 waits for nx8 and lands 7ca6af91ca from psui-uf3 (now detached). nx9 (next6) queued again on ymini2.
+- qa's b11first (main deffe82b, 83 takes): 63 match; none of the other 20 is a fault of ours in the part studio, assembly or drawing screens (sketch ones are skasm's; userflow2 s19 is the player reading the tooltip early; ue470 s153 and asm433 belong to their tickets).
+- Second look, tooltips: every studio has the rule's sweep test (400 ms, then at once), the drawing toolbar too; the list timers left are live's hover delays of the 3D view. **Left to look at: whether a tooltip comes back under an open right-click menu when the pointer rests (os_menu.rs ~1336 has the rule; is it asked everywhere?), then menus and snapping.**
+
 psui-next2 is on main (9474119c). Orders in force: lead 11:59 (v0.4.117 is cut without next3/next4: land them any time once green. For the 05:00 cut of 12-27, queued by 23:00: next3, next4, psui-cyl after its 79 takes and skasm's mate drags, next6 as live2's second takes allow. Then P2 rows of my area, oldest first, and a second look at what the user complained about: snapping, tooltips, menus in both themes. End the turn at 180k; waiting is no reason to end it).
 
 **Branches, one on the other (all on e52ec1d0b5):**
