@@ -2872,7 +2872,12 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             }
         }
     }
-    if (ball || ranges.iter().any(|r| r.2)) && adds.is_empty() && !cuts.is_empty() && !conic_run_on {
+    let walls = if spec.run_on && adds.is_empty() && refaced.is_empty() { super::wall_touch::touched_walls(shape, &chain.iter().map(|c| c.index).collect::<Vec<_>>()) } else { Vec::new() };
+    if !walls.is_empty() {
+        cuts = cuts.iter().map(|t| super::wall_touch::outside_walls(t, &walls, scale)).collect::<FResult<Vec<_>>>()?.concat();
+    }
+    let ball = ball && walls.is_empty();
+    if walls.is_empty() && (ball || ranges.iter().any(|r| r.2)) && adds.is_empty() && !cuts.is_empty() && !conic_run_on {
         let tools: Vec<Shape> = cuts.iter().map(|t| t.shape.clone()).collect();
         let rims = cut_edges.iter().map(|&e| shape.sub_shape(ShapeType::Edge, e)).collect::<Result<Vec<_>, _>>()?;
         let build = if asymmetric(spec) { k::blend_direct_mitred } else { k::blend_direct };
