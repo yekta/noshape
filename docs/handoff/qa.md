@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-26 08:29)
+# QA handoff (agent qa; current state only, updated 2026-12-26 08:55)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,22 +7,21 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-26 08:29 UTC)
+## RESUME HERE (2026-12-26 08:55 UTC)
 
 **v0.4.116 = e69cb64671 is out (05:48), GO on Linux, macOS and Windows.** Its baselines are complete (`bash bin/start117.sh check` says ready): 195 documents on Linux, 0 Ok to Error against v0.4.115 (done 07:40; bool's gate took vibe2's slot at 07:40).
 
-**Lead's list of 07:32 (the 17:00 list closes 12:30, the commit is named about 13:00):**
-1. **First look at main 2c61d0be87** on the Macs against v0.4.116: **nothing worse so far.** Done:
-   - assemblies opened cold: 238 documents, 0 differ, the derived one 4.5 -> 2.2 s;
-   - infento: the same errors, parts and volumes; Studio 1dc32b in turns 20.2, 24.9 against 21.7, 27.2 s; scissor-lift's Move face 2 still over 120 s (core-mf1 isn't in this commit);
-   - fillets: 85 picks, core14, slow11 and the slow refusals as in v0.4.116; first Shells the same bodies.
-   - Shell picks: 1688, 0 worse, 2 newly Ok, 8 other bodies all right. 47 looked slower at load 30 to 65; alone in turns (ymini qa-cut/mf/slow.txt, `python3 tmp-prof/slowalone.py <copy>`) the 39 timed by 08:26 are even, the last 8 are running. The sprockets' "HANG" is a refusal of 71.7 s in both.
-   Running: qa-cand43- (ymini2: 43 picks at 300 s, then sizes), qa-shapes- (252 documents); qa-featspeed- and qa-mactime-0116 wait for ymini's build slot.
-   **Main 11d2a5d62a (core-mf1, Move face's hang):** qa-clis-11d2a5d6 (ymini, queued) -> qa-infento-11d2a5d6 (compat/infento/m11d2-*) and qa-mf-11d2a5d6: 844 new Move faces, 1 mm out and in, compat/mf-m11d2.txt; v0.4.116 has 726 Ok, 116 Error, 2 HANG (cf-transform-pattern). Compare: `python3 tmp-prof/mfcmp.py v116 m11d2`. Then MOVE-FACE-OFFSET-HANGS's row.
-   By hand for the next commit: `systemd-run … bin/infwait.sh <full sha> <tag>` runs infento's studios as soon as the CLI is on ymini2. Single picks alone: ymini qa-cut/fs, onepicks.py with tlock.py.
-   qa-mactime-0116: SCORE's "The Mac" table for v0.4.116 (suites/mac-116/mac-time.json), waits for ymini's slot.
-2. **spark:** qa-verify116 is done (78 of 99 match; 17 rows verified, 9 open with what differs, 97a749f391). qa-verify116b (10 takes: DRW-ESC-ENDS-TOOL, ERR-SEL-RED-ALL-INPUTS; suites/main1224/63a93a01-verify116b.txt) and qa-edgeshort (the short edge take on 9092bc31 = missing, 0f18f2f7 and v0.4.116 = passing; then a line in docs/TESTS.md; tmp-em/edgeshort.txt) wait behind design's compares.
-3. **SPEED-GAMMA and SHELL-HANG-SHELL5-SPEED:** done, causes in the rows (d7f24c2d23): gamma's Boolean 2 spends 58 % on merging faces afterwards, Shell 5 and GPF's Shell 3 two thirds in cutting the wall slabs one by one; the impeller 63 % in fillets. Sampling: ymini qa-cut/prof/prof.py and ch.py.
+**Lead's list (07:32, 08:5x; the 17:00 list closes 12:30, the commit is named about 13:00):**
+1. **MOVE FACE FIRST. MOVE-FACE-CORNER-FAILS (P0) holds the cut:** core-mf1 (962446099b, on main) makes cli-draft-segv's flat face (1.0988, 17.37, -35.2754) fail at 1 and 3 mm; v0.4.116 builds it. Core's fix d8bdeda6 is in the land queue, or both Move face lands come out by 12:15.
+   - qa-mfall-d8bdeda6: its CLI (ymini, queued), then 844 Move faces at 0.1, 1 and 3 mm (compat/mf-d8bd-<size>.txt) and infento with scissor-lift's Move face 2 (compat/infento/d8bd-*). qa-mfbase: v0.4.116 and 11d2a5d6 at 0.1 and 3 mm.
+   - Compare each size: `python3 tmp-prof/mfcmp.py v116-1 d8bd-1` (-0.1, -3). **Fewer faces = worse until core has shown they're right**; cli-draft-segv at 0.1 mm must have v0.4.116's faces (35 out, 39 in). cf-transform-pattern's two faces and scissor-lift's Move face 2 must not hang.
+   - c2-housing-draft, face (0, 0, 0), 1 mm out: 0.31 -> 0.48 s since core-mf1 (nine runs in turns). Core tries by 12:15; if not, it goes in with a ticket of its own (lead 08:5x: only this face; any other Move face 20 % and 0.1 s slower holds). After core's speed fix: 844 at 1 mm again, with times; slower-looking ones alone with tlock and onepicks.py.
+   - If the revert goes in instead, the hangs come back as in v0.4.116: write them down as known. Again on the final commit: `bash bin/mfall.sh <full sha> <tag>` does all of it.
+2. **First look at main 2c61d0be87: nothing worse than v0.4.116.** Opens, infento, 1688 Shell picks, fillets, 322 size picks and feature times (253 documents, 0 slower, 0 Ok to Error) are done. Left: qa-shapes-2c61d0be (252 documents, waits for ymini2's slot).
+   11d2a5d62a: infento the same as v0.4.116; the other 842 Move faces none worse in result.
+   Verified today with v0.4.116's Mac CLI: 25 old speed and suite rows ticked; the November suite lists replaced by MODELS-1222-SHEET-METAL and -CORE. SCORE has the Mac table for v0.4.116 (77 of 84 faster than live).
+3. **spark:** qa-verify116 is done (78 of 99 match; 17 rows verified, 9 open with what differs, 97a749f391). qa-verify116b (10 takes: DRW-ESC-ENDS-TOOL, ERR-SEL-RED-ALL-INPUTS; suites/main1224/63a93a01-verify116b.txt) and qa-edgeshort (the short edge take on 9092bc31 = missing, 0f18f2f7 and v0.4.116 = passing; then a line in docs/TESTS.md; tmp-em/edgeshort.txt) wait behind design's compares.
+4. **SPEED-GAMMA and SHELL-HANG-SHELL5-SPEED:** done, causes in the rows (d7f24c2d23): gamma's Boolean 2 spends 58 % on merging faces afterwards, Shell 5 and GPF's Shell 3 two thirds in cutting the wall slabs one by one; the impeller 63 % in fillets. Sampling: ymini qa-cut/prof/prof.py and ch.py.
 
 **17:00 cut:** `bash bin/start117.sh check`; `python3 tmp-em/mk117.py; python3 tmp-em/mk117b.py`; `bash bin/start117.sh <sha> <CI>`. It starts everything: samekern, corpora (up to 6 processes), private documents on vibe2, Mac against Linux, times, Shell picks, fillets, loopcheck, triadcheck, tooltips, the whole Classic check, the short edge take, asmopen.
 | land | what is checked for it |
@@ -32,7 +31,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 | skasm-asmopen | asmopen117.sh: 237 documents and a synthetic one with derived parts, opened cold by both CLIs: placements, masses, times |
 | bool's 33 s Shell | Shell picks, shapes, times |
 | bool's Linux fix | by hand: linshell117.sh <new cli> <v0.4.116 cli> on vibe2 (three Shells, three times each), Linux times |
-| core-mf1, Move face 2 | by hand: infrun.sh |
+| core-mf1, Move face 2 | by hand: bin/mfall.sh <full sha> <tag> |
 | psui-land1 | triadcheck (an arrow pressed before it is lit), hm1225-boxout-ps, -drw-orddrag, -balloondrag |
 - Takes: must-117 (133, three tickets) first; rest-117 (153 old ones v0.4.116 never played, five tickets) only when must is done before 15:30.
 - Worktree qa-bisect stays until after the cut: clis112.sh, maccand.sh and app-v2.sh build the candidate from it. Then delete it here (2 GB) and on vibe2 (~/agents/qa-bisect, 7 GB).
