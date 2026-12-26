@@ -13,6 +13,7 @@ fn measure_corpus_replay() {
     let Some(dir) = std::env::var_os("NOSHAPE_MEASURE_CORPUS") else { return };
     let mut names: Vec<_> = std::fs::read_dir(&dir).unwrap().filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "brep")).collect();
     names.sort();
+    assert!(!names.is_empty(), "no cases in {}", dir.display());
     let (mut bad, mut ms_old, mut ms_new) = (Vec::new(), 0.0, 0.0);
     for path in &names {
         let Ok(pair) = Shape::from_brep_bytes(&std::fs::read(path).unwrap()) else { continue };

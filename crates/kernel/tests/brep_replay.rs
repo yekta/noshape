@@ -691,6 +691,7 @@ fn brep_corpus_replay() {
     let dir = std::env::var("NOSHAPE_BOOL_CORPUS").unwrap_or_else(|_| "/root/core-scratch/bool-corpus".into());
     let (n, _, bad, report) = replay(Path::new(&dir));
     eprintln!("{report}");
+    assert!(n > 0 || std::env::var_os("NOSHAPE_BOOL_CORPUS").is_none(), "no cases in {dir}");
     assert!(bad.is_empty(), "{} of {n} cases differ:\n{}", bad.len(), bad.join("\n"));
 }
 

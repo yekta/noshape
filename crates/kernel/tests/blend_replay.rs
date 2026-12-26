@@ -124,7 +124,8 @@ fn blend_corpus_replay() {
     for d in &diffs {
         println!("{d}");
     }
-    assert!(n == 0 || diffs.is_empty(), "{} of {n} cases differ", diffs.len());
+    assert!(n > 0 || std::env::var_os("NOSHAPE_BLEND_CORPUS").is_none(), "no cases in {dir}");
+    assert!(diffs.is_empty(), "{} of {n} cases differ", diffs.len());
 }
 
 /// One case both ways, its history records side by side (those only in one):

@@ -1893,6 +1893,7 @@ fn a_hub_seam_cuts_no_blade_root() {
     let root = std::env::var("NOSHAPE_PARITY_MODELS").unwrap_or_else(|_| "/root/parity/models".into());
     let path = std::path::Path::new(&root).join("cf-wiring/imports/6ae9ae35100f83b7021d3619.x_t");
     if !path.is_file() {
+        assert!(std::env::var_os("NOSHAPE_PARITY_MODELS").is_none(), "no {}", path.display());
         return;
     }
     let s = read_parasolid(&path, LengthUnit::Millimeter).unwrap();
