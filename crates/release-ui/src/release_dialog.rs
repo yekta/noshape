@@ -1702,7 +1702,7 @@ impl ReleaseDialog {
                 .text_size(noshape_ui::text_step(13.))
                 .child(n.clone())
                 .when(!read_only, |d| {
-                    d.child(div().id(SharedString::from(format!("rel-person-x-{label}-{n}"))).cursor_pointer().text_color(pal.text_muted).child("×").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    d.child(div().id(SharedString::from(format!("rel-person-x-{label}-{n}"))).cursor_pointer().text_color(pal.text_muted).map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         let list = if approvers { &mut this.approvers } else { &mut this.observers };
                         list.retain(|x| *x != n2);
                         cx.notify();
@@ -3375,7 +3375,7 @@ pub fn open_revision_history(doc: Entity<DocModel>, part_number: String, window:
                     }
                     None => {
                         let item = item.clone();
-                        d.child(div().id(SharedString::from(format!("rh-obs-{k}"))).px(noshape_ui::room(12.)).py(noshape_ui::room(6.)).rounded(px(noshape_ui::t().radius.control)).cursor_pointer().text_size(noshape_ui::text_step(14.)).text_color(gpui_kit::rgb_static(0xffffff)).bg(gpui_kit::rgb(RED)).map(|d| noshape_ui::page_danger(d, true)).child("Obsolete revision").map(|d| crate::ui_script::mark(d, || "button:Obsolete revision".into())).on_click(move |_, window, cx| {
+                        d.child(div().id(SharedString::from(format!("rh-obs-{k}"))).px(noshape_ui::room(12.)).py(noshape_ui::room(6.)).rounded(px(noshape_ui::t().radius.control)).when(noshape_ui::floating(), |d| d.h(noshape_ui::md(0.)).py_0().flex().items_center()).cursor_pointer().text_size(noshape_ui::text_step(14.)).text_color(gpui_kit::rgb_static(0xffffff)).bg(gpui_kit::rgb(RED)).map(|d| noshape_ui::page_danger(d, true)).child("Obsolete revision").map(|d| crate::ui_script::mark(d, || "button:Obsolete revision".into())).on_click(move |_, window, cx| {
                             window.close_dialog(cx);
                             // (Its Obsoletion name starts empty, required: live rel-obsolete.)
                             if let Some(it) = item.clone() {
