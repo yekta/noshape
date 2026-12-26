@@ -2,7 +2,7 @@
 
 ## STATE 2026-12-26 09:29 UTC (newest; wins over what follows)
 
-- **Screens** = `aa0ebfc272` (`agent/design-screens`, `parked/design-screens`, `frozen`) = `e544906a6d` + two commits: Constraint
+- **Screens** = `5966dbc54d` (`aa0ebfc272` + the tool menu's outline) (`agent/design-screens`, `parked/design-screens`, `frozen`) = `e544906a6d` + two commits: Constraint
   manager and Profile inspector as wide as the sketch's dialog (`card_width`; before, a label ran out of the card), sketch
   dimension's tolerance card (`tolerance_card`), Insert DXF / image in line (`form_top`), Variable Studio's type arrow centred,
   note bar on md toggles. Syntax and guard pass; NOT compiled yet: x1 (ymini) and x2 (ymini2) were still queued at 09:28 and
@@ -11,6 +11,10 @@
   `design-scr`). It compares ring6 (`42069188b1`), so what is newer is played again with a build of the current tree: drag,
   tooltips, drawing tables, dimension box, sketch Text, Constraint manager, Insert DXF, tolerance, note bar, variable table.
   spark's folder `design-ui` is in use by the compare: sync a new build there only when all four are through.
+- **Compare 1 of 4 (s2) read at 09:40**: 302 pictures alike, 30 differ in four scenes, all dark. `cl-tool-menu-keys`: real, the split
+  tools' menu had a #cccccc outline instead of the theme's #555555; fixed in `5966dbc54d` (os_menu.rs), so play tool-menu scenes again
+  with the new build, light and dark. `asm-empty-menu-isometric`, `asm-menu-fix-instance`, `asm-show-mates-mode`: large areas of
+  the 3D view, not looked at yet: play again with 3 before calling them timing.
 - **Land** by 12:30 for the 17:00 cut: read each compare as it finishes; clean + tests green -> `stack.sh origin/main <sha>`,
   land.sh. If one of the six commits is the only thing not clean, land the other five. Then tell look (pane_switch, take_out).
 - The lead's three faults (tooltips, drop line, guide line's foot) and the BOM dialog are in the tree; pictures of them wait
