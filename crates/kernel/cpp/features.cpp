@@ -146,7 +146,6 @@
 #include <BRepTools_Modifier.hxx>
 #include <Geom_OffsetSurface.hxx>
 #include <GeomAPI_IntSS.hxx>
-#include <GeomAPI_ExtremaCurveCurve.hxx>
 #include <BRepAdaptor_Curve.hxx>
 #include <GCPnts_UniformAbscissa.hxx>
 #include <gp_Ax3.hxx>
@@ -15850,8 +15849,16 @@ static bool offset_by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_
   return true;
 }
 
-OpOut op_offset_faces(const OcShape& s, const OcShapeList& faces,
-                      rust::Slice<const double> offsets)
+// Throws once this thread's CPU budget is over (run_budgeted's caller names the step).
+static void stop_past_budget()
+{
+  if (t_deadline == nullptr || deadline_now(*t_deadline) <= t_deadline->at)
+    return;
+  t_deadline->hit.store(true);
+  fail_op("over the CPU budget");
+}
+
+static OpOut op_offset_faces_unbudgeted(const OcShape& s, const OcShapeList& faces, rust::Slice<const double> offsets)
 {
   require_non_null(s.shape, "shape");
   if (faces.items.empty())
@@ -15874,6 +15881,7 @@ OpOut op_offset_faces(const OcShape& s, const OcShapeList& faces,
   std::vector<TopoDS_Shape> args{s.shape};
   if (!any)
     return make_result(args, s.shape, nullptr);
+  stop_past_budget();
   // A prism's sides all moved by one distance: its cap's outline offset and extruded again, before OCCT's offset
   // (cf-lighten's Lighten: 4 such offsets, ~10 ms each in MakeOffset).
   const bool same = std::all_of(offsets.begin(), offsets.end(), [&](double o) { return o == offsets[0]; });
@@ -15917,6 +15925,17 @@ OpOut op_offset_faces(const OcShape& s, const OcShapeList& faces,
   }
   HHist h = history_of(args, mo);
   return make_result(args, mo.Shape(), h.get());
+}
+
+OpOut op_offset_faces(const OcShape& s, const OcShapeList& faces, rust::Slice<const double> offsets)
+{
+  OpOut     out;
+  const int r = run_budgeted(blend_budget_seconds(), [&] { out = op_offset_faces_unbudgeted(s, faces, offsets); });
+  if (r == 1)
+    fail_op("offset face took too long");
+  if (r == 2)
+    fail_op("cancelled");
+  return out;
 }
 
 OpOut op_offset_shape(const OcShape& s, double offset, uint8_t join)
@@ -18253,6 +18272,107 @@ OpOut op_join_target_seam_splits(const OcShape& sheet, const OcShape& target)
   return make_result({sheet.shape}, res, hist.get());
 }
 
+// Where two curves meet nearest to `near_to` (halfway between them where they only pass by each other). Searched from
+// there, never over the whole curves: OCCT's global search over two of them didn't end (asm-scissor-lift 404ddb's Move
+// face 2).
+static bool meet_near(const occ::handle<Geom_Curve>& a, const occ::handle<Geom_Curve>& b, const gp_Pnt& near_to, gp_Pnt& out)
+{
+  const occ::handle<Geom_Curve> c[2] = {a, b};
+  auto within = [&](int k, double u) {
+    return c[k]->IsPeriodic() ? u : std::min(std::max(u, c[k]->FirstParameter()), c[k]->LastParameter());
+  };
+  double best_gap = 1e300, best_far = 1e300;
+  auto from = [&](double u, double v) {
+    double x[2] = {u, v};
+    double gap  = c[0]->Value(u).Distance(c[1]->Value(v));
+    for (int step = 0; step < 60; ++step)
+    {
+      gp_Pnt p, q;
+      gp_Vec du, dv;
+      c[0]->D1(x[0], p, du);
+      c[1]->D1(x[1], q, dv);
+      const gp_Vec r(q, p);
+      const double uu = du.SquareMagnitude(), vv = dv.SquareMagnitude(), uv = du.Dot(dv), det = uu * vv - uv * uv;
+      if (uu <= 0 || vv <= 0)
+        break;
+      double s[2];
+      if (det > 1e-12 * uu * vv)
+      {
+        s[0] = (uv * dv.Dot(r) - vv * du.Dot(r)) / det;
+        s[1] = (uu * dv.Dot(r) - uv * du.Dot(r)) / det;
+      }
+      else
+      {
+        s[0] = -du.Dot(r) / uu;
+        s[1] = 0;
+      }
+      bool   closer = false;
+      double f      = 1;
+      for (int halved = 0; halved < 30 && !closer; ++halved, f /= 2)
+      {
+        const double y0 = within(0, x[0] + f * s[0]), y1 = within(1, x[1] + f * s[1]);
+        const double g  = c[0]->Value(y0).Distance(c[1]->Value(y1));
+        if (g < gap)
+        {
+          closer = true;
+          x[0]   = y0;
+          x[1]   = y1;
+          gap    = g;
+        }
+      }
+      if (!closer || gap < 1e-13)
+        break;
+    }
+    const gp_Pnt m((c[0]->Value(x[0]).XYZ() + c[1]->Value(x[1]).XYZ()) / 2);
+    const double away = m.Distance(near_to);
+    const bool   meets = gap <= 1e-7, met = best_gap <= 1e-7;
+    if (meets && met ? away < best_far : gap < best_gap)
+    {
+      best_gap = gap;
+      best_far = away;
+      out      = m;
+    }
+  };
+  GeomAPI_ProjectPointOnCurve pa(near_to, a), pb(near_to, b);
+  const double                u0 = pa.NbPoints() > 0 ? pa.LowerDistanceParameter() : within(0, 0);
+  const double                v0 = pb.NbPoints() > 0 ? pb.LowerDistanceParameter() : within(1, 0);
+  from(u0, v0);
+  if (best_gap <= 1e-7)
+    return true;
+  // From starts spread along each curve's whole length (an unbounded one's within a few times the way to the other).
+  const double reach = 4 * (c[0]->Value(u0).Distance(c[1]->Value(v0)) + near_to.Distance(c[0]->Value(u0)));
+  auto starts = [&](int k, double at) {
+    double lo = c[k]->FirstParameter(), hi = c[k]->LastParameter();
+    if (Precision::IsInfinite(lo) || Precision::IsInfinite(hi))
+    {
+      gp_Pnt p;
+      gp_Vec d;
+      c[k]->D1(at, p, d);
+      const double w = reach / std::max(d.Magnitude(), 1e-12);
+      lo             = std::max(lo, at - w);
+      hi             = std::min(hi, at + w);
+    }
+    std::vector<double> us;
+    for (int i = 0; i <= 32; ++i)
+      us.push_back(lo + (hi - lo) * i / 32);
+    return us;
+  };
+  const std::vector<double> us = starts(0, u0), vs = starts(1, v0);
+  std::vector<gp_Pnt>       q;
+  for (double v : vs)
+    q.push_back(c[1]->Value(v));
+  for (double u : us)
+  {
+    const gp_Pnt p      = c[0]->Value(u);
+    size_t       near_v = 0;
+    for (size_t j = 1; j < q.size(); ++j)
+      if (p.SquareDistance(q[j]) < p.SquareDistance(q[near_v]))
+        near_v = j;
+    from(u, vs[near_v]);
+  }
+  return best_gap < 1e300;
+}
+
 // Faces turned or moved rigidly in place (Move face's tweak): each moved face gets its surface's image, an edge between
 // a moved and a staying face their surfaces' intersection, a vertex on a staying edge that edge's crossing with the
 // moved surface (else where the new edges meet); a bounded B-spline beside a moved face runs on by `ext` so the moved
@@ -18320,6 +18440,7 @@ public:
         nm += is_moved(f) ? 1 : 0;
       if (nm == 0 || nm == fs.Extent())
         continue;
+      stop_past_budget();
       if (fs.Extent() != 2 || BRep_Tool::Degenerated(e))
         return fail("an edge of a moved face isn't between two faces");
       const TopoDS_Face a = TopoDS::Face(fs.First()), b = TopoDS::Face(fs.Last());
@@ -18421,12 +18542,11 @@ public:
       }
       if (cs.size() < 2)
         return fail("a moved vertex has no place");
-      GeomAPI_ExtremaCurveCurve x(cs[0], cs[1]);
-      if (x.NbExtrema() == 0)
+      stop_past_budget();
+      gp_Pnt q;
+      if (!meet_near(cs[0], cs[1], p0.Transformed(t), q))
         return fail("the new edges at a vertex don't meet");
-      gp_Pnt a, b;
-      x.NearestPoints(a, b);
-      points.Bind(v, gp_Pnt((a.XYZ() + b.XYZ()) / 2));
+      points.Bind(v, q);
     }
     // A staying edge whose end moves, on a stretch of an unbounded or periodic curve (an earlier tweak's new edge): the
     // whole curve, trimmed again below (a block's side moved after its top: the top's edges stopped short of it).
@@ -19046,7 +19166,7 @@ bool delete_onto_neighbours(const TopoDS_Shape& solid, const std::vector<TopoDS_
   return no("no valid result");
 }
 
-OpOut op_tweak_faces(const OcShape& s, const OcShapeList& faces, rust::Slice<const double> m)
+static OpOut op_tweak_faces_unbudgeted(const OcShape& s, const OcShapeList& faces, rust::Slice<const double> m)
 {
   require_non_null(s.shape, "shape");
   if (faces.items.empty())
@@ -19071,6 +19191,18 @@ OpOut op_tweak_faces(const OcShape& s, const OcShapeList& faces, rust::Slice<con
   BRepLib::UpdateTolerances(r, false);
   HHist h = modifier_history(s.shape, md);
   return make_result({s.shape}, r, h.get());
+}
+
+// On the blends' CPU budget, as Shell.
+OpOut op_tweak_faces(const OcShape& s, const OcShapeList& faces, rust::Slice<const double> m)
+{
+  OpOut     out;
+  const int r = run_budgeted(blend_budget_seconds(), [&] { out = op_tweak_faces_unbudgeted(s, faces, m); });
+  if (r == 1)
+    fail_op("move face took too long");
+  if (r == 2)
+    fail_op("cancelled");
+  return out;
 }
 
 // `shape`'s faces split along `edges`, each inside its face `hosts[i]` (an index into the shape's faces) with its own curve

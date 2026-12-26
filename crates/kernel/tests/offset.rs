@@ -204,3 +204,34 @@ fn histories_followed_through_two_tweaks() {
     let v = r2.shape.volume().unwrap();
     assert!((v / (0.013 * 0.01 * 0.012) - 1.0).abs() < 1e-9, "{} mm3", v * 1e9);
 }
+
+/// A cone's corner cut away by two planes, both moved together: their edges on the cone are unbounded hyperbolas, and the
+/// corner between them is found from where it was (OCCT's search over the whole curves never ended: asm-scissor-lift
+/// 404ddb's Move face 2).
+#[test]
+fn two_planes_of_a_notch_in_a_cone_moved_together() {
+    let cone = make_cone(&Plane::from_normal(DVec3::ZERO, DVec3::Z), 10.0 * MM, 5.0 * MM, 5.0 * MM, std::f64::consts::TAU).unwrap();
+    let notched = |x: f64, y: f64| cut(&cone, &make_box_corners(mm(x, y, -1.0), mm(20.0, 20.0, 6.0)).unwrap()).unwrap().shape;
+    let s = notched(5.0, 3.0);
+    let walls: Vec<Shape> = s.faces().into_iter().filter(|f| matches!(f.face_surface().unwrap(), Surface::Plane(p) if p.normal.z.abs() < 1e-9)).collect();
+    assert_eq!(walls.len(), 2);
+    for (dx, dy) in [(-0.1, -0.1), (0.3, 0.2)] {
+        let r = tweak_faces(&s, &walls, &Transform::Matrix(glam::DMat4::from_translation(mm(dx, dy, 0.0)))).unwrap().shape;
+        let want = vol_mm3(&notched(5.0 + dx, 3.0 + dy));
+        assert!(r.is_valid() && r.faces().len() == s.faces().len());
+        assert!((vol_mm3(&r) / want - 1.0).abs() < 1e-6, "({dx}, {dy}): {} mm3, not {want}", vol_mm3(&r));
+    }
+}
+
+/// Move face's kernel steps run on the blends' CPU budget: past it an error, and the next one builds.
+#[test]
+fn a_face_move_past_its_budget_fails_and_the_next_one_builds() {
+    let b = make_box_corners(DVec3::ZERO, mm(40.0, 20.0, 10.0)).unwrap();
+    let top = [face_at(&b, |c| c.z > 9.9)];
+    let up = Transform::Matrix(glam::DMat4::from_translation(mm(0.0, 0.0, 2.0)));
+    let late = with_blend_budget(1e-9, || (tweak_faces(&b, &top, &up).err(), offset_faces(&b, &top, 2.0 * MM).err()));
+    assert!(late.0.as_ref().is_some_and(|e| e.to_string().contains("took too long")), "{late:?}");
+    assert!(late.1.as_ref().is_some_and(|e| e.to_string().contains("took too long")), "{late:?}");
+    assert!((vol_mm3(&tweak_faces(&b, &top, &up).unwrap().shape) - 9600.0).abs() < 1e-6);
+    assert!((vol_mm3(&offset_faces(&b, &top, 2.0 * MM).unwrap().shape) - 9600.0).abs() < 1e-6);
+}
