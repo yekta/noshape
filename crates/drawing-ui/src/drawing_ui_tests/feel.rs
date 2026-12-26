@@ -6092,6 +6092,16 @@ fn an_ordinate_value_pulled_out_takes_its_chain_along(cx: &mut TestAppContext) {
     drag_sheet(cx, window, &editor, first[0], [first[0][0], first[0][1] - 6.0], |_| {});
     let by_zero = values(cx);
     assert!(moved(&first, &by_zero, -6.0), "by the zero's value: {first:?} to {by_zero:?}");
+    cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
+    draw(cx, window);
+    // Wherever on the value the press is, its middle goes to the pointer (live hm1225-drw-orddrag3).
+    for off in [2.0, -2.0] {
+        drag_sheet(cx, window, &editor, [value[0], value[1] + off], [value[0], value[1] - 9.0], |cx| held = values(cx));
+        assert!(moved(&first, &held, -9.0), "pressed {off} mm off its middle, held: {first:?} to {held:?}");
+        assert!(moved(&first, &values(cx), -9.0), "pressed {off} mm off its middle: {first:?} to {:?}", values(cx));
+        cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
+        draw(cx, window);
+    }
 }
 
 /// Live hm1225-drw-raddrag2 s20-s124: a radius's or a diameter's value taken anywhere moves with the pointer, round the
@@ -6126,8 +6136,7 @@ fn a_radial_dimensions_value_moves_with_the_pointer(cx: &mut TestAppContext) {
                 let e = editor.read(cx);
                 let picks = e.picks_of(Sel::Annotation(id));
                 let b = e.built.as_ref().expect("built");
-                let q = noshape_model::drawing::font::text_box(b.geometry.texts.iter().find(|t| picks.contains(&t.pick)).expect("its value"));
-                [0, 1].map(|k| q.iter().map(|p| p[k]).sum::<f64>() / q.len() as f64)
+                noshape_model::drawing::font::text_middle(b.geometry.texts.iter().find(|t| picks.contains(&t.pick)).expect("its value"))
             })
         };
         let hole = cx.update(|cx| {
@@ -6140,8 +6149,15 @@ fn a_radial_dimensions_value_moves_with_the_pointer(cx: &mut TestAppContext) {
             let was = mid(cx);
             let from = [was[0] + grab[0], was[1] + grab[1]];
             let mut held = was;
-            drag_sheet(cx, window, &editor, from, [from[0] + by[0], from[1] + by[1]], |cx| held = mid(cx));
+            // (The pointer lined up with a point of the view or another annotation takes the value onto that line.)
+            let mut lined = from;
+            drag_sheet(cx, window, &editor, from, [from[0] + by[0], from[1] + by[1]], |cx| (held, lined) = (mid(cx), cx.update(|cx| editor.read(cx).cursor)));
             let now = mid(cx);
+            let by = [0, 1].map(|k| {
+                let on = lined[k] - from[k];
+                assert!((on - by[k]).abs() < 3.0, "diameter {diameter}: pulled by {by:?}, lined up at {lined:?} from {from:?}");
+                on
+            });
             for (when, at) in [("held", held), ("let go", now)] {
                 assert!((at[0] - was[0] - by[0]).hypot(at[1] - was[1] - by[1]) < 0.4, "diameter {diameter}, pulled by {by:?} from {grab:?}, {when}: {was:?} to {at:?}");
             }

@@ -675,9 +675,11 @@ impl SheetPick<'_> {
             AnnotationKind::OrdinateGroup { points, shifts, .. } if self.ordinate_member_at(orig, start).is_some() => {
                 let (i, u) = self.ordinate_member_at(orig, start).expect("checked");
                 shifts.resize(points.len(), 0.0);
-                let along = dot(d, u);
+                // Its middle goes to the pointer, wherever on it the press was (live hm1225-drw-orddrag3).
+                let to = self.ordinate_value_middle(orig, i).map_or(d, |m| sub(c, m));
+                let along = dot(to, u);
                 shifts[i] += along;
-                a.position = [orig.position[0] + d[0] - u[0] * along, orig.position[1] + d[1] - u[1] * along];
+                a.position = [orig.position[0] + to[0] - u[0] * along, orig.position[1] + to[1] - u[1] * along];
             }
             _ => a.position = [orig.position[0] + d[0], orig.position[1] + d[1]],
         }
