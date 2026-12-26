@@ -8301,7 +8301,21 @@ impl SketchEditor {
             DragHandle::Point(id) => id == a || id == b,
             DragHandle::Entity { id, .. } => sk.handle_arms(s).contains(&Some(id)),
         });
+        // An arm picked at its tip is that tip, no more (live2 hm1218-armdrag2: startHandle.end selected, the end arm dragged:
+        // the start gives way).
+        let picked_tip = |e: EntityId| self.tip_picked.contains(&e).then(|| sk.arm_of(e).zip(sk.endpoints(e))).flatten().map(|((curve, _), (_, tip))| (curve, tip));
         for e in self.selection.iter().filter(|e| **e != entity) {
+            if let Some((curve, tip)) = picked_tip(*e) {
+                if of_handle(curve) && matches!(handle, DragHandle::Entity { .. }) && !self.selection.contains(&curve) {
+                    points.push((DragHandle::Entity { id: curve, grab: press }, press, None));
+                }
+                if !own.contains(&tip) && !points.iter().any(|(r, ..)| *r == DragHandle::Point(tip))
+                    && let Some(at) = sk.point(tip)
+                {
+                    points.push((DragHandle::Point(tip), at, None));
+                }
+                continue;
+            }
             if of_handle(*e) {
                 points.push((DragHandle::Entity { id: *e, grab: press }, press, None));
                 // (Its other end's handle tip goes with an arm dragged by its line: live2 hm1218-armdrag2.)
@@ -28623,7 +28637,9 @@ mod tests {
     fn a_drawn_selected_splines_end_arm_drag_reshapes_it() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
         let to_plane = |x: f64, y: f64| mm((x - 1082.0) * 0.275365, (519.5 - y) * 0.275365);
-        for (release, want) in [((1240.0, 462.0), [mm(12.6023, 17.9625), mm(27.635, 35.2694), mm(45.986, 11.9784)]), ((1249.0, 412.0), [mm(16.7687, 27.466), mm(30.5978, 35.5177), mm(48.4643, 25.7466)])] {
+        let releases = [((1240.0, 462.0), [mm(12.6023, 17.9625), mm(27.635, 35.2694), mm(45.986, 11.9784)]), ((1249.0, 412.0), [mm(16.7687, 27.466), mm(30.5978, 35.5177), mm(48.4643, 25.7466)])];
+        // (By the spline picked, and by its start arm's tip picked, as in the takes.)
+        for (at_tip, (release, want)) in [false, true].into_iter().flat_map(|t| releases.map(|r| (t, r))) {
             let (mut ed, mut d) = editor(Tool::Spline);
             ed.world_per_px = LIVE_WPP;
             ed.screen_map = Some((DVec2::ZERO, v(LIVE_WPP, 0.0), v(0.0, -LIVE_WPP)));
@@ -28637,6 +28653,12 @@ mod tests {
             ed.selection = vec![s];
             let (from, to) = (to_plane(1219.0, 432.0), to_plane(release.0, release.1));
             let arm = d.sketch.handle_arms(s)[1].unwrap();
+            if at_tip {
+                let start_arm = d.sketch.handle_arms(s)[0].unwrap();
+                ed.selection.clear();
+                ed.note_arm_pick(start_arm, true);
+                ed.selection = vec![start_arm];
+            }
             ed.tool_down(&mut d, from, Some(arm), false, false);
             for k in 1..=20 {
                 let px = |a: f64, b: f64| (a + (b - a) * f64::from(k) / 20.0).floor();
@@ -28646,7 +28668,7 @@ mod tests {
             let got: Vec<DVec2> = points.iter().take(3).map(|p| d.sketch.point(*p).unwrap() * 1e3).collect();
             let kinds: Vec<_> = d.sketch.constraints().map(|c| c.kind.clone()).collect();
             for (g, w) in got.iter().zip(want) {
-                assert!((*g - w * 1e3).length() < 0.02, "{release:?}: {got:?}, live {want:?}; {kinds:?}");
+                assert!((*g - w * 1e3).length() < 0.02, "{release:?}, by the tip {at_tip}: {got:?}, live {want:?}; {kinds:?}");
             }
         }
     }
