@@ -16,7 +16,7 @@ const CORNERS: [TableCorner; 4] = [TableCorner::TopLeft, TableCorner::TopRight, 
 /// The button of one of a table's fixed corners, `on` for the chosen one. Live drawing/550: 26 px, 1 px `#d3d7d9`; the
 /// chosen one `#e6e6e6`, `#ccc` with a 2 px blue foot.
 pub(crate) fn corner_tile(id: impl Into<ElementId>, corner: TableCorner, on: bool) -> Stateful<Div> {
-    let ink = gpui_kit::rgb(0x333333);
+    let ink = noshape_ui::role::text_primary();
     let (top, left) = (matches!(corner, TableCorner::TopLeft | TableCorner::TopRight), matches!(corner, TableCorner::TopLeft | TableCorner::BottomLeft));
     div()
         .id(id)
@@ -27,11 +27,11 @@ pub(crate) fn corner_tile(id: impl Into<ElementId>, corner: TableCorner, on: boo
         .relative()
         .cursor_pointer()
         .border_1()
-        .border_color(gpui_kit::rgb(0xd3d7d9))
-        .when(on && !noshape_ui::floating(), |e| e.bg(gpui_kit::rgb(0xe6e6e6)).border_color(gpui_kit::rgb(0xcccccc)).child(div().absolute().left(px(-1.)).right(px(-1.)).bottom(px(-1.)).h(px(2.)).bg(p().accent)))
+        .border_color(noshape_ui::role::border_frame())
+        .when(on && !noshape_ui::floating(), |e| e.bg(noshape_ui::role::surface_strip()).border_color(noshape_ui::role::border_field()).child(div().absolute().left(-noshape_ui::hairline()).right(-noshape_ui::hairline()).bottom(-noshape_ui::hairline()).h(noshape_ui::strong_line()).bg(p().accent)))
         .map(|e| noshape_ui::page_tile(e, on))
         .child(crate::ui::glyph("table", 20., ink))
-        .child(div().absolute().size(px(4.)).rounded_full().bg(ink).when(top, |e| e.top(px(2.))).when(!top, |e| e.bottom(px(2.))).when(left, |e| e.left(px(2.))).when(!left, |e| e.right(px(2.))))
+        .child(div().absolute().size(px(4.)).rounded(noshape_ui::round()).bg(ink).when(top, |e| e.top(noshape_ui::spaced(2.))).when(!top, |e| e.bottom(noshape_ui::spaced(2.))).when(left, |e| e.left(noshape_ui::spaced(2.))).when(!left, |e| e.right(noshape_ui::spaced(2.))))
 }
 
 /// The open Table dialog.
@@ -121,7 +121,7 @@ impl DrawingEditor {
         // (The panel's texts in reading order for the ui-parity runner, as live's recorder reads them: live 2146.)
         crate::ui_script::note_dialog(|| serde_json::json!({ "kind": "drawing-panel", "title": "Table", "text": ["Table", "Rows", "Columns", "Title row", "Header row", "Select fixed corner"] }));
         let pal = p();
-        let ink = gpui_kit::rgb(0x333333);
+        let ink = noshape_ui::role::text_primary();
         let corner = d.corner;
         let corners: Vec<AnyElement> = CORNERS
             .iter()
@@ -143,10 +143,10 @@ impl DrawingEditor {
         // fields on a `#ddd` underline from x 77.
         let row = |label: &'static str, input: &Entity<InputState>| {
             h_flex()
-                .h(px(28.))
+                .h(noshape_ui::item_height(28.))
                 .pl(px(noshape_ui::padded_side(10., 6.)))
-                .child(div().w(px(67.)).text_size(px(12.)).child(label))
-                .child(div().w(px(121.)).h(px(26.)).flex().items_end().border_b_1().border_color(gpui_kit::rgb(0xdddddd)).text_size(px(13.33)).map(noshape_ui::input_box).child(Input::new(input).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).small()))
+                .child(div().w(noshape_ui::text_width(67.)).text_size(noshape_ui::text_step(12.)).child(label))
+                .child(div().w(noshape_ui::text_width(121.)).h(noshape_ui::item_height(26.)).flex().items_end().border_b_1().border_color(noshape_ui::role::border_divider()).text_size(noshape_ui::text_step(13.33)).map(noshape_ui::input_box).child(Input::new(input).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).small()))
                 .into_any_element()
         };
         let (title_row, header_row) = (d.title_row, d.header_row);
@@ -184,7 +184,7 @@ impl DrawingEditor {
                         })))
                         .child(div().id("tt-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.close_table_tool(false, window, cx)))),
                 )
-                .child(div().h(px(4.)))
+                .child(div().h(noshape_ui::spaced(4.)))
                 .child(row("Rows", &d.rows))
                 .child(row("Columns", &d.cols))
                 .child(div().pl(px(noshape_ui::padded_side(9., 6.))).h(noshape_ui::sm(26.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("tt-title").label("Title row").checked(title_row).on_click(cx.listener(|this, v: &bool, _, cx| {
@@ -199,8 +199,8 @@ impl DrawingEditor {
                     }
                     cx.notify();
                 }))))
-                .child(div().pl(px(noshape_ui::padded_side(11., 6.))).pt(px(4.)).h(noshape_ui::sm(24.)).text_size(px(12.)).child("Select fixed corner"))
-                .child(h_flex().pl(px(noshape_ui::padded_side(16., 6.))).pt(px(6.)).gap(px(24.)).children(corners))
+                .child(div().pl(px(noshape_ui::padded_side(11., 6.))).pt(noshape_ui::spaced(4.)).h(noshape_ui::sm(24.)).text_size(noshape_ui::text_step(12.)).child("Select fixed corner"))
+                .child(h_flex().pl(px(noshape_ui::padded_side(16., 6.))).pt(noshape_ui::spaced(6.)).gap(noshape_ui::spaced(24.)).children(corners))
                 .into_any_element(),
         )
     }

@@ -49,24 +49,24 @@ impl Render for MateFlyout {
             return div();
         }
         crate::ui_script::note_tooltip(&self.note);
-        let ink = gpui_kit::rgb(0x333333);
+        let ink = noshape_ui::role::text_primary();
         let check = |on: bool| {
-            div().size(px(13.)).flex_none().border_1().border_color(gpui_kit::rgb(0x999999)).rounded(px(2.)).bg(gpui_kit::rgb(0xffffff)).flex().items_center().justify_center().when(on, |d| d.child(div().size(px(7.)).bg(gpui_kit::rgb(0x555555)))).map(|d| noshape_ui::check_read(d, on))
+            div().size(px(13.)).flex_none().border_1().border_color(noshape_ui::role::border_strong()).rounded(noshape_ui::corner(2.)).bg(noshape_ui::role::surface_panel()).flex().items_center().justify_center().when(on, |d| d.child(div().size(px(7.)).bg(gpui_kit::rgb(0x555555)))).map(|d| noshape_ui::check_read(d, on))
         };
         let body = (!self.rows.is_empty()).then(|| {
-            div().py(px(PAD)).pl(px(BODY_X)).pr(px(PAD)).bg(gpui_kit::rgb(0xffffff)).map(noshape_ui::tip_under).flex().flex_col().children(self.rows.iter().map(|r| match r {
+            div().py(px(PAD)).pl(px(BODY_X)).pr(px(PAD)).bg(noshape_ui::role::surface_panel()).map(noshape_ui::tip_under).flex().flex_col().children(self.rows.iter().map(|r| match r {
                 FlyRow::Text(t) => div()
                     .h(px(ROW_H))
                     .w(px(FIELD_W))
                     .flex()
                     .items_center()
                     .border_b_1()
-                    .border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd)))
-                    .text_size(px(13.))
-                    .text_color(gpui_kit::rgb(0x999999))
+                    .border_color(noshape_ui::rule(noshape_ui::role::border_divider()))
+                    .text_size(noshape_ui::text_step(13.))
+                    .text_color(noshape_ui::role::text_hint())
                     .child(crate::ui::user_text(t.clone()))
                     .into_any_element(),
-                FlyRow::Check(t, on) => div().h(px(ROW_H)).flex().items_center().gap(px(6.)).text_size(px(14.)).child(check(*on)).child(t.clone()).into_any_element(),
+                FlyRow::Check(t, on) => div().h(px(ROW_H)).flex().items_center().gap(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(14.)).child(check(*on)).child(t.clone()).into_any_element(),
             }))
         });
         // A name-only tip (an instance row's) is as wide as its text (live2 13:05: "Part 1 <1>" 63 wide).
@@ -78,11 +78,11 @@ impl Render for MateFlyout {
             .when(!self.rows.is_empty(), |d| d.min_w(px(WIDTH)))
             .max_w(px(MAX_W))
             .whitespace_nowrap()
-            .text_size(px(12.))
+            .text_size(noshape_ui::text_step(12.))
             .text_color(ink)
-            .shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(1.)), blur_radius: px(2.), spread_radius: px(0.), inset: false }])
+            .shadow(noshape_ui::control_shadow(1., 2., 0.2))
             .map(noshape_ui::tip_edge)
-            .child(div().min_h(px(HEAD_H)).py(px((HEAD_H - HEAD_LINE) / 2.)).px(px(PAD)).flex().items_center().whitespace_normal().bg(gpui_kit::rgb(0xd0dbe5)).font_weight(noshape_ui::bold()).map(|d| noshape_ui::tip_top(d, self.rows.is_empty())).line_height(px(HEAD_LINE)).child(crate::ui::user_text(self.head.clone())))
+            .child(div().min_h(px(HEAD_H)).py(px((HEAD_H - HEAD_LINE) / 2.)).px(px(PAD)).flex().items_center().whitespace_normal().bg(noshape_ui::role::border_pane()).font_weight(noshape_ui::bold()).map(|d| noshape_ui::tip_top(d, self.rows.is_empty())).line_height(px(HEAD_LINE)).child(crate::ui::user_text(self.head.clone())))
             .children(body);
         // (Bold runs ~6 % wider than the regular face text_width measures.)
         let head_lines = (crate::ui::text_width(window, &self.head, 12.) * 1.06 / (MAX_W - 2. * PAD)).ceil().max(1.) as usize;

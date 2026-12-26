@@ -125,8 +125,8 @@ impl DrawingEditor {
         let icon_btn = |id: &'static str, icon: &'static str, tip: &'static str, on: bool, enabled: bool, cx: &App| {
             div()
                 .id(id)
-                .size(px(30.))
-                .p(px(1.))
+                .size(noshape_ui::item_height(30.))
+                .p(noshape_ui::spaced(1.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -134,7 +134,7 @@ impl DrawingEditor {
                 .border_1()
                 .border_color(if on { Hsla::from(gpui_kit::rgb(0x9aa5af)) } else { gpui_kit::transparent_black() })
                 .map(noshape_ui::pane_button)
-                .when(on, |d| d.bg(gpui_kit::rgb(0xcfdbe5)))
+                .when(on, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())))
                 .opacity(if enabled { noshape_ui::whole(0.95) } else { noshape_ui::faded(0.3) })
                 .when(enabled && !on, |d| d.cursor_pointer().hover(|d| d.bg(pal.row_hover)))
                 .tooltip(crate::ui::tooltip(tip))
@@ -143,9 +143,9 @@ impl DrawingEditor {
         let popup_btn = |id: &'static str, icon: &'static str, tip: &'static str, enabled: bool, cx: &App| {
             div()
                 .id(id)
-                .w(px(45.))
+                .w(noshape_ui::text_width(45.))
                 .h(noshape_ui::md(30.))
-                .p(px(1.))
+                .p(noshape_ui::spaced(1.))
                 .flex()
                 .items_center()
                 .rounded(px(noshape_ui::t().radius.small))
@@ -153,7 +153,7 @@ impl DrawingEditor {
                 .when(enabled, |d| d.cursor_pointer().hover(|d| d.bg(pal.row_hover)))
                 .tooltip(crate::ui::tooltip(tip))
                 .child(div().size(noshape_ui::sm(28.)).flex().items_center().justify_center().child(crate::assets::icon(icon, 20., cx)))
-                .child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::ink(gpui_kit::rgb(0x000000))))
+                .child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::role::text_strong()))
         };
         let table_op = |label: &'static str, f: TableEdit, shift: Option<(usize, usize)>| {
             let ed = ed.clone();
@@ -237,14 +237,14 @@ impl DrawingEditor {
         let bom = matches!(t.kind, TableKind::Bom { .. });
         let sizes_only = bom || matches!(t.kind, TableKind::Hole { .. } | TableKind::Revision { .. } | TableKind::Custom { .. });
         // A BOM's row 1: the size icons, the cell's text and its Override, greyed (live drwm-4b b3).
-        let override_box = || div().pl(px(6.)).pr(px(4.)).text_size(px(12.)).child(crate::drawing_chrome::DrCheckbox::new("cp-override").native().label("Override").checked(false).disabled(true));
+        let override_box = || div().pl(noshape_ui::spaced(6.)).pr(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).child(crate::drawing_chrome::DrCheckbox::new("cp-override").native().label("Override").checked(false).disabled(true));
         let cell_text = if single { self.cell_text(cs.table, r0, c0) } else { String::new() };
         let row1 = if bom {
-            h_flex().h(noshape_ui::md(30.)).pl(px(1.)).gap(px(2.)).child(size_cols).child(size_rows).child(div().flex_1().min_w_0().pl(px(8.)).overflow_hidden().whitespace_nowrap().text_size(px(13.33)).child(cell_text)).child(override_box())
-        } else if sizes_only { h_flex().h(noshape_ui::md(30.)).pl(px(1.)).joined().gap(px(2.)).child(size_cols).child(size_rows) } else { h_flex()
+            h_flex().h(noshape_ui::md(30.)).pl(noshape_ui::spaced(1.)).gap(noshape_ui::spaced(2.)).child(size_cols).child(size_rows).child(div().flex_1().min_w_0().pl(noshape_ui::spaced(8.)).overflow_hidden().whitespace_nowrap().text_size(noshape_ui::text_step(13.33)).child(cell_text)).child(override_box())
+        } else if sizes_only { h_flex().h(noshape_ui::md(30.)).pl(noshape_ui::spaced(1.)).joined().gap(noshape_ui::spaced(2.)).child(size_cols).child(size_rows) } else { h_flex()
             .h(noshape_ui::md(30.))
-            .pl(px(1.))
-            .joined().gap(px(2.))
+            .pl(noshape_ui::spaced(1.))
+            .joined().gap(noshape_ui::spaced(2.))
             .child(icon_btn("cp-row-above", "cell-insert-row-above", "Insert row above", false, true, cx).on_click(table_op("Insert row above", std::rc::Rc::new(move |t: &mut Table| t.insert_row(r0)), Some((1, 0)))))
             .child(icon_btn("cp-row-below", "cell-insert-row-below", "Insert row below", false, true, cx).on_click(table_op("Insert row below", std::rc::Rc::new(move |t: &mut Table| t.insert_row(r1 + 1)), Some((0, 0)))))
             .child(icon_btn("cp-col-left", "cell-insert-col-left", "Insert column left", false, true, cx).on_click(table_op("Insert column left", std::rc::Rc::new(move |t: &mut Table| t.insert_col(c0)), Some((0, 1)))))
@@ -276,7 +276,7 @@ impl DrawingEditor {
                 ]),
             ))
             // Live 1143: a gap (no rule) before the size / merge group.
-            .child(div().w(px(6.)))
+            .child(div().w(noshape_ui::spaced(6.)))
             .child(size_cols)
             .child(size_rows)
             .child({
@@ -338,7 +338,7 @@ impl DrawingEditor {
             }) };
 
         // Row 2: font and text.
-        let field = |w: f32| div().w(px(w)).h(noshape_ui::md(24.)).bg(crate::drawing_view::panel_ground()).border_1().border_color(gpui_kit::rgb(0xd3d7d9)).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box);
+        let field = |w: f32| div().w(px(w)).h(noshape_ui::md(24.)).bg(crate::drawing_view::panel_ground()).border_1().border_color(noshape_ui::role::border_frame()).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box);
         let family = first.font.clone().unwrap_or_else(|| DRAWING_DEFAULT_FONT.to_string());
         let fonts: Vec<(String, bool, FormatEdit)> = FONT_FAMILIES
             .iter()
@@ -349,16 +349,16 @@ impl DrawingEditor {
             .collect();
         let font_box = crate::ui_script::mark(field(238.), || "field:Font".into())
             .id("cp-font")
-            .pl(px(6.))
-            .pr(px(6.))
+            .pl(noshape_ui::spaced(6.))
+            .pr(noshape_ui::spaced(6.))
             .flex()
             .items_center()
             .cursor_pointer()
-            .text_size(px(13.33))
-            .text_color(gpui_kit::rgb(0x555555))
+            .text_size(noshape_ui::text_step(13.33))
+            .text_color(noshape_ui::role::text_label())
             .tooltip(crate::ui::tooltip("Font"))
             .child(div().flex_1().whitespace_nowrap().child(family.clone()))
-            .child(crate::ui::menu_arrow("ui-caret-down", 9.6, gpui_kit::rgb(0x555555)));
+            .child(crate::ui::menu_arrow("ui-caret-down", 9.6, noshape_ui::role::text_label()));
         let toggle = |id: &'static str, icon: &'static str, tip: &'static str, on: bool, f: fn(&mut CellFormat, bool), cx: &mut Context<Self>| {
             crate::ui_script::mark(icon_btn(id, icon, tip, on, true, cx), move || format!("toggle:{tip}")).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.edit_cell_formats(tip, std::rc::Rc::new(move |fm: &mut CellFormat| f(fm, !on)), cx)))
         };
@@ -370,10 +370,10 @@ impl DrawingEditor {
         let valign: Vec<(String, bool, FormatEdit)> = valigns.iter().map(|&(v, l, _)| (l.to_string(), first.valign == v, std::rc::Rc::new(move |f: &mut CellFormat| f.valign = v) as FormatEdit)).collect();
         let row2 = h_flex()
             .h(noshape_ui::md(30.))
-            .ml(px(-1.))
-            .gap(px(1.))
+            .ml(noshape_ui::spaced(-1.))
+            .gap(noshape_ui::spaced(1.))
             .child(font_box.os_dropdown_menu("cp-font-dd", true, fmt_menu(fonts)))
-            .child(crate::ui_script::mark(field(75.), || "field:Text height".into()).flex().items_center().pr(px(4.)).child(div().flex_1().child(Input::new(&height).appearance(false).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).xsmall())).child(crate::ui::menu_arrow("ui-caret-down", 9.6, gpui_kit::rgb(0x555555))))
+            .child(crate::ui_script::mark(field(75.), || "field:Text height".into()).flex().items_center().pr(noshape_ui::spaced(4.)).child(div().flex_1().child(Input::new(&height).appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall())).child(crate::ui::menu_arrow("ui-caret-down", 9.6, noshape_ui::role::text_label())))
             .child(toggle("cp-b", "note-bold", "Bold", bold, |f, v| f.bold = v, cx))
             .child(toggle("cp-i", "note-italic", "Italic", italic, |f, v| f.italic = v, cx))
             .child(toggle("cp-u", "note-underline", "Underline", underline, |f, v| f.underline = v, cx))
@@ -432,7 +432,7 @@ impl DrawingEditor {
                 .map(|d| noshape_ui::drawing_room(d, 590., 4.))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
-                .text_color(gpui_kit::rgb(0x333333))
+                .text_color(noshape_ui::role::text_primary())
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -444,7 +444,7 @@ impl DrawingEditor {
                             cx.notify();
                         }))),
                 )
-                .child(v_flex().p(px(4.)).text_size(px(12.)).child(row1).child(row2))
+                .child(v_flex().p(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).child(row1).child(row2))
                 .into_any_element(),
         )
     }

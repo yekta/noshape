@@ -415,7 +415,7 @@ impl AssemblyView {
     /// The docked BOM Table pane.
     pub(super) fn render_bom_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
-        let border = noshape_ui::rule(rgb(0xaaaaaa));
+        let border = noshape_ui::rule(noshape_ui::role::border_control());
         // Header, toolbar strip and Item column: `#eaeaea`, dark `#555`
         // (live dark/dk-942).
         let head_bg = pal.table_header;
@@ -424,7 +424,7 @@ impl AssemblyView {
         let view = cx.entity();
         // Column widths: live's grips (`ui::col_grip`, 140 px until dragged).
         let col_w = |c: &BomColumn| crate::ui::col_w("bom", &format!("{c:?}"), COL_W);
-        let cell = |w: f32| div().w(px(w)).h(noshape_ui::md(ROW_H)).flex_none().flex().items_center().px(px(noshape_ui::padded_side(3., 8.))).border_r_1().border_b_1().border_color(border).text_size(px(14.));
+        let cell = |w: f32| div().w(px(w)).h(noshape_ui::md(ROW_H)).flex_none().flex().items_center().px(px(noshape_ui::padded_side(3., 8.))).border_r_1().border_b_1().border_color(border).text_size(noshape_ui::text_step(14.));
 
         // Header row: BOM type ▾ | Add column ▾ ⋯.
         let v = view.clone();
@@ -433,25 +433,25 @@ impl AssemblyView {
             v.update(cx, |this, cx| this.edit_bom("BOM type", cx, |b| b.bom_type = BomType::ALL[i]));
         })
         .h(noshape_ui::sm(26.))
-        .w(px(120.))
-        .pl(px(12.));
+        .w(noshape_ui::text_width(120.))
+        .pl(noshape_ui::spaced(12.));
         let add_bounds: Rc<Cell<Bounds<Pixels>>> = Default::default();
         let more_bounds: Rc<Cell<Bounds<Pixels>>> = Default::default();
         let (ab, mb) = (add_bounds.clone(), more_bounds.clone());
-        let ink = rgb(0x333333);
+        let ink = noshape_ui::role::text_primary();
         let header = h_flex()
             .h(noshape_ui::md(35.))
             .flex_none()
             .px(px(noshape_ui::side_room(6.)))
             .joined()
-            .gap(px(1.))
+            .gap(noshape_ui::spaced(1.))
             .bg(head_bg)
             .border_1()
             .border_color(border)
             .map(noshape_ui::pane_head)
-            .text_size(px(14.))
+            .text_size(noshape_ui::text_step(14.))
             .text_color(ink)
-            .child(div().pr(px(10.)).child("BOM type:"))
+            .child(div().pr(noshape_ui::spaced(10.)).child("BOM type:"))
             .child(crate::ui_script::mark(type_select, || "dropdown:BOM type".into()))
             .child(div().flex_1())
             .child(
@@ -459,15 +459,15 @@ impl AssemblyView {
                     .id("bom-add-column")
                     .map(|d| crate::ui_script::mark(d, || "panel_row:Add column".into()))
                     .relative()
-                    .h(px(23.))
-                    .px(px(10.))
-                    .gap(px(8.))
+                    .h(noshape_ui::item_height(23.))
+                    .px(noshape_ui::spaced(10.))
+                    .gap(noshape_ui::spaced(8.))
                     .rounded(noshape_ui::corner(3.5))
                     .border_1()
                     .border_color(border)
-                    .bg(rgb(0xffffff))
+                    .bg(noshape_ui::role::surface_panel())
                     .map(noshape_ui::pane_button)
-                    .text_size(px(13.))
+                    .text_size(noshape_ui::text_step(13.))
                     .cursor_pointer()
                     .tooltip(crate::ui::tooltip("Add columns to the BOM table"))
                     .child(canvas(move |b, _, _| ab.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
@@ -483,7 +483,7 @@ impl AssemblyView {
                     .id("bom-more")
                     .map(|d| crate::ui_script::mark(d, || "panel_more:Bill of materials".into()))
                     .relative()
-                    .ml(px(4.))
+                    .ml(noshape_ui::spaced(4.))
                     .w(px(25.))
                     .h(noshape_ui::sm(22.))
                     .flex()
@@ -531,7 +531,7 @@ impl AssemblyView {
                 None => label,
             };
             // Mass carries Onshape's italic ƒ (computed) marker.
-            let label = if *c == BomColumn::Mass { h_flex().gap(px(3.)).child(label).child(div().italic().font_weight(FontWeight::NORMAL).child("ƒ")).into_any_element() } else { label.into_any_element() };
+            let label = if *c == BomColumn::Mass { h_flex().gap(noshape_ui::spaced(3.)).child(label).child(div().italic().font_weight(noshape_ui::regular()).child("ƒ")).into_any_element() } else { label.into_any_element() };
             head = head.child(
                 cell(col_w(c))
                     .id(SharedString::from(format!("bom-h-{c:?}")))
@@ -539,7 +539,7 @@ impl AssemblyView {
                     .relative()
                     .child(crate::ui::col_grip("bom", &format!("{c:?}"), COL_W))
                     .justify_center()
-                    .when(sel_col == Some(*c), |d| d.bg(noshape_ui::chosen(rgb(0xd7d7d7))))
+                    .when(sel_col == Some(*c), |d| d.bg(noshape_ui::chosen(noshape_ui::role::border_subtle())))
                     .tooltip(crate::ui::tooltip(c.label()))
                     .child(label)
                     // Item isn't sortable (live).
@@ -579,17 +579,17 @@ impl AssemblyView {
                 let mut el = cell(col_w(c))
                     .id(SharedString::from(format!("bom-{r}-{c:?}")))
                     .relative()
-                    .when(frozen, |d| d.bg(if related || selected.is_some_and(|(sr, _)| sr == r) { noshape_ui::chosen(rgb(0xd7d7d7)) } else { head_bg.into() }).font_weight(noshape_ui::bold()))
-                    .when(!frozen && !can_edit, |d| d.bg(rgb(0xf5f5f5)))
+                    .when(frozen, |d| d.bg(if related || selected.is_some_and(|(sr, _)| sr == r) { noshape_ui::chosen(noshape_ui::role::border_subtle()) } else { head_bg.into() }).font_weight(noshape_ui::bold()))
+                    .when(!frozen && !can_edit, |d| d.bg(noshape_ui::role::surface_quiet()))
                     // Editable cells: white, dark `#1c1c1c` (live dark/dk-942).
                     .when(!frozen && can_edit, |d| d.bg(pal.bg_senary))
-                    .when(missing, |d| d.bg(rgb(0xf9ebec)))
+                    .when(missing, |d| d.bg(noshape_ui::role::danger_soft()))
                     .when(chosen_row, |d| d.bg(noshape_ui::chosen(pal.accent_soft)))
                     .when(line.top_level, |d| d.font_weight(noshape_ui::bold()))
-                    .when(is_sel, |d| noshape_ui::cell_frame(d, |d| d.border_2().border_color(rgb(0x1651b0))));
+                    .when(is_sel, |d| noshape_ui::cell_frame(d, |d| d.border_2().border_color(noshape_ui::role::accent_fill())));
                 if let Some((_, _, st)) = editing.as_ref().filter(|(er, ec, _)| *er == r && ec == c) {
                     rows_cell_input(&mut el, st);
-                    row = row.child(noshape_ui::cell_editor(el, true, rgb(0x1651b0)));
+                    row = row.child(noshape_ui::cell_editor(el, true, noshape_ui::role::accent_fill()));
                     continue;
                 }
                 if let BomCell::Text(t) = &content {
@@ -600,13 +600,13 @@ impl AssemblyView {
                         let open = expanded.contains(&item_key);
                         el.child(div().truncate().child(crate::ui::user_text(format!("{} {t}", if open { "⌄" } else { "›" }))))
                     }
-                    BomCell::Text(t) if c.edit() == CellEdit::Choice && can_edit => el.child(h_flex().w_full().justify_between().child(div().truncate().child(t.clone())).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., rgb(0x333333)))),
+                    BomCell::Text(t) if c.edit() == CellEdit::Choice && can_edit => el.child(h_flex().w_full().justify_between().child(div().truncate().child(t.clone())).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::role::text_primary()))),
                     // Names and properties are the user's; states, units and
                     // the "No value" placeholders are UI text.
                     BomCell::Text(t) if user_column(*c) && ![bom::NO_VALUE, bom::NOT_APPLICABLE, bom::NO_MATERIAL].contains(&t.as_str()) => el.child(div().truncate().child(crate::ui::user_text(t.clone()))),
                     BomCell::Text(t) => el.child(div().truncate().child(t.clone())),
                     BomCell::Check(b) => el.justify_center().child(crate::os_ui::checkbox(SharedString::from(format!("bom-chk-{r}-{c:?}")), "", *b)),
-                    BomCell::Color(col) => el.child(div().size(px(16.)).rounded(noshape_ui::corner(0.)).border_1().border_color(noshape_ui::rule(border)).bg(gpui_kit::Rgba { r: srgb(col[0]), g: srgb(col[1]), b: srgb(col[2]), a: 1.0 })),
+                    BomCell::Color(col) => el.child(div().size(noshape_ui::length::glyph_lg()).rounded(noshape_ui::corner(0.)).border_1().border_color(noshape_ui::rule(border)).bg(gpui_kit::Rgba { r: srgb(col[0]), g: srgb(col[1]), b: srgb(col[2]), a: 1.0 })),
                 };
                 let (line2, c2) = (line.clone(), *c);
                 // Click selects the cell; double-click edits (live 4).
@@ -711,38 +711,38 @@ impl AssemblyView {
             .max_w_full()
             .h_full()
             .occlude()
-            .bg(rgb(0xffffff))
-            .text_color(rgb(0x333333))
+            .bg(noshape_ui::role::surface_panel())
+            .text_color(noshape_ui::role::text_primary())
             .child(
-                div().pt(px(4.)).child(
+                div().pt(noshape_ui::spaced(4.)).child(
                     div()
                         .h(noshape_ui::sm(26.))
                         .flex()
                         .items_center()
                         .justify_center()
                         .border_b_2()
-                        .border_color(rgb(0x1651b0))
-                        .text_size(px(13.33))
-                        .font_weight(FontWeight::MEDIUM)
+                        .border_color(noshape_ui::role::accent_fill())
+                        .text_size(noshape_ui::text_step(13.33))
+                        .font_weight(noshape_ui::medium())
                         .text_color(pal.emphasis)
                         .map(noshape_ui::pane_name)
                         .child("Bill of materials"),
                 ),
             )
-            .child(div().pt(px(4.)).child(header))
+            .child(div().pt(noshape_ui::spaced(4.)).child(header))
             // Live: a horizontal scrollbar once the columns are wider than the pane.
             .child(noshape_ui::pane_tables(table, 0.))
             .child(
                 h_flex()
                     .h(noshape_ui::lg(40.))
                     .flex_none()
-                    .bg(rgb(0xeeeeee))
+                    .bg(noshape_ui::role::surface_well())
                     .border_t_1()
                     .border_l_1()
-                    .border_color(rgb(0xcccccc))
+                    .border_color(noshape_ui::role::border_field())
                     .map(noshape_ui::page_foot)
                     .child(div().flex_1())
-                    .child(div().pr(px(10.)).child(crate::ui::help_mark(0xaaaaaa))),
+                    .child(div().pr(noshape_ui::spaced(10.)).child(crate::ui::help_mark(0xaaaaaa))),
             )
             .text_color(pal.text)
             .into_any_element()
@@ -752,7 +752,7 @@ impl AssemblyView {
 /// The typed cell: a bare input filling it.
 fn rows_cell_input(el: &mut Stateful<Div>, st: &Entity<InputState>) {
     let taken = std::mem::replace(el, div().id("bom-placeholder"));
-    *el = taken.child(Input::new(st).appearance(false).text_size(px(13.33)).pl(px(3.)));
+    *el = taken.child(Input::new(st).appearance(false).text_size(noshape_ui::text_step(13.33)).pl(noshape_ui::spaced(3.)));
 }
 
 /// Linear → sRGB channel (swatches).

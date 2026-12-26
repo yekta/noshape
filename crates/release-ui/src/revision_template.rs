@@ -75,11 +75,11 @@ fn column_box(name: &str, caps: bool) -> Div {
         .items_center()
         .justify_center()
         .px(px(if noshape_ui::floating() { noshape_ui::t().space.sm } else { 5. }))
-        .bg(rgb(0xeeeeee))
+        .bg(noshape_ui::role::surface_well())
         .border_1()
         .border_color(rgb(0x333333))
         .text_size(noshape_ui::text_step(14.))
-        .font_weight(FontWeight::SEMIBOLD)
+        .font_weight(noshape_ui::semibold())
         .text_color(p().text)
         // Each a filled box; the line in the panel's colour keeps them apart.
         .when(noshape_ui::floating(), |d| {
@@ -120,7 +120,7 @@ pub fn template_list(t: &RevisionTemplate, on_saved: OnSaved, cx: &App) -> AnyEl
         .min_h(noshape_ui::item_height(34.))
         .px(px(side))
         .border_b_1()
-        .border_color(noshape_ui::rule(rgb(0xdddddd)))
+        .border_color(noshape_ui::rule(noshape_ui::role::border_divider()))
         .text_size(noshape_ui::text_step(14.))
         .font_weight(noshape_ui::bold())
         .text_color(pal.text)
@@ -143,7 +143,7 @@ pub fn template_list(t: &RevisionTemplate, on_saved: OnSaved, cx: &App) -> AnyEl
                 .map(edit_look)
                 .on_click(move |_, window, cx| open_editor(template.clone(), on_saved.clone(), window, cx)),
         );
-    v_flex().pt(noshape_ui::room(14.)).child(label).child(v_flex().map(|d| if noshape_ui::floating() { d.w_full() } else { d.w(px(1000.)) }).mt(noshape_ui::room(8.)).mb(noshape_ui::room(25.)).child(header).child(row)).into_any_element()
+    v_flex().pt(noshape_ui::room(14.)).child(label).child(v_flex().map(|d| if noshape_ui::floating() { d.w_full() } else { d.w(noshape_ui::length::page()) }).mt(noshape_ui::room(8.)).mb(noshape_ui::room(25.)).child(header).child(row)).into_any_element()
 }
 
 /// The editor: "Edit revision table template".
@@ -202,9 +202,9 @@ impl Render for TemplateEditor {
         // Save stays off until something changed, with a column and a valid name.
         let can_save = name_ok && !html && !self.columns.is_empty() && current != self.initial;
         let status: AnyElement = if html {
-            div().text_size(noshape_ui::text_step(14.)).text_color(rgb(0xaa252d)).child("Field cannot contain HTML.").into_any_element()
+            div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_invalid()).child("Field cannot contain HTML.").into_any_element()
         } else if !name_ok {
-            div().text_size(noshape_ui::text_step(14.)).text_color(rgb(0xaa252d)).child("Valid template name is required.").into_any_element()
+            div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_invalid()).child("Valid template name is required.").into_any_element()
         } else {
             div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(format!("{} characters remaining", NAME_MAX.saturating_sub(name.trim().chars().count()))).into_any_element()
         };
@@ -218,8 +218,8 @@ impl Render for TemplateEditor {
                 .px(noshape_ui::room(10.))
                 .rounded(px(noshape_ui::t().radius.control))
                 .border_1()
-                .border_color(rgb(0xaaaaaa))
-                .bg(rgb(0xffffff))
+                .border_color(noshape_ui::role::border_control())
+                .bg(noshape_ui::role::surface_panel())
                 .map(noshape_ui::pane_button)
                 .os_dropdown_menu("rt-add-column-menu", false, move |mut m, _, _| {
                     if unused.is_empty() {
@@ -248,12 +248,12 @@ impl Render for TemplateEditor {
                         div()
                             .id(("rt-col-x", i))
                             .absolute()
-                            .top(px(2.))
-                            .right(px(2.))
+                            .top(noshape_ui::spaced(2.))
+                            .right(noshape_ui::spaced(2.))
                             .opacity(0.5)
                             .hover(|d| d.opacity(0.3))
                             .cursor_pointer()
-                            .child(crate::ui::glyph("close", 10., rgb(0x333333)))
+                            .child(crate::ui::glyph("close", 10., noshape_ui::role::text_primary()))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 cx.stop_propagation();
                                 if i < this.columns.len() {

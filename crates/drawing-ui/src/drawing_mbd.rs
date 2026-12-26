@@ -89,10 +89,10 @@ impl DrawingEditor {
         Some(
             div()
                 .absolute()
-                .right(px(2.))
-                .bottom(px(2.))
+                .right(noshape_ui::spaced(2.))
+                .bottom(noshape_ui::spaced(2.))
                 .size(px(11.))
-                .rounded_full()
+                .rounded(noshape_ui::round())
                 .flex()
                 .items_center()
                 .justify_center()

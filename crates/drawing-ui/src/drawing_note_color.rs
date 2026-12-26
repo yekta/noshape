@@ -161,7 +161,7 @@ impl DrawingEditor {
             let dark = (c[0] as u32 + c[1] as u32 + c[2] as u32) < 384;
             div()
                 .id(id)
-                .size(px(16.))
+                .size(noshape_ui::length::glyph_lg())
                 .flex()
                 .items_center()
                 .justify_center()
@@ -172,8 +172,8 @@ impl DrawingEditor {
                 .on_click(cx.listener(move |this, _: &ClickEvent, w, cx| this.pick_note_color(c, w, cx)))
         };
         let group = |cells: &[u32], key: &str, cx: &mut Context<Self>| {
-            let mut a = h_flex().gap(px(2.));
-            let mut b = h_flex().gap(px(2.));
+            let mut a = h_flex().gap(noshape_ui::spaced(2.));
+            let mut b = h_flex().gap(noshape_ui::spaced(2.));
             for (i, c) in cells.iter().enumerate() {
                 let s = swatch(SharedString::from(format!("nc-{key}-{i}")), split(*c), cx);
                 if i < 3 {
@@ -182,7 +182,7 @@ impl DrawingEditor {
                     b = b.child(s);
                 }
             }
-            h_flex().gap(px(13.)).child(a).child(b)
+            h_flex().gap(noshape_ui::spaced(13.)).child(a).child(b)
         };
         let tab = |id: &'static str, label: &'static str, on: bool, m: bool, cx: &mut Context<Self>| {
             div()
@@ -193,10 +193,10 @@ impl DrawingEditor {
                 .flex()
                 .items_center()
                 .justify_center()
-                .text_size(px(12.))
-                .font_weight(FontWeight::MEDIUM)
+                .text_size(noshape_ui::text_step(12.))
+                .font_weight(noshape_ui::medium())
                 .cursor_pointer()
-                .when(on, |d| d.border_b_2().border_color(gpui_kit::rgb(0x1651b0)).text_color(gpui_kit::rgb(0x1651b0)))
+                .when(on, |d| d.border_b_2().border_color(noshape_ui::role::accent_fill()).text_color(noshape_ui::role::accent_fill()))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -211,11 +211,11 @@ impl DrawingEditor {
                     cx.notify();
                 }))
         };
-        let mut body = v_flex().px(px(6.)).pt(px(8.)).gap(px(2.));
+        let mut body = v_flex().px(noshape_ui::spaced(6.)).pt(noshape_ui::spaced(8.)).gap(noshape_ui::spaced(2.));
         if mixer {
             body = body.child(crate::color_mixer::mixer(&mix, |v: &mut Self| v.note_color.as_mut().map(|d| &mut d.mix), |v: &mut Self, c, window, cx| v.pick_note_color(c, window, cx), cx));
         } else {
-            body = body.child(div().mb(px(8.)).child(group(&STANDARD, "std", cx)));
+            body = body.child(div().mb(noshape_ui::spaced(8.)).child(group(&STANDARD, "std", cx)));
             for (r, row) in GRID.iter().enumerate() {
                 body = body.child(group(row, &format!("g{r}"), cx));
             }
@@ -223,28 +223,28 @@ impl DrawingEditor {
         let d = self.note_color.as_ref()?;
         let field = |label: &'static str, input: &Entity<InputState>, w: f32| {
             h_flex()
-                .gap(px(2.))
-                .child(div().text_size(px(12.)).text_color(gpui_kit::rgb(0x777777)).child(label))
-                .child(div().w(px(w)).border_b_1().border_color(gpui_kit::rgb(0xdddddd)).map(noshape_ui::input_box).child(Input::new(input).appearance(false).xsmall().text_size(px(13.33)).text_color(noshape_ui::ink(gpui_kit::rgb(0x000000)))))
+                .gap(noshape_ui::spaced(2.))
+                .child(div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_mark()).child(label))
+                .child(div().w(px(w)).border_b_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::input_box).child(Input::new(input).appearance(false).xsmall().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(gpui_kit::rgb(0x000000)))))
         };
         body = body
-            .child(div().mt(px(6.)).h(px(20.)).w_full().bg(gpui_kit::rgb(join(color))).border_1().border_color(gpui_kit::rgb(0xcccccc)).map(|d| noshape_ui::page_swatch(d, join(color))))
-            .child(h_flex().mt(px(4.)).gap(px(8.)).child(field("#", &d.hex, 56.)).child(field("R", &d.rgb[0], 28.)).child(field("G", &d.rgb[1], 28.)).child(field("B", &d.rgb[2], 28.)));
+            .child(div().mt(noshape_ui::spaced(6.)).h(noshape_ui::xs(20.)).w_full().bg(gpui_kit::rgb(join(color))).border_1().border_color(noshape_ui::role::border_field()).map(|d| noshape_ui::page_swatch(d, join(color))))
+            .child(h_flex().mt(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(8.)).child(field("#", &d.hex, 56.)).child(field("R", &d.rgb[0], 28.)).child(field("G", &d.rgb[1], 28.)).child(field("B", &d.rgb[2], 28.)));
         // Custom colors: ⊞ saves the current colour with the drawing.
         let customs = self.drawing.props.custom_colors.clone();
-        let mut custom_row = h_flex().joined().gap(px(2.)).mt(px(4.));
+        let mut custom_row = h_flex().joined().gap(noshape_ui::spaced(2.)).mt(noshape_ui::spaced(4.));
         for (i, c) in customs.into_iter().enumerate() {
             custom_row = custom_row.child(swatch(SharedString::from(format!("nc-custom-{i}")), c, cx));
         }
-        custom_row = custom_row.child(div().id("nc-add").size(px(16.)).flex().items_center().justify_center().border_1().border_color(gpui_kit::rgb(0x999999)).rounded(noshape_ui::corner(0.)).map(noshape_ui::pane_button).text_size(px(13.)).text_color(gpui_kit::rgb(0x777777)).cursor_pointer().child("+").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+        custom_row = custom_row.child(div().id("nc-add").size(noshape_ui::length::glyph_lg()).flex().items_center().justify_center().border_1().border_color(noshape_ui::role::border_strong()).rounded(noshape_ui::corner(0.)).map(noshape_ui::pane_button).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_mark()).cursor_pointer().child("+").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
             this.edit("Save custom color", cx, |dr| {
                 if !dr.props.custom_colors.contains(&color) {
                     dr.props.custom_colors.push(color);
                 }
             });
         })));
-        body = body.child(div().mt(px(8.)).text_size(px(13.)).text_color(gpui_kit::rgb(0x777777)).child("Custom colors")).child(custom_row);
-        body = body.child(h_flex().justify_end().pb(px(4.)).child(div().size(px(16.)).rounded_full().flex().items_center().justify_center().text_size(px(11.)).font_weight(FontWeight::BOLD).child(crate::ui::glyph("help-dot", 17.8, crate::theme::help_dot(0x999999)))));
+        body = body.child(div().mt(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_mark()).child("Custom colors")).child(custom_row);
+        body = body.child(h_flex().justify_end().pb(noshape_ui::spaced(4.)).child(div().size(noshape_ui::length::glyph_lg()).rounded(noshape_ui::round()).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 17.8, crate::theme::help_dot(0x999999)))));
         Some(
             v_flex()
                 .id("dr-note-color")
@@ -276,7 +276,7 @@ impl DrawingEditor {
                 .bg(pal.dialog_bg)
                 .map(|d| noshape_ui::drawing_room(d, 220., 6.))
                 .map(noshape_ui::drawing_card)
-                .text_color(gpui_kit::rgb(0x333333))
+                .text_color(noshape_ui::role::text_primary())
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -298,7 +298,7 @@ impl DrawingEditor {
                         )
                         .child(div().id("nc-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_note_color(false, cx)))),
                 )
-                .child(h_flex().border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xeeeeee))).map(|d| noshape_ui::tabs_at(d, 6.)).child(tab("nc-tab-pal", "Palette", !mixer, false, cx)).child(tab("nc-tab-mix", "Mixer", mixer, true, cx)))
+                .child(h_flex().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well())).map(|d| noshape_ui::tabs_at(d, 6.)).child(tab("nc-tab-pal", "Palette", !mixer, false, cx)).child(tab("nc-tab-mix", "Mixer", mixer, true, cx)))
                 .child(body)
                 .into_any_element(),
         )

@@ -110,7 +110,7 @@ impl CustomPropsView {
     fn render_form(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let f = self.form.as_ref()?;
         let pal = p();
-        let row = |label: &'static str, field: AnyElement| h_flex().gap(noshape_ui::room(10.)).child(div().w(px(130.)).text_size(noshape_ui::text_step(14.)).child(label)).child(div().w(px(320.)).child(field));
+        let row = |label: &'static str, field: AnyElement| h_flex().gap(noshape_ui::room(10.)).child(div().w(noshape_ui::length::setting()).text_size(noshape_ui::text_step(14.)).child(label)).child(div().w(px(320.)).child(field));
         let field = |st: &Entity<InputState>| noshape_ui::page_input(Input::new(st).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(14.)), false).into_any_element();
         let kinds: Vec<String> = KINDS.iter().map(|s| s.to_string()).collect();
         let states: Vec<String> = CustomState::ALL.iter().map(|s| s.label().to_string()).collect();
@@ -147,7 +147,7 @@ impl CustomPropsView {
                 .border_color(rgb(0xdde5ec))
                 .rounded(noshape_ui::corner(4.))
                 .map(noshape_ui::page_frame)
-                .child(div().text_size(noshape_ui::name_size(16.)).font_weight(FontWeight::MEDIUM).child(if f.row.is_some() { "Edit custom property" } else { "Create custom property" }))
+                .child(div().text_size(noshape_ui::name_size(16.)).font_weight(noshape_ui::medium()).child(if f.row.is_some() { "Edit custom property" } else { "Create custom property" }))
                 .child(row("Name", field(&f.name)))
                 .child(row("Description", field(&f.description)))
                 .child(row(
@@ -177,7 +177,7 @@ impl CustomPropsView {
                     .into_any_element(),
                 ))
                 .child(row("Default value", field(&f.default)))
-                .children(f.error.clone().map(|e| noshape_ui::pane_error(div().text_size(noshape_ui::text_step(13.)).text_color(rgb(0xaa252d))).child(e)))
+                .children(f.error.clone().map(|e| noshape_ui::pane_error(div().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_invalid())).child(e)))
                 .child(
                     h_flex()
                         .joined()
@@ -203,8 +203,8 @@ fn button(id: &'static str, label: &'static str, primary: bool) -> Stateful<Div>
         .text_size(noshape_ui::text_step(14.))
         .cursor_pointer()
         .map(noshape_ui::button_size)
-        .when(primary, |d| d.bg(rgb(0x1651b0)).text_color(rgb(0xffffff)).map(|d| noshape_ui::page_primary(d, true, None)))
-        .when(!primary, |d| d.border_1().border_color(rgb(0xcccccc)).map(noshape_ui::pane_button).text_color(rgb(0x333333)))
+        .when(primary, |d| d.bg(noshape_ui::role::accent_fill()).text_color(rgb(0xffffff)).map(|d| noshape_ui::page_primary(d, true, None)))
+        .when(!primary, |d| d.border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::pane_button).text_color(noshape_ui::role::text_primary()))
         .child(label)
 }
 
@@ -221,7 +221,7 @@ impl Render for CustomPropsView {
         let pal = p();
         let head = |t: &'static str, w: f32| div().w(px(w)).map(|d| column(d, w)).child(t);
         let mut table = v_flex().child(
-            h_flex().h(noshape_ui::item_height(32.)).px(noshape_ui::room(8.)).gap(noshape_ui::room(8.)).border_b_1().border_color(rgb(0x333333)).text_size(noshape_ui::text_step(13.)).font_weight(FontWeight::SEMIBOLD).map(noshape_ui::page_head).child(head("Name", 200.)).child(head("Type", 90.)).child(head("Applies to", 200.)).child(head("State", 80.)).child(head("Description", 260.)).when(noshape_ui::floating(), |d| d.child(div().w(px(ACTIONS_W)).flex_none())),
+            h_flex().h(noshape_ui::item_height(32.)).px(noshape_ui::room(8.)).gap(noshape_ui::room(8.)).border_b_1().border_color(rgb(0x333333)).text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::semibold()).map(noshape_ui::page_head).child(head("Name", 200.)).child(head("Type", 90.)).child(head("Applies to", 200.)).child(head("State", 80.)).child(head("Description", 260.)).when(noshape_ui::floating(), |d| d.child(div().w(px(ACTIONS_W)).flex_none())),
         );
         if self.list.is_empty() {
             table = table.child(noshape_ui::empty_line(div().p(noshape_ui::room(10.)).when(noshape_ui::floating(), |d| d.px(px(noshape_ui::t().space.sm))).text_size(noshape_ui::text_step(14.)).text_color(pal.text_muted)).child("No custom properties. Create one to add it to Properties dialogs."));
@@ -236,7 +236,7 @@ impl Render for CustomPropsView {
                     .joined()
                     .gap(noshape_ui::room(8.))
                     .border_b_1()
-                    .border_color(noshape_ui::rule(rgb(0xeeeeee)))
+                    .border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
                     .hover(|d| d.bg(if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().state.hover) } else { rgb(0xf3f8fc).into() }))
                     .child(cell(q.name.clone(), 200.))
                     .child(cell(q.kind.label().into(), 90.))
@@ -245,7 +245,7 @@ impl Render for CustomPropsView {
                     .child(cell(q.description.clone(), 260.))
                     .map(|row| {
                         let edit = div().id(("cp-edit", i)).text_size(noshape_ui::text_step(13.)).text_color(pal.accent).cursor_pointer().child("Edit").on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.open_form(Some(i), window, cx)));
-                        let delete = div().id(("cp-delete", i)).pl(noshape_ui::room(10.)).text_size(noshape_ui::text_step(13.)).text_color(if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().danger.text) } else { rgb(0xaa252d).into() }).cursor_pointer().child("Delete").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                        let delete = div().id(("cp-delete", i)).pl(noshape_ui::room(10.)).text_size(noshape_ui::text_step(13.)).text_color(if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().danger.text) } else { noshape_ui::role::text_invalid().into() }).cursor_pointer().child("Delete").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if i < this.list.len() {
                                 this.list.remove(i);
                                 set_custom_properties(&this.list);
@@ -266,7 +266,7 @@ impl Render for CustomPropsView {
                     .border_b_1()
                     .border_color(pal.text)
                     .map(noshape_ui::page_section)
-                    .child(div().text_size(px(18.)).font_weight(FontWeight::MEDIUM).map(noshape_ui::page_section_name).child("Custom properties"))
+                    .child(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).map(noshape_ui::page_section_name).child("Custom properties"))
                     .child(div().flex_1())
                     .when(self.form.is_none(), |e| e.child(button("cp-create", "Create custom property", true).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.open_form(None, window, cx))))),
             )

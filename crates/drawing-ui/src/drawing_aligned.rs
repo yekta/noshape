@@ -199,8 +199,8 @@ impl DrawingEditor {
             Tool::AlignedSection { b: None, .. } => 2,
             _ => 3,
         };
-        let ink = gpui_kit::rgb(0x333333);
-        let caption = gpui_kit::rgb(0x616b73);
+        let ink = noshape_ui::role::text_primary();
+        let caption = noshape_ui::role::text_caption();
         // A query box (live drw-aligned-section-edit 3 / 10): 194 px, white with a #ddd border, the active one #dbf1fa
         // with a #1b5faa border; empty 26 px with its caption as grey text, picked 47 px with the caption small over
         // "Point" and a grey ×.
@@ -218,18 +218,18 @@ impl DrawingEditor {
                         cx.notify();
                     }))
                 })
-                .w(px(194.))
+                .w(noshape_ui::text_width(194.))
                 .h(px(if done { 47. } else { 26. }))
-                .px(px(6.))
+                .px(noshape_ui::spaced(6.))
                 .justify_center()
                 .border_1()
-                .border_color(gpui_kit::rgb(if active { 0x1b5faa } else { 0xdddddd }))
-                .bg(gpui_kit::rgb(if active { 0xdbf1fa } else { 0xffffff }))
+                .border_color(if active { noshape_ui::role::border_pane_active() } else { noshape_ui::role::border_divider() })
+                .bg(if active { noshape_ui::role::surface_callout() } else { noshape_ui::role::surface_panel() })
                 .map(|e| noshape_ui::pane_picks(e, active))
-                .when(!done, |e| e.child(div().text_size(px(12.)).text_color(caption).child(title)))
+                .when(!done, |e| e.child(div().text_size(noshape_ui::text_step(12.)).text_color(caption).child(title)))
                 .when(done, |e| {
-                    e.child(div().text_size(px(10.)).text_color(caption).child(title))
-                        .child(h_flex().pt(px(2.)).child(div().flex_1().text_size(px(13.33)).text_color(ink).child("Point")).child(div().text_size(px(14.)).text_color(gpui_kit::rgb(0x999999)).map(noshape_ui::take_out)))
+                    e.child(div().text_size(noshape_ui::text_step(10.)).text_color(caption).child(title))
+                        .child(h_flex().pt(noshape_ui::spaced(2.)).child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(ink).child("Point")).child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_hint()).map(noshape_ui::take_out)))
                 })
                 .into_any_element()
         };
@@ -291,28 +291,28 @@ impl DrawingEditor {
                 )
                 .child(
                     v_flex()
-                        .p(px(3.))
+                        .p(noshape_ui::spaced(3.))
                         .joined()
-                        .gap(px(6.))
-                        .child(div().mt(px(1.)).mb(px(1.)).h(px(25.)).flex().items_end().border_b_1().border_color(gpui_kit::rgb(0xdddddd)).map(noshape_ui::input_box).child(Input::new(&d.label).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).appearance(false).small()))
+                        .gap(noshape_ui::spaced(6.))
+                        .child(div().mt(noshape_ui::spaced(1.)).mb(noshape_ui::spaced(1.)).h(noshape_ui::item_height(25.)).flex().items_end().border_b_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::input_box).child(Input::new(&d.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).small()))
                         .child(query("da-center", "Center", 0, cx))
                         .child(
                             h_flex()
                                 .items_start()
-                                .gap(px(3.))
+                                .gap(noshape_ui::spaced(3.))
                                 .child(query("da-viewing", "Viewing plane location", 1, cx))
                                 // Flip: the view looks the other way (help
                                 // aligned_section_view).
                                 .child(
                                     div()
                                         .id("da-flip")
-                                        .size(px(26.))
+                                        .size(noshape_ui::item_height(26.))
                                         .flex()
                                         .items_center()
                                         .justify_center()
                                         .border_1()
-                                        .border_color(gpui_kit::rgb(0xd3d7d9))
-                                        .when(flipped, |d| d.bg(gpui_kit::rgb(0xcfdbe5)))
+                                        .border_color(noshape_ui::role::border_frame())
+                                        .when(flipped, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())))
                                         .cursor_pointer()
                                         .map(noshape_ui::pane_button)
                                         .tooltip(crate::ui::tooltip("Flip direction"))
@@ -328,19 +328,19 @@ impl DrawingEditor {
                         )
                         .child(query("da-revolved", "Revolved plane location", 2, cx))
                         .when(assembly, |e| {
-                            e.child(div().px(px(4.)).pt(px(4.)).text_size(px(11.)).text_color(caption).child("Exclude from cut")).child(
+                            e.child(div().px(noshape_ui::spaced(4.)).pt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(11.)).text_color(caption).child("Exclude from cut")).child(
                                 div()
                                     .id("da-exclude")
-                                    .mx(px(4.))
-                                    .my(px(3.))
+                                    .mx(noshape_ui::spaced(4.))
+                                    .my(noshape_ui::spaced(3.))
                                     .h(noshape_ui::md(24.))
-                                    .px(px(6.))
+                                    .px(noshape_ui::spaced(6.))
                                     .flex()
                                     .items_center()
-                                    .text_size(px(12.))
+                                    .text_size(noshape_ui::text_step(12.))
                                     .border_1()
-                                    .border_color(if picking { pal.accent } else { gpui_kit::rgb(0xd3d7d9) })
-                                    .when(picking, |d| d.bg(gpui_kit::rgb(0xe8f1fb))).map(|d| noshape_ui::pane_picks(d, picking))
+                                    .border_color(if picking { pal.accent } else { noshape_ui::role::border_frame() })
+                                    .when(picking, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::pane_picks(d, picking))
                                     .cursor_pointer()
                                     .child(if n_excl == 0 { "Select parts".to_string() } else { format!("{n_excl} part{}", if n_excl == 1 { "" } else { "s" }) })
                                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -353,7 +353,7 @@ impl DrawingEditor {
                         })
                         // Cut from section: the parent is a section view.
                         .when(section_parent, |e| {
-                            e.child(div().h(noshape_ui::md(30.)).px(px(4.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("da-cut-from").native().label("Cut from section").checked(cut_from).on_click(cx.listener(|this, v: &bool, _, cx| {
+                            e.child(div().h(noshape_ui::md(30.)).px(noshape_ui::spaced(4.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("da-cut-from").native().label("Cut from section").checked(cut_from).on_click(cx.listener(|this, v: &bool, _, cx| {
                                 if let Some(d) = &mut this.aligned_dlg {
                                     d.cut_from = *v;
                                 }
@@ -361,7 +361,7 @@ impl DrawingEditor {
                             }))))
                         })
                         .child(
-                            div().h(noshape_ui::md(30.)).px(px(4.)).flex().items_center().child(
+                            div().h(noshape_ui::md(30.)).px(noshape_ui::spaced(4.)).flex().items_center().child(
                                 crate::drawing_chrome::DrCheckbox::new("da-cut-only").native().label("Show cut geometry only").checked(check_on).on_click(cx.listener(|this, v: &bool, _, cx| {
                                     if let Some(d) = &mut this.aligned_dlg {
                                         d.cut_only = *v;
