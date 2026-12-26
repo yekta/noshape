@@ -1520,6 +1520,7 @@ impl DrawingEditor {
                     .when(!composite, |p| p.child(import_row(cx)))
             }
         };
+        let panel = panel.when(composite, |p| p.pb(noshape_ui::under_last_row()));
         // Beside the Insert view panel (the empty one until a source is chosen).
         // (Select a composite part: beside the Cut list table panel.)
         let left = if matches!(self.tool, Tool::InsertView { .. }) || composite { None } else { Some(self.render_empty_insert_panel(cx)) };

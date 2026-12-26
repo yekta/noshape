@@ -1055,7 +1055,7 @@ impl VariableStudioView {
                 div()
                     .occlude()
                     .w(noshape_ui::text_width(355.))
-                    .p(noshape_ui::spaced(1.))
+                    .p(noshape_ui::card_room(1.))
                     .bg(noshape_ui::role::surface_panel())
                     .border_1()
                     .border_color(noshape_ui::role::border_subtle())
