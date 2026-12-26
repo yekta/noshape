@@ -1734,7 +1734,7 @@ impl DrawingEditor {
         }
         // Live drawing/341: 38 px cells flush left, `#adadad` rules, `#f4f5f6`;
         // the active one white and open to the white section below.
-        let mut tabs = h_flex().h(noshape_ui::lg(38.)).flex_none().mb(px(1.));
+        let mut tabs = h_flex().h(noshape_ui::lg(38.)).flex_none().px(px(noshape_ui::side_room(0.))).mb(px(1.));
         for (i, (tip, icon)) in TABS.iter().enumerate() {
             let on = i == self.drawing_props.tab;
             tabs = tabs.child(
@@ -1745,12 +1745,14 @@ impl DrawingEditor {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .border_t_1()
-                    .border_r_1()
-                    .border_color(noshape_ui::rule(gpui_kit::rgb(0xadadad)))
                     .cursor_pointer()
-                    .when(on, |d| d.bg(crate::drawing_view::panel_ground()))
-                    .when(!on, |d| d.bg(gpui_kit::rgb(0xf4f5f6)).border_b_1().hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xe8e9ea)))))
+                    .map(|d| {
+                        if noshape_ui::floating() {
+                            return noshape_ui::pane_tool(d.rounded(noshape_ui::corner(0.)), on, gpui_kit::transparent_black());
+                        }
+                        let d = d.border_t_1().border_r_1().border_color(gpui_kit::rgb(0xadadad));
+                        if on { d.bg(crate::drawing_view::panel_ground()) } else { d.bg(gpui_kit::rgb(0xf4f5f6)).border_b_1().hover(|d| d.bg(gpui_kit::rgb(0xe8e9ea))) }
+                    })
                     .tooltip(crate::ui::tooltip(*tip))
                     .child(crate::assets::icon(&crate::assets::icon_path(icon), 20., cx))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -1771,13 +1773,13 @@ impl DrawingEditor {
                 .right_0()
                 .bottom_0()
                 .w(px(370.))
-                .bg(gpui_kit::rgb(0xfafafa))
+                .bg(noshape_ui::sheet(gpui_kit::rgb(0xfafafa)))
                 // Live 1710: a #d1d1d1 line at the left, #dbdbdb at the right
                 // (drawn in the 1 px right padding).
                 .border_l_1()
                 .border_color(noshape_ui::rule(gpui_kit::rgb(0xd1d1d1)))
                 .pr(px(1.))
-                .child(div().absolute().top_0().bottom_0().right_0().w(px(1.)).bg(gpui_kit::rgb(0xdbdbdb)))
+                .child(div().absolute().top_0().bottom_0().right_0().w(px(1.)).bg(noshape_ui::rule(gpui_kit::rgb(0xdbdbdb))))
                 .text_color(pal.text)
                 .occlude()
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())

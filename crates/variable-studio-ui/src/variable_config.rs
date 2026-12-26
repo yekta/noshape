@@ -709,7 +709,7 @@ impl VariableStudioView {
                     .justify_center()
                     .rounded(noshape_ui::sm_corner(3.))
                     .cursor_pointer()
-                    .when(on, |d| d.bg(rgb(0xeaeaea)))
+                    .when(on, |d| d.bg(noshape_ui::switched(rgb(0xeaeaea))))
                     .hover(|d| d.bg(pal.panel_hover))
                     .child(crate::assets::icon(icon, 20., cx))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {

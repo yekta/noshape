@@ -181,7 +181,7 @@ impl Render for MaterialLibraryView {
         let header = h_flex()
             .border_t_1()
             .border_color(noshape_ui::rule(rgb(0xaaaaaa)))
-            .bg(rgb(0xffffff))
+            .bg(noshape_ui::sheet(rgb(0xffffff)))
             .child(th(Some(64.)).child("#"))
             .child(th(Some(130.)).child("Category"))
             .child(
@@ -235,7 +235,7 @@ impl Render for MaterialLibraryView {
             .id("material-library")
             .size_full()
             .track_focus(&self.focus)
-            .bg(rgb(0xffffff))
+            .bg(noshape_ui::sheet(rgb(0xffffff)))
             .overflow_y_scroll()
             .child(v_flex().w(px(660.)).mx_auto().pt(px(48.)).pb(px(40.)).gap(px(14.)).child(info).child(table))
     }
