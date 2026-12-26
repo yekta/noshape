@@ -762,6 +762,18 @@ fn move_face_by(ev: &mut EvalCtx, by: &Tweaks) -> FResult<()> {
         let along_normals = translate_dir.is_none_or(|d| shapes.iter().all(|s| s.face_plane().ok().flatten().is_some_and(|pl| (pl.unit_normal().dot(d).abs() - 1.0).abs() < 1e-6)));
         if along_normals && ev.params.get("reFillet").is_none_or(|_| ev.bool("reFillet")) {
             let blends = super::detail_a::blends_to_reapply(&body.shape, &body.faces, &faces, false)?;
+            // Fillets that only end on the moved planes stay in place, longer or shorter (a rail's end: the 12 rounds that
+            // touch each other along it weren't rolled again, a tenth of the end's area too much).
+            let in_place = !blends.is_empty() && translate_dir.is_none() && !super::detail_a::smooth_beside(&body.shape, &faces, &blends)?;
+            by.tried.set(by.tried.get() || in_place);
+            if by.near
+                && in_place
+                && let Some(steps) = tweak_planes_in_turn(&body.shape, &faces, dist, 1..=usize::MAX, by)
+            {
+                by.made.set(true);
+                name_tweaks(ev, bi, steps, failed_msg)?;
+                continue;
+            }
             if !blends.is_empty() {
                 let td = translate_dir;
                 super::detail_a::reblend(ev, bi, &faces, &blends, failed_msg, |shape, fs| match td {
