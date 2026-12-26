@@ -4,32 +4,37 @@ Owner: bool. noshape's own Boolean (crates/brep, kernel cpp rust_boolean.cpp / b
 (by_quadrics, shell.cpp), the Thicken builder (thicken_direct.cpp), the speed of Booleans, Shell and Split. History:
 docs/handoff/archive/bool.md. Rulings: docs/DECISIONS.md. Updated 12-26 02:46 UTC.
 
-## RESUME HERE (12-26 02:46 UTC). (c2/ = /root/bool-scratch/c2/). Lead's order (02:15): land A when both gates are green; meanwhile B; then C. At most 40 lines per command.
+## RESUME HERE (12-26 03:15 UTC). (c2/ = /root/bool-scratch/c2/). Lead's order (02:15): land A when both gates are green; meanwhile B; then C. At most 40 lines per command.
 A. THE 33 s SHELL (13655d43da6b7386: 28.8 -> 8.2 s, same body) AND THE BENT TUBES: worktree bool-sleeve, branch bool-jack = parked/bool-jack 501494e363 (on d85c5a4b20, whose commits are on main).
-   RUNNING: bool-s26-run (vibe2 gate, parts in c2/s26/s26-<part>.out, summary run.out: `bool` green 02:32, parity next, then heavy knurls shells verdict three picks1 picks2) and bool-s26-mac
+   RUNNING: bool-s26-run (vibe2 gate, parts in c2/s26/s26-<part>.out, summary run.out: `bool`, parity and heavy green by 03:12, then knurls shells verdict three picks1 picks2) and bool-s26-mac
    (ymini, c2/s26/mac4.out: brep, patterns, all kernel tests, clippy, feature times, a diagnostic; its first line says 0fda87b8 but its source is 501494e363's). Watch with `bash c2/w.sh <unit>`, never restart.
    Red: rerun a timeout or signal alone first; else tell the lead the case and take out only its commit.
    BOTH GREEN: note in tools/bool/gate-host.py near SHELLS_KNOWN that 13655d43's history has 3 of 273 records 1 um off (rounding; within live's tolerance: don't chase, and don't exempt the case);
    rebase on main, reword 7aac4b60cd (still says "untried"), tick SHELL-NEAR-TIME-LIMIT and BOOL-BENT-TUBE-CUT-DECLINED, look for doubled TICKETS rows, `c2/ball/land-go.sh`.
    SHELL-LOFT-NEAR-CPU-LIMIT is another Shell (loftmir-loft): stays open until measured.
-B. SHELL-REFUSAL-SOONER (under 5 s for every known refusal; no Shell that builds may be refused; proof: qa's 1,688 picks). FOUND, nothing committed yet:
-   1) Slow refusals (271 of 1,688, ~20 documents) nearly all run into the 30 s limit in OCCT's one fuse of the slabs, in Edge-Face and Face-Face pairs. 81 picks recorded on vibe2 with cli-s26:
-      c2/soon/v, table c2/soon/v.kind (list c2/soon/steps.list; 72 are errors there, also many that build on the Macs).
-   2) On LINUX those pairs run on ONE thread: run_budgeted (noshape_occt.hpp ~355, 370, 396) turns OCCT's parallel pairs off (noshape_bop_set_pairs_parallel_here(0)); the macOS/Windows branch doesn't.
-      That is why Linux refuses what the Macs build (= C). Its reason (a worker out of the limit's reach) went with OCCT patch 0045. Tried with a CLI patched in that one function (c2/soon/cli-par):
-      britatap 1 mm in and 2 mm out and motor-mount-jack 2 mm inward go from error to Ok (33-39 s on the busy local machine). CHANGE TO MAKE: leave the pairs on in run_budgeted; ScopedWork keeps them off (it counts one thread's steps).
-   3) EDGE-FACE: IntCurveSurface_HInter in ComputeAroundExactIntersection is nearly all of it. Curves are sampled with 4 segments, up to 9 mm off (its 0.1 deflection is meant for mm), so hundreds of root searches start per
-      patch where nothing is near; and a face of 1,600 spans is sampled whole for each edge, the polyhedron cache (300k points) emptying all the time.
-      DRAFT OCCT PATCH 0048 in c2/soon/ef/src/b (a = patched main's copy with counters; both have the counters EFC/eft.hpp, take them out): IntCurveSurface_Inter.pxx: PatchBoxes (a patch's poles' box off the curve's box:
-      skipped), OffsetPatchIsOut (3 x 3 points for offset surfaces), CurvePastPatch (from 8 start points on: the finely sampled curve past every triangle by both deflections: no searches). It only skips what finds nothing.
-      Bench: c2/soon/ef: `bash b.sh efa a; bash b.sh efb b; ./efb ../d42` (slabs dumped in c2/soon/d42 britatap, d51 jack, d35 housing-draft, d5 spring (names differ: noslab too)); compares a checksum of all pairs, faces, edges, volume:
-      IDENTICAL on d42, d51 and d35; CPU of the pairs 134 -> 51 s and 72 -> 24 s; the jack's fuse 7.0 s of wall alone, d35 hardly changed (its cost is lines on B-splines).
-      NEXT: straight and circular edges on free-form faces (17 pairs 11 s: PerformConicSurfLine makes a polyhedron for each patch before LinBox; a line has no ends there, so skip a patch by its poles' box against the LINE,
-      a circle by its box), then Face-Face, sprockets (ours: 45 s in boolean.rust with 379 slabs before it declines), offset's "Intersecting edges on faces" (screws, loftmir, valve-config: 12-35 s), rib-wrap.
-   4) THEN: the patch file 0048 (private OCCT copy first; the lead's word before installing it on the five machines), the one-line change of 2), build, the 81 picks, the 1,688 picks, full gate, feature times. Own branch, after A.
+B. SHELL-REFUSAL-SOONER (under 5 s for every known refusal; no Shell that builds may be refused; proof: qa's 1,688 picks). Worktree bool-soon = parked/bool-soon 9fd39c6917 (on A's 501494e363), two draft commits:
+   1) Slow refusals (271 of 1,688, ~20 documents) nearly all run into the 30 s limit in OCCT's fuse of the slabs. Many Oks take that long too (up to 92 s on a busy Mac), so the limit can't just be lowered.
+      81 picks recorded on vibe2 with cli-s26: c2/soon/v, table v.kind (list steps.list; 72 errors there, also many that build on the Macs).
+   2) LINUX ran those pairs on ONE thread: run_budgeted (noshape_occt.hpp) turned OCCT's parallel pairs off. Changed: they stay on (each worker's share runs under what is left of the limit since patch 0045; the timer never
+      jumps out of a pool job). ScopedWork still keeps them off. This is C's cause too. cli-par (patched binary): britatap 1 mm in and 2 mm out, motor-mount-jack 2 mm inward go from error to Ok.
+   3) DRAFT OCCT PATCH 0048 (IntCurveSurface_Inter.pxx): a patch whose poles' box is off every piece of the curve is skipped (lines and circles too), a sampled patch the curve certainly passes isn't searched. Bench: same checksum over
+      all pairs, faces, edges, volume on d42, d51, d35; Edge-Face CPU 134 -> 21 s (britatap), 72 -> 18 s (jack), d35 (housing-draft) 41 -> 32 s.
+   4) DRAFT OCCT PATCH 0049, a real find: OCCT's fuse broke off with an EXCEPTION at its end (a void box) in two places: BOPAlgo_BuilderSolid takes a shell WITHOUT FACES (housing-draft), BOPAlgo_BuilderFace an internal edge
+      without a 2D box. Guarded, the fuses of d48 (draft-pool-hang 1 out), d35 and d53 (loft-paths-guides) complete: 351 / 440 / 40 faces, volumes 22209 / -125 (WRONG: must still be refused) / 29408. So new Oks are possible: each needs the
+      overlap test and qa's check before it counts; user Booleans that failed by it may now give a body: the gate must show none wrong. crash957 (d32) not tried yet.
+   5) RUNNING: unit bool-soon-cli: a CLI of bool-soon on spark (queued among builds since 02:53; log c2/soon/p48/cli.out, ends "CLI DONE") against the private OCCT ~/agents/bool-soon-keep/occt there (made by occt.sh from c2/soon/p48;
+      both patches in it; the real installs untouched). THEN on spark: `~/bin/slot bash ~/agents/bool-soon-keep/picks.sh cli-48 p30 30` (the 81 picks at the usual limit; docs, onepick.py are there) and again with 300 as the last
+      argument: shows which refusals become Ok, which stay errors and what they cost. Then the 1,688 picks.
+   6) Bench: c2/soon/ef (`bash b.sh efb b` with 0048, `bash bbs.sh efs b` with both; `./efs ../d42`; dumps d42 d51 d35 d25 d48 d53 d32 ds1 ds5; cg3.py reads a perf script by function). c2/soon/p48/prep.sh makes the patch files from it.
+      What is left there: straight edges lying on an offset face (cf-setback-fillet: 7,500 root searches for one pair), the projector's grid (Extrema_GenExtPS::BuildGrid, 16-28 %), jack 3.0 outward's Face-Face.
+   7) Still to do: sprockets (23 of the worst: ours declines "OCCT's section failed" / "a short section from a corner" / "a non-manifold result" only after ~45 s of 370 slabs, then OCCT's fuse never ends in the limit: decline sooner, while
+      the sections are made ahead: sections_ahead is only 13 of 45 s); the offset way's "Intersecting edges on faces" (screws, loftmir, valve-config: 12-35 s); rib-wrap; spring; linear-rail.
+   8) Before it lands: gate, g++-13 and MSVC-safe C++, 0048/0049's TKGeomAlgo, TKHLR and TKBO on all machines ONLY with the lead's word (HLRBRep_InterCSurf uses the same file), kernel tests on a Mac, feature times.
+CORE'S ROW SHELL-SETBACK-CPU-LIMIT (cf-setback-fillet; the row isn't in TICKETS yet, core has it on its branch): every Shell of 1 mm inwards on that body takes 16-43 s here (5 of the first 10 end at the limit). Its fuse of 27 slabs takes
+   4.5 s with B's patches (bench ds1, ds5), so B should close it: list c2/soon/set/picks.list (104 picks; document c2/soon/sd, also needs copying to spark).
 C. SHELL-LINUX-REFUSES-JACK: motor-mount-jack 2 mm outward builds on Linux with A's commit 97d8668900 (1.3 s, seen locally 02:20). draft-pool-hang-2133 1 mm outward at (-60, -3.9523, 10.231) and motor-mount-jack 1 mm inward
    at (0, 0, 60.4968) still end at the limit there: B 2) and 3) are their fix (not yet shown for these two).
-D. Clean up when done: c2/soon/{cli-s26,cli-par,loc,par,v,d*}, /root/tmp/bool/dd3 kbins, vibe2 g1225/soon1.
+D. Clean up when done: spark ~/agents/{bool-soon,bool-soon-keep}, c2/soon/{cli-s26,cli-par,loc,par,v,d*,ef/pf}, /root/tmp/bool/dd3 kbins, vibe2 g1225/soon1.
 0. RULE (DECISIONS f9aa846dca): before a Boolean, fillet or volume land: tools/parity/feature_times.py over every document, v0.4.111's released CLI against the change's release build, on one quiet Mac
    (ymini2 bool-keep/s2t: R111, MAIN = before shell2c, SH2D = shell2c; shp/all = 195 documents, with cli-suppress-stall, cli-suppress-segv, cli-delete-crash and cli-draft-segv
    in it for good: their Shells caught shell2c's slowdown; `tools/turns.py <rounds> <dirs,comma> <doc> <feature>` times one feature in turns); private documents on vibe2 only. ("c2/" = /root/bool-scratch/c2.)
