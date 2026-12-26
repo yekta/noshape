@@ -5647,7 +5647,7 @@ impl AssemblyView {
                     div()
                         .opacity(0.)
                         .group_hover(SharedString::from(format!("mate-row-{}", id.0)), |d| d.opacity(1.))
-                        .child(Button::new(SharedString::from(format!("meye-{}", id.0))).icon(Icon::empty().path(icon_path(if hidden { "eye-off" } else { "eye" }))).ghost().xsmall().tooltip(if hidden { "Show" } else { "Hide" }).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                        .child(Button::new(SharedString::from(format!("meye-{}", id.0))).icon(Icon::empty().path(icon_path(if hidden { "eye-off" } else { "eye" }))).ghost().xsmall().map(|b| noshape_ui::icon_square(b, 20., 20.)).tooltip(if hidden { "Show" } else { "Hide" }).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             cx.stop_propagation();
                             this.set_mates_hidden(vec![id], !hidden, cx);
                         }))),
