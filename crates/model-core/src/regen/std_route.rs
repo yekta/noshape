@@ -377,6 +377,59 @@ fn moves_active_sheet_metal(ev: &EvalCtx) -> bool {
     ev.resolve_faces(ev.query("moveFaces")).into_iter().any(|(b, _)| active(b))
 }
 
+/// Finish flex PCB model: std's pcbEnd marks the bends as unfolded, which the rebuild of the part doesn't read, so our
+/// own Unfold flattens them once std has finished (and rebuilt) the part. A selection std refuses goes to std as it is.
+fn finish_pcb(ev: &mut EvalCtx) -> FResult<()> {
+    use crate::params::{ParamValue, ParamValues};
+    let all = match ev.enum_("unfoldType") {
+        "UNFOLD_ALL" | "" => true,
+        "UNFOLD_SELECTED" => false,
+        _ => return pcb_end(ev),
+    };
+    let parts = ev.resolve_bodies(ev.query("pcbPart"));
+    let owners = |id: &str| -> Vec<usize> {
+        let refs = ev.query(id);
+        ev.resolve_faces(refs).into_iter().chain(ev.resolve_edges(refs)).map(|(b, _)| b).collect()
+    };
+    let (hold, picked) = (owners("holdEntity"), owners("entitiesToUnfold"));
+    let on_part = |v: &[usize]| !v.is_empty() && v.iter().all(|b| parts.contains(b));
+    if parts.len() != 1 || !on_part(&hold) || !(all || on_part(&picked)) {
+        return pcb_end(ev);
+    }
+    let part = ParamValue::Query(ev.query("pcbPart").to_vec());
+    let mut p: ParamValues = ev.params.clone();
+    p.set("unfoldAll", ParamValue::Bool(all));
+    p.set("partToUnfold", part);
+    p.set("unfoldType", ParamValue::Enum("UNFOLD_NONE".into()));
+    let mut sub = EvalCtx::new(ev.feature, ev.name, &p, ev.units, std::mem::take(&mut ev.ctx), ev.outer_vars);
+    sub.cancel = ev.cancel.clone();
+    let done = finish_then_unfold(&mut sub, parts[0]);
+    let EvalCtx { ctx, warnings, infos, refused, .. } = sub;
+    ev.ctx = ctx;
+    ev.warnings.extend(warnings);
+    ev.infos.extend(infos);
+    ev.refused.extend(refused);
+    done
+}
+
+/// std's pcbEnd, then our Unfold on the model data the part had before std finished it.
+fn finish_then_unfold(ev: &mut EvalCtx, part: usize) -> FResult<()> {
+    let id = ev.ctx.bodies[part].id.clone();
+    let open = ev.ctx.sheet_metal.get(&id).cloned();
+    pcb_end(ev)?;
+    let finished = ev.ctx.sheet_metal.contains_key(&id);
+    if let Some(d) = open {
+        ev.ctx.sheet_metal.insert(id.clone(), d);
+    }
+    crate::regen::features::sheetmetal::unfold(ev)?;
+    if !finished {
+        ev.ctx.sheet_metal.remove(&id);
+    } else if let Some(d) = ev.ctx.sheet_metal.get_mut(&id) {
+        std::sync::Arc::make_mut(d).active = false;
+    }
+    Ok(())
+}
+
 /// The built-in feature type std's feature `name` stands for (Transform: fTransform), else `name`.
 pub fn core_type(name: &str) -> &str {
     CORE.iter().find(|c| c.2 == name).map_or(name, |c| c.0)
@@ -416,6 +469,9 @@ macro_rules! std_features {
             }
             if let Some(&(_, f)) = SHEET_METAL_AWARE.iter().find(|(t, _)| *t == type_id) {
                 return Some(f);
+            }
+            if type_id == "pcbEnd" {
+                return Some(finish_pcb);
             }
             Some(match type_id {
                 $($name => $f,)*

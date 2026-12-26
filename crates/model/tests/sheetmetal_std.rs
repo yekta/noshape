@@ -3644,3 +3644,50 @@ fn sheet_metal_failures_say_what_live_says() {
     let wrong: Vec<String> = seen.iter().filter(|c| !c.2).map(|(case, got, _, want)| format!("{case}: {got:?}, live {want:?}")).collect();
     assert!(wrong.is_empty(), "\n{}", wrong.join("\n"));
 }
+
+/// Finish flex PCB model unfolds the part it finishes (live c2-cov2-flex-pcb: a 40 / 25 / 40 mm path 30 mm deep, 0.2 mm
+/// thick, bends of 1 mm, K factor 0, lies flat from x 0 to 104.142 with its walls and bends as faces of their own; ours
+/// stayed folded). With Unfold selected only the picked bend opens.
+#[test]
+fn finish_flex_pcb_unfolds_the_part_as_live() {
+    for selected in [false, true] {
+        let mut s = Studio::new();
+        let mut sk = noshape_sketch::Sketch::new();
+        let p = [(0.0, 0.0), (40.0, 0.0), (40.0, 25.0), (0.0, 25.0)].map(|(x, y)| sk.add_point(glam::DVec2::new(mm(x), mm(y))));
+        let lines: Vec<_> = (0..3).map(|k| sk.add_line_between(p[k], p[k + 1]).unwrap()).collect();
+        let sketch = s.add("sketch", |pv| {
+            pv.set("sketchPlane", ParamValue::Query(vec![Reference::Plane(DatumPlane::Top)]));
+            pv.set("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })));
+        });
+        s.ok();
+        s.add("pcbStart", |pv| {
+            pv.set("process", en("EXTRUDE"));
+            pv.set("sketchCurves", ParamValue::Query(lines.iter().map(|e| Reference::SketchEntity { sketch, entity: e.0 }).collect()));
+            pv.set("depth", expr("30 mm"));
+            pv.set("thickness", expr("0.2 mm"));
+            pv.set("radius", expr("1 mm"));
+            pv.set("kFactor", expr("0"));
+        });
+        let r = s.ok();
+        let id = r.context.bodies[part(&r)].id.clone();
+        let hold = face_at(&r, DVec3::new(20.0, 0.0, 15.0));
+        let bend = face_at(&r, DVec3::new(39.0 + 0.5f64.sqrt(), 1.0 - 0.5f64.sqrt(), 15.0));
+        s.add("pcbEnd", |pv| {
+            pv.set("unfoldType", en(if selected { "UNFOLD_SELECTED" } else { "UNFOLD_ALL" }));
+            pv.set("entitiesToUnfold", ParamValue::Query(vec![bend]));
+            pv.set("holdEntity", ParamValue::Query(vec![hold]));
+            pv.set("pcbPart", ParamValue::Query(vec![Reference::Body(id)]));
+        });
+        let r = s.ok();
+        let shape = &r.context.bodies[part(&r)].shape;
+        let b = shape.bounding_box(true).expect("its box");
+        let (lo, hi, faces, vol) = (b.min * 1e3, b.max * 1e3, shape.faces().len(), volume_mm3(&r));
+        let near = |a: f64, b: f64| (a - b).abs() < 1e-3;
+        assert!(near(lo.x, 0.0) && near(lo.y, -0.2) && near(lo.z, 0.0) && near(hi.z, 30.0) && faces == 22, "selected {selected}: {lo} {hi}, {faces} faces");
+        if selected {
+            assert!(near(hi.x, 39.0 + std::f64::consts::FRAC_PI_2 + 23.0 + 1.2) && near(hi.y, 40.0), "one bend opened {lo} {hi}");
+        } else {
+            assert!(near(hi.x, 104.141593) && near(hi.y, 0.0) && near(vol, 624.849556), "flat {lo} {hi}, {vol} mm³");
+        }
+    }
+}
