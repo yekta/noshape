@@ -150,8 +150,8 @@ impl Render for NotesPanel {
             Some(st) => div()
                 .relative()
                 .flex_1()
-                .pl(px(5.))
-                .pr(px(5.))
+                // The text area keeps 10 px of its own.
+                .px(noshape_ui::panel_side(15.) - px(10.))
                 .pt(px(9.))
                 .child(Textarea::new(st).appearance(false).size_full().text_size(px(13.33)))
                 .when(st.read(cx).value().is_empty(), |d| {
@@ -159,8 +159,8 @@ impl Render for NotesPanel {
                         div()
                             .absolute()
                             .top(px(22.))
-                            .left(px(15.))
-                            .right(px(15.))
+                            .left(noshape_ui::panel_side(15.))
+                            .right(noshape_ui::panel_side(15.))
                             .text_size(px(13.33))
                             .line_height(px(21.))
                             .text_color(gpui_kit::rgb(0x666666))
@@ -191,7 +191,7 @@ impl Render for NotesPanel {
 /// lists, paragraphs, **bold** and *italic*.
 pub(crate) fn markdown(src: &str) -> Div {
     let pal = p();
-    let mut out = v_flex().px(px(15.)).py(px(15.)).gap(px(8.)).text_color(pal.text);
+    let mut out = v_flex().px(noshape_ui::panel_side(15.)).py(px(15.)).gap(px(8.)).text_color(pal.text);
     let mut para: Vec<String> = Vec::new();
     let flush = |out: Div, para: &mut Vec<String>| {
         if para.is_empty() {
@@ -312,7 +312,7 @@ impl PerformancePanel {
                     .h(noshape_ui::lg(36.))
                     .when(!noshape_ui::floating(), |d| d.pt(px(7.)).items_start())
                     .cursor_pointer()
-                    .child(div().size(px(20.)).p(px(4.)).child(crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 12., pal.text)))
+                    .child(div().size(px(20.)).p(px(4.)).when(noshape_ui::floating(), |d| d.ml(px(-4.))).child(crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 12., pal.text)))
                     .child(crate::ui::glyph(icon, 20., pal.text))
                     .child(div().flex_1().pl(px(4.)).text_size(px(14.67)).line_height(px(22.)).text_color(pal.text).child(title))
                     .children(state.map(|s| div().w(px(60.)).flex().justify_center().child(crate::assets::icon(s, 20., cx))))
@@ -506,7 +506,7 @@ impl Render for PerformancePanel {
             .map(noshape_ui::side_body)
             .text_color(pal.text)
             .child(panel_header("Performance").child(header_icon("perf-close", "close", "Close").on_click(cx.listener(|_, _, _, cx| cx.emit(ClosePanel)))))
-            .child(v_flex().id("perf-body").flex_1().min_h_0().overflow_y_scroll().pr(px(15.)).children(sections))
+            .child(v_flex().id("perf-body").flex_1().min_h_0().overflow_y_scroll().pl(noshape_ui::panel_side(0.)).pr(noshape_ui::panel_side(15.)).children(sections))
             .child(panel_footer("Performance", cx))
     }
 }
@@ -566,7 +566,7 @@ impl Render for WhereUsedPanel {
             })
             .collect();
         let close = header_icon("whereused-close", "close", "Close").on_click(cx.listener(|_, _, _, cx| cx.emit(ClosePanel)));
-        let mut body = v_flex().px(px(10.)).py(px(8.)).gap(px(2.)).child(
+        let mut body = v_flex().px(noshape_ui::panel_side(10.)).py(px(8.)).gap(px(2.)).child(
             div().pb(px(6.)).text_size(px(13.)).text_color(pal.text_muted).child(if users.is_empty() {
                 format!("No other tab of this document uses {name}.")
             } else {
@@ -579,6 +579,7 @@ impl Render for WhereUsedPanel {
                     .id(SharedString::from(format!("whereused-{id}")))
                     .h(noshape_ui::md(26.))
                     .px(px(4.))
+                    .when(noshape_ui::floating(), |d| d.mx(px(-noshape_ui::t().row.side)))
                     .gap(px(6.))
                     .rounded(noshape_ui::corner(noshape_ui::t().radius.small))
                     .cursor_pointer()

@@ -3270,7 +3270,7 @@ impl Render for ReleaseDraftsPanel {
                 h_flex()
                     .h(noshape_ui::lg(37.))
                     .flex_none()
-                    .pl(if noshape_ui::floating() { noshape_ui::room(10.) } else { px(5.) })
+                    .pl(noshape_ui::panel_side(5.))
                     .pr(noshape_ui::room(6.))
                     .when(noshape_ui::floating(), |d| d.h(px(noshape_ui::t().form.header.height)))
                     .child(div().flex_1().text_size(noshape_ui::text_step(14.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child("Release drafts"))

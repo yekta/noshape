@@ -771,7 +771,8 @@ pub fn search_row(row: Div) -> Div {
     let row = row.flex().flex_none().items_center().h(px(t.search.height)).mt(px(t.search.top)).mb(px(t.search.bottom)).pl(px(t.search.left)).pr(px(t.search.right)).gap(px(t.search.gap));
     match t.field.style {
         FieldStyle::Underlined => row,
-        FieldStyle::Filled => row.rounded(px(t.radius.control)).bg(paint(t.surface.control)),
+        // From where the texts under it start, not from the sides of their rows.
+        FieldStyle::Filled => row.mx(px(t.row.side)).rounded(px(t.radius.control)).bg(paint(t.surface.control)),
     }
 }
 

@@ -53,13 +53,13 @@ pub fn side_body<E: Styled>(body: E) -> E {
     if floating() { body.bg(paint(t().surface.panel)).rounded_r(px(t().radius.panel)) } else { body }
 }
 
-/// The header of a [`side_panel`]: the card's edge is its only line, its name stands as far in as the panel's rows.
+/// The header of a [`side_panel`]: the card's edge is its only line, its name stands as far in as what the panel holds ([`crate::panel_side`]).
 pub fn side_header<E: Styled>(header: E) -> E {
     if !floating() {
         return header;
     }
     let look = &t().form.header;
-    header.border_t(px(0.)).border_b(px(0.)).h(px(look.height)).pl(px(look.left)).pr(px(look.right))
+    header.border_t(px(0.)).border_b(px(0.)).h(px(look.height)).pl(crate::pane::line_side()).pr(px(look.right))
 }
 
 /// The footer of a [`side_panel`], of the card's own colour.

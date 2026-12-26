@@ -2032,7 +2032,7 @@ impl Render for HistoryPanel {
                 h_flex()
                     .h(noshape_ui::lg(37.))
                     .flex_none()
-                    .pl(if noshape_ui::floating() { noshape_ui::room(10.) } else { noshape_ui::room(5.) })
+                    .pl(noshape_ui::panel_side(5.))
                     .pr(noshape_ui::room(6.))
                     // As high as the other panels' beside the rail.
                     .when(noshape_ui::floating(), |d| d.h(px(noshape_ui::t().form.header.height)))

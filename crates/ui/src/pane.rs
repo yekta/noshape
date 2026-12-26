@@ -500,8 +500,13 @@ pub fn pane_hint<E: Styled>(note: E) -> E {
 }
 
 /// How far from a card's edge its lines end, and its texts stand.
-fn line_side() -> gpui_kit::Pixels {
+pub(crate) fn line_side() -> gpui_kit::Pixels {
     px(t().row.side + t().space.sm)
+}
+
+/// How far in the name, the fields and the texts of a panel beside the rail start; Classic's `own`.
+pub fn panel_side(own: f32) -> gpui_kit::Pixels {
+    if floating() { line_side() } else { px(own) }
 }
 
 fn card_line() -> Div {
