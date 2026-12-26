@@ -4264,6 +4264,56 @@ struct Tried
 };
 
 // `less`: without the sheets that bound no cavity.
+// The sheets a removed face opens the part by: its plane, cylinder or cone run on past it by `run` (one wider than half a
+// turn in two), a free-form one as it is, where the part turns off it everywhere (a wall can't end past it).
+static bool opening_sheets(const TopoDS_Shape& solid, const TopoDS_Face& f, double run, std::vector<Sheet>& sheets)
+{
+  const BRepAdaptor_Surface on(f, false);
+  const auto                kind = on.GetType();
+  double                    u0, u1, v0, v1;
+  BRepTools::UVBounds(f, u0, u1, v0, v1);
+  const auto add = [&](double a, double b) {
+    BRepBuilderAPI_MakeFace mf(BRep_Tool::Surface(f), a, b, v0 - run, v1 + run, 1e-9);
+    if (mf.IsDone())
+      sheets.push_back({mf.Face(), TopoDS_Face(), 0});
+    return mf.IsDone();
+  };
+  if (kind == GeomAbs_Plane)
+    return add(u0 - run, u1 + run);
+  if (kind == GeomAbs_Cylinder || kind == GeomAbs_Cone)
+  {
+    double r = kind == GeomAbs_Cylinder ? on.Cylinder().Radius() : 0;
+    if (kind == GeomAbs_Cone)
+    {
+      const double a = on.Cone().RefRadius() + (v0 - run) * std::sin(on.Cone().SemiAngle()), b = on.Cone().RefRadius() + (v1 + run) * std::sin(on.Cone().SemiAngle());
+      if (a * b <= 0)
+        return false;
+      r = std::min(std::abs(a), std::abs(b));
+    }
+    const double more = std::min(run / r, std::max(0.0, M_PI - 0.5 * (u1 - u0)));
+    u0 -= more, u1 += more;
+    return u1 - u0 < 0.95 * M_PI ? add(u0, u1) : add(u0, 0.5 * (u0 + u1)) && add(0.5 * (u0 + u1), u1);
+  }
+  if (on.IsUClosed() || on.IsVClosed())
+    return false;
+  ShapeAncMap ef;
+  TopExp::MapShapesAndAncestors(solid, TopAbs_EDGE, TopAbs_FACE, ef);
+  for (TopExp_Explorer e(f, TopAbs_EDGE); e.More(); e.Next())
+  {
+    const TopoDS_Edge& x = TopoDS::Edge(e.Current());
+    if (BRep_Tool::Degenerated(x))
+      continue;
+    const int i = ef.FindIndex(x);
+    if (i == 0 || ef(i).Extent() != 2)
+      return false;
+    const TopoDS_Face A = TopoDS::Face(ef(i).First()), B = TopoDS::Face(ef(i).Last());
+    if (!outward_edge(x, A, B))
+      return false;
+  }
+  sheets.push_back({f, TopoDS_Face(), 0});
+  return true;
+}
+
 static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t, TopoDS_Shape& result, occ::handle<BRepTools_History>& history,
                       std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>>& faces, std::string& why, bool folding, bool less, Tried& tried)
 {
@@ -4300,12 +4350,8 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         std::fprintf(stderr, "sheets:   face %zu %s box %.4f..%.4f %.4f..%.4f opened %d\n", faces_kept.size() - 1, K.base->DynamicType()->Name(), K.box[0], K.box[1], K.box[2], K.box[3], K.opened);
       continue;
     }
-    if (BRepAdaptor_Surface(f).GetType() != GeomAbs_Plane)
-      return tried.settled = true, why = "a removed face not planar", false;
-    double u0, u1, v0, v1;
-    BRepTools::UVBounds(f, u0, u1, v0, v1);
-    BRepBuilderAPI_MakeFace mf(BRep_Tool::Surface(f), u0 - run, u1 + run, v0 - run, v1 + run, 1e-9);
-    sheets.push_back({mf.Face(), TopoDS_Face(), 0});
+    if (!opening_sheets(solid, f, run, sheets))
+      return tried.settled = true, why = "a removed face not run on", false;
   }
   if (less)
   {
