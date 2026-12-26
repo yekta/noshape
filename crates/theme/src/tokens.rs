@@ -1343,6 +1343,8 @@ tokens! {
     SolidCube {
         /// Under the parts' light (`view3d.light`).
         body: Color,
+        /// How much of that light's shade the faces take (0: none, all the body's colour).
+        shade: f32,
         /// How much more light the bevels catch.
         rim: f32,
         outline: Color,

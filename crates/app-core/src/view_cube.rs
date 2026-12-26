@@ -29,6 +29,7 @@ pub fn solid_colors() -> noshape_render::overlay::solid_cube::SolidColors {
     noshape_render::overlay::solid_cube::SolidColors {
         body: c(cube.body),
         light: noshape_scene::view_look::look().light,
+        shade: cube.shade,
         rim: cube.rim,
         outline: c(cube.outline),
         label: c(cube.label),

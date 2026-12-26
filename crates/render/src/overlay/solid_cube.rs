@@ -460,6 +460,29 @@ mod tests {
         v
     }
 
+    /// What a click picks at a widget point: a digit for an arrow, a letter for a piece of the cube.
+    fn picked(rotation: DQuat, p: DVec2) -> char {
+        let Some(cell) = widget_hit(rotation, p) else { return '.' };
+        if let Some(k) = Arrow::of(cell).and_then(|a| Arrow::ALL.iter().position(|b| *b == a)) {
+            return char::from(b'1' + k as u8);
+        }
+        let i = cell.0.iter().fold(0, |n, x| n * 3 + (x + 1) as u8);
+        char::from(if i < 13 { b'a' + i } else { b'A' + i - 14 })
+    }
+
+    /// Every spot picks what it picked before the new look: `cube_targets.txt` holds one map per view, a place every 3 px.
+    #[test]
+    fn every_spot_picks_what_it_always_did() {
+        let rows: Vec<&str> = include_str!("cube_targets.txt").lines().filter(|l| !l.is_empty()).collect();
+        assert_eq!(rows.len(), views().len() * 50);
+        for (k, (rotation, map)) in views().into_iter().zip(rows.chunks(50)).enumerate() {
+            for (j, row) in map.iter().enumerate() {
+                let now: String = (0..50).map(|i| picked(rotation, DVec2::new(f64::from(i) * 3.0 - 74.63, 74.39 - j as f64 * 3.0))).collect();
+                assert_eq!(now, *row, "view {k}, row {j}");
+            }
+        }
+    }
+
     /// Every target the hit test gives lights up where the pointer is, or right beside it, and nothing else does.
     #[test]
     fn each_target_lights_under_the_pointer() {
@@ -518,7 +541,6 @@ mod tests {
         assert_eq!(shown(StandardView::Front), [1.0, 0.0, 1.0]);
     }
 
-    /// The view a click on a face gives shows its name upright.
     #[test]
     fn a_name_stays_on_the_flat_part_of_its_face() {
         assert_eq!(name_size(2.6), 0.5);
@@ -527,6 +549,7 @@ mod tests {
         }
     }
 
+    /// The view a click on a face gives shows its name upright.
     #[test]
     fn labels_are_upright_in_their_own_view() {
         use StandardView::{Back, Bottom, Front, Left, Right, Top};
