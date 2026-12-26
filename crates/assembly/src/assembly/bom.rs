@@ -66,8 +66,8 @@ pub struct BomLine {
     pub quantity: usize,
     /// The instances the row counts.
     pub instances: Vec<InstancePath>,
-    /// Excluded from BOMs or suppressed in this one (only listed with Show
-    /// excluded/suppressed, at the end, Item "--" or "--*").
+    /// Excluded from BOMs (Item "--", at the end) or suppressed in this one (Item "--*", at its own place); only listed
+    /// with Show excluded/suppressed.
     pub excluded: bool,
     /// Suppressed in its Assembly's BOM alone (Suppress from this BOM).
     pub suppressed: bool,
@@ -246,18 +246,25 @@ fn walk(doc: &Document, asm: &Assembly, prefix: &InstancePath, result: &Assembly
     }
 }
 
-/// Group uses with the same source (and exclusion) into rows, in
-/// first-appearance order.
-fn group(uses: Vec<Use>) -> Vec<(Use, usize, Vec<InstancePath>)> {
-    let mut rows: Vec<(Use, usize, Vec<InstancePath>)> = Vec::new();
+/// The uses one row stands for: those it counts and those suppressed in their Assembly's own BOM.
+struct Row {
+    first: Use,
+    counted: Vec<InstancePath>,
+    suppressed: Vec<InstancePath>,
+}
+
+/// Group uses with the same source (and exclusion) into rows, in first-appearance order. `together`: a part's suppressed
+/// uses share the row of the others (live's Flattened type), else they are a row of their own.
+fn group(uses: Vec<Use>, together: bool) -> Vec<Row> {
+    let mut rows: Vec<Row> = Vec::new();
     for u in uses {
-        if let Some(r) = rows.iter_mut().find(|r| r.0.source == u.source && r.0.excluded == u.excluded && r.0.suppressed == u.suppressed) {
-            r.1 += 1;
-            r.2.push(u.path);
-        } else {
-            let p = u.path.clone();
-            rows.push((u, 1, vec![p]));
-        }
+        let (path, suppressed) = (u.path.clone(), u.suppressed);
+        let same = |r: &Row| r.first.source == u.source && r.first.excluded == u.excluded && (together || r.first.suppressed == suppressed);
+        let i = rows.iter().position(same).unwrap_or_else(|| {
+            rows.push(Row { first: u, counted: Vec::new(), suppressed: Vec::new() });
+            rows.len() - 1
+        });
+        if suppressed { rows[i].suppressed.push(path) } else { rows[i].counted.push(path) }
     }
     rows
 }
@@ -316,28 +323,44 @@ fn structure(uses: Vec<Use>) -> Vec<Use> {
 }
 
 fn emit(uses: Vec<Use>, prefix: &str, depth: usize, settings: &BomSettings, out: &mut Vec<BomLine>) {
-    let rows = group(uses);
+    let line = |item: String, u: Use, instances: Vec<InstancePath>, suppressed: bool| BomLine {
+        item: Some(item),
+        depth,
+        quantity: instances.len(),
+        instances,
+        excluded: u.excluded || suppressed,
+        suppressed,
+        top_level: false,
+        has_children: false,
+        source: u.source,
+        name: u.name,
+    };
     let mut n = 0;
-    let mut excluded_rows = Vec::new();
-    for (u, qty, instances) in rows {
-        if u.excluded || u.suppressed {
-            excluded_rows.push((u, qty, instances));
+    let mut excluded = Vec::new();
+    for Row { mut first, counted, suppressed } in group(uses, settings.bom_type == BomType::Flattened) {
+        let gone = counted.is_empty();
+        if first.excluded {
+            // Live: Exclude from all BOMs wins over the row's own suppression.
+            excluded.push(line("--".into(), first, [counted, suppressed].concat(), gone));
+            continue;
+        }
+        if gone {
+            // Live (hm1226-asm-bomrows, -bomrows2): shown at its own place, the others keep their numbers.
+            if settings.show_excluded {
+                out.push(line("--*".into(), first, suppressed, true));
+            }
             continue;
         }
         n += 1;
         let item = if prefix.is_empty() { n.to_string() } else { format!("{prefix}.{n}") };
-        let has_children = !u.children.is_empty();
-        out.push(BomLine { item: Some(item.clone()), depth, source: u.source, name: u.name, quantity: qty, instances, excluded: false, suppressed: false, top_level: false, has_children });
-        if has_children {
-            emit(u.children, &item, depth + 1, settings, out);
-        }
+        // Live, Flattened: "1*" where some of the part's instances are suppressed; the row counts the others.
+        let shown = if settings.show_excluded && !suppressed.is_empty() { format!("{item}*") } else { item.clone() };
+        let children = std::mem::take(&mut first.children);
+        out.push(BomLine { has_children: !children.is_empty(), ..line(shown, first, counted, false) });
+        emit(children, &item, depth + 1, settings, out);
     }
     if settings.show_excluded {
-        for (u, qty, instances) in excluded_rows {
-            // Live: Exclude from all BOMs wins over the row's own suppression.
-            let item = if u.excluded { "--" } else { "--*" };
-            out.push(BomLine { item: Some(item.into()), depth, source: u.source, name: u.name, quantity: qty, instances, excluded: true, suppressed: u.suppressed, top_level: false, has_children: false });
-        }
+        out.extend(excluded);
     }
 }
 

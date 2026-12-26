@@ -3175,6 +3175,8 @@ Examples:
 | `columns` | array of string |  | The columns in order (Item is always first). |
 | `show_excluded` | boolean |  | Show excluded and suppressed items. |
 | `show_top_level` | boolean |  | Show the top level assembly row. |
+| `suppress` | array of string |  | Suppress from this BOM: the rows of these instances of the assembly itself (not a subassembly's). |
+| `unsuppress` | array of string |  | Unsuppress in this BOM: the rows of these instances. |
 
 #### assembly_interference
 

@@ -91,7 +91,7 @@ fn open_tab_from_top(cx: &mut TestAppContext, path: &std::path::Path, tab_name: 
         let doc = cx.new(|_| DocModel::new(session));
         let bounds = Bounds { origin: Point::default(), size: size(px(1200.), px(800.)) };
         let mut view = None;
-        let (w, _) = gpui_kit::open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, cx, |window, cx| {
+        let (w, _) = crate::os_menu::open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, cx, |window, cx| {
             let v = cx.new(|cx| super::ui_tests::test_view(doc, tab, gpu, window, cx));
             view = Some(v.clone());
             let front: gpui_kit::AnyView = if front { v.update(cx, |v, cx| v.front_host(cx).0) } else { cx.new(|_| gpui_kit::EmptyView).into() };
@@ -4028,7 +4028,7 @@ fn a_bom_rows_menu_and_its_parts_in_the_graphics(cx: &mut TestAppContext) {
         call(ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Part Studio 1", "part": "Part 1", "document": src.to_str().unwrap(), "version": "V1" }));
         call(ctx, "assembly_bom_settings", json!({ "tab": "Assembly 1", "type": "structured", "show_excluded": true, "show_top_level": true }));
     });
-    let (window, view) = open_from_top_on(cx, &path, false, |v| v.result.occurrences.len() == 5);
+    let (window, view) = open_from_top_on(cx, &path, true, |v| v.result.occurrences.len() == 5);
     cx.update(|cx| view.update(cx, |v, cx| {
         v.panel = Some(SidePanel::Bom);
         cx.notify();
@@ -4101,7 +4101,11 @@ fn a_bom_rows_menu_and_its_parts_in_the_graphics(cx: &mut TestAppContext) {
     let before = items(cx);
     let child = cx.update(|cx| view.read(cx).bom_lines(cx).iter().position(|l| l.depth == 1).expect("the subassembly's first row"));
     assert_eq!(menu(cx, child), ["Switch to Part Studio"]);
+    let steps = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len());
+    let undo = steps(cx);
     press(cx, p, "Suppress from this BOM");
+    assert_eq!(steps(cx), undo, "no undo step (live hm1226-asm-bomrows2)");
+    assert_eq!(items(cx)[p], ("--*".to_string(), 2), "at its own place");
     let off = row(cx, part, false).max(cx.update(|cx| view.read(cx).bom_lines(cx).iter().position(|l| l.suppressed).expect("the suppressed row")));
     assert_eq!(items(cx).iter().filter(|(i, q)| i == "--*" && *q == 2).count(), 1, "both of its instances");
     assert_eq!(menu(cx, off), ["Switch to Part Studio", "Unsuppress in this BOM"]);

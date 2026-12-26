@@ -4068,7 +4068,17 @@ fn bom_flattened_structured_exclusion_and_cell_edits() {
     suppress(&mut f.doc, top_tab, &[1, 2], true);
     assert_eq!(rows(&f.doc, &s), [("1".to_string(), 1), ("1.1".to_string(), 2)]);
     s.show_excluded = true;
-    assert_eq!(rows(&f.doc, &s), [("1".to_string(), 1), ("1.1".to_string(), 2), ("--*".to_string(), 2)]);
+    assert_eq!(rows(&f.doc, &s), [("--*".to_string(), 2), ("1".to_string(), 1), ("1.1".to_string(), 2)], "at its own place");
+    // Flattened, one of the part's two instances suppressed: one row, "1*", that counts the other.
+    suppress(&mut f.doc, top_tab, &[2], false);
+    s.bom_type = BomType::Flattened;
+    assert_eq!(rows(&f.doc, &s), [("1*".to_string(), 1), ("2".to_string(), 2)]);
+    let counted = bom::lines(&f.doc, top_tab, &res, &s).swap_remove(0);
+    assert!(counted.instances == [vec![InstanceId(2)]] && !counted.suppressed);
+    s.show_excluded = false;
+    assert_eq!(rows(&f.doc, &s), [("1".to_string(), 1), ("2".to_string(), 2)]);
+    s.show_excluded = true;
+    s.bom_type = BomType::Structured;
     suppress(&mut f.doc, top_tab, &[1, 2], false);
     // The subassembly's own list counts where it is inserted.
     suppress(&mut f.doc, sub_tab, &[2], true);

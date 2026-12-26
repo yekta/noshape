@@ -177,6 +177,15 @@ impl BomSettings {
         }
     }
 
+    /// Takes what `now`'s table shows (its type, rows, suppressed rows), which is no undo step; the columns are one and
+    /// stay. Whether anything changed.
+    pub fn keep_shown(&mut self, now: &BomSettings) -> bool {
+        let shown = BomSettings { columns: self.columns.clone(), ..now.clone() };
+        let changed = *self != shown;
+        *self = shown;
+        changed
+    }
+
     /// Add column: appended at the right.
     pub fn add_column(&mut self, c: BomColumn) {
         if !self.columns.contains(&c) {
@@ -211,3 +220,21 @@ impl BomSettings {
 
 /// Onshape's "Unit of measure" choices (Properties; "Each" for a new part).
 pub const UNITS_OF_MEASURE: [&str; 18] = ["", "Centimeter", "Foot", "Inch", "Meter", "Millimeter", "Yard", "Gram", "Kilogram", "Ounce", "Pound", "Liter", "Gallon", "Each", "Fluid ounce", "Milliliter", "Centiliter", "Package"];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A document saved before Suppress from this BOM opens and saves as it was; the suppressed rows are saved.
+    #[test]
+    fn bom_settings_saved_before_and_with_suppressed_rows() {
+        let old = r#"{"bom_type":"Structured","columns":["Item","Quantity"],"show_excluded":true,"show_top_level":false}"#;
+        let mut s: BomSettings = serde_json::from_str(old).unwrap();
+        assert!(s.show_excluded && s.suppressed.is_empty());
+        assert_eq!(serde_json::to_string(&s).unwrap(), old);
+        s.suppress(&[InstanceId(4), InstanceId(7)], true);
+        assert_eq!(serde_json::from_str::<BomSettings>(&serde_json::to_string(&s).unwrap()).unwrap(), s);
+        s.suppress(&[InstanceId(4), InstanceId(7)], false);
+        assert_eq!(serde_json::to_string(&s).unwrap(), old);
+    }
+}

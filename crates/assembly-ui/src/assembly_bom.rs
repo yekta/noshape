@@ -36,8 +36,15 @@ impl AssemblyView {
         bom::lines(&self.doc.read(cx).session.doc, self.tab, &self.result, &s)
     }
 
-    /// Change the panel settings (undoable, like Onshape's table settings).
+    /// Change what the table shows: no undo step (live hm1226-asm-bomrows2: Ctrl+Z after Suppress from this BOM, Show
+    /// excluded/suppressed and a type change takes back the assembly's edit before them).
     fn edit_bom(&mut self, desc: &str, cx: &mut Context<Self>, f: impl FnOnce(&mut bom::BomSettings)) {
+        self.edit_not_undoable(desc, cx, |a| f(&mut a.bom));
+        cx.notify();
+    }
+
+    /// Change the table's columns (undoable).
+    fn edit_bom_columns(&mut self, desc: &str, cx: &mut Context<Self>, f: impl FnOnce(&mut bom::BomSettings)) {
         self.edit(desc, cx, |a| f(&mut a.bom));
         cx.notify();
     }
@@ -308,7 +315,7 @@ impl AssemblyView {
             m = m.list_no_icons();
             for c in BomColumn::ADDABLE.into_iter().filter(|c| !s.columns.contains(c)) {
                 let v = view.clone();
-                m = m.item(crate::os_menu::OsMenuItem::new(c.label()).on_click(move |_, _, cx| v.update(cx, |this, cx| this.edit_bom(&format!("Add column {}", c.label()), cx, |b| b.add_column(c)))));
+                m = m.item(crate::os_menu::OsMenuItem::new(c.label()).on_click(move |_, _, cx| v.update(cx, |this, cx| this.edit_bom_columns(&format!("Add column {}", c.label()), cx, |b| b.add_column(c)))));
             }
             m
         });
@@ -320,7 +327,7 @@ impl AssemblyView {
         move |m, _, _| {
             let it = |label: &'static str, on: bool, f: fn(&mut bom::BomSettings, BomColumn)| {
                 let v = view.clone();
-                crate::os_menu::OsMenuItem::new(label).disabled(!on).on_click(move |_, _, cx| v.update(cx, |this, cx| this.edit_bom(label, cx, |b| f(b, col))))
+                crate::os_menu::OsMenuItem::new(label).disabled(!on).on_click(move |_, _, cx| v.update(cx, |this, cx| this.edit_bom_columns(label, cx, |b| f(b, col))))
             };
             m.list_no_icons()
                 .item(it("Move left", left, |b, c| b.move_column(c, -1)))

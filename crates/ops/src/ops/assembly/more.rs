@@ -5,7 +5,7 @@ use super::{assembly, asm_field, commit, describe, find_instance, find_mate, par
 use crate::error::OpError;
 use crate::ops::{doc_field, s};
 use crate::registry::{Args, Op, OpOutput, opt, req};
-use crate::{Ctx, assembly as sa};
+use crate::{Ctx, OpenDoc, assembly as sa};
 use noshape_model::assembly::analysis::{instance_interferences, matched_targets};
 use noshape_model::assembly::bom::{self, BomColumn, BomType};
 use noshape_model::assembly::eval::SolveOptions;
@@ -701,14 +701,28 @@ fn bom_steps(from: &bom::BomSettings, to: &bom::BomSettings) -> Vec<(String, bom
     out
 }
 
+/// What the BOM shows (its type, rows, suppressed rows): no undo step, as in the panel.
+fn show_bom(od: &mut OpenDoc, tab: TabId, desc: &str, f: impl FnOnce(&mut bom::BomSettings)) -> Result<(), OpError> {
+    od.session.edit_tab_not_undoable(tab, desc, |c| {
+        if let TabContent::Assembly(a) = c {
+            f(&mut a.bom);
+        }
+    })?;
+    Ok(())
+}
+
 fn bom_settings(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let (od, tab) = target(ctx, a)?;
     let from = assembly(od, tab)?.bom.clone();
     let to = settings_from(a, from.clone())?;
     let steps = bom_steps(&from, &to);
     for (desc, s) in &steps {
-        let result = solve(od, tab, &SolveOptions::default())?;
         let s = s.clone();
+        if from.columns == s.columns {
+            show_bom(od, tab, desc, move |b| *b = s)?;
+            continue;
+        }
+        let result = solve(od, tab, &SolveOptions::default())?;
         commit(od, tab, desc, &result, move |a| a.bom = s)?;
     }
     for (field, on) in [("suppress", true), ("unsuppress", false)] {
@@ -724,7 +738,7 @@ fn bom_settings(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             }
             let ids: Vec<InstanceId> = line.instances.iter().filter_map(|p| p.first().copied()).collect();
             let desc = if on { format!("Suppress row from this BOM: {}", line.name) } else { format!("Unsuppress row in this BOM: {}", line.name) };
-            commit(od, tab, &desc, &result, move |a| a.bom.suppress(&ids, on))?;
+            show_bom(od, tab, &desc, move |b| b.suppress(&ids, on))?;
         }
     }
     let now = assembly(od, tab)?.bom.clone();

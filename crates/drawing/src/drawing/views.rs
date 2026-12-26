@@ -470,7 +470,7 @@ fn evaluate_source(doc: &Document, key: &SourceKey, hash: u64, regen: &mut Regen
                 return None;
             }
             let result = assemblies.evaluate(doc, asm, &opts, key.explode);
-            let settings = crate::assembly::bom::BomSettings { bom_type: crate::assembly::bom::BomType::Flattened, ..asm.bom.clone() };
+            let settings = crate::assembly::bom::BomSettings { bom_type: crate::assembly::bom::BomType::Flattened, show_excluded: false, ..asm.bom.clone() };
             let mut lines: Vec<crate::assembly::bom::BomLine> = crate::assembly::bom::lines(doc, key.tab, &result, &settings).into_iter().filter(|l| !l.excluded && !l.top_level).collect();
             // Subassemblies set to "Show Assembly only" are one row each
             // (live behaviours "Bill of materials panel in full" (2); drawing.md TB14).

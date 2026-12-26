@@ -4147,7 +4147,17 @@ fn assembly_patterns_bom_interference() {
     };
     assert_eq!(rows(&mut ctx, false), [("1".to_string(), 1)]);
     assert_eq!(rows(&mut ctx, true), [("1".to_string(), 1), ("--*".to_string(), 3)]);
+    // Ctrl+Z passes over it, the type and Show excluded/suppressed: it takes back the edit before them (live
+    // hm1226-asm-bomrows2).
     call(&mut ctx, "assembly_bom_settings", json!({ "unsuppress": [pin_i.clone()] }));
+    call(&mut ctx, "assembly_bom_settings", json!({ "columns": ["Item", "Quantity", "Material", "Part number", "Description", "Name"] }));
+    call(&mut ctx, "assembly_bom_settings", json!({ "type": "structured", "show_excluded": true, "suppress": [pin_i.clone()] }));
+    call(&mut ctx, "history_undo", json!({}));
+    let s = call(&mut ctx, "assembly_bom_settings", json!({}));
+    assert_eq!((&s["type"], &s["show_excluded"]), (&json!("Structured"), &json!(true)), "{s}");
+    assert_eq!(s["columns"], json!(["Item", "Quantity", "Material", "Part number", "Description"]), "{s}");
+    assert_eq!(rows(&mut ctx, true), [("1".to_string(), 1), ("--*".to_string(), 3)], "still suppressed");
+    call(&mut ctx, "assembly_bom_settings", json!({ "type": "flattened", "show_excluded": false, "unsuppress": [pin_i.clone()] }));
     assert_eq!(rows(&mut ctx, true), [("1".to_string(), 1), ("2".to_string(), 3)]);
 
     // A pattern's copy stands for its pattern in a group (live 1681): the
@@ -8563,6 +8573,56 @@ fn two_part_assembly(ctx: &mut Ctx, file: &str) -> (String, String) {
     let b = call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": ids[0] }))["instance"].as_str().unwrap().to_string();
     let p = call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": ids[1] }))["instance"].as_str().unwrap().to_string();
     (b, p)
+}
+
+/// Suppress from this BOM (live hm1226-asm-bomrows, -bomrows2): shown again, a suppressed row stands at its own place and
+/// the others keep their numbers; Flattened, a part also in a subassembly has one row, "1*", without the suppressed
+/// instances; Undo takes back the assembly's edit before it; the saved document opens with the same rows.
+#[test]
+fn a_bom_row_suppressed_shown_undone_and_reopened() {
+    let mut ctx = Ctx::new();
+    let (block, pin) = two_part_assembly(&mut ctx, "bom-suppressed.noshape");
+    let path = ctx.current_path().expect("the document").to_str().unwrap().to_string();
+    let id = |ctx: &mut Ctx, k: usize| call(ctx, "query_parts", json!({}))["parts"][k]["id"].as_str().unwrap().to_string();
+    let parts = [id(&mut ctx, 0), id(&mut ctx, 1)];
+    call(&mut ctx, "tab_create", json!({ "kind": "assembly", "name": "Sub" }));
+    for part in &parts {
+        call(&mut ctx, "assembly_insert", json!({ "tab": "Sub", "source": "Part Studio 1", "part": part }));
+    }
+    call(&mut ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Sub" }));
+    let set = |ctx: &mut Ctx, mut v: Value| {
+        v["tab"] = json!("Assembly 1");
+        call(ctx, "assembly_bom_settings", v)
+    };
+    let rows = |ctx: &mut Ctx| -> Vec<(String, String, u64)> {
+        let t = call(ctx, "assembly_bom", json!({ "tab": "Assembly 1" }));
+        t["rows"].as_array().unwrap().iter().map(|r| (r["item"].as_str().unwrap().into(), r["name"].as_str().unwrap().into(), r["quantity"].as_u64().unwrap())).collect()
+    };
+    let is = |got: Vec<(String, String, u64)>, want: &[(&str, &str, u64)], what: &str| {
+        let got: Vec<(&str, &str, u64)> = got.iter().map(|(i, n, q)| (i.as_str(), n.as_str(), *q)).collect();
+        assert_eq!(got, want, "{what}");
+    };
+    set(&mut ctx, json!({ "type": "structured", "show_excluded": true }));
+    is(rows(&mut ctx), &[("1", "Part 1", 1), ("2", "Part 2", 1), ("3", "Sub", 1), ("3.1", "Part 1", 1), ("3.2", "Part 2", 1)], "all rows");
+
+    // The middle row; the edit before it is the one Undo takes back.
+    call(&mut ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Part Studio 1", "part": parts[0] }));
+    set(&mut ctx, json!({ "suppress": [pin] }));
+    is(rows(&mut ctx), &[("1", "Part 1", 2), ("--*", "Part 2", 1), ("2", "Sub", 1), ("2.1", "Part 1", 1), ("2.2", "Part 2", 1)], "at its own place");
+    call(&mut ctx, "history_undo", json!({}));
+    let middle = [("1", "Part 1", 1), ("--*", "Part 2", 1), ("2", "Sub", 1), ("2.1", "Part 1", 1), ("2.2", "Part 2", 1)];
+    is(rows(&mut ctx), &middle, "the insert undone, the row still suppressed");
+
+    call(&mut ctx, "document_close", json!({}));
+    let mut fresh = Ctx::new();
+    call(&mut fresh, "document_open", json!({ "path": path }));
+    is(rows(&mut fresh), &middle, "opened again");
+
+    set(&mut fresh, json!({ "unsuppress": [pin] }));
+    set(&mut fresh, json!({ "suppress": [block], "type": "flattened" }));
+    is(rows(&mut fresh), &[("1*", "Part 1", 1), ("2", "Part 2", 2)], "only the subassembly's Part 1 counts");
+    set(&mut fresh, json!({ "show_excluded": false }));
+    is(rows(&mut fresh), &[("1", "Part 1", 1), ("2", "Part 2", 2)], "the hidden ones not shown");
 }
 
 /// Insert › Other documents through the API (dx's Split into multiple

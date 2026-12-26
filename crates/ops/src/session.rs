@@ -64,6 +64,7 @@ fn merge_fields(base: Option<&[u8]>, ours: Option<Vec<u8>>, theirs: Option<&[u8]
 /// current names, deleted tabs stay deleted and the tab bar keeps its
 /// order and folders. A Part Studio's parts keep their current metadata
 /// (Properties: not in live's feature history, parts-multi-properties).
+/// An assembly's BOM table keeps what it shows now (live hm1226-asm-bomrows2).
 /// A redo brings back a tab its edit made (`revive`: the tab an undo of Move
 /// to new subassembly took away; a later Delete tab clears the redo list).
 fn keep_tab_bar(doc: &Document, name: &str, restored: Option<Vec<u8>>, revive: bool) -> Option<Vec<u8>> {
@@ -88,6 +89,9 @@ fn keep_tab_bar(doc: &Document, name: &str, restored: Option<Vec<u8>>, revive: b
     tab.name = now.name.clone();
     if let (TabContent::PartStudio(ps), TabContent::PartStudio(cur)) = (&mut tab.content, &now.content) {
         changed |= keep_part_metadata(ps, cur);
+    }
+    if let (TabContent::Assembly(a), TabContent::Assembly(cur)) = (&mut tab.content, &now.content) {
+        changed |= a.bom.keep_shown(&cur.bom);
     }
     if !changed {
         return Some(bytes);
