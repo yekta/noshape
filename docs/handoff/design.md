@@ -2,7 +2,26 @@
 
 **Output rule (lead)**: at most 40 lines per command, cut to 160 characters (`| cut -c1-160 | head -40`), only the lines of a file needed.
 
-## STATE 2026-12-26 01:32 UTC (newest; wins over what follows)
+## STATE 2026-12-26 02:09 UTC (newest; wins over what follows)
+- **Screens** = `a3107ac315` (`parked/design-screens`, noshape-wt/design-ui, clean; also in `frozen` and copied into `tst3`'s tree on
+  ymini2 while it waited). NOT compiled yet. ring3 (the app on spark, for the pictures) is still `9c4d80129f`.
+- In it: os_menu has a look `choices` (`OsMenu::choice_list()`; Classic = the library popup's numbers: row 26, 2 px apart, text 14, tick 12 at 8,
+  popover_style, 4 px from the button and the window's edge) and os_ui has `choice_button(button, |m, w, cx| …)` (keeps the button's open look).
+  On it: Measure (Part Studio, assembly), thickness/deviation/curvature legends, tolerance kind and precision, environment image, flatten format.
+  `choices` lists give no `ui_state` (as before: live's are browser selects). crates/ui: `menu_row_box`, `menu_row_icon`, `menu_keys`, `key_cap`
+  (one key for `shortcut` and menus). `menu_item` uses them (also in Classic: only gallery and tests use it).
+  os_menu's rows use only `menu_keys` of these so far: its row still has its own `.pl/.pr/.rounded` and its own absolute icon.
+- **Left of the menu piece**: (1) os_menu's row through `menu_row_box`/`menu_row_icon`; (2) the five toolbar carets still on the library's menu
+  (custom_features.rs:243, part_studio/mod.rs:5053, sketch.rs:8174 and :8327, assembly_toolbar.rs:139): they share `fit_tool_menu` and
+  `menu_tool_item` (ui.rs); their Classic numbers are measured from live (tool_list in popup_menu.rs: border #ccc, radius 3, rows 1 px apart,
+  180 wide, 75 % of the window, Chrome's scrollbar), so OsMenu needs a `tools` look with a scrollbar; (3) tests: a choice list drawn in Classic
+  has the same quads as the library's popup (step_tests.rs has one to copy), the Create menu, one right-click menu (names at `menu_columns`,
+  4 px from the button, no hover through); app-core has no ui-test-support, so they go in part-studio-ui and start-ui; (4) fix by-hand.md's
+  list-row search (`byhand.py`: 3 hits is too few), then place by place: Part Studio's popups and the document bar first.
+- Small open picture faults, the by-hand leftovers and the cleanup list of 12-24: `git show ddcef8484e:docs/handoff/design.md`, lines 142-156.
+- Waiting: `tst3` (ymini2), `land1c` (ymini), the four Classic compares and `design-pics` (spark, from 03:00). Neither Mac run had begun.
+
+## STATE 2026-12-26 01:32 UTC (what the part above doesn't change still holds)
 
 - **First size land** `96343dbcfd` (`parked/design-scale`, noshape-wt/design-theme; on look's `130b0d3252`, not on main at 01:27): app builds
   (spark `~/tmp/design/lnew`); theme, ui (the `self_start` test too), app-core tests and clippy with the app GREEN on ymini (land1b). Running:
@@ -138,21 +157,6 @@ crates' tests, the app on spark, pictures, Classic compare.
 - Scenes that show nothing of their subject: face-menu-select-other, n-face-menu-select-create-selection, d-palette, n-asm-menu-release-workflows-on,
   drw-view-replicate-annotations-dialog.
 - look's, not twice: 6 px between icon and label, key chips, split arrows, the dropdowns' one height, the panels' `pane_picks`.
-
-## OLDER STATE (12-24 23:52), what still holds
-
-0. **Hosts** (lead 23:37, 23:43): main is open (candidate `fb6ed5490a` named). vibe2 only for the land queue until qa's verdict. spark: one job at a time through its queue
-   (waiting builds and crate tests go before replays there: a long "running:" empty is normal); if it stops answering, start nothing there and tell the lead at once. My clippy and
-   tests go to ymini (`allcheck.sh`, `mactest.sh`, both from the frozen copy; one ticket at a time).
-5. **Classic compare**: `pcrun.sh pc1` (34 drawing scenes), `pc2` (33 assembly and Part Studio scenes), `pc3`, `pc4` (44 dialog scenes); prints DIFF lines and a total.
-6. Open from pictures: number fields, merge cards' gap, table heads, Insert group, explode's active row, menu row widths, B/I in drawing properties, tolerance dialog with two rows,
-   note colours in dark, hatch dialog, drag pills, print setup, hole table's corners, the folder path; margins of the 265 to 440 px wide dialogs (Named views, Reference manager,
-   Material, Where used, Mass properties: 5 px beside the rows, 12 in the header). Colours typed in on purpose or still open: `boxes2.py crates/<crate>`.
-7. By hand still: `[view3d.dimension] callout`, gallery live reload and picture test.
-8. look owns Isolate, command palette, section and analysis panels, feature-studio-ui, history-ui, release-ui, preferences-ui, page.rs: leave those files alone.
-9. When all is done, delete by name: spark ~/tmp/design (app, tree, noshape-*, l2tree, px*), vibe2 ~/tmp/design.
-
-A background waiter ends after 2 h at most; the unit it waits for runs on: start the waiter again, not the unit.
 
 ## Lands
 
