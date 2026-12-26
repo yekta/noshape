@@ -8553,9 +8553,9 @@ impl SketchEditor {
                 // there takes a second HORIZONTAL: live dd458-driven-to-driving s41.)
                 let on_sibling = sibling_at_origin && in_point(pos, r_point).is_some();
                 // (Nor for a Point on its own: live2 hm1225-slowplane s307, hm1226-ptvert, a pixel beside the Origin's upright
-                // before the drag or not.)
+                // before the drag or not. One tied level with a line's end does: hm1225-levelpull s398.)
                 let lone = !sk.entities().any(|e| e.id != id && e.point_refs().contains(&id))
-                    && !sk.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { a, b } if a == id || b == id));
+                    && !sk.constraints().any(|c| c.kind.entities().contains(&id));
                 let origin = (!sk.entity(id).is_some_and(|e| e.external) && !on_sibling && !lone).then_some((noshape_sketch::ORIGIN, DVec2::ZERO));
                 arc_end
                     .and_then(|o| Some((o, sk.point(o)?)))
@@ -23957,6 +23957,24 @@ mod tests {
             click(&mut ed, &mut d, v(0.03, 0.04));
             click(&mut ed, &mut d, v(0.01, 0.01));
             assert!(ed.selection.contains(&line), "only one click is lost");
+        }
+    }
+
+    /// Live2 hm1225-levelpull s398: a lone Point tied level with a line's end and dropped 7 px off the Origin's level takes it.
+    #[test]
+    fn a_point_tied_level_with_a_lines_end_takes_the_origins_level() {
+        for tied in [true, false] {
+            let (mut ed, mut d) = editor(Tool::Select);
+            ed.world_per_px = 0.275365e-3;
+            let l = d.sketch.add_line(v(25.88e-3, 8.12e-3), v(38.36e-3, 11.58e-3));
+            let end = d.sketch.endpoints(l).unwrap().0;
+            let p = d.sketch.add_point(v(15.15e-3, 8.12e-3));
+            if tied {
+                d.sketch.add_constraint(ConstraintKind::Horizontal { a: end, b: Some(p) }).unwrap();
+            }
+            drag(&mut ed, &mut d, v(15.15e-3, 8.12e-3), v(15.15e-3, 1.9e-3));
+            assert_eq!(d.sketch.point(p).unwrap().y.abs() < 1e-9, tied, "tied {tied}: {:?}", d.sketch.point(p));
+            assert_eq!(d.sketch.constraints().count(), if tied { 2 } else { 0 });
         }
     }
 
