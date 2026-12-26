@@ -5322,7 +5322,7 @@ impl PartStudioView {
                 .px(px(3.5))
                 .border_1()
                 .border_color(rgb(0xcccccc))
-                .bg(hsla(0., 0., 1., 0.95))
+                .bg(noshape_ui::form_ground(hsla(0., 0., 1., 0.95)))
                 .map(noshape_ui::form_edge)
                 .child(rows)
                 .into_any_element(),

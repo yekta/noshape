@@ -477,10 +477,11 @@ pub fn render_slider(doc: &Entity<DocModel>, cx: &App) -> Option<AnyElement> {
                 h_flex()
                     .px(noshape_ui::room(6.))
                     .justify_between()
+                    .when(noshape_ui::floating(), |d| d.gap(noshape_ui::room(8.)))
                     .text_size(noshape_ui::text_step(14.))
                     .font_weight(noshape_ui::bold())
-                    .child(div().text_color(rgb(BASE_BLUE)).child(s.base_label.clone()))
-                    .child(div().text_color(rgb(TARGET_RED)).child(s.target_label.clone())),
+                    .child(noshape_ui::one_line(div()).text_color(rgb(BASE_BLUE)).child(s.base_label.clone()))
+                    .child(noshape_ui::one_line(div()).text_color(rgb(TARGET_RED)).child(s.target_label.clone())),
             )
             .child(
                 div()

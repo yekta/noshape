@@ -3720,7 +3720,7 @@ impl AssemblyView {
                 .left(px(at.x as f32 + 10.))
                 .top(px((at.y as f32 - 30.).max(0.)))
                 .px(px(4.5))
-                .bg(hsla(0., 0., 1., 0.95))
+                .bg(noshape_ui::form_ground(hsla(0., 0., 1., 0.95)))
                 .map(noshape_ui::form_edge)
                 .child(rows)
                 .into_any_element(),
