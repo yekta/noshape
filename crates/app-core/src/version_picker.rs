@@ -20,7 +20,7 @@ pub fn version_picker(name: &str, rows: &[String], picked: usize, on_back: impl 
         .h(px(44.))
         .gap(noshape_ui::spaced(6.))
         .px(noshape_ui::spaced(4.))
-        .map(|d| noshape_ui::line_under(d, noshape_ui::role::surface_band()))
+        .map(|d| noshape_ui::line_below(d, noshape_ui::role::surface_band()))
         .child(
             div()
                 .id("rm-picker-back")

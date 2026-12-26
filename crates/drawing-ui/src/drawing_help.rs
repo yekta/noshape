@@ -442,7 +442,7 @@ impl DrawingEditor {
         let h = help(tip)?;
         let name = tip.split(" (").next().unwrap_or(tip);
         let border = gpui_kit::rgb(0xc9cccf);
-        let title = div().h(noshape_ui::md(25.)).px(noshape_ui::spaced(8.)).flex().items_center().bg(noshape_ui::head_fill(noshape_ui::role::surface_switched())).map(|d| noshape_ui::line_under(d, gpui_kit::rgb(0xebebeb))).font_weight(noshape_ui::bold()).map(noshape_ui::help_name).child(name);
+        let title = div().h(noshape_ui::md(25.)).px(noshape_ui::spaced(8.)).flex().items_center().bg(noshape_ui::head_fill(noshape_ui::role::surface_switched())).map(|d| noshape_ui::line_below(d, gpui_kit::rgb(0xebebeb))).font_weight(noshape_ui::bold()).map(noshape_ui::help_name).child(name);
         let steps = h.steps.iter().enumerate().map(|(i, s)| h_flex().w_full().items_start().child(div().w(noshape_ui::length::slot_md()).flex_none().flex().justify_end().pr(noshape_ui::spaced(4.)).child(format!("{}.", i + 1))).child(div().flex_1().min_w_0().whitespace_normal().child(*s)));
         let body = v_flex().w_full().px(noshape_ui::spaced(8.)).py(noshape_ui::spaced(6.)).line_height(noshape_ui::text_line(17.)).whitespace_normal().when(!h.intro.is_empty(), |d| d.child(h.intro)).children(steps);
         Some(

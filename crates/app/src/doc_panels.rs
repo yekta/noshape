@@ -303,7 +303,7 @@ impl PerformancePanel {
         let pal = p();
         let open = !self.folded.contains(key);
         v_flex()
-            .map(|d| noshape_ui::line_under(d, noshape_ui::role::border_control()))
+            .map(|d| noshape_ui::line_below(d, noshape_ui::role::border_control()))
             .child(
                 h_flex()
                     .id(key)

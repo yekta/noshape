@@ -138,7 +138,7 @@ impl Render for ShortcutSheet {
                 .h(noshape_ui::lg(39.))
                 .flex_none()
                 .gap(noshape_ui::room(14.))
-                .child(div().w(px(230.)).flex_none().child(keys_el(&r)))
+                .child(div().w(noshape_ui::text_width(230.)).flex_none().child(keys_el(&r)))
                 .child(
                     h_flex()
                         .flex_1()
@@ -219,7 +219,7 @@ impl Render for ShortcutSheet {
                                     .id("sc-customize")
                                     .map(|d| crate::ui_script::mark(d, || "button:Customize keyboard shortcuts".into()))
                                     .text_size(noshape_ui::text_step(12.))
-                                    .font_weight(FontWeight::SEMIBOLD)
+                                    .font_weight(noshape_ui::semibold())
                                     // Live: #094174 (616), #b2ddf6 in dark (2446).
                                     .text_color(crate::theme::themed(0x094174, 0xb2ddf6))
                                     .map(noshape_ui::page_link)
@@ -265,16 +265,16 @@ impl Render for ShortcutSheet {
                     )
                     .child(h_flex()
                             .flex_none()
-                            .map(|d| noshape_ui::line_under(d, noshape_ui::role::border_subtle()))
+                            .map(|d| noshape_ui::line_below(d, noshape_ui::role::border_subtle()))
                             .map(noshape_ui::page_line)
                             .gap(noshape_ui::room(17.))
-                            .map(|d| if new { d.joined().w_full().h(px(modal.header)).justify_center() } else { d.w(px(599.)).mx_auto().pt(noshape_ui::room(16.)) })
+                            .map(|d| if new { d.joined().w_full().h(px(modal.header)).justify_center() } else { d.w(noshape_ui::text_width(599.)).mx_auto().pt(noshape_ui::room(16.)) })
                             .children(tabs))
                     .child(
                         div()
                             .flex_1()
                             .min_h_0()
-                            .map(|d| if new { d.w_full() } else { d.w(px(599.)).mx_auto().mt(noshape_ui::room(10.)) })
+                            .map(|d| if new { d.w_full() } else { d.w(noshape_ui::text_width(599.)).mx_auto().mt(noshape_ui::room(10.)) })
                             .relative()
                             .child(
                                 div()

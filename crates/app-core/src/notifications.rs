@@ -202,7 +202,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                 .px(noshape_ui::spaced(10.))
                 .py(noshape_ui::spaced(8.))
                 .gap(noshape_ui::spaced(4.))
-                .map(|d| noshape_ui::line_under(d, noshape_ui::role::surface_well()))
+                .map(|d| noshape_ui::line_below(d, noshape_ui::role::surface_well()))
                 .cursor_pointer()
                 .hover(|d| d.bg(pal.row_hover))
                 .child(
@@ -284,7 +284,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                 .px(noshape_ui::spaced(10.))
                 .joined()
                 .gap(noshape_ui::spaced(8.))
-                .map(|d| noshape_ui::line_under(d, noshape_ui::role::border_subtle()))
+                .map(|d| noshape_ui::line_below(d, noshape_ui::role::border_subtle()))
                 .child(div().flex_1().text_size(noshape_ui::name_size(16.)).font_weight(noshape_ui::medium()).text_color(pal.text).child("Notifications"))
                 .child(
                     h_flex()
