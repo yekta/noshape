@@ -3282,6 +3282,14 @@ fn sections(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: &BlendSpec, ball
             }
         }
     }
+    // (An edge still there is one its tool passed by, whatever else that cut. A part of an edge or a hold line may leave
+    // its middle: there one without a round.)
+    let rounded = |i: usize| (0..names.len() as u32).any(|f| own_blend_face(&names, f, feature) && of_edge(&names[f as usize], &body.edges[i]));
+    let may_stay = spec.partial.is_some() || spec.sides.is_some();
+    let looked_at: Vec<usize> = chain.iter().map(|c| c.index).filter(|&i| !may_stay || !rounded(i)).collect();
+    if !looked_at.is_empty() && left_sharp(&body.shape, &shape, &super::detail::sharp_edges(&body.shape, &looked_at)) {
+        return Err(fail("a round left its edge as it was"));
+    }
     ev.replace_body(bi, shape, names);
     Ok(())
 }
@@ -3360,6 +3368,15 @@ fn split_at_support_seams(shape: &Shape, names: &[Arc<TopoName>], feature: crate
     // (Where a cut misses the shape's faces, the round as it is.)
     let Ok(res) = k::split_on(shape, &cuts, tol) else { return Ok(None) };
     Ok(Some((res, cuts, faces[rounds[0] as usize].clone())))
+}
+
+/// Whether a blend face named `n` (or the one it was split off) is the round of `edge`.
+fn of_edge(n: &TopoName, edge: &Name) -> bool {
+    match n {
+        TopoName::Split { parent, .. } => of_edge(parent, edge),
+        TopoName::Face { role: Role::Blend(e), .. } => e == edge,
+        _ => false,
+    }
 }
 
 /// Whether face `f` is one of `feature`'s blend faces (or a piece split off one).

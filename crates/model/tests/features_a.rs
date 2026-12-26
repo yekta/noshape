@@ -6096,3 +6096,61 @@ fn a_round_wider_than_its_corners_runs_round_them() {
         assert!((v - volume).abs() < 1e-5 * volume, "{radius}: {v}");
     }
 }
+
+/// A lofted blade on a lofted foot (mm), 1.8 degrees between their flat sides, 22 at the back arc, the front arc concave.
+fn lofted_blade() -> T {
+    let mut t = T::new();
+    // (Front and back arc centres' y, radius and height, mm.)
+    let mut slot = |y0: f64, y1: f64, r: f64, z: f64| {
+        let plane = if z == 0.0 {
+            Reference::Plane(DatumPlane::Top)
+        } else {
+            let pl = t.add("cPlane", &[("entities", q(vec![Reference::Plane(DatumPlane::Top)])), ("cplaneType", en("OFFSET")), ("offset", e(&format!("{} mm", z.abs()))), ("oppositeDirection", b(z < 0.0))]);
+            Reference::FeaturePlane(pl)
+        };
+        let v = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+        let mut sk = noshape_sketch::Sketch::new();
+        sk.add_line(v(r, y0), v(r, y1));
+        sk.add_arc(v(0.0, y1), v(r, y1), v(-r, y1));
+        sk.add_line(v(-r, y1), v(-r, y0));
+        sk.add_arc(v(0.0, y0), v(-r, y0), v(r, y0));
+        let s = t.sketch(plane, sk);
+        t.regions(s)[0].clone()
+    };
+    let (low, foot, top) = (slot(-26.3, 29.0, 5.6, -20.0), slot(-26.0, 26.0, 5.5, 0.0), slot(-28.4, -9.3, 3.2, 63.5));
+    let item = |r: &Reference| {
+        let mut v = ParamValues::default();
+        v.set("sheetProfileEntities", q(vec![r.clone()]));
+        v
+    };
+    t.add("loft", &[("sheetProfilesArray", ParamValue::Array(vec![item(&low), item(&foot)]))]);
+    t.add("loft", &[("sheetProfilesArray", ParamValue::Array(vec![item(&foot), item(&top)])), ("operationType", en("ADD")), ("defaultScope", b(true))]);
+    t
+}
+
+/// A round that would leave a picked edge as it was is refused, never Ok with that edge sharp: the blade's flat side, the
+/// edge at its almost flat foot and the one at its top, picked alone.
+#[test]
+fn a_round_never_leaves_its_picked_edge_sharp() {
+    let mut t = lofted_blade();
+    let body = t.ok().context.bodies[0].clone();
+    let side = body.shape.faces().iter().position(|f| f.is_planar() && f.centroid().is_ok_and(|c| c.x > 1e-3 && c.z > 0.0)).expect("the blade's side");
+    let side = Reference::Face((*body.faces[side]).clone());
+    let (at_top, at_foot) = (DVec3::new(0.0032, -0.01885, 0.0635), DVec3::new(0.0055, 0.0, 0.0));
+    let (top, foot) = (edge_near(&body, at_top), edge_near(&body, at_foot));
+    let sharp_at = |b: &Body, p: DVec3| b.shape.edges().iter().any(|e| noshape_kernel::point_distances(&[p], e).is_ok_and(|d| d[0] < 1e-8));
+    assert!(sharp_at(&body, at_top) && sharp_at(&body, at_foot));
+    let mut wrong = Vec::new();
+    for (name, pick, edges) in [("side", side, vec![at_top, at_foot]), ("top", top, vec![at_top]), ("foot", foot, vec![at_foot])] {
+        t.add("fillet", &[("entities", q(vec![pick])), ("radius", e("1 mm")), ("tangentPropagation", b(true))]);
+        let r = t.regen();
+        let failed = r.display.features.last().unwrap().status == FeatureStatus::Error;
+        let left = edges.iter().filter(|p| sharp_at(&r.context.bodies[0], **p)).count();
+        println!("{name}: failed {failed}, {left} of {} edges sharp", edges.len());
+        if !failed && left > 0 {
+            wrong.push(format!("{name}: Ok with {left} of its edges sharp"));
+        }
+        t.ps.features.pop();
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
