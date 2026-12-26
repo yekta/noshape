@@ -491,6 +491,68 @@ fn a_dragged_level_line_leaves_the_free_line_perpendicular_to_it() {
     assert!((now.0 - was.0).length() < 1e-9 && (now.1 - was.1).length() < 1e-9, "{now:?}");
 }
 
+/// Live2 hm1225-unturned and hm1226-unturned2, 20 drags: a line's left end pulled up or down leaves what one Perpendicular or Parallel ties to
+/// it where it is (a rectangle, an open L, a dimensioned line, a line), the line stays level and keeps its far end's x.
+/// Only a free line Parallel to a free one turns with it, about its own second end, onto the foot of its first.
+#[test]
+fn a_dragged_line_leaves_the_shapes_tied_to_it_by_direction() {
+    let v = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+    let ends = |sk: &Sketch, l| sk.endpoints(l).map(|(a, b)| [sk.point(a).unwrap(), sk.point(b).unwrap()]).unwrap();
+    let mut wrong = Vec::new();
+    for shape in ["corner rectangle", "aligned rectangle", "open L", "dimensioned", "parallel"] {
+        for level in [true, false] {
+            for to in [v(8.261, 7.0218), v(8.261, -5.9203)] {
+                let mut sk = Sketch::new();
+                let line = if shape == "dimensioned" { sk.add_line(v(5.0234, 3.0416), v(30.2234, 3.0416)) } else { sk.add_line(v(5.2319, 3.1667), v(30.0148, 3.1667)) };
+                if level {
+                    sk.add_constraint(ConstraintKind::Horizontal { a: line, b: None }).unwrap();
+                }
+                let (lo, hi) = (v(35.2467, 13.0799), v(50.1165, 21.0654));
+                let others = match shape {
+                    "corner rectangle" => sk.corner_rectangle(lo, hi).curves,
+                    "aligned rectangle" => sk.aligned_rectangle((lo + hi) / 2.0, v(50.1165, 17.07265), hi).unwrap().curves,
+                    "open L" => {
+                        let (a, b) = (sk.add_line(v(10.1885, 15.0074), v(10.1885, 23.2684)), sk.add_line(v(10.1885, 23.2684), v(19.0002, 23.2684)));
+                        let (p, q) = (sk.endpoints(a).unwrap().1, sk.endpoints(b).unwrap().0);
+                        sk.add_constraint(ConstraintKind::Coincident { a: p, b: q }).unwrap();
+                        vec![a, b]
+                    }
+                    "dimensioned" => {
+                        let a = sk.add_line(v(23.2234, 11.1616), v(23.2234, 18.1616));
+                        sk.add_constraint(ConstraintKind::Length { curve: a, value: 7e-3 }).unwrap();
+                        vec![a]
+                    }
+                    _ => vec![sk.add_line(v(15.1451, -16.9349), v(27.2611, -16.9349))],
+                };
+                let upright = others.iter().copied().find(|l| (ends(&sk, *l)[0].x - ends(&sk, *l)[1].x).abs() < 1e-9);
+                let tie = upright.map_or(ConstraintKind::Parallel { a: line, b: others[0] }, |b| ConstraintKind::Perpendicular { a: line, b });
+                sk.add_constraint(tie).unwrap();
+                solved(&mut sk);
+                let (was, far) = (others.iter().map(|l| ends(&sk, *l)).collect::<Vec<_>>(), ends(&sk, line)[1]);
+                let from = ends(&sk, line)[0];
+                let held = sk.endpoints(line).unwrap().0;
+                let h = |t| [(DragHandle::Point(held), t)];
+                let handles: Vec<_> = (1..=8).map(|k| h(from.lerp(to, f64::from(k) / 8.0))).collect();
+                let start = sk.begin_drag(&h(from)).then(|| sk.clone());
+                for t in &handles {
+                    if let Some(o) = &start {
+                        sk.restore_geometry(o);
+                    }
+                    assert!(sk.drag(t).is_solved(), "{shape} {level} {to}");
+                }
+                let turns = shape == "parallel" && !level;
+                let mut want = vec![[to, if turns { far } else { DVec2::new(far.x, to.y) }]];
+                want.extend(was.iter().map(|w| if turns { [w[1] + (w[0] - w[1]).project_onto(to - far), w[1]] } else { *w }));
+                let got: Vec<_> = std::iter::once(line).chain(others.iter().copied()).map(|l| ends(&sk, l)).collect();
+                if want.iter().flatten().zip(got.iter().flatten()).any(|(a, b)| (*a - *b).length() > 1e-6) {
+                    wrong.push(format!("{shape}, level {level}, to {to}: {:?}", got.iter().map(|l| l.map(|p| (p * 1e6).round() / 1e3)).collect::<Vec<_>>()));
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{} wrong\n{}", wrong.len(), wrong.join("\n"));
+}
+
 #[test]
 fn circle_drag_changes_radius_and_drag_respects_dims() {
     let mut sk = Sketch::new();
