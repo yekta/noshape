@@ -6381,7 +6381,13 @@ bool opens_smoothly(const TopoDS_Shape& part, const std::vector<TopoDS_Shape>& r
       continue;
     // (By a free-form opening the slabs end no wall early: ten of ten such Shells are right by them.)
     const TopoDS_Face &a = TopoDS::Face(ef.FindFromIndex(i).First()), &b = TopoDS::Face(ef.FindFromIndex(i).Last());
-    if (BRepAdaptor_Surface(rm.Contains(a) ? a : b, false).GetType() > GeomAbs_Cone)
+    const TopoDS_Face&        opening = rm.Contains(a) ? a : b;
+    const BRepAdaptor_Surface on(opening, false);
+    if (on.GetType() > GeomAbs_Cone)
+      continue;
+    // (Nor by a hollow one, a bend's inside: it curls up over the wall's end.)
+    if (on.GetType() != GeomAbs_Plane &&
+        (on.GetType() == GeomAbs_Cylinder ? on.Cylinder().Position().Direct() : on.Cone().Position().Direct()) == (opening.Orientation() == TopAbs_REVERSED))
       continue;
     double lo, hi;
     normals_apart(TopoDS::Edge(ef.FindKey(i)), a, b, lo, hi);
