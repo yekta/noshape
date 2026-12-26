@@ -4049,6 +4049,8 @@ impl PartStudioView {
         face.filter(|(_, r)| **r != t.reference && self.body_of(r) == Some(body))
             .and_then(|(_, r)| built.picks.ids_for(r).first().and_then(|&i| built.picks.get(i)).cloned())
             .filter(|n| n.kind == PickKind::Face && self.field_takes(n, cx) == Some(true))
+            // (The hover's choice beside a face its own edges cover.)
+            .filter(|n| self.face_beside_edges(built.picks.ids_for(&n.reference).first().copied(), cx).is_none())
             .unwrap_or(t)
     }
 

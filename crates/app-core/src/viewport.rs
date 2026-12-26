@@ -1853,6 +1853,12 @@ impl Viewport {
         Some(self.pick_rules().pick(pick, self.last_pos, skip))
     }
 
+    /// The id drawn `by` CSS px from the pointer, from the last pick rectangle (0: nothing); None when it holds no such pixel.
+    pub fn id_beside_pointer(&self, by: DVec2) -> Option<u32> {
+        let (x, y) = self.device_px(self.last_pos + by);
+        [self.pick_cache.as_ref(), self.hover_buf.as_ref()].into_iter().flatten().find_map(|b| b.id_at(x, y))
+    }
+
     /// The distinct ids drawn within `css_px` of the pointer, from the last pick rectangle; empty when none covers that.
     pub fn ids_near_pointer(&self, css_px: f64) -> Vec<u32> {
         let (x, y) = self.device_px(self.last_pos);

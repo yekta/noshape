@@ -155,20 +155,27 @@ fn in_triangle(p: DVec2, t: &[DVec2; 3]) -> bool {
     s.iter().all(|v| *v >= 0.0) || s.iter().all(|v| *v <= 0.0)
 }
 
+/// What [`area_seen_between`] weighs: half a line's width (px), the pixels' place in the pointer's, how much an area's
+/// width counts beside its distance.
+struct SeenBetween { half_line: f64, sampled: DVec2, width_counts: f64 }
+
+/// A sketch's regions (fitted to live hm1226-strip-region and hm1224-thinmass).
+const REGIONS_SEEN: SeenBetween = SeenBetween { half_line: 1.5, sampled: DVec2::new(0.0, 0.25), width_counts: 1.0 };
+/// The faces beside a thin one, the nearest nearly always (live hm1226-strip-face to -strip-face3).
+const FACES_SEEN: SeenBetween = SeenBetween { half_line: 1.26, sampled: DVec2::new(0.16, 0.4), width_counts: 0.2 };
+
 /// Which area a pick at `at` (px) takes between `lines` drawn over the areas, as live: of the areas with pixels in the
-/// 11 px square round the pointer that no line covers (3 px wide), the nearest and widest. `area` gives a point's.
-/// (Live hm1226-strip-region and -strip-face: a strip 4.1 px wide is taken, at 3.1 px what's beside it.)
-fn area_seen_between(lines: &[[DVec2; 2]], at: DVec2, area: impl Fn(DVec2) -> Option<usize>) -> Option<usize> {
+/// 11 px square round the pointer that no line covers, the nearest and widest. `area` gives a point's.
+fn area_seen_between<A: std::marker::Copy + PartialEq>(rule: &SeenBetween, lines: &[[DVec2; 2]], at: DVec2, area: impl Fn(DVec2) -> Option<A>) -> Option<A> {
     const REACH: i32 = 5;
-    const HALF_LINE: f64 = 1.5;
-    let origin = at.floor() + DVec2::new(0.0, 0.25);
+    let origin = at.floor() + rule.sampled;
     // (An area, its pixels, the nearest one's distance.)
-    let mut seen: Vec<(usize, u32, f64)> = Vec::new();
+    let mut seen: Vec<(A, u32, f64)> = Vec::new();
     for dy in -REACH..=REACH {
         for dx in -REACH..=REACH {
             let step = DVec2::new(f64::from(dx), f64::from(dy));
             let q = origin + step;
-            if lines.iter().any(|l| closest_on_segment(q, l[0], l[1]).distance(q) < HALF_LINE) {
+            if lines.iter().any(|l| closest_on_segment(q, l[0], l[1]).distance(q) < rule.half_line) {
                 continue;
             }
             let Some(k) = area(q) else { continue };
@@ -178,8 +185,35 @@ fn area_seen_between(lines: &[[DVec2; 2]], at: DVec2, area: impl Fn(DVec2) -> Op
             }
         }
     }
-    let score = |s: &(usize, u32, f64)| (1.0 + s.2 / (f64::from(REACH) * std::f64::consts::SQRT_2)) * (1.0 - f64::from(s.1) / f64::from((2 * REACH + 1).pow(2)));
+    let score = |s: &(A, u32, f64)| (1.0 + s.2 / (f64::from(REACH) * std::f64::consts::SQRT_2)) * (1.0 - rule.width_counts * f64::from(s.1) / f64::from((2 * REACH + 1).pow(2)));
     seen.iter().min_by(|a, b| score(a).total_cmp(&score(b))).map(|s| s.0)
+}
+
+/// How wide (px) a strip is at `at`, square to the nearest of `lines`, its edges: between the two that run along it there.
+/// `inside`: whether a point is the strip's. None: no strip.
+fn strip_width(lines: &[[DVec2; 2]], at: DVec2, inside: impl Fn(DVec2) -> bool) -> Option<f64> {
+    // (The pointer's pixel may be the strip's a little outside it.)
+    const BESIDE: f64 = 1.0;
+    let off = |l: &[DVec2; 2]| closest_on_segment(at, l[0], l[1]).distance(at);
+    // (An edge seen end on is a point.)
+    let drawn = || lines.iter().filter(|l| l[0].distance(l[1]) > 1e-3);
+    let nearest = drawn().min_by(|a, b| off(a).total_cmp(&off(b)))?;
+    let along = (nearest[1] - nearest[0]).normalize();
+    let across = along.perp();
+    let mut crossed: Vec<f64> = drawn()
+        .filter(|l| (l[1] - l[0]).normalize().dot(along).abs() > 0.9)
+        .filter_map(|l| {
+            let (a, b) = (l[0] - at, l[1] - at);
+            let (from, to) = (a.dot(along), b.dot(along));
+            (from * to <= 0.0).then(|| a.lerp(b, from / (from - to)).dot(across))
+        })
+        .collect();
+    crossed.sort_by(f64::total_cmp);
+    let away = |w: &[f64]| w[0].max(-w[1]).max(0.0);
+    crossed.windows(2)
+        .filter(|w| away(w) <= BESIDE && w[1] - w[0] > 0.1 && inside(at + across * (w[0] + w[1]) / 2.0))
+        .min_by(|a, b| away(a).total_cmp(&away(b)))
+        .map(|w| w[1] - w[0])
 }
 
 fn group_face(group: &[Tool]) -> Tool {
@@ -1893,6 +1927,9 @@ impl PartStudioView {
         if self.sketch.is_some() || !self.viewport.read(cx).pointer_inside() {
             return id;
         }
+        if let Some(beside) = self.face_beside_edges(id, cx) {
+            return Some(beside);
+        }
         // A dialog field reaches only for what it takes itself: Extrude's "Faces and sketch regions" keeps the pick's
         // own reach, so a small circle's region is picked inside it (qa REGION-PICK-SKETCH-SHOWN, live session-1118).
         let field = self.active_field_filter(cx);
@@ -1974,6 +2011,40 @@ impl PartStudioView {
         }
     }
 
+    /// The face a field without edges takes instead of face `id` under the pointer where that is a strip under 3.2 px wide:
+    /// the one seen beside it, alike with every tool (live hm1226-strip-face to -strip-face5: its limit lies between 3.0 and
+    /// 3.8 px, by the pixel hit). None: `id` itself.
+    pub(super) fn face_beside_edges(&self, id: Option<u32>, cx: &App) -> Option<u32> {
+        use crate::scene_builder::PickKind;
+        const OWN_FROM_PX: f64 = 3.2;
+        // (More of the face than so thin a strip has in the square, at any slant: not looked into.)
+        const COVERED_PX: usize = 60;
+        if !self.faces_only_field(cx) {
+            return None;
+        }
+        let picks = &self.built.as_ref()?.picks;
+        let face = picks.get(id?).filter(|t| t.kind == PickKind::Face)?;
+        let vp = self.viewport.read(cx);
+        let steps = || (-5..=5).flat_map(|y| (-5..=5).map(move |x| DVec2::new(f64::from(x), f64::from(y))));
+        if steps().filter(|by| vp.id_beside_pointer(*by) == id).count() > COVERED_PX {
+            return None;
+        }
+        let at = vp.pointer_position();
+        let screen = |q: &[f32; 3]| vp.project(DVec3::new(q[0] as f64, q[1] as f64, q[2] as f64));
+        let edges = noshape_scene::builder::face_edges(&self.display, &face.reference);
+        let lines: Vec<[DVec2; 2]> = self.display.bodies.iter().filter(|b| !b.hidden)
+            .flat_map(|b| b.edge_refs.iter().zip(&b.mesh.edges))
+            .filter(|(e, _)| edges.contains(e))
+            .flat_map(|(_, l)| l.windows(2))
+            .filter_map(|w| Some([screen(&w[0])?, screen(&w[1])?]))
+            .filter(|l| closest_on_segment(at, l[0], l[1]).distance(at) < 10.0)
+            .collect();
+        // (The face is under the pointer: a middle that near needs no pixel of its own.)
+        strip_width(&lines, at, |q| q.distance(at) <= 1.0 || vp.id_beside_pointer(q - at) == id).filter(|w| *w < OWN_FROM_PX)?;
+        let taken = |i: u32| Some(i) != id && picks.get(i).is_some_and(|t| t.kind == PickKind::Face) && !self.field_refuses(i, cx);
+        area_seen_between(&FACES_SEEN, &lines, at, |q| vp.id_beside_pointer(q - at).filter(|i| taken(*i)))
+    }
+
     /// The region a region field takes for the shown curve `id` under the pointer: as live's pick, one seen beside the
     /// sketch's lines (a strip its two lines cover gives the region around it: live hm1224-thinmass s173, 3.4 px wide);
     /// else the one under the pointer. None: the curve's own.
@@ -1998,7 +2069,7 @@ impl PartStudioView {
                 let p = |i: u32| r.positions.get(i as usize).and_then(screen);
                 areas.extend(r.indices.as_chunks::<3>().0.iter().filter_map(|t| Some([p(t[0])?, p(t[1])?, p(t[2])?])).filter(|t| near(t)).map(|t| (k, t)));
             }
-            let region = area_seen_between(&lines, at, |q| areas.iter().find(|(_, t)| in_triangle(q, t)).map(|(k, _)| *k))?;
+            let region = area_seen_between(&REGIONS_SEEN, &lines, at, |q| areas.iter().find(|(_, t)| in_triangle(q, t)).map(|(k, _)| *k))?;
             let key = sketch.regions[region].key.clone();
             built.picks.ids_for(&Reference::SketchRegion { sketch: sketch.feature, key }).first().copied()
         };
@@ -9749,7 +9820,7 @@ fn dim_box_untouched(committed: Option<&str>, current: &str) -> bool {
 mod tests {
     use super::*;
 
-    /// Live hm1226-strip-region, -strip-face and hm1224-thinmass s173: what a click takes on a strip's middle (its width,
+    /// Live hm1226-strip-region and hm1224-thinmass s173: what a click takes on a strip's middle (its width,
     /// the middle's place in the pointer's pixel) and about a disc's centre (its radius, the pointer's way off its centre).
     /// (Left out: a 5 px disc 1 px inside its rim, half a pixel from tipping over.)
     #[test]
@@ -9764,7 +9835,7 @@ mod tests {
             let y = [100.0 + middle - wide / 2.0, 100.0 + middle + wide / 2.0];
             let lines = y.map(|y| [DVec2::new(0.0, y), DVec2::new(200.0, y)]);
             // (Above it a region; below it one too, or the block's end.)
-            let got = area_seen_between(&lines, at, |q| if q.y > y[0] && q.y < y[1] { Some(0) } else if q.y < y[0] { Some(1) } else { both.then_some(2) });
+            let got = area_seen_between(&REGIONS_SEEN, &lines, at, |q| if q.y > y[0] && q.y < y[1] { Some(0) } else if q.y < y[0] { Some(1) } else { both.then_some(2) });
             if (got == Some(0)) != strip {
                 wrong.push(format!("a strip {wide} px wide: {got:?}"));
             }
@@ -9777,7 +9848,7 @@ mod tests {
             let c = DVec2::new(100.0 + frac - off, 100.08);
             let on = |k: usize| c + r * DVec2::from_angle(k as f64 * std::f64::consts::TAU / 64.0);
             let lines: Vec<[DVec2; 2]> = (0..64).map(|k| [on(k), on(k + 1)]).collect();
-            let got = area_seen_between(&lines, at, |q| Some(usize::from(q.distance(c) > r)));
+            let got = area_seen_between(&REGIONS_SEEN, &lines, at, |q| Some(usize::from(q.distance(c) > r)));
             if (got == Some(0)) != inside {
                 wrong.push(format!("a disc of {r} px, {off} px off its centre: {got:?}"));
             }
@@ -9785,7 +9856,30 @@ mod tests {
         assert!(wrong.is_empty(), "{}", wrong.join("\n"));
         // (Lines all over the square: nothing.)
         let hatch: Vec<[DVec2; 2]> = (0..20).map(|k| [DVec2::new(80.0, 90.0 + f64::from(k)), DVec2::new(120.0, 90.0 + f64::from(k))]).collect();
-        assert_eq!(area_seen_between(&hatch, at, |_| Some(0)), None);
+        assert_eq!(area_seen_between(&REGIONS_SEEN, &hatch, at, |_| Some(0)), None::<i32>);
+    }
+
+    /// A strip is as wide at every slant, wherever the pointer lies on it or just beside it; a corner and an edge alone are none.
+    #[test]
+    fn a_strips_width_is_measured_square_to_its_edges() {
+        let at = DVec2::splat(100.0);
+        for slant in [0.0_f64, 30.0, 60.0, 90.0, 137.0] {
+            let along = DVec2::from_angle(slant.to_radians());
+            let line = |middle: DVec2, by: f64| [middle + along.perp() * by - along * 200.0, middle + along.perp() * by + along * 200.0];
+            for wide in [2.0, 3.19, 3.21, 8.0] {
+                for off in [0.0, 0.4, -0.4, 0.5 + 0.4 / wide, -0.5 - 0.4 / wide] {
+                    let c = at + along.perp() * (off * wide);
+                    // (An edge seen end on, right at the pointer, and one across the strip's end.)
+                    let lines = [line(c, -wide / 2.0), line(c, wide / 2.0), [at, at], [c + along * 6.0, c + along * 6.0 + along.perp() * wide / 2.0]];
+                    let got = strip_width(&lines, at, |q| (q - c).dot(along.perp()).abs() < wide / 2.0);
+                    assert!(got.is_some_and(|w| (w - wide).abs() < 1e-6), "{wide} px at {slant} degrees, {off} off: {got:?}");
+                }
+            }
+            assert_eq!(strip_width(&[line(at, 1.0)], at, |_| true), None, "an edge alone");
+            let corner = at + along.perp() - along * 2.0;
+            let sides = [0.0_f64, -60.0].map(|a| [corner, corner + DVec2::from_angle((slant + a).to_radians()) * 200.0]);
+            assert_eq!(strip_width(&sides, at, |_| true), None, "a corner of 60 degrees");
+        }
     }
     // The glob import brings GPUI's `test` attribute; use the built-in one.
     use std::prelude::v1::test;
