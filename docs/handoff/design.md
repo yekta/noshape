@@ -1,41 +1,36 @@
-# design: current state (2026-12-25 23:57 UTC)
+# design: current state (2026-12-26 00:17 UTC)
 
 **Output rule (lead)**: at most 40 lines per command, cut to 160 characters (`| cut -c1-160 | head -40`), only the lines of a file needed.
 
-## STATE 2026-12-25 23:57 UTC (newest; wins over what follows)
-**Lead's order (after 23:14)**: "the ring is still in its check; the first size land (a3e04a7174) follows once clippy, tests and the Classic compare are clean. Meanwhile go on
-with the next steps, don't wait: screens onto the five sizes in small lands, library popups on our menu, the Create menu, right-click menus. Before you send me any picture, look
-at it at 200 % yourself for rounding (concentric, one value per size), cut shadows, uneven gaps, items off the size scale, and dividers touching cards: the user is angry about
-uneven rounding, so nothing goes out unchecked. Then send me light + dark. At most 40 lines of output per command, crops <= 800x600, run independent parts in parallel, don't end a
-turn only because something is queued." Tables: 28 = sm, 30 to 37 = md. Icons are look's.
-- **Ring: on main** (`981d7b57`, 23:43), its worktree and host copies are gone. Still to do: a word to look (menus and rings are central; I touched preferences_window.rs and
-  history-ui's merge dialog), when look is under 200k.
-- **First land of the sizes**: `agent/design-scale` = noshape-wt/design-theme `c99e1e1dd2`, rebased on main 23:52 (was `8b387472ec`), pushed as `parked/design-scale`. Clippy of the ten
-  crates and the app: clean on ymini. Tests (`land1.log`): app-core, assembly (320), drawing (262), history green; Part Studio was running at 23:56, then release, start, theme, ui,
-  variable-studio, app. Left: those results and the Classic compare (`s1.out`..`s4.out`, queued on spark behind 8), then land.sh.
-- **Screens**: noshape-wt/design-ui = `parked/design-screens` `d07ea8f62d`, holds all of the first land (not rebased on main yet). Next lands: `git checkout d07ea8f62d -- crates/<crate>` on top of the
-  first land, crate by crate, with their rows of style_guard.txt. The new parts of vendor, ui, app-core and main.rs (next point) go with the first of them.
-- **New in design-ui since `8b387472ec`, NOT compiled or tested yet**: (a) one tooltip: the UI library's plain ones take ours in the new look (`Theme::tip`, `plain_tip_look`,
-  `os_menu::plain_tip`) and none is drawn over an open menu, the assembly's row flyout neither, there in Classic too (the "Part is fixed" fault); (b) menus stay 4 px inside the window
-  (`window_room`, gpui's `Anchored::edge_room`; a long right-click menu touched the top edge); (c) `pane_split` has no line of its own: split buttons are 32, were 34; (d) the
-  Part Studio's Configurations box ended 10 px short of the filter field; (e) pick rows of Draft and Flatten 28; the Variable Studio's two split buttons on md.
-  Tests: `a_plain_tooltip_of_the_library_is_our_tooltip`, "a screen's split button" (ui), `no_tooltip_stands_over_a_right_click_menu` (assembly),
-  `a_right_click_menu_stays_off_the_windows_edges` (Part Studio).
-- **New 23:52 to 23:56, not compiled or tested either**: `d0aa235785` the Variable Studio, its Configuration panel, import and insert dialogs on the five sizes (test
-  `every_box_of_the_variable_studio_stands_on_the_scale`; `row_h()` for the tables); `d07ea8f62d` 28 px buttons took the 32 px ones' rounding (8 for 6) in 12 places: new `sm_corner(own)`;
-  new `button_bar` (the "Paused regeneration" bar: 40 high, rounding 12, md buttons, in the Part Studio's size test); release icon and undo / redo of Properties, the bell's "...",
-  repair's sync, "Where used" rows. `cv/round.py <tree>` lists items whose rounding isn't their step's: what it still prints is right (page_accept / page_cancel_box and pane_card_tool size themselves).
-- **Typed heights left** (`cv/left.py`): text lines, dialog feet of shared parts, marks over the 3D view; the "make a copy" bar and Classic-only boxes. history and release are look's.
-- **Running / waiting, don't start again**: `tst3` on ymini2 (ui, app-core, then the size, tooltip, dropdown and menu tests of four screens, at `d07ea8f62d`: its host copy was brought up to date while it waited; log empty at 23:56),
-  `land1` on ymini (background tasks, 2 h). The app build waits for spark (qa's loop) and has `d07ea8f62d` too. Unit `design-app2` (`app2.sh`, out `app2.out`, log `ringapp.log`): builds that app on spark into `~/tmp/design/ring2`, then the 29 scenes in both themes
-  through the slot, pictures into `/root/design-scratch/hd4/{light,dark}`; "NOT BUILT" in app2.out = read ringapp.log (`grep -a ^error -A7`).
-  Units `design-s1`..`s4`: Classic compare cbase / ring2 in spark's queue; those that start after the build compare the newer app. Known: caret, clock, tooltip-delay differences.
-  After land1: clippy of design-ui and `a_dropdowns_list every_box_of a_right_click_menu_stays` of the Part Studio on ymini (nothing queued for it).
-- **Pictures at 200 %**: `l200.txt` on spark has 29 scenes now (new: r-mate, r-material, r-part-menu, r-sketch, r-sk-look, r-table, r-instance-tip, r-draft; in `sv/` here, not
-  tried yet). Next, once `hd4/` is there: look at crops in BOTH themes, then copy light + dark to
-  /root/lead-scratch/design/ and send the paths. NOTHING of the scale has been sent to the lead yet. The old set (`hd3/`, `a0f5f1dc29`) seen as crops, mostly one theme: tool menu,
-  Create, menus of a feature, a tab, an instance and a face, "+" menu, feature list, Extrude, Fillet, Hole, assembly list, toolbar, Configurations box; faults found are fixed above.
-- look's agent/look-split lands on main as one commit: where we meet take look's side, except popup_bar, inset, seam, centred_title (mine).
+## STATE 2026-12-26 00:17 UTC (newest; wins over what follows)
+**Lead's order (after midnight)**: land the first size land when its remaining tests and the Classic compare are clean, NOT before; meanwhile build the next pieces on top of it (library popups on our
+menu, Create menu, right-click menus). Pictures of menus, popups and title bar come before further code (the user has seen no finished screen since the evening of 12-25): look at each one at
+200 %, fix what you see, before anything goes to the lead. Check: rounding concentric and from the scale; shadows not cut; items side by side 2 px apart, no dead space; heights from the five
+sizes; no divider touches a card. Then the four or five best scenes, light AND dark, paths to the lead. Tables: 28 = sm, 30 to 37 = md. Icons are look's. Crops <= 800x600.
+- **First land of the sizes**: `agent/design-scale` = noshape-wt/design-theme `31ed8eb1a0` (= `parked/design-scale`), one commit on top of look's queued land `130b0d3252`
+  (origin/queue/look-panels-130b0d32; NOT on main yet at 00:12). If that lands: `git rebase` onto main; if it fails: tag `design-scale-before-look` (`d2d20198fe`) is the state without it.
+  Checked so far only as `8b387472ec` (before look's panels): clippy clean, all tests green but `a_button_beside_the_tabs...` (ui), since put right (a document tab keeps its top margin in any
+  bar: `self_start`). Of `31ed8eb1a0` nothing is compiled yet. Left: land1b (below), then the same for assembly-ui, drawing-ui, part-studio-ui, history-ui, release-ui, start-ui,
+  variable-studio-ui, preferences-ui, feature-studio-ui (clippy + tests: `cx1.sh ymini land1c '...'`), the Classic compare, then land.sh. Then tell look (it waits for that word: five popup lists
+  onto `popup_under`, history's, release's and start's rows onto the sizes; after its panels comes agent/look-drop, crates/ui/src/drop.rs).
+- **Screens**: noshape-wt/design-ui = `parked/design-screens` `a93cdc1b3c`: two commits on top of the first land (all screens in one; tag `design-screens-before3` = the old history). Merged with look's
+  panels (look's side where we met; menu rows of release's lists are `menu_row`). NOT compiled since `d07ea8f62d`'s parent. Later landed crate by crate (`git checkout a93cdc1b3c -- crates/<crate>`,
+  its rows of style_guard.txt; vendor, ui, app-core, main.rs with the first).
+  New tonight: lists under a custom table's name, the library searches of Select item and Where used stand 4 px under their field; Where used's lists are drawn over the rows below (also in Classic,
+  where the rows painted over them); test `a_menus_row_is_concentric` for the Create menu and a document's right-click menu (start-ui, light and dark). Every hand-drawn popup of my crates goes through
+  `page_menu` / `page_card` / `form_edge` now; library popups, Create and right-click menus are written, their pictures are not seen yet.
+- **Running / waiting, don't start again** (background tasks end after 2 h: start only the waiter again):
+  - spark: unit `design-app2`: 29 scenes at 200 % of the app `d07ea8f62d`, pictures to `/root/design-scratch/hd4/{light,dark}`; the lead put its ticket right after look's.
+  - spark: unit `design-landapps` (`landapps.sh`, out `landapps.out`, logs `lbase.log`, `lnew.log`): builds `130b0d3252` and `31ed8eb1a0`, then the four Classic compares (`l1.out`..`l4.out`,
+    pictures in spark's `~/tmp/design/px-l1`..`4`). The old compares s1..s4 are stopped (they compared the screens' app). Known: caret, clock, tooltip-delay differences.
+  - ymini: `land1b` (log `land1b.log`, `31ed8eb1a0`): tests of theme, ui, app-core, then clippy of those and the app.
+  - ymini2: `tst3` (log `tst3.log`, the screens at `c0bf4ea96b`): ui, app-core, then the size, tooltip, dropdown and menu tests of four screens. Not in it: start-ui's new test; clippy of design-ui.
+- **Frozen copies**: frozen1 = first land (sha in frozen1/HEAD), frozen = screens (`c0bf4ea96b`, one commit behind), frozenb = the compare's base.
+- **Typed heights left** (`cv/left.py`): text lines, dialog feet of shared parts, marks over the 3D view, the "make a copy" bar, Classic-only boxes. `cv/round.py <tree>`: what it still prints is right.
+- **Pictures**: `python3 two.py <out> <scale> <light/r-x.png:l,t,r,b>`; good crops (200 % pixels): r-tool-menu 760,60,1200,360 and 600,0,1700,800; r-create-open 0,60,640,560; r-face-menu 900,500,1700,1100;
+  r-feature-menu 120,200,720,1200; r-tab-menu 560,1560,1100,2000; r-plus-menu 60,1350,660,2000; r-asm-menu 2080,0,2600,600; r-dropdown 620,560,1220,1160; r-config 2480,150,3200,750; r-extrude 0,80,1300,1500.
+  NOTHING of the scale has been sent to the lead yet.
+- `~/bin/slot` on spark has no `--list` (it queues it as a job): `~/bin/slot --status`.
 
 ### Lead's order 19:07 UTC (after the ring is landed; icons are look's: don't touch the drawings)
 "(1) library popups onto our menu, wrappers concentric; (2) move the Part Studio's own parts (feature list, feature dialog, toolbar, tabs, right
