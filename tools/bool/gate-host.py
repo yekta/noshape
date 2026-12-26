@@ -666,10 +666,39 @@ def shell_speed_lines(res, version):
 TAKEN = {"same", "equivalent", "as-live", "relabelled", "seams"}
 
 
+def shell_bodies(kbin, dir):
+    """{shell: [(volume in m3, shells) of each body]} of the results in DIR, read with KBIN for both sides alike."""
+    r = subprocess.run([kbin, "shell::shell_bodies_probe", "--exact", "--ignored", "--nocapture"], env=dict(os.environ, SHELL_BODIES=dir), capture_output=True, text=True, timeout=1800)
+    got = {}
+    for w in (l.split() for l in r.stdout.splitlines()):
+        if len(w) == 5 and w[0] == "body":
+            got.setdefault(w[1], []).append((float(w[3]), int(w[4])))
+    return {k: sorted(v) for k, v in got.items()}
+
+
+def hollows_lost(base, new):
+    """The shells that take less out than main's, in words: fewer hollows, or a body over 0.1 % bigger (lead 12-26: one
+    of two hollows was left solid, b64c8b4edacba88f, and only the volume told). Both sides' `shell_bodies`."""
+    lost = {}
+    for k in sorted(set(base) & set(new)):
+        b, n = base[k], new[k]
+        inner = lambda x: sum(s for _, s in x) - len(x)
+        mm3 = lambda x: " + ".join(f"{v * 1e9:.1f}" for v, _ in x)
+        bigger = sum(v for v, _ in n) > sum(v for v, _ in b) * 1.001 if len(b) != len(n) else any(v > u * 1.001 for (u, _), (v, _) in zip(b, n))
+        if bigger or inner(n) < inner(b):
+            lost[k] = f"closed hollows {inner(b)} -> {inner(n)}, bodies {mm3(b)} -> {mm3(n)} mm3"
+    return lost
+
+
 def shells(kbin, out, role):
-    """The Shell corpus with ours and with OCCT's alone: the shells whose results differ, and how many shells."""
+    """The Shell corpus with ours and with OCCT's alone: the shells whose results differ, and how many shells. Ours'
+    results stay in OUT/bodies-ROLE."""
     def run(ours):
         env = dict(os.environ, SHELL_CORPUS=SHELLS)
+        if ours:
+            env["SHELL_RESULTS"] = f"{out}/bodies-{role}"
+            shutil.rmtree(env["SHELL_RESULTS"], ignore_errors=True)
+            os.makedirs(env["SHELL_RESULTS"], mode=0o700)
         if not ours:
             env["NOSHAPE_BOOL_RUST"] = "0"
         log = f"{out}/shells-{role}-{'ours' if ours else 'occt'}.log"
@@ -1000,17 +1029,19 @@ def main():
         slow = sorted(done, key=lambda t: -t["secs"])[:3]
         print(f"gate-host: shards done in {time.time() - t0:.0f} s (longest: {', '.join(f'{t['kind']}-{t['id']} {t['secs']:.0f} s' for t in slow)}; "
               f"most memory: {', '.join(f'{t['kind']}-{t['id']} {t.get('peak_gb', 0):.1f} GB' for t in sorted(done, key=lambda t: -t.get('peak_gb', 0))[:3])})", flush=True)
-    spd, sh, ssp = None, None, None
+    spd, sh, ssp, hollow = None, None, None, {}
     if a.part in (None, "shells"):
         spd = speed(a.speed[0], a.speed[1], a.out, a.speed_threads) if a.speed else None
         ssp = shell_speed(a.release_cli, a.shell_speed[0], a.shell_speed[1], a.out) if a.shell_speed else None
         if a.shells:
             (base_d, _, base_o), (new_d, count, new_o) = shells(a.shells[0], a.out, "base"), shells(a.shells[1], a.out, "new")
             sh = (base_d, new_d, count, base_o, new_o)
+            bodies = [shell_bodies(a.shells[1], f"{a.out}/bodies-{r}") for r in ("base", "new")]
+            hollow = {"lost": hollows_lost(*bodies), "read": [len(b) for b in bodies], "ok": [sum(v != "err" for v in o.values()) for o in (base_o, new_o)]}
             if ssp:
                 ssp[0].update(corpus_speed(a.shells[0], a.shells[1], a.out))
         if a.part:
-            json.dump({"speed": spd, "shells": sh and [sorted(sh[0]), sorted(sh[1]), sh[2], sh[3], sh[4]], "shell_speed": ssp}, open(f"{a.out}/shells.json", "w"))
+            json.dump({"speed": spd, "shells": sh and [sorted(sh[0]), sorted(sh[1]), sh[2], sh[3], sh[4]], "shell_speed": ssp, "hollow": hollow}, open(f"{a.out}/shells.json", "w"))
             print(f"gate-host: shells and timing done in {time.time() - t0:.0f} s", flush=True)
     if a.part == "verdict":
         try:
@@ -1018,7 +1049,7 @@ def main():
         except (OSError, ValueError):
             j = {}
         spd = {c: tuple(v) for c, v in (j.get("speed") or {}).items()} or None
-        ssp = j.get("shell_speed")
+        ssp, hollow = j.get("shell_speed"), j.get("hollow") or {}
         sh = (set(j["shells"][0]), set(j["shells"][1]), *j["shells"][2:5], {}, {})[:5] if j.get("shells") else (set(), set(), 0, {}, {})
     if a.cmp and a.part in (None, "verdict"):
         missing, have = [], {group(x) for x in corpus_cases().values()} if a.part else set()
@@ -1079,7 +1110,15 @@ def main():
                     verdict = "CHECK"
             if worse:
                 why.append(f"{len(worse)} shells differ from OCCT's alone that didn't on main: {' '.join(worse)}")
-            if (worse or count == 0 and here) and verdict != "FAIL":
+            # (Every built shell's bodies must have been read, or a hollow could be lost unseen.)
+            lost, blind = hollow.get("lost") or {}, count and hollow.get("read") != hollow.get("ok", 0)
+            if lost:
+                why.append(f"{len(lost)} shells take less out than main's: " + "; ".join(f"{k} ({v})" for k, v in lost.items()))
+            if blind:
+                why.append(f"the shells' bodies weren't all read: {hollow.get('read')} of {hollow.get('ok')}")
+            if not lost and not blind:
+                info.append(f"shells' hollows: none lost in {(hollow.get('read') or [0, 0])[1]} built shells")
+            if (worse or lost or blind or count == 0 and here) and verdict != "FAIL":
                 verdict = "FAIL"
         # (Main's saved documents: none when both sides' suites are one build, which then can't differ.)
         if "base" in roles and roles[b]["obin"] != "-" and roles[n]["obin"] != "-" and roles[b]["suite"] != roles[n]["suite"]:
