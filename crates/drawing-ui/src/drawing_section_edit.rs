@@ -342,7 +342,7 @@ impl DrawingEditor {
         let ed = cx.entity();
         // (Marked by their tooltips: live's runner aims at them by pixel, ours by name: `ours_on`.)
         let square = |id: &'static str, on: bool, tip: &'static str| {
-            div().id(id).map(move |d| crate::ui_script::mark(d, move || format!("button:{tip}"))).size(px(26.)).flex().items_center().justify_center().rounded(noshape_ui::corner(0.)).border_1().border_color(noshape_ui::role::border_frame()).map(noshape_ui::pane_button).when(on, |d| d.bg(noshape_ui::switched(gpui_kit::rgb(0xcfdbe5)))).cursor_pointer().tooltip(crate::ui::tooltip(tip))
+            div().id(id).map(move |d| crate::ui_script::mark(d, move || format!("button:{tip}"))).size(px(26.)).flex().items_center().justify_center().rounded(noshape_ui::corner(0.)).border_1().border_color(noshape_ui::role::border_frame()).map(noshape_ui::pane_button).when(on, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched()))).cursor_pointer().tooltip(crate::ui::tooltip(tip))
         };
         Some(
             v_flex()
@@ -407,7 +407,7 @@ impl DrawingEditor {
                                 .rounded(noshape_ui::corner(noshape_ui::t().radius.small))
                                 .border_1()
                                 .border_color(gpui_kit::rgb(0x9aa5af))
-                                .bg(gpui_kit::rgb(0xcfdbe5))
+                                .bg(noshape_ui::role::surface_switched())
                                 .map(|d| noshape_ui::pane_switch(d, true))
                                 .tooltip(crate::ui::tooltip("Edit cutting line"))
                                 .child(crate::assets::icon("section-cut-line", 20., cx)),
@@ -477,7 +477,7 @@ impl DrawingEditor {
                             .text_size(noshape_ui::text_step(12.))
                             .border_1()
                             .border_color(if picking { pal.accent } else { noshape_ui::role::border_frame() })
-                            .when(picking, |d| d.bg(gpui_kit::rgb(0xe8f1fb))).map(|d| noshape_ui::pane_picks(d, picking))
+                            .when(picking, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::pane_picks(d, picking))
                             .cursor_pointer()
                             .child(if has_ref { "Point" } else { "Depth of section cut" })
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -566,7 +566,7 @@ impl DrawingEditor {
                             .gap(noshape_ui::spaced(3.))
                             .border_1()
                             .border_color(if exclude_picking { pal.accent } else { noshape_ui::role::border_frame() })
-                            .when(exclude_picking, |d| d.bg(gpui_kit::rgb(0xe8f1fb))).map(|d| noshape_ui::pane_picks(d, exclude_picking))
+                            .when(exclude_picking, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::pane_picks(d, exclude_picking))
                             .cursor_pointer()
                             .tooltip(crate::ui::tooltip("Select parts to exclude from cut"))
                             .child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Excluded parts"))

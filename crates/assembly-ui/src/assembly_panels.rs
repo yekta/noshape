@@ -3242,7 +3242,7 @@ impl AssemblyView {
                                 .text_color(pal.text_muted),
                         )
                             .child(div().text_center().child("Add exploded views to visualize how components fit together in an assembly by moving instances from their mated positions."))
-                            .child(div().id("ex-learn").mt(noshape_ui::spaced(4.)).font_weight(noshape_ui::bold()).text_color(rgb(0x094174)).underline().cursor_pointer().child("Learn more about exploded views.").on_click(|_, _, cx| noshape_app_core::help::open("Exploded views", cx))),
+                            .child(div().id("ex-learn").mt(noshape_ui::spaced(4.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_action()).underline().cursor_pointer().child("Learn more about exploded views.").on_click(|_, _, cx| noshape_app_core::help::open("Exploded views", cx))),
                     ),
             );
         } else {
@@ -3525,7 +3525,7 @@ impl AssemblyView {
                 pane = pane.child(
                     // Live 801: 20 px in, 5 px from the right, 9 px under the tree; the
                     // info tokens #def1fb / #b2ddf6; the text on one line.
-                    div().ml(px(noshape_ui::side_room(20.))).mr(px(noshape_ui::side_room(5.))).mt(noshape_ui::spaced(9.)).mb(noshape_ui::spaced(14.)).pt(noshape_ui::spaced(15.)).px(noshape_ui::spaced(15.)).pb(px(noshape_ui::padded_side(31., 15.))).rounded(noshape_ui::corner(4.)).border_1().border_color(noshape_ui::role::accent_outline()).bg(noshape_ui::role::accent_soft()).text_size(noshape_ui::text_step(13.33)).text_color(rgb(0x094174)).child(
+                    div().ml(px(noshape_ui::side_room(20.))).mr(px(noshape_ui::side_room(5.))).mt(noshape_ui::spaced(9.)).mb(noshape_ui::spaced(14.)).pt(noshape_ui::spaced(15.)).px(noshape_ui::spaced(15.)).pb(px(noshape_ui::padded_side(31., 15.))).rounded(noshape_ui::corner(4.)).border_1().border_color(noshape_ui::role::accent_outline()).bg(noshape_ui::role::accent_soft()).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_action()).child(
                         v_flex()
                             .child(div().font_weight(noshape_ui::bold()).child("Build steps by dragging components"))
                             // Live 801: the body line at 12 px (one line in the panel).
@@ -5349,7 +5349,7 @@ impl AssemblyView {
                 .justify_center()
                 .rounded(px(noshape_ui::t().radius.control))
                 .cursor_pointer()
-                .when(open, |d| d.bg(noshape_ui::role::accent_soft()).border_1().border_color(rgb(0x90cef1)))
+                .when(open, |d| d.bg(noshape_ui::role::accent_soft()).border_1().border_color(noshape_ui::role::border_related()))
                 .when(!open, |d| d.hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_band()))))
                 .map(|d| noshape_ui::page_toggle(d, open))
                 .child(crate::assets::icon(&icon_path("tm-sort"), 20., cx))
@@ -5649,7 +5649,7 @@ impl AssemblyView {
                         .bg(noshape_ui::role::accent_soft())
                         .map(noshape_ui::page_notice)
                         .text_size(noshape_ui::text_step(14.))
-                        .text_color(rgb(0x094174))
+                        .text_color(noshape_ui::role::text_action())
                         .child(div().px(noshape_ui::spaced(1.)).child(format!("{} change{} since the last version.", d.changes, if d.changes == 1 { "" } else { "s" })))
                         .child(
                             div()
@@ -5778,7 +5778,7 @@ impl AssemblyView {
                         .rounded_r(px(noshape_ui::t().radius.control))
                         .border_1()
                         .border_l_0()
-                        .border_color(if has_text { rgb(0x90cef1) } else { noshape_ui::role::surface_band() })
+                        .border_color(if has_text { noshape_ui::role::border_related() } else { noshape_ui::role::surface_band() })
                         .map(noshape_ui::pane_button)
                         .cursor_pointer()
                         .child(crate::ui::glyph("search", 20., if has_text { blue } else { noshape_ui::role::border_field() }))
@@ -5888,7 +5888,7 @@ impl AssemblyView {
                         .justify_center()
                         .rounded(px(noshape_ui::t().radius.control))
                         .cursor_pointer()
-                        .when(menu == Some(ix), |d| d.bg(noshape_ui::role::accent_soft()).border_1().border_color(rgb(0x90cef1)))
+                        .when(menu == Some(ix), |d| d.bg(noshape_ui::role::accent_soft()).border_1().border_color(noshape_ui::role::border_related()))
                         .when(menu != Some(ix), |d| d.hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_band()))))
                         .map(|d| noshape_ui::page_toggle(d, menu == Some(ix)))
                         .tooltip(crate::ui::tooltip("Sort"))

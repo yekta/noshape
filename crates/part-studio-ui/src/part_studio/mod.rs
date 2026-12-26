@@ -4923,7 +4923,7 @@ impl PartStudioView {
             .pt(noshape_ui::spaced(3.))
             .pr(noshape_ui::spaced(3.))
             .pl(noshape_ui::spaced(10.))
-            .bg(gpui_kit::rgb(0xfab601))
+            .bg(noshape_ui::role::border_editing())
             .text_size(noshape_ui::text_step(13.))
             .text_color(noshape_ui::role::text_primary())
             .map(noshape_ui::page_banner)

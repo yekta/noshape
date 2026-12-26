@@ -314,7 +314,7 @@ impl PartStudioView {
             // Over the graphics: its clicks never reach the view under it (a press on ▾ selected the plane behind).
             .occlude()
             .w(px(if amber.is_some() { 420. } else { 490. }))
-            .bg(if amber.is_some() { rgb(0xfab601) } else { rgb(0xd0dbe5) })
+            .bg(if amber.is_some() { noshape_ui::role::border_editing() } else { noshape_ui::role::border_pane() })
             .child(
                 h_flex()
                     .h(noshape_ui::md(28.))

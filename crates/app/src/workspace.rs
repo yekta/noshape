@@ -2801,7 +2801,7 @@ impl Workspace {
             if more {
                 div().w(px(30.)).flex().justify_center().opacity(0.45).child(crate::assets::icon(if left { "ui-chevron-left" } else { "ui-chevron-right" }, 22., cx)).into_any_element()
             } else {
-                div().w(px(30.)).flex().justify_center().child(div().w(px(3.)).h(px(16.)).bg(gpui_kit::rgb(0x777777))).into_any_element()
+                div().w(px(30.)).flex().justify_center().child(div().w(px(3.)).h(px(16.)).bg(noshape_ui::role::text_mark())).into_any_element()
             }
         };
         let items: Vec<AnyElement> = list

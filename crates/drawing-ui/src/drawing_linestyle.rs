@@ -132,7 +132,7 @@ impl DrawingEditor {
             (n.to_string(), d.color == c, std::rc::Rc::new(move |d: &mut LinestyleDlg| d.color = c) as Set)
         }).collect();
         let c = d.color.unwrap_or([0, 0, 0]);
-        let swatch = div().size(noshape_ui::xs(18.)).border_1().border_color(gpui_kit::rgb(0x999999)).bg(gpui_kit::rgb(crate::drawing_color::rgb_hex(c))).map(|d| noshape_ui::page_swatch(d, crate::drawing_color::rgb_hex(c)));
+        let swatch = div().size(noshape_ui::xs(18.)).border_1().border_color(noshape_ui::role::border_strong()).bg(gpui_kit::rgb(crate::drawing_color::rgb_hex(c))).map(|d| noshape_ui::page_swatch(d, crate::drawing_color::rgb_hex(c)));
         let chips: Vec<AnyElement> = d.edges.iter().enumerate().map(|(i, _)| {
             h_flex().id(("ls-edge", i)).h(noshape_ui::xs(22.)).px(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(4.)).bg(noshape_ui::role::surface_well()).rounded(px(noshape_ui::t().radius.small)).text_size(noshape_ui::text_step(12.))
                 .map(|d| if noshape_ui::floating() { noshape_ui::pane_pick(d).w_full() } else { d })

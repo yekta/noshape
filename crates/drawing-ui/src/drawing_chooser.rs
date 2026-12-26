@@ -806,7 +806,7 @@ impl DrawingEditor {
     /// and the link to version them (live `select-item-warning`).
     fn render_other_changes(&mut self, d: &OtherDoc, cx: &mut Context<Self>) -> Option<AnyElement> {
         (d.changes > 0).then(|| {
-            let ink = gpui_kit::rgb(0x094174);
+            let ink = noshape_ui::role::text_action();
             v_flex()
                 .mx(noshape_ui::spaced(4.))
                 .my(noshape_ui::spaced(4.))
@@ -1608,7 +1608,7 @@ fn chooser_square(id: &'static str, icon: &'static str, tip: &'static str, on: b
         .border_color(noshape_ui::role::border_divider())
         .map(noshape_ui::pane_button)
         .cursor_pointer()
-        .when(on, |d| d.bg(noshape_ui::switched(gpui_kit::rgb(0xcfdbe5))))
+        .when(on, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())))
         .child(crate::assets::icon(icon, 20., cx))
         .tooltip(crate::ui::tooltip(tip))
         .map(|d| crate::ui_script::mark(d, || format!("button:{tip}")))

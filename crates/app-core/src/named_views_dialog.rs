@@ -175,7 +175,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
                     .rounded(noshape_ui::corner(5.25))
                     .map(noshape_ui::page_notice)
                     .text_size(noshape_ui::text_step(12.))
-                    .text_color(gpui_kit::rgb(0xaa252d))
+                    .text_color(noshape_ui::role::text_invalid())
                     .child(NAME_IN_USE),
             )
         })

@@ -520,7 +520,7 @@ impl PartStudioView {
                             .text_size(noshape_ui::text_step(13.33))
                             .child(div().flex_1().truncate().child(libraries.get(library).cloned().unwrap_or_default()))
                             // Live (assign-material-01): a native select's 8 x 6 #777 arrow.
-                            .child(crate::ui::menu_arrow("ui-select-caret", 8., gpui_kit::rgb(0x777777)))
+                            .child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_mark()))
                             .cursor_pointer()
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 if let Some(m) = &mut this.ui.material_panel {

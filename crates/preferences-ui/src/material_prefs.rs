@@ -64,7 +64,7 @@ impl Render for MaterialLibrariesView {
                         // #1651b0 in both themes (live dk-pref-toolbar-sketch-hover).
                         .bg(gpui_kit::rgb_static(0x1651b0))
                         .text_size(noshape_ui::text_step(12.))
-                        .text_color(gpui_kit::rgb_static(0xffffff))
+                        .text_color(noshape_ui::role::text_on_accent())
                         .cursor_pointer()
                         .hover(|d| d.bg(p().accent_hover)),
                 })

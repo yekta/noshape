@@ -1151,7 +1151,7 @@ impl FeatureStudioView {
             .bg(pal.accent)
             .cursor_pointer()
             .text_size(noshape_ui::text_step(12.))
-            .text_color(gpui_kit::rgb_static(0xffffff))
+            .text_color(noshape_ui::role::text_on_accent())
             .map(|d| noshape_ui::page_primary(d, true, None))
             .child(format!("Return to {branch}"))
             .on_click(move |_, _, cx| {

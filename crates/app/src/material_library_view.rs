@@ -131,7 +131,7 @@ impl Render for MaterialLibraryView {
         }
         let doc = self.doc.clone();
         let bullet = |t: AnyElement| h_flex().items_start().gap(noshape_ui::spaced(8.)).child("•").child(t);
-        let link = |id: &'static str, t: &'static str| div().id(id).text_color(rgb(0x094174)).underline().cursor_pointer().child(t);
+        let link = |id: &'static str, t: &'static str| div().id(id).text_color(noshape_ui::role::text_action()).underline().cursor_pointer().child(t);
         // Live's recorder reads the box as the page's message (doc-plus-create-material-library).
         let info = v_flex()
             .map(|d| noshape_app_core::ui_script::mark_message(d, || INFO_TEXT.into()))

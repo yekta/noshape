@@ -122,7 +122,7 @@ pub fn badge(name: &str) -> Div {
         .justify_center()
         .rounded(px(noshape_ui::t().radius.control))
         .border_1()
-        .border_color(gpui_kit::rgb(0x999999))
+        .border_color(noshape_ui::role::border_strong())
         .text_size(noshape_ui::text_step(11.))
         .text_color(noshape_ui::role::text_primary())
         .child(initials(name))

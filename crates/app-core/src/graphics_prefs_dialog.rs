@@ -213,7 +213,7 @@ impl GraphicsPrefsDialog {
             .mt(noshape_ui::spaced(2.))
             .mb(noshape_ui::spaced(6.))
             .cursor_pointer()
-            .child(noshape_ui::page_track(div().absolute().left_0().right_0().top(px(6.)).h(px(2.)).bg(rgb(0x777777)), t, 7.))
+            .child(noshape_ui::page_track(div().absolute().left_0().right_0().top(px(6.)).h(px(2.)).bg(noshape_ui::role::text_mark()), t, 7.))
             .child(noshape_ui::page_knob(
                 div()
                     .absolute()

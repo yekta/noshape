@@ -56,7 +56,7 @@ pub fn render(id: &'static str, doc: &Entity<DocModel>, text: String, extras: Ve
         .bg(pal.accent)
         .cursor_pointer()
         .text_size(noshape_ui::text_step(12.))
-        .text_color(rgb_static(0xffffff))
+        .text_color(noshape_ui::role::text_on_accent())
         .map(|d| noshape_ui::page_primary(d, true, None))
         .child(format!("Return to {branch}"))
         // Back to the workspace; the Versions and history panel closes (live ver-view-version-return).

@@ -478,7 +478,7 @@ pub fn render_slider(doc: &Entity<DocModel>, cx: &App) -> Option<AnyElement> {
                     .w(px(TRACK))
                     .h(px(14.))
                     .cursor_pointer()
-                    .child(noshape_ui::page_track(div().absolute().top(px(6.)).left_0().w(px(TRACK)).h(px(2.)).bg(rgb(0x777777)), at / TRACK, 7.))
+                    .child(noshape_ui::page_track(div().absolute().top(px(6.)).left_0().w(px(TRACK)).h(px(2.)).bg(noshape_ui::role::text_mark()), at / TRACK, 7.))
                     .child(noshape_ui::page_knob(div().absolute().top(px(1.)).left(px(at)).ml(noshape_ui::spaced(-6.)).size(px(12.)).rounded(noshape_ui::round()).bg(noshape_ui::role::surface_panel()).border_1().border_color(rgb(0x888888)), 7.))
                     .child(
                         canvas(|_, _, _| {}, move |bounds, _, window, _| {
@@ -627,7 +627,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
                 .flex_none()
                 .px(noshape_ui::room(6.))
                 .border_b_1()
-                .border_color(noshape_ui::rule(rgb(0xdee2e6)))
+                .border_color(noshape_ui::rule(noshape_ui::role::border_rule()))
                 .text_size(noshape_ui::text_step(13.))
                 .cursor_pointer()
                 .map(|d| noshape_ui::pane_line(d, on, true, [rgb(BASE_ROW), pal.panel_hover]))

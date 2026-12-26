@@ -329,8 +329,8 @@ impl Render for ReleasePrefsView {
                     h_flex()
                         .pt(noshape_ui::room(8.))
                         .gap(noshape_ui::room(6.))
-                        .child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(rgb(0xaa252d)).child("Name *"))
-                        .when(name_empty, |d| d.child(div().text_size(noshape_ui::text_step(12.)).text_color(rgb(0xaa252d)).child("Required field must not be empty."))),
+                        .child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_invalid()).child("Name *"))
+                        .when(name_empty, |d| d.child(div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_invalid()).child("Required field must not be empty."))),
                 )
                 .child(gpui_kit::base::input::input_frame(div().mt(noshape_ui::room(4.)).h(noshape_ui::item_height(32.)).border_1().rounded(noshape_ui::corner(4.)).border_color(noshape_ui::role::border_control()).flex().items_center().map(noshape_ui::input_box).map(|d| if name_empty { noshape_ui::page_input(d, true) } else { d }).child(Input::new(&n.name).appearance(false).px(noshape_ui::room(10.)))))
                 .child(h_flex().pt(noshape_ui::room(8.)).gap(noshape_ui::room(4.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(div().font_weight(noshape_ui::bold()).child("Revision list")).child("(Select a text file with one revision per line)"))
@@ -355,7 +355,7 @@ impl Render for ReleasePrefsView {
                         }),
                 )
                 .when(!n.labels.is_empty() && n.labels.len() < rs::CUSTOM_SCHEME_MIN, |d| {
-                    d.child(div().pt(noshape_ui::room(4.)).text_size(noshape_ui::text_step(12.)).text_color(rgb(0xaa252d)).child(format!("The revision list must have at least {} revisions.", rs::CUSTOM_SCHEME_MIN)))
+                    d.child(div().pt(noshape_ui::room(4.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_invalid()).child(format!("The revision list must have at least {} revisions.", rs::CUSTOM_SCHEME_MIN)))
                 })
                 .child(
                     div()

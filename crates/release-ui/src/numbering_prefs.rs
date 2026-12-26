@@ -164,7 +164,7 @@ impl Render for NumberingPrefsView {
         let line = noshape_ui::role::text_hint();
         let bold = |t: &'static str| div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(t);
         // Tabs: Bootstrap nav-tabs (the active one bordered, open at the bottom).
-        let tabs = h_flex().items_end().border_b_1().border_color(rgb(0xdee2e6)).map(noshape_ui::page_tabs).children(TABS.iter().enumerate().map(|(i, t)| {
+        let tabs = h_flex().items_end().border_b_1().border_color(noshape_ui::role::border_rule()).map(noshape_ui::page_tabs).children(TABS.iter().enumerate().map(|(i, t)| {
             let active = i == tab;
             div()
                 .id(SharedString::from(format!("numbering-tab-{i}")))
@@ -175,7 +175,7 @@ impl Render for NumberingPrefsView {
                 .text_color(pal.text)
                 .border_1()
                 .rounded_t(noshape_ui::corner(4.))
-                .when(active, |d| d.border_color(rgb(0xdee2e6)).bg(noshape_ui::role::surface_panel()))
+                .when(active, |d| d.border_color(noshape_ui::role::border_rule()).bg(noshape_ui::role::surface_panel()))
                 .when(!active, |d| d.border_color(rgba(0)).cursor_pointer())
                 .when(!active && !noshape_ui::floating(), |d| d.hover(|d| d.border_color(rgb(0xe9ecef))))
                 .map(|d| noshape_ui::pane_tab(d, active))
@@ -328,7 +328,7 @@ impl Render for NumberingPrefsView {
                                 .py(noshape_ui::room(7.))
                                 .rounded(noshape_ui::corner(4.))
                                 .text_size(noshape_ui::text_step(14.))
-                                .text_color(gpui_kit::rgb_static(0xffffff))
+                                .text_color(noshape_ui::role::text_on_accent())
                                 .bg(gpui_kit::rgb_static(0x1651b0))
                                 .when(!changed, |d| d.opacity(noshape_ui::greyed(0.4)))
                                 .when(changed, |d| d.cursor_pointer())

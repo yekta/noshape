@@ -87,7 +87,7 @@ pub fn open(window: &mut Window, cx: &mut App) {
                     .h(px(52.))
                     .justify_center()
                     .border_t_1()
-                    .border_color(noshape_ui::rule(rgb(0xdee2e6)))
+                    .border_color(noshape_ui::rule(noshape_ui::role::border_rule()))
                     .text_size(noshape_ui::text_step(14.))
                     .text_color(noshape_ui::role::text_secondary())
                     .debug_selector(|| "about-version".into())

@@ -348,7 +348,7 @@ impl CreateDrawingDialog {
                 // Template sources (Onshape's document filters); only
                 // Onshape's own templates exist locally.
                 {
-                    let mut col = v_flex().w(px(196.)).h_full().pr_2().border_r_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xd0dbe5)));
+                    let mut col = v_flex().w(px(196.)).h_full().pr_2().border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_pane()));
                     for (i, (label, icon)) in SOURCES.iter().enumerate() {
                         let on = i == self.source_filter;
                         col = col.child(
@@ -447,7 +447,7 @@ impl CreateDrawingDialog {
                 .when(!noshape_ui::floating(), |d| d.font_weight(noshape_ui::semibold()).text_color(pal.accent))
                 .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                 .child(div().flex_1().truncate().child(label))
-                .child(os::glyph(os::GLYPH_CARET, 8., gpui_kit::rgb(0x777777)))
+                .child(os::glyph(os::GLYPH_CARET, 8., noshape_ui::role::text_mark()))
                 .on_click(move |_, window, cx| {
                     let (options, b, entity) = (options.clone(), bounds.get(), entity.clone());
                     let width = f32::from(b.size.width);
@@ -478,7 +478,7 @@ impl CreateDrawingDialog {
                 .gap_1()
                 .rounded(px(noshape_ui::t().radius.popup))
                 .text_size(noshape_ui::text_step(12.))
-                .bg(if on { gpui_kit::rgb(0x90cef1) } else { pal.panel })
+                .bg(if on { noshape_ui::role::border_related() } else { pal.panel })
                 .when(on, |d| d.border_b(px(3.)).border_color(pal.accent).font_weight(noshape_ui::semibold()).text_color(pal.accent))
                 .when(!on, |d| d.border_1().border_color(noshape_ui::role::border_control()).text_color(noshape_ui::role::text_primary()))
                 .map(|d| noshape_ui::page_tile(d, on))
@@ -535,7 +535,7 @@ impl CreateDrawingDialog {
             .items_start()
             .pt(noshape_ui::spaced(4.))
             .child(left)
-            .child(div().w(px(1.)).h(px(262.)).flex_none().bg(noshape_ui::rule(gpui_kit::rgb(0xd0dbe5))))
+            .child(div().w(px(1.)).h(px(262.)).flex_none().bg(noshape_ui::rule(noshape_ui::role::border_pane())))
             .child(right)
             .into_any_element()
     }

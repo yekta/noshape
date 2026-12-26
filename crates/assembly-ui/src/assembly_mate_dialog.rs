@@ -269,7 +269,7 @@ impl MateDialog {
             .border_color(gpui_kit::transparent_white())
             .child(el)
             // Live2 config.json (configured-field.png): 2 px #fab601 dots, 2 px apart.
-            .when(on, |d| d.child(noshape_app_core::dotted::dotted_outline(gpui_kit::rgb(0xfab601), 2.)))
+            .when(on, |d| d.child(noshape_app_core::dotted::dotted_outline(noshape_ui::role::border_editing(), 2.)))
             .child(
                 div()
                     .id(SharedString::from(format!("mate-cfg-{param}")))

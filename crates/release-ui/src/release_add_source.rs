@@ -378,7 +378,7 @@ impl AddItemsDialog {
                 .border_color(noshape_ui::role::accent_outline())
                 .bg(noshape_ui::role::accent_soft())
                 .text_size(noshape_ui::text_step(14.))
-                .text_color(gpui_kit::rgb(0x094174))
+                .text_color(noshape_ui::role::text_action())
                 .child(div().px(noshape_ui::spaced(1.)).child(format!("{n} change{} since the last version.", if n == 1 { "" } else { "s" })))
                 .child(
                     div()
@@ -514,7 +514,7 @@ impl AddItemsDialog {
                         .rounded_r(px(noshape_ui::t().radius.control))
                         .border_1()
                         .border_l_0()
-                        .border_color(if has_text { gpui_kit::rgb(0x90cef1) } else { noshape_ui::role::surface_band() })
+                        .border_color(if has_text { noshape_ui::role::border_related() } else { noshape_ui::role::surface_band() })
                         .map(noshape_ui::pane_button)
                         .cursor_pointer()
                         .child(crate::ui::glyph("search", 20., if has_text { blue } else { noshape_ui::role::border_field() }))

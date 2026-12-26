@@ -617,7 +617,7 @@ impl VariableStudioView {
             div()
                 .id(id)
                 .font_weight(noshape_ui::bold())
-                .text_color(rgb(0x094174))
+                .text_color(noshape_ui::role::text_action())
                 .underline()
                 .cursor_pointer()
                 .child(t)
@@ -997,7 +997,7 @@ impl VariableStudioView {
                 .child(
                     noshape_ui::narrow_header()
                         // Red until it has a name (live vs-913).
-                        .child(div().flex_1().when(!ok, |d| d.text_color(rgb(0xaa252d))).child(title))
+                        .child(div().flex_1().when(!ok, |d| d.text_color(noshape_ui::role::text_invalid())).child(title))
                         .child(div().id("vci-ok").map(|d| crate::ui_script::mark(d, || "button:ok".into())).map(|d| noshape_ui::accept_box(d, !ok, false)).cursor_pointer().child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., gpui_kit::white()))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                             // Closed, the keyboard goes back to the page (live vs-cfg-checkbox-dialog: focus none).
                             window.focus(&this.focus, cx);

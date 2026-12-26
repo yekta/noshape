@@ -54,16 +54,16 @@ impl Render for ExportRulesPrefsView {
             let cell = |w: f32, t: SharedString| div().w(px(w)).flex_none().px(noshape_ui::room(10.)).truncate().child(t);
             let small = |id: SharedString, label: SharedString| match noshape_ui::floating() {
                 true => noshape_ui::page_row_button(div().id(id)).child(label),
-                false => div().id(id).h(noshape_ui::item_height(24.)).px(noshape_ui::room(8.)).flex().items_center().rounded(px(3.)).bg(rgb(BLUE)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb_static(0xffffff)).cursor_pointer().child(label),
+                false => div().id(id).h(noshape_ui::item_height(24.)).px(noshape_ui::room(8.)).flex().items_center().rounded(px(3.)).bg(rgb(BLUE)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_on_accent()).cursor_pointer().child(label),
             };
-            let mut table = v_flex().mr(noshape_ui::room(15.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(noshape_ui::page_label).child(h_flex().h(px(44.)).border_b_1().border_color(rgb(0xdee2e6)).font_weight(noshape_ui::bold()).map(noshape_ui::page_head).child(cell(180., tr("Scope"))).child(cell(220., tr("Format"))).child(div().flex_1().px(noshape_ui::room(10.)).child(tr("Convention"))));
+            let mut table = v_flex().mr(noshape_ui::room(15.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(noshape_ui::page_label).child(h_flex().h(px(44.)).border_b_1().border_color(noshape_ui::role::border_rule()).font_weight(noshape_ui::bold()).map(noshape_ui::page_head).child(cell(180., tr("Scope"))).child(cell(220., tr("Format"))).child(div().flex_1().px(noshape_ui::room(10.)).child(tr("Convention"))));
             for (i, r) in rules.iter().enumerate() {
                 let (v1, v2) = (view.clone(), view.clone());
                 table = table.child(
                     h_flex()
                         .h(noshape_ui::lg(44.))
                         .border_b_1()
-                        .border_color(rgb(0xdee2e6))
+                        .border_color(noshape_ui::role::border_rule())
                         .map(noshape_ui::page_line)
                         .child(cell(180., tr(r.element.label())))
                         .child(cell(220., tr(&r.format)))

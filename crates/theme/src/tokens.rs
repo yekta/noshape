@@ -885,6 +885,10 @@ tokens! {
         tooltip: Color,
         /// Over the window behind a modal dialog.
         backdrop: Color,
+        /// A button that is switched on.
+        switched: Color,
+        /// A field that takes what is picked next.
+        picking: Color,
     }
 }
 
@@ -915,6 +919,12 @@ tokens! {
         /// On `state.selected`.
         selected: Color,
         link: Color,
+        /// Text that does something: "Learn more", a name that opens a list.
+        action: Color,
+        /// What is wrong with a value, beside its field.
+        invalid: Color,
+        /// A dropdown's arrow, a slider's track, a short line between two fields.
+        mark: Color,
     }
 }
 
@@ -952,6 +962,16 @@ tokens! {
         /// Around a box that holds a list.
         frame: Color,
         focus: Color,
+        /// The line under a dialog's head and above its buttons.
+        rule: Color,
+        /// The line beside a dialog's list of folders, and a small label's fill.
+        pane: Color,
+        /// Around a box that has to stand out from its panel.
+        strong: Color,
+        /// Round what belongs to the thing under the pointer.
+        related: Color,
+        /// Round what is being edited in place, and beside warnings that stay.
+        editing: Color,
     }
 }
 

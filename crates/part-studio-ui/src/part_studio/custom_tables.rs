@@ -544,7 +544,7 @@ impl PartStudioView {
                         .px(px(noshape_ui::padded_side(4., 6.)))
                         .border_t_1()
                         .border_color(noshape_ui::seam(noshape_ui::role::surface_well()))
-                        .child(div().id("cta-learn").flex_1().text_size(noshape_ui::text_step(13.)).text_color(gpui_kit::rgb(0x094174)).cursor_pointer().child("Learn about FeatureScript").on_click(|_, _, cx| noshape_app_core::help::open("Custom tables", cx)))
+                        .child(div().id("cta-learn").flex_1().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_action()).cursor_pointer().child("Learn about FeatureScript").on_click(|_, _, cx| noshape_app_core::help::open("Custom tables", cx)))
                         .child(crate::ui::help_mark_or(div().size(px(12.)).rounded(noshape_ui::round()).bg(gpui_kit::rgb(GRID)).flex().items_center().justify_center().text_size(px(9.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::white()).child("?"))),
                 )
                 .into_any_element(),
@@ -565,7 +565,7 @@ impl PartStudioView {
                         .flex_none()
                         .px(noshape_ui::spaced(6.))
                         .gap(noshape_ui::spaced(4.))
-                        .child(crate::ui::glyph("filter", 20., gpui_kit::rgb(0x094174)))
+                        .child(crate::ui::glyph("filter", 20., noshape_ui::role::text_action()))
                         .child(gpui_kit::base::input::input_frame(div().flex_1().h(px(28.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(Input::new(&add.url).appearance(false).text_size(noshape_ui::text_step(12.)).h(px(26.))))),
                 );
                 for (i, (label, icon)) in CATEGORIES.iter().enumerate() {
@@ -745,7 +745,7 @@ impl PartStudioView {
                     .bg(noshape_ui::role::accent_soft())
                     .map(noshape_ui::page_notice)
                     .text_size(noshape_ui::text_step(14.))
-                    .text_color(gpui_kit::rgb(0x094174))
+                    .text_color(noshape_ui::role::text_action())
                     .child(format!("{n} change{} since the last version.", if n == 1 { "" } else { "s" }))
                     .child(div().id("cta-create-link").py(noshape_ui::spaced(4.)).flex().justify_center().font_weight(noshape_ui::semibold()).underline().cursor_pointer().child(format!("Create a version in {}.", d.name)).on_click(|_, window, cx| window.dispatch_action(Box::new(crate::actions::CreateVersion), cx))),
             );

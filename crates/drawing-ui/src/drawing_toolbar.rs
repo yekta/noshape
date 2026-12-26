@@ -342,7 +342,7 @@ impl DrawingEditor {
                 div().id("tbh-dr-update").flex_none().on_hover(cx.listener(|this, on: &bool, window, cx| this.tool_hover("Update from this workspace (ctrl+q)", *on, window, cx))).child(crate::ui::tool_button("dr-update", "drawing-update", false, cx)
                     .w(cell())
                     .h(cell())
-                    .when(out_of_date, |b| b.bg(gpui_kit::rgb(0xfcda7f)).border_2().border_color(gpui_kit::rgb(0xfab601)))
+                    .when(out_of_date, |b| b.bg(gpui_kit::rgb(0xfcda7f)).border_2().border_color(noshape_ui::role::border_editing()))
                     .opacity(if imported { noshape_ui::faded(0.3) } else if up_to_date { noshape_ui::faded(0.4) } else { 1.0 })
                     .when(help != Some("Update from this workspace (ctrl+q)"), |b| b.tooltip("Update from this workspace (ctrl+q)").tooltip_show_delay(crate::drawing_help::tip_delay()))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {

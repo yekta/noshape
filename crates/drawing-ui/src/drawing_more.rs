@@ -873,7 +873,7 @@ impl DrawingEditor {
                         .text_xs()
                         .border_1()
                         .border_color(if on { pal.accent } else { noshape_ui::role::border_frame() })
-                        .when(on, |d| d.bg(gpui_kit::rgb(0xe8f1fb))).map(|d| noshape_ui::line_picks(d, on))
+                        .when(on, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::line_picks(d, on))
                         .cursor_pointer()
                         .child(if n == 0 { "Select parts".to_string() } else { format!("{n} part{}", if n == 1 { "" } else { "s" }) })
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

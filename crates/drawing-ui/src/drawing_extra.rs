@@ -146,9 +146,9 @@ fn reference_card(name: &str, version: Option<&str>, in_progress: bool, config: 
         .pr(noshape_ui::spaced(11.))
         .pb(noshape_ui::spaced(2.))
         .gap(noshape_ui::spaced(6.))
-        .bg(noshape_ui::head_fill(rgb(0xcfdbe5)))
+        .bg(noshape_ui::head_fill(noshape_ui::role::surface_switched()))
         .child(div().font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).child(crate::ui::user_text(name.to_string())))
-        .when(in_progress, |d| d.child(h_flex().h(px(17.)).px(noshape_ui::spaced(3.)).rounded(noshape_ui::corner(3.)).bg(rgb(0x90cef1)).text_color(rgb(0x000000)).map(noshape_ui::drawing_badge).child("In progress")))
+        .when(in_progress, |d| d.child(h_flex().h(px(17.)).px(noshape_ui::spaced(3.)).rounded(noshape_ui::corner(3.)).bg(noshape_ui::role::border_related()).text_color(rgb(0x000000)).map(noshape_ui::drawing_badge).child("In progress")))
         .when_some(version, |d, v| {
             d.child(h_flex().gap(noshape_ui::spaced(3.)).text_color(noshape_ui::role::text_primary()).child(crate::assets::icon("version", 12., cx)).child(crate::ui::user_text(v.to_string())))
         });
@@ -790,7 +790,7 @@ impl DrawingEditor {
                 .when(active, |d| {
                     d.text_color(blue)
                         .font_weight(noshape_ui::semibold())
-                        .when(!noshape_ui::floating(), |d| d.child(div().absolute().left(px(3.)).right(px(2.)).bottom_0().h(px(1.)).bg(rgb(0x90cef1))))
+                        .when(!noshape_ui::floating(), |d| d.child(div().absolute().left(px(3.)).right(px(2.)).bottom_0().h(px(1.)).bg(noshape_ui::role::border_related())))
                 })
                 .child(match sheet_caret(s) {
                     Some(open) => crate::ui::caret(open),

@@ -351,7 +351,7 @@ fn diag_dialog(id: &'static str, title: &'static str, on_close: impl Fn(&ClickEv
         .child(
             noshape_ui::narrow_header()
                 .child(div().flex_1().child(title))
-                .child(div().id(SharedString::from(format!("{id}-close"))).map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(icon_px("close", 13.0, gpui_kit::rgb(0x777777)))).on_click(on_close)),
+                .child(div().id(SharedString::from(format!("{id}-close"))).map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(icon_px("close", 13.0, noshape_ui::role::text_mark()))).on_click(on_close)),
         )
 }
 
@@ -5843,10 +5843,10 @@ impl PartStudioView {
                                 .pl(noshape_ui::inset(4.))
                                 .pr(noshape_ui::inset(4.))
                                 .text_size(noshape_ui::text_step(12.))
-                                .child(div().flex_1().text_color(if count > 250 { gpui_kit::rgb(0xaa252d) } else { noshape_ui::role::text_primary() }).child(format!("{count}/250 characters")))
+                                .child(div().flex_1().text_color(if count > 250 { noshape_ui::role::text_invalid() } else { noshape_ui::role::text_primary() }).child(format!("{count}/250 characters")))
                                 .child(crate::ui::help_mark(0x999999)),
                         )
-                        .when_some(error, |this, error| this.child(div().px(noshape_ui::inset(4.)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb(0xaa252d)).child(error))),
+                        .when_some(error, |this, error| this.child(div().px(noshape_ui::inset(4.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_invalid()).child(error))),
                 )
                 .into_any_element(),
         )

@@ -170,7 +170,7 @@ fn plan(doc: &Entity<DocModel>, source: Side, source_name: String, restore: bool
 fn chip(name: &str, lane: usize, size: f32) -> Div {
     let border = crate::history_panel::lane_color(lane);
     let fill = if lane == 0 {
-        rgb(0xd0dbe5)
+        noshape_ui::role::border_pane()
     } else {
         let c = rgb(border);
         let mix = |v: f32| v + (1. - v) * 0.7;

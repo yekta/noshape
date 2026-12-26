@@ -267,7 +267,7 @@ impl Render for MenuAwareTip {
 /// on the button itself, background #fcda7f and `box-shadow: inset 0 0 0 2px #fab601`, following its corners; no
 /// border, so nothing in the toolbar moves).
 pub fn search_highlight<E: Styled>(b: E) -> E {
-    let ring = BoxShadow { color: gpui_kit::rgb(0xfab601).into(), offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(2.), inset: true };
+    let ring = BoxShadow { color: noshape_ui::role::border_editing().into(), offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(2.), inset: true };
     b.bg(gpui_kit::rgb(0xfcda7f)).shadow(vec![ring])
 }
 
@@ -1720,7 +1720,7 @@ pub fn name_pill_on(name: SharedString, offset: Point<Pixels>, bg: Rgba) -> Div 
                 .bg(bg)
                 .text_size(noshape_ui::text_step(14.))
                 .font_weight(noshape_ui::bold())
-                .text_color(gpui_kit::rgb_static(0xffffff))
+                .text_color(noshape_ui::role::text_on_accent())
                 .map(|d| noshape_ui::drag_pill(d, bg.a < 1.))
                 .child(name),
         )
@@ -1768,7 +1768,7 @@ pub fn initials_icon(name: &str) -> Div {
         .items_center()
         .justify_center()
         .border_1()
-        .border_color(gpui_kit::rgb(0x999999))
+        .border_color(noshape_ui::role::border_strong())
         .rounded(px(noshape_ui::t().radius.control))
         .bg(noshape_ui::role::surface_panel())
         .text_size(noshape_ui::text_step(11.))
@@ -1788,7 +1788,7 @@ pub fn initials_row_icon(name: &str, failing: bool, selected: bool) -> Div {
             .items_center()
             .justify_center()
             .border_1()
-            .border_color(gpui_kit::rgb(0x999999))
+            .border_color(noshape_ui::role::border_strong())
             .rounded(px(noshape_ui::t().radius.small))
             .text_size(noshape_ui::text_step(10.))
             .line_height(noshape_ui::text_line(15.))

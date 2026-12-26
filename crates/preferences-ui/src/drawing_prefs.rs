@@ -148,7 +148,7 @@ impl Render for DrawingPrefsView {
                                         .rounded(px(3.))
                                         .bg(gpui_kit::rgb_static(0x1651b0))
                                         .text_size(noshape_ui::text_step(14.))
-                                        .text_color(gpui_kit::rgb_static(0xffffff))
+                                        .text_color(noshape_ui::role::text_on_accent())
                                         .when(!changed, |d| d.opacity(noshape_ui::greyed(0.4))),
                                 })
                                 .when(changed, |d| d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.save(cx))))

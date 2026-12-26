@@ -44,6 +44,8 @@ well = "surface.control"
 quiet = "surface.control"
 tooltip = "surface.raised"
 backdrop = "black / opacity.backdrop"
+switched = "accent.soft"
+picking = "accent.soft"
 
 [state]
 hover = "black / 5%"
@@ -61,6 +63,9 @@ quiet = "text.faint"
 on-accent = "white"
 selected = "blue.800"
 link = "blue.600"
+action = "accent.text"
+invalid = "danger.text"
+mark = "text.faint"
 
 [icon]
 primary = "grey.900"
@@ -82,6 +87,11 @@ field = "border.subtle"
 divider = "border.subtle"
 frame = "border.subtle"
 focus = "blue.500"
+rule = "border.subtle"
+pane = "border.subtle"
+strong = "text.faint"
+related = "accent.outline"
+editing = "warning.fill"
 
 [action]
 fill = "grey.900"

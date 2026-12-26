@@ -224,10 +224,10 @@ fn slider<V: 'static>(spec: Slider, drag: SliderDrag<V>, set: SetT<V>, cx: &mut 
                 .h(px(7.))
                 .rounded(noshape_ui::round())
                 .overflow_hidden()
-                .child(div().absolute().top_0().bottom_0().left_0().w(relative(0.1)).bg(rgb(0x777777)))
+                .child(div().absolute().top_0().bottom_0().left_0().w(relative(0.1)).bg(noshape_ui::role::text_mark()))
                 .child(div().absolute().top_0().bottom_0().left(relative(0.1)).right_0().bg(linear_gradient(90., linear_color_stop(rgb(0x3e94ff), 0.), linear_color_stop(noshape_ui::role::surface_panel(), 1.))))
-                .child(div().absolute().top_0().left_0().size_full().rounded(noshape_ui::round()).border_2().border_color(rgb(0x777777))),
-            Track::Line => noshape_ui::page_track(div().absolute().left_0().right_0().top(px(6.)).h(px(2.)).bg(rgb(0x777777)), t, 7.5),
+                .child(div().absolute().top_0().left_0().size_full().rounded(noshape_ui::round()).border_2().border_color(noshape_ui::role::text_mark())),
+            Track::Line => noshape_ui::page_track(div().absolute().left_0().right_0().top(px(6.)).h(px(2.)).bg(noshape_ui::role::text_mark()), t, 7.5),
         })
         .child(noshape_ui::page_knob(
             div()

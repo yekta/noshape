@@ -202,9 +202,9 @@ impl Render for TemplateEditor {
         // Save stays off until something changed, with a column and a valid name.
         let can_save = name_ok && !html && !self.columns.is_empty() && current != self.initial;
         let status: AnyElement = if html {
-            div().text_size(noshape_ui::text_step(14.)).text_color(rgb(0xaa252d)).child("Field cannot contain HTML.").into_any_element()
+            div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_invalid()).child("Field cannot contain HTML.").into_any_element()
         } else if !name_ok {
-            div().text_size(noshape_ui::text_step(14.)).text_color(rgb(0xaa252d)).child("Valid template name is required.").into_any_element()
+            div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_invalid()).child("Valid template name is required.").into_any_element()
         } else {
             div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(format!("{} characters remaining", NAME_MAX.saturating_sub(name.trim().chars().count()))).into_any_element()
         };

@@ -31,6 +31,11 @@ COLOURS = {"ffffff": "surface_panel", "eaeaea": "surface_band", "eeeeee": "surfa
            "f9ebec": "danger_soft"}
 # a text's colour isn't a surface's or an outline's, even where they are the same today
 OTHER = {"bg": ("text",), "border_color": ("text", "surface"), "text_color": ("surface", "border")}
+# one role, whatever it paints
+ANYWHERE = {"094174": "text_action", "aa252d": "text_invalid", "777777": "text_mark", "cfdbe5": "surface_switched",
+            "e8f1fb": "surface_picking", "dee2e6": "border_rule", "d0dbe5": "border_pane", "90cef1": "border_related",
+            "fab601": "border_editing"}
+BOXES = {"999999": "border_strong"}
 # what lies on paper stays as it is in every theme
 PAPER = ("drawing_view.rs", "print_setup.rs", "view_look.rs")
 
@@ -51,9 +56,11 @@ def shadow(m):
 
 
 def colour(m):
-    role = COLOURS.get(m[2])
-    if role is None or role.split("_")[0] in OTHER.get(m[1], ()):
-        return m[0]
+    role = ANYWHERE.get(m[2]) or (BOXES.get(m[2]) if m[1] in ("bg", "border_color") else None)
+    if role is None:
+        role = COLOURS.get(m[2])
+        if role is None or role.split("_")[0] in OTHER.get(m[1], ()):
+            return m[0]
     return (f".{m[1]}(" if m[1] else "") + f"noshape_ui::role::{role}()"
 
 

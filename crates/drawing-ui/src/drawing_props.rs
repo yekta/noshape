@@ -985,9 +985,9 @@ impl DrawingEditor {
         // The reference's state: "In progress" for the workspace, else the version.
         let badge_text = pinned.map(|p| p.name).unwrap_or_else(|| "In progress".to_string());
         let workspace = if self.out_of_date && self.doc.read(cx).session.viewing.is_some() { "Main (Drawing needed update when version was created)" } else { "Main" };
-        let badge = div().ml(noshape_ui::spaced(82.)).mt(noshape_ui::spaced(4.)).mb(noshape_ui::spaced(2.)).px(noshape_ui::spaced(3.)).py(noshape_ui::spaced(1.)).rounded(px(noshape_ui::t().radius.control)).bg(gpui_kit::rgb(0x90cef1)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb(0x000000)).map(noshape_ui::drawing_badge).child(badge_text.clone());
+        let badge = div().ml(noshape_ui::spaced(82.)).mt(noshape_ui::spaced(4.)).mb(noshape_ui::spaced(2.)).px(noshape_ui::spaced(3.)).py(noshape_ui::spaced(1.)).rounded(px(noshape_ui::t().radius.control)).bg(noshape_ui::role::border_related()).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb(0x000000)).map(noshape_ui::drawing_badge).child(badge_text.clone());
         let mut rows: Vec<AnyElement> = if multi.is_some() {
-            vec![div().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb(0x777777)).child("Multiple views selected.").into_any_element()]
+            vec![div().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_mark()).child("Multiple views selected.").into_any_element()]
         } else {
             vec![
                 info_row("Document", text(doc_name.clone())),

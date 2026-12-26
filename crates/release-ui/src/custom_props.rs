@@ -177,7 +177,7 @@ impl CustomPropsView {
                     .into_any_element(),
                 ))
                 .child(row("Default value", field(&f.default)))
-                .children(f.error.clone().map(|e| noshape_ui::pane_error(div().text_size(noshape_ui::text_step(13.)).text_color(rgb(0xaa252d))).child(e)))
+                .children(f.error.clone().map(|e| noshape_ui::pane_error(div().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_invalid())).child(e)))
                 .child(
                     h_flex()
                         .joined()
@@ -245,7 +245,7 @@ impl Render for CustomPropsView {
                     .child(cell(q.description.clone(), 260.))
                     .map(|row| {
                         let edit = div().id(("cp-edit", i)).text_size(noshape_ui::text_step(13.)).text_color(pal.accent).cursor_pointer().child("Edit").on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.open_form(Some(i), window, cx)));
-                        let delete = div().id(("cp-delete", i)).pl(noshape_ui::room(10.)).text_size(noshape_ui::text_step(13.)).text_color(if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().danger.text) } else { rgb(0xaa252d).into() }).cursor_pointer().child("Delete").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                        let delete = div().id(("cp-delete", i)).pl(noshape_ui::room(10.)).text_size(noshape_ui::text_step(13.)).text_color(if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().danger.text) } else { noshape_ui::role::text_invalid().into() }).cursor_pointer().child("Delete").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if i < this.list.len() {
                                 this.list.remove(i);
                                 set_custom_properties(&this.list);

@@ -843,7 +843,7 @@ impl PreferencesView {
                 false => d.bg(noshape_ui::role::success_fill()).when(!changed, |d| d.opacity(noshape_ui::faded(0.2))),
             })
             .when(changed, |d| d.cursor_pointer())
-            .child(noshape_ui::accept_sign(Icon::new(IconName::Check).size(px(18.)).text_color(gpui_kit::rgb_static(0xffffff))))
+            .child(noshape_ui::accept_sign(Icon::new(IconName::Check).size(px(18.)).text_color(noshape_ui::role::text_on_accent())))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.confirm_edit(cx)));
         let close = div()
             .id("kb-edit-cancel")
@@ -1324,7 +1324,7 @@ pub fn export_rules_link(id: &'static str) -> Stateful<Div> {
         .id(id)
         .pb(noshape_ui::spaced(1.))
         .text_size(noshape_ui::text_step(12.))
-        .text_color(rgb(0x094174))
+        .text_color(noshape_ui::role::text_action())
         .map(noshape_ui::page_link)
         .cursor_pointer()
         .hover(|d| d.underline())

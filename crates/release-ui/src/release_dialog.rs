@@ -1318,7 +1318,7 @@ impl ReleaseDialog {
                         .debug_selector(move || format!("rel-compare-{}-{i}", ["a", "b"][n]))
                         .size(px(size))
                         .border_1()
-                        .border_color(gpui_kit::rgb(0xd0dbe5))
+                        .border_color(noshape_ui::role::border_pane())
                         .map(noshape_ui::page_frame)
                         .bg(noshape_ui::role::surface_panel())
                         .flex()
@@ -1650,7 +1650,7 @@ impl ReleaseDialog {
                     .map(|d| crate::ui_script::mark(d, || "button:Back to Release properties".into()))
                     .cursor_pointer()
                     .text_size(noshape_ui::text_step(13.))
-                    .text_color(gpui_kit::rgb(0x094174))
+                    .text_color(noshape_ui::role::text_action())
                     .hover(|d| d.underline())
                     .child("Back to Release properties")
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -2256,7 +2256,7 @@ impl Render for ReleaseDialog {
                         // The row's item is new in this candidate (yellow mark, Help image); an associated drawing's
                         // mark is blue, indented under its part (live release-gaps-1118).
                         .when(editing && !reverted && !row.child, |d| d.child(crate::ui::glyph("ui-corner-mark", 9., gpui_kit::rgb(0xf5b400)).absolute().top_0().left_0()))
-                        .when(row.child, |d| d.child(crate::ui::glyph("ui-corner-mark", 9., gpui_kit::rgb(0x90cef1)).absolute().top(px(4.)).left(px(20.))))
+                        .when(row.child, |d| d.child(crate::ui::glyph("ui-corner-mark", 9., noshape_ui::role::border_related()).absolute().top(px(4.)).left(px(20.))))
                         .when(parent_of, |d| {
                             let key = parent_key.clone();
                             d.child(
@@ -2940,7 +2940,7 @@ fn release_button_colored(id: &'static str, text: &'static str, on: u32, off: u3
         .px(noshape_ui::room(11.))
         .rounded(px(noshape_ui::t().radius.control))
         .text_size(noshape_ui::text_step(14.))
-        .text_color(gpui_kit::rgb_static(0xffffff))
+        .text_color(noshape_ui::role::text_on_accent())
         .bg(gpui_kit::rgb(if enabled { on } else { off }))
         .when(enabled, |d| d.cursor_pointer())
         .map(|d| main_look(noshape_ui::button_size(d), on, enabled))
@@ -3366,7 +3366,7 @@ pub fn open_revision_history(doc: Entity<DocModel>, part_number: String, window:
                     }
                     None => {
                         let item = item.clone();
-                        d.child(div().id(SharedString::from(format!("rh-obs-{k}"))).px(noshape_ui::room(12.)).py(noshape_ui::room(6.)).rounded(px(noshape_ui::t().radius.control)).cursor_pointer().text_size(noshape_ui::text_step(14.)).text_color(gpui_kit::rgb_static(0xffffff)).bg(gpui_kit::rgb(RED)).map(|d| noshape_ui::page_danger(d, true)).child("Obsolete revision").map(|d| crate::ui_script::mark(d, || "button:Obsolete revision".into())).on_click(move |_, window, cx| {
+                        d.child(div().id(SharedString::from(format!("rh-obs-{k}"))).px(noshape_ui::room(12.)).py(noshape_ui::room(6.)).rounded(px(noshape_ui::t().radius.control)).cursor_pointer().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_on_accent()).bg(gpui_kit::rgb(RED)).map(|d| noshape_ui::page_danger(d, true)).child("Obsolete revision").map(|d| crate::ui_script::mark(d, || "button:Obsolete revision".into())).on_click(move |_, window, cx| {
                             window.close_dialog(cx);
                             // (Its Obsoletion name starts empty, required: live rel-obsolete.)
                             if let Some(it) = item.clone() {

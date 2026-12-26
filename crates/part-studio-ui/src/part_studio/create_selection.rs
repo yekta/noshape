@@ -563,7 +563,7 @@ impl PartStudioView {
                     .cursor_pointer()
                     .child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(gpui_kit::rgb(0x000000))).child(kind_label(current)))
                     // Live 54b: an 8 x 5 px #777 caret, its right end 6 px in from the select's.
-                    .child(crate::ui::menu_arrow("ui-caret-down", 20., gpui_kit::rgb(0x777777)))
+                    .child(crate::ui::menu_arrow("ui-caret-down", 20., noshape_ui::role::text_mark()))
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(cs) = &mut this.ui.create_selection {
                             cs.list_open = !cs.list_open;

@@ -479,7 +479,7 @@ impl Render for ItemProperties {
                     .h(px(62.))
                     .px(noshape_ui::room(10.))
                     .border_t_1()
-                    .border_color(noshape_ui::rule(rgb(0xdee2e6)))
+                    .border_color(noshape_ui::rule(noshape_ui::role::border_rule()))
                     .child(
                         h_flex()
                             .joined()

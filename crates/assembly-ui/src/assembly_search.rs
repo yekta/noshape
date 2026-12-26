@@ -186,7 +186,7 @@ impl AssemblyView {
                         .items_center()
                         .rounded(noshape_ui::round())
                         .border_1()
-                        .border_color(rgb(0x999999))
+                        .border_color(noshape_ui::role::border_strong())
                         .bg(noshape_ui::role::surface_panel())
                         .cursor_pointer()
                         .hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::surface_band())))

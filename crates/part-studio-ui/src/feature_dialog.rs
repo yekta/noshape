@@ -1562,7 +1562,7 @@ impl FeatureDialog {
     /// A row's ≡ grip in reorder mode (live: 20 x 20, `ns-resize`, in place
     /// of the ×; three 1 px lines 3 px apart).
     fn reorder_grip(&self, path: &str, index: usize, label: &str, array: bool) -> AnyElement {
-        let line = || div().w(px(10.)).h(px(1.)).bg(gpui_kit::rgb(0x777777));
+        let line = || div().w(px(10.)).h(px(1.)).bg(noshape_ui::role::text_mark());
         let drag = PickDrag { path: path.to_string(), index, label: SharedString::from(label.to_string()), array, offset: Point::default() };
         v_flex()
             .id(SharedString::from(format!("grip-{path}-{index}")))
@@ -3344,7 +3344,7 @@ impl FeatureDialog {
                 if is_configured {
                     // Live: no "Configured" tag on a checkbox row; a 2 px dotted outline round the row (live2
                     // config.json dialogMarker, configured-field.png: #fab601 dots 2 px apart).
-                    el = el.relative().child(noshape_app_core::dotted::dotted_outline(gpui_kit::rgb(0xfab601), 2.));
+                    el = el.relative().child(noshape_app_core::dotted::dotted_outline(noshape_ui::role::border_editing(), 2.));
                     if !matches!(s.kind, ParamKind::Bool { .. }) {
                         el = el.tooltip(crate::ui::tooltip("Configured"));
                     }
@@ -3742,7 +3742,7 @@ impl FeatureDialog {
                     off.set(s.id, ParamValue::Bool(false));
                     q.is_visible(&open) && !q.is_visible(&off) && self.field_error(q.id).is_some()
                 });
-                let color = if error { gpui_kit::rgb(0xaa252d) } else { noshape_ui::role::text_secondary() };
+                let color = if error { noshape_ui::role::text_invalid() } else { noshape_ui::role::text_secondary() };
                 h_flex()
                     .id(SharedString::from(format!("grp-{path}")))
                     .map(|d| crate::ui_script::mark(d, || format!("group:{}", crate::i18n::spec(s.label))))
@@ -5686,7 +5686,7 @@ impl Render for FeatureDialog {
                     }
                 }));
                 if self.configured.contains(key) {
-                    el = el.relative().child(noshape_app_core::dotted::dotted_outline(gpui_kit::rgb(0xfab601), 2.));
+                    el = el.relative().child(noshape_app_core::dotted::dotted_outline(noshape_ui::role::border_editing(), 2.));
                 }
                 d.child(el)
             }))

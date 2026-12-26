@@ -35,11 +35,11 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
         let pal = p();
         let (doc, on2) = (doc.clone(), on.clone());
         let changed = on.get() != saved;
-        let info = rgb(0x094174);
+        let info = noshape_ui::role::text_action();
         let bullets = |items: &[&'static str]| v_flex().pl(noshape_ui::spaced(28.)).children(items.iter().map(|t| h_flex().gap(noshape_ui::spaced(10.)).child(div().child("•")).child(div().child(*t))));
         let words = [
             noshape_ui::modal_word(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(pal.text), false).child("Workspace protection for").into_any_element(),
-            noshape_ui::modal_word(div().px(noshape_ui::spaced(4.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(rgb(0xfab601)).bg(rgb(0xfff4d6)).text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(pal.text), false).child(crate::ui::user_text(name.clone())).into_any_element(),
+            noshape_ui::modal_word(div().px(noshape_ui::spaced(4.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_editing()).bg(rgb(0xfff4d6)).text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(pal.text), false).child(crate::ui::user_text(name.clone())).into_any_element(),
         ];
         let title = crate::os_ui::modal_words(600., 48., words);
         os::modal(dialog, format!("Workspace protection for {name}"), 600.)
@@ -63,7 +63,7 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
                                 .bg(noshape_ui::role::warning_soft())
                                 .map(noshape_ui::page_notice)
                                 .child("These tabs should be updated:")
-                                .child(div().text_color(rgb(0x094174)).child(stale.join(", ")))
+                                .child(div().text_color(noshape_ui::role::text_action()).child(stale.join(", ")))
                                 // An alert of its own for live's recorder (ver-protection-drawings-notice: "These tabs should
                                 // be updated: Part 1 Drawing 1 / Workspace protection restrictions …"; live 3339's " , ").
                                 .map(|d| noshape_app_core::ui_script::mark_message(d, || format!("These tabs should be updated: {}", stale.join(" , ")))),
@@ -83,7 +83,7 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
                             .h(px(26.))
                             .gap(noshape_ui::spaced(6.))
                             .cursor_pointer()
-                            .child(div().debug_selector(|| "ws-protect-box".into()).size(px(13.)).flex_none().map(|d| noshape_app_core::ui_script::mark(d, || "checkbox:Enable workspace protection".into())).flex().items_center().justify_center().rounded(noshape_ui::corner(2.)).border_1().border_color(if on.get() { rgb(0x0075ff) } else { rgb(0x767676) }).bg(if on.get() { rgb(0x0075ff) } else { noshape_ui::role::surface_panel() }).when(on.get(), |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(px(11.)).text_color(gpui_kit::rgb_static(0xffffff)))).map(|d| noshape_ui::check_frame(d, on.get())))
+                            .child(div().debug_selector(|| "ws-protect-box".into()).size(px(13.)).flex_none().map(|d| noshape_app_core::ui_script::mark(d, || "checkbox:Enable workspace protection".into())).flex().items_center().justify_center().rounded(noshape_ui::corner(2.)).border_1().border_color(if on.get() { rgb(0x0075ff) } else { rgb(0x767676) }).bg(if on.get() { rgb(0x0075ff) } else { noshape_ui::role::surface_panel() }).when(on.get(), |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(px(11.)).text_color(noshape_ui::role::text_on_accent()))).map(|d| noshape_ui::check_frame(d, on.get())))
                             .child(div().font_weight(noshape_ui::semibold()).child("Enable workspace protection"))
                             .on_click(move |_, window, _| {
                                 if blocked {
@@ -177,7 +177,7 @@ pub fn render_banner(doc: &Entity<DocModel>, part_studio: bool, cx: &App) -> Opt
                     .cursor_pointer()
                     .text_size(noshape_ui::text_step(12.))
                     .font_weight(noshape_ui::regular())
-                    .text_color(gpui_kit::rgb_static(0xffffff))
+                    .text_color(noshape_ui::role::text_on_accent())
                     .map(|d| noshape_ui::page_primary(d, true, None))
                     .child("Make a copy to edit")
                     .on_click(move |_, window, cx| crate::doc_dialogs::copy_workspace(d.clone(), window, cx)),

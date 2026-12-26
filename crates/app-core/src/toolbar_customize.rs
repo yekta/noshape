@@ -244,7 +244,7 @@ fn button(id: &'static str, label: &'static str, primary: bool, enabled: bool) -
         .items_center()
         .rounded(px(noshape_ui::t().radius.control))
         .text_size(noshape_ui::text_step(14.67))
-        .when(primary, |d| d.bg(noshape_ui::role::accent_fill()).text_color(gpui_kit::rgb_static(0xffffff)))
+        .when(primary, |d| d.bg(noshape_ui::role::accent_fill()).text_color(noshape_ui::role::text_on_accent()))
         .when(!primary, |d| d.bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_control()).text_color(noshape_ui::role::text_primary()))
         .when(!enabled, |d| d.opacity(noshape_ui::faded(0.25)))
         .when(enabled, |d| d.cursor_pointer())

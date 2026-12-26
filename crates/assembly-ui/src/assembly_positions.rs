@@ -631,7 +631,7 @@ impl AssemblyView {
                                 .text_color(pal.text_muted)
                                 .debug_selector(|| "np-empty".into())
                                 .child(div().text_center().child("Add named positions to precisely locate parts and subassemblies. Create multiple positional variations of an assembly to capture mate positions and subassembly positions."))
-                                .child(div().id("np-learn").debug_selector(|| "np-learn".into()).mt(noshape_ui::spaced(4.)).font_weight(noshape_ui::bold()).text_color(rgb(0x094174)).underline().cursor_pointer().child("Learn more about assembly named positions.").on_click(|_, _, cx| noshape_app_core::help::open("Named positions", cx))),
+                                .child(div().id("np-learn").debug_selector(|| "np-learn".into()).mt(noshape_ui::spaced(4.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_action()).underline().cursor_pointer().child("Learn more about assembly named positions.").on_click(|_, _, cx| noshape_app_core::help::open("Named positions", cx))),
                         )
                     })
                     .when(drivers.is_empty() && asm.position_subs.is_empty() && !asm.named_positions.is_empty(), |d| {
@@ -855,7 +855,7 @@ pub fn yellow_banner(text: String, done: impl Fn(&ClickEvent, &mut Window, &mut 
         .pr(noshape_ui::spaced(3.))
         .pt(noshape_ui::spaced(3.))
         .items_start()
-        .bg(rgb(0xfab601))
+        .bg(noshape_ui::role::border_editing())
         .text_size(noshape_ui::text_step(13.))
         .text_color(noshape_ui::role::text_primary())
         .map(noshape_ui::toolbar_banner)

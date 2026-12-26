@@ -771,7 +771,7 @@ pub fn label(text: impl Into<SharedString>, required: bool) -> Div {
         .font_weight(noshape_ui::semibold())
         .text_color(noshape_ui::role::text_primary())
         .child(text)
-        .when(required, |d| d.child(div().text_color(rgb(0xaa252d)).child("*")))
+        .when(required, |d| d.child(div().text_color(noshape_ui::role::text_invalid()).child("*")))
 }
 
 /// A disabled-looking field (`#eee`, `#ccc` border) with an optional caret.
@@ -1017,7 +1017,7 @@ pub fn footer_button(id: &'static str, text: &'static str, primary: bool, enable
         .items_center()
         .rounded(noshape_ui::corner(5.25))
         .text_size(noshape_ui::text_step(14.))
-        .when(primary, |d| d.bg(noshape_ui::role::accent_fill()).text_color(gpui_kit::rgb_static(0xffffff)))
+        .when(primary, |d| d.bg(noshape_ui::role::accent_fill()).text_color(noshape_ui::role::text_on_accent()))
         // Close stays light in the dark theme (live dark/dk-999).
         .when(!primary, |d| d.bg(gpui_kit::rgb_static(0xd7d7d7)).text_color(gpui_kit::rgb_static(0x333333)))
         .map(|d| if primary { noshape_ui::off_main(d, !enabled, 0.4) } else { noshape_ui::off_label(d, !enabled, 0.4) })
@@ -1200,7 +1200,7 @@ impl Render for MetaForm {
                             .gap(noshape_ui::spaced(6.))
                             .child(label("Mass", false))
                             .child(svg().path(crate::assets::icon_path("function")).size(px(14.)).text_color(noshape_ui::role::text_primary()))
-                            .when(self.mass_failed, |d| d.child(div().text_size(noshape_ui::text_step(14.)).text_color(rgb(0xaa252d)).child("Computation failed")))
+                            .when(self.mass_failed, |d| d.child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_invalid()).child("Computation failed")))
                             .child(div().w(px(10.)))
                             .child(if self.read_only.contains(&"Override") {
                                 readonly_check("Override", mass_on)
@@ -1360,7 +1360,7 @@ impl Render for MetaForm {
                 match (&self.multi, &self.card) {
                     (Some(m), _) => v_flex()
                         .w_full()
-                        .child(div().w_full().h(px(1.)).bg(noshape_ui::rule(rgb(0xdee2e6))))
+                        .child(div().w_full().h(px(1.)).bg(noshape_ui::rule(noshape_ui::role::border_rule())))
                         .child(parts_list(m, dirty, v_flex().w_full().child(form_header).child(scroll), cx))
                         .into_any_element(),
                     (None, None) => scroll.into_any_element(),
@@ -1401,7 +1401,7 @@ impl Render for MetaForm {
                     .h(px(62.))
                     .px(noshape_ui::spaced(10.))
                     .border_t_1()
-                    .border_color(noshape_ui::rule(rgb(0xdee2e6)))
+                    .border_color(noshape_ui::rule(noshape_ui::role::border_rule()))
                     .child(
                         h_flex()
                             .joined()
@@ -1502,7 +1502,7 @@ pub fn modal_header(title: &'static str, width: f32) -> Div {
         .h(px(57.))
         .px(noshape_ui::spaced(10.))
         .border_b_1()
-        .border_color(noshape_ui::rule(rgb(0xdee2e6)))
+        .border_color(noshape_ui::rule(noshape_ui::role::border_rule()))
         .child(div().text_size(px(24.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child(title))
 }
 
@@ -1521,7 +1521,7 @@ pub fn bootstrap_modal(dialog: gpui_kit::component::dialog::Dialog, title: &'sta
         .p_0()
         .gap_0()
         .rounded(noshape_ui::corner(6.))
-        .border_color(rgb(0xdee2e6))
+        .border_color(noshape_ui::role::border_rule())
         .map(noshape_ui::page_modal)
         .title(modal_header(title, width))
 }
@@ -1796,7 +1796,7 @@ pub fn open_instance_properties(instance: String, designator: String, on_save: i
                         .gap(noshape_ui::spaced(8.))
                         .justify_end()
                         .border_t_1()
-                        .border_color(noshape_ui::rule(rgb(0xdee2e6)))
+                        .border_color(noshape_ui::rule(noshape_ui::role::border_rule()))
                         .child(footer_button("ip-save", "Save", true, dirty).on_click(move |_, window, cx| {
                             if dirty {
                                 let v = st2.read(cx).value().trim().to_string();

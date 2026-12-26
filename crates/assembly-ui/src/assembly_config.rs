@@ -325,7 +325,7 @@ impl AssemblyView {
             div()
                 .id(id)
                 .font_weight(noshape_ui::bold())
-                .text_color(rgb(0x094174))
+                .text_color(noshape_ui::role::text_action())
                 .underline()
                 .cursor_pointer()
                 .child(t)

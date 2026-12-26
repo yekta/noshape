@@ -2268,7 +2268,7 @@ impl StartView {
             }
             (Some(_), Some(d)) if panel == DocPanel::Properties => match &self.props {
                 Some(pe) => {
-                    let label = |t: &'static str, required: bool| h_flex().h(px(26.)).items_end().pb(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::medium()).text_color(pal.text).child(t).when(required, |d| d.child(div().ml(noshape_ui::spaced(4.)).text_color(rgb(0xaa252d)).child("*")));
+                    let label = |t: &'static str, required: bool| h_flex().h(px(26.)).items_end().pb(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::medium()).text_color(pal.text).child(t).when(required, |d| d.child(div().ml(noshape_ui::spaced(4.)).text_color(noshape_ui::role::text_invalid()).child("*")));
                     let boxed = |el: AnyElement, h: f32| div().h(px(h)).border_1().border_color(noshape_ui::role::border_control()).rounded(px(noshape_ui::t().radius.control)).px(noshape_ui::spaced(10.)).map(noshape_ui::input_box).flex().items_center().child(el);
                     // Live documents/113: 32 px fields, 21 px between a field and the next label.
                     let gap = || div().h(px(9.));
@@ -2432,7 +2432,7 @@ impl StartView {
                         .text_size(noshape_ui::text_step(14.))
                         .font_weight(noshape_ui::semibold())
                         .border_b_1()
-                        .border_color(rgb(0xd0dbe5))
+                        .border_color(noshape_ui::role::border_pane())
                         .map(noshape_ui::page_head)
                         .child(div().w(px(100.)).flex_none())
                         .child(div().w(px(120.)).flex_none().child("Name"))
@@ -2505,7 +2505,7 @@ impl StartView {
                         };
                         graph = graph.child(dot);
                         let name_el = if r.workspace {
-                            div().px(noshape_ui::spaced(3.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(pal.accent).bg(rgb(0xd0dbe5)).map(|d| noshape_ui::lane_name(d, None)).font_weight(noshape_ui::medium()).child(crate::ui::user_text(r.name.clone()))
+                            div().px(noshape_ui::spaced(3.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(pal.accent).bg(noshape_ui::role::border_pane()).map(|d| noshape_ui::lane_name(d, None)).font_weight(noshape_ui::medium()).child(crate::ui::user_text(r.name.clone()))
                         } else {
                             div().font_weight(noshape_ui::medium()).text_color(pal.text).child(crate::ui::user_text(r.name.clone()))
                         };

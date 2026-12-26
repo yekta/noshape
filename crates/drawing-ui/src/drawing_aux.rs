@@ -177,7 +177,7 @@ impl DrawingEditor {
                                         .text_size(noshape_ui::text_step(12.))
                                         .border_1()
                                         .border_color(if picked { noshape_ui::role::border_frame() } else { pal.accent })
-                                        .when(!picked, |d| d.bg(gpui_kit::rgb(0xe8f1fb))).map(|d| noshape_ui::pane_picks(d, !picked))
+                                        .when(!picked, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::pane_picks(d, !picked))
                                         .child(field_text),
                                 )
                                 .child(
@@ -189,7 +189,7 @@ impl DrawingEditor {
                                         .justify_center()
                                         .border_1()
                                         .border_color(noshape_ui::role::border_frame())
-                                        .when(reverse, |d| d.bg(noshape_ui::switched(gpui_kit::rgb(0xcfdbe5))))
+                                        .when(reverse, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())))
                                         .cursor_pointer()
                                         .map(noshape_ui::pane_button)
                                         .tooltip(crate::ui::tooltip("Reverse"))
@@ -211,7 +211,7 @@ impl DrawingEditor {
                                     .px(noshape_ui::spaced(6.))
                                     .gap(noshape_ui::spaced(6.))
                                     .text_size(noshape_ui::text_step(12.))
-                                    .bg(gpui_kit::rgb(0xe8f1fb))
+                                    .bg(noshape_ui::role::surface_picking())
                                     .map(noshape_ui::pane_pick)
                                     .child("Edge")
                                     .child(div().id("auxe-edge-x").cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -322,7 +322,7 @@ impl DrawingEditor {
                                         .text_size(noshape_ui::text_step(12.))
                                         .border_1()
                                         .border_color(if picked { noshape_ui::role::border_frame() } else { pal.accent })
-                                        .when(!picked, |d| d.bg(gpui_kit::rgb(0xe8f1fb))).map(|d| noshape_ui::pane_picks(d, !picked))
+                                        .when(!picked, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::pane_picks(d, !picked))
                                         .child(field_text),
                                 )
                                 .child(
@@ -334,7 +334,7 @@ impl DrawingEditor {
                                         .justify_center()
                                         .border_1()
                                         .border_color(noshape_ui::role::border_frame())
-                                        .when(reverse, |d| d.bg(noshape_ui::switched(gpui_kit::rgb(0xcfdbe5))))
+                                        .when(reverse, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())))
                                         .cursor_pointer()
                                         .map(noshape_ui::pane_button)
                                         .tooltip(crate::ui::tooltip("Reverse"))
@@ -357,7 +357,7 @@ impl DrawingEditor {
                                     .px(noshape_ui::spaced(6.))
                                     .gap(noshape_ui::spaced(6.))
                                     .text_size(noshape_ui::text_step(12.))
-                                    .bg(gpui_kit::rgb(0xe8f1fb))
+                                    .bg(noshape_ui::role::surface_picking())
                                     .map(noshape_ui::pane_pick)
                                     .child("Edge")
                                     .child(

@@ -1263,7 +1263,7 @@ impl PartStudioView {
                                                 .id("vt-help")
                                                 .map(|d| crate::ui_script::mark(d, || "button:Learn more about variable tables".into()))
                                                 .font_weight(noshape_ui::bold())
-                                                .text_color(gpui_kit::rgb(0x094174))
+                                                .text_color(noshape_ui::role::text_action())
                                                 .underline()
                                                 .cursor_pointer()
                                                 .child("Learn more about variable tables.")
@@ -1410,7 +1410,7 @@ impl PartStudioView {
                     div()
                         .id(id)
                         .font_weight(noshape_ui::bold())
-                        .text_color(gpui_kit::rgb(0x094174))
+                        .text_color(noshape_ui::role::text_action())
                         .underline()
                         .cursor_pointer()
                         .child(t)
@@ -1646,7 +1646,7 @@ impl PartStudioView {
             );
         }
         let cell = || div().w(px(140.)).h(noshape_ui::md(34.)).flex_none().px(noshape_ui::spaced(3.)).flex().items_center().border_r_1().border_b_1().border_color(grid).text_size(noshape_ui::text_step(14.));
-        let badge = div().size(px(16.)).rounded(noshape_ui::round()).bg(gpui_kit::rgb(0x999999)).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff))).child(usages.len().to_string());
+        let badge = div().size(px(16.)).rounded(noshape_ui::round()).bg(noshape_ui::role::border_strong()).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff))).child(usages.len().to_string());
         let mut out = section.child(h_flex().border_l_1().border_color(grid).child(cell().bg(crate::theme::p().table_header).justify_center().gap(noshape_ui::spaced(4.)).font_weight(noshape_ui::bold()).child("Usages").child(badge)));
         for u in usages {
             out = out.child(h_flex().border_l_1().border_color(grid).child(cell().child(div().truncate().child(u))));
@@ -1944,7 +1944,7 @@ impl PartStudioView {
                             .size(px(12.))
                             .ml(noshape_ui::spaced(1.))
                             .rounded(noshape_ui::corner(3.))
-                            .bg(gpui_kit::rgb(0x999999))
+                            .bg(noshape_ui::role::border_strong())
                             .flex()
                             .items_center()
                             .justify_center()
@@ -3179,13 +3179,13 @@ impl PartStudioView {
         for (i, l) in lines.iter().enumerate() {
             if i + 1 == lines.len() {
                 text = text.child(
-                    h_flex().child(format!("{l}\u{a0}")).child(div().id("panel-help-1").font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb(0x094174)).underline().cursor_pointer().child(link.0).on_click(move |_, _, cx| noshape_app_core::help::open(help, cx))),
+                    h_flex().child(format!("{l}\u{a0}")).child(div().id("panel-help-1").font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_action()).underline().cursor_pointer().child(link.0).on_click(move |_, _, cx| noshape_app_core::help::open(help, cx))),
                 );
             } else {
                 text = text.child(*l);
             }
         }
-        text = text.child(div().id("panel-help-2").font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb(0x094174)).underline().cursor_pointer().child(link.1).on_click(move |_, _, cx| noshape_app_core::help::open(help, cx)));
+        text = text.child(div().id("panel-help-2").font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_action()).underline().cursor_pointer().child(link.1).on_click(move |_, _, cx| noshape_app_core::help::open(help, cx)));
         v_flex().items_center().child(crate::ui::empty_art(illustration, crate::assets::icon(illustration, size, cx))).child(text)
     }
 

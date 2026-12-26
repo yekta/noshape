@@ -1992,7 +1992,7 @@ impl SelectItemPanel {
         let key2 = key.to_string();
         // Live 407: the chips of what the Derived takes sit right of Generate (#d0dbe5, #333, a soft shadow).
         let chips = taken.into_iter().map(|n| {
-            noshape_ui::taken_chip(div().h(noshape_ui::md(29.)).px(noshape_ui::spaced(6.)).flex().items_center().rounded(px(noshape_ui::t().radius.control)).bg(gpui_kit::rgb(0xd0dbe5)).shadow(noshape_ui::small_shadow()).text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child(crate::ui::user_text(n)))
+            noshape_ui::taken_chip(div().h(noshape_ui::md(29.)).px(noshape_ui::spaced(6.)).flex().items_center().rounded(px(noshape_ui::t().radius.control)).bg(noshape_ui::role::border_pane()).shadow(noshape_ui::small_shadow()).text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child(crate::ui::user_text(n)))
         });
         col.child(
             h_flex().gap(noshape_ui::spaced(8.)).pt(noshape_ui::spaced(2.)).pb(noshape_ui::spaced(2.)).child(
@@ -2654,7 +2654,7 @@ impl Render for SelectItemPanel {
                             .map(noshape_ui::page_notice)
                             .text_size(noshape_ui::text_step(14.))
                             .line_height(noshape_ui::text_line(21.6))
-                            .text_color(gpui_kit::rgb(0x094174))
+                            .text_color(noshape_ui::role::text_action())
                             .child(format!("{changes} change{} since the last version.", if changes == 1 { "" } else { "s" }))
                             .child(
                                 div()
@@ -2807,7 +2807,7 @@ impl Render for SelectItemPanel {
                         .px(px(noshape_ui::padded_side(4., 6.)))
                         .border_t_1()
                         .border_color(noshape_ui::seam(line))
-                        .child(div().id("sel-learn-fs").map(|d| crate::ui_script::mark(d, || "button:Learn about FeatureScript".into())).flex_1().text_size(noshape_ui::text_step(13.)).text_color(gpui_kit::rgb(0x094174)).cursor_pointer().child("Learn about FeatureScript").on_click(|_, _, cx| noshape_app_core::help::open("Custom features", cx)))
+                        .child(div().id("sel-learn-fs").map(|d| crate::ui_script::mark(d, || "button:Learn about FeatureScript".into())).flex_1().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_action()).cursor_pointer().child("Learn about FeatureScript").on_click(|_, _, cx| noshape_app_core::help::open("Custom features", cx)))
                         .child(div().id("sel-learn-help").map(|d| crate::ui_script::mark(d, || "button:?".into())).cursor_pointer().child(crate::ui::glyph("help-dot", 12., crate::theme::help_dot(0xaaaaaa))).on_click(|_, _, cx| noshape_app_core::help::open("Custom features", cx))),
                 )
             })

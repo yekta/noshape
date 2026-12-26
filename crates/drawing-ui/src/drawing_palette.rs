@@ -847,7 +847,7 @@ impl DrawingEditor {
             unit_items.insert(at, (format!("{} (Drawing)", drawing_du.name()), own.is_none(), std::rc::Rc::new(|d: &mut PaletteDlg| d.cur.format.dual_fmt.units = None) as Act));
             let unit_label = if du.symbol().is_empty() { "(ft-in)".to_string() } else { format!("({})", du.symbol()) };
             let shown = nf::dual_shows_unit(&self.drawing, &fmt);
-            let bracket = |s: &'static str| div().w(px(14.)).flex().justify_center().text_size(px(28.)).font_weight(FontWeight::LIGHT).text_color(gpui_kit::rgb(0x777777)).child(s);
+            let bracket = |s: &'static str| div().w(px(14.)).flex().justify_center().text_size(px(28.)).font_weight(FontWeight::LIGHT).text_color(noshape_ui::role::text_mark()).child(s);
             let eye = crate::ui_script::mark(div(), || "button:Show/hide units".into())
                 .id("dp-dual-units")
                 .size(px(tall(30.)))

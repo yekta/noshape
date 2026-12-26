@@ -232,7 +232,7 @@ impl Render for ThemingPrefsView {
         // Live dk-900: a blue "beta" pill and a (?) after "Dark mode".
         let beta = h_flex()
             .gap(noshape_ui::room(6.))
-            .child(div().px(noshape_ui::room(5.)).h(px(16.)).flex().items_center().rounded(px(8.)).bg(gpui_kit::rgb_static(0x1651b0)).text_size(noshape_ui::text_step(10.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb_static(0xffffff)).map(noshape_ui::page_badge).child("beta"))
+            .child(div().px(noshape_ui::room(5.)).h(px(16.)).flex().items_center().rounded(px(8.)).bg(gpui_kit::rgb_static(0x1651b0)).text_size(noshape_ui::text_step(10.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_on_accent()).map(noshape_ui::page_badge).child("beta"))
             .child(help("pref-dark-help", "Dark mode is a limited feature and is currently not available in Drawings, PCB Studio and any external apps.", cx))
             .into_any_element();
         section(

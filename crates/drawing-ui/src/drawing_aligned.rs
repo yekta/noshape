@@ -312,7 +312,7 @@ impl DrawingEditor {
                                         .justify_center()
                                         .border_1()
                                         .border_color(noshape_ui::role::border_frame())
-                                        .when(flipped, |d| d.bg(noshape_ui::switched(gpui_kit::rgb(0xcfdbe5))))
+                                        .when(flipped, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())))
                                         .cursor_pointer()
                                         .map(noshape_ui::pane_button)
                                         .tooltip(crate::ui::tooltip("Flip direction"))
@@ -340,7 +340,7 @@ impl DrawingEditor {
                                     .text_size(noshape_ui::text_step(12.))
                                     .border_1()
                                     .border_color(if picking { pal.accent } else { noshape_ui::role::border_frame() })
-                                    .when(picking, |d| d.bg(gpui_kit::rgb(0xe8f1fb))).map(|d| noshape_ui::pane_picks(d, picking))
+                                    .when(picking, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::pane_picks(d, picking))
                                     .cursor_pointer()
                                     .child(if n_excl == 0 { "Select parts".to_string() } else { format!("{n_excl} part{}", if n_excl == 1 { "" } else { "s" }) })
                                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

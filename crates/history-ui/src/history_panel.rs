@@ -1019,7 +1019,7 @@ fn stale_drawings_warning(doc: &Entity<DocModel>, stale: &Rc<std::cell::RefCell<
     let note = format!("These drawings should be updated before creating a version: {}", names.iter().map(|(_, n)| n.as_str()).collect::<Vec<_>>().join(", "));
     // Live: each drawing is a link that opens it in a new browser tab (here
     // another window), the dialog staying open.
-    let links = h_flex().joined().flex_wrap().gap(noshape_ui::room(4.)).text_color(rgb(0x094174)).children(names.into_iter().enumerate().map(|(i, (tab, name))| {
+    let links = h_flex().joined().flex_wrap().gap(noshape_ui::room(4.)).text_color(noshape_ui::role::text_action()).children(names.into_iter().enumerate().map(|(i, (tab, name))| {
         let doc = doc.clone();
         div()
             .id(("stale-drawing", i))
@@ -1657,7 +1657,7 @@ impl Render for HistoryPanel {
                             .rounded(px(noshape_ui::t().radius.control))
                             .border_1()
                             .border_color(rgb(LANES[r.lane % LANES.len()]))
-                            .bg(if r.lane == 0 { rgb(0xd0dbe5) } else { rgb(0xfff4d6) })
+                            .bg(if r.lane == 0 { noshape_ui::role::border_pane() } else { rgb(0xfff4d6) })
                             .map(|d| lane_chip(d, r.lane))
                             // On its own colour the chip doesn't show: the name stands under the others.
                             .when(selected && r.lane == 0 && noshape_ui::floating(), |d| d.px(px(0.)).border_0())
@@ -1888,7 +1888,7 @@ impl Render for HistoryPanel {
                         .flex()
                         .items_center()
                         .text_size(noshape_ui::text_step(13.))
-                        .text_color(rgb(0x094174))
+                        .text_color(noshape_ui::role::text_action())
                         .cursor_pointer()
                         .hover(|d| d.underline())
                         .child("Show more changes…")
@@ -1934,7 +1934,7 @@ impl Render for HistoryPanel {
                                     .debug_selector(|| "hist-branch-history".into())
                                     .truncate()
                                     .underline()
-                                    .text_color(rgb(0x094174))
+                                    .text_color(noshape_ui::role::text_action())
                                     .cursor_pointer()
                                     .child(crate::ui::user_text(link))
                                     .on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
@@ -1979,7 +1979,7 @@ impl Render for HistoryPanel {
         let legend_item = |icon: AnyElement, label: &'static str, faint: bool| {
             let text = div().text_size(noshape_ui::text_step(14.)).font_weight(if faint { noshape_ui::regular() } else { noshape_ui::semibold() }).text_color(if faint { noshape_ui::role::text_quiet() } else { pal.text }).child(label);
             // The workspace label sits in the workspace chip.
-            let text = if label == "Workspace" { text.px(noshape_ui::room(3.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(pal.accent).bg(rgb(0xd0dbe5)).map(|d| lane_chip(d, 0)) } else { text };
+            let text = if label == "Workspace" { text.px(noshape_ui::room(3.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(pal.accent).bg(noshape_ui::role::border_pane()).map(|d| lane_chip(d, 0)) } else { text };
             h_flex().gap(noshape_ui::room(4.)).child(icon).child(text)
         };
         // The page (live 2435 q2435-vh-30s): 105 px margins, the document's icon and name (24 px, 500) over a rule.
@@ -2065,7 +2065,7 @@ impl Render for HistoryPanel {
                         .items_end()
                         .pb(noshape_ui::room(5.))
                         .border_b_1()
-                        .border_color(noshape_ui::rule(rgb(0xd0dbe5)))
+                        .border_color(noshape_ui::rule(noshape_ui::role::border_pane()))
                         .text_size(noshape_ui::text_step(14.))
                         .font_weight(noshape_ui::semibold())
                         .text_color(pal.text)

@@ -3014,7 +3014,7 @@ impl PartStudioView {
             .pl(noshape_ui::spaced(10.))
             .pr(noshape_ui::spaced(11.))
             .map(|d| noshape_ui::button_bar(d, 28.))
-            .bg(gpui_kit::rgb(0xfab601))
+            .bg(noshape_ui::role::border_editing())
             .child(div().flex_1().text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).child("Paused regeneration"))
             .child(play)
             // Live's glyphs: a 12 × 8 tick, a 10 × 10 cross.

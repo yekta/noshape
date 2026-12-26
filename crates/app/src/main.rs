@@ -235,7 +235,7 @@ fn fill_kit_theme(cx: &mut App) {
         t.success = pal.success.into();
         t.warning = pal.warning.into();
         t.info = pal.info.into();
-        t.link = gpui_kit::rgb(0x094174).into();
+        t.link = noshape_ui::role::text_action().into();
         t.scrollbar_thumb = gpui_kit::rgb(0xc1c1c1).into();
         t.scrollbar_thumb_hover = gpui_kit::rgb(0xa8a8a8).into();
         t.selection = noshape_ui::role::accent_outline().into();

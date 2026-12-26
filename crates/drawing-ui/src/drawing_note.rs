@@ -212,7 +212,7 @@ impl DrawingEditor {
                 // Live 1140: pressed = #cfdbe5 with a 1 px #9aa5af border.
                 .border_1()
                 .border_color(if on { Hsla::from(gpui_kit::rgb(0x9aa5af)) } else { gpui_kit::transparent_black() })
-                .when(on, |d| d.bg(noshape_ui::switched(gpui_kit::rgb(0xcfdbe5))))
+                .when(on, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())))
                 .map(|d| noshape_ui::page_toggle(d, on))
                 .when(!on, |d| d.hover(|d| d.bg(pal.row_hover)))
                 .tooltip(crate::ui::tooltip(tip))
@@ -283,13 +283,13 @@ impl DrawingEditor {
             .text_color(noshape_ui::role::text_label())
             .tooltip(crate::ui::tooltip("Font"))
             .child(div().flex_1().overflow_hidden().whitespace_nowrap().child(font_label))
-            .child(crate::ui::menu_arrow("ui-select-caret", 8., gpui_kit::rgb(0x777777)));
+            .child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_mark()));
         let row1 = h_flex()
             .h(noshape_ui::md(30.))
             .ml(noshape_ui::spaced(-1.))
             .gap(noshape_ui::spaced(1.))
             .child(with_menu(font_box, "note-font", true, true, fonts))
-            .child(field(75.).flex().items_center().pr(noshape_ui::spaced(6.)).child(div().flex_1().child(Input::new(&height).appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall())).child(crate::ui::menu_arrow("ui-select-caret", 8., gpui_kit::rgb(0x777777))));
+            .child(field(75.).flex().items_center().pr(noshape_ui::spaced(6.)).child(div().flex_1().child(Input::new(&height).appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall())).child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_mark())));
 
         // Row 2: B I U S, Color, Line spacing, Horizontal alignment, List,
         // Vertical alignment, Note order.
@@ -553,7 +553,7 @@ impl DrawingEditor {
                 .opacity(if flag_on { 1.0 } else { noshape_ui::greyed(0.5) })
                 .when(flag_on, |d| d.cursor_pointer())
                 .child(div().flex_1().whitespace_nowrap().child(label))
-                .child(crate::ui::menu_arrow("ui-select-caret", 8., gpui_kit::rgb(0x777777)))
+                .child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_mark()))
         };
         let flag_box = crate::drawing_chrome::DrCheckbox::new("note-flag").label("Flag notes").checked(flagged).disabled(item.is_none()).on_click(cx.listener(move |this, v: &bool, _, cx| {
             let (v, Some(i)) = (*v, item) else { return };

@@ -469,7 +469,7 @@ impl DrawingEditor {
                             // Disabled: a pale blue, the text still white (live drawing/294).
                             .bg(if enabled { blue } else { gpui_kit::rgb(0xa2b9df) })
                             .text_size(noshape_ui::text_step(14.))
-                            .text_color(gpui_kit::rgb_static(0xffffff))
+                            .text_color(noshape_ui::role::text_on_accent())
                             .when(enabled, |d| d.cursor_pointer())
                             .map(|d| noshape_ui::page_primary(d, enabled, None))
                             .child(if tab == 0 { "Update all" } else { "Update selected" })

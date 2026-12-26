@@ -848,7 +848,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                     .id("ivs-title")
                     .flex_1()
                     .when(!noshape_ui::floating(), |d| d.pl(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::medium()))
-                    .text_color(if changed { pal.text } else { rgb(0xaa252d) })
+                    .text_color(if changed { pal.text } else { noshape_ui::role::text_invalid() })
                     .when(!changed, |d| d.tooltip(crate::ui::tooltip(format!("{title} did not regenerate properly: Error regenerating."))))
                     .child(title),
             )

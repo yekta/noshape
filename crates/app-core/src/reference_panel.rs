@@ -176,7 +176,7 @@ impl ReferencePanel {
                         // Disabled: a pale blue, the text still white (live drawing/294).
                         .bg(if enabled { noshape_ui::role::accent_fill() } else { rgb(0xa2b9df) })
                         .text_size(noshape_ui::text_step(14.))
-                        .text_color(rgb_static(0xffffff))
+                        .text_color(noshape_ui::role::text_on_accent())
                         .map(|d| noshape_ui::page_primary(d, enabled, None))
                         .child(update)
                         .when(enabled, |d| d.cursor_pointer().on_click(on(ReferenceAct::Update))),

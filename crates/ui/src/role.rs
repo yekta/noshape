@@ -37,4 +37,15 @@ roles! {
     warning_soft = warning.soft;
     danger_fill = danger.fill;
     danger_soft = danger.soft;
+    text_on_accent = text.on_accent;
+    text_action = text.action;
+    text_invalid = text.invalid;
+    text_mark = text.mark;
+    surface_switched = surface.switched;
+    surface_picking = surface.picking;
+    border_rule = border.rule;
+    border_pane = border.pane;
+    border_strong = border.strong;
+    border_related = border.related;
+    border_editing = border.editing;
 }
