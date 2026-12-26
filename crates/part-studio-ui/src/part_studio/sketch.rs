@@ -1089,11 +1089,12 @@ impl PartStudioView {
     fn glyph_under(&self, at: DVec2) -> (Option<noshape_sketch::ConstraintId>, bool) {
         let (x, y) = (at.x as f32, at.y as f32);
         let boxes = &self.ui.glyph_boxes;
-        let on = boxes.iter().rev().find(|(_, _, bx, by)| (*bx..=*bx + 20.0).contains(&x) && (*by..=*by + 20.0).contains(&y)).map(|(c, ..)| *c);
+        // (Half-open, as live's 20 px of pixels: hm1224-ses-arcprofile s170, a press on the row right below the tile drags the arc.)
+        let on = boxes.iter().rev().find(|(_, _, bx, by)| (*bx..*bx + 20.0).contains(&x) && (*by..*by + 20.0).contains(&y)).map(|(c, ..)| *c);
         let row = on.is_some()
             || boxes.iter().any(|(_, e, bx, by)| {
-                (*by..=*by + 20.0).contains(&y)
-                    && boxes.iter().any(|(_, f, cx, cy)| f == e && cy == by && *cx > *bx && (*bx..=*cx + 20.0).contains(&x))
+                (*by..*by + 20.0).contains(&y)
+                    && boxes.iter().any(|(_, f, cx, cy)| f == e && cy == by && *cx > *bx && (*bx..*cx + 20.0).contains(&x))
             });
         (on, row)
     }
