@@ -1,0 +1,19 @@
+# A theme of your own: name only what you change, everything else stays as in the theme it extends.
+# Save this file and the open app shows it at once. A mistake is reported with its line and key, and the last good look stays.
+# Every key and what it does: docs/THEMES.md.
+name = "My theme"
+extends = "light"     # or "dark"
+
+# Colours are "#rrggbb", or another key's name, with an opacity if you like: "accent.fill / 40%".
+[accent]
+fill = "#2f7d6b"
+
+# Corners, in points. What wraps a shape follows by itself.
+[radius]
+sm = 6
+md = 8
+lg = 12
+
+# The first font that is installed counts.
+#[font]
+#ui = ["Inter"]
