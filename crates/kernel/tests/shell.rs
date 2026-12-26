@@ -1381,6 +1381,20 @@ fn a_motor_mounts_round_face_opened_outward() {
     }
 }
 
+/// cf-setback-fillet's part inward by 1 mm, its flat face at z = -20 mm removed (SHELL-SETBACK-CPU-LIMIT): OCCT's fuse of
+/// the walls left edges 0.79 mm loose that are 0.006 mm off, and the last step took 113 s of CPU, past the time limit.
+#[test]
+#[ignore = "T2: 15 s of CPU"]
+fn a_shells_walls_fused_with_loose_edges() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
+    let s = read_brep(&dir.join("setback-fillet-input.brep")).unwrap();
+    set_working_scale(1000.0).unwrap();
+    let rm = [s.faces()[14].clone()];
+    let (r, v) = shelled(&s, &rm, 1e-3, ShellSide::Inside, ShellMethod::Auto).expect("the shell");
+    assert!((v * 1e9 - 3114.358).abs() < 0.01, "{} mm³", v * 1e9);
+    assert!(r.max_edge_tolerance() < 1e-4, "edge tolerance {}", r.max_edge_tolerance());
+}
+
 /// shell-hang's Shell 3 (live 1761: 177929.974087 mm³, 42 faces, one shell, no face meeting itself).
 #[test]
 #[ignore = "T2: probe"]
