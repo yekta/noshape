@@ -944,6 +944,10 @@ impl PressHold {
     pub fn is_long(&self) -> bool {
         self.long == Some(true)
     }
+
+    pub fn at(&self) -> DVec2 {
+        self.at
+    }
 }
 
 /// How far outside a right-to-left box a Point or a curve is still taken, by the box's area in pixels, whatever its shape and

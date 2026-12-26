@@ -2760,7 +2760,7 @@ impl PartStudioView {
         }
         self.dispatch_viewport_event(vp, ev, window, cx);
         if let Some((sel, dialog)) = &before_box {
-            self.ui.click_off = self.sketch.is_none() && dialog.is_none() && *sel != self.selection && vp.read(cx).press_began_long();
+            self.ui.click_off = self.sketch.is_none() && dialog.is_none() && *sel != self.selection && self.long_press_on_something(vp.read(cx));
         }
         // Nor the focus: a dialog's toggle or field keeps it (live cp227-drag-on s32, lp226-type-then-drag s32).
         if let Some((sel, Some((params, left, tabbed, focused)))) = before_box

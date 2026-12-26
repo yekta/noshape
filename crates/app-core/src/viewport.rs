@@ -1237,9 +1237,9 @@ impl Viewport {
         self.long_press_cancels.is_some_and(|d| self.release_held(MouseButton::Left) >= d)
     }
 
-    /// The last left press was a long one: still by its start half a second in, whatever it did after.
-    pub fn press_began_long(&self) -> bool {
-        self.press_hold.is_some_and(|h| h.is_long())
+    /// Where the last left press was, if it was a long one: still by its start half a second in, whatever it did after.
+    pub fn long_press_at(&self) -> Option<DVec2> {
+        self.press_hold.filter(|h| h.is_long()).map(|h| h.at())
     }
 
     pub fn box_drag(&self) -> bool {

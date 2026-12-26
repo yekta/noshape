@@ -1046,19 +1046,46 @@ fn a_part_studio_box_begun_as_a_long_press_takes_the_next_click(cx: &mut TestApp
     let picked = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).selection.len());
     pointer.move_to(cx, &view, (lo + hi) * 0.5);
     let face = lit(cx).expect("the part's middle lights");
-    // A box's start beside the part, its way across the part or away from it.
-    let (start, across) = [(DVec2::new(lo.x - 40.0, lo.y - 40.0), hi), (DVec2::new(hi.x + 40.0, lo.y - 40.0), DVec2::new(lo.x, hi.y)), (DVec2::new(lo.x - 40.0, hi.y + 40.0), DVec2::new(hi.x, lo.y)), (DVec2::new(hi.x + 40.0, hi.y + 40.0), lo)]
-        .into_iter()
-        .find(|(s, _)| {
-            pointer.move_to(cx, &view, *s);
-            lit(cx).is_none()
+    // Three places to begin a box: on the part's face, on a plane's square beside the part, on nothing.
+    let on_plane = |cx: &mut TestAppContext, s: DVec2| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let (o, d) = v.viewport.read(cx).ray(s);
+            !noshape_model::interaction::planes_along_ray(&v.display, o, d, 0.0).is_empty()
         })
-        .expect("a spot beside the part where nothing lights");
-    let into = across + (across - start).normalize() * 40.0;
-    let away = start + (start - across).normalize() * 30.0;
+    };
+    let mid = (lo + hi) * 0.5;
+    let beside: Vec<DVec2> = [25.0, 45.0, 70.0, 100.0, 140.0, 190.0]
+        .into_iter()
+        .flat_map(|e| [DVec2::new(lo.x - e, lo.y - e), DVec2::new(hi.x + e, lo.y - e), DVec2::new(lo.x - e, hi.y + e), DVec2::new(hi.x + e, hi.y + e)])
+        .collect();
+    let plane = beside.iter().copied().find(|s| on_plane(cx, *s)).expect("a spot beside the part on a plane's square");
+    let mut off = None;
+    for s in &beside {
+        pointer.move_to(cx, &view, *s);
+        if off.is_none() && !on_plane(cx, *s) && lit(cx).is_none() {
+            off = Some(*s);
+        }
+    }
+    let off = off.expect("a spot beside the part on nothing");
+    // From a start over the part and beyond it, or away from it.
+    let over = |s: DVec2| mid + (mid - s).normalize_or(DVec2::NEG_ONE) * ((hi - lo).length() * 0.5 + 30.0);
+    let away = |s: DVec2| s + (s - mid).normalize() * 30.0;
     let mut wrong = Vec::new();
-    // (Where it is 450 ms after the press, where it is let go; whether the box takes something, and the next click.)
-    for (gone, to, takes, long) in [(8.0, into, true, true), (0.0, into, true, true), (16.0, into, true, false), (8.0, away, false, false)] {
+    // (Where it begins, how far it is 450 ms after the press, where it is let go; whether the box takes something, whether
+    // the planes are hidden, whether the next click is lost: live2 hm1225-longclick.)
+    let cases = [
+        (plane, 8.0, over(plane), true, false, true),
+        (plane, 0.0, over(plane), true, false, true),
+        (plane, 16.0, over(plane), true, false, false),
+        (plane, 8.0, away(plane), false, false, false),
+        (plane, 0.0, over(plane), true, true, false),
+        (off, 0.0, over(off), true, false, false),
+        (mid, 0.0, over(mid), true, false, true),
+        (mid, 16.0, over(mid), true, false, false),
+    ];
+    for (start, gone, to, takes, hidden, long) in cases {
+        cx.update(|cx| view.update(cx, |v, _| std::sync::Arc::make_mut(&mut v.display).planes.iter_mut().for_each(|p| p.hidden = hidden)));
         cx.update(|cx| view.update(cx, |v, _| v.selection = vec![face.clone()]));
         later(2000);
         pointer.move_to(cx, &view, start);
@@ -1076,18 +1103,18 @@ fn a_part_studio_box_begun_as_a_long_press_takes_the_next_click(cx: &mut TestApp
         pointer.settle(cx, &view);
         let boxed = picked(cx);
         if (boxed > 1) != takes {
-            wrong.push(format!("{gone} px to {to}: {boxed} selected by the box"));
+            wrong.push(format!("{start} {gone} px to {to}: {boxed} selected by the box"));
         }
         later(2000);
-        pointer.click(cx, &view, start);
+        pointer.click(cx, &view, off);
         let first = picked(cx);
         if first != if long { boxed } else { 0 } {
-            wrong.push(format!("{gone} px to {to}: {boxed} selected, {first} after the first click"));
+            wrong.push(format!("{start} {gone} px to {to}: {boxed} selected, {first} after the first click"));
         }
         later(2000);
-        pointer.click(cx, &view, start);
+        pointer.click(cx, &view, off);
         if picked(cx) != 0 {
-            wrong.push(format!("{gone} px to {to}: {} after the second click", picked(cx)));
+            wrong.push(format!("{start} {gone} px to {to}: {} after the second click", picked(cx)));
         }
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));

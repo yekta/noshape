@@ -4296,6 +4296,18 @@ impl PartStudioView {
         self.start_select_other(true, false, cx);
     }
 
+    /// The last left press was a long one on something, a part's face or a shown plane's square: after a box begun so the
+    /// next click does nothing (live2 hm1225-longclick; not after one begun on empty space or where a plane is hidden).
+    pub(super) fn long_press_on_something(&self, vp: &crate::viewport::Viewport) -> bool {
+        vp.long_press_at().is_some_and(|p| {
+            let (origin, dir) = vp.ray(p);
+            !interaction::planes_along_ray(&self.display, origin, dir, 0.0).is_empty()
+                || interaction::entities_along_ray(&self.display, origin, dir, 0.0, &|_| false, 8)
+                    .iter()
+                    .any(|h| matches!(h.reference, Reference::Face(_)))
+        })
+    }
+
     fn start_select_other(&mut self, from_menu: bool, backwards: bool, cx: &mut Context<Self>) {
         let Some(at) = self.ui.pointer else { return };
         let (origin, dir, tol) = {
