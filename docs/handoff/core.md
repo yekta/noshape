@@ -2,20 +2,30 @@
 
 Rulings: docs/DECISIONS.md. Ids: /root/lead-scratch/roster.md only. History: docs/handoff/archive/core.md and this file's git log.
 
-## In order (lead 07:3x; state 07:44)
-1. core-mface: Move face 2, then Extrude 51 and Fillet 3 on a document rebuilt with skasm's fix (branch skasm-exact), all by 12:30 for the 17:00 cut, what isn't green waits; 2. INFENTO-1DC32B-PARTS; 3. **core-jumps**; 4. the blade and the rest.
-- Lead's ruling: never refuse what built rightly before; an error must come within seconds. vibe2: no runs of mine today but the land queue.
-- Worktrees: core-mf1, core-mface (now on branch **core-mf2**), core-jumps.
-- **core-mf1 (step one of MOVE-FACE-OFFSET-HANGS) is queued as eb3c8ed8**, in its check since 07:29. All green before: 27 Move faces same, parity 16184 = 16184, 0 shapes differ, 0 slower. When landed: remove the worktree, parked/core-mf1, host copies, ymini core-keep/mf1.
-- **Units (logs core-scratch/p47; none had printed at 07:42, both Macs have three others in line)**: core-m2 (ymini, m2.log: Move face 2 against eb3c8ed8, every Move face, parity, shapes, times), core-t2 (ymini2, t2.log: kernel suite; offset tests without the refusal, where a_boss_end_moved_off_the_corners_of_four_faces **must fail**, else it proves nothing; model tests), core-n2 (ymini2 after core-t2, n2.log: core-jumps). Don't edit the two trees while they wait: the copy was taken at the start (core-n2's is taken when core-t2 ends).
+## In order (lead 08:55)
+1. **By 12:15:** a) Move face 1's lost time; b) cli-draft-segv's face as a test; c) the revert branch. 2. Extrude 51. 3. The pedal. 4. INFENTO-1DC32B-PARTS, core-jumps, the blade. For the 17:00 cut only what is green at 12:30.
+- Lead's ruling: never refuse what built rightly before; an error must come within seconds. vibe2: no runs of mine today but the land queue. One ticket on each Mac, 3 worktrees: core-mface (branch core-mf2), core-e51, core-jumps.
 
-## core-mf2 = Move face 2 alone, on eb3c8ed8 (parked/core-mf2)
-- g++-13 clean, test's picker mended, ticket MOVE-FACE-OFFSET-HANGS closed in it. On spark: Move face 2 as live (34,027.956 / 33,364.781 mm3; live 34,028.335 / 33,364.645), Move face 1 as before. When m2.log and t2.log are clean: rebase on main, land.sh from core-mface.
+## Move face (MOVE-FACE-OFFSET-HANGS)
+- Step one is on main (962446099b). **Step two d8bdeda6 is in the queue's tests since 08:30** (one look at the land log; not on main at 08:55). core-mf1 never ships without it.
+- qa's regression: cli-draft-segv, face (1.0988, 17.37, -35.2754). Measured on ymini at 0.1, 1 and 3 mm, both ways: d8bdeda6 gives v0.4.113's faces, edges and volumes in all six; step one alone gives Errors at 1 and 3 mm and a wrong volume at 0.1 mm. Out: 35 faces, 85 edges, +264.8974, +2648.9745, +7946.9235 mm3 (area 2648.974565 mm2 times the distance). In: 39 faces at 0.1 and 1 mm (-264.7907, -2638.2936), 34 at 3 mm (-7635.123).
+- **a) c2-housing-draft, face (0, 0, 0), 1 mm outwards: 0.48 s, was 0.31 s before step one** (qa, nine runs, same body). Lead's guess, not proven: the corner search from 33 places along each curve. If so: the old single start first, the other places only when it finds nothing (features.cpp, FaceTweak).
+- **b) Test:** the body is qa's own stress part, so it may be a fixture: exported to core-scratch/t2b/segv.step and segv.x_t by ex.py, whose list of the face's edges stops at an edge without ends (mend that). Check first that the read-back body still shows the fault; fixtures lie in crates/kernel/tests/data/offset. Assert the numbers above; it must fail on step one alone.
+- **c) Revert:** origin/parked/core-mf-revert 6808f6ee1b takes step one out of main; features.cpp and direct.rs are then the same as v0.4.116's. If d8bdeda6 lands and both must go, revert that one too (not made yet).
+- qa runs the whole comparison (0.1, 1, 3 mm against v0.4.116) once d8bdeda6 is on main. Its files: /root/qa-scratch/shellbody/moveface.list, bin/mfsizes.sh <sha> <tag>, tmp-prof/mfcmp.py.
 
-## The rest of core-mface: parked/core-mface 1a343ef4e7 (take 13c9f81c49 and eval.rs/context.rs of the last two; the kernel part is in core-mf2)
-- **Extrude 51 builds, but with 173 faces and 506 edges for live's 257 and 758**, 0.07 mm3 too much: 42 teeth lack one lens-shaped notch each. The outer loop's 234 segments merge to 184: too much merging, or skasm's sketch slip (since 12-22 sketch_draw put line ends on circles up to 1 um along them). Rebuild the document first.
-- **Pedal**: Chamfer 3's face names are on spark ~/tmp/core/mfcli/cd-err. Plan (not proven): rank an edge's two faces by the last extrude both have a (merged) name from, `Bodies::merged_into`; live measures 23 mm along the extrude's side at both edges. Then Fillet 3 (live 80 faces, 182 edges, 86,652.962 mm3).
-- Take out before landing: NOSHAPE_DIST_DEBUG (detail.rs), NOSHAPE_SLIT_DEBUG and `lp_pairs` (eval.rs). **Touch the edited files before each rb.sh run.**
+## T2 blend_corpus_replay, 3 of 310 differ (told the lead 08:51; doesn't hold the cut)
+- Not last night's commits. The 12-25 night had no corpus and the test passed with zero cases. The app gives the new bodies in v0.4.89, 0.4.111, 0.4.113, 0.4.114 and the old ones in v0.4.43. Likely cause, not proven: 9a46f7d109 (11-17, full round across a strip is one face), in releases since v0.4.57.
+- Unit **core-cr** (spark, log p47/cr.log; still in spark's build queue at 08:55): the kernel's bodies with today's code ("new") and with that step off ("old": .s.patch on spark), then the three re-recorded in ~/tmp/core/bc3-r and replayed. Bodies and face lists: spark ~/tmp/core/bc3-new, bc3-old.
+- Lead's terms for re-recording: "old" gives the recorded bodies and all three "new" ones are valid. The 21-edge case (exact volume by hand 8912.019, recorded 8912.031, now 8912.002): the commit says where the 0.017 mm3 comes from (corners or the measuring); if it is a real gap or overlap, a ticket and the record stays. My guess, not checked: the strips about 4e-5 mm wide that are cut away. Then the same three .txt files here (core-scratch/blend-corpus) and in vibe2 ~/keep/lead/blend-corpus.
+- The test's new rule is 34ee129606 (core-e51): with NOSHAPE_BLEND_CORPUS set and no cases it fails and names the folder; T1, CI and the Macs don't set it. The nightly sets only that and NOSHAPE_PARITY_MODELS; still without the rule: export.rs a_hub_seam_cuts_no_blade_root returns silently when its file is missing; brep_replay's corpus test, measure_replay and shell_corpus_probe pass unset.
+- core-mface has the probe `zz_cases` in crates/kernel/tests/blend_replay.rs, not committed: `git checkout` that file before landing anything there.
+
+## Extrude 51 and the pedal: core-e51 = origin/parked/core-e51 (on main with skasm-exact)
+- cedb418673 is the slit fix with its two tests (from parked/core-mface; a WIP title to reword). Before: 173 faces and 506 edges for live's 257 and 758, 42 teeth without one lens-shaped notch each; skasm's sketch slip or too much merging.
+- Unit **core-e1** (ymini, log p47/e1.log, third in line at 08:55): rebuilds asm-infento-subs with it, keeps the document in ymini core-keep/inf/save and lists Studio 1dc32b's errors and the parts after Extrude 50, 51, Chamfer 3 and Fillet 3. If it has 257 faces: tests, parity, shapes, times, land. My own Move face matrix (.mfm.py, .mfc.py) was taken out of this run; the files stay in the worktree.
+- **Pedal: waits for live** (relay file, 08:5x, "which face a two distances chamfer measures Distance 1 on"). At one of Chamfer 3's two edges we measure on the end face of Extrude 40, live on its side. Two edges of one document don't give the rule. `Bodies::merged_into` is in parked/core-mface fec4a0278b (take out NOSHAPE_DIST_DEBUG); 1a343ef4e7's NOSHAPE_SLIT_DEBUG print isn't needed.
+- **Touch the edited files before each rb.sh run.**
 
 ## INFENTO-1DC32B-PARTS (the ticket has it all)
 - Extrude 22: no gap, the three parts more are composites that live's recording leaves out. Extrude 26: not the extrude, the rebuilt sketch is up to 0.9 um off live's (skasm, told 06:15). Fillet 2: real, 6 slivers where a boss's foot arc runs smoothly into straight edges; **live2 answered 06:10** (live/core/boss-foot-fillet-1226, relay file line 4029): at each side ONE patch of 33.4984 mm2 joins the straight edge's cylinder, the foot's torus and the side face, no slivers; top face 13 faces, 25 edges, 55,246.8445 mm3; one straight edge alone 55,182.0121 (doesn't take the foot arc); foot arc alone 55,708.1944. Build that patch.
@@ -27,6 +37,7 @@ Rulings: docs/DECISIONS.md. Ids: /root/lead-scratch/roster.md only. History: doc
 - n1.log: kernel suite three times and the work count's test pass, the tube's too.
 - **Picks (4,156): 22 were Ok and are refused; in every one main leaves at least one picked edge sharp** (named with their neighbours in core-scratch/jmp/w.txt, all among the 23 of the night; c2-config-parts-linear-rail's builds now). **To do: list them in ticket FILLET-FACE-LOST-EDGE, on this branch.**
 - **c2-config-parts-nuts, face (0.0304, -0.0493, 2.0303) with propagation, was no hang but 66 s to its error (main 1.7 s)**: one edge-face pair along a thread takes up to a second and counted as one step. New commit: a cut's free-form edges on free-form faces are charged 1500 steps per span of the face (`free_form_spans`, boolean.cpp); the bad cuts have 860 to 6600 spans, those that came out 176 at most. Compiles with g++-13, **not run yet**: n2.log has its time, the slow refusals and all picks. A pick that n1 had Ok (core-scratch/jmp/pm0.json, pm1.json) and n2 refuses means the charge is too high.
+- **Unit core-n2 (ymini2, log p47/n2.log, seven in line at 08:47, nothing printed yet)**: kernel suite, nuts' time (must end within seconds), slow refusals, all picks; compare with n1's in core-scratch/jmp (Ok in n1 and refused in n2 means the charge is too high).
 - Then on ymini: parity, shapes, times (.y3.sh); f197's Mirror 3 must not be an Error; bool's gate (boolean.cpp).
 
 ## Blade: FILLET-FACE-FOOT-LOOP and FILLET-FACE-LOST-EDGE
