@@ -1,0 +1,6 @@
+#!/bin/bash
+s=$(date +%s); touch crates/kernel/cpp/blend_direct.cpp crates/model-core/src/regen/eval.rs crates/model-core/src/regen/features/*.rs crates/model/tests/features_a.rs
+rm -rf .dump; mkdir .dump
+CARGO_PROFILE_DEV_DEBUG=line-tables-only cargo test -p noshape-model --test all --no-run > .t.log 2>&1; echo "build rc $? $(( $(date +%s)-s )) s"; grep -a "^error" -A9 .t.log | cut -c1-180 | head -n 30
+NOSHAPE_BLEND_DUMP=$PWD/.dump NOSHAPE_BLEND_DIRECT_DEBUG=1 NOSHAPE_BLEND_DEBUG=1 CARGO_PROFILE_DEV_DEBUG=line-tables-only cargo test -p noshape-model --test all -- a_blades_side --nocapture 2>&1 | grep -av "noshape-kernel@" > .l.log
+echo "## W7 $(( $(date +%s)-s )) s"; for c in 0 1; do mkdir -p .dump/c$c; ( [ $c = 1 ] && export NOSHAPE_TRY_CORNER=1; NOSHAPE_BLEND_DUMP=$PWD/.dump/c$c NOSHAPE_BLEND_DIRECT_DEBUG=1 NOSHAPE_BLEND_DEBUG=1 CARGO_PROFILE_DEV_DEBUG=line-tables-only cargo test -p noshape-model --test all -- zz_four --nocapture 2>&1 | grep -av "noshape-kernel@" > .c$c.log ); echo "== corner, try $c"; grep -a "^corner\|ROLLING\|declined\|free edge\|^error\|test result\|panicked" .c$c.log | cut -c1-200 | tail -n 40; done; ls -R .dump | head -n 40; echo LOGBEGIN; cut -c1-300 .l.log; echo LOGEND

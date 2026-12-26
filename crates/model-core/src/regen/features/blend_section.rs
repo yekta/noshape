@@ -4888,6 +4888,10 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             return Ok(Some((b.0, [asking.sup[0].fresh_foot(b.0)?.0, asking.sup[1].fresh_foot(b.0)?.0])));
         }
         let ball = rolling_ball(q, tangent_dir(&chain[i], is_start)?, &ei.sup, ei.radii(rr), q + ei.inward * r)?;
+        if std::env::var_os("NOSHAPE_TRY_CORNER").is_some() && ei.convex && ej.convex && ei.straight && ej.straight && out_i.dot(out_j).abs() < 0.9998 && !on_both(ball.0) {
+            eprintln!("ROLLING past the corner {:?}", q * 1e3); // TEMPORARY
+            return Ok(None);
+        }
         // (Two edges in line on different faces: no ball touches all of them, one round would take the other's section.)
         if ei.convex && ej.convex && out_i.dot(out_j) < -0.9998 && !on_both(ball.0) && !meet_in_line([ei, ej], q, out_i, rr) {
             return Err(fail("edges in line on different faces"));

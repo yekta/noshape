@@ -6140,3 +6140,35 @@ fn a_round_never_leaves_its_picked_edge_sharp() {
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
+
+/// TEMPORARY probe: four edges meet where a chamfer ends at a wedge's end face (cli-draft-segv's corner, synthetic).
+#[test]
+fn zz_four_edge_corner() {
+    let mut t = T::new();
+    t.block(-60.0, 0.0, 60.0, 40.0, "20 mm");
+    let body = t.ok().context.bodies[0].clone();
+    t.add("chamfer", &[("entities", q(vec![edge_near(&body, DVec3::new(0.0, 0.04, 0.0))])), ("width", e("3 mm"))]);
+    let mut sk = noshape_sketch::Sketch::new();
+    let at = [(-60.0, 0.0), (60.0, 0.0), (60.0, -30.0)].map(|(x, z)| DVec2::new(x, z) * 1e-3);
+    for i in 0..3 {
+        sk.add_line(at[i], at[(i + 1) % 3]);
+    }
+    let id = t.sketch(Reference::Plane(DatumPlane::Front), sk);
+    let region = t.regions(id)[0].clone();
+    let x = t.extrude(region, "37 mm", "ADD");
+    t.set(x, "oppositeDirection", b(true));
+    let body = t.ok().context.bodies[0].clone();
+    let volume = |b: &Body| b.shape.volume().unwrap() * 1e9;
+    eprintln!("corner: {} faces, {:.4} mm3 (162060)", body.shape.faces().len(), volume(&body));
+    let side = body.shape.faces().iter().position(|f| f.centroid().is_ok_and(|c| (c.x + 0.06).abs() < 1e-6)).unwrap();
+    let near = |p: DVec3| edge_near(&body, p);
+    let edges = [near(DVec3::new(-0.06, 0.0185, 0.0)), near(DVec3::new(-0.06, 0.0385, 0.0015))];
+    for r in ["0.5 mm", "1 mm"] {
+        eprintln!("corner: r {r}, two edges of face {side}");
+        let f = t.add("fillet", &[("entities", q(edges.to_vec())), ("radius", e(r)), ("tangentPropagation", b(false))]);
+        let out = t.regen();
+        let round = &out.context.bodies[0];
+        eprintln!("corner: {r}: {:?}, {} faces, {:.6} mm3", out.display.features.last().unwrap().status, round.shape.faces().len(), volume(round) - volume(&body));
+        t.ps.features.retain(|x| x.id != f);
+    }
+}
