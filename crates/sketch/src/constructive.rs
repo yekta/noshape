@@ -724,7 +724,15 @@ impl Sketch {
             // that line follows the Equal when its turn comes).
             let neighbours: BTreeSet<EntityId> = cons.iter().filter(|(c, us)| us.contains(&u) && self.connective(*c)).flat_map(|(_, us)| us.iter().copied()).filter(|x| *x != u && !placed.contains(x)).collect();
             let held: BTreeSet<EntityId> = neighbours.iter().copied().filter(|v| cons.iter().any(|(_, us)| us.contains(v) && !us.contains(&u))).collect();
-            let anchor = if end_carried { self.endpoints(u).map(|(s0, _)| s0) } else { self.anchor(u) };
+            // (The first line placed stands on its end at a fixed point, the Origin, whichever end that is: an L profile left
+            // of it, live2 hm1226-lprof-lieneg.)
+            let on_fixed = |p: &EntityId| {
+                let mut class = self.coincident_class(*p);
+                class.push(*p);
+                self.constraints().any(|c| matches!(c.kind, ConstraintKind::Fix { entity } if class.contains(&entity)))
+            };
+            let based = self.endpoints(u).filter(|_| placed.is_empty()).and_then(|(s0, s1)| [s0, s1].into_iter().find(on_fixed));
+            let anchor = if end_carried { self.endpoints(u).map(|(s0, _)| s0) } else { based.or_else(|| self.anchor(u)) };
             let mut done = None;
             // Least change in its own terms: its length and direction kept,
             // then its length only (Parallel turns it, probe p11), then
@@ -802,7 +810,7 @@ impl Sketch {
             // the upright beyond the step, which then takes the change; right of it, it takes it itself (live2
             // hm1226-lprof-low, -mid19, -mid21, -high, -lowrev, -mir, -neg). Lying, a changed width: its level lines the
             // same, the one further left whole (-lieslow, -lieshigh, -lierev, -liemir, -lieneg).
-            let left_side = hv(u) && {
+            let on_left: Option<bool> = if !hv(u) { None } else {
                 let sized = |x: EntityId| cons.iter().any(|(c, us)| us.contains(&x) && matches!(self.constraint(*c).map(|k| &k.kind), Some(ConstraintKind::Length { .. } | ConstraintKind::Distance { .. } | ConstraintKind::Equal { .. })));
                 let beyond = |x: EntityId, q: EntityId| {
                     let mut class = self.coincident_class(q);
@@ -820,12 +828,13 @@ impl Sketch {
                     Some(crate::geom::Curve2::Line { a, b }) if (b.y - a.y).abs() < 1e-9 && (b.x - a.x).abs() > 1e-12 => Some((true, a.x.min(b.x))),
                     _ => None,
                 };
-                !sized(u) && self.endpoints(u).is_some_and(|(s0, s1)| {
-                    [s0, s1].into_iter().filter_map(|q| beyond(u, q)).filter_map(|(step, q)| beyond(step, q)).any(|(w, _)| {
-                        side_at(u).zip(side_at(w)).is_some_and(|(mine, other)| mine.0 == other.0 && mine.1 < other.1 - 1e-9)
-                    })
+                let ends = self.endpoints(u).filter(|_| !sized(u)).map(|(s0, s1)| [s0, s1]);
+                ends.into_iter().flatten().filter_map(|q| beyond(u, q)).filter_map(|(step, q)| beyond(step, q)).find_map(|(w, _)| {
+                    let (mine, other) = side_at(u).zip(side_at(w)).filter(|(m, o)| m.0 == o.0 && (m.1 - o.1).abs() > 1e-9)?;
+                    Some(mine.1 < other.1)
                 })
             };
+            let (left_side, right_side) = (on_left == Some(true), on_left == Some(false));
             let ladder: &[(u8, u8)] = if corner {
                 &[(1, 3), (3, 1), (0, 3), (1, 2), (1, 1), (1, 0), (2, 1), (2, 0), (0, 2), (0, 1), (0, 0)]
             } else if end_carried && resized {
@@ -916,7 +925,7 @@ impl Sketch {
                         && if pair { us.iter().any(|x| *x == u || partners.contains(x)) } else { us.contains(&u) && (us.iter().all(|x| *x == u || placed.contains(x)) || self.connective(c)) }
                 };
                 let Some(mut sub) = self.sub_sketch_by(cons, &keep, &fixed) else { return false };
-                if shape == 3 && end_carried && !carried_between && !left_side {
+                if shape == 3 && !carried_between && (right_side || end_carried && !left_side) {
                     continue;
                 }
                 // An Equal partner of a dimension that changes takes its new
