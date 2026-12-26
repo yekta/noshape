@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-26 19:50)
+# QA handoff (agent qa; current state only, updated 2026-12-26 20:20)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,27 +7,29 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-26 19:50 UTC)
+## RESUME HERE (2026-12-26 20:20 UTC)
 
-**The lead's order of 19:40:** 1. finish dark (r4) and 1280 x 800 (small), with the window's right edge; faults to their owners at once. 2. The look switch is on main (`63ff2eb39a`):
-Classic's full comparison on the first green with it, and the switch New to Classic and back with a sketch, a dialog, a drawing and an assembly open, and after a restart. 3. No dividing line
-may touch its card's edge: design measures all screens itself (its handoff 19:47), history and compare are look's; mine to report: other places only. 4. Round 1 from 22:00.
-| running for 2 | unit | result |
+**The lead's order of 20:0x for the 05:00 cut:** ymini2 is down since 20:03 (a pick run of ours filled its memory): plan every step without it; ymini and spark build round 1, macOS install and update run on ymini. Into the cut too: core's one-sided fillet foot, look's sketch look. Still open: rail fix and whole split buttons (design c3048d33f3, design sends the landed sha), look's pages, cube pieces, edgecoin, BOM, bool's Shell by 01:00. The vase test's limit (0d47999b) must be in the candidate, else CI is red on Windows. Round 1 may start as late as 22:30. vibe2's slot: bool's picks first. 40 lines per command, end the turn at 180k.
+
+**1. P0 found 20:19, blocks the look switch: NEW-LOOK-SWITCH-EMPTIES-VIEW (design, told 20:20; the lead not told by message yet).** Classic to New with a document open (live op ui_preferences look=new, main 73b120b1bc, Linux, software renderer): the 3D view and a drawing's sheet go empty in 7 of 7 takes; zoom, turn, Shift+7 don't help; back to Classic or a restart does. Not tried: clicks in Preferences beside an open document, New light to New dark, a real graphics card. Repeat (35 s, vibe2 ~/keep/qa/newlook): `PYTHONPATH=$HOME/keep/qa/pylib python3 -u switch1.py $PWD/src <app> $PWD/<new folder> to`; all six open states: switch.py, then `swpix.py .` in the out folder for the pixels. On design's commit: play all seven again.
+**2. The rest of the switch is fine:** restart keeps New, Dark and Classic (3 of 3, same to the pixel); New and back to Classic: states the same in six open states but for a tooltip in the assembly, pixels the same in five of six, the sixth is LOOK-SWITCH-ROW-HOVER-STAYS (P3, design).
+**3. Dark, main eee70cc0f9:** 7 of 15 pairs compared: 5 the same, 2 differ only by sizes; 8 dark takes' pictures read, nothing cut. The rest runs (below).
+Dividers: the line between rail and list touches its card's top and bottom in Part Studios and assemblies (38 of 38 light takes), not in 6 drawing and variable studio takes; design's c620e3537f fixes it (and the one beside an open history panel), not in the 05:00 cut. b00932c2's mate dialog had text against its border ("Offset"): look again in a newer build.
+
+| running | unit | result |
 |---|---|---|
-| waits for that green, copies the app to vibe2, then Classic's 168 takes (lookv4.sh) | qa-switchgreen | alerts "qa cut switch", suites/oldlook/<sha8>.txt |
-| then restart.py (Preferences by clicks, six starts) and switch.py (six open states: states and pictures after New and back) | qa-afterswitch | vibe2 newlook/afterswitch.log |
-Dark mode on and off in an open sketch (app of eee70cc0): states the same, the picture afterwards the same to the pixel. Dividers in light (newlook/lines.py, 88 pictures): the line between
-the rail and the list touches the card's top and bottom in Part Studios and assemblies (38 of 38 takes), not in the drawings or the variable studio; dark: seen in one Part Studio picture. design's list has to hold it.
+| Classic's 168 takes, app 73b120b1, against v0.4.117 (six tickets in vibe2's slot) | qa-switchgreen | alert "qa cut look", suites/oldlook/73b120b1.txt |
+| rest of dark (r5), then 13 light takes at 1280 x 800 (small), app 73b120b1 | qa-nlagain2 | alert "rest of dark"; vibe2 newlook: `python3 diff.py r5 classic dark`; read pictures: cut text, right edge, menus, lines touching a card |
+| ten takes on v0.4.117 | qa-base117 (spark) | suites/main1224/*-base117.txt |
+| v0.4.117's CLI on spark (libraries as before 0048, keep/qa/occt-117), then its fillet picks in two tickets | qa-sparkold117 | alert "fillet picks on spark"; compat/sparkold117-*.log |
+| trial of the way without ymini2: macOS CLI of 73b120b1 on ymini, first Shells by body, two shape documents | qa-y1try | alert "ymini path"; peak memory in ymini agents/qa-cut/peakmem.log, must be under 5 GB |
+
+**Without ymini2:** /root/qa-scratch/mac2 holds the second Mac's name (now `ymini`; write `ymini2` when it is back). 16 scripts read it (copies from before: bin/before-mh). Shell picks, shapes, knurls, Boundary surfaces and features then all run on ymini, in its build slot, with memlog.py (adds up memory, PEAKMEM line, waits above 4 GB) and a fresh program every 25 picks (DECISIONS 20:11). Fillet picks go to spark (sparkpicks.sh, two tickets). v0.4.117's results are in place on ymini. **Start the cut with `bash bin/start118.sh check`** (one line missing at 20:15: the fillet picks on spark), then `start118.sh <full sha>`; it starts cand1225.sh and last113.sh, Classic by lookv4.sh. Not measured yet: whether features, Shell picks and shapes fit one after the other on ymini in round 2.
+On waking: `date -u`, `tail -n +3423 /tmp/lead/qa-alerts | cut -c1-200`, one `bash bin/wait5.sh qa-y1try qa-base117 qa-nlagain2` waits already.
 
 **v0.4.117 is out since 17:03 and checked, all three systems fine** (all paths under /root/qa-scratch): the release's own checks and restarts green; fresh install, updates from v0.4.115 and v0.4.116, sketch and extrude in the installed app, saved and reopened: 9 of 9, films in compat/rel-0.4.117-evidence/films; Windows updates to it 139 of 139 (compat/win117-updates.txt); no feature Ok before and in error now, 195 documents; tooltips 432 to 483 ms; Fillet menu's corners parallel (rel117/fillet-0.4.117-light-200-crop.png). On waking: `date -u`, `tail -n +3417 /tmp/lead/qa-alerts | cut -c1-250`, keep one `bash bin/wait5.sh` waiting.
 
-**Running**
-| what | unit | result |
-|---|---|---|
-| the new look against Classic (lead 16:5x): 44 everyday takes in Classic and light, app of b00932c2, one app on vibe2 | qa-newlook | vibe2 ~/keep/qa/newlook: pass.txt, r1/{classic,light}; `python3 diff.py r1 classic light` there; pictures per step beside the states |
-| then hover sweeps for dead space, light and dark, app of eee70cc0 (has the screens cd9c41bf) | qa-nlsweep | newlook/sweep-light.txt, sweep-dark.txt |
-| then, same app: the takes that differed twice more (r2, r3), 15 takes dark and Classic (r4), 13 light at 1280 x 800 (small) | qa-nlagain | alert "repeats ... done" |
-| ten takes on v0.4.117 as tonight's baseline | qa-base117 (spark) | suites/main1224/*-base117.txt |
+**The new look against Classic, how to read it**
 Read what differs, play it again in Classic (look classic2) before it counts: load moves tooltips and drags. Then cut text, cut icons, menus leaving the window by picture. Heights: design's heights.py results, not measured again. Behaviour goes to psui, toolbars, dialogs and menus to design, pages, cube and sketch to look; the list to the lead when the pass is through. At 19:20 all 44 compared in light: 33 the same, one fault, NEW-LOOK-RAIL-MOVES-UNDER-POINTER (P1, design; three takes show it). The tooltip after a click on Part 1 is no fault: in both looks a click within 0.4 s of arriving leaves it to show, a later one takes it away for good (14 waits from 0 to 700 ms, both looks the same; meant so, `with_list_row_tooltip`). The other plays differ because sizes differ (another row under the resting pointer, a drag or a click by pixel path) or by one digit in a text. Hover sweeps (eee70cc0f9): NEW-LOOK-TWO-DEAD-GAPS (P3, design); NEW-LOOK-DARK-MENU-NO-HOVER is fixed and closed. Still to read: dark (r4) and 1280 x 800 (small).
 
 **The 05:00 cut of 12-27 (v0.4.118), against v0.4.117** (each check's place and measured time: compat/cut0500-plan.txt)
