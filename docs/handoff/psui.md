@@ -30,14 +30,11 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-26 04:42)
+## NOW (12-26 05:03)
 
-**First (lead, 04:35): mend the reds, psui-land1 lands today before noon.** State of the points below since 04:26:
-- longp is all green (part-studio-ui 1452, app-core 135, scene 698, clippy); dr: ASM and crates/drawing green, drawing-ui the 4 reds.
-- Reds 1 and 2 are mended on psui-land1 (145579e927, a WIP commit), run nowhere yet. Red 1 (ordinate): the 0.5 mm was the code's fault, the last 3e-6 the test's tolerance. Red 2 (dimension text): my code was wrong, the box's middle is back for dimensions, only a pressed ordinate value uses the glyphs' (`ordinate_pressed_middle` in jog.rs; private helper `ordinate_value_middle` came over from psui-next, so expect a small conflict when psui-next is rebased).
-- Red 3 (balloon undo): one commit per drop as far as the code reads, cause open; the test prints "DBG" (undo count, tool, selection, the balloon) after each drop and undo.
-- These files are already in ymini's copy: **l1m** (l1m.log, its ticket still waited at 04:40) tests them. Read `grep -E "DBG|panicked| rc " l1m.log`, mend the balloon, take the DBG lines out, fold 145579e927 into the glyphs' middle commit (new subject: ordinates), then land1.sh as a unit.
-- vibe2: agents/psui-undo/target deleted (disk 78 %). Full suites and test runs on the Macs from now on; all2's app builds and takes go to spark (lead), so all2.sh's host and paths need changing first.
+- **psui-land1** (worktree psui-uf3, 9 commits): every crate green on ymini (part-studio-ui, app-core, scene, assembly-ui, model-data, drawing, ops, clippy) but drawing-ui's two reds, both now mended: balloon and ordinate undid with Ctrl+Z, which the main window handles, not the drawing (the undo count stayed 2): the TEST was wrong, they undo through the document now. **l1b** (unit psui-l1b, l1b.log) tests drawing-ui and scene once more on ymini and runs land1.sh by itself when green (land1.log: QUEUED <sha>). Landed → tell the lead, release-note lines, ymini agents/psui-uf3 can go. Don't edit psui-uf3 until l1b has ended.
+- **psui-next** (worktree psui-undo): last two commits are WIP: "test prints" and "tests undo through the document, prints out" (keep the second's undo change, drop the DBG lines and the balloon's longer message). Still to do there: red 4 (`a_placed_view_clicked_is_projected_from_next`), then rebase onto main once land1 has landed: jog.rs `ordinate_value_middle` and `dimension_grab` conflict (keep land1's), feel.rs too.
+- vibe2: agents/psui-undo/target deleted. Test runs on the Macs from now on; all2's app builds and takes go to spark (lead): all2.sh's host and paths need changing first.
 
 **Unsteady test (skasm, 04:50):** `the_feature_list_matrix_matches_live_3` failed once in the land queue on overloaded vibe2 (that part took 507 s) with a change that doesn't touch the list: row "double-click / a quick one shows the name-only tip, a shown one goes", scale 1, tip `None` instead of "Extrude 1". Look at the row's waits in list_feel_tests.rs (`cold_hover` 50 ms, `wait` 1350 ms: real time or the test's clock?) and make it independent of the load, without weakening it. After psui-land1, before new tickets: it can hold up everybody's lands.
 
