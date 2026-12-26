@@ -1,8 +1,27 @@
-# design: current state (2026-12-26 00:58 UTC)
+# design: current state (2026-12-26 01:32 UTC)
 
 **Output rule (lead)**: at most 40 lines per command, cut to 160 characters (`| cut -c1-160 | head -40`), only the lines of a file needed.
 
-## STATE 2026-12-26 00:58 UTC (newest; wins over what follows)
+## STATE 2026-12-26 01:32 UTC (newest; wins over what follows)
+
+- **First size land** `96343dbcfd` (`parked/design-scale`, noshape-wt/design-theme; on look's `130b0d3252`, not on main at 01:27): app builds
+  (spark `~/tmp/design/lnew`); theme, ui (the `self_start` test too), app-core tests and clippy with the app GREEN on ymini (land1b). Running:
+  `land1c` on ymini (`land1c.log`, background): clippy, then tests of the nine other UI crates. The four Classic compares (unit `design-landapps`,
+  `l1.out`..`l4.out`) stand in spark's `~/.slot-aside-first`, put there by the lead: leave them. Land only when all of these are clean and look's
+  land is on main (then rebase; if it failed: tag `design-scale-before-look`). Then tell look.
+- **Screens** `9c4d80129f` (`parked/design-screens`, noshape-wt/design-ui; also in `frozen`). Since `cee16a5ac2`: two missing names fixed (`apart`,
+  `menu_columns` not exported); the library's ticked rows and separators have our menu's columns and line (`MenuLook.column`); `menu_item` uses
+  the same columns; gallery page "Menus" (six kinds); ui test `every_menu_starts_its_names_in_one_place`. Guard and Classic table clean; not
+  compiled yet. Waiting: `tst3` on ymini2 (clippy + tests; its host copy is corrected to `9c4d80129f`); unit `design-ring3` (`ring3.sh`,
+  `ring3.log`: the app on spark, copy corrected too); unit `design-pics` (`pics3.sh`): after BUILT the 29 scenes at 200 %, both themes -> `hd5/`.
+- **Next**: look at hd5 at 200 % (first tool menu, Extrude, assembly pattern, tab manager, Configurations, hatch, drawing, tab menu), fix, send the
+  lead the best 4-5, light and dark (replace /root/lead-scratch/design/show-tool-menu-*: old 33 px rows). Clippy of noshape-gallery (not in tst3) and
+  its "Menus" page as a picture (spark, `--features shots`; the page height 900 is a guess).
+- Checked and left: a field's list starts its names 12 px in, under the field's own value (menus 14); popups drawn by hand in my crates all take
+  their new look from a helper. `exports.py <tree>` finds `noshape_ui::` names that aren't exported (run it beside syn.sh).
+- r-vars has no variables in its start, r-material's dialog doesn't show: both scenes need another start or longer wait.
+
+## STATE 2026-12-26 00:58 UTC (what the part above doesn't change still holds)
 **Lead's order (00:4x)**: look at the pictures at 200 % (even margins, concentric, no cut shadow, no divider touching a card, text and icon in line), fix, send the best 4 or 5 scenes light and dark;
 meanwhile library popups, Create menu, right-click menus WITH their gallery scenes; queue the first size land as soon as its ui test and the four Classic compares are green (it stands on look's
 panels land, still waiting on vibe2). Icons are look's. Tables: 28 = sm, 30 to 37 = md. Output <= 40 lines per command, crops <= 800x600.
