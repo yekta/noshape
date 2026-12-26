@@ -30,35 +30,28 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-26 12:39)
+## NOW (12-26 12:56)
 
-**12:39 12-26 (this wins over both lists below):**
-- Orders: lead 12:33: the Macs open about 14:20, spark about 14:00; until then the second look by code and tests: tooltips under a menu, menus in both themes, snapping in every combined state. Each fault: a test first, then the fix.
-- **psui-next7** (worktree psui-undo, on next6): two commits, NEITHER COMPILED NOR TESTED (the Macs are held; no jumping the hold). First thing once they open: app-core, assembly-ui, part-studio-ui, drawing-ui, start-ui, release-ui, clippy with gpui-component; check each new test fails without its fix. rq.sh <host> <crate> <filter> in psui-scratch sends the changed files and runs one crate (only after nx8 / nx9 are done: same copies).
-  1. Tooltips over an open menu: the shared ones hid already; the nine built with the ui kit's `Tooltip::new` (assembly rows' eye, lock, version, limits…) and every kit Button's `.tooltip("…")` did not, and had the kit's look. Now `set_text_tooltip` (vendored gpui-component) draws them with ours (`ui::kit_tooltip`), set in `os_menu::open_window`. A recording still doesn't read them. Test `a_rows_icon_shows_no_tooltip_while_a_menu_is_open`.
-  2. Snapping: a new result (preview, solve, undo) under a resting pointer started the inference over: by the code the connector jumps to the face's middle and a click takes the middle. Now `keep_inference` (assembly) and `update_inference` (part studio) keep the point. Tests `a_new_result_keeps_the_connector_under_a_resting_pointer` and a part of `the_mate_connector_feature_marks_a_cylinder_a_vertex_and_a_cap_as_live`.
-- Menus against live's takes: place, flip, submenus (no safe triangle: a crossed row closes it, submenu-diag-1119) and Escape (closes menu and submenu together, ev1212-fl-menu-dynamic-suppression-escape) are as recorded. No take shows arrow keys, Home / End, Enter, Tab, or list rows hovered under an open menu: asked live2 at 12:35 (menukeys, menukeys-cam, menubehind). Ours has no Home / End.
-- Still to look at: menu colours in the dark theme, snapping over a selected edge, a hovered occurrence's index after instances change (`mate_spent`).
+Orders in force: lead 12:50 (next3 and next4 land when green, psui-cyl after its 79 takes on spark, next6 with live2's second takes, all queued by 23:00 for the 05:00 cut of 12-27; ASM433-ANIMATE-TAKES traced: done), lead 12:33 (second look: tooltips under a menu, menus in both themes, snapping in every combined state; a fault = a test first, then the fix), lead 11:59 (then P2 rows of my area, oldest first). psui-next2 is on main (9474119c), next3 to next7 are not: psui-undo and psui-uf3 and their host copies are in use, not to be removed yet.
 
-**12:18 12-26, what changed since the list below (this wins):**
-- nx9's first run was red in three tests, all mended: the ordinate snap's test pulled under the 7 px a value needs to move (the test was wrong, not the snap); the tolerance in the text-drag test lines up with its neighbours (test); **a redone drag in the Mate connector dialog lost its placement (ours, `McSession::undo_pick`)**. Clippy was clean.
-- Branches rewritten: next3 = 1ef7cd19c2, next4 = 7ca6af91ca, next5 = ae74aedab1, next6 = 0582e72627. ymini's copy got next4's test file before nx8's turn came, land5 waits for nx8 and lands 7ca6af91ca from psui-uf3 (now detached). nx9 (next6) queued again on ymini2.
-- qa's b11first (main deffe82b, 83 takes): 63 match; none of the other 20 is a fault of ours in the part studio, assembly or drawing screens (sketch ones are skasm's; userflow2 s19 is the player reading the tooltip early; ue470 s153 and asm433 belong to their tickets).
-- Second look, tooltips: every studio has the rule's sweep test (400 ms, then at once), the drawing toolbar too; the list timers left are live's hover delays of the 3D view. **Left to look at: whether a tooltip comes back under an open right-click menu when the pointer rests (os_menu.rs ~1336 has the rule; is it asked everywhere?), then menus and snapping.**
+**Branches, one on the other (on e52ec1d0b5):**
+- **psui-next3 1ef7cd19c2** an ordinate value's 8 px snap; a leadered text dragged stays unselected.
+- **psui-next4 7ca6af91ca** a mate connector's row in the assembly list shows its note; a view held clear of its place reads as live's reader reads it (test side).
+- **psui-next5 ae74aedab1** a plain note or a tolerance dragged isn't left selected (live2 notesel3 t1). Lands after live2's second take.
+- **psui-next6 0582e72627** = next5 + a part is dragged with the Mate connector dialog open, each drag its own Undo step, ✓ and one Undo take connector and drags together, ✕ puts the part back (hm1225-asm-mcdrag t1; lands after its second take) + psui-cyl's commit.
+- **psui-cyl 13018b86fb** (on an older next3: cherry-pick onto main to land it alone) a part dragged on any mate but Ball is held at its centre's depth.
+- **psui-next7** (worktree psui-undo, write code here), on next6, each commit can land alone:
+  1. bab09512f5 tooltips over an open menu: the ui kit's own (nine assembly icons, every kit Button) weren't hidden and had the kit's look; `set_text_tooltip` in the vendored gpui-component draws them with ours.
+  2. 1bce0fa823 snapping: a new result (preview, solve, undo) under a resting pointer jumped the connector to the face's middle and a click took that; `keep_inference` (assembly), `update_inference` (part studio) keep the point.
+  3. 53941ea996 ASM433-ANIMATE-TAKES: a mate with limits lists Apply limit position above Reset (ours); Play, Stop and × of the Animate dialog weren't marked for the runner and its Current value read blank (test side); run.py takes the moment of a running animation from live (`same_animation_moment`).
+  4. the beta pill in a menu: readable text in dark.
 
-psui-next2 is on main (9474119c). Orders in force: lead 11:59 (v0.4.117 is cut without next3/next4: land them any time once green. For the 05:00 cut of 12-27, queued by 23:00: next3, next4, psui-cyl after its 79 takes and skasm's mate drags, next6 as live2's second takes allow. Then P2 rows of my area, oldest first, and a second look at what the user complained about: snapping, tooltips, menus in both themes. End the turn at 180k; waiting is no reason to end it).
-
-**Branches, one on the other (all on e52ec1d0b5):**
-- **psui-next3 8023007838** ordinate value's 8 px snap, a leadered text dragged stays unselected. Its test was red twice (nx6, nx7) by its own cases, not by the app: a target that was no drag, then one that pushed the row past the view at the smaller zoom. Mended, not yet seen green.
-- **psui-next4 80ff4d1998** a mate connector's row in the assembly list shows its note (`connector_flyout`; only a failing one had it); a view held clear of its place reads as live's reader reads it (test side only). "(Suppressed)" and "(Hidden)" in the connector's note are taken over from a mate's, not measured in live.
-- **psui-next5 40afe29861** a plain note or a tolerance dragged isn't left selected (live2 hm1226-drw-notesel3 t1). Lands after live2's second take.
-- **psui-cyl 13018b86fb** (on the older next3 da0c27bda7: rebase before landing) a part dragged on any mate but Ball is held at its centre's depth.
-- **psui-next6** (worktree psui-undo, write code here) = next5 + a part is dragged with the Mate connector dialog open, each drag the dialog's own Undo step, its check mark and one Undo take connector and drags together, the X puts the part back (live2 hm1225-asm-mcdrag t1; lands after its second take) + psui-cyl's commit on top. If a second take isn't in by the 05:00 cut, land psui-cyl's commit alone (cherry-pick onto main).
+**Second look, read:** menu colours are all theme tokens, contrast 4.2 or more on rows in both themes (/root/psui-scratch/menucon.py). Place, flip, submenus (a crossed row closes one, submenu-diag-1119) and Escape (menu and submenu together) are as recorded. Undo in a sketch keeps or drops the hover as live. Selected and hovered together: hover_matrix_tests has it for edges, faces, corners, connectors, sketch lines. Waiting for live2 (12:35 in the relay): menu keys, rows under an open menu; ours has no Home / End.
 
 **Running, unit → log in /root/psui-scratch:**
-- psui-nx8 (ymini, nx8.log): drawing-ui, assembly-ui, clippy of next3+next4. **psui-land5** (land5.log) then lands next4 with next3 in it, by itself, from psui-uf3, at any time. Until it has ended leave psui-uf3 clean and don't move branch psui-next4. If nx8 is red: mend it in psui-undo first.
-- psui-cyl's tests are all green (assembly-ui 325, assembly 192, clippy). **psui-nx9** (ymini2, nx9.log): assembly-ui, drawing-ui and clippy of psui-next6; it holds next3 and next4 too, so its drawing-ui result also judges the ordinate test.
-- spark, all waiting in the slot queue: cyb.sh builds psui-cyl's app, then plays cy.lst (93 takes; "CY-DONE" in ~/tmp/psui/cy/cy.out, results ok/v-<take>). Its tree ~/agents/psui-undo/src was only made exact at 11:28 (the earlier sync had hung): checked by md5; don't sync there before CY-DONE. c1 ("C1-DONE"), a2 (92 of 162; "SET-DONE v6", "A2-DONE"; don't sync ~/agents/psui-uf3/src before it), sf.sh: one picture of the tolerance dialog for the symbol font (~/tmp/psui/sf/f*.png, "SF-DONE" in sf/sf.out; app a2/vapp).
+- psui-nx8 (ymini, held till about 14:25; nx8.log): drawing-ui, assembly-ui, clippy of next3+next4. **psui-land5** (land5.log) then lands next4 with next3 in it, by itself, from psui-uf3. Until it has ended leave psui-uf3 clean and don't move branch psui-next4. If nx8 is red: mend it in psui-undo first.
+- psui-nx9 (ymini2, first in the queue at 12:55; nx9.log): assembly-ui, drawing-ui, clippy. next7's files were copied over before it started, so it judges next6 AND next7. Then **psui-nxa** (nxa.log): app-core, part-studio-ui, start-ui, release-ui, clippy, then the new tests without their fixes (after "== without the fixes" they MUST fail).
+- spark, all waiting in the slot queue: cy (cy.lst, 93 takes, "CY-DONE" in ~/tmp/psui/cy/cy.out, results ok/v-<take>; don't sync ~/agents/psui-undo/src there before), c1 ("C1-DONE"), a2 ("A2-DONE"), sf (the symbol font's picture).
 
 **Next:**
 1. nx8/land5 through: tick ASM-CONNECTOR-ROW-NOTE, TAKE-DRW-LEADER-SELECT (s68); delete the landed copies by exact name (ymini agents/psui-undo, ymini2's after cy2, vibe2 ~/agents/psui-uf3 and psui-undo).
@@ -67,6 +60,8 @@ psui-next2 is on main (9474119c). Orders in force: lead 11:59 (v0.4.117 is cut w
 4. Look at sf's picture once (one crop), then tick GDT-SYMBOL-FONT (on main since 9bfb63e89f).
 5. A2-DONE: psui-reach (edge reach, FLANGE-EDIT-HISTORY-ERROR) lands if nothing that matches now stops matching; rebase first.
 6. PICKS-1223 (userflow6), DIALOG-FIELDS-1223, TAKES-1225-SELECT (pointpick): the takes my 1200 s limit stopped are played again alone: pointpick t1/t2, userflow6 t1/t2, boxhold3 t2. ASM-SELECT-OTHER-POPUP (TICKETS ~3121, asm is parked): check on main.
+
+8. After next7 lands: replay both asm433 animate takes (played past Play for the first time), tick ASM433-ANIMATE-TAKES; matrix rows for the tooltip and the resting pointer.
 
 **Read to a cause, don't trace again:**
 - qa's "x Close" (hm1225-levelpull s81): the runner's, not the app's: it cut the close button's text only off the last of two notices. Mended in 47fde21a (on main), with a rule for live's lost clicks on a plane (its s83, hm1226-tieend s93). The take's next difference is s367, LEVEL-TIED-END-SLIDES (skasm).
@@ -81,11 +76,11 @@ psui-next2 is on main (9474119c). Orders in force: lead 11:59 (v0.4.117 is cut w
 
 **Waits for live2:** notesel3 t2 (and the two odd tolerance drags), rp517-chip-x's two short takes (which number a Replicate copy keeps; names are given in `Assembly::apply_generated`), mcdrag t2, second takes of datumdrag, orddrag3, raddrag2, projnext.
 
-**Worktrees:** psui-uf3 (land5's), psui-undo (psui-next6), psui-handoff. Old copies on spark still to delete, by exact name: ~/agents/psui-spark, old apps in ~/tmp/psui.
+**Worktrees:** psui-uf3 (land5's), psui-undo (psui-next7), psui-handoff. Old copies on spark still to delete, by exact name: ~/agents/psui-spark, old apps in ~/tmp/psui.
 
 **Release notes for psui-land1 (on main):** a balloon's leader end stays where it is dropped, on an edge or inside a face. An ordinate value pulled outwards takes its chain along and lines up by its middle. A selected cutting line keeps its colours under and off the pointer. A small box selection in a Part Studio leaves edges just beyond it. A box begun as a long press loses the next click only when the press was on a part's face or a shown plane. A triad's arrow pressed before it lights is dragged, not the part under it.
 
-**For the next release:** a pulled ordinate value snaps level with its neighbour within 8 px. A note or balloon dragged by its text isn't left selected. A mate connector's row in the assembly list shows its note on hover.
+**For the next release:** a pulled ordinate value snaps level with its neighbour within 8 px. A note or balloon dragged by its text isn't left selected. A mate connector's row in the assembly list shows its note on hover. With next7: no tooltip shows over an open menu, and the mate connector keeps its snap point when the model updates under a resting pointer. The mate menu lists Apply limit position above Reset.
 
 **For tonight's release notes** (one line per change; all of these are on main):
 - Tooltips: the first shows after 0.4 s of rest, the next at once, they go at once, and never two at a time.
