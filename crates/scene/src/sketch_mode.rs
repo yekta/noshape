@@ -7697,6 +7697,15 @@ impl SketchEditor {
                     // another on the Origin, Vertical with the Origin): left out when the sketch then can't solve.
                     let was = (k > 0 && !kinds.is_empty() && data.sketch.solve().is_solved()).then(|| data.sketch.clone());
                     for kind in kinds {
+                        // A free point comes to the corner; the text isn't stretched out to it (live sketch-hover-plane s49).
+                        if let ConstraintKind::Coincident { a, b } = kind
+                            && k > 0
+                            && data.sketch.entity(b).is_some_and(|e| !e.external)
+                            && data.sketch.constraints_on(b).is_empty()
+                            && let Some(corner) = data.sketch.point(a)
+                        {
+                            let _ = data.sketch.set_point(b, corner);
+                        }
                         let _ = data.sketch.add_constraint(kind);
                     }
                     if let Some(was) = was
@@ -16856,6 +16865,22 @@ mod tests {
         ed.text_string = "Ab".into();
         assert!(ed.accept_text(&mut d).changed);
         assert!(d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { b: Some(b), .. } if b == end)), "VERTICAL to the line's end");
+    }
+
+    /// Live sketch-hover-plane s42 to s49: a text's second click on a lone point, then "HH", narrower than the box: the
+    /// text keeps the height it was drawn with and the point comes to its corner (83.78 to 73.56 mm).
+    #[test]
+    fn a_text_ending_on_a_free_point_keeps_its_height_and_brings_the_point() {
+        let (mut ed, mut d) = editor(Tool::Text);
+        let p = d.sketch.add_point(v(0.0837759, 0.0245207));
+        ed.place(&mut d, Click { pos: v(0.06767, 0.02158), inference: None }, false);
+        let on = Inference { kind: InferenceKind::Endpoint, position: v(0.0837759, 0.0245207), entity: Some(p), reference: None, constraints: vec![AutoConstraint::CoincidentPoint(p)], distance: 0.0, priority: 0 };
+        ed.place(&mut d, Click { pos: v(0.0837759, 0.0245207), inference: Some(on) }, false);
+        ed.text_string = "HH".into();
+        assert!(ed.accept_text(&mut d).changed);
+        let at = d.sketch.point(p).unwrap() * 1e3;
+        let own = d.texts[0].box_points.iter().map(|q| d.sketch.point(EntityId(*q)).unwrap() * 1e3).collect::<Vec<_>>();
+        assert!((at.y - 24.5207).abs() < 0.01 && (at.x - 73.5608).abs() < 0.3, "the point {at:?}, live (73.56, 24.52); the text's box {own:?}");
     }
 
     /// A text box started on the Origin, its second click straight above: no VERTICAL folds the box onto the Origin's
