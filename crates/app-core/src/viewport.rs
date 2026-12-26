@@ -296,6 +296,14 @@ fn edge_reach_px(scale: f32) -> f64 {
     EDGE_OVER_FACE_REACH * f64::from(scale) + 0.5
 }
 
+/// How far a pick reaches: the pick square's half, an edge over a face (straight across, and its line past the square),
+/// a sketch curve's line and the scan for it. `from_square`: a face under the pointer changes nothing.
+fn pick_reach(scale: f32, from_square: bool) -> (i32, f64, f64, f64, i32) {
+    let square = pick_radius_px(scale);
+    let (over_face, line) = if from_square { (f64::from(square), f64::INFINITY) } else { (edge_reach_px(scale), EDGE_OVER_FACE_EXACT / f64::from(scale)) };
+    (square, over_face, line, LINE_EXACT, (LINE_EXACT * f64::from(scale)).ceil() as i32)
+}
+
 /// Onshape's pre-highlight with "reduce mouse hover highlight" (on for
 /// accounts, live "nav2 pre-highlight"): `PREHIGHLIGHT_SPEED_THRESHOLD`
 /// (device px/ms), `PAUSED_MOUSE_PREHIGHLIGHT_TIMEOUT_MULTIPLIER`, `_MAX_MS`.
@@ -726,6 +734,8 @@ pub struct Viewport {
     pub label_yields: Option<LabelYields>,
     /// Which pick ids are edges and faces: over a face an edge is taken from [`EDGE_OVER_FACE_REACH`] px.
     pub pick_class: Arc<dyn Fn(u32) -> noshape_render::PickClass + Send + Sync>,
+    /// An edge over a face is taken from the pick square only, as over the background: no face can be picked there.
+    pub edges_from_square: bool,
     /// Each pick id's body (0 for none): an edge reaches no further over another body's face.
     pub pick_body: Arc<dyn Fn(u32) -> u32 + Send + Sync>,
     /// Each edge pick id's exact distance from the pointer: of edges meeting under it, the clearly nearest is taken.
@@ -1061,6 +1071,7 @@ impl Viewport {
             pick_priority: Arc::new(|_| 0),
             label_yields: None,
             pick_class: Arc::new(|_| noshape_render::PickClass::Other),
+            edges_from_square: false,
             pick_body: Arc::new(|_| 0),
             pick_edge_distance: Arc::new(|_, _, _, _| None),
             pick_same_edge: Arc::new(|id| id),
@@ -1871,7 +1882,7 @@ impl Viewport {
             size: self.size(),
             radius: self.scene_radius(),
             scale: f64::from(self.scale),
-            reach: (pick_radius_px(self.scale), edge_reach_px(self.scale), EDGE_OVER_FACE_EXACT / f64::from(self.scale), LINE_EXACT, (LINE_EXACT * f64::from(self.scale)).ceil() as i32),
+            reach: pick_reach(self.scale, self.edges_from_square),
         }
     }
 
@@ -4301,6 +4312,27 @@ mod press_tests {
 #[cfg(test)]
 mod front_pick_tests {
     use super::*;
+
+    /// Live2 hm1225-edgebox2 (32 places, no tool and Dimension alike): in a sketch a block's edge is taken over its face
+    /// from 5 px of its pixel, not from 6, straight across and up; with faces to pick, from 6.
+    #[::core::prelude::v1::test]
+    fn in_a_sketch_an_edge_reaches_no_farther_over_its_face_than_the_pick_square() {
+        use noshape_render::PickClass;
+        // 1: the edge in row (or column) 20, 2: the face past it.
+        for upright in [false, true] {
+            let ids = (0..41 * 41).map(|i| match if upright { i % 41 } else { i / 41 } { 20 => 1, n if n > 20 => 2, _ => 0 }).collect();
+            let buffer = PickBuffer { x0: 0, y0: 0, width: 41, height: 41, frame_width: 41, frame_height: 41, ids, samples: vec![], samples_with_planes: vec![], view_proj: None };
+            let taken = |off: i32, from_square: bool| {
+                let at = if upright { (20 + off, 20) } else { (20, 20 + off) };
+                let class = |id| if id == 1 { PickClass::Edge } else { PickClass::Face };
+                buffer.pick_reaching_exact(at, super::pick_reach(1.0, from_square), class, |_| 1, |id| if id == 1 { 2 } else { 1 }, |id| {
+                    (id == 1).then(|| (f64::from(off), 41.0, (f64::from(off) - 5.5).max(0.0)))
+                })
+            };
+            let reach = |from_square| (1..12).take_while(|off| taken(*off, from_square) == Some(1)).last();
+            assert_eq!((reach(true), reach(false)), (Some(5), Some(6)), "upright {upright}");
+        }
+    }
 
     /// Live2 hm1224-edgemid2 s487: two edges (or corners) of a block seen square on, one behind the other: whichever a
     /// pixel or the rounding favours, the pick is the front one; an edge that only crosses there keeps its own.

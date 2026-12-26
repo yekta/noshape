@@ -2186,6 +2186,10 @@ impl PartStudioView {
     /// when it changes).
     pub(super) fn sync_pick_filter(&mut self, cx: &mut Context<Self>) {
         let key = self.pick_kinds(cx);
+        let from_square = self.sketch.as_ref().is_some_and(|ed| matches!(ed.tool, crate::sketch_mode::Tool::Select | crate::sketch_mode::Tool::Dimension));
+        if self.viewport.read(cx).edges_from_square != from_square {
+            self.viewport.update(cx, |vp, _| vp.edges_from_square = from_square);
+        }
         // Live (behaviours "USER P0 11-17: sketch hover vs planes"): the open sketch's own plane never hovers.
         let own_plane = self.sketch.as_ref().and(self.edit.as_ref()).and_then(|e| e.dialog.read(cx).feature.params.query("sketchPlane").first().cloned())
             .filter(|r| matches!(r, Reference::Plane(_) | Reference::FeaturePlane(_) | Reference::ConstructionPlane { .. }));
