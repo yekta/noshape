@@ -242,7 +242,7 @@ impl Player {
             let kind = |c: &Value| data.as_ref().and_then(|s| s.sketch.constraint(noshape_sketch::ConstraintId(c.as_u64()? as u32))).map_or(String::new(), |k| format!("{:?}", k.kind));
             let near = d["glyphs"].as_array().into_iter().flatten().filter(|g| (n(&g[2]) + 10.0 - n(&d["at"][0])).hypot(n(&g[3]) + 10.0 - n(&d["at"][1])) < 45.0);
             let near: Vec<String> = near.map(|g| format!("{} {} of {} at {:.0},{:.0}", g[0], kind(&g[0]), g[1], n(&g[2]) - n(&d["at"][0]), n(&g[3]) - n(&d["at"][1]))).collect();
-            format!("on {} margin {} lit {} hover {} tiles {near:?}", d["glyphOn"], d["glyphMargin"], d["litConstraint"], d["sketchHover"])
+            format!("on {} margin {} lit {} hover {} pick {} at {} over {} tiles {near:?}", d["glyphOn"], d["glyphMargin"], d["litConstraint"], d["sketchHover"], d["sketchPick"], d["sketchPoint"], d["hover"])
         })
     }
 

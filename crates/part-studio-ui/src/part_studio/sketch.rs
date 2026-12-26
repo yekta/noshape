@@ -992,11 +992,14 @@ impl PartStudioView {
         let ed = self.sketch.as_ref();
         let lit = ed.and_then(|ed| ed.hover_constraint);
         let (on, row) = self.glyph_under(p);
+        let (ro, rd) = self.viewport.read(cx).ray(p);
+        let hit = ed.and_then(|ed| ed.plane_point(ro, rd));
+        let reach = hit.and_then(|q| self.sketch_reach_pick(q, cx));
         serde_json::json!({
             "at": [p.x, p.y],
             "glyphs": self.ui.glyph_boxes.iter().map(|(c, e, x, y)| serde_json::json!([c.0, e.0, x, y])).collect::<Vec<_>>(),
             "glyphOn": on.map(|c| c.0), "glyphRow": row, "glyphMargin": self.glyph_margin_under(p, lit).map(|c| c.0),
-            "sketchHover": ed.and_then(|ed| ed.hover).map(|e| e.0), "litConstraint": lit.map(|c| c.0),
+            "sketchHover": ed.and_then(|ed| ed.hover).map(|e| e.0), "sketchPick": reach.map(|e| e.0), "sketchPoint": hit.map(|q| [q.x, q.y]), "litConstraint": lit.map(|c| c.0),
             "sketchSelection": ed.map(|ed| ed.selection.iter().map(|e| e.0).collect::<Vec<_>>()),
             "selectedConstraints": ed.map(|ed| ed.selected_constraints.iter().map(|c| c.0).collect::<Vec<_>>()),
             "hover": format!("{:?}", self.hover),
