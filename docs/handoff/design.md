@@ -2,6 +2,11 @@
 
 ## STATE 2026-12-26 09:29 UTC (newest; wins over what follows)
 
+- **09:58: all four Classic compares read** (1383 pictures alike): one real fault (split tools' menu outline in dark, fixed). Small
+  rest = clock, random ids, blinking caret; three assembly scenes differ by the first zoom. Screens now `f65ef48dd7`.
+  Running: unit `design-cmp6` (cmp6.sh: waits for the new ring6 build, then replays pr1/pr2.txt, 54 names -> r1.out, r2.out),
+  x1 (ymini, third run; second failed on a private function and a stale vendored file), x2 (ymini2). All clean -> land.
+  The paragraphs below about x1/x2, the compares and spark's folder are older than this one.
 - **Screens** = `5966dbc54d` (`aa0ebfc272` + the tool menu's outline) (`agent/design-screens`, `parked/design-screens`, `frozen`) = `e544906a6d` + two commits: Constraint
   manager and Profile inspector as wide as the sketch's dialog (`card_width`; before, a label ran out of the card), sketch
   dimension's tolerance card (`tolerance_card`), Insert DXF / image in line (`form_top`), Variable Studio's type arrow centred,
