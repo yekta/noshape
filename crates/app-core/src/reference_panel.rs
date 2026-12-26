@@ -191,7 +191,7 @@ impl ReferencePanel {
 fn row<F: Fn(&ClickEvent, &mut Window, &mut App) + 'static>(i: usize, r: ReferenceRow, selective: bool, on: &impl Fn(ReferenceAct) -> F, cx: &App) -> AnyElement {
     let (box_name, graph_name) = (r.name.clone(), r.name.clone());
     h_flex()
-        .h(px(40.))
+        .h(noshape_ui::lg(40.))
         .my(noshape_ui::spaced(2.))
         .flex_none()
         .when(selective, |d| {

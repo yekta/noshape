@@ -147,8 +147,8 @@ pub fn show(page: Page, cx: &mut App) {
         }
     }
     let options = WindowOptions {
-        window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, size(px(1280.), px(900.)), cx))),
-        window_min_size: Some(size(px(900.), px(560.))),
+        window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, noshape_ui::length::page_window(), cx))),
+        window_min_size: Some(noshape_ui::length::least_window()),
         #[cfg(target_os = "linux")]
         window_decorations: Some(WindowDecorations::Client),
         app_id: Some("dev.noshape.noshape".into()),
@@ -833,7 +833,7 @@ impl PreferencesView {
         let ok = div()
             .id("kb-edit-ok")
             .map(|d| crate::ui_script::mark(d, || "button:Keyboard shortcuts › Confirm".into()))
-            .w(px(28.))
+            .w(noshape_ui::length::slot_lg())
             .h(noshape_ui::item_height(25.))
             .flex()
             .items_center()
@@ -961,8 +961,8 @@ impl PreferencesView {
                 .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| this.close_edit(cx)))
                 .child(h_flex().absolute().top(noshape_ui::spaced(10.)).right(noshape_ui::spaced(14.)).gap(noshape_ui::room(8.)).child(ok).child(close))
                 .child(div().h(noshape_ui::item_height(30.)).flex().justify_center().items_center().text_size(px(20.)).text_color(pal.text).child(format!("Edit shortcut: {}", entry.name)))
-                .child(div().mt(noshape_ui::room(3.)).h(px(20.)).flex().justify_center().items_center().text_size(noshape_ui::text_step(14.7)).text_color(pal.text).when(!disable, |d| d.child("Press desired key combination and confirm")))
-                .child(h_flex().mt(noshape_ui::room(22.)).justify_center().child(div().w(px(24.))).child(field).child(info))
+                .child(div().mt(noshape_ui::room(3.)).h(noshape_ui::xs(20.)).flex().justify_center().items_center().text_size(noshape_ui::text_step(14.7)).text_color(pal.text).when(!disable, |d| d.child("Press desired key combination and confirm")))
+                .child(h_flex().mt(noshape_ui::room(22.)).justify_center().child(div().w(noshape_ui::spaced(24.))).child(field).child(info))
                 .children(echo)
                 .children(alert)
                 .child(footer)

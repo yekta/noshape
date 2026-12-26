@@ -669,7 +669,7 @@ impl DrawingEditor {
         if !unitless && !matches!(f.kind, FieldKind::Text) && crate::ui_script::active() {
             self.drawing_props.rec_pending.borrow_mut().push((if self.drawing.units_mm { "mm" } else { "in" }.into(), false));
         }
-        let unit = (!unitless).then(|| div().w(px(24.)).flex_none().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_primary()).opacity(noshape_ui::muted(0.65)).flex().justify_center().child(if self.drawing.units_mm { "mm" } else { "in" }));
+        let unit = (!unitless).then(|| div().w(noshape_ui::length::slot_md()).flex_none().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_primary()).opacity(noshape_ui::muted(0.65)).flex().justify_center().child(if self.drawing.units_mm { "mm" } else { "in" }));
         let k = unit_k(f.kind, !self.drawing.units_mm);
         match f.kind {
             FieldKind::Dropdown => {
@@ -687,7 +687,7 @@ impl DrawingEditor {
                     let ed = ed.clone();
                     div()
                         .id(SharedString::from(format!("dp-wt-dd-{i}")))
-                        .w(px(20.))
+                        .w(noshape_ui::length::slot_sm())
                         .h(noshape_ui::md(23.))
                         .pr(noshape_ui::spaced(6.))
                         .flex()
@@ -764,7 +764,7 @@ impl DrawingEditor {
                 let arrow = |id: String, up: bool| {
                     let step = step.clone();
                     let glyph = crate::os_ui::glyph(if up { SELECT_CARET_UP } else { SELECT_CARET }, 8., gpui_kit::rgb_static(0x777777));
-                    div().id(SharedString::from(id)).absolute().right_0().top(px(if up { 0. } else { 12.5 })).h(px(12.5)).w(px(20.)).cursor_pointer().child(div().absolute().right(noshape_ui::spaced(6.)).top(px(if up { 5.5 } else { -1.5 })).child(glyph)).on_click(move |_, window, cx| step(up, window, cx))
+                    div().id(SharedString::from(id)).absolute().right_0().top(px(if up { 0. } else { 12.5 })).h(px(12.5)).w(noshape_ui::length::slot_sm()).cursor_pointer().child(div().absolute().right(noshape_ui::spaced(6.)).top(px(if up { 5.5 } else { -1.5 })).child(glyph)).on_click(move |_, window, cx| step(up, window, cx))
                 };
                 let (step_up, step_dn) = (step.clone(), step.clone());
                 let boxed = div()
@@ -965,7 +965,7 @@ impl DrawingEditor {
                         .absolute()
                         .top(px(26.))
                         .left_0()
-                        .w(px(28.))
+                        .w(noshape_ui::length::slot_lg())
                         .bg(noshape_ui::role::surface_panel())
                         .border_1()
                         .border_color(noshape_ui::role::border_field())

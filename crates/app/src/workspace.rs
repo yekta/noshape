@@ -2218,7 +2218,7 @@ impl Workspace {
             div()
                 .id(if left { "tab-scroll-left" } else { "tab-scroll-right" })
                 .map(|d| noshape_app_core::ui_script::mark(d, move || if left { "button:Scroll left".into() } else { "button:Scroll right".into() }))
-                .w(px(24.))
+                .w(noshape_ui::length::slot_md())
                 .h(px(crate::ui::tab_bar_h()))
                 .flex_none()
                 .flex()
@@ -3033,7 +3033,7 @@ impl Workspace {
                         this.toggle_fs_notices(window, cx);
                     }
                 }))
-                .h(px(32.))
+                .h(noshape_ui::md(32.))
                 .px(noshape_ui::spaced(6.))
                 .rounded(px(noshape_ui::t().radius.control))
                 .map(|d| noshape_ui::focus_ring(d, &self.notices_focus, noshape_ui::shadow_ring(noshape_ui::role::accent_fill(), 1.5)))

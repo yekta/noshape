@@ -1189,7 +1189,7 @@ impl PartStudioView {
                         .child(
                             div()
                                 .id(SharedString::from(format!("{id}-x-{i}")))
-                                .w(px(20.))
+                                .w(noshape_ui::length::slot_sm())
                                 .flex()
                                 .justify_center()
                                 .cursor_pointer()
@@ -1276,7 +1276,7 @@ impl PartStudioView {
                     h_flex()
                         .h(noshape_ui::md(26.))
                         .text_size(noshape_ui::text_step(12.))
-                        .child(div().w(px(28.)).text_color(pal.text_muted).child(label))
+                        .child(div().w(noshape_ui::length::slot_lg()).text_color(pal.text_muted).child(label))
                         .child(h_flex().flex_1().h(noshape_ui::xs(22.)).justify_end().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle())).text_size(noshape_ui::text_step(13.33)).text_color(pal.text).child(v)),
                 );
             }
@@ -1442,7 +1442,7 @@ impl PartStudioView {
                 body = body.child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Environment")).child(
                     h_flex()
                         .id("at-env")
-                        .h(px(28.))
+                        .h(noshape_ui::sm(28.))
                         .px(noshape_ui::spaced(6.))
                         .gap(noshape_ui::spaced(6.))
                         .border_1()

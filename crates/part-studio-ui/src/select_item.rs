@@ -857,7 +857,7 @@ impl SelectItemPanel {
                                     cx.notify();
                                 })),
                         )
-                        .child(div().w(px(20.)).h_full().flex().items_center().justify_center().child(crate::ui::menu_arrow("ui-caret-down", 10., noshape_ui::ink(gpui_kit::rgb(0x000000))))),
+                        .child(div().w(noshape_ui::length::slot_sm()).h_full().flex().items_center().justify_center().child(crate::ui::menu_arrow("ui-caret-down", 10., noshape_ui::ink(gpui_kit::rgb(0x000000))))),
                 );
             }
             out.push(r.on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -1106,7 +1106,7 @@ impl SelectItemPanel {
                 .border_1()
                 .border_color(noshape_ui::role::border_field())
                 .map(noshape_ui::input_box)
-                .child(crate::ui::input_with_placeholder(&search, "Search by name, folder, or configuration", cx).appearance(false).cleanable(true).text_size(noshape_ui::text_step(12.)).h(px(28.)).pl(noshape_ui::spaced(5.))),
+                .child(crate::ui::input_with_placeholder(&search, "Search by name, folder, or configuration", cx).appearance(false).cleanable(true).text_size(noshape_ui::text_step(12.)).h(noshape_ui::sm(28.)).pl(noshape_ui::spaced(5.))),
         );
         let user = title(Kind::Frames);
         let mut libraries = Vec::new();
@@ -1287,7 +1287,7 @@ impl SelectItemPanel {
                 .border_1()
                 .border_color(noshape_ui::role::border_field())
                 .map(noshape_ui::input_box)
-                .child(crate::ui::input_with_placeholder(&search, "Search by name, folder, or configuration", cx).appearance(false).cleanable(true).text_size(noshape_ui::text_step(12.)).h(px(28.)).pl(noshape_ui::spaced(5.))),
+                .child(crate::ui::input_with_placeholder(&search, "Search by name, folder, or configuration", cx).appearance(false).cleanable(true).text_size(noshape_ui::text_step(12.)).h(noshape_ui::sm(28.)).pl(noshape_ui::spaced(5.))),
         );
         let mut libraries = Vec::new();
         if self.frames_lib.is_some() {
@@ -1503,7 +1503,7 @@ impl SelectItemPanel {
                 .border_1()
                 .border_color(noshape_ui::role::border_control())
                 .map(noshape_ui::input_box)
-                .child(crate::ui::input_with_placeholder(&search, LIBRARY_SEARCH, cx).appearance(false).cleanable(true).text_size(noshape_ui::text_step(12.)).h(px(28.)).pl(noshape_ui::spaced(5.))),
+                .child(crate::ui::input_with_placeholder(&search, LIBRARY_SEARCH, cx).appearance(false).cleanable(true).text_size(noshape_ui::text_step(12.)).h(noshape_ui::sm(28.)).pl(noshape_ui::spaced(5.))),
         );
         let mut col = v_flex().flex_1().min_h_0().gap(noshape_ui::spaced(2.)).child(search_box).child(row("Library", library));
         let mut done_value: Option<String> = None;
@@ -1699,7 +1699,7 @@ impl SelectItemPanel {
                 .border_1()
                 .border_color(noshape_ui::role::border_field())
                 .map(noshape_ui::input_box)
-                .child(crate::ui::input_with_placeholder(&search, "Search by name, folder, or configuration", cx).appearance(false).cleanable(true).text_size(noshape_ui::text_step(12.)).h(px(28.)).pl(noshape_ui::spaced(5.))),
+                .child(crate::ui::input_with_placeholder(&search, "Search by name, folder, or configuration", cx).appearance(false).cleanable(true).text_size(noshape_ui::text_step(12.)).h(noshape_ui::sm(28.)).pl(noshape_ui::spaced(5.))),
         );
         let rows = hits.iter().map(|h| LibraryRow { name: h.name.clone(), root: h.root.clone(), crumbs: h.crumbs.clone(), thumb: self.thumbs.get(&h.key).cloned(), icon: "form" }).collect();
         let results = library_results("sel-form-results", &query, rows, (self.lib_hit, 33., 330.), cx, move |this, i, cx| this.jump_form(hits[i].clone(), cx));
@@ -2142,9 +2142,9 @@ impl SelectItemPanel {
                 .text_size(noshape_ui::text_step(12.))
                 .border_b_1()
                 .border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
-                .child(v_flex().items_center().child(div().size(px(9.)).rounded(noshape_ui::round()).border_2().border_color(pal.text)).child(div().w(px(2.)).h(px(5.)).bg(pal.text)))
+                .child(v_flex().items_center().child(div().size(noshape_ui::dot(9.)).rounded(noshape_ui::round()).border_2().border_color(pal.text)).child(div().w(px(2.)).h(px(5.)).bg(pal.text)))
                 .child("Workspace")
-                .child(div().ml(noshape_ui::spaced(6.)).w(px(8.)).h(px(14.)).relative().flex().items_center().justify_center().child(div().absolute().left(noshape_ui::spaced(3.)).top_0().bottom_0().w(px(2.)).bg(pal.text)).child(div().size(px(7.)).rounded(noshape_ui::round()).bg(pal.text)))
+                .child(div().ml(noshape_ui::spaced(6.)).w(px(8.)).h(px(14.)).relative().flex().items_center().justify_center().child(div().absolute().left(noshape_ui::spaced(3.)).top_0().bottom_0().w(px(2.)).bg(pal.text)).child(div().size(noshape_ui::dot(7.)).rounded(noshape_ui::round()).bg(pal.text)))
                 .child("Version"),
         );
         let main_on = d.version.is_none();
@@ -2230,7 +2230,7 @@ impl SelectItemPanel {
                         .border_1()
                         .border_color(noshape_ui::role::border_field())
                         .map(noshape_ui::input_box)
-                        .child(crate::ui::input_with_placeholder(&url, placeholder, cx).appearance(false).cleanable(true).text_size(noshape_ui::text_step(12.)).h(px(28.)).pl(noshape_ui::spaced(6.))),
+                        .child(crate::ui::input_with_placeholder(&url, placeholder, cx).appearance(false).cleanable(true).text_size(noshape_ui::text_step(12.)).h(noshape_ui::sm(28.)).pl(noshape_ui::spaced(6.))),
                 )
                 .child(
                     div()
@@ -2630,7 +2630,7 @@ impl Render for SelectItemPanel {
                             .border_1()
                             .border_color(noshape_ui::role::border_field())
                             .map(noshape_ui::input_box)
-                            .child(crate::ui::input_with_placeholder(&search, search_placeholder, cx).appearance(false).cleanable(true).text_size(noshape_ui::text_step(12.)).h(px(28.)).pl(noshape_ui::spaced(5.))),
+                            .child(crate::ui::input_with_placeholder(&search, search_placeholder, cx).appearance(false).cleanable(true).text_size(noshape_ui::text_step(12.)).h(noshape_ui::sm(28.)).pl(noshape_ui::spaced(5.))),
                     ),
                 );
                 // At a version with later changes: the blue box (live 604, 627b).

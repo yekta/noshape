@@ -442,7 +442,7 @@ impl DrawingEditor {
                 div().debug_selector(move || menu_sel.clone()).on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation()).child(
                     Button::new(SharedString::from(menu_id.clone()))
                         .ghost()
-                        .w(px(20.))
+                        .w(noshape_ui::length::slot_sm())
                         .h(noshape_ui::md(28.))
                         .rounded_l(gpui_kit::px(0.))
                         .rounded_r(noshape_ui::corner(0.))
@@ -1369,7 +1369,7 @@ impl DrawingEditor {
                 noshape_ui::drawing_bar(30., 4.)
                     .border_b_1().border_color(noshape_ui::paint(noshape_ui::t().drawing_dialog.line))
                     .child(noshape_ui::drawing_title(self.chooser_title()))
-                    .child(div().id("dr-chooser-close").debug_selector(|| "dr-chooser-close".into()).map(|d| if noshape_ui::floating() { noshape_ui::drawing_cancel(d) } else { d.relative().top(noshape_ui::hairline()).left(-noshape_ui::hairline()).w(px(28.)).h(noshape_ui::md(27.)).flex().items_center().justify_center() }).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("panel-close", 24., noshape_ui::role::text_hint()))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .child(div().id("dr-chooser-close").debug_selector(|| "dr-chooser-close".into()).map(|d| if noshape_ui::floating() { noshape_ui::drawing_cancel(d) } else { d.relative().top(noshape_ui::hairline()).left(-noshape_ui::hairline()).w(noshape_ui::length::slot_lg()).h(noshape_ui::md(27.)).flex().items_center().justify_center() }).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("panel-close", 24., noshape_ui::role::text_hint()))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         (this.chooser.composite, this.chooser.bom) = (false, false);
                         this.close_studio_chooser();
                         this.insert.chooser = None;

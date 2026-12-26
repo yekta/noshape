@@ -436,7 +436,7 @@ impl Render for FsSearchPane {
             .child(
                 div()
                     .id("fss-toggle")
-                    .w(px(24.))
+                    .w(noshape_ui::length::slot_md())
                     .flex_none()
                     .cursor_pointer()
                     .child(crate::ui::fold_arrow(self.replace_open, os::glyph(if self.replace_open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 18., pal.text)))
@@ -481,7 +481,7 @@ impl Render for FsSearchPane {
             };
             let empty = self.groups.is_empty();
             h_flex()
-                .h(px(40.))
+                .h(noshape_ui::lg(40.))
                 .pl(noshape_ui::spaced(40.))
                 .pr(noshape_ui::room(8.))
                 .gap(noshape_ui::room(8.))

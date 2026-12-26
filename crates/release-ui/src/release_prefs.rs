@@ -209,7 +209,7 @@ impl Render for WatermarksForm {
         let rows = self.inputs.iter().enumerate().map(|(i, st)| {
             h_flex()
                 .gap(noshape_ui::room(20.))
-                .h(px(48.))
+                .h(noshape_ui::xl(48.))
                 .child(div().w(px(230.)).flex().justify_end().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(rs::Watermarks::LABELS[i]))
                 .child(gpui_kit::base::input::input_frame(div().w(px(230.)).h(noshape_ui::item_height(34.)).border_1().rounded(noshape_ui::corner(4.)).border_color(noshape_ui::role::border_control()).flex().items_center().map(noshape_ui::input_box).child(Input::new(st).appearance(false).px(noshape_ui::room(10.)).text_size(noshape_ui::text_step(14.)))))
         });

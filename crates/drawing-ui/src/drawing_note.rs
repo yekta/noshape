@@ -572,9 +572,9 @@ impl DrawingEditor {
         let row4 = h_flex()
             .h(noshape_ui::md(28.))
             .child(div().w(px(85.)).pl(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).when(item.is_none(), |d| d.opacity(noshape_ui::greyed(0.5))).child(flag_box))
-            .child(div().w(px(14.)))
+            .child(div().w(noshape_ui::spaced(14.)))
             .child(with_menu(shape_sel, "note-flag-shape", flag_on, true, shapes))
-            .child(div().w(px(15.)))
+            .child(div().w(noshape_ui::spaced(15.)))
             .child(with_menu(size_sel, "note-flag-size", flag_on, true, sizes));
 
         // The text and its ruler are edited in place on the sheet

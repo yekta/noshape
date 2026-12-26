@@ -134,10 +134,11 @@ fn count(source: &str, counts: &mut Counts) {
     }
 }
 
+/// Tests, and the scenes a speed run measures: no user sees them.
 fn is_test_file(path: &Path) -> bool {
     path.components().any(|part| {
         let part = part.as_os_str().to_string_lossy();
-        part.trim_end_matches(".rs").split('_').any(|word| matches!(word, "test" | "tests"))
+        part.trim_end_matches(".rs").split('_').any(|word| matches!(word, "test" | "tests" | "bench"))
     })
 }
 

@@ -258,7 +258,7 @@ impl DrawingEditor {
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(Self::dialog_header("Image properties", true, |t, cx| t.cancel_panel(cx), |t, cx| t.cancel_panel(cx), ("dr-panel-check", "dr-panel-x"), cx))
-                .child(div().h(px(4.)))
+                .child(div().h(noshape_ui::spaced(4.)))
                 .children(body)
                 .into_any_element(),
         )

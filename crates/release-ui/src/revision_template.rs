@@ -143,7 +143,7 @@ pub fn template_list(t: &RevisionTemplate, on_saved: OnSaved, cx: &App) -> AnyEl
                 .map(edit_look)
                 .on_click(move |_, window, cx| open_editor(template.clone(), on_saved.clone(), window, cx)),
         );
-    v_flex().pt(noshape_ui::room(14.)).child(label).child(v_flex().map(|d| if noshape_ui::floating() { d.w_full() } else { d.w(px(1000.)) }).mt(noshape_ui::room(8.)).mb(noshape_ui::room(25.)).child(header).child(row)).into_any_element()
+    v_flex().pt(noshape_ui::room(14.)).child(label).child(v_flex().map(|d| if noshape_ui::floating() { d.w_full() } else { d.w(noshape_ui::length::page()) }).mt(noshape_ui::room(8.)).mb(noshape_ui::room(25.)).child(header).child(row)).into_any_element()
 }
 
 /// The editor: "Edit revision table template".

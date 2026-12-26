@@ -350,7 +350,7 @@ impl OsSelect {
             };
             noshape_ui::dropdown_row(div().id(row), on)
                 .map(|d| crate::ui_script::mark(d, || format!("list_row:{name}")))
-                .when(pictured, |d| d.h(px(40.)).pl(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(8.)).child(div().w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).flex_none().children(picture.map(img_element))))
+                .when(pictured, |d| d.h(noshape_ui::lg(40.)).pl(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(8.)).child(div().w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).flex_none().children(picture.map(img_element))))
                 .text_size(px(noshape_ui::t().font.size.body))
                 .child(text)
                 .on_hover(cx.listener(move |this, h: &bool, _, cx| {

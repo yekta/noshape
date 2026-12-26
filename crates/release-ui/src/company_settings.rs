@@ -62,8 +62,8 @@ pub fn show(section: Section, cx: &mut App) {
         }
     }
     let options = WindowOptions {
-        window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, size(px(1280.), px(900.)), cx))),
-        window_min_size: Some(size(px(900.), px(560.))),
+        window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, noshape_ui::length::page_window(), cx))),
+        window_min_size: Some(noshape_ui::length::least_window()),
         #[cfg(target_os = "linux")]
         window_decorations: Some(WindowDecorations::Client),
         app_id: Some("dev.noshape.noshape".into()),

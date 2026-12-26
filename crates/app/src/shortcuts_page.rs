@@ -31,7 +31,7 @@ pub struct ShortcutsPage {
 /// tab has the browser window's size, behaviours "icons2 (10-23) keyboard
 /// shortcuts POP-OUT page"), else 1280 × 900.
 pub fn page_size(opener: Option<Size<Pixels>>) -> Size<Pixels> {
-    opener.filter(|s| s.width > px(0.) && s.height > px(0.)).unwrap_or(size(px(1280.), px(900.)))
+    opener.filter(|s| s.width > px(0.) && s.height > px(0.)).unwrap_or(noshape_ui::length::page_window())
 }
 
 /// Opens the page at the opener window's size, or brings an open one to the

@@ -366,7 +366,7 @@ impl VariableStudioView {
             .child(
                 div()
                     .id(SharedString::from(format!("vcfg-fold-{iid}")))
-                    .w(px(12.))
+                    .w(noshape_ui::length::slot_xs())
                     .cursor_pointer()
                     .child(crate::ui::glyph(if folded { "ui-chevron-right" } else { "ui-chevron-down" }, 10., pal.text))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {

@@ -209,7 +209,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                 .child(
                     h_flex()
                         .gap(noshape_ui::spaced(6.))
-                        .child(div().size(px(7.)).flex_none().rounded(noshape_ui::round()).when(n.unread, |d| d.bg(blue)))
+                        .child(div().size(noshape_ui::dot(7.)).flex_none().rounded(noshape_ui::round()).when(n.unread, |d| d.bg(blue)))
                         .child(crate::ui::fold_arrow(n.open, crate::ui::glyph(if n.open { "ui-caret-down" } else { "ui-caret-right" }, 9., pal.text)))
                         .when(n.failed, |d| d.child(div().size(noshape_ui::length::glyph_md()).flex_none().rounded(noshape_ui::round()).bg(gpui_kit::rgb(0xd9534f)).flex().items_center().justify_center().text_size(noshape_ui::text_step(10.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff))).child("i")))
                         .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(crate::ui::user_text(n.title.clone())))
@@ -269,7 +269,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
     }
     v_flex()
         .id("notifications-panel")
-        .w(px(360.))
+        .w(noshape_ui::length::panel())
         .h(px(420.))
         .bg(pal.panel)
         .border_1()
@@ -280,7 +280,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
         .occlude()
         .child(
             h_flex()
-                .h(px(40.))
+                .h(noshape_ui::lg(40.))
                 .flex_none()
                 .px(noshape_ui::spaced(10.))
                 .joined()

@@ -809,7 +809,7 @@ impl Render for TabManager {
                     .child(key("↑"))
                     .child(key("↓"))
                     .child("to navigate")
-                    .child(div().w(px(10.)))
+                    .child(div().w(noshape_ui::spaced(10.)))
                     .child(key("↵"))
                     .child("to open")
                     .child(div().flex_1())

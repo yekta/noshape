@@ -641,7 +641,7 @@ impl DrawingEditor {
                 // inserting: Insert + the drawing's suitable sources.
                 // Live 2132: Document:, Workspace:, Reference: "BOM : <assembly>" with its "In progress" badge.
                 .when(editing, |v| {
-                    v.child(div().h(px(4.))).child(row("Document:", value().child(crate::ui::user_text(doc_name.clone())).into_any_element()))
+                    v.child(div().h(noshape_ui::spaced(4.))).child(row("Document:", value().child(crate::ui::user_text(doc_name.clone())).into_any_element()))
                         .child(row("Workspace:", value().child(ws_name.clone()).into_any_element()))
                         // The source's icon and link, its "In progress" pill on the line below.
                         .child(row(

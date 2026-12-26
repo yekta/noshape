@@ -508,7 +508,7 @@ impl Render for AddItemsDialog {
         // their icon.
         let thumbs = self.thumbs.clone();
         let picture = |it: &ReleaseItem, w: f32, icon: &'static str, cx: &mut Context<Self>| -> AnyElement {
-            let slot = div().w(px(w)).h(px(40.)).flex_none().flex().items_center().justify_center();
+            let slot = div().w(px(w)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center();
             match thumbs.get(&crate::release_thumbs::key(it)) {
                 Some(im) => slot.child(img(ImageSource::Render(im.clone())).w(px(w)).h(px(40.)).object_fit(ObjectFit::Contain)).into_any_element(),
                 None if matches!(it.kind, ItemKind::Part | ItemKind::Assembly | ItemKind::Drawing) => slot
@@ -1729,7 +1729,7 @@ impl ReleaseDialog {
                         cx.notify();
                     }))
                 });
-            let menu = v_flex().when(!noshape_ui::floating(), |d| d.mt(noshape_ui::spaced(32.))).w(px(380.)).bg(pal.panel).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(3.)).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_menu).child(row);
+            let menu = v_flex().when(!noshape_ui::floating(), |d| d.mt(noshape_ui::spaced(32.))).w(noshape_ui::length::form()).bg(pal.panel).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(3.)).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_menu).child(row);
             let menu = deferred(anchored().child(menu)).with_priority(2);
             if noshape_ui::floating() { crate::ui::popup_anchor().child(menu).into_any_element() } else { menu.into_any_element() }
         });
@@ -1973,7 +1973,7 @@ impl Render for ReleaseDialog {
         // "N item(s) needs attention" (toggles the problem filter).
         let unchanged = self.rows.iter().any(|r| r.since == Some(SinceRelease::Unchanged) && !r.item.reverted);
         let header = h_flex()
-            .h(px(40.))
+            .h(noshape_ui::lg(40.))
             .flex_none()
             .border_b_1()
             .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
@@ -2341,7 +2341,7 @@ impl Render for ReleaseDialog {
                     d.child(
                         div()
                             .id(SharedString::from(format!("rel-gen-{i}")))
-                            .w(px(28.))
+                            .w(noshape_ui::length::slot_lg())
                             .h_full()
                             .flex_none()
                             .flex()
@@ -2520,7 +2520,7 @@ impl Render for ReleaseDialog {
             .pb(noshape_ui::room(14.))
             .child(
                 v_flex()
-                    .w(px(380.))
+                    .w(noshape_ui::length::form())
                     .gap(noshape_ui::room(4.))
                     // Live (review-release, review-pending-as-approver): a review has no Release name field.
                     .when(self.mode != Mode::Review, |d| d.child(label(name_label.clone(), true, name_empty)))
@@ -2575,7 +2575,7 @@ impl Render for ReleaseDialog {
                         }))))
                     }),
             )
-            .child(v_flex().w(px(380.)).ml(noshape_ui::room(24.)).gap(noshape_ui::room(4.)).child(self.people_field(true, read_only, cx)).child(div().pt(noshape_ui::room(6.)).child(self.people_field(false, read_only, cx))));
+            .child(v_flex().w(noshape_ui::length::form()).ml(noshape_ui::room(24.)).gap(noshape_ui::room(4.)).child(self.people_field(true, read_only, cx)).child(div().pt(noshape_ui::room(6.)).child(self.people_field(false, read_only, cx))));
         // Company settings › Release management › "Require an approver in the Release dialog".
         let approver_missing = self.mode == Mode::Release && settings.require_approver && self.approvers.is_empty();
         let fields_blocked = attention > 0 || name_empty || (self.mode == Mode::Release && notes_required && notes_empty);
@@ -2910,7 +2910,7 @@ impl Render for ReleaseDialog {
                         .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
                         .child(
                             h_flex()
-                                .h(px(40.))
+                                .h(noshape_ui::lg(40.))
                                 .px(noshape_ui::room(10.))
                                 .gap(noshape_ui::room(8.))
                                 .child(div().id("rel-props-back").map(|d| crate::ui_script::mark(d, || "button:Back to Release properties".into())).cursor_pointer().text_size(noshape_ui::text_step(18.)).text_color(pal.text).child("←").tooltip(crate::ui::tooltip("Back to Release properties")).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -3380,7 +3380,7 @@ pub fn open_revision_history(doc: Entity<DocModel>, part_number: String, window:
                     .items_start()
                     .gap_3()
                     .py(noshape_ui::room(10.))
-                    .child(div().w(px(24.)).pt(noshape_ui::room(2.)).child(mark))
+                    .child(div().w(noshape_ui::length::slot_md()).pt(noshape_ui::room(2.)).child(mark))
                     .child(
                         v_flex()
                             .flex_1()

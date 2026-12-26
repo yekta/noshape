@@ -317,8 +317,8 @@ pub fn open_branch_window(path: PathBuf, branch: noshape_store::BranchId, gpu: G
 /// with `tab` active. The document stays registered to its first window.
 pub fn open_tab_window(doc: Entity<doc_model::DocModel>, tab: noshape_model::document::TabId, gpu: Gpu, cx: &mut App) -> anyhow::Result<()> {
     let options = WindowOptions {
-        window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, size(px(1440.), px(900.)), cx))),
-        window_min_size: Some(size(px(900.), px(560.))),
+        window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, noshape_ui::length::document_window(), cx))),
+        window_min_size: Some(noshape_ui::length::least_window()),
         #[cfg(target_os = "linux")]
         window_decorations: Some(WindowDecorations::Client),
         app_id: Some("dev.noshape.noshape".into()),
@@ -336,8 +336,8 @@ pub fn open_tab_window(doc: Entity<doc_model::DocModel>, tab: noshape_model::doc
 
 fn document_window_options(cx: &App) -> WindowOptions {
     WindowOptions {
-        window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, size(px(1440.), px(900.)), cx))),
-        window_min_size: Some(size(px(900.), px(560.))),
+        window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, noshape_ui::length::document_window(), cx))),
+        window_min_size: Some(noshape_ui::length::least_window()),
         #[cfg(target_os = "linux")]
         window_decorations: Some(WindowDecorations::Client),
         app_id: Some("dev.noshape.noshape".into()),

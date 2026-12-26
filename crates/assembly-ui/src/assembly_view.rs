@@ -5040,7 +5040,7 @@ impl AssemblyView {
             bar = bar.child(sep()).child(self.render_toolset(set, tools, ids, pos >= collapse_from, cx));
         }
         let bar = bar
-            .child(div().w(px(10.)))
+            .child(div().w(noshape_ui::spaced(10.)))
             .when(!prefs.hide_search, |d| {
                 d.child(crate::ui::search_tools_toggle("asm-search", self.ui.tool_search.is_some()).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                     if this.ui.tool_search.is_some() {
@@ -5237,7 +5237,7 @@ impl AssemblyView {
             .child(
                 div()
                     .id(SharedString::from(format!("exp-{}", path.iter().map(|i| i.0.to_string()).collect::<Vec<_>>().join("-"))))
-                    .w(px(12.))
+                    .w(noshape_ui::length::slot_xs())
                     .when(has_children, |d| {
                         d.child(crate::ui::glyph(if expanded { "expander-down" } else { "expander-right" }, 14., pal.icon_tertiary)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if !this.expanded.remove(&p2) {
@@ -5485,7 +5485,7 @@ impl AssemblyView {
                 .text_size(px(crate::ui::ROW_TEXT))
                 .text_color(pal.text)
                 .hover(|d| d.bg(pal.row_hover))
-                .child(div().w(px(12.)).when_some(caret, |d, open| {
+                .child(div().w(noshape_ui::length::slot_xs()).when_some(caret, |d, open| {
                     d.child(crate::ui::glyph(if open { "expander-down" } else { "expander-right" }, 14., pal.icon_tertiary))
                 }))
                 .when(!icon.is_empty(), |d| d.child(crate::ui::tree_icon(&icon, false, cx)))
@@ -5533,7 +5533,7 @@ impl AssemblyView {
                 .text_color(pal.text)
                 .cursor_pointer()
                 .hover(|d| d.bg(pal.row_hover))
-                .child(div().w(px(12.)).child(crate::ui::glyph(if open { "expander-down" } else { "expander-right" }, 14., pal.icon_tertiary)))
+                .child(div().w(noshape_ui::length::slot_xs()).child(crate::ui::glyph(if open { "expander-down" } else { "expander-right" }, 14., pal.icon_tertiary)))
                 .child(format!("Mate features ({})", sub.listed_mate_count()))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if !this.expanded.remove(&k2) {
@@ -6295,7 +6295,7 @@ impl AssemblyView {
         if let Some((kind, name)) = new_relation.clone() {
             mate_rows.push(
                 crate::ui::related_line(crate::ui::tree_row("rel-new", true))
-                    .child(div().w(px(12.)))
+                    .child(div().w(noshape_ui::spaced(12.)))
                     .child(crate::assets::icon(&icon_path(relation_icon(kind)), 14., cx))
                     .child(div().flex_1().truncate().font_weight(noshape_ui::bold()).child(crate::ui::user_text(name)))
                     .into_any_element(),
@@ -6341,7 +6341,7 @@ impl AssemblyView {
                     .debug_selector(|| if members.is_empty() { "group-new empty".into() } else { "group-new".into() })
                     .text_color(if members.is_empty() { pal.text_invalid } else { pal.text_faint })
                     .font_weight(noshape_ui::bold())
-                    .child(div().w(px(12.)))
+                    .child(div().w(noshape_ui::spaced(12.)))
                     .child(crate::assets::icon(&icon_path("group"), 14., cx))
                     .child(div().flex_1().truncate().child(crate::ui::user_text(name)))
                     .into_any_element()
@@ -6596,7 +6596,7 @@ impl AssemblyView {
                         div()
                             .id("mate-hud-solve")
                             .map(|d| crate::ui_script::mark(d, || "button:Solve full assembly".into()))
-                            .h(px(28.))
+                            .h(noshape_ui::sm(28.))
                             .px(noshape_ui::spaced(7.))
                             .flex()
                             .items_center()
@@ -6736,7 +6736,7 @@ impl AssemblyView {
                         .into_any_element()
                 });
                 let cfg_button = self.insert_config_button(s.tab, cx);
-                body = body.child(item_row(SharedString::from(format!("ins-ps-{}", s.tab)), 0., expander, "part-studio", self.insert_dialog_thumb(s.tab, None), s.name.clone(), cx).children(cfg_button.map(|b| h_flex().flex_none().child(b).child(div().w(px(4.))))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.insert_studio_parts(s2.clone(), cx))));
+                body = body.child(item_row(SharedString::from(format!("ins-ps-{}", s.tab)), 0., expander, "part-studio", self.insert_dialog_thumb(s.tab, None), s.name.clone(), cx).children(cfg_button.map(|b| h_flex().flex_none().child(b).child(div().w(noshape_ui::spaced(4.))))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.insert_studio_parts(s2.clone(), cx))));
                 if open && let Some(el) = self.render_insert_config(s.tab, cx) {
                     body = body.child(div().pl(noshape_ui::spaced(50.)).pr_2().child(el));
                 }
@@ -6772,7 +6772,7 @@ impl AssemblyView {
             for (tab, name) in list {
                 let n2 = name.clone();
                 let cfg_button = self.insert_config_button(tab, cx);
-                body = body.child(item_row(SharedString::from(format!("ins-asm-{tab}")), 0., None, "assembly", None, name, cx).children(cfg_button.map(|b| h_flex().flex_none().child(b).child(div().w(px(4.))))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.insert_assembly(tab, n2.clone(), cx))));
+                body = body.child(item_row(SharedString::from(format!("ins-asm-{tab}")), 0., None, "assembly", None, name, cx).children(cfg_button.map(|b| h_flex().flex_none().child(b).child(div().w(noshape_ui::spaced(4.))))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.insert_assembly(tab, n2.clone(), cx))));
                 // A configured assembly: its configuration inputs before inserting.
                 if let Some(el) = self.render_insert_config(tab, cx) {
                     body = body.child(div().pl(noshape_ui::spaced(40.)).pr_2().child(el));
@@ -7029,7 +7029,7 @@ impl AssemblyView {
             // Live 610–611: no count on Other documents' category list (612:
             // shown again once a document is open).
             .when(!(self.ui.insert_source == 1 && self.ui.insert_other_doc.as_ref().is_none_or(|d| d.graph)) && self.ui.insert_source != 2, |d| d.child(h_flex().debug_selector(|| "ins-inserted".into()).h(px(if noshape_ui::floating() { 28. } else { 22. })).pr(px(noshape_ui::side_room(4.))).justify_end().text_size(noshape_ui::text_step(13.33)).font_weight(noshape_ui::semibold()).child(format!("Inserted: {inserted}"))))
-            .when(self.ui.insert_source == 1 && self.ui.insert_other_doc.is_none(), |d| d.child(div().h(px(22.))))
+            .when(self.ui.insert_source == 1 && self.ui.insert_other_doc.is_none(), |d| d.child(div().h(noshape_ui::spaced(22.))))
             .child(
                 h_flex()
                     .h(noshape_ui::md(28.))
@@ -7172,7 +7172,7 @@ impl AssemblyView {
             .child(div().id("rel-type-field").tooltip(crate::ui::tooltip("Relation type")).child(select))
             // The Mate(s) field is active while the dialog is open.
             .child(div().px(noshape_ui::inset(3.)).pt(noshape_ui::spaced(5.)).child(crate::os_ui::query_box("rel-mates", "Mate(s)", true, rows)))
-            .child(div().h(px(5.)))
+            .child(div().h(noshape_ui::spaced(5.)))
             .child(value)
             // Live dom/dialog-relation-*: the help ? at the right of the
             // Reverse direction row, 3 px above its bottom.

@@ -3019,7 +3019,7 @@ impl PartStudioView {
             .child(play)
             // Live's glyphs: a 12 × 8 tick, a 10 × 10 cross.
             .child(btn("pr-exit", 0x009400, ("dialog-ok", 18.), "Regenerate features and exit", 1, cx))
-            .child(div().w(px(8.)).flex_none())
+            .child(div().w(noshape_ui::spaced(8.)).flex_none())
             .child(btn("pr-discard", 0xffffff, ("dialog-cancel", 22.), "Discard unregenerated changes and exit", 2, cx))
             .into_any_element()
     }

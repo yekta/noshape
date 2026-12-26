@@ -1488,7 +1488,7 @@ impl FeatureDialog {
         // Live: div.quantity-tolerance-indent.node-indent-line-end (20 px): a
         // 1 px line down the middle ending in a tick toward the options.
         let indent = div()
-            .w(px(20.))
+            .w(noshape_ui::length::slot_sm())
             .flex_none()
             .relative()
             .child(div().absolute().left(noshape_ui::spaced(10.)).top_0().bottom_0().w(noshape_ui::hairline()).bg(pal.border))
@@ -3752,7 +3752,7 @@ impl FeatureDialog {
                     .min_h(px(self.live_h(LIVE_CHECKBOX_ROW)))
                     .when(noshape_ui::labels_above(), |d| d.flex_row_reverse().justify_end())
                     .cursor_pointer()
-                    .child(div().w(px(20.)).flex_none().flex().justify_center().child(crate::ui::glyph(if on { "expander-down" } else { "expander-right" }, 14., if error { color } else { noshape_ui::role::text_label() })))
+                    .child(div().w(noshape_ui::length::slot_sm()).flex_none().flex().justify_center().child(crate::ui::glyph(if on { "expander-down" } else { "expander-right" }, 14., if error { color } else { noshape_ui::role::text_label() })))
                     .child(div().when(!noshape_ui::labels_above(), |d| d.px(px(2. + form.bleed))).py(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(13.33)).line_height(noshape_ui::text_line(17.33)).text_color(color).child(crate::ui::spec_text(s.label)))
                     .on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, _, _| this.keyboard_left = true))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.set_value(&path_s, ParamValue::Bool(!on), cx)))
@@ -3779,7 +3779,7 @@ impl FeatureDialog {
                 let chevron = header.then(|| {
                     div()
                         .id(SharedString::from(format!("chev-{path}")))
-                        .w(px(20.))
+                        .w(noshape_ui::length::slot_sm())
                         .flex_none()
                         .flex()
                         .justify_center()
@@ -4057,7 +4057,7 @@ impl FeatureDialog {
                     let key = tol_key.clone();
                     div()
                         .id(SharedString::from(format!("tolexp-{path}")))
-                        .w(px(20.))
+                        .w(noshape_ui::length::slot_sm())
                         // Live (extrude-01): the › 1 px under the row's middle.
                         .when(!noshape_ui::labels_above(), |d| d.h(px(26.)).pt(px(1. + icon_dy)))
                         .flex_none()
@@ -4183,7 +4183,7 @@ impl FeatureDialog {
                                 div()
                                     .id(SharedString::from(format!("chipmc-{path}-{row}")))
                                     .map(|d| crate::ui_script::mark(d, || format!("button:mc:{}:{row}", crate::i18n::spec(s.label))))
-                                    .w(px(20.))
+                                    .w(noshape_ui::length::slot_sm())
                                     .h(noshape_ui::sm(24.))
                                     .flex()
                                     .items_center()
@@ -4202,7 +4202,7 @@ impl FeatureDialog {
                                     // Live (woolsthorpe.css .os-param-selection-list-entry-delete:
                                     // a 20 px cell, 5 px padding, 5 px in): the ink 12 px from
                                     // the field's border (extrude-03, sketch/01).
-                                    .w(px(20.))
+                                    .w(noshape_ui::length::slot_sm())
                                     .h(noshape_ui::sm(24.))
                                     .mr(noshape_ui::spaced(1.))
                                     .flex()
@@ -4214,7 +4214,7 @@ impl FeatureDialog {
                                     // Live (fillet-04, extrude-03): centred in a 24 px box
                                     // (ink 12–19 px in from the row's right end), 1 px
                                     // under the row's middle.
-                                    .w(px(24.))
+                                    .w(noshape_ui::length::slot_md())
                                     .pl(noshape_ui::spaced(2.))
                                     .flex()
                                     .justify_center()
@@ -4613,7 +4613,7 @@ impl FeatureDialog {
                                     // Live (woolsthorpe.css .os-param-selection-list-entry-delete:
                                     // a 20 px cell, 5 px padding, 5 px in): the ink 12 px from
                                     // the field's border (extrude-03, sketch/01).
-                                    .w(px(20.))
+                                    .w(noshape_ui::length::slot_sm())
                                     .h(noshape_ui::sm(24.))
                                     .mr(noshape_ui::spaced(1.))
                                     .flex()
@@ -4622,7 +4622,7 @@ impl FeatureDialog {
                                         .cursor_pointer()
                                         .group("field-x")
                                         // As a selection row's × (fillet-04).
-                                        .w(px(24.))
+                                        .w(noshape_ui::length::slot_md())
                                         .pl(noshape_ui::spaced(2.))
                                         .flex()
                                         .justify_center()
@@ -4643,7 +4643,7 @@ impl FeatureDialog {
                             field = field.child(v_flex().id(SharedString::from(format!("dqo-{path}-{k}"))).pl(noshape_ui::spaced(20.)).pr(noshape_ui::spaced(4.)).pb(noshape_ui::spaced(4.)).children(inner).on_click(|_, _, cx| cx.stop_propagation()));
                         }
                         if collapse {
-                            field = field.child(div().h(px(2.)));
+                            field = field.child(div().h(noshape_ui::spaced(2.)));
                         }
                     }
                     let path_s = path.to_string();

@@ -60,6 +60,7 @@ tokens! {
         radius: Radius,
         size: Size,
         width: Width,
+        window: WindowSize,
         picture: Picture,
         glyph: GlyphSize,
         shadow: Shadow,
@@ -1075,6 +1076,12 @@ tokens! {
 tokens! {
     /// How wide things are that many places share, in points.
     Width {
+        /// The column of a list's tick, arrow or cross.
+        slot_sm: f32,
+        /// The same column where the sign is a small button.
+        slot_md: f32,
+        /// The same column where the sign stands with room on both sides.
+        slot_lg: f32,
         /// A field for a number of two or three digits.
         field_xs: f32,
         /// A field for a number with its unit.
@@ -1099,6 +1106,40 @@ tokens! {
         column: f32,
         /// A list that opens beside a dialog, a dialog's left side, a small dialog.
         pane: f32,
+        /// The column of a small arrow alone.
+        slot_xs: f32,
+        /// A menu of long names, a small panel over the view.
+        popup: f32,
+        /// A panel that hangs from a button: notifications, the advanced search.
+        panel: f32,
+        /// The left part of a release's page: its fields.
+        form: f32,
+        /// A panel of tables: mass properties, the sheets to choose from.
+        panel_wide: f32,
+        /// The boxes that find a tool or a part.
+        finder: f32,
+        /// A finder's left column.
+        finder_list: f32,
+        /// How wide a page of settings grows at most.
+        page: f32,
+    }
+}
+
+tokens! {
+    /// How big windows open, in points.
+    WindowSize {
+        /// Preferences, company settings, shortcuts: how wide the window opens.
+        page_width: f32,
+        /// How high it opens.
+        page_height: f32,
+        /// A document's window: how wide it opens.
+        document_width: f32,
+        /// How high it opens.
+        document_height: f32,
+        /// No smaller than this, however it is dragged.
+        least_width: f32,
+        /// No lower than this.
+        least_height: f32,
     }
 }
 
@@ -1119,6 +1160,10 @@ tokens! {
 tokens! {
     /// The sides of small drawings that stand outside a button or a row, in points.
     GlyphSize {
+        /// A dot: something is new, out of date, chosen.
+        dot: f32,
+        /// The larger dot: an end of a line, a round choice.
+        dot_lg: f32,
         /// A list's small arrow, the smallest that can be told.
         xs: f32,
         /// Beside small text.

@@ -2180,7 +2180,7 @@ impl PartStudioView {
                     noshape_ui::measure_pick(div().id(SharedString::from(format!("{label}-chip-{i}"))), i)
                         .when(invalid, |d| d.text_color(pal.text_invalid))
                         .child(div().flex_1().truncate().child(t))
-                        .child(div().id("x").group("measure-x").w(px(20.)).h_full().pl(noshape_ui::spaced(5.)).flex().items_center().child(crate::ui::glyph("ui-clear", 9., pal.icon_tertiary).when(removable, |g| g.group_hover("measure-x", |s| s.text_color(pal.error)))).when(removable && label == "Select entities to measure", |d| crate::ui_script::mark(d, || format!("button:x:measure:{i}"))).when(removable, |d| {
+                        .child(div().id("x").group("measure-x").w(noshape_ui::length::slot_sm()).h_full().pl(noshape_ui::spaced(5.)).flex().items_center().child(crate::ui::glyph("ui-clear", 9., pal.icon_tertiary).when(removable, |g| g.group_hover("measure-x", |s| s.text_color(pal.error)))).when(removable && label == "Select entities to measure", |d| crate::ui_script::mark(d, || format!("button:x:measure:{i}"))).when(removable, |d| {
                             let view = field_view.clone();
                             let reference = label == "Mate connector for reference frame";
                             d.cursor_pointer().on_click(move |_, _, cx| {
@@ -2291,7 +2291,7 @@ impl PartStudioView {
                     let cells = |names: &[&'static str], values: Vec<String>| {
                         let mut row = h_flex().mt(noshape_ui::spaced(2.)).h(noshape_ui::measure_tall(26.)).px(side(5.)).gap(noshape_ui::spaced(8.));
                         for (n, v) in names.iter().zip(values) {
-                            row = row.child(h_flex().flex_1().gap(noshape_ui::spaced(4.)).child(noshape_ui::measure_name(div()).w(px(24.)).child(*n)).child(noshape_ui::measure_result(div().flex_1()).text_color(pal.text).child(v)));
+                            row = row.child(h_flex().flex_1().gap(noshape_ui::spaced(4.)).child(noshape_ui::measure_name(div()).w(noshape_ui::length::slot_md()).child(*n)).child(noshape_ui::measure_result(div().flex_1()).text_color(pal.text).child(v)));
                         }
                         row
                     };
@@ -2441,7 +2441,7 @@ impl PartStudioView {
                                 Some(o) => override_cell(3 + r * 3 + c, n, v, o, cx),
                                 None => precise_value(n, v, cx).into_any_element(),
                             };
-                            row = row.child(h_flex().flex_1().gap(noshape_ui::spaced(4.)).child(noshape_ui::measure_name(div()).w(px(24.)).child(n)).child(div().flex_1().flex().child(value)));
+                            row = row.child(h_flex().flex_1().gap(noshape_ui::spaced(4.)).child(noshape_ui::measure_name(div()).w(noshape_ui::length::slot_md()).child(n)).child(div().flex_1().flex().child(value)));
                         }
                         body = body.child(row);
                     }
@@ -2460,7 +2460,7 @@ impl PartStudioView {
                     .occlude()
                     .child(crate::ui::panel_probe("ps-mass"))
                     .map(|d| noshape_ui::form_placed(d, 0., 3.))
-                    .w(px(440.))
+                    .w(noshape_ui::length::panel_wide())
                     .bg(pal.dialog_bg)
                     .map(noshape_ui::form_edge)
                     .text_color(pal.text)
@@ -2589,7 +2589,7 @@ impl PartStudioView {
                 .child(select_row("Length unit:", length_menu))
                 .child(select_row("Angle unit:", angle_menu))
                 .child(crate::ui::os_checkbox("measure-ref", "Reference coordinate system", false))
-                .child(div().h(px(5.)))
+                .child(div().h(noshape_ui::spaced(5.)))
                 // Live (part-studio/2244, at 1×): a 202 px info box (`#def1fb`,
                 // 1 px `#b2ddf6`) 5 px in, 14 px `#094174` text on 21 px lines
                 // wrapping after "for"; 15 px above the footer line.
@@ -2697,7 +2697,7 @@ impl PartStudioView {
                 }))
                 // Live (feel/measure/meas-panel.png): 4 px below the last row a 1 px `#d7d7d7` line over a 21 px
                 // `#eee` band with the ?; 220 × 345 with a distance and its X / Y / Z rows.
-                .child(div().h(px(4.)))
+                .child(div().h(noshape_ui::spaced(4.)))
                 .child(noshape_ui::measure_foot(h_flex()).h(noshape_ui::help_row()).px(noshape_ui::spaced(4.)).justify_end().child(help())),
             self.ui.panels.get("ps-measure"),
         )]

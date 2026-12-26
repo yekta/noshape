@@ -228,7 +228,7 @@ impl DrawingEditor {
                 .child(div().w(px(w)).border_b_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::input_box).child(Input::new(input).appearance(false).xsmall().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(gpui_kit::rgb(0x000000)))))
         };
         body = body
-            .child(div().mt(noshape_ui::spaced(6.)).h(px(20.)).w_full().bg(gpui_kit::rgb(join(color))).border_1().border_color(noshape_ui::role::border_field()).map(|d| noshape_ui::page_swatch(d, join(color))))
+            .child(div().mt(noshape_ui::spaced(6.)).h(noshape_ui::xs(20.)).w_full().bg(gpui_kit::rgb(join(color))).border_1().border_color(noshape_ui::role::border_field()).map(|d| noshape_ui::page_swatch(d, join(color))))
             .child(h_flex().mt(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(8.)).child(field("#", &d.hex, 56.)).child(field("R", &d.rgb[0], 28.)).child(field("G", &d.rgb[1], 28.)).child(field("B", &d.rgb[2], 28.)));
         // Custom colors: ⊞ saves the current colour with the drawing.
         let customs = self.drawing.props.custom_colors.clone();

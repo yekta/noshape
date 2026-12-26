@@ -529,7 +529,7 @@ impl PartStudioView {
             let (k, on) = (*k, *k == current);
             div()
                 .id(SharedString::from(format!("cs-opt-{label}")))
-                .h(px(20.))
+                .h(noshape_ui::xs(20.))
                 .px(noshape_ui::spaced(6.))
                 .flex()
                 .items_center()

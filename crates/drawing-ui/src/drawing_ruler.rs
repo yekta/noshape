@@ -154,8 +154,8 @@ impl DrawingEditor {
         // Live2 drw-tools-1119 rad-note 30, recheck-1119: over the box's width a white band framed #5c5c5c then
         // #808080 inside the ruler's grey bar, the grey tail past it.
         let band_w = px_of(w).min(px(ruler_w));
-        let mut ruler = div().id("note-ruler").relative().w(px(ruler_w)).h(px(20.)).bg(BAR).overflow_hidden();
-        ruler = ruler.child(div().absolute().top_0().left_0().h(px(20.)).w(band_w).border_1().border_color(gpui_kit::rgb(0x5c5c5c)).child(div().size_full().border_1().border_color(gpui_kit::rgb(0x808080)).bg(noshape_ui::role::surface_panel())));
+        let mut ruler = div().id("note-ruler").relative().w(px(ruler_w)).h(noshape_ui::xs(20.)).bg(BAR).overflow_hidden();
+        ruler = ruler.child(div().absolute().top_0().left_0().h(noshape_ui::xs(20.)).w(band_w).border_1().border_color(gpui_kit::rgb(0x5c5c5c)).child(div().size_full().border_1().border_color(gpui_kit::rgb(0x808080)).bg(noshape_ui::role::surface_panel())));
         // Ticks every 1/8 in, 4 px, and every 1/2 in, 10 px, centred, whatever the drawing's units (live2
         // recheck-1119: 13 / 53 px apart on a mm drawing).
         let step = 25.4 / 8.0;

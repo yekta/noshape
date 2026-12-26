@@ -244,7 +244,7 @@ impl PartStudioView {
         let popover = div()
                 .id("tool-search")
                 .debug_selector(|| "tool-search".into())
-                .w(px(600.))
+                .w(noshape_ui::length::finder())
                 .occlude()
                 .bg(noshape_ui::role::surface_quiet())
                 .map(noshape_ui::finder)
@@ -291,7 +291,7 @@ impl PartStudioView {
                         .map(noshape_ui::finder_body)
                         .child(
                             v_flex()
-                                .w(px(198.))
+                                .w(noshape_ui::length::finder_list())
                                 .flex_none()
                                 .when(!noshape_ui::floating(), |d| d.gap(noshape_ui::spaced(2.)))
                                 // Live 10-27: a bold "Recently used" centred over the rows.
@@ -311,7 +311,7 @@ impl PartStudioView {
                         .text_size(noshape_ui::text_step(12.))
                         .text_color(pal.text_muted)
                         .child("Return to this dialog at any time by pressing")
-                        .child(div().w(px(3.)))
+                        .child(div().w(noshape_ui::spaced(3.)))
                         .child(chip("alt/⌥"))
                         .child(chip("c"))
                         .child(div().flex_1())

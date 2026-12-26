@@ -236,7 +236,7 @@ impl DateTimeField {
                 cx.notify();
             }))
         };
-        let mut grid = v_flex().gap(noshape_ui::spaced(2.)).child(h_flex().children(["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map(|d| div().w(px(28.)).text_center().text_color(pal.text_muted).child(d))));
+        let mut grid = v_flex().gap(noshape_ui::spaced(2.)).child(h_flex().children(["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map(|d| div().w(noshape_ui::length::slot_lg()).text_center().text_color(pal.text_muted).child(d))));
         let chosen = match self.s.seg {
             [Some(m), Some(d), Some(y), ..] => NaiveDate::from_ymd_opt(y as i32, m, d),
             _ => None,
@@ -249,7 +249,7 @@ impl DateTimeField {
                 row = row.child(
                     div()
                         .id(SharedString::from(format!("dtf-day-{week}-{wd}")))
-                        .w(px(28.))
+                        .w(noshape_ui::length::slot_lg())
                         .h(noshape_ui::item_height(24.))
                         .flex()
                         .items_center()

@@ -766,7 +766,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                 h_flex()
                     .id(SharedString::from(format!("pick-{id}-{k}")))
                     .map(|d| crate::ui_script::mark(d, || format!("list_row:{mark}")))
-                    .h(px(40.))
+                    .h(noshape_ui::lg(40.))
                     .flex_none()
                     .px(noshape_ui::spaced(6.))
                     .gap(noshape_ui::spaced(10.))
@@ -812,7 +812,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
         if !flyout {
             crate::ui_script::note_dialog(|| serde_json::json!({ "kind": "drawing-panel", "title": title, "text": texts }));
         }
-        let document_row = h_flex().h(px(40.)).flex_none().px(px(noshape_ui::side_room(6.))).child(
+        let document_row = h_flex().h(noshape_ui::lg(40.)).flex_none().px(px(noshape_ui::side_room(6.))).child(
             v_flex()
                 .flex_1()
                 .min_w_0()

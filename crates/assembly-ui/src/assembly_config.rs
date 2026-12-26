@@ -517,7 +517,7 @@ impl AssemblyView {
             .child(
                 div()
                     .id(SharedString::from(format!("acfg-fold-{iid}")))
-                    .w(px(12.))
+                    .w(noshape_ui::length::slot_xs())
                     .cursor_pointer()
                     .child(crate::ui::glyph(if folded { "ui-chevron-right" } else { "ui-chevron-down" }, 10., pal.text))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -1230,7 +1230,7 @@ impl AssemblyView {
             .child(
                 div()
                     .id("acfgbox-more")
-                    .w(px(20.))
+                    .w(noshape_ui::length::slot_sm())
                     .h(noshape_ui::md(28.))
                     .flex()
                     .items_center()

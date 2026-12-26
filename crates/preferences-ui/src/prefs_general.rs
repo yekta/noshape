@@ -192,7 +192,7 @@ fn radio(on: bool) -> Div {
     let d = div().size(noshape_ui::length::glyph_md()).flex_none().rounded(noshape_ui::round()).flex().items_center().justify_center();
     if on {
         // Bootstrap's checked radio, both themes: a #0d6efd disc, white dot.
-        d.bg(gpui_kit::rgb_static(0x0d6efd)).child(div().size(px(6.)).rounded(noshape_ui::round()).bg(gpui_kit::rgb_static(0xffffff)))
+        d.bg(gpui_kit::rgb_static(0x0d6efd)).child(div().size(noshape_ui::dot(6.)).rounded(noshape_ui::round()).bg(gpui_kit::rgb_static(0xffffff)))
     } else {
         d.border_1().border_color(gpui_kit::rgb_static(if dark { 0x878787 } else { 0xababab }))
     }

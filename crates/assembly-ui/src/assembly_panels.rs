@@ -867,7 +867,7 @@ impl AssemblyView {
             .child(div().id("mcd-origin-type-tt").w(noshape_ui::row_width(194.)).h(noshape_ui::select_height(28.)).tooltip(crate::ui::tooltip("Origin type")).child(s.origin_sel.clone()))
             .child(origin)
             .children(between_field)
-            .child(div().h(px(5.)))
+            .child(div().h(noshape_ui::spaced(5.)))
             .child(cfg(
                 "mcd-cfg-realign",
                 check("mcd-realign", "Realign", realign, |m, v| {
@@ -1115,7 +1115,7 @@ impl AssemblyView {
             .hover(|d| d.bg(pal.panel_hover))
             .child(svg().path(icon_path("mate-connector-assembly")).size_3p5().text_color(if failed { pal.error } else { pal.text_muted }))
             .child(div().flex_1().truncate().child(crate::ui::user_text(c.name.clone())))
-            .when(failed, |d| d.child(div().size(px(6.)).rounded(noshape_ui::round()).bg(pal.error)))
+            .when(failed, |d| d.child(div().size(noshape_ui::dot(6.)).rounded(noshape_ui::round()).bg(pal.error)))
             .when(!crate::os_menu::is_open(cx), |d| {
                 let (head, rows, note) = connector_flyout(c, message);
                 crate::assembly_flyout::with_mate_flyout(d, head, rows, note)
@@ -1210,7 +1210,7 @@ impl AssemblyView {
                 .font_weight(noshape_ui::bold())
                 .text_color(if failing { pal.error } else { pal.text })
                 .bg(pal.accent_soft)
-                .child(div().w(px(12.)))
+                .child(div().w(noshape_ui::spaced(12.)))
                 .child(pattern_icon(icon, failing, cx))
                 .child(div().flex_1().truncate().child(crate::ui::user_text(s.name.clone())))
                 .when_some(err, crate::assembly_flyout::with_row_tip)
@@ -1269,7 +1269,7 @@ impl AssemblyView {
             .child(
                 div()
                     .id(SharedString::from(format!("pat-exp-{}", id.0)))
-                    .w(px(12.))
+                    .w(noshape_ui::length::slot_xs())
                     .child(svg().path(icon_path(if expanded { "chevron-down" } else { "chevron-right" })).size_3().text_color(pal.text_faint))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         let k = vec![InstanceId(id.0)];
@@ -2071,7 +2071,7 @@ impl AssemblyView {
                 .child(value_row("Instance count", count, n))
                 .into_any_element();
             body.child(div().px(noshape_ui::inset(3.)).pt(px(noshape_ui::row_gap(5.))).child(axis_box(this, ids[0], axis, "Direction", n, cx)))
-                .child(div().h(px(5.)))
+                .child(div().h(noshape_ui::spaced(5.)))
                 .child(if n == 1 { configurable(this, "pat-cfg-distance2", distance, length_row("Distance", distance, n, cx).into_any_element(), noshape_model::assembly::config::param::DISTANCE_2, cx) } else { length_row("Distance", distance, n, cx).into_any_element() })
                 .child(noshape_ui::icon_beside(h_flex()).child(noshape_ui::beside_icon(div()).child(if n == 1 { configurable(this, "pat-cfg-count2", count, count_row, noshape_model::assembly::config::param::COUNT_2, cx) } else { count_row })).child(toggle(ids[1], icon, opposite, cx, flip)))
                 .child(os::param_checkbox(ids[2], "Equal spacing", equal).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -2303,7 +2303,7 @@ impl AssemblyView {
         // dom/dialog-asm-*): over the last row when that is a checkbox,
         // else under an os-help-button-row-spacer (22 px with our 2 px pb).
         let help_over_last = matches!(kind, PatternDialogKind::Circular) || (kind == PatternDialogKind::Linear && !s.second);
-        body = body.relative().when(!help_over_last || noshape_ui::floating(), |d| d.child(div().h(px(20.)))).child(div().absolute().right(noshape_ui::inset(4.)).bottom(noshape_ui::spaced(4.)).child(crate::ui::help_mark(0x999999)));
+        body = body.relative().when(!help_over_last || noshape_ui::floating(), |d| d.child(div().h(noshape_ui::spaced(20.)))).child(div().absolute().right(noshape_ui::inset(4.)).bottom(noshape_ui::spaced(4.)).child(crate::ui::help_mark(0x999999)));
         let close = |this: &mut Self, cx: &mut Context<Self>| {
             if this.pattern.take().is_some_and(|p| !p.cfg_pending.is_empty()) {
                 // Its Configure goes with it, and the toast that said so (live asm-pattern-field-configure).
@@ -3272,7 +3272,7 @@ impl AssemblyView {
                         .child(
                             div()
                                 .id(SharedString::from(format!("ex-exp-{i}")))
-                                .w(px(20.))
+                                .w(noshape_ui::length::slot_sm())
                                 .h_full()
                                 .flex()
                                 .items_center()
@@ -5218,7 +5218,7 @@ impl AssemblyView {
                     .when(on, |d| d.bg(noshape_ui::chosen(noshape_ui::role::accent_outline())))
                     .map(noshape_ui::menu_row)
                     .when(!on, |d| d.hover(|d| d.bg(pal.row_hover)))
-                    .child(div().w(px(28.)).flex_none().flex().justify_center().children(on.then(|| crate::assets::icon(&icon_path("menu-check"), 14., cx))))
+                    .child(div().w(noshape_ui::length::slot_lg()).flex_none().flex().justify_center().children(on.then(|| crate::assets::icon(&icon_path("menu-check"), 14., cx))))
                     .child(label)
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         this.pick_insert_sort(ix, k);

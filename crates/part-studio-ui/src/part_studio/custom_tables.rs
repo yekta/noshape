@@ -714,7 +714,7 @@ impl PartStudioView {
                         .when(on, |r| r.bg(gpui_kit::rgb(0xb8dcf8)))
                         .map(noshape_ui::list_item)
                         .hover(|r| r.bg(noshape_ui::pointed(noshape_ui::role::accent_soft())))
-                        .child(div().w(px(140.)).h_full().relative().flex().items_center().justify_center().child(div().absolute().left(px(69.)).w(px(2.)).top_0().bottom_0().bg(blue)).child(div().size(px(9.)).rounded(noshape_ui::round()).bg(blue)))
+                        .child(div().w(px(140.)).h_full().relative().flex().items_center().justify_center().child(div().absolute().left(px(69.)).w(px(2.)).top_0().bottom_0().bg(blue)).child(div().size(noshape_ui::dot(9.)).rounded(noshape_ui::round()).bg(blue)))
                         .child(div().text_size(noshape_ui::text_step(13.33)).child(crate::ui::user_text(v.label.clone())))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if let Some(a) = this.ui.ct.add.as_mut() {

@@ -552,7 +552,7 @@ impl DrawingEditor {
         // Live's textareas, 22 px high whatever they hold (dom/drawing-dimension-edit-dialog.txt).
         let area_id = [&d.above, &d.below].into_iter().find(|st| st.read(cx).focus_handle(cx).is_focused(window)).map(|st| st.entity_id());
         let area = |st: &Entity<TextareaState>| {
-            boxed(area_id == Some(st.entity_id()), None, tall(22.), Textarea::new(st).appearance(false).h(px(20.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_label()).into_any_element())
+            boxed(area_id == Some(st.entity_id()), None, tall(22.), Textarea::new(st).appearance(false).h(noshape_ui::xs(20.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_label()).into_any_element())
         };
         type Act = std::rc::Rc<dyn Fn(&mut PaletteDlg)>;
         // Live 463, 466: a white combo, 1 px `#ccc`, radius 4: the value and a
@@ -574,7 +574,7 @@ impl DrawingEditor {
                     h_flex()
                         .size_full()
                         .child(div().flex_1().min_w_0().flex().justify_center().child(label))
-                        .child(div().w(px(20.)).h_full().flex_none().flex().items_center().justify_center().border_l_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::ink(gpui_kit::rgb(0x000000))))),
+                        .child(div().w(noshape_ui::length::slot_sm()).h_full().flex_none().flex().items_center().justify_center().border_l_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::ink(gpui_kit::rgb(0x000000))))),
                 )
                 .os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 // As wide as the button, or as the longest row (a browser

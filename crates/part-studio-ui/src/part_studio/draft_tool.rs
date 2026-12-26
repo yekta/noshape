@@ -125,7 +125,7 @@ impl PartStudioView {
         }
         let pal = p();
         let swatch = |c: [u8; 4], label: &'static str| {
-            h_flex().gap_2().child(div().w(px(28.)).h(px(20.)).bg(gpui_kit::Rgba { r: c[0] as f32 / 255.0, g: c[1] as f32 / 255.0, b: c[2] as f32 / 255.0, a: 1.0 })).child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(label))
+            h_flex().gap_2().child(div().w(noshape_ui::length::slot_lg()).h(noshape_ui::xs(20.)).bg(gpui_kit::Rgba { r: c[0] as f32 / 255.0, g: c[1] as f32 / 255.0, b: c[2] as f32 / 255.0, a: 1.0 })).child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(label))
         };
         Some(
             div()

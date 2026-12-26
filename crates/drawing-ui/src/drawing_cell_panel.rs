@@ -276,7 +276,7 @@ impl DrawingEditor {
                 ]),
             ))
             // Live 1143: a gap (no rule) before the size / merge group.
-            .child(div().w(px(6.)))
+            .child(div().w(noshape_ui::spaced(6.)))
             .child(size_cols)
             .child(size_rows)
             .child({

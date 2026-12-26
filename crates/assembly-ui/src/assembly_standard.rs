@@ -468,7 +468,7 @@ impl AssemblyView {
         }
         // Live: 106 px of rows in the 105 px group, so it scrolls a little
         // and shows its scrollbar.
-        hierarchy = hierarchy.child(div().h(px(4.)).flex_none());
+        hierarchy = hierarchy.child(div().h(noshape_ui::spaced(4.)).flex_none());
         let mut body = v_flex().child(div().relative().child(hierarchy).child(Self::std_scrollbar("std-hier-sb", &self.ui.std.hier_scroll, 105., cx))).child(rule());
         let Some(c) = standard::component(&spec) else { return body.into_any_element() };
         // Group 2 (114 px, scrolls): the component's parameters, 146 px selects.
@@ -566,7 +566,7 @@ impl AssemblyView {
             .cursor_pointer()
             .hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::surface_well())))
             .map(noshape_ui::pane_button);
-        body = body.child(div().h(px(6.)));
+        body = body.child(div().h(noshape_ui::spaced(6.)));
         if let Some((number, description)) = &props_edit {
             // Live skb/800: both fields editable (white), ⟲ resets the
             // Description, the note, then [Save] [Cancel].

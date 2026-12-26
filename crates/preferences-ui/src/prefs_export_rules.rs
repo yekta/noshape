@@ -178,7 +178,7 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
         // Live er-902: an ACE line 40 high, #999 border, 12 px text 17 px in.
         let field = div()
             .relative()
-            .h(px(40.))
+            .h(noshape_ui::lg(40.))
             .rounded(px(3.))
             .border_1()
             .border_color(if error.is_some() { rgb(RED) } else { gpui_kit::rgb_static(0x999999) })
@@ -192,7 +192,7 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
         let candidates = completions(&text, conv.read(cx).cursor(), scope);
         let list = complete.filter(|_| !candidates.is_empty()).map(|sel| {
             let sel = sel.min(candidates.len() - 1);
-            let mut col = noshape_ui::under(v_flex().id("er-complete").absolute(), 42.).left_0().w(px(360.)).max_h(px(220.)).overflow_y_scroll().bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::dialog_shadow(5., 10., 0.2)).map(noshape_ui::page_popup).text_size(noshape_ui::text_step(13.)).font_family(noshape_ui::mono("Roboto Mono"));
+            let mut col = noshape_ui::under(v_flex().id("er-complete").absolute(), 42.).left_0().w(noshape_ui::length::panel()).max_h(px(220.)).overflow_y_scroll().bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::dialog_shadow(5., 10., 0.2)).map(noshape_ui::page_popup).text_size(noshape_ui::text_step(13.)).font_family(noshape_ui::mono("Roboto Mono"));
             for (k, (name, meta)) in candidates.iter().enumerate() {
                 let (c2, n2) = (conv.clone(), name.to_string());
                 col = col.child(

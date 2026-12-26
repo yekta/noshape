@@ -360,7 +360,7 @@ impl AssemblyView {
             for (r, names) in [["Lxx", "Lxy"], ["Lyx", "Lyy"]].iter().enumerate() {
                 let mut row = h_flex().h(noshape_ui::measure_tall(28.)).px(side(5.)).gap(noshape_ui::spaced(8.));
                 for (k, n) in names.iter().enumerate() {
-                    row = row.child(h_flex().flex_1().gap(noshape_ui::spaced(4.)).child(noshape_ui::measure_name(div()).w(px(24.)).child(*n)).child(noshape_ui::measure_result(div().flex_1()).h(noshape_ui::xs(22.)).text_color(pal.text).child(v(m.map(|m| m[r][k] / f4)))));
+                    row = row.child(h_flex().flex_1().gap(noshape_ui::spaced(4.)).child(noshape_ui::measure_name(div()).w(noshape_ui::length::slot_md()).child(*n)).child(noshape_ui::measure_result(div().flex_1()).h(noshape_ui::xs(22.)).text_color(pal.text).child(v(m.map(|m| m[r][k] / f4)))));
                 }
                 body = body.child(row);
             }
@@ -375,7 +375,7 @@ impl AssemblyView {
             state_fields.extend([toggle(format!("Polar moment of inertia ({len_sym}⁴)")), n("Lzz", v(section.as_ref().map(|s| s.polar / f4)))]);
             body = body.child(h_flex().h(noshape_ui::measure_tall(29.)).child(noshape_ui::measure_name(div()).pl(side(5.)).child(format!("Polar moment of inertia ({len_sym}⁴)")))).child(
                 h_flex().h(noshape_ui::measure_tall(28.)).px(side(5.)).gap(noshape_ui::spaced(8.)).child(
-                    h_flex().w(px(200.)).gap(noshape_ui::spaced(4.)).child(noshape_ui::measure_name(div()).w(px(24.)).child("Lzz")).child(noshape_ui::measure_result(div().flex_1()).h(noshape_ui::xs(22.)).text_color(pal.text).child(v(section.as_ref().map(|s| s.polar / f4)))),
+                    h_flex().w(px(200.)).gap(noshape_ui::spaced(4.)).child(noshape_ui::measure_name(div()).w(noshape_ui::length::slot_md()).child("Lzz")).child(noshape_ui::measure_result(div().flex_1()).h(noshape_ui::xs(22.)).text_color(pal.text).child(v(section.as_ref().map(|s| s.polar / f4)))),
                 ),
             );
         } else {
@@ -452,7 +452,7 @@ impl AssemblyView {
                         None => iv(grid[r][k]),
                     };
                     state_fields.push(json!({ "label": n, "kind": "number", "text": text, "focused": false, "state": "ok" }));
-                    row = row.child(h_flex().flex_1().gap(noshape_ui::spaced(4.)).child(noshape_ui::measure_name(div()).w(px(24.)).child(*n)).child(noshape_ui::measure_result(div().flex_1()).h(noshape_ui::xs(22.)).text_color(pal.text).child(text)));
+                    row = row.child(h_flex().flex_1().gap(noshape_ui::spaced(4.)).child(noshape_ui::measure_name(div()).w(noshape_ui::length::slot_md()).child(*n)).child(noshape_ui::measure_result(div().flex_1()).h(noshape_ui::xs(22.)).text_color(pal.text).child(text)));
                 }
                 body = body.child(row);
             }
@@ -468,7 +468,7 @@ impl AssemblyView {
                 .id("amass-dialog")
                 .occlude()
                 .child(crate::ui::panel_probe("asm-mass"))
-                .w(px(440.))
+                .w(noshape_ui::length::panel_wide())
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::form_edge)
                 .text_color(pal.text)
@@ -497,7 +497,7 @@ impl AssemblyView {
                 )
                 // Live: two 22 px help rows, the ? in the lower one.
                 .child(body.pb(noshape_ui::spaced(4.)))
-                .child(div().h(px(22.)))
+                .child(div().h(noshape_ui::spaced(22.)))
                 .child(h_flex().h(noshape_ui::help_row()).px(px(noshape_ui::side_room(4.))).justify_end().child(help))
                 .into_any_element(),
         ];

@@ -510,7 +510,7 @@ impl PartStudioView {
                     .child(
                         crate::ui_script::mark(div().id("matlib-select"), || "dropdown:Library".into())
                             .flex_1()
-                            .h(px(32.))
+                            .h(noshape_ui::md(32.))
                             .pl(px(noshape_ui::side_room(5.))).pr(px(noshape_ui::side_room(5.)))
                             .flex()
                             .items_center()
@@ -533,7 +533,7 @@ impl PartStudioView {
                         div()
                             .id("matlib-add")
                             .w(noshape_ui::md(36.))
-                            .h(px(32.))
+                            .h(noshape_ui::md(32.))
                             .flex()
                             .items_center()
                             .justify_center()

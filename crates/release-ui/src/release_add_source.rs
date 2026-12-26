@@ -442,7 +442,7 @@ impl AddItemsDialog {
                 .text_color(pal.text)
                 .border_b_1()
                 .border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
-                .child(div().size(px(9.)).rounded(noshape_ui::round()).border_1().border_color(pal.text))
+                .child(div().size(noshape_ui::dot(9.)).rounded(noshape_ui::round()).border_1().border_color(pal.text))
                 .child("Workspace")
                 .child(div().ml(noshape_ui::room(4.)).size(px(7.)).rounded(noshape_ui::round()).bg(pal.text))
                 .child("Version"),

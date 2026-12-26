@@ -332,7 +332,7 @@ impl Render for ImportPanel {
                 list = list.child(
                     h_flex()
                         .id(("fsimp-doc", i))
-                        .h(px(40.))
+                        .h(noshape_ui::lg(40.))
                         .flex_none()
                         .gap(noshape_ui::room(4.))
                         .cursor_pointer()
@@ -360,7 +360,7 @@ impl Render for ImportPanel {
         };
         let doc = self.doc.clone();
         let title = h_flex()
-            .h(px(40.))
+            .h(noshape_ui::lg(40.))
             .flex_none()
             .px(noshape_ui::room(6.))
             .joined()
@@ -410,7 +410,7 @@ impl Render for ImportPanel {
                         .text_size(noshape_ui::text_step(13.33))
                         .text_color(pal.text)
                         .map(|r| noshape_ui::pane_line(r, on, true, [pal.accent_soft, pal.row_hover]))
-                        .child(div().size(px(9.)).rounded(noshape_ui::round()).when(ix.is_none(), |d| d.border_2().border_color(blue)).when(ix.is_some(), |d| d.bg(blue)))
+                        .child(div().size(noshape_ui::dot(9.)).rounded(noshape_ui::round()).when(ix.is_none(), |d| d.border_2().border_color(blue)).when(ix.is_some(), |d| d.bg(blue)))
                         .child(div().when(ix.is_none(), |d| d.italic().text_color(noshape_ui::role::text_quiet())).child(label))
                         .on_click(cx.listener(move |t, _: &ClickEvent, _, cx| {
                             if t.other {
@@ -458,7 +458,7 @@ impl Render for ImportPanel {
                 h_flex()
                     .id(("fsimp-row", i))
                     .map(|d| crate::ui_script::mark(d, || row_mark))
-                    .h(px(40.))
+                    .h(noshape_ui::lg(40.))
                     .flex_none()
                     .when(!noshape_ui::floating(), |d| d.mb(noshape_ui::spaced(1.)))
                     .cursor_pointer()
@@ -480,7 +480,7 @@ impl Render for ImportPanel {
         }
         body.child(kinds)
             .child(div().px(noshape_ui::room(6.)).pt(noshape_ui::room(6.)).flex_none().child(crate::os_ui::search_field(&self.search, gpui_kit::base::input::input_frame(div().h(noshape_ui::item_height(30.)).border_1().border_color(noshape_ui::role::border_control()).rounded(px(noshape_ui::t().radius.control)).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).text_size(noshape_ui::text_step(14.)).pl(noshape_ui::room(5.)))), cx)))
-            .child(div().h(px(6.)).flex_none())
+            .child(div().h(noshape_ui::spaced(6.)).flex_none())
             .child(list)
             .into_any_element()
     }

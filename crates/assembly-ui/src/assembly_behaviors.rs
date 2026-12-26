@@ -2011,7 +2011,7 @@ impl AssemblyView {
             .text_sm()
             .text_color(if hidden { pal.text_faint } else { pal.text })
             .hover(|d| d.bg(pal.panel_hover))
-            .child(div().w(px(12.)).child(svg().path(icon_path(if expanded { "chevron-down" } else { "chevron-right" })).size_3().text_color(pal.text_faint)))
+            .child(div().w(noshape_ui::length::slot_xs()).child(svg().path(icon_path(if expanded { "chevron-down" } else { "chevron-right" })).size_3().text_color(pal.text_faint)))
             .child(svg().path(icon_path("folder")).size_3p5().text_color(pal.text_muted))
             .child(match self.rename_field(RenameRow::Feature(id), cx) {
                 Some(field) => field,
@@ -4129,7 +4129,7 @@ impl AssemblyView {
                 os::query_row("anim-dof-chip", chip(dof))
                     .child(
                         // Live (dom/dialog-animate): a 20 x 24 "×" span (5 px left pad), 8 x 7 px ink, #666.
-                        div().id("anim-dof-x").map(|d| if noshape_ui::floating() { os::query_x(d) } else { d.w(px(20.)).h(noshape_ui::md(24.)).pl(noshape_ui::spaced(5.)).flex().items_center().child(crate::ui::glyph("ui-clear", 10., crate::theme::p().icon_tertiary)) }).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        div().id("anim-dof-x").map(|d| if noshape_ui::floating() { os::query_x(d) } else { d.w(noshape_ui::length::slot_sm()).h(noshape_ui::md(24.)).pl(noshape_ui::spaced(5.)).flex().items_center().child(crate::ui::glyph("ui-clear", 10., crate::theme::p().icon_tertiary)) }).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             cx.stop_propagation();
                             if let Some(a) = &mut this.anim {
                                 (a.playing, a.task, a.chosen) = (false, None, false);
@@ -4144,7 +4144,7 @@ impl AssemblyView {
         // Live dom dialog-animate: the chip box, 5 px, then 26 px rows.
         // Clicking it (or the mate's row) opens "Select degree of freedom".
         let dof_box = os::query_box("anim-dof", "Mate DOF to animate", true, chip_rows).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.open_dof_chooser(cx)));
-        let mut body = v_flex().px(noshape_ui::inset(3.)).pt(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(2.)).child(dof_box).child(div().h(px(5.)));
+        let mut body = v_flex().px(noshape_ui::inset(3.)).pt(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(2.)).child(dof_box).child(div().h(noshape_ui::spaced(5.)));
         if chooser_open && dofs.len() > 1 {
             // Live (dom/animate-dof-chooser-cylindrical.txt): `div.mate-dof-chooser`,
             // one row per DOF.
@@ -4932,7 +4932,7 @@ impl AssemblyView {
                         .id(SharedString::from(format!("inscfg-dd-{studio}")))
                         .map(|d| crate::ui_script::mark(d, move || format!("caret:Insert configuration:{studio_name}")))
                         .relative()
-                        .w(px(20.))
+                        .w(noshape_ui::length::slot_sm())
                         .h_full()
                         .flex()
                         .items_center()

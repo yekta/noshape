@@ -255,7 +255,7 @@ impl Render for NumberingPrefsView {
                 .text_size(noshape_ui::text_step(14.))
                 .text_color(pal.text)
                 .map(noshape_ui::page_check)
-                .child(noshape_ui::page_radio(on, || div().size(px(13.)).rounded(noshape_ui::round()).border_1().border_color(if on { pal.accent } else { rgb(0x767676) }).flex().items_center().justify_center().when(on, |d| d.child(div().size(px(7.)).rounded(noshape_ui::round()).bg(pal.accent)))))
+                .child(noshape_ui::page_radio(on, || div().size(px(13.)).rounded(noshape_ui::round()).border_1().border_color(if on { pal.accent } else { rgb(0x767676) }).flex().items_center().justify_center().when(on, |d| d.child(div().size(noshape_ui::dot(7.)).rounded(noshape_ui::round()).bg(pal.accent)))))
                 .child(text)
         };
         let prop = self.edited.propagation;

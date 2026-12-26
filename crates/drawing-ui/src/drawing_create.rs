@@ -496,7 +496,7 @@ impl CreateDrawingDialog {
         let zones: Vec<String> = ZONE_COUNTS.iter().map(|n| n.to_string()).collect();
         let zone_at = |n: u32| ZONE_COUNTS.iter().position(|z| *z == n).unwrap_or(0);
         let left = v_flex()
-            .w(px(440.))
+            .w(noshape_ui::length::panel_wide())
             .flex_none()
             .pr(noshape_ui::spaced(6.))
             .child(row(133., "Standard", standards.into_any_element()))

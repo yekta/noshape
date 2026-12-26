@@ -864,7 +864,7 @@ impl PartStudioView {
             .relative()
             .ml(noshape_ui::spaced(7.))
             .w(px(84.))
-            .h(px(20.))
+            .h(noshape_ui::xs(20.))
             .cursor_pointer()
             .tooltip(crate::ui::tooltip("Change part transparency"))
             .child(canvas(move |b, _, _| t1.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())

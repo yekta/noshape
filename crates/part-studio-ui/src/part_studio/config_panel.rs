@@ -1349,7 +1349,7 @@ impl PartStudioView {
         let caret = div()
             .id("cfg-configure-more")
             .map(|d| crate::ui_script::mark(d, || "caret:Add configuration input".into()))
-            .w(px(24.))
+            .w(noshape_ui::length::slot_md())
             .h(noshape_ui::md(32.))
             .flex()
             .items_center()
@@ -1693,7 +1693,7 @@ impl PartStudioView {
             .child(
                 div()
                     .id(SharedString::from(format!("cfg-fold-{iid}")))
-                    .w(px(12.))
+                    .w(noshape_ui::length::slot_xs())
                     .cursor_pointer()
                     .child(crate::ui::glyph(if folded { "ui-chevron-right" } else { "ui-chevron-down" }, 10., pal.text))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -2942,7 +2942,7 @@ impl PartStudioView {
             .child(
                 div()
                     .id("cfgbox-more")
-                    .w(px(20.))
+                    .w(noshape_ui::length::slot_sm())
                     .h(noshape_ui::md(28.))
                     .flex()
                     .items_center()
@@ -3374,7 +3374,7 @@ impl PartStudioView {
             .child(self.render_inspection_tools(cx))
             .child(section("Datums", n, n))
             .child(h_flex().border_l_1().border_color(grid).children(letters.into_iter().map(|l| cell(l, true))))
-            .child(div().h(px(8.)))
+            .child(div().h(noshape_ui::spaced(8.)))
             .child(section("Characteristics", shown.len(), chars.len()).child(self.render_characteristics_tools(cx)))
             // Hovering a cell darkens its row's Type cell and its column's
             // header (live psb/tl-99a).
@@ -3415,7 +3415,7 @@ impl PartStudioView {
                         }))
                 }))
             }))
-            .when_some(defaults, |d, body| d.child(div().h(px(8.))).child(section_plain("Default tolerances")).child(body))
+            .when_some(defaults, |d, body| d.child(div().h(noshape_ui::spaced(8.))).child(section_plain("Default tolerances")).child(body))
             .into_any_element()
     }
 
@@ -3503,7 +3503,7 @@ impl PartStudioView {
             .child(h_flex().ml(noshape_ui::spaced(3.)).child(tool("insp-dimension", "dimension", "Dimension", cx)).child(dim_caret))
             .child(div().ml(noshape_ui::spaced(7.)).child(tool("insp-gtol", "insp-gtol", "Geometric tolerance", cx)))
             .child(div().ml(noshape_ui::spaced(6.)).child(tool("insp-weld", "insp-weld", "Weld symbol", cx)))
-            .child(div().w(noshape_ui::hairline()).h(px(20.)).mt(noshape_ui::spaced(5.)).ml(noshape_ui::spaced(3.)).bg(pal.border))
+            .child(div().w(noshape_ui::hairline()).h(noshape_ui::xs(20.)).mt(noshape_ui::spaced(5.)).ml(noshape_ui::spaced(3.)).bg(pal.border))
             .child(div().ml(noshape_ui::spaced(4.)).child(tool("insp-coincident", "coincident", "Set coincident", cx)))
             .child(div().ml(noshape_ui::spaced(6.)).child(tool("insp-parallel", "parallel", "Set parallel", cx)))
             .child(div().ml(noshape_ui::spaced(6.)).child(tool("insp-align", "insp-text-align", "Set text alignment", cx)))
@@ -3963,7 +3963,7 @@ fn config_filter_help() -> AnyElement {
     let items = CONFIG_FILTER_COMMANDS.iter().map(|(cmd, arg, text)| {
         let line = format!("{cmd} {arg}: {text}");
         let (b, i) = (0..cmd.len(), cmd.len() + 1..cmd.len() + 1 + arg.len());
-        h_flex().items_start().child(div().w(px(20.)).flex_none().flex().justify_center().child("•")).child(div().flex_1().min_w_0().child(StyledText::new(line).with_highlights([(b, bold()), (i, italic())])))
+        h_flex().items_start().child(div().w(noshape_ui::length::slot_sm()).flex_none().flex().justify_center().child("•")).child(div().flex_1().min_w_0().child(StyledText::new(line).with_highlights([(b, bold()), (i, italic())])))
     });
     let examples = CONFIG_FILTER_EXAMPLES.iter().map(|(before, cmd, after)| {
         let b = before.len()..before.len() + cmd.len();

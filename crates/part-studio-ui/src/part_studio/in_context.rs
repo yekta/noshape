@@ -344,7 +344,7 @@ impl PartStudioView {
                                         cx.notify();
                                     }
                                 })))
-                                .child(small_button("ctx-split-caret", "").map(|d| crate::ui_script::mark(d, move || format!("caret:{main}"))).w(px(20.)).px(px(0.)).justify_center().rounded_l(gpui_kit::px(0.)).border_l_0().map(noshape_ui::split_arrow).child(crate::os_ui::split_glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::role::text_primary())).on_click(cx.listener(|_this, ev: &ClickEvent, window, cx| {
+                                .child(small_button("ctx-split-caret", "").map(|d| crate::ui_script::mark(d, move || format!("caret:{main}"))).w(noshape_ui::length::slot_sm()).px(px(0.)).justify_center().rounded_l(gpui_kit::px(0.)).border_l_0().map(noshape_ui::split_arrow).child(crate::os_ui::split_glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::role::text_primary())).on_click(cx.listener(|_this, ev: &ClickEvent, window, cx| {
                                     let view = cx.entity();
                                     let menu = crate::os_menu::OsMenu::build(window, cx, move |m, _, _| {
                                         let (v1, v2) = (view.clone(), view.clone());
@@ -375,10 +375,10 @@ impl PartStudioView {
                                     crate::os_menu::open_anchored(ev.position(), Anchor::TopLeft, menu, window, cx);
                                 }))),
                         ) };
-                        d.child(div().w(px(10.)))
+                        d.child(div().w(noshape_ui::spaced(10.)))
                         // Done: leave the context, stay in the Part Studio (it persists).
                         .child(small_button("ctx-done", "Done").on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.exit_context(cx))))
-                        .child(div().w(px(10.)))
+                        .child(div().w(noshape_ui::spaced(10.)))
                     })
                     .when(amber.is_none(), |d| d.child(match c.ctx.insert_at {
                         // A Part Studio created in context (live assembly/551):
@@ -391,7 +391,7 @@ impl PartStudioView {
                                 this.exit_context(cx);
                                 cx.emit(PartStudioEvent::ActivateTab(assembly));
                             })))
-                            .child(div().w(px(10.)))
+                            .child(div().w(noshape_ui::spaced(10.)))
                             .child(small_button("ctx-hide-show", "Hide/show instances").on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 if let Some(c) = &mut this.ui.in_context {
                                     c.hide_show_open = !c.hide_show_open;
@@ -425,7 +425,7 @@ impl PartStudioView {
                         }
                         cx.notify();
                     })))
-                    .child(div().w(px(20.)))
+                    .child(div().w(noshape_ui::spaced(20.)))
                     .child(check("ctx-select", "Select transparent geometry", c.select_transparent).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(c) = &mut this.ui.in_context {
                             c.select_transparent = !c.select_transparent;
@@ -750,7 +750,7 @@ impl PartStudioView {
                 .id("hs-panel")
                 .occlude()
                 .map(|d| noshape_ui::form_placed(d, 0., 3.))
-                .w(px(250.))
+                .w(noshape_ui::length::popup())
                 .h(px(379. + noshape_ui::drawing_bar_more(28.)))
                 .bg(noshape_ui::form_fill())
                 .map(noshape_ui::form_edge)
@@ -1126,7 +1126,7 @@ impl PartStudioView {
     fn version_update_split(&self, cx: &mut Context<Self>) -> AnyElement {
         h_flex()
             .child(small_button("ctx-version-update", "Create version and update in assembly").rounded_r(gpui_kit::px(0.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.leave_to_other(true, cx))))
-            .child(small_button("ctx-version-caret", "").map(|d| crate::ui_script::mark(d, || "caret:Create version and update in assembly".into())).w(px(20.)).px(px(0.)).justify_center().rounded_l(gpui_kit::px(0.)).border_l_0().map(noshape_ui::split_arrow).child(crate::os_ui::split_glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::role::text_primary())).on_click(cx.listener(move |_this, ev: &ClickEvent, window, cx| {
+            .child(small_button("ctx-version-caret", "").map(|d| crate::ui_script::mark(d, || "caret:Create version and update in assembly".into())).w(noshape_ui::length::slot_sm()).px(px(0.)).justify_center().rounded_l(gpui_kit::px(0.)).border_l_0().map(noshape_ui::split_arrow).child(crate::os_ui::split_glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::role::text_primary())).on_click(cx.listener(move |_this, ev: &ClickEvent, window, cx| {
                 let view = cx.entity();
                 let menu = crate::os_menu::OsMenu::build(window, cx, move |m, _, _| {
                     let (v1, v2, v3) = (view.clone(), view.clone(), view.clone());
@@ -1158,7 +1158,7 @@ impl PartStudioView {
     fn insert_go_split(&self, assembly: noshape_model::document::TabId, cx: &mut Context<Self>) -> AnyElement {
         h_flex()
             .child(small_button("ctx-insert-go", "Insert and go to assembly").rounded_r(gpui_kit::px(0.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.open_insert_go(cx))))
-            .child(small_button("ctx-insert-caret", "").map(|d| crate::ui_script::mark(d, || "caret:Insert and go to assembly".into())).w(px(20.)).px(px(0.)).justify_center().rounded_l(gpui_kit::px(0.)).border_l_0().map(noshape_ui::split_arrow).child(crate::os_ui::split_glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::role::text_primary())).on_click(cx.listener(move |_this, ev: &ClickEvent, window, cx| {
+            .child(small_button("ctx-insert-caret", "").map(|d| crate::ui_script::mark(d, || "caret:Insert and go to assembly".into())).w(noshape_ui::length::slot_sm()).px(px(0.)).justify_center().rounded_l(gpui_kit::px(0.)).border_l_0().map(noshape_ui::split_arrow).child(crate::os_ui::split_glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::role::text_primary())).on_click(cx.listener(move |_this, ev: &ClickEvent, window, cx| {
                 let view = cx.entity();
                 let menu = crate::os_menu::OsMenu::build(window, cx, move |m, _, _| {
                     let (v1, v2, v3) = (view.clone(), view.clone(), view.clone());

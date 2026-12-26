@@ -526,6 +526,16 @@ pub fn under_name(own: f32, mark: f32, gap: f32) -> Pixels {
     if floating() { px(mark) + room(gap) } else { px(own) }
 }
 
+/// A dot inside a line or a round box: one of the theme's two in the new look, `own` points in Classic.
+pub fn dot(own: f32) -> Pixels {
+    let glyph = &t().glyph;
+    px(match own {
+        _ if !floating() => own,
+        _ if own < 8. => glyph.dot,
+        _ => glyph.dot_lg,
+    })
+}
+
 /// How thick a line is that is drawn as an element of its own.
 pub fn hairline() -> Pixels {
     px(t().size.border)

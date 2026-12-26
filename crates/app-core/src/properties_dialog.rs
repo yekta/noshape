@@ -1201,7 +1201,7 @@ impl Render for MetaForm {
                             .child(label("Mass", false))
                             .child(svg().path(crate::assets::icon_path("function")).size(noshape_ui::length::glyph_md()).text_color(noshape_ui::role::text_primary()))
                             .when(self.mass_failed, |d| d.child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_invalid()).child("Computation failed")))
-                            .child(div().w(px(10.)))
+                            .child(div().w(noshape_ui::spaced(10.)))
                             .child(if self.read_only.contains(&"Override") {
                                 readonly_check("Override", mass_on)
                             } else {
@@ -1377,7 +1377,7 @@ impl Render for MetaForm {
                             .border_b_1()
                             .border_color(noshape_ui::rule(noshape_ui::role::border_divider()))
                             .bg(noshape_ui::chosen(noshape_ui::role::accent_outline()))
-                            .child(div().w(px(12.)).flex_none().child(crate::os_ui::glyph(crate::os_ui::GLYPH_COLLAPSED, 12., noshape_ui::role::text_primary())))
+                            .child(div().w(noshape_ui::length::slot_xs()).flex_none().child(crate::os_ui::glyph(crate::os_ui::GLYPH_COLLAPSED, 12., noshape_ui::role::text_primary())))
                             .child(div().w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).flex_none().flex().items_center().justify_center().child(picture))
                             .child(
                                 v_flex()

@@ -375,7 +375,7 @@ impl Render for GraphicsPrefsDialog {
                     .h(noshape_ui::item_height(32.))
                     .gap(noshape_ui::spaced(4.))
                     .cursor_pointer()
-                    .child(div().w(px(20.)).flex().justify_center().child(crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 14., noshape_ui::role::text_primary())))
+                    .child(div().w(noshape_ui::length::slot_sm()).flex().justify_center().child(crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 14., noshape_ui::role::text_primary())))
                     .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(name))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if !this.collapsed.remove(name) {

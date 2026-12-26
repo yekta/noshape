@@ -390,7 +390,7 @@ impl PerformancePanel {
             .pb(noshape_ui::spaced(6.))
             .child(
                 v_flex()
-                    .w(px(250.))
+                    .w(noshape_ui::length::popup())
                     .border_1()
                     .border_r_0()
                     .border_color(frame)

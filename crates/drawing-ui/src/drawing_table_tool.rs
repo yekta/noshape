@@ -184,7 +184,7 @@ impl DrawingEditor {
                         })))
                         .child(div().id("tt-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.close_table_tool(false, window, cx)))),
                 )
-                .child(div().h(px(4.)))
+                .child(div().h(noshape_ui::spaced(4.)))
                 .child(row("Rows", &d.rows))
                 .child(row("Columns", &d.cols))
                 .child(div().pl(px(noshape_ui::padded_side(9., 6.))).h(noshape_ui::sm(26.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new("tt-title").label("Title row").checked(title_row).on_click(cx.listener(|this, v: &bool, _, cx| {

@@ -395,7 +395,7 @@ pub fn tool_description(text: &str) -> Div {
         Some(n) => h_flex()
             .items_start()
             .when(end, |d| d.mb(noshape_ui::spaced(14.)))
-            .child(div().w(px(20.)).flex_none().pr(noshape_ui::spaced(4.)).flex().justify_end().child(format!("{n}.")))
+            .child(div().w(noshape_ui::length::slot_sm()).flex_none().pr(noshape_ui::spaced(4.)).flex().justify_end().child(format!("{n}.")))
             .child(div().flex_1().min_w_0().child(t)),
     }))
 }
@@ -1147,7 +1147,7 @@ pub fn tree_row(id: impl Into<ElementId>, selected: bool) -> Stateful<Div> {
 /// A tree icon: 17 px at 0.8 opacity in a 20 px cell (§3.4).
 pub fn tree_icon(name: &str, dim: bool, cx: &App) -> Div {
     // Live (part-studio/495): dimmed (hidden) rows' icons at 0.5.
-    div().w(px(20.)).flex_none().flex().items_center().justify_center().opacity(if dim { noshape_ui::faded(0.5) } else { 0.8 }).child(assets::icon(name, LIST_ICON, cx))
+    div().w(noshape_ui::length::slot_sm()).flex_none().flex().items_center().justify_center().opacity(if dim { noshape_ui::faded(0.5) } else { 0.8 }).child(assets::icon(name, LIST_ICON, cx))
 }
 
 /// How far a list icon's mark ends before the icon's box does: the name keeps the same distance from it as from an icon.

@@ -769,7 +769,7 @@ impl DrawingEditor {
                     .border_color(noshape_ui::seam(noshape_ui::role::border_divider()))
                     .map(noshape_ui::list_header)
                     .child(noshape_ui::header_name(div(), 0., 13., noshape_ui::medium()).child(title))
-                    .child(div().id("ct-pick-close").w(px(28.)).h(noshape_ui::sm(28.)).flex().items_center().justify_center().opacity(noshape_ui::whole(0.5)).map(noshape_ui::page_cancel_box).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., ink))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    .child(div().id("ct-pick-close").w(noshape_ui::length::slot_lg()).h(noshape_ui::sm(28.)).flex().items_center().justify_center().opacity(noshape_ui::whole(0.5)).map(noshape_ui::page_cancel_box).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., ink))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(d) = &mut this.custom_tables.dlg {
                             d.picker = None;
                         }

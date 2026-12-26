@@ -154,7 +154,7 @@ impl FsNoticesPanel {
                 .cursor_pointer()
                 .map(|d| noshape_ui::pane_line(d, picked, true, [rgb(0xddeeff), noshape_ui::role::surface_quiet()]))
                 .child(div().w(px(38.)).flex_none().pl(noshape_ui::room(23.)).child(crate::ui::fold_arrow(open, os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 10., pal.text))))
-                .child(div().w(px(28.)).flex_none().pl(noshape_ui::room(5.)).child(crate::assets::icon(notice_icon(e.severity == Severity::Error, e.severity == Severity::Info), 16., cx)))
+                .child(div().w(noshape_ui::length::slot_lg()).flex_none().pl(noshape_ui::room(5.)).child(crate::assets::icon(notice_icon(e.severity == Severity::Error, e.severity == Severity::Info), 16., cx)))
                 .child(div().flex_1().min_w_0().truncate().px(noshape_ui::room(5.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(e.message.clone()))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if !this.folded.remove(&key) {
@@ -365,7 +365,7 @@ impl Render for FsNoticesPanel {
                                 h_flex()
                                     .h(px(22.))
                                     .child(div().w(px(38.)).flex_none().pl(noshape_ui::room(23.)).child(crate::ui::fold_arrow(true, os::glyph(os::GLYPH_CHEVRON_DOWN, 10., pal.text))))
-                                    .child(div().w(px(28.)).flex_none().pl(noshape_ui::room(5.)).child(crate::assets::icon(notice_icon(n.error, n.info), 16., cx)))
+                                    .child(div().w(noshape_ui::length::slot_lg()).flex_none().pl(noshape_ui::room(5.)).child(crate::assets::icon(notice_icon(n.error, n.info), 16., cx)))
                                     .child(div().flex_1().min_w_0().truncate().px(noshape_ui::room(5.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(n.message.clone())),
                             )
                             .child(

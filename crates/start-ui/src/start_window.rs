@@ -2060,7 +2060,7 @@ impl StartView {
                     .border_1()
                     .border_color(noshape_ui::role::border_control())
                     .bg(noshape_ui::role::surface_panel())
-                    .child(Input::new(search).appearance(false).h(px(28.)).text_size(noshape_ui::text_step(14.)).pl(noshape_ui::spaced(9.))),
+                    .child(Input::new(search).appearance(false).h(noshape_ui::sm(28.)).text_size(noshape_ui::text_step(14.)).pl(noshape_ui::spaced(9.))),
                 cx,
             )),
         );
@@ -2271,7 +2271,7 @@ impl StartView {
                     let label = |t: &'static str, required: bool| h_flex().h(px(26.)).items_end().pb(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::medium()).text_color(pal.text).child(t).when(required, |d| d.child(div().ml(noshape_ui::spaced(4.)).text_color(noshape_ui::role::text_invalid()).child("*")));
                     let boxed = |el: AnyElement, h: f32| div().h(px(h)).border_1().border_color(noshape_ui::role::border_control()).rounded(px(noshape_ui::t().radius.control)).px(noshape_ui::spaced(10.)).map(noshape_ui::input_box).flex().items_center().child(el);
                     // Live documents/113: 32 px fields, 21 px between a field and the next label.
-                    let gap = || div().h(px(9.));
+                    let gap = || div().h(noshape_ui::spaced(9.));
                     v_flex()
                         .child(name_row(d.name.clone()))
                         .child(
@@ -2373,12 +2373,12 @@ impl StartView {
                                     .border_color(noshape_ui::role::border_control())
                                     .rounded_l(noshape_ui::corner(4.))
                                     .map(noshape_ui::input_box)
-                                    .child(div().flex_1().child(Input::new(&self.history_search).appearance(false).cleanable(true).text_size(noshape_ui::text_step(14.)).h(px(28.)).px(noshape_ui::spaced(6.))))
+                                    .child(div().flex_1().child(Input::new(&self.history_search).appearance(false).cleanable(true).text_size(noshape_ui::text_step(14.)).h(noshape_ui::sm(28.)).px(noshape_ui::spaced(6.))))
                                     // ▾: the filter panel (live documents/117).
                                     .child(
                                         div()
                                             .id("vh-filter-caret")
-                                            .w(px(24.))
+                                            .w(noshape_ui::length::slot_md())
                                             .h_full()
                                             .flex()
                                             .items_center()
@@ -2585,12 +2585,12 @@ impl StartView {
                     .px(noshape_ui::spaced(10.))
                     .child(
                         h_flex()
-                            .h(px(32.))
+                            .h(noshape_ui::md(32.))
                             .gap(noshape_ui::spaced(4.))
                             .child(os::page_icon(self.selected.as_deref().map_or(os::GLYPH_FOLDER, |f| self.folder_glyph(f)), 20., pal.text, cx))
                             .child(noshape_ui::start_panel_name(div()).truncate().child(crate::ui::user_text(name))),
                     )
-                    .child(div().h(px(8.)))
+                    .child(div().h(noshape_ui::spaced(8.)))
                     .child(section("Owner", vec!["me".into()]))
                     .child(section("Created by", vec!["me".into(), lib::format_onshape_time(created)]))
                     .child(section("Last modified by", vec!["me".into(), lib::format_onshape_time(modified)]))
@@ -2904,7 +2904,7 @@ impl StartView {
                                             div()
                                                 .id("adv-caret")
                                                 .map(|d| crate::ui_script::mark(d, || "caret:Search".into()))
-                                                .w(px(20.))
+                                                .w(noshape_ui::length::slot_sm())
                                                 .h_full()
                                                 .flex()
                                                 .items_center()
@@ -3203,7 +3203,7 @@ impl StartView {
             .when(self.source == Source::Trash && !self.trash.items.is_empty(), |d| {
                 d.child(
                     h_flex()
-                        .h(px(48.))
+                        .h(noshape_ui::xl(48.))
                         .justify_center()
                         .gap(noshape_ui::spaced(8.))
                         .text_size(noshape_ui::text_step(14.))
@@ -3291,7 +3291,7 @@ impl StartView {
                         })
                     })
                     .w(px(267.))
-                    .h(px(48.))
+                    .h(noshape_ui::xl(48.))
                     .px(noshape_ui::spaced(8.))
                     .gap(px(noshape_ui::icon_gap(8.)))
                     .map(|d| noshape_ui::start_tile(d, true, selected, hovered))
@@ -3411,7 +3411,7 @@ impl StartView {
                         .id("folders-splitter")
                         .relative()
                         .flex_none()
-                        .h(px(20.))
+                        .h(noshape_ui::xs(20.))
                         .mx(noshape_ui::spaced(10.))
                         .when(expanded, |d| {
                             d.cursor(CursorStyle::ResizeUpDown).on_mouse_down(
@@ -3612,7 +3612,7 @@ impl StartView {
                     div()
                         .id("folder-sort")
                         .map(|d| crate::ui_script::mark(d, || "button:Folders sort".into()))
-                        .w(px(28.))
+                        .w(noshape_ui::length::slot_lg())
                         .h(noshape_ui::item_height(28.))
                         .map(|d| noshape_ui::start_switch(d, false))
                         .child(os::page_icon(os::GLYPH_SORT, 20., p().text, cx))
@@ -3885,7 +3885,7 @@ impl StartView {
             .id("add-columns")
             .map(|d| crate::ui_script::mark(d, || "button:Add".into()))
             .relative()
-            .h(px(28.))
+            .h(noshape_ui::sm(28.))
             .px(noshape_ui::spaced(7.))
             .gap(noshape_ui::spaced(4.))
             .rounded(noshape_ui::sm_corner(3.5))
@@ -3922,7 +3922,7 @@ impl StartView {
         };
         let mut panel = v_flex().w(px(194.)).py(noshape_ui::spaced(4.)).bg(pal.panel).border_1().border_color(rgb(0xeeeeee)).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_menu).child(
             h_flex()
-                .h(px(40.))
+                .h(noshape_ui::lg(40.))
                 .px(noshape_ui::spaced(8.))
                 .gap(noshape_ui::spaced(8.))
                 .child(div().id("cols-all").map(|d| crate::ui_script::mark(d, || "checkbox:All columns".into())).cursor_pointer().child(box_(all, on > 0)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -4468,7 +4468,7 @@ impl StartView {
     fn render_footer(&self) -> AnyElement {
         let pal = p();
         h_flex()
-            .h(px(28.))
+            .h(noshape_ui::sm(28.))
             .flex_none()
             .px(noshape_ui::spaced(20.))
             .when(!noshape_ui::floating(), |d| d.border_t_1().border_color(pal.border))
@@ -4733,7 +4733,7 @@ impl Render for DocsDrag {
         div().pl(self.offset.x - px(10.)).pt(self.offset.y - px(8.)).child(
             h_flex()
                 .debug_selector(|| "docs-drag-ghost".into())
-                .h(px(48.))
+                .h(noshape_ui::xl(48.))
                 .px(noshape_ui::spaced(18.))
                 .gap(noshape_ui::spaced(10.))
                 .rounded(noshape_ui::round())
@@ -4886,7 +4886,7 @@ fn view_toggle(id: &'static str, glyph: &'static [u8], tip: &'static str, select
     div()
         .id(id)
         .map(|d| crate::ui_script::mark(d, move || format!("button:{tip}")))
-        .w(px(28.))
+        .w(noshape_ui::length::slot_lg())
         .h(noshape_ui::item_height(26.))
         .map(|d| noshape_ui::start_switch(d, selected))
         .child(os::page_icon(glyph, 18., pal.text, cx))
@@ -5221,7 +5221,7 @@ impl Location {
             .map(noshape_ui::page_frame)
             .child(
                 h_flex()
-                    .h(px(40.))
+                    .h(noshape_ui::lg(40.))
                     .flex_none()
                     .px(noshape_ui::spaced(8.))
                     .joined()
@@ -5250,8 +5250,8 @@ impl Location {
                             div()
                                 .id("loc-new-folder-button")
                                 .map(|d| crate::ui_script::mark(d, || "button:New folder".into()))
-                                .w(px(28.))
-                                .h(px(28.))
+                                .w(noshape_ui::length::slot_lg())
+                                .h(noshape_ui::sm(28.))
                                 .flex()
                                 .items_center()
                                 .justify_center()
@@ -5276,8 +5276,8 @@ impl Location {
                         div()
                             .id("loc-sort")
                             .map(|d| crate::ui_script::mark(d, || "button:Sort".into()))
-                            .w(px(28.))
-                            .h(px(28.))
+                            .w(noshape_ui::length::slot_lg())
+                            .h(noshape_ui::sm(28.))
                             .flex()
                             .items_center()
                             .justify_center()

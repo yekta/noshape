@@ -692,7 +692,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
             .map(noshape_ui::compare_pane)
             .child(
                 h_flex()
-                    .map(|d| if noshape_ui::floating() { d.pb(px(noshape_ui::t().space.xs)) } else { d.h(px(48.)) })
+                    .map(|d| if noshape_ui::floating() { d.pb(px(noshape_ui::t().space.xs)) } else { d.h(noshape_ui::xl(48.)) })
                     .flex_none()
                     .items_start()
                     .pt(noshape_ui::room(4.))

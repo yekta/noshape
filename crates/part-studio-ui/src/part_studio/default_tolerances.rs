@@ -274,7 +274,7 @@ impl PartStudioView {
                 v.types.clear();
                 cx.notify();
             }));
-        h_flex().ml(noshape_ui::spaced(16.)).gap(noshape_ui::spaced(8.)).child(default_tol).child(types).child(derived).child(div().w(noshape_ui::hairline()).h(px(20.)).bg(noshape_ui::rule(noshape_ui::role::border_field()))).child(reset)
+        h_flex().ml(noshape_ui::spaced(16.)).gap(noshape_ui::spaced(8.)).child(default_tol).child(types).child(derived).child(div().w(noshape_ui::hairline()).h(noshape_ui::xs(20.)).bg(noshape_ui::rule(noshape_ui::role::border_field()))).child(reset)
     }
 
     /// "▾ Default tolerances" (live 599): each group's title and sizes
@@ -419,7 +419,7 @@ impl PartStudioView {
         );
         if tab == 2 {
             body = body
-                .child(div().h(px(8.)))
+                .child(div().h(noshape_ui::spaced(8.)))
                 .child(select("dtol-library", "Library", "Onshape default tolerances".into(), vec!["Onshape default tolerances"], cx))
                 .when(!precision, |d| {
                     d.child(select("dtol-type", "Type", ann::ISO_2768_1.into(), ann::TOLERANCE_TYPES.to_vec(), cx))
@@ -454,7 +454,7 @@ impl PartStudioView {
                         .border_color(noshape_ui::rule(noshape_ui::role::border_subtle()))
                         .map(noshape_ui::list_header)
                         .child(noshape_ui::header_name(div(), 0., 13.33, noshape_ui::semibold()).child("Select default tolerances"))
-                        .child(div().id("dtol-close").w(px(28.)).h_full().flex().items_center().justify_center().map(noshape_ui::page_cancel_box).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 12., noshape_ui::role::text_secondary()))).on_click(close)),
+                        .child(div().id("dtol-close").w(noshape_ui::length::slot_lg()).h_full().flex().items_center().justify_center().map(noshape_ui::page_cancel_box).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 12., noshape_ui::role::text_secondary()))).on_click(close)),
                 )
                 .child(h_flex().px(noshape_ui::spaced(4.)).map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(4.))).child(tab_button(0, "Current", "document", cx)).child(tab_button(1, "Other", "documents", cx)).child(tab_button(2, "Default", "tolerances", cx)))
                 .child(body)

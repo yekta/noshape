@@ -659,7 +659,7 @@ pub fn message_bubble(id: impl Into<ElementId>, kind: impl Into<BubbleKind>, mes
         .id(id)
         .occlude()
         .relative()
-        .max_w(px(1000.))
+        .max_w(noshape_ui::length::page())
         .min_h(noshape_ui::item_height(29.))
         .pl(noshape_ui::spaced(10.))
         .pr(noshape_ui::spaced(37.))

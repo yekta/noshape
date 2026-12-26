@@ -663,7 +663,7 @@ impl DrawingEditor {
             .absolute()
             .top(noshape_ui::spaced(4.))
             .left(noshape_ui::spaced(4.))
-            .h(px(20.))
+            .h(noshape_ui::xs(20.))
             .px(noshape_ui::spaced(5.))
             .flex()
             .items_center()
@@ -796,7 +796,7 @@ impl DrawingEditor {
                     Some(open) => crate::ui::caret(open),
                     None => div().w(px(16.)).ml(noshape_ui::spaced(-3.)).mr(noshape_ui::spaced(3.)).flex_none(),
                 })
-                .child(div().w(px(20.)).flex_none().flex().items_center().justify_center().child(crate::assets::icon("sheet-page", 18., cx)))
+                .child(div().w(noshape_ui::length::slot_sm()).flex_none().flex().items_center().justify_center().child(crate::assets::icon("sheet-page", 18., cx)))
                 // Live: "Sheet2 (2)" = the name and the sheet's position; an
                 // imported model space is "Model" (unnumbered, the layouts count
                 // from 1 after it) and a locked R12 paper space is grey.
@@ -975,7 +975,7 @@ impl DrawingEditor {
                             sheets_row(format!("dr-ref-{k}-sheet-{sheet_i}"), SheetsFill { level: 1, selected: false, tinted: false, whole_hover: false, menu_open: false })
                                 .pl(noshape_ui::spaced(24.))
                                 .text_color(noshape_ui::role::text_secondary())
-                                .child(div().w(px(20.)).flex_none().flex().items_center().justify_center().child(crate::assets::icon("sheet-page", 18., cx)))
+                                .child(div().w(noshape_ui::length::slot_sm()).flex_none().flex().items_center().justify_center().child(crate::assets::icon("sheet-page", 18., cx)))
                                 .child(div().flex_1().truncate().child(crate::ui::user_text(s.name.clone()))),
                         );
                     }
@@ -2269,7 +2269,7 @@ impl DrawingEditor {
                     .border_color(noshape_ui::rule(noshape_ui::role::border_frame()))
                     .map(noshape_ui::list_header)
                     .child(noshape_ui::header_name(div(), 0., 13., noshape_ui::medium()).child("Rename"))
-                    .child(div().id("row-rename-ok").w(px(28.)).h(noshape_ui::md(27.)).flex().items_center().justify_center().bg(rgb(0x009500)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_row_rename(true, cx))))
+                    .child(div().id("row-rename-ok").w(noshape_ui::length::slot_lg()).h(noshape_ui::md(27.)).flex().items_center().justify_center().bg(rgb(0x009500)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_row_rename(true, cx))))
                     .child(div().id("row-rename-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_row_rename(false, cx)))),
             )
             .child(div().p(noshape_ui::spaced(4.)).child(Input::new(st).small()));
@@ -2661,7 +2661,7 @@ pub type NoteGrip = (u8, [f64; 2]);
 /// A Sheets panel tree icon: Onshape draws them at 20 px in full #333
 /// (18x18 ink, live drawing/760), unlike the feature list's 17 px at 80 %.
 fn sheets_icon(name: &str, cx: &App) -> Div {
-    div().w(px(20.)).flex_none().flex().items_center().justify_center().child(crate::assets::icon(name, 20., cx))
+    div().w(noshape_ui::length::slot_sm()).flex_none().flex().items_center().justify_center().child(crate::assets::icon(name, 20., cx))
 }
 
 /// Column widths after grid line `i` (0 = the left border) moved `dx` mm. Live 1613 (b): only the column on the fixed

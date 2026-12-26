@@ -120,7 +120,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
         )
         .child(
             h_flex()
-                .h(px(40.))
+                .h(noshape_ui::lg(40.))
                 .px(noshape_ui::spaced(5.))
                 .gap(noshape_ui::spaced(5.))
                 // Live: a focused 2 px blue underline (1 px + inset), italic
@@ -147,7 +147,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
         .when(!props.views.is_empty(), |d| {
             d.child(
                 h_flex()
-                    .h(px(40.))
+                    .h(noshape_ui::lg(40.))
                     .px(noshape_ui::spaced(5.))
                     .gap(noshape_ui::spaced(5.))
                     .child(div().w(noshape_ui::length::field_wide()).child(select))

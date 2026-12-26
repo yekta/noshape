@@ -277,8 +277,8 @@ impl DrawingEditor {
         // on the first line).
         let boxed = |i: usize, w: f32, h: f32, cx: &mut Context<Self>| {
             let text = match (i == CENTRE, &shown) {
-                (true, Some(t)) => h_flex().h(px(20.)).justify_center().child(div().bg(noshape_ui::role::border_divider()).text_color(noshape_ui::ink(gpui_kit::rgb(0x000000))).child(t.clone())).into_any_element(),
-                _ => Input::new(&inputs[i]).appearance(false).text_align(TextAlign::Center).h(px(20.)).xsmall().into_any_element(),
+                (true, Some(t)) => h_flex().h(noshape_ui::xs(20.)).justify_center().child(div().bg(noshape_ui::role::border_divider()).text_color(noshape_ui::ink(gpui_kit::rgb(0x000000))).child(t.clone())).into_any_element(),
+                _ => Input::new(&inputs[i]).appearance(false).text_align(TextAlign::Center).h(noshape_ui::xs(20.)).xsmall().into_any_element(),
             };
             div()
                 .w(px(w))
@@ -517,7 +517,7 @@ impl DrawingEditor {
             ));
         let reorder = d.reorder;
         for (i, (name, _)) in d.picks.iter().enumerate() {
-            let row = h_flex().id(("stack-row", i)).h(px(20.)).gap(noshape_ui::spaced(4.));
+            let row = h_flex().id(("stack-row", i)).h(noshape_ui::xs(20.)).gap(noshape_ui::spaced(4.));
             // Reorder mode: a ≡ handle, the row dragged onto another moves
             // there; else its × removes it.
             let row = if reorder {

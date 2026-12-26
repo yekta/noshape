@@ -270,7 +270,7 @@ pub fn panel<V: 'static>(
     let root = v_flex()
         .id("tb-custom-panel")
         .occlude()
-        .w(px(600.))
+        .w(noshape_ui::length::finder())
         .bg(noshape_ui::role::surface_quiet())
         .text_color(pal.text)
         .shadow(shadow(5., 10.))
@@ -354,7 +354,7 @@ pub fn panel<V: 'static>(
                 .map(noshape_ui::popup_bar)
                 .when(noshape_ui::floating(), |d| d.items_center())
                 .child(div().flex_1().p(noshape_ui::inset(5.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).line_height(noshape_ui::text_line(21.)).child("Tools"))
-                .child(div().w(px(198.)).mt(noshape_ui::inset(1.)).mr(noshape_ui::inset(3.)).child(crate::os_ui::search_field(&c.search, Input::new(&c.search).small().when(noshape_ui::floating(), |i| i.rounded(noshape_ui::corner(4.))).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(14.)).pl(noshape_ui::spaced(5.)), cx))),
+                .child(div().w(noshape_ui::length::finder_list()).mt(noshape_ui::inset(1.)).mr(noshape_ui::inset(3.)).child(crate::os_ui::search_field(&c.search, Input::new(&c.search).small().when(noshape_ui::floating(), |i| i.rounded(noshape_ui::corner(4.))).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(14.)).pl(noshape_ui::spaced(5.)), cx))),
         )
         .child(body)
         .child(
@@ -380,7 +380,7 @@ pub fn panel<V: 'static>(
                     }
                     cx.notify();
                 })))
-                .child(div().w(px(7.)))
+                .child(div().w(noshape_ui::spaced(7.)))
                 .child(button("tb-reset", "Reset to default", false, customized).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(c) = field(this)
                         && customized
@@ -391,7 +391,7 @@ pub fn panel<V: 'static>(
                     }
                     cx.notify();
                 })))
-                .child(div().w(px(5.)))
+                .child(div().w(noshape_ui::spaced(5.)))
                 .child(button("tb-cancel", "Cancel", false, true).mr(noshape_ui::spaced(3.)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     done(this, None, cx);
                     cx.notify();

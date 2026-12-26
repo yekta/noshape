@@ -1434,7 +1434,7 @@ impl Render for MateDialog {
                     // Live dom/dialog-mate-tangent-*, -width-*: no mate type select.
                     .when(full_row, |d| d.child(div().h(noshape_ui::select_height(28.)).child(type_field)))
                     .children(query_boxes.into_iter().map(|q| div().px(noshape_ui::inset(3.)).pt(noshape_ui::spaced(5.)).child(q)))
-                    .child(div().h(px(5.)))
+                    .child(div().h(noshape_ui::spaced(5.)))
                     .when(t == MateType::Tangent, |d| {
                         d.child(os::param_checkbox("mate-tangent-prop", "Tangent propagation", self.tangent_propagation).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.note_toggle();

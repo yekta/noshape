@@ -161,7 +161,7 @@ fn a_number_can_be_a_sum() {
 /// docs/DESIGN.md "Items come in five sizes": only the steps are typed in. What is left is no item: tracks, handles, limits.
 #[test]
 fn heights_and_corners_are_steps() {
-    const OTHERS: [&str; 9] = ["picture.", "shell.more-height", "form.max-height", "form.foot.track-", "tool.line-height", "rollback.", "progress.", "view3d.", "size."];
+    const OTHERS: [&str; 10] = ["picture.", "window.", "shell.more-height", "form.max-height", "form.foot.track-", "tool.line-height", "rollback.", "progress.", "view3d.", "size."];
     let mut typed = Vec::new();
     for name in ["light", "dark"] {
         let mut section = "";

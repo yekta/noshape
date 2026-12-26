@@ -1079,7 +1079,7 @@ impl FeatureStudioView {
                         .when(!noshape_ui::floating(), |d| d.shadow(noshape_ui::control_shadow(1., 3., 0.25)))
                         .child(
                             h_flex()
-                                .h(px(20.))
+                                .h(noshape_ui::xs(20.))
                                 .px(noshape_ui::room(4.))
                                 .gap(noshape_ui::room(4.))
                                 .child(crate::assets::icon("regen-timer", 14., cx))
@@ -1881,7 +1881,7 @@ impl FeatureStudioView {
             ("Co-complete (must enable Noshape Labs)", "Enable Noshape Labs in your preferences to use co-complete. Co-complete use AI to contextually suggest and complete code as you type.")
         };
         let switch = div()
-            .w(px(28.))
+            .w(noshape_ui::length::slot_lg())
             .h(px(14.))
             .flex_none()
             .rounded(noshape_ui::round())
