@@ -1,35 +1,39 @@
-# design: current state (2026-12-26 00:17 UTC)
+# design: current state (2026-12-26 00:58 UTC)
 
 **Output rule (lead)**: at most 40 lines per command, cut to 160 characters (`| cut -c1-160 | head -40`), only the lines of a file needed.
 
-## STATE 2026-12-26 00:17 UTC (newest; wins over what follows)
-**Lead's order (after midnight)**: land the first size land when its remaining tests and the Classic compare are clean, NOT before; meanwhile build the next pieces on top of it (library popups on our
-menu, Create menu, right-click menus). Pictures of menus, popups and title bar come before further code (the user has seen no finished screen since the evening of 12-25): look at each one at
-200 %, fix what you see, before anything goes to the lead. Check: rounding concentric and from the scale; shadows not cut; items side by side 2 px apart, no dead space; heights from the five
-sizes; no divider touches a card. Then the four or five best scenes, light AND dark, paths to the lead. Tables: 28 = sm, 30 to 37 = md. Icons are look's. Crops <= 800x600.
-- **First land of the sizes**: `agent/design-scale` = noshape-wt/design-theme `31ed8eb1a0` (= `parked/design-scale`), one commit on top of look's queued land `130b0d3252`
-  (origin/queue/look-panels-130b0d32; NOT on main yet at 00:12). If that lands: `git rebase` onto main; if it fails: tag `design-scale-before-look` (`d2d20198fe`) is the state without it.
-  Checked so far only as `8b387472ec` (before look's panels): clippy clean, all tests green but `a_button_beside_the_tabs...` (ui), since put right (a document tab keeps its top margin in any
-  bar: `self_start`). Of `31ed8eb1a0` nothing is compiled yet. Left: land1b (below), then the same for assembly-ui, drawing-ui, part-studio-ui, history-ui, release-ui, start-ui,
-  variable-studio-ui, preferences-ui, feature-studio-ui (clippy + tests: `cx1.sh ymini land1c '...'`), the Classic compare, then land.sh. Then tell look (it waits for that word: five popup lists
-  onto `popup_under`, history's, release's and start's rows onto the sizes; after its panels comes agent/look-drop, crates/ui/src/drop.rs).
-- **Screens**: noshape-wt/design-ui = `parked/design-screens` `a93cdc1b3c`: two commits on top of the first land (all screens in one; tag `design-screens-before3` = the old history). Merged with look's
-  panels (look's side where we met; menu rows of release's lists are `menu_row`). NOT compiled since `d07ea8f62d`'s parent. Later landed crate by crate (`git checkout a93cdc1b3c -- crates/<crate>`,
-  its rows of style_guard.txt; vendor, ui, app-core, main.rs with the first).
-  New tonight: lists under a custom table's name, the library searches of Select item and Where used stand 4 px under their field; Where used's lists are drawn over the rows below (also in Classic,
-  where the rows painted over them); test `a_menus_row_is_concentric` for the Create menu and a document's right-click menu (start-ui, light and dark). Every hand-drawn popup of my crates goes through
-  `page_menu` / `page_card` / `form_edge` now; library popups, Create and right-click menus are written, their pictures are not seen yet.
-- **Running / waiting, don't start again** (background tasks end after 2 h: start only the waiter again):
-  - spark: unit `design-app2`: 29 scenes at 200 % of the app `d07ea8f62d`, pictures to `/root/design-scratch/hd4/{light,dark}`; the lead put its ticket right after look's.
-  - spark: unit `design-landapps` (`landapps.sh`, out `landapps.out`, logs `lbase.log`, `lnew.log`): builds `130b0d3252` and `31ed8eb1a0`, then the four Classic compares (`l1.out`..`l4.out`,
-    pictures in spark's `~/tmp/design/px-l1`..`4`). The old compares s1..s4 are stopped (they compared the screens' app). Known: caret, clock, tooltip-delay differences.
-  - ymini: `land1b` (log `land1b.log`, `31ed8eb1a0`): tests of theme, ui, app-core, then clippy of those and the app.
-  - ymini2: `tst3` (log `tst3.log`, the screens at `c0bf4ea96b`): ui, app-core, then the size, tooltip, dropdown and menu tests of four screens. Not in it: start-ui's new test; clippy of design-ui.
-- **Frozen copies**: frozen1 = first land (sha in frozen1/HEAD), frozen = screens (`c0bf4ea96b`, one commit behind), frozenb = the compare's base.
-- **Typed heights left** (`cv/left.py`): text lines, dialog feet of shared parts, marks over the 3D view, the "make a copy" bar, Classic-only boxes. `cv/round.py <tree>`: what it still prints is right.
-- **Pictures**: `python3 two.py <out> <scale> <light/r-x.png:l,t,r,b>`; good crops (200 % pixels): r-tool-menu 760,60,1200,360 and 600,0,1700,800; r-create-open 0,60,640,560; r-face-menu 900,500,1700,1100;
-  r-feature-menu 120,200,720,1200; r-tab-menu 560,1560,1100,2000; r-plus-menu 60,1350,660,2000; r-asm-menu 2080,0,2600,600; r-dropdown 620,560,1220,1160; r-config 2480,150,3200,750; r-extrude 0,80,1300,1500.
-  NOTHING of the scale has been sent to the lead yet.
+## STATE 2026-12-26 00:58 UTC (newest; wins over what follows)
+**Lead's order (00:4x)**: look at the pictures at 200 % (even margins, concentric, no cut shadow, no divider touching a card, text and icon in line), fix, send the best 4 or 5 scenes light and dark;
+meanwhile library popups, Create menu, right-click menus WITH their gallery scenes; queue the first size land as soon as its ui test and the four Classic compares are green (it stands on look's
+panels land, still waiting on vibe2). Icons are look's. Tables: 28 = sm, 30 to 37 = md. Output <= 40 lines per command, crops <= 800x600.
+- **First land of the sizes**: `agent/design-scale` = noshape-wt/design-theme `96343dbcfd` (= `parked/design-scale`; was `31ed8eb1a0`, which didn't compile: `side_room` and `name_size` stood twice in
+  ui/form.rs). One commit on look's queued `130b0d3252` (not on main at 00:46). When that lands: rebase onto main; if it fails: tag `design-scale-before-look`. NOTHING of `96343dbcfd` is compiled or
+  tested yet; the ui test's fix (`self_start` in `document_tab`) neither. Left: land1b (below), then clippy + tests of the nine other UI crates (`cx1.sh ymini land1c '...'`), the four compares, land.sh from
+  design-theme in the background, then tell look (it waits for that word: five popup lists onto `popup_under`, row heights; after it agent/look-drop).
+- **Screens**: noshape-wt/design-ui = `parked/design-screens` `cee16a5ac2`: three commits on the first land. NOT compiled; syntax, guard and classic table are clean. Later landed crate by crate.
+  New (`cee16a5ac2`), all from the pictures, new look only unless said:
+  - every menu has the same columns (`noshape_ui::menu_columns`: icon 10 px in, text at 34, without icons 10; kit's `MenuLook.side`); the toolbar menu's rows were 33 high, now 32; separators in line;
+  - `form.pad` 12 -> 8 (theme): the check and cross stand 8 px from top AND side, concentric with the card (8 + 8 = 16), as the feature list's field does; header and foot follow it;
+  - segments of dialog tabs: 2 px from the track on all sides (were 3 beside, 2 above);
+  - Configurations box: its button 8 px from the card (was 15), names in line with "Features"; assembly's filter text where Part Studio's is;
+  - tab manager: the selected row is a list row like the others (hard blue outline and bar only in Classic);
+  - drawing toolbar: tools 32 (were 30), carets 18, starts where the others do; it folds at windows wider by 32/30;
+  - value rows of small dialogs (`param_row`, `param_row_plain`: pattern, Animate, relation, zebra, reflection): name above, field 32, value at the left, icon button beside it 32 (`field_button`, `icon_beside`);
+  - hatch panel: fields 32, 8 apart, to the card's edge; ticked checkboxes are `action.fill` everywhere, as switches;
+  - a tab's right-click menu opens with `open_over`, 4 px from the tab (was 12; Classic's place is meant to be the same: check in the compare).
+- **Pictures**: `hd4/{light,dark}` = 29 scenes of the OLD app `d07ea8f62d` (before the fixes above). Seen in light: all but r-mate's siblings; in dark: extrude, tool, create, tab, feature, "+" menus, asm.
+  Copied for the lead: /root/lead-scratch/design/show-{create-menu,plus-menu,feature-menu,tool-menu,assembly}-{light,dark}.png. Of these the tool menu shows its old 33 px rows. RETAKE all 29 from `ring3`
+  (below), first r-extrude, r-asm-pattern, r-tab-manager, r-config, r-hatch, r-drawing, r-tab-menu, r-tool-menu. r-material and r-vars show nothing of their subject.
+  Draft analysis (outlined pick box, 26 px field, ? at the edge) is look's panel: not told to look yet.
+  `python3 two.py <out> <scale> <file.png:l,t,r,b>`; contact sheets: `python3 sheet.py <out> <columns> <scale> <files>`.
+- **Next**: gallery scenes of the menus (pages.rs:123 and :198 show only `menu_item`: add the tool menu, a menu with and without icons, a field's list, a right-click menu, with a test that measures them);
+  a test for `menu_columns` in app-core (tool row, right-click menu and field list start their text at the same x); tests that measured the old values (dialog pad, header, param rows) will need new ones.
+- **Running / waiting, don't start again** (waiters end after 2 h: start only the waiter again):
+  - spark: unit `design-landapps` (`landapps.out`, `lnew.log`): builds `96343dbcfd` -> `lnew` (`lbase` = `130b0d3252` is there), then the four Classic compares (`l1.out`..`l4.out`, spark `~/tmp/design/px-l1`..`4`)
+    and beside them the screens -> `~/tmp/design/ring3` (`ring3.log`; it takes what `frozen` holds when it starts: `cee16a5ac2`). At 00:55 it waited behind a 40 min qa job started 00:41.
+  - ymini `land1b` (`land1b.log`; host copy = `96343dbcfd`): theme, ui, app-core tests, clippy of those and the app. ymini2 `tst3` (`tst3.log`): the screens. The lead has both tickets set aside
+    (`~/noshape-host/slotq.aside`): leave them. tst3's host copy was being brought to `cee16a5ac2` at 00:58 (background bd1f5f9xn): check that it ended with "mac2 ok".
+- **Frozen copies**: frozen1 = first land, frozen = screens, frozenb = the compare's base (sha in each HEAD).
 - `~/bin/slot` on spark has no `--list` (it queues it as a job): `~/bin/slot --status`.
 
 ### Lead's order 19:07 UTC (after the ring is landed; icons are look's: don't touch the drawings)
