@@ -410,6 +410,33 @@ fn measure_pairs_on_lives_wedges_and_cylinder(cx: &mut TestAppContext) {
     assert!(off.is_empty(), "measure pairs off live's:\n{}", off.join("\n"));
 }
 
+/// qa MASS-NO-MATERIAL-NOTE-AGAIN (live2 hm1226-mfoff s84, s136, s185): the no-material note comes each time Mass
+/// properties opens, on the same part too, and not again while it stays open.
+#[gpui::test]
+fn each_opening_of_mass_gives_the_no_material_note(cx: &mut TestAppContext) {
+    let b = Bench::open(cx, "mass-note-again", 1.0);
+    let part = b.reference(cx, E::Part("Part 2")).unwrap();
+    let after = |cx: &mut TestAppContext, ms: u64| {
+        draw(cx, b.window);
+        cx.executor().advance_clock(std::time::Duration::from_millis(ms));
+        draw(cx, b.window);
+        cx.update(|cx| b.view.read(cx).message.as_ref().map(|m| m.1.clone()))
+    };
+    let note = Some("One or more parts do not have a material defined.".to_string());
+    for opening in 1..=2 {
+        cx.update(|cx| b.view.update(cx, |v, cx| {
+            v.selection = vec![part.clone()];
+            v.open_mass(cx);
+        }));
+        assert_eq!(after(cx, 1100), note, "opening {opening}");
+        assert_eq!(after(cx, 4500), None, "opening {opening}: gone by itself");
+        cx.update(|cx| b.view.update(cx, |v, cx| v.open_mass(cx)));
+        assert_eq!(after(cx, 1100), None, "opening {opening}: the button again while it is open");
+        cx.update(|cx| b.view.update(cx, |v, cx| v.set_show_mass(false, cx)));
+        draw(cx, b.window);
+    }
+}
+
 /// live2 measure-mass-1118: the Mass properties button again leaves the panel open; `[` over it closes it and opens
 /// Measure empty, the measured parts deselected.
 #[gpui::test]

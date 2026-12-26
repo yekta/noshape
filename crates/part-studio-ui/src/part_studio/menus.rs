@@ -3232,6 +3232,10 @@ impl PartStudioView {
                 self.refresh_scene(false, cx);
             }
         }
+        // Each opening gives the no-material notice again (live2 hm1226-mfoff s84, s136, s185).
+        if show && !self.show_mass {
+            self.ui.material_checked.clear();
+        }
         self.show_mass = show;
         self.ui.mass_opened_with = self.selection.clone();
         self.ui.mass_graphics_selection = self.selection.clone();
@@ -3255,7 +3259,7 @@ impl PartStudioView {
     /// shows it ≈ 1 s after a part without material is being measured
     /// (picked, or preselected when the panel opens) and hides it ≈ 4.4 s
     /// later; with nothing measured there is none (behaviours "qa5 (10-26
-    /// p4)", qa4 toast follow-up; qa5 P1-17). Once per session and set of measured parts.
+    /// p4)", qa4 toast follow-up; qa5 P1-17). Once per opening and set of measured parts.
     fn note_unmaterialed_parts(&mut self, measured: &[BodyId], cx: &mut Context<Self>) {
         if !measured_set_changed(&mut self.ui.material_checked, measured) {
             return;
@@ -3278,7 +3282,7 @@ impl PartStudioView {
 
 /// Whether `measured` is another set of parts than the one measured last (in any order); notes it. Live shows the
 /// notice each time the measured parts change, back to a set it had too (live2 ev1214-session-mass-properties-button
-/// s28: Part 1 picked again), not on reopening on the same parts (mass-properties-add-part).
+/// s28: Part 1 picked again); an opening forgets the last set (`set_show_mass`).
 fn measured_set_changed(last: &mut Vec<BodyId>, measured: &[BodyId]) -> bool {
     let mut set = measured.to_vec();
     set.sort();
@@ -3409,9 +3413,8 @@ mod no_material_tests {
         assert!(no_material_notice_due(&[a.clone(), b], density));
     }
 
-    /// Live: reopening Mass properties on the same parts shows no notice again (behaviours "once per page load"); a
-    /// part added while it is open shows it again (mass-properties-add-part s4-s5), so does one taken off and picked
-    /// again (live2 ev1214-session-mass-properties-button s24-s28).
+    /// Live: a part added while Mass properties is open shows the notice again (mass-properties-add-part s4-s5), so
+    /// does one taken off and picked again (live2 ev1214-session-mass-properties-button s24-s28).
     #[::core::prelude::v1::test]
     fn no_material_notice_on_each_change_of_the_measured_parts() {
         let a = BodyId { feature: FeatureId(1), index: 0 };
