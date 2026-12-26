@@ -8847,8 +8847,8 @@ impl SketchEditor {
             }
             Some(DragState::Label { constraint, moved, .. }) => {
                 if moved {
-                    // (Live2 hm1225-holdstart s306: a value dragged from a long press too.)
-                    self.after_box = self.click_after_long_press(PressHold::DRAG_PX);
+                    // (Live2 hm1225-holdstart s306: a value dragged from a long press too, up to a box's distance: hm1226-valueslow.)
+                    self.after_box = self.click_after_long_press(PressHold::BOX_PX);
                     EditOutcome::changed()
                 } else {
                     self.toggle_constraint_selection(constraint);
@@ -23772,10 +23772,10 @@ mod tests {
     }
 
     /// Live2 hm1225-holdstart s292, s306: a dimension's value dragged from a press that rested half a second loses the next
-    /// click, as a point's drag does; one that had left its press by then doesn't.
+    /// click, as a point's drag does; one that had left its press by then doesn't (hm1226-valueslow: 9 px lost, 14 not).
     #[test]
     fn a_dimensions_value_dragged_from_a_long_press_loses_the_next_click() {
-        for (gone, picked) in [(0.0, false), (16.0, true)] {
+        for (gone, picked) in [(0.0, false), (9.0, false), (14.0, true)] {
             let (mut ed, mut d) = editor(Tool::Select);
             let line = d.sketch.add_line(v(0.005, 0.01), v(0.03, 0.01));
             let dim = d.sketch.add_constraint(ConstraintKind::Length { curve: line, value: 0.025 }).unwrap();
