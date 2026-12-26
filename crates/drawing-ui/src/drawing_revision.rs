@@ -313,7 +313,7 @@ impl DrawingEditor {
         let select = |id: &'static str, items: [(&'static str, bool); 2], set: fn(&mut RevisionDlg, usize)| {
             let ed = ed.clone();
             let label = items.iter().find(|i| i.1).map(|i| i.0).unwrap_or(items[0].0);
-            Button::new(id).label(label).ghost().small().w(px(130.)).dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
+            Button::new(id).label(label).ghost().small().w(noshape_ui::length::setting()).dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 for (i, (l, on)) in items.into_iter().enumerate() {
                     let e = ed.clone();
                     m = m.item(crate::os_menu::OsMenuItem::new(l).checked(on).on_click(move |_, _, cx| {
@@ -333,7 +333,7 @@ impl DrawingEditor {
         let rows_now = d.visible_rows;
         let rows = {
             let ed = ed.clone();
-            Button::new("rev-rows").label(rows_now.to_string()).ghost().small().w(px(130.)).dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu("rev-rows-dd", true, move |mut m, _, _| {
+            Button::new("rev-rows").label(rows_now.to_string()).ghost().small().w(noshape_ui::length::setting()).dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu("rev-rows-dd", true, move |mut m, _, _| {
                 for n in 1..=100u32 {
                     let e = ed.clone();
                     m = m.item(crate::os_menu::OsMenuItem::new(n.to_string()).checked(n == rows_now).on_click(move |_, _, cx| {
@@ -364,21 +364,21 @@ impl DrawingEditor {
             crate::drawing_panels::panel_text(serde_json::json!({ "kind": "drawing-panel", "title": "Revision table", "fields": fields }), text.0)
         });
         let order = select("rev-order", [("Top to bottom", !d.newest_top), ("Bottom to top", d.newest_top)], |d, i| d.newest_top = i == 1);
-        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(30.)).px(noshape_ui::inset(6.)).child(div().w(px(90.)).text_size(px(12.)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(30.)).px(noshape_ui::inset(6.)).child(div().w(noshape_ui::length::label_sm()).text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
         let corner = d.corner;
         let corner_btn = |k: TableCorner, name: &'static str, cx: &mut Context<Self>| {
             let on = corner == k;
             let (top, left) = (matches!(k, TableCorner::TopLeft | TableCorner::TopRight), matches!(k, TableCorner::TopLeft | TableCorner::BottomLeft));
             div()
                 .id(SharedString::from(format!("rev-corner-{name}")))
-                .size(px(24.))
+                .size(noshape_ui::item_height(24.))
                 .relative()
                 .cursor_pointer()
                 .border_1()
                 .border_color(if on { pal.accent } else { gpui_kit::rgb(0xb0b0b0) })
                 .when(on, |e| e.bg(gpui_kit::rgb(0xe3f0fb)))
                 .map(|d| noshape_ui::page_toggle(d, on))
-                .child(div().absolute().size(px(6.)).bg(if on { pal.accent } else { gpui_kit::rgb(0x808080) }).when(top, |e| e.top(px(2.))).when(!top, |e| e.bottom(px(2.))).when(left, |e| e.left(px(2.))).when(!left, |e| e.right(px(2.))))
+                .child(div().absolute().size(px(6.)).bg(if on { pal.accent } else { gpui_kit::rgb(0x808080) }).when(top, |e| e.top(noshape_ui::spaced(2.))).when(!top, |e| e.bottom(noshape_ui::spaced(2.))).when(left, |e| e.left(noshape_ui::spaced(2.))).when(!left, |e| e.right(noshape_ui::spaced(2.))))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(d) = &mut this.revision_dlg {
                         d.corner = k;
@@ -418,20 +418,20 @@ impl DrawingEditor {
                 )
                 .child(
                     v_flex()
-                        .p(px(3.))
+                        .p(noshape_ui::spaced(3.))
                         .child(row("Multi-sheet", multi.into_any_element()))
                         .child(row("Visible rows", rows.into_any_element()))
                         .child(row("Order", order.into_any_element()))
                         .child(
-                            div().px(noshape_ui::inset(6.)).py(px(4.)).child(crate::drawing_chrome::DrCheckbox::new("rev-hide").label("Hide revision callouts no longer shown in the table").checked(hide).on_click(cx.listener(|this, v: &bool, _, cx| {
+                            div().px(noshape_ui::inset(6.)).py(noshape_ui::spaced(4.)).child(crate::drawing_chrome::DrCheckbox::new("rev-hide").label("Hide revision callouts no longer shown in the table").checked(hide).on_click(cx.listener(|this, v: &bool, _, cx| {
                                 if let Some(d) = &mut this.revision_dlg {
                                     d.hide_callouts = *v;
                                 }
                                 this.apply_revision_dlg(cx);
                             }))),
                         )
-                        .child(row("Fixed corner", h_flex().gap(px(4.)).children(corners).into_any_element()))
-                        .when(inserting, |v| v.child(div().px(noshape_ui::inset(6.)).py(px(4.)).text_size(px(12.)).text_color(pal.text_muted).child("Click in the drawing to place the table"))),
+                        .child(row("Fixed corner", h_flex().gap(noshape_ui::spaced(4.)).children(corners).into_any_element()))
+                        .when(inserting, |v| v.child(div().px(noshape_ui::inset(6.)).py(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Click in the drawing to place the table"))),
                 )
                 .into_any_element(),
         )

@@ -657,19 +657,19 @@ impl DrawingEditor {
         });
         let field = div()
             .h(noshape_ui::md(24.))
-            .px(px(6.))
+            .px(noshape_ui::spaced(6.))
             .flex()
             .items_center()
             .gap_1()
             .text_xs()
             .border_1()
-            .border_color(if closed { gpui_kit::rgb(0xd3d7d9) } else { pal.accent })
-            .when(!closed, |d| d.bg(gpui_kit::rgb(0xdbf1fa)).child("Create closed profile")).map(|d| if closed { noshape_ui::line_box(d) } else { noshape_ui::line_picks(d, true) })
+            .border_color(if closed { noshape_ui::role::border_frame() } else { pal.accent })
+            .when(!closed, |d| d.bg(noshape_ui::role::surface_callout()).child("Create closed profile")).map(|d| if closed { noshape_ui::line_box(d) } else { noshape_ui::line_picks(d, true) })
             .when(closed, |d| {
                 d.child(div().text_color(pal.text_faint).child("Edit closed profile")).child(
                     h_flex()
-                        .px(px(4.))
-                        .gap(px(4.))
+                        .px(noshape_ui::spaced(4.))
+                        .gap(noshape_ui::spaced(4.))
                         .bg(gpui_kit::rgb(0xe4e4e4))
                         .map(noshape_ui::pane_pick)
                         .child("Profile")
@@ -720,7 +720,7 @@ impl DrawingEditor {
             .w_full()
             .dropdown_caret(true)
             .border_b_1()
-            .border_color(noshape_ui::rule(gpui_kit::rgb(0xdddddd)))
+            .border_color(noshape_ui::rule(noshape_ui::role::border_divider()))
             .map(noshape_ui::line_box)
             .os_dropdown_menu("dr-bo-mode-dd", true, move |mut m, _, _| {
                 for (label, v) in [("Up to entity", true), ("Blind", false)] {
@@ -747,16 +747,16 @@ impl DrawingEditor {
         let pal = p();
         h_flex()
             .h(noshape_ui::md(24.))
-            .px(px(6.))
-            .gap(px(4.))
+            .px(noshape_ui::spaced(6.))
+            .gap(noshape_ui::spaced(4.))
             .text_xs()
             .border_1()
-            .border_color(gpui_kit::rgb(0xd3d7d9))
+            .border_color(noshape_ui::role::border_frame())
             .map(noshape_ui::line_box)
             .when(!picked, |d| d.text_color(pal.text_faint).child("Depth of section cut"))
             .when(picked, |d| {
                 d.child(
-                    h_flex().px(px(4.)).gap(px(4.)).bg(gpui_kit::rgb(0xe4e4e4)).map(noshape_ui::pane_pick).child("Point").child(div().id("dr-bo-depth-x").cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    h_flex().px(noshape_ui::spaced(4.)).gap(noshape_ui::spaced(4.)).bg(gpui_kit::rgb(0xe4e4e4)).map(noshape_ui::pane_pick).child("Point").child(div().id("dr-bo-depth-x").cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(Panel::BrokenOut { depth_ref, .. }) = &mut this.panel {
                             *depth_ref = None;
                         }
@@ -805,7 +805,7 @@ impl DrawingEditor {
             .border_1()
             .border_color(pal.border_strong)
             .rounded_md()
-            .shadow_md()
+            .shadow(noshape_ui::menu_shadow())
             .map(noshape_ui::page_dialog)
             .text_sm()
             .text_color(pal.text)
@@ -816,7 +816,7 @@ impl DrawingEditor {
                 h_flex()
                     .gap_1()
                     .map(|d| noshape_ui::inner_header(d, 12.))
-                    .child(div().flex_1().when(!noshape_ui::floating(), |d| d.font_weight(FontWeight::SEMIBOLD)).child("Broken-out section"))
+                    .child(div().flex_1().when(!noshape_ui::floating(), |d| d.font_weight(noshape_ui::semibold())).child("Broken-out section"))
                     .child(div().id("ok-box").map(|d| noshape_ui::drawing_apply(d, false)).opacity(noshape_ui::faded(0.3)).child(crate::drawing_chrome::ok_check(16.)))
                     .child(div().id("dr-bo-start-x").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.set_tool(Tool::Select, cx)))),
             )
@@ -824,7 +824,7 @@ impl DrawingEditor {
             .child(Self::broken_out_mode(up, true, cx))
             .when(up, |d| d.child(Self::broken_out_depth_field(false, cx)).child(crate::drawing_chrome::DrCheckbox::new("dr-bo-start-offset").label("Offset").checked(false)))
             // Blind: its Depth box, filled once the profile closes.
-            .when(!up, |d| d.child(div().h(noshape_ui::md(24.)).px(px(6.)).flex().items_center().text_xs().border_1().border_color(gpui_kit::rgb(0xd3d7d9)).map(noshape_ui::line_box).text_color(pal.text_faint).child("Depth")))
+            .when(!up, |d| d.child(div().h(noshape_ui::md(24.)).px(noshape_ui::spaced(6.)).flex().items_center().text_xs().border_1().border_color(noshape_ui::role::border_frame()).map(noshape_ui::line_box).text_color(pal.text_faint).child("Depth")))
             .into_any_element()
     }
 
@@ -858,22 +858,22 @@ impl DrawingEditor {
                             .into_any_element(),
                     );
                     if let Some(o) = offset {
-                        rows.push(Self::label_row("Offset", h_flex().gap_2().child(Input::new(o).xsmall().w(px(80.))).child(div().text_xs().text_color(pal.text_faint).child(units)).into_any_element()));
+                        rows.push(Self::label_row("Offset", h_flex().gap_2().child(Input::new(o).xsmall().w(noshape_ui::length::field_sm())).child(div().text_xs().text_color(pal.text_faint).child(units)).into_any_element()));
                     }
                 } else {
-                    rows.push(Self::label_row("Depth", h_flex().gap_2().child(Input::new(depth).xsmall().w(px(80.))).child(div().text_xs().text_color(pal.text_faint).child(units)).into_any_element()));
+                    rows.push(Self::label_row("Depth", h_flex().gap_2().child(Input::new(depth).xsmall().w(noshape_ui::length::field_sm())).child(div().text_xs().text_color(pal.text_faint).child(units)).into_any_element()));
                 }
                 if assembly {
                     let field = div()
                         .id("dr-bo-exclude")
                         .h(noshape_ui::md(24.))
-                        .px(px(6.))
+                        .px(noshape_ui::spaced(6.))
                         .flex()
                         .items_center()
                         .text_xs()
                         .border_1()
-                        .border_color(if on { pal.accent } else { gpui_kit::rgb(0xd3d7d9) })
-                        .when(on, |d| d.bg(gpui_kit::rgb(0xe8f1fb))).map(|d| noshape_ui::line_picks(d, on))
+                        .border_color(if on { pal.accent } else { noshape_ui::role::border_frame() })
+                        .when(on, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::line_picks(d, on))
                         .cursor_pointer()
                         .child(if n == 0 { "Select parts".to_string() } else { format!("{n} part{}", if n == 1 { "" } else { "s" }) })
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -892,8 +892,8 @@ impl DrawingEditor {
                     "Resize"
                 },
                 vec![
-                    Self::label_row("Column width", h_flex().gap_2().child(Input::new(width).xsmall().w(px(80.))).child(div().text_xs().text_color(pal.text_faint).child("mm")).into_any_element()),
-                    Self::label_row("Row height", h_flex().gap_2().child(Input::new(height).xsmall().w(px(80.))).child(div().text_xs().text_color(pal.text_faint).child("mm")).into_any_element()),
+                    Self::label_row("Column width", h_flex().gap_2().child(Input::new(width).xsmall().w(noshape_ui::length::field_sm())).child(div().text_xs().text_color(pal.text_faint).child("mm")).into_any_element()),
+                    Self::label_row("Row height", h_flex().gap_2().child(Input::new(height).xsmall().w(noshape_ui::length::field_sm())).child(div().text_xs().text_color(pal.text_faint).child("mm")).into_any_element()),
                 ],
             ),
             Panel::DatumTarget { label, area, width, height, .. } => {
@@ -911,12 +911,12 @@ impl DrawingEditor {
                     })
                     .collect();
                 let mut rows = vec![
-                    Self::label_row("Label", Input::new(label).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).small().w(px(100.)).into_any_element()),
+                    Self::label_row("Label", Input::new(label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small().w(noshape_ui::length::label_md()).into_any_element()),
                     Self::label_row("Target area", Button::new("dr-dt-area").label(AREAS[area]).small().map(noshape_ui::outlined).dropdown_caret(true).os_dropdown_menu("dr-dt-area-dd", true, move |m, w, cx| fill_os_menu(m, &entries, &ed, w, cx)).into_any_element()),
                 ];
                 match area {
-                    1 => rows.push(Self::label_row("Diameter", h_flex().gap_2().child(Input::new(width).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).xsmall().w(px(70.))).child(div().text_xs().text_color(pal.text_faint).child(units)).into_any_element())),
-                    2 => rows.push(Self::label_row("Width × height", h_flex().gap_1().child(Input::new(width).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).xsmall().w(px(60.))).child(Input::new(height).text_size(px(13.33)).text_color(gpui_kit::rgb(0x555555)).xsmall().w(px(60.))).child(div().text_xs().text_color(pal.text_faint).child(units)).into_any_element())),
+                    1 => rows.push(Self::label_row("Diameter", h_flex().gap_2().child(Input::new(width).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall().w(noshape_ui::text_width(70.))).child(div().text_xs().text_color(pal.text_faint).child(units)).into_any_element())),
+                    2 => rows.push(Self::label_row("Width × height", h_flex().gap_1().child(Input::new(width).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall().w(noshape_ui::length::field_xs())).child(Input::new(height).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall().w(noshape_ui::length::field_xs())).child(div().text_xs().text_color(pal.text_faint).child(units)).into_any_element())),
                     _ => {}
                 }
                 ("Datum target", rows)

@@ -215,7 +215,7 @@ fn html_spaces(text: &SharedString) -> SharedString {
 /// [`tooltip`] with some words bold (byte ranges of `text`), as live's "**Submit** requires **Approvers**".
 pub fn bold_tooltip(text: &'static str, bold: &'static [std::ops::Range<usize>]) -> impl Fn(&mut Window, &mut App) -> AnyView + 'static {
     move |window, cx| {
-        let words = move |_: &mut Window, _: &mut App| StyledText::new(text).with_highlights(bold.iter().map(|r| (r.clone(), FontWeight::BOLD.into())));
+        let words = move |_: &mut Window, _: &mut App| StyledText::new(text).with_highlights(bold.iter().map(|r| (r.clone(), noshape_ui::bold().into())));
         styled_tooltip(Tooltip::element(move |w, cx| {
             let el = words(w, cx);
             tip_text(w, text, el)
@@ -273,8 +273,8 @@ impl Render for MenuAwareTip {
 /// on the button itself, background #fcda7f and `box-shadow: inset 0 0 0 2px #fab601`, following its corners; no
 /// border, so nothing in the toolbar moves).
 pub fn search_highlight<E: Styled>(b: E) -> E {
-    let ring = BoxShadow { color: gpui_kit::rgb(0xfab601).into(), offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(2.), inset: true };
-    b.bg(gpui_kit::rgb(0xfcda7f)).shadow(vec![ring])
+    let ring = BoxShadow { color: noshape_ui::role::border_editing().into(), offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(2.), inset: true };
+    b.bg(noshape_ui::role::border_warning()).shadow(vec![ring])
 }
 
 /// A 32x32 toolbar button holding a 20 px full-color icon (§3.2). Add
@@ -400,8 +400,8 @@ pub fn tool_description(text: &str) -> Div {
         None => div().child(t),
         Some(n) => h_flex()
             .items_start()
-            .when(end, |d| d.mb(px(14.)))
-            .child(div().w(px(20.)).flex_none().pr(px(4.)).flex().justify_end().child(format!("{n}.")))
+            .when(end, |d| d.mb(noshape_ui::spaced(14.)))
+            .child(div().w(noshape_ui::length::slot_sm()).flex_none().pr(noshape_ui::spaced(4.)).flex().justify_end().child(format!("{n}.")))
             .child(div().flex_1().min_w_0().child(t)),
     }))
 }
@@ -656,7 +656,7 @@ pub fn with_dialog_title_tooltip(el: Stateful<Div>, text: impl Into<SharedString
     let anchor: std::rc::Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
     let a2 = anchor.clone();
     el.relative()
-        .child(canvas(move |b, _, _| a2.set(b), |_, _, _, _| {}).absolute().top(px(-2.)).left_0().right(px(28.)).h(px(26.)))
+        .child(canvas(move |b, _, _| a2.set(b), |_, _, _, _| {}).absolute().top(noshape_ui::spaced(-2.)).left_0().right(px(28.)).h(px(26.)))
         .tooltip(move |_, cx| {
             let (text, anchor) = (text.clone(), anchor.get());
             cx.new(|_| PlacedTooltip { text, side: TipSide::Right, anchor, pressed: Default::default(), expanded: None, user: false, upright: false, recorded: true, live: None }).into()
@@ -1011,23 +1011,23 @@ pub fn search_tools_box(id: impl Into<ElementId>, open: bool, keys: bool) -> Sta
             .flex()
             .items_center()
             .justify_center()
-            .map(|d| if floating { noshape_ui::key_fill(d) } else { d.pt(px(2.)).relative().top(px(2.)).rounded(px(noshape_ui::t().radius.small)).border_1().border_b_2().border_color(pal.field_outline) })
-            .text_size(px(11.))
+            .map(|d| if floating { noshape_ui::key_fill(d) } else { d.pt(noshape_ui::spaced(2.)).relative().top(noshape_ui::spaced(2.)).rounded(px(noshape_ui::t().radius.small)).border_1().border_b_2().border_color(pal.field_outline) })
+            .text_size(noshape_ui::text_step(11.))
             .text_color(pal.text)
             .child(t)
     };
     h_flex()
         .id(id)
         .flex_none()
-        .h(px(32.))
-        .px(px(10.))
+        .h(noshape_ui::item_height(32.))
+        .px(noshape_ui::spaced(10.))
         .gap(px(after))
         .rounded(px(noshape_ui::t().radius.control))
         .bg(pal.search_fill)
         .hover(|d| d.bg(pal.border))
         .cursor_pointer()
         .when(open, |d| d.bg(pal.border))
-        .child(div().text_size(px(14.)).text_color(pal.text).child(if open { "Close search" } else { "Search tools…" }))
+        .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(if open { "Close search" } else { "Search tools…" }))
         .when(open, |d| d.child(chip("escape", None)))
         .when(!open && keys, |d| d.child(h_flex().gap(px(between)).child(chip("alt/⌥", Some(35.))).child(chip("c", Some(17.)))))
 }
@@ -1057,7 +1057,7 @@ pub fn undo_redo_actions(state: (bool, bool), cx: &App) -> AnyElement {
     };
     h_flex()
         .flex_none()
-        .gap(px(2.))
+        .gap(noshape_ui::spaced(2.))
         .child(button("undo", "undo", "Undo (cmd+z/ctrl+z)", can_undo, Box::new(crate::actions::Undo), cx))
         .child(button("redo", "redo", "Redo (ctrl+y/shift+cmd+z)", can_redo, Box::new(crate::actions::Redo), cx))
         .into_any_element()
@@ -1075,7 +1075,7 @@ pub fn undo_redo_with(doc: &Entity<crate::doc_model::DocModel>, cell: f32, tips:
     h_flex()
         .flex_none()
         .joined()
-        .gap(px(2.))
+        .gap(noshape_ui::spaced(2.))
         .child(with_tooltip(
             "tt-undo",
             undo_tip,
@@ -1112,7 +1112,7 @@ pub fn os_checkbox_focused(id: impl Into<ElementId>, label: impl IntoElement, on
 pub fn list_band<E: Styled>(row: E) -> E {
     let row = row.rounded(px(noshape_ui::t().row.radius));
     // The gap between two fills belongs to the rows: the pointer never falls between them.
-    if noshape_ui::floating() { noshape_ui::apart_down(row.h(px(row_h())), 0.) } else { row.h(px(row_h() - 2.)).my(px(1.)) }
+    if noshape_ui::floating() { noshape_ui::apart_down(row.h(px(row_h())), 0.) } else { row.h(px(row_h() - 2.)).my(noshape_ui::spaced(1.)) }
 }
 
 /// From a list row's edge to its fill's, inside the row.
@@ -1141,9 +1141,9 @@ pub fn tree_row(id: impl Into<ElementId>, selected: bool) -> Stateful<Div> {
     let pal = p();
     list_band(h_flex().id(id))
         .flex_none()
-        .pl(px(5.))
-        .pr(px(3.))
-        .gap(px(3.))
+        .pl(noshape_ui::spaced(5.))
+        .pr(noshape_ui::spaced(3.))
+        .gap(noshape_ui::spaced(3.))
         .text_size(px(ROW_TEXT))
         .text_color(row_ink(selected))
         .when(selected, |d| d.bg(pal.accent_soft))
@@ -1153,7 +1153,7 @@ pub fn tree_row(id: impl Into<ElementId>, selected: bool) -> Stateful<Div> {
 /// A tree icon: 17 px at 0.8 opacity in a 20 px cell (§3.4).
 pub fn tree_icon(name: &str, dim: bool, cx: &App) -> Div {
     // Live (part-studio/495): dimmed (hidden) rows' icons at 0.5.
-    div().w(px(20.)).flex_none().flex().items_center().justify_center().opacity(if dim { noshape_ui::faded(0.5) } else { 0.8 }).child(assets::icon(name, LIST_ICON, cx))
+    div().w(noshape_ui::length::slot_sm()).flex_none().flex().items_center().justify_center().opacity(if dim { noshape_ui::faded(0.5) } else { 0.8 }).child(assets::icon(name, LIST_ICON, cx))
 }
 
 /// How far a list icon's mark ends before the icon's box does: the name keeps the same distance from it as from an icon.
@@ -1162,7 +1162,7 @@ const MARK_IN: f32 = 2.;
 /// The yellow triangle over a list icon whose feature has a warning. Classic: live's place (part-studio 2071, 2458).
 pub fn warning_mark(cx: &App) -> Div {
     let left = if noshape_ui::floating() { 6. } else { 9. };
-    div().absolute().left(px(left)).top(px(8.)).child(assets::icon("list-warning-overlay", 12., cx))
+    div().absolute().left(px(left)).top(noshape_ui::spaced(8.)).child(assets::icon("list-warning-overlay", 12., cx))
 }
 
 /// The mark over a list icon of a sketch that isn't fully defined. Classic: Onshape's 12 px blue disc, `at` that place.
@@ -1179,9 +1179,9 @@ pub fn underdefined_mark(at: gpui_kit::Point<Pixels>, cx: &App) -> Div {
 pub fn error_mark(out: f32, cx: &App) -> Div {
     let mark = div().absolute();
     if noshape_ui::floating() {
-        return mark.right(px(MARK_IN - out)).bottom(px(-3.)).child(noshape_ui::error_mark());
+        return mark.right(px(MARK_IN - out)).bottom(noshape_ui::spaced(-3.)).child(noshape_ui::error_mark());
     }
-    mark.right(px(-4.)).bottom(px(-4.)).child(assets::icon("error", 10., cx))
+    mark.right(noshape_ui::spaced(-4.)).bottom(noshape_ui::spaced(-4.)).child(assets::icon("error", 10., cx))
 }
 
 /// Collapsible caret (▾/▸) in a 16 px column (§4.11).
@@ -1218,8 +1218,8 @@ pub fn caret(open: bool) -> Div {
     // `--os-icon-fill-tertiary` (#666, #999 in dark: live dark/dk-940).
     div()
         .w(px(16.))
-        .ml(px(-3.))
-        .mr(px(3.))
+        .ml(noshape_ui::spaced(-3.))
+        .mr(noshape_ui::spaced(3.))
         .flex_none()
         .flex()
         .items_center()
@@ -1274,7 +1274,7 @@ pub fn glyph(name: &str, size: f32, color: impl Into<Hsla>) -> Svg {
 
 /// The "?" at the foot of a dialog or panel, `grey` in Classic.
 pub fn help_mark(grey: u32) -> Div {
-    div().size(px(14.)).rounded_full().flex().items_center().justify_center().child(glyph("help-dot", 15.6, crate::theme::help_dot(grey)))
+    div().size(noshape_ui::length::glyph_md()).rounded(noshape_ui::round()).flex().items_center().justify_center().child(glyph("help-dot", 15.6, crate::theme::help_dot(grey)))
 }
 
 /// A [`help_mark`] whose disc Classic draws itself.
@@ -1347,7 +1347,7 @@ pub enum AlertKind {
 /// An alert box (top-center toasts), without positioning (§4.9).
 pub fn alert(kind: AlertKind) -> Div {
     let (fill, outline, text) = alert_colors(kind);
-    h_flex().gap(px(7.)).px(px(10.)).py(px(6.)).rounded(noshape_ui::corner(4.)).bg(fill).border_1().border_color(outline).map(noshape_ui::page_notice).text_size(px(13.)).text_color(text)
+    h_flex().gap(noshape_ui::spaced(7.)).px(noshape_ui::spaced(10.)).py(noshape_ui::spaced(6.)).rounded(noshape_ui::corner(4.)).bg(fill).border_1().border_color(outline).map(noshape_ui::page_notice).text_size(noshape_ui::text_step(13.)).text_color(text)
 }
 
 /// A button on a side rail: full width x 31 px, 20 px icon (§3.3, §3.6).
@@ -1708,7 +1708,7 @@ pub fn col_grip(table: &str, col: &str, default: f32) -> Stateful<Div> {
 /// dragged element was grabbed (GPUI draws the drag view at the pointer less
 /// it, at its least size: pad it back).
 pub fn name_pill(name: SharedString, offset: Point<Pixels>) -> Div {
-    name_pill_on(name, offset, gpui_kit::rgb(0x1651b0))
+    name_pill_on(name, offset, noshape_ui::role::accent_fill())
 }
 
 /// [`name_pill`] on the colour `bg` (live cursors/672: an inserted Variable
@@ -1720,15 +1720,15 @@ pub fn name_pill_on(name: SharedString, offset: Point<Pixels>, bg: Rgba) -> Div 
         .child(
             div()
                 .mt(noshape_ui::pill_below(-15.))
-                .h(px(31.))
-                .px(px(10.))
+                .h(noshape_ui::item_height(31.))
+                .px(noshape_ui::spaced(10.))
                 .flex()
                 .items_center()
-                .rounded(px(15.5))
+                .rounded(noshape_ui::round())
                 .bg(bg)
-                .text_size(px(14.))
+                .text_size(noshape_ui::text_step(14.))
                 .font_weight(noshape_ui::bold())
-                .text_color(gpui_kit::rgb_static(0xffffff))
+                .text_color(noshape_ui::role::text_on_accent())
                 .map(|d| noshape_ui::drag_pill(d, bg.a < 1.))
                 .child(name),
         )
@@ -1739,15 +1739,15 @@ pub fn name_pill_on(name: SharedString, offset: Point<Pixels>, bg: Rgba) -> Div 
 /// circle, across the list.
 pub fn drop_line(after: bool, out: f32) -> Div {
     noshape_ui::drop_line(after, out, || {
-        let (accent, ring, at) = (gpui_kit::rgb(0x1651b0), px(6.), px(-3. - out));
+        let (accent, ring, at) = (noshape_ui::role::accent_fill(), px(6.), px(-3. - out));
         div()
             .absolute()
             .left_0()
             .right_0()
             .h(ring)
             .map(|d| if after { d.bottom(at) } else { d.top(at) })
-            .child(div().absolute().left(px(5.)).right_0().top(px(2.)).h(px(2.)).bg(accent))
-            .child(div().absolute().left_0().top_0().size(ring).rounded_full().border_2().border_color(accent).bg(gpui_kit::rgb(0xcad8ed)))
+            .child(div().absolute().left(noshape_ui::spaced(5.)).right_0().top(noshape_ui::spaced(2.)).h(noshape_ui::strong_line()).bg(accent))
+            .child(div().absolute().left_0().top_0().size(ring).rounded(noshape_ui::round()).border_2().border_color(accent).bg(noshape_ui::role::surface_drop()))
     })
 }
 
@@ -1771,16 +1771,16 @@ pub fn feature_initials(name: &str) -> String {
 pub fn initials_icon(name: &str) -> Div {
     div()
         .flex_none()
-        .size(px(20.))
+        .size(noshape_ui::length::glyph_xl())
         .flex()
         .items_center()
         .justify_center()
         .border_1()
-        .border_color(gpui_kit::rgb(0x999999))
+        .border_color(noshape_ui::role::border_strong())
         .rounded(px(noshape_ui::t().radius.control))
-        .bg(gpui_kit::rgb(0xffffff))
-        .text_size(px(11.))
-        .text_color(gpui_kit::rgb(0x333333))
+        .bg(noshape_ui::role::surface_panel())
+        .text_size(noshape_ui::text_step(11.))
+        .text_color(noshape_ui::role::text_primary())
         .child(feature_initials(name))
 }
 
@@ -1788,20 +1788,20 @@ pub fn initials_icon(name: &str) -> Div {
 /// centred in the 20 px icon slot, 1 px `#999` border (never red), radius 2, see-through; the initials 10 px `#333`,
 /// the row's red `#AA252D` while it fails, semibold while the row is selected.
 pub fn initials_row_icon(name: &str, failing: bool, selected: bool) -> Div {
-    div().flex_none().size(px(20.)).flex().items_center().justify_center().child(
+    div().flex_none().size(noshape_ui::length::glyph_xl()).flex().items_center().justify_center().child(
         div()
             .w(px(17.))
-            .h(px(15.))
+            .h(noshape_ui::text_line(15.))
             .flex()
             .items_center()
             .justify_center()
             .border_1()
-            .border_color(gpui_kit::rgb(0x999999))
+            .border_color(noshape_ui::role::border_strong())
             .rounded(px(noshape_ui::t().radius.small))
-            .text_size(px(10.))
-            .line_height(px(15.))
-            .font_weight(if selected { FontWeight::SEMIBOLD } else { FontWeight::NORMAL })
-            .text_color(gpui_kit::rgb(if failing { 0xaa252d } else { 0x333333 }))
+            .text_size(noshape_ui::text_step(10.))
+            .line_height(noshape_ui::text_line(15.))
+            .font_weight(if selected { noshape_ui::semibold() } else { noshape_ui::regular() })
+            .text_color(if failing { noshape_ui::role::text_invalid() } else { noshape_ui::role::text_primary() })
             .child(feature_initials(name)),
     )
 }

@@ -115,16 +115,16 @@ pub fn initials(name: &str) -> String {
 /// radius 3, 11 px text).
 pub fn badge(name: &str) -> Div {
     div()
-        .size(px(20.))
+        .size(noshape_ui::length::glyph_xl())
         .flex_none()
         .flex()
         .items_center()
         .justify_center()
         .rounded(px(noshape_ui::t().radius.control))
         .border_1()
-        .border_color(gpui_kit::rgb(0x999999))
-        .text_size(px(11.))
-        .text_color(gpui_kit::rgb(0x333333))
+        .border_color(noshape_ui::role::border_strong())
+        .text_size(noshape_ui::text_step(11.))
+        .text_color(noshape_ui::role::text_primary())
         .child(initials(name))
 }
 
@@ -134,12 +134,12 @@ pub fn badge(name: &str) -> Div {
 pub fn table_list(id: &'static str, mine: &[TableRef], workspace: &[TableRef], chosen: Option<&TableRef>, width: f32, pick: impl Fn(TableRef, &mut Window, &mut App) + 'static) -> AnyElement {
     let pal = p();
     let pick = std::rc::Rc::new(pick);
-    let mut list = v_flex().id(id).w(px(width)).max_h(px(400.)).overflow_y_scroll().py(px(2.)).bg(crate::theme::p().panel).border_1().border_color(gpui_kit::rgb(0xcccccc)).shadow(vec![BoxShadow { color: hsla(0., 0., 0., 0.2), offset: point(px(0.), px(3.)), blur_radius: px(6.), spread_radius: px(0.), inset: false }]).map(noshape_ui::page_menu);
+    let mut list = v_flex().id(id).w(px(width)).max_h(px(400.)).overflow_y_scroll().py(noshape_ui::spaced(2.)).bg(crate::theme::p().panel).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::popup_shadow(3., 6., 0.2)).map(noshape_ui::page_menu);
     for (heading, items) in [("My custom tables", mine), ("Workspace custom tables", workspace)] {
         if items.is_empty() {
             continue;
         }
-        list = list.child(div().h(px(24.)).px(px(6.)).flex().items_center().text_size(px(13.)).text_color(gpui_kit::rgb(0x888888)).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xe6e6e6))).child(heading));
+        list = list.child(div().h(noshape_ui::item_height(24.)).px(noshape_ui::spaced(6.)).flex().items_center().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_quiet()).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xe6e6e6))).child(heading));
         for (i, t) in items.iter().enumerate() {
             let on = chosen == Some(t);
             let (t2, pick) = (t.clone(), pick.clone());
@@ -151,14 +151,14 @@ pub fn table_list(id: &'static str, mine: &[TableRef], workspace: &[TableRef], c
                         crate::ui_script::mark(d, move || format!("list_row:{shown}"))
                     })
                     .h(noshape_ui::md(30.))
-                    .px(px(6.))
-                    .gap(px(5.))
+                    .px(noshape_ui::spaced(6.))
+                    .gap(noshape_ui::spaced(5.))
                     .cursor_pointer()
-                    .text_size(px(14.))
+                    .text_size(noshape_ui::text_step(14.))
                     .text_color(pal.text)
-                    .when(on, |d| d.bg(gpui_kit::rgb(0xdef1fb)))
+                    .when(on, |d| d.bg(noshape_ui::role::accent_soft()))
                     .map(noshape_ui::menu_row)
-                    .hover(|d| d.bg(gpui_kit::rgb(0xdef1fb)))
+                    .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft())))
                     .child(badge(&t.display))
                     .child(div().truncate().child(t.display.clone()))
                     .on_click(move |_, w, cx| pick(t2.clone(), w, cx)),

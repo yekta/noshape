@@ -120,7 +120,7 @@ impl PartStudioView {
                     set(&mut st.borrow_mut(), i);
                     w.refresh();
                 });
-                div().mt(px(4.)).child(crate::os_ui::field_label(label)).child(crate::ui_script::mark(div().relative().mt(px(5.)).child(field), || format!("field:{label}")))
+                div().mt(noshape_ui::spaced(4.)).child(crate::os_ui::field_label(label)).child(crate::ui_script::mark(div().relative().mt(noshape_ui::spaced(5.)).child(field), || format!("field:{label}")))
             };
             let check = |k: usize, on: bool, set: fn(&mut Settings, bool)| {
                 let (st, keys) = (st.clone(), body_focus.clone());
@@ -134,9 +134,9 @@ impl PartStudioView {
             let mut body = crate::os_ui::modal_body()
                 .track_focus(&body_focus)
                 .gap(px(0.))
-                .child(h_flex().gap(px(4.)).items_end().child(crate::os_ui::field_label("File name")).child(crate::part_studio_hooks::export_rules_link("fx-rules")))
+                .child(h_flex().gap(noshape_ui::spaced(4.)).items_end().child(crate::os_ui::field_label("File name")).child(crate::part_studio_hooks::export_rules_link("fx-rules")))
                 // Live's runner names the File name by its label row, the rules link's text with it (s7).
-                .child(crate::ui_script::mark(div().relative().mt(px(2.)).debug_selector(|| "fx-file".into()).child(Input::new(&file).h(noshape_ui::md(34.)).text_size(px(14.))), || "field:File name View export rules".into()))
+                .child(crate::ui_script::mark(div().relative().mt(noshape_ui::spaced(2.)).debug_selector(|| "fx-file".into()).child(Input::new(&file).h(noshape_ui::md(34.)).text_size(noshape_ui::text_step(14.))), || "field:File name View export rules".into()))
                 .child(select("fx-format", "Format", strs(&FORMATS), s.dwg as usize, |s, i| {
                     s.dwg = i == 1;
                     s.version = if s.dwg { DEFAULT_DWG } else { DEFAULT_DXF };
@@ -156,7 +156,7 @@ impl PartStudioView {
             let units_select = {
                 let (st, off, keys) = (st.clone(), st.clone(), body_focus.clone());
                 div()
-                    .mt(px(7.))
+                    .mt(noshape_ui::spaced(7.))
                     .relative()
                     .child(crate::os_ui::select_field("fx-units", UNITS.iter().map(|u| u.0.to_string()).collect(), s.units, move |i, w, _| {
                         st.borrow_mut().units = i;
@@ -174,7 +174,7 @@ impl PartStudioView {
                     })
             };
             body = body
-                .child(div().mt(px(4.)).child(crate::os_ui::field_label("Units")).child(div().mt(px(7.)).child(units_check)).child(crate::ui_script::mark(units_select, || "field:Units".into())))
+                .child(div().mt(noshape_ui::spaced(4.)).child(crate::os_ui::field_label("Units")).child(div().mt(noshape_ui::spaced(7.)).child(units_check)).child(crate::ui_script::mark(units_select, || "field:Units".into())))
                 .child(select("fx-options", "Options", strs(&OPTIONS), s.options, |s, i| s.options = i));
             let setters: [fn(&mut Settings, bool); 8] = [|s, v| s.checks[0] = v, |s, v| s.checks[1] = v, |s, v| s.checks[2] = v, |s, v| s.checks[3] = v, |s, v| s.checks[4] = v, |s, v| s.checks[5] = v, |s, v| s.checks[6] = v, |s, v| s.checks[7] = v];
             // A sketch or face has the first two (live sketch-row-menu-export-dxf).

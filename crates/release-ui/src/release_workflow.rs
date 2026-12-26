@@ -370,14 +370,14 @@ impl super::ReleaseDialog {
         let (cw, ch) = (w + 50., h + 50.);
         let origin = (((f32::from(vp.width) - cw) / 2.).max(0.) + 25., ((f32::from(vp.height) - ch) / 2.).max(0.) + 25.);
         let local = move |p: Point<Pixels>| (f32::from(p.x) - origin.0, f32::from(p.y) - origin.1);
-        let close_hover = gpui_kit::rgb(0xd7d7d7);
+        let close_hover = noshape_ui::role::border_subtle();
         let content = div()
             .id("wkfl-content")
             .relative()
             .w(px(cw))
             .h(px(ch))
             .p(noshape_ui::room(25.))
-            .bg(gpui_kit::rgb(0xffffff))
+            .bg(noshape_ui::role::surface_panel())
             .map(noshape_ui::page_modal)
             .cursor_default()
             // A click inside does not close the lightbox.
@@ -478,7 +478,7 @@ impl super::ReleaseDialog {
                         .flex()
                         .items_center()
                         .justify_center()
-                        .bg(if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().surface.app) } else { gpui_kit::rgb(0x333333).into() })
+                        .bg(if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().surface.app) } else { noshape_ui::role::text_primary().into() })
                         .cursor_pointer()
                         .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
                             if ev.keystroke.key == "escape" {

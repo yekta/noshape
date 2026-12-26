@@ -341,18 +341,18 @@ impl AssemblyView {
         let field = div()
             .id(id.clone())
             .w(px(w))
-            .h(px(26.))
+            .h(noshape_ui::item_height(26.))
             .flex_none()
             .flex()
             .items_center()
-            .pl(px(5.))
-            .pr(px(6.))
+            .pl(noshape_ui::spaced(5.))
+            .pr(noshape_ui::spaced(6.))
             // Live skb/800, 807: disabled selects are filled grey.
-            .bg(gpui_kit::rgb(if disabled { 0xeeeeee } else { 0xffffff }))
+            .bg(if disabled { noshape_ui::role::surface_well() } else { noshape_ui::role::surface_panel() })
             .border_b_1()
-            .border_color(gpui_kit::rgb(0xd7d7d7))
+            .border_color(noshape_ui::role::border_subtle())
             .map(noshape_ui::input_box)
-            .text_size(px(12.))
+            .text_size(noshape_ui::text_step(12.))
             .text_color(if disabled { pal.text_faint } else { pal.text })
             .child(div().flex_1().min_w_0().truncate().child(current.clone()))
             .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., if disabled { pal.text_faint } else { pal.text }));
@@ -379,16 +379,16 @@ impl AssemblyView {
     /// blur (Enter does nothing); a click makes it a field.
     fn std_length_box(&mut self, current: String, disabled: bool, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
-        let base = div().id("std-length").w(px(146.)).h(noshape_ui::md(26.)).flex_none().flex().items_center().pl(px(2.)).pr(px(20.)).border_b_1().text_size(px(12.));
+        let base = div().id("std-length").w(noshape_ui::text_width(146.)).h(noshape_ui::md(26.)).flex_none().flex().items_center().pl(noshape_ui::spaced(2.)).pr(noshape_ui::spaced(20.)).border_b_1().text_size(noshape_ui::text_step(12.));
         if let Some((input, _)) = &self.ui.std.length_edit {
             // Focused: the bottom border rgb(22, 81, 176).
-            let field = gpui_kit::component::input::Input::new(input).xsmall().appearance(false).text_size(px(12.));
-            return base.border_color(gpui_kit::rgb(0x1651b0)).bg(gpui_kit::rgb(0xffffff)).map(noshape_ui::input_box).child(gpui_kit::base::input::input_frame(div().w_full().child(field))).into_any_element();
+            let field = gpui_kit::component::input::Input::new(input).xsmall().appearance(false).text_size(noshape_ui::text_step(12.));
+            return base.border_color(noshape_ui::role::accent_fill()).bg(noshape_ui::role::surface_panel()).map(noshape_ui::input_box).child(gpui_kit::base::input::input_frame(div().w_full().child(field))).into_any_element();
         }
         let shown = self.ui.std.length_text.clone().unwrap_or(current);
         let el = base
-            .border_color(gpui_kit::rgb(0xd7d7d7))
-            .bg(gpui_kit::rgb(if disabled { 0xeeeeee } else { 0xffffff }))
+            .border_color(noshape_ui::role::border_subtle())
+            .bg(if disabled { noshape_ui::role::surface_well() } else { noshape_ui::role::surface_panel() })
             .map(noshape_ui::input_box)
             .text_color(if disabled { pal.text_faint } else { pal.text })
             .child(div().flex_1().min_w_0().truncate().child(shown.clone()));
@@ -451,9 +451,9 @@ impl AssemblyView {
         // Live: rows of 12 px #333 labels in a 90 px column, 7 px in.
         let row = |name: &str, h: f32, field: AnyElement| {
             let mark = format!("field:{name}");
-            h_flex().h(px(h)).flex_none().px(px(noshape_ui::side_room(7.))).child(div().w(px(90.)).flex_none().text_size(px(12.)).text_color(gpui_kit::rgb(0x333333)).child(name.to_string())).child(crate::ui_script::mark(div().child(field), move || mark)).into_any_element()
+            h_flex().h(px(h)).flex_none().px(px(noshape_ui::side_room(7.))).child(div().w(noshape_ui::length::label_sm()).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).child(name.to_string())).child(crate::ui_script::mark(div().child(field), move || mark)).into_any_element()
         };
-        let rule = || div().h(px(1.)).flex_none().bg(gpui_kit::rgb(0xd7d7d7)).into_any_element();
+        let rule = || div().h(noshape_ui::hairline()).flex_none().bg(noshape_ui::rule(noshape_ui::role::border_subtle())).into_any_element();
         // Group 1 (105 px, scrolls): Standard › Category › Class › Component, 181 px selects.
         let levels: [(&'static str, &'static str, String, Vec<String>); 4] = [
             ("std-standard", "Standard", spec.standard.clone(), standard::standards().into_iter().map(String::from).collect()),
@@ -468,7 +468,7 @@ impl AssemblyView {
         }
         // Live: 106 px of rows in the 105 px group, so it scrolls a little
         // and shows its scrollbar.
-        hierarchy = hierarchy.child(div().h(px(4.)).flex_none());
+        hierarchy = hierarchy.child(div().h(noshape_ui::spaced(4.)).flex_none());
         let mut body = v_flex().child(div().relative().child(hierarchy).child(Self::std_scrollbar("std-hier-sb", &self.ui.std.hier_scroll, 105., cx))).child(rule());
         let Some(c) = standard::component(&spec) else { return body.into_any_element() };
         // Group 2 (114 px, scrolls): the component's parameters, 146 px selects.
@@ -479,8 +479,8 @@ impl AssemblyView {
         // Live: a 26 px borderless icon button 9 px right of the select.
         let auto = div()
             .id("std-auto-size-btn")
-            .size(px(26.))
-            .ml(px(9.))
+            .size(noshape_ui::item_height(26.))
+            .ml(noshape_ui::spaced(9.))
             .flex()
             .items_center()
             .justify_center()
@@ -488,7 +488,7 @@ impl AssemblyView {
             .cursor_pointer()
             .when(self.ui.std.auto_size, |d| d.bg(gpui_kit::rgb(0xd9e5f5)))
             .map(|d| noshape_ui::page_toggle(d, self.ui.std.auto_size))
-            .hover(|d| d.bg(gpui_kit::rgb(0xeeeeee)))
+            .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_well())))
             .child(crate::assets::icon(&icon_path("auto-size"), 20., cx))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_toggle_auto_size(cx)));
         let auto = crate::ui::with_rich_tooltip("std-auto-size", "Auto-size fastener", "Set the standard content diameter to a selected hole. 1. Select Auto-size. 2. Select a circular edge or cylindrical face on a part.", auto);
@@ -537,7 +537,7 @@ impl AssemblyView {
         }
         // PEM®: Hole size (follows Size) and, for nuts and standoffs,
         // Recommended sheet material (follows Material): plain text (live).
-        let plain = |text: &str| div().text_size(px(12.)).text_color(gpui_kit::rgb(0x333333)).child(text.to_string()).into_any_element();
+        let plain = |text: &str| div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).child(text.to_string()).into_any_element();
         if let Some(hole) = spec.size_row().and_then(|s| s.hole_size.as_deref()) {
             params = params.child(row("Hole size", 27., plain(hole)));
         }
@@ -548,30 +548,30 @@ impl AssemblyView {
         params = params.child(row("Material", 27., Self::std_select("std-material", 146., spec.material().to_string(), materials, locked, |t, v, cx| t.std_edit_spec(cx, |s| s.material = Some(v.to_string())), cx)));
         let finishes: Vec<String> = c.finishes_for(spec.material()).iter().map(|s| s.to_string()).collect();
         params = params.child(row("Finish", 27., Self::std_select("std-finish", 146., spec.finish().to_string(), finishes, locked, |t, v, cx| t.std_edit_spec(cx, |s| s.finish = Some(v.to_string())), cx)));
-        body = body.child(div().relative().child(params).child(Self::std_scrollbar("std-param-sb", &self.ui.std.param_scroll, 114., cx))).child(div().mt(px(5.)).child(rule()));
+        body = body.child(div().relative().child(params).child(Self::std_scrollbar("std-param-sb", &self.ui.std.param_scroll, 114., cx))).child(div().mt(noshape_ui::spaced(5.)).child(rule()));
         // Part number / Description: read-only, 161 px, #eee on a #ccc underline.
-        let readonly = |text: String| div().w(px(161.)).h(px(26.)).flex_none().flex().items_center().px(px(2.)).bg(gpui_kit::rgb(0xeeeeee)).border_b_1().border_color(gpui_kit::rgb(0xcccccc)).map(noshape_ui::input_box).text_size(px(12.)).text_color(gpui_kit::rgb(0x666666)).overflow_hidden().whitespace_nowrap().child(text);
+        let readonly = |text: String| div().w(noshape_ui::text_width(161.)).h(noshape_ui::item_height(26.)).flex_none().flex().items_center().px(noshape_ui::spaced(2.)).bg(noshape_ui::role::surface_well()).border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).overflow_hidden().whitespace_nowrap().child(text);
         let small_button = |id: &'static str| div()
             .id(id)
-            .w(px(32.))
-            .h(px(24.))
-            .ml(px(3.))
+            .w(noshape_ui::text_width(32.))
+            .h(noshape_ui::item_height(24.))
+            .ml(noshape_ui::spaced(3.))
             .flex()
             .items_center()
             .justify_center()
-            .bg(gpui_kit::rgb(0xffffff))
+            .bg(noshape_ui::role::surface_panel())
             .border_1()
-            .border_color(gpui_kit::rgb(0xaaaaaa))
+            .border_color(noshape_ui::role::border_control())
             .rounded(noshape_ui::corner(3.5))
             .cursor_pointer()
-            .hover(|d| d.bg(gpui_kit::rgb(0xeeeeee)))
+            .hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::surface_well())))
             .map(noshape_ui::pane_button);
-        body = body.child(div().h(px(6.)));
+        body = body.child(div().h(noshape_ui::spaced(6.)));
         if let Some((number, description)) = &props_edit {
             // Live skb/800: both fields editable (white), ⟲ resets the
             // Description, the note, then [Save] [Cancel].
             let field = |st: &Entity<InputState>| {
-                gpui_kit::base::input::input_frame(div().w(px(161.)).h(px(26.)).flex_none().bg(gpui_kit::rgb(0xffffff)).border_b_1().border_color(gpui_kit::rgb(0xcccccc)).map(noshape_ui::input_box).child(crate::os_ui::input_h(Input::new(st).appearance(false).text_size(px(12.)), 25.))).into_any_element()
+                gpui_kit::base::input::input_frame(div().w(noshape_ui::text_width(161.)).h(noshape_ui::item_height(26.)).flex_none().bg(noshape_ui::role::surface_panel()).border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(crate::os_ui::input_h(Input::new(st).appearance(false).text_size(noshape_ui::text_step(12.)), 25.))).into_any_element()
             };
             let reset = small_button("std-description-reset").child(crate::assets::icon(&icon_path("reset-default"), 18., cx)).tooltip(crate::ui::tooltip("Reset to default")).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                 let d = this.std_spec().description();
@@ -579,17 +579,17 @@ impl AssemblyView {
                     st.update(cx, |st, cx| st.set_value(d, window, cx));
                 }
             }));
-            let btn = |id: &'static str, label: &'static str| div().id(id).h(px(34.)).px(px(12.)).flex().items_center().bg(gpui_kit::rgb(0xffffff)).border_1().border_color(gpui_kit::rgb(0xaaaaaa)).rounded(noshape_ui::corner(5.25)).text_size(px(14.)).text_color(gpui_kit::rgb(0x333333)).map(noshape_ui::pane_button).cursor_pointer().hover(|d| d.bg(gpui_kit::rgb(0xeeeeee))).child(label);
+            let btn = |id: &'static str, label: &'static str| div().id(id).h(noshape_ui::item_height(34.)).px(noshape_ui::spaced(12.)).flex().items_center().bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_control()).rounded(noshape_ui::corner(5.25)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::pane_button).cursor_pointer().hover(|d| d.bg(noshape_ui::role::surface_well())).child(label);
             body = body
                 .child(row("Part number", 27., field(number)))
                 .child(row("Description", 27., h_flex().child(field(description)).child(reset).into_any_element()))
-                .child(div().mx(px(noshape_ui::side_room(7.))).mt(px(6.)).py(px(6.)).flex().justify_center().bg(gpui_kit::rgb(0xd9edf7)).border_1().border_color(gpui_kit::rgb(0xbce8f1)).rounded(px(noshape_ui::t().radius.control)).map(noshape_ui::page_notice).text_size(px(12.)).text_color(gpui_kit::rgb(0x1651b0)).child("Property changes apply company/user wide."))
+                .child(div().mx(px(noshape_ui::side_room(7.))).mt(noshape_ui::spaced(6.)).py(noshape_ui::spaced(6.)).flex().justify_center().bg(noshape_ui::role::surface_info()).border_1().border_color(noshape_ui::role::border_info()).rounded(px(noshape_ui::t().radius.control)).map(noshape_ui::page_notice).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::accent_fill()).child("Property changes apply company/user wide."))
                 .child(
                     h_flex()
                         .justify_center()
                         .joined()
-                        .gap(px(4.))
-                        .py(px(6.))
+                        .gap(noshape_ui::spaced(4.))
+                        .py(noshape_ui::spaced(6.))
                         .child(btn("std-props-save", "Save").on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_props_done(true, cx))))
                         .child(btn("std-props-cancel", "Cancel").on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_props_done(false, cx)))),
                 )
@@ -602,14 +602,14 @@ impl AssemblyView {
             body = body
                 .child(row("Part number", 27., h_flex().child(readonly(props.part_number.clone())).child(pencil).into_any_element()))
                 .child(row("Description", 27., readonly(props.description.clone().unwrap_or_else(|| spec.description())).into_any_element()))
-                .child(div().mt(px(4.)).child(rule()));
+                .child(div().mt(noshape_ui::spaced(4.)).child(rule()));
         }
         // The component's line drawing (end view and side view), 242 x 105.
         // Live: the drawing is the component's, whatever Head slot says.
         let mut plain = spec.clone();
         plain.params.clear();
         let pv = Preview::of(c, &plain);
-        body = body.child(div().pt(px(6.)).h(px(111.)).flex_none().flex().justify_center().child(canvas(|_, _, _| (), move |b, _, window, _| paint_fastener(b, pv, window)).w(px(242.)).h(px(105.))));
+        body = body.child(div().pt(noshape_ui::spaced(6.)).h(px(111.)).flex_none().flex().justify_center().child(canvas(|_, _, _| (), move |b, _, window, _| paint_fastener(b, pv, window)).w(px(242.)).h(px(105.))));
         if locked {
             // The edit mode's Save / Cancel stand in for the Insert group.
             return body.into_any_element();
@@ -618,18 +618,18 @@ impl AssemblyView {
             // Live 807: one white [Update] button under the preview.
             div()
                 .id("std-update")
-                .h(px(34.))
-                .px(px(12.))
+                .h(noshape_ui::item_height(34.))
+                .px(noshape_ui::spaced(12.))
                 .flex()
                 .items_center()
-                .bg(gpui_kit::rgb(0xffffff))
+                .bg(noshape_ui::role::surface_panel())
                 .border_1()
-                .border_color(gpui_kit::rgb(0xaaaaaa))
+                .border_color(noshape_ui::role::border_control())
                 .rounded(noshape_ui::corner(5.25))
-                .text_size(px(14.))
-                .text_color(gpui_kit::rgb(0x333333))
+                .text_size(noshape_ui::text_step(14.))
+                .text_color(noshape_ui::role::text_primary())
                 .cursor_pointer()
-                .hover(|d| d.bg(gpui_kit::rgb(0xeeeeee)))
+                .hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::surface_well())))
                 .map(noshape_ui::pane_button)
                 .child("Update")
                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_update(cx)))
@@ -637,7 +637,7 @@ impl AssemblyView {
         } else {
             self.std_insert_buttons(cx)
         };
-        body = body.child(h_flex().justify_center().pb(px(5.)).child(action));
+        body = body.child(h_flex().justify_center().pb(noshape_ui::spaced(5.)).child(action));
         body.into_any_element()
     }
 
@@ -659,7 +659,7 @@ impl AssemblyView {
             .id(id)
             .absolute()
             .top_0()
-            .right(px(5.))
+            .right(noshape_ui::spaced(5.))
             .w(px(8.))
             .h(px(h))
             .child(
@@ -705,14 +705,14 @@ impl AssemblyView {
     fn std_insert_buttons(&self, cx: &mut Context<Self>) -> AnyElement {
         // The replacement picker has no selection to stack on.
         let stack_on = self.std_stack_enabled() && !self.picking_replacement();
-        let cell = |id: &'static str, w: f32| div().id(id).w(px(w)).h(px(34.)).flex().items_center().justify_center().bg(gpui_kit::rgb(0xffffff)).border_1().border_color(gpui_kit::rgb(0xaaaaaa)).map(noshape_ui::pane_button);
+        let cell = |id: &'static str, w: f32| div().id(id).w(px(w)).h(noshape_ui::item_height(34.)).flex().items_center().justify_center().bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_control()).map(noshape_ui::pane_button);
         let insert = cell("std-insert", 59.)
             .map(|d| crate::ui_script::mark(d, || "button:Insert".into()))
             .rounded_l(noshape_ui::corner(5.25))
-            .text_size(px(14.))
-            .text_color(gpui_kit::rgb(0x333333))
+            .text_size(noshape_ui::text_step(14.))
+            .text_color(noshape_ui::role::text_primary())
             .cursor_pointer()
-            .hover(|d| d.bg(gpui_kit::rgb(0xeeeeee)))
+            .hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::surface_well())))
             .child("Insert")
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_insert(Stack::Plain, cx)));
         let insert = crate::ui::with_rich_tooltip(
@@ -723,14 +723,14 @@ impl AssemblyView {
         );
         let stack = |id: &'static str, icon: &'static str, mode: Stack, last: bool, cx: &mut Context<Self>| {
             cell(id, 42.)
-                .ml(px(-1.))
+                .ml(noshape_ui::spaced(-1.))
                 .when(last, |d| d.rounded_r(noshape_ui::corner(5.25)))
                 .child(div().when(!stack_on, |d| d.opacity(noshape_ui::faded(0.4))).child(crate::assets::icon(&icon_path(icon), 20., cx)))
-                .when(stack_on, |d| d.cursor_pointer().hover(|d| d.bg(gpui_kit::rgb(0xeeeeee))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.std_insert(mode, cx))))
+                .when(stack_on, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_well()))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.std_insert(mode, cx))))
         };
         let closest = crate::ui::with_rich_tooltip("std-closest-tip", "Insert closest to selection", "Pre-select planar faces that contains holes or standard content and click 'Insert closest to selection'", stack("std-closest", "stack-closest", Stack::Closest, false, cx));
         let furthest = crate::ui::with_rich_tooltip("std-furthest-tip", "Insert furthest from selection", "Pre-select planar faces that contains holes or standard content and click 'Insert furthest from selection'", stack("std-furthest", "stack-furthest", Stack::Furthest, true, cx));
-        h_flex().h(px(34.)).child(insert).child(closest).child(furthest).into_any_element()
+        h_flex().h(noshape_ui::item_height(34.)).child(insert).child(closest).child(furthest).into_any_element()
     }
 
     /// Edit standard content (live 807): 300 px, ✓ ✕, the tab's layout
@@ -749,13 +749,13 @@ impl AssemblyView {
         v_flex()
             .id("std-edit-panel")
             .occlude()
-            .w(px(300.))
+            .w(noshape_ui::length::pane())
             .bg(pal.dialog_bg)
             .map(noshape_ui::form_edge)
             .text_color(pal.text)
             .child(head)
             .child(self.render_standard_content(true, cx))
-            .child(h_flex().h(px(22.)).px(px(noshape_ui::side_room(4.))).justify_end().child(super::props::help_dot()))
+            .child(h_flex().h(noshape_ui::help_row()).px(px(noshape_ui::side_room(4.))).justify_end().child(super::props::help_dot()))
             .into_any_element()
     }
 
@@ -818,7 +818,7 @@ fn paint_fastener(b: Bounds<Pixels>, pv: Preview, window: &mut Window) {
     use std::f32::consts::{FRAC_PI_2, FRAC_PI_3, FRAC_PI_4, FRAC_PI_6, TAU};
     let o = b.origin;
     let at = |x: f32, y: f32| o + point(px(x), px(y));
-    let color = gpui_kit::rgb(0x333333);
+    let color = noshape_ui::role::text_primary();
     let mut stroke = |pts: &[(f32, f32)], closed: bool| {
         let Some(&(x0, y0)) = pts.first() else { return };
         let mut pb = PathBuilder::stroke(px(1.));
