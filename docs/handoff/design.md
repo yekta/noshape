@@ -1,11 +1,10 @@
-# design: current state (2026-12-26 05:53 UTC)
+# design: current state (2026-12-26 06:33 UTC)
 
-## STATE 2026-12-26 05:53 UTC (newest; wins over what follows)
-- **First land** `657a9eac51` (noshape-wt/design-theme, clean; main still has no code change since its base): three of the four Classic compares are read. l1, l4 clean (carets, clock digits,
-  a few frames taken before the lines were smoothed, equal one step later). l3: only three assembly scenes left, where the first view is fitted small in one take (the old app does it
-  too): `design-t3` (t3.out, px-t1..3) plays them three times. **Left: l2 (next on spark) and t3** (set aside by the lead until l4 was through). Read each with
-  `ssh spark 'python3 ~/tmp/design/diffs.py ~/tmp/design/px-l2'`: it sorts out carets, clocks and frames one step late and lists the rest (look at its "small" list too).
-  Clean → fetch, `touch -c`, `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` from design-theme in the background; tell look when it is on main.
+## STATE 2026-12-26 06:33 UTC (newest; wins over what follows)
+- **First land** `657a9eac51` (noshape-wt/design-theme): all four Classic compares are clean (l1 to l4; five assembly scenes with another first zoom played three
+  times more: every picture equal). `land.sh` started 06:29, log `/root/design-scratch/land1.log`. On main → tell look (rules branch, popup lists), report.
+- **Pictures are there** (06:33): `/root/design-scratch/hd7/{light,dark}`, 46 scenes at 200 % of `f6d77a8083`, none looked at yet. shapes.py's lists: sh-light.txt, sh-dark.txt
+  (262 lines each; many "shadow cut" lines at 308,496 and 1867,905 repeat in every scene: check once by eye). Next: crops of r-start, r-extrude, r-tool-menu, r-asm, r-drawing.
 - **Screens** `42069188b1` = `agent/design-screens` = `parked/design-screens` (clean, also in `frozen`). At `904b42643f` (vm3, read): clippy of Part Studio
   and the app clean; drawing 263, variable studio 18, app-core 136 tests pass; Part Studio 1454 pass, 3 failed. Fixed since, NOT compiled or rerun yet:
   Classic's list of tools had rows 2.5 px too low (os_menu.rs `tool_row_height`: the name's line + 12); the scale test sets `Theme::tip` as main.rs does and
@@ -16,8 +15,7 @@
 - **vm4** (ymini2, vm4.log, `42069188b1`, waits): all Part Studio and app-core tests, then clippy of Part Studio and the app.
   **vy1** (ymini, vy1.log, waits, its source brought to `42069188b1`): clippy of the other UI crates and the gallery, then tests of ui, theme, assembly-ui,
   start-ui, history-ui, release-ui, gallery, noshape.
-- **Pictures**: both old tickets withdrawn. ring5 (`f6d77a8083`) is built on spark; `design-pics5` waits there with 46 scenes (l200c.txt, now with r-start, r-start-menu) → `hd7/`, with
-  `.shapes`. Second round ready: `ssh spark '~/bin/slot timeout -k 20 2300 bash ~/tmp/design/hidpi5q.sh'` (19 scenes q-*: Appearance, Mass properties, tolerances, Create Drawing…; → hd5q/).
+- **Second round of pictures** ready, not queued: `ssh spark '~/bin/slot timeout -k 20 2300 bash ~/tmp/design/hidpi5q.sh'` (19 scenes q-* → hd5q/; point B at ring6 once built).
 - **Landing the screens**: `stack.sh 657a9eac51 <sha>` tried: six commits, same tree (give a sha or branch, never HEAD: it runs in the main checkout). In order, once vm4 and
   vy1 are green and spark is through with l2, t3 and the pictures: `ring6.sh` as a unit (builds `frozen` on spark -> ring6), then `cmp5.sh` as a unit (lnew against ring6,
   four tickets; now also the toolbar's five arrow menus, keys with one open, rollback bar and row drags: cl-tool-menus, cl-tool-menu-keys in sv/).
