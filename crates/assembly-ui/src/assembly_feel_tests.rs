@@ -1417,6 +1417,32 @@ fn select_other_on_a_selected_face_lists_the_face(cx: &mut TestAppContext) {
     });
 }
 
+/// Live asm-face-menu-select-other: Select other… from a face's context menu lists the face the menu was opened on, then
+/// its part.
+#[gpui::test]
+fn select_other_from_a_faces_menu_lists_that_face(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (window, view) = mated_blocks_fixed_on(cx, "selother-face-menu", false, true);
+    let (lo, hi) = screen_box(cx, &view, "Part 2 <1>");
+    let at = (lo + hi) * 0.5 + DVec2::new((hi.x - lo.x) * 0.25, (hi.y - lo.y) * 0.25);
+    move_to(cx, window, &view, at);
+    settle(cx, window, &view);
+    let position = at_window(cx, &view, at);
+    let mut v = gpui_kit::VisualTestContext::from_window(window, cx);
+    v.simulate_mouse_down(position, MouseButton::Right, Modifiers::default());
+    v.simulate_mouse_up(position, MouseButton::Right, Modifiers::default());
+    wait_until(cx, window, &view, |v, _| v.ui.ctx_menu.is_some());
+    settle(cx, window, &view);
+    let mut v = gpui_kit::VisualTestContext::from_window(window, cx);
+    let row = v.debug_bounds("menu:Select other…").expect("Select other… drawn").center();
+    v.simulate_mouse_move(row, None, Modifiers::default());
+    v.simulate_click(row, Modifiers::default());
+    settle(cx, window, &view);
+    let list = cx.update(|cx| view.read(cx).ui_state(cx)["list"].clone());
+    assert_eq!(list["kind"], "select-other", "the popup open: {list}");
+    assert_eq!(list["rows"], serde_json::json!(["Face of Part 2 <1>", "Part 2 <1>"]));
+}
+
 /// Live sel-gestures-1122 asm-06 (qa FEEL-ASM-CTRL): Ctrl+click on an instance opens its context menu, selection kept.
 #[gpui::test]
 fn a_ctrl_click_on_a_part_opens_its_context_menu(cx: &mut TestAppContext) {
@@ -4055,7 +4081,7 @@ fn a_bom_item_click_selects_its_parts_and_a_header_sorts(cx: &mut TestAppContext
         call(ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Sub" }));
         call(ctx, "assembly_bom_settings", json!({ "tab": "Assembly 1", "type": "flattened", "columns": ["Item", "Quantity", "Part number", "Name"], "show_top_level": true }));
     });
-    let (window, view) = open_from_top_on(cx, &path, false, |v| v.result.occurrences.len() == 5);
+    let (window, view) = open_from_top_on(cx, &path, true, |v| v.result.occurrences.len() == 5);
     cx.update(|cx| view.update(cx, |v, cx| {
         v.clear_selection();
         v.panel = Some(SidePanel::Bom);
