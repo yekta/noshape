@@ -7,23 +7,38 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-26 22:05 UTC)
+## RESUME HERE (2026-12-26 22:47 UTC)
 
-**The lead's order (21:12, 21:42):** round 1 on the first green with 6f548acc4f; the candidate comes after 01:00, verdict by 04:30. For round 2 perhaps psui's BOM and bool's SHELL-NUTS-MEMORY (queued by 00:20). H and core's one-sided fillet foot are not in tonight's cut. bool's parts go ahead of Classic in vibe2's slot; if Classic can't end by 03:30, play the takes that cover the most first and tell the lead what stays unplayed. If ymini can't hold all its checks in round 2, say which move before 01:00. Message the lead only for a P0/P1 or a finished round.
+**The lead's order (22:4x):** the candidate for v0.4.118 is 1729fc2c75530a2da831a0e9df371419b3c6a183 (release/v0.4.118 = 9184a7ec73, only version and notes on top; its 3-OS CI is run 52020175415). Against round 1's build 6f548acc4f it adds only psui's BOM change (d6ee0716eb, c4a82547f1), a test-only cube fix and live2's takes, so everything from round 1 counts. Running and queued units finish on the build they have. Round 2 on the candidate: the BOM table and the short list. **Verdict GO or HOLD with the reason by 04:30.** bool's SHELL-NUTS-MEMORY, H and core's one-sided foot are not in it. The vase test's limit (f675544ab3) is. Write the lead only for a P0/P1 or a finished round.
 
-**1. Round 1 runs since 21:54 on 6f548acc4f** (units qa-*-6f548acc, started with FORCE=1 because v0.4.117's fillet picks weren't done: compare them afterwards). Passed so far: drawing loop, tooltips, clippy.
-**2. New look, what landed at 21:40:** rail closed (railcheck.sh, trial on the old build finds the fault). Split buttons: whole button filled, arrow darker, in a drawing and in sketches; an assembly has none; the Part Studio's own toolbar: newlook/split2.txt. Compare and versions pages and psui's three fixes: 18 takes in classic, light, dark and 1280 x 800 (bin/newfirst.sh, newlook/nf1.txt; waits while vibe2's load is over 60). Apply named position's message has no take: check it by itself.
-**3. Still to look at in the new look:** cube pieces hovered and clicked, look's other pages, dividers touching a card, BOM takes once on main.
-**4. Closed:** NEW-LOOK-SWITCH-EMPTIES-VIEW. Open for the next cut: NEW-LOOK-DARK-DIMENSION-BUTTON and NEW-LOOK-TALL-DIALOG-OVER-TABS (P2, design), LOOK-SWITCH-ROW-HOVER-STAYS (P3).
-**5. Classic of 73b120b1 (stopped, replaced by round 1's):** nothing that counts. Expected in every later build: prefs-shortcuts-tabs and prefs-shortcut-edit-confirm (the page is longer by the Look choice, so it scrolls further), doc-tm-sort-type 1 px.
-
-| running | unit | result |
+**Round 1 on 6f548acc4f** (since 21:54; results under /root/qa-scratch, alerts in /tmp/lead/qa-alerts with "6f548acc")
+| unit | what, where | result |
 |---|---|---|
-| round 1 | qa-*-6f548acc | alerts "6f548acc", compat/6f548acc*.txt |
-| new look first | qa-newfirst, qa-partsplit | newlook/nf1.txt, split2.txt |
-| v0.4.117's fillet picks on spark, two tickets | qa-sparkold117 | then `start118.sh check` must say BASELINE ready |
+| qa-takes-6f548acc | takes new118, mustA, ue470, mustB on spark, about 4 h | suites/main1224/6f548acc-*-vs117.txt |
+| qa-oldlook-6f548acc | Classic's 168 takes, six parts of 30 min in vibe2's slot since 22:45 | suites/oldlook/6f548acc.txt |
+| qa-picks-, qa-late- | Shell picks on ymini2 (ticket 8075) | macpicks/changed-6f548acc.txt |
+| qa-fpicks-, qa-sparkold117 | fillet picks on spark, this build and v0.4.117 | alerts; `start118.sh check` then says BASELINE ready; compare them then |
+| qa-shapes-, qa-patches- | shapes of 257 documents, Boundary surfaces, ymini2 | compat/6f548acc-patches.txt, alerts |
+| qa-mac- | features and times on ymini, MACDIFF | compat/abmac-rest-6f548acc.txt, compat/mac/alerts.log |
+| qa-priv- | private documents, vibe2 | compat/6f548acc-priv.txt |
+| qa-cand- | collects, writes the verdict's list | compat/6f548acc.txt |
+| qa-newfirst | cube takes in classic, light, dark, 1280 x 800 | newlook/nfc.txt |
+| qa-newpages, after it | 24 takes of Documents, preferences, release and version pages, the same looks | newlook/nfp.txt |
 
-First Shells on ymini2 take 2.2 GB at most (limit 5 GB).
+Through, nothing worse than v0.4.117: assemblies (238), first Shells, fillet bodies (c2-rib-wrap's two refusals as before), refusals, sizes, tooltips, drawing loop, planes clicked; new look: rail (closed), split buttons, compare and versions pages, sketch toolbar at 1280 (a group folds into one menu, complete). ver-history-keyboard and ver-open-version-back differ in the new look only because the row's middle is the "Show changes" link: no fault.
+**Not measured so far:** reopen check (12 of 12: vibe2's apps/base112 is gone): repeat with apps/main7aa7d5f6. Not tried, over 5 GB in both versions: c2-config-parts-sprockets Shell outwards 1 mm, four faces (macpicks/nomem.json).
+Expected in Classic: prefs-shortcuts-tabs, prefs-shortcut-edit-confirm (page longer by the Look choice), doc-tm-sort-type 1 px, vs-insert-version-graph dark 1 px.
+
+**Round 2, still to start, on 1729fc2c75:**
+1. App from the first green with it (check /root/green/SHA) or built on spark. Don't start the whole of start118.sh: a new lookv4.sh ends Classic's parts on 6f548acc.
+2. `ONLY=/root/qa-scratch/suites/main1224/bom118.list bash bin/lastround118.sh <full sha>`: 20 BOM and balloon takes on spark; then `bin/newfirst.sh <app> <list> <out>` with the asm-bom and hm1226 ones for the new look.
+3. By hand, light and dark (psui 22:38): hover and row menu with the table scrolled; a suppressed row after save and reopen; Ctrl+Z after Suppress. Open with live, don't file: place of a suppressed row in the middle with "Show excluded/suppressed" on, "1*" or "1" in Flattened when suppressed in one place, suppress Part 1's row then insert Part 1 again, Add a column then Ctrl+Z. Next cut: click on an Item cell, sort by a double-click on a header.
+4. Short list: CI green on three systems, assemblies (asmopen117.sh), the reopen check, tooltips. compat/cut-pin still says 6f548acc: write the candidate's sha before the verdict (the timed runs at 03:45 and 04:50 only take a pin younger than 6 h).
+5. After the release's build: install and update on three systems, 150 Windows starts, about 130 Windows updates.
+
+**Open for the next cut (design):** NEW-LOOK-DARK-DIMENSION-BUTTON, NEW-LOOK-TALL-DIALOG-OVER-TABS (P2), LOOK-SWITCH-ROW-HOVER-STAYS (P3).
+
+**Memory on ymini2 (lead 22:36):** at most 2 lanes, each program stops itself at 5 GB (nscli.py there, NSCLI_MB; log agents/qa-cut/memstop.log). Both are in place.
 
 **The two Macs:** /root/qa-scratch/mac2 holds the second Mac's name (`ymini2` again; 16 scripts read it). Shell picks, shapes, knurls and Boundary surfaces run on ymini2; features, times and macOS install and update on ymini; fillet picks on spark (sparkpicks.sh). Programs there are started by full path, else memguard.sh doesn't see them. `bash bin/start118.sh <full sha>` starts a whole round.
 On waking: `date -u`, `tail -n +3429 /tmp/lead/qa-alerts | cut -c1-200`, keep one `bash bin/wait5.sh <units>` waiting.
