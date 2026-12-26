@@ -47,7 +47,7 @@ pub use dimension::*;
 pub use drawing::*;
 pub use empty::*;
 pub use field::{chip, dropdown_field, field, field_text, labelled, selection_field};
-pub use drop::{drag_pill, drop_into, drop_line};
+pub use drop::{ListDropLine, drag_pill, drop_edge, drop_into, drop_line, list_drop_line, pill_below};
 pub use finder::*;
 pub use focus::{cell_editor, cell_frame, cell_frame_in, focus_ring, shadow_ring, shadow_underline};
 pub use form::*;

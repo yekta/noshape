@@ -1658,7 +1658,7 @@ pub fn name_pill_on(name: SharedString, offset: Point<Pixels>, bg: Rgba) -> Div 
         .pt(offset.y)
         .child(
             div()
-                .mt(px(-15.))
+                .mt(noshape_ui::pill_below(-15.))
                 .h(px(31.))
                 .px(px(10.))
                 .flex()
