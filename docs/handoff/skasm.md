@@ -1,31 +1,25 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-26 02:33 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
+Updated 2026-12-26 03:28 UTC. Read docs/DECISIONS.md first; history is in docs/handoff/archive/skasm.md (read it only
 when a line here points there).
 
 ## Now
 
-**State 12-26 02:33 (read this first).** Lead's order (02:17): b9's result; build and test the lost click and the 5 crossed things; b10's takes; then open sketch and mates tickets by priority, daily first.
-Spark is mine from about 03:00; at most one ticket per host; files in small parts, 40 lines of output per command.
-- **b9** = 6d1549da00, with look-notes and psui-undo in retest batch 1226-020553-3669343 (vibe2 ~/land/daemon.log).
-  Landed: one line for qa on what changed for the user, tick the tickets (b8's and b9's in docs/TICKETS.md), tell psui about b8's jump test. Red: look only whether the test is one of mine.
-- **skasm-next = agent/skasm-b11, 36d3cbe3f3, clean**, rebased on main with b9's commits in it (tag skasm-b11-pre = before the rebase), one fix per commit. On top of b10's five:
-  other sketches' circles by place (tc586); five crossed things kept, not ten (n5: 2 better, 0 worse); the point under the pointer at `l` forgotten by a later rest on an empty spot;
-  the lost click after a slow press, only over a shown plane's square (live2 24 of 24) and not over a part's face (hm1225-slowface, 13 of 13); Undo off while Animate mate is open; a drag held still by its mates adds no Undo step;
-  a corner's coincidence tile takes the click inside the corner and does nothing with Sketch fillet or chamfer (hm1225-corner-glyph, CHAMFER-INSIDE-CORNER);
-  a line tied only by direction stays as it was when a drag leaves its direction (sk31-busy-drag-free-rect s46; asked live2 for whole shapes, hm1225-unturned);
-  the longer take player (four commits). **None of these is built or tested yet but by the runs below.**
-- **Running: skasm-b17** (spark, starts 02:56; b17.sh + b17-m.sh -> b17.txt): crate tests, UI suite, assembly-ui, all 4,090 takes with the longer player (b17q, drawn ones b17g; compared here into b17q.res),
-  each rule taken out (its test must fail), an app build, then the app replays of appr.lst with that build (4 slot turns of 40 min at most -> appr.log). It replaces b16 and late, both withdrawn.
-  Then `python3 cmpres.py b11q.res b17q.res`: 0 worse without a named reason (more states are compared now: a take that "gets worse" at a step past its old stop is a new find), then land.sh in a unit, after b9.
-- **skasm-pm** (ymini2, running): the longer player on the old tree over one, stopa, stop.lst -> pm.log, pm-*.res: the first look at what the 1,287 stopped takes show. It uses agents/skasm-edgemid there; delete that copy when it ends.
-- **Player:** now plays clicks on model edges, faces and points, any feature's dialog by its labels (Extrude, Boolean, Fillet, Hole ...) with picks by place, text, fonts, Undo between sketches, and the 91 takes without a camera
-  (all of them are live's home view, 3.43 px/mm, or 3.7626 in the 1919 wide window). By next.py about 870 of the 1,287 stopped takes should play to the end. Left: menu rows in a sketch (Edit text, Change to driven dimension), right-clicks in the list, other tabs, drawings.
-- **App replays:** appr.lst now holds the takes of the old "fixed, to verify" tickets too (tr171-*, fl458-*, cp415-*, ex135-*, asm433-*, tx*), and three trims to judge: sk550-trim-b-top s37, sk36-trim-dimensioned-line s16, sk28-trim-drag-through-undo s24.
-- **Old tickets whose takes match now, to tick:** DEPTH-0750 has only drawing's drw431-dim-frame-edge left; SKETCH-POLYGON-ELLIPSE-CONIC only the ellipse rim drags (listed). us189-*, us201-* and used22-*: read them in b17q.res.
-- **live2 (relay):** coming: hm1225-slowcreep, a long CLICK beside the square and a slow box in a Part Studio (02:09), hm1225-unturned (asked 02:30).
-- Scripts: sd.py TAKE A B [DIR] = only what differs per step; next.py = the first step a stopped take still can't play, without a run; cmpv.sh compares here (34 s for 1,184 takes).
-- ymini is clear of my runs but for agents/skasm-next. Tags and branches to delete after b9: skasm-b8-pre, skasm-b11-pre, agent/skasm-b6 to -b10.
+**State 12-26 03:28 (read this first).** Lead's order (03:15): b10 and b11 through their tests and to the queue; spark is free for my replays from about 04:40; crate tests on ymini or vibe2 (one run at a time, only while no land check runs there); meanwhile the next open sketch and mates tickets by priority. Files in small parts, 40 lines of output per command.
+- **b9 is on main (97014d5a, 02:42)**; qa plays it on the app for the 17:00 cut and writes only about a miss. Its tickets are ticked.
+- **skasm-next = agent/skasm-b11, 6b06af9244, clean**, rebased on main 02:45, one fix per commit (27). b10's five; other sketches' circles by place; five crossed things kept; the point under the pointer at `l` forgotten by a later rest; the lost click over a shown plane's square (a drag only loses it below 4.5 px, hm1225-slowcreep);
+  a long click in a sketch selects nothing only over a shown plane; Undo off while Animate mate is open; a held mate drag adds no Undo step; the corner's coincidence tile; an unturned line keeps its shape (hm1225-unturned judges it);
+  Use over another sketch's circle on a part takes the circle (used22-use-region); a dimension to a used line moves the line (USED-LINE-DIM-SCALES); pasted text stays selected by a click on it, Escape lets go; the longer take player.
+- **Running: skasm-v1** (vibe2; v1.sh, v1-m.sh -> v1.txt): traced takes of dq.lst (dqs/part*.log on vibe2 ~/tmp/skasm), then sketch, scene, UI and assembly-ui tests. b17 (spark) is withdrawn: start it again from about 04:40 with the fixed tree
+  (b17.sh without its dqs stage: all 4,090 takes b17q/b17g, each rule taken out, app build, app replays appr.lst -> appr.log). Then `python3 cmpres.py b11q.res b17q.res` (0 worse without a named reason), land.sh in a unit.
+- **Open differences, being traced:** ue470-* s102 (about 45 takes: a chain's closing line loses HORIZONTAL at a part's edge); the home view (sketch-dim-parallel-lines, -circle-centres, -circle-rims, -ellipse-axes lose Dimension's first pick at y = 0 or x = 0; sketch-hover-over-c s50-53; sketch-hover-defined s119-128; sketch-split-at-crossing s11);
+  pi193-pierce-circle-body s55; hm1220-isect2x s25; us201-extend-to-used s62.
+- **SPEED-ASM-OPEN (P1, no owner):** measured again on vibe2: ~/tmp/skasm/save.sh rebuilds the two documents into spd/, spd.py CLI DOC times the opening.
+- **After landing, tick:** EXTEND-ONTO-ITSELF, LEVEL-TIED-END-SLIDES, DIMENSION-ON-TILE-MARGIN, SKETCH-WAKE-TOO-LONG, CHAMFER-INSIDE-CORNER, SKETCH-TANGENT-ARC-END-VERTICAL, TAKE-PLAYER-STOPS-EARLY, USED-LINE-DIM-SCALES, USE-OVER-OTHER-REGION.
+- **App replays judge:** ASM-MATE-DRAG-433, EXPLODE-TRIAD-DRAG, SKETCH-TEXT-161-199, TRANSFORM-FOCUS-AFTER-DRAG, SKETCH-FILLET-ARROW-458, DEPTH-0750, EV1212-SKETCH-ESCAPE, asm-spline-revolute-pin, the trims, SKETCH-LINE-FROM-EDGE-VERTICAL.
+- **Player gaps left:** Hole type list, `px` clicks, a face before a sketch, a plane's right-click menu, Edit text and driven dimension menus.
+- **Scripts:** st.py DIR TAKE:A:B (action, tool, counts live | ours), pt.py TAKE A B (parts, dialog), sd.py TAKE A B [DIR] (only what differs), next.py, cmpv.sh, cmpres.py, newd.py.
+- **Cleanup when b11 lands:** ymini2 ~/noshape-host/agents/skasm-edgemid and skasm-keep b9s, mb9s, pm-*, mpm; agents/skasm-next on both Macs; spark ~/tmp/skasm/pp, appr, b17*, dqs; vibe2 ~/tmp/skasm b9*, b10*, b11*, dbg, dbe, spd; tags skasm-b8-pre, skasm-b11-pre(2), branches agent/skasm-b6 to -b10.
 
 **State 12-26 00:52 (where it differs, the state above holds).** Lead's order: land b9, then b10 and the tilted-view clicks (done), then the differing takes.
 - **b9** (e2bd9ade67): tests green at the tip (sketch 79 + 279, scene, render, UI 1,447; b11s.txt), second full play 3,896 of 4,086, 0 worse. Queued from skasm-next at 00:51 on b8.
