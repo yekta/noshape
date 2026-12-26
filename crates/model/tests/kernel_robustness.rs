@@ -953,6 +953,30 @@ fn propagation_off_next_to_corner_fillets() {
     }
 }
 
+/// A boss's foot arc on its plate chamfered alone, from one side it is tangent to to the other: one cone between the side
+/// planes, which grow with it (as live chamfers core-bossplate-R25_0-hole's: +25.459 mm3, one face more).
+#[test]
+fn a_boss_foot_arc_chamfers_between_the_sides() {
+    let mut t = T::new();
+    let (_, regions) = t.sketch(&[&[(-60.0, -17.0), (80.0, -17.0), (80.0, 17.0), (-60.0, 17.0)]], &[]);
+    t.add("extrude", &[("entities", q(regions)), ("depth", e("10 mm")), ("operationType", en("NEW"))]);
+    let (_, regions) = t.sketch(&[], &[((0.0, 0.0), 17.0)]);
+    let boss = t.add("extrude", &[("entities", q(regions)), ("depth", e("25 mm")), ("operationType", en("ADD")), ("defaultScope", ParamValue::Bool(true))]);
+    let r = t.ok(boss);
+    let (start, faces) = (volume(&r), r.context.bodies[0].shape.faces().len());
+    let feet = t.edges_where(|i| matches!(i.curve, noshape_kernel::Curve::Circle { .. }) && [i.start, i.end].iter().all(|p| (p.z - 0.01).abs() < 1e-9));
+    assert_eq!(feet.len(), 2);
+    for foot in feet {
+        let mut t = t.fork();
+        let c = t.chamfer(vec![foot], "1 mm");
+        t.set(c, "tangentPropagation", ParamValue::Bool(false));
+        let r = t.ok(c);
+        let body = &r.context.bodies[0].shape;
+        // The ring's volume between the side planes: the integral of 2 r (18 - r) asin(17 / r) from 17 to 18.
+        assert!((volume(&r) - start - 24.0719).abs() < 0.01 && body.is_valid() && body.faces().len() == faces + 1, "{:+} mm3, {} faces from {faces}", volume(&r) - start, body.faces().len());
+    }
+}
+
 /// Onshape G10: lofts between unlike profiles (defaults: no end conditions,
 /// match connections off), volumes in mm³. Through three sections the loft
 /// follows a natural cubic spline (crates/kernel/cpp/features.cpp natural_loft).

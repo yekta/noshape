@@ -6955,7 +6955,16 @@ fn rims_of(shape: &Shape, edges: &[usize], scale: f64) -> FResult<Vec<(Rim, usiz
         .collect()
 }
 
-fn rim_of(shape: &Shape, [plane, wall]: [&Shape; 2], e: usize, scale: f64) -> FResult<Rim> {
+fn rim_of(shape: &Shape, sides: [&Shape; 2], e: usize, scale: f64) -> FResult<Rim> {
+    // (A concave rim's round would be added the same way, from the air's wedge: not checked against live yet.)
+    match rim_and_kind(shape, sides, e, scale)? {
+        (rim, true) => Ok(rim),
+        _ => Err(fail("a concave rim")),
+    }
+}
+
+/// The rim, and whether it is convex.
+fn rim_and_kind(shape: &Shape, [plane, wall]: [&Shape; 2], e: usize, scale: f64) -> FResult<(Rim, bool)> {
     let edge = shape.sub_shape(ShapeType::Edge, e)?;
     let info = edge.edge_info()?;
     let k::Surface::Cylinder { origin, axis, x_dir, radius: rc } = wall.face_surface()? else { return Err(fail("not a cylinder")) };
@@ -6968,12 +6977,9 @@ fn rim_of(shape: &Shape, [plane, wall]: [&Shape; 2], e: usize, scale: f64) -> FR
         return Err(fail("a cylinder along its plane"));
     }
     let fr = frame_at(shape, [plane, wall], p, edge.tangent_at(mid)?.normalize(), scale)?;
-    // (A concave rim's round would be added the same way, from the air's wedge: not checked against live yet.)
-    if fr.u[0].dot(fr.m[1]) <= 0.0 {
-        return Err(fail("a concave rim"));
-    }
     let radial = (p - origin - axis * (p - origin).dot(axis)).normalize();
-    Ok(Rim { plane: plane.clone(), wall: wall.clone(), origin, axis, x_dir, rc, p, np, wp: fr.m[0], out: fr.m[1].dot(radial).signum(), arc: Vec::new() })
+    let rim = Rim { plane: plane.clone(), wall: wall.clone(), origin, axis, x_dir, rc, p, np, wp: fr.m[0], out: fr.m[1].dot(radial).signum(), arc: Vec::new() };
+    Ok((rim, fr.u[0].dot(fr.m[1]) > 0.0))
 }
 
 /// Whether blends of these rims (closed edges where a plane meets a cylinder, or arcs of that whose rest is off the
@@ -7336,7 +7342,9 @@ enum Stop {
 /// on round the axis past each end, as live's (one cone face, ending on the side planes and the ledges). The part less
 /// the revolved section kept inside the faces along the axis its run-ons meet. False where it doesn't apply or doesn't
 /// come out one valid solid with less volume. `closing`: only where each chamfer leaves of its plane a disc
-/// ([`cap_closes`]; OCCT's stops short at the arc's ends there), its run-ons meeting round the axis.
+/// ([`cap_closes`]; OCCT's stops short at the arc's ends there), its run-ons meeting round the axis. A concave arc (a
+/// boss's foot on its plate) is added the same way, but only as far as the arc goes, the planes it meets trimming it to
+/// nothing at its ends (live core-bossplate-R25_0-hole: one cone face from side to side).
 pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k::ChamferSpec, reference: &[Shape], closing: bool) -> FResult<bool> {
     use super::sheetmetal_util::body_named;
     use rayon::prelude::*;
@@ -7352,6 +7360,7 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
     let faces = shape.faces();
     let ef = shape.edge_faces()?;
     let mut tools = Vec::new();
+    let mut kind: Option<bool> = None;
     for &e in edges {
         let Some(fs) = ef.get(e).filter(|f| f.len() == 2) else { return Ok(false) };
         let pair = match (faces[fs[0] as usize].face_surface()?, faces[fs[1] as usize].face_surface()?) {
@@ -7359,7 +7368,11 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
             (k::Surface::Cylinder { .. }, k::Surface::Plane(_)) => [fs[1] as usize, fs[0] as usize],
             _ => return Ok(false),
         };
-        let Ok(rim) = rim_of(shape, [&faces[pair[0]], &faces[pair[1]]], e, scale) else { return Ok(false) };
+        let Ok((rim, convex)) = rim_and_kind(shape, [&faces[pair[0]], &faces[pair[1]]], e, scale) else { return Ok(false) };
+        if closing && !convex || kind.is_some_and(|k| k != convex) {
+            return Ok(false);
+        }
+        kind = Some(convex);
         let edge = shape.sub_shape(ShapeType::Edge, e)?;
         let info = edge.edge_info()?;
         if info.closed || rim.axis.dot(rim.np).abs() < 1.0 - 1e-9 {
@@ -7384,7 +7397,7 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
         if half >= PI - 1e-3 {
             return Ok(false);
         }
-        let closes = cap_closes(&faces[pair[0]], &edge, &rim, d, tol)?;
+        let closes = convex && cap_closes(&faces[pair[0]], &edge, &rim, d, tol)?;
         if closing && !closes {
             return Ok(false);
         }
@@ -7421,7 +7434,8 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
         // over, and a 45° face: live's cone a 0.857 mm² triangle between them).
         let mut walls: Vec<k::Plane> = Vec::new();
         let mut rounds: Vec<(DVec3, DVec3, f64)> = Vec::new();
-        let boxes = [run0.bounding_box(false)?, run1.bounding_box(false)?];
+        let runs = if convex { vec![&run0, &run1] } else { vec![&middle] };
+        let boxes = runs.iter().map(|r| r.bounding_box(false)).collect::<Result<Vec<_>, _>>()?;
         let near_box = |f: &Shape| {
             f.bounding_box(false).is_ok_and(|b| boxes.iter().any(|r| (b.min - r.max).max_element() <= tol && (r.min - b.max).max_element() <= tol))
         };
@@ -7450,7 +7464,7 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
                     return None;
                 }
                 let stop = stop_of(f)?;
-                k::with_kernel_legacy(legacy.clone(), || [&run0, &run1].iter().any(|r| k::touching(r, f, tol).unwrap_or(false))).then_some(stop)
+                k::with_kernel_legacy(legacy.clone(), || runs.iter().any(|r| k::touching(r, f, tol).unwrap_or(false))).then_some(stop)
             })
             .collect();
         for stop in met.into_iter().flatten() {
@@ -7459,12 +7473,19 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
                 Stop::Round(origin, axis, radius) => rounds.push((origin, axis, radius)),
             }
         }
+        if !convex && !rounds.is_empty() {
+            return Ok(false);
+        }
         let corners = |c: &Shape| -> FResult<[DVec3; 8]> {
             let b = c.bounding_box(false)?;
             Ok(std::array::from_fn(|i| DVec3::new([b.min.x, b.max.x][i & 1], [b.min.y, b.max.y][(i >> 1) & 1], [b.min.z, b.max.z][i >> 2])))
         };
         let arc_cell = middle.clone();
-        let mut pieces = if closes { vec![middle, run0] } else { vec![middle, run0, run1] };
+        let mut pieces = match (convex, closes) {
+            (false, _) => vec![middle],
+            (true, true) => vec![middle, run0],
+            (true, false) => vec![middle, run0, run1],
+        };
         for &(origin, axis, radius) in &rounds {
             let base = origin + axis * (rim.p - origin).dot(axis) - axis * (2.0 * scale);
             let drum = k::make_cylinder(&k::Plane::from_normal(base, axis), radius, 4.0 * scale, TAU)?;
@@ -7508,6 +7529,11 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
         // (Only the cells joined to the arc's own: a run-on trimmed by a wall may come back round past it.)
         let joined: Vec<bool> = pieces.par_iter().map(|c| k::with_kernel_legacy(legacy.clone(), || k::touching(c, &arc_cell, tol).unwrap_or(false))).collect();
         let pieces: Vec<Shape> = pieces.into_iter().zip(joined).filter_map(|(c, j)| j.then_some(c)).collect();
+        // (Material standing free at an arc's end, cut off along the axis there.)
+        let cut_off = |f: &Shape| f.face_plane().ok().flatten().is_some_and(|pl| pl.normal.dot(rim.axis).abs() < 1e-9 && (pl.origin - rim.origin).dot(pl.normal).abs() < tol);
+        if !convex && (pieces.len() != 1 || pieces[0].faces().iter().any(cut_off)) {
+            return Ok(false);
+        }
         let ename = body.edges[e].clone();
         let blend = Arc::new(TopoName::face(ev.feature, Role::Blend(ename.clone())));
         let generated = Arc::new(TopoName::face(ev.feature, Role::Generated(ename)));
@@ -7518,9 +7544,10 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
     }
     // (A piece at a time, unified as cut: one tool takes OCCT's local Boolean, its unify looking only where it cut;
     // the pieces cut together and the whole part unified took 45 ms of crash957's.)
+    let op = if kind == Some(false) { k::BooleanOp::Fuse } else { k::BooleanOp::Cut };
     let mut un = body_named(&body);
     for t in &tools {
-        let r = k::boolean(k::BooleanOp::Cut, std::slice::from_ref(&un.shape), std::slice::from_ref(&t.shape), &k::BooleanOptions { unify: true, ..Default::default() })?;
+        let r = k::boolean(op, std::slice::from_ref(&un.shape), std::slice::from_ref(&t.shape), &k::BooleanOptions { unify: true, ..Default::default() })?;
         let names = ev.name_result(&[&un.names, &t.names], &r.history, &r.shape, &BTreeMap::new(), None);
         un = NamedShape::new(r.shape, names);
     }
@@ -7528,9 +7555,9 @@ pub fn arc_chamfer_run_on(ev: &mut EvalCtx, bi: usize, edges: &[usize], spec: k:
     // checked again was a tenth of crash957's chamfer.)
     let new_faces = un.shape.faces();
     let changed: Vec<u32> = new_faces.iter().enumerate().filter(|(_, f)| shape.index_of(f, ShapeType::Face).is_none()).map(|(i, _)| i as u32).collect();
-    // (Material taken off: one solid with a chamfer cone the part didn't have; the two volumes took 8-12 ms here.)
+    // (Material taken off or added: one solid with a chamfer cone the part didn't have; the two volumes took 8-12 ms here.)
     let cone = changed.iter().any(|&i| matches!(new_faces[i as usize].face_surface(), Ok(k::Surface::Cone { .. })));
-    if un.shape.count(ShapeType::Solid) != 1 || !cone || !un.shape.faces_valid(&changed) || !within_tools(shape, &un.shape, k::BooleanOp::Cut, &tools) {
+    if un.shape.count(ShapeType::Solid) != 1 || !cone || !un.shape.faces_valid(&changed) || !within_tools(shape, &un.shape, op, &tools) {
         return Ok(false);
     }
     ev.replace_body(bi, un.shape, un.names.faces);
