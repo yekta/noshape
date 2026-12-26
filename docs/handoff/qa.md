@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-26 10:18)
+# QA handoff (agent qa; current state only, updated 2026-12-26 12:47)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,19 +7,38 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-26 12:13 UTC)
+## RESUME HERE (2026-12-26 12:47 UTC)
 
-**v0.4.117 is named (lead 11:51): main 7aa7d5f6fd, release branch 615040850f (only version and notes differ), CI 51943602575. The lead needs GO or HOLD by about 14:30:** b11first, the small ticket, mustA, shapes, times, Classic; mustB may still run. Everything runs since 11:53 (units qa-*-7aa7d5f6; draft compat/verdict117-draft.txt).
-- **Named-commit runs:** compat/7aa7d5f6*.txt; Shell picks with core-mf4's CLI (same kernel); the macOS CLI is deffe82b's, same parts code (compat/macof-7aa7d5f6), built by unit qa-b11shapes on ymini, then copied by qa-clis; shapes, feature times, fillet picks, MACDIFF and unit qa-mfsample (100 slowest and every changed Move face; compat/mfsample-7aa7d5f6.cmp, -slow.txt.slow) wait for it. By hand: linshell117.sh once the Linux CLI is on vibe2.
-- **Classic:** whole check, vibe2, suites/oldlook/7aa7d5f6.txt, app = the watcher's green; run1 has the slot since 12:03, about 21 minutes a part. The lead's script releases my vibe2 tickets in this order, ahead of bool's `heavy` (a ticket queued again gets a new number: tell the lead): linshell 1798286799822041034.3594827, private documents 1798286786714803653.3592549, run3 1798286126444414793.3506221, run2 1798286587463758740.3565678, run4 1798286133378037486.3506374, reopen-app 1798286230749255831.3512571, run5 1798286140636028632.3506512, run6 1798287008894414410.3626228. run1 to run4 = the takes nobody compared; run1 to run3 are enough for 14:30, name the missing ones. No part beside the slot any more (besideloop stopped).
-- **Macs:** both take only my tickets, ymini until about 14:25 (1798287003.2384 timing rows, then feature times), ymini2 for an hour from 12:11 (1798286993.20979 shapes on deffe82b; unit qa-seedshapes lays them out for 7aa7d5f6). A free slot without a ticket of mine for 2 minutes goes back to the others. The Move face sample must end before the feature times start.
-- **b11first: 65 of 85 match, 20 differ** (suites/main1224/deffe82b-b11first.txt, -differ.list). They play on v0.4.116's app since 12:12 (659646, unit qa-on116-b11first -> deffe82b-on116-b11first.txt). Then: `python3 bin/cmpold.py suites/main1224/deffe82b-b11first.txt suites/main1224/deffe82b-on116-b11first.txt`, and send the lead three groups by take name: worse than v0.4.116, the same, only the recording or the player.
-- **Decide from it:** sk28-trim-drag-through-undo s24 (a two-click line over three level lines isn't drawn; so in skasm's player since 12-24 between 20:33 and 22:44; its test a_line_from_under_one_middle_to_over_another_is_drawn passes all the same): v0.4.116 draws it = **HOLD**, tell the lead and skasm at once; else a P1 ticket for skasm, b12. sketch-split-at-crossing s11 (PERPENDICULAR live, VERTICAL ours) may be the same cause.
-- **holdstart and slowplane three times on each app, two apps at a time:** unit qa-x3, spark ticket 1798287148632501506.871966 -> deffe82b-x3.txt. The lead places it; tell them the number. holdstart s124/s208 lost by us without a stall and kept by v0.4.116 = HOLD; lost only in a stall = b12 (moves timed by the event's own time). s306: no cause yet. skasm's player says nothing about these (it skips slow presses). slowplane s307 not in v0.4.116 = tell skasm and the lead, else a ticket.
-- **Tickets to write when the groups are in:** levelpull s81 ("× Close") P3 psui; userflow2 s19 (tooltip caught early) player; sp154c s43 (Max dist for Min dist) skasm if v0.4.116 says Min dist; ue470-depth-25 matches at s102 now, leaves live at s153 (the second Fillet edge is an error). TRANSFORM-EMPTY-CLICK already explains sk28-transform-dimensioned, -shaft-drag, -shaft-drag-1205.
-- **mustA** (1798284447263563301.509095, 1798284450650136838.510095), then design's r2, then mustB (1798284483390521638.516264, 1798284486673376018.516530); qa-verify116b at the very end.
-- **Done, nothing worse:** first Shells by body, core14, slow11, 42 single fillets, 238 documents with assemblies (3 slower on a busy Mac), britatap's Shell (6.50 s, v0.4.116 6.41), drawing loop, tooltips, triad arrow. Under load only, to be timed alone: sprockets 2 mm (2 picks) and extension-spring 1 mm outwards over 120 s (refused after 84, 96 and 37 s in v0.4.116; qa-late does it), exercise-martinl fillet 0.63 s against 0.10.
+**GO or HOLD for v0.4.117 is due at 14:30** (lead), to the lead with message_agent, then `bash bin/cand1223.sh verdict 7aa7d5f6fd794f22516cf8796d64b3585e1dfed6`. Candidate main 7aa7d5f6fd, release branch 615040850f,
+CI 51943602575 (green on Mac and Linux at 12:47, two Windows test jobs still running). What hasn't played by then is named; if the rest is clean the lead builds and publishes when the missing part has reported. Draft with all
+numbers: /root/qa-scratch/compat/verdict117-draft.txt. First thing on waking: `date -u`, `tail -n +3361 /tmp/lead/qa-alerts | cut -c1-300`, start bin/wait5.sh in the background (none is armed).
 
+**Passed on the candidate or on deffe82b (same parts and sketch code), nothing worse than v0.4.116:**
+- Shapes, 252 public documents (deffe82b): 0 change status, 0 lost; c2-impeller-loft #47 differed once under load, not in two replays. Knurls 7 of 7. The private documents' check: all the same.
+- Shell picks 1,688: 0 worse, 2 newly Ok; the three that ran out of time are no slower alone (ymini). never43 0 worse. 322 refused fillets at 0.5 and 2 mm: 0 worse, 35 better. Shells on Linux 9 of 9 (v0.4.116 0 of 9).
+- Fillet picks 2,447: 11 not Ok any more against v0.4.113, all exempt, all an Error in v0.4.116 too, as are c2-rib-wrap (16.1357, 4.2096, 30.4602) with and without propagation. Still to name: the 3 NOT MEASURED in compat/7aa7d5f6-picks.txt.
+- Move face: finished, 240 of 240 as core-mf4; three slower ones accepted by the lead at 12:32 (in MOVE-FACE-SLOWER-SECOND-WAY).
+- Timing rows: 12 of 12 ok. First Shells, core14, slow11, 42 single fillets, 238 documents with assemblies, drawing loop, tooltips, triad arrow: ok.
+- b11first: 63 of 83 match, 20 differ, none worse than v0.4.116, holdstart still level (18 states off in both, partly other clicks: ours loses s124 and s208, v0.4.116 s138 and s222, both s306). Tickets are filed (a8b8142ecb, e702c816be).
+
+**Still running:**
+| what | where | result |
+|---|---|---|
+| holdstart t2 and slowplane t1, three times on each app | unit qa-x3, spark since 12:42 | suites/main1224/deffe82b-x3.txt |
+| mustA, two parts, straight after x3 (last one ends about 14:25) | unit qa-b11takes, spark 1798284447263563301.509095, 1798284450650136838.510095 | suites/main1224/deffe82b-mustA.txt; misses as they come from qa-peekwatch |
+| mustB (only stops the publishing) | same unit, parked by the lead: ...3390521638.516264, ...6673376018.516530 | deffe82b-mustB.txt |
+| feature times, 253 documents, then MACDIFF | unit qa-mac-7aa7d5f6, ymini since 12:44, expected about 13:45; the first six: 0 slower | compat/featspeed/7aa7d5f6.txt, alert "features 7aa7d5f6: FSOKERR" ; compat/mac/7aa7d5f6*.txt |
+| Classic: run1 played, run3 since 12:36, then run2, run4, run5, run6 (about 21 min a part) | unit qa-oldlook-7aa7d5f6, vibe2 in the order of the lead's chain-cut.sh | suites/oldlook/7aa7d5f6.txt; so far only doc-help-menu-system-check 04 and fs-profile-total-badge 14/16, both known |
+| shapes of the five private documents | unit qa-shapes-7aa7d5f6, vibe2 1798288572084160007.3996020, parked: the lead was asked at 12:46 to put it after run2 | compat/7aa7d5f6-shapes-final.txt. The unit queues the knurls again afterwards: stop it then |
+| app opens saved documents | unit qa-reopen-7aa7d5f6, vibe2 1798286230749255831.3512571 | compat/7aa7d5f6-reopenapp.txt |
+| patches | unit qa-patches-7aa7d5f6 | compat/7aa7d5f6-patches.txt |
+| triad and edge checks; verify116b | qa-takes-7aa7d5f6 (spark 1798285987963967454.713181), qa-verify116b, at the end | alerts |
+
+**What decides:** a body or feature Ok in v0.4.116 and not now; a feature 20 % and 0.1 s slower; x3: holdstart's click lost by ours clearly more than by v0.4.116 = HOLD, tell the lead and skasm at once; a mustA miss worse than v0.4.116
+in something a user does every day; Classic: any new picture not explained.
+- **mustA's first part:** when it ends, `bash bin/cmpnow.sh deffe82b mustA` (compares with main's runner, psui's 47fde21a) and sort the misses as b11first's: worse, the same, only the recording. A miss not known already goes on v0.4.116's app
+  (`bash bin/cmpold116.sh deffe82b mustA`, full sha; ticket right after mustA's second part, tell the lead its number); then `python3 bin/cmpold.py <new-now.txt> <old-now.txt>`.
+- ymini2: one run of mine at a time beside the slot, 6 threads, nice 19; no times from there. ymini stays reserved until about 14:25.
 
 **v0.4.116 = e69cb64671 is out (05:48), GO on Linux, macOS and Windows.** Its baselines are complete (`bash bin/start117.sh check` says ready).
 
