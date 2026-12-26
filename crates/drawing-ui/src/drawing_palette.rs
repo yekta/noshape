@@ -531,7 +531,7 @@ impl DrawingEditor {
                     false => gpui_kit::rgba(0xccccccff).into(),
                 })
                 .when(on && !noshape_ui::floating(), |e| e.shadow(vec![BoxShadow { color: hsla(206. / 360., 0.81, 0.62, 0.6), offset: point(px(0.), px(0.)), blur_radius: px(8.), spread_radius: px(0.), inset: false }]))
-                .rounded(px(noshape_ui::t().radius.popup))
+                .rounded(noshape_ui::corner(4.))
                 .bg(crate::drawing_view::panel_ground())
                 .flex()
                 .items_center()
