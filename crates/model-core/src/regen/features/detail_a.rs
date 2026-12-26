@@ -265,6 +265,17 @@ pub(super) fn blends_to_reapply(shape: &Shape, names: &[Name], drafted: &[usize]
     Ok(set.into_iter().collect())
 }
 
+/// Whether one of `faces` runs smoothly into one of `blends`.
+pub(super) fn smooth_beside(shape: &Shape, faces: &[usize], blends: &[usize]) -> FResult<bool> {
+    let ef = shape.edge_faces()?;
+    let all = shape.faces();
+    let between = |fs: &[u32], x: &[usize], y: &[usize]| x.contains(&(fs[0] as usize)) && y.contains(&(fs[1] as usize));
+    Ok((0..ef.len()).any(|ei| {
+        let fs = &ef[ei];
+        fs.len() == 2 && (between(fs, faces, blends) || between(fs, blends, faces)) && edge_normals(shape, &all, &ef, ei).is_none_or(|(a, b)| a.dot(b) > 0.999)
+    }))
+}
+
 /// Draft with fillets rolled again (see [`reblend`]).
 fn draft_reblend(ev: &mut EvalCtx, bi: usize, drafted: &[usize], blends: &[usize], pull: DVec3, neutral: &k::Plane, angle: f64) -> FResult<()> {
     reblend(ev, bi, drafted, blends, DRAFT_FAILED, |shape, faces| draft_robust(shape, faces, pull, neutral, angle))

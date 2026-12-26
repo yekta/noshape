@@ -7846,8 +7846,9 @@ fn face_nearest(r: &RegenResult, bi: usize, p: DVec3) -> Reference {
 
 /// The imported `brep`'s face nearest `at` (mm) moved by `d` mm along its normal: the volume the part gained (mm³), or None where the
 /// feature fails.
-fn face_moved(brep: &'static str, at: [f64; 3], d: f64) -> Option<f64> {
+fn face_moved(brep: &str, at: [f64; 3], d: f64) -> Option<f64> {
     let mut s = Studio::new();
+    let brep = brep.to_string();
     s.add("importForeign", move |p| p.set("blobData", ParamValue::Text(brep.into())));
     let r = s.ok();
     let before = volume(&r, 0) * 1e9;
@@ -7888,6 +7889,47 @@ fn a_moved_face_adds_or_takes_what_it_sweeps() {
         }
     }
     assert!(wrong.is_empty(), "{wrong:?}");
+}
+
+/// The end of a bar with a groove whose rounds touch each other, moved out and in: every round goes on along the bar, and
+/// the volume changes by the end's area times the distance. With the rounds removed and rolled again only the bar's own
+/// corner came back (c2-config-parts-linear-rail: 12 of 12 lost, 78 mm³ more instead of 5.5).
+#[test]
+fn a_grooved_bars_end_moves_along_its_touching_rounds() {
+    use noshape_kernel::{Plane, Segment2d, extrude, make_face_2d};
+    use std::f64::consts::{FRAC_PI_2, FRAC_PI_3, PI};
+    let at = |x: f64, y: f64| DVec2::new(mm(x), mm(y));
+    let turn = 20f64.to_radians();
+    // From the wall (x 10) round into the groove and round into its slanted floor, up to z `mid`; mirrored above.
+    let (a, b) = (DVec2::new(9.0, 3.0), DVec2::new(9.0, 3.0) + 3.0 * DVec2::from_angle(FRAC_PI_3));
+    let floor = b - 2.0 * DVec2::from_angle(turn);
+    let apex = floor + DVec2::new(-turn.sin(), turn.cos());
+    let up = |p: DVec2| DVec2::new(p.x, 2.0 * apex.y - p.y);
+    let arc = |c: DVec2, r: f64, from: f64, to: f64| Segment2d::Arc { center: at(c.x, c.y), radius: mm(r), start_angle: from, end_angle: to };
+    let line = |p: DVec2, q: DVec2| Segment2d::Line { a: at(p.x, p.y), b: at(q.x, q.y) };
+    let top = up(DVec2::ZERO).y;
+    let profile = [
+        line(DVec2::new(1.0, 0.0), DVec2::new(10.0, 0.0)),
+        line(DVec2::new(10.0, 0.0), DVec2::new(10.0, 3.0)),
+        arc(a, 1.0, 0.0, FRAC_PI_3),
+        arc(b, 2.0, PI + turn, PI + FRAC_PI_3),
+        line(floor, apex),
+        line(apex, up(floor)),
+        arc(up(b), 2.0, PI - FRAC_PI_3, PI - turn),
+        arc(up(a), 1.0, -FRAC_PI_3, 0.0),
+        line(DVec2::new(10.0, top - 3.0), DVec2::new(10.0, top)),
+        line(DVec2::new(10.0, top), DVec2::new(0.0, top)),
+        line(DVec2::new(0.0, top), DVec2::new(0.0, 1.0)),
+        arc(DVec2::ONE, 1.0, PI, PI + FRAC_PI_2),
+    ];
+    let end = make_face_2d(&Plane::from_normal(DVec3::ZERO, DVec3::Z), &profile, &[]).unwrap();
+    let bar = extrude(&end, DVec3::Z * mm(30.0)).unwrap().shape;
+    let brep = String::from_utf8(bar.to_brep_bytes().unwrap()).unwrap();
+    let area = end.area().unwrap() * 1e6;
+    for d in [0.1, 1.0, -0.1, -1.0] {
+        let got = face_moved(&brep, [4.0, 5.0, 30.0], d);
+        assert!(got.is_some_and(|g| (g - area * d).abs() < 1e-3), "{d} mm: {got:?}, not {}", area * d);
+    }
 }
 
 /// Moving or deleting a part's faces leaves the part itself as it was, to the last tolerance: the feature before it still
