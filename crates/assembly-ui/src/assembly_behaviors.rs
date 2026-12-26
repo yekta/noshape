@@ -3682,34 +3682,21 @@ impl AssemblyView {
         let at = self.ui.mini_toolbar?;
         let ticked = AsmToolbarPrefs::load().shortcut_tools();
         let shown: Vec<(&'static str, &'static str)> = shortcut_catalog().into_iter().filter(|(id, _, _)| ticked.iter().any(|t| t == id)).map(|(id, _, icon)| (id, icon)).collect();
-        let mut rows = v_flex().gap(noshape_ui::spaced(1.));
-        for chunk in shown.chunks(5) {
-            let mut row = h_flex().gap(noshape_ui::spaced(4.));
-            for &(id, icon) in chunk {
-                row = row.child(
-                    div()
-                        .id(SharedString::from(format!("asm-mini-{id}")))
-                        .size(noshape_ui::md(30.))
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .rounded(px(noshape_ui::t().radius.control))
-                        .cursor_pointer()
-                        .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_band())))
-                        .child(crate::assets::icon(icon, 20., cx))
-                        .on_mouse_down(
-                            MouseButton::Left,
-                            cx.listener(move |this, _: &MouseDownEvent, window, cx| {
-                                cx.stop_propagation();
-                                this.ui.mini_toolbar = None;
-                                this.run_toolbar_tool(id, window, cx);
-                                cx.notify();
-                            }),
-                        ),
-                );
-            }
-            rows = rows.child(row);
-        }
+        let tools = shown.into_iter().map(|(id, icon)| {
+            noshape_ui::quick_tool(SharedString::from(format!("asm-mini-{id}")))
+                .child(crate::assets::icon(icon, 20., cx))
+                .on_mouse_down(
+                    MouseButton::Left,
+                    cx.listener(move |this, _: &MouseDownEvent, window, cx| {
+                        cx.stop_propagation();
+                        this.ui.mini_toolbar = None;
+                        this.run_toolbar_tool(id, window, cx);
+                        cx.notify();
+                    }),
+                )
+                .into_any_element()
+        });
+        let tools: Vec<AnyElement> = tools.collect();
         Some(
             div()
                 .id("asm-mini-toolbar")
@@ -3720,7 +3707,8 @@ impl AssemblyView {
                 .px(noshape_ui::spaced(4.5))
                 .bg(noshape_ui::form_ground(hsla(0., 0., 1., 0.95)))
                 .map(noshape_ui::form_edge)
-                .child(rows)
+                .map(noshape_ui::quick_bar)
+                .child(noshape_ui::quick_rows(tools, 4., 1.))
                 .into_any_element(),
         )
     }

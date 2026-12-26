@@ -5206,16 +5206,7 @@ impl PartStudioView {
     pub(super) fn render_mini_toolbar(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let at = self.ui.mini_toolbar?;
         let btn = |id: SharedString, icon: SharedString, cx: &App| {
-            div()
-                .id(id)
-                .size(noshape_ui::md(30.))
-                .flex()
-                .items_center()
-                .justify_center()
-                .rounded(px(noshape_ui::t().radius.control))
-                .cursor_pointer()
-                .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_band())))
-                .child(crate::assets::icon(&icon, 20., cx))
+            noshape_ui::quick_tool(id).child(crate::assets::icon(&icon, 20., cx))
         };
         let mut buttons: Vec<AnyElement> = Vec::new();
         if self.sketch.is_some() {
@@ -5301,15 +5292,10 @@ impl PartStudioView {
         }
         // Kept inside the view (live ks585-s-toolbar-pointer): 30 px tools at a 34 px pitch, five per row.
         let (cols, n_rows) = (buttons.len().min(5) as f32, buttons.len().div_ceil(5) as f32);
-        let size = (9. + cols * 34. - 4., 2. + n_rows * 30.);
+        let size = noshape_ui::quick_size(buttons.len(), (9. + cols * 34. - 4., 2. + n_rows * 30.));
         let view = self.viewport.read(cx).size();
         let left = (at.x as f32 + 10.).min(view.x as f32 - size.0).max(0.);
         let top = (at.y as f32 - 30.).min(view.y as f32 - size.1).max(0.);
-        let mut rows = v_flex();
-        let mut buttons = buttons.into_iter().peekable();
-        while buttons.peek().is_some() {
-            rows = rows.child(h_flex().gap(noshape_ui::spaced(4.)).children(buttons.by_ref().take(5)));
-        }
         Some(
             div()
                 .id("mini-toolbar")
@@ -5324,7 +5310,8 @@ impl PartStudioView {
                 .border_color(noshape_ui::role::border_field())
                 .bg(noshape_ui::form_ground(hsla(0., 0., 1., 0.95)))
                 .map(noshape_ui::form_edge)
-                .child(rows)
+                .map(noshape_ui::quick_bar)
+                .child(noshape_ui::quick_rows(buttons, 4., 0.))
                 .into_any_element(),
         )
     }

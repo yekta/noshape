@@ -242,23 +242,11 @@ impl DrawingEditor {
     pub fn render_shortcut_toolbar(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let at = self.shortcut_toolbar?;
         let shown = noshape_ops::prefs::ToolbarPrefs::load().drawing_shortcut_tools(&DEFAULT_SHORTCUT_TOOLS);
-        let mut row = gpui_kit::component::h_flex().w(noshape_ui::text_width(175.)).flex_wrap().px(noshape_ui::spaced(2.));
-        // Live drawing-shortcut-toolbar: an emptied toolbar says so.
-        if !SHORTCUT_CATALOGUE.iter().any(|t| shown.iter().any(|n| n == t.0)) {
-            row = row.child(div().p(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_quiet()).child("No tools added"));
-        }
-        for &(name, icon, act) in SHORTCUT_CATALOGUE.iter().filter(|t| shown.iter().any(|n| n == t.0)) {
-            row = row.child(
-                div()
-                    .id(SharedString::from(format!("dr-mini-{name}")))
-                    .size(noshape_ui::md(30.))
-                    .m(noshape_ui::spaced(2.))
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .rounded(px(noshape_ui::t().radius.control))
-                    .cursor_pointer()
-                    .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_band())))
+        let tools: Vec<AnyElement> = SHORTCUT_CATALOGUE
+            .iter()
+            .filter(|t| shown.iter().any(|n| n == t.0))
+            .map(|&(name, icon, act)| {
+                noshape_ui::quick_tool(SharedString::from(format!("dr-mini-{name}")))
                     .child(crate::assets::icon(&crate::assets::icon_path(icon), 20., cx))
                     .on_mouse_down(
                         MouseButton::Left,
@@ -267,9 +255,17 @@ impl DrawingEditor {
                             this.shortcut_toolbar = None;
                             act(this, window, cx);
                         }),
-                    ),
-            );
-        }
+                    )
+                    .into_any_element()
+            })
+            .collect();
+        // Live drawing-shortcut-toolbar: an emptied toolbar says so.
+        let inside = if tools.is_empty() {
+            let words = div().p(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_quiet()).child("No tools added");
+            noshape_ui::quick_page(div(), 2., 0.).child(words)
+        } else {
+            noshape_ui::quick_page(noshape_ui::quick_rows(tools, 4., 4.), 4., 2.)
+        };
         Some(
             div()
                 .id("dr-shortcut-toolbar")
@@ -281,9 +277,9 @@ impl DrawingEditor {
                 .border_1()
                 .border_color(noshape_ui::role::border_field())
                 .shadow(noshape_ui::dialog_shadow(5., 10., 0.25))
-                .map(noshape_ui::page_card)
+                .map(noshape_ui::quick_bar)
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .child(row)
+                .child(inside)
                 .into_any_element(),
         )
     }
