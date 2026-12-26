@@ -220,8 +220,9 @@ struct EdgeWork
 };
 static thread_local EdgeWork* t_edge_work = nullptr;
 NOSHAPE_THREAD_SCOPE(t_edge_work);
-// Whether the slabs cut an outward wall off at its opening here (the sheets that would run it on having failed): their body
-// stays where they build one by their first ways, but a Shell that ends in an error gets no such wall by their later ones.
+// Whether the slabs may end an outward wall wrongly at its opening here (cut off where it runs on and the sheets failed, or
+// run on past a round opening): their body stays where they build one by their first ways, but a Shell that ends in an
+// error gets no such wall by their later ones.
 static thread_local bool t_cut_off = false;
 NOSHAPE_THREAD_SCOPE(t_cut_off);
 struct CutOff
@@ -16975,7 +16976,12 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   // and once: where the sheets can't, the slabs' body stays.)
   bool       rims_tried   = false;
   const bool past_opening = outward && method == 0 && !removed.empty() && opens_smoothly(base, removed);
-  const CutOff cut_off(false);
+  // (Nor by a round one: the slabs run the walls on past it, 0.8 mm over an opened tooth tip of a sprocket.)
+  const bool   round_opening = outward && std::any_of(removed.begin(), removed.end(), [](const TopoDS_Shape& f) {
+    const GeomAbs_SurfaceType k = BRepAdaptor_Surface(TopoDS::Face(f), false).GetType();
+    return k >= GeomAbs_Cylinder && k <= GeomAbs_Torus;
+  });
+  const CutOff cut_off(round_opening);
   const auto   by_sheets = [&](SheetTry which) {
     if (outward && method != 5 && (!past_opening || which != SheetTry::Late || std::exchange(rims_tried, true)))
       return false;
