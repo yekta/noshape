@@ -134,8 +134,9 @@ impl DrawingEditor {
         let c = d.color.unwrap_or([0, 0, 0]);
         let swatch = div().size(noshape_ui::xs(18.)).border_1().border_color(gpui_kit::rgb(0x999999)).bg(gpui_kit::rgb(crate::drawing_color::rgb_hex(c))).map(|d| noshape_ui::page_swatch(d, crate::drawing_color::rgb_hex(c)));
         let chips: Vec<AnyElement> = d.edges.iter().enumerate().map(|(i, _)| {
-            h_flex().id(("ls-edge", i)).h(px(22.)).px(px(4.)).gap(px(4.)).bg(gpui_kit::rgb(0xeeeeee)).rounded(px(noshape_ui::t().radius.small)).text_size(px(12.))
-                .child(format!("{view_name} : entity"))
+            h_flex().id(("ls-edge", i)).h(noshape_ui::xs(22.)).px(px(4.)).gap(px(4.)).bg(gpui_kit::rgb(0xeeeeee)).rounded(px(noshape_ui::t().radius.small)).text_size(px(12.))
+                .map(|d| if noshape_ui::floating() { noshape_ui::pane_pick(d).w_full() } else { d })
+                .child(div().when(noshape_ui::floating(), |d| d.flex_1()).child(format!("{view_name} : entity")))
                 .child(div().id(("ls-edge-x", i)).cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(d) = &mut this.linestyle && i < d.edges.len() {
                         d.edges.remove(i);
@@ -199,10 +200,10 @@ impl DrawingEditor {
                         .p(px(4.))
                         .flex()
                         .flex_wrap()
-                        .gap(px(4.))
+                        .gap(px(noshape_ui::padded_side(4., 2.)))
                         .border_1()
                         .border_color(gpui_kit::rgb(0xabcbff))
-                        .map(noshape_ui::input_box)
+                        .map(|d| if noshape_ui::floating() { noshape_ui::pane_picks(d, true) } else { d })
                         .when(empty, |b| b.child(div().text_size(px(12.)).italic().text_color(pal.text_muted).child("Select edges in a view to change linestyle")))
                         .children(chips),
                         ),
