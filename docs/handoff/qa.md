@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-26 09:25)
+# QA handoff (agent qa; current state only, updated 2026-12-26 10:25)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,24 +7,30 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-26 09:25 UTC)
+## RESUME HERE (2026-12-26 10:25 UTC)
 
-**v0.4.116 = e69cb64671 is out (05:48), GO on Linux, macOS and Windows.** Its baselines are complete (`bash bin/start117.sh check` says ready): 195 documents on Linux, 0 Ok to Error against v0.4.115 (done 07:40; bool's gate took vibe2's slot at 07:40).
+**v0.4.116 = e69cb64671 is out (05:48), GO on Linux, macOS and Windows.** Its baselines are complete (`bash bin/start117.sh check` says ready).
 
-**Lead's list (07:32, 08:5x; the 17:00 list closes 12:30, the commit is named about 13:00):**
-1. **MOVE FACE FIRST: MOVE-FACE-WRONG-BODIES (P0) holds the cut.** core-mf1 (962446099b) and core-mf2 (feab41909a = d8bdeda6) are on main. Core works on the fix since 09:25; not clean by 12:15 = both come out with parked/core-mf-revert (70052ac005). v0.4.116's way goes first; where it hangs, fails or misses the check (valid, a part left, volume) the new way tries; no part or an invalid body = Error; only the volume odd = v0.4.116's body stays, with a ticket by name.
-   - **core-mf2 against v0.4.116, 844 faces each:** 0.1 mm three wrong bodies called Ok and a wrong one for an Error; 1 mm two (cli-draft-segv (-60, 19.8202, 6.0473) in, cli-delete-crash (22.6805, 24.2207, 0) out); 3 mm none. No hang left but two at 3 mm that v0.4.116 has too (rust-zero-solid-f197 (1.3322, -38.6931, 19.6261) in, c2-hex-bookcase-derived (4.8706, 90, 3.503) out). Lists compat/mf-d8bd-<mm>-x.txt. scissor-lift and infento are right.
-   - **The five Ok to Error at 0.1 mm are meant** (v0.4.116 left no part: draft-pool-hang-b184 and -2133 (-30.4021, -3.3864, z) both ways, cli-draft-segv (-1.233, 19.2015, 1) out): on the release's list of deliberate changes (lead 09:18).
-   - **v0.4.116's bodies count as right, except where its volume jumps** (c2-duct-multipart from 1 mm, compat/mf-duct-x.txt). **On the release's list of deliberate changes too, by name, once the final build has them right:** c2-duct-multipart (0, 429.1633, 325) both ways, (-300, 429.1633, 325) out and (-130, 125, 50) both ways from 1 mm, (-600, 332.0365, 378.565) in at 3 mm. **live2 09:3x: the sloping sides do follow at 1 mm, no small walls (6 faces, +1193.886 mm³ on a 1200 mm² top).** So side walls are wrong, and a duct move is right only with its v0.4.116 face count and a volume that goes on from its 0.1 and 0.3 mm results (mf-duct-x.txt); with walls it isn't an improvement, whatever the volume says. motor-mount-jack (0, 0, -3) in: MOVE-FACE-JACK-FOOT, no hold.
-   - **Out now (all units here, alerts in /tmp/lead/qa-alerts, read up to line 3272):** qa-mfall-70052ac0 = the revert branch's CLIs (Linux on vibe2 ~/keep/qa/clis/70052ac0, log compat/maincli-70052ac0.log; macOS third in ymini's queue, ticket 1798276775.65275, log compat/abmac-build-70052ac005.log), then the 844 at 1 mm only (compat/mf-rev-1.txt; compare with v116-1: must be the same) and infento (compat/infento/rev-*). As soon as the Linux CLI is there, by hand as a unit: `bin/linshell117.sh /home/ngyekta/keep/qa/clis/70052ac0 /home/ngyekta/qa-rel/0.4.116/noshape-cli` (bool's Linux fix 35bc83985f; compat/linshell117.txt).
-     qa-shapes-2c61d0be: waits for ymini2's slot (compat/2c61d0be-shapes-final.txt). qa-verify116b and qa-edgeshort: spark, behind others (suites/main1224/63a93a01-verify116b.txt, tmp-em/edgeshort.txt).
-   - **When core names a fix:** build and run it before it lands: `systemd-run --unit qa-mfall-<sha8> … bin/mfall.sh <full sha> <tag>`; then per size `bash bin/mfjudge.sh v116 <tag> <mm> <full sha> | sort` (WORSE, better, faces, volume; a fall in faces counts as worse) and `python3 tmp-prof/mfcmp.py v116-<mm> <tag>-<mm>`. Slower-looking ones at 1 mm alone, with tlock and onepicks.py; c2-housing-draft (0, 0, 0) out was 0.31 -> 0.48 s with core-mf1 (only this one may go in slower, lead 08:5x).
-   - On the final commit (about 13:00): the 844 at 1 mm again, with times. If the revert goes in, the hangs are known, as in v0.4.116.
-2. **First look at main 2c61d0be87: nothing worse than v0.4.116.** Opens, infento, 1688 Shell picks, fillets, 322 size picks and feature times (253 documents, 0 slower, 0 Ok to Error) are done. Left: qa-shapes-2c61d0be (252 documents, waits for ymini2's slot).
-   11d2a5d62a: infento the same as v0.4.116; the other 842 Move faces none worse in result.
-   Verified today with v0.4.116's Mac CLI: 25 old speed and suite rows ticked; the November suite lists replaced by MODELS-1222-SHEET-METAL and -CORE. SCORE has the Mac table for v0.4.116 (77 of 84 faster than live).
-3. **spark:** qa-verify116 is done (78 of 99 match; 17 rows verified, 9 open with what differs, 97a749f391). qa-verify116b (10 takes: DRW-ESC-ENDS-TOOL, ERR-SEL-RED-ALL-INPUTS; suites/main1224/63a93a01-verify116b.txt) and qa-edgeshort (the short edge take on 9092bc31 = missing, 0f18f2f7 and v0.4.116 = passing; then a line in docs/TESTS.md; tmp-em/edgeshort.txt) wait behind design's compares.
-4. **SPEED-GAMMA and SHELL-HANG-SHELL5-SPEED:** done, causes in the rows (d7f24c2d23): gamma's Boolean 2 spends 58 % on merging faces afterwards, Shell 5 and GPF's Shell 3 two thirds in cutting the wall slabs one by one; the impeller 63 % in fillets. Sampling: ymini qa-cut/prof/prof.py and ch.py.
+**The 17:00 list closes 12:30, the lead names the commit about 13:00.**
+1. **MOVE FACE FIRST: core-mf4 (848eac7f, may land about 10:45) decides.** Unit qa-mf4 waits for its Mac CLI (ymini qa-bisect/cli/core-mf4) and then runs all by itself: live's drafted block, the 844 at 1, 0.1 and 3 mm, infento and
+   scissor-lift, every changed body judged, then what looks slower timed alone (errors in both versions first). Result: **compat/mfrules-mf4.txt**, last line MFRULES-DONE; two alerts, after the bodies and after the times.
+   - **The lead's rule (10:2x), against v0.4.116; core-mf4 goes in if all hold:** no wrong body as Ok that was right; no Ok to Error unless v0.4.116's part was empty or invalid; no hang and nothing over 5 s to its result or error unless v0.4.116 took
+     that long too; no move with a usable body over 1 s slower. An error that comes a little later is accepted, so are the sprockets and the linear rail by name. **One fails = the revert goes in; tell core and the lead at once.**
+   - A fall in faces (lines "faces") counts as worse unless core has proven it; read those lines too. bin/mfjudge.sh's "odd" is a guess by volume: a tangent round that moves along makes it more than area times distance (cli-draft-segv (4.2127, 20, 20), right).
+   - Look by hand at c2-duct-multipart (0, 429.1633, 325) and (-300, 429.1633, 325) out: v0.4.116's bodies are wrong there, core-mf3 had them too, core-mf4 should not. cf-transform-pattern (-56.5983, -60.6661, 12.4381) hung in v0.4.116 and has
+     38 faces for 34 now: perhaps small walls, against live's rule; core was asked.
+   - **Known slowdowns** all in one ticket, MOVE-FACE-SLOWER-SECOND-WAY, with document, face and both times: add core-mf4's.
+   - **Revert parked/core-mf-revert (70052ac005) is clean on Linux:** 844 at 1 mm the same as v0.4.116 (compat/mfv2-rev.txt.diff), bool's Linux fix 9 of 9 Ok, v0.4.116 0 of 9 (compat/linshell117.txt). No Mac build (lead).
+   - **Deliberate changes for the release's list, Ok to Error, v0.4.116 left the part empty or invalid** (from core-mf3 at 0.1 and 1 mm; do again with core-mf4 and 3 mm): c2-config-parts-linear-rail: (-50.0, -3.6302, 4.9195) both ways, (-50.0, 3.6302, 4.0805) both ways; c2-housing-draft: (12.3663, -13.1403, -0.32) inwards; c2-surf-workshop-britatap: (0.0, 0.0, 100.0) both ways, (133.7689, 0.0, 318.6671) outwards, (133.8976, 0.0, 317.1289) both ways, (55.7072, 0.0, 291.73) both ways, (85.8475, 16.7821, 312.2797) both ways, (93.9197, 8.2864, 336.272) both ways, (95.5441, -15.4605, 279.4235) both ways; clamp-hms: (55.0, -7.0, 6.5) inwards; cli-72L-died: (-53.1146, -1.1167, 20.0) outwards, (-59.9637, -4.0, 0.0363) inwards, (4.0, 39.9637, 0.0363) inwards; cli-draft-segv: (-1.233, 19.2015, 1.0) both ways, (-60.0, 19.8202, 6.0473) outwards, (20.0, 19.9793, 6.1608) inwards, (4.2127, 20.0, 20.0) inwards; cli-suppress-stall: (30.4687, 39.4959, 0.01) both ways; draft-pool-hang-2133: (-30.4021, -3.3864, 21.33) both ways, (-60.0, -3.9523, 10.231) both ways, (20.0, 19.9466, 10.5572) inwards; draft-pool-hang-b184: (-30.4021, -3.3864, 21.75) both ways, (-60.0, -3.9523, 10.441) both ways, (20.0, 19.9476, 10.7671) inwards; motor-mount-jack: (0.0, 0.0, -3.0) inwards, (0.0, 0.0, 60.4968) inwards.
+   - Live (live2, 10:03): neighbours go on in their own surfaces, a swallowed one is gone, never small walls: MOVE-FACE-SWALLOWED-CHAMFER (P2, not new). bin/mfb.sh "<cli> <tag>" plays the block.
+   - On the final commit: the 844 at 1 mm again with times (bin/mfall.sh <full sha> <tag>; bin/takecli.sh takes an owner's own build when its sources are the commit's).
+2. **First look at main 2c61d0be87: finished, nothing worse than v0.4.116** (shapes too: 252 documents, 18,168 bodies, 0 differ; the private five run with the cut).
+3. **Early round on main ac1c0d75** (psui-next2, skasm's store fix; unit qa-early117): the whole Classic check on vibe2 (six tickets; suites/oldlook/ac1c0d75.txt) and must-117 on spark (155 takes, three tickets; suites/main1224/ac1c0d75-must117.txt).
+   If nothing after it changes a picture, bin/lookof.sh takes the Classic result for the named commit.
+4. **spark:** qa-verify116b (DRW-ESC-ENDS-TOOL, ERR-SEL-RED-ALL-INPUTS; suites/main1224/63a93a01-verify116b.txt) and qa-edgeshort (tmp-em/edgeshort.txt: 9092bc31 should miss, 0f18f2f7 and v0.4.116 pass; then a line in docs/TESTS.md).
+5. **Old rows:** done today with v0.4.116: 11 more, the old fillet speed rows measured again (only the impeller's four are left), rings-loft's edits. Next: takes of the open "to verify" rows when spark has room.
+
+The Mac: a move v0.4.116 never ends (cf-transform-pattern) needs a limit in every script; tmp-prof/mfx.py has 90 s now. ssh cut off by a timeout leaves the remote run going: look for it (`ps`, parent 1).
 
 **17:00 cut:** `bash bin/start117.sh check`; `python3 tmp-em/mk117.py; python3 tmp-em/mk117b.py`; `bash bin/start117.sh <sha> <CI>`. It starts everything: samekern, corpora (up to 6 processes), private documents on vibe2, Mac against Linux, times, Shell picks, fillets, loopcheck, triadcheck, tooltips, the whole Classic check, the short edge take, asmopen.
 | land | what is checked for it |
@@ -34,9 +40,9 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 | skasm-asmopen | asmopen117.sh: 237 documents and a synthetic one with derived parts, opened cold by both CLIs: placements, masses, times |
 | bool's 33 s Shell | Shell picks, shapes, times |
 | bool's Linux fix | by hand: linshell117.sh <new cli> <v0.4.116 cli> on vibe2 (three Shells, three times each), Linux times |
-| core-mf1, Move face 2 | by hand: bin/mfall.sh <full sha> <tag> |
+| core's Move face | by hand: bin/mfall.sh <full sha> <tag> |
 | psui-land1 | triadcheck (an arrow pressed before it is lit), hm1225-boxout-ps, -drw-orddrag, -balloondrag |
-- Takes: must-117 (133, three tickets) first; rest-117 (153 old ones v0.4.116 never played, five tickets) only when must is done before 15:30.
+- Takes: must-117 (155, three tickets) first; rest-117 (153 old ones v0.4.116 never played, five tickets) only when must is done before 15:30.
 - Worktree qa-bisect stays until after the cut: clis112.sh, maccand.sh and app-v2.sh build the candidate from it. Then delete it here (2 GB) and on vibe2 (~/agents/qa-bisect, 7 GB).
 - An empty result means "not measured". Arrow presses: once lit 40 of 40 or red; right after arriving at least 21 of 40.
 - Known, no hold: sectmid s30, boxout-ps s34, hm1223-edgemid2 t1's tooltip, Classic pictures 1 to 4 pixels off (`python3 bin/classicread.py <part> oldlook-<sha8>`), the exempt picks (store/exempt33.json).
