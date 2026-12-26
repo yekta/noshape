@@ -2,15 +2,21 @@
 
 Rulings: docs/DECISIONS.md. Ids: /root/lead-scratch/roster.md only. History: docs/handoff/archive/core.md and this file's git log.
 
-## Now running (12-26 11:26; logs in /root/core-scratch/p47, units core-<name>; none had started by then)
-1. **Windows CI fix: f8d3d46d QUEUED 11:13** from worktree core-wintest (needed by 12:15). ymini, moves alone: tweak 40 x 40 holes 126 ms, offset 12 x 12 165 ms; a 50 ms budget still stops both (three steps of Windows' clock). Spark 420 and 383 ms. When landed: remove the worktree and its host copies.
-2. **p1 (ymini2): which features write into a body made before them**, over all documents (first run failed on a type name, fixed). Files in ymini2 core-keep/wr/w.
-3. **o1 (spark, .o1.sh in core-sess): the same question for each kernel operation**, test features::no_operation_writes_into_the_part_it_starts_from (about 45 operations on three parts; "WRITES"/"SEEN" lines). Never compiled yet.
+## Now running (12-26 11:36; logs in /root/core-scratch/p47, units core-<name>; none had started its build by then)
+1. **Windows CI fix f8d3d46d: in the land queue's batch since 11:34** (worktree core-wintest; needed by 12:15). When landed remove the worktree and its host copies.
+2. **p1 (ymini2): which features write into a body made before them**, over all documents. Files in ymini2 core-keep/wr/w.
+3. **o1 (spark, .o1.sh in core-sess): the same for about 45 kernel operations**, with the fix and then (features.cpp patched back by .c3.patch) without it: "WRITES"/"SEEN" lines. The first run failed to compile (remove_strip_faces), fixed.
 4. **a1 (ymini): .a1.sh** builds b = main, s = session fix, v = rail fix too, d = v with a log of both ways' reasons, in core-keep/ss, then the c2-housing-draft repro (b Error; s, v Ok, 40 faces, 1291.254). **y1 follows it by itself:** parity b/s/v, shapes b-s and s-v, times b-v.
-5. **c1 (spark): the swallowed chamfer's test. e1 follows it:** the pedal's test (below). (An old e1.log says "E1 DONE" until the new run writes it.)
+5. **c1 (spark): the swallowed chamfer's test with the other Move face tests, and the pedal's distance_one test on the OLD code** (synced before 255c6ae3b2: it must name the wrong edges). The first run failed in the test itself (an edge's centroid isn't its middle), fixed; the other 97 passed. Then run it again with 255c6ae3b2.
+- y1.log ends in an old "Y1 DONE" until the new run writes it.
+
+## Found 11:36
+- **core-jumps, nuts' 48.6 s: cause found.** Recorded cuts (core-scratch/jmp/rec-n): `reached` (blend_section.rs, 74601fa990) cuts the tool by the part with no bound: 37.0 and 17.3 s, both fail. Fix: /root/core-scratch/jmp/reached.patch (its own bound of TOOL_WORK, not off the tools' steps); not applied or built. Apply it when a worktree is free, then all picks again.
+- **Pedal: written, not built: 255c6ae3b2 in core-swallow**: a face merged of two features' faces counts as the older one's (`merged_into`, `keys` in `distance_one_faces`). Its own land with the test cc9d6407c4. The chain's rule waits for live2's hm1226-chmerge-c.
+- **Move face's speed:** the plays of 10:48 hold no reasons; play2.py with d does. Rule to test on them: start the second way only where one of the first one's tweaks failed or moved the wrong volume by itself. c2-config-parts-screws (0.0003, -0.0324, -4.1122) 1 mm took 28.6 s to its Error in that loaded play: time it alone against v0.4.116, the limit is 5 s.
 
 ## Operations that write into the part they start from (lead: list them in MOVE-FACE-SESSION)
-- Read in the C++: Move face and Delete face (fixed by d2a795fea4). **Handed to OCCT's offset without a copy: op_offset_faces, op_offset_shape (Offset surface), Thicken of a closed surface: now on `OwnCopy`**, WIP c267b1862c in parked/core-sess, g++-13 clean, not run. Already on a copy: Shell, Draft, Thicken to one side and of angled sheets, reface_on, merge_on_surfaces. Not known: Booleans without NonDestructive (split, split_on, section, enclose, imprint), BRepFeat's rib and split, sewing: o1 and p1 tell.
+- Read in the C++: Move face and Delete face (fixed by d2a795fea4). **Handed to OCCT's offset without a copy: op_offset_faces, op_offset_shape (Offset surface), Thicken of a closed surface: now on `OwnCopy`**, WIP c267b1862c + f7677e75b6 in parked/core-sess, g++-13 clean, not run. Already on a copy: Shell, Draft, Thicken to one side and of angled sheets, reface_on, merge_on_surfaces. Not known: Booleans without NonDestructive (split, split_on, section, enclose, imprint), BRepFeat's rib and split, sewing: o1 and p1 tell.
 - It becomes a land of its own after the two of core-sess (o1's result first, then parity, shapes, times).
 
 ## Move face
