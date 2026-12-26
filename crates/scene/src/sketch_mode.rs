@@ -8506,7 +8506,11 @@ impl SketchEditor {
                 // (Not for a point dropped on the Origin where its sibling sits; a line's end level with its start
                 // there takes a second HORIZONTAL: live dd458-driven-to-driving s41.)
                 let on_sibling = sibling_at_origin && in_point(pos, r_point).is_some();
-                let origin = (!sk.entity(id).is_some_and(|e| e.external) && !on_sibling).then_some((noshape_sketch::ORIGIN, DVec2::ZERO));
+                // (Nor for a Point on its own: live2 hm1225-slowplane s307, hm1226-ptvert, a pixel beside the Origin's upright
+                // before the drag or not.)
+                let lone = !sk.entities().any(|e| e.id != id && e.point_refs().contains(&id))
+                    && !sk.constraints().any(|c| matches!(c.kind, ConstraintKind::Coincident { a, b } if a == id || b == id));
+                let origin = (!sk.entity(id).is_some_and(|e| e.external) && !on_sibling && !lone).then_some((noshape_sketch::ORIGIN, DVec2::ZERO));
                 arc_end
                     .and_then(|o| Some((o, sk.point(o)?)))
                     .into_iter()
@@ -23889,6 +23893,24 @@ mod tests {
             click(&mut ed, &mut d, v(0.03, 0.04));
             click(&mut ed, &mut d, v(0.01, 0.01));
             assert!(ed.selection.contains(&line), "only one click is lost");
+        }
+    }
+
+    /// Live2 hm1226-ptvert, hm1225-slowplane s307: a Point on its own dropped a pixel beside the Origin's upright stays there
+    /// free, from beside it or from elsewhere; a line's end there takes a Vertical.
+    #[test]
+    fn a_lone_point_dropped_plumb_with_the_origin_takes_no_vertical() {
+        let to = v(0.2754e-3, -13.6306e-3);
+        for from in [v(0.5507e-3, -24.6452e-3), v(11.0146e-3, -24.6452e-3)] {
+            for lone in [true, false] {
+                let (mut ed, mut d) = editor(Tool::Select);
+                ed.world_per_px = 0.275365e-3;
+                let p = if lone { d.sketch.add_point(from) } else { let l = d.sketch.add_line(v(0.04, -0.05), from); d.sketch.endpoints(l).unwrap().1 };
+                drag(&mut ed, &mut d, from, to);
+                let at = d.sketch.point(p).unwrap();
+                let plumb = d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { .. }));
+                assert_eq!((plumb, at.x.abs() < 1e-9), (!lone, !lone), "from {from:?}, alone: {lone}: {at:?}");
+            }
         }
     }
 
