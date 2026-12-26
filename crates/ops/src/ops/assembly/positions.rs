@@ -264,6 +264,7 @@ fn named_position(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let asm = assembly(od, tab)?.clone();
     let action = a.str("action")?;
     let result = solve(od, tab, &SolveOptions::default())?;
+    let mut warning = None;
     let pos = || -> Result<usize, OpError> { row(asm.named_positions.iter().map(|p| p.name.as_str()).collect(), a.opt_str("position")?.ok_or_else(|| OpError::param("position", "required"))?, "position") };
     let name_of = |i: usize| asm.named_positions[i].name.clone();
     match action {
@@ -285,6 +286,7 @@ fn named_position(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         "apply" => {
             let i = pos()?;
             let solved = sa::apply_named_position(&asm, &result, &asm.named_positions[i]);
+            warning = sa::named_position_warning(&asm, &result, &asm.named_positions[i], &solved);
             commit_solved(od, tab, &format!("Apply named position : {}", name_of(i)), result, solved, |a| sa::lock_subs_to(a, i))?;
         }
         "set_sub" => {
@@ -344,7 +346,11 @@ fn named_position(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         _ => return Err(OpError::param("action", &POSITION_ACTIONS.join(", "))),
     }
     let now = assembly(od, tab)?;
-    Ok(json!({ "named_positions": now.named_positions.iter().map(|p| json!({ "name": p.name, "mate_values": p.mate_values.iter().map(|(m, v)| json!({ "mate": format!("mate:{}", m.0), "rz_deg": v[0].to_degrees(), "t": [v[1] * len_scale(&units), v[2] * len_scale(&units), v[3] * len_scale(&units)] })).collect::<Vec<_>>() })).collect::<Vec<_>>() }).into())
+    let mut out = json!({ "named_positions": now.named_positions.iter().map(|p| json!({ "name": p.name, "mate_values": p.mate_values.iter().map(|(m, v)| json!({ "mate": format!("mate:{}", m.0), "rz_deg": v[0].to_degrees(), "t": [v[1] * len_scale(&units), v[2] * len_scale(&units), v[3] * len_scale(&units)] })).collect::<Vec<_>>() })).collect::<Vec<_>>() });
+    if let Some(w) = warning {
+        out["warning"] = json!(w);
+    }
+    Ok(out.into())
 }
 
 /// The named positions of subassembly instance `id`'s own assembly (this document's tabs).

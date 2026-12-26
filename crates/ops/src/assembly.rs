@@ -640,6 +640,23 @@ pub fn apply_named_position(a: &Assembly, result: &AssemblyResult, np: &NamedPos
     result.prepared.solve(&noshape_model::assembly::eval::SolveOptions { start: Some(start), hold_values: hold, ..Default::default() })
 }
 
+/// What Apply named position says in place of "<name> is applied.": a driver mate in error (live's web client), or a
+/// driver that `solved` left off the position's value (help "Named positions": some Mate values could not be applied).
+pub fn named_position_warning(a: &Assembly, result: &AssemblyResult, np: &NamedPosition, solved: &noshape_model::assembly::eval::Solved) -> Option<&'static str> {
+    let drivers = || a.position_drivers.iter().map(|(m, ix)| (*m, *ix as usize));
+    if drivers().any(|(m, _)| result.mates.iter().any(|s| s.id == m && !s.ok && !s.inactive)) {
+        return Some("Mates with errors cannot be applied.");
+    }
+    let missed = |(m, ix): (MateId, usize)| {
+        let Some((_, want)) = np.mate_values.iter().find(|(x, _)| *x == m) else { return false };
+        let Some(got) = solved.mate_values.get(&m) else { return true };
+        let d = got[ix] - want[ix];
+        let d = if ix == 0 { d - (d / std::f64::consts::TAU).round() * std::f64::consts::TAU } else { d };
+        d.abs() > 1e-6
+    };
+    drivers().any(missed).then_some("Some Mate values could not be applied.")
+}
+
 /// Instance menu "Add to named positions…" (live 2027, no dialog): subassembly `id` becomes a column of the Named
 /// positions table, each position to pick one of its own named positions; with no position yet, "Named position 1"
 /// is made from the current state. Returns the toast ("<instance> added to named positions") and the new

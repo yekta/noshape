@@ -5464,8 +5464,28 @@ fn a_named_positions_menu_and_apply_act_as_live(cx: &mut TestAppContext) {
             assert!(v.viewport.read(cx).animation().is_none(), "no animation");
             assert_eq!(v.ui.np_applied, Some(1), "the row marked applied");
             assert_eq!(v.ui.np_toast.as_deref(), Some("Named position 2 is applied."));
+            // A driver left off the position's value, then one in error: said so, not "is applied.".
+            let a = v.assembly(cx).unwrap().clone();
+            let warning = |v: &AssemblyView, i: usize| noshape_ops::assembly::named_position_warning(&a, &v.result, &a.named_positions[i], &v.result.solved);
+            assert_eq!((warning(v, 1), warning(v, 0)), (None, Some("Some Mate values could not be applied.")));
         });
     });
+    let fix = |cx: &mut TestAppContext, on: bool| {
+        cx.update(|cx| view.update(cx, |v, cx| v.edit("Fix", cx, |a| {
+            // Fixed 50 mm apart, the mate can't be met.
+            a.instances[0].placement.translation[2] += if on { 0.05 } else { 0. };
+            a.instances.iter_mut().for_each(|i| i.fixed = on);
+        })));
+        cx.executor().advance_clock(std::time::Duration::from_millis(100));
+        cx.run_until_parked();
+    };
+    fix(cx, true);
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.apply_np(0, cx);
+        assert_eq!(v.message.as_ref().map(|m| m.1.as_str()), Some("Mates with errors cannot be applied."));
+    }));
+    fix(cx, false);
+    cx.update(|cx| view.update(cx, |v, cx| v.apply_np(1, cx)));
     // A click on a row edits its cell and applies nothing.
     cx.update_window(window, |_, w, cx| {
         view.update(cx, |v, cx| {

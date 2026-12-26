@@ -229,7 +229,7 @@ impl AssemblyView {
     }
 
     /// Apply a position: its driving values are imposed (the other mates
-    /// stay as they are); toast "<name> is applied." and the row turns blue.
+    /// stay as they are); toast "<name> is applied." (or `named_position_warning`) and the row turns blue.
     pub(super) fn apply_np(&mut self, i: usize, cx: &mut Context<Self>) {
         let Some(asm) = self.assembly(cx) else { return };
         let Some(np) = asm.named_positions.get(i).cloned() else { return };
@@ -244,10 +244,14 @@ impl AssemblyView {
             }
             self.result.prepared.solve(&SolveOptions { start: Some(start), hold_values: hold, ..Default::default() })
         };
+        let warning = noshape_ops::assembly::named_position_warning(asm, &self.result, &np, &solved);
         self.apply_solved(solved, cx);
         self.edit(&format!("Apply named position : {}", np.name), cx, |a| noshape_ops::assembly::lock_subs_to(a, i));
         self.ui.np_applied = Some(i);
-        self.np_toast(format!("{} is applied.", np.name), 4400, cx);
+        match warning {
+            Some(w) => self.message = Some((true, w.into())),
+            None => self.np_toast(format!("{} is applied.", np.name), 4400, cx),
+        }
         cx.notify();
     }
 
