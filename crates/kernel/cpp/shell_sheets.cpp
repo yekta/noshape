@@ -5755,10 +5755,24 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     boxes.back().Enlarge(t);
   }
   BRepClass3d_SolidClassifier in(solid);
-  auto                        matters = [&](const std::vector<gp_Pnt>& points) {
-    size_t last_near = 0;
+  // (Asked of the part alone, so once a point: each looser fuse loses many of the same ones.)
+  std::map<std::array<double, 3>, bool> asked_before;
+  auto                                  matters = [&](const std::vector<gp_Pnt>& points) {
+    const auto at = [](const gp_Pnt& q) { return std::array<double, 3>{q.X(), q.Y(), q.Z()}; };
     for (const gp_Pnt& q : points)
+      if (const auto b = asked_before.find(at(q)); b != asked_before.end() && b->second)
+        return true;
+    // (Whether any of them matters: spread out, the first that does comes soon.)
+    size_t step = std::max<size_t>(1, (size_t)(0.618 * (double)points.size()));
+    while (std::gcd(step, points.size()) > 1)
+      ++step;
+    size_t last_near = 0;
+    for (size_t n = 0; n < points.size(); ++n)
     {
+      const gp_Pnt& q            = points[n * step % points.size()];
+      const auto [before, fresh] = asked_before.try_emplace(at(q), false);
+      if (!fresh)
+        continue;
       in.Perform(q, 1e-9);
       if (in.State() != TopAbs_IN)
         continue;
@@ -5779,6 +5793,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         continue;
       if (dbg)
         std::fprintf(stderr, "sheets:     lost at %.3f %.3f %.3f\n", q.X() * 1e3, q.Y() * 1e3, q.Z() * 1e3);
+      before->second = true;
       return true;
     }
     return false;
@@ -5857,9 +5872,11 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       if (!gone_of(asked[a].second, parts[asked[a].second], asked[a].first, gone[a]))
         lost = (int)asked[a].second;
     lap("gone");
-    for (size_t a = 0; a < asked.size() && lost < 0; ++a)
-      if (matters(gone[a]))
-        lost = (int)asked[a].second;
+    std::vector<gp_Pnt> all;
+    for (const std::vector<gp_Pnt>& g : gone)
+      all.insert(all.end(), g.begin(), g.end());
+    if (lost < 0 && matters(all))
+      lost = (int)asked[0].second;
     lap("losses");
     if (lost < 0)
       break;
