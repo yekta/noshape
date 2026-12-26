@@ -3608,6 +3608,7 @@ impl PartStudioView {
     /// Off the plane's outline at viewport point `at` too: a quick click's hover can still be the plane lit over its
     /// face before the first pick (qa SKETCH-DIM-PLACE-PICKS-PLANE: workflow 01's placement made a 90° angle to Front).
     /// A constraint tool's picks too: an empty click past a pick hits no plane (live sketch-key-t-after-line s11).
+    /// A plane seen edge on is picked by its trace as any other (live2 hm1224-lowlevel s539, hm1224-ses-editlate s97).
     pub(super) fn dimension_skips_plane(&self, r: &Reference, at: DVec2, cx: &App) -> bool {
         let Some(ed) = self.sketch.as_ref().filter(|s| matches!(s.tool, Tool::Dimension | Tool::Constraint(_))) else { return false };
         let picks = ed.tool_picks();
@@ -3620,19 +3621,7 @@ impl PartStudioView {
             let vp = self.viewport.read(cx);
             self.display.planes.iter().find(|q| q.reference == *r).is_none_or(|q| plane_outline_px(q, at, vp) > reach)
         };
-        // A plane seen edge on is no second pick (qa EV1212-DIMENSION-SECOND-CLICK-PICKS-PLANE,
-        // ev1212-sketch-line-dimension-then-escape s17: normal to the sketch, a click on the plane's trace places), but with
-        // a line square to it picked it is (live2 hm1224-ses-editlate s97, two takes).
-        let square = || {
-            let (Some(d), Some(ed), Some(f)) = (self.sketch_data(cx), self.sketch.as_ref(), self.reference_plane(r)) else { return false };
-            matches!(picks[..], [e] if matches!(d.sketch.curve(e), Some(noshape_sketch::Curve2::Line { a, b })
-                if (ed.frame.to_world(b) - ed.frame.to_world(a)).cross(f.normal).length() <= 1e-9 * (b - a).length()))
-        };
-        let edge_on = || {
-            let vp = self.viewport.read(cx);
-            self.display.planes.iter().find(|q| q.reference == *r).is_some_and(|q| plane_seen_edge_on(q, vp))
-        };
-        round_pick || self.is_own_sketch_plane(r, cx) || self.plane_holds_lines(r, &picks, cx) || (edge_on() && !square()) || off_outline()
+        round_pick || self.is_own_sketch_plane(r, cx) || self.plane_holds_lines(r, &picks, cx) || off_outline()
     }
 
     /// The plane the Dimension tool lights in place of `under`, what the pointer is on (`Some(None)`: nothing); `None`:
@@ -10293,15 +10282,6 @@ fn plane_outline_px(q: &noshape_model::display::PlaneDisplay, at: DVec2, vp: &Vi
             Some((a + (b - a) * t).distance(at))
         })
         .fold(f64::INFINITY, f64::min)
-}
-
-/// Whether plane `q` shows as a line: its outline's area on screen next to nothing.
-fn plane_seen_edge_on(q: &noshape_model::display::PlaneDisplay, vp: &Viewport) -> bool {
-    let c = [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)].map(|(u, v)| vp.project(q.corner(u, v)));
-    let [Some(a), Some(b), Some(c), Some(d)] = c else { return false };
-    let area = 0.5 * ((c - a).perp_dot(d - b)).abs();
-    let span = (c - a).length().max((d - b).length());
-    area <= span * 1.0
 }
 
 /// A typed dimension value taken: the box closes. Onshape (bundle: the dimension tool's commit ends in

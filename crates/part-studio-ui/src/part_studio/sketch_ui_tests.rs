@@ -19713,15 +19713,14 @@ fn escape_after_the_tool_keys_keeps_the_sketch(cx: &mut TestAppContext) {
     assert_eq!(state(cx), (Some(Tool::Select), true, prompt), "focus in the dialog: the tool dropped, the sketch kept");
 }
 
-/// qa EV1212-DIMENSION-SECOND-CLICK-PICKS-PLANE (ev1212-sketch-line-dimension-then-escape s17): Sketch 1 on Top seen
-/// normal to it, a line (10, 5)-(30, 5), Escape, d, the line clicked at (20, 5), then (20, 0) on the Front plane's trace:
-/// live places the dimension and the selection empties; the plane, seen edge on, isn't the second pick. With a line square to
-/// that plane picked it is, nothing placed (live2 hm1224-ses-editlate s97, two takes).
+/// Sketch 1 on Top seen normal to it, a line, Escape, d, the line clicked, then (20, 0) on the Front plane's trace: the
+/// plane is the second pick and nothing is placed, for a line level with it (live2 hm1224-lowlevel s539, two takes; the
+/// first ev1212-sketch-line-dimension-then-escape had no dimension either) and one square to it (hm1224-ses-editlate s97).
 #[gpui::test]
-fn the_dimensions_second_click_on_an_edge_on_plane_places_it_unless_the_line_is_square_to_it(cx: &mut TestAppContext) {
-    for (name, ends, picked, want) in [
-        ("dim-edge-on-place", [(10.0, 5.0), (30.0, 5.0)], (20.0, 5.0), (1, 0)),
-        ("dim-edge-on-pick", [(10.0, 5.0), (10.0, 25.0)], (10.0, 15.0), (0, 2)),
+fn the_dimensions_second_click_on_an_edge_on_planes_trace_picks_the_plane(cx: &mut TestAppContext) {
+    for (name, ends, picked) in [
+        ("dim-edge-on-level", [(10.0, 5.0), (30.0, 5.0)], (20.0, 5.0)),
+        ("dim-edge-on-square", [(10.0, 5.0), (10.0, 25.0)], (10.0, 15.0)),
     ] {
         let (window, view) = sketch_with(cx, name, Tool::Line);
         // Normal to Top, as n leaves it: the Front plane edge on along y = 0.
@@ -19758,7 +19757,7 @@ fn the_dimensions_second_click_on_an_edge_on_plane_places_it_unless_the_line_is_
             let v = view.read(cx);
             (v.sketch_data(cx).unwrap().sketch.constraints().filter(|c| c.kind.is_dimension()).count(), v.sketch.as_ref().unwrap().tool_picks().len())
         });
-        assert_eq!(got, want, "{name}: (dimensions, picks)");
+        assert_eq!(got, (0, 2), "{name}: (dimensions, picks)");
     }
 }
 
