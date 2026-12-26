@@ -7,7 +7,7 @@ slot, and compares the sketch with live by run.py's rules:
 The binary: `cargo test -p noshape-part-studio-ui --lib --no-run`. --graphics draws for real, so that a part's edges and
 the dimensions' values take the pointer (takes on a part's face need it; slower).
 
-A line a take: match, the first difference, or where the player stopped. A difference is replayed in the app before it
+A line a take: match, partly played (what it left out or where it stopped), or the first difference. A difference is replayed in the app before it
 counts: the player has a test window's layout.
 """
 import copy, importlib.util, json, os, subprocess, sys
@@ -39,15 +39,24 @@ def compare(run, name, out):
     theirs, mine = [], []
     for a, b in zip(live["steps"], ours["steps"]):
         both = all(isinstance((x.get("state") or {}).get("sketch"), dict) for x in (a, b))
-        theirs.append(dict(a, state={"sketch": a["state"]["sketch"]} if both else None))
-        mine.append(dict(a, state={"sketch": b["state"]["sketch"]} if both else None))
+        # A timed drag's click after it: whether it selected.
+        timed = both and (a.get("do") or {}).get("then_click") and all(isinstance(x["state"].get("selection"), dict) for x in (a, b))
+        seen = lambda x: dict({"sketch": x["state"]["sketch"]}, **({"selection": {"count": x["state"]["selection"].get("count")}} if timed else {}))
+        theirs.append(dict(a, state=seen(a) if both else None))
+        mine.append(dict(a, state=seen(b) if both else None))
     try:
         passed, total, *rest = run.compare(dict(live, steps=theirs), dict(live, steps=mine))
     except TypeError as e:
         return f"not compared: {e}"
     first = next((str(r) for r in rest if r), None)
-    end = f", stopped at step {ours['stopped']['step']}: {ours['stopped']['why'][:60]}" if ours.get("stopped") else ""
-    return (f"match ({total} states{end})" if passed == total else f"{first} ({passed}/{total} states{end})")
+    # A step not played proves nothing: such a take is played partly, never a match.
+    gaps = [f"step {g['step']} without {g['what']}" for g in ours.get("left_out") or []]
+    if ours.get("stopped"):
+        gaps.append(f"stopped at step {ours['stopped']['step']}: {ours['stopped']['why'][:60]}")
+    end = "".join(f", {g}" for g in gaps[:3]) + (f", {len(gaps) - 3} more" if len(gaps) > 3 else "")
+    if passed != total:
+        return f"{first} ({passed}/{total} states{end})"
+    return f"partly played ({total} states as live{end})" if gaps else f"match ({total} states)"
 
 
 def main():

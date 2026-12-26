@@ -28,6 +28,8 @@ struct Player {
     field: Option<&'static str>,
     /// The feature whose menu is open.
     menu: Option<noshape_model::reference::FeatureId>,
+    /// In a timed drag, the app stands still from this many ms after the press, for so long.
+    stall: Option<(u64, u64)>,
 }
 
 fn pair(v: &Value) -> Option<(f64, f64)> {
@@ -82,6 +84,57 @@ impl Player {
             left -= d;
         }
         self.settle(cx);
+    }
+
+    /// A timed drag as live's runner sent it: the press, its moves and its release at their recorded times, then the click
+    /// after it (`"then_click"`), the pointer coming in between.
+    fn burst(&mut self, cx: &mut TestAppContext, s: &Value, live: &Value, a: (f64, f64), b: (f64, f64), m: Modifiers) -> Result<(), String> {
+        let sent: Vec<(&str, u64)> = live["burst"].as_array().into_iter().flatten().filter_map(|e| Some((e[0].as_str()?, e[1].as_f64()? as u64))).collect();
+        let click = live["clickPx"].as_array().and_then(|p| Some((p.first()?.as_f64()?, p.get(1)?.as_f64()?)));
+        if sent.is_empty() || (s["then_click"].is_object() && click.is_none()) {
+            return Err("a timed drag without its times".into());
+        }
+        self.glide(cx, a, a, Some(3), &[20.0, 20.0], m);
+        self.wait(cx, s["pre_ms"].as_u64().unwrap_or(400));
+        let press = sent.iter().find(|e| e.0 == "Pressed").map_or(0, |e| e.1);
+        let mut now = sent[0].1;
+        let (mut from, mut to) = (a, b);
+        for (i, &(what, made)) in sent.iter().enumerate() {
+            // (What comes while the app stalls is handled when it goes on, with the times it was made at.)
+            let at = match self.stall {
+                Some((start, ms)) if (press + start..press + start + ms).contains(&made) => press + start + ms,
+                _ => made,
+            };
+            self.wait(cx, at.saturating_sub(now));
+            now = now.max(at);
+            if self.stall.is_some() {
+                match what {
+                    "Moved" => gpui_kit::note_mouse_move_time(made as u32),
+                    _ => gpui_kit::note_mouse_button_time(gpui_kit::MouseButton::Left, what == "Pressed", made as u32),
+                }
+            }
+            let here = self.pointer.unwrap_or(a);
+            match what {
+                "Pressed" => {
+                    self.button(cx, here, gpui_kit::MouseButton::Left, true, 1, m);
+                    self.held = Some(here);
+                }
+                "Released" => {
+                    self.button(cx, here, gpui_kit::MouseButton::Left, false, 1, m);
+                    self.held = None;
+                    (from, to) = (here, click.unwrap_or(here));
+                }
+                _ => {
+                    let left = sent[i..].iter().take_while(|e| e.0 == "Moved").count();
+                    let done = sent[..i].iter().rev().take_while(|e| e.0 == "Moved").count();
+                    let f = (done + 1) as f64 / (done + left) as f64;
+                    let p = ((from.0 + (to.0 - from.0) * f).floor(), (from.1 + (to.1 - from.1) * f).floor());
+                    self.glide(cx, p, p, Some(1), &[], m);
+                }
+            }
+        }
+        self.wait(cx, 100);
+        Ok(())
     }
 
     /// Live's camera, its canvas centre on ours.
@@ -323,6 +376,9 @@ impl Player {
                 }
                 let r = |p: (f64, f64)| if self.round { (p.0.round(), p.1.round()) } else { (p.0.floor(), p.1.floor()) };
                 let (a, b) = (r(a), r(b));
+                if s["burst"].as_bool() == Some(true) {
+                    return self.burst(cx, s, live, a, b, m);
+                }
                 self.glide(cx, a, a, Some(3), &[20.0, 20.0], m);
                 let rest = live["tdown"].as_f64().zip(live["tmove"].as_f64()).map_or(60, |(d, t)| (d - t).clamp(0.0, 2000.0) as u64);
                 self.wait(cx, rest);
@@ -346,6 +402,21 @@ impl Player {
             _ => return Err(format!("{what} {on}")),
         }
         Ok(())
+    }
+}
+
+/// What the player leaves out of a step it plays: such a take is played partly, its states are no proof for that step.
+/// (Views come from live's camera, and a take's `js` only reads.)
+fn left_out(s: &Value) -> Option<&'static str> {
+    let has = |k: &str| !s[k].is_null();
+    if ["ours", "ours_on", "ours_from"].into_iter().any(has) {
+        return Some("our own place or text for it");
+    }
+    match s["do"].as_str()? {
+        "drag" if s["burst"].as_bool() != Some(true) && ["hold_ms", "lead_ms", "move_ms", "then_click"].into_iter().any(has) => Some("its times and the click after it"),
+        "hover" if ["mods", "modifiers", "modifier"].into_iter().any(has) => Some("the keys held with it"),
+        "key" if has("hold") => Some("the key held on"),
+        _ => None,
     }
 }
 
@@ -668,7 +739,9 @@ fn play(cx: &mut TestAppContext, start: Option<Value>, take: &Value, live: &Valu
     // (As run.py's live_walks_paths: live2's own recorder, "live2 2026-12-08.10" on.)
     let version = recorder.split("live2 ").nth(1).and_then(|r| r.split_whitespace().next()).and_then(|r| r.split_once('.'));
     let walk = version.is_some_and(|(day, n)| (day, n.parse::<u32>().unwrap_or(0)) >= ("2026-12-08", 10)).then_some(10.0);
-    let mut p = Player { window, view: view.clone(), pointer: None, shift: (0.0, 0.0), width: live["app"]["viewport"][0].as_f64(), walk, round: recorded.get(..16).unwrap_or_default() >= "2026-11-26T14:05", held: None, field: None, menu: None };
+    cx.update(|cx| view.read(cx).viewport.clone().update(cx, |vp, _| vp.set_clock(noshape_scene::sketch_mode::input_now)));
+    let stall = pair(&take["stall"]).map(|(start, ms)| (start as u64, ms as u64));
+    let mut p = Player { window, stall, view: view.clone(), pointer: None, shift: (0.0, 0.0), width: live["app"]["viewport"][0].as_f64(), walk, round: recorded.get(..16).unwrap_or_default() >= "2026-11-26T14:05", held: None, field: None, menu: None };
     // (The oldest takes wrote no camera: they never leave the home view, whose scale their clicks show to 0.7 px.)
     let home = seen.iter().all(|s| s["state"]["camera"].is_null()).then(|| {
         let (px_per_mm, w, h) = if p.width.is_none() { (3.43, 1673.0, 886.0) } else { (3.7626, 1292.0, 973.0) };
@@ -676,7 +749,7 @@ fn play(cx: &mut TestAppContext, start: Option<Value>, take: &Value, live: &Valu
             "mmPerPixel": 1.0 / px_per_mm, "width_mm": w / px_per_mm, "height_mm": h / px_per_mm })
     });
     let camera = |i: usize| seen.get(i).map(|s| &s["state"]["camera"]).filter(|c| c["orthographic"].as_bool() == Some(true)).or(home.as_ref());
-    let (mut command, mut plane, mut out, mut stopped) = (false, None, Vec::new(), Value::Null);
+    let (mut command, mut plane, mut out, mut left, mut stopped) = (false, None, Vec::new(), Vec::new(), Value::Null);
     for (i, s) in steps.iter().enumerate() {
         let live = seen.get(i).unwrap_or(&Value::Null);
         let played = if !(command && plane.is_some()) {
@@ -715,6 +788,9 @@ fn play(cx: &mut TestAppContext, start: Option<Value>, take: &Value, live: &Valu
             stopped = json!({ "step": i + 1, "why": e });
             break;
         }
+        if let Some(what) = left_out(s) {
+            left.push(json!({ "step": i + 1, "what": what }));
+        }
         // The view this step left live in, for the next one.
         if let Some(c) = camera(i).or_else(|| (i + 1..steps.len()).take(12).find_map(camera).filter(|_| p.shift == (0.0, 0.0))) {
             p.look(cx, c);
@@ -723,7 +799,7 @@ fn play(cx: &mut TestAppContext, start: Option<Value>, take: &Value, live: &Valu
         out.push(json!({ "step": i + 1, "do": s, "ok": true, "state": state }));
     }
     close_windows(cx);
-    json!({ "steps": out, "stopped": stopped })
+    json!({ "steps": out, "left_out": left, "stopped": stopped })
 }
 
 /// A new sketch on `plane`, the canvas focused, with no tool.
@@ -790,6 +866,22 @@ fn a_quick_click_beside_the_line_just_clicked_takes_its_own_line(cx: &mut TestAp
     let played = play(cx, None, &take, &live);
     let last = played["steps"].as_array().and_then(|s| s.last()).unwrap();
     assert_eq!(last["state"]["selection"]["count"], 2, "{last}");
+}
+
+/// A drag on a shown plane, 16 px on half a second after its press: the app stalls as it starts, and the click after it still
+/// selects, as in live (hm1225-holdstart--t2 s124).
+#[gpui::test]
+fn a_stall_as_a_drag_starts_keeps_the_next_click(cx: &mut TestAppContext) {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/ui-parity");
+    let read = |f: &str| -> Value { serde_json::from_str(&std::fs::read_to_string(dir.join(f)).unwrap()).unwrap() };
+    let (mut take, live) = (read("hm1225-holdstart--t2.json"), read("live/hm1225-holdstart--t2.json"));
+    take["steps"].as_array_mut().unwrap().truncate(124);
+    for stall in [Value::Null, json!([430, 60]), json!([445, 60]), json!([430, 120])] {
+        take["stall"] = stall.clone();
+        let played = play(cx, None, &take, &live);
+        let last = played["steps"].as_array().and_then(|s| s.last()).unwrap();
+        assert_eq!((&last["step"], &last["state"]["selection"]["count"]), (&json!(124), &json!(1)), "stalled {stall}: {}", played["stopped"]);
+    }
 }
 
 /// The constraints a take's clicks give are live's. hm1217-dimreach-c1: a grid of circles, then one between each two of a

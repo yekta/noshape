@@ -582,7 +582,7 @@ pub fn advance_replay_clock(ms: u64) {
     REPLAY_MS.fetch_add(ms, std::sync::atomic::Ordering::Relaxed);
 }
 /// When the input arrives: the replay's clock under the runner, else the host's.
-fn input_now() -> std::time::Instant {
+pub fn input_now() -> std::time::Instant {
     static BASE: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
     let base = *BASE.get_or_init(std::time::Instant::now);
     if !REPLAY_ON.load(std::sync::atomic::Ordering::Relaxed) {
