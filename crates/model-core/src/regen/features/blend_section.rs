@@ -1022,6 +1022,29 @@ struct RunOnTool {
     mid: DVec3,
 }
 
+/// `face` extended by `len`, its seam turned away from `ends`, where rounds end on it: a plate's straight side runs into
+/// a boss's wall tangent to it, and OCCT cuts such a tool on one side of the seam only where the seam lies on that
+/// very line (live boss-foot-fillet-1226: 16.4 mm³ too much off one side of the boss, the other side right).
+fn extended_wall(face: &Shape, len: f64, ends: &[DVec3]) -> FResult<Shape> {
+    let wall = k::extend_face(face, len)?;
+    let (k::Surface::Cylinder { origin, axis, .. } | k::Surface::Cone { origin, axis, .. }) = wall.face_surface()? else { return Ok(wall) };
+    let Some(seam) = wall.edges().into_iter().find(|e| e.edge_info().is_ok_and(|i| matches!(i.curve, k::Curve::Line { .. }))) else { return Ok(wall) };
+    let i = seam.edge_info()?;
+    let axis = axis.normalize();
+    let out = |p: DVec3| (p - origin).reject_from(axis).normalize_or_zero();
+    let on = out(seam.point_at(0.5 * (i.first_param + i.last_param))?);
+    // (Within some 6° of it: the piece past the seam is too thin for the cut well before the seam is on the line.)
+    let clear = |angle: f64| ends.iter().all(|&p| out(p).dot(glam::DQuat::from_axis_angle(axis, angle) * on) < 0.995);
+    let Some(angle) = [0.0, 1.0, 0.5, 1.5].map(|x| x * std::f64::consts::PI).into_iter().find(|&x| clear(x)) else { return Ok(wall) };
+    if angle == 0.0 {
+        return Ok(wall);
+    }
+    if std::env::var_os("NOSHAPE_BLEND_DEBUG").is_some() {
+        eprintln!("section blend: a wall's seam turned away from the round's end");
+    }
+    Ok(wall.transformed(&k::Transform::Rotate { origin, axis, angle })?)
+}
+
 /// Convex rounds' tools run on past their edges' free ends, cut back at each end by the faces the run-on meets there,
 /// in the order it meets them, each extended, until the tool's middle no longer reaches the run-on's tip: the round
 /// ends on those faces' extensions, as live's (c2-impeller-loft's Fillet 3: on the housing's face at the far end).
@@ -1172,7 +1195,7 @@ fn closed_run_on((body_faces, tight): (&[Shape], &[std::sync::OnceLock<Option<k:
                     let wall = match free_form {
                         true if over_free_form => k::extend_face_over(f, &points, 0.05 * t.len)?,
                         true => k::extend_face_part_over(f, &points, 0.05 * t.len)?,
-                        false => k::extend_face(f, 2.0 * t.len)?,
+                        false => extended_wall(f, 2.0 * t.len, &[*q])?,
                     };
                     let cells = k::split(std::slice::from_ref(piece), std::slice::from_ref(&wall), &k::BooleanOptions::default())?.shape.solids();
                     Ok((wall, cells))
@@ -1259,7 +1282,7 @@ fn closed_run_on((body_faces, tight): (&[Shape], &[std::sync::OnceLock<Option<k:
                 refaced.push((i, wall.clone()));
                 walls.push(wall);
             } else {
-                walls.push(k::extend_face(f, 2.0 * len)?);
+                walls.push(extended_wall(f, 2.0 * len, &corners.iter().map(|c| c.2).collect::<Vec<_>>())?);
             }
         }
         let behind = |w: &Shape, q: DVec3| w.project_point(q).is_ok_and(|pr| w.normal_at_point(pr.point).is_ok_and(|n| (q - pr.point).dot(n) < 0.0));

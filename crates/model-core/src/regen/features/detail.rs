@@ -280,6 +280,16 @@ impl TangentLinks {
         self.edge_faces.get(a).zip(self.edge_faces.get(b)).is_some_and(|(fa, fb)| fa.iter().any(|f| fb.contains(f)))
     }
 
+    /// An edge between two pieces of one cylinder, plane or the like (a boss's wall and the plate's round end below it):
+    /// live has one face there and no edge, so no chain runs along it.
+    fn within_a_surface(&self, ei: usize) -> bool {
+        let Some([a, b]) = self.edge_faces.get(ei).map(Vec::as_slice) else { return false };
+        let (Some(a), Some(b)) = (self.faces.get(*a as usize), self.faces.get(*b as usize)) else { return false };
+        self.convexity(ei) == 0
+            && matches!(a.face_surface(), Ok(k::Surface::Plane(_) | k::Surface::Cylinder { .. } | k::Surface::Cone { .. } | k::Surface::Sphere { .. } | k::Surface::Torus { .. }))
+            && crate::regen::context::same_surface(a, b)
+    }
+
     /// A convex and a concave edge of one face: folded back on each other at a vertex, the face between them a sliver.
     fn sliver(&self, a: usize, b: usize) -> bool {
         self.cut_slivers && self.share_a_face(a, b) && self.convexity(a) * self.convexity(b) < 0
@@ -320,6 +330,7 @@ impl TangentLinks {
                     && let Some(x) = self.edges.get(o)
                     && leaving(e, p).iter().any(|t1| leaving(x, p).iter().any(|t2| t1.dot(*t2) < -0.9998 || (t1.dot(*t2) > 0.9998 && !self.sliver(ei, o))))
                     && (self.any_convexity || self.convexity(ei) * self.convexity(o) >= 0)
+                    && !self.within_a_surface(o)
                 {
                     out.push(o);
                 }
