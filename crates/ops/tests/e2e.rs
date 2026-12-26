@@ -1234,6 +1234,28 @@ fn sketch_polygon_count_retyped() {
     assert_eq!(e.param.as_deref(), Some("count"), "{e:?}");
 }
 
+/// A disc's rim used in a sketch it is seen from the side in: a line whose ends are where the rim turns back. Used twice,
+/// at most the end on the rim's one vertex meets the first copy's (live asm-infento-subs, `4" wheel holder side`: solved).
+#[test]
+fn a_rim_used_from_the_side_isnt_tied_by_both_ends_to_its_one_vertex() {
+    let mut ctx = Ctx::new();
+    let sk = new_sketch(&mut ctx, "use-rim.noshape", "plane:top");
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[3, 4], [5, 4]] }));
+    let disc = call(&mut ctx, "sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].as_str().unwrap().to_string();
+    call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [disc], "depth": "15 mm" } }));
+    let rims = call(&mut ctx, "query_entities", json!({ "kind": "edges", "curve": "circle", "near": [3, 4, 15] }));
+    let rim = rims["edges"][0]["id"].as_str().unwrap().to_string();
+    let side = call(&mut ctx, "sketch_create", json!({ "plane": "plane:front" }))["sketch"].as_str().unwrap().to_string();
+    for _ in 0..2 {
+        let used = call(&mut ctx, "sketch_use", json!({ "sketch": side, "references": [rim] }));
+        assert_eq!(created(&used, "line").len(), 1, "{used}");
+    }
+    let got = call(&mut ctx, "sketch_get", json!({ "sketch": side }));
+    let ties = got["constraints"].as_array().unwrap().iter().filter(|c| c["type"] == "Coincident").count();
+    assert!(ties <= 1, "{got}");
+    assert!(!got["status"].as_str().unwrap().contains("over defined"), "{got}");
+}
+
 #[test]
 fn sketch_use_intersection_and_model_references() {
     let mut ctx = Ctx::new();

@@ -343,8 +343,10 @@ fn orient_loop(data: &mut SketchData, curves: &[EntityId]) {
 /// Each end of the curves just used (`made`) on the same model vertex as an earlier used curve's end meets that end in a
 /// COINCIDENT, so live's model projects each vertex once (live sketch-tools-1123: a rectangle's loop, one per corner;
 /// used22-use-twice: an edge's second copy, one per end; used22-use-face-side: a side face's top and bottom edges,
-/// whose ends only meet in the sketch, stay apart).
+/// whose ends only meet in the sketch, stay apart). A round edge seen from the side ends at no vertex but where it turns
+/// back (live's SILHOUETTE_END, asm-infento-subs `4" wheel holder side`): that end meets nothing.
 fn join_used_ends(data: &mut SketchData, model: Model, made: &[EntityId]) {
+    const AT_VERTEX: f64 = 1e-7;
     let curves: Vec<EntityId> = data.external_refs.keys().map(|k| EntityId(*k)).filter(|c| !made.contains(c)).chain(made.iter().copied()).collect();
     let mut ends: Vec<(EntityId, EntityId, DVec3)> = Vec::new();
     for c in curves {
@@ -356,7 +358,10 @@ fn join_used_ends(data: &mut SketchData, model: Model, made: &[EntityId]) {
         for p in [a, b] {
             let Some(at) = data.sketch.point(p) else { continue };
             let off = |v: DVec3| (model.frame.to_local(v) - at).length();
-            ends.push((c, p, if off(info.start) <= off(info.end) { info.start } else { info.end }));
+            let v = if off(info.start) <= off(info.end) { info.start } else { info.end };
+            if off(v) <= AT_VERTEX {
+                ends.push((c, p, v));
+            }
         }
     }
     let joined = |data: &SketchData, p: EntityId| data.sketch.constraints().any(|k| matches!(k.kind, noshape_sketch::ConstraintKind::Coincident { a, b } if a == p || b == p));
