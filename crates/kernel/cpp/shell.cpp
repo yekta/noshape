@@ -220,6 +220,18 @@ struct EdgeWork
 };
 static thread_local EdgeWork* t_edge_work = nullptr;
 NOSHAPE_THREAD_SCOPE(t_edge_work);
+// Whether the slabs cut an outward wall off at its opening here (the sheets that would run it on having failed): their body
+// stays where they build one by their first ways, but a Shell that ends in an error gets no such wall by their later ones.
+static thread_local bool t_cut_off = false;
+NOSHAPE_THREAD_SCOPE(t_cut_off);
+struct CutOff
+{
+  const bool outer;
+  explicit CutOff(bool on) : outer(std::exchange(t_cut_off, on)) {}
+  ~CutOff() { t_cut_off = outer; }
+  CutOff(const CutOff&)            = delete;
+  CutOff& operator=(const CutOff&) = delete;
+};
 EdgeWork::EdgeWork() : outer(t_edge_work) { t_edge_work = this; }
 EdgeWork::~EdgeWork() { t_edge_work = outer; }
 
@@ -3313,7 +3325,7 @@ TopoDS_Shape sweep_section(const TopoDS_Edge& e, const Section& section,
   // Along a smooth edge one smooth sweep, its sides through the true sections between those it is made from as well
   // (eight straight pieces cut the corner on a bend: draft-pool-hang's outward walls were notched there, and their
   // 34 faces each made the slabs' fuse slow or fail); along an edge with a kink the straight pieces.
-  if (!std::getenv("NOSHAPE_SHELL_PIECED_WEDGE") && c.NbIntervals(GeomAbs_C1) == 1)
+  if (!t_cut_off && !std::getenv("NOSHAPE_SHELL_PIECED_WEDGE") && c.NbIntervals(GeomAbs_C1) == 1)
     for (int n = 8; n <= 64 && r.IsNull(); n *= 2)
       r = swept_smooth(section, a, b, n);
   if (r.IsNull())
@@ -14500,7 +14512,8 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
         out.push_back(run);
     }
   };
-  OSD_Parallel::For(1, ef.Extent() + 1, [&](int i) {
+  OSD_Parallel::For(1, ef.Extent() + 1, [&, off = t_cut_off](int i) {
+    const CutOff here(off);
     try
     {
       edge_fillers(i, edge_tools[(size_t)i - 1], edge_sources[(size_t)i - 1]);
@@ -15457,7 +15470,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
           }
           // (Its edges too: 0.79 mm on edges 0.006 mm off, in a 1 mm wall, had the common try 111,607 pieces of one arc
           // against a face a wall away, 113 s of CPU: cf-setback-fillet, SHELL-SETBACK-CPU-LIMIT.)
-          tightened = tighten_loose_edges(union_, 10 * slabs_tol);
+          tightened = t_cut_off ? 0 : tighten_loose_edges(union_, 10 * slabs_tol);
           BRepLib::UpdateTolerances(union_, true);
         }
         if (dbg)
@@ -15474,7 +15487,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     // the fuse's own.
     const auto on_union = [&](int op, const ShapeList& objects, const ShapeList& with, bool parallel, TopoDS_Shape& got, HHist& hist) {
       const bool ok = quick_boolean(op, objects, with, parallel, got, hist, false, which);
-      if (put_back.empty() || (ok && volume_of(got) > 0 && valid_solid(got)))
+      if (put_back.empty() || (t_cut_off && (op != 2 || !ok)) || (ok && volume_of(got) > 0 && valid_solid(got)))
         return ok;
       for (const auto& [x, tl] : put_back)
         if (x.ShapeType() == TopAbs_VERTEX)
@@ -16962,7 +16975,8 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   // and once: where the sheets can't, the slabs' body stays.)
   bool       rims_tried   = false;
   const bool past_opening = outward && method == 0 && !removed.empty() && opens_smoothly(base, removed);
-  const auto by_sheets = [&](SheetTry which) {
+  const CutOff cut_off(false);
+  const auto   by_sheets = [&](SheetTry which) {
     if (outward && method != 5 && (!past_opening || which != SheetTry::Late || std::exchange(rims_tried, true)))
       return false;
     std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>> from;
@@ -17000,7 +17014,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                     // 0-7 ms.)
                     (method == 0 && !std::getenv("NOSHAPE_SHELL_NO_QUADRICS") && timed("quadrics", [&] { return quadrics_tried = true, by_quadrics(base, removed, thickness, sign, b); })) ||
                     (method == 0 && timed("sheets", [&] { return by_sheets(SheetTry::Folding); })) ||
-                    (past_opening && timed("sheets", [&] { return by_sheets(SheetTry::Late); })) ||
+                    (past_opening && (timed("sheets", [&] { return by_sheets(SheetTry::Late); }) || (t_cut_off = true, false))) ||
                     (!simple && nothing_left(3500000)) ||
                     ((method == 0 || method == 1) && (offset_ok || method == 1) && timed("offset", [&] { return by_offset(base, removed, thickness, sign, b); })) ||
                     ((method == 0 || method == 3) && !std::getenv("NOSHAPE_SHELL_NO_PLANES") && timed("planes", [&] {
