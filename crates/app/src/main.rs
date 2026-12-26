@@ -223,7 +223,7 @@ fn fill_kit_theme(cx: &mut App) {
         t.caret = pal.text.into();
         t.title_bar = pal.panel_inactive.into();
         t.title_bar_border = pal.border.into();
-        t.accent = pal.panel_hover.into();
+        t.accent = noshape_ui::menu_hover(pal.panel_hover.into());
         t.accent_foreground = pal.text.into();
         t.list_hover = pal.row_hover.into();
         t.list_active = pal.accent_soft.into();

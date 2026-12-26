@@ -296,3 +296,18 @@ fn a_bars_tooltip_stands_clear_of_the_bar() {
         });
     }
 }
+
+/// A menu item lights up under the pointer in light and dark alike: its fill isn't the menu's own.
+#[test]
+fn a_menu_item_under_the_pointer_differs_from_its_menu() {
+    let own = gpui_kit::rgb_static(0xeaeaea).into();
+    assert_eq!(menu_hover(own), own, "Classic keeps its own");
+    for name in ["light", "dark"] {
+        noshape_theme::scoped(noshape_theme::shipped(name).unwrap(), || {
+            let t = t();
+            assert_eq!(menu_hover(own), paint(t.state.hover));
+            let (menu, lit) = (t.surface.raised, t.state.hover.over(t.surface.raised));
+            assert!(lit.r.abs_diff(menu.r) >= 8, "{name}: {menu:?} under the pointer {lit:?}");
+        });
+    }
+}

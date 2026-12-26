@@ -56,7 +56,7 @@ pub use form::*;
 pub use ground::{Behind, behind, ground, ground_fill};
 pub use icon::{Glyph, glyph};
 pub use measure::*;
-pub use menu::{key_fill, menu, menu_columns, menu_frame, menu_frame_ends, menu_item, menu_keys, menu_line, menu_line_height, menu_row_box, menu_row_corner, menu_row_icon, menu_separator, popup_menu_look, select_box, select_focus, shortcut, window_room};
+pub use menu::{key_fill, menu, menu_columns, menu_frame, menu_frame_ends, menu_item, menu_keys, menu_line, menu_line_height, menu_row_box, menu_row_corner, menu_row_icon, menu_separator, menu_hover, popup_menu_look, select_box, select_focus, shortcut, window_room};
 pub use modal::*;
 pub use page::*;
 pub use panel::{dialog, dialog_header, panel, rail_button, toolbar, toolbar_separator};

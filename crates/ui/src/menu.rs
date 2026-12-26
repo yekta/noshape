@@ -1,6 +1,6 @@
 use crate::{State, apart, apart_down, around_items, floating, line, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{AnyElement, BoxShadow, Div, ElementId, InteractiveElement, IntoElement, ParentElement as _, Pixels, SharedString, Stateful, StyleRefinement, Styled, div, point, px};
+use gpui_kit::{AnyElement, BoxShadow, Div, ElementId, Hsla, InteractiveElement, IntoElement, ParentElement as _, Pixels, SharedString, Stateful, StyleRefinement, Styled, div, point, px};
 use noshape_theme::KeyStyle;
 
 /// The box a menu's items stand in.
@@ -23,6 +23,11 @@ pub fn menu() -> Div {
 
 /// The width of a menu's column of icons.
 const MENU_ICON: f32 = 16.;
+
+/// The fill of the kit's menu item under the pointer or the keys; `own` in Classic.
+pub fn menu_hover(own: Hsla) -> Hsla {
+    if floating() { paint(t().state.hover) } else { own }
+}
 
 /// The app's menu for the UI library's popup menus.
 pub fn popup_menu_look() -> gpui_kit::component::theme::MenuLook {
