@@ -91,6 +91,10 @@ centre holds its parent (b3f5fcca6f), both seen in the app. hm1224-drw-sectline 
   inwards was an Error and is as wrong, +1159.84. On documents copied from live, eight moves get side walls where the sloping neighbours followed before (c2-duct-multipart, six;
   c2-housing-draft; c2-config-parts-screws): valid, the volume by exactly area times distance; live's way isn't captured. Five Ok to Error are right (v0.4.116 left no part).
   Every changed pick with both versions: /root/qa-scratch/compat/mf-d8bd-0.1-x.txt; ymini qa-cut/mf, `python3 mfx.py <list> v116=<cli> new=<cli>`.
+  qa 12-26 09:2x, 1 mm: the first and the third again, no Ok to Error, no hang (compat/mf-d8bd-1-x.txt). v0.4.116's way isn't always right either: from 1 mm its volumes jump on
+  c2-duct-multipart, still Ok and valid: (0, 429.1633, 325) outwards +18,072 mm³ at 0.3 mm, +15,743 at 1 mm; (-300, 429.1633, 325) outwards +59,916 at 1 mm for an area times distance
+  of 30,000; (-130, 125, 50) 6 to 12 % short; (-600, 332.0365, 378.565) inwards at 3 mm -138,117 for 78,733 (compat/mf-duct-x.txt). So a failed volume check should try the new way before
+  it is an Error. motor-mount-jack (0, 0, -3) inwards 1 mm is wrong in both: not valid in v0.4.116, valid but growing by 74 mm³ now.
 - [x] fixed with core-mf2 (feab41909a; qa 12-26: the face is as in v0.4.116 at 0.1 mm, both directions; what core-mf2 brought is MOVE-FACE-WRONG-BODIES) P0 **MOVE-FACE-CORNER-FAILS (core)** (side: ours; new since v0.4.116, on main with core-mf1, 962446099b; holds the 17:00 cut of 12-26) A Move face that worked
   ends in "Error regenerating.": cli-draft-segv, the flat face at (1.0988, 17.37, -35.2754), type Offset, 1 mm in both directions and 3 mm outwards.
   v0.4.116 builds them, valid, with 35 faces outwards and 39 inwards, the volume changed by the face's area times the distance. At 0.1 mm main builds 29 faces, v0.4.116 35:
