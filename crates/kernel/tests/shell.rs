@@ -1649,7 +1649,7 @@ fn shellhang_shell5_strip_probe() {
 /// The fuzz Shell corpus (SHELL_CORPUS=<dir> of <case>.brep + <case>.txt: "face <n>" lines from 0, then "shell
 /// thickness <t> outward <0|1> method <m>"): each case's volume, faces, time, path, edges, vertices and history digest,
 /// one line per case, on 4 threads (or SHELL_THREADS; tools/bool/gate-host.py's Shell check: ours against NOSHAPE_BOOL_RUST=0). SHELL_RESULTS=<dir>
-/// also writes each result there.
+/// also writes each result there; SHELL_SCALE=<k> sets the working scale.
 #[test]
 #[ignore = "T2: corpus probe"]
 fn shell_corpus_probe() {
@@ -1660,6 +1660,9 @@ fn shell_corpus_probe() {
     std::thread::scope(|s| {
         for _ in 0..std::env::var("SHELL_THREADS").ok().and_then(|n| n.parse().ok()).unwrap_or(4) {
             s.spawn(|| loop {
+                if let Some(k) = std::env::var("SHELL_SCALE").ok().and_then(|k| k.parse().ok()) {
+                    set_working_scale(k).unwrap();
+                }
                 let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                 let Some(txt) = cases.get(i) else { break };
                 let spec = std::fs::read_to_string(txt).unwrap();

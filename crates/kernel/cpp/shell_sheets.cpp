@@ -361,7 +361,7 @@ occ::handle<Geom_Surface> longer_revolution(const occ::handle<Geom_SurfaceOfRevo
       return {};
   const auto out = occ::down_cast<Geom_SurfaceOfRevolution>(s->Copy());
   out->SetBasisCurve(on);
-  return out;
+  return occ::handle<Geom_Surface>(out);
 }
 
 bool kept_of(const TopoDS_Face& f, double t, double run, Kept& k, std::string& why)
@@ -1597,6 +1597,8 @@ struct Cut2d
   double                          drawn[2] = {0, 0};
   // (Where this sheet comes back to itself on that edge: its curve on its way on, then on its way back.)
   occ::handle<Geom2d_Curve> twice[2];
+  // (Ends the sheet on both sides of a strip: a point of each piece that stays.)
+  std::vector<gp_Pnt2d> stay = {};
 };
 
 // Whether a face lies on both sides of its own edge's line `off` past the end of it (`way`: on from `end`).
@@ -1618,6 +1620,61 @@ bool goes_on_across(const Kept& K, const std::function<gp_Pnt2d(double)>& on, do
     if (in.State() != TopAbs_IN)
       return false;
   }
+  return true;
+}
+
+// Beside a flat opening a face runs into smoothly along an edge, its curve `on` from `s0` to `s1`, and goes on across that
+// edge's line past an end: what lies past the line is the face's again from where its offset is back behind the opening's
+// plane. That line, and a point of the sheet on either side of the two.
+bool back_behind(const Kept& K, const std::function<gp_Pnt2d(double)>& on, double s0, double s1, const TopoDS_Face& opening, double t, Cut2d& line)
+{
+  const BRepAdaptor_Surface flat(opening);
+  const int                 end = goes_on_across(K, on, s0, s0 - s1, 0.05 * t) ? 0 : goes_on_across(K, on, s1, s1 - s0, 0.05 * t) ? 1 : -1;
+  if (end < 0 || flat.GetType() != GeomAbs_Plane)
+    return false;
+  // (`d` off the line, square to it on the face.)
+  const Kept* const k   = &K;
+  const double      h   = 1e-4 * (s1 - s0);
+  const auto        off = [k, on, h](double s, double d) {
+    const gp_Pnt2d q = on(s), n = on(s + h);
+    gp_Pnt         p;
+    gp_Vec         du, dv;
+    k->base->D1(q.X(), q.Y(), p, du, dv);
+    const gp_Vec along = du * (n.X() - q.X()) + dv * (n.Y() - q.Y()), across = du.Crossed(dv).Crossed(along);
+    const double uu = du.SquareMagnitude(), vv = dv.SquareMagnitude(), uw = du.Dot(dv), det = uu * vv - uw * uw;
+    if (across.Magnitude() < 1e-30 || det < 1e-30)
+      return q;
+    const gp_Vec w = across * (d / across.Magnitude());
+    return gp_Pnt2d(q.X() + (w.Dot(du) * vv - w.Dot(dv) * uw) / det, q.Y() + (w.Dot(dv) * uu - w.Dot(du) * uw) / det);
+  };
+  const double             mid = 0.5 * (s0 + s1);
+  BRepClass_FaceClassifier in;
+  in.Perform(K.face, K.own_of(off(mid, 0.05 * t)), 1e-9);
+  const double side = in.State() == TopAbs_IN ? -1 : 1; // (the opening's)
+  const gp_Pln plane = flat.Plane();
+  const auto   high  = [k, off, plane](double s, double d) {
+    const gp_Pnt2d x = off(s, d);
+    return gp_Vec(plane.Location(), k->off->Value(x.X(), x.Y())).Dot(plane.Axis().Direction());
+  };
+  const double up    = high(mid, 0) > 0 ? 1 : -1;
+  const auto   meets = [high, side, up, t](double s) { // (a hair before the plane, so that it crosses it; below 0: nowhere near)
+    double lo = 0, hi = 0.05 * t;
+    for (; up * high(s, side * hi) > 0.01 * t; hi *= 1.3)
+      if (lo = hi; hi > 100 * t)
+        return -1.0;
+    for (int i = 0; i < 50; ++i)
+      (up * high(s, side * 0.5 * (lo + hi)) > 0.01 * t ? lo : hi) = 0.5 * (lo + hi);
+    return hi;
+  };
+  const double past = end == 0 ? s0 - 0.05 * (s1 - s0) : s1 + 0.05 * (s1 - s0);
+  for (const double s : {s0, mid, s1, past})
+    if (meets(s) < 0)
+      return false;
+  const gp_Pnt2d there = off(past, side * (meets(past) + 0.05 * t));
+  if (there.X() <= K.box[0] || there.X() >= K.box[1] || there.Y() <= K.box[2] || there.Y() >= K.box[3])
+    return false;
+  line.at   = [off, meets, side](double s) { return off(s, side * meets(s)); };
+  line.stay = {off(mid, -side * 0.05 * t), there};
   return true;
 }
 
@@ -2465,18 +2522,21 @@ bool sheets_of(Kept& K, const std::vector<Cut2d>& cuts, double run, std::vector<
       std::vector<int> votes((size_t)pieces.Extent() + 1, 0);
       // (The splitter may turn them all by a whole period.)
       const double turn[2] = {K.off->IsUPeriodic() ? K.off->UPeriod() : 0, K.off->IsVPeriodic() ? K.off->VPeriod() : 0};
+      std::vector<std::array<double, 4>> bounds((size_t)pieces.Extent() + 1);
       for (int k = 1; k <= pieces.Extent(); ++k)
-      {
-        double u0, u1, v0, v1;
-        BRepTools::UVBounds(TopoDS::Face(pieces(k)), u0, u1, v0, v1);
-        const auto near_to = [](double x, double mid, double per) { return per > 0 ? x + per * std::round((mid - x) / per) : x; };
+        BRepTools::UVBounds(TopoDS::Face(pieces(k)), bounds[(size_t)k][0], bounds[(size_t)k][1], bounds[(size_t)k][2], bounds[(size_t)k][3]);
+      const auto inside = [&](int k, const gp_Pnt2d& x) {
+        const auto& [u0, u1, v0, v1] = bounds[(size_t)k];
+        const auto near_to = [](double y, double mid, double per) { return per > 0 ? y + per * std::round((mid - y) / per) : y; };
+        in.Perform(TopoDS::Face(pieces(k)), gp_Pnt2d(near_to(x.X(), 0.5 * (u0 + u1), turn[0]), near_to(x.Y(), 0.5 * (v0 + v1), turn[1])), 1e-9);
+        return in.State() == TopAbs_IN;
+      };
+      for (int k = 1; k <= pieces.Extent(); ++k)
         for (const gp_Pnt2d& x : asked)
-        {
-          in.Perform(TopoDS::Face(pieces(k)), gp_Pnt2d(near_to(x.X(), 0.5 * (u0 + u1), turn[0]), near_to(x.Y(), 0.5 * (v0 + v1), turn[1])), 1e-9);
-          if (in.State() == TopAbs_IN)
-            ++votes[(size_t)k];
-        }
-      }
+          votes[(size_t)k] += inside(k, x);
+      std::vector<gp_Pnt2d> stay;
+      for (const Cut2d& cut : all)
+        stay.insert(stay.end(), cut.stay.begin(), cut.stay.end());
       const int best = (int)(std::max_element(votes.begin(), votes.end()) - votes.begin());
       if (best == 0 || votes[(size_t)best] == 0)
       {
@@ -2490,7 +2550,7 @@ bool sheets_of(Kept& K, const std::vector<Cut2d>& cuts, double run, std::vector<
       // (Of a half all that is the face's: a cut may part it there.)
       for (int k = 1; k <= pieces.Extent(); ++k)
       {
-        if (halves.size() == 1 ? k != best : votes[(size_t)k] * 20 <= votes[(size_t)best])
+        if (stay.empty() ? halves.size() == 1 ? k != best : votes[(size_t)k] * 20 <= votes[(size_t)best] : std::none_of(stay.begin(), stay.end(), [&](const gp_Pnt2d& x) { return inside(k, x); }))
           continue;
         const TopoDS_Face own = TopoDS::Face(pieces(k).Oriented(TopAbs_FORWARD));
         double u0, u1, v0, v1;
@@ -5320,6 +5380,12 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       const Kept&                     K = faces_kept[k];
       const auto                      c = run_on(BRep_Tool::CurveOnSurface(e, K.face, s0, s1), s0, s1);
       cuts[k].push_back({c, s0 - more, s1 + more});
+      if (Cut2d line{{}, s0 - more, s1 + more}; !K.folds && space_around_walls(faces_kept, removed, t) && back_behind(K, c, s0, s1, TopoDS::Face(at[0] >= 0 ? ef.FindFromIndex(i).Last() : ef.FindFromIndex(i).First()), t, line))
+      {
+        if (dbg)
+          std::fprintf(stderr, "sheets:   face %zu goes on past its smooth edge by the opening: back from behind its plane\n", k);
+        cuts[k].push_back(line);
+      }
       const occ::handle<Geom_Curve> c3 = BRep_Tool::Curve(e, s0, s1);
       Sheet                         wall{TopoDS_Face(), K.face, 0, true, {}, true};
       const double                  sa = s0, sb = s1;
