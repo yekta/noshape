@@ -235,3 +235,24 @@ fn a_face_move_past_its_budget_fails_and_the_next_one_builds() {
     assert!((vol_mm3(&tweak_faces(&b, &top, &up).unwrap().shape) - 9600.0).abs() < 1e-6);
     assert!((vol_mm3(&offset_faces(&b, &top, 2.0 * MM).unwrap().shape) - 9600.0).abs() < 1e-6);
 }
+
+/// A block's side through the axis of a drilled hole (half a cylinder and half its cone tip in it) and with a round
+/// hole's rim on it, moved 0.1 mm in: the plane cuts beside the cone's tip, and the rim stays one whole
+/// circle (asm-scissor-lift 404ddb's Move face 2: no solid).
+#[test]
+fn a_side_through_a_drilled_holes_axis_moved() {
+    let along = Plane::from_normal(mm(-1.0, 0.0, 5.0), DVec3::X);
+    let drill = make_cylinder(&along, 3.0 * MM, 21.0 * MM, std::f64::consts::TAU).unwrap();
+    let tip = make_cone(&Plane::from_normal(mm(20.0, 0.0, 5.0), DVec3::X), 3.0 * MM, 0.0, 2.0 * MM, std::f64::consts::TAU).unwrap();
+    let across = make_cylinder(&Plane::from_normal(mm(30.0, -1.0, 5.0), DVec3::Y), 2.0 * MM, 30.0 * MM, std::f64::consts::TAU).unwrap();
+    let block = |y: f64| {
+        let b = make_box_corners(mm(0.0, y, 0.0), mm(40.0, 20.0, 10.0)).unwrap();
+        [&drill, &tip, &across].iter().fold(b, |b, t| cut(&b, t).unwrap().shape)
+    };
+    let s = block(0.0);
+    let side = face_at(&s, |c| c.y.abs() < 1e-9);
+    let r = tweak_faces(&s, std::slice::from_ref(&side), &Transform::Matrix(glam::DMat4::from_translation(mm(0.0, 0.1, 0.0)))).unwrap().shape;
+    let want = vol_mm3(&block(0.1));
+    assert!(r.is_valid() && r.faces().len() == s.faces().len());
+    assert!((vol_mm3(&r) - want).abs() < 1e-3, "{} mm3, not {want}", vol_mm3(&r));
+}

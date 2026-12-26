@@ -18427,8 +18427,45 @@ public:
     made.Bind(key, s);
     return s;
   }
+  // The range of an edge on a closed new curve that runs over the curve's seam or all the way round (a hole's rim): its
+  // ends' nearest parameters alone ran backwards or not at all (asm-scissor-lift 404ddb's Move face 2).
+  NCollection_DataMap<TopoDS_Shape, gp_XY, TopTools_ShapeMapHasher> spans;
+  void round_the_seam(const TopoDS_Edge& e, occ::handle<Geom_Curve> c, double u1, double u2, bool whole)
+  {
+    if (!whole && u2 > u1)
+      return;
+    if (const auto tc = occ::down_cast<Geom_TrimmedCurve>(c); !tc.IsNull() && tc->BasisCurve()->IsPeriodic()
+        && tc->LastParameter() - tc->FirstParameter() > tc->BasisCurve()->Period() - 1e-9)
+      c = occ::down_cast<Geom_Curve>(tc->BasisCurve()->Copy());
+    if (!c->IsPeriodic())
+    {
+      const double first = c->FirstParameter(), last = c->LastParameter(), near_end = 1e-9 * (last - first);
+      if (Precision::IsInfinite(first) || Precision::IsInfinite(last) || c->Value(first).Distance(c->Value(last)) > 1e-7)
+        return;
+      if (u2 - first <= near_end)
+        u2 = last;
+      if (last - u1 <= near_end)
+        u1 = first;
+      if (u2 > u1 && (!whole || u2 - u1 >= last - first - 2 * near_end))
+      {
+        spans.Bind(e, gp_XY(u1, u2));
+        return;
+      }
+      const auto b = occ::down_cast<Geom_BSplineCurve>(c->Copy());
+      if (b.IsNull())
+        return;
+      b->SetPeriodic();
+      c = b;
+    }
+    u2 = whole ? u1 + c->Period() : u2 + c->Period() * std::ceil((u1 - u2) / c->Period());
+    if (u2 <= u1)
+      u2 += c->Period();
+    curves.Bind(e, new Geom_TrimmedCurve(c, u1, u2));
+    spans.Bind(e, gp_XY(u1, u2));
+  }
   void prepare(const TopoDS_Shape& shape)
   {
+    whole = shape;
     TopExp::MapShapesAndAncestors(shape, TopAbs_EDGE, TopAbs_FACE, ef);
     TopExp::MapShapesAndAncestors(shape, TopAbs_VERTEX, TopAbs_FACE, vf);
     for (int i = 1; i <= ef.Extent(); ++i)
@@ -18579,16 +18616,23 @@ public:
       const occ::handle<Geom_Curve> c = curves(e);
       TopoDS_Vertex                 v1, v2;
       TopExp::Vertices(e, v1, v2);
-      const bool unbounded = Precision::IsInfinite(c->FirstParameter()) || Precision::IsInfinite(c->LastParameter());
+      if (v1.IsNull() || v2.IsNull())
+        continue;
+      auto at = [&](const TopoDS_Vertex& v) { return points.IsBound(v) ? points(v) : BRep_Tool::Pnt(v); };
+      GeomAPI_ProjectPointOnCurve p1(at(v1), c), p2(at(v2), c);
+      const bool                  found     = p1.NbPoints() > 0 && p2.NbPoints() > 0;
+      const bool                  unbounded = Precision::IsInfinite(c->FirstParameter()) || Precision::IsInfinite(c->LastParameter());
       // (On a face put onto a neighbour, an intersection's B-spline too: it runs on past the neighbour's surface.)
       bool on_onto = false;
       for (const TopoDS_Shape& f : ef(i))
         on_onto = on_onto || onto.IsBound(f.Oriented(TopAbs_FORWARD));
-      if (v1.IsNull() || v2.IsNull() || (!unbounded && !c->IsPeriodic() && !on_onto) || v1.IsSame(v2))
+      if (v1.IsSame(v2) || (!unbounded && !c->IsPeriodic() && !on_onto))
+      {
+        if (found)
+          round_the_seam(e, c, p1.LowerDistanceParameter(), p2.LowerDistanceParameter(), v1.IsSame(v2));
         continue;
-      auto at = [&](const TopoDS_Vertex& v) { return points.IsBound(v) ? points(v) : BRep_Tool::Pnt(v); };
-      GeomAPI_ProjectPointOnCurve p1(at(v1), c), p2(at(v2), c);
-      if (p1.NbPoints() == 0 || p2.NbPoints() == 0)
+      }
+      if (!found)
         return fail("a new edge's ends are off its curve");
       double u1 = p1.LowerDistanceParameter(), u2 = p2.LowerDistanceParameter();
       if (c->IsPeriodic())
@@ -18695,7 +18739,23 @@ public:
     double tol = Tol;
     C          = GeomProjLib::Curve2d(c3, c3->FirstParameter(), c3->LastParameter(), s, tol);
     Tol        = std::max(Tol, tol);
-    return !C.IsNull();
+    if (C.IsNull())
+      return false;
+    // On a round face the turn its old curve was in, as the face's other edges are.
+    double                          f0, l0;
+    const occ::handle<Geom2d_Curve> was = BRep_Tool::CurveOnSurface(E, F, f0, l0);
+    if (!was.IsNull() && !onto.IsBound(F.Oriented(TopAbs_FORWARD)) && (s->IsUPeriodic() || s->IsVPeriodic()))
+    {
+      const gp_Pnt2d p = was->Value((f0 + l0) / 2), q = C->Value((f + l) / 2);
+      const double   u = s->IsUPeriodic() ? s->UPeriod() * std::round((p.X() - q.X()) / s->UPeriod()) : 0;
+      const double   v = s->IsVPeriodic() ? s->VPeriod() * std::round((p.Y() - q.Y()) / s->VPeriod()) : 0;
+      if (u != 0 || v != 0)
+      {
+        C = occ::down_cast<Geom2d_Curve>(C->Copy());
+        C->Translate(gp_Vec2d(u, v));
+      }
+    }
+    return true;
   }
   bool NewParameter(const TopoDS_Vertex& V, const TopoDS_Edge& E, double& P, double& Tol) override
   {
@@ -18711,6 +18771,12 @@ public:
     }
     if (!edge_moves && !points.IsBound(V))
       return false;
+    const bool last = (V.Orientation() == TopAbs_REVERSED) != (E.Orientation() == TopAbs_REVERSED);
+    if (spans.IsBound(E))
+    {
+      P = last ? spans(E).Y() : spans(E).X();
+      return true;
+    }
     const gp_Pnt            q = points.IsBound(V) ? points(V) : BRep_Tool::Pnt(V);
     occ::handle<Geom_Curve> c;
     if (curves.IsBound(E))
@@ -18729,7 +18795,41 @@ public:
     if (pp.NbPoints() == 0)
       return false;
     P = pp.LowerDistanceParameter();
+    // (A staying circle's end: the turn its old one was in.)
+    if (!curves.IsBound(E) && c->IsPeriodic())
+    {
+      double f0, l0;
+      BRep_Tool::Range(E, f0, l0);
+      P += c->Period() * std::round(((last ? l0 : f0) - P) / c->Period());
+    }
     return true;
+  }
+  // The edges of no length at a cone's tip that a corner left (a plane through a drilled hole's axis moved beside it: the
+  // hole's end is cut past its tip), taken out of their faces.
+  TopoDS_Shape                   whole;
+  occ::handle<BRepTools_ReShape> tips;
+  void drop_left_tips(BRepTools_Modifier& md)
+  {
+    for (int i = 1; i <= ef.Extent(); ++i)
+    {
+      const TopoDS_Edge&  e = TopoDS::Edge(ef.FindKey(i));
+      const TopoDS_Vertex v = TopExp::FirstVertex(e);
+      if (!BRep_Tool::Degenerated(e) || v.IsNull() || !points.IsBound(v))
+        continue;
+      const gp_Pnt tip = is_moved(ef(i).First()) ? BRep_Tool::Pnt(v).Transformed(t) : BRep_Tool::Pnt(v);
+      if (points(v).Distance(tip) <= std::max(1e-7, BRep_Tool::Tolerance(v)))
+        continue;
+      if (tips.IsNull())
+        tips = new BRepTools_ReShape;
+      tips->Remove(md.ModifiedShape(e));
+    }
+    if (!tips.IsNull())
+      tips->Apply(md.ModifiedShape(whole));
+  }
+  TopoDS_Shape image(BRepTools_Modifier& md, const TopoDS_Shape& x) const
+  {
+    const TopoDS_Shape r = md.ModifiedShape(x);
+    return tips.IsNull() || r.IsNull() ? r : tips->Apply(r);
   }
   GeomAbs_Shape Continuity(const TopoDS_Edge& E, const TopoDS_Face& F1, const TopoDS_Face& F2, const TopoDS_Edge&, const TopoDS_Face&, const TopoDS_Face&) override
   {
@@ -19185,11 +19285,18 @@ static OpOut op_tweak_faces_unbudgeted(const OcShape& s, const OcShapeList& face
   BRepTools_Modifier md(s.shape, tw);
   if (!md.IsDone())
     fail_op("tweak: the modifier failed");
-  const TopoDS_Shape r = md.ModifiedShape(s.shape);
+  tw->drop_left_tips(md);
+  const TopoDS_Shape r = tw->image(md, s.shape);
   // The new edges' curves on their faces (projected) brought within the edges' tolerances.
   BRepLib::SameParameter(r, 1e-7, true);
   BRepLib::UpdateTolerances(r, false);
-  HHist h = modifier_history(s.shape, md);
+  struct Image
+  {
+    FaceTweak&          tw;
+    BRepTools_Modifier& md;
+    TopoDS_Shape        ModifiedShape(const TopoDS_Shape& x) { return tw.image(md, x); }
+  } images{*tw, md};
+  HHist h = modifier_history(s.shape, images);
   return make_result({s.shape}, r, h.get());
 }
 
