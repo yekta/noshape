@@ -320,6 +320,12 @@ pub struct PatternSession {
 /// The Mirror strategy table's columns (live dom/skb1430-mirror-strategy).
 const STRATEGY_WIDTHS: [f32; 6] = [140., 80., 80., 160., 180., 140.];
 
+/// The line right of a column of the Mirror strategy table, the last one's on the dialog's edge.
+fn strategy_line(k: usize) -> Hsla {
+    let own = rgb(0xaaaaaa);
+    if k + 1 == STRATEGY_WIDTHS.len() { noshape_ui::seam(own) } else { noshape_ui::rule(own) }
+}
+
 /// A Mirror strategy row's setter: applies a change to its [`MirrorRow`].
 type SetRow = std::rc::Rc<dyn Fn(&mut AssemblyView, &dyn Fn(&mut MirrorRow))>;
 
@@ -742,12 +748,9 @@ impl AssemblyView {
                         .child(
                             div()
                                 .id(SharedString::from(format!("{id}-del")))
-                                .px(px(5.))
-                                .text_size(px(16.67))
-                                .text_color(rgb(0x666666))
+                                .map(crate::os_ui::query_x)
                                 .cursor_pointer()
                                 .tooltip(crate::ui::tooltip(format!("Delete {text}")))
-                                .child("×")
                                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                                     cx.stop_propagation();
                                     if let Some(m) = &mut this.mc {
@@ -770,7 +773,7 @@ impl AssemblyView {
                 .into_iter()
                 .collect();
             // Marked by its label for the UI script (live mistake-asm-mate-connector-realign-edge s6 clicks "Primary axis entity").
-            crate::ui_script::mark(div().debug_selector(move || id.into()).px(px(3.)).pt(px(5.)), move || format!("field:{label}"))
+            crate::ui_script::mark(div().debug_selector(move || id.into()).px(noshape_ui::inset(3.)).pt(px(5.)), move || format!("field:{label}"))
                 .child(os::query_box(SharedString::from(id.to_string()), label, active, rows).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(m) = &mut this.mc {
                         if !(m.active && m.slot == slot) {
@@ -814,22 +817,6 @@ impl AssemblyView {
             }))
         };
         let value_row = |label: &'static str, st: &Entity<crate::quantity_field::QuantityInput>| crate::ui_script::mark(os::param_row_plain(label, st.clone()), move || format!("field:{label}"));
-        let icon_tool = |id: &'static str, icon: &'static str, tip: &'static str, on: bool, cx: &mut Context<Self>| {
-            div()
-                .id(id)
-                .size(px(26.))
-                .flex()
-                .items_center()
-                .justify_center()
-                .cursor_pointer()
-                .border_b_1()
-                .border_color(gpui_kit::transparent_white())
-                .rounded(noshape_ui::corner(0.))
-                .hover(|d| d.bg(pal.panel_hover).border_color(noshape_ui::hover_line(gpui_kit::transparent_white(), pal.accent)))
-                .when(on, |d| d.bg(pal.panel_active))
-                .tooltip(crate::ui::tooltip(tip))
-                .child(crate::assets::icon(icon, 20., cx))
-        };
         let (flip, reorient) = (s.flip, s.reorient);
         // A configured assembly: each field's right-click menu is Configure (live 2209), not for a mate field's
         // implicit connector.
@@ -852,7 +839,7 @@ impl AssemblyView {
         use noshape_model::assembly::config::param as cp;
         let body = v_flex()
             .pb(px(1.))
-            .child(div().id("mcd-origin-type-tt").w(px(194.)).h(px(28.)).tooltip(crate::ui::tooltip("Origin type")).child(s.origin_sel.clone()))
+            .child(div().id("mcd-origin-type-tt").w(noshape_ui::row_width(194.)).h(noshape_ui::select_height(28.)).tooltip(crate::ui::tooltip("Origin type")).child(s.origin_sel.clone()))
             .child(origin)
             .children(between_field)
             .child(div().h(px(5.)))
@@ -877,23 +864,23 @@ impl AssemblyView {
                 // (Each box unlabelled: the ui-parity runner finds it by its order, "field:#n", live asm-mate-connector-move-offset.)
                 let axis_row = |icon: &'static str, st: &Entity<crate::quantity_field::QuantityInput>, n: usize, cx: &App| {
                     h_flex()
-                        .w(px(194.))
-                        .h(px(29.))
-                        .child(div().size(px(26.)).flex_none().flex().items_center().justify_center().child(crate::assets::icon(icon, 26., cx)))
-                        .child(crate::ui_script::mark(div().w(px(168.)).h(px(26.)).child(st.clone()), move || format!("field:#{n}")))
+                        .w(noshape_ui::row_width(194.))
+                        .h(noshape_ui::md(29.))
+                        .child(div().size(noshape_ui::sm(26.)).flex_none().flex().items_center().justify_center().child(crate::assets::icon(icon, 26., cx)))
+                        .child(crate::ui_script::mark(div().w(px(168.)).flex_grow(1.).h(noshape_ui::md(26.)).child(st.clone()), move || format!("field:#{n}")))
                 };
                 d.child(cfg("mcd-cfg-x", axis_row("xyz-along-x", &s.inputs[0], 0, cx).into_any_element(), cp::TRANSLATION[0], Some(s.inputs[0].read(cx).state().clone())))
                     .child(cfg("mcd-cfg-y", axis_row("xyz-along-y", &s.inputs[1], 1, cx).into_any_element(), cp::TRANSLATION[1], Some(s.inputs[1].read(cx).state().clone())))
                     .child(cfg("mcd-cfg-z", axis_row("xyz-along-z", &s.inputs[2], 2, cx).into_any_element(), cp::TRANSLATION[2], Some(s.inputs[2].read(cx).state().clone())))
-                    .child(cfg("mcd-cfg-axis", div().id("mcd-rot-axis-tt").w(px(194.)).h(px(28.)).tooltip(crate::ui::tooltip("Rotation axis")).child(s.axis_sel.clone()).into_any_element(), cp::ROTATION_AXIS, None))
+                    .child(cfg("mcd-cfg-axis", div().id("mcd-rot-axis-tt").w(noshape_ui::row_width(194.)).h(noshape_ui::select_height(28.)).tooltip(crate::ui::tooltip("Rotation axis")).child(s.axis_sel.clone()).into_any_element(), cp::ROTATION_AXIS, None))
                     .child(cfg("mcd-cfg-rot", value_row("Rotation angle", &s.inputs[3]).into_any_element(), cp::ROTATION, Some(s.inputs[3].read(cx).state().clone())))
             })
             .child(
                 h_flex()
-                    .h(px(28.))
+                    .h(noshape_ui::md(28.))
                     .child(cfg(
                         "mcd-cfg-flip",
-                        crate::ui_script::mark(icon_tool("mcd-flip", "flip-direction-opposite", "Flip primary axis", flip, cx)
+                        crate::ui_script::mark(crate::assembly_mate_dialog::axis_tool("mcd-flip", crate::assets::icon("flip-direction-opposite", 20., cx), "Flip primary axis", flip)
                             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                                 if let Some(m) = &mut this.mc {
                                     m.flip = !m.flip;
@@ -909,7 +896,7 @@ impl AssemblyView {
                     ))
                     .child(cfg(
                         "mcd-cfg-reorient",
-                        crate::ui_script::mark(icon_tool("mcd-reorient", "realign-mate-dialog", "Reorient secondary axis", !reorient.is_multiple_of(4), cx)
+                        crate::ui_script::mark(crate::assembly_mate_dialog::axis_tool("mcd-reorient", crate::assets::icon("realign-mate-dialog", 20., cx), "Reorient secondary axis", !reorient.is_multiple_of(4))
                             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                                 if let Some(m) = &mut this.mc {
                                     m.reorient = (m.reorient + 1) % 4;
@@ -924,11 +911,11 @@ impl AssemblyView {
                     .child(div().flex_1())
                     // Live (qa5/asm-043, MT8): no preview slider; the `?` on
                     // the flip row.
-                    .child(div().mr(px(4.)).child(super::props::help_dot())),
+                    .child(div().mr(noshape_ui::inset(4.)).child(super::props::help_dot())),
             );
         let title = if implicit { "Mate connector".to_string() } else { s.name.clone() };
         let ok = s.on.is_some() || s.touched;
-        let header = noshape_ui::form_header()
+        let header = noshape_ui::narrow_header()
             .child(
                 div()
                     .id("mcd-title")
@@ -945,13 +932,14 @@ impl AssemblyView {
             header.child(
                 div()
                     .id("mcd-close")
-                    .size(px(28.))
+                    .size(noshape_ui::sm(28.))
                     .flex()
                     .items_center()
                     .justify_center()
                     .opacity(0.5)
                     .cursor_pointer()
-                    .child(os::glyph(os::GLYPH_CLOSE, 20., rgb(0x000000)))
+                    .map(noshape_ui::page_cancel_box)
+                    .child(noshape_ui::cancel_sign(os::glyph(os::GLYPH_CLOSE, 20., rgb(0x000000))))
                     .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.close_mc(window, cx))),
             )
         } else {
@@ -976,9 +964,8 @@ impl AssemblyView {
         v_flex()
             .id("mc-dialog")
             .debug_selector(|| "mc-dialog".into())
-            .w(px(220.))
             .bg(pal.dialog_bg)
-            .map(noshape_ui::form_edge)
+            .map(|d| noshape_ui::narrow_form(d, 220.))
             .text_color(pal.text)
             .child(header)
             .child(body)
@@ -1089,13 +1076,15 @@ impl AssemblyView {
                 let name = c.name.clone();
                 move || format!("amc-row {name}")
             })
-            .h(px(24.))
+            .h(noshape_ui::md(24.))
             .px_2()
             .joined()
             .gap_2()
             .map(|d| noshape_ui::apart_down(d, 0.))
             .rounded_sm()
+            .map(noshape_ui::row_scale)
             .text_sm()
+            .map(pattern_row)
             .text_color(if c.suppressed || hidden { pal.text_faint } else if failed { pal.error } else { pal.text })
             .when(selected, |d| d.bg(pal.accent_soft))
             .hover(|d| d.bg(pal.panel_hover))
@@ -1191,11 +1180,12 @@ impl AssemblyView {
             h_flex()
                 .id("pat-pending")
                 .w_full()
-                .h(px(24.))
+                .h(noshape_ui::md(24.))
                 .pl(px(6.))
                 .pr_1()
                 .gap_1p5()
                 .text_sm()
+                .map(pattern_row)
                 .font_weight(noshape_ui::bold())
                 .text_color(if failing { pal.error } else { pal.text })
                 .bg(pal.accent_soft)
@@ -1242,13 +1232,14 @@ impl AssemblyView {
             })
             .w_full()
             .when(edited, |d| d.font_weight(noshape_ui::bold()))
-            .h(px(24.))
+            .h(noshape_ui::md(24.))
             .pl(px(6.))
             .pr_1()
             .joined()
             .gap_1p5()
             .map(|d| noshape_ui::apart_down(d, 0.))
             .rounded_sm()
+            .map(noshape_ui::row_scale)
             .text_sm()
             .text_color(if suppressed { pal.text_faint } else if error.is_some() { pal.error } else { pal.text })
             .when(selected, |d| d.bg(pal.accent_soft))
@@ -1836,7 +1827,7 @@ impl AssemblyView {
         let chip = |id: SharedString, label: String, connector: bool, at: (&'static str, usize), cx: &mut Context<Self>, remove: Box<dyn Fn(&mut Self)>| -> AnyElement {
             os::query_row(id.clone(), label.clone())
                 .tooltip(crate::ui::tooltip(label.clone()))
-                .when(connector, |d| d.child(div().flex_none().opacity(0.6).child(crate::assets::icon("mc-select", 16., cx))))
+                .when(connector, |d| d.child(div().flex_none().opacity(noshape_ui::muted(0.6)).child(crate::assets::icon("mc-select", 16., cx))))
                 .child(
                     div()
                         .id(SharedString::from(format!("{id}-x")))
@@ -1845,12 +1836,9 @@ impl AssemblyView {
                             move || format!("{id}-x")
                         })
                         .map(|d| crate::ui_script::mark(d, || format!("button:x:{}:{}", at.0, at.1)))
-                        .px(px(5.))
-                        .text_size(px(16.67))
-                        .text_color(rgb(0x666666))
+                        .map(crate::os_ui::query_x)
                         .cursor_pointer()
                         .tooltip(crate::ui::tooltip(format!("Delete {label}")))
-                        .child("×")
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             cx.stop_propagation();
                             remove(this);
@@ -1935,8 +1923,7 @@ impl AssemblyView {
             let picking = if missing { noshape_ui::Picking::Error } else if active { noshape_ui::Picking::Active } else { noshape_ui::Picking::No };
             let field_box = os::query_field(id, label, None, picking, rows);
             // Live: the field ends where the button starts, both top-aligned.
-            h_flex()
-                .items_start()
+            noshape_ui::icon_beside(h_flex().items_start())
                 .child(crate::ui_script::mark(div().flex_1().min_w_0(), move || field_mark(label, field)).child(field_box.on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(p) = &mut this.pattern {
                         p.active = Some(field);
@@ -1950,7 +1937,7 @@ impl AssemblyView {
                 // The query takes mate connectors: Onshape's 26 px "Select mate
                 // connector" button, the 20 px mate-connector-button sprite
                 // (live dom/dialog-asm-*-pattern-*, -mirror-*).
-                .child(div().id(SharedString::from(format!("{id}-mc"))).flex_none().size(px(26.)).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.control)).hover(|d| d.bg(pal.panel_hover)).tooltip(crate::ui::tooltip("Select mate connector (ctrl+m)")).child(crate::assets::icon("mc-select", 20., cx)))
+                .child(div().id(SharedString::from(format!("{id}-mc"))).map(|d| noshape_ui::field_button(d, 3.)).hover(|d| d.bg(pal.panel_hover)).tooltip(crate::ui::tooltip("Select mate connector (ctrl+m)")).child(crate::assets::icon("mc-select", 20., cx)))
         };
         let regen_error = self.pattern_regen_error(s, cx);
         // Live E13: a bad count leaves the title black (the field is pink).
@@ -1976,10 +1963,7 @@ impl AssemblyView {
                 // Tabbed to from Instance count: a 2 px #1651b0 underline (live wf23 04 s9 / 05 s18), as Part Studio's flips.
                 .when_some(flip, |d, n| d.track_focus(&flip_focus[n]))
                 .flex_none()
-                .size(px(26.))
-                .flex()
-                .items_center()
-                .justify_center()
+                .map(|d| noshape_ui::field_button(d, 0.))
                 .cursor_pointer()
                 .when(on, |d| d.bg(pal.panel_active))
                 .when_some(flip, |d, n| noshape_ui::focus_ring(d, &flip_focus[n], noshape_ui::shadow_underline(blue)))
@@ -2065,10 +2049,10 @@ impl AssemblyView {
                 }))
                 .child(value_row("Instance count", count, n))
                 .into_any_element();
-            body.child(div().px(px(3.)).pt(px(5.)).child(axis_box(this, ids[0], axis, "Direction", n, cx)))
+            body.child(div().px(noshape_ui::inset(3.)).pt(px(noshape_ui::row_gap(5.))).child(axis_box(this, ids[0], axis, "Direction", n, cx)))
                 .child(div().h(px(5.)))
                 .child(if n == 1 { configurable(this, "pat-cfg-distance2", distance, length_row("Distance", distance, n, cx).into_any_element(), noshape_model::assembly::config::param::DISTANCE_2, cx) } else { length_row("Distance", distance, n, cx).into_any_element() })
-                .child(h_flex().child(if n == 1 { configurable(this, "pat-cfg-count2", count, count_row, noshape_model::assembly::config::param::COUNT_2, cx) } else { count_row }).child(toggle(ids[1], icon, opposite, cx, flip)))
+                .child(noshape_ui::icon_beside(h_flex()).child(noshape_ui::beside_icon(div()).child(if n == 1 { configurable(this, "pat-cfg-count2", count, count_row, noshape_model::assembly::config::param::COUNT_2, cx) } else { count_row })).child(toggle(ids[1], icon, opposite, cx, flip)))
                 .child(os::param_checkbox(ids[2], "Equal spacing", equal).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(p) = &mut this.pattern {
                         p.note_toggle();
@@ -2090,12 +2074,12 @@ impl AssemblyView {
                     cx.notify();
                 })))
         };
-        let mut body = v_flex().pb(px(2.)).child(div().px(px(3.)).pt(px(5.)).child(instances));
+        let mut body = v_flex().pb(px(2.)).child(div().px(noshape_ui::inset(3.)).pt(px(5.)).child(instances));
         let (opposite, equal, centered, second) = (s.opposite, s.equal, s.centered, s.second);
         match kind {
             PatternDialogKind::Linear | PatternDialogKind::Circular => {
                 let circular = kind == PatternDialogKind::Circular;
-                body = body.child(div().px(px(3.)).pt(px(5.)).child(axis_box(self, "pat-axis", &s.axis, if circular { "Axis of pattern" } else { "Direction" }, 0, cx)));
+                body = body.child(div().px(noshape_ui::inset(3.)).pt(px(noshape_ui::row_gap(5.))).child(axis_box(self, "pat-axis", &s.axis, if circular { "Axis of pattern" } else { "Direction" }, 0, cx)));
                 // Unflipped, Onshape shows the art of its *-opposite symbols
                 // (live dark/dk-987), like the Part Studio dialogs.
                 let flip = match (circular, opposite) {
@@ -2116,9 +2100,9 @@ impl AssemblyView {
                     .child(value_row("Instance count", &s.count, 0))
                     .into_any_element();
                 body = body
-                    .child(div().h(px(5.)))
+                    .child(div().h(noshape_ui::nudge(5.)))
                     .child(configurable(self, pc, &s.distance, length_row(if circular { "Angle" } else { "Distance" }, &s.distance, 0, cx).into_any_element(), pd, cx))
-                    .child(h_flex().child(configurable(self, "pat-cfg-count", &s.count, count_row, noshape_model::assembly::config::param::COUNT, cx)).child(toggle("pat-opp", flip, opposite, cx, |this| {
+                    .child(noshape_ui::icon_beside(h_flex()).child(noshape_ui::beside_icon(div()).child(configurable(self, "pat-cfg-count", &s.count, count_row, noshape_model::assembly::config::param::COUNT, cx))).child(toggle("pat-opp", flip, opposite, cx, |this| {
                         if let Some(p) = &mut this.pattern {
                             p.note_toggle();
                         p.opposite = !p.opposite;
@@ -2193,16 +2177,16 @@ impl AssemblyView {
                 let pending = mirror_pending(s);
                 let open = s.strategy_open;
                 body = body
-                    .child(div().px(px(3.)).pt(px(5.)).child(axis_box(self, "pat-axis", &s.axis, "Mirror plane", 0, cx)))
+                    .child(div().px(noshape_ui::inset(3.)).pt(px(noshape_ui::row_gap(5.))).child(axis_box(self, "pat-axis", &s.axis, "Mirror plane", 0, cx)))
                     .child(
                         h_flex()
                             .id("mir-strategy")
                             .map(|d| crate::ui_script::mark(d, || "button:Mirror strategy…".into()))
-                            .mx(px(3.))
+                            .mx(noshape_ui::inset(3.))
                             .mt(px(5.))
                             // Live dom/dialog-asm-mirror-filled: 27 px, 2 px padding,
                             // the 20 px mirror-button sprite, 14 px text 4 px after it.
-                            .h(px(27.))
+                            .h(noshape_ui::md(27.))
                             .px(px(2.))
                             .gap(px(4.))
                             .border_1()
@@ -2239,7 +2223,7 @@ impl AssemblyView {
                     self.replicate_select.update(cx, |sel, _| sel.set_items(items, scope.label()));
                     // Live: "Edge match scope" for an edge-based mate.
                     let scope_tip = if self.replicate_on_edge(s, cx) { "Edge match scope" } else { "Face match scope" };
-                    body = body.child(div().id("rep-scope-field").pt(px(6.)).tooltip(crate::ui::tooltip(scope_tip)).child(div().w(px(194.)).h(px(28.)).child(self.replicate_select.clone())));
+                    body = body.child(div().id("rep-scope-field").pt(px(6.)).tooltip(crate::ui::tooltip(scope_tip)).child(div().w(noshape_ui::row_width(194.)).h(noshape_ui::md(28.)).child(self.replicate_select.clone())));
                     let names: HashMap<InstanceId, String> = self.assembly(cx).map(|a| a.instances.iter().map(|i| (i.id, i.name.clone())).collect()).unwrap_or_default();
                     let parts_field = replicate_scope_field(scope);
                     let rows: Vec<AnyElement> = s
@@ -2298,7 +2282,7 @@ impl AssemblyView {
         // dom/dialog-asm-*): over the last row when that is a checkbox,
         // else under an os-help-button-row-spacer (22 px with our 2 px pb).
         let help_over_last = matches!(kind, PatternDialogKind::Circular) || (kind == PatternDialogKind::Linear && !s.second);
-        body = body.relative().when(!help_over_last, |d| d.child(div().h(px(20.)))).child(div().absolute().right(px(4.)).bottom(px(4.)).child(div().size(px(14.)).rounded_full().flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))));
+        body = body.relative().when(!help_over_last || noshape_ui::floating(), |d| d.child(div().h(px(20.)))).child(div().absolute().right(noshape_ui::inset(4.)).bottom(px(4.)).child(crate::ui::help_mark(0x999999)));
         let close = |this: &mut Self, cx: &mut Context<Self>| {
             if this.pattern.take().is_some_and(|p| !p.cfg_pending.is_empty()) {
                 // Its Configure goes with it, and the toast that said so (live asm-pattern-field-configure).
@@ -2327,12 +2311,11 @@ impl AssemblyView {
                 close(this, cx);
                 window.focus(&this.focus, cx);
             }))
-            .w(px(220.))
             .bg(pal.dialog_bg)
-            .map(noshape_ui::form_edge)
+            .map(|d| noshape_ui::narrow_form(d, 220.))
             .text_color(pal.text)
             .child(
-                noshape_ui::form_header()
+                noshape_ui::narrow_header()
                     .child(
                         div()
                             .id("pat-title")
@@ -2680,12 +2663,11 @@ impl AssemblyView {
                     }
                 }))
                 .on_action(cx.listener(move |this, _: &crate::actions::Cancel, _, cx| close(this, cx)))
-                .w(px(220.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .map(|d| noshape_ui::narrow_form(d, 220.))
                 .text_color(pal.text)
                 .child(
-                    noshape_ui::form_header()
+                    noshape_ui::narrow_header()
                         .child(div().flex_1().truncate().child(crate::ui::user_text(name)))
                         .child(
                             div()
@@ -2704,7 +2686,8 @@ impl AssemblyView {
                 )
                 .child(
                     v_flex()
-                        .p(px(3.))
+                        .py(px(3.))
+                        .px(noshape_ui::inset(3.))
                         .gap(px(5.))
                         .child(div().text_size(px(12.)).text_color(pal.text_muted).child("Assembly to mirror"))
                         .child(h_flex().h(px(27.)).px(px(4.)).gap(px(4.)).border_1().border_color(pal.border).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box).child(crate::assets::icon("tab-assembly", 16., cx)).child(div().text_size(px(13.33)).truncate().child(source)))
@@ -2712,7 +2695,7 @@ impl AssemblyView {
                             h_flex()
                                 .id("dm-strategy")
                                 .debug_selector(|| "dm-strategy".into())
-                                .h(px(27.))
+                                .h(noshape_ui::md(27.))
                                 .px(px(2.))
                                 .gap(px(4.))
                                 .border_1()
@@ -2743,8 +2726,8 @@ impl AssemblyView {
         use noshape_model::assembly::MirrorPlacement;
         let StrategyRowSpec { key: k, name, studio, sub, row, indent, open, hover, set, toggle } = spec;
         let pal = p();
-        let grid = noshape_ui::rule(rgb(0xaaaaaa));
-        let cell = |k: usize, readonly: bool| div().w(px(STRATEGY_WIDTHS[k])).h_full().flex_none().flex().items_center().px(px(6.)).border_r_1().border_color(grid).when(readonly, |d| d.bg(rgb(0xf5f5f5))).when(!readonly, |d| d.bg(rgb(0xffffff)));
+        let grid = strategy_line(0);
+        let cell = |k: usize, readonly: bool| div().w(px(STRATEGY_WIDTHS[k])).h_full().flex_none().flex().items_center().px(px(6.)).border_r_1().border_color(strategy_line(k)).when(readonly, |d| d.bg(noshape_ui::head_fill(rgb(0xf5f5f5)))).when(!readonly, |d| d.bg(rgb(0xffffff)));
         let view = cx.entity().downgrade();
         let action = os::select_field_flat(SharedString::from(format!("ms-act-{k}")), vec!["Transform".into(), "Derived".into()], Vec::new(), usize::MAX, usize::from(row.derived), {
             let (view, set) = (view.clone(), set.clone());
@@ -2794,7 +2777,7 @@ impl AssemblyView {
         });
         h_flex()
             .id(SharedString::from(format!("ms-row-{k}")))
-            .h(px(35.))
+            .h(noshape_ui::md(35.))
             .border_b_1()
             .border_color(grid)
             .text_size(px(13.33))
@@ -2887,16 +2870,16 @@ impl AssemblyView {
         let rows = self.strategy_rows(host)?.clone();
         let pal = p();
         let doc = &self.doc.read(cx).session.doc;
-        let grid = noshape_ui::rule(rgb(0xaaaaaa));
+        let grid = strategy_line(0);
         const WIDTHS: [f32; 6] = STRATEGY_WIDTHS;
         // Live 65: a 34 px header and 35 px rows, the lines included.
-        let header = h_flex().h(px(34.)).bg(noshape_ui::head_fill(rgb(0xeaeaea))).border_b_1().border_color(grid).children(
+        let header = h_flex().h(noshape_ui::md(34.)).bg(noshape_ui::table_head(rgb(0xeaeaea))).border_b_1().border_color(grid).children(
             ["Instance", "Source", "Symmetry", "Mirror action", "Mirror reference", "Placement type"]
                 .iter()
                 .enumerate()
-                .map(|(k, t)| div().w(px(WIDTHS[k])).h_full().flex_none().flex().items_center().justify_center().border_r_1().border_color(grid).text_size(px(12.)).font_weight(FontWeight::SEMIBOLD).child(*t)),
+                .map(|(k, t)| div().w(px(WIDTHS[k])).h_full().flex_none().flex().items_center().justify_center().border_r_1().border_color(strategy_line(k)).text_size(px(12.)).font_weight(FontWeight::SEMIBOLD).child(*t)),
         );
-        let mut table = v_flex().border_l_1().border_color(grid).child(header);
+        let mut table = v_flex().border_l_1().border_color(strategy_line(STRATEGY_WIDTHS.len() - 1)).child(header);
         // The rows' data first (the document is borrowed), a subassembly's own parts under it when expanded (live m7).
         let tab_name = |tab: TabId| doc.tab(tab).map(|t| t.name.clone()).unwrap_or_default();
         let studio_of = |i: &noshape_model::assembly::Instance| match &i.source {
@@ -2975,11 +2958,11 @@ impl AssemblyView {
                             div()
                                 .id("ms-close")
                                 // Live 65: a thin 11 px grey X, its centre 13 px in from the right.
-                                .pr(px(2.))
                                 .flex()
                                 .items_center()
                                 .cursor_pointer()
-                                .child(crate::ui::glyph("panel-close", 22., rgb(0x999999)))
+                                .map(|d| if noshape_ui::floating() { noshape_ui::cancel_box(d, false) } else { d.pr(px(2.)) })
+                                .child(noshape_ui::cancel_sign(crate::ui::glyph("panel-close", 22., rgb(0x999999))))
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     match host {
                                         StrategyHost::Pattern => {
@@ -3000,8 +2983,8 @@ impl AssemblyView {
                 .child(table)
                 .child(
                     h_flex()
-                        .h(px(45.))
-                        .px(px(6.))
+                        .h(noshape_ui::xl(45.))
+                        .px(px(noshape_ui::side_room(6.)))
                         .text_size(px(13.33))
                         .child(div().flex_1().child(status))
                         .child(
@@ -3016,7 +2999,7 @@ impl AssemblyView {
                                 .bg(pal.accent)
                                 .text_color(rgb(0xffffff))
                                 .text_size(px(14.))
-                                .when(pending == 0, |d| d.opacity(0.42))
+                                .map(|d| noshape_ui::off_main(d, pending == 0, 0.42))
                                 .when(pending > 0, |d| d.cursor_pointer())
                                 .map(|d| noshape_ui::page_primary(d, pending > 0, None))
                                 .child("Update")
@@ -3203,7 +3186,7 @@ impl AssemblyView {
         };
         let title = div().pt(px(4.)).child(
             div()
-                .h(px(26.))
+                .h(noshape_ui::md(26.))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -3212,6 +3195,7 @@ impl AssemblyView {
                 .text_size(px(13.33))
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(blue)
+                .map(noshape_ui::pane_name)
                 .child("Exploded views"),
         );
         let mut pane = crate::ui::right_resizable(v_flex().id("ex-pane").relative(), 0.).w(px(crate::ui::right_panel_w())).h_full().occlude().bg(rgb(0xffffff)).text_color(rgb(0x333333)).child(title);
@@ -3223,7 +3207,7 @@ impl AssemblyView {
                 v_flex()
                     .flex_1()
                     .items_center()
-                    .child(h_flex().mt(px(2.)).w_full().h(px(34.)).justify_center().bg(noshape_ui::head_fill(rgb(0xeaeaea))).border_l_1().border_b_1().border_color(noshape_ui::rule(rgb(0xaaaaaa))).child(add_button("ex-add-top", cx)))
+                    .child(h_flex().mt(px(2.)).w_full().h(noshape_ui::md(34.)).justify_center().bg(noshape_ui::table_head(rgb(0xeaeaea))).border_l_1().border_b_1().border_color(noshape_ui::rule(rgb(0xaaaaaa))).child(add_button("ex-add-top", cx)))
                     // Live assembly/800: the illustration is 148x149 px of ink at 1489,243.
                     .child(div().mt(px(noshape_ui::empty_top(92.))).child(crate::ui::empty_art("exploded-views-empty", crate::assets::icon("exploded-views-empty", 170., cx))))
                     .child(
@@ -3258,9 +3242,9 @@ impl AssemblyView {
                         .map(|d| crate::ui_script::mark(d, || format!("panel_row:{name}")))
                         .h(px(crate::ui::row_h()))
                         .border_l(px(5.))
-                        .border_color(if active { blue.into() } else { gpui_kit::transparent_black() })
+                        .border_color(if active && !noshape_ui::floating() { blue.into() } else { gpui_kit::transparent_black() })
                         // Live 819: the view in explode mode shows only blue text and the bar.
-                        .when(row_sel && !active, |d| d.bg(pal.accent_soft))
+                        .when(if noshape_ui::floating() { row_sel || active } else { row_sel && !active }, |d| d.bg(pal.accent_soft))
                         .when(!row_sel && !active, |d| d.hover(|d| d.bg(pal.row_hover)))
                         .map(noshape_ui::list_item)
                         .child(
@@ -3363,7 +3347,7 @@ impl AssemblyView {
                 let bar = |id: SharedString, _: &mut Context<Self>| {
                     div()
                         .id(id)
-                        .h(px(26.))
+                        .h(noshape_ui::md(26.))
                         // Live 801: a 7 px #b8b8b8 bar from 51 px in to 6 px
                         // short of the panel's right edge.
                         .pl(px(51.))
@@ -3457,7 +3441,7 @@ impl AssemblyView {
                                 }
                             })
                             .on_drag(ExplodeStepDrag { index: k, label }, |d, _, _, cx| cx.new(|_| d.clone()))
-                            .drag_over::<ExplodeStepDrag>(move |st, _, _, _| st.border_t_2().border_color(accent))
+                            .map(|d| noshape_ui::drops_above::<ExplodeStepDrag, _>(d, format!("ex-step-{i}-{k}"), move |st| st.border_t_2().border_color(accent)))
                             .on_drop(cx.listener(move |this, d: &ExplodeStepDrag, _, cx| this.move_explode_step(d.index, k, cx)))
 
                     );
@@ -3476,14 +3460,7 @@ impl AssemblyView {
                 if let Some((_, b)) = self.ui.explode_rb_drop.filter(|(v, _)| *v == i) {
                     let y = b as f32 * 26. - 1.;
                     steps = steps.child(
-                        div()
-                            .absolute()
-                            .top(px(y))
-                            .left(px(17.))
-                            .right(px(15.))
-                            .h(px(2.))
-                            .bg(blue)
-                            .child(div().absolute().left(px(-4.)).top(px(-4.)).size(px(10.)).rounded_full().border_2().border_color(blue).bg(rgb(0xcad8ed))),
+                        noshape_ui::drop_line(false, -y - 1., || div().absolute().top(px(y)).h(px(2.)).bg(blue).child(div().absolute().left(px(-4.)).top(px(-4.)).size(px(10.)).rounded_full().border_2().border_color(blue).bg(rgb(0xcad8ed)))),
                     );
                 }
                 let steps = steps
@@ -3517,7 +3494,7 @@ impl AssemblyView {
                 let has_rows = n > 0 || (active && upto >= n);
                 tree = tree.child(steps.when(has_rows, |d| {
                     d.child(div().absolute().left(px(16.)).top_0().bottom_0().w(px(1.)).bg(rgb(0xd7d7d7)))
-                        .child(div().absolute().left(px(12.)).bottom_0().w(px(9.)).h(px(1.)).bg(rgb(0xd7d7d7)))
+                        .child(noshape_ui::group_tick(div().absolute().left(px(12.)).bottom_0().w(px(9.)).h(px(1.)).bg(rgb(0xd7d7d7))))
                 }));
             }
             pane = pane.child(tree);
@@ -3526,7 +3503,7 @@ impl AssemblyView {
                 pane = pane.child(
                     // Live 801: 20 px in, 5 px from the right, 9 px under the tree; the
                     // info tokens #def1fb / #b2ddf6; the text on one line.
-                    div().ml(px(20.)).mr(px(5.)).mt(px(9.)).mb(px(14.)).pt(px(15.)).px(px(15.)).pb(px(31.)).rounded(noshape_ui::corner(4.)).border_1().border_color(rgb(0xb2ddf6)).bg(rgb(0xdef1fb)).text_size(px(13.33)).text_color(rgb(0x094174)).child(
+                    div().ml(px(noshape_ui::side_room(20.))).mr(px(noshape_ui::side_room(5.))).mt(px(9.)).mb(px(14.)).pt(px(15.)).px(px(15.)).pb(px(noshape_ui::padded_side(31., 15.))).rounded(noshape_ui::corner(4.)).border_1().border_color(rgb(0xb2ddf6)).bg(rgb(0xdef1fb)).text_size(px(13.33)).text_color(rgb(0x094174)).child(
                         v_flex()
                             .child(div().font_weight(noshape_ui::bold()).child("Build steps by dragging components"))
                             // Live 801: the body line at 12 px (one line in the panel).
@@ -3540,7 +3517,7 @@ impl AssemblyView {
         // Footer: [Add exploded view] (when views exist) and help.
         pane.child(
             h_flex()
-                .h(px(40.))
+                .h(noshape_ui::lg(40.))
                 .flex_none()
                 .border_t_1()
                 .border_color(pal.border)
@@ -3749,7 +3726,7 @@ impl AssemblyView {
                         })
                     });
                     // Live 06 s22: the underline 27 px in from the dialog's right edge (the label gives way), 3 px above the row's middle.
-                    body = body.child(h_flex().h(px(30.)).px(px(5.)).gap(px(6.)).child(div().flex_1().min_w_0().truncate().text_size(px(12.)).text_color(pal.text_muted).child(crate::ui::user_text(inp.name.clone()))).child(div().flex_none().w(px(153.)).mr(px(14.)).relative().top(px(-3.)).child(select)));
+                    body = body.child(h_flex().h(noshape_ui::md(30.)).px(noshape_ui::inset(5.)).gap(px(6.)).child(div().flex_1().min_w_0().truncate().text_size(px(12.)).text_color(pal.text_muted).child(crate::ui::user_text(inp.name.clone()))).child(div().flex_none().w(px(153.)).mr(noshape_ui::inset(14.)).relative().top(noshape_ui::inset(-3.)).child(select)));
                 }
                 ConfigInputKind::Checkbox { .. } => {
                     let cur = effective.0.get(&inp.id).is_some_and(|v| v == "true");
@@ -3788,9 +3765,9 @@ impl AssemblyView {
             h_flex()
                 .id(id)
                 .flex_none()
-                .h(px(40.))
-                .pl(px(4. + indent))
-                .child(div().w(px(70.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
+                .h(noshape_ui::lg(40.))
+                .pl(px(noshape_ui::side_room(4.) + indent))
+                .child(div().w(px(70.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
                     Some(img) => gpui_kit::img(img).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
                     None => crate::assets::icon(&icon_path(icon), 28., cx).into_any_element(),
                 }))
@@ -3799,14 +3776,14 @@ impl AssemblyView {
         let doc_name = self.doc.read(cx).name();
         let mut list = v_flex().id("cfg-list").flex_1().min_h_0().overflow_y_scroll().child(
             h_flex()
-                .h(px(40.))
-                .px(px(6.))
+                .h(noshape_ui::lg(40.))
+                .px(px(noshape_ui::side_room(6.)))
                 .child(
                     v_flex()
                         .flex_1()
                         .min_w_0()
                         .child(div().truncate().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).line_height(px(19.)).child(crate::ui::user_text(doc_name)))
-                        .child(h_flex().gap_1().opacity(0.5).text_size(px(12.)).line_height(px(16.)).child(crate::ui::glyph("branch", 10., pal.text)).child("Main")),
+                        .child(h_flex().gap_1().opacity(noshape_ui::muted(0.5)).text_size(px(12.)).line_height(px(16.)).child(crate::ui::glyph("branch", 10., pal.text)).child("Main")),
                 ),
         );
         if let Some(e) = &entry {
@@ -3816,7 +3793,7 @@ impl AssemblyView {
                 .id("cfg-caret")
                 .debug_selector(|| "cfg-caret".into())
                 .absolute()
-                .left(px(3.))
+                .left(px(noshape_ui::side_room(3.)))
                 .top(px(13.))
                 .cursor_pointer()
                 .child(crate::ui::glyph(if collapsed { "expander-right" } else { "expander-down" }, 14., pal.icon_tertiary))
@@ -3831,11 +3808,11 @@ impl AssemblyView {
                     .relative()
                     .child(caret)
                     .children(cfg_button)
-                    .child(div().w(px(4.))),
+                    .child(div().w(px(noshape_ui::side_room(4.)))),
             );
         }
         let generate = generate_shown.then(|| {
-            div().pl(px(48.)).py(px(4.)).child(
+            div().pl(px(noshape_ui::side_room(4.) + 44.)).py(px(4.)).child(
                 div()
                     .id("cfg-generate")
                     .debug_selector(|| "cfg-generate".into())
@@ -3863,7 +3840,7 @@ impl AssemblyView {
             )
         });
         if !collapsed {
-            list = list.child(div().pl(px(40.)).pr(px(8.)).child(body)).children(generate);
+            list = list.child(div().pl(px(noshape_ui::side_room(4.) + 36.)).pr(px(noshape_ui::side_room(8.))).child(body)).children(generate);
         }
         if let Some(e) = entry.as_ref().filter(|_| !collapsed) {
             for (k, part) in e.parts.iter().enumerate() {
@@ -3917,7 +3894,7 @@ impl AssemblyView {
                     ),
             )
             .child(list)
-            .child(h_flex().h(px(26.)).flex_none().justify_end().px(px(6.)).bg(pal.panel).border_t_1().border_color(pal.border).child(div().id("cfg-help").track_focus(&help_focus).size(px(14.)).rounded_full().map(|d| noshape_ui::focus_ring(d, &help_focus, noshape_ui::shadow_ring(gpui_kit::rgb(0x1651b0), 1.5))).flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))))
+            .child(h_flex().h(noshape_ui::md(26.)).flex_none().justify_end().px(px(noshape_ui::side_room(6.))).bg(pal.panel).border_t_1().border_color(pal.border).map(noshape_ui::page_foot).child(div().id("cfg-help").track_focus(&help_focus).size(px(14.)).rounded_full().map(|d| noshape_ui::focus_ring(d, &help_focus, noshape_ui::shadow_ring(gpui_kit::rgb(0x1651b0), 1.5))).flex().items_center().justify_center().text_size(px(10.)).font_weight(noshape_ui::bold()).child(crate::ui::glyph("help-dot", 15.6, crate::theme::help_dot(0x999999)))))
             .into_any_element()
     }
 
@@ -4020,12 +3997,9 @@ impl AssemblyView {
                     .child(
                         div()
                             .id(SharedString::from(format!("rep-x-{}", id.0)))
-                            .px(px(5.))
-                            .text_size(px(16.67))
-                            .text_color(rgb(0x666666))
+                            .map(crate::os_ui::query_x)
                             .cursor_pointer()
                             .tooltip(crate::ui::tooltip(format!("Delete {n}")))
-                            .child("×")
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 cx.stop_propagation();
                                 this.toggle_replace_instance(id, cx);
@@ -4037,7 +4011,7 @@ impl AssemblyView {
         let replacement = s.replacement.as_ref().map(|(_, n)| n.clone());
         let field = h_flex()
             .id("rep-component")
-            .mx(px(3.))
+            .mx(noshape_ui::inset(3.))
             .h(px(28.))
             .px(px(5.))
             .gap(px(4.))
@@ -4062,12 +4036,11 @@ impl AssemblyView {
             .id("rep-dialog")
             .occlude()
             .child(crate::ui::panel_probe("asm-replace"))
-            .w(px(220.))
             .bg(pal.dialog_bg)
-            .map(noshape_ui::form_edge)
+            .map(|d| noshape_ui::narrow_form(d, 220.))
             .text_color(pal.text)
             .child(
-                noshape_ui::form_header()
+                noshape_ui::narrow_header()
                     .child(crate::ui::panel_title("asm-replace", div().flex_1().text_color(if missing { red } else { pal.text }).child("Replace instance")))
                     .child(
                         div()
@@ -4086,7 +4059,7 @@ impl AssemblyView {
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_replace(cx))),
                     ),
             )
-            .child(div().mx(px(3.)).mt(px(5.)).mb(px(4.)).child(crate::os_ui::query_box("rep-instances", "Instances to replace", !picking, entries)))
+            .child(div().mx(noshape_ui::inset(3.)).mt(px(5.)).mb(px(4.)).child(crate::os_ui::query_box("rep-instances", "Instances to replace", !picking, entries)))
             .child(field)
             .child(crate::os_ui::checkbox("rep-all", "Replace all instances", all).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(s) = &mut this.replace_panel {
@@ -4097,7 +4070,7 @@ impl AssemblyView {
                 this.ui.checkbox_focus = Some("Replace all instances");
                 cx.notify();
             })))
-            .child(h_flex().h(px(22.)).px(px(4.)).justify_end().child(super::props::help_dot()));
+            .child(h_flex().h(px(22.)).px(noshape_ui::inset(4.)).justify_end().child(super::props::help_dot()));
         if !picking {
             return dialog.into_any_element();
         }
@@ -4134,7 +4107,7 @@ impl Render for ExplodeRollbackDrag {
         div().pl((self.grab.x - px(50.)).max(px(0.))).pt((self.grab.y - px(15.)).max(px(0.))).child(
         div()
             .w(px(100.))
-            .h(px(31.))
+            .h(noshape_ui::md(31.))
             .flex()
             .items_center()
             .justify_center()
@@ -4883,12 +4856,9 @@ impl AssemblyView {
                 .child(
                     div()
                         .id(SharedString::from(format!("{id}-x")))
-                        .px(px(5.))
-                        .text_size(px(16.67))
-                        .text_color(rgb(0x666666))
+                        .map(crate::os_ui::query_x)
                         .cursor_pointer()
                         .tooltip(crate::ui::tooltip(format!("Delete {label}")))
-                        .child("×")
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             cx.stop_propagation();
                             if let Some(s) = &mut this.step_edit {
@@ -4922,13 +4892,14 @@ impl AssemblyView {
         let view = cx.entity();
         let kind_select = div()
             .id("se-kind")
-            .w(px(194.))
+            .w(noshape_ui::row_width(194.))
             .h(px(26.))
             .px(px(6.))
             .flex()
             .items_center()
             .border_b_1()
             .border_color(pal.border)
+            .map(noshape_ui::input_box)
             .cursor_pointer()
             // Live (explode-step-dialog-edit).
             .tooltip(crate::ui::tooltip("Explode step type"))
@@ -4958,7 +4929,7 @@ impl AssemblyView {
             });
         let mut body = v_flex()
             .child(crate::ui_script::mark(div().py(px(1.5)).child(kind_select), move || format!("dropdown:{}", if rotation { "Rotation" } else { "Translation" })))
-            .child(div().mx(px(3.)).my(px(4.)).child(crate::os_ui::query_box("se-instances", "Instances", active == 0, inst_rows).on_click(Self::step_edit_activate(0, cx))))
+            .child(div().mx(noshape_ui::inset(3.)).my(px(4.)).child(crate::os_ui::query_box("se-instances", "Instances", active == 0, inst_rows).on_click(Self::step_edit_activate(0, cx))))
             .child(crate::os_ui::param_checkbox("se-specify", if rotation { "Specify axis" } else { "Specify direction" }, specify).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(s) = &mut this.step_edit {
                     s.specify = !s.specify;
@@ -4979,7 +4950,8 @@ impl AssemblyView {
                 .items_center()
                 .justify_center()
                 .cursor_pointer()
-                .hover(|d| d.bg(pal.panel_hover))
+                .when(!noshape_ui::floating(), |d| d.hover(|d| d.bg(pal.panel_hover)))
+                .map(|d| noshape_ui::pane_flip(d, flipped))
                 .tooltip(crate::ui::tooltip("Opposite direction"))
                 .child(crate::assets::icon(if flipped { "flip-direction" } else { "flip-direction-opposite" }, 19., cx))
                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -4991,7 +4963,7 @@ impl AssemblyView {
                     this.reapply_display(cx);
                 }));
             let query = crate::os_ui::query_box("se-direction", if rotation { "Axis" } else { "Direction" }, active == 1, dir_rows).on_click(Self::step_edit_activate(1, cx));
-            body = body.child(h_flex().mx(px(3.)).my(px(4.)).child(div().flex_1().min_w_0().child(query)).child(crate::ui_script::mark_first(flip, || "button:Opposite direction".into())));
+            body = body.child(h_flex().mx(noshape_ui::inset(3.)).my(px(4.)).child(div().flex_1().min_w_0().child(query)).child(crate::ui_script::mark_first(flip, || "button:Opposite direction".into())));
         }
         body = body
             .child({
@@ -5009,17 +4981,16 @@ impl AssemblyView {
                 this.reapply_display(cx);
             })));
         if lines {
-            body = body.child(div().mx(px(3.)).my(px(4.)).child(crate::os_ui::query_box("se-line-refs", "Edges, vertices, or faces", active == 2, line_rows).on_click(Self::step_edit_activate(2, cx))));
+            body = body.child(div().mx(noshape_ui::inset(3.)).my(px(4.)).child(crate::os_ui::query_box("se-line-refs", "Edges, vertices, or faces", active == 2, line_rows).on_click(Self::step_edit_activate(2, cx))));
         }
         v_flex()
             .id("se-dialog")
             .occlude()
-            .w(px(220.))
             .bg(pal.dialog_bg)
-            .map(noshape_ui::form_edge)
+            .map(|d| noshape_ui::narrow_form(d, 220.))
             .text_color(pal.text)
             .child(
-                noshape_ui::form_header()
+                noshape_ui::narrow_header()
                     .child(div().flex_1().text_color(if invalid { red } else { pal.text }).map(|d| if s.named { d.child(crate::ui::user_text(title)) } else { d.child(title) }))
                     .child(
                         div()
@@ -5039,7 +5010,7 @@ impl AssemblyView {
                     ),
             )
             .child(body.pb(px(2.)))
-            .child(h_flex().h(px(22.)).px(px(4.)).justify_end().child(super::props::help_dot()))
+            .child(h_flex().h(px(22.)).px(noshape_ui::inset(4.)).justify_end().child(super::props::help_dot()))
             .into_any_element()
     }
 
@@ -5218,12 +5189,12 @@ impl AssemblyView {
             list = list.child(
                 h_flex()
                     .id(SharedString::from(format!("ins-other-sort-{ix}-{k}")))
-                    .h(px(27.))
+                    .h(noshape_ui::md(27.))
                     .text_size(px(14.))
                     .text_color(rgb(0x555555))
                     .cursor_pointer()
                     .when(on, |d| d.bg(noshape_ui::chosen(rgb(0xb2ddf6))))
-                    .map(noshape_ui::list_item)
+                    .map(noshape_ui::menu_row)
                     .when(!on, |d| d.hover(|d| d.bg(pal.row_hover)))
                     .child(div().w(px(28.)).flex_none().flex().justify_center().children(on.then(|| crate::assets::icon(&icon_path("menu-check"), 14., cx))))
                     .child(label)
@@ -5234,7 +5205,7 @@ impl AssemblyView {
                     })),
             );
         }
-        deferred(anchored().position(point(b.right() - w, b.bottom() + px(1.))).child(list)).with_priority(1).into_any_element()
+        deferred(anchored().position(point(b.right() - w, b.bottom() + noshape_ui::menu_gap(1.))).child(list)).with_priority(1).into_any_element()
     }
 
     /// Row `k` of section `ix`'s Sort menu (0 Folders, 1 Documents): that sort, remembered; the menu closes.
@@ -5370,7 +5341,7 @@ impl AssemblyView {
         Some(
             h_flex()
                 .pt(px(6.))
-                .px(px(6.))
+                .px(px(noshape_ui::side_room(6.)))
                 .pb(px(6.))
                 .gap(px(6.))
                 .child(
@@ -5378,7 +5349,7 @@ impl AssemblyView {
                         .relative()
                         .flex_1()
                         .min_w_0()
-                        .child(crate::ui_script::mark(div().child(crate::ui::input_with_placeholder(st, ph, cx).h(px(30.)).text_size(px(12.)).pl(px(5.)).when(!st.read(cx).value().is_empty(), |i| i.suffix(insert_search_clear(cx)))), move || format!("field:{ph}"))),
+                        .child(crate::ui_script::mark(div().child(crate::ui::input_with_placeholder(st, ph, cx).h(px(30.)).text_size(px(12.)).pl(px(5.)).map(noshape_ui::input_box).when(!st.read(cx).value().is_empty(), |i| i.suffix(insert_search_clear(cx)))), move || format!("field:{ph}"))),
                 )
                 .children(sort)
                 .children(menu)
@@ -5448,7 +5419,7 @@ impl AssemblyView {
         let has_text = self.ui.insert_url.as_ref().is_some_and(|s| !s.read(cx).value().trim().is_empty());
         let header_btn = |id: &'static str, icon: &'static str, tip: SharedString| {
             // Live 611: dark `#333` home and ‹ (back) glyphs.
-            div().id(id).size(px(30.)).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.control)).cursor_pointer().hover(|d| d.bg(rgb(0xeaeaea))).tooltip(crate::ui::tooltip(tip)).child(crate::ui::glyph(icon, if icon == "ui-chevron-left" { 16. } else { 20. }, rgb(0x333333)))
+            div().id(id).size(noshape_ui::md(30.)).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.control)).cursor_pointer().hover(|d| d.bg(rgb(0xeaeaea))).tooltip(crate::ui::tooltip(tip)).child(crate::ui::glyph(icon, if icon == "ui-chevron-left" { 16. } else { 20. }, rgb(0x333333)))
         };
         // The opened document: home · ‹ · name / ⑂ version, Create version…,
         // Version graph; Part Studios | Assemblies; search; tree.
@@ -5468,14 +5439,14 @@ impl AssemblyView {
                     .border_color(rgb(0xaaaaaa))
                     .cursor_pointer()
                     .when(on, |d| d.bg(rgb(0xeaeaea)))
-                    .hover(|d| d.bg(pal.panel_hover))
-                    .map(noshape_ui::pane_button)
+                    .when(!on || !noshape_ui::floating(), |d| d.hover(|d| d.bg(pal.panel_hover)))
+                    .map(|d| noshape_ui::pane_switch(d, on))
                     .child(crate::assets::icon(&icon_path(icon), 20., cx))
                     .tooltip(crate::ui::tooltip(tip))
             };
             col = col.child(
                 h_flex()
-                    .h(px(40.))
+                    .h(noshape_ui::lg(40.))
                     .pl(px(5.))
                     .pr(px(5.))
                     .joined().gap(px(3.))
@@ -5488,7 +5459,7 @@ impl AssemblyView {
                             .flex_1()
                             .min_w_0()
                             .child(div().truncate().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).line_height(px(19.)).text_color(pal.text).child(crate::ui::user_text(d.name.clone())))
-                            .child(h_flex().gap_1().opacity(0.5).text_size(px(12.)).line_height(px(16.)).child(crate::ui::glyph("branch", 10., pal.text)).child(crate::ui::user_text(version))),
+                            .child(h_flex().gap_1().opacity(noshape_ui::muted(0.5)).text_size(px(12.)).line_height(px(16.)).child(crate::ui::glyph("branch", 10., pal.text)).child(crate::ui::user_text(version))),
                     )
                     .child(square("ins-other-released", "legend-release", "View released items", d.released_view, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(d) = &mut this.ui.insert_other_doc {
@@ -5518,7 +5489,7 @@ impl AssemblyView {
                 // a 2 px line, the first version's dot over a root tick.
                 let legend_row = |a: (&'static str, &'static str), b: (&'static str, &'static str), cx: &App| {
                     let item = |(icon, label): (&'static str, &'static str), cx: &App| h_flex().gap(px(2.)).child(crate::assets::icon(&icon_path(icon), 16., cx)).child(label);
-                    h_flex().h(px(40.)).pl(px(4.)).gap(px(4.)).text_size(px(11.)).text_color(pal.text).border_b_1().border_color(noshape_ui::rule(rgb(0xeeeeee))).child(item(a, cx)).child(item(b, cx))
+                    h_flex().h(noshape_ui::lg(40.)).pl(px(4.)).gap(px(4.)).text_size(px(11.)).text_color(pal.text).border_b_1().border_color(noshape_ui::rule(rgb(0xeeeeee))).child(item(a, cx)).child(item(b, cx))
                 };
                 col = col
                     .child(legend_row(("legend-workspace", "Workspace"), ("legend-version", "Version"), cx))
@@ -5541,14 +5512,14 @@ impl AssemblyView {
                         .when(root, |d| d.child(div().debug_selector(|| "ins-other-root".into()).absolute().left(px(64.)).w(px(12.)).top(px(25.)).h(px(2.)).bg(blue)))
                         .child(dot)
                 };
-                col = col.child(h_flex().h(px(36.)).child(node(true, d.versions.is_empty(), false, 0)).child(div().flex_1().text_size(px(13.33)).italic().text_color(rgb(0x999999)).child("Main")));
+                col = col.child(h_flex().h(noshape_ui::md(36.)).child(node(true, d.versions.is_empty(), false, 0)).child(div().flex_1().text_size(px(13.33)).italic().text_color(rgb(0x999999)).child("Main")));
                 let n = d.versions.len();
                 for (i, v) in d.versions.iter().enumerate() {
                     let on = i == d.version;
                     col = col.child(
                         h_flex()
                             .id(SharedString::from(format!("ins-other-v-{i}")))
-                            .h(px(36.))
+                            .h(noshape_ui::md(36.))
                             .cursor_pointer()
                             .when(on, |r| r.bg(noshape_ui::chosen(rgb(0xb2ddf6))))
                             .map(noshape_ui::list_item)
@@ -5574,7 +5545,7 @@ impl AssemblyView {
                 div()
                     .id(id)
                     .w(px(150.))
-                    .h(px(32.))
+                    .h(noshape_ui::md(32.))
                     .flex()
                     .items_center()
                     .justify_center()
@@ -5589,7 +5560,7 @@ impl AssemblyView {
                         cx.notify();
                     }))
             };
-            col = col.child(h_flex().h(px(32.)).border_b_1().border_color(noshape_ui::rule(rgb(0xeeeeee))).map(noshape_ui::page_tabs).child(dtab("ins-other-ps", "Part Studios", 0, cx)).child(dtab("ins-other-asm", "Assemblies", 1, cx)));
+            col = col.child(h_flex().h(noshape_ui::md(32.)).border_b_1().border_color(noshape_ui::rule(rgb(0xeeeeee))).map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(0.))).child(dtab("ins-other-ps", "Part Studios", 0, cx)).child(dtab("ins-other-asm", "Assemblies", 1, cx)));
             if let Some(b) = self.insert_search_box(cx) {
                 col = col.child(b);
             }
@@ -5618,12 +5589,12 @@ impl AssemblyView {
                 };
                 col = col.child(
                     h_flex()
-                        .h(px(42.))
+                        .h(noshape_ui::lg(42.))
                         .p(px(6.))
                         .joined()
                         .gap(px(6.))
                         .border_b_1()
-                        .border_color(pal.border)
+                        .border_color(noshape_ui::rule(pal.border))
                         .child(toggle("ins-other-f-parts", "part", "Parts", fp, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.insert_filter.0 = !this.ui.insert_filter.0;
                             cx.notify();
@@ -5678,7 +5649,7 @@ impl AssemblyView {
             let desc = self.ui.insert_memory.as_ref().is_some_and(|m| m.current_desc);
             let tabs = sort_by_name(d.tabs.iter().filter(|t| t.2 == (tab == 1) && (query.is_empty() || t.1.to_lowercase().contains(&query))).cloned().collect(), |t| &t.1, desc);
             if tabs.is_empty() {
-                col = col.child(div().pl(px(10.)).h(px(28.)).flex().items_center().text_size(px(12.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(if tab == 0 { "No Part Studios available." } else { "No Assemblies available." }));
+                col = col.child(div().pl(px(10.)).h(noshape_ui::md(28.)).flex().items_center().text_size(px(12.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(if tab == 0 { "No Part Studios available." } else { "No Assemblies available." }));
             }
             // Pictures of the shown Part Studios and their parts (as the
             // Current document tab's), rendered in the background.
@@ -5696,13 +5667,13 @@ impl AssemblyView {
                     .id(id)
                     .debug_selector(move || selector)
                     .flex_none()
-                    .h(px(40.))
+                    .h(noshape_ui::lg(40.))
                     .pl(px(4. + indent))
                     .cursor_pointer()
                     .map(noshape_ui::list_item)
                     .hover(|d| d.bg(pal.row_hover))
                     .child(div().w(px(14.)).h_full().flex_none().flex().items_center().children(expander))
-                    .child(div().w(px(70.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
+                    .child(div().w(px(70.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
                         Some(img) => gpui_kit::img(img).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
                         None => crate::assets::icon(&icon_path(icon), 28., cx).into_any_element(),
                     }))
@@ -5755,10 +5726,10 @@ impl AssemblyView {
         // and the 🔍 button.
         col = col.child(
             h_flex()
-                .h(px(39.))
+                .h(noshape_ui::lg(39.))
                 .pt(px(6.))
                 .px(px(6.))
-                .child(div().id("ins-doc-filters").w(px(32.)).h(px(30.)).flex_none().flex().items_center().justify_center().child(crate::ui::glyph("filter", 20., if searching { blue } else { rgb(0x666666) })).tooltip(crate::ui::tooltip("Show advanced search options")))
+                .child(div().id("ins-doc-filters").w(px(32.)).h(noshape_ui::md(30.)).flex_none().flex().items_center().justify_center().child(crate::ui::glyph("filter", 20., if searching { blue } else { rgb(0x666666) })).tooltip(crate::ui::tooltip("Show advanced search options")))
                 .child(
                     div()
                         .id("ins-doc-url")
@@ -5805,7 +5776,7 @@ impl AssemblyView {
                         .id(SharedString::from(format!("ins-other-cat-{i}")))
                         // Live 610: the list starts 9 px lower.
                         .when(i == 0, |d| d.mt(px(9.)))
-                        .h(px(32.))
+                        .h(noshape_ui::md(32.))
                         .pl(px(16.))
                         .gap(px(6.))
                         .cursor_pointer()
@@ -5830,7 +5801,7 @@ impl AssemblyView {
         if let Some(c) = cat {
             col = col.child(
                 h_flex()
-                    .h(px(36.))
+                    .h(noshape_ui::md(36.))
                     .pl(px(2.))
                     .joined()
                     .gap(px(3.))
@@ -5867,7 +5838,7 @@ impl AssemblyView {
         let section = |ix: usize, title: &'static str, icon: AnyElement, cx: &mut Context<Self>| {
             let probe = self.ui.insert_sort_anchor[ix].clone();
             h_flex()
-                .h(px(36.))
+                .h(noshape_ui::md(36.))
                 .pl(px(8.))
                 .pr(px(6.))
                 .joined()
@@ -5936,12 +5907,12 @@ impl AssemblyView {
                 col = col.child(
                     h_flex()
                         .id(SharedString::from(format!("ins-other-dir-{i}")))
-                        .h(px(52.))
+                        .h(noshape_ui::xl(52.))
                         .pl(px(2.))
                         .cursor_pointer()
                         .map(noshape_ui::list_item)
                         .hover(|d| d.bg(pal.panel_hover))
-                        .child(div().w(px(74.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(crate::ui::glyph("folder", 28., rgb(0x999999))))
+                        .child(div().w(px(74.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(crate::ui::glyph("folder", 28., rgb(0x999999))))
                         .child(div().flex_1().min_w_0().truncate().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).text_color(pal.text).child(crate::ui::user_text(name)))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             this.ui.insert_other_dir = Some(dir.clone());
@@ -5960,7 +5931,7 @@ impl AssemblyView {
             col = col.child(self.render_insert_sort_menu(ix, &memory, cx));
         }
         if docs.is_empty() && !loading && !(q.is_none() && closed[1]) {
-            col = col.child(noshape_ui::empty_line(div().pl(px(10.)).h(px(28.)).flex().items_center().text_size(px(12.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text)).child("No documents found"));
+            col = col.child(noshape_ui::empty_line(div().pl(px(10.)).h(noshape_ui::md(28.)).flex().items_center().text_size(px(12.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text)).child("No documents found"));
         }
         for (i, d) in docs.into_iter().enumerate() {
             let path = d.path.clone();
@@ -5982,7 +5953,7 @@ impl AssemblyView {
             col = col.child(crate::ui_script::mark(
                 h_flex()
                     .id(SharedString::from(format!("ins-other-doc-{i}")))
-                    .h(px(52.))
+                    .h(noshape_ui::xl(52.))
                     .pl(px(2.))
                     .cursor_pointer()
                     .map(noshape_ui::list_item)
@@ -5991,13 +5962,13 @@ impl AssemblyView {
                         Some(v) => format!("{} -- {v}", d.name),
                         None => d.name.clone(),
                     }))
-                    .child(div().w(px(74.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(thumb))
+                    .child(div().w(px(74.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(thumb))
                     .child(
                         v_flex()
                             .flex_1()
                             .min_w_0()
                             .child(div().truncate().text_size(px(14.67)).font_weight(FontWeight::MEDIUM).line_height(px(19.)).text_color(pal.text).child(name_el))
-                            .children(version.map(|v| div().opacity(0.5).text_size(px(12.)).line_height(px(16.)).text_color(pal.text).child(v))),
+                            .children(version.map(|v| div().opacity(noshape_ui::muted(0.5)).text_size(px(12.)).line_height(px(16.)).text_color(pal.text).child(v))),
                     )
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.pick_other_document(path.clone(), cx))),
                 move || format!("list_row:{row_name}"),
@@ -6014,7 +5985,7 @@ impl AssemblyView {
         let query = self.ui.insert_query.trim().to_lowercase();
         let items: Vec<_> = d.released.iter().filter(|r| r.assembly == (tab == 1) && (query.is_empty() || r.name.to_lowercase().contains(&query))).cloned().collect();
         if items.is_empty() {
-            col = col.child(div().pl(px(10.)).h(px(28.)).flex().items_center().text_size(px(12.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(if tab == 0 { "No Part Studios found." } else { "No Assemblies found." }));
+            col = col.child(div().pl(px(10.)).h(noshape_ui::md(28.)).flex().items_center().text_size(px(12.)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).child(if tab == 0 { "No Part Studios found." } else { "No Assemblies found." }));
         }
         for (i, r) in items.into_iter().enumerate() {
             let key = crate::derived::ExternalRef { path: d.path.clone(), microversion: r.microversion, tab: r.tab.to_string() }.key();
@@ -6028,14 +5999,14 @@ impl AssemblyView {
                     .id(SharedString::from(format!("ins-other-r-{i}")))
                     .debug_selector(move || selector)
                     .flex_none()
-                    .h(px(40.))
+                    .h(noshape_ui::lg(40.))
                     .pl(px(4.))
                     .pr(px(8.))
                     .gap(px(4.))
                     .cursor_pointer()
                     .map(noshape_ui::list_item)
                     .hover(|d| d.bg(pal.row_hover))
-                    .child(div().w(px(70.)).h(px(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
+                    .child(div().w(px(70.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
                         Some(img) => gpui_kit::img(img).w(px(70.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
                         None => crate::assets::icon(&icon_path(if r.assembly { "sub-assembly" } else { "part" }), 28., cx).into_any_element(),
                     }))
@@ -6153,6 +6124,11 @@ fn canon_dir(p: &std::path::Path) -> std::path::PathBuf {
     p.canonicalize().unwrap_or_else(|_| p.to_path_buf())
 }
 
+/// A pattern among the instances. Classic: lower than their rows, as live; elsewhere one of them.
+fn pattern_row<E: Styled>(row: E) -> E {
+    if noshape_ui::floating() { crate::ui::list_band(row).text_size(px(crate::ui::ROW_TEXT)) } else { row }
+}
+
 /// A Derived row of live's Mirror strategy still waiting for Update (the
 /// dialog's Mirror strategy… and title are red until then).
 /// A pattern row's icon, with the red "!" disc at its lower right while it is in error (live 62, in-933; as a mate's).
@@ -6160,8 +6136,9 @@ fn pattern_icon(icon: &'static str, error: bool, cx: &App) -> AnyElement {
     div()
         .flex_none()
         .relative()
+        .map(|d| noshape_ui::mark_room(d, 5.))
         .child(svg().path(icon_path(icon)).size_3p5().text_color(p().text_muted))
-        .when(error, |d| d.child(div().absolute().right(px(-4.)).bottom(px(-4.)).child(crate::assets::icon(&icon_path("error"), 10., cx))))
+        .when(error, |d| d.child(crate::ui::error_mark(3., cx)))
         .into_any_element()
 }
 
@@ -6226,17 +6203,13 @@ pub(super) fn sort_folders(dirs: &mut [std::path::PathBuf], sort: noshape_ops::p
 
 /// Insert's search clear: a round grey ⊗ (live2 asm-dialogs-1119 ins-s), "Clear search".
 fn insert_search_clear(cx: &mut Context<AssemblyView>) -> Stateful<Div> {
-    div()
-        .id("ins-search-clear")
-        .size(px(14.))
-        .flex_none()
-        .rounded_full()
-        .bg(gpui_kit::rgb(0xc8c8c8))
-        .flex()
-        .items_center()
-        .justify_center()
-        .cursor_pointer()
-        .child(crate::ui::glyph("ui-clear", 7., gpui_kit::rgb(0xffffff)))
+    let cell = div().id("ins-search-clear").flex_none().cursor_pointer();
+    let cell = if noshape_ui::floating() {
+        crate::os_ui::query_x(cell)
+    } else {
+        cell.size(px(14.)).rounded_full().bg(gpui_kit::rgb(0xc8c8c8)).flex().items_center().justify_center().child(crate::ui::glyph("ui-clear", 7., gpui_kit::rgb(0xffffff)))
+    };
+    cell
         .tooltip(crate::ui::tooltip("Clear search"))
         .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
             if let Some(st) = this.ui.insert_search.clone() {

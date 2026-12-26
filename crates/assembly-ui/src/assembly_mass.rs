@@ -286,7 +286,7 @@ impl AssemblyView {
                 .mt(px(5.))
                 .mb(px(0.))
                 .child(noshape_ui::measure_picks_name(empty).h_auto().when(empty, |d| d.pt(px(6.)).pb(px(5.)).line_height(px(13.33))).child(label.to_string()))
-                .children(items.into_iter().map(|t| noshape_ui::measure_pick(div(), 0).pr(px(6.)).when(invalid, |d| d.text_color(pal.text_invalid)).child(div().flex_1().truncate().child(t)).child(div().px(px(5.)).text_size(px(16.67)).text_color(rgb(0x666666)).child("×"))))
+                .children(items.into_iter().map(|t| noshape_ui::measure_pick(div(), 0).pr(px(6.)).when(invalid, |d| d.text_color(pal.text_invalid)).child(div().flex_1().truncate().child(t)).child(div().px(px(5.)).text_size(px(16.67)).text_color(rgb(0x666666)).map(noshape_ui::take_out))))
         };
         let value = |v: String| noshape_ui::measure_result(div().flex_1().mr(side(5.))).text_color(pal.text).child(v);
         let value_row = |label: &'static str, v: String| h_flex().h(noshape_ui::measure_tall(28.)).child(noshape_ui::measure_name(div()).pl(side(5.)).pr(px(5.)).child(label)).child(value(v));
@@ -305,7 +305,7 @@ impl AssemblyView {
                 .text_size(noshape_ui::measure_text())
                 .text_color(pal.text_muted)
                 .when(!enabled, |d| d.tooltip(crate::ui::tooltip("Override")))
-                .child(div().size(px(12.)).rounded(px(3.)).when(enabled, |d| d.bg(rgb(0xffffff)).border_1().border_color(rgb(0x888888))).when(!enabled, |d| d.bg(rgb(0x999999))).map(|d| if enabled { noshape_ui::check_frame(d, false) } else { d }))
+                .child(div().size(px(12.)).rounded(px(3.)).when(enabled, |d| d.bg(rgb(0xffffff)).border_1().border_color(rgb(0x888888))).when(!enabled, |d| d.bg(rgb(0x999999))).map(|d| if enabled { noshape_ui::check_frame(d, false) } else { noshape_ui::check_locked(d, false) }))
                 .child("Override")
         };
         // Live 737: a grey letter (14 px) with the axis-coloured arrow.
@@ -498,7 +498,7 @@ impl AssemblyView {
                 // Live: two 22 px help rows, the ? in the lower one.
                 .child(body.pb(px(4.)))
                 .child(div().h(px(22.)))
-                .child(h_flex().h(px(22.)).px(px(4.)).justify_end().child(help))
+                .child(h_flex().h(px(22.)).px(px(noshape_ui::side_room(4.))).justify_end().child(help))
                 .into_any_element(),
         ];
         let warning_shown = missing && !warning_closed && !overriding;
@@ -613,12 +613,11 @@ impl AssemblyView {
             v_flex()
                 .id("azebra-dialog")
                 .occlude()
-                .w(px(220.))
                 .bg(pal.dialog_bg)
-                .map(noshape_ui::form_edge)
+                .map(|d| noshape_ui::narrow_form(d, 220.))
                 .text_color(pal.text)
                 .child(
-                    noshape_ui::form_header()
+                    noshape_ui::narrow_header()
                         .child(div().flex_1().child("Zebra stripes"))
                         .child(
                             div()
@@ -640,7 +639,7 @@ impl AssemblyView {
                 .child(crate::os_ui::param_row_plain("Stripe count", d.stripes.clone()))
                 .child(check("azebra-flip", "Flip stripes", flip, |s| s.flip = !s.flip, cx))
                 .child(check("azebra-edges", "Show edges", edges, |s| s.show_edges = !s.show_edges, cx))
-                .child(h_flex().h(px(22.)).px(px(4.)).justify_end().child(super::props::help_dot()))
+                .child(h_flex().h(px(22.)).px(noshape_ui::inset(4.)).justify_end().child(super::props::help_dot()))
                 .into_any_element(),
         )
     }
