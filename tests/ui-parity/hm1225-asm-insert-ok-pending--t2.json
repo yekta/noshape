@@ -1,0 +1,31 @@
+{
+ "name": "hm1225-asm-insert-ok-pending--t2",
+ "about": "Insert (I), click Part 1 (it follows the pointer), \u2713: it stays at its Part Studio position, not at the pointer. (recorded again, ASM-TAKES-1223)",
+ "area": "asm",
+ "source": "asm 11-13: live's feel mates insert_dialog (Escape and \u2713 with an instance on the pointer)",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "key",
+   "key": "i"
+  },
+  {
+   "do": "click",
+   "on": {
+    "list_row": "Part 1"
+   }
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  }
+ ]
+}

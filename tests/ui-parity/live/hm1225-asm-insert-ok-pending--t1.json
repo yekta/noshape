@@ -1,0 +1,1479 @@
+{
+ "scenario": "hm1225-asm-insert-ok-pending--t1",
+ "recorded": "2026-12-26T08:50:53.105Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
+ },
+ "live": {
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "ca62bc5cc45aaa2cdbf9b2ce",
+  "start": "two-blocks",
+  "startElement": "676edadd6e71f3ef597cc009",
+  "runner": "live2 .nstate-uip-2.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "start two-blocks asm",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-instance"
+    },
+    {
+     "name": "Origin",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Part 1 <1>",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-instance"
+    },
+    {
+     "name": "Part 2 <1>",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-instance"
+    },
+    {
+     "name": "Mate features (0)",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-folder"
+    }
+   ],
+   "rollbackAfter": null
+  },
+  "parts": [],
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "assembly": {
+   "instances": [
+    {
+     "name": "Part 2 <1>",
+     "fixed": false,
+     "transform": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "Part 1 <1>",
+     "fixed": true,
+     "transform": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "mates": []
+  },
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    36.83,
+    25.49,
+    6.34
+   ],
+   "eye_mm": [
+    63.812,
+    -21.243,
+    37.495
+   ],
+   "width_mm": 108.335,
+   "height_mm": 57.373,
+   "mmPerPixel": 0.064755,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "key",
+    "key": "i"
+   },
+   "ok": true,
+   "ti": 37838,
+   "pointer": {
+    "at": [
+     1000,
+     20
+    ],
+    "hover": [],
+    "element": "div.navbar-document-and-workspace-names.os-row"
+   },
+   "tdown": 37845,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "noshape ui parity lane2-1127",
+      "Part Studios",
+      "Assemblies",
+      "(Search Part Studios)",
+      "audit 1943 parts",
+      "audit 1990",
+      "block 1995",
+      "frames 1989 c1",
+      "frames 1989 c2",
+      "frames 1989 c3",
+      "frames 1989 c4",
+      "frames 1989 c5",
+      "hole 1987 A",
+      "live2 2233 case 1",
+      "live2 2233 case 2",
+      "live2 2233 case 3",
+      "live2 2233 case r6",
+      "live2 2233 case r10",
+      "live2 2233 case r50",
+      "Part Studio 1",
+      "Part Studio 1 Copy 1",
+      "Part Studio 1 Copy 2",
+      "q flat ops",
+      "Sketch audit 1969",
+      "start block",
+      "start block Copy 1",
+      "start block Copy 2"
+     ],
+     "fields": [
+      {
+       "label": "Name: A \u2192 Z",
+       "kind": "input",
+       "value": ""
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / Part Studio 1 Copy 1 / Part Studio 1 Copy 2 / q flat ops / Sket",
+      "inserted": 0,
+      "inputs": [
+       {
+        "placeholder": "Search Part Studios",
+        "value": ""
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 40298,
+   "te": 40298,
+   "shot": "hm1225-asm-insert-ok-pending--t1-s01.png"
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "click",
+    "on": {
+     "list_row": "Part 1"
+    }
+   },
+   "ok": true,
+   "ti": 40622,
+   "tdown": 40756,
+   "tmove": 40756,
+   "moves": 4,
+   "mt": [
+    40756,
+    40765,
+    40772,
+    40787,
+    40803,
+    40820,
+    40846,
+    40871,
+    40899,
+    40937,
+    40967,
+    41000,
+    41032,
+    41060,
+    41080,
+    41105,
+    41132,
+    41159,
+    41175,
+    41190,
+    41205,
+    41223,
+    41242,
+    41255,
+    41272,
+    41288,
+    41304,
+    41322,
+    41338,
+    41368,
+    41393,
+    41407,
+    41424,
+    41440,
+    41456,
+    41472,
+    41491,
+    41506,
+    41522,
+    41538,
+    41555,
+    41572,
+    41588,
+    41612,
+    41626,
+    41638,
+    41655,
+    41672,
+    41688,
+    41705,
+    41733,
+    41766,
+    41792,
+    41809,
+    41822,
+    41838,
+    41855,
+    41871,
+    41888,
+    41904,
+    41922,
+    41977,
+    41993,
+    42020,
+    42030,
+    42040,
+    42055,
+    45541,
+    45551,
+    45560,
+    45583,
+    45604,
+    45624,
+    45643,
+    45672,
+    45697,
+    45725,
+    45754,
+    45780,
+    45817,
+    45851,
+    45876,
+    45902,
+    48580,
+    48604,
+    48626,
+    48646,
+    48673,
+    48688,
+    48704,
+    48722,
+    48739,
+    48762,
+    48774,
+    48793,
+    48822,
+    48839,
+    48858,
+    48880,
+    48910,
+    48926,
+    48938,
+    48959,
+    48972,
+    49238
+   ],
+   "at": [
+    451,
+    380
+   ],
+   "atExact": [
+    451,
+    379.59375
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "noshape ui parity lane2-1127",
+      "Part Studios",
+      "Assemblies",
+      "start two-blocks",
+      "start two-blocks",
+      "Part 1",
+      "Part 2",
+      "start two-blocks-disc",
+      "Inserted: 1"
+     ],
+     "fields": [
+      {
+       "label": "Name: A \u2192 Z",
+       "kind": "input",
+       "value": "start two-blocks"
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / start two-blocks / Part 1 / Part 2 / start two-blocks-disc / Inserted: 1 / Undo to remove instances",
+      "inserted": 1,
+      "inputs": [
+       {
+        "placeholder": "Search Part Studios",
+        "value": "start two-blocks"
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "INSTANCE",
+       "owner": null,
+       "id": "Mg6S9S7bhM//T7Gc9"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm Copy 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 1 <2>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 51192,
+   "te": 51192,
+   "shot": "hm1225-asm-insert-ok-pending--t1-s02.png"
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "hover",
+    "on": {
+     "empty": true
+    }
+   },
+   "ok": true,
+   "ti": 51415,
+   "tmove": 51464,
+   "moves": 1,
+   "mt": [
+    51464,
+    51474,
+    51488,
+    51511,
+    51520,
+    51545,
+    51563,
+    51578,
+    51591,
+    51604,
+    51622,
+    51646,
+    51678,
+    51701,
+    51727,
+    51768,
+    51813,
+    51859,
+    51911,
+    51997,
+    52066,
+    52153,
+    52227,
+    52308,
+    52395,
+    52473,
+    52564,
+    52658,
+    52733,
+    52815,
+    52905,
+    52993,
+    53078,
+    53160,
+    53241,
+    53331,
+    53417,
+    53496,
+    53590,
+    53669,
+    53750,
+    53842,
+    53920,
+    53995,
+    54072,
+    54155,
+    54234,
+    54313,
+    54401,
+    54481,
+    54570,
+    54645,
+    54734,
+    54817,
+    54892,
+    54968,
+    55052,
+    55129,
+    55200,
+    55273,
+    55352,
+    55429,
+    55503,
+    55587,
+    55701,
+    55796,
+    55877,
+    55953,
+    56024,
+    56107,
+    56191,
+    56273,
+    56348,
+    56437,
+    56514,
+    56602,
+    56687,
+    56774,
+    56854,
+    56931,
+    57051,
+    57147,
+    57230,
+    57314,
+    57400,
+    57489,
+    57563,
+    57645,
+    57717,
+    57796,
+    57873,
+    57963,
+    58049,
+    58138,
+    58216,
+    58287,
+    58364,
+    58439,
+    58513,
+    58597,
+    58678,
+    58749,
+    58830,
+    58909,
+    59009,
+    59081,
+    59163,
+    59256,
+    59337,
+    59419,
+    59501,
+    59586,
+    59661,
+    59749,
+    59827,
+    59899,
+    59973,
+    60063,
+    60139,
+    60212,
+    60284,
+    60359,
+    60435,
+    60514,
+    60596,
+    60677
+   ],
+   "at": [
+    1560,
+    960
+   ],
+   "atExact": [
+    1560,
+    960
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Insert parts and assemblies",
+     "text": [
+      "Current document",
+      "Other documents",
+      "Standard content",
+      "noshape ui parity lane2-1127",
+      "Part Studios",
+      "Assemblies",
+      "start two-blocks",
+      "start two-blocks",
+      "Part 1",
+      "Part 2",
+      "start two-blocks-disc",
+      "Inserted: 1"
+     ],
+     "fields": [
+      {
+       "label": "Name: A \u2192 Z",
+       "kind": "input",
+       "value": "start two-blocks"
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "assembly-insert-dialog",
+      "title": "Insert parts and assemblies",
+      "text": "Insert parts and assemblies / Current document / Other documents / Standard content / noshape ui parity lane2-1127 / Main / Part Studios / Assemblies / start two-blocks / Part 1 / Part 2 / start two-blocks-disc / Inserted: 1 / Undo to remove instances",
+      "inserted": 1,
+      "inputs": [
+       {
+        "placeholder": "Search Part Studios",
+        "value": "start two-blocks"
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "INSTANCE",
+       "owner": null,
+       "id": "Mg6S9S7bhM//T7Gc9"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm Copy 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 1 <2>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        50.747398,
+        0,
+        1,
+        0,
+        8.585119,
+        0,
+        0,
+        1,
+        -28.391361,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      66.091,
+      -25.191,
+      40.128
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 63847,
+   "te": 63847,
+   "shot": "hm1225-asm-insert-ok-pending--t1-s03.png"
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    }
+   },
+   "ok": true,
+   "ti": 64092,
+   "tmove": 64143,
+   "moves": 2,
+   "mt": [
+    64143,
+    64153,
+    64171,
+    64190,
+    64210,
+    64239,
+    64289,
+    64332,
+    64393,
+    64471,
+    64545,
+    64620,
+    64697,
+    64770,
+    64838,
+    64911,
+    64985,
+    65056,
+    65127,
+    65200,
+    65285,
+    65370,
+    65445,
+    65526,
+    65597,
+    65680,
+    65774,
+    65858,
+    65940,
+    66028,
+    66122,
+    66211,
+    66296,
+    66382,
+    66472,
+    66583,
+    66687,
+    66800,
+    66915,
+    67011,
+    67116,
+    67201,
+    67282,
+    67364,
+    67450,
+    67560,
+    67644,
+    67727,
+    67806,
+    67888,
+    67967,
+    68053,
+    68128,
+    68212,
+    68292,
+    68392,
+    68483,
+    68566,
+    68652,
+    68741,
+    68823,
+    68912,
+    68995,
+    69075,
+    69157,
+    69240,
+    69320,
+    69399,
+    69481,
+    69573,
+    69663,
+    69737,
+    69837,
+    69940,
+    70021,
+    70099,
+    70187,
+    70269,
+    70348,
+    70429,
+    70512,
+    70610,
+    70728,
+    70845,
+    70938,
+    71055,
+    71140,
+    71253,
+    71344,
+    71434,
+    71551,
+    71639,
+    71728,
+    71815,
+    71901,
+    72000,
+    72090,
+    72202,
+    72341,
+    72427,
+    72525,
+    72614,
+    72700,
+    72824,
+    72961,
+    73080,
+    73185,
+    73288,
+    73374,
+    73465,
+    73561,
+    73666,
+    73755,
+    73860,
+    73952,
+    74068,
+    74152,
+    74240,
+    74331,
+    74422,
+    74512,
+    74633,
+    74735,
+    74834,
+    74941,
+    75029,
+    75120,
+    75235,
+    75334,
+    75450,
+    75549,
+    75646,
+    75758,
+    75847,
+    75911,
+    75935,
+    76021,
+    76291
+   ],
+   "tdown": 76291,
+   "at": [
+    504,
+    93
+   ],
+   "atExact": [
+    504,
+    93
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm Copy 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 1 <2>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 1 <2>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 78369,
+   "te": 78369,
+   "shot": "hm1225-asm-insert-ok-pending--t1-s04.png"
+  }
+ ],
+ "t0_epoch_ms": 1798275015634,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
+}
