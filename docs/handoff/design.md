@@ -2,7 +2,8 @@
 
 ## STATE 23:22 UTC (wins over everything below)
 
-- **Next cut = tag `design-cut` = `b71db0aae7`**: `6a34f169e6` + the camera menu as wide as its longest row + a menu with no room under or over its button stands beside it (`OsMenu::beside`, new look only) + a look change clears a mate dialog's lit row. chk.sh passed; **not compiled yet**.
+- **Corner rule (user, through the lead, 23:2x)**: an item is never rounder than 8, however high; the outer corner is inner + room only where two rounded shapes stand 8 px or less apart. The lead lands it from `lead-corners` (size.lg/xl = radius.md, `start.tile.folder-radius`, notices on radius.lg): **keep the lead's values in the rebase**. Mine so far: Create Drawing's tiles, the palette's field, the grey over a field, the sheet-insert button (`85f341fd1e`, in the cut). Still to look for: mine that build a corner from `size.lg/xl.radius` (`pane.rs` 22, 27), and dialogs, insert dialogs, properties in the pictures.
+- **Next cut = tag `design-cut` = `85f341fd1e`** (`b71db0aae7` + those corners): `6a34f169e6` + the camera menu as wide as its longest row + a menu with no room under or over its button stands beside it (`OsMenu::beside`, new look only) + a look change clears a mate dialog's lit row. chk.sh passed; **not compiled yet**.
 - Both waiting copies hold it (checksums compared): ymini2's (unit `design-ty3`, `ty3.log`; its script now runs app-core's tests and the `camera_menu` ones too) and spark's (unit `design-tyapp`, stands aside until about 01:50 by the lead's order).
 - After the app, unit `design-cut` takes the pictures and the Classic comparison (`cut/cut.out`). view-cube-iso is in both now, also at 1280 x 800 (`cut/tall/{light,dark}/view-cube-iso`).
 - In this cut, to tick in TICKETS once played: NEW-LOOK-CAMERA-MENU-CUT, NEW-LOOK-DARK-DIMENSION-BUTTON, NEW-LOOK-TALL-DIALOG-OVER-TABS, LOOK-SWITCH-ROW-HOVER-STAYS.
