@@ -1579,3 +1579,28 @@ fn a_dragged_chamfers_corner_goes_under_the_pointer() {
         }
     }
 }
+
+/// Live sc183-chamfer-drag s39: on a rectangle the corner goes as far as the pointer does, not under it.
+#[test]
+fn a_dragged_chamfer_on_a_rectangle_goes_as_far_as_the_pointer() {
+    let mut sk = Sketch::new();
+    let [o, b, c, d] = [v(0.0, 0.0), v(60.03, 0.0), v(60.03, 40.07), v(0.0, 40.07)].map(|p| sk.add_point(p));
+    sk.add_constraint(ConstraintKind::Fix { entity: o }).unwrap();
+    let [bottom, right, top, left] = [(o, b), (b, c), (c, d), (d, o)].map(|(p, q)| sk.add_line_between(p, q).unwrap());
+    for l in [bottom, top] {
+        sk.add_constraint(ConstraintKind::Horizontal { a: l, b: None }).unwrap();
+    }
+    for l in [right, left] {
+        sk.add_constraint(ConstraintKind::Vertical { a: l, b: None }).unwrap();
+    }
+    let r = sk.chamfer_corner(c, 5.0, 5.0).unwrap();
+    assert!(sk.solve().is_solved());
+    let line = r.created.iter().copied().find(|e| sk.kind(*e) == Some(EntityKind::Line) && !sk.entity(*e).unwrap().construction).unwrap();
+    let sharp = sk.entities().map(|e| e.id).find(|e| sk.kind(*e) == Some(EntityKind::Point) && sk.users_of_point(*e).is_empty() && *e != ORIGIN).unwrap();
+    let (press, at) = (v(57.53, 37.57), v(50.09, 30.13));
+    let handle = DragHandle::Entity { id: line, grab: press };
+    sk.begin_drag(&[(handle, press)]);
+    assert!(sk.drag(&[(handle, at)]).is_solved());
+    let corner = sk.point(sharp).unwrap();
+    assert!((corner - v(52.59, 32.63)).length() < 0.02, "the corner at {corner:?}");
+}

@@ -2514,13 +2514,27 @@ impl Sketch {
     }
 
     /// A chamfer's line dragged alone puts the chamfer's corner under the pointer, wherever it was pressed (live2
-    /// hm1226-chadrag, hm1225-rare-edit s115).
+    /// hm1226-chadrag, hm1225-rare-edit s115). Not on a closed outline, whose corner goes as far as the pointer does (live
+    /// sc183-chamfer-drag s39).
     fn chamfers_by_corner(&self, handles: &[(DragHandle, DVec2)]) -> Vec<(DragHandle, DVec2)> {
         let corner = match handles {
-            [(DragHandle::Entity { id, .. }, to)] => self.chamfer_corner_of(*id).map(|c| (DragHandle::Point(c), *to)),
+            [(DragHandle::Entity { id, .. }, to)] => self.chamfer_corner_of(*id).filter(|c| self.chamfered_lines_end_loose(*c)).map(|c| (DragHandle::Point(c), *to)),
             _ => None,
         };
         corner.map_or_else(|| handles.to_vec(), |h| vec![h])
+    }
+
+    /// The two lines a chamfer cut at `corner` end there: each has an end that is on no other curve and joined to no point.
+    fn chamfered_lines_end_loose(&self, corner: EntityId) -> bool {
+        let loose = |p: EntityId| self.users_of_point(p).len() == 1 && !self.constraints().any(|c| match c.kind {
+            ConstraintKind::Coincident { a, b } => a == p || b == p,
+            _ => false,
+        });
+        let lines: Vec<EntityId> = self.constraints().filter_map(|c| match c.kind {
+            ConstraintKind::Coincident { a, b } if a == corner && self.kind(b) == Some(EntityKind::Line) => Some(b),
+            _ => None,
+        }).collect();
+        lines.len() == 2 && lines.iter().all(|l| self.endpoints(*l).is_some_and(|(s, e)| loose(s) || loose(e)))
     }
 
     /// The corner point of the chamfer `line` is: a dimensioned construction line runs from it to each of the line's ends.
