@@ -172,6 +172,10 @@ fn rgb(c: Color) -> [f32; 3] {
     [r, g, b]
 }
 
+fn srgb(c: Color) -> [f32; 3] {
+    [c.r, c.g, c.b]
+}
+
 fn marks() -> Marks {
     let lit = &view().highlight;
     Marks { hover: rgb(lit.hover), selected: rgb(lit.selected), chip: rgb(lit.chip), hover_fill: rgb(lit.hover_fill), selected_fill: rgb(lit.selected_fill), chip_fill: rgb(lit.chip_fill) }
@@ -191,7 +195,8 @@ fn look_in(new: bool) -> Look {
         body_selected: picked(classic.body_selected),
         face_picked: picked(classic.face_picked),
         ring_core: if new { rgb(view.handle.hovered.middle) } else { classic.ring_core },
-        compare: [view.compare.base, view.compare.target].map(|c| [c.r, c.g, c.b]),
+        compare: [srgb(view.compare.base), srgb(view.compare.target)],
+        overlap: if new { srgb(view.error.line) } else { classic.overlap },
         edge_ink: view.edge.ink,
         marks: new.then(marks),
         solid_marks: solid_marks(),
@@ -227,7 +232,7 @@ mod tests {
                 let fill = rgb(view.highlight.selected_fill);
                 assert_eq!((look.face_selected, look.body_selected, look.face_picked), (fill, fill, fill), "{name}");
                 assert_eq!(look.ring_core, rgb(view.handle.hovered.middle), "{name}");
-                assert_eq!(look.compare[0], [view.compare.base.r, view.compare.base.g, view.compare.base.b], "{name}");
+                assert_eq!((look.compare[0], look.overlap), (srgb(view.compare.base), srgb(view.error.line)), "{name}");
             });
         }
     }

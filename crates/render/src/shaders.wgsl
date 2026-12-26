@@ -36,6 +36,7 @@ struct Look {
     compare_base: vec3<f32>, // what only one of them has, in sRGB
     compare_target: vec3<f32>,
     ring_core: vec3<f32>,    // the light middle of a hovered ring
+    overlap: vec3<f32>,      // two parts' material at one point of a cut, in sRGB
 };
 
 struct Globals {
@@ -815,14 +816,15 @@ fn fs_section_cap(i: CapOut) -> @location(0) vec4<f32> {
     // Two parts' material at one point: red (Onshape's intersecting color),
     // in assemblies (a Part Studio's caps stay hatched, live).
     let overlap = parts > 1.0 && cap.index.z != 0u;
-    if (overlap) { col = vec3(220.0 / 255.0, 0.0, 0.0); }
+    if (overlap) { col = g.look.overlap; }
     col = mix(col, cap.selector.rgb, 0.1 * g.look.cap_tint);
     // A hovered plane's caps: SECTION_PLANE_PRE_HIGHLIGHT_COLOR rgba(255, 198, 133, 0.33).
-    if (cap.index.w != 0u) { col = mix(col, vec3(255.0, 198.0, 133.0) / 255.0, 0.33); }
+    if (cap.index.w != 0u) { col = mix(col, linear_to_srgb(g.look.hover_fill), 0.33); }
     // Onshape's endcap shader: a selected plane (the Section view dialog's)
     // mixes toward SECTION_PLANE_PRE_HIGHLIGHT_COLOR rgb(255, 198, 133) by
     // ENTITY_HIGHLIGHT_COLOR1's alpha 0.8 (#8fc4e4 parts give live's #e9c698).
-    if (cap.index.y != 0u) { col = mix(col, vec3(255.0, 198.0, 133.0) / 255.0, 0.8); }
+    // (The new look: toward what a selected face has.)
+    if (cap.index.y != 0u) { col = mix(col, linear_to_srgb(select(g.look.hover_fill, g.look.selected_fill, g.look.solid_marks > 0.0)), 0.8); }
     col = mix(col, s.rgb * g.look.cap_edge, edge);
     var a = alpha;
     if (overlap) { a = clamp(alpha + 0.1, 0.0, 1.0); }

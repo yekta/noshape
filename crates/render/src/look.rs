@@ -44,6 +44,8 @@ pub struct Look {
     pub ground_shadow: f32,
     /// The light middle of a hovered ring (the move manipulator's centre).
     pub ring_core: Rgb,
+    /// Two parts' material at one point of a cut, in sRGB.
+    pub overlap: Rgb,
     /// What only the base or only the target of two compared versions has, in sRGB.
     pub compare: [Rgb; 2],
     /// What two compared versions share (None: Classic's white).
@@ -108,6 +110,7 @@ impl Default for Look {
             light: Light::default(),
             soft_light: 0.0,
             ground_shadow: 0.0,
+            overlap: [220.0 / 255.0, 0.0, 0.0],
             ring_core: [0.318_547, 0.445_146, 0.701_283],
             compare: [[144.0 / 255.0, 207.0 / 255.0, 241.0 / 255.0], [221.0 / 255.0, 82.0 / 255.0, 40.0 / 255.0]],
             compare_same: None,
@@ -156,6 +159,8 @@ pub(crate) struct LookUniform {
     pad4: f32,
     ring_core: Rgb,
     pad5: f32,
+    overlap: Rgb,
+    pad6: f32,
 }
 
 impl LookUniform {
@@ -200,6 +205,8 @@ impl LookUniform {
             pad4: 0.0,
             ring_core: l.ring_core,
             pad5: 0.0,
+            overlap: l.overlap,
+            pad6: 0.0,
         }
     }
 }
