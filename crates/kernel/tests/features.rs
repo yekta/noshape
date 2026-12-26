@@ -1734,6 +1734,18 @@ fn a_curve_up_to_a_cylinder_ends_in_one_edge_across_its_seam() {
     assert!(low > 0.0099 && low < 0.02, "{low}");
 }
 
+/// A boss plate's round sewn with one corner rebuilt, not valid before it is healed: healing it leaves it, and so the
+/// bodies that share its faces, as it was (OCCT moved its edges' curves on their faces in place).
+#[test]
+fn healing_leaves_the_shape_it_is_given_as_it_was() {
+    let s = Shape::from_brep_bytes(include_bytes!("data/fix/boss-plate-sewn-corner.brep")).unwrap();
+    let was = s.to_brep_bytes().unwrap();
+    assert!(!s.is_valid());
+    let healed = s.fixed(1.39e-7).unwrap();
+    assert!(healed.is_valid() && (healed.volume().unwrap() - s.volume().unwrap()).abs() < 1e-15);
+    assert!(s.to_brep_bytes().unwrap() == was, "the shape itself was changed");
+}
+
 /// cf-lighten's Lighten offsets its pocket tool's sides (a prism: two caps, planes and cylinders along y, its corners
 /// rounded 0.01 mm) by 2.54 mm: the 0.79 mm strip between two of its rounds keeps its ends on the caps (live: 0.8 mm
 /// edges), where OCCT's offset put both of the strip's corners at one point of its tangent faces' offsets.
