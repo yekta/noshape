@@ -229,12 +229,12 @@ impl DrawingEditor {
             .rounded(px(noshape_ui::t().radius.small))
             .border_1()
             .border_color(gpui_kit::rgb(0x5da7dd))
-            .bg(gpui_kit::rgb(0xd9eef9))
+            .bg(noshape_ui::role::surface_next())
             .map(noshape_ui::input_box)
             .map(|e| {
                 if profile {
-                    e.py(noshape_ui::spaced(3.)).child(div().text_size(noshape_ui::text_step(10.)).text_color(gpui_kit::rgb(0x5c6670)).child("Edit closed profile")).child(
-                        h_flex().h(noshape_ui::md(22.)).text_size(noshape_ui::text_step(13.)).child(div().flex_1().child("Profile")).child(div().id("rr-profile-x").px(noshape_ui::spaced(4.)).text_color(gpui_kit::rgb(0x9a9a9a)).cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    e.py(noshape_ui::spaced(3.)).child(div().text_size(noshape_ui::text_step(10.)).text_color(noshape_ui::role::text_heading()).child("Edit closed profile")).child(
+                        h_flex().h(noshape_ui::md(22.)).text_size(noshape_ui::text_step(13.)).child(div().flex_1().child("Profile")).child(div().id("rr-profile-x").px(noshape_ui::spaced(4.)).text_color(noshape_ui::role::text_sign()).cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             match &mut this.replicate_dlg {
                                 Some(ReplicateDlg::Create { center, rect, .. }) => (*center, *rect) = (None, None),
                                 Some(ReplicateDlg::Place { at, .. }) => *at = None,
@@ -244,7 +244,7 @@ impl DrawingEditor {
                         }))),
                     )
                 } else {
-                    e.h(noshape_ui::md(25.)).flex().items_center().text_size(noshape_ui::text_step(11.)).text_color(gpui_kit::rgb(0x5c6670)).child(prompt)
+                    e.h(noshape_ui::md(25.)).flex().items_center().text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::text_heading()).child(prompt)
                 }
             });
         Some(
@@ -276,7 +276,7 @@ impl DrawingEditor {
                 )
                 // The rectangle tool (live: center-point rectangle; pressed
                 // while placing).
-                .child(h_flex().px(noshape_ui::spaced(3.)).py(noshape_ui::spaced(4.)).child(div().id("rr-rect").tooltip(crate::ui::tooltip("Rectangle")).size(noshape_ui::item_height(28.)).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.small)).when(placing, |e| e.bg(gpui_kit::rgb(0xdfe7ee)).border_1().border_color(gpui_kit::rgb(0xb8c4cf))).map(|e| noshape_ui::page_toggle(e, placing)).child(crate::ui::glyph("center-rectangle", 18., ink))))
+                .child(h_flex().px(noshape_ui::spaced(3.)).py(noshape_ui::spaced(4.)).child(div().id("rr-rect").tooltip(crate::ui::tooltip("Rectangle")).size(noshape_ui::item_height(28.)).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.small)).when(placing, |e| e.bg(noshape_ui::role::surface_tool_on()).border_1().border_color(gpui_kit::rgb(0xb8c4cf))).map(|e| noshape_ui::page_toggle(e, placing)).child(crate::ui::glyph("center-rectangle", 18., ink))))
                 .child(field)
                 .into_any_element(),
         )

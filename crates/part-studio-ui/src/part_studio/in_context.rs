@@ -457,7 +457,7 @@ impl PartStudioView {
                                     .size(px(11.))
                                     .rounded(noshape_ui::round())
                                     .border_1()
-                                    .border_color(rgb(0x888888))
+                                    .border_color(noshape_ui::role::text_quiet())
                                     .bg(noshape_ui::role::surface_panel())
                                     .shadow(noshape_ui::control_shadow(0., 3., 0.6)),
                                 5.,
@@ -696,7 +696,7 @@ impl PartStudioView {
                 .pl(px(indent - 6. + noshape_ui::side_room(6.)))
                 .gap(noshape_ui::spaced(4.))
                 .text_size(noshape_ui::text_step(13.33))
-                .text_color(rgb(if hidden { 0x999999 } else { 0x333333 }))
+                .text_color(if hidden { noshape_ui::role::text_hint() } else { noshape_ui::role::text_primary() })
                 .when(selected, |d| d.bg(noshape_ui::chosen(noshape_ui::role::accent_outline())))
                 .map(noshape_ui::list_item)
                 .when(!selected, |d| d.hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft()))))
@@ -961,8 +961,8 @@ impl PartStudioView {
                 .flex_1()
                 .min_w_0()
                 .gap(noshape_ui::spaced(10.))
-                .child(div().truncate().when(editing, |d| d.text_color(rgb(0xaaaaaa))).child(crate::ui::user_text(name.clone())))
-                .child(div().italic().text_color(rgb(if editing { 0xcccccc } else { 0x999999 })).truncate().child(asm.clone()))
+                .child(div().truncate().when(editing, |d| d.text_color(noshape_ui::role::border_control())).child(crate::ui::user_text(name.clone())))
+                .child(div().italic().text_color(if editing { noshape_ui::role::border_field() } else { noshape_ui::role::text_hint() }).truncate().child(asm.clone()))
                 .into_any_element(),
             (_, None) => div().flex_1().italic().child("None").into_any_element(),
         };
@@ -974,13 +974,13 @@ impl PartStudioView {
             .track_focus(&self.context_select_focus)
             .on_mouse_down(MouseButton::Left, cx.listener(|this, _, window, cx| window.focus(&this.context_select_focus, cx)))
             .map(|d| crate::ui_script::mark(d, move || format!("dropdown:{shown}")))
-            .w(px(153.))
+            .w(noshape_ui::text_width(153.))
             .h(noshape_ui::item_height(30.))
             .pl(noshape_ui::spaced(3.))
             .pr(noshape_ui::spaced(8.))
             .rounded(noshape_ui::corner(5.25))
             .border_1()
-            .border_color(rgb(if editing { 0xdddddd } else { 0x9aa5af }))
+            .border_color(if editing { noshape_ui::role::border_divider() } else { noshape_ui::role::border_switched() })
             .bg(noshape_ui::role::surface_panel())
             .map(noshape_ui::input_box)
             .text_size(noshape_ui::text_step(13.))
@@ -1014,7 +1014,7 @@ impl PartStudioView {
             div()
                 .id("ctx-more")
                 .map(|d| crate::ui_script::mark(d, move || target))
-                .w(px(34.))
+                .w(noshape_ui::text_width(34.))
                 .h(noshape_ui::md(31.))
                 .flex()
                 .items_center()
@@ -1077,7 +1077,7 @@ impl PartStudioView {
                         .font_weight(noshape_ui::bold())
                         .text_color(pal.text)
                         .child("Assembly contexts")
-                        .when(any_stale, |d| d.child(div().id("ctx-stale-dot").size(px(6.)).rounded(noshape_ui::round()).bg(rgb(0x769fcc)).tooltip(crate::ui::tooltip("Update available for a context.")))),
+                        .when(any_stale, |d| d.child(div().id("ctx-stale-dot").size(noshape_ui::dot(6.)).rounded(noshape_ui::round()).bg(rgb(0x769fcc)).tooltip(crate::ui::tooltip("Update available for a context.")))),
                 )
                 .child(h_flex().h(noshape_ui::md(32.)).pl(noshape_ui::spaced(3.)).pr(noshape_ui::spaced(9.)).child(dropdown).children(more))
                 .into_any_element(),

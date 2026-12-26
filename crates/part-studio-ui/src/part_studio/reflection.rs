@@ -176,15 +176,15 @@ impl PartStudioView {
                 .h(noshape_ui::item_height(28.))
                 .gap_2()
                 .text_size(noshape_ui::text_step(13.))
-                .child(div().w(px(48.)).text_color(pal.text_muted).child(label))
+                .child(div().w(noshape_ui::text_width(48.)).text_color(pal.text_muted).child(label))
                 .child(h_flex().flex_1().border_b_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::input_box).child(div().flex_1().text_color(pal.text).child(value)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
         };
-        let mut body = v_flex().flex_1().p(px(noshape_ui::side_room(6.))).gap(noshape_ui::spaced(6.)).child(gpui_kit::base::input::input_frame(div().border_1().border_color(gpui_kit::rgb(0xbdbdbd)).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box).child(Input::new(&search).appearance(false).small())));
+        let mut body = v_flex().flex_1().p(px(noshape_ui::side_room(6.))).gap(noshape_ui::spaced(6.)).child(gpui_kit::base::input::input_frame(div().border_1().border_color(noshape_ui::role::border_picked()).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box).child(Input::new(&search).appearance(false).small())));
         match tab {
             2 => {
                 let view = cx.entity();
                 let names: Vec<&'static str> = environment_maps::NAMES.iter().copied().filter(|n| query.is_empty() || n.to_lowercase().contains(&query)).collect();
-                let image_row = h_flex().h(noshape_ui::md(28.)).gap_2().text_size(noshape_ui::text_step(13.)).child(div().w(px(48.)).text_color(pal.text_muted).child("Image")).child(div().flex_1().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle())).child(crate::os_ui::choice_button(Button::new("envp-image").ghost().small().w_full().child(h_flex().w_full().child(div().flex_1().text_color(pal.text).child(choice)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text))), move |mut m, _, _| {
+                let image_row = h_flex().h(noshape_ui::md(28.)).gap_2().text_size(noshape_ui::text_step(13.)).child(div().w(noshape_ui::text_width(48.)).text_color(pal.text_muted).child("Image")).child(div().flex_1().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle())).child(crate::os_ui::choice_button(Button::new("envp-image").ghost().small().w_full().child(h_flex().w_full().child(div().flex_1().text_color(pal.text).child(choice)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text))), move |mut m, _, _| {
                     for n in names.clone() {
                         let v = view.clone();
                         m = m.item(OsMenuItem::new(n).checked(n == choice).on_click(move |_, _, cx| {
@@ -201,7 +201,7 @@ impl PartStudioView {
                 })));
                 body = body.child(row("Library", "Noshape images".into())).child(row("Type", "Environment maps".into())).child(image_row);
                 if let Some(img) = self.env_preview(choice) {
-                    body = body.child(div().pt(noshape_ui::spaced(24.)).flex().justify_center().child(img_source(img).w(px(240.)).h(px(120.))));
+                    body = body.child(div().pt(noshape_ui::spaced(24.)).flex().justify_center().child(img_source(img).w(noshape_ui::text_width(240.)).h(px(120.))));
                 }
                 body = body.child(div().flex_1()).child(
                     h_flex().justify_center().pb(noshape_ui::spaced(6.)).child(
@@ -210,7 +210,7 @@ impl PartStudioView {
                             .px(noshape_ui::spaced(12.))
                             .py(noshape_ui::spaced(4.))
                             .border_1()
-                            .border_color(gpui_kit::rgb(0xbdbdbd))
+                            .border_color(noshape_ui::role::border_picked())
                             .rounded(px(noshape_ui::t().radius.small))
                             .map(noshape_ui::pane_button)
                             .text_size(noshape_ui::text_step(13.))
@@ -249,7 +249,7 @@ impl PartStudioView {
                             .px(noshape_ui::spaced(12.))
                             .py(noshape_ui::spaced(4.))
                             .border_1()
-                            .border_color(gpui_kit::rgb(0xbdbdbd))
+                            .border_color(noshape_ui::role::border_picked())
                             .rounded(px(noshape_ui::t().radius.small))
                             .map(noshape_ui::pane_button)
                             .text_size(noshape_ui::text_step(13.))

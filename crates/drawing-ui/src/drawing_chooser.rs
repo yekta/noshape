@@ -345,7 +345,7 @@ impl DrawingEditor {
             .child(div().flex_1().min_w_0().child(Input::new(search).small().h(noshape_ui::md(30.)).text_size(noshape_ui::text_step(13.33)).focus_bordered(false).when(self.chooser.search_focused, |i| i.border_color(gpui_kit::rgb(0x3e94ff)))))
             .child(
                 div().debug_selector(|| "dr-ch-sort".into()).map(|d| crate::ui_script::mark(d, || "button:Sort".into())).on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation()).child(
-                    Button::new("dr-ch-sort").ghost().w(px(30.)).h(noshape_ui::md(28.)).child(crate::assets::icon("tm-sort", 20., cx)).os_dropdown_menu("dr-ch-sort-dd", true, move |menu, _, _| {
+                    Button::new("dr-ch-sort").ghost().w(noshape_ui::text_width(30.)).h(noshape_ui::md(28.)).child(crate::assets::icon("tm-sort", 20., cx)).os_dropdown_menu("dr-ch-sort-dd", true, move |menu, _, _| {
                         let (e1, e2) = (ed.clone(), ed.clone());
                         let pick = |e: Entity<Self>, desc: bool| {
                             move |_: &ClickEvent, _: &mut Window, cx: &mut App| {
@@ -412,7 +412,7 @@ impl DrawingEditor {
         let (s1, s2) = (set.clone(), set);
         let menu_sel = menu_id.clone();
         h_flex()
-            .w(px(57.))
+            .w(noshape_ui::text_width(57.))
             .h(noshape_ui::md(30.))
             .flex_none()
             .rounded(px(noshape_ui::t().radius.control))
@@ -423,7 +423,7 @@ impl DrawingEditor {
                 div()
                     .id(SharedString::from(last_id.clone()))
                     .debug_selector(move || last_id.clone())
-                    .w(px(35.))
+                    .w(noshape_ui::text_width(35.))
                     .h_full()
                     .flex()
                     .items_center()
@@ -446,7 +446,7 @@ impl DrawingEditor {
                         .h(noshape_ui::md(28.))
                         .rounded_l(gpui_kit::px(0.))
                         .rounded_r(noshape_ui::corner(0.))
-                        .child(crate::ui::menu_arrow("ui-caret-down", 10., noshape_ui::ink(gpui_kit::rgb(0x000000))))
+                        .child(crate::ui::menu_arrow("ui-caret-down", 10., noshape_ui::role::text_strong()))
                         .os_dropdown_menu(SharedString::from(format!("{menu_id}-dd")), true, move |menu, _, _| {
                             let (e1, e2, a, b) = (ed.clone(), ed.clone(), s2.clone(), s2.clone());
                             menu.item(crate::os_menu::OsMenuItem::new("Set to last viewed").on_click(move |_, w, cx| e1.update(cx, |t, cx| a(t, true, w, cx))))
@@ -902,7 +902,7 @@ impl DrawingEditor {
                 .m(noshape_ui::spaced(6.))
                 .mx(px(noshape_ui::side_room(6.)))
                 .child(div().flex_1().children(self.chooser.url.as_ref().map(|s| Input::new(s).small())))
-                .child(div().id("dr-ch-other-search").w(px(30.)).h(noshape_ui::md(26.)).flex().items_center().justify_center().cursor_pointer().child(crate::ui::glyph("search", 18., if has_text { blue } else { noshape_ui::role::border_field() })).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.search_other(cx)))),
+                .child(div().id("dr-ch-other-search").w(noshape_ui::text_width(30.)).h(noshape_ui::md(26.)).flex().items_center().justify_center().cursor_pointer().child(crate::ui::glyph("search", 18., if has_text { blue } else { noshape_ui::role::border_field() })).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.search_other(cx)))),
         );
         let listing = self.chooser.other_query.clone().map(|q| (None, Some(q))).or_else(|| self.chooser.other_cat.map(|c| (Some(c), None)));
         let Some((cat, query)) = listing else {
@@ -978,16 +978,16 @@ impl DrawingEditor {
             h_flex()
                 .h(px(noshape_ui::line_row(28.)))
                 .px(px(noshape_ui::side_room(6.)))
-                .child(div().w(px(105.)).mr(noshape_ui::name_gap()).flex_none().text_size(noshape_ui::text_step(12.)).child(label))
+                .child(div().w(noshape_ui::text_width(105.)).mr(noshape_ui::name_gap()).flex_none().text_size(noshape_ui::text_step(12.)).child(label))
                 .child(
                     h_flex()
                         .flex_1()
-                        .h(px(22.))
+                        .h(noshape_ui::text_line(22.))
                         .px(noshape_ui::spaced(4.))
                         .map(|d| if focused { d.border_b_2().border_color(noshape_ui::role::accent_fill()) } else { d.border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle())) })
                         .text_size(noshape_ui::text_step(12.))
                         .map(noshape_ui::line_box)
-                        .text_color(gpui_kit::rgb(0xaaaaaa))
+                        .text_color(noshape_ui::role::border_control())
                         .child(div().flex_1().child(value))
                         .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., gpui_kit::rgb_static(if focused { 0x555555 } else { 0xaaaaaa }))),
                 )
@@ -1030,7 +1030,7 @@ impl DrawingEditor {
             .child(row("View orientation", "Front", false))
             .child(row("View scale", "", true))
             .child(row("View simplification", "Auto", false))
-            .child(h_flex().h(noshape_ui::md(26.)).px(px(noshape_ui::side_room(6.))).mb(px(noshape_ui::row_gap(0.))).gap(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.)).child(noshape_ui::check_frame(div().size(px(12.)).border_1().border_color(gpui_kit::rgb(0xbbbbbb)).rounded(noshape_ui::corner(2.)), false)).child("Show sketch appearances"))
+            .child(h_flex().h(noshape_ui::md(26.)).px(px(noshape_ui::side_room(6.))).mb(px(noshape_ui::row_gap(0.))).gap(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.)).child(noshape_ui::check_frame(div().size(px(12.)).border_1().border_color(noshape_ui::role::border_swatch()).rounded(noshape_ui::corner(2.)), false)).child("Show sketch appearances"))
             .into_any_element()
     }
 

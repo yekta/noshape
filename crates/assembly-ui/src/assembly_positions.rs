@@ -860,7 +860,7 @@ pub fn yellow_banner(text: String, done: impl Fn(&ClickEvent, &mut Window, &mut 
         .text_color(noshape_ui::role::text_primary())
         .map(noshape_ui::toolbar_banner)
         .child(div().pt(noshape_ui::spaced(1.)).child(text))
-        .child(div().w(px(60.)))
+        .child(div().w(noshape_ui::text_width(60.)))
         .child(crate::ui_script::mark(
             div()
                 .id("banner-done")

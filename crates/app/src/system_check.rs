@@ -95,7 +95,7 @@ impl Render for SystemCheckPage {
                 .gap(noshape_ui::spaced(10.))
                 .text_size(noshape_ui::text_step(14.))
                 .line_height(noshape_ui::text_line(21.))
-                .child(div().w(px(150.)).flex_none().font_weight(noshape_ui::semibold()).child(k))
+                .child(div().w(noshape_ui::text_width(150.)).flex_none().font_weight(noshape_ui::semibold()).child(k))
                 .child(v_flex().flex_1().min_w_0().child(v).children(warn.map(|w| h_flex().items_start().gap(noshape_ui::spaced(6.)).text_color(pal.text_muted).child(div().flex_none().pt(noshape_ui::spaced(2.)).child(crate::assets::icon("warning", 16., cx))).child(div().flex_1().min_w_0().child(w)))))
         };
         let gib = |b: u64| format!("{:.1} GB", b as f64 / GB as f64);
@@ -130,7 +130,7 @@ impl Render for SystemCheckPage {
             .child(crate::files::small_window_bar("System check", cx))
             .child(
                 div().id("system-check").flex_1().min_h_0().map(noshape_ui::page_alone).overflow_y_scroll().child(
-                    v_flex().max_w(px(720.)).px(noshape_ui::spaced(32.)).py(noshape_ui::spaced(24.)).gap(px(if noshape_ui::floating() { noshape_ui::t().space.md } else { 4. })).child(div().pb(noshape_ui::spaced(12.)).text_size(px(22.)).font_weight(noshape_ui::semibold()).map(noshape_ui::page_section_name).child("System check")).children(rows),
+                    v_flex().max_w(px(720.)).px(noshape_ui::spaced(32.)).py(noshape_ui::spaced(24.)).gap(px(if noshape_ui::floating() { noshape_ui::t().space.md } else { 4. })).child(div().pb(noshape_ui::spaced(12.)).text_size(noshape_ui::text_step(22.)).font_weight(noshape_ui::semibold()).map(noshape_ui::page_section_name).child("System check")).children(rows),
                 ),
             )
     }

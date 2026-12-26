@@ -148,12 +148,12 @@ fn reference_card(name: &str, version: Option<&str>, in_progress: bool, config: 
         .gap(noshape_ui::spaced(6.))
         .bg(noshape_ui::head_fill(noshape_ui::role::surface_switched()))
         .child(div().font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).child(crate::ui::user_text(name.to_string())))
-        .when(in_progress, |d| d.child(h_flex().h(px(17.)).px(noshape_ui::spaced(3.)).rounded(noshape_ui::corner(3.)).bg(noshape_ui::role::border_related()).text_color(rgb(0x000000)).map(noshape_ui::drawing_badge).child("In progress")))
+        .when(in_progress, |d| d.child(h_flex().h(noshape_ui::text_line(17.)).px(noshape_ui::spaced(3.)).rounded(noshape_ui::corner(3.)).bg(noshape_ui::role::border_related()).text_color(rgb(0x000000)).map(noshape_ui::drawing_badge).child("In progress")))
         .when_some(version, |d, v| {
             d.child(h_flex().gap(noshape_ui::spaced(3.)).text_color(noshape_ui::role::text_primary()).child(crate::assets::icon("version", 12., cx)).child(crate::ui::user_text(v.to_string())))
         });
     let labels = v_flex().children(config.iter().map(|(k, _)| h_flex().h(noshape_ui::md(26.)).child(crate::ui::user_text(k.clone()))));
-    let values = v_flex().flex_1().min_w(px(62.)).children(config.iter().enumerate().map(|(i, (_, v))| {
+    let values = v_flex().flex_1().min_w(noshape_ui::text_width(62.)).children(config.iter().enumerate().map(|(i, (_, v))| {
         h_flex().h(noshape_ui::md(26.)).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).debug_selector(move || format!("ref-card-value-{i}")).child(crate::ui::user_text(v.clone()))
     }));
     v_flex()
@@ -690,7 +690,7 @@ impl DrawingEditor {
                 div()
                     .id("dr-sheets-toggle")
                     .occlude()
-                    .w(px(33.))
+                    .w(noshape_ui::text_width(33.))
                     .h(noshape_ui::md(34.))
                     .ml(noshape_ui::spaced(-1.))
                     .flex()
@@ -732,7 +732,7 @@ impl DrawingEditor {
         let by_ref = self.sheets_by_ref;
         let mut list = gpui_kit::component::v_flex().id("dr-sheets").flex_1().min_h_0().pt(noshape_ui::spaced(2.)).overflow_y_scroll();
         // The strip at the tree's left (live drawing/1036).
-        let strip = div().absolute().left_0().top_0().bottom_0().w(px(2.)).bg(noshape_ui::head_fill(rgb(0xdbdbdb)));
+        let strip = div().absolute().left_0().top_0().bottom_0().w(noshape_ui::strong_line()).bg(noshape_ui::head_fill(rgb(0xdbdbdb)));
         // Sheets before `i` that are an imported model space (not numbered).
         let models: Vec<bool> = self.drawing.sheets.iter().map(|s| s.imported.as_ref().is_some_and(|m| m.model)).collect();
         let model_before = move |i: usize| models[..i.min(models.len())].iter().filter(|m| **m).count();
@@ -782,8 +782,8 @@ impl DrawingEditor {
                     }
                 }))
                 // Live: a blue line across the panel where the rows go.
-                .when(drop_at == Some(i), |r| r.child(noshape_ui::drop_line(false, 0., || div().absolute().left_0().right_0().top(-noshape_ui::hairline()).h(px(2.)).bg(blue))))
-                .when(drop_at == Some(n_sheets) && i + 1 == n_sheets, |r| r.child(noshape_ui::drop_line(true, 0., || div().absolute().left_0().right_0().bottom(-noshape_ui::hairline()).h(px(2.)).bg(blue))))
+                .when(drop_at == Some(i), |r| r.child(noshape_ui::drop_line(false, 0., || div().absolute().left_0().right_0().top(-noshape_ui::hairline()).h(noshape_ui::strong_line()).bg(blue))))
+                .when(drop_at == Some(n_sheets) && i + 1 == n_sheets, |r| r.child(noshape_ui::drop_line(true, 0., || div().absolute().left_0().right_0().bottom(-noshape_ui::hairline()).h(noshape_ui::strong_line()).bg(blue))))
                 // Live drawing/281: chevron at x 18, page icon at 37, name at 60.
                 .pl(noshape_ui::spaced(13.))
                 .cursor_pointer()
@@ -915,7 +915,7 @@ impl DrawingEditor {
                         .flex()
                         .items_center()
                         .gap(noshape_ui::spaced(4.))
-                        .child(div().px(noshape_ui::spaced(4.)).rounded(px(noshape_ui::t().radius.control)).bg(rgb(0x9ccef0)).text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::drawing_badge).child("In progress"))
+                        .child(div().px(noshape_ui::spaced(4.)).rounded(px(noshape_ui::t().radius.control)).bg(noshape_ui::role::surface_chip()).text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::drawing_badge).child("In progress"))
                         .child(match newer {
                             true => div()
                                 .id(SharedString::from(format!("{mark}-update")))
@@ -931,7 +931,7 @@ impl DrawingEditor {
                         })
                         .child(div().text_size(noshape_ui::text_step(11.)).child(label)),
                     (Some(v), None) => div().ml(noshape_ui::spaced(8.)).flex().items_center().gap(noshape_ui::spaced(3.)).child(crate::ui::glyph("pin", 11., noshape_ui::role::text_secondary())).child(div().text_size(noshape_ui::text_step(11.)).child(v)),
-                    (None, None) => div().ml(noshape_ui::spaced(8.)).px(noshape_ui::spaced(4.)).rounded(px(noshape_ui::t().radius.control)).bg(rgb(0x9ccef0)).text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::drawing_badge).child("In progress"),
+                    (None, None) => div().ml(noshape_ui::spaced(8.)).px(noshape_ui::spaced(4.)).rounded(px(noshape_ui::t().radius.control)).bg(noshape_ui::role::surface_chip()).text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::drawing_badge).child("In progress"),
                 })
                 .child(div().flex_1())
         };
@@ -1052,7 +1052,7 @@ impl DrawingEditor {
                 .text_size(noshape_ui::text_step(12.))
                 .cursor_pointer()
                 .when(selected, |d| d.text_color(blue).font_weight(noshape_ui::medium()))
-                .when(selected && !noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(blue)))
+                .when(selected && !noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::strong_line()).bg(blue)))
                 .when(!selected, |d| d.text_color(pal.text))
                 .map(|d| noshape_ui::pane_tab(d, selected))
                 .child(label)
@@ -1070,7 +1070,7 @@ impl DrawingEditor {
             .left_0()
             .bottom_0()
             .w(px(W))
-            .bg(rgb(0xfafafa))
+            .bg(noshape_ui::role::surface_stripe())
             .border_r_1()
             .border_color(noshape_ui::rule(rgb(0xd1d1d1)))
             .map(noshape_ui::side_body)
@@ -1101,7 +1101,7 @@ impl DrawingEditor {
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.add_sheet_after(si, cx))),
                     ),
             )
-            .child(div().h(px(2.)).flex_none().bg(noshape_ui::seam(blue)))
+            .child(div().h(noshape_ui::strong_line()).flex_none().bg(noshape_ui::seam(blue)))
             .child(h_flex().h(noshape_ui::md(29.)).flex_none().bg(noshape_ui::role::surface_panel()).border_b_1().border_color(noshape_ui::rule(rgb(0xdbdbdb))).map(noshape_ui::page_tabs).child(tab("dr-sort-sheet", "Sort by sheet", !by_ref, cx)).child(tab("dr-sort-ref", "Sort by reference", by_ref, cx)))
             .child(div().relative().flex().flex_col().flex_1().min_h_0().child(list).child(strip));
         // Over the canvas's left: the sheet stays where it is (live2 shortcuts-1118 Ctrl+S).
@@ -2247,7 +2247,7 @@ impl DrawingEditor {
         let pal = p();
         let body = gpui_kit::component::v_flex()
             .id("dr-row-rename")
-            .w(px(205.))
+            .w(noshape_ui::text_width(205.))
             .bg(pal.dialog_bg)
             .map(noshape_ui::drawing_card)
             .text_color(noshape_ui::role::text_primary())
@@ -2515,7 +2515,7 @@ impl DrawingEditor {
 
     pub fn label_row(label: &str, el: AnyElement) -> AnyElement {
         let pal = p();
-        h_flex().gap_2().items_center().child(div().w(px(84.)).text_xs().text_color(pal.text_muted).child(label.to_string())).child(el).into_any_element()
+        h_flex().gap_2().items_center().child(div().w(noshape_ui::text_width(84.)).text_xs().text_color(pal.text_muted).child(label.to_string())).child(el).into_any_element()
     }
 
     /// Title and rows of the panels defined here.
@@ -2560,7 +2560,7 @@ impl DrawingEditor {
                 crate::ui_script::note_dialog(|| serde_json::json!({ "kind": "drawing-panel", "title": "Surface finish", "text": ["Surface finish", "Type", "All around", "( )", "+"] }));
                 ("Surface finish", self.sf_panel_rows(cx))
             }
-            Panel::Datum { input, anchor, .. } => (if anchor[0].is_nan() { "Callout text (empty = BOM item)" } else { "Datum" }, vec![Self::label_row("Label", Input::new(input).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small().w(px(120.)).into_any_element())]),
+            Panel::Datum { input, anchor, .. } => (if anchor[0].is_nan() { "Callout text (empty = BOM item)" } else { "Datum" }, vec![Self::label_row("Label", Input::new(input).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small().w(noshape_ui::text_width(120.)).into_any_element())]),
             _ => return None,
         })
     }

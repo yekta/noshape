@@ -820,7 +820,7 @@ impl PartStudioView {
         let body: AnyElement = if mixer {
             div()
                 .h(px(162.))
-                .w(px(218.))
+                .w(noshape_ui::text_width(218.))
                 .p(noshape_ui::spaced(5.))
                 .rounded(noshape_ui::corner(5.))
                 .bg(noshape_ui::appearance_frame())
@@ -863,7 +863,7 @@ impl PartStudioView {
             .id("ap-alpha")
             .relative()
             .ml(noshape_ui::spaced(7.))
-            .w(px(84.))
+            .w(noshape_ui::text_width(84.))
             .h(noshape_ui::xs(20.))
             .cursor_pointer()
             .tooltip(crate::ui::tooltip("Change part transparency"))
@@ -901,7 +901,7 @@ impl PartStudioView {
         })
         .track_focus(&select_focus)
         .h(noshape_ui::md(26.))
-        .w(px(97.))
+        .w(noshape_ui::text_width(97.))
         .pl(noshape_ui::spaced(6.))
         .map(noshape_ui::appearance_choice)
         .text_size(noshape_ui::text_step(14.))
@@ -1011,7 +1011,7 @@ impl PartStudioView {
                 .child(body)
                 .child(
                     noshape_ui::appearance_colour_row(h_flex().h(noshape_ui::md(27.)).flex_none())
-                        .child(div().ml(noshape_ui::spaced(6.)).w(px(66.)).h(px(22.)).rounded(noshape_ui::appearance_corner()).bg(noshape_ui::appearance_frame()).child(div().size_full().rounded(noshape_ui::appearance_corner()).bg(color(rgb, alpha))))
+                        .child(div().ml(noshape_ui::spaced(6.)).w(noshape_ui::text_width(66.)).h(noshape_ui::text_line(22.)).rounded(noshape_ui::appearance_corner()).bg(noshape_ui::appearance_frame()).child(div().size_full().rounded(noshape_ui::appearance_corner()).bg(color(rgb, alpha))))
                         .child(slider)
                         .child(div().flex_1())
                         .child(field("A", &a_in, noshape_ui::appearance_alpha_width(30.), f_a)),
@@ -1021,7 +1021,7 @@ impl PartStudioView {
                 .child(h_flex().h(noshape_ui::md(26.)).flex_none().pl(noshape_ui::spaced(6.)).child(noshape_ui::appearance_add().child("+")))
                 .when(is_part, |d| {
                     d.child(h_flex().h(noshape_ui::md(32.)).flex_none().px(noshape_ui::spaced(5.)).justify_between().child(div().text_size(noshape_ui::text_step(12.)).child("Tessellation quality")).child(tess_select))
-                        .child(div().h(px(19.)).flex_none().px(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.2)).child(tess_note))
+                        .child(div().h(noshape_ui::text_line(19.)).flex_none().px(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.2)).child(tess_note))
                 })
                 .child(div().flex_1())
                 .child(noshape_ui::appearance_foot().child(crate::ui::help_mark(0xaaaaaa)))
@@ -1152,9 +1152,9 @@ impl PartStudioView {
                         .border_b_1()
                         .border_color(grid)
                         .map(noshape_ui::swatch_cell)
-                        .child(struck(div().w(px(228.)).h(noshape_ui::md(27.)).flex().items_center().pl(noshape_ui::spaced(4.)).border_1().border_color(rgb_u32(0xd7d7d7)).text_size(noshape_ui::text_step(13.33)).map(noshape_ui::swatch_count)).when(off, |d| d.opacity(noshape_ui::greyed(0.5))).child(selections(count)))
+                        .child(struck(div().w(noshape_ui::text_width(228.)).h(noshape_ui::md(27.)).flex().items_center().pl(noshape_ui::spaced(4.)).border_1().border_color(rgb_u32(0xd7d7d7)).text_size(noshape_ui::text_step(13.33)).map(noshape_ui::swatch_count)).when(off, |d| d.opacity(noshape_ui::greyed(0.5))).child(selections(count)))
                         .child(
-                            div().w(px(111.)).h(noshape_ui::md(27.)).rounded(noshape_ui::corner(4.)).border_1().border_color(grid).bg(rgb_u32(0xffffff)).when(off, |d| d.opacity(noshape_ui::faded(0.5))).child(div().size_full().rounded(px(noshape_ui::t().radius.control)).bg(c)).when(off, |d| {
+                            div().w(noshape_ui::text_width(111.)).h(noshape_ui::md(27.)).rounded(noshape_ui::corner(4.)).border_1().border_color(grid).bg(rgb_u32(0xffffff)).when(off, |d| d.opacity(noshape_ui::faded(0.5))).child(div().size_full().rounded(px(noshape_ui::t().radius.control)).bg(c)).when(off, |d| {
                                 d.relative().child(
                                     canvas(
                                         |_, _, _| {},

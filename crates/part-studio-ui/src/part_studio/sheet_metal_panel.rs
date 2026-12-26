@@ -784,7 +784,7 @@ impl PartStudioView {
             .items_start()
             .text_size(noshape_ui::text_step(14.))
             .text_color(pal.text)
-            .child(div().w(px(141.)).flex_none().pl(noshape_ui::spaced(14.)).pt(noshape_ui::spaced(2.)).whitespace_nowrap().child("Sheet metal context:"))
+            .child(div().w(noshape_ui::text_width(141.)).flex_none().pl(noshape_ui::spaced(14.)).pt(noshape_ui::spaced(2.)).whitespace_nowrap().child("Sheet metal context:"))
             .child(if models.is_empty() {
                 div().pl(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(5.)).child(if self.context.is_some() { "No sheet metal models." } else { "Fetching sheet metal models." }).into_any_element()
             } else {
@@ -799,7 +799,7 @@ impl PartStudioView {
                     })
                 })
                 .h(noshape_ui::md(28.))
-                .w(px(220.))
+                .w(noshape_ui::text_width(220.))
                 .ml(noshape_ui::spaced(10.))
                 .into_any_element()
             });
@@ -1349,7 +1349,7 @@ pub(super) fn h_scrollbar(handle: &ScrollHandle, height: f32, tall: f32, cx: &mu
         h_flex()
             .h(px(height))
             .hover(move |s| s.h(px(tall)))
-            .bg(gpui_kit::rgb(0xfafafa))
+            .bg(noshape_ui::role::surface_stripe())
             .border_l_1()
             .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
             .child(step("sm-scroll-left", "ui-caret-left", -40.))

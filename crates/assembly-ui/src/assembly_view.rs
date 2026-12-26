@@ -6544,7 +6544,7 @@ impl AssemblyView {
             .absolute()
             .left(px(x as f32))
             .top(px(y as f32))
-            .w(px(310.))
+            .w(noshape_ui::text_width(310.))
             .bg(pal.dialog_bg)
             .border_1()
             .border_color(border)
@@ -6679,7 +6679,7 @@ impl AssemblyView {
                 .map(noshape_ui::list_item)
                 .when(lit, |d| d.hover(|d| d.bg(pal.row_hover)))
                 .child(div().w(px(14.)).h_full().flex_none().flex().items_center().children(expander))
-                .child(div().w(px(70.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
+                .child(div().w(noshape_ui::text_width(70.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
                     Some(img) => gpui_kit::img(img).w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).object_fit(ObjectFit::Contain).into_any_element(),
                     None => crate::assets::icon(&icon_path(icon), 28., cx).into_any_element(),
                 }))
@@ -7314,7 +7314,7 @@ impl AssemblyView {
                                 .pt(px(noshape_ui::empty_top(120.)))
                                 .gap(px(noshape_ui::empty_gap(10.)))
                                 .child(crate::ui::empty_icon("variable-table", div().opacity(0.15).child(crate::assets::icon("variable-table", 180., cx))))
-                                .child(noshape_ui::empty_text(div().max_w(px(400.)).text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).text_center()).child("Add variables to drive features in the Assembly.")),
+                                .child(noshape_ui::empty_text(div().max_w(noshape_ui::text_width(400.)).text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).text_center()).child("Add variables to drive features in the Assembly.")),
                         )
                     }),
             )
@@ -7401,7 +7401,7 @@ impl AssemblyView {
         // edge, left = W - 600, top = H - 401, the dialog at its top left
         // (behaviours.md, analysis/90–91; shared with the Part Studio).
         if let Some(d) = self.render_interference_dialog(cx) {
-            out.push(div().absolute().right(px(600. - 220.)).bottom(px(401.)).w(px(220.)).h(px(0.)).child(crate::ui::nudged_panel(d, self.ui.panels.get("asm-interference"))).into_any_element());
+            out.push(div().absolute().right(px(600. - 220.)).bottom(px(401.)).w(noshape_ui::text_width(220.)).h(px(0.)).child(crate::ui::nudged_panel(d, self.ui.panels.get("asm-interference"))).into_any_element());
         }
         if self.ui.mass.is_some() {
             let mut els = self.render_mass_dialog(cx).into_iter();

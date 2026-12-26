@@ -88,7 +88,7 @@ pub fn button(id: &'static str, open: bool, cx: &App) -> Button {
         // The open style paints the variant's active colour.
         .open(open)
         .child(h_flex().gap(noshape_ui::spaced(4.)).child(crate::assets::icon("view-cube", 20., cx)).child(crate::ui::glyph("camera-caret", 12., noshape_ui::role::text_primary())))
-        .w(px(44.))
+        .w(noshape_ui::text_width(44.))
         .h(noshape_ui::item_height(28.))
         .p_0()
         .rounded(px(t.radius.control));

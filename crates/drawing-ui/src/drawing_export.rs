@@ -73,7 +73,7 @@ impl DrawingEditor {
                 .child(gpui_kit::component::h_flex().gap(noshape_ui::spaced(4.)).items_end().child(crate::os_ui::field_label("File name")).child(crate::drawing_hooks::export_rules_link("ex-rules")))
                 .child(div().mb(noshape_ui::spaced(-1.)).child(Input::new(&file).h(noshape_ui::md(34.)).text_size(noshape_ui::text_step(14.))))
                 // Live (dom g39-export-drawing-pdf): an empty name is an error.
-                .when(file.read(cx).value().trim().is_empty(), |d| d.child(div().mt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb(0xdc3545)).child("Valid file name is required.")))
+                .when(file.read(cx).value().trim().is_empty(), |d| d.child(div().mt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_missing()).child("Valid file name is required.")))
                 .child(select("ex-format", "Format", DrawingFormat::ALL.iter().map(|f| f.label().to_string()).collect(), DrawingFormat::ALL.iter().position(|x| *x == f).unwrap_or(0), |s, i| s.set_format(DrawingFormat::ALL[i])));
             if let Some(note) = format_note(f) {
                 body = body.child(div().pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.33)).child(note));
@@ -100,7 +100,7 @@ impl DrawingEditor {
                     body = body.child(div().pt(noshape_ui::spaced(6.)).child(Input::new(&custom).h(noshape_ui::md(34.)).text_size(noshape_ui::text_step(14.))));
                     // Live drawing/92: an empty range is an error and Export is disabled.
                     if range_empty {
-                        body = body.child(div().mt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb(0xdc3545)).child("Sheet range cannot be empty"));
+                        body = body.child(div().mt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_missing()).child("Sheet range cannot be empty"));
                     }
                 }
             }

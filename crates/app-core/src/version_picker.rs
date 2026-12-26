@@ -61,7 +61,7 @@ pub fn version_picker(name: &str, rows: &[String], picked: usize, on_back: impl 
                 .text_color(pal.text)
                 .when(k == picked, |d| d.bg(noshape_ui::chosen(noshape_ui::role::accent_outline())))
                 .map(noshape_ui::list_item)
-                .when(k != picked, |d| d.hover(|d| d.bg(noshape_ui::pointed(rgb(0xf0f0f0)))))
+                .when(k != picked, |d| d.hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_group()))))
                 .child(crate::assets::icon(icon, 16., cx))
                 .child(crate::ui::user_text(label.clone()))
                 .on_click(move |_, window, cx| pick(k, window, cx)),

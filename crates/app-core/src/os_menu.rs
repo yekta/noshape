@@ -892,7 +892,7 @@ impl Render for OsMenu {
                 let icon_el = |icon: &Option<MenuIcon>, cx: &App| -> Option<AnyElement> {
                     icon.as_ref().map(|i| match i {
                         MenuIcon::Named(n) => crate::assets::icon(n, icon_sz, cx).into_any_element(),
-                        MenuIcon::Kit(k) => div().size(px(icon_sz)).flex().items_center().justify_center().child((**k).clone().with_size(px(12.)).text_color(pal.text)).into_any_element(),
+                        MenuIcon::Kit(k) => div().size(px(icon_sz)).flex().items_center().justify_center().child((**k).clone().with_size(noshape_ui::glyph_step(12.)).text_color(pal.text)).into_any_element(),
                         MenuIcon::Swatch(c) => div().size(px(icon_sz)).flex().items_center().justify_center().child(div().flex_none().size(px(17.)).rounded(noshape_ui::sm_corner(3.)).bg(*c)).into_any_element(),
                         MenuIcon::Initials(n) => div().size(px(icon_sz)).flex().items_center().justify_center().child(crate::ui::initials_icon(n)).into_any_element(),
                         MenuIcon::Glyph(g) => div().size(px(icon_sz)).flex().items_center().justify_center().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(g.clone()).into_any_element(),
@@ -969,7 +969,7 @@ impl Render for OsMenu {
                         .get(&ix)
                         .cloned()
                         .map_or_else(|| row(ix), |(text, extra)| crate::ui::with_side_tooltip_expanded(row(ix), text, extra))
-                        .text_color(if *disabled { pal.text_faint } else if documents { gpui_kit::rgb(if hovered { 0x333333 } else { 0x666666 }) } else if snippets { pal.text } else if dropdown || camera { crate::theme::rgba(looks.dropdown_text) } else if select.is_some() && !native { crate::theme::rgba(looks.select_text) } else { pal.text })
+                        .text_color(if *disabled { pal.text_faint } else if documents { if hovered { noshape_ui::role::text_primary() } else { noshape_ui::role::text_secondary() } } else if snippets { pal.text } else if dropdown || camera { crate::theme::rgba(looks.dropdown_text) } else if select.is_some() && !native { crate::theme::rgba(looks.select_text) } else { pal.text })
                         .when(choices && !*disabled, |d| d.text_color(cx.theme().foreground))
                         .when(tools, |d| d.flex_none().text_color(crate::theme::rgba(noshape_ui::t().text.primary)))
                         // (An added feature's icon had a wider place of its own.)
@@ -1104,9 +1104,9 @@ impl Render for OsMenu {
                 }
             }))
             .when(!plain_menu && !tools, |d| d.p(noshape_ui::spaced(1.)))
-            .when(plain_menu, |d| d.min_w(px(120.)))
+            .when(plain_menu, |d| d.min_w(noshape_ui::text_width(120.)))
             .when(plain_menu && !camera, |d| d.max_w(noshape_ui::length::popup()))
-            .when(camera && self.parent.is_none(), |d| d.w(px(224.)))
+            .when(camera && self.parent.is_none(), |d| d.w(noshape_ui::text_width(224.)))
             .bg(noshape_ui::role::surface_panel())
             .border_1()
             // Live (part-studio/53): the camera menu's border is #d7d7d7 like
@@ -1123,7 +1123,7 @@ impl Render for OsMenu {
             .shadow(noshape_ui::dialog_shadow(5., 10., 0.2))
             .when(documents, |d| d.shadow(Vec::new()).py(noshape_ui::spaced(1.)))
             .when(native, |d| d.shadow(Vec::new()).py(noshape_ui::spaced(1.)).border_color(gpui_kit::rgb_static(if noshape_scene::palette::is_dark() { 0x858585 } else { 0x767676 })))
-            .when(choices, |d| d.border_0().popover_style(cx).p_1().gap_y_0p5().min_w(px(128.)))
+            .when(choices, |d| d.border_0().popover_style(cx).p_1().gap_y_0p5().min_w(noshape_ui::text_width(128.)))
             .when(tools, |d| d.bg(cx.theme().popover).rounded(px(TOOLS_CORNER)))
             .when(framed, noshape_ui::menu_frame)
             .text_color(if choices || tools { cx.theme().popover_foreground } else { pal.text.into() })

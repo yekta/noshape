@@ -295,7 +295,7 @@ impl PartStudioView {
                                 .flex_none()
                                 .when(!noshape_ui::floating(), |d| d.gap(noshape_ui::spaced(2.)))
                                 // Live 10-27: a bold "Recently used" centred over the rows.
-                                .when(recents, |d| d.child(div().debug_selector(|| "tool-search-recent".into()).h(px(22.)).flex_none().flex().items_center().justify_center().text_size(noshape_ui::pane_text(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Recently used")))
+                                .when(recents, |d| d.child(div().debug_selector(|| "tool-search-recent".into()).h(noshape_ui::text_line(22.)).flex_none().flex().items_center().justify_center().text_size(noshape_ui::pane_text(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Recently used")))
                                 .children(rows),
                         )
                         .children((!noshape_ui::floating()).then(|| div().w(noshape_ui::hairline()).ml(noshape_ui::spaced(12.)).h(px(142.)).bg(noshape_ui::role::border_field())))

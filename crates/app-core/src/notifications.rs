@@ -175,7 +175,7 @@ pub fn bell_button(open: bool, toggle: impl Fn(&mut Window, &mut App) + 'static,
         .tooltip(crate::ui::tooltip("Notifications"))
         .child(crate::assets::icon("bell", 20., cx))
         .children(badge(count).map(|b| {
-            div().absolute().top(noshape_ui::spaced(2.)).right(px(0.)).min_w(px(15.)).h(px(15.)).px(noshape_ui::spaced(3.)).rounded(noshape_ui::round()).bg(noshape_ui::role::accent_fill()).flex().items_center().justify_center().text_size(noshape_ui::text_step(10.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff))).child(b)
+            div().absolute().top(noshape_ui::spaced(2.)).right(px(0.)).min_w(px(15.)).h(noshape_ui::text_line(15.)).px(noshape_ui::spaced(3.)).rounded(noshape_ui::round()).bg(noshape_ui::role::accent_fill()).flex().items_center().justify_center().text_size(noshape_ui::text_step(10.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::on_accent(gpui_kit::rgb_static(0xffffff))).child(b)
         }))
         .on_click(move |_, window, cx| toggle(window, cx))
         .into_any_element()

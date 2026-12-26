@@ -143,7 +143,7 @@ impl DrawingEditor {
         let popup_btn = |id: &'static str, icon: &'static str, tip: &'static str, enabled: bool, cx: &App| {
             div()
                 .id(id)
-                .w(px(45.))
+                .w(noshape_ui::text_width(45.))
                 .h(noshape_ui::md(30.))
                 .p(noshape_ui::spaced(1.))
                 .flex()
@@ -153,7 +153,7 @@ impl DrawingEditor {
                 .when(enabled, |d| d.cursor_pointer().hover(|d| d.bg(pal.row_hover)))
                 .tooltip(crate::ui::tooltip(tip))
                 .child(div().size(noshape_ui::sm(28.)).flex().items_center().justify_center().child(crate::assets::icon(icon, 20., cx)))
-                .child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::ink(gpui_kit::rgb(0x000000))))
+                .child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::role::text_strong()))
         };
         let table_op = |label: &'static str, f: TableEdit, shift: Option<(usize, usize)>| {
             let ed = ed.clone();
@@ -429,7 +429,7 @@ impl DrawingEditor {
                 .absolute()
                 .left(px(left))
                 .bottom(px(bottom))
-                .w(px(590.))
+                .w(noshape_ui::text_width(590.))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)
                 .text_color(noshape_ui::role::text_primary())

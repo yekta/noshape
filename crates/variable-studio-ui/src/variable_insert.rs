@@ -219,7 +219,7 @@ fn studio_rows(ctx: &Rows, src: &noshape_model::Document, external: Option<vars:
                             window.refresh();
                         }),
                 )
-                .child(div().ml(noshape_ui::spaced(16.)).w(px(50.)).h(noshape_ui::md(30.)).flex_none().flex().items_center().justify_center().child(crate::assets::icon("variable-studio", 30., cx)))
+                .child(div().ml(noshape_ui::spaced(16.)).w(noshape_ui::text_width(50.)).h(noshape_ui::md(30.)).flex_none().flex().items_center().justify_center().child(crate::assets::icon("variable-studio", 30., cx)))
                 .child(div().ml(noshape_ui::spaced(16.)).flex_1().min_w_0().truncate().child(crate::ui::user_text(name)))
                 // A configured studio: [▦ ▾] opens its configuration box.
                 .when(!cfg.is_empty(), |d| {
@@ -580,7 +580,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
             div()
                 .id(id)
                 .map(|d| crate::ui_script::mark(d, || format!("button:{label}")))
-                .w(px(150.))
+                .w(noshape_ui::text_width(150.))
                 .h(noshape_ui::md(32.))
                 .relative()
                 .flex()
@@ -589,7 +589,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                 .text_size(noshape_ui::text_step(12.))
                 .cursor_pointer()
                 .when(on, |d| d.text_color(noshape_ui::role::accent_fill()).font_weight(noshape_ui::medium()))
-                .when(on && !noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(noshape_ui::role::accent_fill())))
+                .when(on && !noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::strong_line()).bg(noshape_ui::role::accent_fill())))
                 .when(!on, |d| d.text_color(pal.text))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
@@ -1122,8 +1122,6 @@ pub fn panel_footer(doc: Entity<DocModel>, element: TabId, cx: &App) -> AnyEleme
 /// and the reference's "…" menu.
 pub fn readonly_table(doc: &Entity<DocModel>, target: InsertTarget, r: &StudioRef, k: usize, n: usize, cx: &App) -> Option<AnyElement> {
     use gpui_kit::component::button::{Button, ButtonCustomVariant, ButtonVariants as _};
-    const RULE: u32 = 0xaaaaaa;
-    const HEAD_BG: u32 = 0xeaeaea;
     let pal = p();
     let here = doc.read(cx).session.doc.clone();
     let src = match &r.external {
@@ -1140,7 +1138,7 @@ pub fn readonly_table(doc: &Entity<DocModel>, target: InsertTarget, r: &StudioRe
     let units = here.settings.units;
     // The Part Studio Variable table's widths (shared, live 11-02).
     let ws = crate::ui::var_col_widths();
-    let cell = |c: usize| div().w(px(ws[c])).h(noshape_ui::md(34.)).flex_none().flex().items_center().px(noshape_ui::spaced(7.)).border_r_1().border_b_1().border_color(noshape_ui::rule(rgb(RULE))).truncate();
+    let cell = |c: usize| div().w(px(ws[c])).h(noshape_ui::md(34.)).flex_none().flex().items_center().px(noshape_ui::spaced(7.)).border_r_1().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_control())).truncate();
     let rows: Vec<AnyElement> = studio
         .variables
         .iter()
@@ -1156,7 +1154,7 @@ pub fn readonly_table(doc: &Entity<DocModel>, target: InsertTarget, r: &StudioRe
             };
             h_flex()
                 .border_l_1()
-                .border_color(noshape_ui::rule(rgb(RULE)))
+                .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
                 .bg(noshape_ui::sheet(noshape_ui::role::surface_panel()))
                 .text_size(noshape_ui::text_step(14.))
                 .text_color(pal.text_muted)
@@ -1205,9 +1203,9 @@ pub fn readonly_table(doc: &Entity<DocModel>, target: InsertTarget, r: &StudioRe
                     .h(noshape_ui::md(35.))
                     .px(noshape_ui::spaced(6.))
                     .gap(noshape_ui::spaced(3.))
-                    .bg(rgb(HEAD_BG))
+                    .bg(noshape_ui::role::surface_band())
                     .border_1()
-                    .border_color(noshape_ui::rule(rgb(RULE)))
+                    .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
                     .map(noshape_ui::pane_head)
                     .child(crate::ui::glyph("ui-chevron-down", 11., pal.text))
                     .child(div().text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(pal.text).child(title))
@@ -1217,8 +1215,8 @@ pub fn readonly_table(doc: &Entity<DocModel>, target: InsertTarget, r: &StudioRe
             .child(
                 h_flex()
                     .border_l_1()
-                    .border_color(noshape_ui::rule(rgb(RULE)))
-                    .bg(rgb(HEAD_BG))
+                    .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
+                    .bg(noshape_ui::role::surface_band())
                     .text_size(noshape_ui::text_step(14.))
                     .font_weight(noshape_ui::bold())
                     .text_color(pal.text)

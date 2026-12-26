@@ -27,10 +27,8 @@ type Act = Rc<dyn Fn(&mut VisibilityDialog)>;
 
 /// Bootstrap / Onshape colours used here.
 const BORDER: u32 = 0xaaaaaa; // --os-table-border--idle
-const HEADER_FILL: u32 = 0xeaeaea; // --os-table-header-fill--idle
 const FOCUS: u32 = 0x3e94ff; // --os-focus
 const ERROR: u32 = 0xbd3039;
-const TITLE: u32 = 0x1651b0;
 /// Above the dialog (the kit draws dialogs at popup priority 100).
 const POPOVER: usize = 101;
 
@@ -375,9 +373,9 @@ impl VisibilityDialog {
                     .text_size(noshape_ui::text_step(14.))
                     .truncate()
                     .text_color(if disabled { pal.text_faint } else if selected { noshape_ui::role::surface_panel() } else { pal.text })
-                    .when(selected, |d| d.bg(gpui_kit::rgb(TITLE)))
+                    .when(selected, |d| d.bg(noshape_ui::role::accent_fill()))
                     .map(noshape_ui::list_item)
-                    .when(!selected && !disabled, |d| d.hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xe9ecef)))))
+                    .when(!selected && !disabled, |d| d.hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_choice()))))
                     .when(!disabled, |d| d.cursor_pointer())
                     .child(label)
                     .when(!disabled, |d| {
@@ -394,7 +392,7 @@ impl VisibilityDialog {
                     .text_size(noshape_ui::text_step(14.))
                     .text_color(pal.text)
                     .map(noshape_ui::menu_row)
-                    .hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xe9ecef))))
+                    .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_choice())))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         act(this);
                         cx.notify();
@@ -653,7 +651,7 @@ impl VisibilityDialog {
             .h(noshape_ui::md(35.))
             .pl(noshape_ui::spaced(10.))
             .gap(noshape_ui::spaced(4.))
-            .bg(gpui_kit::rgb(HEADER_FILL))
+            .bg(noshape_ui::role::surface_band())
             .border_b_1()
             .border_color(gpui_kit::rgb(BORDER))
             .map(noshape_ui::pane_head)
@@ -909,11 +907,11 @@ impl VisibilityDialog {
                     let button = h_flex()
                         .id(SharedString::from(format!("vis-pv-{id}")))
                         .flex_1()
-                        .min_w(px(100.))
+                        .min_w(noshape_ui::text_width(100.))
                         .h(noshape_ui::item_height(26.))
                         .justify_between()
                         .border_b_1()
-                        .border_color(gpui_kit::rgb(if open { TITLE } else { 0xd7d7d7 }))
+                        .border_color(if open { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_divider() })
                         .map(|d| if noshape_ui::floating() { noshape_ui::page_select(d, 100., open).flex_1() } else { d })
                         .when(!v.visible, |d| d.opacity(noshape_ui::muted(0.75)))
                         .child(div().truncate().child(crate::ui::user_text(name)))
@@ -937,9 +935,9 @@ impl VisibilityDialog {
                             .collect();
                         wrap = wrap.child(crate::ui::popup_under(28.).child(deferred(anchored().child(self.dropdown(150., items, cx))).with_priority(POPOVER)));
                     }
-                    row.child(div().w(px(70.)).truncate().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(input.name.clone()))).child(wrap)
+                    row.child(div().w(noshape_ui::text_width(70.)).truncate().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(input.name.clone()))).child(wrap)
                 }
-                _ => row.child(div().w(px(70.)).truncate().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(input.name.clone()))).child(div().flex_1().h(noshape_ui::item_height(26.)).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle())).child(value)),
+                _ => row.child(div().w(noshape_ui::text_width(70.)).truncate().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(input.name.clone()))).child(div().flex_1().h(noshape_ui::item_height(26.)).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle())).child(value)),
             };
             col = col.child(row);
         }
@@ -1062,7 +1060,7 @@ impl Render for VisibilityDialog {
                 h_flex()
                     .w(relative(0.75))
                     .justify_between()
-                    .child(h_flex().gap(noshape_ui::spaced(8.)).child(noshape_ui::modal_word(div().text_size(px(20.)).font_weight(noshape_ui::medium()).text_color(gpui_kit::rgb(TITLE)), false).child("Configuration visibility conditions")).children(more))
+                    .child(h_flex().gap(noshape_ui::spaced(8.)).child(noshape_ui::modal_word(div().text_size(noshape_ui::text_step(20.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::accent_fill()), false).child("Configuration visibility conditions")).children(more))
                     .child(filter),
             )
             .child(div().flex_1())
@@ -1094,7 +1092,7 @@ impl Render for VisibilityDialog {
                     .pl(noshape_ui::spaced(10.))
                     .pr(noshape_ui::spaced(5.))
                     .justify_between()
-                    .bg(gpui_kit::rgb(HEADER_FILL))
+                    .bg(noshape_ui::role::surface_band())
                     .border_1()
                     .border_color(gpui_kit::rgb(BORDER))
                     .map(noshape_ui::pane_head)

@@ -998,8 +998,8 @@ fn check_row_mixed(id: impl Into<ElementId>, text: impl Into<SharedString>, on: 
                 .border_1()
                 .border_color(if on { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_control() })
                 .bg(if on { noshape_ui::role::accent_fill() } else { noshape_ui::role::surface_panel() })
-                .when(mixed, |d| d.child(div().w(px(8.)).h(px(2.)).bg(noshape_ui::check_ink(noshape_ui::role::surface_panel()))))
-                .when(on && !mixed, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(px(11.)).text_color(noshape_ui::check_ink(gpui_kit::rgb_static(0xffffff)))))
+                .when(mixed, |d| d.child(div().w(px(8.)).h(noshape_ui::strong_line()).bg(noshape_ui::check_ink(noshape_ui::role::surface_panel()))))
+                .when(on && !mixed, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(noshape_ui::glyph_step(11.)).text_color(noshape_ui::check_ink(gpui_kit::rgb_static(0xffffff)))))
                 .map(|d| noshape_ui::check_frame(d, on)),
         )
         .child(text)
@@ -1079,7 +1079,7 @@ impl Render for MetaForm {
                 if self.configured.contains(&"Description") {
                     configured_box("Description", self.description.read(cx).value().to_string())
                 } else if self.read_only.contains(&"Description") {
-                    gray_box(self.description.read(cx).value().to_string(), false).h(px(56.)).into_any_element()
+                    gray_box(self.description.read(cx).value().to_string(), false).h(noshape_ui::text_line(56.)).into_any_element()
                 } else {
                     // Tab moves on as from a browser's textarea (live: Name, Description, Part number …), not indents.
                     div()
@@ -1091,7 +1091,7 @@ impl Render for MetaForm {
                             window.focus_prev(cx);
                             cx.stop_propagation();
                         })
-                        .child(edited_corner(noshape_ui::page_input(Textarea::new(&self.description).h(px(56.)).text_size(noshape_ui::text_step(14.)), false), self.is_edited("Description")).map(|d| crate::ui_script::mark(d, || "field:Description".into())))
+                        .child(edited_corner(noshape_ui::page_input(Textarea::new(&self.description).h(noshape_ui::text_line(56.)).text_size(noshape_ui::text_step(14.)), false), self.is_edited("Description")).map(|d| crate::ui_script::mark(d, || "field:Description".into())))
                         .into_any_element()
                 },
             ))
@@ -1237,7 +1237,7 @@ impl Render for MetaForm {
                                 div()
                                     .id("meta-calc")
                                     .ml(noshape_ui::spaced(-1.))
-                                    .w(px(36.))
+                                    .w(noshape_ui::text_width(36.))
                                     .h(noshape_ui::item_height(34.))
                                     .flex()
                                     .items_center()
@@ -1371,7 +1371,7 @@ impl Render for MetaForm {
                         };
                         let row = h_flex()
                             .w_full()
-                            .h(px(55.))
+                            .h(noshape_ui::text_line(55.))
                             .pl(noshape_ui::spaced(12.))
                             .pr(noshape_ui::spaced(8.))
                             .border_b_1()
@@ -1499,11 +1499,11 @@ pub fn modal_header(title: &'static str, width: f32) -> Div {
     }
     h_flex()
         .w(px(width - 2.))
-        .h(px(57.))
+        .h(noshape_ui::text_line(57.))
         .px(noshape_ui::spaced(10.))
         .border_b_1()
         .border_color(noshape_ui::rule(noshape_ui::role::border_rule()))
-        .child(div().text_size(px(24.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child(title))
+        .child(div().text_size(noshape_ui::text_step(24.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child(title))
 }
 
 /// [`modal_header`] without its rule and 8 px shorter (the title where it was): the body draws the rule, so what it

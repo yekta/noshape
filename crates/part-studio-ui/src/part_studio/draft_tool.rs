@@ -168,7 +168,7 @@ impl PartStudioView {
                 .py(noshape_ui::spaced(1.))
                 .bg(noshape_ui::role::surface_panel())
                 .border_1()
-                .border_color(gpui_kit::rgb(0xbdbdbd))
+                .border_color(noshape_ui::role::border_picked())
                 .text_size(noshape_ui::text_step(12.))
                 .text_color(pal.text)
                 .map(noshape_ui::pointer_note)

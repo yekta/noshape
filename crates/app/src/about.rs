@@ -60,7 +60,7 @@ pub fn open(window: &mut Window, cx: &mut App) {
                     .text_color(rgb(0x131313))
                     .child(
                         div().absolute().top(noshape_ui::spaced(12.)).right(noshape_ui::spaced(12.)).child(DialogClose::new().child(
-                            div().id("about-close").size(noshape_ui::item_height(24.)).flex().items_center().justify_center().cursor_pointer().text_color(noshape_ui::role::text_hint()).hover(|d| d.text_color(noshape_ui::role::text_secondary())).child(Icon::empty().data(crate::os_ui::GLYPH_MODAL_CLOSE).size(px(18.))),
+                            div().id("about-close").size(noshape_ui::item_height(24.)).flex().items_center().justify_center().cursor_pointer().text_color(noshape_ui::role::text_hint()).hover(|d| d.text_color(noshape_ui::role::text_secondary())).child(Icon::empty().data(crate::os_ui::GLYPH_MODAL_CLOSE).size(noshape_ui::glyph_step(18.))),
                         )),
                     )
                     .child(
@@ -68,7 +68,7 @@ pub fn open(window: &mut Window, cx: &mut App) {
                             .h(px(75.))
                             .gap(noshape_ui::spaced(14.))
                             .child(crate::assets::icon("noshape-logo", 64., cx))
-                            .child(div().text_size(px(44.)).line_height(noshape_ui::text_line(52.)).text_color(rgb(0x3d4647)).child("Noshape")),
+                            .child(div().text_size(noshape_ui::text_step(44.)).line_height(noshape_ui::text_line(52.)).text_color(rgb(0x3d4647)).child("Noshape")),
                     )
                     .child(div().mt(noshape_ui::spaced(20.)).debug_selector(|| "about-copyright".into()).child(COPYRIGHT))
                     .child(div().mt(noshape_ui::spaced(20.)).max_w(px(740.)).child(OCCT_NOTICE))
@@ -84,7 +84,7 @@ pub fn open(window: &mut Window, cx: &mut App) {
             .footer(
                 h_flex()
                     .w_full()
-                    .h(px(52.))
+                    .h(noshape_ui::text_line(52.))
                     .justify_center()
                     .border_t_1()
                     .border_color(noshape_ui::rule(noshape_ui::role::border_rule()))

@@ -195,13 +195,13 @@ impl DrawingEditor {
                     .gap(noshape_ui::spaced(6.))
                     .child(div().size(noshape_ui::sm(28.)).bg(rgba(color)).border_1().border_color(noshape_ui::role::border_strong()).map(|d| noshape_ui::page_swatch(d, rgb_hex(color))))
                     .child(div().text_size(noshape_ui::text_step(12.)).child("Hex"))
-                    .child(div().w(noshape_ui::length::field_sm()).child(Input::new(&d.hex).xsmall().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::ink(gpui_kit::rgb(0x000000))).pl(noshape_ui::spaced(2.))))
+                    .child(div().w(noshape_ui::length::field_sm()).child(Input::new(&d.hex).xsmall().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_strong()).pl(noshape_ui::spaced(2.))))
                     .child(div().text_size(noshape_ui::text_step(12.)).child("R"))
-                    .child(div().w(px(40.)).child(Input::new(&d.rgb[0]).xsmall()))
+                    .child(div().w(noshape_ui::text_width(40.)).child(Input::new(&d.rgb[0]).xsmall()))
                     .child(div().text_size(noshape_ui::text_step(12.)).child("G"))
-                    .child(div().w(px(40.)).child(Input::new(&d.rgb[1]).xsmall()))
+                    .child(div().w(noshape_ui::text_width(40.)).child(Input::new(&d.rgb[1]).xsmall()))
                     .child(div().text_size(noshape_ui::text_step(12.)).child("B"))
-                    .child(div().w(px(40.)).child(Input::new(&d.rgb[2]).xsmall())),
+                    .child(div().w(noshape_ui::text_width(40.)).child(Input::new(&d.rgb[2]).xsmall())),
             );
         // Custom colors, "+" saves the current one.
         let customs = self.drawing.props.custom_colors.clone();
@@ -209,7 +209,7 @@ impl DrawingEditor {
         for (i, c) in customs.into_iter().enumerate() {
             custom_row = custom_row.child(swatch(SharedString::from(format!("cd-custom-{i}")), c, 18., cx));
         }
-        custom_row = custom_row.child(div().id("cd-add").size(px(18.)).flex().items_center().justify_center().border_1().border_color(gpui_kit::rgb(0xbbbbbb)).rounded(noshape_ui::corner(0.)).map(noshape_ui::pane_button).cursor_pointer().child("+").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+        custom_row = custom_row.child(div().id("cd-add").size(px(18.)).flex().items_center().justify_center().border_1().border_color(noshape_ui::role::border_swatch()).rounded(noshape_ui::corner(0.)).map(noshape_ui::pane_button).cursor_pointer().child("+").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
             this.edit("Save custom color", cx, |dr| {
                 if !dr.props.custom_colors.contains(&color) {
                     dr.props.custom_colors.push(color);
@@ -232,7 +232,7 @@ impl DrawingEditor {
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
                     v_flex()
-                        .w(px(330.))
+                        .w(noshape_ui::text_width(330.))
                         .bg(pal.modal_bg)
                         .rounded(px(noshape_ui::t().radius.popup))
                         .shadow(noshape_ui::dialog_shadow(6., 18., 0.25))

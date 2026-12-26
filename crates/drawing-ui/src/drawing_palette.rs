@@ -574,7 +574,7 @@ impl DrawingEditor {
                     h_flex()
                         .size_full()
                         .child(div().flex_1().min_w_0().flex().justify_center().child(label))
-                        .child(div().w(noshape_ui::length::slot_sm()).h_full().flex_none().flex().items_center().justify_center().border_l_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::ink(gpui_kit::rgb(0x000000))))),
+                        .child(div().w(noshape_ui::length::slot_sm()).h_full().flex_none().flex().items_center().justify_center().border_l_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::role::text_strong()))),
                 )
                 .os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 // As wide as the button, or as the longest row (a browser
@@ -627,7 +627,7 @@ impl DrawingEditor {
         let tol_items: Vec<(String, bool, Act)> = tol_list.iter().map(|&l| (l.to_string(), tol == l, std::rc::Rc::new(move |d: &mut PaletteDlg| d.tol = l) as Act)).collect();
         let symbols = {
             let ed = ed.clone();
-            Button::new("dp-sym").ghost().w(px(45.)).h(px(tall(30.))).p_0().border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).map(noshape_ui::input_box).child(h_flex().gap(noshape_ui::spaced(5.)).child(div().text_size(px(20.)).text_color(ink).child("Ø")).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::ink(gpui_kit::rgb(0x000000))))).os_dropdown_menu("dp-sym-dd", true, move |mut m, _, _| {
+            Button::new("dp-sym").ghost().w(noshape_ui::text_width(45.)).h(px(tall(30.))).p_0().border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).map(noshape_ui::input_box).child(h_flex().gap(noshape_ui::spaced(5.)).child(div().text_size(noshape_ui::text_step(20.)).text_color(ink).child("Ø")).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::role::text_strong()))).os_dropdown_menu("dp-sym-dd", true, move |mut m, _, _| {
                 for s in SYMBOLS {
                     let e = ed.clone();
                     m = m.item(crate::os_menu::OsMenuItem::new(s).on_click(move |_, window, cx| {
@@ -673,7 +673,7 @@ impl DrawingEditor {
                 .when(right, |b| b.rounded_r(noshape_ui::corner(4.)).rounded_l(gpui_kit::px(0.)))
                 .when(!right, |b| b.rounded(noshape_ui::corner(4.)))
                 // Live: the content and an 8 x 4 black caret.
-                .child(h_flex().gap(noshape_ui::spaced(3.)).child(content).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::ink(gpui_kit::rgb(0x000000)))))
+                .child(h_flex().gap(noshape_ui::spaced(3.)).child(content).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::role::text_strong())))
                 .os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                     // Esc closes the list and the palette together (live2 drw-dimension-palette-esc-twice).
                     let shut = ed.clone();
@@ -699,7 +699,7 @@ impl DrawingEditor {
                 .rounded(noshape_ui::corner(4.))
                 .border_1()
                 .border_color(noshape_ui::role::border_field())
-                .when(on, |e| e.bg(gpui_kit::rgb(0xdfe7ee)))
+                .when(on, |e| e.bg(noshape_ui::role::surface_tool_on()))
                 .cursor_pointer()
                 .map(|e| noshape_ui::pane_switch(e, on))
                 .child(content)
@@ -787,7 +787,7 @@ impl DrawingEditor {
                 .child(crate::ui_script::mark(field(&d.prefix, Some(80.), row_h), || "field:Prefix".into()))
                 // Live drawing-hole-callout-panel: "Count type: <type>".
                 .child(crate::ui_script::mark(div().id("dp-count-tip"), || "dropdown:Count type".into()).tooltip(crate::ui::tooltip(format!("Count type: {}", opts.count.name()))).child(menu_tall("dp-count", small(format!("{n}{}", self.drawing.props.hole_indicator)), 104., row_h, counts)))
-                .child(v_flex().w(px(145.)).h(px(row_h)).px(noshape_ui::spaced(10.)).justify_center().rounded(px(noshape_ui::t().radius.small)).bg(gpui_kit::rgb(0xe8e8e8)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb(0x8a8a8a)).children(preview))
+                .child(v_flex().w(noshape_ui::text_width(145.)).h(px(row_h)).px(noshape_ui::spaced(10.)).justify_center().rounded(px(noshape_ui::t().radius.small)).bg(gpui_kit::rgb(0xe8e8e8)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_unit()).children(preview))
                 .child(crate::ui_script::mark(div().id("dp-hunits-tip"), || "dropdown:Units".into()).tooltip(crate::ui::tooltip("Dimension units")).child(menu_tall("dp-units", small(unit_label), 58., row_h, unit_items)))
                 .child(crate::ui_script::mark(field(&d.suffix, Some(80.), row_h), || "field:Suffix".into()))
         } else {
@@ -797,14 +797,14 @@ impl DrawingEditor {
             let value_combo = h_flex()
                 .h(px(tall(30.)))
                 .ml(noshape_ui::nudge(10.))
-                .child(div().w(px(85.)).h(px(tall(30.))).border_1().border_color(noshape_ui::role::border_divider()).rounded_l(noshape_ui::corner(4.)).bg(crate::drawing_view::panel_ground()).flex().items_center().px(noshape_ui::spaced(6.)).text_color(noshape_ui::role::text_label()).map(noshape_ui::input_box).child(Input::new(&d.value).appearance(false).xsmall().text_size(noshape_ui::text_step(14.)).text_center()))
+                .child(div().w(noshape_ui::text_width(85.)).h(px(tall(30.))).border_1().border_color(noshape_ui::role::border_divider()).rounded_l(noshape_ui::corner(4.)).bg(crate::drawing_view::panel_ground()).flex().items_center().px(noshape_ui::spaced(6.)).text_color(noshape_ui::role::text_label()).map(noshape_ui::input_box).child(Input::new(&d.value).appearance(false).xsmall().text_size(noshape_ui::text_step(14.)).text_center()))
                 .child(crate::ui_script::mark(div().id("dp-prec-tip"), { let t = format!("Precision: {prec_label}"); move || format!("button:{t}") }).tooltip(crate::ui::tooltip(format!("Precision: {prec_label}"))).child(pbutton("dp-prec", div().into_any_element(), 20., prec_items.clone(), true)));
             let tol_icon = v_flex()
                 .items_center()
                 .line_height(noshape_ui::text_line(8.))
-                .child(div().text_size(px(7.)).text_color(gpui_kit::rgb(0x1b72c4)).child("+0.01"))
+                .child(div().text_size(px(7.)).text_color(noshape_ui::role::text_rounding()).child("+0.01"))
                 .child(div().text_size(noshape_ui::text_step(10.)).text_color(ink).child("1.500"))
-                .child(div().text_size(px(7.)).text_color(gpui_kit::rgb(0x1b72c4)).child("−0.01"))
+                .child(div().text_size(px(7.)).text_color(noshape_ui::role::text_rounding()).child("−0.01"))
                 .into_any_element();
             h_flex()
                 .gap(gap(2.))
@@ -813,7 +813,7 @@ impl DrawingEditor {
                 .child(crate::ui_script::mark(value_combo, || "field:Quantity".into()))
                 // Live drawing-hole-callout-panel: "Tolerance: <type>".
                 .child(crate::ui_script::mark(div().ml(noshape_ui::nudge(3.)).id("dp-tol-tip").debug_selector(|| "dp-tol-tip".into()), { let t = format!("Tolerance: {tol}"); move || format!("button:{t}") }).tooltip(crate::ui::tooltip(format!("Tolerance: {tol}"))).child(pbutton("dp-tol", tol_icon, 45., tol_items.clone(), false)))
-                .children(limit_word(d.tol).map(|w| div().debug_selector(|| "dp-limit-word".into()).w(px(33.)).pl(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).child(w)))
+                .children(limit_word(d.tol).map(|w| div().debug_selector(|| "dp-limit-word".into()).w(noshape_ui::text_width(33.)).pl(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).child(w)))
                 .child(crate::ui_script::mark(crate::ui_script::mark(div().ml(noshape_ui::nudge(4.)).debug_selector(|| "dp-units".into()).id("dp-units-tip"), || "button:Dimension units".into()), || "dropdown:Units".into()).tooltip(crate::ui::tooltip("Dimension units")).child(pbutton("dp-units", div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(ink).child(unit_label).into_any_element(), 60., unit_items, false)))
                 .child(crate::ui_script::mark(div().ml(noshape_ui::nudge(4.)).child(field(&d.suffix, Some(80.), tall(30.))), || "field:Suffix".into()))
         };
@@ -847,7 +847,7 @@ impl DrawingEditor {
             unit_items.insert(at, (format!("{} (Drawing)", drawing_du.name()), own.is_none(), std::rc::Rc::new(|d: &mut PaletteDlg| d.cur.format.dual_fmt.units = None) as Act));
             let unit_label = if du.symbol().is_empty() { "(ft-in)".to_string() } else { format!("({})", du.symbol()) };
             let shown = nf::dual_shows_unit(&self.drawing, &fmt);
-            let bracket = |s: &'static str| div().w(px(14.)).flex().justify_center().text_size(px(28.)).font_weight(FontWeight::LIGHT).text_color(noshape_ui::role::text_mark()).child(s);
+            let bracket = |s: &'static str| div().w(px(14.)).flex().justify_center().text_size(noshape_ui::text_step(28.)).font_weight(FontWeight::LIGHT).text_color(noshape_ui::role::text_mark()).child(s);
             let eye = crate::ui_script::mark(div(), || "button:Show/hide units".into())
                 .id("dp-dual-units")
                 .size(px(tall(30.)))
@@ -857,7 +857,7 @@ impl DrawingEditor {
                 .rounded(noshape_ui::corner(4.))
                 .border_1()
                 .border_color(noshape_ui::role::border_field())
-                .when(shown, |e| e.bg(gpui_kit::rgb(0xdfe7ee)))
+                .when(shown, |e| e.bg(noshape_ui::role::surface_tool_on()))
                 .cursor_pointer()
                 .map(|e| noshape_ui::pane_switch(e, shown))
                 .child(crate::ui::glyph("eye", 16., ink))
@@ -868,7 +868,7 @@ impl DrawingEditor {
                     .h(noshape_ui::md(34.))
                     .pl(noshape_ui::spaced(70.))
                     .gap(noshape_ui::spaced(2.))
-                    .bg(noshape_ui::head_fill(gpui_kit::rgb(0xf0f0f0)))
+                    .bg(noshape_ui::head_fill(noshape_ui::role::surface_group()))
                     .child(bracket("["))
                     .child(
                         h_flex()
@@ -877,7 +877,7 @@ impl DrawingEditor {
                             .child(div().w(px(if hole { 180. } else { 85. })).h(px(tall(30.))).border_1().border_color(noshape_ui::role::border_divider()).rounded_l(noshape_ui::corner(4.)).when(hole, |e| e.rounded_r(noshape_ui::corner(4.))).bg(noshape_ui::role::surface_well()).map(noshape_ui::input_box).flex().items_center().justify_center().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_hint()).child(value))
                             .when(!hole, |e| e.child(pbutton("dp-dual-prec", div().into_any_element(), 20., prec_items, true))),
                     )
-                    .child(div().w(px(50.)))
+                    .child(div().w(noshape_ui::text_width(50.)))
                     .child(pbutton("dp-dual-unit", div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(ink).child(unit_label).into_any_element(), 60., unit_items, false))
                     .child(eye)
                     .child(bracket("]"))
@@ -894,7 +894,7 @@ impl DrawingEditor {
         if hole {
             // Live (behaviours "Hole callout palette (single)"): symbol · inspection · dual dimension · Override (no
             // Parentheses).
-            let blue = gpui_kit::rgb(0x1b72c4);
+            let blue = noshape_ui::role::text_rounding();
             let oval = div().px(noshape_ui::spaced(3.)).rounded(noshape_ui::round()).border_1().border_color(blue).text_size(noshape_ui::text_step(11.)).text_color(ink).child("XX").into_any_element();
             // Live 460: the dimension palette's stacked [XX] over x.xx, 45 px.
             let dual = v_flex().items_center().line_height(noshape_ui::text_line(11.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(blue).child("[XX]")).child(div().text_size(px(8.)).text_color(ink).child("x.xx")).into_any_element();
@@ -910,7 +910,7 @@ impl DrawingEditor {
             // Live drawing/15: [Ø ▾] 45, reset text position, parentheses,
             // inspection dimension (30 each), [XX] x.xx ▾ dual 45; plus the
             // radius / diameter toggle on radial dimensions.
-            let blue = gpui_kit::rgb(0x1b72c4);
+            let blue = noshape_ui::role::text_rounding();
             let reset = h_flex().gap(noshape_ui::spaced(1.)).child(div().text_size(px(9.)).text_color(blue).child("←")).child(div().text_size(noshape_ui::text_step(13.)).text_color(ink).child("X")).child(div().text_size(px(9.)).text_color(blue).child("→")).into_any_element();
             let parens = h_flex().text_size(noshape_ui::text_step(13.)).child(div().text_color(blue).child("(")).child(div().text_color(ink).child("XX")).child(div().text_color(blue).child(")")).into_any_element();
             // (Greyed under a Basic tolerance, live hm1222-paltol.)
@@ -1012,7 +1012,7 @@ impl DrawingEditor {
                     .rounded(noshape_ui::corner(4.))
                     .border_1()
                     .border_color(noshape_ui::role::border_field())
-                    .when(shown, |e| e.bg(gpui_kit::rgb(0xdfe7ee)))
+                    .when(shown, |e| e.bg(noshape_ui::role::surface_tool_on()))
                     .cursor_pointer()
                     .text_size(noshape_ui::text_step(12.))
                     .text_color(ink)
@@ -1049,7 +1049,7 @@ impl DrawingEditor {
         };
         // A hole callout's (live drw-hcallout-fit 16 / 20): the Precision combo reads the value as shown, greyed; the
         // Tolerance list is live's icon, 1.500 between +0.01 and −0.01.
-        let tol_icon = v_flex().items_center().line_height(noshape_ui::text_line(7.)).child(div().text_size(px(6.)).text_color(gpui_kit::rgb(0x1b72c4)).child("+0.01")).child(div().text_size(noshape_ui::text_step(10.)).line_height(noshape_ui::text_line(10.)).text_color(ink).child("1.500")).child(div().text_size(px(6.)).text_color(gpui_kit::rgb(0x1b72c4)).child("−0.01")).into_any_element();
+        let tol_icon = v_flex().items_center().line_height(noshape_ui::text_line(7.)).child(div().text_size(px(6.)).text_color(noshape_ui::role::text_rounding()).child("+0.01")).child(div().text_size(noshape_ui::text_step(10.)).line_height(noshape_ui::text_line(10.)).text_color(ink).child("1.500")).child(div().text_size(px(6.)).text_color(noshape_ui::role::text_rounding()).child("−0.01")).into_any_element();
         let hole_prec = if hole_value.is_empty() { small(prec_label.clone()) } else { div().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_hint()).child(hole_value.clone()).into_any_element() };
         let (fit_lists, fit_vis, fit_stack) = if show_tol && fit { let (l, v, s) = fit_parts(); (l, Some(v), Some(s)) } else { (Vec::new(), None, None) };
         let (row_fits, fit_row) = if hole {
@@ -1094,7 +1094,7 @@ impl DrawingEditor {
                 // Live 15: 6 px corners, 1 px grey border.
                 .rounded(noshape_ui::corner(6.))
                 .border_1()
-                .border_color(gpui_kit::rgb(0xbbbbbb))
+                .border_color(noshape_ui::role::border_swatch())
                 .map(noshape_ui::drawing_card)
                 // Its longest row's boxes and the gaps between them.
                 .map(|d| noshape_ui::drawing_palette(d, if hole { 467. + 4. * 8. } else if limit_word(tol_word).is_some() { 403. + 5. * 8. } else { 370. + 4. * 8. }))
@@ -1109,7 +1109,7 @@ impl DrawingEditor {
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 // The drag handle.
-                .child(h_flex().h(px(13.)).justify_center().when(!noshape_ui::floating(), |d| d.border_b_1().border_color(gpui_kit::rgb(0xeeeeee))).child(div().text_size(px(8.)).text_color(gpui_kit::rgb(0x9a9a9a)).child("▫▫▫")))
+                .child(h_flex().h(px(13.)).justify_center().when(!noshape_ui::floating(), |d| d.border_b_1().border_color(gpui_kit::rgb(0xeeeeee))).child(div().text_size(px(8.)).text_color(noshape_ui::role::text_sign()).child("▫▫▫")))
                 .child(crate::ui_script::mark(area(&d.above), || "field:Text above".into()))
                 .children(dual_row)
                 .child(middle)

@@ -155,7 +155,7 @@ impl DrawingEditor {
         // #808080 inside the ruler's grey bar, the grey tail past it.
         let band_w = px_of(w).min(px(ruler_w));
         let mut ruler = div().id("note-ruler").relative().w(px(ruler_w)).h(noshape_ui::xs(20.)).bg(BAR).overflow_hidden();
-        ruler = ruler.child(div().absolute().top_0().left_0().h(noshape_ui::xs(20.)).w(band_w).border_1().border_color(gpui_kit::rgb(0x5c5c5c)).child(div().size_full().border_1().border_color(gpui_kit::rgb(0x808080)).bg(noshape_ui::role::surface_panel())));
+        ruler = ruler.child(div().absolute().top_0().left_0().h(noshape_ui::xs(20.)).w(band_w).border_1().border_color(noshape_ui::role::border_ruler()).child(div().size_full().border_1().border_color(gpui_kit::rgb(0x808080)).bg(noshape_ui::role::surface_panel())));
         // Ticks every 1/8 in, 4 px, and every 1/2 in, 10 px, centred, whatever the drawing's units (live2
         // recheck-1119: 13 / 53 px apart on a mm drawing).
         let step = 25.4 / 8.0;
@@ -171,7 +171,7 @@ impl DrawingEditor {
         // Indents: first line (top), left and right (bottom); the box width.
         let marker = |x: Pixels, top: bool, glyph: &'static str| {
             // Kept inside the ruler: at an indent of 0 the markers sit at the band's ends (live2 recheck-1119).
-            let d = div().absolute().left((x - px(4.)).max(px(0.)).min(px(ruler_w - 9.))).w(px(9.)).h(px(10.)).flex().justify_center().text_size(noshape_ui::text_step(10.)).text_color(gpui_kit::rgb(0x5c5c5c)).child(glyph);
+            let d = div().absolute().left((x - px(4.)).max(px(0.)).min(px(ruler_w - 9.))).w(px(9.)).h(px(10.)).flex().justify_center().text_size(noshape_ui::text_step(10.)).text_color(noshape_ui::role::border_ruler()).child(glyph);
             if top { d.top(-noshape_ui::hairline()) } else { d.bottom(-noshape_ui::hairline()) }
         };
         ruler = ruler
@@ -253,7 +253,7 @@ impl DrawingEditor {
             .gap(noshape_ui::spaced(3.))
             .bg(BAR)
             .border_1()
-            .border_color(gpui_kit::rgb(0x5c5c5c))
+            .border_color(noshape_ui::role::border_ruler())
             .child(
                 div()
                     .id("note-tab-kind")
@@ -263,7 +263,7 @@ impl DrawingEditor {
                     .justify_center()
                     .bg(noshape_ui::role::surface_panel())
                     .border_1()
-                    .border_color(noshape_ui::ink(gpui_kit::rgb(0x000000)))
+                    .border_color(noshape_ui::role::text_strong())
                     .text_size(noshape_ui::text_step(12.))
                     .font_weight(noshape_ui::bold())
                     .cursor_pointer()

@@ -266,7 +266,7 @@ impl AssemblyView {
             v.update(cx, |this, cx| this.edit_bom("BOM type", cx, |b| b.bom_type = BomType::ALL[i]));
         })
         .h(noshape_ui::sm(26.))
-        .w(px(120.))
+        .w(noshape_ui::text_width(120.))
         .pl(noshape_ui::spaced(12.));
         let add_bounds: Rc<Cell<Bounds<Pixels>>> = Default::default();
         let more_bounds: Rc<Cell<Bounds<Pixels>>> = Default::default();

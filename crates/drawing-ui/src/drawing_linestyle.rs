@@ -146,7 +146,7 @@ impl DrawingEditor {
                 .into_any_element()
         }).collect();
         let empty = chips.is_empty();
-        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(30.)).px(noshape_ui::spaced(10.)).child(div().w(px(80.)).text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(30.)).px(noshape_ui::spaced(10.)).child(div().w(noshape_ui::text_width(80.)).text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
         let solid = d.pattern == LinePattern::Solid;
         crate::ui_script::note_dialog(|| {
             let mut text = crate::drawing_panels::PanelText::default();

@@ -363,8 +363,8 @@ impl DrawingEditor {
             .h(px(84.))
             .child(div().absolute().left(noshape_ui::spaced(11.)).top(px(0.)).w(noshape_ui::length::field_md()).h(px(60.)).child(Textarea::new(&reference).w(noshape_ui::length::field_md()).h(px(60.))))
             .child(div().absolute().left(noshape_ui::spaced(11.)).top(px(66.)).child(crate::drawing_chrome::DrCheckbox::new("weld-ref").label("Reference").checked(s.reference.is_some()).on_click(set(std::rc::Rc::new(|s: &mut WeldSpec| s.reference = if s.reference.is_some() { None } else { Some(String::new()) }), cx))))
-            .child(div().absolute().left(px(153.)).top(px(42.)).w(px(252.)).h(noshape_ui::hairline()).bg(ink))
-            .when(iso && !s.symmetric, |m| m.child(div().absolute().left(px(153.)).top(px(if s.flip_id_line { 38. } else { 46. })).w(px(252.)).h(noshape_ui::hairline()).border_t_1().border_dashed().border_color(ink)))
+            .child(div().absolute().left(px(153.)).top(px(42.)).w(noshape_ui::text_width(252.)).h(noshape_ui::hairline()).bg(ink))
+            .when(iso && !s.symmetric, |m| m.child(div().absolute().left(px(153.)).top(px(if s.flip_id_line { 38. } else { 46. })).w(noshape_ui::text_width(252.)).h(noshape_ui::hairline()).border_t_1().border_dashed().border_color(ink)))
             .child(div().absolute().left(px(405.)).top(px(42.)).child(crate::ui::glyph("weld-arrow", 40., ink)))
             .child(glyph_at(joint_icon(up_joint, false), 270. + st))
             .child(glyph_at(joint_icon(down_joint, true), 270. - st))
@@ -424,7 +424,7 @@ impl DrawingEditor {
                             h_flex()
                                 .h(noshape_ui::md(30.))
                                 .pl(noshape_ui::spaced(6.))
-                                .child(div().w(px(145.)).child(check("weld-flip", "Flip symbol", s.flip, flip_ok, |s| s.flip = !s.flip, cx)))
+                                .child(div().w(noshape_ui::text_width(145.)).child(check("weld-flip", "Flip symbol", s.flip, flip_ok, |s| s.flip = !s.flip, cx)))
                                 .when(iso, |r| r.child(check("weld-flip-id", "Flip identification line", s.flip_id_line, !s.symmetric, |s| s.flip_id_line = !s.flip_id_line, cx)))
                                 .when(!iso, |r| r.child(div().pr(noshape_ui::spaced(6.)).child("Joint spacer")).child(dropdown("weld-spacer".into(), spacer_icon(s.spacer).map(str::to_string), String::new(), spacers))),
                         )
@@ -432,7 +432,7 @@ impl DrawingEditor {
                             h_flex()
                                 .h(noshape_ui::md(30.))
                                 .pl(noshape_ui::spaced(6.))
-                                .child(div().w(px(149.)).child(check("weld-stagger", "Stagger", s.stagger, both, |s| s.stagger = !s.stagger, cx)))
+                                .child(div().w(noshape_ui::text_width(149.)).child(check("weld-stagger", "Stagger", s.stagger, both, |s| s.stagger = !s.stagger, cx)))
                                 .child(div().pt(noshape_ui::spaced(6.)).child(check("weld-sym", "Symmetric", s.symmetric, both && !(!iso && !no_spacer), |s| s.symmetric = !s.symmetric, cx))),
                         )
                         .when(s.stagger, |v| {

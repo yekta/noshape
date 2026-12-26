@@ -268,7 +268,7 @@ impl Render for MenuAwareTip {
 /// border, so nothing in the toolbar moves).
 pub fn search_highlight<E: Styled>(b: E) -> E {
     let ring = BoxShadow { color: noshape_ui::role::border_editing().into(), offset: point(px(0.), px(0.)), blur_radius: px(0.), spread_radius: px(2.), inset: true };
-    b.bg(gpui_kit::rgb(0xfcda7f)).shadow(vec![ring])
+    b.bg(noshape_ui::role::border_warning()).shadow(vec![ring])
 }
 
 /// A 32x32 toolbar button holding a 20 px full-color icon (§3.2). Add
@@ -1738,8 +1738,8 @@ pub fn drop_line(after: bool, out: f32) -> Div {
             .right_0()
             .h(ring)
             .map(|d| if after { d.bottom(at) } else { d.top(at) })
-            .child(div().absolute().left(noshape_ui::spaced(5.)).right_0().top(noshape_ui::spaced(2.)).h(px(2.)).bg(accent))
-            .child(div().absolute().left_0().top_0().size(ring).rounded(noshape_ui::round()).border_2().border_color(accent).bg(gpui_kit::rgb(0xcad8ed)))
+            .child(div().absolute().left(noshape_ui::spaced(5.)).right_0().top(noshape_ui::spaced(2.)).h(noshape_ui::strong_line()).bg(accent))
+            .child(div().absolute().left_0().top_0().size(ring).rounded(noshape_ui::round()).border_2().border_color(accent).bg(noshape_ui::role::surface_drop()))
     })
 }
 
@@ -1783,7 +1783,7 @@ pub fn initials_row_icon(name: &str, failing: bool, selected: bool) -> Div {
     div().flex_none().size(noshape_ui::length::glyph_xl()).flex().items_center().justify_center().child(
         div()
             .w(px(17.))
-            .h(px(15.))
+            .h(noshape_ui::text_line(15.))
             .flex()
             .items_center()
             .justify_center()
@@ -1793,7 +1793,7 @@ pub fn initials_row_icon(name: &str, failing: bool, selected: bool) -> Div {
             .text_size(noshape_ui::text_step(10.))
             .line_height(noshape_ui::text_line(15.))
             .font_weight(if selected { noshape_ui::semibold() } else { noshape_ui::regular() })
-            .text_color(gpui_kit::rgb(if failing { 0xaa252d } else { 0x333333 }))
+            .text_color(if failing { noshape_ui::role::text_invalid() } else { noshape_ui::role::text_primary() })
             .child(feature_initials(name)),
     )
 }

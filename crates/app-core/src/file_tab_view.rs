@@ -314,7 +314,7 @@ impl FileTabView {
         let title = f.file_name.rsplit_once('.').map_or(f.file_name.clone(), |(t, _)| t.to_string());
         let round = |id: &'static str| div().id(id).size(noshape_ui::item_height(32.)).flex().items_center().justify_center().rounded(noshape_ui::round()).cursor_pointer().hover(move |d| d.bg(hovered));
         let zoom_button = |id: &'static str, label: &'static str, step: isize| {
-            round(id).text_size(px(20.)).child(label).on_click(cx.listener(move |v, _, _, cx| {
+            round(id).text_size(noshape_ui::text_step(20.)).child(label).on_click(cx.listener(move |v, _, _, cx| {
                 v.pdf_zoom = v.pdf_zoom.saturating_add_signed(step).min(PDF_ZOOMS.len() - 1);
                 cx.notify();
             }))
@@ -489,7 +489,7 @@ impl Render for FileTabView {
                 Preview::Text(text) => mono(div().id("file-text"))
                     .p(noshape_ui::spaced(8.))
                     .whitespace_normal()
-                    .children(text.lines().take(LINE_LIMIT).map(|l| div().min_h(px(16.)).child(crate::ui::user_text(l.to_string()))))
+                    .children(text.lines().take(LINE_LIMIT).map(|l| div().min_h(noshape_ui::text_line(16.)).child(crate::ui::user_text(l.to_string()))))
                     .when(text.lines().count() > LINE_LIMIT, |d| d.child(div().pt(noshape_ui::spaced(8.)).text_color(pal.text_muted).child(format!("… {} more lines (Download for the whole file)", text.lines().count() - LINE_LIMIT))))
                     .into_any_element(),
                 // A read-only code view (live's Ace editor): line numbers,
@@ -502,7 +502,7 @@ impl Render for FileTabView {
                                 h_flex()
                                     .w_full()
                                     .items_start()
-                                    .child(div().w(px(40.)).flex_none().pr(noshape_ui::spaced(6.)).bg(noshape_ui::head_fill(gpui_kit::rgb(0xebebeb))).text_color(noshape_ui::ink(noshape_ui::role::text_primary())).flex().justify_end().child((i + 1).to_string()))
+                                    .child(div().w(noshape_ui::text_width(40.)).flex_none().pr(noshape_ui::spaced(6.)).bg(noshape_ui::head_fill(noshape_ui::role::surface_bar())).text_color(noshape_ui::ink(noshape_ui::role::text_primary())).flex().justify_end().child((i + 1).to_string()))
                                     .child(div().flex_1().min_w_0().pl(noshape_ui::spaced(4.)).whitespace_normal().child(StyledText::new(l.to_string()).with_highlights(json_highlights(l))))
                             }))
                             .flex_col(),
@@ -515,7 +515,7 @@ impl Render for FileTabView {
                     let widths: Vec<f32> = (0..cols).map(|c| rows.iter().filter_map(|r| r.get(c)).map(|v| v.chars().count()).max().unwrap_or(0).clamp(2, 40) as f32 * 7.5 + 12.).collect();
                     let num_w = (rows.len().to_string().len() as f32 * 7.5 + 12.).max(24.);
                     let (border, head) = (noshape_ui::role::border_field(), noshape_ui::role::surface_well());
-                    let cell = |w: f32| div().w(px(w)).flex_none().h(px(22.)).px(noshape_ui::spaced(5.)).flex().items_center().border_r_1().border_b_1().border_color(border).truncate();
+                    let cell = |w: f32| div().w(px(w)).flex_none().h(noshape_ui::text_line(22.)).px(noshape_ui::spaced(5.)).flex().items_center().border_r_1().border_b_1().border_color(border).truncate();
                     div()
                         .id("file-table")
                         .size_full()
@@ -562,7 +562,7 @@ impl Render for FileTabView {
                     .map(noshape_ui::page_card)
                     .text_color(pal.text)
                     .child(crate::assets::icon(file_icon(&f), 100., cx))
-                    .child(div().pt(noshape_ui::spaced(16.)).text_size(px(20.)).font_weight(noshape_ui::semibold()).map(noshape_ui::page_section_name).text_center().child(crate::ui::user_text(f.file_name.clone())))
+                    .child(div().pt(noshape_ui::spaced(16.)).text_size(noshape_ui::text_step(20.)).font_weight(noshape_ui::semibold()).map(noshape_ui::page_section_name).text_center().child(crate::ui::user_text(f.file_name.clone())))
                     .child(div().text_size(noshape_ui::text_step(12.)).child(f.type_label()))
                     .child(div().text_size(noshape_ui::text_step(12.)).child(format!("File size: {}", f.size_label())))
                     .child(div().text_size(noshape_ui::text_step(12.)).child(uploaded_label(f.uploaded)))
@@ -661,7 +661,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                 .justify_center()
                 .text_size(noshape_ui::text_step(12.))
                 .cursor_pointer()
-                .when(on, |d| d.text_color(noshape_ui::role::accent_fill()).font_weight(noshape_ui::medium()).when(!noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(noshape_ui::role::accent_fill()))))
+                .when(on, |d| d.text_color(noshape_ui::role::accent_fill()).font_weight(noshape_ui::medium()).when(!noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::strong_line()).bg(noshape_ui::role::accent_fill()))))
                 .when(!on, |d| d.text_color(pal.text))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
@@ -776,7 +776,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                     .map(noshape_ui::list_item)
                     .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft())))
                     .tooltip(crate::ui::tooltip(f.size_label()))
-                    .child(div().w(px(52.)).flex_none().flex().justify_center().child(crate::assets::icon(file_icon(&f), 28., cx)))
+                    .child(div().w(noshape_ui::text_width(52.)).flex_none().flex().justify_center().child(crate::assets::icon(file_icon(&f), 28., cx)))
                     .child(div().flex_1().truncate().child(crate::ui::user_text(name)))
                     .on_click(move |_, window, cx| {
                         window.close_dialog(cx);
@@ -854,7 +854,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                             .text_color(pal.text)
                             .cursor_pointer()
                             .hover(|d| d.bg(pal.panel_hover))
-                            .child(gpui_kit::component::Icon::empty().data(GLYPH_UPLOAD).size(px(13.)))
+                            .child(gpui_kit::component::Icon::empty().data(GLYPH_UPLOAD).size(noshape_ui::glyph_step(13.)))
                             .child("Import…")
                             .on_click(move |_, window, cx| {
                             window.close_dialog(cx);

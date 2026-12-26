@@ -1386,7 +1386,7 @@ impl FeatureDialog {
         fn stored(this: &FeatureDialog, key: &str) -> Tolerance {
             Tolerance::parse(this.get_value(key)).unwrap_or_default()
         }
-        let mut col = v_flex().w(px(148.)).flex_none();
+        let mut col = v_flex().w(noshape_ui::text_width(148.)).flex_none();
         // Precision, then type: 148 px selects with their name as tooltip.
         let k = key.to_string();
         let items = Tolerance::PRECISIONS.iter().map(|(_, l)| (SharedString::from(*l), SharedString::from(*l))).collect();
@@ -1470,7 +1470,7 @@ impl FeatureDialog {
                 // Live: the label cell is 11 px #333 at 50 % (line height 9.9 px,
                 // "Hole class" on two lines), the select ≈ 88 px.
                 let label = v_flex()
-                    .w(px(60.))
+                    .w(noshape_ui::text_width(60.))
                     .flex_none()
                     .h_full()
                     .px(noshape_ui::spaced(5.))
@@ -1545,7 +1545,7 @@ impl FeatureDialog {
             .cursor_pointer()
             .tooltip(crate::ui::tooltip(if on { "Done reordering" } else { "Reorder items" }))
             .child(if on {
-                div().text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::rgb(0xaaaaaa)).child("DONE").into_any_element()
+                div().text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::border_control()).child("DONE").into_any_element()
             } else {
                 crate::ui::glyph("reorder-items-button", 16., noshape_ui::role::text_quiet()).into_any_element()
             })
@@ -2807,7 +2807,7 @@ impl FeatureDialog {
                 noshape_ui::narrow_header()
                     .child(div().flex_1().child("Create variable"))
                     .child(div().id("cv-ok").map(|d| crate::ui_script::mark(d, || "button:cv-ok".into())).map(|d| noshape_ui::accept_box(d, blocked, false)).cursor_pointer().child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., gpui_kit::rgb_static(0xffffff)))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.commit_create_variable(window, cx))))
-                    .child(div().id("cv-cancel").map(|d| crate::ui_script::mark(d, || "button:cv-cancel".into())).map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., gpui_kit::rgb(0xd52b1e)))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.cancel_create_variable(window, cx)))),
+                    .child(div().id("cv-cancel").map(|d| crate::ui_script::mark(d, || "button:cv-cancel".into())).map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., noshape_ui::role::text_refused()))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.cancel_create_variable(window, cx)))),
             )
             .child(target)
             .child(kinds)
@@ -3653,7 +3653,7 @@ impl FeatureDialog {
                     .id(SharedString::from(format!("bexpr-{path}")))
                     .gap_2()
                     .w_full()
-                    .child(div().w(px(96.)).flex_none().text_xs().text_color(pal.text_muted).child(crate::ui::spec_text(s.label)))
+                    .child(div().w(noshape_ui::text_width(96.)).flex_none().text_xs().text_color(pal.text_muted).child(crate::ui::spec_text(s.label)))
                     .child(div().flex_1().child(e))
                     // Over the input too: this menu, not the input's own Cut / Copy / Paste.
                     .os_context_menu_over_inputs(move |m, window, cx| {
@@ -3991,7 +3991,7 @@ impl FeatureDialog {
                         row = row.child(match param_icon(self.ty.id, s.id) {
                             Some(icon) => div().flex_none().child(crate::assets::icon(icon, 26., cx)).into_any_element(),
                             // Live: the label's baseline is the value's (label 7 px down).
-                            None => div().px(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(7.)).max_w(px(110.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).truncate().child(crate::ui::spec_text(s.label)).into_any_element(),
+                            None => div().px(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(7.)).max_w(noshape_ui::text_width(110.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).truncate().child(crate::ui::spec_text(s.label)).into_any_element(),
                         });
                     }
                     row.child(dd).children(flips).into_any_element()
@@ -4093,7 +4093,7 @@ impl FeatureDialog {
                         // instead of their label.
                         .child(match param_icon(self.ty.id, s.id) {
                             Some(icon) => div().flex_none().child(crate::assets::icon(icon, 26., cx)).into_any_element(),
-                            None => div().pl(noshape_ui::spaced(5.)).pr(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(6.)).max_w(px(125.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).truncate().child(crate::ui::spec_text(s.label)).into_any_element(),
+                            None => div().pl(noshape_ui::spaced(5.)).pr(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(6.)).max_w(noshape_ui::text_width(125.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).truncate().child(crate::ui::spec_text(s.label)).into_any_element(),
                         })
                         // Live: the value's baseline 1 px under the label's, the
                         // underline on the row's bottom line.
@@ -4168,7 +4168,7 @@ impl FeatureDialog {
                                 noshape_ui::pick_chip(d, reorder_on, missing, later)
                             } else {
                                 d.w_full()
-                                    .h(px(24.))
+                                    .h(noshape_ui::text_line(24.))
                                     .pl(noshape_ui::spaced(6.))
                                     .pr(noshape_ui::spaced(4.))
                                     .when(row % 2 == 1, |d| d.bg(with_alpha(noshape_ui::role::surface_panel(), 0.35)))
@@ -4301,7 +4301,7 @@ impl FeatureDialog {
                         // Live (dom/dialog-extrude-new): the empty field is 26 px
                         // with its border (label 24 px), #555 while active, #666
                         // otherwise (dom/dialog-circular-pattern "Axis of pattern").
-                        .when(empty, |d| d.pt(noshape_ui::spaced(7.)).pb(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.)).text_color(gpui_kit::rgb(if active { 0x555555 } else { 0x666666 })))
+                        .when(empty, |d| d.pt(noshape_ui::spaced(7.)).pb(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.)).text_color(if active { noshape_ui::role::text_label() } else { noshape_ui::role::text_secondary() }))
                         .when(!empty, |d| d.pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(10.)).line_height(noshape_ui::text_line(9.)).text_color(pal.text_muted))
                     })
                     // Live empty-query-1211: an invalid field's label is red while it is active.
@@ -4656,7 +4656,7 @@ impl FeatureDialog {
                             .absolute()
                             .top_0()
                             .right(noshape_ui::spaced(4.))
-                            .w(px(34.))
+                            .w(noshape_ui::text_width(34.))
                             .h(px(24.))
                             .pt(noshape_ui::spaced(4.))
                             .flex()

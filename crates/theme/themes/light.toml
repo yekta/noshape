@@ -46,6 +46,17 @@ tooltip = "surface.raised"
 backdrop = "black / opacity.backdrop"
 switched = "accent.soft"
 picking = "accent.soft"
+strip = "surface.control"
+bar = "surface.control"
+group = "surface.control"
+choice = "surface.control"
+tool-on = "surface.control"
+callout = "accent.soft"
+chip = "accent.soft"
+info = "accent.soft"
+next = "accent.soft"
+stripe = "surface.panel"
+drop = "accent.soft"
 
 [state]
 hover = "black / 5%"
@@ -66,6 +77,15 @@ link = "blue.600"
 action = "accent.text"
 invalid = "danger.text"
 mark = "text.faint"
+strong = "text.primary"
+refused = "danger.text"
+missing = "danger.text"
+caption = "text.secondary"
+sign = "text.faint"
+info = "accent.text"
+rounding = "accent.fill"
+heading = "text.secondary"
+unit = "text.faint"
 
 [icon]
 primary = "grey.900"
@@ -92,6 +112,17 @@ pane = "border.subtle"
 strong = "text.faint"
 related = "accent.outline"
 editing = "warning.fill"
+switched = "text.faint"
+picked = "border.control"
+search = "border.control"
+info = "accent.outline"
+warning = "warning.outline"
+pane-active = "accent.fill"
+tick = "accent.fill"
+swatch = "border.control"
+row = "border.subtle"
+tick-off = "border.control"
+ruler = "text.secondary"
 
 [action]
 fill = "grey.900"
@@ -237,6 +268,7 @@ icon-small = "size.sm.icon"
 icon = "size.md.icon"
 icon-tool = 24
 border = 1
+border-strong = 2
 focus-ring = 2
 item-gap = 2
 

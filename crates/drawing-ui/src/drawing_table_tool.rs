@@ -28,7 +28,7 @@ pub(crate) fn corner_tile(id: impl Into<ElementId>, corner: TableCorner, on: boo
         .cursor_pointer()
         .border_1()
         .border_color(noshape_ui::role::border_frame())
-        .when(on && !noshape_ui::floating(), |e| e.bg(gpui_kit::rgb(0xe6e6e6)).border_color(noshape_ui::role::border_field()).child(div().absolute().left(-noshape_ui::hairline()).right(-noshape_ui::hairline()).bottom(-noshape_ui::hairline()).h(px(2.)).bg(p().accent)))
+        .when(on && !noshape_ui::floating(), |e| e.bg(noshape_ui::role::surface_strip()).border_color(noshape_ui::role::border_field()).child(div().absolute().left(-noshape_ui::hairline()).right(-noshape_ui::hairline()).bottom(-noshape_ui::hairline()).h(noshape_ui::strong_line()).bg(p().accent)))
         .map(|e| noshape_ui::page_tile(e, on))
         .child(crate::ui::glyph("table", 20., ink))
         .child(div().absolute().size(px(4.)).rounded(noshape_ui::round()).bg(ink).when(top, |e| e.top(noshape_ui::spaced(2.))).when(!top, |e| e.bottom(noshape_ui::spaced(2.))).when(left, |e| e.left(noshape_ui::spaced(2.))).when(!left, |e| e.right(noshape_ui::spaced(2.))))
@@ -145,8 +145,8 @@ impl DrawingEditor {
             h_flex()
                 .h(noshape_ui::item_height(28.))
                 .pl(px(noshape_ui::padded_side(10., 6.)))
-                .child(div().w(px(67.)).text_size(noshape_ui::text_step(12.)).child(label))
-                .child(div().w(px(121.)).h(noshape_ui::item_height(26.)).flex().items_end().border_b_1().border_color(noshape_ui::role::border_divider()).text_size(noshape_ui::text_step(13.33)).map(noshape_ui::input_box).child(Input::new(input).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).small()))
+                .child(div().w(noshape_ui::text_width(67.)).text_size(noshape_ui::text_step(12.)).child(label))
+                .child(div().w(noshape_ui::text_width(121.)).h(noshape_ui::item_height(26.)).flex().items_end().border_b_1().border_color(noshape_ui::role::border_divider()).text_size(noshape_ui::text_step(13.33)).map(noshape_ui::input_box).child(Input::new(input).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).small()))
                 .into_any_element()
         };
         let (title_row, header_row) = (d.title_row, d.header_row);

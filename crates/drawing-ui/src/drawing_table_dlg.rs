@@ -659,7 +659,7 @@ impl DrawingEditor {
                                 )
                                 .into_any_element(),
                         ))
-                        .child(h_flex().pl(px(noshape_ui::side_room(9.) + noshape_ui::padded_side(74., names))).pt(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(4.)).child(div().h(noshape_ui::sm(22.)).px(noshape_ui::spaced(3.)).flex().items_center().rounded(noshape_ui::corner(2.)).bg(gpui_kit::rgb(0x9ccef0)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::drawing_badge).child("In progress")))
+                        .child(h_flex().pl(px(noshape_ui::side_room(9.) + noshape_ui::padded_side(74., names))).pt(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(4.)).child(div().h(noshape_ui::sm(22.)).px(noshape_ui::spaced(3.)).flex().items_center().rounded(noshape_ui::corner(2.)).bg(noshape_ui::role::surface_chip()).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::drawing_badge).child("In progress")))
                 })
                 .when_some(config_line, |v, text| v.child(row("Configurations", value().text_color(ink).child(text).into_any_element())))
                 // A cut list: Insert opens Select a composite part (live2 2278).
@@ -690,7 +690,7 @@ impl DrawingEditor {
                             h.child(
                                 h_flex()
                                     .id("table-dlg-composite-source")
-                                    .w(px(110.))
+                                    .w(noshape_ui::text_width(110.))
                                     .h(noshape_ui::item_height(26.))
                                     .px(noshape_ui::spaced(4.))
                                     .border_b_1()
@@ -744,7 +744,7 @@ impl DrawingEditor {
                     if names.len() == 1 {
                         return v.child(row("Sheet", value().child(name).into_any_element()));
                     }
-                    let sheet = Button::new("table-dlg-sheet").accessibility_label(name.clone()).child(div().text_size(noshape_ui::text_step(13.33)).child(name)).ghost().small().w(px(208.)).when(noshape_ui::floating(), |b| b.w_full()).h(noshape_ui::item_height(25.)).text_color(noshape_ui::role::text_primary()).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none().map(noshape_ui::input_box).os_dropdown_menu("table-dlg-sheet-dd", true, move |mut m, _, _| {
+                    let sheet = Button::new("table-dlg-sheet").accessibility_label(name.clone()).child(div().text_size(noshape_ui::text_step(13.33)).child(name)).ghost().small().w(noshape_ui::text_width(208.)).when(noshape_ui::floating(), |b| b.w_full()).h(noshape_ui::item_height(25.)).text_color(noshape_ui::role::text_primary()).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none().map(noshape_ui::input_box).os_dropdown_menu("table-dlg-sheet-dd", true, move |mut m, _, _| {
                         for (i, n) in names.iter().enumerate() {
                             let e = ed.clone();
                             m = m.item(crate::os_menu::OsMenuItem::new(n.clone()).checked(i == cur).on_click(move |_, _, cx| {

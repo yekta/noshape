@@ -187,7 +187,7 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
             }));
         let (doc2, imp2, row2, col2, name2, desc2, conv2, conv_on3) = (doc.clone(), imp.clone(), row.clone(), col.clone(), name.clone(), desc.clone(), conv.clone(), conv_on.clone());
         dialog
-            .w(px(260.))
+            .w(noshape_ui::text_width(260.))
             .p_0()
             .close_button(false)
             .title(
@@ -197,7 +197,7 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
                     .pl(noshape_ui::spaced(8.))
                     .gap(noshape_ui::spaced(4.))
                     .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(title))
-                    .child(os::modal_ok(div().id("imp-ok").size(px(36.)).flex().items_center().justify_center().bg(rgb(0x45b649)).map(|d| noshape_ui::page_accept_box(d, false)).cursor_pointer().child(noshape_ui::accept_sign(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(px(20.)).text_color(noshape_ui::role::text_on_accent())))))
+                    .child(os::modal_ok(div().id("imp-ok").size(px(36.)).flex().items_center().justify_center().bg(rgb(0x45b649)).map(|d| noshape_ui::page_accept_box(d, false)).cursor_pointer().child(noshape_ui::accept_sign(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(noshape_ui::glyph_step(20.)).text_color(noshape_ui::role::text_on_accent())))))
                     .child(os::modal_cancel(div().id("imp-cancel").size(noshape_ui::item_height(36.)).flex().items_center().justify_center().map(noshape_ui::page_cancel_box).cursor_pointer().child(noshape_ui::cancel_sign(os::glyph(os::GLYPH_CLOSE, 18., rgb(0xd0021b)))))),
             )
             .child(tabs)

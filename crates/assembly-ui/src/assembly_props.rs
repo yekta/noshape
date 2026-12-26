@@ -221,8 +221,8 @@ impl AssemblyView {
     pub(super) fn state_pill(state: String) -> AnyElement {
         div()
             .flex_none()
-            .max_w(px(30.))
-            .h(px(18.))
+            .max_w(noshape_ui::text_width(30.))
+            .h(noshape_ui::text_line(18.))
             .pl(noshape_ui::spaced(4.))
             .pr(noshape_ui::spaced(3.))
             .rounded(noshape_ui::corner(3.))
@@ -366,8 +366,8 @@ impl AssemblyView {
                     h_flex()
                         .w(noshape_ui::row_width(194.))
                         .h(noshape_ui::md(26.))
-                        .child(div().w(px(96.)).flex_none().pl(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Unsuppressed if"))
-                        .child(div().w(px(98.)).flex_grow(1.).border_b_1().border_color(noshape_ui::role::accent_fill()).child(field)),
+                        .child(div().w(noshape_ui::text_width(96.)).flex_none().pl(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Unsuppressed if"))
+                        .child(div().w(noshape_ui::text_width(98.)).flex_grow(1.).border_b_1().border_color(noshape_ui::role::accent_fill()).child(field)),
                 )
                 .child(h_flex().h(noshape_ui::help_row()).justify_end().pr(noshape_ui::inset(4.)).child(help_dot()))
                 .into_any_element(),

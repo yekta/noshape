@@ -396,7 +396,7 @@ impl PartStudioView {
         let turning = if noshape_ui::floating() {
             noshape_ui::spinner(noshape_ui::t().progress.small).into_any_element()
         } else {
-            Icon::new(IconName::Loader).with_size(px(14.)).text_color(pal.accent).into_any_element()
+            Icon::new(IconName::Loader).with_size(noshape_ui::glyph_step(14.)).text_color(pal.accent).into_any_element()
         };
         let note = h_flex().absolute().left(noshape_ui::spaced(8.)).bottom(noshape_ui::spaced(8.)).gap_2().px(noshape_ui::spaced(8.)).py(noshape_ui::spaced(4.)).bg(pal.dialog_bg).rounded(px(noshape_ui::t().radius.small)).text_size(noshape_ui::text_step(12.)).text_color(pal.text);
         Some(noshape_ui::progress_note(note).child(turning).child(msg).into_any_element())
@@ -426,7 +426,7 @@ impl PartStudioView {
         let menu = |id: &'static str, label: String, items: Items| {
             let view = view.clone();
             let items: std::rc::Rc<Items> = std::rc::Rc::new(items);
-            crate::os_ui::choice_button(Button::new(id).ghost().xsmall().child(h_flex().gap_2().child(label).child(Icon::new(IconName::ChevronDown).with_size(px(10.)))), move |mut m, _, _| {
+            crate::os_ui::choice_button(Button::new(id).ghost().xsmall().child(h_flex().gap_2().child(label).child(Icon::new(IconName::ChevronDown).with_size(noshape_ui::glyph_step(10.)))), move |mut m, _, _| {
                 for k in 0..items.len() {
                     let (v, items2) = (view.clone(), items.clone());
                     m = m.item(OsMenuItem::new(items[k].0.clone()).checked(items[k].1).on_click(move |_, _, cx| v.update(cx, |this, cx| (items2[k].2)(this, cx))));
@@ -515,7 +515,7 @@ impl PartStudioView {
         };
         // Swatches for values beyond user bounds, labeled with the data extremes.
         let outside = |show: bool, color: u32, value: f64| {
-            div().when(show, |d| d.child(h_flex().gap_1().child(div().text_size(noshape_ui::text_step(11.)).font_family(noshape_ui::mono("monospace")).child(fmt_value(value))).child(div().w(px(8.)).h(px(22.)).bg(rgb_of(color)))))
+            div().when(show, |d| d.child(h_flex().gap_1().child(div().text_size(noshape_ui::text_step(11.)).font_family(noshape_ui::mono("monospace")).child(fmt_value(value))).child(div().w(px(8.)).h(noshape_ui::text_line(22.)).bg(rgb_of(color)))))
         };
         let strip = h_flex()
             .items_end()
@@ -539,7 +539,7 @@ impl PartStudioView {
         // Tick labels: the bounds (blue, editable) and four between.
         let label = |i: usize, value: f64, cx: &mut Context<Self>| -> AnyElement {
             if let Some((_, st)) = editing.as_ref().filter(|(e, _)| *e == i) {
-                return div().w(px(70.)).child(st.clone()).into_any_element();
+                return div().w(noshape_ui::text_width(70.)).child(st.clone()).into_any_element();
             }
             h_flex()
                 .joined()

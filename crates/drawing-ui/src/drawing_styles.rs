@@ -68,7 +68,7 @@ impl DrawingEditor {
             }))
         };
         h_flex()
-            .w(px(200.))
+            .w(noshape_ui::text_width(200.))
             .h(noshape_ui::item_height(26.))
             .border_b_1()
             .border_color(noshape_ui::role::border_divider())
@@ -109,7 +109,7 @@ impl DrawingEditor {
         let ed = cx.entity();
         let select = |id: &'static str, label: String, icons: bool, items: Vec<(String, bool, HatchEdit, Option<String>)>| -> AnyElement {
             let ed = ed.clone();
-            Button::new(id).label(label).ghost().small().w(px(160.)).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none().map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
+            Button::new(id).label(label).ghost().small().w(noshape_ui::text_width(160.)).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none().map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 if icons {
                     m = m.select_list(160.);
                 }
@@ -205,7 +205,7 @@ impl DrawingEditor {
         let cur = self.current_sheet().sketch.style(noshape_sketch::EntityId(first));
         let select = |id: &'static str, label: String, items: Vec<(String, bool, SkEdit)>| -> AnyElement {
             let ed = ed.clone();
-            Button::new(id).label(label).ghost().small().w(px(160.)).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none().map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
+            Button::new(id).label(label).ghost().small().w(noshape_ui::text_width(160.)).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none().map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 for (l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, _, cx| e.update(cx, |t, cx| t.edit_sketch_styles(f.clone(), cx))));
@@ -292,9 +292,9 @@ impl DrawingEditor {
                 .p(noshape_ui::spaced(15.))
                 .rounded(noshape_ui::corner(4.))
                 .border_1()
-                .border_color(gpui_kit::rgb(0xbce8f1))
-                .bg(gpui_kit::rgb(0xd9edf7))
-                .text_color(gpui_kit::rgb(0x31708f))
+                .border_color(noshape_ui::role::border_info())
+                .bg(noshape_ui::role::surface_info())
+                .text_color(noshape_ui::role::text_info())
                 .map(noshape_ui::pane_hint)
                 .line_height(noshape_ui::text_line(20.))
                 .child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).child("Select a dimension or annotation or hatch region to change its style"))
@@ -326,7 +326,7 @@ impl DrawingEditor {
             });
             crate::ui_script::wrap(button.into_any_element(), move || name)
         };
-        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(33.)).px(noshape_ui::spaced(12.)).child(div().w(px(122.)).flex_none().text_size(noshape_ui::text_step(13.33)).text_color(ink).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(33.)).px(noshape_ui::spaced(12.)).child(div().w(noshape_ui::text_width(122.)).flex_none().text_size(noshape_ui::text_step(13.33)).text_color(ink).child(label)).child(body).into_any_element();
         let st = |f: fn(&mut AnnStyle)| -> Edit {
             std::rc::Rc::new(move |a: &mut Annotation| f(a.style.get_or_insert_with(Default::default)))
         };

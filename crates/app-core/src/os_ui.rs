@@ -450,7 +450,7 @@ fn checkbox_with(id: impl Into<ElementId>, label: AnyElement, on: bool) -> State
 /// Chrome's native checkbox box (13 px, `#0075ff` when checked): the Preferences pages' checkboxes and the drawing
 /// dialogs' native ones (moved from `PreferencesView::checkbox_box`).
 pub fn checkbox_box(on: bool) -> Div {
-    noshape_ui::check_box(on, || Icon::new(gpui_kit::component::IconName::Check).size(px(11.)).text_color(noshape_ui::check_ink(gpui_kit::rgb_static(0xffffff))).into_any_element())
+    noshape_ui::check_box(on, || Icon::new(gpui_kit::component::IconName::Check).size(noshape_ui::glyph_step(11.)).text_color(noshape_ui::check_ink(gpui_kit::rgb_static(0xffffff))).into_any_element())
 }
 
 /// A dialog row with a 12 px `#666` label at the left and a value field
@@ -610,7 +610,7 @@ pub fn high_quality_bar(on_disable: impl Fn(&ClickEvent, &mut Window, &mut App) 
     h_flex()
         .id("analysis-panel")
         .occlude()
-        .w(px(433.))
+        .w(noshape_ui::text_width(433.))
         .h(noshape_ui::item_height(28.))
         .pl(noshape_ui::spaced(12.))
         .pr(noshape_ui::spaced(8.))
@@ -623,7 +623,7 @@ pub fn high_quality_bar(on_disable: impl Fn(&ClickEvent, &mut Window, &mut App) 
         .child(
             div()
                 .id("hq-off")
-                .w(px(65.))
+                .w(noshape_ui::text_width(65.))
                 .h(px(21.))
                 .flex()
                 .items_center()
@@ -680,7 +680,7 @@ pub fn message_bubble(id: impl Into<ElementId>, kind: impl Into<BubbleKind>, mes
                 .flex()
                 .items_center()
                 .cursor_pointer()
-                .text_size(px(21.))
+                .text_size(noshape_ui::text_step(21.))
                 .font_weight(noshape_ui::bold())
                 .text_color(noshape_ui::paint(tone.close))
                 .child("×")

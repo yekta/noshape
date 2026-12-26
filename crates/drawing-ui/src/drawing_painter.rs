@@ -104,7 +104,7 @@ impl DrawingEditor {
                                 })),
                         ),
                 )
-                .child(div().mx(noshape_ui::spaced(3.)).mt(noshape_ui::spaced(3.)).px(noshape_ui::spaced(7.)).py(noshape_ui::spaced(4.)).bg(gpui_kit::rgb(0xdbf1fa)).border_1().border_color(gpui_kit::rgb(0x1b5faa)).rounded(px(noshape_ui::t().radius.small)).map(|d| noshape_ui::pane_picks(d, true)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb(0x616b73)).child(PROMPT))
+                .child(div().mx(noshape_ui::spaced(3.)).mt(noshape_ui::spaced(3.)).px(noshape_ui::spaced(7.)).py(noshape_ui::spaced(4.)).bg(noshape_ui::role::surface_callout()).border_1().border_color(noshape_ui::role::border_pane_active()).rounded(px(noshape_ui::t().radius.small)).map(|d| noshape_ui::pane_picks(d, true)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_caption()).child(PROMPT))
                 .child(
                     v_flex()
                         .p(noshape_ui::spaced(3.))

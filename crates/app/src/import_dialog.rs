@@ -168,12 +168,12 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
             v_flex()
                 .id(id)
                 .map(|d| noshape_app_core::ui_script::mark(d, move || format!("button:{title}")))
-                .w(px(180.))
+                .w(noshape_ui::text_width(180.))
                 .h(px(230.))
                 .flex_none()
                 .rounded(noshape_ui::corner(5.))
                 .border_2()
-                .border_color(rgb(if selected { 0xb2ddf6 } else { 0xcccccc }))
+                .border_color(if selected { noshape_ui::role::accent_outline() } else { noshape_ui::role::border_field() })
                 .when(selected, |d| d.bg(noshape_ui::role::surface_band()))
                 .map(|d| noshape_ui::page_tile(d, selected))
                 .cursor_pointer()
@@ -212,7 +212,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                         .border_1()
                         .border_color(rgb(if on { 0x0d6efd } else { 0xaaaaaa }))
                         .bg(rgb(if on { 0x0d6efd } else { 0xffffff }))
-                        .when(on, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(px(11.)).text_color(noshape_ui::check_ink(gpui_kit::rgb_static(0xffffff)))))
+                        .when(on, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(noshape_ui::glyph_step(11.)).text_color(noshape_ui::check_ink(gpui_kit::rgb_static(0xffffff)))))
                         .map(|d| noshape_ui::check_frame(d, on)),
                 )
                 // GPUI has no inline boxes: wrap the label with the ? as a
@@ -246,7 +246,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                                 .items_end()
                                 .gap(px(TIP_GAP))
                                 .when(!last.0.is_empty() || !last.1.is_empty(), |d| d.child(line(last)))
-                                .when(!tip.is_empty(), |d| d.child(div().id(SharedString::from(format!("{id}-tip"))).mb(noshape_ui::spaced(1.)).size(px(TIP_SIZE)).flex_none().rounded(noshape_ui::round()).border_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).text_color(rgb(0xaaaaaa)).child("?").tooltip(crate::ui::tooltip(tip)))),
+                                .when(!tip.is_empty(), |d| d.child(div().id(SharedString::from(format!("{id}-tip"))).mb(noshape_ui::spaced(1.)).size(px(TIP_SIZE)).flex_none().rounded(noshape_ui::round()).border_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::border_control()).child("?").tooltip(crate::ui::tooltip(tip)))),
                         )
                 })
                 .on_click(move |_, window, _| {
@@ -302,7 +302,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                         let ch = choice.clone();
                         os::note_modal_select("Units", MESH_UNITS.get(c.unit).map_or("", |(n, _)| n));
                         d.child(
-                            v_flex().gap(noshape_ui::spaced(6.)).child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("Units")).child(noshape_app_core::ui_script::mark(div().w(px(212.)), || "dropdown:Units".into()).child(crate::os_ui::select_field(
+                            v_flex().gap(noshape_ui::spaced(6.)).child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("Units")).child(noshape_app_core::ui_script::mark(div().w(noshape_ui::text_width(212.)), || "dropdown:Units".into()).child(crate::os_ui::select_field(
                                 "imp-units",
                                 MESH_UNITS.iter().map(|(n, _)| n.to_string()).collect(),
                                 c.unit,

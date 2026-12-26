@@ -346,7 +346,7 @@ impl DrawingEditor {
         let editing = d.edit.is_some();
         let picked = d.sections.as_ref().is_some_and(|l| !l.is_empty());
         let none = pattern == NO_PATTERN;
-        let row = |label: &'static str, body: AnyElement| h_flex().h(px(noshape_ui::setting_row(34.))).pl(noshape_ui::inset(5.)).child(div().flex_none().w(px(56.)).text_size(noshape_ui::text_step(11.5)).child(label)).child(if noshape_ui::floating() { div().flex_1().min_w_0().child(body).into_any_element() } else { body }).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(px(noshape_ui::setting_row(34.))).pl(noshape_ui::inset(5.)).child(div().flex_none().w(noshape_ui::text_width(56.)).text_size(noshape_ui::text_step(11.5)).child(label)).child(if noshape_ui::floating() { div().flex_1().min_w_0().child(body).into_any_element() } else { body }).into_any_element();
         // Profile tools (live: circle ▾, rectangle ▾, spline, polygon).
         let cur = match &self.tool {
             Tool::Sketch { tool, .. } => Some(*tool),
@@ -386,7 +386,7 @@ impl DrawingEditor {
                     .h(noshape_ui::xs(20.))
                     .text_size(noshape_ui::text_step(13.))
                     .child(div().flex_1().child(format!("Hatch {}", i + 1)))
-                    .when(!editing, |r| r.child(div().id(("hd-profile-x", i)).tooltip(crate::ui::tooltip(format!("Delete hatch {}", i + 1))).px(noshape_ui::spaced(4.)).text_color(gpui_kit::rgb(0x9a9a9a)).cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    .when(!editing, |r| r.child(div().id(("hd-profile-x", i)).tooltip(crate::ui::tooltip(format!("Delete hatch {}", i + 1))).px(noshape_ui::spaced(4.)).text_color(noshape_ui::role::text_sign()).cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         this.set_hatch(
                             |d| {
                                 if i < d.profiles.len() {
@@ -423,7 +423,7 @@ impl DrawingEditor {
                         .h(noshape_ui::xs(20.))
                         .text_size(noshape_ui::text_step(13.))
                         .child(div().flex_1().child(name.clone()))
-                        .child(div().id(("hd-section-x", i)).px(noshape_ui::spaced(4.)).text_color(gpui_kit::rgb(0x9a9a9a)).cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                        .child(div().id(("hd-section-x", i)).px(noshape_ui::spaced(4.)).text_color(noshape_ui::role::text_sign()).cursor_pointer().map(noshape_ui::take_out).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             this.set_hatch(
                                 |d| {
                                     if let Some(l) = &mut d.sections
@@ -453,13 +453,13 @@ impl DrawingEditor {
             .rounded(px(noshape_ui::t().radius.small))
             .border_1()
             .border_color(gpui_kit::rgb(0x5da7dd))
-            .bg(gpui_kit::rgb(0xd9eef9))
+            .bg(noshape_ui::role::surface_next())
             .map(noshape_ui::input_box)
             // With profiles listed, its caption keeps the tooltip (live2 drw-hatch-panel-tips s9).
-            .child(div().id("hd-profiles-cap").text_size(noshape_ui::text_step(10.)).text_color(gpui_kit::rgb(0x5c6670)).when(!section_mode && !d.profiles.is_empty(), |c| c.tooltip(crate::ui::tooltip("Select or create closed profile for hatch region"))).child(if section_mode { "Hatches" } else { "Closed profiles" }))
+            .child(div().id("hd-profiles-cap").text_size(noshape_ui::text_step(10.)).text_color(noshape_ui::role::text_heading()).when(!section_mode && !d.profiles.is_empty(), |c| c.tooltip(crate::ui::tooltip("Select or create closed profile for hatch region"))).child(if section_mode { "Hatches" } else { "Closed profiles" }))
             .children(rows);
         // Tabs ANSI | ISO | General.
-        let tabs = h_flex().mx(noshape_ui::spaced(9.)).my(noshape_ui::spaced(3.)).border_b_1().border_color(gpui_kit::rgb(0xe0e0e0)).map(|d| noshape_ui::tabs_at(d, 9.)).children(GROUPS.iter().enumerate().map(|(g, (name, _))| {
+        let tabs = h_flex().mx(noshape_ui::spaced(9.)).my(noshape_ui::spaced(3.)).border_b_1().border_color(noshape_ui::role::border_row()).map(|d| noshape_ui::tabs_at(d, 9.)).children(GROUPS.iter().enumerate().map(|(g, (name, _))| {
             let on = g == standard;
             let tip = format!("{name} patterns");
             div()
@@ -502,7 +502,7 @@ impl DrawingEditor {
             let btn = Button::new("hd-pattern")
                 .ghost()
                 .xsmall()
-                .w(px(188.))
+                .w(noshape_ui::text_width(188.))
                 .rounded_none()
                 .border_b_1()
                 .border_color(noshape_ui::rule(gpui_kit::rgb(RULE)))
@@ -543,7 +543,7 @@ impl DrawingEditor {
             let was_open: std::rc::Rc<std::cell::Cell<bool>> = Default::default();
             let pressed = was_open.clone();
             h_flex()
-                .map(|d| if noshape_ui::floating() { d.w_full().h(noshape_ui::md(28.)) } else { d.w(px(188.)) })
+                .map(|d| if noshape_ui::floating() { d.w_full().h(noshape_ui::md(28.)) } else { d.w(noshape_ui::text_width(188.)) })
                 .relative()
                 .border_b_1()
                 .border_color(noshape_ui::rule(gpui_kit::rgb(RULE)))
@@ -594,7 +594,7 @@ impl DrawingEditor {
             .h(px(noshape_ui::setting_row(34.)))
             .pl(noshape_ui::inset(5.))
             .gap(noshape_ui::spaced(8.))
-            .child(div().flex_none().w(px(48.)).text_size(noshape_ui::text_step(11.5)).child("Color"))
+            .child(div().flex_none().w(noshape_ui::text_width(48.)).text_size(noshape_ui::text_step(11.5)).child("Color"))
             .child(swatch)
             .child(crate::drawing_chrome::DrCheckbox::new("hd-dcolor").label("Drawing properties").checked(drawing_color).on_click(cx.listener(|this, v: &bool, _, cx| {
                 let v = *v;
@@ -629,7 +629,7 @@ impl DrawingEditor {
                     window.paint_quad(outline(Bounds::new(o, size(px(w as f32), px(h as f32))), Hsla::black(), BorderStyle::default()));
                 },
             )
-            .w(px(150.))
+            .w(noshape_ui::text_width(150.))
             .h(px(100.))
             .ml(px(noshape_ui::padded_side(45., 59.)))
         };
@@ -701,7 +701,7 @@ impl DrawingEditor {
                     e.child(tabs)
                         .child(div().px(noshape_ui::spaced(9.)).child(row("Pattern", pattern_btn)))
                         .when(!general && !none, |e| e.child(div().px(noshape_ui::spaced(9.)).child(row("Scale", combo("hd-scale", "Scale", &d.scale, scales)))).child(div().px(noshape_ui::spaced(9.)).child(row("Angle", combo("hd-angle", "Angle", &d.angle, angles)))))
-                        .when(!none, |e| e.child(noshape_ui::padded_last(div(), 9.).border_b_1().border_color(noshape_ui::rule(gpui_kit::rgb(0xe0e0e0))).child(color)))
+                        .when(!none, |e| e.child(noshape_ui::padded_last(div(), 9.).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_row())).child(color)))
                         .child(div().pt(noshape_ui::spaced(4.)).child(preview))
                 })
                 .into_any_element(),

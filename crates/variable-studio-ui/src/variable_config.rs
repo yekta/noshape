@@ -23,7 +23,6 @@ const COL_W: f32 = 140.;
 fn row_h() -> f32 {
     f32::from(noshape_ui::md(31.))
 }
-const GRID: u32 = 0xcccccc;
 /// A configured cell's outline (help config-configured-values-01).
 pub(super) const CONFIGURED: u32 = 0xfab601;
 
@@ -361,7 +360,7 @@ impl VariableStudioView {
             .gap(noshape_ui::spaced(4.))
             .bg(noshape_ui::role::surface_band())
             .border_b_1()
-            .border_color(rgb(GRID))
+            .border_color(noshape_ui::role::border_field())
             .map(noshape_ui::pane_head)
             .child(
                 div()
@@ -376,14 +375,14 @@ impl VariableStudioView {
                         cx.notify();
                     })),
             )
-            .child(div().flex_none().max_w(px(180.)).child(name_cell))
+            .child(div().flex_none().max_w(noshape_ui::text_width(180.)).child(name_cell))
             // A configuration variable: "CV (#CV)" (live vs-914).
             .when(matches!(input.kind, ConfigInputKind::Variable { .. }), |d| d.child(div().flex_none().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(pal.text).child(format!("(#{})", input.name))))
             .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_hint()).child(format!("Default: {default_text}")))
             // "Usages ①" once a value is set to it (live vs-922).
             .when(matches!(input.kind, ConfigInputKind::Variable { .. }) && cfg.configured.iter().any(|c| c.input == iid), |d| {
                 let n = cfg.configured.iter().filter(|c| c.input == iid).count();
-                d.child(h_flex().flex_none().gap(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child("Usages").child(div().min_w(px(16.)).h(px(16.)).px(noshape_ui::spaced(4.)).rounded(noshape_ui::round()).bg(noshape_ui::role::accent_fill()).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::on_accent(gpui_kit::white())).child(n.to_string())))
+                d.child(h_flex().flex_none().gap(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child("Usages").child(div().min_w(px(16.)).h(noshape_ui::text_line(16.)).px(noshape_ui::spaced(4.)).rounded(noshape_ui::round()).bg(noshape_ui::role::accent_fill()).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::on_accent(gpui_kit::white())).child(n.to_string())))
             })
             .child(
                 div()
@@ -454,7 +453,7 @@ impl VariableStudioView {
                         crate::os_menu::open(e.position(), menu, window, cx);
                     }),
             );
-        let mut section = v_flex().border_1().border_color(noshape_ui::rule(rgb(GRID))).child(header);
+        let mut section = v_flex().border_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).child(header);
         if folded {
             return section.into_any_element();
         }
@@ -488,10 +487,10 @@ impl VariableStudioView {
             return section.when(columns.is_empty(), |d| d.child(notice(false))).into_any_element();
         }
         let shown = cfg.value_of(&cfg.active, &iid).unwrap_or_default();
-        let cell = |w: f32| h_flex().w(px(w)).flex_none().h(px(row_h())).px(noshape_ui::spaced(6.)).border_r_1().border_b_1().border_color(noshape_ui::rule(rgb(GRID)));
+        let cell = |w: f32| h_flex().w(px(w)).flex_none().h(px(row_h())).px(noshape_ui::spaced(6.)).border_r_1().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_field()));
         // Header: "Name" over both rows, each column "#L1" over "Value" /
         // "Description" (help config-configured-values-01).
-        let head_cell = |w: f32, h: f32| h_flex().w(px(w)).h(px(h)).flex_none().px(noshape_ui::spaced(6.)).justify_center().bg(noshape_ui::table_head(noshape_ui::role::surface_band())).border_r_1().border_b_1().border_color(noshape_ui::rule(rgb(GRID))).text_size(noshape_ui::text_step(13.33)).font_weight(noshape_ui::bold()).text_color(pal.text);
+        let head_cell = |w: f32, h: f32| h_flex().w(px(w)).h(px(h)).flex_none().px(noshape_ui::spaced(6.)).justify_center().bg(noshape_ui::table_head(noshape_ui::role::surface_band())).border_r_1().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).text_size(noshape_ui::text_step(13.33)).font_weight(noshape_ui::bold()).text_color(pal.text);
         let head_h = if columns.is_empty() { row_h() } else { 2. * row_h() };
         let head = h_flex().child(head_cell(NAME_W, head_h).child(if checkbox { "Value" } else { "Name" })).children(columns.iter().map(|c| {
             v_flex().child(head_cell(COL_W, row_h()).child(format!("#{}", c.variable))).child(head_cell(COL_W, row_h()).child(if c.field == VsField::Value { "Value" } else { "Description" }))
@@ -928,7 +927,7 @@ impl VariableStudioView {
                 .id(id)
                 .h(px(noshape_ui::setting_row(28.)))
                 .px(noshape_ui::inset(5.))
-                .child(div().w(px(64.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label))
+                .child(div().w(noshape_ui::text_width(64.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label))
                 .child(gpui_kit::base::input::input_frame(div().flex_1().min_w_0().border_b_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::setting_box).child(Input::new(st).appearance(false).text_size(noshape_ui::text_step(13.33)))))
         };
         let mut body = v_flex().child(row("vci-name", "Name", &d.name));
@@ -1003,7 +1002,7 @@ impl VariableStudioView {
                             window.focus(&this.focus, cx);
                             this.commit_input_dialog(cx)
                         })))
-                        .child(div().id("vci-cancel").map(|d| crate::ui_script::mark(d, || "button:cancel".into())).map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., rgb(0xd52b1e)))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                        .child(div().id("vci-cancel").map(|d| crate::ui_script::mark(d, || "button:cancel".into())).map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., noshape_ui::role::text_refused()))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                             this.cfg_dialog = None;
                             window.focus(&this.focus, cx);
                             cx.notify();
@@ -1031,7 +1030,7 @@ impl VariableStudioView {
         for input in &cfg.inputs {
             let chosen = cfg.value_of(&cfg.active, &input.id).unwrap_or_default();
             let iid = input.id.clone();
-            let label = |t: String| div().w(px(72.)).flex_none().text_size(noshape_ui::typed_label(11.)).text_color(pal.text_muted).child(t);
+            let label = |t: String| div().w(noshape_ui::text_width(72.)).flex_none().text_size(noshape_ui::typed_label(11.)).text_color(pal.text_muted).child(t);
             let row: AnyElement = match &input.kind {
                 ConfigInputKind::List { options, .. } => {
                     let shown = options.iter().find(|o| o.id == chosen).map(|o| o.name.clone()).unwrap_or_default();
@@ -1097,7 +1096,7 @@ impl VariableStudioView {
             }));
         Some(
             v_flex()
-                .w(px(205.))
+                .w(noshape_ui::text_width(205.))
                 .h_full()
                 .flex_none()
                 .bg(crate::theme::p().panel)
@@ -1146,7 +1145,7 @@ impl VariableStudioView {
         let others = cfg.inputs.iter().filter(|i| i.id != input).map(|i| i.id.clone()).collect();
         let view = cx.entity().downgrade();
         let dialog = cx.new(|_| IdsDialog { view, studio_name, input_name: inp.name.clone(), input_id: inp.id.clone(), default_display, others, id, rows });
-        window.open_dialog(cx, move |d, _, _| d.w(px(598.)).margin_top(px(80.)).close_button(false).p_0().gap_0().rounded(px(noshape_ui::t().radius.popup)).child(dialog.clone()));
+        window.open_dialog(cx, move |d, _, _| d.w(noshape_ui::text_width(598.)).margin_top(px(80.)).close_button(false).p_0().gap_0().rounded(px(noshape_ui::t().radius.popup)).child(dialog.clone()));
     }
 }
 
@@ -1227,7 +1226,7 @@ impl Render for IdsDialog {
                     .pt(noshape_ui::spaced(16.))
                     .pb(noshape_ui::spaced(12.))
                     .gap(noshape_ui::spaced(8.))
-                    .child(noshape_ui::modal_word(div().text_size(px(20.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::accent_fill()), false).child(title))
+                    .child(noshape_ui::modal_word(div().text_size(noshape_ui::text_step(20.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::accent_fill()), false).child(title))
                     .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(info)),
             )
             .child(div().h(noshape_ui::hairline()).bg(crate::os_ui::modal_rule()))

@@ -242,7 +242,7 @@ impl DrawingEditor {
     pub fn render_shortcut_toolbar(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let at = self.shortcut_toolbar?;
         let shown = noshape_ops::prefs::ToolbarPrefs::load().drawing_shortcut_tools(&DEFAULT_SHORTCUT_TOOLS);
-        let mut row = gpui_kit::component::h_flex().w(px(175.)).flex_wrap().px(noshape_ui::spaced(2.));
+        let mut row = gpui_kit::component::h_flex().w(noshape_ui::text_width(175.)).flex_wrap().px(noshape_ui::spaced(2.));
         // Live drawing-shortcut-toolbar: an emptied toolbar says so.
         if !SHORTCUT_CATALOGUE.iter().any(|t| shown.iter().any(|n| n == t.0)) {
             row = row.child(div().p(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_quiet()).child("No tools added"));

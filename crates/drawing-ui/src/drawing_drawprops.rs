@@ -286,7 +286,7 @@ fn thread_tiles(style: ThreadStyle) -> AnyElement {
         })
         .size_full()
     };
-    let frame = |side: bool| div().w(px(96.)).h(px(96.)).flex_none().bg(noshape_ui::role::surface_panel()).border_1().border_color(gpui_kit::rgb(0x9b9b9b)).map(noshape_ui::preview_tile).child(tile(side));
+    let frame = |side: bool| div().w(noshape_ui::text_width(96.)).h(px(96.)).flex_none().bg(noshape_ui::role::surface_panel()).border_1().border_color(gpui_kit::rgb(0x9b9b9b)).map(noshape_ui::preview_tile).child(tile(side));
     h_flex().items_start().gap(noshape_ui::spaced(14.)).child(frame(false)).child(frame(true)).into_any_element()
 }
 
@@ -785,7 +785,7 @@ impl DrawingEditor {
                     .child(arrow(format!("dp-wt-dn-{i}"), false));
                 h_flex().gap(noshape_ui::spaced(6.)).child(boxed).children(unit).into_any_element()
             }
-            FieldKind::Text => div().w(px(160.)).child(input).into_any_element(),
+            FieldKind::Text => div().w(noshape_ui::text_width(160.)).child(input).into_any_element(),
         }
     }
 
@@ -1773,8 +1773,8 @@ impl DrawingEditor {
                 .top_0()
                 .right_0()
                 .bottom_0()
-                .w(px(370.))
-                .bg(noshape_ui::sheet(gpui_kit::rgb(0xfafafa)))
+                .w(noshape_ui::text_width(370.))
+                .bg(noshape_ui::sheet(noshape_ui::role::surface_stripe()))
                 // Live 1710: a #d1d1d1 line at the left, #dbdbdb at the right
                 // (drawn in the 1 px right padding).
                 .border_l_1()
@@ -1789,7 +1789,7 @@ impl DrawingEditor {
                 // Live: the title centred, 18.67 px / 500 `#1b5faa` on a 25 px line
                 // 5 px down, no close button (the right strip toggles the panel);
                 // the tabs 42 px down (1710).
-                .child(div().h(noshape_ui::lg(42.)).flex_none().pt(noshape_ui::spaced(5.)).flex().justify_center().child(div().h(noshape_ui::item_height(25.)).line_height(noshape_ui::text_line(25.)).text_size(px(18.67)).font_weight(noshape_ui::medium()).text_color(gpui_kit::rgb(0x1b5faa)).map(noshape_ui::page_title).child("Drawing properties")))
+                .child(div().h(noshape_ui::lg(42.)).flex_none().pt(noshape_ui::spaced(5.)).flex().justify_center().child(div().h(noshape_ui::item_height(25.)).line_height(noshape_ui::text_line(25.)).text_size(noshape_ui::text_step(18.67)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::border_pane_active()).map(noshape_ui::page_title).child("Drawing properties")))
                 .child(tabs)
                 .child({
                     let (scroll, flag) = (self.drawing_props.scroll.clone(), self.drawing_props.overflow.clone());
@@ -1847,9 +1847,9 @@ impl DrawingEditor {
                 .flex()
                 .items_center()
                 .justify_center()
-                .bg(gpui_kit::rgb(if on { 0xcfdbe5 } else { 0xf5f5f5 }))
+                .bg(if on { noshape_ui::role::surface_switched() } else { noshape_ui::role::surface_quiet() })
                 .map(|d| noshape_ui::page_toggle(d, on))
-                .when(on && !noshape_ui::floating(), |d| d.child(div().absolute().top(noshape_ui::hairline()).left(noshape_ui::hairline()).right(noshape_ui::hairline()).bottom(noshape_ui::hairline()).border_1().border_color(gpui_kit::rgb(0x1b5faa))))
+                .when(on && !noshape_ui::floating(), |d| d.child(div().absolute().top(noshape_ui::hairline()).left(noshape_ui::hairline()).right(noshape_ui::hairline()).bottom(noshape_ui::hairline()).border_1().border_color(noshape_ui::role::border_pane_active())))
                 .child(div().text_size(noshape_ui::letter_size(22.)).font_weight(noshape_ui::bold()).when(italic, |d| d.italic()).text_color(noshape_ui::role::text_primary()).child(glyph))
                 .when(shx, |d| d.opacity(noshape_ui::faded(0.4)))
                 .when(!shx, |d| {
@@ -1882,9 +1882,9 @@ impl DrawingEditor {
                 .items_center()
                 .justify_center()
                 .cursor_pointer()
-                .bg(gpui_kit::rgb(if on { 0xcfdbe5 } else { 0xf5f5f5 }))
+                .bg(if on { noshape_ui::role::surface_switched() } else { noshape_ui::role::surface_quiet() })
                 .map(|d| noshape_ui::page_toggle(d, on))
-                .when(on && !noshape_ui::floating(), |d| d.child(div().absolute().top(noshape_ui::hairline()).left(noshape_ui::hairline()).right(noshape_ui::hairline()).bottom(noshape_ui::hairline()).border_1().border_color(gpui_kit::rgb(0x1b5faa))))
+                .when(on && !noshape_ui::floating(), |d| d.child(div().absolute().top(noshape_ui::hairline()).left(noshape_ui::hairline()).right(noshape_ui::hairline()).bottom(noshape_ui::hairline()).border_1().border_color(noshape_ui::role::border_pane_active())))
                 .child(div().text_size(noshape_ui::letter_size(22.)).font_weight(noshape_ui::bold()).when(italic, |d| d.italic()).text_color(noshape_ui::role::text_primary()).child(glyph))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.set_drawing_prop(&move |p| {
@@ -1972,7 +1972,7 @@ impl DrawingEditor {
                     .child(match &template {
                         Some(name) => h_flex()
                             .flex_1()
-                            .child(div().ml(noshape_ui::spaced(8.)).w(px(301.)).h(noshape_ui::item_height(27.)).px(noshape_ui::spaced(8.)).flex().items_center().rounded(noshape_ui::corner(4.)).bg(noshape_ui::role::surface_well()).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_label()).child(div().truncate().child(name.clone())))
+                            .child(div().ml(noshape_ui::spaced(8.)).w(noshape_ui::text_width(301.)).h(noshape_ui::item_height(27.)).px(noshape_ui::spaced(8.)).flex().items_center().rounded(noshape_ui::corner(4.)).bg(noshape_ui::role::surface_well()).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_label()).child(div().truncate().child(name.clone())))
                             .into_any_element(),
                         None => div().flex_1().h(noshape_ui::md(26.)).pl(noshape_ui::spaced(14.)).flex().items_center().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_divider())).text_size(noshape_ui::text_step(13.33)).italic().text_color(noshape_ui::role::text_secondary()).child("Update properties from a template...").into_any_element(),
                     })
@@ -2002,7 +2002,7 @@ impl DrawingEditor {
         let tile = |id: &'static str, tip: &'static str, icon: &'static str, on: bool, cx: &mut Context<Self>| {
             div()
                 .id(id)
-                .w(px(96.))
+                .w(noshape_ui::text_width(96.))
                 .h(px(70.))
                 .flex()
                 .items_center()
@@ -2010,7 +2010,7 @@ impl DrawingEditor {
                 .rounded(px(noshape_ui::t().radius.control))
                 .border_1()
                 .border_color(gpui_kit::rgb(if on { 0xb9c6d1 } else { 0xd7d7d7 }))
-                .bg(gpui_kit::rgb(if on { 0xcfdbe5 } else { 0xf5f5f5 }))
+                .bg(if on { noshape_ui::role::surface_switched() } else { noshape_ui::role::surface_quiet() })
                 .map(noshape_ui::pane_button)
                 .cursor_pointer()
                 .tooltip(crate::ui::tooltip(tip))

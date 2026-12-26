@@ -707,7 +707,6 @@ fn grid_tab(k: &str, back: bool, n: usize) -> Option<String> {
 fn row_h() -> f32 {
     f32::from(noshape_ui::md(34.))
 }
-const RULE: u32 = 0xaaaaaa;
 
 /// Whether a value is an expression (references a variable or computes),
 /// rather than a plain number with an optional unit ("4 in").
@@ -841,7 +840,7 @@ fn invalid_name(typed: &str) -> bool {
 }
 
 fn cell_div(c: usize) -> Div {
-    div().w(px(col_w(c))).h(px(row_h())).flex_none().flex().items_center().bg(p().bg_senary).border_r_1().border_b_1().border_color(noshape_ui::rule(rgb(RULE)))
+    div().w(px(col_w(c))).h(px(row_h())).flex_none().flex().items_center().bg(p().bg_senary).border_r_1().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_control()))
 }
 
 /// A variable table's "Variable type" cell: the type 7 px in, a ▾ in the text
@@ -965,7 +964,7 @@ impl VariableStudioView {
         let check = if on {
             div().size(noshape_ui::length::glyph_xl()).child(crate::assets::icon("checked-checkbox", 20., cx)).into_any_element()
         } else {
-            div().size(px(20.)).flex().items_center().justify_center().child(noshape_ui::check_frame(div().size(px(13.)).rounded(noshape_ui::corner(2.)).border_1().border_color(rgb(0x888888)), false)).into_any_element()
+            div().size(px(20.)).flex().items_center().justify_center().child(noshape_ui::check_frame(div().size(px(13.)).rounded(noshape_ui::corner(2.)).border_1().border_color(noshape_ui::role::text_quiet()), false)).into_any_element()
         };
         let probe = self.footer_bounds.clone();
         let help_probe = self.help_bounds.clone();
@@ -988,7 +987,7 @@ impl VariableStudioView {
                     .rounded_r(gpui_kit::px(0.))
                     .bg(noshape_ui::role::surface_panel())
                     .border_1()
-                    .border_color(noshape_ui::rule(rgb(RULE)))
+                    .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
                     .map(noshape_ui::pane_button)
                     .child(h_flex().gap(noshape_ui::spaced(4.)).child(check).child(div().text_size(noshape_ui::text_step(14.)).child("Insert into all Part Studios and Assemblies")))
                     // A configured studio can't be inserted everywhere (live vs-905: greyed).
@@ -1017,13 +1016,13 @@ impl VariableStudioView {
                     .child(canvas(move |b, _, _| help_probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                     .custom(variant)
                     .h(noshape_ui::md(35.))
-                    .w(px(49.))
+                    .w(noshape_ui::text_width(49.))
                     .rounded_r(noshape_ui::corner(5.25))
                     .rounded_l(gpui_kit::px(0.))
                     .border_1()
                     .when(!self.help_open, |b| b.border_l_0())
                     .bg(noshape_ui::role::surface_panel())
-                    .border_color(if self.help_open { pal.accent } else { rgb(RULE) })
+                    .border_color(if self.help_open { pal.accent } else { noshape_ui::role::border_control() })
                     .map(noshape_ui::pane_button)
                     // ▴: the popover opens upward (live document/12, 42).
                     .child(h_flex().gap(noshape_ui::spaced(4.)).child(crate::assets::icon("help", 20., cx)).child(os::glyph(os::GLYPH_CARET_UP, 7., pal.text)))
@@ -1055,7 +1054,7 @@ impl VariableStudioView {
             anchored().anchor(Anchor::BottomLeft).position(point(b.left(), b.top() - px(1.))).snap_to_window_with_margin(px(4.)).child(
                 div()
                     .occlude()
-                    .w(px(355.))
+                    .w(noshape_ui::text_width(355.))
                     .p(noshape_ui::spaced(1.))
                     .bg(noshape_ui::role::surface_panel())
                     .border_1()
@@ -1187,7 +1186,7 @@ impl VariableStudioView {
             rows.push(
                 h_flex()
                     .border_l_1()
-                    .border_color(noshape_ui::rule(rgb(RULE)))
+                    .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
                     .bg(noshape_ui::sheet(noshape_ui::role::surface_panel()))
                     .text_size(noshape_ui::text_step(14.))
                     .text_color(pal.text_muted)
@@ -1342,7 +1341,7 @@ impl VariableStudioView {
                             .child(cell_input(&expr))
                             // (26 px, 2 px above the cell, its right 46 px in from the cell's: live vs2-hash; light #d0dbe5, dark #4b5761: fv-1121 dark.)
                             .when(!old_value.is_empty(), |d| {
-                                d.child(div().debug_selector(|| "vs-old-value".into()).absolute().top(px(-30.)).right(px(45.)).h(px(26.)).px(noshape_ui::spaced(5.)).flex().items_center().bg(pal.tooltip).text_color(pal.text).text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).whitespace_nowrap().child(old_value.clone()))
+                                d.child(div().debug_selector(|| "vs-old-value".into()).absolute().top(px(-30.)).right(px(45.)).h(noshape_ui::text_line(26.)).px(noshape_ui::spaced(5.)).flex().items_center().bg(pal.tooltip).text_color(pal.text).text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).whitespace_nowrap().child(old_value.clone()))
                             })
                             .children(list),
                     )
@@ -1411,7 +1410,7 @@ impl VariableStudioView {
                     // Live vs-rowdrag-1122: a row drags from 6 px, as a pill with its name.
                     .when(draggable, |d| d.drag_threshold(5.5).on_drag(VsRowDrag { from: i, name: row_name, offset: Point::default() }, |d, offset, _, cx| cx.new(|_| VsRowDrag { offset, ..d.clone() })))
                     .border_l_1()
-                    .border_color(noshape_ui::rule(rgb(RULE)))
+                    .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
                     .bg(noshape_ui::sheet(noshape_ui::role::surface_panel()))
                     .text_size(noshape_ui::text_step(14.))
                     .text_color(pal.text)
@@ -1613,7 +1612,7 @@ impl VariableStudioView {
                     .px(noshape_ui::spaced(6.))
                     .bg(pal.table_header)
                     .border_1()
-                    .border_color(noshape_ui::rule(rgb(RULE)))
+                    .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
                     .map(noshape_ui::pane_head)
                     .child(
                         h_flex()
@@ -1630,7 +1629,7 @@ impl VariableStudioView {
                             .when(auto_ref, |r| r.child(div().id("vs-auto-ref").map(|d| crate::ui_script::mark(d, || "button:Automatically referenced Variable Studio".into())).pl(noshape_ui::spaced(4.)).tooltip(crate::ui::tooltip("Automatically referenced Variable Studio")).child(crate::assets::icon("auto-variable-reference", 20., cx))))
                             .child(match &self.renaming {
                                 Some(st) => div()
-                                    .w(px(260.))
+                                    .w(noshape_ui::text_width(260.))
                                     .text_size(noshape_ui::text_step(16.))
                                     .border_b_1()
                                     .border_color(pal.accent)
@@ -1725,7 +1724,7 @@ impl VariableStudioView {
                 t.child(
                     h_flex()
                         .border_l_1()
-                        .border_color(noshape_ui::rule(rgb(RULE)))
+                        .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
                         .bg(pal.table_header)
                         .text_size(noshape_ui::text_step(14.))
                         .font_weight(noshape_ui::bold())
@@ -1775,7 +1774,7 @@ impl VariableStudioView {
                             cx.notify();
                         })),
                 )
-                .children(self.col_drag.map(|(_, x)| div().absolute().top(noshape_ui::md(35.)).bottom_0().left(px(x)).w(noshape_ui::hairline()).bg(noshape_ui::ink(rgb(0x000000)))))
+                .children(self.col_drag.map(|(_, x)| div().absolute().top(noshape_ui::md(35.)).bottom_0().left(px(x)).w(noshape_ui::hairline()).bg(noshape_ui::role::text_strong())))
                 .child(probe)
                 .on_drag_move(cx.listener(|this, e: &DragMoveEvent<VsRowDrag>, _, cx| {
                     let (Some(clip), Some(n)) = (this.rows_clip.get(), this.studio(cx).map(|s| s.variables.len())) else { return };
@@ -1807,7 +1806,7 @@ impl VariableStudioView {
                 .children(self.row_drop.map(|(_, y)| {
                     // The drop line: 2 px blue across the table, a hollow dot at its left end.
                     noshape_ui::drop_line(false, -y, || {
-                        div().absolute().left_0().right_0().top(px(y - 1.)).h(px(2.)).bg(noshape_ui::role::accent_fill()).child(div().absolute().left(noshape_ui::spaced(-3.)).top(noshape_ui::spaced(-2.)).size(px(6.)).rounded(noshape_ui::round()).border_1().border_color(noshape_ui::role::accent_fill()).bg(noshape_ui::role::surface_panel()))
+                        div().absolute().left_0().right_0().top(px(y - 1.)).h(noshape_ui::strong_line()).bg(noshape_ui::role::accent_fill()).child(div().absolute().left(noshape_ui::spaced(-3.)).top(noshape_ui::spaced(-2.)).size(noshape_ui::dot(6.)).rounded(noshape_ui::round()).border_1().border_color(noshape_ui::role::accent_fill()).bg(noshape_ui::role::surface_panel()))
                     })
                 }))
                 .key_context("VariableGrid")
@@ -1840,7 +1839,7 @@ impl VariableStudioView {
             .px(noshape_ui::spaced(10.5))
             .rounded(noshape_ui::corner(5.25))
             .border_1()
-            .border_color(noshape_ui::rule(rgb(RULE)))
+            .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
             .map(noshape_ui::pane_button)
             .child(h_flex().gap(px(noshape_ui::icon_gap(3.))).child(crate::assets::icon("insert-variable", 20., cx)).child(div().text_size(noshape_ui::text_step(14.)).child("Insert Variable Studio")))
             .tooltip("Insert Variable Studio")

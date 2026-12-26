@@ -92,7 +92,7 @@ fn confirm(doc: Entity<DocModel>, tab: TabId, lib: MaterialLibrary, window: &mut
     window.open_dialog(cx, move |dialog, _, cx| {
         let pal = p();
         let header: Vec<String> = ["Category", "Name", "Density [kg/m^3]"].iter().map(|s| s.to_string()).chain(lib.extra_columns.iter().cloned()).collect();
-        let cell = |t: String, bold: bool| div().w(px(110.)).flex_none().px(noshape_ui::spaced(5.)).py(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).when(bold, |d| d.font_weight(noshape_ui::bold())).child(t);
+        let cell = |t: String, bold: bool| div().w(noshape_ui::text_width(110.)).flex_none().px(noshape_ui::spaced(5.)).py(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).when(bold, |d| d.font_weight(noshape_ui::bold())).child(t);
         let head = h_flex().items_end().children(header.into_iter().map(|h| cell(h, true)));
         let rows = lib.materials.iter().map(|m| {
             h_flex().items_start().child(cell(m.category.clone(), false)).child(cell(m.name.clone(), false)).child(cell(format!("{}", m.density), false)).children(m.extra.iter().map(|e| cell(e.clone(), false)))
@@ -163,7 +163,7 @@ impl Render for MaterialLibraryView {
                         });
                     })),
             );
-        let unit_cell = div().w(px(90.)).child(os::select_field("ml-unit", DENSITY_UNITS.iter().map(|u| u.0.to_string()).collect(), self.unit.get(), {
+        let unit_cell = div().w(noshape_ui::text_width(90.)).child(os::select_field("ml-unit", DENSITY_UNITS.iter().map(|u| u.0.to_string()).collect(), self.unit.get(), {
             let u = self.unit.clone();
             move |i, window, _| {
                 u.set(i);
@@ -227,7 +227,7 @@ impl Render for MaterialLibraryView {
                     .bg(noshape_ui::role::surface_band())
                     .map(noshape_ui::pane_head)
                     .child(div().flex_1().text_size(noshape_ui::text_step(16.)).text_color(pal.text).child(crate::ui::user_text(name)))
-                    .child(div().w(px(170.)).child(noshape_ui::page_input(Input::new(&self.filter).h(noshape_ui::item_height(26.)).text_size(noshape_ui::text_step(14.)), false))),
+                    .child(div().w(noshape_ui::text_width(170.)).child(noshape_ui::page_input(Input::new(&self.filter).h(noshape_ui::item_height(26.)).text_size(noshape_ui::text_step(14.)), false))),
             )
             .child(header)
             .children(rows);
@@ -237,7 +237,7 @@ impl Render for MaterialLibraryView {
             .track_focus(&self.focus)
             .bg(noshape_ui::sheet(noshape_ui::role::surface_panel()))
             .overflow_y_scroll()
-            .child(v_flex().w(px(660.)).mx_auto().pt(noshape_ui::spaced(48.)).pb(noshape_ui::spaced(40.)).gap(noshape_ui::spaced(14.)).child(info).child(table))
+            .child(v_flex().w(noshape_ui::text_width(660.)).mx_auto().pt(noshape_ui::spaced(48.)).pb(noshape_ui::spaced(40.)).gap(noshape_ui::spaced(14.)).child(info).child(table))
     }
 }
 

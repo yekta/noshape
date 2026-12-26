@@ -4906,7 +4906,7 @@ impl PartStudioView {
                 .shadow(noshape_ui::control_shadow(1., 3., 0.2))
                 .map(noshape_ui::loose_field)
                 .child(Input::new(st).xsmall().appearance(false).text_size(noshape_ui::text_step(13.33)).text_align(TextAlign::Right).px(noshape_ui::value_side(3.)).h(px(25.)))
-                .when(focused && !noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(noshape_ui::role::accent_fill())))
+                .when(focused && !noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::strong_line()).bg(noshape_ui::role::accent_fill())))
                 .into_any_element(),
             None => Input::new(st).xsmall().into_any_element(),
         };
@@ -5150,7 +5150,7 @@ impl PartStudioView {
         let letter = px(noshape_ui::padded_side(25., noshape_ui::t().size.md.icon));
         let side = |own: f32| noshape_ui::md(own);
         let mut row = h_flex().child(
-            crate::ui_script::mark(div().map(|d| if noshape_ui::floating() { d.flex_1().min_w_0() } else { d.ml(noshape_ui::spaced(1.)).w(px(218.)).flex_none() }).debug_selector(|| "sk-text-font".into()), || "dropdown:Font".into()).child(
+            crate::ui_script::mark(div().map(|d| if noshape_ui::floating() { d.flex_1().min_w_0() } else { d.ml(noshape_ui::spaced(1.)).w(noshape_ui::text_width(218.)).flex_none() }).debug_selector(|| "sk-text-font".into()), || "dropdown:Font".into()).child(
                 // Live (sketch-text-font-typed-ok): the text box keeps the keyboard through a pick.
                 crate::os_ui::select_field_rows("sk-text-font", SKETCH_FONTS.iter().map(|f| f.name.to_string()).collect(), at, 26., move |i, window, cx| {
                     let Some(f) = SKETCH_FONTS.get(i) else { return };
@@ -5417,8 +5417,8 @@ impl PartStudioView {
                 .tooltip(crate::ui::tooltip("Automatically select constraints"))
                 .child(noshape_ui::page_switch(
                     div()
-                        .w(px(34.))
-                        .h(px(18.))
+                        .w(noshape_ui::text_width(34.))
+                        .h(noshape_ui::text_line(18.))
                         .flex_none()
                         .rounded(noshape_ui::round())
                         .bg(if auto { blue } else { gpui_kit::rgb(0xbbbbbb) })
@@ -5811,7 +5811,7 @@ impl PartStudioView {
                                 .flex()
                                 .flex_col()
                                 .map(noshape_ui::input_box)
-                                .child(Textarea::new(&input).appearance(false).text_size(px(18.67)).px(noshape_ui::spaced(2.)))
+                                .child(Textarea::new(&input).appearance(false).text_size(noshape_ui::text_step(18.67)).px(noshape_ui::spaced(2.)))
                                 // Live (sketch-text-font-typed-ok, a textarea): a click under the text puts the caret at its end.
                                 .child(div().flex_1().cursor_text().on_mouse_down(MouseButton::Left, {
                                     let input = input.clone();
@@ -5839,7 +5839,7 @@ impl PartStudioView {
                             h_flex()
                                 .debug_selector(|| "sk-text-count".into())
                                 .mt(noshape_ui::spaced(2.))
-                                .h(px(23.))
+                                .h(noshape_ui::text_line(23.))
                                 .pl(noshape_ui::inset(4.))
                                 .pr(noshape_ui::inset(4.))
                                 .text_size(noshape_ui::text_step(12.))
@@ -6254,8 +6254,8 @@ impl PartStudioView {
                 }
                 m
             });
-        let row = |label: &'static str, st: &Entity<InputState>| h_flex().gap_1().child(div().w(px(46.)).text_xs().text_color(pal.text_muted).child(label)).child(div().w(px(90.)).child(Input::new(st).xsmall()));
-        let mut col = v_flex().occlude().p_1p5().gap_1().w(px(170.)).rounded_md().bg(pal.panel_raised).border_1().border_color(pal.border_strong).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_card);
+        let row = |label: &'static str, st: &Entity<InputState>| h_flex().gap_1().child(div().w(noshape_ui::text_width(46.)).text_xs().text_color(pal.text_muted).child(label)).child(div().w(noshape_ui::text_width(90.)).child(Input::new(st).xsmall()));
+        let mut col = v_flex().occlude().p_1p5().gap_1().w(noshape_ui::text_width(170.)).rounded_md().bg(pal.panel_raised).border_1().border_color(pal.border_strong).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_card);
         col = col.child(h_flex().gap_1().child(div().text_xs().text_color(pal.text_muted).child("Tolerance")).child(kinds));
         match cur {
             T::Symmetrical => col = col.child(row("±", &up)),
@@ -6413,7 +6413,7 @@ impl PartStudioView {
                 .map(noshape_ui::menu_button)
                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.dim_menu_action(cid, &action, window, cx)))
         };
-        let mut menu = v_flex().absolute().left(px(x)).top(px(y)).occlude().w(px(170.)).p_1().gap_0p5().rounded_md().bg(pal.panel_raised).border_1().border_color(pal.border_strong).shadow(noshape_ui::large_shadow()).map(noshape_ui::page_menu);
+        let mut menu = v_flex().absolute().left(px(x)).top(px(y)).occlude().w(noshape_ui::text_width(170.)).p_1().gap_0p5().rounded_md().bg(pal.panel_raised).border_1().border_color(pal.border_strong).shadow(noshape_ui::large_shadow()).map(noshape_ui::page_menu);
         // Onshape: dimensions toggle driving/driven; constraints only
         // delete. Configure dimension leads (live request 1703); a
         // configured dimension has only Unconfigure dimension.
@@ -6924,7 +6924,7 @@ impl PartStudioView {
             if let Some((eh, _)) = &count_edit
                 && *eh == h
             {
-                out.extend(pattern_box.take().map(|b| b.absolute().left(px(x - 4.)).top(px(y - 12.)).w(px(56.)).occlude().into_any_element()));
+                out.extend(pattern_box.take().map(|b| b.absolute().left(px(x - 4.)).top(px(y - 12.)).w(noshape_ui::text_width(56.)).occlude().into_any_element()));
                 continue;
             }
             // Centred on the editor's anchor (live sketch-gaps3).
@@ -7019,7 +7019,7 @@ impl PartStudioView {
                 && *eh == h
                 && finished == Some(id)
             {
-                out.extend(pattern_box.take().map(|b| b.absolute().left(px(x - 40.)).top(px(y - noshape_ui::handle_half())).w(px(80.)).occlude().into_any_element()));
+                out.extend(pattern_box.take().map(|b| b.absolute().left(px(x - 40.)).top(px(y - noshape_ui::handle_half())).w(noshape_ui::text_width(80.)).occlude().into_any_element()));
                 continue;
             }
             let (text, init) = match pattern_value_dim(h) {
@@ -7306,7 +7306,7 @@ impl PartStudioView {
                                     div()
                                         .id("sk-dim-ok")
                                         // Live: pale green (disabled) while the field is invalid.
-                                        .map(|d| noshape_ui::dimension_accept(d, dim_invalid, Icon::new(gpui_kit::component::IconName::Check).with_size(px(16.)).text_color(gpui_kit::rgb_static(0xffffff))))
+                                        .map(|d| noshape_ui::dimension_accept(d, dim_invalid, Icon::new(gpui_kit::component::IconName::Check).with_size(noshape_ui::glyph_step(16.)).text_color(gpui_kit::rgb_static(0xffffff))))
                                         .on_click(cx.listener({
                                             let st = st.clone();
                                             move |this, _: &ClickEvent, window, cx| {
@@ -7348,7 +7348,7 @@ impl PartStudioView {
                 div()
                     .id(SharedString::from(format!("dim-{}", cid.0)))
                     // Live sketch/24: 27 px high, centred on the value.
-                    .h(px(27.))
+                    .h(noshape_ui::text_line(27.))
                     .px(noshape_ui::spaced(4.))
                     .flex()
                     .items_center()
@@ -7432,14 +7432,14 @@ impl PartStudioView {
                         .shadow(noshape_ui::menu_shadow())
                         .map(noshape_ui::page_card)
                         .occlude()
-                        .child(gpui_kit::base::input::input_frame(crate::quantity_field::invalid_field(div().id("bez-deg-field").w(px(44.)).child(Input::new(st).xsmall()), invalid)))
+                        .child(gpui_kit::base::input::input_frame(crate::quantity_field::invalid_field(div().id("bez-deg-field").w(noshape_ui::text_width(44.)).child(Input::new(st).xsmall()), invalid)))
                         .child(
                             button("bez-deg-ok")
                                 .bg(pal.accept)
                                 .map(noshape_ui::page_accept)
                                 .when(invalid, crate::ui::disabled_accept)
                                 .when(!invalid, |d| d.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.commit_degree(id, window, cx))))
-                                .child(Icon::new(gpui_kit::component::IconName::Check).with_size(px(16.)).text_color(noshape_ui::accept_ink(gpui_kit::rgb_static(0xffffff)))),
+                                .child(Icon::new(gpui_kit::component::IconName::Check).with_size(noshape_ui::glyph_step(16.)).text_color(noshape_ui::accept_ink(gpui_kit::rgb_static(0xffffff)))),
                         )
                         .child(
                             button("bez-deg-cancel")
@@ -7757,7 +7757,7 @@ impl PartStudioView {
                         .flex()
                         .items_center()
                         .justify_center()
-                        .child(div().size(noshape_ui::dot(9.)).rounded(noshape_ui::round()).border_2().border_color(noshape_ui::ink(rgb(0x000000))).bg(noshape_ui::role::surface_panel()))
+                        .child(div().size(noshape_ui::dot(9.)).rounded(noshape_ui::round()).border_2().border_color(noshape_ui::role::text_strong()).bg(noshape_ui::role::surface_panel()))
                         .into_any_element(),
                 );
                 continue;
@@ -7801,7 +7801,7 @@ impl PartStudioView {
                             .justify_center()
                             .map(|t| match (ring, hovered || selected) {
                                 (false, _) => t.map(|t| tile_box(t, &look)).child(icon_px(g.icon, 18.0, gpui_kit::rgb_static(look.ink))),
-                                (true, false) => t.child(div().size(noshape_ui::dot(9.)).rounded(noshape_ui::round()).border_2().border_color(noshape_ui::ink(rgb(0x000000))).bg(noshape_ui::role::surface_panel())),
+                                (true, false) => t.child(div().size(noshape_ui::dot(9.)).rounded(noshape_ui::round()).border_2().border_color(noshape_ui::role::text_strong()).bg(noshape_ui::role::surface_panel())),
                                 (true, true) => t.child(div().size(noshape_ui::length::glyph_sm()).rounded(noshape_ui::round()).bg(rgb(if selected { 0xfab601 } else { 0xffc685 }))),
                             })
                             // On the tile itself the glyph takes back a hover its clear margin gave way.
@@ -8342,7 +8342,7 @@ impl PartStudioView {
                     .left(px(x))
                     .top(px(y))
                     .occlude()
-                    .w(px(150.))
+                    .w(noshape_ui::text_width(150.))
                     .p_1()
                     .rounded_md()
                     .bg(pal.panel_raised)

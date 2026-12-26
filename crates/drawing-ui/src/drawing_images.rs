@@ -218,7 +218,7 @@ impl DrawingEditor {
             serde_json::json!({ "kind": "drawing-panel", "title": "Image properties", "text": text })
         });
         let pal = p();
-        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(26.)).pl(px(noshape_ui::side_room(9.))).pr(px(noshape_ui::side_room(6.))).child(div().w(px(76.)).flex_none().whitespace_nowrap().text_size(noshape_ui::text_step(11.)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(26.)).pl(px(noshape_ui::side_room(9.))).pr(px(noshape_ui::side_room(6.))).child(div().w(noshape_ui::text_width(76.)).flex_none().whitespace_nowrap().text_size(noshape_ui::text_step(11.)).child(label)).child(body).into_any_element();
         let mut body: Vec<AnyElement> = Vec::new();
         for (k, v) in rows {
             if k != "Reference" {
@@ -232,7 +232,7 @@ impl DrawingEditor {
             let link = div().id("dr-image-ref").text_size(noshape_ui::text_step(12.)).text_color(pal.accent).child(crate::ui::user_text(name)).when_some(tab, |l, t| l.cursor_pointer().on_click(move |_, w, cx| crate::actions::request_activate_tab(t, w, cx)));
             body.push(row("Reference", h_flex().gap(noshape_ui::spaced(6.)).child(crate::assets::icon("image", 18., cx)).child(link).into_any_element()));
             if in_progress {
-                body.push(h_flex().pl(px(noshape_ui::side_room(9.) + 74.)).pt(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(4.)).child(div().h(noshape_ui::sm(22.)).px(noshape_ui::spaced(3.)).flex().items_center().rounded(px(noshape_ui::t().radius.small)).bg(gpui_kit::rgb(0x9ccef0)).text_size(noshape_ui::text_step(12.)).map(noshape_ui::drawing_badge).child("In progress")).into_any_element());
+                body.push(h_flex().pl(px(noshape_ui::side_room(9.) + 74.)).pt(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(4.)).child(div().h(noshape_ui::sm(22.)).px(noshape_ui::spaced(3.)).flex().items_center().rounded(px(noshape_ui::t().radius.small)).bg(noshape_ui::role::surface_chip()).text_size(noshape_ui::text_step(12.)).map(noshape_ui::drawing_badge).child("In progress")).into_any_element());
             }
         }
         Some(
@@ -248,7 +248,7 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(295.))
+                .w(noshape_ui::text_width(295.))
                 .pb(noshape_ui::spaced(6.))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)

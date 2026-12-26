@@ -446,7 +446,7 @@ impl PartStudioView {
                 .text_size(noshape_ui::text_step(12.))
                 .cursor_pointer()
                 .when(on, |d| d.text_color(pal.accent).font_weight(noshape_ui::medium()))
-                .when(on && !noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(px(2.)).bg(pal.accent)))
+                .when(on && !noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::strong_line()).bg(pal.accent)))
                 .when(!on, |d| d.text_color(pal.text))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .child(name)
@@ -549,7 +549,7 @@ impl PartStudioView {
                     ),
             );
             if lib_open {
-                body = body.child(v_flex().mx(px(noshape_ui::padded_side(3., 5.))).border_1().border_color(gpui_kit::rgb(0x767676)).bg(noshape_ui::role::surface_panel()).map(noshape_ui::page_menu).children(lib_items));
+                body = body.child(v_flex().mx(px(noshape_ui::padded_side(3., 5.))).border_1().border_color(noshape_ui::role::border_tick_off()).bg(noshape_ui::role::surface_panel()).map(noshape_ui::page_menu).children(lib_items));
             }
             // The picker: "- None -" or the material, a caret. Open, it becomes
             // the search field (live assign-material-03: 34 px, blue border).
@@ -559,7 +559,7 @@ impl PartStudioView {
                 let s2 = search.clone();
                 h_flex()
                     .id("mat-search")
-                    .h(px(34.))
+                    .h(noshape_ui::text_line(34.))
                     .pl(noshape_ui::spaced(8.))
                     .pr(noshape_ui::spaced(6.))
                     .border_1()
@@ -700,7 +700,7 @@ impl PartStudioView {
             match &picked {
                 // Live (assign-material-03): hidden while the list is open.
                 None if list_open => {}
-                None => body = body.child(div().h(px(22.)).pl(px(noshape_ui::padded_side(2., 5.))).flex().items_center().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("No material assigned")),
+                None => body = body.child(div().h(noshape_ui::text_line(22.)).pl(px(noshape_ui::padded_side(2., 5.))).flex().items_center().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("No material assigned")),
                 Some(e) => {
                     for (i, v) in units.values(e).into_iter().enumerate() {
                         // (Clicked as fields by live material-library-property-fields.)

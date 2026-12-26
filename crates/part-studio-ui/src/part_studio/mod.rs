@@ -4898,7 +4898,7 @@ impl PartStudioView {
         let done = div()
             .id("cfg-mode-done")
             .h(px(22.))
-            .w(px(52.))
+            .w(noshape_ui::text_width(52.))
             .flex()
             .items_center()
             .justify_center()
@@ -4919,7 +4919,7 @@ impl PartStudioView {
             }));
         let bar = h_flex()
             .h(noshape_ui::md(28.))
-            .w(px(352.))
+            .w(noshape_ui::text_width(352.))
             .pt(noshape_ui::spaced(3.))
             .pr(noshape_ui::spaced(3.))
             .pl(noshape_ui::spaced(10.))
@@ -5833,7 +5833,7 @@ impl PartStudioView {
         let header_btn = |id: &'static str, icon: &'static str, on: bool, cx: &App| {
             div()
                 .id(id)
-                .w(px(30.))
+                .w(noshape_ui::text_width(30.))
                 .h(noshape_ui::md(26.))
                 .flex()
                 .items_center()
@@ -6649,14 +6649,14 @@ impl PartStudioView {
                 noshape_ui::narrow_header()
                     .child(div().flex_1().text_color(pal.text).child(title))
                     .child(div().id("folder-ok").map(|d| noshape_ui::accept_box(d, false, false)).cursor_pointer().child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., gpui_kit::rgb_static(0xffffff)))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.commit_folder_prompt(window, cx))))
-                    .child(div().id("folder-cancel").map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., gpui_kit::rgb(0xd52b1e)))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                    .child(div().id("folder-cancel").map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., noshape_ui::role::text_refused()))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                         this.folder_prompt = None;
                         let fh = this.focus.clone();
                         window.focus(&fh, cx);
                         cx.notify();
                     }))),
             )
-            .child(div().my(noshape_ui::spaced(6.)).mx(noshape_ui::inset(6.)).border_1().border_color(pal.accent).map(|d| crate::ui_script::mark(d, move || format!("field:{title}"))).child(gpui_kit::component::input::Input::new(st).small().appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(gpui_kit::rgb(0x000000))).pl(noshape_ui::spaced(6.))));
+            .child(div().my(noshape_ui::spaced(6.)).mx(noshape_ui::inset(6.)).border_1().border_color(pal.accent).map(|d| crate::ui_script::mark(d, move || format!("field:{title}"))).child(gpui_kit::component::input::Input::new(st).small().appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_strong()).pl(noshape_ui::spaced(6.))));
         Some(popup)
     }
 
@@ -7735,7 +7735,7 @@ impl PartStudioView {
                         .border_2()
                         .border_color(pal.accent)
                         // Live featurelist-gaps: rgb(202, 216, 237) inside the ring.
-                        .bg(gpui_kit::rgb(0xcad8ed))
+                        .bg(noshape_ui::role::surface_drop())
                         .when(self.ui.feature_drop_x.get().is_none() || self.ui.feature_drop.get().is_none_or(|(r, _)| r != i), |d| d.invisible()),
                 )
             })
@@ -8855,7 +8855,7 @@ impl Render for SeparatorDrag {
 
 /// The rollback drop line's hollow dot at its left end (live part-studio/30), hidden until its row is dragged over.
 fn rollback_drop_dot(accent: gpui_kit::Rgba) -> gpui_kit::Div {
-    div().absolute().left(px(0.)).size(px(6.)).rounded(noshape_ui::round()).border_2().border_color(accent).bg(noshape_ui::role::surface_panel()).invisible()
+    div().absolute().left(px(0.)).size(noshape_ui::dot(6.)).rounded(noshape_ui::round()).border_2().border_color(accent).bg(noshape_ui::role::surface_panel()).invisible()
 }
 
 #[derive(Clone)]
@@ -9967,7 +9967,7 @@ impl Render for PartStudioView {
                                     // panel until the separator is dragged. A share of the panel, so
                                     // both sections keep room when the panel gets shorter (the
                                     // FeatureScript notices panel under the tab bar).
-                                    .child(slices.parts.clone().cached(StyleRefinement::default().w_full().h(relative(self.ui.parts_height.unwrap_or(0.35))).min_h(px(30.)).flex_shrink_1())),
+                                    .child(slices.parts.clone().cached(StyleRefinement::default().w_full().h(relative(self.ui.parts_height.unwrap_or(0.35))).min_h(noshape_ui::text_line(30.)).flex_shrink_1())),
                             )
                             .into_any_element()
                     })

@@ -87,7 +87,7 @@ impl Render for TmDrag {
     /// bold, below and right of the pointer.
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         div().pl(self.offset.x + px(TM_GHOST_DX)).pt(self.offset.y + px(TM_GHOST_DY)).child(
-            div().px(noshape_ui::spaced(12.)).h(noshape_ui::item_height(24.)).flex().items_center().rounded(noshape_ui::round()).bg(rgb(TM_DROP_LINE)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(rgb(0xffffff)).map(|d| noshape_ui::drag_pill(d, false)).child(crate::ui::user_text(self.label.clone())),
+            div().px(noshape_ui::spaced(12.)).h(noshape_ui::item_height(24.)).flex().items_center().rounded(noshape_ui::round()).bg(noshape_ui::role::accent_fill()).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(rgb(0xffffff)).map(|d| noshape_ui::drag_pill(d, false)).child(crate::ui::user_text(self.label.clone())),
         )
     }
 }
@@ -99,8 +99,6 @@ const TM_GHOST_DY: f32 = 26.;
 /// How far a row moves before it drags (live2 tabManager.dragStartPx: 5 px is a click, 6 a drag).
 pub(crate) const TM_DRAG_PX: f32 = 5.;
 
-/// The insertion line and the folder outline where dragged rows land (live2 tm-between-rows: ~2 px, dark blue).
-const TM_DROP_LINE: u32 = 0x1651b0;
 
 /// Where dragged rows land on a row (live2 feel/documents.json `tabManager`).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -142,8 +140,8 @@ fn start_tm_drag(view: WeakEntity<TabManager>, id: TabId) -> impl Fn(&TmDrag, Po
 /// The insertion line (2 px, a small ring at its left end, live2 tm-between-rows) at the top or bottom of a row.
 fn tm_drop_line(after: bool) -> Div {
     noshape_ui::drop_line(after, 0., || {
-        let ring = div().absolute().left(-noshape_ui::hairline()).top(noshape_ui::spaced(-3.)).size(px(8.)).rounded(noshape_ui::round()).border_1().border_color(rgb(TM_DROP_LINE)).bg(noshape_ui::role::surface_panel());
-        let line = div().absolute().left_0().right_0().h(px(2.)).bg(rgb(TM_DROP_LINE)).child(ring);
+        let ring = div().absolute().left(-noshape_ui::hairline()).top(noshape_ui::spaced(-3.)).size(noshape_ui::dot(8.)).rounded(noshape_ui::round()).border_1().border_color(noshape_ui::role::accent_fill()).bg(noshape_ui::role::surface_panel());
+        let line = div().absolute().left_0().right_0().h(noshape_ui::strong_line()).bg(noshape_ui::role::accent_fill()).child(ring);
         if after { line.bottom(-noshape_ui::hairline()) } else { line.top(-noshape_ui::hairline()) }
     })
 }
@@ -403,7 +401,7 @@ impl TabManager {
         let compact = self.compact;
         let zone = self.drop_at.filter(|(t, _)| *t == id).map(|(_, z)| z);
         let name_el = match self.renaming.as_ref().filter(|r| r.0 == id) {
-            Some((_, st, _)) => div().w(px(200.)).child(Input::new(st).h(noshape_ui::item_height(26.)).text_size(noshape_ui::text_step(14.))).into_any_element(),
+            Some((_, st, _)) => div().w(noshape_ui::text_width(200.)).child(Input::new(st).h(noshape_ui::item_height(26.)).text_size(noshape_ui::text_step(14.))).into_any_element(),
             None => h_flex().gap(noshape_ui::spaced(4.)).min_w_0().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(os::page_icon(os::GLYPH_FOLDER, 20., pal.text, cx)).child(div().truncate().child(crate::ui::user_text(name.clone()))).into_any_element(),
         };
         // Live2 (tm-between-rows, tm-onto-folder-row): a folder row is a tab row (picture, name, "Folder") with its
@@ -425,7 +423,7 @@ impl TabManager {
             .when(cx.has_active_drag(), |d| d.on_drag_move::<TmDrag>(cx.listener(move |this, e: &DragMoveEvent<TmDrag>, _, cx| this.drag_over_row(id, true, e, cx))))
             // Into: a light-blue fill, a dark-blue 1 px frame and a » at the left edge (live2 tm-onto-folder-row).
             .when(zone == Some(TmDrop::Into), |d| {
-                noshape_ui::drop_into(d, |d| d.bg(noshape_ui::role::accent_soft()).border_1().border_color(rgb(TM_DROP_LINE))).child(div().absolute().left(noshape_ui::hairline()).top_0().bottom_0().flex().items_center().text_size(noshape_ui::text_step(13.)).text_color(rgb(TM_DROP_LINE)).child("»"))
+                noshape_ui::drop_into(d, |d| d.bg(noshape_ui::role::accent_soft()).border_1().border_color(noshape_ui::role::accent_fill())).child(div().absolute().left(noshape_ui::hairline()).top_0().bottom_0().flex().items_center().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::accent_fill()).child("»"))
             })
             .when_some(zone.filter(|z| *z != TmDrop::Into), |d, z| d.child(tm_drop_line(z == TmDrop::After)))
             .on_drop(cx.listener(move |this, drag: &TmDrag, _, cx| match this.drop_at {
@@ -436,7 +434,7 @@ impl TabManager {
                 true => d.gap(px(noshape_ui::icon_gap(6.))).child(name_el),
                 false => d
                     .child(div().w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).flex_none().flex().items_center().justify_center().child(os::page_icon(os::GLYPH_FOLDER, 30., pal.text, cx)))
-                    .child(v_flex().pl(noshape_ui::spaced(7.)).flex_1().min_w_0().child(h_flex().h(px(21.)).child(name_el)).child(div().h(px(19.)).text_size(noshape_ui::text_step(12.6)).line_height(noshape_ui::text_line(18.9)).italic().text_color(pal.text_muted).child("Folder"))),
+                    .child(v_flex().pl(noshape_ui::spaced(7.)).flex_1().min_w_0().child(h_flex().h(noshape_ui::text_line(21.)).child(name_el)).child(div().h(noshape_ui::text_line(19.)).text_size(noshape_ui::text_step(12.6)).line_height(noshape_ui::text_line(18.9)).italic().text_color(pal.text_muted).child("Folder"))),
             })
             .on_click(cx.listener(move |this, e: &ClickEvent, window, cx| {
                 if e.modifiers().secondary() {
@@ -609,8 +607,8 @@ impl Render for TabManager {
                                 .pl(noshape_ui::spaced(7.))
                                 .flex_1()
                                 .min_w_0()
-                                .child(h_flex().h(px(21.)).gap(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(crate::assets::icon(icon, 20., cx)).child(div().truncate().when(sel, |d| d.font_weight(noshape_ui::bold())).child(crate::ui::user_text(name.clone()))))
-                                .child(div().h(px(19.)).text_size(noshape_ui::text_step(12.6)).line_height(noshape_ui::text_line(18.9)).italic().text_color(pal.text_muted).child(label)),
+                                .child(h_flex().h(noshape_ui::text_line(21.)).gap(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(crate::assets::icon(icon, 20., cx)).child(div().truncate().when(sel, |d| d.font_weight(noshape_ui::bold())).child(crate::ui::user_text(name.clone()))))
+                                .child(div().h(noshape_ui::text_line(19.)).text_size(noshape_ui::text_step(12.6)).line_height(noshape_ui::text_line(18.9)).italic().text_color(pal.text_muted).child(label)),
                         )
                     })
                     .tooltip(crate::ui::tooltip(format!("Click to navigate to {name}")))
@@ -842,7 +840,7 @@ impl TabManager {
         let mut list = v_flex()
             .id("tm-sort-menu")
             .occlude()
-            .w(px(120.))
+            .w(noshape_ui::text_width(120.))
             .py(noshape_ui::spaced(1.))
             .bg(pal.panel)
             .border_1()

@@ -229,7 +229,7 @@ impl DrawingEditor {
         let row = |label: &'static str, body: AnyElement, extra: Option<AnyElement>| {
             h_flex()
                 .h(noshape_ui::md(28.))
-                .child(div().w(px(85.)).flex_none().pl(noshape_ui::inset(5.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text).child(label))
+                .child(div().w(noshape_ui::text_width(85.)).flex_none().pl(noshape_ui::inset(5.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text).child(label))
                 .child(div().flex_1().min_w_0().child(body))
                 .child(div().w(px(26.)).ml(noshape_ui::spaced(2.)).flex_none().children(extra))
         };
@@ -392,7 +392,7 @@ impl DrawingEditor {
                 .flex()
                 .items_center()
                 .justify_center()
-                .bg(gpui_kit::rgb(0xf0f0f0))
+                .bg(noshape_ui::role::surface_group())
                 .opacity(noshape_ui::faded(0.5))
                 .child(crate::assets::icon(&crate::assets::icon_path("link"), 16., cx))
                 .into_any_element(),
@@ -495,7 +495,7 @@ impl DrawingEditor {
                         // A DWT fixes the size (live z2 (1)): no Size row.
                         .when(sheet.dwt.is_none(), |d| d.child(row("Size", dropdown("sp-size", size_label, size_items).into_any_element(), None)))
                         .children(custom_rows)
-                        .child(row("Reference", div().when(unassigned, |d| d.text_color(gpui_kit::rgb(0xaaaaaa))).child(dropdown("sp-ref", ref_label, ref_items)).into_any_element(), link)),
+                        .child(row("Reference", div().when(unassigned, |d| d.text_color(noshape_ui::role::border_control())).child(dropdown("sp-ref", ref_label, ref_items)).into_any_element(), link)),
                 ))
                 .into_any_element(),
         )

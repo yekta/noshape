@@ -398,7 +398,7 @@ impl DrawingEditor {
         let current = scale.or(placed.then_some(parent_scale * 2.0));
         let shown = current.map(fmt).unwrap_or_default();
         let ed2 = ed.clone();
-        let scale_btn = Button::new("det-scale").label(shown).ghost().small().w(px(106.)).h(noshape_ui::item_height(25.)).rounded_none().dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu("det-scale-dd", true, move |mut m, _, _| {
+        let scale_btn = Button::new("det-scale").label(shown).ghost().small().w(noshape_ui::text_width(106.)).h(noshape_ui::item_height(25.)).rounded_none().dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu("det-scale-dd", true, move |mut m, _, _| {
             for s in SCALES {
                 let e = ed2.clone();
                 m = m.item(crate::os_menu::OsMenuItem::new(fmt(s)).checked(current.is_some_and(|c| (s - c).abs() < 1e-9)).on_click(move |_, _, cx| {
@@ -415,7 +415,7 @@ impl DrawingEditor {
         });
         let ed3 = ed.clone();
         let shown = STYLES[style as usize];
-        let style_btn = Button::new("det-style").label(STYLES[style as usize]).ghost().small().w(px(117.)).h(noshape_ui::item_height(25.)).rounded_none().dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu("det-style-dd", true, move |mut m, _, _| {
+        let style_btn = Button::new("det-style").label(STYLES[style as usize]).ghost().small().w(noshape_ui::text_width(117.)).h(noshape_ui::item_height(25.)).rounded_none().dropdown_caret(true).map(noshape_ui::input_box).os_dropdown_menu("det-style-dd", true, move |mut m, _, _| {
             for (i, s) in STYLES.iter().enumerate() {
                 let e = ed3.clone();
                 m = m.item(crate::os_menu::OsMenuItem::new(*s).checked(i as u8 == style).on_click(move |_, _, cx| {
@@ -451,7 +451,7 @@ impl DrawingEditor {
                 .rounded(px(noshape_ui::t().radius.small))
                 .border_1()
                 .cursor_pointer()
-                .when(on, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())).border_color(gpui_kit::rgb(0x9aa5af)))
+                .when(on, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())).border_color(noshape_ui::role::border_switched()))
                 .when(off, |d| if shape == i as u8 { d.bg(gpui_kit::rgb(0xeff3f6)).border_color(gpui_kit::rgb(0xe1e4e7)) } else { d.bg(gpui_kit::rgb(0xf6f6f6)).border_color(gpui_kit::rgb(0xf7f7f7)) })
                 .when(!on && !off, |d| d.border_color(gpui_kit::transparent_black()).hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xe6ebef)))))
                 .map(|d| noshape_ui::page_toggle(d, on))
@@ -589,13 +589,13 @@ impl DrawingEditor {
                         .mt(noshape_ui::spaced(1.))
                         .mb(noshape_ui::spaced(5.))
                         .px(noshape_ui::spaced(7.))
-                        .bg(gpui_kit::rgb(0xdbf1fa))
+                        .bg(noshape_ui::role::surface_callout())
                         .border_1()
-                        .border_color(gpui_kit::rgb(0x1b5faa))
+                        .border_color(noshape_ui::role::border_pane_active())
                         .rounded(px(noshape_ui::t().radius.small))
                         .map(|d| noshape_ui::pane_picks(d, !chip))
                         .text_size(noshape_ui::text_step(12.))
-                        .text_color(gpui_kit::rgb(0x616b73))
+                        .text_color(noshape_ui::role::text_caption())
                         .when(!chip, |f| f.h(noshape_ui::md(26.)).flex().items_center().child(field_text))
                         .when(chip, |f| {
                             f.py(noshape_ui::spaced(3.)).child(div().child(field_text)).child(

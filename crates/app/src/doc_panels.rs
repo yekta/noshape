@@ -25,7 +25,7 @@ pub struct ShowRegenTimes;
 fn panel_header(title: &'static str) -> Div {
     let pal = p();
     h_flex()
-        .h(px(37.))
+        .h(noshape_ui::text_line(37.))
         .flex_none()
         .px(noshape_ui::spaced(5.))
         .gap(noshape_ui::spaced(10.))
@@ -315,7 +315,7 @@ impl PerformancePanel {
                     .child(div().size(noshape_ui::length::glyph_xl()).p(noshape_ui::spaced(4.)).child(crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 12., pal.text)))
                     .child(crate::ui::glyph(icon, 20., pal.text))
                     .child(div().flex_1().pl(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(14.67)).line_height(noshape_ui::text_line(22.)).text_color(pal.text).child(title))
-                    .children(state.map(|s| div().w(px(60.)).flex().justify_center().child(crate::assets::icon(s, 20., cx))))
+                    .children(state.map(|s| div().w(noshape_ui::text_width(60.)).flex().justify_center().child(crate::assets::icon(s, 20., cx))))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         if !this.folded.remove(key) {
                             this.folded.insert(key);
@@ -349,7 +349,7 @@ impl PerformancePanel {
                     }))
             })
             .child(div().flex_1().when(!noshape_ui::floating(), |d| d.pt(noshape_ui::spaced(4.))).text_size(noshape_ui::text_step(13.33)).line_height(noshape_ui::text_line(15.)).text_color(pal.text).child(label))
-            .children(state.map(|s| div().w(px(60.)).flex().justify_center().child(crate::assets::icon(s, 20., cx))))
+            .children(state.map(|s| div().w(noshape_ui::text_width(60.)).flex().justify_center().child(crate::assets::icon(s, 20., cx))))
             .into_any_element()
     }
 
@@ -464,9 +464,9 @@ impl Render for PerformancePanel {
                     .pl(noshape_ui::spaced(29.))
                     .text_size(noshape_ui::text_step(13.33))
                     .line_height(noshape_ui::text_line(20.))
-                    .child(div().w(px(118.)).flex_none().font_weight(noshape_ui::semibold()).child(k))
+                    .child(div().w(noshape_ui::text_width(118.)).flex_none().font_weight(noshape_ui::semibold()).child(k))
                     .child(div().flex_1().child(v))
-                    .child(div().w(px(60.)).flex_none().flex().justify_center().pt(noshape_ui::spaced(3.)).when(bad, |d| d.child(crate::assets::icon("error", 20., cx))))
+                    .child(div().w(noshape_ui::text_width(60.)).flex_none().flex().justify_center().pt(noshape_ui::spaced(3.)).when(bad, |d| d.child(crate::assets::icon("error", 20., cx))))
                     .into_any_element()
             };
             body.push(
@@ -493,7 +493,7 @@ impl Render for PerformancePanel {
                                 .pl(noshape_ui::spaced(29.))
                                 .text_size(noshape_ui::text_step(13.33))
                                 .child(div().flex_1().child(k))
-                                .child(div().w(px(60.)).flex().justify_center().child(crate::assets::icon("check", 20., cx)))
+                                .child(div().w(noshape_ui::text_width(60.)).flex().justify_center().child(crate::assets::icon("check", 20., cx)))
                         }),
                     )
                     .into_any_element(),

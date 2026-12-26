@@ -95,13 +95,13 @@ pub fn restore_deleted_workspaces(doc: Entity<DocModel>, window: &mut Window, cx
         } else {
             let by = doc.read(cx).session.store.author().to_string();
             let line = |r: gpui_kit::Div| r.h(noshape_ui::item_height(36.)).flex_none().items_center().border_b_1().border_color(pal.border).text_size(noshape_ui::text_step(14.)).text_color(pal.text);
-            let head = line(h_flex()).debug_selector(|| "restore-ws-head".into()).font_weight(noshape_ui::bold()).child(div().w(px(34.)).flex_none()).child(div().w(px(183.)).flex_none().child("Name")).child(div().w(px(183.)).flex_none().child("Deleted by")).child(div().flex_1().child("Deleted at"));
+            let head = line(h_flex()).debug_selector(|| "restore-ws-head".into()).font_weight(noshape_ui::bold()).child(div().w(noshape_ui::text_width(34.)).flex_none()).child(div().w(noshape_ui::text_width(183.)).flex_none().child("Name")).child(div().w(noshape_ui::text_width(183.)).flex_none().child("Deleted by")).child(div().flex_1().child("Deleted at"));
             let mut rows = vec![os::info_box("Workspaces can be restored within 30 days of deletion.").into_any_element(), head.into_any_element()];
             rows.extend(deleted.into_iter().map(|b| {
                 let (picked, id) = (picked.clone(), b.id);
                 let on = picked.borrow().contains(&id);
                 line(h_flex())
-                    .child(div().w(px(217.)).flex_none().child(os::user_checkbox(SharedString::from(format!("restore-{}", id.0)), b.name.clone(), on).on_click(move |_, window, _| {
+                    .child(div().w(noshape_ui::text_width(217.)).flex_none().child(os::user_checkbox(SharedString::from(format!("restore-{}", id.0)), b.name.clone(), on).on_click(move |_, window, _| {
                         let mut p = picked.borrow_mut();
                         if let Some(i) = p.iter().position(|x| *x == id) {
                             p.remove(i);
@@ -110,7 +110,7 @@ pub fn restore_deleted_workspaces(doc: Entity<DocModel>, window: &mut Window, cx
                         }
                         window.refresh();
                     })))
-                    .child(div().w(px(183.)).flex_none().truncate().child(by.clone()))
+                    .child(div().w(noshape_ui::text_width(183.)).flex_none().truncate().child(by.clone()))
                     .child(div().flex_1().child(crate::start_library::format_onshape_time(b.deleted_at.unwrap_or(b.created))))
                     .into_any_element()
             }));
@@ -434,7 +434,7 @@ impl Render for WorkspaceUnits {
         v_flex()
             .id("workspace-units")
             .occlude()
-            .w(px(338.))
+            .w(noshape_ui::text_width(338.))
             .bg(noshape_ui::form_fill())
             .shadow(noshape_ui::dialog_shadow(5., 10., 0.2))
             .map(noshape_ui::page_modal)

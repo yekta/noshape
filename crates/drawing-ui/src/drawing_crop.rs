@@ -226,7 +226,7 @@ impl DrawingEditor {
                 .rounded(px(noshape_ui::t().radius.small))
                 .border_1()
                 .cursor_pointer()
-                .when(on, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())).border_color(gpui_kit::rgb(0x9aa5af)))
+                .when(on, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())).border_color(noshape_ui::role::border_switched()))
                 .map(|d| noshape_ui::page_toggle(d, on))
                 .when(!on, |d| d.border_color(gpui_kit::transparent_black()).hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xe6ebef)))))
                 .child(crate::assets::icon(icon, 20., cx))
@@ -296,7 +296,7 @@ impl DrawingEditor {
                 );
             }
         }
-        let field = div().mx(noshape_ui::spaced(3.)).mt(noshape_ui::spaced(1.)).mb(noshape_ui::spaced(3.)).px(noshape_ui::spaced(7.)).bg(gpui_kit::rgb(0xdbf1fa)).border_1().border_color(gpui_kit::rgb(0x1b5faa)).rounded(px(noshape_ui::t().radius.small)).map(|d| noshape_ui::pane_picks(d, !pending)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb(0x616b73));
+        let field = div().mx(noshape_ui::spaced(3.)).mt(noshape_ui::spaced(1.)).mb(noshape_ui::spaced(3.)).px(noshape_ui::spaced(7.)).bg(noshape_ui::role::surface_callout()).border_1().border_color(noshape_ui::role::border_pane_active()).rounded(px(noshape_ui::t().radius.small)).map(|d| noshape_ui::pane_picks(d, !pending)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_caption());
         let field = if pending {
             field.py(noshape_ui::spaced(3.)).child(div().child("Edit closed profile")).child(
                 h_flex()

@@ -26,8 +26,6 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
 
-const BLUE: u32 = 0x1651b0;
-const GRID: u32 = 0xaaaaaa;
 
 /// What a result was computed for: the table, the regeneration context and
 /// the Feature Studio's compiled version.
@@ -178,7 +176,7 @@ impl PartStudioView {
             .gap(noshape_ui::spaced(4.))
             .rounded(px(noshape_ui::t().radius.control))
             .border_1()
-            .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
+            .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
             .map(noshape_ui::pane_button)
             .cursor_pointer()
             .child(ct::badge(&shown.display))
@@ -194,14 +192,14 @@ impl PartStudioView {
         let more = div()
             .id("ct-more")
             .map(|d| crate::ui_script::mark(d, || "button:Custom tables more".into()))
-            .w(px(42.))
+            .w(noshape_ui::text_width(42.))
             .h(noshape_ui::item_height(33.))
             .flex()
             .items_center()
             .justify_center()
             .rounded(noshape_ui::corner(3.5))
             .border_1()
-            .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
+            .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
             .map(noshape_ui::pane_button)
             .cursor_pointer()
             .child(crate::os_ui::glyph(crate::os_ui::GLYPH_OVERFLOW, 20., pal.text))
@@ -267,7 +265,7 @@ impl PartStudioView {
             .border_t_1()
             .border_b_1()
             .border_l_1()
-            .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
+            .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
             .cursor_pointer()
             .child(crate::os_ui::glyph(if open { crate::os_ui::GLYPH_EXPANDED } else { crate::os_ui::GLYPH_COLLAPSED }, 10., pal.text))
             .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(pal.text).child(t.title.clone()).children(t.title_suffix.clone().map(|s| format!(" {s}"))))
@@ -303,7 +301,7 @@ impl PartStudioView {
             return section.into_any_element();
         }
         let mut body = v_flex();
-        let grid = noshape_ui::rule(gpui_kit::rgb(GRID));
+        let grid = noshape_ui::rule(noshape_ui::role::border_control());
         // Live: 140 px columns + their 1 px right border, a 1 px left border per row.
         // Column widths: live's grips (`ui::col_grip`, 140 px until dragged), per table.
         let key = format!("custom-table-{}", t.title);
@@ -370,7 +368,7 @@ impl PartStudioView {
         let bar = super::sheet_metal_panel::h_scrollbar(&sideways, 16., 18., cx).map(|bar| {
             let (now, h) = laid.unwrap_or((0., 0.));
             let y = (f32::from(scroll.bounds().bottom()) - now - 16.).min(h).max(34_f32.min(h));
-            div().absolute().left_0().right_0().top(px(y)).h(px(16.)).debug_selector({
+            div().absolute().left_0().right_0().top(px(y)).h(noshape_ui::text_line(16.)).debug_selector({
                 let title = t.title.clone();
                 move || format!("table-hscroll:{title}")
             }).child(div().absolute().left_0().right_0().bottom_0().child(bar))
@@ -415,7 +413,7 @@ impl PartStudioView {
             .rounded(noshape_ui::corner(5.25))
             .bg(crate::theme::p().panel)
             .border_1()
-            .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
+            .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
             .map(noshape_ui::pane_button)
             .cursor_pointer()
             .hover(|d| d.bg(pal.panel_hover))
@@ -476,7 +474,7 @@ impl PartStudioView {
     pub(super) fn render_add_tables(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let add = self.ui.ct.add.as_ref()?;
         let pal = p();
-        let blue = gpui_kit::rgb(BLUE);
+        let blue = noshape_ui::role::accent_fill();
         let other = add.other;
         let tab = |id: &'static str, label: &'static str, on: bool, cx: &mut Context<Self>| {
             div()
@@ -545,7 +543,7 @@ impl PartStudioView {
                         .border_t_1()
                         .border_color(noshape_ui::seam(noshape_ui::role::surface_well()))
                         .child(div().id("cta-learn").flex_1().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_action()).cursor_pointer().child("Learn about FeatureScript").on_click(|_, _, cx| noshape_app_core::help::open("Custom tables", cx)))
-                        .child(crate::ui::help_mark_or(div().size(noshape_ui::length::glyph_sm()).rounded(noshape_ui::round()).bg(gpui_kit::rgb(GRID)).flex().items_center().justify_center().text_size(px(9.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::white()).child("?"))),
+                        .child(crate::ui::help_mark_or(div().size(noshape_ui::length::glyph_sm()).rounded(noshape_ui::round()).bg(noshape_ui::role::border_control()).flex().items_center().justify_center().text_size(px(9.)).font_weight(noshape_ui::bold()).text_color(gpui_kit::white()).child("?"))),
                 )
                 .into_any_element(),
         )
@@ -644,7 +642,7 @@ impl PartStudioView {
     /// box when Main has later changes, and the Feature Studios' tables.
     fn render_doc_tables(&self, d: &DocAt, other: bool, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
-        let blue = gpui_kit::rgb(BLUE);
+        let blue = noshape_ui::role::accent_fill();
         let Some(add) = self.ui.ct.add.as_ref() else { return div().into_any_element() };
         let graph = add.graph;
         let version = d.version.and_then(|i| d.versions.get(i)).map_or_else(|| "Main".to_string(), |v| v.label.clone());
@@ -658,7 +656,7 @@ impl PartStudioView {
                 .justify_center()
                 .rounded(px(noshape_ui::t().radius.control))
                 .border_1()
-                .border_color(noshape_ui::rule(gpui_kit::rgb(GRID)))
+                .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
                 .cursor_pointer()
                 .when(on, |d| d.bg(noshape_ui::role::surface_band()))
                 .map(|d| noshape_ui::pane_switch(d, on))
@@ -714,7 +712,7 @@ impl PartStudioView {
                         .when(on, |r| r.bg(gpui_kit::rgb(0xb8dcf8)))
                         .map(noshape_ui::list_item)
                         .hover(|r| r.bg(noshape_ui::pointed(noshape_ui::role::accent_soft())))
-                        .child(div().w(px(140.)).h_full().relative().flex().items_center().justify_center().child(div().absolute().left(px(69.)).w(px(2.)).top_0().bottom_0().bg(blue)).child(div().size(noshape_ui::dot(9.)).rounded(noshape_ui::round()).bg(blue)))
+                        .child(div().w(noshape_ui::text_width(140.)).h_full().relative().flex().items_center().justify_center().child(div().absolute().left(px(69.)).w(noshape_ui::strong_line()).top_0().bottom_0().bg(blue)).child(div().size(noshape_ui::dot(9.)).rounded(noshape_ui::round()).bg(blue)))
                         .child(div().text_size(noshape_ui::text_step(13.33)).child(crate::ui::user_text(v.label.clone())))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if let Some(a) = this.ui.ct.add.as_mut() {

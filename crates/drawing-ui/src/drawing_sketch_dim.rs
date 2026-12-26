@@ -108,7 +108,7 @@ impl DrawingEditor {
                         cx.notify();
                     }
                 }))
-                .child(div().w(noshape_ui::length::field_sm()).h(px(22.)).bg(noshape_ui::role::surface_panel()).border_1().border_color(rgb(0x000000)).map(noshape_ui::input_box).child(Input::new(&input).appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(rgb(0x000000)))))
+                .child(div().w(noshape_ui::length::field_sm()).h(px(22.)).bg(noshape_ui::role::surface_panel()).border_1().border_color(rgb(0x000000)).map(noshape_ui::input_box).child(Input::new(&input).appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_strong())))
                 // The "± 0.1" button (tolerance / precision): the dimension palette.
                 .child(
                     div()

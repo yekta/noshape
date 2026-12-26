@@ -86,7 +86,7 @@ impl DrawingEditor {
                 "Title block (fields like {part.name}, {sheet.scale} allowed)",
                 inputs
                     .iter()
-                    .map(|(k, st)| h_flex().gap_2().child(div().w(px(90.)).text_xs().text_color(pal.text_muted).child(k.clone())).child(Input::new(st).xsmall().w(noshape_ui::length::field_wide())).into_any_element())
+                    .map(|(k, st)| h_flex().gap_2().child(div().w(noshape_ui::text_width(90.)).text_xs().text_color(pal.text_muted).child(k.clone())).child(Input::new(st).xsmall().w(noshape_ui::length::field_wide())).into_any_element())
                     .collect(),
             ),
         };

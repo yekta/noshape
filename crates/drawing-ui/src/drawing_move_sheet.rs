@@ -418,7 +418,7 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(px(200.))
+                .w(noshape_ui::text_width(200.))
                 .pb(px(noshape_ui::side_room(3.)))
                 .bg(pal.dialog_bg)
                 .map(noshape_ui::drawing_card)

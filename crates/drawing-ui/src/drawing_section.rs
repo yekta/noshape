@@ -466,7 +466,7 @@ impl DrawingEditor {
                                         .justify_center()
                                         .rounded(px(noshape_ui::t().radius.small))
                                         .border_1()
-                                        .border_color(gpui_kit::rgb(0x9aa5af))
+                                        .border_color(noshape_ui::role::border_switched())
                                         .map(noshape_ui::pane_button)
                                         .when(!line_done, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())))
                                         .cursor_pointer()

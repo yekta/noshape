@@ -892,7 +892,7 @@ impl AssemblyView {
                         .w(noshape_ui::row_width(194.))
                         .h(noshape_ui::md(29.))
                         .child(div().size(noshape_ui::sm(26.)).flex_none().flex().items_center().justify_center().child(crate::assets::icon(icon, 26., cx)))
-                        .child(crate::ui_script::mark(div().w(px(168.)).flex_grow(1.).h(noshape_ui::md(26.)).child(st.clone()), move || format!("field:#{n}")))
+                        .child(crate::ui_script::mark(div().w(noshape_ui::text_width(168.)).flex_grow(1.).h(noshape_ui::md(26.)).child(st.clone()), move || format!("field:#{n}")))
                 };
                 d.child(cfg("mcd-cfg-x", axis_row("xyz-along-x", &s.inputs[0], 0, cx).into_any_element(), cp::TRANSLATION[0], Some(s.inputs[0].read(cx).state().clone())))
                     .child(cfg("mcd-cfg-y", axis_row("xyz-along-y", &s.inputs[1], 1, cx).into_any_element(), cp::TRANSLATION[1], Some(s.inputs[1].read(cx).state().clone())))
@@ -2574,7 +2574,7 @@ impl AssemblyView {
                     .absolute()
                     .left(px(pos.x as f32 + 8.))
                     .top(px(pos.y as f32 - noshape_ui::handle_half()))
-                    .w(px(75.))
+                    .w(noshape_ui::text_width(75.))
                     .h(px(2. * noshape_ui::handle_half()))
                     .px(noshape_ui::spaced(3.))
                     .flex()
@@ -2605,7 +2605,7 @@ impl AssemblyView {
                 .absolute()
                 .left(px(pos.x as f32 + 8.))
                 .top(px(pos.y as f32 - noshape_ui::handle_half()))
-                .w(px(75.))
+                .w(noshape_ui::text_width(75.))
                 .h(px(2. * noshape_ui::handle_half()))
                 .child(input.clone())
                 // Tab commits and the focus stays in the box (live).
@@ -3236,7 +3236,7 @@ impl AssemblyView {
                         noshape_ui::empty_text(
                             v_flex()
                                 .mt(px(noshape_ui::empty_gap(9.)))
-                                .w(px(420.))
+                                .w(noshape_ui::text_width(420.))
                                 .items_center()
                                 .text_size(noshape_ui::text_step(13.33))
                                 .text_color(pal.text_muted),
@@ -3482,7 +3482,7 @@ impl AssemblyView {
                 if let Some((_, b)) = self.ui.explode_rb_drop.filter(|(v, _)| *v == i) {
                     let y = b as f32 * 26. - 1.;
                     steps = steps.child(
-                        noshape_ui::drop_line(false, -y - 1., || div().absolute().top(px(y)).h(px(2.)).bg(blue).child(div().absolute().left(noshape_ui::spaced(-4.)).top(noshape_ui::spaced(-4.)).size(noshape_ui::length::glyph_xs()).rounded(noshape_ui::round()).border_2().border_color(blue).bg(rgb(0xcad8ed)))),
+                        noshape_ui::drop_line(false, -y - 1., || div().absolute().top(px(y)).h(noshape_ui::strong_line()).bg(blue).child(div().absolute().left(noshape_ui::spaced(-4.)).top(noshape_ui::spaced(-4.)).size(noshape_ui::length::glyph_xs()).rounded(noshape_ui::round()).border_2().border_color(blue).bg(noshape_ui::role::surface_drop()))),
                     );
                 }
                 let steps = steps
@@ -3748,7 +3748,7 @@ impl AssemblyView {
                         })
                     });
                     // Live 06 s22: the underline 27 px in from the dialog's right edge (the label gives way), 3 px above the row's middle.
-                    body = body.child(h_flex().h(noshape_ui::md(30.)).px(noshape_ui::inset(5.)).gap(noshape_ui::spaced(6.)).child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(inp.name.clone()))).child(div().flex_none().w(px(153.)).mr(noshape_ui::inset(14.)).relative().top(noshape_ui::inset(-3.)).child(select)));
+                    body = body.child(h_flex().h(noshape_ui::md(30.)).px(noshape_ui::inset(5.)).gap(noshape_ui::spaced(6.)).child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(inp.name.clone()))).child(div().flex_none().w(noshape_ui::text_width(153.)).mr(noshape_ui::inset(14.)).relative().top(noshape_ui::inset(-3.)).child(select)));
                 }
                 ConfigInputKind::Checkbox { .. } => {
                     let cur = effective.0.get(&inp.id).is_some_and(|v| v == "true");
@@ -3789,7 +3789,7 @@ impl AssemblyView {
                 .flex_none()
                 .h(noshape_ui::lg(40.))
                 .pl(px(noshape_ui::side_room(4.) + indent))
-                .child(div().w(px(70.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
+                .child(div().w(noshape_ui::text_width(70.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
                     Some(img) => gpui_kit::img(img).w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).object_fit(ObjectFit::Contain).into_any_element(),
                     None => crate::assets::icon(&icon_path(icon), 28., cx).into_any_element(),
                 }))
@@ -3840,7 +3840,7 @@ impl AssemblyView {
                     .debug_selector(|| "cfg-generate".into())
                     // Live: a white button.
                     .bg(noshape_ui::role::surface_panel())
-                    .w(px(80.))
+                    .w(noshape_ui::text_width(80.))
                     .h(noshape_ui::item_height(28.))
                     .flex()
                     .items_center()
@@ -5524,14 +5524,14 @@ impl AssemblyView {
                         _ => div().size(px(if hollow { 14. } else { 10. })).rounded(noshape_ui::round()).border_2().border_color(blue).bg(if hollow { noshape_ui::role::surface_panel() } else { blue }),
                     };
                     div()
-                        .w(px(140.))
+                        .w(noshape_ui::text_width(140.))
                         .h_full()
                         .relative()
                         .flex()
                         .items_center()
                         .justify_center()
-                        .child(div().absolute().left(px(69.)).w(px(2.)).top(px(if hollow { 18. } else { 0. })).bottom(px(if root { 11. } else if last { 18. } else { 0. })).bg(blue))
-                        .when(root, |d| d.child(div().debug_selector(|| "ins-other-root".into()).absolute().left(px(64.)).w(px(12.)).top(px(25.)).h(px(2.)).bg(blue)))
+                        .child(div().absolute().left(px(69.)).w(noshape_ui::strong_line()).top(px(if hollow { 18. } else { 0. })).bottom(px(if root { 11. } else if last { 18. } else { 0. })).bg(blue))
+                        .when(root, |d| d.child(div().debug_selector(|| "ins-other-root".into()).absolute().left(px(64.)).w(px(12.)).top(px(25.)).h(noshape_ui::strong_line()).bg(blue)))
                         .child(dot)
                 };
                 col = col.child(h_flex().h(noshape_ui::md(36.)).child(node(true, d.versions.is_empty(), false, 0)).child(div().flex_1().text_size(noshape_ui::text_step(13.33)).italic().text_color(noshape_ui::role::text_hint()).child("Main")));
@@ -5566,7 +5566,7 @@ impl AssemblyView {
                 let on = tab == ix;
                 div()
                     .id(id)
-                    .w(px(150.))
+                    .w(noshape_ui::text_width(150.))
                     .h(noshape_ui::md(32.))
                     .flex()
                     .items_center()
@@ -5696,7 +5696,7 @@ impl AssemblyView {
                     .map(noshape_ui::list_item)
                     .hover(|d| d.bg(pal.row_hover))
                     .child(div().w(px(14.)).h_full().flex_none().flex().items_center().children(expander))
-                    .child(div().w(px(70.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
+                    .child(div().w(noshape_ui::text_width(70.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
                         Some(img) => gpui_kit::img(img).w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).object_fit(ObjectFit::Contain).into_any_element(),
                         None => crate::assets::icon(&icon_path(icon), 28., cx).into_any_element(),
                     }))
@@ -5752,7 +5752,7 @@ impl AssemblyView {
                 .h(noshape_ui::lg(39.))
                 .pt(noshape_ui::spaced(6.))
                 .px(noshape_ui::spaced(6.))
-                .child(div().id("ins-doc-filters").w(px(32.)).h(noshape_ui::md(30.)).flex_none().flex().items_center().justify_center().child(crate::ui::glyph("filter", 20., if searching { blue } else { noshape_ui::role::text_secondary() })).tooltip(crate::ui::tooltip("Show advanced search options")))
+                .child(div().id("ins-doc-filters").w(noshape_ui::text_width(32.)).h(noshape_ui::md(30.)).flex_none().flex().items_center().justify_center().child(crate::ui::glyph("filter", 20., if searching { blue } else { noshape_ui::role::text_secondary() })).tooltip(crate::ui::tooltip("Show advanced search options")))
                 .child(
                     div()
                         .id("ins-doc-url")
@@ -5770,7 +5770,7 @@ impl AssemblyView {
                 .child(
                     div()
                         .id("ins-other-search")
-                        .w(px(34.))
+                        .w(noshape_ui::text_width(34.))
                         .h(noshape_ui::item_height(30.))
                         .flex()
                         .items_center()
@@ -5935,7 +5935,7 @@ impl AssemblyView {
                         .cursor_pointer()
                         .map(noshape_ui::list_item)
                         .hover(|d| d.bg(pal.panel_hover))
-                        .child(div().w(px(74.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(crate::ui::glyph("folder", 28., noshape_ui::role::text_hint())))
+                        .child(div().w(noshape_ui::text_width(74.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(crate::ui::glyph("folder", 28., noshape_ui::role::text_hint())))
                         .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(pal.text).child(crate::ui::user_text(name)))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             this.ui.insert_other_dir = Some(dir.clone());
@@ -5985,7 +5985,7 @@ impl AssemblyView {
                         Some(v) => format!("{} -- {v}", d.name),
                         None => d.name.clone(),
                     }))
-                    .child(div().w(px(74.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(thumb))
+                    .child(div().w(noshape_ui::text_width(74.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(thumb))
                     .child(
                         v_flex()
                             .flex_1()
@@ -6029,7 +6029,7 @@ impl AssemblyView {
                     .cursor_pointer()
                     .map(noshape_ui::list_item)
                     .hover(|d| d.bg(pal.row_hover))
-                    .child(div().w(px(70.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
+                    .child(div().w(noshape_ui::text_width(70.)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(match thumb {
                         Some(img) => gpui_kit::img(img).w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).object_fit(ObjectFit::Contain).into_any_element(),
                         None => crate::assets::icon(&icon_path(if r.assembly { "sub-assembly" } else { "part" }), 28., cx).into_any_element(),
                     }))

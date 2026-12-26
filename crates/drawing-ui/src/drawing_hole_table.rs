@@ -349,14 +349,14 @@ impl DrawingEditor {
             let name = names.get(cur).cloned().unwrap_or_default();
             if names.len() < 2 {
                 // Live: one sheet is its name, no list.
-                div().w(px(148.)).pl(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(12.)).child(name).into_any_element()
+                div().w(noshape_ui::text_width(148.)).pl(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(12.)).child(name).into_any_element()
             } else {
             Button::new("hole-table-sheet")
                 .accessibility_label(name.clone())
                 .child(div().min_w_0().overflow_hidden().whitespace_nowrap().text_size(noshape_ui::text_step(13.33)).child(name))
                 .ghost()
                 .xsmall()
-                .w(px(148.))
+                .w(noshape_ui::text_width(148.))
                 .h(noshape_ui::item_height(25.))
                 .dropdown_caret(true)
                 .border_b_1()

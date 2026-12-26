@@ -171,7 +171,7 @@ impl DrawingEditor {
             h_flex()
                 .gap(noshape_ui::spaced(4.))
                 .child(dropdown(if i == 0 { "ec-sign-0" } else { "ec-sign-1" }, s.rows[i].sign.label(), 60., signs))
-                .child(div().w(px(74.)).h(noshape_ui::md(28.)).when(off, |d| d.opacity(noshape_ui::greyed(0.45)).bg(noshape_ui::role::surface_well())).map(noshape_ui::line_field).child(Input::new(&values[i]).appearance(!noshape_ui::floating()).small().text_size(noshape_ui::typed_label(13.33)).disabled(off)))
+                .child(div().w(noshape_ui::text_width(74.)).h(noshape_ui::md(28.)).when(off, |d| d.opacity(noshape_ui::greyed(0.45)).bg(noshape_ui::role::surface_well())).map(noshape_ui::line_field).child(Input::new(&values[i]).appearance(!noshape_ui::floating()).small().text_size(noshape_ui::typed_label(13.33)).disabled(off)))
         };
         let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut EdgeConditionSpec), cx: &mut Context<Self>| {
             crate::drawing_chrome::DrCheckbox::new(id).label(label).checked(on).on_click(cx.listener(move |this: &mut DrawingEditor, _: &bool, _, cx| {
@@ -207,7 +207,7 @@ impl DrawingEditor {
                         .p(noshape_ui::spaced(4.))
                         .gap(noshape_ui::spaced(6.))
                         .child(h_flex().gap(noshape_ui::spaced(4.)).child("Direction").child(dropdown("ec-direction", s.direction.label(), 103., directions)))
-                        .child(h_flex().gap(noshape_ui::spaced(4.)).child(div().w(px(90.)).h(noshape_ui::md(28.)).map(noshape_ui::line_field).child(Input::new(&main).appearance(!noshape_ui::floating()).small().text_size(noshape_ui::typed_label(13.33)))).child(v_flex().gap(noshape_ui::spaced(6.)).child(row(0)).child(row(1))))
+                        .child(h_flex().gap(noshape_ui::spaced(4.)).child(div().w(noshape_ui::text_width(90.)).h(noshape_ui::md(28.)).map(noshape_ui::line_field).child(Input::new(&main).appearance(!noshape_ui::floating()).small().text_size(noshape_ui::typed_label(13.33)))).child(v_flex().gap(noshape_ui::spaced(6.)).child(row(0)).child(row(1))))
                         .child(
                             h_flex()
                                 .gap(noshape_ui::spaced(30.))

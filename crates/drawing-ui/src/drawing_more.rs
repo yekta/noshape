@@ -664,7 +664,7 @@ impl DrawingEditor {
             .text_xs()
             .border_1()
             .border_color(if closed { noshape_ui::role::border_frame() } else { pal.accent })
-            .when(!closed, |d| d.bg(gpui_kit::rgb(0xdbf1fa)).child("Create closed profile")).map(|d| if closed { noshape_ui::line_box(d) } else { noshape_ui::line_picks(d, true) })
+            .when(!closed, |d| d.bg(noshape_ui::role::surface_callout()).child("Create closed profile")).map(|d| if closed { noshape_ui::line_box(d) } else { noshape_ui::line_picks(d, true) })
             .when(closed, |d| {
                 d.child(div().text_color(pal.text_faint).child("Edit closed profile")).child(
                     h_flex()
@@ -915,7 +915,7 @@ impl DrawingEditor {
                     Self::label_row("Target area", Button::new("dr-dt-area").label(AREAS[area]).small().map(noshape_ui::outlined).dropdown_caret(true).os_dropdown_menu("dr-dt-area-dd", true, move |m, w, cx| fill_os_menu(m, &entries, &ed, w, cx)).into_any_element()),
                 ];
                 match area {
-                    1 => rows.push(Self::label_row("Diameter", h_flex().gap_2().child(Input::new(width).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall().w(px(70.))).child(div().text_xs().text_color(pal.text_faint).child(units)).into_any_element())),
+                    1 => rows.push(Self::label_row("Diameter", h_flex().gap_2().child(Input::new(width).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall().w(noshape_ui::text_width(70.))).child(div().text_xs().text_color(pal.text_faint).child(units)).into_any_element())),
                     2 => rows.push(Self::label_row("Width × height", h_flex().gap_1().child(Input::new(width).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall().w(noshape_ui::length::field_xs())).child(Input::new(height).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall().w(noshape_ui::length::field_xs())).child(div().text_xs().text_color(pal.text_faint).child(units)).into_any_element())),
                     _ => {}
                 }

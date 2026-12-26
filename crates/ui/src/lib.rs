@@ -516,6 +516,11 @@ pub fn text_line(own: f32) -> Pixels {
     px(own * t().font.size.body / shipped)
 }
 
+/// A width typed for the text in it: `own` px, grown and shrunk with the theme's text.
+pub fn text_width(own: f32) -> Pixels {
+    text_line(own)
+}
+
 /// The rounding of a circle, or of a bar with round ends.
 pub fn round() -> Pixels {
     px(t().radius.full)
@@ -541,6 +546,24 @@ pub fn hairline() -> Pixels {
     px(t().size.border)
 }
 
+/// How thick the line is that marks the tab in use or the place something dragged goes to.
+pub fn strong_line() -> Pixels {
+    px(t().size.border_strong)
+}
+
+/// A sign's size: the nearest of the theme's glyphs in the new look, `own` in Classic.
+pub fn glyph_step(own: f32) -> Pixels {
+    let glyph = &t().glyph;
+    px(match own {
+        _ if !floating() => own,
+        _ if own < 11. => glyph.xs,
+        _ if own < 13. => glyph.sm,
+        _ if own < 15. => glyph.md,
+        _ if own < 18. => glyph.lg,
+        _ => glyph.xl,
+    })
+}
+
 /// The height of a dialog's last line, which holds only its help mark: an xs item and the least room.
 pub fn help_row() -> Pixels {
     if floating() { px(t().size.xs.height + t().space.xxs) } else { px(22.) }
@@ -561,8 +584,7 @@ pub fn text_step(own: f32) -> Pixels {
     let size = &t().font.size;
     px(match own {
         _ if !floating() => own,
-        _ if own == 18. => size.heading,
-        _ if own >= 17. => own,
+        _ if own >= 17. => size.heading,
         _ if own < 11.5 => size.caption,
         _ if own < 12.5 => size.label,
         _ if own < 15. => size.body,

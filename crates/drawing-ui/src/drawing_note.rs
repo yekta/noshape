@@ -221,7 +221,7 @@ impl DrawingEditor {
         // 45 × 30 popup buttons: the icon and a 8 × 4 caret.
         let popup = |id: &'static str, icon: &'static str, tip: &'static str, enabled: bool, cx: &App| {
             crate::ui_script::mark(div().id(id).debug_selector(move || id.to_string()), move || format!("button:{tip}"))
-                .w(px(45.))
+                .w(noshape_ui::text_width(45.))
                 .h(noshape_ui::md(30.))
                 .p(noshape_ui::spaced(1.))
                 .flex()
@@ -232,7 +232,7 @@ impl DrawingEditor {
                 .when(enabled, |d| d.cursor_pointer().hover(|d| d.bg(pal.row_hover)))
                 .tooltip(crate::ui::tooltip(tip))
                 .child(div().size(noshape_ui::sm(28.)).flex().items_center().justify_center().child(crate::assets::icon(icon, 20., cx)))
-                .child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::ink(gpui_kit::rgb(0x000000))))
+                .child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::role::text_strong()))
         };
         // Popup buttons open a menu under them; the Font / Flag selects open a
         // list as wide as the box (`select`).
@@ -388,7 +388,7 @@ impl DrawingEditor {
         let symbol_btn = crate::ui_script::mark(div(), || "button:Insert symbol".into())
             .id("note-symbol")
             .debug_selector(|| "note-symbol".into())
-            .w(px(45.))
+            .w(noshape_ui::text_width(45.))
             .h(noshape_ui::md(30.))
             .p(noshape_ui::spaced(1.))
             .flex()
@@ -398,8 +398,8 @@ impl DrawingEditor {
             .cursor_pointer()
             .hover(|d| d.bg(pal.row_hover))
             .tooltip(crate::ui::tooltip("Insert symbol"))
-            .child(div().size(noshape_ui::sm(28.)).flex().items_center().justify_center().text_size(px(17.)).text_color(noshape_ui::role::text_primary()).child("Ø"))
-            .child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::ink(gpui_kit::rgb(0x000000))));
+            .child(div().size(noshape_ui::sm(28.)).flex().items_center().justify_center().text_size(noshape_ui::text_step(17.)).text_color(noshape_ui::role::text_primary()).child("Ø"))
+            .child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::role::text_strong()));
         // Text format / Date time format: for the property at the caret (a
         // field shown as its value, or a typed token).
         let shown_at = self.note_field_at(&input, cursor, cx);
@@ -571,7 +571,7 @@ impl DrawingEditor {
         let size_sel = flag_select("note-flag-size", 105., size_name(st.flag_chars));
         let row4 = h_flex()
             .h(noshape_ui::md(28.))
-            .child(div().w(px(85.)).pl(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).when(item.is_none(), |d| d.opacity(noshape_ui::greyed(0.5))).child(flag_box))
+            .child(div().w(noshape_ui::text_width(85.)).pl(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).when(item.is_none(), |d| d.opacity(noshape_ui::greyed(0.5))).child(flag_box))
             .child(div().w(noshape_ui::spaced(14.)))
             .child(with_menu(shape_sel, "note-flag-shape", flag_on, true, shapes))
             .child(div().w(noshape_ui::spaced(15.)))

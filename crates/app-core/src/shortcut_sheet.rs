@@ -138,7 +138,7 @@ impl Render for ShortcutSheet {
                 .h(noshape_ui::lg(39.))
                 .flex_none()
                 .gap(noshape_ui::spaced(14.))
-                .child(div().w(px(230.)).flex_none().child(keys_el(&r)))
+                .child(div().w(noshape_ui::text_width(230.)).flex_none().child(keys_el(&r)))
                 .child(
                     h_flex()
                         .flex_1()
@@ -213,7 +213,7 @@ impl Render for ShortcutSheet {
                             .when(!new, |d| d.border_b_1().border_color(pal.border))
                             .when(new, |d| d.pl(px(modal.left)).pr(px(modal.right)))
                             // Live (menus/616): #555 (#d7d7d7 in dark, 2446), 12 px in.
-                            .child(div().when(!new, |d| d.ml(noshape_ui::spaced(2.))).text_size(px(19.)).text_color(crate::theme::themed(0x555555, 0xd7d7d7)).when(new, |d| d.text_color(pal.text)).child("Keyboard shortcuts"))
+                            .child(div().when(!new, |d| d.ml(noshape_ui::spaced(2.))).text_size(noshape_ui::text_step(19.)).text_color(crate::theme::themed(0x555555, 0xd7d7d7)).when(new, |d| d.text_color(pal.text)).child("Keyboard shortcuts"))
                             .child(
                                 div()
                                     .id("sc-customize")
@@ -269,13 +269,13 @@ impl Render for ShortcutSheet {
                             .border_color(noshape_ui::rule(noshape_ui::role::border_subtle()))
                             .map(noshape_ui::page_line)
                             .gap(noshape_ui::spaced(17.))
-                            .map(|d| if new { d.w_full().h(px(modal.header)).justify_center() } else { d.w(px(599.)).mx_auto().pt(noshape_ui::spaced(16.)) })
+                            .map(|d| if new { d.w_full().h(px(modal.header)).justify_center() } else { d.w(noshape_ui::text_width(599.)).mx_auto().pt(noshape_ui::spaced(16.)) })
                             .children(tabs))
                     .child(
                         div()
                             .flex_1()
                             .min_h_0()
-                            .map(|d| if new { d.w_full() } else { d.w(px(599.)).mx_auto().mt(noshape_ui::spaced(10.)) })
+                            .map(|d| if new { d.w_full() } else { d.w(noshape_ui::text_width(599.)).mx_auto().mt(noshape_ui::spaced(10.)) })
                             .relative()
                             .child(
                                 div()
@@ -297,7 +297,7 @@ impl Render for ShortcutSheet {
                                     .pt(noshape_ui::spaced(3.))
                                     .pb(noshape_ui::spaced(8.))
                                     .pr(px(gpui_kit::component::menu::NATIVE_SCROLLBAR_WIDTH))
-                                    .child(v_flex().when(new, |d| d.w(px(599.)).mx_auto()).children(body)),
+                                    .child(v_flex().when(new, |d| d.w(noshape_ui::text_width(599.)).mx_auto()).children(body)),
                             )
                             .map(|d| if new { d.vertical_scrollbar(&self.scroll) } else { d.when(long, |d| d.child(gpui_kit::component::menu::native_scrollbar(&self.scroll, cx))) })
                             .on_drag_move(cx.listener(|this, e: &DragMoveEvent<gpui_kit::component::menu::NativeThumbDrag>, window, cx| {

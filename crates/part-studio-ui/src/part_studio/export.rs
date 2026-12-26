@@ -498,14 +498,14 @@ fn open_modal((base, title): (String, SharedString), assembly: bool, parts_only:
                     .flex()
                     .items_center()
                     .border_1()
-                    .border_color(gpui_kit::rgb(if empty { 0xdc3545 } else { 0xaaaaaa }))
+                    .border_color(if empty { noshape_ui::role::text_missing() } else { noshape_ui::role::border_control() })
                     .rounded(noshape_ui::corner(4.))
                     .bg(pal.panel)
                     .map(noshape_ui::input_box)
                     .child(Input::new(&file).appearance(false).text_size(noshape_ui::text_step(14.))),
                 || "field:File name".to_string(),
             ))
-            .when(empty, |d| d.child(div().mt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb(0xdc3545)).child("Valid file name is required.")))
+            .when(empty, |d| d.child(div().mt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_missing()).child("Valid file name is required.")))
             .when(f == PartFormat::Obj, |d| d.child(div().mt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("(OBJ names using spaces may not be supported by other systems)")));
         let mut prev_check = false;
         for row in rows {
@@ -539,7 +539,7 @@ fn open_modal((base, title): (String, SharedString), assembly: bool, parts_only:
                             .mt(px(mt))
                             .child(crate::os_ui::field_label(label.clone()))
                             .child(crate::ui_script::mark(div().mt(px(FIELD_MT)).h(noshape_ui::item_height(34.)).px(noshape_ui::spaced(1.)).flex().items_center().border_1().border_color(gpui_kit::rgb(border)).rounded(noshape_ui::corner(4.)).bg(pal.panel).map(noshape_ui::input_box).child(Input::new(&input).appearance(false).text_size(noshape_ui::text_step(14.))), move || format!("field:{label}")))
-                            .when_some(error, |d, e| d.child(div().mt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(gpui_kit::rgb(0xdc3545)).child(e))),
+                            .when_some(error, |d, e| d.child(div().mt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_missing()).child(e))),
                     )
                 }
                 // (As the drawing Export's note under Format: drawing_export.rs.)

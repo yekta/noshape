@@ -298,7 +298,7 @@ impl DrawingEditor {
                             cx.notify();
                         }))))
                     })
-                    .child(div().w(px(70.)).h(noshape_ui::lg(40.)).px(noshape_ui::spaced(2.)).flex_none().flex().items_center().justify_center().child(match d.thumbnail.clone() {
+                    .child(div().w(noshape_ui::text_width(70.)).h(noshape_ui::lg(40.)).px(noshape_ui::spaced(2.)).flex_none().flex().items_center().justify_center().child(match d.thumbnail.clone() {
                         Some(img) => gpui_kit::img(img).w(px(66.)).h(px(40.)).object_fit(ObjectFit::Contain).into_any_element(),
                         None => crate::assets::icon("document", 32., cx).into_any_element(),
                     }))

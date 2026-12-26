@@ -1243,7 +1243,7 @@ impl Render for MateDialog {
                     .w(noshape_ui::row_width(194.))
                     .h(noshape_ui::md(29.))
                     .child(div().size(noshape_ui::sm(26.)).flex_none().flex().items_center().justify_center().child(crate::assets::icon(icon, 26., cx)))
-                    .child(crate::ui_script::mark(div().w(px(168.)).flex_grow(1.).h(noshape_ui::md(26.)).child(st.clone()), move || format!("field:#{n}")))
+                    .child(crate::ui_script::mark(div().w(noshape_ui::text_width(168.)).flex_grow(1.).h(noshape_ui::md(26.)).child(st.clone()), move || format!("field:#{n}")))
             };
             let mut n = 0;
             if ox {
@@ -1293,8 +1293,8 @@ impl Render for MateDialog {
                 let angle = h_flex()
                     .w(noshape_ui::row_width(194.))
                     .h(noshape_ui::md(26.))
-                    .child(div().w(px(86.)).flex_none().h_full().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Rotation angle"))
-                    .child(crate::ui_script::mark(div().w(px(108.)).flex_grow(1.).h(noshape_ui::md(26.)).child(self.offsets[3].clone()), || "field:Rotation angle".into()));
+                    .child(div().w(noshape_ui::text_width(86.)).flex_none().h_full().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Rotation angle"))
+                    .child(crate::ui_script::mark(div().w(noshape_ui::text_width(108.)).flex_grow(1.).h(noshape_ui::md(26.)).child(self.offsets[3].clone()), || "field:Rotation angle".into()));
                 // The runner names the unlabelled select by the axis it shows (live asm-fastened-rotate-z-90-ok).
                 offset_rows = offset_rows.child(crate::ui_script::mark(div().py(noshape_ui::spaced(1.5)).child(select), move || format!("dropdown:{label}"))).child(self.cfg_param(noshape_model::assembly::config::param::ROTATION, angle, cx));
             }
@@ -1535,7 +1535,7 @@ impl Render for MateDialog {
                                     .text_size(noshape_ui::text_step(12.25))
                                     .text_color(crate::theme::p().text)
                                     .cursor_pointer()
-                                    .hover(|d| d.bg(noshape_ui::button_pointed(gpui_kit::rgb(0xe6e6e6))))
+                                    .hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::surface_strip())))
                                     .map(noshape_ui::pane_button)
                                     .child("Solve")
                                     .tooltip(crate::ui::tooltip("Solve full assembly"))

@@ -527,7 +527,7 @@ impl AssemblyView {
                         cx.notify();
                     })),
             )
-            .child(div().flex_none().max_w(px(160.)).child(name_cell))
+            .child(div().flex_none().max_w(noshape_ui::text_width(160.)).child(name_cell))
             .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_hint()).child(format!("Default: {default_text}")))
             .when(configurable, |d| {
                 d.child(
@@ -1214,7 +1214,7 @@ impl AssemblyView {
             .child(
                 div()
                     .id("acfgbox-panel")
-                    .w(px(35.))
+                    .w(noshape_ui::text_width(35.))
                     .h(noshape_ui::md(28.))
                     .flex()
                     .items_center()

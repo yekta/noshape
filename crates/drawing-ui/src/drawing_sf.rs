@@ -118,7 +118,7 @@ impl DrawingEditor {
             .gap_2()
             .items_center()
             .child(v_flex().gap_1().children(left.iter().map(cell)))
-            .child(div().text_size(px(40.)).text_color(pal.text).child("√"))
+            .child(div().text_size(noshape_ui::text_step(40.)).text_color(pal.text).child("√"))
             .child(v_flex().gap_1().child(cell(input)).children(right.iter().map(cell)));
         let bottom = h_flex()
             .gap_2()

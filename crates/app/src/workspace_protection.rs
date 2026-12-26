@@ -59,7 +59,7 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
                                 .gap(noshape_ui::spaced(6.))
                                 .rounded(noshape_ui::corner(5.25))
                                 .border_1()
-                                .border_color(rgb(0xfcda7f))
+                                .border_color(noshape_ui::role::border_warning())
                                 .bg(noshape_ui::role::warning_soft())
                                 .map(noshape_ui::page_notice)
                                 .child("These tabs should be updated:")
@@ -83,7 +83,7 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
                             .h(noshape_ui::item_height(26.))
                             .gap(noshape_ui::spaced(6.))
                             .cursor_pointer()
-                            .child(div().debug_selector(|| "ws-protect-box".into()).size(px(13.)).flex_none().map(|d| noshape_app_core::ui_script::mark(d, || "checkbox:Enable workspace protection".into())).flex().items_center().justify_center().rounded(noshape_ui::corner(2.)).border_1().border_color(if on.get() { rgb(0x0075ff) } else { rgb(0x767676) }).bg(if on.get() { rgb(0x0075ff) } else { noshape_ui::role::surface_panel() }).when(on.get(), |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(px(11.)).text_color(noshape_ui::role::text_on_accent()))).map(|d| noshape_ui::check_frame(d, on.get())))
+                            .child(div().debug_selector(|| "ws-protect-box".into()).size(px(13.)).flex_none().map(|d| noshape_app_core::ui_script::mark(d, || "checkbox:Enable workspace protection".into())).flex().items_center().justify_center().rounded(noshape_ui::corner(2.)).border_1().border_color(if on.get() { noshape_ui::role::border_tick() } else { rgb(0x767676) }).bg(if on.get() { noshape_ui::role::border_tick() } else { noshape_ui::role::surface_panel() }).when(on.get(), |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(noshape_ui::glyph_step(11.)).text_color(noshape_ui::role::text_on_accent()))).map(|d| noshape_ui::check_frame(d, on.get())))
                             .child(div().font_weight(noshape_ui::semibold()).child("Enable workspace protection"))
                             .on_click(move |_, window, _| {
                                 if blocked {
@@ -185,6 +185,6 @@ pub fn render_banner(doc: &Entity<DocModel>, part_studio: bool, cx: &App) -> Opt
             .child(help)
             .into_any_element()
     } else {
-        bar.max_w(px(501.)).child(div().min_w_0().truncate().child(BANNER_MESSAGE)).child(help).into_any_element()
+        bar.max_w(noshape_ui::text_width(501.)).child(div().min_w_0().truncate().child(BANNER_MESSAGE)).child(help).into_any_element()
     })
 }

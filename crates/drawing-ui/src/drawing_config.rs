@@ -202,7 +202,7 @@ impl DrawingEditor {
         let d = self.change_config.as_ref()?;
         let pal = p();
         let ink = noshape_ui::role::text_primary();
-        let grey = gpui_kit::rgb(0x8a8a8a);
+        let grey = noshape_ui::role::text_unit();
         let ed = cx.entity();
         let session = &self.doc.read(cx).session;
         let document = session.store.meta().map(|m| m.name).unwrap_or_else(|_| session.path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default());
@@ -210,7 +210,7 @@ impl DrawingEditor {
         let Some(TabContent::PartStudio(ps)) = session.doc.tab(d.tab).map(|t| &t.content) else { return None };
         let studio = session.doc.tab(d.tab).map(|t| t.name.clone()).unwrap_or_default();
         let part = self.sources.iter().find(|(k, _)| k.tab == d.tab).and_then(|(_, m)| d.part.as_ref().and_then(|_| m.part(d.part.as_ref())).map(|p| p.name.clone())).unwrap_or_else(|| studio.clone());
-        let row = |label: String, body: AnyElement| h_flex().h(noshape_ui::md(30.)).px(noshape_ui::spaced(10.)).gap(noshape_ui::spaced(8.)).child(div().w(px(80.)).flex_none().text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
+        let row = |label: String, body: AnyElement| h_flex().h(noshape_ui::md(30.)).px(noshape_ui::spaced(10.)).gap(noshape_ui::spaced(8.)).child(div().w(noshape_ui::text_width(80.)).flex_none().text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
         let mut rows: Vec<AnyElement> = Vec::new();
         // The panel's texts in reading order, for the runner's record (README "### Drawings").
         let mut texts = vec!["Change configuration".to_string(), document.clone(), branch.clone(), studio.clone()];
@@ -311,7 +311,7 @@ impl DrawingEditor {
                     v_flex()
                         .mx(noshape_ui::spaced(10.))
                         .mt(noshape_ui::spaced(8.))
-                        .w(px(96.))
+                        .w(noshape_ui::text_width(96.))
                         .items_center()
                         .child(div().size(px(80.)).border_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::page_frame).bg(pal.panel).child(crate::ui::glyph("part", 40., grey)).flex().items_center().justify_center())
                         .child(div().pt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(11.)).child(part)),

@@ -78,7 +78,7 @@ impl DrawingEditor {
                 .id(id)
                 .map(|d| crate::ui_script::mark(d, || format!("button:{tip}")))
                 .relative()
-                .w(px(33.))
+                .w(noshape_ui::text_width(33.))
                 .h(noshape_ui::md(34.))
                 .mt(noshape_ui::spaced(-1.))
                 .flex()
@@ -177,7 +177,7 @@ impl DrawingEditor {
                 .h(noshape_ui::md(28.))
                 .px(noshape_ui::spaced(6.))
                 .gap(noshape_ui::spaced(2.))
-                .bg(gpui_kit::rgb(0xebebeb))
+                .bg(noshape_ui::role::surface_bar())
                 .border_y_1()
                 .border_color(rule)
                 .cursor_pointer()
@@ -196,7 +196,7 @@ impl DrawingEditor {
         let cell = |text: SharedString, w: f32, grey: bool| div().w(px(w)).h(noshape_ui::md(34.)).flex_none().px(noshape_ui::spaced(3.)).flex().items_center().overflow_hidden().whitespace_nowrap().text_ellipsis().border_r_1().border_color(rule).when(grey, |d| d.bg(gpui_kit::rgb(0xf6f6f6))).child(text);
         let sheet_name = |n: usize| format!("{} ({n})", self.drawing.sheets.get(n - 1).map(|s| s.name.as_str()).unwrap_or(""));
         let table = |rows: &[noshape_model::drawing::inspection::InspectionRow], key: &'static str, cx: &mut Context<Self>| -> AnyElement {
-            let mut header = h_flex().h(noshape_ui::md(34.)).bg(gpui_kit::rgb(0xebebeb)).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_divider())).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(ink);
+            let mut header = h_flex().h(noshape_ui::md(34.)).bg(noshape_ui::role::surface_bar()).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_divider())).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(ink);
             for (c, w) in COLS {
                 header = header.child(cell(c.into(), w, false));
             }
@@ -279,13 +279,13 @@ impl DrawingEditor {
             .p(noshape_ui::spaced(15.))
             .gap(noshape_ui::spaced(4.))
             .rounded(noshape_ui::corner(4.))
-            .bg(gpui_kit::rgb(0xd9edf7))
+            .bg(noshape_ui::role::surface_info())
             .border_1()
-            .border_color(gpui_kit::rgb(0xbce8f1))
+            .border_color(noshape_ui::role::border_info())
             .map(noshape_ui::page_notice)
             .text_size(noshape_ui::text_step(14.))
             .line_height(noshape_ui::text_line(20.))
-            .text_color(gpui_kit::rgb(0x31708f))
+            .text_color(noshape_ui::role::text_info())
             .child(div().font_weight(noshape_ui::bold()).child(DATUMS_EMPTY.0))
             .child(div().child(DATUMS_EMPTY.1));
         let chars_info = v_flex()
@@ -293,13 +293,13 @@ impl DrawingEditor {
             .p(noshape_ui::spaced(15.))
             .gap(noshape_ui::spaced(4.))
             .rounded(noshape_ui::corner(4.))
-            .bg(gpui_kit::rgb(0xd9edf7))
+            .bg(noshape_ui::role::surface_info())
             .border_1()
-            .border_color(gpui_kit::rgb(0xbce8f1))
+            .border_color(noshape_ui::role::border_info())
             .map(noshape_ui::page_notice)
             .text_size(noshape_ui::text_step(14.))
             .line_height(noshape_ui::text_line(20.))
-            .text_color(gpui_kit::rgb(0x31708f))
+            .text_color(noshape_ui::role::text_info())
             .child(div().font_weight(noshape_ui::bold()).child(CHARS_EMPTY.0))
             .child(div().child(CHARS_EMPTY.1));
         let (dc, cc) = (self.insp_table.datums_closed, self.insp_table.chars_closed);
@@ -365,7 +365,7 @@ impl DrawingEditor {
                 .h(noshape_ui::md(28.))
                 .px(noshape_ui::spaced(6.))
                 .gap(noshape_ui::spaced(2.))
-                .bg(gpui_kit::rgb(0xebebeb))
+                .bg(noshape_ui::role::surface_bar())
                 .border_y_1()
                 .border_color(gpui_kit::hsla(0., 0., 0., 0.1))
                 .child(crate::ui::glyph("expander-down", 12., noshape_ui::role::text_primary()))
@@ -428,7 +428,7 @@ impl DrawingEditor {
                 .border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
                 .text_size(noshape_ui::text_step(13.))
                 .text_color(noshape_ui::role::text_hint())
-                .hover(|d| d.bg(noshape_ui::pointed(gpui_kit::rgb(0xf0f0f0))))
+                .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_group())))
                 .children(cells.into_iter().map(|c| div().w(noshape_ui::length::column()).px(noshape_ui::spaced(3.)).child(crate::ui::user_text(c))))
                 .on_mouse_down(
                     MouseButton::Right,
@@ -487,13 +487,13 @@ impl DrawingEditor {
                     .p(noshape_ui::spaced(15.))
                     .gap(noshape_ui::spaced(4.))
                     .rounded(noshape_ui::corner(4.))
-                    .bg(gpui_kit::rgb(0xd9edf7))
+                    .bg(noshape_ui::role::surface_info())
                     .border_1()
-                    .border_color(gpui_kit::rgb(0xbce8f1))
+                    .border_color(noshape_ui::role::border_info())
                     .map(noshape_ui::page_notice)
                     .text_size(noshape_ui::text_step(14.))
                     .line_height(noshape_ui::text_line(20.))
-                    .text_color(gpui_kit::rgb(0x31708f))
+                    .text_color(noshape_ui::role::text_info())
                     .child(div().font_weight(noshape_ui::bold()).child(headline))
                     .children(message.1.map(|t| div().child(t))),
             )
@@ -521,7 +521,7 @@ impl DrawingEditor {
                 .right_0()
                 .bottom_0()
                 .w(px(PANEL_W))
-                .bg(gpui_kit::rgb(0xfafafa))
+                .bg(noshape_ui::role::surface_stripe())
                 .border_l_1()
                 .border_color(pal.border)
                 .map(noshape_ui::pane_side)
@@ -538,9 +538,9 @@ impl DrawingEditor {
                         .h(noshape_ui::lg(39.))
                         .flex_none()
                         .border_b(px(2.))
-                        .border_color(gpui_kit::rgb(0x1b5faa))
+                        .border_color(noshape_ui::role::border_pane_active())
                         .map(noshape_ui::page_title)
-                        .child(div().flex_1().text_center().text_size(px(18.67)).font_weight(noshape_ui::medium()).text_color(gpui_kit::rgb(0x1b5faa)).map(noshape_ui::centred_title).child(title)),
+                        .child(div().flex_1().text_center().text_size(noshape_ui::text_step(18.67)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::border_pane_active()).map(noshape_ui::centred_title).child(title)),
                 )
                 .child(div().flex_1().min_h_0().child(body))
                 .into_any_element(),

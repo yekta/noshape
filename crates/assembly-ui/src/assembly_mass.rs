@@ -305,11 +305,11 @@ impl AssemblyView {
                 .text_size(noshape_ui::measure_text())
                 .text_color(pal.text_muted)
                 .when(!enabled, |d| d.tooltip(crate::ui::tooltip("Override")))
-                .child(div().size(px(12.)).rounded(noshape_ui::corner(3.)).when(enabled, |d| d.bg(noshape_ui::role::surface_panel()).border_1().border_color(rgb(0x888888))).when(!enabled, |d| d.bg(noshape_ui::role::border_strong())).map(|d| if enabled { noshape_ui::check_frame(d, false) } else { noshape_ui::check_locked(d, false) }))
+                .child(div().size(px(12.)).rounded(noshape_ui::corner(3.)).when(enabled, |d| d.bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::text_quiet())).when(!enabled, |d| d.bg(noshape_ui::role::border_strong())).map(|d| if enabled { noshape_ui::check_frame(d, false) } else { noshape_ui::check_locked(d, false) }))
                 .child("Override")
         };
         // Live 737: a grey letter (14 px) with the axis-coloured arrow.
-        let axis = |l: &'static str, c: u32, glyph: &'static str| h_flex().w(px(30.)).pl(noshape_ui::spaced(5.)).gap(noshape_ui::spaced(1.)).child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_hint()).child(l)).child(div().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).text_color(rgb(c)).child(glyph));
+        let axis = |l: &'static str, c: u32, glyph: &'static str| h_flex().w(noshape_ui::text_width(30.)).pl(noshape_ui::spaced(5.)).gap(noshape_ui::spaced(1.)).child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_hint()).child(l)).child(div().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).text_color(rgb(c)).child(glyph));
         let reference_names: Vec<String> = reference.iter().map(|r| format!("Mate connector of {}", self.result.node(&std::iter::once(r.instance).chain(r.path.iter().copied()).collect::<Vec<_>>()).map(|n| n.name.clone()).unwrap_or_default())).collect();
         // As live's recorder reads the dialog (ui-parity mass-properties-asm-two-instances).
         let mut state_fields = vec![
@@ -375,7 +375,7 @@ impl AssemblyView {
             state_fields.extend([toggle(format!("Polar moment of inertia ({len_sym}⁴)")), n("Lzz", v(section.as_ref().map(|s| s.polar / f4)))]);
             body = body.child(h_flex().h(noshape_ui::measure_tall(29.)).child(noshape_ui::measure_name(div()).pl(side(5.)).child(format!("Polar moment of inertia ({len_sym}⁴)")))).child(
                 h_flex().h(noshape_ui::measure_tall(28.)).px(side(5.)).gap(noshape_ui::spaced(8.)).child(
-                    h_flex().w(px(200.)).gap(noshape_ui::spaced(4.)).child(noshape_ui::measure_name(div()).w(noshape_ui::length::slot_md()).child("Lzz")).child(noshape_ui::measure_result(div().flex_1()).h(noshape_ui::xs(22.)).text_color(pal.text).child(v(section.as_ref().map(|s| s.polar / f4)))),
+                    h_flex().w(noshape_ui::text_width(200.)).gap(noshape_ui::spaced(4.)).child(noshape_ui::measure_name(div()).w(noshape_ui::length::slot_md()).child("Lzz")).child(noshape_ui::measure_result(div().flex_1()).h(noshape_ui::xs(22.)).text_color(pal.text).child(v(section.as_ref().map(|s| s.polar / f4)))),
                 ),
             );
         } else {

@@ -893,6 +893,28 @@ tokens! {
         switched: Color,
         /// A field that takes what is picked next.
         picking: Color,
+        /// The strip with a table's row and column names.
+        strip: Color,
+        /// The bar at the top of a drawing's panel.
+        bar: Color,
+        /// The head of a group in a long list.
+        group: Color,
+        /// A row under the pointer in the lists of the Release and Export forms.
+        choice: Color,
+        /// A tool that is switched on in a drawing's panel.
+        tool_on: Color,
+        /// The box with a hint at the top of a drawing's panel.
+        callout: Color,
+        /// The name tag of what was picked in a drawing's form.
+        chip: Color,
+        /// A box that explains something.
+        info: Color,
+        /// The line of a drawing's panel that says what to pick next.
+        next: Color,
+        /// Every second row of a long table, and the ground of a list of pages.
+        stripe: Color,
+        /// The fill of a mark that shows where a dragged row goes.
+        drop: Color,
     }
 }
 
@@ -929,6 +951,24 @@ tokens! {
         invalid: Color,
         /// A dropdown's arrow, a slider's track, a short line between two fields.
         mark: Color,
+        /// Text at full strength: what was typed, and the arrow beside it.
+        strong: Color,
+        /// The cross on a value that is refused.
+        refused: Color,
+        /// What an export still needs, and the outline of its field.
+        missing: Color,
+        /// The line under a preview, and the signs of the drawing's panels.
+        caption: Color,
+        /// The small signs between a drawing panel's rows.
+        sign: Color,
+        /// The text in a box that explains something.
+        info: Color,
+        /// The small signs for a value's precision and tolerance.
+        rounding: Color,
+        /// The name of a drawing panel's table and what it holds.
+        heading: Color,
+        /// A unit or a remark beside a value.
+        unit: Color,
     }
 }
 
@@ -976,6 +1016,28 @@ tokens! {
         related: Color,
         /// Round what is being edited in place, and beside warnings that stay.
         editing: Color,
+        /// Around a drawing panel's button that is switched on.
+        switched: Color,
+        /// Around a list of what has been picked in the view.
+        picked: Color,
+        /// Around a search field that is joined to its list.
+        search: Color,
+        /// Around a box that explains something.
+        info: Color,
+        /// Around a box that warns, and what is out of date.
+        warning: Color,
+        /// Around the active part of a drawing's panel, and its title.
+        pane_active: Color,
+        /// Around and in a tick box that is on.
+        tick: Color,
+        /// Around a colour that can be picked, and a box with a list of settings.
+        swatch: Color,
+        /// Between the rows of a table in a drawing's panel.
+        row: Color,
+        /// Around a tick box that is off.
+        tick_off: Color,
+        /// Around the drawing editor's rulers.
+        ruler: Color,
     }
 }
 
@@ -1198,6 +1260,8 @@ tokens! {
         icon: f32,
         icon_tool: f32,
         border: f32,
+        /// The thick line under the tab in use, and where something dragged goes.
+        border_strong: f32,
         focus_ring: f32,
         /// Between the hover, pressed and selected shapes of neighbours; only drawn, their hit areas meet.
         item_gap: f32,

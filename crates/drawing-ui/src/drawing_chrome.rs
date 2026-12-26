@@ -116,10 +116,10 @@ impl RenderOnce for DrCheckbox {
                 .justify_center()
                 .rounded(noshape_ui::corner(3.))
                 .border_1()
-                .border_color(gpui_kit::rgb(if checked { 0x1651b0 } else { 0xdddddd }))
+                .border_color(if checked { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_divider() })
                 // Unchecked, the box is see-through (live: the dialog's #fdfdfd inside).
                 .when(checked, |d| d.bg(noshape_ui::role::accent_fill()))
-                .when(checked, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).with_size(px(10.)).text_color(noshape_ui::check_ink(gpui_kit::rgb_static(0xffffff)))))
+                .when(checked, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).with_size(noshape_ui::glyph_step(10.)).text_color(noshape_ui::check_ink(gpui_kit::rgb_static(0xffffff)))))
                 .map(|d| noshape_ui::check_frame(d, checked))
         };
         div()

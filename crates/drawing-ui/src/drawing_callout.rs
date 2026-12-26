@@ -256,7 +256,7 @@ impl DrawingEditor {
         // A property button: icon + caret, a list of tokens.
         let prop = |id: &'static str, icon: AnyElement, tip: &'static str, enabled: bool, items: Vec<(&'static str, String)>| {
             let ed = ed.clone();
-            let btn = Button::new(id).ghost().xsmall().w(px(45.)).h(noshape_ui::md(30.)).dropdown_caret(true).child(icon).tooltip(tip);
+            let btn = Button::new(id).ghost().xsmall().w(noshape_ui::text_width(45.)).h(noshape_ui::md(30.)).dropdown_caret(true).child(icon).tooltip(tip);
             let btn = btn.when(!enabled, |b| b.opacity(noshape_ui::faded(0.4)));
             if !enabled {
                 return btn.into_any_element();
@@ -277,7 +277,7 @@ impl DrawingEditor {
         // on the first line).
         let boxed = |i: usize, w: f32, h: f32, cx: &mut Context<Self>| {
             let text = match (i == CENTRE, &shown) {
-                (true, Some(t)) => h_flex().h(noshape_ui::xs(20.)).justify_center().child(div().bg(noshape_ui::role::border_divider()).text_color(noshape_ui::ink(gpui_kit::rgb(0x000000))).child(t.clone())).into_any_element(),
+                (true, Some(t)) => h_flex().h(noshape_ui::xs(20.)).justify_center().child(div().bg(noshape_ui::role::border_divider()).text_color(noshape_ui::role::text_strong()).child(t.clone())).into_any_element(),
                 _ => Input::new(&inputs[i]).appearance(false).text_align(TextAlign::Center).h(noshape_ui::xs(20.)).xsmall().into_any_element(),
             };
             div()
@@ -287,7 +287,7 @@ impl DrawingEditor {
                 .py(noshape_ui::spaced(2.))
                 .bg(noshape_ui::role::surface_panel())
                 .border_1()
-                .border_color(gpui_kit::rgb(if focused == Some(i) { 0x1b5faa } else { 0xdddddd }))
+                .border_color(if focused == Some(i) { noshape_ui::role::border_pane_active() } else { noshape_ui::role::border_divider() })
                 .rounded(noshape_ui::corner(4.))
                 .map(noshape_ui::input_box)
                 .text_size(noshape_ui::text_step(13.33))
@@ -324,7 +324,7 @@ impl DrawingEditor {
         let size_label = SIZES.iter().find(|s| s.0 == style.chars).map(|s| s.1).unwrap_or("2 Characters");
         let symbols = {
             let ed = ed.clone();
-            Button::new("callout-symbol").label("Ø").ghost().xsmall().w(px(45.)).dropdown_caret(true).map(noshape_ui::line_box).os_dropdown_menu("callout-symbol-dd", false, move |mut m, _, _| {
+            Button::new("callout-symbol").label("Ø").ghost().xsmall().w(noshape_ui::text_width(45.)).dropdown_caret(true).map(noshape_ui::line_box).os_dropdown_menu("callout-symbol-dd", false, move |mut m, _, _| {
                 for (sym, name) in SYMBOLS {
                     let e = ed.clone();
                     m = m.item(crate::os_menu::OsMenuItem::new(format!("{sym}  {name}")).on_click(move |_, window, cx| e.update(cx, |t, cx| t.callout_insert(sym, window, cx))));
@@ -375,7 +375,7 @@ impl DrawingEditor {
                             h_flex()
                                 .gap(noshape_ui::spaced(2.))
                                 .child(symbols)
-                                .child(div().w(px(75.)).map(noshape_ui::line_field).child(Input::new(&inputs[HEIGHT]).appearance(!noshape_ui::floating()).text_size(noshape_ui::typed_label(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).xsmall()))
+                                .child(div().w(noshape_ui::text_width(75.)).map(noshape_ui::line_field).child(Input::new(&inputs[HEIGHT]).appearance(!noshape_ui::floating()).text_size(noshape_ui::typed_label(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).xsmall()))
                                 .child(select("callout-border", style.border.name().into(), 115., borders))
                                 .child(select("callout-size", size_label.into(), 115., sizes)),
                         ),

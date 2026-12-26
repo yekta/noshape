@@ -473,7 +473,7 @@ impl DrawingEditor {
                         .when(justify == 2, |d| d.justify_end())
                         .border_1()
                         .border_dashed()
-                        .border_color(gpui_kit::rgb(0x8a8a8a))
+                        .border_color(noshape_ui::role::text_unit())
                         .pt(px(((b.text_top - b.top - pad).max(0.0)) as f32))
                         .child(text),
                 )

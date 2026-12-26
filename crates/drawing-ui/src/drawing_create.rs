@@ -243,7 +243,7 @@ impl CreateDrawingDialog {
             let on = label == cur;
             crate::ui_script::mark(div(), move || format!("tab:{label}"))
                 .id(SharedString::from(format!("cd-std-{label}")))
-                .w(px(88.))
+                .w(noshape_ui::text_width(88.))
                 .py(noshape_ui::spaced(6.))
                 .text_center()
                 .text_size(noshape_ui::text_step(13.))
@@ -348,7 +348,7 @@ impl CreateDrawingDialog {
                 // Template sources (Onshape's document filters); only
                 // Onshape's own templates exist locally.
                 {
-                    let mut col = v_flex().w(px(196.)).h_full().pr_2().border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_pane()));
+                    let mut col = v_flex().w(noshape_ui::text_width(196.)).h_full().pr_2().border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_pane()));
                     for (i, (label, icon)) in SOURCES.iter().enumerate() {
                         let on = i == self.source_filter;
                         col = col.child(
@@ -439,7 +439,7 @@ impl CreateDrawingDialog {
                 .pl(noshape_ui::spaced(10.))
                 .pr(noshape_ui::spaced(6.))
                 .border_1()
-                .border_color(gpui_kit::rgb(0x888888))
+                .border_color(noshape_ui::role::text_quiet())
                 .bg(noshape_ui::role::surface_panel())
                 .map(noshape_ui::input_box)
                 .cursor_pointer()
@@ -471,7 +471,7 @@ impl CreateDrawingDialog {
         let tile = |id: &'static str, text: &'static str, icon: &'static str, on: bool, cx: &mut Context<Self>, first: bool| {
             crate::ui_script::mark(v_flex(), move || format!("button:{text}"))
                 .id(id)
-                .w(px(140.))
+                .w(noshape_ui::text_width(140.))
                 .h(px(90.))
                 .items_center()
                 .justify_center()
@@ -508,7 +508,7 @@ impl CreateDrawingDialog {
                     .min_h(noshape_ui::xl(45.))
                     .gap(noshape_ui::spaced(16.))
                     .items_center()
-                    .child(div().w(px(133.)).flex_none().text_right().text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(22.)).text_color(noshape_ui::role::text_primary()).child("Decimal").child(div().child("separator")))
+                    .child(div().w(noshape_ui::text_width(133.)).flex_none().text_right().text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(22.)).text_color(noshape_ui::role::text_primary()).child("Decimal").child(div().child("separator")))
                     .child(noshape_ui::tabs_at(h_flex(), 0.).child(choice("cd-dec-period".into(), "Period (12.34)", !ct.comma, cx, Box::new(|t| t.comma = false))).child(choice("cd-dec-comma".into(), "Comma (12,34)", ct.comma, cx, Box::new(|t| t.comma = true)))),
             )
             .child(
@@ -568,7 +568,7 @@ impl Render for CreateDrawingDialog {
         let has_source = self.source.is_some();
         let option = |id: &'static str, label: &'static str, on: bool, enabled: bool, icon: &'static str, cx: &mut Context<Self>, value: bool| {
             crate::ui_script::mark(v_flex().id(id), move || format!("button:{label}"))
-                .w(px(140.))
+                .w(noshape_ui::text_width(140.))
                 .h(px(90.))
                 .items_center()
                 .justify_center()
@@ -577,7 +577,7 @@ impl Render for CreateDrawingDialog {
                 .text_size(noshape_ui::text_step(12.))
                 // Live drawing/01: the chosen tile `#9ccef0` with a 2 px blue bottom edge,
                 // the other white with a 1 px `#ccc` outline.
-                .bg(if on { gpui_kit::rgb(0x9ccef0) } else { pal.panel })
+                .bg(if on { noshape_ui::role::surface_chip() } else { pal.panel })
                 .when(on, |d| d.border_b_2().border_color(pal.accent).font_weight(noshape_ui::semibold()).text_color(pal.emphasis))
                 .when(!on, |d| d.border_1().border_color(noshape_ui::role::border_field()))
                 .map(|d| noshape_ui::page_tile(d, on))
@@ -657,7 +657,7 @@ impl Render for CreateDrawingDialog {
                             .border_b_1()
                             .border_color(noshape_ui::seam(pal.border))
                             .child(div().text_size(noshape_ui::name_size(18.)).child("Create Drawing:"))
-                            .child(div().w(px(320.)).ml(noshape_ui::spaced(-6.)).child(Input::new(&self.name).appearance(false).text_size(noshape_ui::name_size(18.)).font_weight(noshape_ui::semibold())))
+                            .child(div().w(noshape_ui::text_width(320.)).ml(noshape_ui::spaced(-6.)).child(Input::new(&self.name).appearance(false).text_size(noshape_ui::name_size(18.)).font_weight(noshape_ui::semibold())))
                             .child(div().flex_1())
                             .child(Button::new("cd-close").ghost().child(crate::ui::glyph("close", 16., pal.text_muted)).when(noshape_ui::floating(), |b| noshape_ui::icon_square(b, 36., 32.).p_0()).on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(CreateDrawingEvent::Cancel)))),
                     )

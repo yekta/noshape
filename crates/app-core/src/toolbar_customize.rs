@@ -133,7 +133,7 @@ pub struct ToolsetDrag {
 
 impl Render for ToolsetDrag {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        sled_look(div().w(px(40.)))
+        sled_look(div().w(noshape_ui::text_width(40.)))
     }
 }
 
@@ -309,7 +309,7 @@ pub fn panel<V: 'static>(
         grid = grid.child(
             h_flex()
                 .id(SharedString::from(format!("tbtool-{}", t.ids[0])))
-                .w(px(186.))
+                .w(noshape_ui::text_width(186.))
                 .h(noshape_ui::item_height(34.))
                 .gap(noshape_ui::spaced(4.))
                 .when(in_bar, |d| d.opacity(noshape_ui::faded(0.4)))

@@ -213,7 +213,7 @@ impl GraphicsPrefsDialog {
             .mt(noshape_ui::spaced(2.))
             .mb(noshape_ui::spaced(6.))
             .cursor_pointer()
-            .child(noshape_ui::page_track(div().absolute().left_0().right_0().top(noshape_ui::spaced(6.)).h(px(2.)).bg(noshape_ui::role::text_mark()), t, 7.))
+            .child(noshape_ui::page_track(div().absolute().left_0().right_0().top(noshape_ui::spaced(6.)).h(noshape_ui::strong_line()).bg(noshape_ui::role::text_mark()), t, 7.))
             .child(noshape_ui::page_knob(
                 div()
                     .absolute()
@@ -224,7 +224,7 @@ impl GraphicsPrefsDialog {
                     .rounded(noshape_ui::round())
                     .bg(noshape_ui::role::surface_panel())
                     .border_1()
-                    .border_color(rgb(0x888888))
+                    .border_color(noshape_ui::role::text_quiet())
                     .shadow(noshape_ui::control_shadow(0., 3., 0.6)),
                 7.,
             ))
@@ -245,7 +245,7 @@ impl GraphicsPrefsDialog {
             .flex_none()
             .rounded(noshape_ui::round())
             .border_1()
-            .border_color(rgb(0x666666))
+            .border_color(noshape_ui::role::text_secondary())
             .flex()
             .items_center()
             .justify_center()
@@ -269,7 +269,7 @@ impl GraphicsPrefsDialog {
                             .pr(noshape_ui::spaced(4.))
                             .gap(noshape_ui::spaced(6.))
                             .child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child(n.label))
-                            .child(gpui_kit::base::input::input_frame(div().w(px(95.)).border_b_1().border_color(pal.border).hover(|d| d.border_color(pal.accent)).map(noshape_ui::input_box).child(Input::new(&st).small().appearance(false).text_size(noshape_ui::text_step(14.)).text_align(TextAlign::Right))))
+                            .child(gpui_kit::base::input::input_frame(div().w(noshape_ui::text_width(95.)).border_b_1().border_color(pal.border).hover(|d| d.border_color(pal.accent)).map(noshape_ui::input_box).child(Input::new(&st).small().appearance(false).text_size(noshape_ui::text_step(14.)).text_align(TextAlign::Right))))
                             .child(Self::info(n.hint)),
                     )
                     .when(n.slider, |d| d.child(self.slider(n, cx)))
@@ -284,7 +284,7 @@ impl GraphicsPrefsDialog {
                     .pr(noshape_ui::spaced(4.))
                     .gap(noshape_ui::spaced(6.))
                     // Long labels wrap (live: "Section interference / color").
-                    .child(div().flex_1().max_w(px(150.)).text_size(noshape_ui::text_step(13.33)).line_height(noshape_ui::text_line(22.)).text_color(pal.text_muted).child(c.label))
+                    .child(div().flex_1().max_w(noshape_ui::text_width(150.)).text_size(noshape_ui::text_step(13.33)).line_height(noshape_ui::text_line(22.)).text_color(pal.text_muted).child(c.label))
                     .child(div().flex_1())
                     .child(
                         div()
@@ -425,7 +425,7 @@ impl Render for GraphicsPrefsDialog {
             .id("graphics-prefs")
             .occlude()
             .track_focus(&self.focus)
-            .w(px(330.))
+            .w(noshape_ui::text_width(330.))
             .max_h(px(720.))
             .bg(pal.dialog_bg)
             .map(noshape_ui::form_edge)

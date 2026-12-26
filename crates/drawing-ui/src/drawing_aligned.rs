@@ -200,7 +200,7 @@ impl DrawingEditor {
             _ => 3,
         };
         let ink = noshape_ui::role::text_primary();
-        let caption = gpui_kit::rgb(0x616b73);
+        let caption = noshape_ui::role::text_caption();
         // A query box (live drw-aligned-section-edit 3 / 10): 194 px, white with a #ddd border, the active one #dbf1fa
         // with a #1b5faa border; empty 26 px with its caption as grey text, picked 47 px with the caption small over
         // "Point" and a grey ×.
@@ -218,13 +218,13 @@ impl DrawingEditor {
                         cx.notify();
                     }))
                 })
-                .w(px(194.))
+                .w(noshape_ui::text_width(194.))
                 .h(px(if done { 47. } else { 26. }))
                 .px(noshape_ui::spaced(6.))
                 .justify_center()
                 .border_1()
-                .border_color(gpui_kit::rgb(if active { 0x1b5faa } else { 0xdddddd }))
-                .bg(gpui_kit::rgb(if active { 0xdbf1fa } else { 0xffffff }))
+                .border_color(if active { noshape_ui::role::border_pane_active() } else { noshape_ui::role::border_divider() })
+                .bg(if active { noshape_ui::role::surface_callout() } else { noshape_ui::role::surface_panel() })
                 .map(|e| noshape_ui::pane_picks(e, active))
                 .when(!done, |e| e.child(div().text_size(noshape_ui::text_step(12.)).text_color(caption).child(title)))
                 .when(done, |e| {

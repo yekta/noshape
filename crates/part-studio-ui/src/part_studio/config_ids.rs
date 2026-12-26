@@ -70,7 +70,7 @@ impl PartStudioView {
         // The keyboard moves into the dialog (not a panel cell behind it).
         id.update(cx, |s, cx| s.focus(window, cx));
         let dialog = cx.new(|_| FsIdsDialog { studio_name, input_name: inp.name.clone(), input_id: inp.id.clone(), default_display, others, id, options, on_confirm });
-        window.open_dialog(cx, move |d, _, _| d.w(px(598.)).margin_top(px(80.)).close_button(false).p_0().gap_0().rounded(px(noshape_ui::t().radius.popup)).child(dialog.clone()));
+        window.open_dialog(cx, move |d, _, _| d.w(noshape_ui::text_width(598.)).margin_top(px(80.)).close_button(false).p_0().gap_0().rounded(px(noshape_ui::t().radius.popup)).child(dialog.clone()));
     }
 
     /// Apply new ids: the configuration and the chosen values follow.
@@ -179,7 +179,7 @@ impl Render for FsIdsDialog {
                     .pt(noshape_ui::spaced(16.))
                     .pb(noshape_ui::spaced(12.))
                     .gap(noshape_ui::spaced(8.))
-                    .child(noshape_ui::modal_word(div().text_size(px(20.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::accent_fill()), false).child(title))
+                    .child(noshape_ui::modal_word(div().text_size(noshape_ui::text_step(20.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::accent_fill()), false).child(title))
                     .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(info)),
             )
             .child(div().h(noshape_ui::hairline()).bg(os::modal_rule()))

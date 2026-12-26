@@ -1166,7 +1166,7 @@ impl PartStudioView {
                 .text_size(noshape_ui::text_step(12.))
                 .child(div().flex_1().text_color(pal.text_muted).child(label))
                 .child(btn(format!("{id}-m"), "−", -1, cx))
-                .child(div().min_w(px(40.)).flex().justify_center().text_color(pal.text).child(value))
+                .child(div().min_w(noshape_ui::text_width(40.)).flex().justify_center().text_color(pal.text).child(value))
                 .child(btn(format!("{id}-p"), "+", 1, cx))
         };
         // A selection field: rows with × on hover; clicking it makes it the
@@ -1396,7 +1396,7 @@ impl PartStudioView {
                             this.refresh_scene(false, cx);
                             cx.notify();
                         })))
-                        .child(div().w(px(32.)).h(noshape_ui::md(24.)).flex().items_center().justify_center().child(crate::assets::icon(icons[i], 24., cx)))
+                        .child(div().w(noshape_ui::text_width(32.)).h(noshape_ui::md(24.)).flex().items_center().justify_center().child(crate::assets::icon(icons[i], 24., cx)))
                         .child(div().w(px(if i == 0 { 100. } else { 22. })).text_color(if i == 0 { pal.text } else { pal.text_muted }).child(names[i]));
                     if let Some(st) = i.checked_sub(2).and_then(|k| t.tolerance_inputs.get(k)) {
                         row = row.child(div().flex_1().child(st.clone()));
@@ -1503,7 +1503,7 @@ impl PartStudioView {
                 };
                 if let Some((sel, _)) = &t.units {
                     sel.update(cx, |s, _| s.set_items(vec![("RADIAN".into(), "Radians".into()), ("DEGREE".into(), "Degrees".into())], if o.radians { "RADIAN" } else { "DEGREE" }));
-                    body = body.child(h_flex().mt(noshape_ui::spaced(5.)).h(noshape_ui::md(28.)).text_size(noshape_ui::text_step(12.)).child(div().w(px(29.)).flex_none().text_color(muted).child("Units")).child(div().w(px(156.)).child(sel.clone())));
+                    body = body.child(h_flex().mt(noshape_ui::spaced(5.)).h(noshape_ui::md(28.)).text_size(noshape_ui::text_step(12.)).child(div().w(px(29.)).flex_none().text_color(muted).child("Units")).child(div().w(noshape_ui::text_width(156.)).child(sel.clone())));
                 }
                 body = body.child(readout("Max", hi)).child(readout("Min", lo)).child(h_flex().h(noshape_ui::md(27.)).child(check("at-thr", "Enable threshold display", o.threshold, |o, v| o.threshold = v, cx)));
                 if o.threshold {
@@ -1516,7 +1516,7 @@ impl PartStudioView {
                                 .text_size(noshape_ui::text_step(12.))
                                 .child(crate::assets::icon(icon, 26., cx))
                                 .child(div().flex_1().text_color(muted).child(label))
-                                .child(div().w(px(79.)).flex_none().child(st.clone())),
+                                .child(div().w(noshape_ui::text_width(79.)).flex_none().child(st.clone())),
                         );
                     }
                 }
@@ -1528,8 +1528,8 @@ impl PartStudioView {
             // Live: "Scale" 23 px high (5 px padded), the 195 × 18 slider 7 px under it with the help ? at its right.
             let help = crate::ui::help_mark(0xa0a0a0);
             body = body
-                .child(div().mt(noshape_ui::spaced(1.)).h(px(23.)).pt(noshape_ui::spaced(5.)).px(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child("Scale"))
-                .child(h_flex().mt(noshape_ui::spaced(7.)).h(px(18.)).pl(noshape_ui::spaced(2.)).child(div().w(px(195.)).flex_none().child(Slider::new(&t.slider))).child(div().flex_1()).child(help));
+                .child(div().mt(noshape_ui::spaced(1.)).h(noshape_ui::text_line(23.)).pt(noshape_ui::spaced(5.)).px(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child("Scale"))
+                .child(h_flex().mt(noshape_ui::spaced(7.)).h(noshape_ui::text_line(18.)).pl(noshape_ui::spaced(2.)).child(div().w(noshape_ui::text_width(195.)).flex_none().child(Slider::new(&t.slider))).child(div().flex_1()).child(help));
         } else if !matches!(kind, ToolKind::Connection | ToolKind::Flatten | ToolKind::Interference) && !kind.is_view_mode() {
             // Live (18): Curve/surface analysis calls its slider "Comb size".
             let label = if kind == ToolKind::CurveSurface { "Comb size" } else { "Scale" };
@@ -1563,7 +1563,7 @@ impl PartStudioView {
             .absolute()
             .top(px(top))
             .left(px(left))
-            .w(px(220.))
+            .w(noshape_ui::text_width(220.))
             .bg(pal.dialog_bg)
             .map(noshape_ui::form_edge)
             .child(
