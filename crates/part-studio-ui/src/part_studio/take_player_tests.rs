@@ -578,7 +578,11 @@ impl Player {
                 return Some(Ok(view.read_with(cx, |v, _| v.sketch.is_some())));
             }
             cx.update_window(self.window, |_, w, cx| {
-                view.update(cx, |v, cx| if what == "click" { v.click_feature(id, false, cx) } else { v.edit_feature(id, w, cx) });
+                view.update(cx, |v, cx| match what {
+                    "click" if v.pick_feature_into_dialog(id, cx) || v.active_field_filter(cx).is_some() || v.sketch.is_some() => {}
+                    "click" => v.click_feature(id, false, cx),
+                    _ => v.edit_feature(id, w, cx),
+                });
             })
             .unwrap();
             draw(cx, self.window);
