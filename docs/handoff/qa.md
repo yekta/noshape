@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-26 08:55)
+# QA handoff (agent qa; current state only, updated 2026-12-26 09:25)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,16 +7,18 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## RESUME HERE (2026-12-26 08:55 UTC)
+## RESUME HERE (2026-12-26 09:25 UTC)
 
 **v0.4.116 = e69cb64671 is out (05:48), GO on Linux, macOS and Windows.** Its baselines are complete (`bash bin/start117.sh check` says ready): 195 documents on Linux, 0 Ok to Error against v0.4.115 (done 07:40; bool's gate took vibe2's slot at 07:40).
 
 **Lead's list (07:32, 08:5x; the 17:00 list closes 12:30, the commit is named about 13:00):**
-1. **MOVE FACE FIRST. MOVE-FACE-CORNER-FAILS (P0) holds the cut:** core-mf1 (962446099b, on main) makes cli-draft-segv's flat face (1.0988, 17.37, -35.2754) fail at 1 and 3 mm; v0.4.116 builds it. Core's fix d8bdeda6 is in the land queue, or both Move face lands come out by 12:15.
-   - qa-mfall-d8bdeda6: its CLI (ymini, queued), then 844 Move faces at 0.1, 1 and 3 mm (compat/mf-d8bd-<size>.txt) and infento with scissor-lift's Move face 2 (compat/infento/d8bd-*). qa-mfbase: v0.4.116 and 11d2a5d6 at 0.1 and 3 mm.
-   - Compare each size: `python3 tmp-prof/mfcmp.py v116-1 d8bd-1` (-0.1, -3). **Fewer faces = worse until core has shown they're right**; cli-draft-segv at 0.1 mm must have v0.4.116's faces (35 out, 39 in). cf-transform-pattern's two faces and scissor-lift's Move face 2 must not hang.
-   - c2-housing-draft, face (0, 0, 0), 1 mm out: 0.31 -> 0.48 s since core-mf1 (nine runs in turns). Core tries by 12:15; if not, it goes in with a ticket of its own (lead 08:5x: only this face; any other Move face 20 % and 0.1 s slower holds). After core's speed fix: 844 at 1 mm again, with times; slower-looking ones alone with tlock and onepicks.py.
-   - If the revert goes in instead, the hangs come back as in v0.4.116: write them down as known. Again on the final commit: `bash bin/mfall.sh <full sha> <tag>` does all of it.
+1. **MOVE FACE FIRST: MOVE-FACE-WRONG-BODIES (P0) holds the cut.** core-mf1 (962446099b) and core-mf2 (feab41909a = d8bdeda6) are on main. By 12:15 core brings a fix (v0.4.116's way first under the limit, the new way where that hangs, fails, leaves no valid part or fails the volume check, else an Error) or both come out with parked/core-mf-revert (70052ac005).
+   - **core-mf2 against v0.4.116, 844 faces each:** 0.1 mm three wrong bodies called Ok and a wrong one for an Error; 1 mm two (cli-draft-segv (-60, 19.8202, 6.0473) in, cli-delete-crash (22.6805, 24.2207, 0) out); 3 mm none. No hang left but two at 3 mm that v0.4.116 has too (rust-zero-solid-f197 (1.3322, -38.6931, 19.6261) in, c2-hex-bookcase-derived (4.8706, 90, 3.503) out). Lists compat/mf-d8bd-<mm>-x.txt. scissor-lift and infento are right.
+   - **The five Ok to Error at 0.1 mm are meant** (v0.4.116 left no part: draft-pool-hang-b184 and -2133 (-30.4021, -3.3864, z) both ways, cli-draft-segv (-1.233, 19.2015, 1) out): on the release's list of deliberate changes (lead 09:18).
+   - **v0.4.116's bodies count as right, except where its volume jumps** (c2-duct-multipart from 1 mm, compat/mf-duct-x.txt). live2 captures whether sloping neighbours follow.
+   - **Running:** qa-mfall-70052ac0: Linux and macOS CLI of the revert branch, then all three sizes (tag rev) and infento. Then by hand, as a unit: `bin/linshell117.sh /home/ngyekta/keep/qa/clis/70052ac0 /home/ngyekta/qa-rel/0.4.116/noshape-cli` (bool's Linux fix 35bc83985f is in it).
+   - **When core names a fix:** build and run it before it lands: `systemd-run --unit qa-mfall-<sha8> … bin/mfall.sh <full sha> <tag>`; then per size `bash bin/mfjudge.sh v116 <tag> <mm> <full sha> | sort` (WORSE, better, faces, volume; a fall in faces counts as worse) and `python3 tmp-prof/mfcmp.py v116-<mm> <tag>-<mm>`. Slower-looking ones at 1 mm alone, with tlock and onepicks.py; c2-housing-draft (0, 0, 0) out was 0.31 -> 0.48 s with core-mf1 (only this one may go in slower, lead 08:5x).
+   - On the final commit (about 13:00): the 844 at 1 mm again, with times. If the revert goes in, the hangs are known, as in v0.4.116.
 2. **First look at main 2c61d0be87: nothing worse than v0.4.116.** Opens, infento, 1688 Shell picks, fillets, 322 size picks and feature times (253 documents, 0 slower, 0 Ok to Error) are done. Left: qa-shapes-2c61d0be (252 documents, waits for ymini2's slot).
    11d2a5d62a: infento the same as v0.4.116; the other 842 Move faces none worse in result.
    Verified today with v0.4.116's Mac CLI: 25 old speed and suite rows ticked; the November suite lists replaced by MODELS-1222-SHEET-METAL and -CORE. SCORE has the Mac table for v0.4.116 (77 of 84 faster than live).
