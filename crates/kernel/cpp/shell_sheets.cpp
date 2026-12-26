@@ -6036,23 +6036,41 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       std::fprintf(stderr, "sheets: %zu cells open, %zu sealed off\n", open.size(), rest.size());
     if (open.empty())
       return why = "no cavity at the opening", false;
-    // (A bigger one, a second block beyond a neck too narrow for a hollow, the slabs take out: theirs first.)
+    // (A sealed-off hollow stays solid only if it has a free-form wall and shares a face with another piece: one hollow
+    // pinched apart. Any other, such as a second block's beyond a neck too narrow for a hollow, the slabs take out:
+    // theirs first.)
     if (folding && !rest.empty())
     {
-      const auto volume = [](const std::vector<TopoDS_Shape>& cells) {
-        double sum = 0;
-        for (const TopoDS_Shape& c : cells)
+      // (By distance: of two sheets in one plane a piece is known as one's only.)
+      const auto bounding = [&](const TopoDS_Shape& c) {
+        std::set<size_t> by;
+        for (TopExp_Explorer x(c, TopAbs_FACE); x.More(); x.Next())
         {
-          GProp_GProps g;
-          BRepGProp::VolumeProperties(c, g);
-          sum += std::abs(g.Mass());
+          gp_Pnt p;
+          gp_Dir n;
+          if (!point_in(TopoDS::Face(x.Current()), p, n))
+            continue;
+          const TopoDS_Shape v = BRepBuilderAPI_MakeVertex(p).Vertex();
+          for (size_t k = 0; k < faces_kept.size(); ++k)
+            if (!by.count(k) && Bnd_Box(p, p).Distance(boxes[k]) < 1.01 * t)
+              if (BRepExtrema_DistShapeShape dd(v, faces_kept[k].face); dd.IsDone() && dd.NbSolution() > 0 && dd.Value() < 1.01 * t)
+                by.insert(k);
         }
-        return sum;
+        return by;
       };
-      const double off = volume(rest), in = volume(open);
+      std::vector<std::set<size_t>> by;
+      std::map<size_t, int>         pieces;
+      for (const auto* cells : {&rest, &open})
+        for (const TopoDS_Shape& c : *cells)
+          for (const size_t k : by.emplace_back(bounding(c)))
+            ++pieces[k];
+      const auto free_form = [&](size_t k) { return BRepAdaptor_Surface(faces_kept[k].face, false).GetType() > GeomAbs_Torus; };
+      const auto shared    = [&](size_t k) { return pieces[k] > 1; };
+      const long own       = std::count_if(by.begin(), by.begin() + (long)rest.size(),
+                                     [&](const auto& s) { return std::none_of(s.begin(), s.end(), free_form) || std::none_of(s.begin(), s.end(), shared); });
       if (dbg)
-        std::fprintf(stderr, "sheets: sealed off %.6g, open %.6g\n", off, in);
-      if (off > 0.1 * in)
+        std::fprintf(stderr, "sheets: %ld of the sealed off a hollow of its own\n", own);
+      if (own > 0)
         return tried.waits = true, why = "a hollow sealed off from the opening", false;
     }
     cavity = std::move(open);
