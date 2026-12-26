@@ -1,4 +1,4 @@
-# live handoff (2026-12-26 07:44 UTC): RESUME HERE
+# live handoff (2026-12-26 08:30 UTC): RESUME HERE
 
 There is one live agent now (thread name "live (live2)"). This file: what is done today and what comes next. How to run the lanes, the
 rules in force and settled questions: docs/handoff/live2.md. Older text of this file: docs/handoff/archive/live.md.
@@ -16,9 +16,9 @@ After a drag that may do nothing, never send Ctrl+Z blindly. A declined call: sk
 - **REST is stopped since 07:41: a 429 (Retry-After 1 s) after about 170 calls in six scripts within 6 minutes. No REST until the lead allows it again; then at most one script every few minutes.** Not run for it: c433/stepcorner2.js (single edges; nobody waits for it).
 - REST tabs left in the scratch document: "live2 rim t1/t2", "live2 wavy t1/t2" (and one failed "live2 wavy t1"), "live2 stepcorner t2" (8b40d278b7b9a98caf746de5). New scripts on ps-head.js delete their own tab.
 
-## On the lanes (07:44; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
-- **L2:** breakdrag t2 (running), hm1226-tieend t1 (skasm 07:35: which end of a Parallel or Perpendicular partner stays; seed c433/tieend.py; one take, a second where it surprises), hm1226-drag16-asm-cyl80 and hm1225-asm-insert-esc-pending / -ok-pending (psui 07:37, two takes each), asm-mcdrag t1, six old assembly takes again (two each, ASM-TAKES-1223), sectend t1, 13 old sketch takes again (hm1225-re-OLDNAME--t1), slottiles2 t2, sectend t2, dragcancel t2, hm1226-unturned2 t2, balloonsel t2, orddrag5 t2.
-- **L4:** corner-inside t2 (running), corner-cha t2, hm1226-drw-notesel2 t1, centerdrag t1, re-sketch-mirror-box-select t1, symdrag t1, linedrag t1, 13 old sketch takes again, then the second takes of projnext, orddrag2, raddrag2, orddrag3, orddrag4, datumdrag, edgeback, edgetop, notesel2.
+## On the lanes (08:30; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
+- **L2:** insert-esc-pending t1 (running), hm1226-tieend t2 (skasm 07:35, answered from t1; then append c433/beh-unturned.md, land tieend and unturned2 pairs), insert-esc-pending t2, insert-ok-pending t1 t2 (psui 07:37), asm-mcdrag t1, six old assembly takes again (two each, ASM-TAKES-1223), sectend t1, 13 old sketch takes again (hm1225-re-OLDNAME--t1), slottiles2 t2, sectend t2, dragcancel t2, hm1226-unturned2 t2, balloonsel t2, orddrag5 t2.
+- **L4:** hm1226-drw-notesel2 t1 (running), centerdrag t1, re-sketch-mirror-box-select t1, symdrag t1, linedrag t1, 13 old sketch takes again, then the second takes of projnext, orddrag2, raddrag2, orddrag3, orddrag4, datumdrag, edgeback, edgetop, notesel2.
 - A `burst` drag needs `to` = the press target plus `dpx`; it doesn't know `rel_px` ("drag target not found"; that voided slowplane t1 once).
 - New in the recorder (uip/run.mjs): burst drags take `glide: {from, n, step_ms, wait_ms}` (a timed way onto the press), `nopress`, `cast` (every frame kept in l24/cast).
 - Waiters: `bash c430/wj.sh TAKE...` in the background (a session restart ends them, the lanes go on). A drawing step that reads state costs 16 s.
@@ -27,16 +27,14 @@ After a drag that may do nothing, never send Ctrl+Z blindly. A declined call: sk
 - Two hovers less than 1 px apart don't count as new to live; without a tool Escape doesn't clear a selection, a click on empty does.
 
 ## In the land queue
-"live2: an edge is taken within 5 whole pixels …" (edgebox2 t1 t2, levelpull t2; queued 07:39; then clean.py). Ready to land with corner-cha: corner-glyph t1 t2 (278 states alike). aeae07fabe (remembered Hole for the hole callout takes) is on main.
+hm1226-drag16-asm-cyl80 t1 t2 (queued 08:30; then clean.py). Edge reach, level pull, the three corner scenes and breakdrag are on main and cleaned.
 
 ## Next, in this order (relay read to its end at 07:44; the last requests by others are skasm 07:35 and psui 07:37, both queued)
 0. **The lost click:** done and landed but for dragcancel t2 (then land it and slowsel t1; holdclick's files go).
 0b. **unturned (skasm 02:30, posted from t1):** nothing tied to a level L1 moves; without HORIZONTAL the Perpendicular ones stay too, only Parallel turns. t1 drew no rectangle in its free part (the button showed the last tool), so hm1226-unturned2 (key g) t1 and t2 are the pair to land; `c433/unsum.py TAKE`.
 0c. **SKETCH-MIDDLE-BACK-EDGE (skasm; seeds c433/edgeback.py, edgetop.py, reader c433/ebackrd.py TAKE):** both t1 posted (near edge wins, hidden end points count, a disc's centre isn't offered); then both t2, append c433/beh-edgeback.md, land. **Note after its drag (psui 04:21):** note, balloon: not selected (posted 06:3x); geometric tolerance and a note without leader: c433/notesel2.py.
 0d. **Ordinate values (psui 23:57):** posted 05:24: 1:1, snaps level with the other value within 8 px (seed orddrag4, reader `c433/ordtx.py TAKE [away|undone]`); orddrag5 (half zoom): px of screen, posted 06:4x; beh-orddrag.md is ready. projnext, orddrag2 to 4, raddrag2: second takes, behaviours.md, land.
-0e. **CORNER-INSIDE:** answered (with Show constraints on, the coincidence's tile covers 4 to 7 px inside the corner); second takes, then c433/beh-corner.md, land corner-glyph and corner-cha, of corner-inside only t2.
 4. **slottiles2 t2 (skasm 21:55, answered from t1):** confirm the same tiles light, write the rule (relay 22:16) into behaviours.md, land the pair.
-5. **breakdrag:** compare t2, tell psui, append c433/beh-breakdrag.md to behaviours.md, land.
 6. **sectend t1:** an end pulled 260 px out stopped 74 px outside the part: the limit; then t2, tell psui.
 7. **The hm1225-re- takes:** recmp.py; where the new one agrees with the old, tell skasm "confirmed"; where not, queue --t2 and land the new pair.
 8. **mcdrag, datumdrag, centerdrag, symdrag, linedrag:** read t1, queue t2. **ASM-TAKES-1223:** land the new pairs where the old one is wrong, say so in the ticket.
