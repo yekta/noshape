@@ -828,3 +828,6 @@ stopped that way counts as not tried, never as an error. A feature that needs gi
 holds the change that made it so.
 
 - **2026-12-26 20:18 Pulled ellipses stay under the pointer.** Live adds every pointer step to the nearest point of the curve, so its size overshoots by an amount that depends on how many steps it manages to solve. That is its slowness, not a behaviour: ours keeps the curve under the pointer. The takes whose only difference is that size are listed with this ruling; reopen it only if a slow drag in live also ends away from the pointer.
+
+- 12-26 21:02 (lead) THIN FACES, final: a flat strip of a face keeps its own pick from 3.2 px on screen up, the same limit for every direction; below that the face beside it is picked. Live has no sharp limit (always its own from 3.85 px, between about 3.4 and 3.0 px the exact pixel decides), so a pick that differs only inside 3.0 to 3.8 px, or at 30 degrees down to 2.0 px, is not a fault. Hover and click name the same face.
+- 12-26 21:02 (lead) PARALLEL, final (live2, 35 pulls, both takes agree): pulling an end of a line under Parallel moves one other end, chosen from where the ends stand before the pull: the nearest one; a fixed end is passed over; in a tie the partner's end, and between its two ends the right one.
