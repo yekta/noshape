@@ -1,8 +1,27 @@
-# design: current state (2026-12-26 02:25 UTC)
+# design: current state (2026-12-26 02:55 UTC)
 
-**Output rule (lead)**: at most 40 lines per command, cut to 160 characters (`| cut -c1-160 | head -40`), only the lines of a file needed.
+## STATE 2026-12-26 02:55 UTC (newest; wins over what follows)
+- **Screens** = `22caf21ca0` (`parked/design-screens`, noshape-wt/design-ui, clean; also in `frozen` and in `tst4`'s tree on ymini2). Syntax, exports
+  and guard pass; not compiled yet. `tst3` had found one type error (fixed in `023c9bcbf4`).
+- **tst4** (`cx.sh ymini2 tst4`, log `/root/design-scratch/tst4.log`, 0 bytes = still waits for the Mac's slot; its waiter ends ~04:39, then restart only the
+  waiter): clippy of all UI crates, the gallery and the app, then the tests. Its files were brought up to `22caf21ca0` in place while it waited. Next step:
+  fix what it finds (`python3 probs.py tst4.log`, never with bash: that starts a screenshot tool that waits for a click).
+- **First land** `96343dbcfd`: `land1c` on ymini runs (636 tests of four result lines green at 02:53, no failure). Then the four Classic compares, look's panels
+  (`95ec121b`) on main, rebase, land.
+- **By-hand places are read through**: the document bar (workspace.rs 1689, 2463, 3736) was already on shared functions, what the list shows is Classic's
+  branch; so are Part Studio's popups, the sketch's value boxes and the filter toggles. Changed since `023c9bcbf4`, each through one function:
+  `pane_switch(cell, on)` (pane_button painted over a grey "on" fill: Version graph in Derived / custom tables / variables / Insert, the configuration panel's
+  button, Configure while picking, the inspection's more), `take_out` (the "×" of picked lines, 20 places, drawn sign, as high as the line), `name_chip`
+  (Derived's chips), `loose_field` (the sketch's Transform value), `check_frame` (in-context, Properties), `page_tile` (import dialog),
+  `table_head`/`head_fill` (custom tables, input propagation, configuration ids). Tests: `a_switch_that_is_on_looks_pressed`, `the_cross_is_as_high_as_its_line`.
+- Left by hand on purpose: slider knobs, marks over the 3D view, Classic-only branches; assembly_panels.rs:2794 (mirror table) is a table row at md.
+- look knows: pane_switch for release_add_source.rs:312 and fs_import.rs:290, take_out for release_dialog.rs:1701, the Draft analysis panel. `agent/look-drop`
+  overlaps my branch in up to eight files (ui.rs, tab_manager.rs, assembly_panels.rs …): whoever lands second rebases.
+- Pictures: unit `design-pics` waits in spark's queue behind look's two (29 scenes, light and dark, app `9c4d80129f`: without the new choice and tool menus).
+- Checks before every build: `bash chk.sh <tree>` (syntax, exports, guard side by side).
+- To check in the app: Esc in an added feature's right-click menu now closes both lists; a tools menu near the window's right edge; a letter key with it open.
 
-## STATE 2026-12-26 02:25 UTC (newest; wins over what follows)
+## STATE 2026-12-26 02:25 UTC (what the part above doesn't change still holds)
 - **Screens** = `3168214c11` (`parked/design-screens`, noshape-wt/design-ui, clean; also in `frozen` and copied into `tst3`'s tree on ymini2,
   which still waited: `tst3` compiles this code). NOT compiled yet; syntax, exports and guard pass. ring3 (pictures) is still `9c4d80129f`.
 - **Menu piece is written.** No screen builds on the library's PopupMenu any more. `menu_row_box(row, text, side)`, `menu_row_icon(icon, size,
@@ -51,40 +70,6 @@
   library's `.dropdown_menu` callers (list there) onto `os_menu::open_under`; os_menu's rows and key chips drawn by the ui crate's own functions
   (`shortcut`, one row function shared with `menu_item`), a test in app-core of a right-click menu and of Create; then the list, one by one.
 - r-vars has no variables in its start, r-material's dialog doesn't show: both scenes need another start or longer wait.
-
-## STATE 2026-12-26 00:58 UTC (what the part above doesn't change still holds)
-**Lead's order (00:4x)**: look at the pictures at 200 % (even margins, concentric, no cut shadow, no divider touching a card, text and icon in line), fix, send the best 4 or 5 scenes light and dark;
-meanwhile library popups, Create menu, right-click menus WITH their gallery scenes; queue the first size land as soon as its ui test and the four Classic compares are green (it stands on look's
-panels land, still waiting on vibe2). Icons are look's. Tables: 28 = sm, 30 to 37 = md. Output <= 40 lines per command, crops <= 800x600.
-- **First land of the sizes**: `agent/design-scale` = noshape-wt/design-theme `96343dbcfd` (= `parked/design-scale`; was `31ed8eb1a0`, which didn't compile: `side_room` and `name_size` stood twice in
-  ui/form.rs). One commit on look's queued `130b0d3252` (not on main at 00:46). When that lands: rebase onto main; if it fails: tag `design-scale-before-look`. NOTHING of `96343dbcfd` is compiled or
-  tested yet; the ui test's fix (`self_start` in `document_tab`) neither. Left: land1b (below), then clippy + tests of the nine other UI crates (`cx1.sh ymini land1c '...'`), the four compares, land.sh from
-  design-theme in the background, then tell look (it waits for that word: five popup lists onto `popup_under`, row heights; after it agent/look-drop).
-- **Screens**: noshape-wt/design-ui = `parked/design-screens` `cee16a5ac2`: three commits on the first land. NOT compiled; syntax, guard and classic table are clean. Later landed crate by crate.
-  New (`cee16a5ac2`), all from the pictures, new look only unless said:
-  - every menu has the same columns (`noshape_ui::menu_columns`: icon 10 px in, text at 34, without icons 10; kit's `MenuLook.side`); the toolbar menu's rows were 33 high, now 32; separators in line;
-  - `form.pad` 12 -> 8 (theme): the check and cross stand 8 px from top AND side, concentric with the card (8 + 8 = 16), as the feature list's field does; header and foot follow it;
-  - segments of dialog tabs: 2 px from the track on all sides (were 3 beside, 2 above);
-  - Configurations box: its button 8 px from the card (was 15), names in line with "Features"; assembly's filter text where Part Studio's is;
-  - tab manager: the selected row is a list row like the others (hard blue outline and bar only in Classic);
-  - drawing toolbar: tools 32 (were 30), carets 18, starts where the others do; it folds at windows wider by 32/30;
-  - value rows of small dialogs (`param_row`, `param_row_plain`: pattern, Animate, relation, zebra, reflection): name above, field 32, value at the left, icon button beside it 32 (`field_button`, `icon_beside`);
-  - hatch panel: fields 32, 8 apart, to the card's edge; ticked checkboxes are `action.fill` everywhere, as switches;
-  - a tab's right-click menu opens with `open_over`, 4 px from the tab (was 12; Classic's place is meant to be the same: check in the compare).
-- **Pictures**: `hd4/{light,dark}` = 29 scenes of the OLD app `d07ea8f62d` (before the fixes above). Seen in light: all but r-mate's siblings; in dark: extrude, tool, create, tab, feature, "+" menus, asm.
-  Copied for the lead: /root/lead-scratch/design/show-{create-menu,plus-menu,feature-menu,tool-menu,assembly}-{light,dark}.png. Of these the tool menu shows its old 33 px rows. RETAKE all 29 from `ring3`
-  (below), first r-extrude, r-asm-pattern, r-tab-manager, r-config, r-hatch, r-drawing, r-tab-menu, r-tool-menu. r-material and r-vars show nothing of their subject.
-  Draft analysis (outlined pick box, 26 px field, ? at the edge) is look's panel: not told to look yet.
-  `python3 two.py <out> <scale> <file.png:l,t,r,b>`; contact sheets: `python3 sheet.py <out> <columns> <scale> <files>`.
-- **Next**: gallery scenes of the menus (pages.rs:123 and :198 show only `menu_item`: add the tool menu, a menu with and without icons, a field's list, a right-click menu, with a test that measures them);
-  a test for `menu_columns` in app-core (tool row, right-click menu and field list start their text at the same x); tests that measured the old values (dialog pad, header, param rows) will need new ones.
-- **Running / waiting, don't start again** (waiters end after 2 h: start only the waiter again):
-  - spark: unit `design-landapps` (`landapps.out`, `lnew.log`): builds `96343dbcfd` -> `lnew` (`lbase` = `130b0d3252` is there), then the four Classic compares (`l1.out`..`l4.out`, spark `~/tmp/design/px-l1`..`4`)
-    and beside them the screens -> `~/tmp/design/ring3` (`ring3.log`; it takes what `frozen` holds when it starts: `cee16a5ac2`). At 00:55 it waited behind a 40 min qa job started 00:41.
-  - ymini `land1b` (`land1b.log`; host copy = `96343dbcfd`): theme, ui, app-core tests, clippy of those and the app. ymini2 `tst3` (`tst3.log`): the screens. The lead has both tickets set aside
-    (`~/noshape-host/slotq.aside`): leave them. tst3's host copy was being brought to `cee16a5ac2` at 00:58 (background bd1f5f9xn): check that it ended with "mac2 ok".
-- **Frozen copies**: frozen1 = first land, frozen = screens, frozenb = the compare's base (sha in each HEAD).
-- `~/bin/slot` on spark has no `--list` (it queues it as a job): `~/bin/slot --status`.
 
 ### Lead's order 19:07 UTC (after the ring is landed; icons are look's: don't touch the drawings)
 "(1) library popups onto our menu, wrappers concentric; (2) move the Part Studio's own parts (feature list, feature dialog, toolbar, tabs, right
