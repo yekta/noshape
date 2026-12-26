@@ -119,7 +119,10 @@ impl Render for NotesPanel {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
         let link = |id: &'static str, label: &'static str| {
-            div().id(id).map(|d| noshape_app_core::ui_script::mark(d, move || format!("button:Notes › {label}"))).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).text_color(noshape_ui::role::text_action()).cursor_pointer().hover(|d| d.underline()).child(label)
+            div()
+                .id(id)
+                .when(noshape_ui::floating(), |d| d.h(noshape_ui::sm(21.)).flex().items_center())
+                .map(|d| noshape_app_core::ui_script::mark(d, move || format!("button:Notes › {label}"))).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).text_color(noshape_ui::role::text_action()).cursor_pointer().hover(|d| d.underline()).child(label)
         };
         let close = header_icon("notes-close", "close", "Close").on_click(cx.listener(|_, _, _, cx| cx.emit(ClosePanel)));
         let header = match &self.editor {

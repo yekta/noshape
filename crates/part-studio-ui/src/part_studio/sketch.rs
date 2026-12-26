@@ -5502,6 +5502,7 @@ impl PartStudioView {
         body = body.child(
             h_flex()
                 .id("cm-auto")
+                .when(noshape_ui::floating(), |d| d.h(noshape_ui::md(30.)))
                 .py(noshape_ui::spaced(4.))
                 .gap(noshape_ui::spaced(8.))
                 .cursor_pointer()
