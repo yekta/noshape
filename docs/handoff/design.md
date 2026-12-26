@@ -1,17 +1,24 @@
-# design: current state (2026-12-26 03:25 UTC)
+# design: current state (2026-12-26 03:55 UTC)
 
-## STATE 2026-12-26 03:25 UTC (newest; wins over what follows)
+## STATE 2026-12-26 03:55 UTC (newest; wins over what follows)
 - **First land** `657a9eac51` = `agent/design-scale` = `parked/design-scale` (noshape-wt/design-theme, clean): rebased without a conflict on main `8541e60e21`,
   which has look's panels (`7c556b05ee`). Syntax, exports, guard and colour table pass on it. Before the rebase (`96343dbcfd`) it was green in all UI crates
   (land1b, land1c: 2161 tests in the last nine crates, clippy 0). Not tested again since: the land queue does that. **Left: only the four Classic compares**
   (`design-landapps`, l1.out to l4.out, on spark after about 04:40; their two apps are both from before the rebase, so the pair fits). Clean → fetch,
   rebase, `touch -c`, `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` from design-theme in the background, tell look when it is on main.
-- **Screens** `d50d602aa0` = `agent/design-screens` = `parked/design-screens` (noshape-wt/design-ui, clean, on `657a9eac51`; also in `frozen` and in vibe2's
+- **Screens** `a9ba21f9a2` = `agent/design-screens` = `parked/design-screens` (noshape-wt/design-ui, clean, on `657a9eac51`; also in `frozen` and in vibe2's
   `~/agents/design-ui/src`). Syntax, exports, guard pass; **never compiled as a whole yet**. Tag before the rebase: `design-screens-before4`.
 - **vt1** (task `b201codd0`, `cx.sh vibe2 vt1`, log `/root/design-scratch/vt1.log`): cargo check of all UI crates, gallery and app, then the tests of ui, app-core,
   start-ui, part-studio, assembly, drawing and variable studio. It waits for vibe2's one build slot behind psui-undo's part-studio tests (03:18, a build
   from nothing). Don't start it again. The ymini2 ticket (tst4) is taken back. No clippy in it: clippy runs on a Mac once this compiles.
   Next: `python3 probs.py vt1.log` (never with bash), fix, commit, bring `frozen` and the host's tree up to date, run again.
+- New since `d50d602aa0` (scripts near.py, line.py read for assembly, drawing, variable studio; vibe2's waiting tree has them): `check_locked` (Export, checkbox
+  configurations in both tables); a list row owns the gap to the next (`list_band`, `band_edge`: hover never falls between two features or instances; row now
+  32 high with a 30 fill, was 30 + 2 margin); the drawing's Sheets rows fill as every list (`row_fill`, was square and 25 high), its drop line on `drop_line`;
+  a wrong value's field has a red line all round (quantity_field.rs `invalid_box`, was a straight line over round corners); `row_in_use` (configuration tables,
+  named positions); shortcut rows on lg. Look at each in a picture. Tests: ui step_tests.rs, app-core ui.rs `a_list_rows_gap_is_part_of_it`; the drawing's
+  test `the_sheets_panels_rows_fill_as_lives` measures Classic. `park.sh "<message>"` commits, pushes parked, brings frozen and vibe2's tree up to date.
+- Not touched: the 26 px icon tool drawn twice (assembly_mate_dialog.rs `small_tool`, assembly_panels.rs `icon_tool`): look's `icon_toggle` may fit both.
 - New since `22caf21ca0`: Appearance has no fixed height in the new look (its last row would have been pushed out), its fields are 28 high and "1.00" fits
   (`appearance_tall`, `appearance_pair`, `appearance_field_name`, `appearance_alpha_width`); `drag_pill` sets the md step for every dragged name; `drop_line`,
   `drop_refused`, `drop_ring` (ui/src/pane.rs) draw where a dragged row lands in all eight lists; Repair's Synchronize view on `page_toggle`, the section
@@ -49,31 +56,6 @@
 - Small open picture faults and the cleanup list of 12-24: `git show ddcef8484e:docs/handoff/design.md`, lines 142-156.
 - Waiting: `tst3` (ymini2), `land1c` (ymini), the four Classic compares and `design-pics` (spark, from 03:00). None had begun. look-panels is
   queued again (`95ec121b`), the first size land follows it.
-
-## STATE 2026-12-26 01:32 UTC (what the part above doesn't change still holds)
-
-- **First size land** `96343dbcfd` (`parked/design-scale`, noshape-wt/design-theme; on look's `130b0d3252`, not on main at 01:27): app builds
-  (spark `~/tmp/design/lnew`); theme, ui (the `self_start` test too), app-core tests and clippy with the app GREEN on ymini (land1b). Running:
-  `land1c` on ymini (`land1c.log`, background): clippy, then tests of the nine other UI crates. The four Classic compares (unit `design-landapps`,
-  `l1.out`..`l4.out`) stand in spark's `~/.slot-aside-first`, put there by the lead: leave them. Land only when all of these are clean and look's
-  land is on main (then rebase; if it failed: tag `design-scale-before-look`). Then tell look.
-- **Screens** `9c4d80129f` (`parked/design-screens`, noshape-wt/design-ui; also in `frozen`). Since `cee16a5ac2`: two missing names fixed (`apart`,
-  `menu_columns` not exported); the library's ticked rows and separators have our menu's columns and line (`MenuLook.column`); `menu_item` uses
-  the same columns; gallery page "Menus" (six kinds); ui test `every_menu_starts_its_names_in_one_place`. Guard and Classic table clean; not
-  compiled yet. Waiting: `tst3` on ymini2 (clippy + tests; its host copy is corrected to `9c4d80129f`); unit `design-ring3` (`ring3.sh`,
-  `ring3.log`: the app on spark, copy corrected too); unit `design-pics` (`pics3.sh`): after BUILT the 29 scenes at 200 %, both themes -> `hd5/`.
-- **Next**: look at hd5 at 200 % (first tool menu, Extrude, assembly pattern, tab manager, Configurations, hatch, drawing, tab menu), fix, send the
-  lead the best 4-5, light and dark (replace /root/lead-scratch/design/show-tool-menu-*: old 33 px rows). Clippy of noshape-gallery (not in tst3) and
-  its "Menus" page as a picture (spark, `--features shots`; the page height 900 is a guess).
-- Checked and left: a field's list starts its names 12 px in, under the field's own value (menus 14); popups drawn by hand in my crates all take
-  their new look from a helper. `exports.py <tree>` finds `noshape_ui::` names that aren't exported (run it beside syn.sh).
-- After that: `a9b07df886` (os_menu's right side = its left, new look only): NOT in `frozen`, tst3 or ring3; not compiled. ring3 is BUILT (`9c4d80129f`).
-- **Lead 12-26 ~01:35, in work**: "the popups of the library on our one menu component, then the Create menu and the right-click menus, each with its gallery
-  scene and tests; list every place that still draws a menu, popup or list row by hand (file:line)"; spark is the release's until about 02:45; don't touch
-  icon files (look brings 293). List: /root/lead-scratch/design/by-hand.md (`byhand.py <tree>`; candidates by pattern, not read yet). Left to write: the
-  library's `.dropdown_menu` callers (list there) onto `os_menu::open_under`; os_menu's rows and key chips drawn by the ui crate's own functions
-  (`shortcut`, one row function shared with `menu_item`), a test in app-core of a right-click menu and of Create; then the list, one by one.
-- r-vars has no variables in its start, r-material's dialog doesn't show: both scenes need another start or longer wait.
 
 ### Lead's order 19:07 UTC (after the ring is landed; icons are look's: don't touch the drawings)
 "(1) library popups onto our menu, wrappers concentric; (2) move the Part Studio's own parts (feature list, feature dialog, toolbar, tabs, right
