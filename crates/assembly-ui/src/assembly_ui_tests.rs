@@ -4440,21 +4440,18 @@ fn a_drag_with_a_new_mates_dialog_open_turns_the_pinned_part(cx: &mut TestAppCon
     assert!(in_dialog.0 < 0.99 && in_dialog.1 < 0.99, "with the dialog open too (held, released): {in_dialog:?}");
 }
 
-/// The pin block's pin dragged 150 px right from its side: the rotation's w while held and after the release.
-fn drag_the_pin(cx: &mut TestAppContext, dialog: bool) -> (f64, f64) {
+/// The rotation's w of the pin block's pin.
+fn pin_turn(cx: &mut TestAppContext, view: &Entity<AssemblyView>) -> f64 {
+    cx.update(|cx| {
+        let v = view.read(cx);
+        v.result.solved.placement(instance(v, "Part 2 <1>", cx)).unwrap().rotation[3].abs()
+    })
+}
+
+/// The pin pulled 150 px right from its side and let go: [`pin_turn`] while held and after the release.
+fn pull_the_pin(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<AssemblyView>, what: &str) -> (f64, f64) {
     use crate::viewport::ViewportEvent;
     use gpui_kit::Modifiers;
-    let path = pin_block_document(cx, if dialog { "drag-in-mate-dialog" } else { "drag-no-dialog" });
-    let (window, view) = open_assembly(cx, &path);
-    draw(cx, window);
-    if dialog {
-        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_mate(MateType::Revolute, w, cx))).unwrap();
-        cx.executor().advance_clock(std::time::Duration::from_millis(1500));
-        cx.run_until_parked();
-        draw(cx, window);
-    }
-    let w_of = |cx: &mut TestAppContext| cx.update(|cx| { let v = view.read(cx); v.result.solved.placement(instance(v, "Part 2 <1>", cx)).unwrap().rotation[3].abs() });
-    let held_before = w_of(cx);
     let to = cx
         .update_window(window, |_, w, cx| {
             view.update(cx, |v, cx| {
@@ -4466,7 +4463,7 @@ fn drag_the_pin(cx: &mut TestAppContext, dialog: bool) -> (f64, f64) {
                 v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: at, modifiers: Modifiers::default() }, w, cx);
                 v.on_viewport_event(&vp, &ViewportEvent::ToolDown { position: at, modifiers: Modifiers::default(), click_count: 1 }, w, cx);
                 v.update_capture(cx);
-                assert!(vp.read(cx).tool_captures_left, "a press on the pin is the view's (dialog open: {dialog})");
+                assert!(vp.read(cx).tool_captures_left, "a press on the pin is the view's ({what})");
                 std::thread::sleep(std::time::Duration::from_millis(60));
                 let to = at + glam::DVec2::new(150.0, 0.0);
                 v.on_viewport_event(&vp, &ViewportEvent::ToolDrag { position: to }, w, cx);
@@ -4476,7 +4473,7 @@ fn drag_the_pin(cx: &mut TestAppContext, dialog: bool) -> (f64, f64) {
         .unwrap();
     cx.executor().advance_clock(std::time::Duration::from_millis(600));
     cx.run_until_parked();
-    let held = w_of(cx);
+    let held = pin_turn(cx, view);
     cx.update_window(window, |_, w, cx| {
         view.update(cx, |v, cx| {
             let vp = v.viewport.clone();
@@ -4486,7 +4483,22 @@ fn drag_the_pin(cx: &mut TestAppContext, dialog: bool) -> (f64, f64) {
     .unwrap();
     cx.executor().advance_clock(std::time::Duration::from_millis(100));
     cx.run_until_parked();
-    let released = w_of(cx);
+    (held, pin_turn(cx, view))
+}
+
+/// [`pull_the_pin`] on a fresh pin block, with a new Revolute's dialog open or not.
+fn drag_the_pin(cx: &mut TestAppContext, dialog: bool) -> (f64, f64) {
+    let path = pin_block_document(cx, if dialog { "drag-in-mate-dialog" } else { "drag-no-dialog" });
+    let (window, view) = open_assembly(cx, &path);
+    draw(cx, window);
+    if dialog {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_mate(MateType::Revolute, w, cx))).unwrap();
+        cx.executor().advance_clock(std::time::Duration::from_millis(1500));
+        cx.run_until_parked();
+        draw(cx, window);
+    }
+    let held_before = pin_turn(cx, &view);
+    let (held, released) = pull_the_pin(cx, window, &view, if dialog { "mate dialog open" } else { "no dialog" });
     if dialog {
         assert!(cx.update(|cx| view.read(cx).mate.is_some()), "the dialog stays open");
         assert!(cx.update(|cx| view.read(cx).ui.mate_field_focus), "its field keeps the focus (live s13)");
@@ -4498,15 +4510,61 @@ fn drag_the_pin(cx: &mut TestAppContext, dialog: bool) -> (f64, f64) {
             cx.executor().advance_clock(std::time::Duration::from_millis(600));
             cx.run_until_parked();
             assert_eq!(history(cx), after);
-            assert!((w_of(cx) - w).abs() < 1e-6, "redo {redo}: the pin's turn {} for {w}", w_of(cx));
+            assert!((pin_turn(cx, &view) - w).abs() < 1e-6, "redo {redo}: the pin's turn {} for {w}", pin_turn(cx, &view));
         }
         // Esc: the dialog closes and the pin is back where it was (live s19).
         cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.close_mate(w, cx))).unwrap();
         cx.executor().advance_clock(std::time::Duration::from_millis(1500));
         cx.run_until_parked();
-        assert!(w_of(cx) > 0.9999, "Esc puts the pin back: {}", w_of(cx));
+        assert!(pin_turn(cx, &view) > 0.9999, "Esc puts the pin back: {}", pin_turn(cx, &view));
     }
     (held, released)
+}
+
+/// Live hm1225-asm-mcdrag s10-s23, s112-s117: with a new Mate connector's dialog open and its origin picked, a part is
+/// dragged as with no dialog, each drag the dialog's own Undo step; ✓ keeps connector and drags, and one Undo then takes
+/// them all back. ✕ puts the part back.
+#[gpui::test]
+fn drags_with_a_mate_connectors_dialog_open_are_the_dialogs(cx: &mut TestAppContext) {
+    let path = pin_block_document(cx, "drag-in-mc-dialog");
+    let (window, view) = open_assembly(cx, &path);
+    draw(cx, window);
+    let settle = |cx: &mut TestAppContext| {
+        cx.executor().advance_clock(std::time::Duration::from_millis(1500));
+        cx.run_until_parked();
+        draw(cx, window);
+    };
+    let count = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).assembly(cx).unwrap().connectors.len());
+    let before = (pin_turn(cx, &view), count(cx));
+    for accept in [false, true] {
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                v.open_mc(None, w, cx);
+                let c = face_connector(v, "Part 2 <1>", false, cx);
+                v.deliver_connector(c, w, cx);
+            })
+        })
+        .unwrap();
+        settle(cx);
+        let once = pull_the_pin(cx, window, &view, "Mate connector dialog open").1;
+        settle(cx);
+        assert!(once < 0.99 && (pin_turn(cx, &view) - once).abs() < 1e-6, "the pin turned and stays while the dialog previews: {once}");
+        let twice = pull_the_pin(cx, window, &view, "the second drag").1;
+        assert!((twice - once).abs() > 1e-3, "it turns on: {once} {twice}");
+        for (redo, turn) in [(false, once), (true, twice)] {
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| assert!(v.mc_undo(redo, w, cx)))).unwrap();
+            settle(cx);
+            assert!((pin_turn(cx, &view) - turn).abs() < 1e-6, "redo {redo}: {} for {turn}", pin_turn(cx, &view));
+        }
+        assert_eq!(count(cx), before.1, "no connector before ✓");
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| if accept { v.accept_mc(w, cx) } else { v.close_mc(w, cx) })).unwrap();
+        settle(cx);
+        let (turn, connectors) = if accept { (twice, before.1 + 1) } else { before };
+        assert!((pin_turn(cx, &view) - turn).abs() < 1e-6 && count(cx) == connectors, "✓ {accept}: {} for {turn}", pin_turn(cx, &view));
+    }
+    cx.update(|cx| view.update(cx, |v, cx| v.doc.update(cx, |d, cx| d.undo(cx))));
+    settle(cx);
+    assert!((pin_turn(cx, &view) - before.0).abs() < 1e-6 && count(cx) == before.1, "one Undo takes the connector and both drags");
 }
 
 /// Live errors-1123 (Tangent planes): a new Tangent on tops already flush, the same way up, under a Revolute on them:

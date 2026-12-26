@@ -88,6 +88,8 @@ pub struct McSession {
     /// pick, as a mate dialog's).
     pub picks_undo: Vec<McPicks>,
     pub picks_redo: Vec<McPicks>,
+    /// A part was dragged with the dialog open.
+    pub dragged: bool,
     /// An option was changed (the Origin type): ✓ is on with nothing picked yet (live
     /// asm-mate-connector-between-entities).
     pub touched: bool,
@@ -107,9 +109,26 @@ pub struct McPicks {
     slot: usize,
     /// The Origin type: its pick is an Undo step of the open dialog too (live asm-mate-connector-between-entities).
     between: bool,
+    /// Where the parts stood before a drag made with the dialog open.
+    placed: Option<HashMap<InstanceId, Placement>>,
 }
 
 impl McSession {
+    /// A part was dragged from `from` with the dialog open: the dialog's own Undo step, part of its ✓ (live
+    /// hm1225-asm-mcdrag s10-s23, s114-s117).
+    pub fn note_drag(&mut self, from: HashMap<InstanceId, Placement>) {
+        self.picks_undo.push(McPicks { placed: Some(from), ..self.picks() });
+        self.picks_redo.clear();
+        self.dragged = true;
+    }
+
+    /// The placements the next Undo (or Redo) goes back to, when that step is a drag; `now` takes their place for the way back.
+    pub fn swap_drag(&mut self, redo: bool, now: HashMap<InstanceId, Placement>) -> Option<HashMap<InstanceId, Placement>> {
+        let step = if redo { self.picks_redo.last_mut() } else { self.picks_undo.last_mut() }?;
+        step.placed.as_ref()?;
+        step.placed.replace(now)
+    }
+
     /// The dialog's own error before any evaluation: Between entities with the second entity still empty (live
     /// asm-mate-connector-between-faces-ok s5, title red, no field flagged).
     pub fn pending_error(&self) -> Option<&'static str> {
@@ -117,13 +136,13 @@ impl McSession {
     }
 
     pub fn picks(&self) -> McPicks {
-        McPicks { on: self.on.clone(), extra: self.extra.clone(), slot: self.slot, between: self.between }
+        McPicks { on: self.on.clone(), extra: self.extra.clone(), slot: self.slot, between: self.between, placed: None }
     }
 
     /// Undo (`redo` false) or redo the newest pick. False when there is none.
     pub fn undo_pick(&mut self, redo: bool) -> bool {
         let Some(state) = (if redo { self.picks_redo.pop() } else { self.picks_undo.pop() }) else { return false };
-        let now = self.picks();
+        let now = McPicks { placed: state.placed, ..self.picks() };
         if redo { self.picks_undo.push(now) } else { self.picks_redo.push(now) }
         (self.on, self.extra, self.slot, self.between) = (state.on, state.extra, state.slot, state.between);
         true
@@ -615,6 +634,7 @@ impl AssemblyView {
             cfg_pending: Vec::new(),
             picks_undo: Vec::new(),
             picks_redo: Vec::new(),
+            dragged: false,
             touched: false,
             picked: false,
             origin_sel,

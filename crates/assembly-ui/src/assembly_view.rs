@@ -1107,6 +1107,10 @@ impl AssemblyView {
         {
             noshape_ops::assembly::commit_group(&mut asm, editing, ids, self.ui.group_patterns.clone());
         }
+        // Parts dragged with a Mate connector's dialog open stay there while it previews.
+        if self.mc.as_ref().is_some_and(|s| s.dragged) {
+            noshape_ops::assembly::fold_solved(&mut asm, &self.result);
+        }
         // Mate connector being edited: previewed as a regular assembly connector.
         if let Some(s) = self.mc.as_ref().filter(|s| !s.implicit)
             && let Some(c) = s.to_connector(cx)
@@ -2918,12 +2922,28 @@ impl AssemblyView {
 
     /// Undo / redo in an open Mate connector dialog: its picks. False when none is open.
     fn mc_undo(&mut self, redo: bool, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let stand: HashMap<InstanceId, Placement> = self.result.solved.placements.iter().cloned().collect();
         let Some(m) = &mut self.mc else { return false };
+        let back = m.swap_drag(redo, stand);
         if m.undo_pick(redo) {
+            if let Some(back) = back {
+                self.put_back(&back, cx);
+                self.refresh_scene(false, cx);
+            }
             self.schedule_eval(window, cx);
         }
         cx.notify();
         true
+    }
+
+    /// The instances of `back` stand there again.
+    fn put_back(&mut self, back: &HashMap<InstanceId, Placement>, cx: &mut Context<Self>) {
+        for (id, p) in &mut Arc::make_mut(&mut self.result).solved.placements {
+            if let Some(q) = back.get(id) {
+                *p = *q;
+            }
+        }
+        self.apply_display(cx);
     }
 
     /// Undo / redo in an open mate dialog: its connector picks (live 1962).
@@ -2938,12 +2958,7 @@ impl AssemblyView {
             back
         });
         if let Some(back) = back {
-            for (id, p) in &mut Arc::make_mut(&mut self.result).solved.placements {
-                if let Some(q) = back.get(id) {
-                    *p = *q;
-                }
-            }
-            self.apply_display(cx);
+            self.put_back(&back, cx);
         }
         // Live 2023: the part a pick was undone on offers nothing (no inference, no pick) until the pointer leaves it.
         if !redo {
@@ -3517,8 +3532,8 @@ impl AssemblyView {
         // from empty space moves the selection (no box).
         let selection_drag = free && !self.explode_edit && self.hover.is_none() && self.manip_hover.is_none() && self.hover_overlay.is_none() && !self.selected.is_empty();
         // A mate dialog's press on a part drags it too; one that doesn't drag is the dialog's pick (live
-        // asm453-hud-commit-then-drag: the pin turns with Revolute 2 open).
-        let mate_drag = self.mate.is_some() && self.anim.is_none() && self.placing.is_none() && self.snap.is_none() && self.hover.is_some() && self.hover_overlay.is_none() && !self.explode_edit;
+        // asm453-hud-commit-then-drag: the pin turns with Revolute 2 open); a Mate connector's too (hm1225-asm-mcdrag s10).
+        let mate_drag = (self.mate.is_some() || self.mc.is_some()) && self.anim.is_none() && self.placing.is_none() && self.snap.is_none() && self.hover.is_some() && self.hover_overlay.is_none() && !self.explode_edit;
         // A mate glyph or connector over a part: a drag from there moves the part (live hm1224-asm-ctrlbox2 s23).
         self.glyph_over_part = free
             && !self.explode_edit
@@ -4296,7 +4311,7 @@ impl AssemblyView {
                 }
                 if d.started {
                     self.finish_drag(d, window, cx);
-                } else if d.handle.is_none() && (self.mate.is_some() || glyph.is_some()) {
+                } else if d.handle.is_none() && (self.mate.is_some() || self.mc.is_some() || glyph.is_some()) {
                     // (Through the viewport's click: its pick may not be back yet.)
                     let (at, m) = (d.press, *modifiers);
                     self.viewport.update(cx, |vp, cx| vp.click_at(at, m, glyph.unwrap_or(1), cx));
@@ -4813,6 +4828,12 @@ impl AssemblyView {
                 dialog.note_drag(d.origin);
                 cx.notify();
             });
+            cx.notify();
+            return;
+        }
+        // (So with the Mate connector dialog: its ✓ and one Undo take the connector and the moves together.)
+        if let Some(m) = &mut self.mc {
+            m.note_drag(d.origin);
             cx.notify();
             return;
         }
