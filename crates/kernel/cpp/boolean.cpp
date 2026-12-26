@@ -587,8 +587,53 @@ struct CutByFaces
   CutByFaces& operator=(const CutByFaces&) = delete;
 };
 
+// What a cut's free-form edges on the other side's free-form faces cost before OCCT's first check on each: the spans of
+// those faces (64 of a face at most), each worth 1500 steps of work. A pair along a thread takes up to a second, as one
+// step (c2-config-parts-nuts: 2300 spans, over a minute; the cuts that come out have 176 at most).
+constexpr uint64_t span_steps = 1500;
+uint64_t free_form_spans(const NCollection_List<TopoDS_Shape>& a, const NCollection_List<TopoDS_Shape>& b)
+{
+  std::vector<Bnd_Box> edges;
+  for (const TopoDS_Shape& x : a)
+  {
+    ShapeIMap m;
+    TopExp::MapShapes(x, TopAbs_EDGE, m);
+    for (const TopoDS_Shape& s : m)
+    {
+      const TopoDS_Edge& e = TopoDS::Edge(s);
+      if (BRep_Tool::Degenerated(e))
+        continue;
+      const GeomAbs_CurveType t = BRepAdaptor_Curve(e).GetType();
+      if (t == GeomAbs_Line || t == GeomAbs_Circle || t == GeomAbs_Ellipse)
+        continue;
+      BRepBndLib::Add(e, edges.emplace_back(), false);
+    }
+  }
+  uint64_t n = 0;
+  for (const TopoDS_Shape& x : b)
+  {
+    ShapeIMap m;
+    if (!edges.empty())
+      TopExp::MapShapes(x, TopAbs_FACE, m);
+    for (const TopoDS_Shape& s : m)
+    {
+      const BRepAdaptor_Surface f(TopoDS::Face(s), false);
+      if (f.GetType() != GeomAbs_BSplineSurface)
+        continue;
+      const uint64_t spans = std::min<uint64_t>(64, uint64_t(f.NbUKnots() - 1) * uint64_t(f.NbVKnots() - 1));
+      Bnd_Box        box;
+      BRepBndLib::Add(s, box, false);
+      n += spans * uint64_t(std::count_if(edges.begin(), edges.end(), [&](const Bnd_Box& e) { return !e.IsOut(box); }));
+    }
+  }
+  return n;
+}
+
 template <class A> void build_cancellable(A& algo)
 {
+  if constexpr (std::is_base_of_v<BRepAlgoAPI_BooleanOperation, A>)
+    if (t_work != nullptr && t_work->all_threads)
+      work_steps(span_steps * (free_form_spans(algo.Arguments(), algo.Tools()) + free_form_spans(algo.Tools(), algo.Arguments())));
   occ::handle<CancelIndicator> pi = new CancelIndicator(t_cancel);
   algo.Build(pi->Start());
 }
