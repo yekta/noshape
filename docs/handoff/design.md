@@ -2,8 +2,11 @@
 
 ## STATE 2026-12-26 10:12 UTC (newest; wins over what follows)
 
-- **10:22, x2 (ymini2) runs**: clippy clean, 955+ tests pass, two of mine fail: `classic_menu_tests` a_short_list_of_tools..., a_long_list_of_tools... (names or
-  boxes differ from the library's list; the message comes at the run's end in x2.log). FIRST: read it, fix test or menu, then land.
+- **10:33: to land is now `fb5229bf35`** (`f65ef48dd7` + one line in os_menu.rs), not `f65ef48dd7` as written below. x2 (ymini2) ended: clippy clean, Part Studio 1456 pass, 2 fail:
+  Classic's tool lists took the theme's border (#d7d7d7 in light) instead of the library's #cccccc (#555555 in dark). Fixed; the two tests run again (x2b.log,
+  ymini2). ring6 is rebuilt from the fixed tree (unit design-ring6, ring6.log) before the replays begin; if a replay started on the old one, only the light
+  cl-tool-menus and cl-tool-menu-keys may differ: play these again. x1 (ymini) is next in its queue and has the fix.
+  For the land: `stack.sh origin/main fb5229bf35`, the last commit folded into the screens (or a seventh). `agent/design-after` = `be9824c6cb`, rebased on it.
 - **Lead 10:23, in work on `agent/design-after`**: list every place that still draws the old look in light and dark, most used first, here; then do them in that
   order with crates/ui's components, no new sizes or colours; pictures at 200 % after each group, paths to the lead. A finished replay or Mac run goes first.
   First list, from the code (own 1 px lines or shadows with no crates/ui helper near: 67 places; NOT confirmed in a picture; walk the app next):
