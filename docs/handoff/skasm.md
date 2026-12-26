@@ -1,19 +1,38 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-Updated 2026-12-26 14:42 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 07:30) is in docs/handoff/archive/skasm.md.
+Updated 2026-12-26 14:56 UTC. Read docs/DECISIONS.md first; history (all states until 12-26 07:30) is in docs/handoff/archive/skasm.md.
 
 ## Now
 
-- **State at 14:42, newer than everything below:**
-  - **P1 (agent/skasm-p1, worktree skasm-exact, clean, 4a0d9aaf4a): all crate tests green on ymini2 (14:40):** scene 705, UI 1,458 with the stall test, app 69 + 7, core 136 (first run). Clippy has not run yet, land.sh does it. **Lead 14:32: land on green tests plus spark's round 1; round 2 only confirms.** Round 1 (1618687) waits behind qa's mustA part 2; its end is "p1r 1 DONE" in spark ~/tmp/skasm/p1x/slot-1.log.
-  - **When round 1 is done:** `mkdir -p /root/tmp/skasm/p1x; rsync -a spark:tmp/skasm/p1x/r1-new spark:tmp/skasm/p1x/r1-old /root/tmp/skasm/p1x/`, then `python3 /root/tmp/skasm/p1tab.py 1` prints live / branch / main per step (for valueslow it needs live's file, only on origin/main: rebase first). Good: s124, s208, s250, 264, 278, 292, 320 select, s138, 222, 306 lost, slowplane no worse than main's, valueslow loses only after the 3, 6 and 15 s drags. Then land.sh from skasm-exact in a unit, alone, by 20:00. If s124 or s208 is lost or s138 or s222 selects: don't land, tell the lead.
-  - **b12 (agent/skasm-b12, final, on P1's last commit; NOT checked out: skasm-next holds b13):** p6 played all 274 takes: nothing worse but slowcreep, where live's takes disagree. Its one full run is **y24 on ymini**, next in line there at 14:42: source, script and list are the final state (2,003 takes in y25.lst, clippy of seven crates at the end; results v24, y24.txt), with hm1226-valueslow and live2's seven corrected scenarios (530d714945, Show constraints off) copied in. Compare: rsync the takes to /root/tmp/skasm/v24n, `cmpv.sh v24n`, `cv.py v20 v24n`. Then `git checkout agent/skasm-b12` in skasm-next, rebase on main once P1 is in, land by 23:00.
+- **State at 14:56, newer than everything below:**
+  - **P1 is QUEUED to land, alone: eb2013f8 (queued 14:53, five commits, worktree skasm-exact, branch agent/skasm-p1; clippy precheck green).** If it fails: `~/land/results/*-skasm-exact-eb2013f8*.out` on vibe2, fix, land.sh again; by 20:00.
+  - **Round 1 on spark (done 14:47), selected entities after the step, live / P1 / main:**
+
+    | take, step | live | P1 | main |
+    |---|---|---|---|
+    | holdstart t2 s124 | 1 | 1 | 1 |
+    | s138 | 0 | 0 | 0 |
+    | s208 | 1 | 1 | **0** |
+    | s222 | 0 | 0 | 0 |
+    | s250, s264, s278, s292, s320 | 1 | 1 | 1 |
+    | s306 | 0 | 0 | **1** |
+    | holdstart t2, whole take | | **228 of 228 states match** | 216 of 228 |
+    | slowplane t1, whole take | | 202 of 214, first s307 | the same (SKETCH-SLOW-DRAG-VERTICAL, fixed in b12) |
+    | valueslow t1, whole take | | 112 of 112 match | not played |
+
+  - **Round 2 (spark ticket 1620193, after qa's mustB, about 16:45; unit skasm-p1t, slot-2.log ends with "p1r 2 DONE") only confirms:** holdstart t2 s124 and s208 select, s138, s222, s306 lost; slowplane first differs at s307 on both; valueslow t2 matches. Table: rsync r2-new and r2-old from spark ~/tmp/skasm/p1x to /root/tmp/skasm/p1x, `python3 /root/tmp/skasm/p1tab.py 2`. If s124 or s208 is lost, or s138 or s222 selects: stop the land and tell the lead.
+  - **b12 (agent/skasm-b12, 2ecac792aa, NOT checked out: skasm-next holds b13):** one commit more than y24 tests, a scenario setting only (sketch-hover-glyph-states with Show constraints on). Its full run **y24 waits on ymini** (y24.txt, results skasm-keep/v24, 2,003 takes, clippy at the end). Then rsync to /root/tmp/skasm/v24n, `cmpv.sh v24n`, `cv.py v20 v24n`; rebase on main with P1 in, land by 23:00.
+  - **b13 (agent/skasm-b13, bf352c8f81, on b12, checked out in skasm-next):**
+    1. A trimmed line keeps the Symmetric with its copy: its tests green, 150 trim and mirror takes no worse than v20 (v7n; arcprofile goes on from s151 to s170).
+    2. A Dimension's second click on a plane seen edge on picks the plane, also for a line level with it (hm1224-lowlevel s539 twice; the rule against it came from a misread old take). Test `the_dimensions_second_click_on_an_edge_on_planes_trace_picks_the_plane`. **Not compiled yet: unit skasm-p8 on vibe2 runs it and 369 Dimension takes** (p8.txt; takes in ~/tmp/skasm/p1/p8/o there, compare as v8n with v20). Don't switch branches until p8 has built.
+  - **Next in b13:** arcprofile s170 (also in v20): the press on the arc's rim at (1101, 573) goes to a Tangent tile whose centre is 10 px above it, exactly on the tile's edge; live drags the arc. Show constraints was on in live, its pictures are gone. Look at `glyph_under` (part_studio/sketch.rs:978): is the 20 px box half open, as live's tile in hm-glyph-states (pixels 1411 to 1430)?
+  - **Looked through, no code:** SK28-SELECT-FOCUS (four-corners is live's one-off: 90 other corner clicks are taken; the others are single states that match at the next step); SKETCH-EDGE-REACH-HALF-PIXEL (half a pixel only); tx161-undo s33 (our redo, DECISIONS 12-14); roundval-mm s104 (the player's edges only, the app's reach agrees).
   - Chamfer drag matches in every state while dragged; left: live moves one free end 0.4 mm at the release (hm1226-chadrag--t1 s367), not fitted.
-  - **b13 (agent/skasm-b13, on b12, checked out in skasm-next, 03f429366d):** a trimmed line keeps the Symmetric with its copy (hm1224-ses-arcprofile s151). Its test waits in unit skasm-kr for a gap on vibe2 (kr.txt; log ~/tmp/skasm/sk1.log there), not run yet. kr copies skasm-next as it is then: leave b13 checked out until kr has run.
-  - **SKETCH-SECOND-LINE-END-NOT-TIED (lead 14:32, P1):** live's own recordings disagree, see the ticket. live2 plays hm1226-secondend (three ways of moving, two takes), answer in the relay file. In small steps ours ties the end; no change until live2 answers.
+  - **live2, 14:44 (hm1226-tie-perpfree t1):** a partner tied only by Perpendicular with a free end never moves in 16 pulls; the pulled line stays level, its other end keeps x and takes the new height. As in tieend; play the take against b12 once it is landed. Third line, then Parallel follow.
+  - **SKETCH-SECOND-LINE-END-NOT-TIED (lead 14:32, P1):** live's own recordings disagree, see the ticket. live2 plays hm1226-secondend (three ways of moving, two takes), answer in the relay file. In small steps ours ties the end; lead 14:48: into b12 only if the rule is small and proven by replays, otherwise b13.
   - **live2 on the 44 takes marked "Show constraints on" by date:** seven more were wrong (530d714945); 22 have no pictures left, 13 undecided (relay file). Tile margins: second takes last in live2's queue, not needed for b12; the margin run (mg, 352 takes) is done and removed from vibe2.
   - Lead 14:22: runs on vibe2 use at most 4 processes at nice 19 (p6.sh is set so). Print only differing fields: `dd.py TAKE STEP`, `cv.py OLD NEW` in /root/tmp/skasm.
-  - Units still running: skasm-p1t (spark), skasm-y24 (ymini), skasm-kr (vibe2's gap), skasm-b17 (set aside on spark). Finished: p1mr, p6, mg.
+  - Units still running: skasm-p1t (spark, round 2), skasm-y24 (ymini), skasm-p8 (vibe2), skasm-b17 (set aside on spark).
   - What is left in the player's list was gone through at 14:28: the rest are the player's limits (no part edges), last digits, or takes where live disagrees with itself (hm1223-chainarc, feel-tilted s97: no rule in the grid).
 
 - **FIRST: P1, the click lost after press, 0.4 s hold, drag (lead 13:06 to 13:44): land by 20:00 on 12-26, alone, for the 05:00 cut.** holdstart t2, live / v0.4.117 / v0.4.116: s124 and s208 selects / lost / selects; s138 and s222 lost / lost / selects; s306 lost / selects / selects.
