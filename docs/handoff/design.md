@@ -1,4 +1,16 @@
-# design: current state (2026-12-26 12:24 UTC)
+# design: current state (2026-12-26 12:43 UTC)
+
+## LOOK SWITCH (lead 12:43; branch `agent/design-switch`, worktree design-switch, on `design-screens-land`): the plan
+1. `preferences.json` gets `look` ("classic" when absent, "new", or an own theme's file name) and `mode` ("light", "dark", "system"; absent: the old `darkMode` counts).
+2. `crates/theme/src/own.rs`: reads `<config>/themes/*.toml`; each theme with its name, mode, or every fault as file, line, key, words. `extends` must lead to light or dark; numbers have limits, so none can crash.
+3. app-core `theme.rs`: one `show(look, mode)` installs any theme; `new_look()`, icons (cache per look) and the light part of a drawing follow the theme installed, not NOSHAPE_THEME, which still wins.
+4. preferences-ui: one `apply` for the page, the account menu and the agent API: palette, component library, icons, 3D scenes, every window. The mode "system" follows the window's appearance while open.
+5. Preferences > Theming: Look (New, Classic, own themes by name, a broken one with its first fault), then Light / Dark / Same as system, then Save theme as today; a link opens the themes folder with an example in it.
+6. While an own theme shows, its files are looked at twice a second off the UI thread: saved -> shown at once; a mistake -> the last good look stays and a message says which key.
+7. Tokens list themselves: `tokens!` keeps each `///` line, so key, kind, value and what it does come from one place; `docs/THEMES.md` is generated (UPDATE_DOCS=1), a test fails when it is old or a key has no words.
+8. `ui_preferences` gets `look` and `mode` and says which themes there are and what is wrong with one; e2e test, coverage.rs, AGENT_API.md.
+9. Tests: env wins, choice is kept, switch in open windows (3D view, drawing, a menu) without a restart, wrong files, live saving, doc whole. Classic unchanged except the new rows on that page.
+10. Pictures of the page and of one document in Classic, New and an own theme; land after the screens. Live has no "as the system" choice (Light and Dark only); I add it because the lead asked for it.
 
 ## STATE 2026-12-26 12:24 UTC (newest; wins over what follows)
 
