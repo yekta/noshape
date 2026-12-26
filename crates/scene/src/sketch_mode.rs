@@ -1032,6 +1032,8 @@ pub struct SketchEditor {
     moved_in_tool: bool,
     /// The point and the model vertex snapped to before the pointer's last move (`live_point_pick`).
     held_point: Option<EntityId>,
+    /// The inference is a sketch Point no curve uses.
+    on_lone_point: std::cell::Cell<bool>,
     held_vertex: Option<DVec2>,
     /// The lines the pointer was on as Line started that its first move stayed within the perpendicular reach of
     /// ([`InferenceContext::came_from`]).
@@ -2320,6 +2322,7 @@ impl SketchEditor {
             path_from: None,
             moved_in_tool: false,
             held_point: None,
+            on_lone_point: std::cell::Cell::new(false),
             held_vertex: None,
             came_from: Vec::new(),
             veered_from: Vec::new(),
@@ -2940,6 +2943,13 @@ impl SketchEditor {
     }
 
     fn infer(&self, sk: &Sketch, p: DVec2, suppress: bool) -> Option<Inference> {
+        let found = self.infer_at(sk, p, suppress);
+        let point = found.as_ref().filter(|i| snap_point(i)).and_then(|i| i.entity);
+        self.on_lone_point.set(point.is_some_and(|q| sk.kind(q) == Some(EntityKind::Point) && !sk.entity(q).is_some_and(|e| e.external) && !sk.entities().any(|e| e.point_refs().contains(&q))));
+        found
+    }
+
+    fn infer_at(&self, sk: &Sketch, p: DVec2, suppress: bool) -> Option<Inference> {
         if suppress {
             return None;
         }
@@ -4544,6 +4554,9 @@ impl SketchEditor {
                 let held_vertex = self.held_vertex.is_some_and(|q| q.distance(*position) <= self.world_per_px * 1e-3);
                 if held_point || held_vertex {
                     !held_point
+                } else if self.on_lone_point.get() {
+                    // (A Point on its own, in its reach, before the vertex, nearer or not: live2 sk1216-inf-vtx-point s86.)
+                    false
                 } else {
                     // (A vertex on the Origin ranks as the Origin: k3 s302, a line's end 3.9 px off before the block's corner
                     // on the Origin 3.1 px off.)
@@ -27998,6 +28011,22 @@ mod tests {
         click(&mut ed, &mut d, mm(0.0, 0.0));
         ed.pointer_move(&mut d, mm(25.0, 12.0), false, false);
         assert!(ed.inference.as_ref().is_some_and(|i| i.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalWith(_)))), "{:?}", ed.inference);
+    }
+
+    /// Live2 sk1216-inf-vtx-point (both takes): a Line's start jumped to 0 to 6 px beside the block's corner, a sketch Point
+    /// on its own 14.4 px off it: the corner until the Point is in reach (8.4 px), then the Point, the corner nearer or not.
+    #[test]
+    fn a_point_on_its_own_in_reach_goes_before_a_model_vertex() {
+        let vertex = noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity: 3 };
+        let corner = v(40e-3, 0.0);
+        for (off, point) in [(0.0, false), (2.0, false), (4.0, false), (6.0, true)] {
+            let (mut ed, mut d) = editor(Tool::Line);
+            ed.screen_map = Some((DVec2::ZERO, v(PX, 0.0), v(0.0, -PX)));
+            let p = d.sketch.add_point(corner + v(14.4 * PX, 0.0));
+            ed.pointer_move(&mut d, corner + v(off * PX, 0.0), false, false);
+            ed.apply_external_snap(ExternalSnap::Vertex { position: corner, reference: vertex.clone() });
+            assert_eq!((ed.external_snap.is_some(), ed.inference.as_ref().and_then(|i| i.entity) == Some(p)), (!point, point), "{off} px from the corner");
+        }
     }
 
     /// Live hm1218-snapprio k3 s302 (5.6 px/mm): a Line tool's first move half a pixel from a line's end, the block's
