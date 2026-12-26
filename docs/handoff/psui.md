@@ -30,20 +30,19 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-26 06:33)
+## NOW (12-26 07:21)
 
-**FIRST: the unsteady tooltip row (lead): cause proven, mended, tests running.**
+**The unsteady tooltip row (lead): cause proven, mended, landing. FIRST now: psui-next2's two points below.**
 - Cause (probe on ymini2, tipp.log cases 3 and 4): the TEST, not the app. The name tip stays up, but a tooltip is only noted when its view is drawn, and an unchanged view isn't drawn again. `wait_until` moves the test clock with real time, so on a slow host the last redraw comes before the row's `clear_tooltip()`, and the row reads None.
 - Mend: `forget_tooltip(cx, window)` in sketch_ui_tests.rs (clears the note and refreshes the window, as the scenario runner does), used in the 13 places of part-studio-ui that clear without moving the pointer after it (list, feedback, dialogs). Assembly, drawing, history and start tests all move the pointer after clearing or have no real wait: read, nothing to change.
-- Branch psui-tiprow in worktree psui-undo: "WIP tip probe" and the mend on top. Unit psui-tiprow, tiprow.log (ymini2): "PROBE rc" (cases 3 and 4 must now read the tip: `^P[34] +`), "FULL rc" (whole lib suite), "ALL rc" (clippy). It is still in its line.
-- When green: delete `zz_tip_probe` at the end of list_feel_tests.rs, squash both commits into one (subject as the mend's), land it alone from psui-undo as a unit, tell the lead.
+- All green on ymini2 (probe, whole part-studio-ui lib suite, clippy); probe removed, one commit on branch psui-tiprow in worktree psui-undo, landing alone since 07:21: unit psui-tipland, tipland.log ("QUEUED"). Don't switch that worktree's branch before QUEUED. When landed: tell the lead.
 
 **Running by themselves (logs in /root/psui-scratch):**
 - **psui-land1 is on main** (f3d51ae0c3 its last commit): remove ymini agents/psui-uf3 by exact name; psui-uf3 is free.
 - **psui-next2** (10 commits on the old psui-land1, no WIP; psui-next is its backup): ran on ymini, nx.log. Green: drawing-ui (with the Projected view test), scene, drawing, model-data, render, assembly-ui, app-core, part-studio-ui, style_guard. Two things to mend, then rebase onto main, run ops + drawing-ui's clippy again, land:
   1. ops `e2e::drawing_section_detail_views_and_annotations` (e2e.rs:5254): the hole table's origin [cx, cy] is where the circle stood BEFORE the break at 10-20 % of the view. By the break change the view keeps its middle (9b069951f9, crates/drawing build.rs, live hm1225-drw-breakdrag), so the circle moved on the sheet. Read, not proven: take the circle's centre from the view again after the break. The first check (param "origin") above it still holds.
   2. clippy `filter_map_bool_then` in drawing_ui_tests/feel.rs:6224 (the radial value's test): filter + map. Clippy stopped at drawing-ui's tests, so later crates may have more.
-- **all2's takes on spark**: ~/tmp/psui/a2 (a2.sh, a2.out; source ~/agents/psui-uf3/src = psui-next2: don't sync it before "A2-DONE"). Both apps are built; the first ticket waits in the slot since 05:32 behind four others. v6.lst 162 takes ("SET-DONE v6"), then pdv.lst 300 picks (notes in pdv/diff). A result is v6/ok/<name>, the log of one that differs v6/<name>.log. They decide edge reach + FLANGE, ASM-TAKES-1223, PICKS-1223, DIALOG-FIELDS-1223, TAKES-1225-SELECT.
+- **all2's takes on spark**: ~/tmp/psui/a2 (a2.sh, a2.out; source ~/agents/psui-uf3/src = psui-next2: don't sync it before "A2-DONE"). Both apps are built; the first ticket played 65 of 162 (07:11), the next waits in the slot; results not read yet. v6.lst 162 takes ("SET-DONE v6"), then pdv.lst 300 picks (notes in pdv/diff). A result is v6/ok/<name>, the log of one that differs v6/<name>.log. They decide edge reach + FLANGE, ASM-TAKES-1223, PICKS-1223, DIALOG-FIELDS-1223, TAKES-1225-SELECT.
 - **Symbol font:** two gtol takes are in v6.lst; look once at the type list's symbols in their shots.
 
 **Release notes for psui-land1 (on main):** a balloon's leader end stays where it is dropped, on an edge or inside a face. An ordinate value pulled outwards takes its chain along and lines up by its middle. A selected cutting line keeps its colours under and off the pointer. A small box selection in a Part Studio leaves edges just beyond it. A box begun as a long press loses the next click only when the press was on a part's face or a shown plane. A triad's arrow pressed before it lights is dragged, not the part under it.
