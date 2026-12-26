@@ -421,6 +421,31 @@ pub struct ReplaceSession {
     pub before: Option<Arc<AssemblyResult>>,
 }
 
+/// A mate connector's row's flyout as a mate's: its first line, its rows (only the origin type while it regenerates with
+/// Realign and Move unticked) and the note live's recorder reads, every row's label in it (live hm1224-asm-ctrlbox2 s43,
+/// two takes: "Mate connector 1" / "On entity" / "Realign" / "Move"; E15, mistake-asm-mate-connector-realign-edge s11:
+/// "Mate connector 2 has error: …" first).
+pub(crate) fn connector_flyout(c: &AsmMateConnector, error: Option<String>) -> (String, Vec<crate::assembly_flyout::FlyRow>, String) {
+    use crate::assembly_flyout::FlyRow;
+    let failed = error.is_some();
+    let mut head = error.map_or_else(|| c.name.clone(), |m| format!("{} has error: {m}", c.name));
+    if c.suppressed {
+        head.push_str(" (Suppressed)");
+    }
+    if c.hidden {
+        head.push_str(" (Hidden)");
+    }
+    let placement = if c.between.is_some() { "Between entities" } else { "On entity" };
+    let realigned = c.primary_axis.is_some() || c.secondary_axis.is_some();
+    let moved = !c.move_off && (c.translation.iter().any(Option::is_some) || c.rotation.is_some());
+    let mut rows = vec![FlyRow::Text(placement.into())];
+    if failed || realigned || moved {
+        rows.extend([FlyRow::Check("Realign".into(), realigned), FlyRow::Check("Move".into(), moved)]);
+    }
+    let note = format!("{head} {placement} Realign Move");
+    (head, rows, note)
+}
+
 impl AssemblyView {
     // ------------------------------------------------------------ assembly mate connector dialog
 
@@ -1101,15 +1126,10 @@ impl AssemblyView {
             .hover(|d| d.bg(pal.panel_hover))
             .child(svg().path(icon_path("mate-connector-assembly")).size_3p5().text_color(if failed { pal.error } else { pal.text_muted }))
             .child(div().flex_1().truncate().child(crate::ui::user_text(c.name.clone())))
-            // Live E15: "Mate connector 2 has error: Failed to resolve mate connector origin." / "On entity" / "Realign" /
-            // "Move", the flyout of a mate's row (mistake-asm-mate-connector-realign-edge s11).
-            .when_some(message.map(|m| format!("{} has error: {m}", c.name)), |d, head| {
-                use crate::assembly_flyout::FlyRow;
-                let placement = if c.between.is_some() { "Between entities" } else { "On entity" };
-                let moved = !c.move_off && (c.translation.iter().any(Option::is_some) || c.rotation.is_some());
-                let rows = vec![FlyRow::Text(placement.into()), FlyRow::Check("Realign".into(), c.primary_axis.is_some()), FlyRow::Check("Move".into(), moved)];
-                let note = format!("{head} {placement} Realign Move");
-                crate::assembly_flyout::with_mate_flyout(d.child(div().size(px(6.)).rounded_full().bg(pal.error)), head, rows, note)
+            .when(failed, |d| d.child(div().size(px(6.)).rounded_full().bg(pal.error)))
+            .when(!crate::os_menu::is_open(cx), |d| {
+                let (head, rows, note) = connector_flyout(c, message);
+                crate::assembly_flyout::with_mate_flyout(d, head, rows, note)
             })
             .child(
                 Button::new(SharedString::from(format!("amc-eye-{}", id.0)))
