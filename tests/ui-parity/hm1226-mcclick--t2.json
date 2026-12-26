@@ -1,0 +1,680 @@
+{
+ "name": "hm1226-mcclick--t2",
+ "about": "Assembly: a mate connector on a free part clicked at its origin, along its three axes, 6 to 30 px beside it, and by its row; the pointer taken away after each (own list, live2 12-26)",
+ "source": "live2 (lead 12-23 14:4x): natural sketch sessions, synthetic",
+ "area": "assembly",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "start"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Mate connector"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 500
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1700,
+     880
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "made"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   },
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "origin-hov"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "origin"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1700,
+     880
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "origin-away"
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>",
+    "dpx": [
+     0,
+     -6
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "up6-hov"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>",
+    "dpx": [
+     0,
+     -6
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "up6"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1700,
+     880
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "up6-away"
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>",
+    "dpx": [
+     0,
+     -22
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "up22-hov"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>",
+    "dpx": [
+     0,
+     -22
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "up22"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1700,
+     880
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "up22-away"
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>",
+    "dpx": [
+     0,
+     -40
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "up40-hov"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>",
+    "dpx": [
+     0,
+     -40
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "up40"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1700,
+     880
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "up40-away"
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>",
+    "dpx": [
+     -20,
+     -10
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "left22-hov"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>",
+    "dpx": [
+     -20,
+     -10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "left22"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1700,
+     880
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "left22-away"
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>",
+    "dpx": [
+     20,
+     -10
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "right22-hov"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>",
+    "dpx": [
+     20,
+     -10
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "right22"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1700,
+     880
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "right22-away"
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>",
+    "dpx": [
+     0,
+     12
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "down12-hov"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>",
+    "dpx": [
+     0,
+     12
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "down12"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1700,
+     880
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "down12-away"
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>",
+    "dpx": [
+     0,
+     30
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "shot",
+   "name": "down30-hov"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>",
+    "dpx": [
+     0,
+     30
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "down30"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1700,
+     880
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "down30-away"
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "cleared"
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Mate connector 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1700,
+     880
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "shot",
+   "name": "row"
+  }
+ ]
+}
