@@ -4451,6 +4451,20 @@ impl SketchEditor {
         }
     }
 
+    /// The level the line being drawn has with its end at `to`, whatever its inference calls it (live ue470 s102: also
+    /// perpendicular to the plumb line before it).
+    fn level_to(&self, to: DVec2) -> Option<AutoConstraint> {
+        let along = to - self.clicks.last().filter(|_| self.tool == Tool::Line)?.pos;
+        let within = self.world_per_px * 0.05;
+        if along.length() <= within {
+            return None;
+        }
+        if along.y.abs() <= within {
+            return Some(AutoConstraint::HorizontalLine);
+        }
+        (along.x.abs() <= within).then_some(AutoConstraint::VerticalLine)
+    }
+
     /// Apply a snap to model geometry when it beats the sketch inference. A point of the sketch (an end, a midpoint, a
     /// centre) beats it; a direction inference (horizontal, vertical, perpendicular) is kept where its line meets the
     /// edge near the pointer, both constraints given; otherwise the edge under the pointer wins (the user's P0 11-13:
@@ -4545,7 +4559,10 @@ impl SketchEditor {
         // COINCIDENT).
         if let ExternalSnap::Edge { position, tangent, reference, midpoint: false } = &snap
             && let Some(i) = self.inference.clone().filter(|i| matches!(i.kind, InferenceKind::AlignHorizontal | InferenceKind::AlignVertical))
-            && let Some(level) = i.constraints.iter().copied().find(|c| matches!(c, AutoConstraint::HorizontalLine | AutoConstraint::VerticalLine))
+            && let Some(level) = i.constraints.iter().copied().find(|c| matches!(c, AutoConstraint::HorizontalLine | AutoConstraint::VerticalLine)).or_else(|| {
+                // (Across the edge only: a line along it has no such level.)
+                self.level_to(i.position).filter(|c| matches!(c, AutoConstraint::HorizontalLine) == (i.kind == InferenceKind::AlignVertical))
+            })
             && let (Some((q, u)), Some(t)) = (zone_line(&i), tangent.try_normalize())
             && u.perp_dot(t).abs() < 1e-6
             && (q - *position).perp_dot(t).abs() <= self.world_per_px * 0.5
