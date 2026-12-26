@@ -4375,3 +4375,30 @@ fn a_part_split_along_its_parting_edge_keeps_that_edge_whole() {
     let counts: Vec<_> = halves.solids().iter().map(|s| [k::ShapeType::Face, k::ShapeType::Edge, k::ShapeType::Vertex].map(|t| s.count(t))).collect();
     assert_eq!(counts, [[13, 34, 24]; 2]);
 }
+
+/// c2-tpd-fillet-variable's corner cut by a round's four tools (recorded): a piece whose point lies on a tool's face is
+/// settled by its neighbour, however many threads look at the pieces and whichever ends first. At 1 and 2 threads it was
+/// declined, at 12 in 4 of 12 runs, and OCCT's cut has a face and an edge more.
+#[test]
+fn a_piece_its_neighbour_settles_is_taken_on_any_number_of_threads() {
+    let _ = k::set_working_scale(1000.0);
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/booleans");
+    let c = k::bool_corpus::load(&dir, "4ae460f724133e45").expect("the recorded cut");
+    for (threads, backwards) in [(1, false), (2, false), (12, false), (12, false), (12, false), (1, true)] {
+        let pool = rayon::ThreadPoolBuilder::new().num_threads(threads).build().unwrap();
+        noshape_brep::set_backwards(backwards);
+        let (r, why) = pool.install(|| {
+            k::set_rust_boolean_only(true);
+            let r = k::boolean(c.op, &c.objects, &c.tools, &c.opts);
+            let why = k::last_rust_decline();
+            k::set_rust_boolean_only(false);
+            (r, why)
+        });
+        noshape_brep::set_backwards(false);
+        let r = r.unwrap_or_else(|e| panic!("{threads} threads, backwards {backwards}: declined: {why} ({e})"));
+        assert!(r.shape.is_valid(), "{threads} threads");
+        assert_eq!((r.shape.count(k::ShapeType::Face), r.shape.count(k::ShapeType::Edge)), (18, 43), "{threads} threads, backwards {backwards}");
+        let v = r.shape.volume().unwrap();
+        assert!((v - c.summary.volume).abs() <= 1e-6 * c.summary.volume, "{threads} threads: volume {v} against OCCT's {}", c.summary.volume);
+    }
+}
