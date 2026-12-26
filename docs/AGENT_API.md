@@ -6287,9 +6287,9 @@ Examples:
 
 #### ui_preferences
 
-Graphics preferences (the camera menu's Graphics preferences…), the Sketch dialog's options and dark mode.
+Graphics preferences (the camera menu's Graphics preferences…), the Sketch dialog's options, the look and dark mode.
 
-The user's Graphics preferences: `graphics` without fields replies with them (ambient_occlusion 0–1, ground_shadow and soft_light 0–1: the new look's shadow and light, fov_deg 20–120, line widths in px 0.1–3, shininess 0.01–1, colors "#rrggbb", construction [dash, gap, dash, gap] px); with fields, those change and are saved (per user, for every document), as the dialog's ✓ does. render_image draws with them; with the app open (live mode) every window applies them at once. `dark_mode` turns dark mode on or off (Preferences › Theming, the account menu's View in dark mode beta), saved and applied at once with the app open. `sketch_options` are the Sketch dialog's checkboxes (show_constraints, show_expressions, show_errors; live's defaults: errors only), kept per user as accepting a sketch with them changed does: every sketch opened next shows them.
+The user's Graphics preferences: `graphics` without fields replies with them (ambient_occlusion 0–1, ground_shadow and soft_light 0–1: the new look's shadow and light, fov_deg 20–120, line widths in px 0.1–3, shininess 0.01–1, colors "#rrggbb", construction [dash, gap, dash, gap] px); with fields, those change and are saved (per user, for every document), as the dialog's ✓ does. render_image draws with them; with the app open (live mode) every window applies them at once. `dark_mode` turns dark mode on or off (Preferences › Theming, the account menu's View in dark mode beta), saved and applied at once with the app open. `look` is Preferences › Theming › Look: "classic", "new" or the file of a theme of the user's own in the themes folder (docs/THEMES.md; the reply's `themes` lists them, each with its mode or its `faults`); `mode` is "light", "dark" or "system" (as the computer is set; an own theme has its own). `sketch_options` are the Sketch dialog's checkboxes (show_constraints, show_expressions, show_errors; live's defaults: errors only), kept per user as accepting a sketch with them changed does: every sketch opened next shows them.
 
 Examples:
 
@@ -6297,12 +6297,15 @@ Examples:
 {}
 {"graphics": {"fov_deg": 60, "line_width": 1.5, "sketch_constrained": "#202020"}}
 {"sketch_options": {"show_constraints": true}}
+{"look": "new", "mode": "system"}
 ```
 
 | field | type | | description |
 |---|---|---|---|
 | `graphics` | object |  | Preferences to change, by name (see the reply). |
 | `dark_mode` | boolean |  | Dark mode on (true) or off (false). |
+| `look` | string |  | "classic", "new" or a file from the reply's `themes`. |
+| `mode` | one of `light`, `dark`, `system` |  | Light, dark or as the computer is set. |
 | `sketch_options` | object |  | The Sketch dialog's Show constraints / Show expressions / Show errors to change: `show_constraints`, `show_expressions`, `show_errors` (booleans). |
 
 #### ui_toolbar
