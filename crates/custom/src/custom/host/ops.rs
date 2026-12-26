@@ -949,7 +949,7 @@ fn blend(i: &mut Interp, a: &[Value], chamfer: bool) -> R<Value> {
             let propagate = def_bool(&def, "tangentPropagation", false);
             // Without propagation a chamfer stops at the selection and runs straight on into a tangent neighbour (live
             // G7), as the Chamfer feature's: OCCT's would run on along it.
-            let stops = chamfer && !propagate && crate::regen::features::detail::propagate_tangent(&body.shape, &edges).len() > edges.len();
+            let stops = chamfer && !propagate && crate::regen::features::detail::runs_on(&body.shape, &edges, true);
             let edges = if chamfer && propagate { crate::regen::features::detail::propagate_tangent(&body.shape, &edges) } else { edges };
             let shapes: Vec<Shape> = edges.iter().filter_map(|e| body.shape.sub_shape(ShapeType::Edge, *e).ok()).collect();
             let flipped: HashSet<usize> = overrides.iter().filter(|(b, _)| *b == bi).map(|&(_, e)| e).collect();

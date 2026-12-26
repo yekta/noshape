@@ -30,6 +30,12 @@ fn tangent_chain(shape: &k::Shape, edges: &[usize], cut_slivers: bool) -> Vec<us
     propagate(shape, edges, |links| links.cut_slivers = cut_slivers)
 }
 
+/// Whether a round or chamfer of `edges` alone would run on past them: also into an edge of the other kind leaving their
+/// end straight on, which no chain takes (c2-config-parts-screws' foot circle under the head: the thread's edge).
+pub fn runs_on(shape: &k::Shape, edges: &[usize], cut_slivers: bool) -> bool {
+    propagate(shape, edges, |links| (links.cut_slivers, links.into_other_kind) = (cut_slivers, true)).len() > edges.len()
+}
+
 /// The chain of picked faces' edges: on to the tangent edges they share a face with (live fillet-face-chain-1223: a block's
 /// corner face rounds its whole outline; live 2202 / 2227: cf-surface-pattern's ellipse stops where the next edges run
 /// between other faces).
@@ -236,6 +242,8 @@ struct TangentLinks {
     cut_slivers: bool,
     /// Only on to edges with a face in common ([`picked_faces_chain`]).
     on_a_face: bool,
+    /// Also from a convex edge into a concave one, or back, where an edge of its own kind goes straight on ([`runs_on`]).
+    into_other_kind: bool,
 }
 
 impl TangentLinks {
@@ -251,6 +259,7 @@ impl TangentLinks {
             any_convexity: true,
             cut_slivers: true,
             on_a_face: false,
+            into_other_kind: false,
         })
     }
 
@@ -278,6 +287,16 @@ impl TangentLinks {
 
     fn share_a_face(&self, a: usize, b: usize) -> bool {
         self.edge_faces.get(a).zip(self.edge_faces.get(b)).is_some_and(|(fa, fb)| fa.iter().any(|f| fb.contains(f)))
+    }
+
+    /// An edge between two pieces of one cylinder, plane or the like (a boss's wall and the plate's round end below it):
+    /// live has one face there and no edge, so no chain runs along it.
+    fn within_a_surface(&self, ei: usize) -> bool {
+        let Some([a, b]) = self.edge_faces.get(ei).map(Vec::as_slice) else { return false };
+        let (Some(a), Some(b)) = (self.faces.get(*a as usize), self.faces.get(*b as usize)) else { return false };
+        self.convexity(ei) == 0
+            && matches!(a.face_surface(), Ok(k::Surface::Plane(_) | k::Surface::Cylinder { .. } | k::Surface::Cone { .. } | k::Surface::Sphere { .. } | k::Surface::Torus { .. }))
+            && crate::regen::context::same_surface(a, b)
     }
 
     /// A convex and a concave edge of one face: folded back on each other at a vertex, the face between them a sliver.
@@ -310,6 +329,7 @@ impl TangentLinks {
         for v in e.vertices() {
             let Some(vi) = self.shape.index_of(&v, ShapeType::Vertex) else { continue };
             let Ok(p) = self.vertices[vi].vertex_point() else { continue };
+            let found = out.len();
             for &o in self.vertex_edges.get(vi).map(|x| x.as_slice()).unwrap_or(&[]) {
                 let o = o as usize;
                 // (A fillet's chain: only edges between two faces, not one a face runs on both sides of.)
@@ -320,9 +340,18 @@ impl TangentLinks {
                     && let Some(x) = self.edges.get(o)
                     && leaving(e, p).iter().any(|t1| leaving(x, p).iter().any(|t2| t1.dot(*t2) < -0.9998 || (t1.dot(*t2) > 0.9998 && !self.sliver(ei, o))))
                     && (self.any_convexity || self.convexity(ei) * self.convexity(o) >= 0)
+                    && !self.within_a_surface(o)
                 {
                     out.push(o);
                 }
+            }
+            // (Where an edge of its own kind goes straight on, not into one of the other kind as well: a plate's side
+            // touching a boss runs on along the side, never into the boss's foot arc, live hm1226-boss-edges.)
+            let c = self.convexity(ei);
+            let onward = |o: usize| self.edges.get(o).is_some_and(|x| leaving(e, p).iter().any(|t1| leaving(x, p).iter().any(|t2| t1.dot(*t2) < -0.9998)));
+            if !self.into_other_kind && c != 0 && out[found..].iter().any(|&o| self.convexity(o) == c && onward(o)) {
+                let at = out.split_off(found);
+                out.extend(at.into_iter().filter(|&o| self.convexity(o) != -c));
             }
         }
         out
@@ -1278,7 +1307,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             short.extend(edges.iter().filter(|&&e| !short.contains(&e)).copied().collect::<Vec<_>>());
             short.sort_unstable();
             // (Running on over folds: the arc's ends meet the rounds' edges tangent and folded back.)
-            if tangent_chain(&body.shape, &short, false).len() > short.len()
+            if runs_on(&body.shape, &short, false)
                 && !curved_edge_left_open(&body.shape, &short, false)
                 && super::blend_section::stopped_concave_arc_round(ev, bi, &short, radius).unwrap_or(false)
             {
@@ -1301,7 +1330,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         chain.extend(edges.iter().filter(|&&e| !chain.contains(&e)).copied().collect::<Vec<_>>());
         chain.sort_unstable();
         // The selection stops where its edges run on tangentially into edges left out.
-        let stops = tangent_chain(&body.shape, &chain, cut_slivers).len() > chain.len();
+        let stops = runs_on(&body.shape, &chain, cut_slivers);
         // Live 1796: Width control takes one unbranched chain of edges per part (open or closed); a corner of three
         // edges, two separate edges or a box's 12 fail.
         if width && !single_chain(&body.shape, &chain) {
@@ -1342,6 +1371,10 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         if special.is_none() && !width && !ev.bool("allowEdgeOverflow") && overflows(&body.shape, &edges, radius) {
             let spec = super::blend_section::BlendSpec { cliff: true, ..unpropagated(radius) };
             super::blend_section::section_blend(ev, bi, &edges, &spec)?;
+            continue;
+        }
+        // Beside a boss's wall the side is tangent to: the round stops at that wall, where OCCT's runs on into the boss.
+        if !width && !super::wall_touch::touched_walls(&body.shape, &chain).is_empty() && super::blend_section::section_blend(ev, bi, &chain, &unpropagated(radius)).is_ok() {
             continue;
         }
         if stops {
@@ -2240,7 +2273,7 @@ fn chamfer_in(ev: &mut EvalCtx) -> FResult<()> {
     for (bi, edges) in groups.into_iter().rev() {
         let body = ev.ctx.bodies[bi].clone();
         let propagate = ev.bool("tangentPropagation");
-        let stops = !propagate && propagate_tangent(&body.shape, &edges).len() > edges.len();
+        let stops = !propagate && runs_on(&body.shape, &edges, true);
         let edges = if propagate { propagate_tangent(&body.shape, &edges) } else { edges };
         // A picked cylinder's seam (a solid's edge on one face) is no edge of Onshape's: Parasolid's faces have none.
         let adjacency = body.shape.edge_faces()?;
