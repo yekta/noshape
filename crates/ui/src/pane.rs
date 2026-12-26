@@ -426,13 +426,12 @@ pub fn key_chip<E: Styled>(key: E) -> E {
     key_fill(key).flex().items_center().justify_center().h(height).min_w(height).py(px(0.)).border_color(gpui_kit::transparent_black())
 }
 
-/// The bar over a pane's table or section: its name and its buttons.
-pub fn pane_head<E: Styled>(bar: E) -> E {
+/// The bar over a pane's table or section: its name and its buttons, over a line that ends short of the pane's edges.
+pub fn pane_head<E: Styled + ParentElement>(bar: E) -> E {
     if !floating() {
         return bar;
     }
-    let line = px(t().size.border);
-    bar.bg(gpui_kit::transparent_black()).shadow(Vec::new()).border(px(0.)).border_b(line).border_color(paint(t().border.subtle))
+    line_under(bar.bg(gpui_kit::transparent_black()).shadow(Vec::new()).border(px(0.)))
 }
 
 /// A panel along the window's right edge: a card with the other cards' margin, without a line.
