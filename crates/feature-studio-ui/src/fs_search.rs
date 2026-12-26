@@ -429,7 +429,7 @@ impl Render for FsSearchPane {
         // In the new look a narrow window shares its room between the fields.
         let side_field = |width: f32| if noshape_ui::floating() { div().flex_1().min_w_0().max_w(px(width)) } else { div().w(px(width)).flex_none() };
         let row1 = h_flex()
-            .h(px(42.))
+            .h(noshape_ui::lg(42.))
             .px(noshape_ui::room(8.))
             .joined()
             .gap(noshape_ui::room(8.))

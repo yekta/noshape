@@ -1648,7 +1648,7 @@ impl Render for HistoryPanel {
                     // A protected workspace's chip starts with a lock (live wp-929).
                     RowKind::Workspace(b) => h_flex().child(
                         h_flex()
-                            .gap(noshape_ui::room(2.))
+                            .gap(px(noshape_ui::icon_gap(2.)))
                             .px(noshape_ui::room(3.))
                             .rounded(px(noshape_ui::t().radius.control))
                             .border_1()

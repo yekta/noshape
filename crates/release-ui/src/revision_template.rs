@@ -214,7 +214,7 @@ impl Render for TemplateEditor {
         let add = div().ml(noshape_ui::room(20.)).id("rt-add-column").tooltip(crate::ui::tooltip("Add columns to the template")).child(
             Button::new("rt-add-column-btn")
                 .child(crate::os_ui::opens_menu("Add column", 4., crate::ui::menu_arrow("drawing-tool-caret", 10., pal.text)).text_size(noshape_ui::text_step(13.)))
-                .h(px(22.))
+                .h(noshape_ui::sm(22.))
                 .px(noshape_ui::room(10.))
                 .rounded(px(noshape_ui::t().radius.control))
                 .border_1()

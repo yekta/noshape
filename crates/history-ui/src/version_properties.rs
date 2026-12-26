@@ -329,7 +329,7 @@ impl ItemProperties {
             .id((id, ix))
             .map(|d| crate::ui_script::mark(d, || row_mark))
             .w_full()
-            .h(px(55.))
+            .h(noshape_ui::xl(55.))
             .flex_none()
             .pl(px(12. + indent))
             .pr(noshape_ui::room(8.))

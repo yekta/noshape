@@ -924,3 +924,42 @@ fn the_toolbar_fits_the_smallest_window(cx: &mut TestAppContext) {
     let (monitor, place) = (wide.debug_bounds("fs-monitor").unwrap(), wide.debug_bounds("fs-line-column").unwrap());
     assert!(monitor.size.width > px(60.) && place.size.width > px(70.), "the names come back in a wide window: {monitor:?} {place:?}");
 }
+
+/// Every item of a Feature Studio and what its tools open has one of the five sizes, at rest and under the pointer (docs/DESIGN.md).
+#[gpui::test]
+fn every_box_of_a_feature_studio_stands_on_the_scale(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_a_feature_studio_stands_on_the_scale", crate::theme::set_dark).is_some() {
+        return;
+    }
+    cx.update(gpui_kit::init);
+    let dir = noshape_ui_test_support::test_dir("noshape-ui-fs-scale");
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("ui.noshape");
+    let _ = std::fs::remove_file(&path);
+    {
+        let mut ctx = noshape_ops::Ctx::new();
+        for (tool, args) in [("document_create", serde_json::json!({ "path": path.to_str().unwrap() })), ("tab_create", serde_json::json!({ "kind": "featurestudio" }))] {
+            noshape_ops::registry::run(&mut ctx, noshape_ops::registry::by_tool_name(tool).unwrap(), &args).unwrap_or_else(|e| panic!("{tool}: {e:?}"));
+        }
+    }
+    let session = crate::session::Session::open(&path).unwrap();
+    let tab = session.doc.tabs.iter().find(|t| matches!(t.content, noshape_model::TabContent::FeatureStudio(_))).unwrap().id;
+    let window = cx.update(|cx| {
+        let doc = cx.new(|_| DocModel::new(session));
+        let bounds = Bounds { origin: Point::default(), size: size(px(1600.), px(900.)) };
+        let options = WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() };
+        let open = |window: &mut Window, cx: &mut gpui_kit::App| {
+            let v = cx.new(|cx| FeatureStudioView::new(doc, tab, window, cx));
+            cx.new(|_| Workspace(v))
+        };
+        gpui_kit::open_window(options, cx, open).unwrap().0
+    });
+    // The app gives the library's menus our look at its start.
+    cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
+    draw(cx, window);
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap);
+    ruler.measure(cx, window, "the studio");
+    ruler.measure_hovered(cx, window, "hovered", draw);
+    ruler.measure_tools(cx, window, draw);
+    ruler.assert_on_scale();
+}

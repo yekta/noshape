@@ -530,7 +530,7 @@ impl Render for AddItemsDialog {
                     tree = tree.child(
                         h_flex()
                             .id(SharedString::from(format!("add-ps-{}", tab.0)))
-                            .h(px(42.))
+                            .h(noshape_ui::lg(42.))
                             .pl(noshape_ui::room(4.))
                             .gap(noshape_ui::room(14.))
                             .cursor_pointer()
@@ -563,7 +563,7 @@ impl Render for AddItemsDialog {
                                         let selector = format!("add-part {}", it.name);
                                         move || selector
                                     })
-                                    .h(px(42.))
+                                    .h(noshape_ui::lg(42.))
                                     .pl(px(34.))
                                     .gap(noshape_ui::room(4.))
                                     .cursor_pointer()
@@ -583,7 +583,7 @@ impl Render for AddItemsDialog {
                         h_flex()
                             .map(|d| crate::ui_script::mark(d, move || format!("checkbox:{name}")))
                             .id(SharedString::from(format!("add-tab-{}", tab.0)))
-                            .h(px(42.))
+                            .h(noshape_ui::lg(42.))
                             .pl(px(34.))
                             .gap(noshape_ui::room(4.))
                             .cursor_pointer()
@@ -607,7 +607,7 @@ impl Render for AddItemsDialog {
             h_flex()
                 .id(SharedString::from(format!("add-picked-{k}")))
                 .w(px(300.))
-                .h(px(42.))
+                .h(noshape_ui::lg(42.))
                 .pr(noshape_ui::room(12.))
                 .gap(noshape_ui::room(4.))
                 .map(|d| noshape_ui::pane_line(d, true, false, [blue, blue]))
@@ -1692,8 +1692,8 @@ impl ReleaseDialog {
             h_flex()
                 .gap(noshape_ui::room(4.))
                 .px(noshape_ui::room(6.))
-                .h(px(22.))
-                .rounded(px(11.))
+                .h(noshape_ui::sm(22.))
+                .rounded(px(if noshape_ui::floating() { noshape_ui::t().size.sm.radius } else { 11. }))
                 .bg(gpui_kit::rgb(0xe6eef7))
                 .text_size(noshape_ui::text_step(13.))
                 .child(n.clone())
@@ -2238,7 +2238,7 @@ impl Render for ReleaseDialog {
             // A configured item's name reads plainly; its configuration is in the name's tooltip (live release-gaps-1118).
             let config_tip = noshape_ops::release::config_tooltip(&self.doc.read(cx).session, &row.item);
             let main = h_flex()
-                .h(px(46.))
+                .h(noshape_ui::lg(46.))
                 .flex_none()
                 .text_size(noshape_ui::text_step(14.))
                 .text_color(pal.text)
@@ -3256,7 +3256,7 @@ impl Render for ReleaseDraftsPanel {
             .map(noshape_ui::side_body)
             .child(
                 h_flex()
-                    .h(px(37.))
+                    .h(noshape_ui::lg(37.))
                     .flex_none()
                     .pl(noshape_ui::room(5.))
                     .pr(noshape_ui::room(6.))

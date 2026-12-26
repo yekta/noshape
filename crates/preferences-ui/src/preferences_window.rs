@@ -769,7 +769,7 @@ impl PreferencesView {
         h_flex()
             .id(SharedString::from(format!("kb-{}", e.id)))
             .group(group.clone())
-            .h(px(if key.is_some() { 37. } else { 35. }))
+            .h(noshape_ui::md(if key.is_some() { 37. } else { 35. }))
             .flex_none()
             .child(h_flex().w(px(179.)).flex_none().justify_end().gap(noshape_ui::room(4.)).children(chips))
             .child(div().ml(noshape_ui::room(13.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(e.name))

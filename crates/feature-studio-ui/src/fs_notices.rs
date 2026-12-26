@@ -150,7 +150,7 @@ impl FsNoticesPanel {
             h_flex()
                 .id(SharedString::from(format!("{id}-row")))
                 .map(|d| crate::ui_script::mark(d, || mark))
-                .h(px(22.))
+                .h(noshape_ui::sm(22.))
                 .cursor_pointer()
                 .map(|d| noshape_ui::pane_line(d, picked, true, [rgb(0xddeeff), rgb(0xf5f5f5)]))
                 .child(div().w(px(38.)).flex_none().pl(noshape_ui::room(23.)).child(crate::ui::fold_arrow(open, os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 10., pal.text))))
@@ -172,7 +172,7 @@ impl FsNoticesPanel {
             let std = matches!(link, StackLink::Std(..));
             let row = h_flex()
                 .id(SharedString::from(format!("{id}-{k}")))
-                .h(px(22.))
+                .h(noshape_ui::sm(22.))
                 .pl(px(if std { 50. } else { 66. }))
                 .cursor_pointer()
                 .map(|d| noshape_ui::pane_line(d, false, true, [rgb(0xf5f5f5); 2]))
@@ -209,7 +209,7 @@ impl FsNoticesPanel {
         let mark = format!("button:Monitor:{name}");
         h_flex()
             .id(SharedString::from(format!("fsn-h-{id}")))
-            .h(px(41.))
+            .h(noshape_ui::lg(41.))
             .px(px(4. + edge()))
             .joined()
             .gap(noshape_ui::room(6.))
@@ -444,7 +444,7 @@ impl Render for FsNoticesPanel {
             .when(noshape_ui::floating(), |d| noshape_ui::studio_sheet(d.border_t_0()).p(px(0.)).mb(px(noshape_ui::t().shell.side)))
             .child(
                 h_flex()
-                    .h(px(41.))
+                    .h(noshape_ui::lg(41.))
                     .flex_none()
                     .pl(px(4. + edge()))
                     .pr(px(if noshape_ui::floating() { 4. + edge() } else { 8. }))

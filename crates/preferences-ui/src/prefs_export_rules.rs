@@ -61,7 +61,7 @@ impl Render for ExportRulesPrefsView {
                 let (v1, v2) = (view.clone(), view.clone());
                 table = table.child(
                     h_flex()
-                        .h(px(44.))
+                        .h(noshape_ui::lg(44.))
                         .border_b_1()
                         .border_color(rgb(0xdee2e6))
                         .map(noshape_ui::page_line)
@@ -187,7 +187,7 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
             .font_family(mono.clone())
             .text_size(noshape_ui::text_step(12.))
             .child(div().absolute().top_0().bottom_0().left(px(17.)).right(px(6.)).flex().items_center().overflow_hidden().whitespace_nowrap().text_color(pal.text).child(overlay))
-            .child(Input::new(&conv).appearance(false).text_color(gpui_kit::transparent_black()).font_family(mono).text_size(noshape_ui::text_step(12.)).pl(noshape_ui::room(16.)).h(px(38.)));
+            .child(Input::new(&conv).appearance(false).text_color(gpui_kit::transparent_black()).font_family(mono).text_size(noshape_ui::text_step(12.)).pl(noshape_ui::room(16.)).h(noshape_ui::md(38.)));
         // The completion list under the field.
         let candidates = completions(&text, conv.read(cx).cursor(), scope);
         let list = complete.filter(|_| !candidates.is_empty()).map(|sel| {
@@ -198,7 +198,7 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
                 col = col.child(
                     h_flex()
                         .id(("er-c", k))
-                        .h(px(22.))
+                        .h(noshape_ui::sm(22.))
                         .px(noshape_ui::room(6.))
                         .cursor_pointer()
                         .when(k == sel, |d| d.bg(if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().state.selected) } else { rgb(0xcad6fa).into() }))

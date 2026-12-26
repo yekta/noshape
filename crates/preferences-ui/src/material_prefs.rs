@@ -79,7 +79,7 @@ impl Render for MaterialLibrariesView {
         // the cells line up with their titles at every width.
         let action = || h_flex().flex_none().w(px(90.));
         // Live (prefs/1919): rows 42 px, the text 43 px under the header's.
-        let row = |name: String, document: String, owner: String, button: Stateful<Div>| h_flex().h(px(42.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(noshape_ui::page_label).child(cell(name)).child(cell(document)).child(cell(owner)).child(div().flex_1()).child(action().justify_end().child(button));
+        let row = |name: String, document: String, owner: String, button: Stateful<Div>| h_flex().h(noshape_ui::lg(42.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(noshape_ui::page_label).child(cell(name)).child(cell(document)).child(cell(owner)).child(div().flex_1()).child(action().justify_end().child(button));
         let mut lib_rows: Vec<AnyElement> = Vec::new();
         if crate::material_libraries::onshape_listed() {
             let b = remove("matlib-remove-onshape".into(), "Noshape Material Library", cx, Box::new(|| crate::material_libraries::set_onshape_listed(false)));

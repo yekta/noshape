@@ -1,7 +1,7 @@
 //! The documents page's interaction feel through the real pointer and keys (docs/parity/interaction-feel.md
 //! "Documents page and tabs"; live2 feel/documents.json).
 
-use super::{DocEntry, Source, StartView, ViewMode};
+use super::{DocEntry, DocPanel, Source, StartView, ViewMode};
 use gpui_kit::{AnyWindowHandle, AppContext as _, Bounds, Entity, Modifiers, MouseButton, Pixels, Point, TestAppContext, VisualTestContext, WindowBounds, WindowOptions, point, px, size};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -540,7 +540,7 @@ fn a_rows_preview_is_whole(cx: &mut TestAppContext) {
     draw(cx, w);
     draw(cx, w);
     let (picture, place) = (bounds(cx, w, "doc-picture:A"), bounds(cx, w, "doc-thumb:A"));
-    assert_eq!((picture.size, picture.origin), (size(px(64.), px(36.)), place.origin), "{picture:?} in {place:?}");
+    assert_eq!((picture.size, picture.origin), (size(px(64.), px(noshape_ui::t().size.md.height)), place.origin), "{picture:?} in {place:?}");
 }
 
 /// In the smallest window the search box gives way: the bell, help and account menus stay inside. The shortcut sheet's
@@ -636,4 +636,67 @@ fn a_menu_stands_under_its_button_or_above_it(cx: &mut TestAppContext) {
             VisualTestContext::from_window(w, cx).simulate_keystrokes("escape");
         }
     });
+}
+
+/// Every item of the Documents page, as a list and as tiles, and of its menus has one of the five sizes, at rest and under the pointer (docs/DESIGN.md).
+#[gpui::test]
+fn every_box_of_the_documents_page_stands_on_the_scale(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_the_documents_page_stands_on_the_scale", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let (window, view) = page(cx, "on-scale");
+    // The app gives the library's menus our look at its start.
+    cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap);
+    for (mode, what) in [(ViewMode::List, "list"), (ViewMode::Grid, "tiles")] {
+        cx.update(|cx| view.update(cx, |v, cx| {
+            v.view = mode;
+            v.refresh_body(cx);
+        }));
+        draw(cx, window);
+        draw(cx, window);
+        ruler.measure(cx, window, what);
+        ruler.measure_hovered(cx, window, &format!("{what}, hovered"), draw);
+        ruler.measure_menus(cx, window, draw);
+    }
+    for panel in [DocPanel::Details, DocPanel::Versions, DocPanel::Properties, DocPanel::Notes] {
+        cx.update(|cx| view.update(cx, |v, cx| {
+            (v.view, v.panel) = (ViewMode::List, Some(panel));
+            v.refresh_body(cx);
+        }));
+        draw(cx, window);
+        let row = row_at(cx, window, "A");
+        click(cx, window, row, Modifiers::none());
+        ruler.measure(cx, window, &format!("{panel:?}"));
+        ruler.measure_hovered(cx, window, &format!("{panel:?}, hovered"), draw);
+    }
+    ruler.assert_on_scale();
+}
+
+/// Every item of Preferences' pages has one of the five sizes, at rest and under the pointer (docs/DESIGN.md).
+#[gpui::test]
+fn every_box_of_preferences_stands_on_the_scale(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_preferences_stands_on_the_scale", crate::theme::set_dark).is_some() {
+        return;
+    }
+    use crate::preferences_window::{Page, show};
+    cx.update(gpui_kit::init);
+    noshape_preferences_ui::preferences_hooks::register(noshape_preferences_ui::preferences_hooks::Hooks {
+        part_studio_toolbar_tools: || vec![("extrude".into(), "Extrude".into(), "icons/extrude.svg".into())],
+        sketch_prefs_rows: || vec![("line".into(), "Line", "icons/line.svg".into())],
+        default_sketch_shortcut_names: || vec!["Line"],
+        refresh_start_window: |_| {},
+        apply_kit_theme: |_| {},
+    });
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap);
+    for page in [Page::Profile, Page::Preferences] {
+        cx.update(|cx| show(page, cx));
+        let window = *cx.windows().first().expect("its window");
+        // The whole page at once.
+        VisualTestContext::from_window(window, cx).simulate_resize(size(px(1280.), px(9000.)));
+        draw(cx, window);
+        ruler.measure(cx, window, &format!("{page:?}"));
+        ruler.measure_hovered(cx, window, &format!("{page:?}, hovered"), draw);
+    }
+    ruler.assert_on_scale();
 }

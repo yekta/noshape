@@ -644,3 +644,22 @@ fn a_sweep_over_the_versions_leaves_only_the_resting_ones_tooltip(cx: &mut TestA
     };
     noshape_ui_test_support::tips::sweep(cx, window, &stops, point(px(900.), px(700.)), &read);
 }
+
+/// Every item of the history panel, its page and their menus has one of the five sizes, at rest and under the pointer (docs/DESIGN.md).
+#[gpui::test]
+fn every_box_of_the_history_stands_on_the_scale(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_the_history_stands_on_the_scale", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap);
+    for page in [false, true] {
+        let what = if page { "page" } else { "panel" };
+        let (window, _, _) = history_view(cx, &format!("on-scale-{what}"), 1, ["V1", "V2"], page);
+    // The app gives the library's menus our look at its start.
+    cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
+        ruler.measure(cx, window, what);
+        ruler.measure_hovered(cx, window, &format!("{what}, hovered"), draw);
+        ruler.measure_menus(cx, window, draw);
+    }
+    ruler.assert_on_scale();
+}

@@ -279,7 +279,9 @@ impl Default for Prefs {
 }
 
 /// A documents list row's height.
-const DOC_ROW_H: f32 = 42.;
+fn doc_row_h() -> f32 {
+    noshape_ui::lg(42.).into()
+}
 
 /// The first row's top and the visible part of the window around the list (window y, px), at the last paint.
 #[derive(Clone, Copy)]
@@ -296,7 +298,7 @@ fn rows_on_screen(clip: Option<RowsClip>) -> (usize, usize) {
 
 /// The rows (by index) within `margin` px of the visible part of the list.
 fn rows_within(clip: Option<RowsClip>, margin: f32) -> (usize, usize) {
-    rows_of(clip, margin, DOC_ROW_H)
+    rows_of(clip, margin, doc_row_h())
 }
 
 /// [`rows_within`] for rows `row_h` px high.
@@ -968,8 +970,8 @@ impl StartView {
         let view = cx.entity();
         let heading = |label: String| h_flex().h(px(32.)).gap(px(8.)).text_size(px(17.33)).font_weight(FontWeight::SEMIBOLD).text_color(pal.text).map(noshape_ui::page_section_name).child(crate::ui::fold_arrow(true, os::glyph(os::GLYPH_CHEVRON_DOWN, 12., pal.text))).child(label);
         // Only the rows in sight are built (2,000 selected took ~15 ms of layout a frame); the others are one spacer.
-        const SEL_ROW_H: f32 = 36.;
-        let built = rows_of(self.sel_clip.get(), 100., SEL_ROW_H);
+        let sel_row_h = f32::from(noshape_ui::md(36.));
+        let built = rows_of(self.sel_clip.get(), 100., sel_row_h);
         let probe = {
             let clip = self.sel_clip.clone();
             let panel = self.panel_slice.as_ref().map(|p| p.entity_id());
@@ -978,7 +980,7 @@ impl StartView {
                     let mask = window.content_mask().bounds;
                     let now = RowsClip { top: f32::from(b.top()), clip: (f32::from(mask.top()), f32::from(mask.bottom())) };
                     clip.set(Some(now));
-                    let seen = rows_of(Some(now), 0., SEL_ROW_H);
+                    let seen = rows_of(Some(now), 0., sel_row_h);
                     if seen.0 < built.0 || seen.1 > built.1 {
                         if let Some(panel) = panel {
                             cx.notify(panel);
@@ -991,7 +993,7 @@ impl StartView {
             .w_full()
             .h(px(0.))
         };
-        let spacer = |n: usize| div().h(px(SEL_ROW_H * n as f32)).flex_none().into_any_element();
+        let spacer = |n: usize| div().h(px(sel_row_h * n as f32)).flex_none().into_any_element();
         let mut list: Vec<AnyElement> = vec![probe.into_any_element()];
         let mut skipped = 0;
         for (i, item) in items.iter().enumerate() {
@@ -1038,9 +1040,9 @@ impl StartView {
         let pal = p();
         let (v, p1) = (view.clone(), path.clone());
         h_flex()
-            .h(px(36.))
+            .h(noshape_ui::md(36.))
             .px(px(10.))
-            .gap(px(8.))
+            .gap(px(noshape_ui::icon_gap(8.)))
             .when(i > 0, |d| d.border_t_1().border_color(noshape_ui::rule(rgb(0xcccccc))))
             .text_size(px(14.))
             .text_color(pal.text)
@@ -1601,7 +1603,7 @@ impl StartView {
         let pal = p();
         div().mt(px(14.)).ml(px(10.)).py(px(6.)).px(px(22.)).border_1().border_color(rgb(0xcccccc)).rounded(noshape_ui::corner(0.)).map(noshape_ui::page_frame).children(items.iter().map(|(_, name, folder)| {
             h_flex()
-                .gap(px(8.))
+                .gap(px(noshape_ui::icon_gap(8.)))
                 .text_size(px(14.))
                 .text_color(pal.text)
                 .child(os::page_icon(if *folder { os::GLYPH_FOLDER } else { os::GLYPH_DOCUMENT }, 18., pal.text, cx))
@@ -2053,7 +2055,7 @@ impl StartView {
             div().mx(px(15.)).mt(px(20.)).mb(px(5.)).child(os::search_field(
                 search,
                 div()
-                    .h(px(30.))
+                    .h(noshape_ui::md(30.))
                     .rounded(px(noshape_ui::t().radius.control))
                     .border_1()
                     .border_color(rgb(0xaaaaaa))
@@ -2083,8 +2085,8 @@ impl StartView {
         col.child(
             h_flex()
                 .id("label-create")
-                .h(px(31.))
-                .gap(px(6.))
+                .h(noshape_ui::md(31.))
+                .gap(px(noshape_ui::icon_gap(6.)))
                 .pl(px(20.))
                 .map(noshape_ui::start_panel_section)
                 .cursor_pointer()
@@ -2392,6 +2394,10 @@ impl StartView {
                 )
                 .child({
                     let toggle = |id: &'static str, icon: &'static str, on: bool, tip: &'static str, cx: &mut Context<Self>| {
+                        let icon = crate::assets::icon(icon, 20., cx);
+                        if noshape_ui::floating() {
+                            return noshape_ui::icon_toggle(id, icon, on).tooltip(crate::ui::tooltip(tip));
+                        }
                         div()
                             .id(id)
                             .size(px(30.))
@@ -2403,7 +2409,7 @@ impl StartView {
                             .when(on, |d| d.bg(rgb(0xeaeaea)))
                             .when(!on, |d| d.hover(|d| d.bg(rgb(0xeaeaea))))
                             .tooltip(crate::ui::tooltip(tip))
-                            .child(crate::assets::icon(icon, 20., cx))
+                            .child(icon)
                     };
                     h_flex()
                         .px(px(12.))
@@ -2530,7 +2536,7 @@ impl StartView {
                         });
                         out.push(h_flex()
                             .id(SharedString::from(format!("vh-row-{i}")))
-                            .min_h(px(50.))
+                            .min_h(noshape_ui::xl(50.))
                             .items_stretch()
                             .text_size(px(14.))
                             .text_color(pal.text_muted)
@@ -3369,7 +3375,7 @@ impl StartView {
                         .child(
                             // Caption, and the view buttons at the right (live documents/69).
                             h_flex()
-                                .h(px(36.))
+                                .h(noshape_ui::lg(36.))
                                 .flex_none()
                                 .pr(px(20.))
                                 .child(
@@ -3486,7 +3492,7 @@ impl StartView {
             rows = rows.child(
                 h_flex()
                     .id(("folder-row", i))
-                    .h(px(42.))
+                    .h(noshape_ui::lg(42.))
                     .map(|r| noshape_ui::start_row(r, selected))
                     .child(h_flex().w(px(350.)).flex_none().pl(px(16.)).gap(px(noshape_ui::icon_gap(10.))).child(os::page_icon(self.folder_glyph(f), 20., pal.text, cx)).child(div().min_w_0().truncate().child(crate::ui::user_text(name))))
                     .child(div().w(px(200.)).flex_none().pl(px(16.)).child(lib::format_onshape_time(modified)))
@@ -3573,7 +3579,7 @@ impl StartView {
                 .child(
                     h_flex()
                         .id("recent-caption")
-                        .h(px(36.))
+                        .h(noshape_ui::lg(36.))
                         .pl(px(23.))
                         .gap(px(noshape_ui::icon_gap(7.)))
                         .cursor_pointer()
@@ -3675,7 +3681,7 @@ impl StartView {
             .debug_selector(|| format!("doc-thumb:{}", d.name))
             .relative()
             .flex_none()
-            .child(self.thumbnail(d, 64.0, 36.0, PIN_ROW, on, cx))
+            .child(self.thumbnail(d, 64.0, noshape_ui::md(36.).into(), PIN_ROW, on, cx))
             .child(canvas(move |b, _, _| a2.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
             .tooltip(move |_, cx| {
                 let (img, anchor) = (img.clone(), anchor.get());
@@ -4075,7 +4081,7 @@ impl StartView {
                     .id(SharedString::from(format!("hit-{ix}")))
                     .group(PIN_ROW)
                     .relative()
-                    .h(px(42.))
+                    .h(noshape_ui::lg(42.))
                     .flex_none()
                     .map(|r| noshape_ui::start_row(r, false))
                     .child(Pins::room(pins.left_w))
@@ -4086,7 +4092,7 @@ impl StartView {
                             .pl(px(16.))
                             .pr(px(15.))
                             .gap(px(8.))
-                            .child(self.thumbnail(d, 64.0, 36.0, PIN_ROW, false, cx))
+                            .child(self.thumbnail(d, 64.0, noshape_ui::md(36.).into(), PIN_ROW, false, cx))
                             .child(div().flex_none().child(crate::assets::icon(icon, 16., cx)))
                             .child(name)
                             .child(h_flex().flex_none().gap(px(noshape_ui::icon_gap(1.))).text_size(px(11.)).text_color(pal.text).child(os::page_icon(os::GLYPH_WORKSPACE, 14., pal.text, cx)).child(crate::ui::user_text(h.at.clone())))
@@ -4169,7 +4175,7 @@ impl StartView {
                     continue;
                 }
                 if skipped > 0 {
-                    rows.push(div().h(px(DOC_ROW_H * skipped as f32)).flex_none().into_any_element());
+                    rows.push(div().h(px(doc_row_h() * skipped as f32)).flex_none().into_any_element());
                     skipped = 0;
                 }
                 rows.push({
@@ -4213,7 +4219,7 @@ impl StartView {
                             }
                         })
                     })
-                    .h(px(DOC_ROW_H))
+                    .h(px(doc_row_h()))
                     .flex_none()
                     .map(|r| noshape_ui::start_row(r, selected))
                     // Dragged: faded in place (live docs-f2-onto-document-row).
@@ -4313,7 +4319,7 @@ impl StartView {
                 });
             }
             if skipped > 0 {
-                rows.push(div().h(px(DOC_ROW_H * skipped as f32)).flex_none().into_any_element());
+                rows.push(div().h(px(doc_row_h() * skipped as f32)).flex_none().into_any_element());
             }
             rows
         };
@@ -4348,7 +4354,7 @@ impl StartView {
             .pr(px(if noshape_ui::floating() { 10. } else { 12. }))
             // The row above the table with Onshape's "+ Add" column button.
             // (live documents-list DOM: "+ Add" 57 px and the header 92 px below the page top)
-            .child(h_flex().h(px(42.)).flex_none().items_start().pt(px(4.)).pr(px(14.)).child(div().flex_1()).child(self.render_add_columns(cx)))
+            .child(h_flex().h(noshape_ui::lg(42.)).flex_none().items_start().pt(px(4.)).pr(px(14.)).child(div().flex_1()).child(self.render_add_columns(cx)))
             // Wider than the pane (more columns): the table scrolls sideways.
             .child(
                 div()
@@ -5158,7 +5164,7 @@ impl Location {
             let (c, p, f2) = (self.chosen.clone(), self.picked.clone(), f.clone());
             // A click selects the folder (it takes the keyboard), a double-click goes into it (live docs-new-doc-location).
             list = list.child(
-                os::row_states(h_flex().id(SharedString::from(format!("loc-{i}"))).map(|d| crate::ui_script::mark(d, || format!("list_row:{}", folder_label(f)))).focusable().h(px(30.)).px(px(8.)).gap(px(noshape_ui::icon_gap(7.))).rounded(px(noshape_ui::t().radius.control)).cursor_pointer().text_size(px(14.)), picked.as_ref() == Some(f))
+                os::row_states(h_flex().id(SharedString::from(format!("loc-{i}"))).map(|d| crate::ui_script::mark(d, || format!("list_row:{}", folder_label(f)))).focusable().h(noshape_ui::md(30.)).px(px(8.)).gap(px(noshape_ui::icon_gap(7.))).rounded(px(noshape_ui::t().radius.control)).cursor_pointer().text_size(px(14.)), picked.as_ref() == Some(f))
                     .child(os::page_icon(os::GLYPH_FOLDER, 18., pal.text, cx))
                     .child(div().flex_1().min_w_0().truncate().child(folder_label(f)))
                     .on_click(move |e, window, _| {
@@ -5178,7 +5184,7 @@ impl Location {
             list = list.child(
                 h_flex()
                     .id("loc-new-folder")
-                    .h(px(30.))
+                    .h(noshape_ui::md(30.))
                     .px(px(8.))
                     .gap(px(noshape_ui::icon_gap(7.)))
                     .rounded(px(noshape_ui::t().radius.control))
@@ -5230,7 +5236,7 @@ impl Location {
                     )
                     .child(
                         h_flex()
-                            .gap(px(5.))
+                            .gap(px(noshape_ui::icon_gap(5.)))
                             .text_size(px(14.))
                             .font_weight(FontWeight::SEMIBOLD)
                             .child(os::page_icon(if at_root { os::GLYPH_OWNED } else { os::GLYPH_FOLDER }, 18., pal.text, cx))
@@ -5325,7 +5331,7 @@ impl LabelPick {
         let query = search.read(cx).value().trim().to_lowercase();
         let focused = search.read(cx).focus_handle(cx).is_focused(window);
         let mut field = h_flex()
-            .min_h(px(34.))
+            .min_h(noshape_ui::md(34.))
             .flex_wrap()
             .gap(px(4.))
             .px(px(4.))
@@ -5338,7 +5344,7 @@ impl LabelPick {
             let (c, l2) = (self.chosen.clone(), l.clone());
             field = field.child(
                 h_flex()
-                    .h(px(24.))
+                    .h(noshape_ui::sm(24.))
                     .px(px(6.))
                     .gap(px(4.))
                     .rounded(px(noshape_ui::t().radius.control))
@@ -5359,16 +5365,16 @@ impl LabelPick {
         if focused && !none {
             let mut list = v_flex().absolute().top(px(36.)).left_0().right_0().py(px(4.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(rgb(0xcccccc)).bg(rgb(0xffffff)).shadow_md().map(noshape_ui::page_menu);
             if matches.is_empty() {
-                list = list.child(noshape_ui::empty_line(div().h(px(27.)).px(px(10.)).flex().items_center().text_size(px(14.)).text_color(pal.text_muted)).child("No matching labels"));
+                list = list.child(noshape_ui::empty_line(div().h(noshape_ui::md(27.)).px(px(10.)).flex().items_center().text_size(px(14.)).text_color(pal.text_muted)).child("No matching labels"));
             }
             for (k, l) in matches.into_iter().enumerate() {
                 let (c, st) = (self.chosen.clone(), search.clone());
                 list = list.child(
                     h_flex()
                         .id(("new-doc-label", k))
-                        .h(px(27.))
+                        .h(noshape_ui::md(27.))
                         .px(px(10.))
-                        .gap(px(6.))
+                        .gap(px(noshape_ui::icon_gap(6.)))
                         .cursor_pointer()
                         .text_size(px(14.))
                         .text_color(pal.text)
@@ -5464,7 +5470,7 @@ fn prompt_name(prompt: NamePrompt, window: &mut Window, cx: &mut App, then: impl
                         let focused = state.focus_handle(cx).is_focused(window);
                         gpui_kit::base::input::input_frame(
                             div()
-                                .h(px(34.))
+                                .h(noshape_ui::md(34.))
                                 .flex()
                                 .items_center()
                                 .rounded(px(noshape_ui::t().radius.control))

@@ -531,7 +531,7 @@ impl AddItemsDialog {
                         .id(SharedString::from(format!("add-other-cat-{i}")))
                         .h(noshape_ui::item_height(32.))
                         .pl(noshape_ui::room(16.))
-                        .gap(noshape_ui::room(6.))
+                        .gap(px(noshape_ui::icon_gap(6.)))
                         .cursor_pointer()
                         .text_size(noshape_ui::text_step(14.67))
                         .text_color(pal.text)
@@ -593,7 +593,7 @@ impl AddItemsDialog {
             col = col.child(
                 h_flex()
                     .id(SharedString::from(format!("add-other-doc-{i}")))
-                    .h(px(51.))
+                    .h(noshape_ui::xl(51.))
                     .pl(noshape_ui::room(2.))
                     .cursor_pointer()
                     .map(|d| noshape_ui::pane_line(d, false, true, [pal.panel_hover; 2]))

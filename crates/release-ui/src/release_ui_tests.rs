@@ -397,3 +397,38 @@ fn every_page_of_company_settings_opens_in_every_theme(cx: &mut TestAppContext) 
         });
     }
 }
+
+/// Every item of company settings' pages has one of the five sizes, at rest and under the pointer (docs/DESIGN.md).
+#[gpui::test]
+fn every_box_of_company_settings_stands_on_the_scale(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_company_settings_stands_on_the_scale", crate::theme::set_dark).is_some() {
+        return;
+    }
+    use crate::company_settings::{Section, show};
+    cx.update(gpui_kit::init);
+    register_hooks();
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap);
+    for section in Section::ALL {
+        cx.update(|cx| show(section, cx));
+        let window = *cx.windows().first().expect("its window");
+        draw(cx, window);
+        ruler.measure(cx, window, &format!("{section:?}"));
+        ruler.measure_hovered(cx, window, &format!("{section:?}, hovered"), draw);
+    }
+    ruler.assert_on_scale();
+}
+
+/// Every item of the release dialog has one of the five sizes, at rest and under the pointer (docs/DESIGN.md).
+#[gpui::test]
+fn every_box_of_a_release_dialog_stands_on_the_scale(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_a_release_dialog_stands_on_the_scale", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let (window, _, _) = dialog(cx, "on-scale", Mode::Release, "R1");
+    // The app gives the library's menus our look at its start.
+    cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap);
+    ruler.measure(cx, window, "the dialog");
+    ruler.measure_hovered(cx, window, "hovered", draw);
+    ruler.assert_on_scale();
+}

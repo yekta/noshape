@@ -385,7 +385,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
                 .map(|d| crate::ui_script::mark(d, || select_mark))
                 .relative()
                 .flex_1()
-                .h(px(ROW_H - 4.))
+                .h(noshape_ui::sm(ROW_H - 4.))
                 .px(noshape_ui::room(6.))
                 .gap(noshape_ui::room(6.))
                 .cursor_pointer()
@@ -437,7 +437,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
                     crate::os_menu::open_under(b, 0., false, menu, window, cx);
                 });
             table_row(h_flex(), 18.)
-                .h(px(ROW_H))
+                .h(noshape_ui::md(ROW_H))
                 .pr(noshape_ui::room(4.))
                 .when(i % 2 == 0, |d| d.bg(rgb(STRIPE)))
                 .child(
@@ -495,7 +495,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
             })
             .child(tabs_have_no_changes(n_same));
         let same_rows = plan.unchanged.iter().enumerate().filter(|_| unchanged_open).map(|(i, (name, icon))| {
-            table_row(h_flex(), 18.).h(px(ROW_H)).gap(noshape_ui::room(4.)).when(i % 2 == 0, |d| d.bg(rgb(STRIPE))).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child(crate::assets::icon(icon, 18., cx)).child(crate::ui::user_text(name.clone())).into_any_element()
+            table_row(h_flex(), 18.).h(noshape_ui::md(ROW_H)).gap(noshape_ui::room(4.)).when(i % 2 == 0, |d| d.bg(rgb(STRIPE))).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child(crate::assets::icon(icon, 18., cx)).child(crate::ui::user_text(name.clone())).into_any_element()
         });
         // Notices (help merge-dialog-no-changes-02, protections-4.1-no-merge-01).
         let notice = if plan.protected_with_changes {

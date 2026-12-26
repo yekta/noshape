@@ -163,7 +163,7 @@ impl CompanySettingsView {
             h_flex()
                 .id(SharedString::from(format!("company-nav-{}", s.label())))
                 .map(|d| crate::ui_script::mark(d, move || format!("nav:{}", s.label())))
-                .h(px(NAV_ROW))
+                .h(noshape_ui::md(NAV_ROW))
                 .pl(noshape_ui::room(20.))
                 .relative()
                 .text_size(noshape_ui::text_step(15.))
