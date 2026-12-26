@@ -5648,9 +5648,7 @@ impl PartStudioView {
                 .items_center()
                 .justify_center()
                 .bg(noshape_ui::role::surface_well())
-                .border_t_1()
-                .border_b_1()
-                .border_color(noshape_ui::rule(noshape_ui::role::border_subtle()))
+                .map(|d| noshape_ui::line_over(d, noshape_ui::role::border_subtle())).map(|d| noshape_ui::line_under(d, noshape_ui::role::border_subtle()))
                 .text_size(noshape_ui::text_step(10.))
                 .text_color(with_alpha(pal.text, 0.5))
                 .map(noshape_ui::group_sign)
@@ -5746,7 +5744,7 @@ impl PartStudioView {
                         }))),
                 )
                 .child(me)
-                .child(div().h(noshape_ui::sm(23.)).flex().items_center().justify_center().bg(noshape_ui::role::surface_well()).border_t_1().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle())).text_size(noshape_ui::text_step(10.)).text_color(with_alpha(pal.text, 0.5)).map(noshape_ui::group_sign).child("▼"))
+                .child(div().h(noshape_ui::sm(23.)).flex().items_center().justify_center().bg(noshape_ui::role::surface_well()).map(|d| noshape_ui::line_over(d, noshape_ui::role::border_subtle())).map(|d| noshape_ui::line_under(d, noshape_ui::role::border_subtle())).text_size(noshape_ui::text_step(10.)).text_color(with_alpha(pal.text, 0.5)).map(noshape_ui::group_sign).child("▼"))
                 .children(rows)
                 .into_any_element(),
         )

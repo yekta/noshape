@@ -812,8 +812,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
             .pr(px(noshape_ui::side_room(5.)))
             .joined()
             .gap(noshape_ui::spaced(6.))
-            .border_b_1()
-            .border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
+            .map(|d| noshape_ui::line_under(d, noshape_ui::role::surface_well()))
             // Drilled into a studio: ‹ back to the list (live 4-step4).
             .when(drilled, |d| {
                 d.child(div().id("ivs-drill-back").map(|d| crate::ui_script::mark(d, || "button:Back".into())).flex_none().cursor_pointer().child(crate::ui::glyph("ui-chevron-left", 14., pal.text)).on_click(move |_, window, _| {
@@ -839,8 +838,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
             .h(noshape_ui::lg(28.))
             .flex_none()
             .bg(crate::theme::p().panel)
-            .border_b_1()
-            .border_color(noshape_ui::rule(noshape_ui::role::border_subtle()))
+            .map(|d| noshape_ui::line_under(d, noshape_ui::role::border_subtle()))
             .map(noshape_ui::list_header)
             .child(
                 // Red until a studio is picked (live: "… did not regenerate properly").

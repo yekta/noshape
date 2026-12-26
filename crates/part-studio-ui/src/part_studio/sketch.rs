@@ -5491,8 +5491,7 @@ impl PartStudioView {
                 .h(noshape_ui::md(30.))
                 .justify_between()
                 .cursor_pointer()
-                .border_b_1()
-                .border_color(noshape_ui::rule(noshape_ui::role::border_subtle()))
+                .map(|d| noshape_ui::line_under(d, noshape_ui::role::border_subtle()))
                 .child(div().text_size(noshape_ui::text_step(13.33)).font_weight(noshape_ui::semibold()).child("Filters"))
                 .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::role::text_primary()))
                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.cm_update(cx, |c| c.collapsed = !c.collapsed))),
