@@ -82,6 +82,9 @@
 #include <Geom_ConicalSurface.hxx>
 #include <Geom_CylindricalSurface.hxx>
 #include <Geom_BSplineSurface.hxx>
+#include <GeomLib.hxx>
+#include <ElCLib.hxx>
+#include <Geom_BoundedCurve.hxx>
 #include <Geom_OffsetSurface.hxx>
 #include <Geom_Plane.hxx>
 #include <Geom_RectangularTrimmedSurface.hxx>
@@ -329,6 +332,38 @@ double speed_at(const occ::handle<Geom_BSplineSurface>& s, bool at_end, double v
   return most;
 }
 
+// A surface of revolution whose free-form meridian runs on straight by `run` past both its ends (not to its axis), at the
+// same parameters; null where it doesn't.
+occ::handle<Geom_Surface> longer_revolution(const occ::handle<Geom_SurfaceOfRevolution>& s, double run)
+{
+  occ::handle<Geom_Curve> c = s->BasisCurve();
+  while (c->IsKind(STANDARD_TYPE(Geom_TrimmedCurve)))
+    c = occ::down_cast<Geom_TrimmedCurve>(c)->BasisCurve();
+  const auto own = occ::down_cast<Geom_BSplineCurve>(c);
+  if (own.IsNull() || own->IsPeriodic() || own->IsClosed())
+    return {};
+  const gp_Lin                   axis(s->Axis());
+  occ::handle<Geom_BoundedCurve> on = occ::down_cast<Geom_BoundedCurve>(own->Copy());
+  for (const bool after : {false, true})
+  {
+    gp_Pnt p;
+    gp_Vec way;
+    own->D1(after ? own->LastParameter() : own->FirstParameter(), p, way);
+    if (way.Magnitude() < 1e-12 || axis.Distance(p) < 1e-7)
+      continue;
+    way = way.Normalized() * (after ? 1 : -1);
+    const gp_Vec to_axis(p, ElCLib::Value(ElCLib::Parameter(axis, p), axis));
+    const double nearing = way.Dot(to_axis.Normalized());
+    GeomLib::ExtendCurveToPoint(on, p.Translated(way * (nearing > 0 ? std::min(run, 0.9 * to_axis.Magnitude() / nearing) : run)), 1, after);
+  }
+  for (int i = 0; i <= 16; ++i)
+    if (const double x = own->FirstParameter() + (own->LastParameter() - own->FirstParameter()) * i / 16; on->Value(x).Distance(own->Value(x)) > 1e-9)
+      return {};
+  const auto out = occ::down_cast<Geom_SurfaceOfRevolution>(s->Copy());
+  out->SetBasisCurve(on);
+  return out;
+}
+
 bool kept_of(const TopoDS_Face& f, double t, double run, Kept& k, std::string& why)
 {
   k.face                      = f;
@@ -383,6 +418,9 @@ bool kept_of(const TopoDS_Face& f, double t, double run, Kept& k, std::string& w
     }
     g = np;
   }
+  else if (auto rev = occ::down_cast<Geom_SurfaceOfRevolution>(g); !rev.IsNull() && !k.closed[1])
+    if (const occ::handle<Geom_Surface> on = longer_revolution(rev, run); !on.IsNull())
+      g = on;
   // (The face's parameters run on by the length, within the surface's own; a closed way whole.)
   double B[4];
   g->Bounds(B[0], B[1], B[2], B[3]);
