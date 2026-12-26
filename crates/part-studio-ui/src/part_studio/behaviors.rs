@@ -5104,7 +5104,7 @@ impl PartStudioView {
                     let mid = self.edge_midpoint(e).and_then(|m| self.viewport.read(cx).project(m).map(|s| (m, s)));
                     mid.is_some_and(|(m, s)| if curve {
                         in_midpoint_window(s, p, SKETCH_MIDPOINT_WINDOW_PX) && !(self.sketch.is_none() && self.sketch_midpoint_hidden(e, m, s, cx))
-                    } else if sketch_tool.is_some_and(takes_edge_midpoints) {
+                    } else if sketch_tool.is_some() {
                         at_tool_midpoint(s, p)
                     } else {
                         at_edge_midpoint(s, p)
@@ -6423,9 +6423,9 @@ pub(super) fn at_edge_midpoint(mid: DVec2, pointer: DVec2) -> bool {
     in_midpoint_window(mid, pointer + DVec2::new(0.5, 0.0), EDGE_MIDPOINT_WINDOW_PX)
 }
 
-/// [`at_edge_midpoint`] with a sketch tool that takes the midpoint. Live reaches further to the left and up than to the right
+/// [`at_edge_midpoint`] in an open sketch, with no tool or one that takes the midpoint. Live reaches further to the left and up than to the right
 /// and down (live2 hm1224-edgemid2, hm1224-edgemidp, two takes each: beside 1082.5 the pixels 1073 to 1090 at most, beside
-/// 519 the rows 510 to 527).
+/// 519 the rows 510 to 527; with no tool 1073 too, not 1072: hm1224-edgecoin).
 pub(super) fn at_tool_midpoint(mid: DVec2, pointer: DVec2) -> bool {
     in_midpoint_window(mid, pointer + DVec2::splat(0.75), TOOL_MIDPOINT_WINDOW_PX)
 }

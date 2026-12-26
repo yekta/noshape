@@ -3526,6 +3526,86 @@ fn the_dimension_tool_takes_an_edges_middle_from_close_by(cx: &mut TestAppContex
     assert!(wrong.is_empty(), "{wrong:?}");
 }
 
+/// Live2 hm1224-edgecoin (two takes): in a sketch on a half-round plate's face with no tool on, a click along the straight edge
+/// or the round one selects its middle up to 9.5 px to the left of it, the edge from 10 px on: in a fresh sketch, after
+/// the edges were picked with a tool that was left with Escape, and once the sketch's plane was undone and picked again.
+#[gpui::test]
+fn a_click_with_no_tool_takes_a_part_edges_middle_or_the_edge(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "line": [[-20, 0], [20, 0]] }, { "three_point_arc": [[-20, 0], [20, 0], [0, 20]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "5 mm", "operationType": "NEW" } },
+    ] });
+    let (window, view) = part_studio_from(cx, "no-tool-edge-middle", Some(start));
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid) && !view.read(cx).ui_busy());
+    let vp = cx.update(|cx| view.read(cx).viewport.clone());
+    vp.update(cx, |vp, cx| {
+        let size = vp.size();
+        vp.camera.set_view(noshape_render::StandardView::Top);
+        vp.camera.fit_sphere(glam::DVec3::new(0.0, 0.010, 0.005), 0.040, size.x / size.y);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    let pointer = Pointer::new(cx, window, &view);
+    let at = |cx: &mut TestAppContext, x: f64, y: f64| cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(x, y, 0.005)).unwrap());
+    let face = at(cx, 0.007, 0.009);
+    pointer.move_to(cx, &view, face);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selection = v.hover.clone().into_iter().collect();
+        v.start_feature("sketch", w, cx);
+    })).unwrap();
+    draw(cx, window);
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    let mut wrong = Vec::new();
+    let keys = |cx: &mut TestAppContext, k: &str| {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes(k);
+        draw(cx, window);
+    };
+    for case in ["fresh", "picked before", "plane again"] {
+        if case == "picked before" {
+            for p in [at(cx, -0.002, 0.0), at(cx, -0.012, 0.0), at(cx, -0.002, 0.0199), at(cx, -0.012, 0.016)] {
+                use crate::sketch_mode::{ConstraintTool, Tool};
+                cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Constraint(ConstraintTool::Midpoint), w, cx))).unwrap();
+                draw(cx, window);
+                pointer.move_to(cx, &view, p);
+                pointer.click(cx, &view, p);
+                keys(cx, "escape");
+            }
+        }
+        if case == "plane again" {
+            keys(cx, "secondary-z");
+            pointer.move_to(cx, &view, face);
+            pointer.click(cx, &view, face);
+            wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+        }
+        for (name, y) in [("line", 0.0), ("arc", 0.020)] {
+            for px in [-8.0, -9.0, -9.5, -10.5, -11.5] {
+                let x = 0.020 * px / (at(cx, 0.020, 0.0) - at(cx, 0.0, 0.0)).x;
+                let p = at(cx, x, if y > 0.0 { (0.020_f64.powi(2) - x * x).sqrt() } else { 0.0 });
+                pointer.move_to(cx, &view, p);
+                let lit = cx.update(|cx| view.read(cx).hover.clone());
+                pointer.click(cx, &view, p);
+                let (took, own) = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| (ed.model_selection.clone(), ed.selection.clone())).unwrap());
+                let right = match took.as_slice() {
+                    [Reference::Implicit { .. }] => px > -9.75,
+                    [Reference::Edge(_)] => px < -9.75,
+                    _ => false,
+                };
+                if !right {
+                    wrong.push(format!("{case}, {name} {px}: {own:?} and {took:?} taken, {lit:?} lit").chars().take(260).collect::<String>());
+                }
+                cx.update(|cx| view.update(cx, |v, _| {
+                    let ed = v.sketch.as_mut().unwrap();
+                    ed.model_selection.clear();
+                    ed.selection.clear();
+                }));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
 /// Live B357 dov357-origin-first (psui REQUESTS DIM-ORIGIN-VERTEX): in a sketch on the block's top face, the Dimension
 /// tool on the corner that sits on the sketch origin takes the x edge (readout Length 40), not the y edge or the vertex.
 #[gpui::test]

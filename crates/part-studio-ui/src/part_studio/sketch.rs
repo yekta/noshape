@@ -4587,12 +4587,12 @@ impl PartStudioView {
     /// hovered (live ev1213-face-sketch-use-model-edge-then-hover-it s5: a jump to the edge's middle, clicked at once, its
     /// Midpoint); else `r`.
     fn middle_with_no_tool(&self, r: Reference, position: DVec2, cx: &App) -> Reference {
-        use super::behaviors::{SKETCH_MIDPOINT_WINDOW_PX, at_edge_midpoint, in_midpoint_window};
+        use super::behaviors::{SKETCH_MIDPOINT_WINDOW_PX, at_tool_midpoint, in_midpoint_window};
         let own = self.sketch.as_ref().filter(|s| s.tool == Tool::Select).map(|s| s.feature);
         let Some(own) = own else { return r };
         let middle = || self.vp().read(cx).project(self.edge_midpoint(&r)?);
         let there = match &r {
-            Reference::Edge(_) => middle().is_some_and(|m| at_edge_midpoint(m, position)),
+            Reference::Edge(_) => middle().is_some_and(|m| at_tool_midpoint(m, position)),
             Reference::SketchEntity { sketch, .. } if *sketch != own && !self.is_sketch_spline(&r, cx) => {
                 middle().is_some_and(|m| in_midpoint_window(m, position, SKETCH_MIDPOINT_WINDOW_PX))
             }
