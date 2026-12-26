@@ -44,7 +44,7 @@ fn open(cx: &mut TestAppContext) -> OpenApp {
         apply_kit_theme: |_| {},
     });
     cx.update(gpui_kit::init);
-    cx.update(|cx| start(cx)).unwrap();
+    cx.update(start).unwrap();
     let page = cx.add_window(|_, cx| Page(cx.new(ThemingPrefsView::new))).into();
     let others = [(); 2].map(|()| cx.add_window(|_, _| Other { drawn: None }));
     cx.run_until_parked();
@@ -93,20 +93,20 @@ fn a_saved_look_shows_in_every_open_window_and_is_kept(cx: &mut TestAppContext) 
 
     app.click("radio:New", cx);
     assert_eq!(app.drawn(cx), classic, "nothing changes before Save theme");
-    app.click("button:Theming › Save theme", cx);
+    app.click("button:Save theme", cx);
     let new = app.drawn(cx);
     assert!(new.0 == Look::New && !new.1 && new.2 != classic.2, "{new:?}");
     assert!(view_look::new_look() && noshape_ui::floating(), "the 3D view and the menus too");
 
     app.click("radio:Dark mode", cx);
-    app.click("button:Theming › Save theme", cx);
+    app.click("button:Save theme", cx);
     let dark = app.drawn(cx);
     assert!(dark.0 == Look::New && dark.1 && dark.2 != new.2, "{dark:?}");
     assert_eq!(ListPrefs::load().theming(), (Look::New, Shade::Dark), "kept");
 
     // The app started again.
     crate::theme::show(&Look::Classic, false).unwrap();
-    cx.update(|cx| start(cx)).unwrap();
+    cx.update(start).unwrap();
     assert!(crate::theme::shown() == Look::New && palette::is_dark());
 
     // The account menu's switch turns the look in effect, and saves nothing.
@@ -117,7 +117,7 @@ fn a_saved_look_shows_in_every_open_window_and_is_kept(cx: &mut TestAppContext) 
 
     app.click("radio:Classic", cx);
     app.click("radio:Light mode", cx);
-    app.click("button:Theming › Save theme", cx);
+    app.click("button:Save theme", cx);
     assert_eq!(app.drawn(cx), classic, "back to Classic as it was");
     assert!(!view_look::new_look());
 }
@@ -136,7 +136,7 @@ fn what_an_agent_saves_shows_at_once_and_the_page_follows(cx: &mut TestAppContex
     assert!(drawn.0 == Look::New && drawn.1, "{drawn:?}");
     looked(2, cx);
     app.click("radio:Light mode", cx);
-    app.click("button:Theming › Save theme", cx);
+    app.click("button:Save theme", cx);
     let drawn = app.drawn(cx);
     assert!(drawn.0 == Look::New && !drawn.1, "the page chose from what the agent saved: {drawn:?}");
 }
@@ -165,7 +165,7 @@ fn a_theme_of_ones_own_shows_each_time_its_file_is_saved(cx: &mut TestAppContext
     let app = open(cx);
     looked(2, cx);
     app.click("radio:Night", cx);
-    app.click("button:Theming › Save theme", cx);
+    app.click("button:Save theme", cx);
     let own = app.drawn(cx);
     assert!(own.0 == Look::Own(file.into()) && own.1 && own.3 == 9., "{own:?}");
 
@@ -190,7 +190,7 @@ fn a_theme_of_ones_own_shows_each_time_its_file_is_saved(cx: &mut TestAppContext
     std::fs::remove_file(themes_folder().join(file)).unwrap();
     looked(3, cx);
     assert_eq!((app.drawn(cx).3, faults(cx).len()), (7., 2));
-    let fault = cx.update(|cx| start(cx)).unwrap_err();
+    let fault = cx.update(start).unwrap_err();
     assert!(fault.contains(file) && crate::theme::shown() == Look::New, "{fault}");
 
     // Another look chosen: the file is no longer watched.
