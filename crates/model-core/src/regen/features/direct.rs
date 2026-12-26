@@ -347,16 +347,16 @@ pub fn move_rigid(ev: &mut EvalCtx, bi: usize, faces: &[usize], m: &DMat4) -> FR
     Ok(())
 }
 
-/// How far a Move face's second try may be from the volume its planes sweep, between their areas before and after: a tenth.
+/// How far the volume a Move face changes may be from what its planes sweep, between their areas before and after: a tenth.
 const SWEEP_SLACK: f64 = 0.1;
-/// What its first try may change of the volume the planes sweep at the areas they had (neighbours can slope a lot, and
-/// this body stays where the second try is no better).
-const FIRST_SWEEP: RangeInclusive<f64> = 0.5..=2.0;
 
 /// How a Move face finds where its tweaks' corners go, and what the kernel is asked and told on the way.
 struct Tweaks {
-    /// From where each corner was, no other way tried (the second try, [`move_face`]); else over the edges' whole curves.
+    /// From where each corner was (the second try, [`move_face`]); else over the edges' whole curves.
     near: bool,
+    /// Whether anything but tweaks is tried (not again what the first try came to after its tweaks).
+    others: bool,
+    made: Cell<bool>,
     tried: Cell<bool>,
     /// The volume the moved planes sweep (None: a face that isn't plane, or a rotation).
     swept: Cell<Option<f64>>,
@@ -365,8 +365,8 @@ struct Tweaks {
 }
 
 impl Tweaks {
-    fn new(near: bool) -> Self {
-        Self { near, tried: Cell::new(false), swept: Cell::new(Some(0.0)), onto: RefCell::default() }
+    fn new(near: bool, others: bool) -> Self {
+        Self { near, others, made: Cell::new(false), tried: Cell::new(false), swept: Cell::new(Some(0.0)), onto: RefCell::default() }
     }
     fn tweak(&self, shape: &Shape, faces: &[Shape], m: &DMat4) -> k::Result<k::OpResult> {
         self.tried.set(true);
@@ -419,7 +419,7 @@ fn on_plane(o: DVec3, n: DVec3, p: DVec3, m: DVec3) -> bool {
 #[derive(Clone, Copy, PartialEq)]
 enum Left {
     Good,
-    /// Valid, but its volume changed by far more or less than the faces sweep, or the wrong way.
+    /// Valid, but its volume changed by more or less than the faces sweep, or the wrong way (or fillets beside them moved along).
     WrongVolume,
     /// No part, or an invalid one.
     Broken,
@@ -439,6 +439,7 @@ fn tweak(ev: &mut EvalCtx, bi: usize, faces: &[usize], m: &DMat4, by: &Tweaks) -
     };
     let names = ev.name_result(&[&body.shape_names()], &res.history, &res.shape, &BTreeMap::new(), None);
     ev.replace_body(bi, res.shape, names);
+    by.made.set(true);
     true
 }
 
@@ -570,12 +571,13 @@ fn pieces_of_neighbours(shape: &Shape, faces: &[usize]) -> bool {
 }
 
 /// Move face: the tweaks' corners searched over whole curves first; where that fails, takes too long, or leaves no part, an
-/// invalid one or one of the wrong volume, looked for from where they were. No part or an invalid one is an error.
+/// invalid one or one of the wrong volume, looked for from where they were. A valid part stays where that is no better; no part
+/// or an invalid one is an error.
 pub fn move_face(ev: &mut EvalCtx) -> FResult<()> {
     let before = ev.ctx.bodies.clone();
     let said = (ev.warnings.clone(), ev.warning_faulty.clone(), ev.refused.clone(), ev.infos.clone());
     let pending = ev.aliases.lock().clone();
-    let first = Tweaks::new(false);
+    let first = Tweaks::new(false, true);
     let done = move_face_by(ev, &first).map(|()| left_by(ev, &before, &first));
     if matches!(done, Ok(Left::Good)) || ev.cancelled() {
         return done.map(|_| ());
@@ -588,7 +590,7 @@ pub fn move_face(ev: &mut EvalCtx) -> FResult<()> {
     let kept = std::mem::replace(&mut ev.ctx.bodies, before.clone());
     let kept_aliases = std::mem::replace(&mut *ev.aliases.lock(), pending);
     let kept_said = (std::mem::replace(&mut ev.warnings, said.0), std::mem::replace(&mut ev.warning_faulty, said.1), std::mem::replace(&mut ev.refused, said.2), std::mem::replace(&mut ev.infos, said.3));
-    let second = Tweaks::new(true);
+    let second = Tweaks::new(true, first.made.get());
     if move_face_by(ev, &second).is_ok() && left_by(ev, &before, &second) == Left::Good {
         return Ok(());
     }
@@ -611,10 +613,12 @@ fn left_by(ev: &EvalCtx, before: &Bodies, by: &Tweaks) -> Left {
     if is.is_empty() || (!is.iter().all(Shape::is_valid) && was.iter().all(Shape::is_valid)) {
         return Left::Broken;
     }
-    let Some(swept) = by.swept.get().filter(|v| *v != 0.0) else { return Left::Good };
+    if by.swept.get().is_none_or(|v| v == 0.0) {
+        return Left::Good;
+    }
     let one = |v: &[Shape]| if let [s] = v { s.clone() } else { Shape::compound(v) };
     let (a, b) = (one(&was), one(&is));
-    let right = |v: k::Result<f64>| v.is_ok_and(|v| if by.near { by.right_change(&is, v) } else { FIRST_SWEEP.contains(&(v / swept)) });
+    let right = |v: k::Result<f64>| v.is_ok_and(|v| by.right_change(&is, v));
     // (By the plain estimate first: exact volumes of B-spline faces are slow.)
     if right(k::volume_change_estimate(&a, &b)) || right(k::volume_change(&a, &b)) { Left::Good } else { Left::WrongVolume }
 }
@@ -662,7 +666,7 @@ fn move_face_by(ev: &mut EvalCtx, by: &Tweaks) -> FResult<()> {
             }
             by.swept.set(None);
             let m = DMat4::from_translation(o) * DMat4::from_axis_angle(a, ang) * DMat4::from_translation(-o);
-            if by.near {
+            if by.near && !by.others {
                 if !tweak(ev, bi, &faces, &m, by) {
                     return err(failed_msg);
                 }
@@ -786,10 +790,11 @@ fn move_face_by(ev: &mut EvalCtx, by: &Tweaks) -> FResult<()> {
         let ways = if by.near { 1..=usize::MAX } else { 1..=1 };
         let tweaked = if translate_dir.is_none() { tweak_planes_in_turn(&body.shape, &faces, dist, ways, by) } else { None };
         if let Some(steps) = tweaked {
+            by.made.set(true);
             name_tweaks(ev, bi, steps, failed_msg)?;
             continue;
         }
-        if by.near {
+        if !by.others {
             return err(failed_msg);
         }
         // Else, faces on or beside the moved ones that aren't planes, cylinders, cones, spheres or tori (a flange's walls
