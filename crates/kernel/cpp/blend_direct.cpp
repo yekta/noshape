@@ -1204,6 +1204,19 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
   };
   if (tools.empty() || tools.size() != rim.size())
     no("one rim edge a tool");
+  if (const char* dir = std::getenv("NOSHAPE_BLEND_DUMP")) // TEMPORARY
+  {
+    static int      nth = 0;
+    BRep_Builder    bb;
+    TopoDS_Compound all;
+    bb.MakeCompound(all);
+    bb.Add(all, P);
+    for (const TopoDS_Shape& t : tools)
+      bb.Add(all, t);
+    for (const TopoDS_Shape& e : rim)
+      bb.Add(all, e);
+    BRepTools::Write(all, (std::string(dir) + "/d" + std::to_string(nth++) + (mitred ? "m" : "") + ".brep").c_str());
+  }
   Bnd_Box pb;
   BRepBndLib::Add(P, pb);
   const double size = std::sqrt(pb.SquareExtent());
@@ -2150,6 +2163,33 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
         }
     return false;
   };
+  // Whether `p`, on the round of an almost flat edge, lies off the part, however little: over the nearest of the part's
+  // faces there (where the round runs out over the front arc's walls).
+  auto off_part = [&](const gp_Pnt& p) {
+    double near_by = 2 * eps, over = 0;
+    for (int j = 1; j <= pfaces.Extent(); ++j)
+    {
+      if (pboxes[j].IsOut(p))
+        continue;
+      const TopoDS_Face&         f = TopoDS::Face(pfaces(j));
+      GeomAPI_ProjectPointOnSurf pr(p, BRep_Tool::Surface(f));
+      if (pr.NbPoints() == 0 || pr.LowerDistance() >= near_by)
+        continue;
+      double u, v;
+      pr.LowerDistanceParameters(u, v);
+      if (BRepTopAdaptor_FClass2d(f, 1e-9).Perform(gp_Pnt2d(u, v)) == TopAbs_OUT)
+        continue;
+      gp_Pnt o;
+      gp_Vec du, dv;
+      BRep_Tool::Surface(f)->D1(u, v, o, du, dv);
+      gp_Vec n = du.Crossed(dv);
+      if (n.Magnitude() < 1e-30)
+        continue;
+      near_by = pr.LowerDistance();
+      over    = gp_Vec(o, p).Dot(n.Normalized()) * (f.Orientation() == TopAbs_REVERSED ? -1 : 1);
+    }
+    return over > 0.01 * tol;
+  };
   auto inside_kind = [&](const gp_Pnt& p, size_t skip, bool add, int j = 0) {
     for (size_t i = 0; i < tools.size(); ++i)
       if (i != skip && added[i] == add && !tool_boxes[i].IsOut(p))
@@ -2184,7 +2224,8 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
   HHist                        h = new BRepTools_History();
   // (A loft's side only approximating its faces: its blend's other boundary, a hold line, is as loose against the part's
   // edge there, ~0.01 mm on c2-variable-fillet-faceblend's pocket rim.)
-  const double                 sew_tol = approx.empty() ? 10 * tol : 1e-4 * size;
+  // (Nor as wide as a round's own strip: it would be sewn shut.)
+  const double                 sew_tol = approx.empty() ? 10 * tol : std::min(1e-4 * size, std::max(snap, 10 * tol));
   BRepBuilderAPI_Sewing        sew(sew_tol);
   std::vector<std::pair<TopoDS_Shape, TopoDS_Face>> made; // (from, piece)
   // A mitred corner's vertex: on the part's edge there, midway between where the two rounds reach it (live's: USER-FLOW-
@@ -2377,6 +2418,8 @@ std::pair<TopoDS_Shape, occ::handle<BRepTools_History>> blend_direct(const TopoD
       const size_t i = blend_tool[k];
       const gp_Pnt q = p.Translated(n * eps);
       if (in_p(q) == added[i] || inside_kind(q, i, added[i]))
+        continue;
+      if (shallow[i] && !added[i] && off_part(p))
         continue;
       // (A tool's flat end cap thinner than the sewing tolerance: the sewing shuts it.)
       if (BRepAdaptor_Surface(piece, false).GetType() == GeomAbs_Plane)
