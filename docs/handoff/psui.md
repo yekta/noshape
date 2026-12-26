@@ -30,13 +30,13 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-26 09:50)
+## NOW (12-26 10:30)
 
 **psui-next2 is in its check as e52ec1d0** (since 09:23; goes into the 17:00 cut). If the lead says it failed: fix forward from branch psui-next2, first task.
 
-**psui-next3** (worktree psui-uf3) = only the two drawing fixes on next2: 82ed1eb3db the ordinate value's 8 px snap (its -7 px case may be too small a pull to start a drag: then change the case, not the code), e2e2756a67 a leadered text dragged stays unselected. **Lands by itself:** unit psui-land3 (land3.sh, land3.log) waits for "assembly-ui done, r 0" in nx5.log and next2 on main, rebases, land.sh; gives up at 12:20 UTC, then it is for the next cut.
-**psui-edge** (branch, 9b7d599466 = next3 plus the edge taken beside its middle): NOT for the 17:00 cut. The lead 09:3x: before it lands, replay every take that clicks or hovers near an edge's middle, before and after. To do: list them (the rule acts only when the pointer jumps to 1.5-6 px from a middle), build its app on spark in the slot from ~/agents/psui-undo/src, play it against qa's main app.
-Both are tested by unit psui-nx5 on ymini from psui-undo (nx5.log; waits for the slot, 4 ahead at 09:34).
+**psui-next3** (worktree psui-uf3, da0c27bda7) = only the two drawing fixes on next2: 16ef5fd7be the ordinate value's 8 px snap, da0c27bda7 a leadered text dragged stays unselected. nx5 (10:20) showed two red drawing-ui tests, both faults of the tests and mended: the snap test undid a pull that had changed nothing; `a_dragged_note_is_orange_with_its_leader` read "selected" into pictures taken with the pointer on the text (live hm1226-drw-notesel, -notesel2: not selected).
+- psui-nx6 (nx6.log) tests drawing-ui and clippy on ymini after nx5 has ended. **Lands by itself:** psui-land3 (land3.log) waits for nx6's "END rc 0", no scene or assembly-ui panic in nx5.log, and next2 on main; gives up at 12:20 UTC, then it is for the next cut.
+**psui-edge** (branch, 9b7d599466, still on the old two commits: rebase its last commit on next3): NOT for the 17:00 cut. Before it lands, replay every take that clicks or hovers near an edge's middle, before and after: list them (the rule acts only when the pointer jumps to 1.5-6 px from a middle), build its app on spark in the slot from ~/agents/psui-undo/src, play it against qa's main app. Its part-studio-ui tests: nx5.log (its "r 1" comes from drawing-ui; read the FAILED lines).
 
 **spark:** a2 goes on (~/tmp/psui/a2; don't rsync --delete ~/agents/psui-uf3/src before "A2-DONE"): 92 of 162 played, 59 match. c1 (~/tmp/psui/c1/ok/<app>-<take>, "C1-DONE" in c1.out; m = main777cfec5, v = the reach app): cylinder drag cyl80 t1/t2 (live: turns 6.34°, slides 4.293 mm, two takes), insert esc/ok pending x4, np135, rp517, asm41-parallel, asm433-cyl-drag x2, edgebox2 t1/t2 with both apps.
 
