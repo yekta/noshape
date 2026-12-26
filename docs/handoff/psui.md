@@ -39,6 +39,8 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - These files are already in ymini's copy: **l1m** (l1m.log, its ticket still waited at 04:40) tests them. Read `grep -E "DBG|panicked| rc " l1m.log`, mend the balloon, take the DBG lines out, fold 145579e927 into the glyphs' middle commit (new subject: ordinates), then land1.sh as a unit.
 - vibe2: agents/psui-undo/target deleted (disk 78 %). Full suites and test runs on the Macs from now on; all2's app builds and takes go to spark (lead), so all2.sh's host and paths need changing first.
 
+**Unsteady test (skasm, 04:50):** `the_feature_list_matrix_matches_live_3` failed once in the land queue on overloaded vibe2 (that part took 507 s) with a change that doesn't touch the list: row "double-click / a quick one shows the name-only tip, a shown one goes", scale 1, tip `None` instead of "Extrude 1". Look at the row's waits in list_feel_tests.rs (`cold_hover` 50 ms, `wait` 1350 ms: real time or the test's clock?) and make it independent of the load, without weakening it. After psui-land1, before new tickets: it can hold up everybody's lands.
+
 ### As of 04:26
 
 **Runs:**
