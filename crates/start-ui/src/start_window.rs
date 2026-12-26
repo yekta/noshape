@@ -3386,7 +3386,7 @@ impl StartView {
                                         .id("folders-caption")
                                         .map(|d| crate::ui_script::mark(d, || "button:Folders".into()))
                                         .h_full()
-                                        .pl(noshape_ui::room(23.))
+                                        .pl(noshape_ui::caption_side(23.))
                                         .gap(px(noshape_ui::icon_gap(7.)))
                                         .text_size(noshape_ui::text_step(14.))
                                         .font_weight(FontWeight::MEDIUM)
@@ -3583,7 +3583,7 @@ impl StartView {
                     h_flex()
                         .id("recent-caption")
                         .h(noshape_ui::lg(36.))
-                        .pl(noshape_ui::room(23.))
+                        .pl(noshape_ui::caption_side(23.))
                         .gap(px(noshape_ui::icon_gap(7.)))
                         .cursor_pointer()
                         .map(noshape_ui::start_caption)
@@ -4378,7 +4378,9 @@ impl StartView {
                         .min_w_full()
                         .w(px(pins.left_w + pins.right_w + self.col_width("Name") + pins.center.iter().map(|c| self.col_width(c.label())).sum::<f32>() + 200. * search_cols.len() as f32))
                         .child(header)
-                        .child(if empty {
+                        .child(if empty && noshape_ui::floating() {
+                            div().into_any_element()
+                        } else if empty {
                             self.render_empty(cx)
                         } else {
                             // A click on the list's empty space clears the selection (live feel/documents.json).
@@ -4397,6 +4399,10 @@ impl StartView {
                         }),
                 ),
             )
+            // In the middle of what shows of the list, however wide its columns are.
+            .when(empty && noshape_ui::floating(), |d| {
+                d.relative().child(v_flex().absolute().left_0().right_0().bottom_0().top(noshape_ui::lg(42.) + noshape_ui::md(32.)).child(self.render_empty(cx)))
+            })
             .into_any_element()
     }
 

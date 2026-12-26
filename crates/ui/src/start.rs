@@ -128,6 +128,11 @@ pub fn start_title<E: Styled>(title: E) -> E {
     title.text_size(px(s().title)).font_weight(FontWeight(s().title_weight)).text_color(paint(t().bridge.text))
 }
 
+/// Where the groups' headings start: under the page's title, `own` in Classic.
+pub fn caption_side(own: f32) -> gpui_kit::Pixels {
+    px(if crate::floating() { s().panel.title_side } else { own })
+}
+
 /// The heading of a group of the page: Folders, Last opened by me.
 pub fn start_caption<E: Styled>(caption: E) -> E {
     caption.text_size(px(s().caption)).font_weight(FontWeight(t().font.weight.medium)).text_color(paint(t().bridge.text))
