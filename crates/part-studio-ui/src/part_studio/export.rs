@@ -526,7 +526,7 @@ fn open_modal((base, title): (String, SharedString), assembly: bool, parts_only:
                                 }))
                                 // Live: "Version" is grayed out while "Use latest
                                 // version" is checked.
-                                .when(disabled, |d| d.child(div().absolute().inset_0().rounded(px(noshape_ui::t().radius.popup)).bg(gpui_kit::rgba(0x00000011)).occlude())),
+                                .when(disabled, |d| d.child(div().absolute().inset_0().rounded(noshape_ui::corner(4.)).bg(gpui_kit::rgba(0x00000011)).occlude())),
                         ),
                     )
                 }
